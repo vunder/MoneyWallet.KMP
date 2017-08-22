@@ -1,0 +1,5 @@
+<resources>
+    <string name="app_name">Money Wallet</string>
+    <string name="title_review">Review</string>
+    <string name="title_notifications">Notifications</string>
+</resources>
