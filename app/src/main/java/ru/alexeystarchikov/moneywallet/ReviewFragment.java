@@ -1,12 +1,14 @@
 package ru.alexeystarchikov.moneywallet;
 
 import android.content.Context;
+import android.content.Intent;
 import android.net.Uri;
 import android.os.Bundle;
 import android.support.v4.app.Fragment;
 import android.view.LayoutInflater;
 import android.view.View;
 import android.view.ViewGroup;
+import android.widget.Button;
 
 
 /**
@@ -25,8 +27,8 @@ public class ReviewFragment extends Fragment {
      * Use this factory method to create a new instance of
      * this fragment using the provided parameters.
      *
-     * @param param1 Parameter 1.
-     * @param param2 Parameter 2.
+     * 1@param param1 Parameter 1.
+     * 1@param param2 Parameter 2.
      * @return A new instance of fragment ReviewFragment.
      */
     // TODO: Rename and change types and number of parameters
@@ -52,6 +54,14 @@ public class ReviewFragment extends Fragment {
     public View onCreateView(LayoutInflater inflater, ViewGroup container,
                              Bundle savedInstanceState) {
         // Inflate the layout for this fragment
-        return inflater.inflate(R.layout.fragment_review, container, false);
+        View view = inflater.inflate(R.layout.fragment_review, container, false);
+        ((Button)view.findViewById(R.id.currencies_button)).setOnClickListener(new View.OnClickListener() {
+            @Override
+            public void onClick(View v) {
+                Intent currenciesIntent = new Intent(getContext(), CurrencyListActivity.class);
+                startActivity(currenciesIntent);
+            }
+        });
+        return  view;
     }
 }
