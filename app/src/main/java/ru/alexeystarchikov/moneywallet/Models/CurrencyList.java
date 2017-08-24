@@ -1,29 +1,56 @@
 package ru.alexeystarchikov.moneywallet.Models;
 
+import android.content.Context;
 import android.support.annotation.NonNull;
 import android.support.annotation.Nullable;
 
 import java.util.ArrayList;
+import java.util.List;
+import java.util.Set;
 
 /**
  * Created by alexe on 23.08.2017.
  */
 
 public final class CurrencyList {
-    private static CurrencyList mInstance;
+    private static CurrencyList sCurrencyList;
 
-    public static CurrencyList getInstance() {
-        if (mInstance == null)
-            mInstance = new CurrencyList();
-        return mInstance;
+    public static CurrencyList get(Context context) {
+        if (sCurrencyList == null)
+            sCurrencyList = new CurrencyList(context);
+        return sCurrencyList;
     }
 
-    private ArrayList<Currency> mCurrencyList;
+    private List<Currency> mCurrencyList;
     private Currency mMainCurrency;
 
-    private CurrencyList() {
+    private CurrencyList(Context context) {
         mCurrencyList = new ArrayList<>();
-        mMainCurrency = null;
+        mMainCurrency = new Currency();
+        mMainCurrency.setName("Main currency");
+        mMainCurrency.setISOCode("RUR");
+        mMainCurrency.setMain(true);
+        mCurrencyList.add(mMainCurrency);
+
+        Set<java.util.Currency> c = java.util.Currency.getAvailableCurrencies();
+        for (java.util.Currency cur: c) {
+            Currency currency = new Currency();
+            currency.setName(cur.getDisplayName());
+            currency.setISOCode(cur.getCurrencyCode());
+            add(currency);
+        }
+
+//        for (int i = 0; i < 100; ++i) {
+//            Currency currency = new Currency();
+//            currency.setName("Currency #" + i);
+//            currency.setISOCode(Integer.toString(i + 1));
+//            add(currency);
+//        }
+        //mMainCurrency = null;
+    }
+
+    public List<Currency> getItems() {
+        return mCurrencyList;
     }
 
     public void add(@NonNull Currency currency) {
@@ -39,8 +66,11 @@ public final class CurrencyList {
                     }
                 }
             }
+        } else if (currency.isMain()) {
+            //You cannot add main currency in case we already have it
+        } else {
+            mCurrencyList.add(currency);
         }
-        mCurrencyList.add(currency);
     }
 
     @Nullable
