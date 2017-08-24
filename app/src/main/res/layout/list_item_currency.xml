@@ -5,7 +5,7 @@
                                              android:orientation="vertical"
                                              android:layout_width="match_parent"
                                              android:layout_height="wrap_content"
-                                             android:padding="@dimen/fragment_padding">
+                                             android:padding="@dimen/activity_horizontal_margin">
 
     <TextView
         android:id="@+id/currency_name"
@@ -23,5 +23,13 @@
         android:text="ISO code"
         app:layout_constraintLeft_toLeftOf="parent"
         app:layout_constraintTop_toTopOf="parent"/>
+
+    <TextView
+        android:id="@+id/currency_maincurrency"
+        android:layout_width="wrap_content"
+        android:layout_height="wrap_content"
+        android:text="@string/currency_maincurrency"
+        android:textSize="10sp"
+        app:layout_constraintTop_toBottomOf="@+id/currency_isocode"/>
 
 </android.support.constraint.ConstraintLayout>

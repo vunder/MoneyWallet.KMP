@@ -49,6 +49,7 @@ public class CurrencyListFragment extends Fragment {
 
         private TextView mNameTextView;
         private TextView mISOCodeTextView;
+        private TextView mIsMainCurrencyTextView;
         private Currency mCurrency;
 
         public CurrencyHolder(LayoutInflater inflater, ViewGroup parent) {
@@ -57,12 +58,14 @@ public class CurrencyListFragment extends Fragment {
             itemView.setOnClickListener(this);
             mNameTextView = (TextView)itemView.findViewById(R.id.currency_name);
             mISOCodeTextView = (TextView)itemView.findViewById(R.id.currency_isocode);
+            mIsMainCurrencyTextView = (TextView)itemView.findViewById(R.id.currency_maincurrency);
         }
 
         public void bind(Currency currency) {
             mCurrency = currency;
             mNameTextView.setText(mCurrency.getName());
             mISOCodeTextView.setText(mCurrency.getISOCode());
+            mIsMainCurrencyTextView.setVisibility(mCurrency.isMain() ? View.VISIBLE : View.GONE);
         }
 
         @Override
@@ -73,36 +76,7 @@ public class CurrencyListFragment extends Fragment {
         }
     }
 
-
-    private class MainCurrencyHolder extends RecyclerView.ViewHolder
-            implements View.OnClickListener {
-
-        private TextView mNameTextView;
-        private TextView mISOCodeTextView;
-        private Currency mCurrency;
-
-        public MainCurrencyHolder(LayoutInflater inflater, ViewGroup parent) {
-            super(inflater.inflate(R.layout.list_item_currency_main, parent, false));
-
-            itemView.setOnClickListener(this);
-            mNameTextView = (TextView)itemView.findViewById(R.id.currency_name);
-            mISOCodeTextView = (TextView)itemView.findViewById(R.id.currency_isocode);
-        }
-
-        public void bind(Currency currency) {
-            mCurrency = currency;
-            mNameTextView.setText(mCurrency.getName());
-            mISOCodeTextView.setText(mCurrency.getISOCode());
-        }
-
-        @Override
-        public void onClick(View view) {
-            Toast.makeText(getActivity(), "Main currency clicked!", Toast.LENGTH_SHORT)
-                    .show();
-        }
-    }
-
-    private class CurrencyAdapter extends RecyclerView.Adapter<RecyclerView.ViewHolder> {
+    private class CurrencyAdapter extends RecyclerView.Adapter<CurrencyHolder> {
 
         private List<Currency> mCurrencies;
 
@@ -116,25 +90,15 @@ public class CurrencyListFragment extends Fragment {
         }
 
         @Override
-        public void onBindViewHolder(RecyclerView.ViewHolder holder, int position) {
+        public void onBindViewHolder(CurrencyHolder holder, int position) {
             Currency currency = mCurrencies.get(position);
-            if (currency.isMain())
-                ((MainCurrencyHolder)holder).bind(currency);
-            else
-                ((CurrencyHolder)holder).bind(currency);
+            holder.bind(currency);
         }
 
         @Override
-        public RecyclerView.ViewHolder onCreateViewHolder(ViewGroup parent, int viewType) {
+        public CurrencyHolder onCreateViewHolder(ViewGroup parent, int viewType) {
             LayoutInflater layoutInflater = LayoutInflater.from(getActivity());
-            if (viewType == 1)
-                return new MainCurrencyHolder(layoutInflater, parent);
             return new CurrencyHolder(layoutInflater, parent);
-        }
-
-        @Override
-        public int getItemViewType(int position) {
-            return mCurrencies.get(position).isMain() ? 1 : 0;
         }
     }
 }
