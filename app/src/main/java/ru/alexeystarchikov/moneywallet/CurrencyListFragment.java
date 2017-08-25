@@ -101,4 +101,5 @@ public class CurrencyListFragment extends Fragment {
             return new CurrencyHolder(layoutInflater, parent);
         }
     }
+
 }
