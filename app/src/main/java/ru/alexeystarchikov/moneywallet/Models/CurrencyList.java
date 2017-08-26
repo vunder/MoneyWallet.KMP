@@ -27,6 +27,7 @@ public final class CurrencyList {
     private CurrencyList(Context context) {
         mCurrencyList = new ArrayList<>();
         mMainCurrency = new Currency();
+        mMainCurrency.setId(1);
         mMainCurrency.setName("Main currency");
         mMainCurrency.setISOCode("RUR");
         mMainCurrency.setMain(true);
@@ -35,6 +36,7 @@ public final class CurrencyList {
         Set<java.util.Currency> c = java.util.Currency.getAvailableCurrencies();
         for (java.util.Currency cur: c) {
             Currency currency = new Currency();
+            currency.setId(mCurrencyList.size() + 1);
             currency.setName(cur.getDisplayName());
             currency.setISOCode(cur.getCurrencyCode());
             add(currency);

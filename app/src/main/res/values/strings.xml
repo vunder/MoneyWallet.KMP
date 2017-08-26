@@ -3,4 +3,14 @@
     <string name="title_review">Review</string>
     <string name="title_notifications">Notifications</string>
     <string name="currency_maincurrency">Main currency</string>
+
+    <!-- Currency strings -->
+    <string name="currency_name">Name</string>
+    <string name="currency_iso_code">ISO code</string>
+    <string name="currency_suffix">Suffix</string>
+    <string name="currency_suffix_or_prefix">Suffix or prefix</string>
+    <string name="currency_use_suffix">Suffix</string>
+    <string name="currency_use_prefix">Prefix</string>
+    <string name="currency_digits">Digits</string>
+    <string name="currency_exchange_rate">Exchange rate</string>
 </resources>

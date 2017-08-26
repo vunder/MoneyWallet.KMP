@@ -1,0 +1,26 @@
+package ru.alexeystarchikov.moneywallet;
+
+import android.content.Context;
+import android.content.Intent;
+import android.support.v4.app.Fragment;
+
+/**
+ * Created by alexe on 25.08.2017.
+ */
+
+public class CurrencyActivity extends SingleFragmentActivity {
+
+    private static final String EXTRA_CURRENCY_ID = CurrencyActivity.class.getName() + "CURRENCY_ID";
+
+    public static Intent newIntent(Context packageContext, int currencyId) {
+        Intent intent = new Intent(packageContext, CurrencyActivity.class);
+        intent.putExtra(EXTRA_CURRENCY_ID, currencyId);
+        return  intent;
+    }
+
+    @Override
+    protected Fragment createFragment() {
+        int currencyId = getIntent().getExtras().getInt(EXTRA_CURRENCY_ID);
+        return CurrencyFragment.newInstance(currencyId);
+    }
+}

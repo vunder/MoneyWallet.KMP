@@ -22,6 +22,8 @@
         </activity>
         <activity android:name=".CurrencyListActivity">
         </activity>
+        <activity android:name=".CurrencyActivity">
+        </activity>
     </application>
 
 </manifest>

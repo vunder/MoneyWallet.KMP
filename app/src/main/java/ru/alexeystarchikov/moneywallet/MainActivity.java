@@ -18,14 +18,14 @@ public class MainActivity extends AppCompatActivity {
                 case R.id.main_navigation_review:
                     getSupportFragmentManager()
                             .beginTransaction()
-                            .replace(R.id.fragment_container_main, ReviewFragment.newInstance())
+                            .replace(R.id.fragment_container_main, ReviewFragment.newInstance(0))
                             .setTransition(FragmentTransaction.TRANSIT_FRAGMENT_FADE)
                             .commit();
                     return true;
                 case R.id.main_navigation_notifications:
                     getSupportFragmentManager()
                             .beginTransaction()
-                            .replace(R.id.fragment_container_main, ReviewFragment.newInstance())
+                            .replace(R.id.fragment_container_main, ReviewFragment.newInstance(1))
                             .setTransition(FragmentTransaction.TRANSIT_FRAGMENT_FADE)
                             .commit();
                     return true;
@@ -45,7 +45,7 @@ public class MainActivity extends AppCompatActivity {
 
         getSupportFragmentManager()
                 .beginTransaction()
-                .add(R.id.fragment_container_main, ReviewFragment.newInstance())
+                .add(R.id.fragment_container_main, ReviewFragment.newInstance(0))
                 .commit();
     }
 }

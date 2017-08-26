@@ -19,6 +19,10 @@ import android.widget.Button;
  */
 public class ReviewFragment extends Fragment {
 
+    private static final String ARG_REVIEW_TYPE = "REVIEW_TYPE";
+
+    private int mReviewType;
+
     public ReviewFragment() {
         // Required empty public constructor
     }
@@ -27,16 +31,14 @@ public class ReviewFragment extends Fragment {
      * Use this factory method to create a new instance of
      * this fragment using the provided parameters.
      *
-     * 1@param param1 Parameter 1.
-     * 1@param param2 Parameter 2.
+     * @param reviewType
      * @return A new instance of fragment ReviewFragment.
      */
     // TODO: Rename and change types and number of parameters
-    public static ReviewFragment newInstance(/*String param1, String param2*/) {
+    public static ReviewFragment newInstance(int reviewType) {
         ReviewFragment fragment = new ReviewFragment();
         Bundle args = new Bundle();
-//        args.putString(ARG_PARAM1, param1);
-//        args.putString(ARG_PARAM2, param2);
+        args.putInt(ARG_REVIEW_TYPE, reviewType);
         fragment.setArguments(args);
         return fragment;
     }
@@ -45,8 +47,7 @@ public class ReviewFragment extends Fragment {
     public void onCreate(Bundle savedInstanceState) {
         super.onCreate(savedInstanceState);
         if (getArguments() != null) {
-//            mParam1 = getArguments().getString(ARG_PARAM1);
-//            mParam2 = getArguments().getString(ARG_PARAM2);
+            mReviewType = getArguments().getInt(ARG_REVIEW_TYPE);
         }
     }
 

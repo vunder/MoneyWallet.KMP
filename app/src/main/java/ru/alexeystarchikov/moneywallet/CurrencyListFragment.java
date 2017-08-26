@@ -1,5 +1,6 @@
 package ru.alexeystarchikov.moneywallet;
 
+import android.content.Intent;
 import android.os.Bundle;
 import android.support.annotation.Nullable;
 import android.support.v4.app.Fragment;
@@ -70,9 +71,8 @@ public class CurrencyListFragment extends Fragment {
 
         @Override
         public void onClick(View view) {
-            Toast.makeText(getActivity(),
-                    mCurrency.getName() + " clicked!", Toast.LENGTH_SHORT)
-                    .show();
+            Intent intent = CurrencyActivity.newIntent(getActivity(), mCurrency.getId());
+            startActivity(intent);
         }
     }
 
