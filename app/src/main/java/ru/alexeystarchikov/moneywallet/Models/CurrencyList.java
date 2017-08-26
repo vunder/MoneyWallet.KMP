@@ -31,6 +31,8 @@ public final class CurrencyList {
         mMainCurrency.setName("Main currency");
         mMainCurrency.setISOCode("RUR");
         mMainCurrency.setMain(true);
+        mMainCurrency.setDigits(2);
+        mMainCurrency.setSuffix("р.");
         mCurrencyList.add(mMainCurrency);
 
         Set<java.util.Currency> c = java.util.Currency.getAvailableCurrencies();
@@ -39,6 +41,8 @@ public final class CurrencyList {
             currency.setId(mCurrencyList.size() + 1);
             currency.setName(cur.getDisplayName());
             currency.setISOCode(cur.getCurrencyCode());
+            currency.setDigits(cur.getDefaultFractionDigits());
+            currency.setSuffix(cur.getSymbol());
             add(currency);
         }
 

@@ -6,8 +6,11 @@ import android.support.v4.app.Fragment;
 import android.view.LayoutInflater;
 import android.view.View;
 import android.view.ViewGroup;
+import android.widget.AdapterView;
+import android.widget.ArrayAdapter;
 import android.widget.CompoundButton;
 import android.widget.EditText;
+import android.widget.Spinner;
 import android.widget.Switch;
 
 import ru.alexeystarchikov.moneywallet.Models.Currency;
@@ -28,7 +31,7 @@ public class CurrencyFragment extends Fragment {
     private EditText mCode;
     private EditText mSuffix;
     private Switch mPreffixOrSuffix;
-    private EditText mDigits;
+    private Spinner mDigits;
     private EditText mExchangeRate;
 
 
@@ -86,7 +89,22 @@ public class CurrencyFragment extends Fragment {
         });
         mPreffixOrSuffix.setChecked(mCurrency.isPrefix());
         mDigits = view.findViewById(R.id.currency_digits);
-        mDigits.setText(Integer.toString(mCurrency.getDigits()));
+        ArrayAdapter<CharSequence> adapter = ArrayAdapter.createFromResource(getActivity(),
+                R.array.currency_digits_values, android.R.layout.simple_spinner_item);
+        adapter.setDropDownViewResource(android.R.layout.simple_spinner_dropdown_item);
+        mDigits.setAdapter(adapter);
+        mDigits.setSelection(Math.max(0, mCurrency.getDigits() - 1));
+        mDigits.setOnItemSelectedListener(new AdapterView.OnItemSelectedListener() {
+            @Override
+            public void onItemSelected(AdapterView<?> adapterView, View view, int pos, long l) {
+
+            }
+
+            @Override
+            public void onNothingSelected(AdapterView<?> adapterView) {
+
+            }
+        });
         mExchangeRate = view.findViewById(R.id.currency_exchange_rate);
 
         return view;

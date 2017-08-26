@@ -12,5 +12,10 @@
     <string name="currency_use_suffix">Suffix</string>
     <string name="currency_use_prefix">Prefix</string>
     <string name="currency_digits">Digits</string>
+    <string-array name="currency_digits_values">
+        <item>No digits</item>
+        <item>Two digits</item>
+        <item>Three digits</item>
+    </string-array>
     <string name="currency_exchange_rate">Exchange rate</string>
 </resources>
