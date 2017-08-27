@@ -1,0 +1,129 @@
+package ru.alexeystarchikov.moneywallet;
+
+
+import android.content.Intent;
+import android.os.Bundle;
+import android.support.v4.app.Fragment;
+import android.support.v7.widget.LinearLayoutManager;
+import android.support.v7.widget.RecyclerView;
+import android.view.LayoutInflater;
+import android.view.View;
+import android.view.ViewGroup;
+import android.widget.TextView;
+
+import java.util.ArrayList;
+import java.util.List;
+
+import ru.alexeystarchikov.moneywallet.Models.Account;
+
+
+/**
+ * A simple {@link Fragment} subclass.
+ * Use the {@link AccountListFragment#newInstance} factory method to
+ * create an instance of this fragment.
+ */
+public class AccountListFragment extends Fragment {
+
+    private RecyclerView mAccountRecyclerView;
+    private AccountListFragment.AccountAdapter mAdapter;
+
+    public AccountListFragment() {
+        // Required empty public constructor
+    }
+
+    public static AccountListFragment newInstance() {
+        AccountListFragment fragment = new AccountListFragment();
+        Bundle args = new Bundle();
+//        args.putString(ARG_PARAM1, param1);
+//        args.putString(ARG_PARAM2, param2);
+        fragment.setArguments(args);
+        return fragment;
+    }
+
+    @Override
+    public void onCreate(Bundle savedInstanceState) {
+        super.onCreate(savedInstanceState);
+        if (getArguments() != null) {
+//            mParam1 = getArguments().getString(ARG_PARAM1);
+//            mParam2 = getArguments().getString(ARG_PARAM2);
+        }
+    }
+
+    @Override
+    public View onCreateView(LayoutInflater inflater, ViewGroup container,
+                             Bundle savedInstanceState) {
+        // Inflate the layout for this fragment
+        View view = inflater.inflate(R.layout.fragment_account_list, container, false);
+        mAccountRecyclerView = view.findViewById(R.id.account_recycler_view);
+        mAccountRecyclerView.setLayoutManager(new LinearLayoutManager(getActivity()));
+
+        updateUI();
+
+        return view;
+    }
+
+    private void updateUI() {
+//        CurrencyList currencyList = CurrencyList.get(getActivity());
+        List<Account> accounts = new ArrayList<>();// currencyList.getItems();
+        mAdapter = new AccountListFragment.AccountAdapter(accounts);
+        mAccountRecyclerView.setAdapter(mAdapter);
+    }
+
+    private class AccountHolder extends RecyclerView.ViewHolder
+            implements View.OnClickListener {
+
+        private TextView mNameTextView;
+        private TextView mISOCodeTextView;
+        private TextView mIsMainCurrencyTextView;
+        private Account mAccount;
+
+        public AccountHolder(LayoutInflater inflater, ViewGroup parent) {
+            super(inflater.inflate(R.layout.list_item_account, parent, false));
+
+            itemView.setOnClickListener(this);
+            mNameTextView = (TextView)itemView.findViewById(R.id.currency_name);
+            mISOCodeTextView = (TextView)itemView.findViewById(R.id.currency_isocode);
+            mIsMainCurrencyTextView = (TextView)itemView.findViewById(R.id.currency_maincurrency);
+        }
+
+        public void bind(Account account) {
+            mAccount = account;
+//            mNameTextView.setText(mAccount.getName());
+//            mISOCodeTextView.setText(mAccount.getISOCode());
+//            mIsMainCurrencyTextView.setVisibility(mAccount.isMain() ? View.VISIBLE : View.GONE);
+        }
+
+        @Override
+        public void onClick(View view) {
+            Intent intent = CurrencyActivity.newIntent(getActivity(), mAccount.getId());
+            startActivity(intent);
+        }
+    }
+
+    private class AccountAdapter extends RecyclerView.Adapter<AccountListFragment.AccountHolder> {
+
+        private List<Account> mAccounts;
+
+        public AccountAdapter(List<Account> accounts) {
+            mAccounts = accounts;
+        }
+
+        @Override
+        public int getItemCount() {
+            return mAccounts.size();
+        }
+
+        @Override
+        public void onBindViewHolder(AccountListFragment.AccountHolder holder, int position) {
+            Account account = mAccounts.get(position);
+            holder.bind(account);
+        }
+
+        @Override
+        public AccountListFragment.AccountHolder onCreateViewHolder(ViewGroup parent, int viewType) {
+            LayoutInflater layoutInflater = LayoutInflater.from(getActivity());
+            return new AccountListFragment.AccountHolder(layoutInflater, parent);
+        }
+    }
+
+}

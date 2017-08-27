@@ -1,18 +1,22 @@
 package ru.alexeystarchikov.moneywallet;
 
+import android.content.Context;
+import android.content.Intent;
 import android.support.v4.app.Fragment;
-import android.support.v7.app.AppCompatActivity;
-import android.os.Bundle;
 
 public class TransactionListActivity extends SingleFragmentActivity {
 
-    @Override
-    protected void onCreate(Bundle savedInstanceState) {
-        super.onCreate(savedInstanceState);
+    private static final String EXTRA_REVIEW_TYPE = TransactionListActivity.class.getName() + "REVIEW_TYPE";
+
+    public static Intent newIntent(Context packageContext, int reviewType) {
+        Intent intent = new Intent(packageContext, TransactionListActivity.class);
+        intent.putExtra(EXTRA_REVIEW_TYPE, reviewType);
+        return  intent;
     }
 
     @Override
     protected Fragment createFragment() {
-        return null;
+        int currencyId = getIntent().getExtras().getInt(EXTRA_REVIEW_TYPE);
+        return TransactionListFragment.newInstance(currencyId);
     }
 }

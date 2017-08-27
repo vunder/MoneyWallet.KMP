@@ -21,8 +21,29 @@ import ru.alexeystarchikov.moneywallet.Models.Transaction;
 
 public class TransactionListFragment extends Fragment {
 
+    private static final String ARG_REVIEW_TYPE = TransactionListFragment.class.getName() + ".REVIEW_TYPE";
+
+    private int mReviewType;
     private RecyclerView mTransactionRecyclerView;
     private TransactionListFragment.TransactionAdapter mAdapter;
+
+    public static TransactionListFragment newInstance(int reviewType) {
+        TransactionListFragment fragment = new TransactionListFragment();
+        Bundle args = new Bundle();
+        args.putInt(ARG_REVIEW_TYPE, reviewType);
+        fragment.setArguments(args);
+        return fragment;
+    }
+
+    @Override
+    public void onCreate(@Nullable Bundle savedInstanceState) {
+        super.onCreate(savedInstanceState);
+        if (getArguments() != null) {
+            mReviewType = getArguments().getInt(ARG_REVIEW_TYPE);
+        } else {
+            mReviewType = 0;
+        }
+    }
 
     @Nullable
     @Override
