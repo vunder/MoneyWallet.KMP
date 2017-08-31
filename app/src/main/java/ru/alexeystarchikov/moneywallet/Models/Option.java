@@ -1,12 +1,21 @@
 package ru.alexeystarchikov.moneywallet.Models;
 
+import android.arch.persistence.room.ColumnInfo;
+import android.arch.persistence.room.Entity;
+import android.arch.persistence.room.PrimaryKey;
+
 /**
  * Created by alexe on 27.08.2017.
  */
 
+@Entity
 public class Option {
+    @PrimaryKey
+    @ColumnInfo(name = "OptionID")
     private int mId;
+    @ColumnInfo(name = "Name")
     private String mName;
+    @ColumnInfo(name = "Value")
     private String mValue;
 
     public int getId() {

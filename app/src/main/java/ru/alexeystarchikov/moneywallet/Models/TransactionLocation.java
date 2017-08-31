@@ -1,17 +1,38 @@
 package ru.alexeystarchikov.moneywallet.Models;
 
+import android.arch.persistence.room.ColumnInfo;
+import android.arch.persistence.room.Entity;
+import android.arch.persistence.room.ForeignKey;
+import android.arch.persistence.room.PrimaryKey;
+import android.support.annotation.Nullable;
+
 /**
  * Created by alexe on 27.08.2017.
  */
 
+@Entity(foreignKeys = @ForeignKey(
+        entity = Transaction.class,
+        parentColumns = "TransactionID",
+        childColumns = "ParentTransactionTransactionID"
+))
 public class TransactionLocation {
+    @PrimaryKey
+    @ColumnInfo(name = "TransactionLocationID")
     private int mId;
+    @ColumnInfo(name = "ParentTransactionTransactionID")
     private int mTransactionId;
+    @ColumnInfo(name = "Latitude")
     private double mLatitude;
+    @ColumnInfo(name = "Longitude")
     private double mLongitude;
+    @ColumnInfo(name = "Altitude")
+    @Nullable
     private Double mAltitude;
+    @ColumnInfo(name = "Accuracy")
     private double mAccuracy;
+    @ColumnInfo(name = "AltitudeAccuracy")
     private double mAltitudeAccuracy;
+    @ColumnInfo(name = "Source")
     private LocationSourceEnum mLocationSource;
 
     public int getId() {
@@ -50,7 +71,7 @@ public class TransactionLocation {
         return mAltitude;
     }
 
-    public void setAltitude(Double altitude) {
+    public void setAltitude(@Nullable Double altitude) {
         mAltitude = altitude;
     }
 

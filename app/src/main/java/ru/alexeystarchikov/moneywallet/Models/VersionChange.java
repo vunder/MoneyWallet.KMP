@@ -1,20 +1,37 @@
 package ru.alexeystarchikov.moneywallet.Models;
 
+import android.arch.persistence.room.ColumnInfo;
+import android.arch.persistence.room.Entity;
+import android.arch.persistence.room.PrimaryKey;
+import android.support.annotation.Nullable;
+
 import java.util.Date;
 
 /**
  * Created by alexe on 27.08.2017.
  */
 
+@Entity
 public class VersionChange {
+    @PrimaryKey
+    @ColumnInfo(name = "Id")
     private int mId;
+    @ColumnInfo(name = "Language")
+    @Nullable
     private String mLanguage;
+    @ColumnInfo(name = "VersionMajor")
     private int mVersionMajor;
+    @ColumnInfo(name = "VersionMinor")
     private int mVersionMinor;
+    @ColumnInfo(name = "VersionBuild")
     private int mVersionBuild;
+    @ColumnInfo(name = "VersionRelease")
     private int mVersionRelease;
+    @ColumnInfo(name = "Date")
     private Date mDate;
+    @ColumnInfo(name = "ChangeType")
     private VersionChangeTypeEnum mVersionChangeType;
+    @ColumnInfo(name = "Text")
     private String mText;
 
     public int getId() {
@@ -29,7 +46,7 @@ public class VersionChange {
         return mLanguage;
     }
 
-    public void setLanguage(String language) {
+    public void setLanguage(@Nullable String language) {
         mLanguage = language;
     }
 

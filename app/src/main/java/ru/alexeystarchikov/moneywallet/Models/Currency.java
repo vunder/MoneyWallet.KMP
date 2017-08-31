@@ -1,17 +1,36 @@
 package ru.alexeystarchikov.moneywallet.Models;
 
+import android.arch.persistence.room.ColumnInfo;
+import android.arch.persistence.room.Entity;
+import android.arch.persistence.room.Ignore;
+import android.arch.persistence.room.PrimaryKey;
+
+import java.util.ArrayList;
+import java.util.List;
+
 /**
  * Created by alexe on 23.08.2017.
  */
 
+@Entity
 public final class Currency {
+    @PrimaryKey
+    @ColumnInfo(name = "CurrencyID")
     private int mId;
+    @ColumnInfo(name = "Name")
     private String mName;
+    @ColumnInfo(name = "ISOCode")
     private String mISOCode;
+    @ColumnInfo(name = "Suffix")
     private String mSuffix;
+    @ColumnInfo(name = "IsPrefix")
     private boolean mPrefix;
+    @ColumnInfo(name = "Digits")
     private int mDigits;
+    @ColumnInfo(name = "IsName")
     private boolean mMain = false;
+    @Ignore
+    private List<CurrencyRate> mRates = new ArrayList<>();
 
     public int getId() {
         return mId;
@@ -68,4 +87,13 @@ public final class Currency {
     public void setMain(boolean main) {
         mMain = main;
     }
+
+    public void setExchangeRate(double rate) {
+        mRates.add(new CurrencyRate(rate, this));
+    }
+
+    public List<CurrencyRate> getRates() {
+        return mRates;
+    }
+
 }

@@ -1,22 +1,43 @@
 package ru.alexeystarchikov.moneywallet.Models;
 
+import android.arch.persistence.room.ColumnInfo;
+import android.arch.persistence.room.Entity;
+import android.arch.persistence.room.PrimaryKey;
+import android.support.annotation.Nullable;
+
 import java.math.BigDecimal;
 
 /**
  * Created by alexe on 26.08.2017.
  */
 
+@Entity
 public class Account {
 
+    @PrimaryKey
+    @ColumnInfo(name = "AccountID")
     private int mId;
+    @ColumnInfo(name = "Name")
     private String mName;
+    @ColumnInfo(name = "Type")
     private AccountType mType;
+    @ColumnInfo(name = "CurrencyCurrencyID")
     private int mCurrencyId;
+    @ColumnInfo(name = "Description")
+    @Nullable
     private String mDescription;
+    @ColumnInfo(name = "IsOpen")
     private boolean mOpen;
+    @ColumnInfo(name = "Image")
+    @Nullable
     private byte[] mImage;
+    @ColumnInfo(name = "AdditionalInfo")
+    @Nullable
     private String mAdditioanlInfo;
+    @ColumnInfo(name = "Balance")
     private BigDecimal mBalance;
+    @ColumnInfo(name = "ConsiderBalance")
+    private boolean mConsiderBalance;
 
     public int getId() {
         return mId;
@@ -54,7 +75,7 @@ public class Account {
         return mDescription;
     }
 
-    public void setDescription(String description) {
+    public void setDescription(@Nullable String description) {
         mDescription = description;
     }
 
@@ -70,7 +91,7 @@ public class Account {
         return mImage;
     }
 
-    public void setImage(byte[] image) {
+    public void setImage(@Nullable byte[] image) {
         mImage = image;
     }
 
@@ -78,7 +99,7 @@ public class Account {
         return mAdditioanlInfo;
     }
 
-    public void setAdditioanlInfo(String additioanlInfo) {
+    public void setAdditioanlInfo(@Nullable String additioanlInfo) {
         mAdditioanlInfo = additioanlInfo;
     }
 
@@ -89,4 +110,13 @@ public class Account {
     public void setBalance(BigDecimal balance) {
         mBalance = balance;
     }
+
+    public boolean isConsiderBalance() {
+        return mConsiderBalance;
+    }
+
+    public void setConsiderBalance(boolean considerBalance) {
+        mConsiderBalance = considerBalance;
+    }
+
 }

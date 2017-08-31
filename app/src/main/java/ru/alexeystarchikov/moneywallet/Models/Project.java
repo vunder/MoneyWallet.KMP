@@ -1,16 +1,36 @@
 package ru.alexeystarchikov.moneywallet.Models;
 
+import android.arch.persistence.room.ColumnInfo;
+import android.arch.persistence.room.Entity;
+import android.arch.persistence.room.ForeignKey;
+import android.arch.persistence.room.PrimaryKey;
+import android.support.annotation.Nullable;
+
 /**
  * Created by alexe on 27.08.2017.
  */
 
+@Entity
 public class Project {
 
+    @PrimaryKey
+    @ColumnInfo(name = "ProjectID")
     private int mId;
+    @ColumnInfo(name = "Name")
     private String mName;
+    @ColumnInfo(name = "FullName")
     private String mFullName;
+    @ColumnInfo(name = "Description")
+    @Nullable
     private String mDescription;
-    private int mParentId;
+    @ForeignKey(
+            entity = Project.class,
+            parentColumns = "ProjectID",
+            childColumns = "ParentProjectProjectID"
+    )
+    @ColumnInfo(name = "ParentProjectProjectID")
+    @Nullable
+    private Integer mParentId;
 
     public int getId() {
         return mId;
@@ -40,15 +60,22 @@ public class Project {
         return mDescription;
     }
 
-    public void setDescription(String description) {
+    public void setDescription(@Nullable String description) {
         mDescription = description;
     }
 
-    public int getParentId() {
+    public Integer getParentId() {
         return mParentId;
     }
 
-    public void setParentId(int parentId) {
+    public void setParentId(@Nullable Integer parentId) {
         mParentId = parentId;
+    }
+
+    public void setParent(@Nullable Project project) {
+        if (project != null)
+            mParentId = project.getId();
+        else
+            mParentId = null;
     }
 }

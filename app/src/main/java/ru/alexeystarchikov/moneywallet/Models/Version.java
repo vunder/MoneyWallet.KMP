@@ -1,15 +1,25 @@
 package ru.alexeystarchikov.moneywallet.Models;
 
+import android.arch.persistence.room.ColumnInfo;
+import android.arch.persistence.room.Entity;
+import android.arch.persistence.room.PrimaryKey;
+
 import java.util.Date;
 
 /**
  * Created by alexe on 27.08.2017.
  */
 
+@Entity
 public class Version {
+    @PrimaryKey
+    @ColumnInfo(name = "VersionID")
     private int mId;
+    @ColumnInfo(name = "Date")
     private Date mDate;
+    @ColumnInfo(name = "VersionMajor")
     private int mVersionMajor;
+    @ColumnInfo(name = "VersionMinor")
     private int mVersionMinor;
 
     public int getId() {
