@@ -4,6 +4,7 @@ import android.arch.persistence.room.ColumnInfo;
 import android.arch.persistence.room.Entity;
 import android.arch.persistence.room.ForeignKey;
 import android.arch.persistence.room.PrimaryKey;
+import android.support.annotation.Nullable;
 
 import java.math.BigDecimal;
 
@@ -20,10 +21,13 @@ public class Split {
     @ColumnInfo(name = "Amount")
     private BigDecimal mAmount;
     @ColumnInfo(name = "ProjectProjectID")
-    private int mProjectId;
+    @Nullable
+    private Integer mProjectId;
     @ColumnInfo(name = "CategoryCategoryID")
-    private int mCategoryId;
+    @Nullable
+    private Integer mCategoryId;
     @ColumnInfo(name = "Memo")
+    @Nullable
     private String mMemo;
     @ColumnInfo(name = "ParentTransactionTransactionID")
     private int mTransactionId;
@@ -48,7 +52,7 @@ public class Split {
         return mProjectId;
     }
 
-    public void setProjectId(int projectId) {
+    public void setProjectId(@Nullable Integer projectId) {
         mProjectId = projectId;
     }
 
@@ -56,7 +60,7 @@ public class Split {
         return mCategoryId;
     }
 
-    public void setCategoryId(int categoryId) {
+    public void setCategoryId(@Nullable Integer categoryId) {
         mCategoryId = categoryId;
     }
 
@@ -64,7 +68,7 @@ public class Split {
         return mMemo;
     }
 
-    public void setMemo(String memo) {
+    public void setMemo(@Nullable String memo) {
         mMemo = memo;
     }
 

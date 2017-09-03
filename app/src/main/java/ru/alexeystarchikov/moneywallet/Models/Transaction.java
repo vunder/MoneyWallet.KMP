@@ -4,6 +4,7 @@ import android.arch.persistence.room.ColumnInfo;
 import android.arch.persistence.room.Entity;
 import android.arch.persistence.room.ForeignKey;
 import android.arch.persistence.room.PrimaryKey;
+import android.support.annotation.Nullable;
 
 import java.math.BigDecimal;
 import java.util.Date;
@@ -24,19 +25,25 @@ public final class Transaction {
     @ColumnInfo(name = "Amount")
     private BigDecimal mAmount;
     @ColumnInfo(name = "CategoryCategoryID")
-    private int mCategoryId;
+    @Nullable
+    private Integer mCategoryId;
     @ColumnInfo(name = "ProjectProjectID")
-    private  int mProjectId;
+    @Nullable
+    private  Integer mProjectId;
     @ColumnInfo(name = "IsConfirmed")
     private boolean mConfirmed;
     @ColumnInfo(name = "Number")
+    @Nullable
     private String mNumber;
     @ColumnInfo(name = "Memo")
+    @Nullable
     private String mMemo;
     @ColumnInfo(name = "Contact")
+    @Nullable
     private String mContact;
     @ColumnInfo(name = "OtherTransactionTransactionID")
-    private int mOtherTransactionId;
+    @Nullable
+    private Integer mOtherTransactionId;
 
     public int getId() {
         return mId;
@@ -82,7 +89,7 @@ public final class Transaction {
         return mCategoryId;
     }
 
-    public void setCategoryId(int categoryId) {
+    public void setCategoryId(@Nullable Integer categoryId) {
         mCategoryId = categoryId;
     }
 
@@ -90,7 +97,7 @@ public final class Transaction {
         return mProjectId;
     }
 
-    public void setProjectId(int projectId) {
+    public void setProjectId(@Nullable Integer projectId) {
         mProjectId = projectId;
     }
 
@@ -106,7 +113,7 @@ public final class Transaction {
         return mNumber;
     }
 
-    public void setNumber(String number) {
+    public void setNumber(@Nullable String number) {
         mNumber = number;
     }
 
@@ -114,7 +121,7 @@ public final class Transaction {
         return mMemo;
     }
 
-    public void setMemo(String memo) {
+    public void setMemo(@Nullable String memo) {
         mMemo = memo;
     }
 
@@ -122,7 +129,7 @@ public final class Transaction {
         return mContact;
     }
 
-    public void setContact(String contact) {
+    public void setContact(@Nullable String contact) {
         mContact = contact;
     }
 
@@ -130,7 +137,7 @@ public final class Transaction {
         return mOtherTransactionId;
     }
 
-    public void setOtherTransactionId(int otherTransactionId) {
+    public void setOtherTransactionId(@Nullable Integer otherTransactionId) {
         mOtherTransactionId = otherTransactionId;
     }
 
