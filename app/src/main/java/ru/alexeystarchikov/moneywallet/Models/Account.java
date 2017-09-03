@@ -2,6 +2,7 @@ package ru.alexeystarchikov.moneywallet.Models;
 
 import android.arch.persistence.room.ColumnInfo;
 import android.arch.persistence.room.Entity;
+import android.arch.persistence.room.ForeignKey;
 import android.arch.persistence.room.PrimaryKey;
 import android.support.annotation.Nullable;
 
@@ -14,7 +15,7 @@ import java.math.BigDecimal;
 @Entity
 public class Account {
 
-    @PrimaryKey
+    @PrimaryKey(autoGenerate = true)
     @ColumnInfo(name = "AccountID")
     private int mId;
     @ColumnInfo(name = "Name")

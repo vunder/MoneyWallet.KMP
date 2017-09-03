@@ -1,17 +1,31 @@
 package ru.alexeystarchikov.moneywallet.Models;
 
+import android.arch.persistence.room.ColumnInfo;
+import android.arch.persistence.room.Entity;
+import android.arch.persistence.room.ForeignKey;
+import android.arch.persistence.room.PrimaryKey;
+
 import java.math.BigDecimal;
 
 /**
  * Created by alexe on 27.08.2017.
  */
 
+@Entity
 public class Split {
+
+    @PrimaryKey(autoGenerate = true)
+    @ColumnInfo(name = "SplitID")
     private int mId;
+    @ColumnInfo(name = "Amount")
     private BigDecimal mAmount;
+    @ColumnInfo(name = "ProjectProjectID")
     private int mProjectId;
+    @ColumnInfo(name = "CategoryCategoryID")
     private int mCategoryId;
+    @ColumnInfo(name = "Memo")
     private String mMemo;
+    @ColumnInfo(name = "ParentTransactionTransactionID")
     private int mTransactionId;
 
     public int getId() {
@@ -61,4 +75,5 @@ public class Split {
     public void setTransactionId(int transactionId) {
         mTransactionId = transactionId;
     }
+
 }

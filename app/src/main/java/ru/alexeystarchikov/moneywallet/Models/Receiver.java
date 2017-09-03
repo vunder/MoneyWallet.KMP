@@ -1,13 +1,23 @@
 package ru.alexeystarchikov.moneywallet.Models;
 
+import android.arch.persistence.room.ColumnInfo;
+import android.arch.persistence.room.Entity;
+import android.arch.persistence.room.ForeignKey;
+import android.arch.persistence.room.PrimaryKey;
+
 /**
  * Created by alexe on 27.08.2017.
  */
 
+@Entity
 public class Receiver {
 
+    @PrimaryKey(autoGenerate = true)
+    @ColumnInfo(name = "ReceiverID")
     private int mId;
+    @ColumnInfo(name = "Name")
     private String mName;
+    @ColumnInfo(name = "Description")
     private String mDescription;
 
     public int getId() {
@@ -33,4 +43,5 @@ public class Receiver {
     public void setDescription(String description) {
         mDescription = description;
     }
+
 }

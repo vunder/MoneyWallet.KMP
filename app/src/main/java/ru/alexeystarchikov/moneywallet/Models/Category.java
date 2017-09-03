@@ -13,7 +13,7 @@ import android.support.annotation.Nullable;
 @Entity
 public class Category {
 
-    @PrimaryKey
+    @PrimaryKey(autoGenerate = true)
     @ColumnInfo(name = "CategoryID")
     private int mId;
     @ColumnInfo(name = "Name")
@@ -25,11 +25,6 @@ public class Category {
     private String mDescription;
     @ColumnInfo(name = "IsIncome")
     private boolean mIncome;
-    @ForeignKey(
-            entity = Category.class,
-            parentColumns = "CategoryID",
-            childColumns = "ParentCategoryCategoryID"
-    )
     @ColumnInfo(name = "ParentCategoryCategoryID")
     @Nullable
     private Integer mParentId;

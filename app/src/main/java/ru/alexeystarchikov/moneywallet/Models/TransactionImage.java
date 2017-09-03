@@ -1,13 +1,25 @@
 package ru.alexeystarchikov.moneywallet.Models;
 
+import android.arch.persistence.room.ColumnInfo;
+import android.arch.persistence.room.Entity;
+import android.arch.persistence.room.ForeignKey;
+import android.arch.persistence.room.PrimaryKey;
+
 /**
  * Created by alexe on 27.08.2017.
  */
 
+@Entity
 public class TransactionImage {
+
+    @PrimaryKey(autoGenerate = true)
+    @ColumnInfo(name = "TransactionImageID")
     private int mId;
+    @ColumnInfo(name = "ParentTransactionTransactionID")
     private int mTransactionId;
+    @ColumnInfo(name = "Image")
     private byte[] mImage;
+    @ColumnInfo(name = "Note")
     private String mNote;
 
     public int getId() {
@@ -41,4 +53,5 @@ public class TransactionImage {
     public void setNote(String note) {
         mNote = note;
     }
+
 }

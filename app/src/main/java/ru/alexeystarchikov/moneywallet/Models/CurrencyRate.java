@@ -12,13 +12,10 @@ import java.util.Date;
  * Created by alexe on 23.08.2017.
  */
 
-@Entity(foreignKeys = @ForeignKey(
-        entity = Currency.class,
-        parentColumns = "CurrencyID",
-        childColumns = "ParentCurrencyCurrencyID"
-))
+@Entity
 public final class CurrencyRate {
-    @PrimaryKey
+
+    @PrimaryKey(autoGenerate = true)
     @ColumnInfo(name = "RateID")
     private int mId;
     @ColumnInfo(name = "ParentCurrencyCurrencyID")
@@ -78,4 +75,5 @@ public final class CurrencyRate {
     public void setRate(double rate) {
         mRate = rate;
     }
+
 }

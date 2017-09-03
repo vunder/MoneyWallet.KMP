@@ -10,13 +10,10 @@ import android.support.annotation.Nullable;
  * Created by alexe on 27.08.2017.
  */
 
-@Entity(foreignKeys = @ForeignKey(
-        entity = Transaction.class,
-        parentColumns = "TransactionID",
-        childColumns = "ParentTransactionTransactionID"
-))
+@Entity
 public class TransactionLocation {
-    @PrimaryKey
+
+    @PrimaryKey(autoGenerate = true)
     @ColumnInfo(name = "TransactionLocationID")
     private int mId;
     @ColumnInfo(name = "ParentTransactionTransactionID")
@@ -98,4 +95,5 @@ public class TransactionLocation {
     public void setLocationSource(LocationSourceEnum locationSource) {
         mLocationSource = locationSource;
     }
+
 }

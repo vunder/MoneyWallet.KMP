@@ -13,7 +13,8 @@ import java.util.Date;
 
 @Entity
 public class VersionChange {
-    @PrimaryKey
+
+    @PrimaryKey(autoGenerate = true)
     @ColumnInfo(name = "Id")
     private int mId;
     @ColumnInfo(name = "Language")
@@ -105,4 +106,5 @@ public class VersionChange {
     public void setText(String text) {
         mText = text;
     }
+
 }

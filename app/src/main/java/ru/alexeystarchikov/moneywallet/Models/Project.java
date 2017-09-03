@@ -13,7 +13,7 @@ import android.support.annotation.Nullable;
 @Entity
 public class Project {
 
-    @PrimaryKey
+    @PrimaryKey(autoGenerate = true)
     @ColumnInfo(name = "ProjectID")
     private int mId;
     @ColumnInfo(name = "Name")
@@ -23,11 +23,6 @@ public class Project {
     @ColumnInfo(name = "Description")
     @Nullable
     private String mDescription;
-    @ForeignKey(
-            entity = Project.class,
-            parentColumns = "ProjectID",
-            childColumns = "ParentProjectProjectID"
-    )
     @ColumnInfo(name = "ParentProjectProjectID")
     @Nullable
     private Integer mParentId;

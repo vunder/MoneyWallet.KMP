@@ -8,11 +8,22 @@ import android.content.Context;
 import junit.runner.Version;
 
 import ru.alexeystarchikov.moneywallet.Models.Account;
+import ru.alexeystarchikov.moneywallet.Models.AccountGroupPair;
+import ru.alexeystarchikov.moneywallet.Models.AccountsGroup;
+import ru.alexeystarchikov.moneywallet.Models.Budget;
+import ru.alexeystarchikov.moneywallet.Models.BudgetAccount;
+import ru.alexeystarchikov.moneywallet.Models.BudgetCategory;
+import ru.alexeystarchikov.moneywallet.Models.BudgetProject;
+import ru.alexeystarchikov.moneywallet.Models.BudgetReceiver;
 import ru.alexeystarchikov.moneywallet.Models.Currency;
 import ru.alexeystarchikov.moneywallet.Models.CurrencyRate;
+import ru.alexeystarchikov.moneywallet.Models.HistoryScheduledSplit;
+import ru.alexeystarchikov.moneywallet.Models.HistoryScheduledTransaction;
 import ru.alexeystarchikov.moneywallet.Models.Option;
 import ru.alexeystarchikov.moneywallet.Models.Project;
 import ru.alexeystarchikov.moneywallet.Models.Receiver;
+import ru.alexeystarchikov.moneywallet.Models.ScheduledSplit;
+import ru.alexeystarchikov.moneywallet.Models.ScheduledTransaction;
 import ru.alexeystarchikov.moneywallet.Models.Split;
 import ru.alexeystarchikov.moneywallet.Models.Transaction;
 import ru.alexeystarchikov.moneywallet.Models.TransactionImage;
@@ -23,9 +34,18 @@ import ru.alexeystarchikov.moneywallet.Models.VersionChange;
  * Created by alexe on 31.08.2017.
  */
 
-@Database(entities = {
-        Account.class, Currency.class, CurrencyRate.class, Option.class, Project.class, Receiver.class, Split.class,
-        Transaction.class, TransactionImage.class, TransactionLocation.class, Version.class }, version = 1)
+@Database(
+        entities = {
+                Account.class, AccountGroupPair.class, AccountsGroup.class, BudgetAccount.class,
+                BudgetCategory.class, BudgetProject.class, BudgetReceiver.class, Budget.class,
+                Currency.class, CurrencyRate.class, HistoryScheduledSplit.class,
+                HistoryScheduledTransaction.class, Option.class, Project.class, Receiver.class,
+                ScheduledSplit.class, ScheduledTransaction.class, Split.class, Transaction.class,
+                TransactionImage.class, TransactionLocation.class,
+                Version.class
+        },
+        version = 1
+)
 public abstract class MoneyWalletDatabase extends RoomDatabase {
 
     public abstract CurrencyRateDao getCurrencyRateDao();

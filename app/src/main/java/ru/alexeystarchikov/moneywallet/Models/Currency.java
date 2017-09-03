@@ -14,7 +14,7 @@ import java.util.List;
 
 @Entity
 public final class Currency {
-    @PrimaryKey
+    @PrimaryKey(autoGenerate = true)
     @ColumnInfo(name = "CurrencyID")
     private int mId;
     @ColumnInfo(name = "Name")

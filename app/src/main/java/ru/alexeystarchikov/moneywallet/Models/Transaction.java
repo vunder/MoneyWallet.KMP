@@ -1,21 +1,41 @@
 package ru.alexeystarchikov.moneywallet.Models;
 
+import android.arch.persistence.room.ColumnInfo;
+import android.arch.persistence.room.Entity;
+import android.arch.persistence.room.ForeignKey;
+import android.arch.persistence.room.PrimaryKey;
+
 import java.math.BigDecimal;
 import java.util.Date;
+import java.util.NavigableMap;
 
+@Entity
 public final class Transaction {
 
+    @PrimaryKey(autoGenerate = true)
+    @ColumnInfo(name = "TransactionID")
     private int mId;
+    @ColumnInfo(name = "ReceiverReceiverID")
     private int mReceiverId;
+    @ColumnInfo(name = "Date", index = true)
     private Date mDate;
+    @ColumnInfo(name = "AccountAccountID")
     private int mAccountId;
+    @ColumnInfo(name = "Amount")
     private BigDecimal mAmount;
+    @ColumnInfo(name = "CategoryCategoryID")
     private int mCategoryId;
+    @ColumnInfo(name = "ProjectProjectID")
     private  int mProjectId;
+    @ColumnInfo(name = "IsConfirmed")
     private boolean mConfirmed;
+    @ColumnInfo(name = "Number")
     private String mNumber;
+    @ColumnInfo(name = "Memo")
     private String mMemo;
+    @ColumnInfo(name = "Contact")
     private String mContact;
+    @ColumnInfo(name = "OtherTransactionTransactionID")
     private int mOtherTransactionId;
 
     public int getId() {
@@ -113,4 +133,5 @@ public final class Transaction {
     public void setOtherTransactionId(int otherTransactionId) {
         mOtherTransactionId = otherTransactionId;
     }
+
 }

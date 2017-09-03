@@ -12,7 +12,8 @@ import java.util.Date;
 
 @Entity
 public class Version {
-    @PrimaryKey
+
+    @PrimaryKey(autoGenerate = true)
     @ColumnInfo(name = "VersionID")
     private int mId;
     @ColumnInfo(name = "Date")
@@ -53,4 +54,5 @@ public class Version {
     public void setVersionMinor(int versionMinor) {
         mVersionMinor = versionMinor;
     }
+
 }
