@@ -12,7 +12,7 @@ import java.math.BigDecimal;
  * Created by alexe on 27.08.2017.
  */
 
-@Entity
+@Entity(tableName = "Split")
 public class Split {
 
     @PrimaryKey(autoGenerate = true)

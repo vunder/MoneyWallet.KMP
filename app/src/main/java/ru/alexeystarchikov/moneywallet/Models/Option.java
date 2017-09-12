@@ -8,7 +8,7 @@ import android.arch.persistence.room.PrimaryKey;
  * Created by alexe on 27.08.2017.
  */
 
-@Entity
+@Entity(tableName = "Option")
 public class Option {
     @PrimaryKey(autoGenerate = true)
     @ColumnInfo(name = "OptionID")

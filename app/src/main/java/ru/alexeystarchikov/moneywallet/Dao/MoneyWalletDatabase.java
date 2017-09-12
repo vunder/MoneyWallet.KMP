@@ -15,6 +15,7 @@ import ru.alexeystarchikov.moneywallet.Models.BudgetAccount;
 import ru.alexeystarchikov.moneywallet.Models.BudgetCategory;
 import ru.alexeystarchikov.moneywallet.Models.BudgetProject;
 import ru.alexeystarchikov.moneywallet.Models.BudgetReceiver;
+import ru.alexeystarchikov.moneywallet.Models.Category;
 import ru.alexeystarchikov.moneywallet.Models.Currency;
 import ru.alexeystarchikov.moneywallet.Models.CurrencyRate;
 import ru.alexeystarchikov.moneywallet.Models.HistoryScheduledSplit;
@@ -38,11 +39,10 @@ import ru.alexeystarchikov.moneywallet.Models.VersionChange;
         entities = {
                 Account.class, AccountGroupPair.class, AccountsGroup.class, BudgetAccount.class,
                 BudgetCategory.class, BudgetProject.class, BudgetReceiver.class, Budget.class,
-                Currency.class, CurrencyRate.class, HistoryScheduledSplit.class,
+                Category.class, Currency.class, CurrencyRate.class, HistoryScheduledSplit.class,
                 HistoryScheduledTransaction.class, Option.class, Project.class, Receiver.class,
                 ScheduledSplit.class, ScheduledTransaction.class, Split.class, Transaction.class,
-                TransactionImage.class, TransactionLocation.class,
-                Version.class
+                TransactionImage.class, TransactionLocation.class, Version.class
         },
         version = 1
 )

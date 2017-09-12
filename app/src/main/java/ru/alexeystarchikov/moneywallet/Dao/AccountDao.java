@@ -1,7 +1,11 @@
 package ru.alexeystarchikov.moneywallet.Dao;
 
 import android.arch.persistence.room.Dao;
+import android.arch.persistence.room.Delete;
 import android.arch.persistence.room.Insert;
+import android.arch.persistence.room.Query;
+
+import java.util.List;
 
 import ru.alexeystarchikov.moneywallet.Models.Account;
 
@@ -15,4 +19,9 @@ public interface AccountDao {
     @Insert
     void add(Account account);
 
+    @Delete
+    void remove(Account account);
+
+    @Query("SELECT * FROM Account ORDER BY Name")
+    List<Account> getAllAccounts();
 }

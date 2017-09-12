@@ -11,7 +11,7 @@ import java.math.BigDecimal;
  * Created by alexe on 03.09.2017.
  */
 
-@Entity
+@Entity(tableName = "HistoryScheduledSplit")
 public class HistoryScheduledSplit {
 
     @PrimaryKey(autoGenerate = true)

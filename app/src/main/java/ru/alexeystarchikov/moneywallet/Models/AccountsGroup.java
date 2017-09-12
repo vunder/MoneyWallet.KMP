@@ -8,7 +8,7 @@ import android.arch.persistence.room.PrimaryKey;
  * Created by alexe on 03.09.2017.
  */
 
-@Entity
+@Entity(tableName = "AccountsGroup")
 public class AccountsGroup {
 
     @PrimaryKey(autoGenerate = true)

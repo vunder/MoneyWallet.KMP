@@ -10,7 +10,7 @@ import java.math.BigDecimal;
 import java.util.Date;
 import java.util.NavigableMap;
 
-@Entity
+@Entity(tableName = "Transaction")
 public final class Transaction {
 
     @PrimaryKey(autoGenerate = true)

@@ -10,7 +10,7 @@ import android.support.annotation.Nullable;
  * Created by alexe on 27.08.2017.
  */
 
-@Entity
+@Entity(tableName = "Project")
 public class Project {
 
     @PrimaryKey(autoGenerate = true)
@@ -73,4 +73,5 @@ public class Project {
         else
             mParentId = null;
     }
+
 }

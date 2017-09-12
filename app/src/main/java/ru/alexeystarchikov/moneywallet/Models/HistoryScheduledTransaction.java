@@ -13,7 +13,7 @@ import java.util.Date;
  * Created by alexe on 03.09.2017.
  */
 
-@Entity
+@Entity(tableName = "HistoryScheduledTransaction")
 public class HistoryScheduledTransaction {
 
     @PrimaryKey(autoGenerate = true)
@@ -72,5 +72,198 @@ public class HistoryScheduledTransaction {
     private boolean mExecuteAutomatically;
     @ColumnInfo(name = "GenerateNumber")
     private boolean mGenerateNumber;
+
+    public int getId() {
+        return mId;
+    }
+
+    public void setId(int id) {
+        mId = id;
+    }
+
+    public ScheduleEditHistory getEditMode() {
+        return mEditMode;
+    }
+
+    public void setEditMode(ScheduleEditHistory editMode) {
+        mEditMode = editMode;
+    }
+
+    public Date getProcessingDate() {
+        return mProcessingDate;
+    }
+
+    public void setProcessingDate(Date processingDate) {
+        mProcessingDate = processingDate;
+    }
+
+    public int getParentId() {
+        return mParentId;
+    }
+
+    public void setParentId(int parentId) {
+        mParentId = parentId;
+    }
+
+    @Nullable
+    public Integer getReceiverId() {
+        return mReceiverId;
+    }
+
+    public void setReceiverId(@Nullable Integer receiverId) {
+        mReceiverId = receiverId;
+    }
+
+    public Date getDate() {
+        return mDate;
+    }
+
+    public void setDate(Date date) {
+        mDate = date;
+    }
+
+    public int getAccountId() {
+        return mAccountId;
+    }
+
+    public void setAccountId(int accountId) {
+        mAccountId = accountId;
+    }
+
+    public BigDecimal getAmount() {
+        return mAmount;
+    }
+
+    public void setAmount(BigDecimal amount) {
+        mAmount = amount;
+    }
+
+    @Nullable
+    public Integer getCategoryId() {
+        return mCategoryId;
+    }
+
+    public void setCategoryId(@Nullable Integer categoryId) {
+        mCategoryId = categoryId;
+    }
+
+    @Nullable
+    public Integer getProjectId() {
+        return mProjectId;
+    }
+
+    public void setProjectId(@Nullable Integer projectId) {
+        mProjectId = projectId;
+    }
+
+    public boolean isConfirmed() {
+        return mConfirmed;
+    }
+
+    public void setConfirmed(boolean confirmed) {
+        mConfirmed = confirmed;
+    }
+
+    @Nullable
+    public String getNumber() {
+        return mNumber;
+    }
+
+    public void setNumber(@Nullable String number) {
+        mNumber = number;
+    }
+
+    @Nullable
+    public String getMemo() {
+        return mMemo;
+    }
+
+    public void setMemo(@Nullable String memo) {
+        mMemo = memo;
+    }
+
+    @Nullable
+    public String getContact() {
+        return mContact;
+    }
+
+    public void setContact(@Nullable String contact) {
+        mContact = contact;
+    }
+
+    @Nullable
+    public Integer getOtherId() {
+        return mOtherId;
+    }
+
+    public void setOtherId(@Nullable Integer otherId) {
+        mOtherId = otherId;
+    }
+
+    public ScheduleType getType() {
+        return mType;
+    }
+
+    public void setType(ScheduleType type) {
+        mType = type;
+    }
+
+    @Nullable
+    public Integer getRepeatPeriod() {
+        return mRepeatPeriod;
+    }
+
+    public void setRepeatPeriod(@Nullable Integer repeatPeriod) {
+        mRepeatPeriod = repeatPeriod;
+    }
+
+    @Nullable
+    public Integer getRepeatCount() {
+        return mRepeatCount;
+    }
+
+    public void setRepeatCount(@Nullable Integer repeatCount) {
+        mRepeatCount = repeatCount;
+    }
+
+    public Date getNextPayDate() {
+        return mNextPayDate;
+    }
+
+    public void setNextPayDate(Date nextPayDate) {
+        mNextPayDate = nextPayDate;
+    }
+
+    public int getPayedCount() {
+        return mPayedCount;
+    }
+
+    public void setPayedCount(int payedCount) {
+        mPayedCount = payedCount;
+    }
+
+    public boolean isWorkingDaysOnly() {
+        return mWorkingDaysOnly;
+    }
+
+    public void setWorkingDaysOnly(boolean workingDaysOnly) {
+        mWorkingDaysOnly = workingDaysOnly;
+    }
+
+    public boolean isExecuteAutomatically() {
+        return mExecuteAutomatically;
+    }
+
+    public void setExecuteAutomatically(boolean executeAutomatically) {
+        mExecuteAutomatically = executeAutomatically;
+    }
+
+    public boolean isGenerateNumber() {
+        return mGenerateNumber;
+    }
+
+    public void setGenerateNumber(boolean generateNumber) {
+        mGenerateNumber = generateNumber;
+    }
 
 }

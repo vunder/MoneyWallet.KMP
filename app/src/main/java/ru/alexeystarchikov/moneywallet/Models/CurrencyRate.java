@@ -12,7 +12,7 @@ import java.util.Date;
  * Created by alexe on 23.08.2017.
  */
 
-@Entity
+@Entity(tableName = "CurrencyRate")
 public final class CurrencyRate {
 
     @PrimaryKey(autoGenerate = true)
