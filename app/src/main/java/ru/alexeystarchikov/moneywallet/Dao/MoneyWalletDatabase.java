@@ -55,7 +55,9 @@ public abstract class MoneyWalletDatabase extends RoomDatabase {
 
     public static MoneyWalletDatabase getInstance(Context context) {
         if (mInstance == null) {
-            mInstance = Room.databaseBuilder(context, MoneyWalletDatabase.class, "moneywallet.sqlite").build();
+            mInstance = Room.databaseBuilder(context, MoneyWalletDatabase.class, "moneywallet.sqlite")
+                    .allowMainThreadQueries()
+                    .build();
         }
         return mInstance;
     }

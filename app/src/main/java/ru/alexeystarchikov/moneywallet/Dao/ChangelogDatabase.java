@@ -21,7 +21,9 @@ public abstract class ChangelogDatabase extends RoomDatabase {
 
     public static ChangelogDatabase getInstance(Context context) {
         if (mInstance == null) {
-            mInstance = Room.databaseBuilder(context, ChangelogDatabase.class, "res/raw/whatsnew.sqlite").build();
+            mInstance = Room.databaseBuilder(context, ChangelogDatabase.class, "res/raw/whatsnew.sqlite")
+                    .allowMainThreadQueries()
+                    .build();
         }
         return mInstance;
     }
