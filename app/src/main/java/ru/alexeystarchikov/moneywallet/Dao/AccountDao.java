@@ -24,4 +24,5 @@ public interface AccountDao {
 
     @Query("SELECT * FROM Account ORDER BY Name")
     List<Account> getAllAccounts();
+
 }

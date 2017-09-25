@@ -3,6 +3,7 @@ package ru.alexeystarchikov.moneywallet.Models;
 import android.arch.persistence.room.ColumnInfo;
 import android.arch.persistence.room.Entity;
 import android.arch.persistence.room.PrimaryKey;
+import android.arch.persistence.room.TypeConverters;
 import android.support.annotation.Nullable;
 
 import java.math.BigDecimal;
@@ -11,7 +12,8 @@ import java.math.BigDecimal;
  * Created by alexe on 03.09.2017.
  */
 
-@Entity(tableName = "ScheduledSplit")
+//@Entity(tableName = "ScheduledSplit")
+@TypeConverters({ BigDecimalTypeConverter.class })
 public class ScheduledSplit {
 
     @PrimaryKey(autoGenerate = true)

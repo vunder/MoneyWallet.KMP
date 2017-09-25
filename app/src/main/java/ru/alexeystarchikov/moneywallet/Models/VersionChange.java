@@ -3,6 +3,7 @@ package ru.alexeystarchikov.moneywallet.Models;
 import android.arch.persistence.room.ColumnInfo;
 import android.arch.persistence.room.Entity;
 import android.arch.persistence.room.PrimaryKey;
+import android.arch.persistence.room.TypeConverters;
 import android.support.annotation.Nullable;
 
 import java.util.Date;
@@ -11,7 +12,8 @@ import java.util.Date;
  * Created by alexe on 27.08.2017.
  */
 
-@Entity
+@Entity(tableName = "VersionChange")
+@TypeConverters({ DateTypeConverter.class, VersionChangeTypeEnumTypeConverter.class })
 public class VersionChange {
 
     @PrimaryKey(autoGenerate = true)

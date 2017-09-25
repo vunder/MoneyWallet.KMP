@@ -3,10 +3,10 @@ package ru.alexeystarchikov.moneywallet.Models;
 import android.arch.persistence.room.ColumnInfo;
 import android.arch.persistence.room.Entity;
 import android.arch.persistence.room.PrimaryKey;
-import android.icu.math.BigDecimal;
-import android.support.annotation.IntegerRes;
+import android.arch.persistence.room.TypeConverters;
 import android.support.annotation.Nullable;
 
+import java.math.BigDecimal;
 import java.util.Date;
 
 /**
@@ -14,6 +14,7 @@ import java.util.Date;
  */
 
 @Entity(tableName = "Budget")
+@TypeConverters({ DateTypeConverter.class, BudgetTypeTypeConverter.class, BigDecimalTypeConverter.class })
 public class Budget {
 
     @PrimaryKey(autoGenerate = true)

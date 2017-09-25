@@ -4,6 +4,7 @@ import android.arch.persistence.room.ColumnInfo;
 import android.arch.persistence.room.Entity;
 import android.arch.persistence.room.Insert;
 import android.arch.persistence.room.PrimaryKey;
+import android.arch.persistence.room.TypeConverters;
 import android.support.annotation.Nullable;
 
 import java.math.BigDecimal;
@@ -13,7 +14,9 @@ import java.util.Date;
  * Created by alexe on 03.09.2017.
  */
 
-@Entity(tableName = "HistoryScheduledTransaction")
+//@Entity(tableName = "HistoryScheduledTransaction")
+@TypeConverters({ DateTypeConverter.class, ScheduleEditHistoryTypeConverter.class, ScheduleTypeTypeConverter.class,
+        BigDecimalTypeConverter.class})
 public class HistoryScheduledTransaction {
 
     @PrimaryKey(autoGenerate = true)

@@ -5,8 +5,6 @@ import android.arch.persistence.room.Room;
 import android.arch.persistence.room.RoomDatabase;
 import android.content.Context;
 
-import junit.runner.Version;
-
 import ru.alexeystarchikov.moneywallet.Models.Account;
 import ru.alexeystarchikov.moneywallet.Models.AccountGroupPair;
 import ru.alexeystarchikov.moneywallet.Models.AccountsGroup;
@@ -29,7 +27,7 @@ import ru.alexeystarchikov.moneywallet.Models.Split;
 import ru.alexeystarchikov.moneywallet.Models.Transaction;
 import ru.alexeystarchikov.moneywallet.Models.TransactionImage;
 import ru.alexeystarchikov.moneywallet.Models.TransactionLocation;
-import ru.alexeystarchikov.moneywallet.Models.VersionChange;
+import ru.alexeystarchikov.moneywallet.Models.Version;
 
 /**
  * Created by alexe on 31.08.2017.
@@ -38,17 +36,20 @@ import ru.alexeystarchikov.moneywallet.Models.VersionChange;
 @Database(
         entities = {
                 Account.class, AccountGroupPair.class, AccountsGroup.class, BudgetAccount.class,
-                BudgetCategory.class, BudgetProject.class, BudgetReceiver.class, Budget.class,
-                Category.class, Currency.class, CurrencyRate.class, HistoryScheduledSplit.class,
-                HistoryScheduledTransaction.class, Option.class, Project.class, Receiver.class,
-                ScheduledSplit.class, ScheduledTransaction.class, Split.class, Transaction.class,
-                TransactionImage.class, TransactionLocation.class, Version.class
+//                BudgetCategory.class, BudgetProject.class, BudgetReceiver.class, Budget.class,
+//                Category.class, Currency.class, CurrencyRate.class, HistoryScheduledSplit.class,
+//                HistoryScheduledTransaction.class, Option.class, Project.class, Receiver.class,
+//                ScheduledSplit.class, ScheduledTransaction.class, Split.class, Transaction.class,
+//                TransactionImage.class, TransactionLocation.class, Version.class
         },
         version = 1
 )
 public abstract class MoneyWalletDatabase extends RoomDatabase {
 
-    public abstract CurrencyRateDao getCurrencyRateDao();
+    //public abstract CurrencyRateDao getCurrencyRateDao();
+    public abstract AccountDao getAccountsDao();
+    //public abstract CategoryDao getCategoriesDao();
+    //public abstract ProjectDao getProjectsDao();
 
     private static MoneyWalletDatabase mInstance;
 

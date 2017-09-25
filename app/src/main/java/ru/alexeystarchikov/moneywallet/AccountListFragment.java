@@ -10,6 +10,7 @@ import android.view.LayoutInflater;
 import android.view.View;
 import android.view.ViewGroup;
 import android.widget.TextView;
+import android.widget.Toast;
 
 import java.util.ArrayList;
 import java.util.List;
@@ -73,30 +74,28 @@ public class AccountListFragment extends Fragment {
             implements View.OnClickListener {
 
         private TextView mNameTextView;
-        private TextView mISOCodeTextView;
-        private TextView mIsMainCurrencyTextView;
+        private TextView mBalanceTextView;
         private Account mAccount;
 
         public AccountHolder(LayoutInflater inflater, ViewGroup parent) {
             super(inflater.inflate(R.layout.list_item_account, parent, false));
 
             itemView.setOnClickListener(this);
-            mNameTextView = (TextView)itemView.findViewById(R.id.currency_name);
-            mISOCodeTextView = (TextView)itemView.findViewById(R.id.currency_isocode);
-            mIsMainCurrencyTextView = (TextView)itemView.findViewById(R.id.currency_maincurrency);
+            mNameTextView = (TextView)itemView.findViewById(R.id.account_name);
+            mBalanceTextView = (TextView)itemView.findViewById(R.id.account_balance);
         }
 
         public void bind(Account account) {
             mAccount = account;
-//            mNameTextView.setText(mAccount.getName());
-//            mISOCodeTextView.setText(mAccount.getISOCode());
-//            mIsMainCurrencyTextView.setVisibility(mAccount.isMain() ? View.VISIBLE : View.GONE);
+            mNameTextView.setText(mAccount.getName());
+            mBalanceTextView.setText(mAccount.getBalance().toString());
         }
 
         @Override
         public void onClick(View view) {
-            Intent intent = CurrencyActivity.newIntent(getActivity(), mAccount.getId());
-            startActivity(intent);
+            Toast.makeText(getActivity(), "account " + mAccount.getId(), Toast.LENGTH_LONG).show();
+//            Intent intent = CurrencyActivity.newIntent(getActivity(), mAccount.getId());
+//            startActivity(intent);
         }
     }
 

@@ -4,13 +4,15 @@ import android.arch.persistence.room.ColumnInfo;
 import android.arch.persistence.room.Entity;
 import android.arch.persistence.room.ForeignKey;
 import android.arch.persistence.room.PrimaryKey;
+import android.arch.persistence.room.TypeConverters;
 import android.support.annotation.Nullable;
 
 /**
  * Created by alexe on 27.08.2017.
  */
 
-@Entity(tableName = "TransactionLocation")
+//@Entity(tableName = "TransactionLocation")
+@TypeConverters({ LocationSourceEnumTypeConverter.class })
 public class TransactionLocation {
 
     @PrimaryKey(autoGenerate = true)
