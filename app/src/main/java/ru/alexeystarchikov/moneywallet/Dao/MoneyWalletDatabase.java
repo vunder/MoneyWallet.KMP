@@ -36,20 +36,20 @@ import ru.alexeystarchikov.moneywallet.Models.Version;
 @Database(
         entities = {
                 Account.class, AccountGroupPair.class, AccountsGroup.class, BudgetAccount.class,
-//                BudgetCategory.class, BudgetProject.class, BudgetReceiver.class, Budget.class,
-//                Category.class, Currency.class, CurrencyRate.class, HistoryScheduledSplit.class,
-//                HistoryScheduledTransaction.class, Option.class, Project.class, Receiver.class,
-//                ScheduledSplit.class, ScheduledTransaction.class, Split.class, Transaction.class,
-//                TransactionImage.class, TransactionLocation.class, Version.class
+                BudgetCategory.class, BudgetProject.class, BudgetReceiver.class, Budget.class,
+                Category.class, Currency.class, CurrencyRate.class, HistoryScheduledSplit.class,
+                HistoryScheduledTransaction.class, Option.class, Project.class, Receiver.class,
+                ScheduledSplit.class, ScheduledTransaction.class, Split.class, Transaction.class,
+                TransactionImage.class, TransactionLocation.class, Version.class
         },
         version = 1
 )
 public abstract class MoneyWalletDatabase extends RoomDatabase {
 
-    //public abstract CurrencyRateDao getCurrencyRateDao();
+    public abstract CurrencyRateDao getCurrencyRateDao();
     public abstract AccountDao getAccountsDao();
-    //public abstract CategoryDao getCategoriesDao();
-    //public abstract ProjectDao getProjectsDao();
+    public abstract CategoryDao getCategoriesDao();
+    public abstract ProjectDao getProjectsDao();
 
     private static MoneyWalletDatabase mInstance;
 

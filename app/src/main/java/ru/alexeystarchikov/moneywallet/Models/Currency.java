@@ -12,7 +12,7 @@ import java.util.List;
  * Created by alexe on 23.08.2017.
  */
 
-//@Entity(tableName = "Currency")
+@Entity(tableName = "Currency")
 public final class Currency {
     @PrimaryKey(autoGenerate = true)
     @ColumnInfo(name = "CurrencyID")

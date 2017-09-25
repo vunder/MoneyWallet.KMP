@@ -13,7 +13,7 @@ import java.util.Date;
  * Created by alexe on 03.09.2017.
  */
 
-//@Entity(tableName = "ScheduledTransaction")
+@Entity(tableName = "ScheduledTransaction")
 @TypeConverters({ DateTypeConverter.class, ScheduleTypeTypeConverter.class, BigDecimalTypeConverter.class })
 public class ScheduledTransaction {
 

@@ -14,7 +14,7 @@ import java.util.Date;
  * Created by alexe on 03.09.2017.
  */
 
-//@Entity(tableName = "HistoryScheduledTransaction")
+@Entity(tableName = "HistoryScheduledTransaction")
 @TypeConverters({ DateTypeConverter.class, ScheduleEditHistoryTypeConverter.class, ScheduleTypeTypeConverter.class,
         BigDecimalTypeConverter.class})
 public class HistoryScheduledTransaction {

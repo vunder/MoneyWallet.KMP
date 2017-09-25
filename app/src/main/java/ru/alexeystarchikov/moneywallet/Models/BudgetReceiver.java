@@ -8,7 +8,7 @@ import android.arch.persistence.room.PrimaryKey;
  * Created by alexe on 03.09.2017.
  */
 
-//@Entity(tableName = "BudgetReceiver")
+@Entity(tableName = "BudgetReceiver")
 public class BudgetReceiver {
 
     @PrimaryKey(autoGenerate = true)

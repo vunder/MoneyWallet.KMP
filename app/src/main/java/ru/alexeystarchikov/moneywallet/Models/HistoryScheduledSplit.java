@@ -12,7 +12,7 @@ import java.math.BigDecimal;
  * Created by alexe on 03.09.2017.
  */
 
-//@Entity(tableName = "HistoryScheduledSplit")
+@Entity(tableName = "HistoryScheduledSplit")
 @TypeConverters({ BigDecimalTypeConverter.class })
 public class HistoryScheduledSplit {
 

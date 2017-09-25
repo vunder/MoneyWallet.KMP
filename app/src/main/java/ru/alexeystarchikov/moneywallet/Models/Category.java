@@ -10,7 +10,7 @@ import android.support.annotation.Nullable;
  * Created by alexe on 27.08.2017.
  */
 
-//@Entity(tableName = "Category")
+@Entity(tableName = "Category")
 public class Category {
 
     @PrimaryKey(autoGenerate = true)

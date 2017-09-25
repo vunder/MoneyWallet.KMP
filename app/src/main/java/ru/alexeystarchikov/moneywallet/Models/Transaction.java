@@ -11,7 +11,7 @@ import java.math.BigDecimal;
 import java.util.Date;
 import java.util.NavigableMap;
 
-//@Entity(tableName = "Transaction")
+@Entity(tableName = "Transaction")
 @TypeConverters({ DateTypeConverter.class, BigDecimalTypeConverter.class })
 public final class Transaction {
 

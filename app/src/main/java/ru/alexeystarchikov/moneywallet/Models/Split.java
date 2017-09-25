@@ -13,7 +13,7 @@ import java.math.BigDecimal;
  * Created by alexe on 27.08.2017.
  */
 
-//@Entity(tableName = "Split")
+@Entity(tableName = "Split")
 @TypeConverters({ BigDecimalTypeConverter.class })
 public class Split {
 

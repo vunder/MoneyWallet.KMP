@@ -13,7 +13,7 @@ import java.util.Date;
  * Created by alexe on 23.08.2017.
  */
 
-//@Entity(tableName = "CurrencyRate")
+@Entity(tableName = "CurrencyRate")
 @TypeConverters({ DateTypeConverter.class })
 public final class CurrencyRate {
 

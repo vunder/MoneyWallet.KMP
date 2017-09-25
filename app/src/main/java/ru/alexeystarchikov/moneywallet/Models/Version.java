@@ -11,7 +11,7 @@ import java.util.Date;
  * Created by alexe on 27.08.2017.
  */
 
-//@Entity(tableName = "Version")
+@Entity(tableName = "Version")
 @TypeConverters({ DateTypeConverter.class })
 public class Version {
 
