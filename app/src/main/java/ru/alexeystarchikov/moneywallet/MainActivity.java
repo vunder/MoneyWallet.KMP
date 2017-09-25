@@ -6,10 +6,12 @@ import android.support.annotation.NonNull;
 import android.support.design.widget.BottomNavigationView;
 import android.support.v4.app.FragmentTransaction;
 import android.support.v7.app.AppCompatActivity;
+import android.util.Log;
 import android.view.MenuItem;
 
 import ru.alexeystarchikov.moneywallet.Dao.ChangelogDatabase;
 import ru.alexeystarchikov.moneywallet.Dao.MoneyWalletDatabase;
+import ru.alexeystarchikov.moneywallet.Models.VersionChange;
 
 public class MainActivity extends AppCompatActivity {
 
@@ -39,14 +41,10 @@ public class MainActivity extends AppCompatActivity {
 
     };
 
-    private ChangelogDatabase db;
-
     @Override
     protected void onCreate(Bundle savedInstanceState) {
         super.onCreate(savedInstanceState);
         setContentView(R.layout.activity_main);
-
-        db = ChangelogDatabase.getInstance(getApplicationContext());
 
         BottomNavigationView navigation = (BottomNavigationView) findViewById(R.id.main_navigation);
         navigation.setOnNavigationItemSelectedListener(mOnNavigationItemSelectedListener);
