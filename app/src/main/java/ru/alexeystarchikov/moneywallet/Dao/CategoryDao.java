@@ -31,4 +31,7 @@ public interface CategoryDao {
     @Query("SELECT * FROM Category")
     List<Category> getAll();
 
+    @Query("SELECT count() > 0 FROM Category")
+    boolean hasItems();
+
 }

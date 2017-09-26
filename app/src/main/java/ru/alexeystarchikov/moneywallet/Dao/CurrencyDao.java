@@ -25,4 +25,7 @@ public interface CurrencyDao {
     @Query("SELECT * FROM Currency")
     List<Currency> getAll();
 
+    @Query("SELECT count() > 0 FROM Currency")
+    boolean hasItems();
+
 }

@@ -11,15 +11,15 @@ import java.math.BigDecimal;
 
 public class BigDecimalTypeConverter {
 
-    @TypeConverter
-    public static double toReal(BigDecimal value) {
-        return value.doubleValue();
-    }
+//    @TypeConverter
+//    public static double toReal(BigDecimal value) {
+//        return value.doubleValue();
+//    }
 
-    @TypeConverter
-    public static BigDecimal toBigDecimal(double value) {
-        return BigDecimal.valueOf(value);
-    }
+//    @TypeConverter
+//    public static BigDecimal toBigDecimal(double value) {
+//        return BigDecimal.valueOf(value);
+//    }
 
     @TypeConverter
     public static Double toNullableReal(@Nullable BigDecimal value) {

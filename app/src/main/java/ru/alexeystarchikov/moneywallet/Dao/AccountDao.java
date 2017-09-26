@@ -25,4 +25,7 @@ public interface AccountDao {
     @Query("SELECT * FROM Account ORDER BY Name")
     List<Account> getAll();
 
+    @Query("SELECT count() > 0 FROM Account")
+    boolean hasItems();
+
 }

@@ -77,7 +77,7 @@ public abstract class MoneyWalletDatabase extends RoomDatabase {
         CurrencyRateDao rates = mInstance.getCurrencyRateDao();
         List<Currency> currencyList = new ArrayList<>();
         Date date = Calendar.getInstance().getTime();
-        if (currencies.getAll().size() == 0) {
+        if (!currencies.hasItems()) {
             switch (Locale.getDefault().getCountry().toLowerCase()) {
                 case "us":
                     currencyList.add(new Currency("US Dollar", "$", 2, "USD", true, true));
@@ -310,7 +310,7 @@ public abstract class MoneyWalletDatabase extends RoomDatabase {
             }
         }
         CategoryDao categories = mInstance.getCategoriesDao();
-        if (categories.getAll().size() == 0) {
+        if (!categories.hasItems()) {
             List<Category> categoryList = new ArrayList<>();
             categoryList.add(new Category(context.getString(R.string.db_category1_salary), true));
             categoryList.add(new Category(context.getString(R.string.db_category2_automobile), false));
@@ -347,7 +347,7 @@ public abstract class MoneyWalletDatabase extends RoomDatabase {
             categories.add(subCategoryList);
         }
         AccountDao accounts = mInstance.getAccountsDao();
-        if (accounts.getAll().size() == 0) {
+        if (!accounts.hasItems()) {
             Currency mainCurrency = currencyList.get(0);
             accounts.add(new Account(context.getString(R.string.db_account_cash), AccountType.Cash,
                     mainCurrency));

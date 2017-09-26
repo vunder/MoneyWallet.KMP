@@ -23,14 +23,14 @@ public class Account {
     @ColumnInfo(name = "Name")
     private String mName;
     @ColumnInfo(name = "Type")
-    private AccountType mType;
+    private AccountType mType = AccountType.Cash;
     @ColumnInfo(name = "CurrencyCurrencyID")
     private int mCurrencyId;
     @ColumnInfo(name = "Description")
     @Nullable
     private String mDescription;
     @ColumnInfo(name = "IsOpen")
-    private boolean mOpen;
+    private boolean mOpen = true;
     @ColumnInfo(name = "Image")
     @Nullable
     private byte[] mImage;
@@ -38,9 +38,9 @@ public class Account {
     @Nullable
     private String mAdditioanlInfo;
     @ColumnInfo(name = "Balance")
-    private BigDecimal mBalance;
+    private BigDecimal mBalance = null;
     @ColumnInfo(name = "ConsiderBalance")
-    private boolean mConsiderBalance;
+    private boolean mConsiderBalance = true;
 
     public Account(){}
 
