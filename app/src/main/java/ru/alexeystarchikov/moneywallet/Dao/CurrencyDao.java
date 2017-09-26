@@ -1,0 +1,25 @@
+package ru.alexeystarchikov.moneywallet.Dao;
+
+import android.arch.persistence.room.Dao;
+import android.arch.persistence.room.Insert;
+import android.arch.persistence.room.Query;
+
+import java.util.List;
+
+import ru.alexeystarchikov.moneywallet.Models.Category;
+import ru.alexeystarchikov.moneywallet.Models.Currency;
+
+/**
+ * Created by alexe on 25.09.2017.
+ */
+
+@Dao
+public interface CurrencyDao {
+
+    @Insert
+    void add(Currency currency);
+
+    @Query("SELECT * FROM Currency")
+    List<Currency> getAllCurrencies();
+
+}

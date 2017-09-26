@@ -96,4 +96,46 @@ public final class Currency {
         return mRates;
     }
 
+    public static final class CurrencyBuilder {
+        private final Currency mCurrency;
+
+        public CurrencyBuilder() {
+            mCurrency = new Currency();
+        }
+
+        public CurrencyBuilder setName(String value) {
+            mCurrency.setName(value);
+            return this;
+        }
+
+        public CurrencyBuilder setISOCode(String value) {
+            mCurrency.setISOCode(value);
+            return this;
+        }
+
+        public CurrencyBuilder setSuffix(String value) {
+            mCurrency.setSuffix(value);
+            return this;
+        }
+
+        public CurrencyBuilder setPrefix(boolean value) {
+            mCurrency.setPrefix(value);
+            return this;
+        }
+
+        public CurrencyBuilder setDigits(int value) {
+            mCurrency.setDigits(value);
+            return this;
+        }
+
+        public CurrencyBuilder setMain(boolean value) {
+            mCurrency.setMain(value);
+            return this;
+        }
+
+        public Currency build() {
+            return mCurrency;
+        }
+    }
+
 }

@@ -15,6 +15,7 @@ import android.widget.Toast;
 import java.util.ArrayList;
 import java.util.List;
 
+import ru.alexeystarchikov.moneywallet.Dao.MoneyWalletDatabase;
 import ru.alexeystarchikov.moneywallet.Models.Account;
 
 
@@ -64,8 +65,9 @@ public class AccountListFragment extends Fragment {
     }
 
     private void updateUI() {
-//        CurrencyList currencyList = CurrencyList.get(getActivity());
-        List<Account> accounts = new ArrayList<>();// currencyList.getItems();
+        List<Account> accounts = MoneyWalletDatabase.getInstance(getContext().getApplicationContext())
+                .getAccountsDao()
+                .getAllAccounts();
         mAdapter = new AccountListFragment.AccountAdapter(accounts);
         mAccountRecyclerView.setAdapter(mAdapter);
     }
@@ -94,7 +96,7 @@ public class AccountListFragment extends Fragment {
         @Override
         public void onClick(View view) {
             Toast.makeText(getActivity(), "account " + mAccount.getId(), Toast.LENGTH_LONG).show();
-//            Intent intent = CurrencyActivity.newIntent(getActivity(), mAccount.getId());
+//            Intent intent = AccountActivity.newIntent(getActivity(), mAccount.getId());
 //            startActivity(intent);
         }
     }

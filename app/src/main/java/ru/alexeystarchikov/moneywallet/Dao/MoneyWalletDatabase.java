@@ -1,10 +1,18 @@
 package ru.alexeystarchikov.moneywallet.Dao;
 
+import android.arch.persistence.db.SupportSQLiteDatabase;
 import android.arch.persistence.room.Database;
 import android.arch.persistence.room.Room;
 import android.arch.persistence.room.RoomDatabase;
+import android.arch.persistence.room.migration.Migration;
 import android.content.Context;
+import android.support.annotation.NonNull;
 
+import java.util.Locale;
+
+import io.reactivex.Single;
+import io.reactivex.android.schedulers.AndroidSchedulers;
+import io.reactivex.schedulers.Schedulers;
 import ru.alexeystarchikov.moneywallet.Models.Account;
 import ru.alexeystarchikov.moneywallet.Models.AccountGroupPair;
 import ru.alexeystarchikov.moneywallet.Models.AccountsGroup;
@@ -46,6 +54,7 @@ import ru.alexeystarchikov.moneywallet.Models.Version;
 )
 public abstract class MoneyWalletDatabase extends RoomDatabase {
 
+    public abstract CurrencyDao getCurrencyDao();
     public abstract CurrencyRateDao getCurrencyRateDao();
     public abstract AccountDao getAccountsDao();
     public abstract CategoryDao getCategoriesDao();
@@ -57,7 +66,44 @@ public abstract class MoneyWalletDatabase extends RoomDatabase {
         if (mInstance == null) {
             mInstance = Room.databaseBuilder(context, MoneyWalletDatabase.class, "moneywallet.sqlite")
                     .allowMainThreadQueries()
+                    .addCallback(new Callback() {
+                        @Override
+                        public void onCreate(@NonNull SupportSQLiteDatabase db) {
+                            super.onCreate(db);
+
+                            //Currencies
+                            switch (Locale.getDefault().getCountry().toLowerCase()) {
+                                case "ru":
+                                    db.execSQL("INSERT INTO Currency (Name, Suffix, Digits, ISOCode, IsPrefix, IsMain) VALUES" +
+                                            "('Российский рубль', '\u20BD', 2, 'RUB', 0, 1)," +
+                                            "('US Dollar', '$', 2, 'USD', 1, 0)," +
+                                            "('Euro', '€', 2, 'EUR', 1, 0)," +
+                                            "('Pound sterling', '£', 2, 'GBP', 1, 0);");
+                                    break;
+                                default:
+                                    db.execSQL("INSERT INTO Currency (Name, Suffix, Digits, ISOCode, IsPrefix, IsMain) VALUES" +
+                                            "('US Dollar', '$', 2, 'USD', 1, 1)," +
+                                            "('Euro', '€', 2, 'EUR', 1, 0)," +
+                                            "('Pound sterling', '£', 2, 'GBP', 1, 0);");
+                                    break;
+                            }
+
+                            //Exchange rates
+
+                            //Accounts
+                        }
+                    })
                     .build();
+        }
+
+//            Currency mainCurrency = new Currency();
+//            mainCurrency.setName("Рубль");
+//            mainCurrency.setSuffix("р.");
+//            mainCurrency.setDigits(2);
+//            mainCurrency.setISOCode("RUR");
+//            mainCurrency.setPrefix(false);
+//            mainCurrency.setMain(true);
+//            mInstance.getCurrencyDao().add(mainCurrency);
         }
         return mInstance;
     }

@@ -14,6 +14,7 @@ import android.widget.Toast;
 
 import java.util.List;
 
+import ru.alexeystarchikov.moneywallet.Dao.MoneyWalletDatabase;
 import ru.alexeystarchikov.moneywallet.Models.Currency;
 import ru.alexeystarchikov.moneywallet.Models.CurrencyList;
 
@@ -39,8 +40,9 @@ public class CurrencyListFragment extends Fragment {
     }
 
     private void updateUI() {
-        CurrencyList currencyList = CurrencyList.get(getActivity());
-        List<Currency> currencies = currencyList.getItems();
+        List<Currency> currencies = MoneyWalletDatabase.getInstance(getContext().getApplicationContext())
+                .getCurrencyDao()
+                .getAllCurrencies();
         mAdapter = new CurrencyAdapter(currencies);
         mCurrencyRecyclerView.setAdapter(mAdapter);
     }
