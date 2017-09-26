@@ -32,6 +32,17 @@ public final class Currency {
     @Ignore
     private List<CurrencyRate> mRates = new ArrayList<>();
 
+    public Currency() {}
+
+    public Currency(String name, String suffix, int digits, String isoCode, boolean prefix, boolean main) {
+        this.mName = name;
+        this.mSuffix = suffix;
+        this.mDigits = digits;
+        this.mISOCode = isoCode;
+        this.mPrefix = prefix;
+        this.mMain = main;
+    }
+
     public int getId() {
         return mId;
     }

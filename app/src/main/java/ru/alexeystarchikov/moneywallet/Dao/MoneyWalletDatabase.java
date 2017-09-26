@@ -5,9 +5,15 @@ import android.arch.persistence.room.Database;
 import android.arch.persistence.room.Room;
 import android.arch.persistence.room.RoomDatabase;
 import android.arch.persistence.room.migration.Migration;
+import android.content.ContentValues;
 import android.content.Context;
 import android.support.annotation.NonNull;
 
+import java.util.ArrayList;
+import java.util.Calendar;
+import java.util.Date;
+import java.util.GregorianCalendar;
+import java.util.List;
 import java.util.Locale;
 
 import io.reactivex.Single;
@@ -66,44 +72,48 @@ public abstract class MoneyWalletDatabase extends RoomDatabase {
         if (mInstance == null) {
             mInstance = Room.databaseBuilder(context, MoneyWalletDatabase.class, "moneywallet.sqlite")
                     .allowMainThreadQueries()
-                    .addCallback(new Callback() {
-                        @Override
-                        public void onCreate(@NonNull SupportSQLiteDatabase db) {
-                            super.onCreate(db);
-
-                            //Currencies
-                            switch (Locale.getDefault().getCountry().toLowerCase()) {
-                                case "ru":
-                                    db.execSQL("INSERT INTO Currency (Name, Suffix, Digits, ISOCode, IsPrefix, IsMain) VALUES" +
-                                            "('Российский рубль', '\u20BD', 2, 'RUB', 0, 1)," +
-                                            "('US Dollar', '$', 2, 'USD', 1, 0)," +
-                                            "('Euro', '€', 2, 'EUR', 1, 0)," +
-                                            "('Pound sterling', '£', 2, 'GBP', 1, 0);");
-                                    break;
-                                default:
-                                    db.execSQL("INSERT INTO Currency (Name, Suffix, Digits, ISOCode, IsPrefix, IsMain) VALUES" +
-                                            "('US Dollar', '$', 2, 'USD', 1, 1)," +
-                                            "('Euro', '€', 2, 'EUR', 1, 0)," +
-                                            "('Pound sterling', '£', 2, 'GBP', 1, 0);");
-                                    break;
-                            }
-
-                            //Exchange rates
-
-                            //Accounts
-                        }
-                    })
                     .build();
         }
 
-//            Currency mainCurrency = new Currency();
-//            mainCurrency.setName("Рубль");
-//            mainCurrency.setSuffix("р.");
-//            mainCurrency.setDigits(2);
-//            mainCurrency.setISOCode("RUR");
-//            mainCurrency.setPrefix(false);
-//            mainCurrency.setMain(true);
-//            mInstance.getCurrencyDao().add(mainCurrency);
+        CurrencyDao currencies = mInstance.getCurrencyDao();
+        CurrencyRateDao rates = mInstance.getCurrencyRateDao();
+        List<Currency> currencyList = new ArrayList<>();
+        Date date = Calendar.getInstance().getTime();
+        if (currencies.getAllCurrencies().size() == 0) {
+            switch (Locale.getDefault().getCountry().toLowerCase()) {
+                case "ru":
+                    currencyList.add(new Currency("Российский рубль", "₽", 2, "RUB", false, true));
+                    currencyList.add(new Currency("US Dollar", "$", 2, "USD", true, false));
+                    currencyList.add(new Currency("Euro", "€", 2, "EUR", true, false));
+                    currencyList.add(new Currency("Pound sterling", "£", 2, "GBP", true, false));
+                    currencies.add(currencyList);
+                    date = new GregorianCalendar(2017, Calendar.SEPTEMBER, 22).getTime();
+                    rates.add(new CurrencyRate(date, 1, currencyList.get(0)));
+                    rates.add(new CurrencyRate(date, 57.65, currencyList.get(1)));
+                    rates.add(new CurrencyRate(date, 68.96, currencyList.get(2)));
+                    rates.add(new CurrencyRate(date, 78.16, currencyList.get(3)));
+                    break;
+                case "us":
+                    currencyList.add(new Currency("US Dollar", "$", 2, "USD", true, true));
+                    currencyList.add(new Currency("Euro", "€", 2, "EUR", true, false));
+                    currencyList.add(new Currency("Pound sterling", "£", 2, "GBP", true, false));
+                    currencies.add(currencyList);
+                    date = new GregorianCalendar(2017, Calendar.SEPTEMBER, 15).getTime();
+                    rates.add(new CurrencyRate(date, 1, currencyList.get(0)));
+                    rates.add(new CurrencyRate(date, 1.196, currencyList.get(1)));
+                    rates.add(new CurrencyRate(date, 1.358, currencyList.get(2)));
+                    break;
+                default:
+                    currencyList.add(new Currency("Euro", "€", 2, "EUR", true, true));
+                    currencyList.add(new Currency("US Dollar", "$", 2, "USD", true, false));
+                    currencyList.add(new Currency("Pound sterling", "£", 2, "GBP", true, false));
+                    currencies.add(currencyList);
+                    date = new GregorianCalendar(2017, Calendar.SEPTEMBER, 22).getTime();
+                    rates.add(new CurrencyRate(date, 1, currencyList.get(0)));
+                    rates.add(new CurrencyRate(date, 0.8361, currencyList.get(1)));
+                    rates.add(new CurrencyRate(date, 1.133, currencyList.get(2)));
+                    break;
+            }
         }
         return mInstance;
     }

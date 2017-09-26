@@ -19,6 +19,9 @@ public interface CurrencyDao {
     @Insert
     void add(Currency currency);
 
+    @Insert
+    void add(List<Currency> currencies);
+
     @Query("SELECT * FROM Currency")
     List<Currency> getAllCurrencies();
 
