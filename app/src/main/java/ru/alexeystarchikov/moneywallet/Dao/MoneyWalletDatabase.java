@@ -1,13 +1,9 @@
 package ru.alexeystarchikov.moneywallet.Dao;
 
-import android.arch.persistence.db.SupportSQLiteDatabase;
 import android.arch.persistence.room.Database;
 import android.arch.persistence.room.Room;
 import android.arch.persistence.room.RoomDatabase;
-import android.arch.persistence.room.migration.Migration;
-import android.content.ContentValues;
 import android.content.Context;
-import android.support.annotation.NonNull;
 
 import java.util.ArrayList;
 import java.util.Calendar;
@@ -21,6 +17,7 @@ import io.reactivex.android.schedulers.AndroidSchedulers;
 import io.reactivex.schedulers.Schedulers;
 import ru.alexeystarchikov.moneywallet.Models.Account;
 import ru.alexeystarchikov.moneywallet.Models.AccountGroupPair;
+import ru.alexeystarchikov.moneywallet.Models.AccountType;
 import ru.alexeystarchikov.moneywallet.Models.AccountsGroup;
 import ru.alexeystarchikov.moneywallet.Models.Budget;
 import ru.alexeystarchikov.moneywallet.Models.BudgetAccount;
@@ -42,6 +39,7 @@ import ru.alexeystarchikov.moneywallet.Models.Transaction;
 import ru.alexeystarchikov.moneywallet.Models.TransactionImage;
 import ru.alexeystarchikov.moneywallet.Models.TransactionLocation;
 import ru.alexeystarchikov.moneywallet.Models.Version;
+import ru.alexeystarchikov.moneywallet.R;
 
 /**
  * Created by alexe on 31.08.2017.
@@ -79,7 +77,7 @@ public abstract class MoneyWalletDatabase extends RoomDatabase {
         CurrencyRateDao rates = mInstance.getCurrencyRateDao();
         List<Currency> currencyList = new ArrayList<>();
         Date date = Calendar.getInstance().getTime();
-        if (currencies.getAllCurrencies().size() == 0) {
+        if (currencies.getAll().size() == 0) {
             switch (Locale.getDefault().getCountry().toLowerCase()) {
                 case "us":
                     currencyList.add(new Currency("US Dollar", "$", 2, "USD", true, true));
@@ -310,6 +308,53 @@ public abstract class MoneyWalletDatabase extends RoomDatabase {
                     rates.add(new CurrencyRate(date, 1.133, currencyList.get(2)));
                     break;
             }
+        }
+        CategoryDao categories = mInstance.getCategoriesDao();
+        if (categories.getAll().size() == 0) {
+            List<Category> categoryList = new ArrayList<>();
+            categoryList.add(new Category(context.getString(R.string.db_category1_salary), true));
+            categoryList.add(new Category(context.getString(R.string.db_category2_automobile), false));
+            categoryList.add(new Category(context.getString(R.string.db_category3_food), false));
+            categoryList.add(new Category(context.getString(R.string.db_category4_bills), false));
+            categories.add(categoryList);
+            List<Category> subCategoryList = new ArrayList<>();
+            subCategoryList.add(new Category(context.getString(R.string.db_category1_sub1_basic), true,
+                    categoryList.get(0)));
+            subCategoryList.add(new Category(context.getString(R.string.db_category1_sub2_bonus), true,
+                    categoryList.get(0)));
+            subCategoryList.add(new Category(context.getString(R.string.db_category1_sub3_overtime), true,
+                    categoryList.get(0)));
+            subCategoryList.add(new Category(context.getString(R.string.db_category2_sub1_gasoline), false,
+                    categoryList.get(1)));
+            subCategoryList.add(new Category(context.getString(R.string.db_category2_sub2_repair), false,
+                    categoryList.get(1)));
+            subCategoryList.add(new Category(context.getString(R.string.db_category2_sub1_gasoline), false,
+                    categoryList.get(1)));
+            subCategoryList.add(new Category(context.getString(R.string.db_category3_sub1_products), false,
+                    categoryList.get(2)));
+            subCategoryList.add(new Category(context.getString(R.string.db_category3_sub2_lunch), false,
+                    categoryList.get(2)));
+            subCategoryList.add(new Category(context.getString(R.string.db_category3_sub3_restaurant), false,
+                    categoryList.get(2)));
+            subCategoryList.add(new Category(context.getString(R.string.db_category4_sub1_internet), false,
+                    categoryList.get(3)));
+            subCategoryList.add(new Category(context.getString(R.string.db_category4_sub2_phone), false,
+                    categoryList.get(3)));
+            subCategoryList.add(new Category(context.getString(R.string.db_category4_sub3_electricity), false,
+                    categoryList.get(3)));
+            subCategoryList.add(new Category(context.getString(R.string.db_category4_sub4_rent), false,
+                    categoryList.get(3)));
+            categories.add(subCategoryList);
+        }
+        AccountDao accounts = mInstance.getAccountsDao();
+        if (accounts.getAll().size() == 0) {
+            Currency mainCurrency = currencyList.get(0);
+            accounts.add(new Account(context.getString(R.string.db_account_cash), AccountType.Cash,
+                    mainCurrency));
+            accounts.add(new Account(context.getString(R.string.db_account_creditcard), AccountType.CreditCard,
+                    mainCurrency));
+            accounts.add(new Account(context.getString(R.string.db_account_bankaccount), AccountType.BankAccount,
+                    mainCurrency));
         }
         return mInstance;
     }

@@ -16,5 +16,5 @@ import ru.alexeystarchikov.moneywallet.Models.VersionChange;
 public interface VersionChangeDao {
 
     @Query("SELECT * FROM VersionChange ORDER BY VersionMajor, VersionMinor, ChangeType")
-    List<VersionChange> getAllChanges();
+    List<VersionChange> getAll();
 }

@@ -2,7 +2,7 @@ package ru.alexeystarchikov.moneywallet.Models;
 
 import android.arch.persistence.room.ColumnInfo;
 import android.arch.persistence.room.Entity;
-import android.arch.persistence.room.ForeignKey;
+import android.arch.persistence.room.Ignore;
 import android.arch.persistence.room.PrimaryKey;
 import android.support.annotation.Nullable;
 
@@ -28,6 +28,28 @@ public class Category {
     @ColumnInfo(name = "ParentCategoryCategoryID")
     @Nullable
     private Integer mParentId;
+
+    public Category() {}
+
+    public Category(String name, boolean income, @Nullable Category parent) {
+        this.mName = name;
+        this.mIncome = income;
+        this.mParentId = parent != null ? parent.getId() : null;
+    }
+
+    @Ignore
+    public Category(String name, boolean income) {
+        this(name, income, null);
+    }
+
+    @Ignore
+    public Category(String name) {
+        this(name, false, null);
+    }
+
+    public Category(String name, @Nullable Category parent) {
+        this(name, false, parent);
+    }
 
     public int getId() {
         return mId;

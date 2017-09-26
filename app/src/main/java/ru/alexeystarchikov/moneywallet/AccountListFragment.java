@@ -67,7 +67,7 @@ public class AccountListFragment extends Fragment {
     private void updateUI() {
         List<Account> accounts = MoneyWalletDatabase.getInstance(getContext().getApplicationContext())
                 .getAccountsDao()
-                .getAllAccounts();
+                .getAll();
         mAdapter = new AccountListFragment.AccountAdapter(accounts);
         mAccountRecyclerView.setAdapter(mAdapter);
     }

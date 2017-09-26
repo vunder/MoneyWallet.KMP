@@ -1,0 +1,26 @@
+<?xml version="1.0" encoding="utf-8"?>
+<resources>
+    <string name="app_name">Money Wallet</string>
+    <string name="db_account_bankaccount">Банковский счет</string>
+    <string name="db_account_cash">Наличные</string>
+    <string name="db_account_creditcard">Кредитная карта</string>
+    <string name="db_category1_salary">Зарплата</string>
+    <string name="db_category1_sub1_basic">Основная</string>
+    <string name="db_category1_sub2_bonus">Премия</string>
+    <string name="db_category1_sub3_overtime">Сверхурочные</string>
+    <string name="db_category2_automobile">Автомобиль</string>
+    <string name="db_category2_sub1_gasoline">Бензин</string>
+    <string name="db_category2_sub2_repair">Ремонт</string>
+    <string name="db_category2_sub3_service">Обслуживание</string>
+    <string name="db_category3_food">Питание</string>
+    <string name="db_category3_sub1_products">Продукты</string>
+    <string name="db_category3_sub2_lunch">Обед</string>
+    <string name="db_category3_sub3_restaurant">Ресторан</string>
+    <string name="db_category4_bills">Счета</string>
+    <string name="db_category4_sub1_internet">Интернет</string>
+    <string name="db_category4_sub2_phone">Телефон</string>
+    <string name="db_category4_sub3_electricity">Электричество</string>
+    <string name="db_category4_sub4_rent">Квартплата</string>
+    <string name="title_accounts">Счета</string>
+    <string name="title_review">Обзор</string>
+</resources>

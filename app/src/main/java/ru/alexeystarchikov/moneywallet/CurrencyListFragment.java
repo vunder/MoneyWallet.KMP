@@ -42,7 +42,7 @@ public class CurrencyListFragment extends Fragment {
     private void updateUI() {
         List<Currency> currencies = MoneyWalletDatabase.getInstance(getContext().getApplicationContext())
                 .getCurrencyDao()
-                .getAllCurrencies();
+                .getAll();
         mAdapter = new CurrencyAdapter(currencies);
         mCurrencyRecyclerView.setAdapter(mAdapter);
     }

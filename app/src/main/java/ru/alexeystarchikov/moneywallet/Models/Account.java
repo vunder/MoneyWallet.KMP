@@ -42,6 +42,14 @@ public class Account {
     @ColumnInfo(name = "ConsiderBalance")
     private boolean mConsiderBalance;
 
+    public Account(){}
+
+    public Account(String name, AccountType type, Currency currency) {
+        this.mName = name;
+        this.mType = type;
+        this.mCurrencyId = currency.getId();
+    }
+
     public int getId() {
         return mId;
     }

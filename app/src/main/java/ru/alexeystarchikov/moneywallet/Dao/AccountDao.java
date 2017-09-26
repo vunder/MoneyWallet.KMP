@@ -23,6 +23,6 @@ public interface AccountDao {
     void remove(Account account);
 
     @Query("SELECT * FROM Account ORDER BY Name")
-    List<Account> getAllAccounts();
+    List<Account> getAll();
 
 }

@@ -19,6 +19,28 @@
     </string-array>
     <string name="currency_exchange_rate">Exchange rate</string>
 
+    <!-- Default accounts -->
+    <string name="db_account_cash">Cash</string>
+    <string name="db_account_creditcard">Credit card</string>
+    <string name="db_account_bankaccount">Bank account</string>
+    <string name="db_category1_salary">Salary</string>
+    <string name="db_category1_sub1_basic">Basic</string>
+    <string name="db_category1_sub2_bonus">Bonus</string>
+    <string name="db_category1_sub3_overtime">Overtime</string>
+    <string name="db_category2_automobile">Automobile</string>
+    <string name="db_category2_sub1_gasoline">Gasoline</string>
+    <string name="db_category2_sub2_repair">Repair</string>
+    <string name="db_category2_sub3_service">Service</string>
+    <string name="db_category3_food">Food</string>
+    <string name="db_category3_sub1_products">Products</string>
+    <string name="db_category3_sub2_lunch">Lunch</string>
+    <string name="db_category3_sub3_restaurant">Restaurant</string>
+    <string name="db_category4_bills">Bills</string>
+    <string name="db_category4_sub1_internet">Internet</string>
+    <string name="db_category4_sub2_phone">Phone</string>
+    <string name="db_category4_sub3_electricity">Electricity</string>
+    <string name="db_category4_sub4_rent">Rent</string>
+
     <!-- TODO: Remove or change this placeholder text -->
     <string name="hello_blank_fragment">Hello blank fragment</string>
 </resources>

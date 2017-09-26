@@ -3,6 +3,7 @@ package ru.alexeystarchikov.moneywallet.Dao;
 import android.arch.persistence.room.Dao;
 import android.arch.persistence.room.Insert;
 import android.arch.persistence.room.Query;
+import android.arch.persistence.room.Update;
 
 import java.util.List;
 
@@ -17,6 +18,15 @@ public interface CategoryDao {
 
     @Insert
     void add(Category category);
+
+    @Insert
+    void add(List<Category> categories);
+
+    @Update
+    void update(Category category);
+
+    @Update
+    void update(List<Category> categories);
 
     @Query("SELECT * FROM Category")
     List<Category> getAll();

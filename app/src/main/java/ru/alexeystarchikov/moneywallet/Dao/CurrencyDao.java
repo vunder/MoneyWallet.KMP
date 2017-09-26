@@ -23,6 +23,6 @@ public interface CurrencyDao {
     void add(List<Currency> currencies);
 
     @Query("SELECT * FROM Currency")
-    List<Currency> getAllCurrencies();
+    List<Currency> getAll();
 
 }

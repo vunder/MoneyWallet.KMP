@@ -2,6 +2,9 @@ package ru.alexeystarchikov.moneywallet.Dao;
 
 import android.arch.persistence.room.Dao;
 import android.arch.persistence.room.Insert;
+import android.arch.persistence.room.Query;
+
+import java.util.List;
 
 import ru.alexeystarchikov.moneywallet.Models.Project;
 
@@ -15,4 +18,6 @@ public interface ProjectDao {
     @Insert
     void add(Project project);
 
+    @Query("SELECT * FROM Project")
+    List<Project> getAll();
 }
