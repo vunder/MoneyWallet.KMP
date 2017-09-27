@@ -90,12 +90,12 @@ public class AccountListFragment extends Fragment {
         public void bind(Account account) {
             mAccount = account;
             mNameTextView.setText(mAccount.getName());
-            mBalanceTextView.setText(mAccount.getBalance().toString());
+            mBalanceTextView.setText(mAccount.getBalance() != null ? mAccount.getBalance().toString() : "");
         }
 
         @Override
         public void onClick(View view) {
-            Toast.makeText(getActivity(), "account " + mAccount.getId(), Toast.LENGTH_LONG).show();
+            Toast.makeText(getActivity(), "account " + mAccount.getId(), Toast.LENGTH_SHORT).show();
 //            Intent intent = AccountActivity.newIntent(getActivity(), mAccount.getId());
 //            startActivity(intent);
         }
