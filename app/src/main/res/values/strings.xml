@@ -18,6 +18,7 @@
         <item>Three digits</item>
     </string-array>
     <string name="currency_exchange_rate">Exchange rate</string>
+    <string name="currencies_title">Currencies</string>
 
     <!-- Default accounts -->
     <string name="db_account_cash">Cash</string>
