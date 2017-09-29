@@ -51,13 +51,7 @@ public class ReviewFragment extends Fragment {
                              Bundle savedInstanceState) {
         // Inflate the layout for this fragment
         View view = inflater.inflate(R.layout.fragment_review, container, false);
-        ((Button)view.findViewById(R.id.currencies_button)).setOnClickListener(new View.OnClickListener() {
-            @Override
-            public void onClick(View v) {
-                Intent currenciesIntent = new Intent(getContext(), CurrencyListActivity.class);
-                startActivity(currenciesIntent);
-            }
-        });
+
         return  view;
     }
 }
