@@ -5,5 +5,8 @@
              tools:context="ru.alexeystarchikov.moneywallet.ReviewFragment">
 
     <!-- TODO: Update blank fragment layout -->
-
+    <Button
+        android:layout_width="wrap_content"
+        android:layout_height="wrap_content"
+        android:text="sdfsdf"/>
 </FrameLayout>
