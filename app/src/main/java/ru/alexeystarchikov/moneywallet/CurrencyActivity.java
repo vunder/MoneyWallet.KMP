@@ -23,4 +23,5 @@ public class CurrencyActivity extends SingleFragmentActivity {
         int currencyId = getIntent().getExtras().getInt(EXTRA_CURRENCY_ID);
         return CurrencyFragment.newInstance(currencyId);
     }
+
 }

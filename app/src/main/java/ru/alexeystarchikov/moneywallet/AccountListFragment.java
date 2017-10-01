@@ -95,9 +95,8 @@ public class AccountListFragment extends Fragment {
 
         @Override
         public void onClick(View view) {
-            Toast.makeText(getActivity(), "account " + mAccount.getId(), Toast.LENGTH_SHORT).show();
-//            Intent intent = AccountActivity.newIntent(getActivity(), mAccount.getId());
-//            startActivity(intent);
+            Intent intent = AccountDetailsActivity.newIntent(getActivity(), mAccount.getId());
+            startActivity(intent);
         }
     }
 
