@@ -13,8 +13,9 @@ import android.widget.EditText;
 import android.widget.Spinner;
 import android.widget.Switch;
 
+import ru.alexeystarchikov.moneywallet.Dao.CurrencyDao;
+import ru.alexeystarchikov.moneywallet.Dao.MoneyWalletDatabase;
 import ru.alexeystarchikov.moneywallet.Models.Currency;
-import ru.alexeystarchikov.moneywallet.Models.CurrencyList;
 
 
 /**
@@ -61,7 +62,10 @@ public class CurrencyFragment extends Fragment {
         super.onCreate(savedInstanceState);
         if (getArguments() != null) {
             int currencyId = getArguments().getInt(ARG_CURRENCY_ID);
-            mCurrency = CurrencyList.get(getActivity()).get(currencyId);
+            mCurrency = MoneyWalletDatabase
+                    .getInstance(getContext().getApplicationContext())
+                    .getCurrencyDao()
+                    .get(currencyId);
         } else {
             mCurrency = new Currency();
         }

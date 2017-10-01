@@ -23,4 +23,14 @@
     <string name="db_category4_sub4_rent">Квартплата</string>
     <string name="title_accounts">Счета</string>
     <string name="title_review">Обзор</string>
+    <string name="currency_maincurrency">Основная валюта</string>
+    <string name="currency_use_prefix">Префикс</string>
+    <string name="currency_use_suffix">Суффикс</string>
+    <string name="currency_suffix_or_prefix">Суффикс или префикс</string>
+    <string name="currency_suffix">Суффикс</string>
+    <string name="currency_name">Наименование</string>
+    <string name="currencies_title">Валюты</string>
+    <string name="currency_digits">Знаков после запятой</string>
+    <string name="currency_exchange_rate">Курс обмена</string>
+    <string name="currency_iso_code">ISO-код</string>
 </resources>

@@ -41,7 +41,4 @@
     <string name="db_category4_sub2_phone">Phone</string>
     <string name="db_category4_sub3_electricity">Electricity</string>
     <string name="db_category4_sub4_rent">Rent</string>
-
-    <!-- TODO: Remove or change this placeholder text -->
-    <string name="hello_blank_fragment">Hello blank fragment</string>
 </resources>
