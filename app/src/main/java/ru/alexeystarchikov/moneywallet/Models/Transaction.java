@@ -19,7 +19,8 @@ public final class Transaction {
     @ColumnInfo(name = "TransactionID")
     private int mId;
     @ColumnInfo(name = "ReceiverReceiverID")
-    private int mReceiverId;
+    @Nullable
+    private Integer mReceiverId;
     @ColumnInfo(name = "Date", index = true)
     private Date mDate;
     @ColumnInfo(name = "AccountAccountID")
@@ -28,10 +29,10 @@ public final class Transaction {
     private BigDecimal mAmount;
     @ColumnInfo(name = "CategoryCategoryID")
     @Nullable
-    private Integer mCategoryId;
+    private Integer mCategoryId = null;
     @ColumnInfo(name = "ProjectProjectID")
     @Nullable
-    private  Integer mProjectId;
+    private Integer mProjectId = null;
     @ColumnInfo(name = "IsConfirmed")
     private boolean mConfirmed;
     @ColumnInfo(name = "Number")
@@ -45,7 +46,7 @@ public final class Transaction {
     private String mContact;
     @ColumnInfo(name = "OtherTransactionTransactionID")
     @Nullable
-    private Integer mOtherTransactionId;
+    private Integer mOtherTransactionId = null;
 
     public int getId() {
         return mId;
@@ -55,11 +56,11 @@ public final class Transaction {
         mId = id;
     }
 
-    public int getReceiverId() {
+    public Integer getReceiverId() {
         return mReceiverId;
     }
 
-    public void setReceiverId(int receiverId) {
+    public void setReceiverId(@Nullable Integer receiverId) {
         mReceiverId = receiverId;
     }
 
@@ -87,7 +88,7 @@ public final class Transaction {
         mAmount = amount;
     }
 
-    public int getCategoryId() {
+    public Integer getCategoryId() {
         return mCategoryId;
     }
 
@@ -95,7 +96,7 @@ public final class Transaction {
         mCategoryId = categoryId;
     }
 
-    public int getProjectId() {
+    public Integer getProjectId() {
         return mProjectId;
     }
 
@@ -135,7 +136,7 @@ public final class Transaction {
         mContact = contact;
     }
 
-    public int getOtherTransactionId() {
+    public Integer getOtherTransactionId() {
         return mOtherTransactionId;
     }
 

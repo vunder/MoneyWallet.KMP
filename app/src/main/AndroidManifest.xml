@@ -24,7 +24,7 @@
         </activity>
         <activity android:name=".CurrencyActivity">
         </activity>
-        <activity android:name=".AccountDetailsActivity">
+        <activity android:name=".AccountDetailsActivity" android:theme="@style/AppTheme.NoActionBar">
         </activity>
     </application>
 

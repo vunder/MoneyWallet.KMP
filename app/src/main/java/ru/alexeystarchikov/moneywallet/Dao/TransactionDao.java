@@ -1,0 +1,20 @@
+package ru.alexeystarchikov.moneywallet.Dao;
+
+import android.arch.persistence.room.Dao;
+import android.arch.persistence.room.Query;
+
+import java.util.List;
+
+import ru.alexeystarchikov.moneywallet.Models.Transaction;
+
+/**
+ * Created by alexe on 03.10.2017.
+ */
+
+@Dao
+public interface TransactionDao {
+
+    @Query("SELECT * FROM \"Transaction\" WHERE AccountAccountID=:accountId")
+    List<Transaction> getForAccount(int accountId);
+
+}

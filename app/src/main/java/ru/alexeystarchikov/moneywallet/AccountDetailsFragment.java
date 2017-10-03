@@ -2,13 +2,20 @@ package ru.alexeystarchikov.moneywallet;
 
 
 import android.os.Bundle;
+import android.support.design.widget.CollapsingToolbarLayout;
 import android.support.v4.app.Fragment;
+import android.support.v7.widget.LinearLayoutManager;
+import android.support.v7.widget.RecyclerView;
 import android.view.LayoutInflater;
 import android.view.View;
 import android.view.ViewGroup;
 
+import java.util.List;
+
 import ru.alexeystarchikov.moneywallet.Dao.MoneyWalletDatabase;
+import ru.alexeystarchikov.moneywallet.Dao.TransactionDao;
 import ru.alexeystarchikov.moneywallet.Models.Account;
+import ru.alexeystarchikov.moneywallet.Models.Transaction;
 
 
 /**
@@ -58,11 +65,81 @@ public class AccountDetailsFragment extends Fragment {
         }
     }
 
+    RecyclerView mTransactionRecyclerView;
+    private TransactionAdapter mAdapter;
+
     @Override
     public View onCreateView(LayoutInflater inflater, ViewGroup container,
                              Bundle savedInstanceState) {
         // Inflate the layout for this fragment
-        return inflater.inflate(R.layout.fragment_account_details, container, false);
+        View view = inflater.inflate(R.layout.fragment_account_details, container, false);
+        mTransactionRecyclerView = (RecyclerView)view.findViewById(R.id.account_details_transaction_recycler_view);
+        mTransactionRecyclerView.setLayoutManager(new LinearLayoutManager(getActivity()));
+        ((CollapsingToolbarLayout)view.findViewById(R.id.account_details_collapsing)).setTitle(mAccount.getName());
+
+        updateUI();
+
+        return view;
+    }
+
+    private void updateUI() {
+        //Getting list of transactions and initializing RecyclerView
+        TransactionDao transactionsDao = MoneyWalletDatabase.getInstance(getContext().getApplicationContext())
+                .getTransactionsDao();
+        mAdapter = new TransactionAdapter(transactionsDao);
+        mTransactionRecyclerView.setAdapter(mAdapter);
+    }
+
+    private class TransactionHolder extends RecyclerView.ViewHolder {
+
+//        private TextView mNameTextView;
+//        private TextView mISOCodeTextView;
+//        private TextView mIsMainCurrencyTextView;
+        private Transaction mTransaction;
+
+        public TransactionHolder(LayoutInflater inflater, ViewGroup parent) {
+            super(inflater.inflate(R.layout.list_item_currency, parent, false));
+
+//            itemView.setOnClickListener(this);
+//            mNameTextView = (TextView)itemView.findViewById(R.id.currency_name);
+//            mISOCodeTextView = (TextView)itemView.findViewById(R.id.currency_isocode);
+//            mIsMainCurrencyTextView = (TextView)itemView.findViewById(R.id.currency_maincurrency);
+        }
+
+        public void bind(Transaction transaction) {
+            mTransaction = transaction;
+//            mNameTextView.setText(mCurrency.getName());
+//            mISOCodeTextView.setText(mCurrency.getISOCode());
+//            mIsMainCurrencyTextView.setVisibility(mCurrency.isMain() ? View.VISIBLE : View.GONE);
+        }
+
+    }
+
+    private class TransactionAdapter extends RecyclerView.Adapter<TransactionHolder> {
+
+        private TransactionDao mTransactionsDao;
+
+        public TransactionAdapter(TransactionDao transactionsDao) {
+            mTransactionsDao = transactionsDao;
+        }
+
+        @Override
+        public int getItemCount() {
+            return 0;//mTransactions.size();
+        }
+
+        @Override
+        public void onBindViewHolder(TransactionHolder holder, int position) {
+            Transaction transaction = null;//mTransactions.get(position);
+            holder.bind(transaction);
+        }
+
+        @Override
+        public TransactionHolder onCreateViewHolder(ViewGroup parent, int viewType) {
+            LayoutInflater layoutInflater = LayoutInflater.from(getActivity());
+            return new TransactionHolder(layoutInflater, parent);
+        }
+
     }
 
 }
