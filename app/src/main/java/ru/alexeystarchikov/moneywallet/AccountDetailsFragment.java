@@ -7,8 +7,11 @@ import android.support.v4.app.Fragment;
 import android.support.v7.widget.LinearLayoutManager;
 import android.support.v7.widget.RecyclerView;
 import android.view.LayoutInflater;
+import android.view.Menu;
+import android.view.MenuInflater;
 import android.view.View;
 import android.view.ViewGroup;
+import android.widget.TextView;
 
 import java.util.List;
 
@@ -92,23 +95,23 @@ public class AccountDetailsFragment extends Fragment {
 
     private class TransactionHolder extends RecyclerView.ViewHolder {
 
-//        private TextView mNameTextView;
+        private TextView mIdTextView;
 //        private TextView mISOCodeTextView;
 //        private TextView mIsMainCurrencyTextView;
         private Transaction mTransaction;
 
         public TransactionHolder(LayoutInflater inflater, ViewGroup parent) {
-            super(inflater.inflate(R.layout.list_item_currency, parent, false));
+            super(inflater.inflate(R.layout.list_item_account_transaction, parent, false));
 
 //            itemView.setOnClickListener(this);
-//            mNameTextView = (TextView)itemView.findViewById(R.id.currency_name);
+            mIdTextView = (TextView)itemView.findViewById(R.id.account_transaction_id);
 //            mISOCodeTextView = (TextView)itemView.findViewById(R.id.currency_isocode);
 //            mIsMainCurrencyTextView = (TextView)itemView.findViewById(R.id.currency_maincurrency);
         }
 
         public void bind(Transaction transaction) {
             mTransaction = transaction;
-//            mNameTextView.setText(mCurrency.getName());
+            mIdTextView.setText("id=" + mTransaction.getId());
 //            mISOCodeTextView.setText(mCurrency.getISOCode());
 //            mIsMainCurrencyTextView.setVisibility(mCurrency.isMain() ? View.VISIBLE : View.GONE);
         }
@@ -125,12 +128,13 @@ public class AccountDetailsFragment extends Fragment {
 
         @Override
         public int getItemCount() {
-            return 0;//mTransactions.size();
+            return 150;//mTransactions.size();
         }
 
         @Override
         public void onBindViewHolder(TransactionHolder holder, int position) {
-            Transaction transaction = null;//mTransactions.get(position);
+            Transaction transaction = new Transaction();//mTransactions.get(position);
+            transaction.setId(position + 1);
             holder.bind(transaction);
         }
 
