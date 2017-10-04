@@ -6,6 +6,7 @@ import android.support.design.widget.CollapsingToolbarLayout;
 import android.support.v4.app.Fragment;
 import android.support.v7.widget.LinearLayoutManager;
 import android.support.v7.widget.RecyclerView;
+import android.support.v7.widget.Toolbar;
 import android.view.LayoutInflater;
 import android.view.Menu;
 import android.view.MenuInflater;
@@ -79,6 +80,10 @@ public class AccountDetailsFragment extends Fragment {
         mTransactionRecyclerView = (RecyclerView)view.findViewById(R.id.account_details_transaction_recycler_view);
         mTransactionRecyclerView.setLayoutManager(new LinearLayoutManager(getActivity()));
         ((CollapsingToolbarLayout)view.findViewById(R.id.account_details_collapsing)).setTitle(mAccount.getName());
+
+        //Setting toolbar
+        Toolbar toolbar = (Toolbar) view.findViewById(R.id.account_details_toolbar);
+        ((SingleFragmentActivity)getActivity()).setSupportActionBar(toolbar);
 
         updateUI();
 
