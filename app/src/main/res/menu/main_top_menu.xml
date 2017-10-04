@@ -4,5 +4,8 @@
     <item
         android:id="@+id/main_top_menu_currencies"
         android:title="@string/currencies_title"/>
+    <item
+        android:id="@+id/main_top_menu_restore"
+        android:title="restore"/>
 
 </menu>
