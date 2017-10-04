@@ -33,4 +33,5 @@
     <string name="currency_digits">Знаков после запятой</string>
     <string name="currency_exchange_rate">Курс обмена</string>
     <string name="currency_iso_code">ISO-код</string>
+    <string name="account_details_no_transactions">нет платежей</string>
 </resources>

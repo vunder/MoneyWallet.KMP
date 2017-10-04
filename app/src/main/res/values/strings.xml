@@ -19,6 +19,7 @@
     </string-array>
     <string name="currency_exchange_rate">Exchange rate</string>
     <string name="currencies_title">Currencies</string>
+    <string name="account_details_no_transactions">no transactions</string>
 
     <!-- Default accounts -->
     <string name="db_account_cash">Cash</string>

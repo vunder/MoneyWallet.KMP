@@ -17,4 +17,10 @@ public interface TransactionDao {
     @Query("SELECT * FROM \"Transaction\" WHERE AccountAccountID=:accountId")
     List<Transaction> getForAccount(int accountId);
 
+    @Query("SELECT COUNT(*) FROM \"Transaction\" WHERE AccountAccountID=:accountId")
+    int getCountForAccount(int accountId);
+
+    @Query("SELECT * FROM \"Transaction\" WHERE AccountAccountID=:accountId LIMIT :take OFFSET :skip")
+    List<Transaction> getForAccount(int accountId, int take, int skip);
+
 }

@@ -85,6 +85,13 @@ public class AccountDetailsFragment extends Fragment {
         Toolbar toolbar = (Toolbar) view.findViewById(R.id.account_details_toolbar);
         ((SingleFragmentActivity)getActivity()).setSupportActionBar(toolbar);
 
+        ((TextView) view.findViewById(R.id.account_details_no_transactions)).setVisibility(
+                MoneyWalletDatabase.getInstance(getContext().getApplicationContext()).getTransactionsDao()
+                        .getCountForAccount(mAccount.getId()) == 0 ?
+                        View.VISIBLE :
+                        View.GONE
+        );
+
         updateUI();
 
         return view;
@@ -126,20 +133,37 @@ public class AccountDetailsFragment extends Fragment {
     private class TransactionAdapter extends RecyclerView.Adapter<TransactionHolder> {
 
         private TransactionDao mTransactionsDao;
+        private int mPosShift = 0;
+        private int mPosMin = 0;
+        private int mPosMax = 30;
+        private List<Transaction> mTransactionList;
 
         public TransactionAdapter(TransactionDao transactionsDao) {
             mTransactionsDao = transactionsDao;
+            mTransactionList = mTransactionsDao.getForAccount(mAccount.getId(), mPosMax - mPosMin, mPosMin);
         }
 
         @Override
         public int getItemCount() {
-            return 150;//mTransactions.size();
+            return mTransactionsDao.getCountForAccount(mAccount.getId());
         }
 
         @Override
         public void onBindViewHolder(TransactionHolder holder, int position) {
-            Transaction transaction = new Transaction();//mTransactions.get(position);
-            transaction.setId(position + 1);
+            if (position > mPosMax) {
+                mPosMax += 10;
+                if (mPosMax - mPosMin > 100) {
+                    mPosMin = mPosMax - 100;
+                }
+                mTransactionList = mTransactionsDao.getForAccount(mAccount.getId(), mPosMax - mPosMin, mPosMin);
+            } else if (position < mPosMin) {
+                mPosMin = Math.max(0, mPosMin - 10);
+                if (mPosMax - mPosMin > 100) {
+                    mPosMin = mPosMax - 100;
+                }
+                mTransactionList = mTransactionsDao.getForAccount(mAccount.getId(), mPosMax - mPosMin, mPosMin);
+            }
+            Transaction transaction = mTransactionList.get(position - mPosMin);
             holder.bind(transaction);
         }
 
