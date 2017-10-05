@@ -136,6 +136,8 @@ public class AccountDetailsFragment extends Fragment {
         private int mPosMin = 0;
         private int mPosMax = 29;
         private List<Transaction> mTransactionList;
+        private final int WINDOWS_SIZE = 100;
+        private final int INCREMENT = 25;
 
         public TransactionAdapter(TransactionDao transactionsDao) {
             mTransactionsDao = transactionsDao;
@@ -150,15 +152,15 @@ public class AccountDetailsFragment extends Fragment {
         @Override
         public void onBindViewHolder(TransactionHolder holder, int position) {
             if (position > mPosMax) {
-                mPosMax += 10;
-                if (mPosMax - mPosMin > 100) {
-                    mPosMin = mPosMax - 100;
+                mPosMax = position + INCREMENT;
+                if (mPosMax - mPosMin > WINDOWS_SIZE) {
+                    mPosMin = mPosMax - WINDOWS_SIZE;
                 }
                 mTransactionList = mTransactionsDao.getForAccount(mAccount.getId(), mPosMax - mPosMin + 1, mPosMin);
             } else if (position < mPosMin) {
-                mPosMin = Math.max(0, mPosMin - 10);
-                if (mPosMax - mPosMin > 100) {
-                    mPosMin = mPosMax - 100;
+                mPosMin = Math.max(0, position - INCREMENT);
+                if (mPosMax - mPosMin > WINDOWS_SIZE) {
+                    mPosMax = mPosMin + WINDOWS_SIZE - 1;
                 }
                 mTransactionList = mTransactionsDao.getForAccount(mAccount.getId(), mPosMax - mPosMin + 1, mPosMin);
             }
