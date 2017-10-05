@@ -133,14 +133,13 @@ public class AccountDetailsFragment extends Fragment {
     private class TransactionAdapter extends RecyclerView.Adapter<TransactionHolder> {
 
         private TransactionDao mTransactionsDao;
-        private int mPosShift = 0;
         private int mPosMin = 0;
-        private int mPosMax = 30;
+        private int mPosMax = 29;
         private List<Transaction> mTransactionList;
 
         public TransactionAdapter(TransactionDao transactionsDao) {
             mTransactionsDao = transactionsDao;
-            mTransactionList = mTransactionsDao.getForAccount(mAccount.getId(), mPosMax - mPosMin, mPosMin);
+            mTransactionList = mTransactionsDao.getForAccount(mAccount.getId(), mPosMax - mPosMin + 1, mPosMin);
         }
 
         @Override
@@ -155,13 +154,13 @@ public class AccountDetailsFragment extends Fragment {
                 if (mPosMax - mPosMin > 100) {
                     mPosMin = mPosMax - 100;
                 }
-                mTransactionList = mTransactionsDao.getForAccount(mAccount.getId(), mPosMax - mPosMin, mPosMin);
+                mTransactionList = mTransactionsDao.getForAccount(mAccount.getId(), mPosMax - mPosMin + 1, mPosMin);
             } else if (position < mPosMin) {
                 mPosMin = Math.max(0, mPosMin - 10);
                 if (mPosMax - mPosMin > 100) {
                     mPosMin = mPosMax - 100;
                 }
-                mTransactionList = mTransactionsDao.getForAccount(mAccount.getId(), mPosMax - mPosMin, mPosMin);
+                mTransactionList = mTransactionsDao.getForAccount(mAccount.getId(), mPosMax - mPosMin + 1, mPosMin);
             }
             Transaction transaction = mTransactionList.get(position - mPosMin);
             holder.bind(transaction);

@@ -20,7 +20,7 @@ public interface TransactionDao {
     @Query("SELECT COUNT(*) FROM \"Transaction\" WHERE AccountAccountID=:accountId")
     int getCountForAccount(int accountId);
 
-    @Query("SELECT * FROM \"Transaction\" WHERE AccountAccountID=:accountId LIMIT :take OFFSET :skip")
+    @Query("SELECT * FROM \"Transaction\" WHERE AccountAccountID=:accountId ORDER BY Date DESC LIMIT :take OFFSET :skip")
     List<Transaction> getForAccount(int accountId, int take, int skip);
 
 }
