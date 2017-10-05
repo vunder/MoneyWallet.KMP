@@ -19,6 +19,7 @@ import java.util.List;
 import ru.alexeystarchikov.moneywallet.Dao.MoneyWalletDatabase;
 import ru.alexeystarchikov.moneywallet.Dao.TransactionDao;
 import ru.alexeystarchikov.moneywallet.Models.Account;
+import ru.alexeystarchikov.moneywallet.Models.Currency;
 import ru.alexeystarchikov.moneywallet.Models.Transaction;
 
 
@@ -33,8 +34,8 @@ public class AccountDetailsFragment extends Fragment {
     private static final String ARG_ACCOUNT_ID = "ACCOUNT_ID";
 
     // TODO: Rename and change types of parameters
-    private String mParam1;
     private Account mAccount;
+    private Currency mCurrency;
 
 
     public AccountDetailsFragment() {
@@ -66,6 +67,10 @@ public class AccountDetailsFragment extends Fragment {
                     .getInstance(getContext().getApplicationContext())
                     .getAccountsDao()
                     .get(accountId);
+            mCurrency = MoneyWalletDatabase
+                    .getInstance(getContext().getApplicationContext())
+                    .getCurrencyDao()
+                    .get(mAccount.getCurrencyId());
         }
     }
 

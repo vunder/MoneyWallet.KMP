@@ -27,7 +27,7 @@ public final class Currency {
     private boolean mPrefix;
     @ColumnInfo(name = "Digits")
     private int mDigits;
-    @ColumnInfo(name = "IsName")
+    @ColumnInfo(name = "IsMain")
     private boolean mMain = false;
     @Ignore
     private List<CurrencyRate> mRates = new ArrayList<>();

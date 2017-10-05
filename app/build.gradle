@@ -1,5 +1,33 @@
 apply plugin: 'com.android.application'
 
+def getVersionTag = { ->
+    def stdout
+    try {
+        stdout = new ByteArrayOutputStream()
+        exec {
+            commandLine "git", "describe"
+            standardOutput = stdout
+        }
+        return stdout.toString().trim()
+    } catch (exception) {
+        return "0.0.1";
+    }
+}
+
+def getVersionCode = { ->
+    def stdout
+    try {
+        stdout = new ByteArrayOutputStream()
+        exec {
+            commandLine "git", "rev-list", "--count", "master"
+            standardOutput = stdout
+        }
+        return longTag = stdout.toString().trim()
+    } catch (exception) {
+        return 1;
+    }
+}
+
 android {
     compileSdkVersion 26
     buildToolsVersion '26.0.1'
@@ -7,8 +35,8 @@ android {
         applicationId "ru.alexeystarchikov.moneywallet"
         minSdkVersion 19
         targetSdkVersion 25
-        versionCode 1
-        versionName "0.1"
+        versionCode getVersionCode()
+        versionName getVersionTag()
         testInstrumentationRunner "android.support.test.runner.AndroidJUnitRunner"
         vectorDrawables.useSupportLibrary = true
     }
