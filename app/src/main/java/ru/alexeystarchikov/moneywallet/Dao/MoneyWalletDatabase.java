@@ -60,10 +60,10 @@ public abstract class MoneyWalletDatabase extends RoomDatabase {
 
     public abstract CurrencyDao getCurrencyDao();
     public abstract CurrencyRateDao getCurrencyRateDao();
-    public abstract AccountDao getAccountsDao();
-    public abstract CategoryDao getCategoriesDao();
-    public abstract ProjectDao getProjectsDao();
-    public abstract TransactionDao getTransactionsDao();
+    public abstract AccountDao getAccountDao();
+    public abstract CategoryDao getCategoryDao();
+    public abstract ProjectDao getProjectDao();
+    public abstract TransactionDao getTransactionDao();
 
     private static MoneyWalletDatabase mInstance;
 
@@ -310,7 +310,7 @@ public abstract class MoneyWalletDatabase extends RoomDatabase {
                     break;
             }
         }
-        CategoryDao categories = mInstance.getCategoriesDao();
+        CategoryDao categories = mInstance.getCategoryDao();
         if (!categories.hasItems()) {
             List<Category> categoryList = new ArrayList<>();
             categoryList.add(new Category(context.getString(R.string.db_category1_salary), true));
@@ -347,7 +347,7 @@ public abstract class MoneyWalletDatabase extends RoomDatabase {
                     categoryList.get(3)));
             categories.add(subCategoryList);
         }
-        AccountDao accounts = mInstance.getAccountsDao();
+        AccountDao accounts = mInstance.getAccountDao();
         if (!accounts.hasItems()) {
             Currency mainCurrency = currencyList.get(0);
             accounts.add(new Account(context.getString(R.string.db_account_cash), AccountType.Cash,

@@ -5,6 +5,7 @@ import android.arch.persistence.room.Delete;
 import android.arch.persistence.room.Insert;
 import android.arch.persistence.room.Query;
 
+import java.math.BigDecimal;
 import java.util.List;
 
 import ru.alexeystarchikov.moneywallet.Models.Account;
@@ -30,5 +31,8 @@ public interface AccountDao {
 
     @Query("SELECT count() > 0 FROM Account")
     boolean hasItems();
+
+    @Query("SELECT TOTAL(Amount) FROM \"Transaction\" WHERE AccountAccountID=:accountId")
+    double getBalance(int accountId);
 
 }

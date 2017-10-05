@@ -2,8 +2,10 @@ package ru.alexeystarchikov.moneywallet;
 
 
 import android.os.Bundle;
+import android.provider.CalendarContract;
 import android.support.design.widget.CollapsingToolbarLayout;
 import android.support.v4.app.Fragment;
+import android.support.v4.content.ContextCompat;
 import android.support.v7.widget.LinearLayoutManager;
 import android.support.v7.widget.RecyclerView;
 import android.support.v7.widget.Toolbar;
@@ -14,6 +16,7 @@ import android.view.View;
 import android.view.ViewGroup;
 import android.widget.TextView;
 
+import java.math.BigDecimal;
 import java.util.List;
 
 import ru.alexeystarchikov.moneywallet.Dao.MoneyWalletDatabase;
@@ -65,7 +68,7 @@ public class AccountDetailsFragment extends Fragment {
             int accountId = getArguments().getInt(ARG_ACCOUNT_ID);
             mAccount = MoneyWalletDatabase
                     .getInstance(getContext().getApplicationContext())
-                    .getAccountsDao()
+                    .getAccountDao()
                     .get(accountId);
             mCurrency = MoneyWalletDatabase
                     .getInstance(getContext().getApplicationContext())
@@ -91,7 +94,7 @@ public class AccountDetailsFragment extends Fragment {
         ((SingleFragmentActivity)getActivity()).setSupportActionBar(toolbar);
 
         ((TextView) view.findViewById(R.id.account_details_no_transactions)).setVisibility(
-                MoneyWalletDatabase.getInstance(getContext().getApplicationContext()).getTransactionsDao()
+                MoneyWalletDatabase.getInstance(getContext().getApplicationContext()).getTransactionDao()
                         .getCountForAccount(mAccount.getId()) == 0 ?
                         View.VISIBLE :
                         View.GONE
@@ -105,7 +108,7 @@ public class AccountDetailsFragment extends Fragment {
     private void updateUI() {
         //Getting list of transactions and initializing RecyclerView
         TransactionDao transactionsDao = MoneyWalletDatabase.getInstance(getContext().getApplicationContext())
-                .getTransactionsDao();
+                .getTransactionDao();
         mAdapter = new TransactionAdapter(transactionsDao);
         mTransactionRecyclerView.setAdapter(mAdapter);
     }
@@ -113,8 +116,7 @@ public class AccountDetailsFragment extends Fragment {
     private class TransactionHolder extends RecyclerView.ViewHolder {
 
         private TextView mIdTextView;
-//        private TextView mISOCodeTextView;
-//        private TextView mIsMainCurrencyTextView;
+        private TextView mAmountTextView;
         private Transaction mTransaction;
 
         public TransactionHolder(LayoutInflater inflater, ViewGroup parent) {
@@ -122,14 +124,18 @@ public class AccountDetailsFragment extends Fragment {
 
 //            itemView.setOnClickListener(this);
             mIdTextView = (TextView)itemView.findViewById(R.id.account_transaction_id);
-//            mISOCodeTextView = (TextView)itemView.findViewById(R.id.currency_isocode);
-//            mIsMainCurrencyTextView = (TextView)itemView.findViewById(R.id.currency_maincurrency);
+            mAmountTextView = (TextView)itemView.findViewById(R.id.account_transaction_amount);
         }
 
         public void bind(Transaction transaction) {
             mTransaction = transaction;
             mIdTextView.setText("id=" + mTransaction.getId());
-//            mISOCodeTextView.setText(mCurrency.getISOCode());
+            mAmountTextView.setText(mCurrency.amountToText(mTransaction.getAmount()));
+            if (mTransaction.getAmount().compareTo(BigDecimal.ZERO) > 0) {
+                mAmountTextView.setTextColor(ContextCompat.getColor(getContext(), R.color.amountPositive));
+            } else {
+                mAmountTextView.setTextColor(ContextCompat.getColor(getContext(), R.color.amountNegative));
+            }
 //            mIsMainCurrencyTextView.setVisibility(mCurrency.isMain() ? View.VISIBLE : View.GONE);
         }
 

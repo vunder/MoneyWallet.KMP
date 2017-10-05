@@ -2,8 +2,10 @@ package ru.alexeystarchikov.moneywallet;
 
 
 import android.content.Intent;
+import android.graphics.Color;
 import android.os.Bundle;
 import android.support.v4.app.Fragment;
+import android.support.v4.content.ContextCompat;
 import android.support.v7.widget.LinearLayoutManager;
 import android.support.v7.widget.RecyclerView;
 import android.view.LayoutInflater;
@@ -72,7 +74,7 @@ public class AccountListFragment extends Fragment {
 
     private void updateUI() {
         List<Account> accounts = MoneyWalletDatabase.getInstance(getContext().getApplicationContext())
-                .getAccountsDao()
+                .getAccountDao()
                 .getAll();
         mAdapter = new AccountListFragment.AccountAdapter(accounts);
         mAccountRecyclerView.setAdapter(mAdapter);
@@ -98,7 +100,20 @@ public class AccountListFragment extends Fragment {
             mAccount = account;
             mCurrency = currency;
             mNameTextView.setText(mAccount.getName());
-            mBalanceTextView.setText(mCurrency.amountToText(mAccount.getBalance() != null ? mAccount.getBalance() : new BigDecimal(0)));
+            if (mAccount.getBalance() == null) {
+                mAccount.setBalance(BigDecimal.valueOf(
+                        MoneyWalletDatabase
+                                .getInstance(getContext().getApplicationContext())
+                                .getAccountDao()
+                                .getBalance(mAccount.getId())
+                ));
+            }
+            mBalanceTextView.setText(mCurrency.amountToText(mAccount.getBalance()));
+            if (mAccount.getBalance().compareTo(BigDecimal.ZERO) > 0) {
+                mBalanceTextView.setTextColor(ContextCompat.getColor(getContext(), android.R.color.tab_indicator_text));
+            } else {
+                mBalanceTextView.setTextColor(ContextCompat.getColor(getContext(), R.color.accountNegativeBalance));
+            }
         }
 
         @Override

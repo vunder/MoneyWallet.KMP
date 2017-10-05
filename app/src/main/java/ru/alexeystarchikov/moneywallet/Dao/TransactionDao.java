@@ -3,6 +3,7 @@ package ru.alexeystarchikov.moneywallet.Dao;
 import android.arch.persistence.room.Dao;
 import android.arch.persistence.room.Query;
 
+import java.math.BigDecimal;
 import java.util.List;
 
 import ru.alexeystarchikov.moneywallet.Models.Transaction;
