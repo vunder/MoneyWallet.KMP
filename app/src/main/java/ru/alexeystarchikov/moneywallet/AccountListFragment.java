@@ -12,11 +12,17 @@ import android.view.ViewGroup;
 import android.widget.TextView;
 import android.widget.Toast;
 
+import java.math.BigDecimal;
 import java.util.ArrayList;
+import java.util.Dictionary;
+import java.util.Enumeration;
+import java.util.Hashtable;
 import java.util.List;
+import java.util.Map;
 
 import ru.alexeystarchikov.moneywallet.Dao.MoneyWalletDatabase;
 import ru.alexeystarchikov.moneywallet.Models.Account;
+import ru.alexeystarchikov.moneywallet.Models.Currency;
 
 
 /**
@@ -78,6 +84,7 @@ public class AccountListFragment extends Fragment {
         private TextView mNameTextView;
         private TextView mBalanceTextView;
         private Account mAccount;
+        private Currency mCurrency;
 
         public AccountHolder(LayoutInflater inflater, ViewGroup parent) {
             super(inflater.inflate(R.layout.list_item_account, parent, false));
@@ -87,10 +94,11 @@ public class AccountListFragment extends Fragment {
             mBalanceTextView = (TextView)itemView.findViewById(R.id.account_balance);
         }
 
-        public void bind(Account account) {
+        public void bind(Account account, Currency currency) {
             mAccount = account;
+            mCurrency = currency;
             mNameTextView.setText(mAccount.getName());
-            mBalanceTextView.setText(mAccount.getBalance() != null ? mAccount.getBalance().toString() : "");
+            mBalanceTextView.setText(mCurrency.amountToText(mAccount.getBalance() != null ? mAccount.getBalance() : new BigDecimal(0)));
         }
 
         @Override
@@ -103,6 +111,7 @@ public class AccountListFragment extends Fragment {
     private class AccountAdapter extends RecyclerView.Adapter<AccountListFragment.AccountHolder> {
 
         private List<Account> mAccounts;
+        private Dictionary<Integer, Currency> mCurrencies = new Hashtable<>();
 
         public AccountAdapter(List<Account> accounts) {
             mAccounts = accounts;
@@ -116,7 +125,15 @@ public class AccountListFragment extends Fragment {
         @Override
         public void onBindViewHolder(AccountListFragment.AccountHolder holder, int position) {
             Account account = mAccounts.get(position);
-            holder.bind(account);
+            Currency currency = mCurrencies.get(account.getCurrencyId());
+            if (currency == null) {
+                currency = MoneyWalletDatabase
+                        .getInstance(getContext().getApplicationContext())
+                        .getCurrencyDao()
+                        .get(account.getCurrencyId());
+                mCurrencies.put(account.getCurrencyId(), currency);
+            }
+            holder.bind(account, currency);
         }
 
         @Override

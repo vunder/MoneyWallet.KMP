@@ -5,6 +5,8 @@ import android.arch.persistence.room.Entity;
 import android.arch.persistence.room.Ignore;
 import android.arch.persistence.room.PrimaryKey;
 
+import java.math.BigDecimal;
+import java.math.RoundingMode;
 import java.util.ArrayList;
 import java.util.List;
 
@@ -41,6 +43,22 @@ public final class Currency {
         this.mISOCode = isoCode;
         this.mPrefix = prefix;
         this.mMain = main;
+    }
+
+    public String amountToText(BigDecimal amount) {
+        return amountToText(amount, true);
+    }
+
+    public String amountToText(BigDecimal amount, boolean addSuffix) {
+        StringBuilder stringAmount = new StringBuilder(amount.setScale(getDigits(), RoundingMode.HALF_EVEN).toString());
+        if (addSuffix) {
+            if (isPrefix()) {
+                stringAmount.insert(0, getSuffix());
+            } else {
+                stringAmount.append(getSuffix());
+            }
+        }
+        return stringAmount.toString();
     }
 
     public int getId() {
