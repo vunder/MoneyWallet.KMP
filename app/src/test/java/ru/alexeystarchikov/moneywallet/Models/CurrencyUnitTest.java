@@ -4,6 +4,8 @@ import org.junit.Test;
 
 import static org.junit.Assert.*;
 
+import java.math.BigDecimal;
+
 import ru.alexeystarchikov.moneywallet.Models.Currency;
 
 /**
