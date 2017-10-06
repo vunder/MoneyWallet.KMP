@@ -2,15 +2,19 @@ package ru.alexeystarchikov.moneywallet;
 
 
 import android.content.Intent;
+import android.graphics.Bitmap;
+import android.graphics.BitmapFactory;
 import android.graphics.Color;
 import android.os.Bundle;
 import android.support.v4.app.Fragment;
 import android.support.v4.content.ContextCompat;
 import android.support.v7.widget.LinearLayoutManager;
 import android.support.v7.widget.RecyclerView;
+import android.util.DisplayMetrics;
 import android.view.LayoutInflater;
 import android.view.View;
 import android.view.ViewGroup;
+import android.widget.ImageView;
 import android.widget.TextView;
 import android.widget.Toast;
 
@@ -83,6 +87,7 @@ public class AccountListFragment extends Fragment {
     private class AccountHolder extends RecyclerView.ViewHolder
             implements View.OnClickListener {
 
+        private ImageView mImageView;
         private TextView mNameTextView;
         private TextView mBalanceTextView;
         private Account mAccount;
@@ -92,6 +97,7 @@ public class AccountListFragment extends Fragment {
             super(inflater.inflate(R.layout.list_item_account, parent, false));
 
             itemView.setOnClickListener(this);
+            mImageView = (ImageView) itemView.findViewById(R.id.account_image);
             mNameTextView = (TextView)itemView.findViewById(R.id.account_name);
             mBalanceTextView = (TextView)itemView.findViewById(R.id.account_balance);
         }
@@ -99,6 +105,14 @@ public class AccountListFragment extends Fragment {
         public void bind(Account account, Currency currency) {
             mAccount = account;
             mCurrency = currency;
+            if (mAccount.getImage().length > 0) {
+                Bitmap bm = BitmapFactory.decodeByteArray(mAccount.getImage(), 0, mAccount.getImage().length);
+                DisplayMetrics dm = new DisplayMetrics();
+                getActivity().getWindowManager().getDefaultDisplay().getMetrics(dm);
+                mImageView.setMinimumHeight(dm.heightPixels);
+                mImageView.setMinimumWidth(dm.widthPixels);
+                mImageView.setImageBitmap(bm);
+            }
             mNameTextView.setText(mAccount.getName());
             if (mAccount.getBalance() == null) {
                 mAccount.setBalance(BigDecimal.valueOf(
