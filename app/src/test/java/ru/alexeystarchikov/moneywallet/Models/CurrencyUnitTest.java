@@ -1,4 +1,4 @@
-package ru.alexeystarchikov.moneywallet;
+package ru.alexeystarchikov.moneywallet.Models;
 
 import org.junit.Test;
 
@@ -15,11 +15,20 @@ import ru.alexeystarchikov.moneywallet.Models.Currency;
  */
 public class CurrencyUnitTest {
     @Test
-    public void amountToText_isCorrect() throws Exception {
+    public void amountToText_Prefix_isCorrect() throws Exception {
         Currency currency = new Currency("", "$", 2, "USD", true, true);
         BigDecimal amount = BigDecimal.valueOf(450.24);
-        assertEquals("$450.24", currency.amountToText(amount));
-        assertEquals("$450.24", currency.amountToText(amount, true));
-        assertEquals("450.24", currency.amountToText(amount, false));
+        assertEquals("Default convertion", "$450.24", currency.amountToText(amount));
+        assertEquals("With suffix", "$450.24", currency.amountToText(amount, true));
+        assertEquals("Without suffix", "450.24", currency.amountToText(amount, false));
+    }
+
+    @Test
+    public void amountToText_Suffix_isCorrect() throws Exception {
+        Currency currency = new Currency("", "$", 2, "USD", false, true);
+        BigDecimal amount = BigDecimal.valueOf(450.24);
+        assertEquals("Default convertion", "450.24$", currency.amountToText(amount));
+        assertEquals("With suffix", "450.24$", currency.amountToText(amount, true));
+        assertEquals("Without suffix", "450.24", currency.amountToText(amount, false));
     }
 }
