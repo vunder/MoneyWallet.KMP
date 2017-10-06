@@ -109,10 +109,10 @@ public class AccountListFragment extends Fragment {
                 ));
             }
             mBalanceTextView.setText(mCurrency.amountToText(mAccount.getBalance()));
-            if (mAccount.getBalance().compareTo(BigDecimal.ZERO) > 0) {
-                mBalanceTextView.setTextColor(ContextCompat.getColor(getContext(), android.R.color.tab_indicator_text));
-            } else {
+            if (mAccount.getBalance().compareTo(BigDecimal.ZERO) < 0) {
                 mBalanceTextView.setTextColor(ContextCompat.getColor(getContext(), R.color.accountNegativeBalance));
+            } else {
+                mBalanceTextView.setTextColor(ContextCompat.getColor(getContext(), android.R.color.tab_indicator_text));
             }
         }
 
