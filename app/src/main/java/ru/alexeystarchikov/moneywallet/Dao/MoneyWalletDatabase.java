@@ -349,7 +349,7 @@ public abstract class MoneyWalletDatabase extends RoomDatabase {
         }
         AccountDao accounts = mInstance.getAccountDao();
         if (!accounts.hasItems()) {
-            Currency mainCurrency = currencyList.get(0);
+            Currency mainCurrency = currencies.getMainCurrency();
             accounts.add(new Account(context.getString(R.string.db_account_cash), AccountType.Cash,
                     mainCurrency));
             accounts.add(new Account(context.getString(R.string.db_account_creditcard), AccountType.CreditCard,

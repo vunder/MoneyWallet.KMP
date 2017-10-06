@@ -98,6 +98,10 @@ public class Account {
         mOpen = open;
     }
 
+    public boolean hasImage() {
+        return mImage != null && mImage.length > 0;
+    }
+
     public byte[] getImage() {
         return mImage;
     }

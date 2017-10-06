@@ -105,13 +105,12 @@ public class AccountListFragment extends Fragment {
         public void bind(Account account, Currency currency) {
             mAccount = account;
             mCurrency = currency;
-            if (mAccount.getImage().length > 0) {
-                Bitmap bm = BitmapFactory.decodeByteArray(mAccount.getImage(), 0, mAccount.getImage().length);
-                DisplayMetrics dm = new DisplayMetrics();
-                getActivity().getWindowManager().getDefaultDisplay().getMetrics(dm);
-                mImageView.setMinimumHeight(dm.heightPixels);
-                mImageView.setMinimumWidth(dm.widthPixels);
-                mImageView.setImageBitmap(bm);
+            if (mAccount.hasImage()) {
+                Bitmap bmp = BitmapFactory.decodeByteArray(mAccount.getImage(), 0,
+                        mAccount.getImage().length);
+                mImageView.setImageBitmap(bmp);
+            } else {
+                mImageView.setImageResource(android.R.color.transparent);
             }
             mNameTextView.setText(mAccount.getName());
             if (mAccount.getBalance() == null) {

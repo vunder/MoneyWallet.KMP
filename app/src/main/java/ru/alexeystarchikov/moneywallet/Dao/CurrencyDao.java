@@ -31,4 +31,7 @@ public interface CurrencyDao {
     @Query("SELECT count() > 0 FROM Currency")
     boolean hasItems();
 
+    @Query("SELECt * FROM Currency WHERE IsMain=1 LIMIT 1")
+    Currency getMainCurrency();
+
 }
