@@ -15,8 +15,9 @@ public class CurrencyUnitTest {
     @Test
     public void amountToText_isCorrect() throws Exception {
         Currency currency = new Currency("", "$", 2, "USD", true, true);
-        assertEquals("$450.24", currency.amountToText(450.24));
-        assertEquals("$450.24", currency.amountToText(450.24, true));
-        assertEquals("450.24", currency.amountToText(450.24, false));
+        BigDecimal amount = BigDecimal.valueOf(450.24);
+        assertEquals("$450.24", currency.amountToText(amount));
+        assertEquals("$450.24", currency.amountToText(amount, true));
+        assertEquals("450.24", currency.amountToText(amount, false));
     }
 }
