@@ -5,7 +5,7 @@ def getVersionTag = { ->
     try {
         stdout = new ByteArrayOutputStream()
         exec {
-            commandLine "git", "describe"
+            commandLine "git", "describe", "--long"
             standardOutput = stdout
         }
         return stdout.toString().trim()
