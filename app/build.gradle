@@ -1,29 +1,25 @@
 apply plugin: 'com.android.application'
 
 def getVersionTag = { ->
-    def stdout
     try {
-        stdout = new ByteArrayOutputStream()
-        exec {
-            commandLine "git", "describe", "--long"
-            standardOutput = stdout
-        }
-        return stdout.toString().trim()
+        def process = "git describe --long".execute()
+        def tagText = process.text.trim()
+        println 'tag:"' + tagText + '"'
+        return tagText
     } catch (exception) {
+        println exception
         return "0.0.1";
     }
 }
 
 def getVersionCode = { ->
-    def stdout
     try {
-        stdout = new ByteArrayOutputStream()
-        exec {
-            commandLine "git", "rev-list", "--count", "master"
-            standardOutput = stdout
-        }
-        return longTag = stdout.toString().trim()
+        def process = "git rev-list master --count".execute()
+        def codeText = process.text.trim()
+        println 'code:"' + codeText + '"'
+        return codeText.toInteger()
     } catch (exception) {
+        println exception
         return 1;
     }
 }
