@@ -21,6 +21,15 @@
     <string name="currencies_title">Currencies</string>
     <string name="account_details_no_transactions">no transactions</string>
 
+    <string name="account_type_bankaccount">Bank account</string>
+    <string name="account_type_cash">Cash</string>
+    <string name="account_type_credit">Bank loan</string>
+    <string name="account_type_creditcard">Credit card</string>
+    <string name="account_type_debitcard">Debit card</string>
+    <string name="account_type_investments">Investments</string>
+    <string name="account_type_loan">Load</string>
+    <string name="account_type_other">Other</string>
+
     <!-- Default accounts -->
     <string name="db_account_cash">Cash</string>
     <string name="db_account_creditcard">Credit card</string>

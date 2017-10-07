@@ -89,6 +89,7 @@ public class AccountListFragment extends Fragment {
 
         private ImageView mImageView;
         private TextView mNameTextView;
+        private TextView mTypeTextView;
         private TextView mBalanceTextView;
         private Account mAccount;
         private Currency mCurrency;
@@ -99,6 +100,7 @@ public class AccountListFragment extends Fragment {
             itemView.setOnClickListener(this);
             mImageView = (ImageView) itemView.findViewById(R.id.account_image);
             mNameTextView = (TextView)itemView.findViewById(R.id.account_name);
+            mTypeTextView = (TextView)itemView.findViewById(R.id.account_type);
             mBalanceTextView = (TextView)itemView.findViewById(R.id.account_balance);
         }
 
@@ -147,6 +149,31 @@ public class AccountListFragment extends Fragment {
                                 .getAccountDao()
                                 .getBalance(mAccount.getId())
                 ));
+            }
+            switch (mAccount.getType()) {
+                case BankAccount:
+                    mTypeTextView.setText(R.string.account_type_bankaccount);
+                    break;
+                case Cash:
+                    mTypeTextView.setText(R.string.account_type_cash);
+                    break;
+                case Credit:
+                    mTypeTextView.setText(R.string.account_type_credit);
+                    break;
+                case CreditCard:
+                    mTypeTextView.setText(R.string.account_type_creditcard);
+                    break;
+                case DebitCard:
+                    mTypeTextView.setText(R.string.account_type_debitcard);
+                    break;
+                case Investments:
+                    mTypeTextView.setText(R.string.account_type_investments);
+                    break;
+                case Loan:
+                    mTypeTextView.setText(R.string.account_type_loan);
+                    break;
+                case Other:
+                    mTypeTextView.setText(R.string.account_type_other);
             }
             mBalanceTextView.setText(mCurrency.amountToText(mAccount.getBalance()));
             if (mAccount.getBalance().compareTo(BigDecimal.ZERO) < 0) {

@@ -34,4 +34,12 @@
     <string name="currency_exchange_rate">Курс обмена</string>
     <string name="currency_iso_code">ISO-код</string>
     <string name="account_details_no_transactions">нет платежей</string>
+    <string name="account_type_loan">Заем/Одалживание</string>
+    <string name="account_type_other">Другое</string>
+    <string name="account_type_investments">Инвестиции</string>
+    <string name="account_type_debitcard">Дебетовая карта</string>
+    <string name="account_type_creditcard">Кредитная карта</string>
+    <string name="account_type_credit">Кредит</string>
+    <string name="account_type_cash">Наличные</string>
+    <string name="account_type_bankaccount">Банковский счет</string>
 </resources>
