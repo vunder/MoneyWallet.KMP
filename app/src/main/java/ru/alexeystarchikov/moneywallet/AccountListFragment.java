@@ -90,6 +90,7 @@ public class AccountListFragment extends Fragment {
         private ImageView mImageView;
         private TextView mNameTextView;
         private TextView mTypeTextView;
+        private TextView mStatusTextView;
         private TextView mBalanceTextView;
         private Account mAccount;
         private Currency mCurrency;
@@ -101,6 +102,7 @@ public class AccountListFragment extends Fragment {
             mImageView = (ImageView) itemView.findViewById(R.id.account_image);
             mNameTextView = (TextView)itemView.findViewById(R.id.account_name);
             mTypeTextView = (TextView)itemView.findViewById(R.id.account_type);
+            mStatusTextView = (TextView)itemView.findViewById(R.id.account_closed);
             mBalanceTextView = (TextView)itemView.findViewById(R.id.account_balance);
         }
 
@@ -141,6 +143,7 @@ public class AccountListFragment extends Fragment {
                         break;
                 }
             }
+            mStatusTextView.setVisibility(mAccount.isOpen() ? View.GONE : View.VISIBLE);
             mNameTextView.setText(mAccount.getName());
             if (mAccount.getBalance() == null) {
                 mAccount.setBalance(BigDecimal.valueOf(

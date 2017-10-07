@@ -44,6 +44,32 @@
         android:layout_width="wrap_content"
         android:layout_height="wrap_content"
         android:text="$0.00"
-        app:layout_constraintRight_toRightOf="parent"
-        app:layout_constraintTop_toTopOf="parent"/>
+        app:layout_constraintTop_toTopOf="@+id/account_balance_caption"
+        android:layout_marginTop="0dp"
+        app:layout_constraintLeft_toRightOf="@+id/account_balance_caption"
+        android:layout_marginLeft="8dp"/>
+
+    <TextView
+        android:id="@+id/account_closed"
+        android:layout_width="wrap_content"
+        android:layout_height="wrap_content"
+        android:layout_marginLeft="8dp"
+        android:layout_marginTop="0dp"
+        android:text="@string/account_status_closed"
+        android:textColor="#FFF56E74"
+        android:textStyle="italic"
+        android:visibility="gone"
+        app:layout_constraintLeft_toRightOf="@+id/account_type"
+        app:layout_constraintTop_toTopOf="@+id/account_type"/>
+
+    <TextView
+        android:id="@+id/account_balance_caption"
+        android:layout_width="wrap_content"
+        android:layout_height="wrap_content"
+        android:layout_marginLeft="8dp"
+        android:layout_marginTop="8dp"
+        android:text="@string/account_balance_caption"
+        app:layout_constraintLeft_toRightOf="@+id/account_image"
+        app:layout_constraintTop_toBottomOf="@+id/account_type"/>
+
 </android.support.constraint.ConstraintLayout>
