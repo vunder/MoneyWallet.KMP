@@ -23,7 +23,7 @@ public class Encryption {
 
     public static final String KEY_DERIVATION_ALGORITHM = "PBKDF2WithHmacSHA1";
 
-    private static final String CIPHER_ALGORITHM = "AES/CBC/PKCS7";
+    private static final String CIPHER_ALGORITHM = "AES/CBC/PKCS7PADDING";
 
     private static final String DELIMITER = "]";
 
@@ -46,23 +46,24 @@ public class Encryption {
     private static String encrypt(String plaintext, SecretKey key, byte[] salt)
             throws Exception {
         try {
-            Cipher cipher = Cipher.getInstance(CIPHER_ALGORITHM, "BC");
-
-            byte[] iv = generateIv(cipher.getBlockSize());
-            IvParameterSpec ivParams = new IvParameterSpec(iv);
-
-            cipher.init(Cipher.ENCRYPT_MODE, key, ivParams);
-            byte[] cipherText = cipher.doFinal(plaintext.getBytes("UTF-8"));
-
-            if (salt != null) {
-                return String.format("%s%s%s%s%s",
-                        new String(Base64.encode(salt)), DELIMITER, new String(
-                                Base64.encode(iv)), DELIMITER, new String(
-                                Base64.encode(cipherText)));
-            }
-
-            return String.format("%s%s%s", new String(Base64.encode(iv)),
-                    DELIMITER, new String(Base64.encode(cipherText)));
+            return "";
+//            Cipher cipher = Cipher.getInstance(CIPHER_ALGORITHM, "BC");
+//
+//            byte[] iv = generateIv(cipher.getBlockSize());
+//            IvParameterSpec ivParams = new IvParameterSpec(iv);
+//
+//            cipher.init(Cipher.ENCRYPT_MODE, key, ivParams);
+//            byte[] cipherText = cipher.doFinal(plaintext.getBytes("UTF-8"));
+//
+//            if (salt != null) {
+//                return String.format("%s%s%s%s%s",
+//                        new String(Base64.encode(salt)), DELIMITER, new String(
+//                                Base64.encode(iv)), DELIMITER, new String(
+//                                Base64.encode(cipherText)));
+//            }
+//
+//            return String.format("%s%s%s", new String(Base64.encode(iv)),
+//                    DELIMITER, new String(Base64.encode(cipherText)));
         } catch (Throwable e) {
             throw new Exception("Error while encryption", e);
         }
@@ -80,18 +81,19 @@ public class Encryption {
             throw new IllegalArgumentException("Invalid encypted text format");
         }
         try {
-            byte[] salt = Base64.decode(fields[0]);
-            byte[] iv = Base64.decode(fields[1]);
-            byte[] cipherBytes = Base64.decode(fields[2]);
-
-            SecretKey key = getKey(salt, password);
-            Cipher cipher = Cipher.getInstance(CIPHER_ALGORITHM, "BC");
-            IvParameterSpec ivParams = new IvParameterSpec(iv);
-            cipher.init(Cipher.DECRYPT_MODE, key, ivParams);
-            byte[] plaintext = cipher.doFinal(cipherBytes);
-            String plainrStr = new String(plaintext, "UTF-8");
-
-            return plainrStr;
+            return  "";
+//            byte[] salt = Base64.decode(fields[0]);
+//            byte[] iv = Base64.decode(fields[1]);
+//            byte[] cipherBytes = Base64.decode(fields[2]);
+//
+//            SecretKey key = getKey(salt, password);
+//            Cipher cipher = Cipher.getInstance(CIPHER_ALGORITHM, "BC");
+//            IvParameterSpec ivParams = new IvParameterSpec(iv);
+//            cipher.init(Cipher.DECRYPT_MODE, key, ivParams);
+//            byte[] plaintext = cipher.doFinal(cipherBytes);
+//            String plainrStr = new String(plaintext, "UTF-8");
+//
+//            return plainrStr;
         } catch (Throwable e) {
             throw new Exception("Error while decryption", e);
         }
