@@ -4,7 +4,6 @@ def getVersionTag = { ->
     try {
         def process = "git describe --long".execute()
         def tagText = process.text.trim()
-        println 'tag:"' + tagText + '"'
         return tagText
     } catch (exception) {
         println exception
@@ -14,9 +13,8 @@ def getVersionTag = { ->
 
 def getVersionCode = { ->
     try {
-        def process = "git rev-list master --count".execute()
+        def process = "git rev-list --count master".execute()
         def codeText = process.text.trim()
-        println 'code:"' + codeText + '"'
         return codeText.toInteger()
     } catch (exception) {
         println exception
