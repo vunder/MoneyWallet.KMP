@@ -25,6 +25,8 @@ def getVersionCode = { ->
     }
 }
 
+def commitCount = Integer.parseInt('git rev-list master --count'.execute([], project.rootDir).text.trim())
+
 android {
     compileSdkVersion 26
     buildToolsVersion '26.0.1'
@@ -32,7 +34,7 @@ android {
         applicationId "ru.alexeystarchikov.moneywallet"
         minSdkVersion 19
         targetSdkVersion 25
-        versionCode getVersionCode()
+        versionCode commitCount
         versionName getVersionTag()
         testInstrumentationRunner "android.support.test.runner.AndroidJUnitRunner"
         vectorDrawables.useSupportLibrary = true
