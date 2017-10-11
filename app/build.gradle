@@ -1,3 +1,6 @@
+plugins {
+    id 'com.gladed.androidgitversion' version '0.4.0'
+}
 apply plugin: 'com.android.application'
 
 def getVersionTag = { ->
@@ -25,9 +28,7 @@ def getVersionCode = { ->
     }
 }
 
-print 'counting commits...'
-def commitCount = Integer.parseInt('git rev-list master --count'.execute().text.trim())
-println 'done ' + commitCount
+//def commitCount = Integer.parseInt('git rev-list master --count'.execute().text.trim())
 
 android {
     compileSdkVersion 26
@@ -36,7 +37,7 @@ android {
         applicationId "ru.alexeystarchikov.moneywallet"
         minSdkVersion 19
         targetSdkVersion 25
-        versionCode commitCount
+        versionCode androidGitVersion.code()
         versionName getVersionTag()
         testInstrumentationRunner "android.support.test.runner.AndroidJUnitRunner"
         vectorDrawables.useSupportLibrary = true
