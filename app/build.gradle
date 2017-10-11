@@ -25,7 +25,7 @@ def getVersionCode = { ->
     }
 }
 
-def commitCount = Integer.parseInt('git rev-list master --count'.execute([], project.rootDir).text.trim())
+def commitCount = Integer.parseInt('git rev-list master --count'.execute().text.trim())
 
 android {
     compileSdkVersion 26
