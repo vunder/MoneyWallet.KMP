@@ -37,7 +37,7 @@ android {
         applicationId "ru.alexeystarchikov.moneywallet"
         minSdkVersion 19
         targetSdkVersion 25
-        versionCode androidGitVersion.code()
+        versionCode 10
         versionName getVersionTag()
         testInstrumentationRunner "android.support.test.runner.AndroidJUnitRunner"
         vectorDrawables.useSupportLibrary = true
