@@ -11,13 +11,60 @@
                                              android:paddingBottom="@dimen/activity_vertical_margin">
 
     <TextView
+        android:id="@+id/budget_name"
         android:layout_width="wrap_content"
         android:layout_height="wrap_content"
-        android:text="Budget name"
-        android:id="@+id/budget_name"
-        app:layout_constraintTop_toTopOf="parent"
-        android:layout_marginTop="0dp"
         android:layout_marginLeft="0dp"
-        app:layout_constraintLeft_toLeftOf="parent"/>
+        android:layout_marginTop="0dp"
+        android:text="Budget name"
+        android:textSize="@dimen/budget_name_size"
+        app:layout_constraintLeft_toLeftOf="parent"
+        app:layout_constraintTop_toBottomOf="@+id/budget_period"/>
+
+    <TextView
+        android:id="@+id/budget_period"
+        android:layout_width="wrap_content"
+        android:layout_height="wrap_content"
+        android:layout_marginLeft="0dp"
+        android:layout_marginTop="0dp"
+        android:text="01 окт - 31 окт"
+        android:textSize="@dimen/budget_period_size"
+        app:layout_constraintLeft_toLeftOf="parent"
+        app:layout_constraintTop_toTopOf="parent"/>
+
+    <ProgressBar
+        android:id="@+id/budget_progress"
+        style="@style/Widget.AppCompat.ProgressBar.Horizontal"
+        android:layout_width="0dp"
+        android:layout_height="wrap_content"
+        android:layout_marginLeft="0dp"
+        android:layout_marginRight="0dp"
+        android:layout_marginTop="0dp"
+        android:progress="35"
+        app:layout_constraintLeft_toLeftOf="parent"
+        app:layout_constraintRight_toRightOf="parent"
+        app:layout_constraintTop_toBottomOf="@+id/budget_name"/>
+
+    <TextView
+        android:id="@+id/budget_limit"
+        android:layout_width="wrap_content"
+        android:layout_height="wrap_content"
+        android:layout_marginRight="0dp"
+        android:layout_marginTop="0dp"
+        android:text="$500.00"
+        android:textSize="@dimen/budget_limit_size"
+        app:layout_constraintRight_toRightOf="parent"
+        app:layout_constraintTop_toTopOf="parent"/>
+
+    <TextView
+        android:id="@+id/budget_balance"
+        android:layout_width="wrap_content"
+        android:layout_height="wrap_content"
+        android:layout_marginRight="0dp"
+        android:layout_marginTop="0dp"
+        android:text="$100.00"
+        android:textSize="@dimen/budget_balance_size"
+        app:layout_constraintRight_toRightOf="parent"
+        app:layout_constraintTop_toBottomOf="@+id/budget_limit"/>
 
 </android.support.constraint.ConstraintLayout>

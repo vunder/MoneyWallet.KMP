@@ -1,28 +1,21 @@
 package ru.alexeystarchikov.moneywallet;
 
 
-import android.content.Intent;
-import android.graphics.Bitmap;
-import android.graphics.BitmapFactory;
 import android.os.Bundle;
 import android.support.v4.app.Fragment;
-import android.support.v4.content.ContextCompat;
 import android.support.v7.widget.LinearLayoutManager;
 import android.support.v7.widget.RecyclerView;
 import android.view.LayoutInflater;
 import android.view.View;
 import android.view.ViewGroup;
-import android.widget.ImageView;
+import android.widget.ProgressBar;
 import android.widget.TextView;
 import android.widget.Toast;
 
-import java.math.BigDecimal;
-import java.util.Dictionary;
-import java.util.Hashtable;
+import java.math.MathContext;
 import java.util.List;
 
 import ru.alexeystarchikov.moneywallet.Dao.MoneyWalletDatabase;
-import ru.alexeystarchikov.moneywallet.Models.Account;
 import ru.alexeystarchikov.moneywallet.Models.Budget;
 import ru.alexeystarchikov.moneywallet.Models.Currency;
 
@@ -91,9 +84,10 @@ public class BudgetListFragment extends Fragment {
             implements View.OnClickListener {
 
         private TextView mNameTextView;
-//        private TextView mTypeTextView;
-//        private TextView mStatusTextView;
-//        private TextView mBalanceTextView;
+        private TextView mPeriodTextView;
+        private TextView mLimitTextView;
+        private TextView mBalanceTextView;
+        private ProgressBar mProgressBar;
         private Budget mBudget;
         private Currency mCurrency;
 
@@ -102,9 +96,10 @@ public class BudgetListFragment extends Fragment {
 
             itemView.setOnClickListener(this);
             mNameTextView = (TextView)itemView.findViewById(R.id.budget_name);
-//            mTypeTextView = (TextView)itemView.findViewById(R.id.account_type);
-//            mStatusTextView = (TextView)itemView.findViewById(R.id.account_closed);
-//            mBalanceTextView = (TextView)itemView.findViewById(R.id.account_balance);
+            mPeriodTextView = (TextView)itemView.findViewById(R.id.budget_period);
+            mLimitTextView = (TextView)itemView.findViewById(R.id.budget_limit);
+            mBalanceTextView = (TextView)itemView.findViewById(R.id.budget_balance);
+            mProgressBar = (ProgressBar)itemView.findViewById(R.id.budget_progress);
         }
 
         public void bind(Budget budget, Currency currency) {
@@ -112,6 +107,9 @@ public class BudgetListFragment extends Fragment {
             mCurrency = currency;
 
             mNameTextView.setText(mBudget.getName());
+            mLimitTextView.setText(mCurrency.amountToText(mBudget.getLimit()));
+            mBalanceTextView.setText(mCurrency.amountToText(mBudget.getBalance()));
+            mProgressBar.setProgress((int)(mBudget.getBalance().divide(mBudget.getLimit(), MathContext.DECIMAL128).doubleValue() * 100));
         }
 
         @Override
