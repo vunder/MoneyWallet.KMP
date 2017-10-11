@@ -29,6 +29,7 @@ import java.io.InputStream;
 import java.io.InputStreamReader;
 import java.io.OutputStream;
 import java.net.URISyntaxException;
+import java.security.GeneralSecurityException;
 
 public class MainActivity extends AppCompatActivity {
 
@@ -50,6 +51,13 @@ public class MainActivity extends AppCompatActivity {
                         .setTransition(FragmentTransaction.TRANSIT_FRAGMENT_FADE)
                         .commit();
                 return true;
+            case R.id.main_navigation_budgets:
+                getSupportFragmentManager()
+                        .beginTransaction()
+                        .replace(R.id.fragment_container_main, BudgetListFragment.newInstance())
+                        .setTransition(FragmentTransaction.TRANSIT_FRAGMENT_FADE)
+                        .commit();
+                return true;
         }
         return false;
     }
@@ -58,6 +66,14 @@ public class MainActivity extends AppCompatActivity {
     protected void onCreate(Bundle savedInstanceState) {
         super.onCreate(savedInstanceState);
         setContentView(R.layout.activity_main);
+
+        String enc;
+        try {
+//            enc = Encryption.foo();
+//            enc = Encryption.encrypt(getApplicationContext(), "alexey");
+        } catch (Exception e) {
+            e.printStackTrace();
+        }
 
         BottomNavigationView navigation = (BottomNavigationView) findViewById(R.id.main_navigation);
         navigation.setOnNavigationItemSelectedListener(new BottomNavigationView.OnNavigationItemSelectedListener() {

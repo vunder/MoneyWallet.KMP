@@ -49,4 +49,5 @@
     <string name="account_type_bankaccount">Банковский счет</string>
     <string name="account_status_closed">Счет закрыт</string>
     <string name="account_balance_caption">Баланс:</string>
+    <string name="title_budgets">Бюджеты</string>
 </resources>

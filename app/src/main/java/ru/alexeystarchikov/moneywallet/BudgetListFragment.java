@@ -1,0 +1,156 @@
+package ru.alexeystarchikov.moneywallet;
+
+
+import android.content.Intent;
+import android.graphics.Bitmap;
+import android.graphics.BitmapFactory;
+import android.os.Bundle;
+import android.support.v4.app.Fragment;
+import android.support.v4.content.ContextCompat;
+import android.support.v7.widget.LinearLayoutManager;
+import android.support.v7.widget.RecyclerView;
+import android.view.LayoutInflater;
+import android.view.View;
+import android.view.ViewGroup;
+import android.widget.ImageView;
+import android.widget.TextView;
+import android.widget.Toast;
+
+import java.math.BigDecimal;
+import java.util.Dictionary;
+import java.util.Hashtable;
+import java.util.List;
+
+import ru.alexeystarchikov.moneywallet.Dao.MoneyWalletDatabase;
+import ru.alexeystarchikov.moneywallet.Models.Account;
+import ru.alexeystarchikov.moneywallet.Models.Budget;
+import ru.alexeystarchikov.moneywallet.Models.Currency;
+
+
+/**
+ * A simple {@link Fragment} subclass.
+ * Use the {@link BudgetListFragment#newInstance} factory method to
+ * create an instance of this fragment.
+ */
+public class BudgetListFragment extends Fragment {
+
+    private RecyclerView mBudgetRecyclerView;
+    private BudgetListFragment.BudgetAdapter mAdapter;
+
+    public BudgetListFragment() {
+        // Required empty public constructor
+    }
+
+    /**
+     * Use this factory method to create a new instance of
+     * this fragment using the provided parameters.
+     *
+     * @return A new instance of fragment BudgetListFragment.
+     */
+    // TODO: Rename and change types and number of parameters
+    public static BudgetListFragment newInstance() {
+        BudgetListFragment fragment = new BudgetListFragment();
+        Bundle args = new Bundle();
+//        args.putString(ARG_PARAM1, param1);
+//        args.putString(ARG_PARAM2, param2);
+        fragment.setArguments(args);
+        return fragment;
+    }
+
+    @Override
+    public void onCreate(Bundle savedInstanceState) {
+        super.onCreate(savedInstanceState);
+        if (getArguments() != null) {
+//            mParam1 = getArguments().getString(ARG_PARAM1);
+//            mParam2 = getArguments().getString(ARG_PARAM2);
+        }
+    }
+
+    @Override
+    public View onCreateView(LayoutInflater inflater, ViewGroup container,
+                             Bundle savedInstanceState) {
+        // Inflate the layout for this fragment
+        View view = inflater.inflate(R.layout.fragment_budget_list, container, false);
+        mBudgetRecyclerView = view.findViewById(R.id.budget_recycler_view);
+        mBudgetRecyclerView.setLayoutManager(new LinearLayoutManager(getActivity()));
+
+        updateUI();
+
+        return view;
+    }
+
+    private void updateUI() {
+        List<Budget> budgets = MoneyWalletDatabase.getInstance(getContext().getApplicationContext())
+                .getBudgetDao()
+                .getAll();
+        mAdapter = new BudgetListFragment.BudgetAdapter(budgets);
+        mBudgetRecyclerView.setAdapter(mAdapter);
+    }
+
+    private class BudgetHolder extends RecyclerView.ViewHolder
+            implements View.OnClickListener {
+
+        private TextView mNameTextView;
+//        private TextView mTypeTextView;
+//        private TextView mStatusTextView;
+//        private TextView mBalanceTextView;
+        private Budget mBudget;
+        private Currency mCurrency;
+
+        public BudgetHolder(LayoutInflater inflater, ViewGroup parent) {
+            super(inflater.inflate(R.layout.list_item_budget, parent, false));
+
+            itemView.setOnClickListener(this);
+            mNameTextView = (TextView)itemView.findViewById(R.id.budget_name);
+//            mTypeTextView = (TextView)itemView.findViewById(R.id.account_type);
+//            mStatusTextView = (TextView)itemView.findViewById(R.id.account_closed);
+//            mBalanceTextView = (TextView)itemView.findViewById(R.id.account_balance);
+        }
+
+        public void bind(Budget budget, Currency currency) {
+            mBudget = budget;
+            mCurrency = currency;
+
+            mNameTextView.setText(mBudget.getName());
+        }
+
+        @Override
+        public void onClick(View view) {
+            Toast.makeText(getContext(), "Clicked budget #" + mBudget.getId(), Toast.LENGTH_SHORT).show();
+//            Intent intent = AccountDetailsActivity.newIntent(getActivity(), mBudget.getId());
+//            startActivity(intent);
+        }
+    }
+
+    private class BudgetAdapter extends RecyclerView.Adapter<BudgetListFragment.BudgetHolder> {
+
+        private List<Budget> mBudgets;
+        private Currency mCurrency;
+
+        public BudgetAdapter(List<Budget> budgets) {
+            mBudgets = budgets;
+            mCurrency = MoneyWalletDatabase
+                    .getInstance(getContext().getApplicationContext())
+                    .getCurrencyDao()
+                    .getMainCurrency();
+        }
+
+        @Override
+        public int getItemCount() {
+            return mBudgets.size();
+        }
+
+        @Override
+        public void onBindViewHolder(BudgetListFragment.BudgetHolder holder, int position) {
+            Budget budget = mBudgets.get(position);
+            holder.bind(budget, mCurrency);
+        }
+
+        @Override
+        public BudgetListFragment.BudgetHolder onCreateViewHolder(ViewGroup parent, int viewType) {
+            LayoutInflater layoutInflater = LayoutInflater.from(getActivity());
+            return new BudgetListFragment.BudgetHolder(layoutInflater, parent);
+        }
+    }
+
+}

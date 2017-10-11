@@ -64,6 +64,7 @@ public abstract class MoneyWalletDatabase extends RoomDatabase {
     public abstract CategoryDao getCategoryDao();
     public abstract ProjectDao getProjectDao();
     public abstract TransactionDao getTransactionDao();
+    public abstract BudgetDao getBudgetDao();
 
     private static MoneyWalletDatabase mInstance;
 
