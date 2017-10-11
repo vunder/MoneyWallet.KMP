@@ -13,9 +13,12 @@ def getVersionTag = { ->
 
 def getVersionCode = { ->
     try {
-        def process = "git rev-list --count master".execute()
-        def codeText = process.text.trim()
-        return codeText.toInteger()
+        stdout = new ByteArrayOutputStream()
+        exec {
+            commandLine "git", "rev-list", "master", "--count"
+            standardOutput = stdout
+        }
+        return stdout.toString().trim()
     } catch (exception) {
         println exception
         return 1;
