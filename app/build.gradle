@@ -14,7 +14,10 @@ def getVersionTag = { ->
 
 def getVersionCode = { ->
     try {
-        def process = "git rev-list --all --count".execute()
+//        def branchName = "git branch".execute().text.trim().substring(2);
+//        println 'branchName: ' + branchName
+//        def process = "git rev-list " + branchName + " --count".execute()
+        def process = "git rev-list master --count".execute()
         def codeText = process.text.trim();
         println 'codeText: ' + codeText
         def code = Integer.parseInt(codeText)
