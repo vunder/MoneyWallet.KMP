@@ -4,6 +4,7 @@ def getVersionTag = { ->
     try {
         def process = "git describe --long".execute()
         def tagText = process.text.trim()
+        println 'tag: ' + tagText
         return tagText
     } catch (exception) {
         println exception
@@ -18,7 +19,9 @@ def getVersionCode = { ->
             commandLine "git", "rev-list", "master", "--count"
             standardOutput = stdout
         }
-        return Integer.parseInt(stdout.toString().trim())
+        def code = Integer.parseInt(stdout.toString().trim())
+        println 'code: ' + code
+        return code;
     } catch (exception) {
         println exception
         return 1;
@@ -32,8 +35,8 @@ android {
         applicationId "ru.alexeystarchikov.moneywallet"
         minSdkVersion 19
         targetSdkVersion 25
-        versionCode 10
-        versionName "1.0"
+        versionCode getVersionCode()
+        versionName getVersionTag()
         testInstrumentationRunner "android.support.test.runner.AndroidJUnitRunner"
         vectorDrawables.useSupportLibrary = true
     }
