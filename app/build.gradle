@@ -15,7 +15,9 @@ def getVersionTag = { ->
 def getVersionCode = { ->
     try {
         def process = "git rev-list master --count".execute()
-        def code = Integer.parseInt(process.text.trim())
+        def codeText = process.text.trim();
+        println 'codeText: ' + codeText
+        def code = Integer.parseInt(codeText)
         println 'code: ' + code
         return code;
     } catch (exception) {
