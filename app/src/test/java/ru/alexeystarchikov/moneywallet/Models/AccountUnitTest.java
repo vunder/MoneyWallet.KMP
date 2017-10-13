@@ -9,6 +9,7 @@ import static org.junit.Assert.assertEquals;
  */
 
 public class AccountUnitTest {
+
     @Test
     public void hasImage() throws Exception {
         Account account = new Account();
@@ -20,4 +21,5 @@ public class AccountUnitTest {
         account.setImage(new byte[1]);
         assertEquals(true, account.hasImage());
     }
+
 }

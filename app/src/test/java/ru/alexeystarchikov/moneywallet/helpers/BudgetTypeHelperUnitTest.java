@@ -1,0 +1,38 @@
+package ru.alexeystarchikov.moneywallet.helpers;
+
+import org.junit.Test;
+
+import java.text.SimpleDateFormat;
+import java.util.Calendar;
+
+import ru.alexeystarchikov.moneywallet.Models.BudgetType;
+
+import static org.junit.Assert.assertEquals;
+
+/**
+ * Created by alexe on 13.10.2017.
+ */
+
+public class BudgetTypeHelperUnitTest {
+
+    @Test
+    public void dateMonthlyRangeForDate_Oct2017() throws Exception {
+        Calendar calendar = Calendar.getInstance();
+        calendar.set(2017, 9, 13);
+        BudgetTypeHelper helper = new BudgetTypeHelper(BudgetType.Monthly, calendar.getTime());
+        SimpleDateFormat sdf = new SimpleDateFormat("dd/MM/yyyy");
+        assertEquals("01/10/2017", sdf.format(helper.getDateStart()));
+        assertEquals("01/11/2017", sdf.format(helper.getDateEnd()));
+    }
+
+    @Test
+    public void dateMonthlyRangeForDate_Feb2017() throws Exception {
+        Calendar calendar = Calendar.getInstance();
+        calendar.set(2017, 1, 13);
+        BudgetTypeHelper helper = new BudgetTypeHelper(BudgetType.Monthly, calendar.getTime());
+        SimpleDateFormat sdf = new SimpleDateFormat("dd/MM/yyyy");
+        assertEquals("01/02/2017", sdf.format(helper.getDateStart()));
+        assertEquals("01/03/2017", sdf.format(helper.getDateEnd()));
+    }
+
+}

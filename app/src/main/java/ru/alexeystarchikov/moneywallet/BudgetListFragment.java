@@ -13,11 +13,14 @@ import android.widget.TextView;
 import android.widget.Toast;
 
 import java.math.MathContext;
+import java.text.SimpleDateFormat;
 import java.util.List;
 
 import ru.alexeystarchikov.moneywallet.Dao.MoneyWalletDatabase;
 import ru.alexeystarchikov.moneywallet.Models.Budget;
+import ru.alexeystarchikov.moneywallet.Models.BudgetType;
 import ru.alexeystarchikov.moneywallet.Models.Currency;
+import ru.alexeystarchikov.moneywallet.helpers.BudgetTypeHelper;
 
 
 /**
@@ -110,6 +113,16 @@ public class BudgetListFragment extends Fragment {
             mLimitTextView.setText(mCurrency.amountToText(mBudget.getLimit()));
             mBalanceTextView.setText(mCurrency.amountToText(mBudget.getBalance()));
             mProgressBar.setProgress((int)(mBudget.getBalance().divide(mBudget.getLimit(), MathContext.DECIMAL128).doubleValue() * 100));
+            BudgetTypeHelper helper = new BudgetTypeHelper(mBudget.getType());
+            SimpleDateFormat dateFormat = null;
+            if (mBudget.getType() == BudgetType.Weekly) {
+                dateFormat = new SimpleDateFormat("E");
+            } else if (mBudget.getType() == BudgetType.Monthly) {
+                dateFormat = new SimpleDateFormat("dd.MM");
+            } else if (mBudget.getType() == BudgetType.Yearly) {
+                dateFormat = new SimpleDateFormat("MMM");
+            }
+            mPeriodTextView.setText(dateFormat.format(helper.getDateStart()) + " - " + dateFormat.format(helper.getDateEnd()));
         }
 
         @Override

@@ -14,6 +14,7 @@ import ru.alexeystarchikov.moneywallet.Models.Currency;
  * @see <a href="http://d.android.com/tools/testing">Testing documentation</a>
  */
 public class CurrencyUnitTest {
+
     @Test
     public void amountToText_Prefix_isCorrect() throws Exception {
         Currency currency = new Currency("", "$", 2, "USD", true, true);
@@ -31,4 +32,5 @@ public class CurrencyUnitTest {
         assertEquals("With suffix", "450.24$", currency.amountToText(amount, true));
         assertEquals("Without suffix", "450.24", currency.amountToText(amount, false));
     }
+
 }
