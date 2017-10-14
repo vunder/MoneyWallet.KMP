@@ -17,14 +17,25 @@ public class BudgetTypeHelper {
     private Date mDateStart;
     private Date mDateEnd;
 
-    public BudgetTypeHelper(BudgetType budgetType) {
-        this(budgetType, Calendar.getInstance().getTime());
+    public BudgetTypeHelper(BudgetType budgetType, int start, int end, Date date) {
+        mBudgetType = budgetType;
+        mStart = start;
+        mEnd = end;
+        calculateDateRange(date);
+    }
+
+    public BudgetTypeHelper(BudgetType budgetType, int start, int end) {
+        this(budgetType, start, end, Calendar.getInstance().getTime());
     }
 
     public BudgetTypeHelper(BudgetType budgetType, Date date) {
         mBudgetType = budgetType;
         defaultRange(date);
         calculateDateRange(date);
+    }
+
+    public BudgetTypeHelper(BudgetType budgetType) {
+        this(budgetType, Calendar.getInstance().getTime());
     }
 
     private void defaultRange(Date date) {
@@ -70,8 +81,30 @@ public class BudgetTypeHelper {
                 day = Math.min(daysInMonth, Math.max(1, mStart));
                 calendar.set(Calendar.DAY_OF_MONTH, day);
                 mDateStart = calendar.getTime();
+            } else {
+                if (calendar.get(Calendar.DAY_OF_MONTH) > mEnd) {
+                    int day = Math.min(Math.max(1, Math.min(daysInMonth, Math.max(1, mStart))), daysInMonth);
+                    calendar.set(Calendar.DAY_OF_MONTH, day);
+                    mDateStart = calendar.getTime();
+                    calendar.add(Calendar.MONTH, 1);
+                    daysInMonth = calendar.getActualMaximum(Calendar.DAY_OF_MONTH);
+                    day = Math.min(daysInMonth, Math.max(1, mEnd));
+                    calendar.set(Calendar.DAY_OF_MONTH, day);
+                    calendar.add(Calendar.DATE, 1);
+                    mDateEnd = calendar.getTime();
+                } else {
+                    int day = Math.min(daysInMonth, Math.max(1, mEnd));
+                    calendar.set(Calendar.DAY_OF_MONTH, day);
+                    calendar.add(Calendar.DATE, 1);
+                    mDateEnd = calendar.getTime();
+                    daysInMonth = calendar.getActualMaximum(Calendar.DAY_OF_MONTH);
+                    calendar.add(Calendar.MONTH, -1);
+                    day = Math.min(daysInMonth, Math.max(1, mStart));
+                    calendar.set(Calendar.DAY_OF_MONTH, day);
+                    mDateStart = calendar.getTime();
+                }
             }
-        } else if (mBudgetType == BudgetType.Monthly.Yearly) {
+        } else if (mBudgetType == BudgetType.Yearly) {
         }
     }
 

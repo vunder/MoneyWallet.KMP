@@ -35,4 +35,34 @@ public class BudgetTypeHelperUnitTest {
         assertEquals("01/03/2017", sdf.format(helper.getDateEnd()));
     }
 
+    @Test
+    public void dateMonthlyRangeForDate_Apr2016_3_30() throws Exception {
+        Calendar calendar = Calendar.getInstance();
+        calendar.set(2016, 3, 20);
+        BudgetTypeHelper helper = new BudgetTypeHelper(BudgetType.Monthly, 3, 30, calendar.getTime());
+        SimpleDateFormat sdf = new SimpleDateFormat("dd/MM/yyyy");
+        assertEquals("03/04/2016", sdf.format(helper.getDateStart()));
+        assertEquals("01/05/2016", sdf.format(helper.getDateEnd()));
+    }
+
+    @Test
+    public void dateMonthlyRangeForDate_Apr2016_29_3() throws Exception {
+        Calendar calendar = Calendar.getInstance();
+        calendar.set(2016, 3, 20);
+        BudgetTypeHelper helper = new BudgetTypeHelper(BudgetType.Monthly, 29, 3, calendar.getTime());
+        SimpleDateFormat sdf = new SimpleDateFormat("dd/MM/yyyy");
+        assertEquals("29/04/2016", sdf.format(helper.getDateStart()));
+        assertEquals("04/05/2016", sdf.format(helper.getDateEnd()));
+    }
+
+    @Test
+    public void dateMonthlyRangeForDate_Apr2016_15_10() throws Exception {
+        Calendar calendar = Calendar.getInstance();
+        calendar.set(2016, 3, 20);
+        BudgetTypeHelper helper = new BudgetTypeHelper(BudgetType.Monthly, 15, 10, calendar.getTime());
+        SimpleDateFormat sdf = new SimpleDateFormat("dd/MM/yyyy");
+        assertEquals("15/04/2016", sdf.format(helper.getDateStart()));
+        assertEquals("11/05/2016", sdf.format(helper.getDateEnd()));
+    }
+
 }
