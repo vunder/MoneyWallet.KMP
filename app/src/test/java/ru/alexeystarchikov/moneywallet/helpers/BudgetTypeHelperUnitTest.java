@@ -22,7 +22,7 @@ public class BudgetTypeHelperUnitTest {
         BudgetTypeHelper helper = new BudgetTypeHelper(BudgetType.Monthly, calendar.getTime());
         SimpleDateFormat sdf = new SimpleDateFormat("dd/MM/yyyy");
         assertEquals("01/10/2017", sdf.format(helper.getDateStart()));
-        assertEquals("01/11/2017", sdf.format(helper.getDateEnd()));
+        assertEquals("31/10/2017", sdf.format(helper.getDateEnd()));
     }
 
     @Test
@@ -32,7 +32,7 @@ public class BudgetTypeHelperUnitTest {
         BudgetTypeHelper helper = new BudgetTypeHelper(BudgetType.Monthly, calendar.getTime());
         SimpleDateFormat sdf = new SimpleDateFormat("dd/MM/yyyy");
         assertEquals("01/02/2017", sdf.format(helper.getDateStart()));
-        assertEquals("01/03/2017", sdf.format(helper.getDateEnd()));
+        assertEquals("28/02/2017", sdf.format(helper.getDateEnd()));
     }
 
     @Test
@@ -42,7 +42,7 @@ public class BudgetTypeHelperUnitTest {
         BudgetTypeHelper helper = new BudgetTypeHelper(BudgetType.Monthly, 3, 30, calendar.getTime());
         SimpleDateFormat sdf = new SimpleDateFormat("dd/MM/yyyy");
         assertEquals("03/04/2016", sdf.format(helper.getDateStart()));
-        assertEquals("01/05/2016", sdf.format(helper.getDateEnd()));
+        assertEquals("30/04/2016", sdf.format(helper.getDateEnd()));
     }
 
     @Test
@@ -52,7 +52,7 @@ public class BudgetTypeHelperUnitTest {
         BudgetTypeHelper helper = new BudgetTypeHelper(BudgetType.Monthly, 29, 3, calendar.getTime());
         SimpleDateFormat sdf = new SimpleDateFormat("dd/MM/yyyy");
         assertEquals("29/04/2016", sdf.format(helper.getDateStart()));
-        assertEquals("04/05/2016", sdf.format(helper.getDateEnd()));
+        assertEquals("03/05/2016", sdf.format(helper.getDateEnd()));
     }
 
     @Test
@@ -62,7 +62,7 @@ public class BudgetTypeHelperUnitTest {
         BudgetTypeHelper helper = new BudgetTypeHelper(BudgetType.Monthly, 15, 10, calendar.getTime());
         SimpleDateFormat sdf = new SimpleDateFormat("dd/MM/yyyy");
         assertEquals("15/04/2016", sdf.format(helper.getDateStart()));
-        assertEquals("11/05/2016", sdf.format(helper.getDateEnd()));
+        assertEquals("10/05/2016", sdf.format(helper.getDateEnd()));
     }
 
 }

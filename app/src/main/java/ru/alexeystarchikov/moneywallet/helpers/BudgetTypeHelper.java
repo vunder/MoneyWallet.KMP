@@ -71,8 +71,7 @@ public class BudgetTypeHelper {
             if (mEnd > mStart) {
                 int day = Math.min(Math.max(1, Math.min(daysInMonth, Math.max(1, mEnd))), daysInMonth);
                 calendar.set(Calendar.DAY_OF_MONTH, day);
-                mDateEnd = calendar.getTime();
-                calendar.add(Calendar.DATE, 1);
+                //calendar.add(Calendar.DATE, 1);
                 mDateEnd = calendar.getTime();
 
                 calendar = Calendar.getInstance();
@@ -90,13 +89,13 @@ public class BudgetTypeHelper {
                     daysInMonth = calendar.getActualMaximum(Calendar.DAY_OF_MONTH);
                     day = Math.min(daysInMonth, Math.max(1, mEnd));
                     calendar.set(Calendar.DAY_OF_MONTH, day);
-                    calendar.add(Calendar.DATE, 1);
+                    //calendar.add(Calendar.DATE, 1);
                     mDateEnd = calendar.getTime();
                 } else {
                     int day = Math.min(daysInMonth, Math.max(1, mEnd));
                     calendar.set(Calendar.DAY_OF_MONTH, day);
-                    calendar.add(Calendar.DATE, 1);
                     mDateEnd = calendar.getTime();
+                    calendar.add(Calendar.DATE, 1);
                     daysInMonth = calendar.getActualMaximum(Calendar.DAY_OF_MONTH);
                     calendar.add(Calendar.MONTH, -1);
                     day = Math.min(daysInMonth, Math.max(1, mStart));
