@@ -132,6 +132,30 @@ public class BudgetTypeHelper {
                 }
             }
         } else if (mBudgetType == BudgetType.Yearly) {
+            mStart = Math.min(12, Math.max(1, mStart));
+            mEnd = Math.min(12, Math.max(1, mEnd));
+            calendar.set(calendar.get(Calendar.YEAR), mEnd - 1, 1);
+            calendar.add(Calendar.MONTH, 1);
+            calendar.add(Calendar.DATE, -1);
+            mDateEnd = calendar.getTime();
+            if (mEnd > mStart) {
+                calendar.set(calendar.get(Calendar.YEAR), mStart - 1, 1);
+                mDateStart = calendar.getTime();
+            } else {
+                calendar.setTime(date);
+                resetTime(calendar);
+                if (calendar.get(Calendar.MONTH) > (mEnd - 1)) {
+                    calendar.set(calendar.get(Calendar.YEAR), mStart - 1, 1);
+                    mDateStart = calendar.getTime();
+                    calendar.setTime(mDateEnd);
+                    calendar.add(Calendar.YEAR, 1);
+                    mDateEnd = calendar.getTime();
+                } else {
+                    calendar.add(Calendar.YEAR, -1);
+                    calendar.set(calendar.get(Calendar.YEAR), mStart - 1, 1);
+                    mDateStart = calendar.getTime();
+                }
+            }
         }
     }
 
