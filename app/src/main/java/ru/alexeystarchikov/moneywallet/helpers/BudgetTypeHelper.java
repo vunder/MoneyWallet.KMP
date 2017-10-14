@@ -65,8 +65,36 @@ public class BudgetTypeHelper {
         Calendar calendar = Calendar.getInstance();
         calendar.setTime(date);
         resetTime(calendar);
-        if (mBudgetType == BudgetType.Monthly.Weekly) {
-        } else if (mBudgetType == BudgetType.Monthly.Monthly) {
+        if (mBudgetType == BudgetType.Weekly) {
+            mStart = Math.min(7, Math.max(1, mStart));
+            mEnd = Math.min(7, Math.max(1, mEnd));
+            //Calculating first day of week: shifting back current day to a day of week, when shifting forward to a first day of week
+            int fdow = calendar.getActualMinimum(Calendar.DAY_OF_WEEK);
+            int dow = calendar.get(Calendar.DAY_OF_WEEK);
+            calendar.add(Calendar.DATE, - dow + fdow + 1);
+            if ((fdow != 1) && (dow == 1)) {
+                calendar.add(Calendar.DATE, -7);
+            }
+            Calendar calendarEnd = Calendar.getInstance();
+            calendarEnd.setTime(calendar.getTime());
+            calendarEnd.add(Calendar.DATE, mEnd - 1);
+            mDateEnd = calendarEnd.getTime();
+            if (mEnd > mStart) {
+                calendar.add(Calendar.DATE, mStart - 1);
+                mDateStart = calendar.getTime();
+            } else {
+                if (dow > (mEnd + 1)) {
+                    calendar.add(Calendar.DATE, mStart - 1);
+                    mDateStart = calendar.getTime();
+                    calendarEnd.add(Calendar.DATE, 7);
+                    mDateEnd = calendarEnd.getTime();
+                } else {
+                    calendar.add(Calendar.DATE, -(dow - 1));
+                    calendar.add(Calendar.DATE, -(7 - mStart));
+                    mDateStart = calendar.getTime();
+                }
+            }
+        } else if (mBudgetType == BudgetType.Monthly) {
             int daysInMonth = calendar.getActualMaximum(Calendar.DAY_OF_MONTH);
             if (mEnd > mStart) {
                 int day = Math.min(Math.max(1, Math.min(daysInMonth, Math.max(1, mEnd))), daysInMonth);

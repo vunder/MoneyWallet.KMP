@@ -16,6 +16,66 @@ import static org.junit.Assert.assertEquals;
 public class BudgetTypeHelperUnitTest {
 
     @Test
+    public void dateWeeklyRangeForDate_13Oct2017_1_6() throws Exception {
+        Calendar calendar = Calendar.getInstance();
+        calendar.set(2017, 9, 13);
+        BudgetTypeHelper helper = new BudgetTypeHelper(BudgetType.Weekly, 1, 6, calendar.getTime());
+        SimpleDateFormat sdf = new SimpleDateFormat("dd/MM/yyyy");
+        assertEquals("Wrong start date", "09/10/2017", sdf.format(helper.getDateStart()));
+        assertEquals("Wrong end dat", "14/10/2017", sdf.format(helper.getDateEnd()));
+    }
+
+    @Test
+    public void dateWeeklyRangeForDate_13Oct2017_1_4() throws Exception {
+        Calendar calendar = Calendar.getInstance();
+        calendar.set(2017, 9, 13);
+        BudgetTypeHelper helper = new BudgetTypeHelper(BudgetType.Weekly, 1, 4, calendar.getTime());
+        SimpleDateFormat sdf = new SimpleDateFormat("dd/MM/yyyy");
+        assertEquals("Wrong start date", "09/10/2017", sdf.format(helper.getDateStart()));
+        assertEquals("Wrong end dat", "12/10/2017", sdf.format(helper.getDateEnd()));
+    }
+
+    @Test
+    public void dateWeeklyRangeForDate_13Oct2017_4_1() throws Exception {
+        Calendar calendar = Calendar.getInstance();
+        calendar.set(2017, 9, 13);
+        BudgetTypeHelper helper = new BudgetTypeHelper(BudgetType.Weekly, 4, 1, calendar.getTime());
+        SimpleDateFormat sdf = new SimpleDateFormat("dd/MM/yyyy");
+        assertEquals("Wrong start date", "12/10/2017", sdf.format(helper.getDateStart()));
+        assertEquals("Wrong end dat", "16/10/2017", sdf.format(helper.getDateEnd()));
+    }
+
+    @Test
+    public void dateWeeklyRangeForDate_13Oct2017_3_1() throws Exception {
+        Calendar calendar = Calendar.getInstance();
+        calendar.set(2017, 9, 13);
+        BudgetTypeHelper helper = new BudgetTypeHelper(BudgetType.Weekly, 3, 1, calendar.getTime());
+        SimpleDateFormat sdf = new SimpleDateFormat("dd/MM/yyyy");
+        assertEquals("Wrong start date", "11/10/2017", sdf.format(helper.getDateStart()));
+        assertEquals("Wrong end dat", "16/10/2017", sdf.format(helper.getDateEnd()));
+    }
+
+    @Test
+    public void dateWeeklyRangeForDate_09Oct2017_3_1() throws Exception {
+        Calendar calendar = Calendar.getInstance();
+        calendar.set(2017, 9, 9);
+        BudgetTypeHelper helper = new BudgetTypeHelper(BudgetType.Weekly, 3, 1, calendar.getTime());
+        SimpleDateFormat sdf = new SimpleDateFormat("dd/MM/yyyy");
+        assertEquals("Wrong start date", "04/10/2017", sdf.format(helper.getDateStart()));
+        assertEquals("Wrong end dat", "09/10/2017", sdf.format(helper.getDateEnd()));
+    }
+
+    @Test
+    public void dateWeeklyRangeForDate_09Oct2017_5_3() throws Exception {
+        Calendar calendar = Calendar.getInstance();
+        calendar.set(2017, 9, 9);
+        BudgetTypeHelper helper = new BudgetTypeHelper(BudgetType.Weekly, 5, 3, calendar.getTime());
+        SimpleDateFormat sdf = new SimpleDateFormat("dd/MM/yyyy");
+        assertEquals("Wrong start date", "06/10/2017", sdf.format(helper.getDateStart()));
+        assertEquals("Wrong end dat", "11/10/2017", sdf.format(helper.getDateEnd()));
+    }
+
+    @Test
     public void dateMonthlyRangeForDate_Oct2017() throws Exception {
         Calendar calendar = Calendar.getInstance();
         calendar.set(2017, 9, 13);
