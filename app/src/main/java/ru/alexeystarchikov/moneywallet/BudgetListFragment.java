@@ -4,8 +4,13 @@ package ru.alexeystarchikov.moneywallet;
 import android.os.Bundle;
 import android.support.v4.app.Fragment;
 import android.support.v7.widget.LinearLayoutManager;
+import android.support.v7.widget.PopupMenu;
 import android.support.v7.widget.RecyclerView;
+import android.util.Log;
+import android.view.ContextMenu;
 import android.view.LayoutInflater;
+import android.view.MenuInflater;
+import android.view.MenuItem;
 import android.view.View;
 import android.view.ViewGroup;
 import android.widget.ProgressBar;
@@ -29,6 +34,8 @@ import ru.alexeystarchikov.moneywallet.helpers.BudgetTypeHelper;
  * create an instance of this fragment.
  */
 public class BudgetListFragment extends Fragment {
+
+    private static final String TAG = BudgetListFragment.class.getName();
 
     private RecyclerView mBudgetRecyclerView;
     private BudgetListFragment.BudgetAdapter mAdapter;
@@ -83,8 +90,29 @@ public class BudgetListFragment extends Fragment {
         mBudgetRecyclerView.setAdapter(mAdapter);
     }
 
+    @Override
+    public boolean onContextItemSelected(MenuItem item) {
+        int position = -1;
+        try {
+            position = mAdapter.getPosition();
+        } catch (Exception e) {
+            Log.d(TAG, e.getLocalizedMessage(), e);
+            return super.onContextItemSelected(item);
+        }
+        Budget budget = mAdapter.mBudgets.get(position);
+        switch (item.getItemId()) {
+            case R.id.budget_item_menu_edit:
+                Toast.makeText(getContext(), "Edit budget #" + budget.getId(), Toast.LENGTH_SHORT).show();
+                return true;
+            case R.id.budget_item_menu_delete:
+                Toast.makeText(getContext(), "Delete budget #" + budget.getId(), Toast.LENGTH_SHORT).show();
+                return true;
+        }
+        return super.onContextItemSelected(item);
+    }
+
     private class BudgetHolder extends RecyclerView.ViewHolder
-            implements View.OnClickListener {
+            implements View.OnClickListener, View.OnCreateContextMenuListener {
 
         private TextView mNameTextView;
         private TextView mPeriodTextView;
@@ -103,6 +131,7 @@ public class BudgetListFragment extends Fragment {
             mLimitTextView = (TextView)itemView.findViewById(R.id.budget_limit);
             mBalanceTextView = (TextView)itemView.findViewById(R.id.budget_balance);
             mProgressBar = (ProgressBar)itemView.findViewById(R.id.budget_progress);
+            itemView.setOnCreateContextMenuListener(this);
         }
 
         public void bind(Budget budget, Currency currency) {
@@ -131,12 +160,28 @@ public class BudgetListFragment extends Fragment {
 //            Intent intent = AccountDetailsActivity.newIntent(getActivity(), mBudget.getId());
 //            startActivity(intent);
         }
+
+        @Override
+        public void onCreateContextMenu(ContextMenu contextMenu, View view, ContextMenu.ContextMenuInfo contextMenuInfo) {
+            MenuInflater inflater = getActivity().getMenuInflater();
+            inflater.inflate(R.menu.context_menu_budget_item, contextMenu);
+        }
     }
 
     private class BudgetAdapter extends RecyclerView.Adapter<BudgetListFragment.BudgetHolder> {
 
         private List<Budget> mBudgets;
         private Currency mCurrency;
+
+        private int mPosition;
+
+        public int getPosition() {
+            return mPosition;
+        }
+
+        public void setPosition(int value) {
+            mPosition = value;
+        }
 
         public BudgetAdapter(List<Budget> budgets) {
             mBudgets = budgets;
@@ -152,9 +197,22 @@ public class BudgetListFragment extends Fragment {
         }
 
         @Override
-        public void onBindViewHolder(BudgetListFragment.BudgetHolder holder, int position) {
+        public void onBindViewHolder(BudgetListFragment.BudgetHolder holder, final int position) {
             Budget budget = mBudgets.get(position);
             holder.bind(budget, mCurrency);
+            holder.itemView.setOnLongClickListener(new View.OnLongClickListener() {
+                @Override
+                public boolean onLongClick(View v) {
+                    setPosition(position);
+                    return false;
+                }
+            });
+        }
+
+        @Override
+        public void onViewRecycled(BudgetHolder holder) {
+            holder.itemView.setOnLongClickListener(null);
+            super.onViewRecycled(holder);
         }
 
         @Override

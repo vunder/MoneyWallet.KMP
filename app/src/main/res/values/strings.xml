@@ -33,6 +33,9 @@
     <string name="account_status_closed">Account closed</string>
     <string name="account_balance_caption">Balance:</string>
 
+    <string name="budget_edit">Edit</string>
+    <string name="budget_delete">Delete</string>
+
     <!-- Default accounts -->
     <string name="db_account_cash">Cash</string>
     <string name="db_account_creditcard">Credit card</string>
