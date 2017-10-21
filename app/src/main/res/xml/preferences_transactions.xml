@@ -1,0 +1,33 @@
+<?xml version="1.0" encoding="utf-8"?>
+<PreferenceScreen xmlns:android="http://schemas.android.com/apk/res/android">
+
+    <PreferenceScreen
+        android:title="transactions">
+
+        <Preference
+            android:title="date format"/>
+
+        <CheckBoxPreference
+            android:title="auto fill fields"/>
+
+        <CheckBoxPreference
+            android:title="auto correct amount"/>
+
+        <CheckBoxPreference
+            android:title="edit amount after reconciliation"/>
+
+        <CheckBoxPreference
+            android:title="number in schedules"/>
+
+        <ListPreference
+            android:title="font size"/>
+
+    </PreferenceScreen>
+
+    <PreferenceScreen
+        android:title="quick input"/>
+
+    <PreferenceScreen
+        android:title="quick transactions"/>
+
+</PreferenceScreen>

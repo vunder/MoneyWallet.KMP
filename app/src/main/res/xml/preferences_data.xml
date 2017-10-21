@@ -1,0 +1,25 @@
+<?xml version="1.0" encoding="utf-8"?>
+<PreferenceScreen xmlns:android="http://schemas.android.com/apk/res/android">
+
+    <Preference
+        android:title="backup"/>
+
+    <Preference
+        android:title="restore"/>
+
+    <Preference
+        android:title="import QIF"/>
+
+    <Preference
+        android:title="import CSV"/>
+
+    <Preference
+        android:title="export"/>
+
+    <Preference
+        android:title="shrink"/>
+
+    <Preference
+        android:title="reset database"/>
+
+</PreferenceScreen>

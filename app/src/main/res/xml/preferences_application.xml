@@ -1,0 +1,45 @@
+<?xml version="1.0" encoding="utf-8"?>
+<PreferenceScreen xmlns:android="http://schemas.android.com/apk/res/android">
+
+    <PreferenceScreen
+        android:title="password">
+        <CheckBoxPreference
+            android:title="password protection"/>
+        <CheckBoxPreference
+            android:title="lock in background"/>
+        <CheckBoxPreference
+            android:title="protect quick input"/>
+    </PreferenceScreen>
+
+    <PreferenceScreen
+        android:title="location">
+
+    </PreferenceScreen>
+
+    <PreferenceScreen
+        android:title="background execution">
+
+    </PreferenceScreen>
+
+    <PreferenceScreen
+        android:title="tiles">
+
+    </PreferenceScreen>
+
+    <PreferenceScreen
+        android:title="confirmations">
+
+    </PreferenceScreen>
+
+    <PreferenceScreen
+        android:title="notifications">
+
+    </PreferenceScreen>
+
+    <CheckBoxPreference
+        android:title="check for updates"/>
+
+    <Preference
+        android:title="crash reports"/>
+
+</PreferenceScreen>
