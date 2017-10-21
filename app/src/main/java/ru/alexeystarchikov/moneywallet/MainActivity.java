@@ -69,7 +69,10 @@ public class MainActivity extends AppCompatActivity {
 
         String enc;
         try {
-//            enc = Encryption.foo();
+            enc = Encryption.foo();
+            Log.d(TAG, enc);
+            enc = Encryption.foo1();
+            Log.d(TAG, enc);
 //            enc = Encryption.encrypt(getApplicationContext(), "alexey");
         } catch (Exception e) {
             e.printStackTrace();

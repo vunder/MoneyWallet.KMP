@@ -26,7 +26,7 @@ public class Encryption {
 
     private static final String CIPHER_ALGORITHM = "AES/CBC/PKCS7PADDING";
 
-    private static final int KEY_LENGTH = 128;
+    private static final int KEY_LENGTH = 32;
 
     private static final int ITERATION_COUNT = 1000;
 
@@ -62,17 +62,25 @@ public class Encryption {
 
     public static String foo() {
         try {
-            SecretKeyFactory factory = SecretKeyFactory.getInstance("PBKDF2WithHmacSHA1");
-            KeySpec spec = new PBEKeySpec("123".toCharArray(), generateSalt(), ITERATION_COUNT, KEY_LENGTH);
-            SecretKey tmp = factory.generateSecret(spec);
-            SecretKey key = new SecretKeySpec(tmp.getEncoded(), "AES");
-            Cipher dcipher = Cipher.getInstance("AES/CBC/PKCS5Padding");
-
-            dcipher.init(Cipher.ENCRYPT_MODE, key);
-            AlgorithmParameters params = dcipher.getParameters();
-            byte[] iv = params.getParameterSpec(IvParameterSpec.class).getIV();
+            byte[] data = Base64.decode("0l9mXwgZ8MMRPg1Cc5bFGA+VX0LwkpO9omj86HDfdX4=", Base64.DEFAULT);
+            SecretKey key = new SecretKeySpec(data, "AES");
+            Cipher dcipher = Cipher.getInstance("AES/CBC/PKCS7Padding");
+            dcipher.init(Cipher.ENCRYPT_MODE, key, new IvParameterSpec(Base64.decode("0l9mXwgZ8MMRPg1Cc5bFGA==", Base64.DEFAULT)));
             byte[] utf8EncryptedData = dcipher.doFinal("alexey".getBytes());
-            return Base64.encodeToString(utf8EncryptedData, Base64.NO_WRAP);
+            return Base64.encodeToString(utf8EncryptedData, Base64.DEFAULT);
+        } catch (Exception ex) {
+            return "";
+        }
+    }
+
+    public static String foo1() {
+        try {
+            byte[] data = Base64.decode("0l9mXwgZ8MMRPg1Cc5bFGA+VX0LwkpO9omj86HDfdX4=", Base64.DEFAULT);
+            SecretKey key = new SecretKeySpec(data, "AES");
+            Cipher dcipher = Cipher.getInstance("AES/CBC/PKCS7Padding");
+            dcipher.init(Cipher.DECRYPT_MODE, key, new IvParameterSpec(Base64.decode("0l9mXwgZ8MMRPg1Cc5bFGA==", Base64.DEFAULT)));
+            byte[] utf8DecryptedData = dcipher.doFinal(Base64.decode("iC/Gmm+IPGOlV4HUez4NoA==", Base64.DEFAULT));
+            return new String(utf8DecryptedData, "UTF-8");
         } catch (Exception ex) {
             return "";
         }
