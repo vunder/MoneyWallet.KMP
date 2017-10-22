@@ -109,13 +109,15 @@ public class MainActivity extends AppCompatActivity {
 
         FragmentManager fragmentManager = getSupportFragmentManager();
         List<Fragment> fragments = fragmentManager.getFragments();
-        Class fragmentClass = fragments.get(0).getClass();
-        if (fragmentClass == ReviewFragment.class) {
-            outState.putInt(SELECTED_TAB_ID, R.id.main_navigation_review);
-        } else if (fragmentClass == AccountListFragment.class) {
-            outState.putInt(SELECTED_TAB_ID, R.id.main_navigation_accounts);
-        } else if (fragmentClass == BudgetListFragment.class) {
-            outState.putInt(SELECTED_TAB_ID, R.id.main_navigation_budgets);
+        if (fragments.size() > 0) {
+            Class fragmentClass = fragments.get(0).getClass();
+            if (fragmentClass == ReviewFragment.class) {
+                outState.putInt(SELECTED_TAB_ID, R.id.main_navigation_review);
+            } else if (fragmentClass == AccountListFragment.class) {
+                outState.putInt(SELECTED_TAB_ID, R.id.main_navigation_accounts);
+            } else if (fragmentClass == BudgetListFragment.class) {
+                outState.putInt(SELECTED_TAB_ID, R.id.main_navigation_budgets);
+            }
         }
     }
 
