@@ -9,6 +9,8 @@ import android.os.ParcelFileDescriptor;
 import android.os.PersistableBundle;
 import android.support.annotation.NonNull;
 import android.support.design.widget.BottomNavigationView;
+import android.support.v4.app.Fragment;
+import android.support.v4.app.FragmentManager;
 import android.support.v4.app.FragmentTransaction;
 import android.support.v7.app.AppCompatActivity;
 import android.util.Log;
@@ -30,10 +32,12 @@ import java.io.InputStreamReader;
 import java.io.OutputStream;
 import java.net.URISyntaxException;
 import java.security.GeneralSecurityException;
+import java.util.List;
 
 public class MainActivity extends AppCompatActivity {
 
     private static final String TAG = MainActivity.class.getSimpleName();
+    private static final String SELECTED_TAB_ID = "SELECTED TAB ID";
 
     private boolean changeCurrentTap(int id) {
         switch (id) {
@@ -87,11 +91,11 @@ public class MainActivity extends AppCompatActivity {
         });
 
         if (savedInstanceState != null) {
-            if (savedInstanceState.containsKey("chapter")) {
-                changeCurrentTap(savedInstanceState.getInt("chapter"));
+            if (savedInstanceState.containsKey(SELECTED_TAB_ID)) {
+                changeCurrentTap(savedInstanceState.getInt(SELECTED_TAB_ID));
             }
         }
-        if (getSupportFragmentManager().getBackStackEntryCount() == 0) {
+        if (getSupportFragmentManager().getFragments().size() == 0) {
             getSupportFragmentManager()
                     .beginTransaction()
                     .add(R.id.fragment_container_main, ReviewFragment.newInstance())
@@ -100,16 +104,19 @@ public class MainActivity extends AppCompatActivity {
     }
 
     @Override
-    public void onSaveInstanceState(Bundle outState, PersistableBundle outPersistentState) {
-        super.onSaveInstanceState(outState, outPersistentState);
-//        FragmentManager fm = getSupportFragmentManager();
-//        int i = fm.getBackStackEntryCount();
-//        List<Fragment> fl = fm.getFragments();
-//        if (fl.get(0).getClass() == ReviewFragment.class) {
-//            outState.putInt("chapter", R.id.main_navigation_review);
-//        } else if (fl.get(0).getClass() == AccountListFragment.class) {
-//            outState.putInt("chapter", R.id.main_navigation_accounts);
-//        }
+    protected void onSaveInstanceState(Bundle outState) {
+        super.onSaveInstanceState(outState);
+
+        FragmentManager fragmentManager = getSupportFragmentManager();
+        List<Fragment> fragments = fragmentManager.getFragments();
+        Class fragmentClass = fragments.get(0).getClass();
+        if (fragmentClass == ReviewFragment.class) {
+            outState.putInt(SELECTED_TAB_ID, R.id.main_navigation_review);
+        } else if (fragmentClass == AccountListFragment.class) {
+            outState.putInt(SELECTED_TAB_ID, R.id.main_navigation_accounts);
+        } else if (fragmentClass == BudgetListFragment.class) {
+            outState.putInt(SELECTED_TAB_ID, R.id.main_navigation_budgets);
+        }
     }
 
     @Override
