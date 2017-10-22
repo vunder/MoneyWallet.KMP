@@ -14,7 +14,7 @@ public class PreferencesHelper {
     public static void fillDefaultValues(Context context) {
         PreferenceManager.setDefaultValues(context, R.xml.preferences_application, false);
         PreferenceManager.setDefaultValues(context, R.xml.preferences_transactions, false);
-        PreferenceManager.setDefaultValues(context, R.xml.preferences_data, false);
+        PreferenceManager.setDefaultValues(context, R.xml.preferences_database, false);
         PreferenceManager.setDefaultValues(context, R.xml.preferences_synchronization, false);
     }
 }

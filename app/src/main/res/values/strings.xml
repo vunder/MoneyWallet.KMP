@@ -55,4 +55,8 @@
     <string name="db_category4_sub3_electricity">Electricity</string>
     <string name="db_category4_sub4_rent">Rent</string>
     <string name="title_activity_settings">Settings</string>
+    <string name="title_settings_application">Application</string>
+    <string name="title_settings_transactions">Transactions</string>
+    <string name="title_settings_database">Database</string>
+    <string name="title_settings_synchronization">Synchronization</string>
 </resources>

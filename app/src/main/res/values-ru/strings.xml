@@ -53,4 +53,9 @@
 	<string name="budget_delete">Удалить</string>
 	<string name="budget_edit">Изменить</string>
 	<string name="title_activity_settings">Настройки</string>
+	<string name="currency_title_new_currency">Новая валюта</string>
+	<string name="title_settings_application">Приложение</string>
+	<string name="title_settings_database">База данных</string>
+	<string name="title_settings_synchronization">Синхронизация</string>
+	<string name="title_settings_transactions">Платежи</string>
 </resources>

@@ -24,7 +24,7 @@ public class SettingsActivity extends PreferenceActivity {
         return PreferenceFragment.class.getName().equals(fragmentName)
                 || ApplicationPreferenceFragment.class.getName().equals(fragmentName)
                 || TransactionsPreferenceFragment.class.getName().equals(fragmentName)
-                || DataPreferenceFragment.class.getName().equals(fragmentName)
+                || DatabasePreferenceFragment.class.getName().equals(fragmentName)
                 || SynchronizationPreferenceFragment.class.getName().equals(fragmentName);
     }
 
@@ -48,13 +48,13 @@ public class SettingsActivity extends PreferenceActivity {
         }
     }
 
-    public static class DataPreferenceFragment extends PreferenceFragment {
+    public static class DatabasePreferenceFragment extends PreferenceFragment {
 
         @Override
         public void onCreate(@Nullable Bundle savedInstanceState) {
             super.onCreate(savedInstanceState);
 
-            addPreferencesFromResource(R.xml.preferences_data);
+            addPreferencesFromResource(R.xml.preferences_database);
         }
     }
 
