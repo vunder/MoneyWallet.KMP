@@ -74,6 +74,7 @@ public class AccountDetailsFragment extends Fragment {
                     .getInstance(getContext().getApplicationContext())
                     .getCurrencyDao()
                     .get(mAccount.getCurrencyId());
+            getActivity().setTitle(mAccount.getName());
         }
     }
 

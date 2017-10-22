@@ -141,6 +141,10 @@ public class MainActivity extends AppCompatActivity {
                             Toast.LENGTH_SHORT).show();
                 }
                 return true;
+            case R.id.main_top_menu_settings:
+                Intent settingsIntent = new Intent(this, SettingsActivity.class);
+                startActivity(settingsIntent);
+                return true;
 
             default:
                 return super.onOptionsItemSelected(item);

@@ -3,7 +3,10 @@
 
     <item
         android:id="@+id/main_top_menu_currencies"
-        android:title="@string/currencies_title"/>
+        android:title="@string/title_activity_currencies"/>
+    <item
+        android:id="@+id/main_top_menu_settings"
+        android:title="@string/title_activity_settings"/>
     <item
         android:id="@+id/main_top_menu_restore"
         android:title="restore"/>

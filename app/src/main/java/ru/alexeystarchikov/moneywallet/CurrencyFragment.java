@@ -1,6 +1,8 @@
 package ru.alexeystarchikov.moneywallet;
 
 
+import android.app.Activity;
+import android.content.Context;
 import android.os.Bundle;
 import android.support.v4.app.Fragment;
 import android.view.LayoutInflater;
@@ -66,8 +68,10 @@ public class CurrencyFragment extends Fragment {
                     .getInstance(getContext().getApplicationContext())
                     .getCurrencyDao()
                     .get(currencyId);
+            getActivity().setTitle(mCurrency.getName());
         } else {
             mCurrency = new Currency();
+            getActivity().setTitle(R.string.currency_title_new_currency);
         }
     }
 

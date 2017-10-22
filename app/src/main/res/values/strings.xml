@@ -3,8 +3,8 @@
     <string name="title_review">Review</string>
     <string name="title_accounts">Accounts</string>
     <string name="title_budgets">Budgets</string>
+    <string name="currency_title_new_currency">New currency</string>
     <string name="currency_maincurrency">Main currency</string>
-
     <!-- Currency strings -->
     <string name="currency_name">Name</string>
     <string name="currency_iso_code">ISO code</string>
@@ -19,9 +19,8 @@
         <item>Three digits</item>
     </string-array>
     <string name="currency_exchange_rate">Exchange rate</string>
-    <string name="currencies_title">Currencies</string>
+    <string name="title_activity_currencies">Currencies</string>
     <string name="account_details_no_transactions">no transactions</string>
-
     <string name="account_type_bankaccount">Bank account</string>
     <string name="account_type_cash">Cash</string>
     <string name="account_type_credit">Bank loan</string>
@@ -32,10 +31,8 @@
     <string name="account_type_other">Other</string>
     <string name="account_status_closed">Account closed</string>
     <string name="account_balance_caption">Balance:</string>
-
     <string name="budget_edit">Edit</string>
     <string name="budget_delete">Delete</string>
-
     <!-- Default accounts -->
     <string name="db_account_cash">Cash</string>
     <string name="db_account_creditcard">Credit card</string>
@@ -57,5 +54,5 @@
     <string name="db_category4_sub2_phone">Phone</string>
     <string name="db_category4_sub3_electricity">Electricity</string>
     <string name="db_category4_sub4_rent">Rent</string>
-
+    <string name="title_activity_settings">Settings</string>
 </resources>

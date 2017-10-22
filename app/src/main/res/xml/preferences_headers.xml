@@ -1,3 +1,23 @@
 <?xml version="1.0" encoding="utf-8"?>
 <preference-headers xmlns:android="http://schemas.android.com/apk/res/android">
+
+    <header
+        android:fragment="ru.alexeystarchikov.moneywallet.SettingsActivity$ApplicationPreferenceFragment"
+        android:title="Application"
+        android:summary="Application settings"
+        android:icon="@drawable/ic_settings_black_24dp"/>
+    <header
+        android:fragment="ru.alexeystarchikov.moneywallet.SettingsActivity$TransactionsPreferenceFragment"
+        android:title="Transactions"
+        android:summary="Transactions settings"/>
+    <header
+        android:fragment="ru.alexeystarchikov.moneywallet.SettingsActivity$DataPreferenceFragment"
+        android:title="Data"
+        android:summary="Data settings"/>
+    <header
+        android:fragment="ru.alexeystarchikov.moneywallet.SettingsActivity$SynchronizationPreferenceFragment"
+        android:title="Synchronization"
+        android:summary="Synchronization settings"
+        android:icon="@drawable/ic_sync_black_24dp"/>
+
 </preference-headers>

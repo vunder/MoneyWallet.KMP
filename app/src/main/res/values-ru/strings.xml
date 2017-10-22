@@ -1,55 +1,56 @@
 <?xml version="1.0" encoding="utf-8"?>
 <resources>
-    <string name="app_name">Money Wallet</string>
-    <string name="db_account_bankaccount">Банковский счет</string>
-    <string name="db_account_cash">Наличные</string>
-    <string name="db_account_creditcard">Кредитная карта</string>
-    <string name="db_category1_salary">Зарплата</string>
-    <string name="db_category1_sub1_basic">Основная</string>
-    <string name="db_category1_sub2_bonus">Премия</string>
-    <string name="db_category1_sub3_overtime">Сверхурочные</string>
-    <string name="db_category2_automobile">Автомобиль</string>
-    <string name="db_category2_sub1_gasoline">Бензин</string>
-    <string name="db_category2_sub2_repair">Ремонт</string>
-    <string name="db_category2_sub3_service">Обслуживание</string>
-    <string name="db_category3_food">Питание</string>
-    <string name="db_category3_sub1_products">Продукты</string>
-    <string name="db_category3_sub2_lunch">Обед</string>
-    <string name="db_category3_sub3_restaurant">Ресторан</string>
-    <string name="db_category4_bills">Счета</string>
-    <string name="db_category4_sub1_internet">Интернет</string>
-    <string name="db_category4_sub2_phone">Телефон</string>
-    <string name="db_category4_sub3_electricity">Электричество</string>
-    <string name="db_category4_sub4_rent">Квартплата</string>
-    <string name="title_accounts">Счета</string>
-    <string name="title_review">Обзор</string>
-    <string name="currency_maincurrency">Основная валюта</string>
-    <string name="currency_use_prefix">Префикс</string>
-    <string name="currency_use_suffix">Суффикс</string>
-    <string name="currency_suffix_or_prefix">Суффикс или префикс</string>
-    <string name="currency_suffix">Суффикс</string>
-    <string name="currency_name">Наименование</string>
-    <string name="currencies_title">Валюты</string>
-    <string name="currency_digits">Знаков после запятой</string>
-    <string-array name="currency_digits_values">
-        <item>Нет</item>
-        <item>Два знака</item>
-        <item>Три знака</item>
-    </string-array>
-    <string name="currency_exchange_rate">Курс обмена</string>
-    <string name="currency_iso_code">ISO-код</string>
-    <string name="account_details_no_transactions">нет платежей</string>
-    <string name="account_type_loan">Заем/Одалживание</string>
-    <string name="account_type_other">Другое</string>
-    <string name="account_type_investments">Инвестиции</string>
-    <string name="account_type_debitcard">Дебетовая карта</string>
-    <string name="account_type_creditcard">Кредитная карта</string>
-    <string name="account_type_credit">Кредит</string>
-    <string name="account_type_cash">Наличные</string>
-    <string name="account_type_bankaccount">Банковский счет</string>
-    <string name="account_status_closed">Счет закрыт</string>
-    <string name="account_balance_caption">Баланс:</string>
-    <string name="title_budgets">Бюджеты</string>
-    <string name="budget_delete">Удалить</string>
-    <string name="budget_edit">Изменить</string>
+	<string name="app_name">Money Wallet</string>
+	<string name="db_account_bankaccount">Банковский счет</string>
+	<string name="db_account_cash">Наличные</string>
+	<string name="db_account_creditcard">Кредитная карта</string>
+	<string name="db_category1_salary">Зарплата</string>
+	<string name="db_category1_sub1_basic">Основная</string>
+	<string name="db_category1_sub2_bonus">Премия</string>
+	<string name="db_category1_sub3_overtime">Сверхурочные</string>
+	<string name="db_category2_automobile">Автомобиль</string>
+	<string name="db_category2_sub1_gasoline">Бензин</string>
+	<string name="db_category2_sub2_repair">Ремонт</string>
+	<string name="db_category2_sub3_service">Обслуживание</string>
+	<string name="db_category3_food">Питание</string>
+	<string name="db_category3_sub1_products">Продукты</string>
+	<string name="db_category3_sub2_lunch">Обед</string>
+	<string name="db_category3_sub3_restaurant">Ресторан</string>
+	<string name="db_category4_bills">Счета</string>
+	<string name="db_category4_sub1_internet">Интернет</string>
+	<string name="db_category4_sub2_phone">Телефон</string>
+	<string name="db_category4_sub3_electricity">Электричество</string>
+	<string name="db_category4_sub4_rent">Квартплата</string>
+	<string name="title_accounts">Счета</string>
+	<string name="title_review">Обзор</string>
+	<string name="currency_maincurrency">Основная валюта</string>
+	<string name="currency_use_prefix">Префикс</string>
+	<string name="currency_use_suffix">Суффикс</string>
+	<string name="currency_suffix_or_prefix">Суффикс или префикс</string>
+	<string name="currency_suffix">Суффикс</string>
+	<string name="currency_name">Наименование</string>
+	<string name="title_activity_currencies">Валюты</string>
+	<string name="currency_digits">Знаков после запятой</string>
+	<string-array name="currency_digits_values">
+		<item>Нет</item>
+		<item>Два знака</item>
+		<item>Три знака</item>
+	</string-array>
+	<string name="currency_exchange_rate">Курс обмена</string>
+	<string name="currency_iso_code">ISO-код</string>
+	<string name="account_details_no_transactions">нет платежей</string>
+	<string name="account_type_loan">Заем/Одалживание</string>
+	<string name="account_type_other">Другое</string>
+	<string name="account_type_investments">Инвестиции</string>
+	<string name="account_type_debitcard">Дебетовая карта</string>
+	<string name="account_type_creditcard">Кредитная карта</string>
+	<string name="account_type_credit">Кредит</string>
+	<string name="account_type_cash">Наличные</string>
+	<string name="account_type_bankaccount">Банковский счет</string>
+	<string name="account_status_closed">Счет закрыт</string>
+	<string name="account_balance_caption">Баланс:</string>
+	<string name="title_budgets">Бюджеты</string>
+	<string name="budget_delete">Удалить</string>
+	<string name="budget_edit">Изменить</string>
+	<string name="title_activity_settings">Настройки</string>
 </resources>
