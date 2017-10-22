@@ -4,20 +4,22 @@
     <header
         android:fragment="ru.alexeystarchikov.moneywallet.SettingsActivity$ApplicationPreferenceFragment"
         android:title="@string/title_settings_application"
-        android:summary="Application settings"
+        android:summary="@string/description_settings_application"
         android:icon="@drawable/ic_settings_black_24dp"/>
     <header
         android:fragment="ru.alexeystarchikov.moneywallet.SettingsActivity$TransactionsPreferenceFragment"
         android:title="@string/title_settings_transactions"
-        android:summary="Transactions settings"/>
+        android:summary="@string/description_settings_transactions"
+        android:icon="@drawable/ic_receipt_black_24dp"/>
     <header
         android:fragment="ru.alexeystarchikov.moneywallet.SettingsActivity$DatabasePreferenceFragment"
         android:title="@string/title_settings_database"
-        android:summary="Data settings"/>
+        android:summary="@string/description_settings_database"
+        android:icon="@drawable/ic_data_usage_black_24dp"/>
     <header
         android:fragment="ru.alexeystarchikov.moneywallet.SettingsActivity$SynchronizationPreferenceFragment"
         android:title="@string/title_settings_synchronization"
-        android:summary="Synchronization settings"
+        android:summary="@string/description_settings_synchronization"
         android:icon="@drawable/ic_sync_black_24dp"/>
 
 </preference-headers>

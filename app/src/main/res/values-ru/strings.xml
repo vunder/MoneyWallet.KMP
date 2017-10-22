@@ -58,4 +58,8 @@
 	<string name="title_settings_database">База данных</string>
 	<string name="title_settings_synchronization">Синхронизация</string>
 	<string name="title_settings_transactions">Платежи</string>
+    <string name="description_settings_database">Операции с базой данных</string>
+    <string name="description_settings_synchronization">Облачная синхронизация данных</string>
+    <string name="description_settings_transactions">Параметры платежей</string>
+    <string name="description_settings_application">Общие настройки приложений</string>
 </resources>
