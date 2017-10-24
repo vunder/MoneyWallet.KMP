@@ -7,8 +7,5 @@
     <item
         android:id="@+id/main_top_menu_settings"
         android:title="@string/title_activity_settings"/>
-    <item
-        android:id="@+id/main_top_menu_restore"
-        android:title="restore"/>
 
 </menu>

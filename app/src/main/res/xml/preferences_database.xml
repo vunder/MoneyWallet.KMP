@@ -5,6 +5,7 @@
         android:title="backup"/>
 
     <Preference
+        android:key="button_database_restore"
         android:title="restore"/>
 
     <Preference

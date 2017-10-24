@@ -63,4 +63,6 @@
     <string name="description_settings_database">Application\'s database settings</string>
     <string name="title_settings_synchronization">Synchronization</string>
     <string name="description_settings_synchronization">Data synchronization settings</string>
+    <string name="title_settings_restore_choose_file">Select a File to restore database</string>
+    <string name="title_settings_restore_install_file_manager">Please install a File Manager</string>
 </resources>

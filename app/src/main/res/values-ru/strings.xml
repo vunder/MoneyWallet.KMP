@@ -62,4 +62,6 @@
     <string name="description_settings_synchronization">Облачная синхронизация данных</string>
     <string name="description_settings_transactions">Параметры платежей</string>
     <string name="description_settings_application">Общие настройки приложений</string>
+    <string name="title_settings_restore_choose_file">Выберите файл для восстановления базы данных</string>
+	<string name="title_settings_restore_install_file_manager">Для работы приложения необходимо установить файловый менеджер</string>
 </resources>

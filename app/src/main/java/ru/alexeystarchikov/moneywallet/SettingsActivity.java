@@ -1,9 +1,18 @@
 package ru.alexeystarchikov.moneywallet;
 
+import android.content.Intent;
+import android.net.Uri;
 import android.os.Bundle;
+import android.preference.Preference;
 import android.preference.PreferenceFragment;
+import android.preference.PreferenceScreen;
 import android.support.annotation.Nullable;
+import android.widget.Toast;
 
+import java.io.FileOutputStream;
+import java.io.IOException;
+import java.io.InputStream;
+import java.io.OutputStream;
 import java.util.List;
 
 public class SettingsActivity extends AppCompatPreferenceActivity {
@@ -50,6 +59,64 @@ public class SettingsActivity extends AppCompatPreferenceActivity {
 
             addPreferencesFromResource(R.xml.preferences_database);
         }
+
+        private static final int FILE_SELECT_CODE = 10;
+
+        @Override
+        public boolean onPreferenceTreeClick(PreferenceScreen preferenceScreen, Preference preference) {
+            if (preference.getKey() != null && preference.getKey().equals("button_database_restore")) {
+                Intent intent = new Intent(Intent.ACTION_GET_CONTENT);
+                intent.setType("*/*");
+                intent.addCategory(Intent.CATEGORY_OPENABLE);
+                try {
+                    startActivityForResult(
+                            Intent.createChooser(intent, getString(R.string.title_settings_restore_choose_file)),
+                            FILE_SELECT_CODE);
+                } catch (android.content.ActivityNotFoundException ex) {
+                    // Potentially direct the user to the Market with a Dialog
+                    Toast.makeText(getActivity().getApplicationContext(),
+                            R.string.title_settings_restore_install_file_manager,
+                            Toast.LENGTH_SHORT
+                    ).show();
+                }
+                return true;
+            }
+            return false;
+        }
+
+        @Override
+        public void onActivityResult(int requestCode, int resultCode, Intent data) {
+            switch (requestCode) {
+                case FILE_SELECT_CODE:
+                    if (resultCode == RESULT_OK) {
+                        // Get the Uri of the selected file
+                        Uri uri = data.getData();
+                        InputStream is = null;
+                        OutputStream os = null;
+                        try {
+                            is = getActivity().getContentResolver().openInputStream(uri);
+                            os = new FileOutputStream(getActivity().getDatabasePath("moneywallet.sqlite"));
+                            Encryption.decrypt(is, os);
+                        } catch (Exception e) {
+                            e.printStackTrace();
+                        } finally {
+                            try {
+                                is.close();
+                            } catch (IOException e) {
+                                e.printStackTrace();
+                            }
+                            try {
+                                os.close();
+                            } catch (IOException e) {
+                                e.printStackTrace();
+                            }
+                        }
+                    }
+                    break;
+            }
+            super.onActivityResult(requestCode, resultCode, data);
+        }
+
     }
 
     public static class SynchronizationPreferenceFragment extends PreferenceFragment {
