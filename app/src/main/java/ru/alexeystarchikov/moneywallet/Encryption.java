@@ -2,7 +2,15 @@ package ru.alexeystarchikov.moneywallet;
 
 import android.util.Base64;
 
+import java.io.File;
+import java.io.FileInputStream;
+import java.io.FileOutputStream;
+import java.io.InputStream;
+import java.io.OutputStream;
+
 import javax.crypto.Cipher;
+import javax.crypto.CipherInputStream;
+import javax.crypto.CipherOutputStream;
 import javax.crypto.SecretKey;
 import javax.crypto.spec.IvParameterSpec;
 import javax.crypto.spec.SecretKeySpec;
@@ -27,9 +35,9 @@ public class Encryption {
     public static String encrypt(String text) {
         try {
             SecretKey key = new SecretKeySpec(KEY, "AES");
-            Cipher dcipher = Cipher.getInstance(CIPHER_ALGORITHM);
-            dcipher.init(Cipher.ENCRYPT_MODE, key, new IvParameterSpec(SALT));
-            byte[] utf8EncryptedData = dcipher.doFinal(text.getBytes());
+            Cipher cipher = Cipher.getInstance(CIPHER_ALGORITHM);
+            cipher.init(Cipher.ENCRYPT_MODE, key, new IvParameterSpec(SALT));
+            byte[] utf8EncryptedData = cipher.doFinal(text.getBytes());
             return Base64.encodeToString(utf8EncryptedData, Base64.DEFAULT);
         } catch (Exception ex) {
             ex.printStackTrace();
@@ -37,16 +45,58 @@ public class Encryption {
         }
     }
 
+    public static void encrypt(InputStream inputStream, OutputStream outputStream) {
+        Cipher cipher = null;
+        try {
+            SecretKey key = new SecretKeySpec(KEY, "AES");
+            cipher = Cipher.getInstance(CIPHER_ALGORITHM);
+            cipher.init(Cipher.ENCRYPT_MODE, key, new IvParameterSpec(SALT));
+        } catch (Exception exception) {
+
+        }
+        CipherOutputStream cipherOutputStream = new CipherOutputStream(outputStream, cipher);
+        int length;
+        byte[] buffer = new byte[1024];
+        try {
+            while ((length = inputStream.read(buffer)) > 0) {
+                cipherOutputStream.write(buffer, 0, length);
+            }
+        } catch (Exception exception) {
+
+        }
+    }
+
     public static String decrypt(String encryptedText) {
         try {
             SecretKey key = new SecretKeySpec(KEY, "AES");
-            Cipher dcipher = Cipher.getInstance(CIPHER_ALGORITHM);
-            dcipher.init(Cipher.DECRYPT_MODE, key, new IvParameterSpec(SALT));
-            byte[] utf8DecryptedData = dcipher.doFinal(Base64.decode(encryptedText, Base64.DEFAULT));
+            Cipher cipher = Cipher.getInstance(CIPHER_ALGORITHM);
+            cipher.init(Cipher.DECRYPT_MODE, key, new IvParameterSpec(SALT));
+            byte[] utf8DecryptedData = cipher.doFinal(Base64.decode(encryptedText, Base64.DEFAULT));
             return new String(utf8DecryptedData, "UTF-8");
         } catch (Exception ex) {
             ex.printStackTrace();
             return "";
+        }
+    }
+
+    public static void decrypt(InputStream inputStream, OutputStream outputStream) {
+        Cipher cipher = null;
+        try {
+            SecretKey key = new SecretKeySpec(KEY, "AES");
+            cipher = Cipher.getInstance(CIPHER_ALGORITHM);
+            cipher.init(Cipher.DECRYPT_MODE, key, new IvParameterSpec(SALT));
+        } catch (Exception exception) {
+
+        }
+        CipherInputStream cipherInputStream = new CipherInputStream(inputStream, cipher);
+        int length;
+        byte[] buffer = new byte[1024];
+        try {
+            while ((length = cipherInputStream.read(buffer)) > 0) {
+                outputStream.write(buffer, 0, length);
+            }
+        } catch (Exception exception) {
+
         }
     }
 
