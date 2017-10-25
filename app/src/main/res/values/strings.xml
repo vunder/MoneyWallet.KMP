@@ -65,4 +65,7 @@
     <string name="description_settings_synchronization">Data synchronization settings</string>
     <string name="title_settings_restore_choose_file">Select a File to restore database</string>
     <string name="title_settings_restore_install_file_manager">Please install a File Manager</string>
+
+    <!-- TODO: Remove or change this placeholder text -->
+    <string name="hello_blank_fragment">Hello blank fragment</string>
 </resources>

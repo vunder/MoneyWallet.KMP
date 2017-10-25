@@ -1,0 +1,20 @@
+package ru.alexeystarchikov.moneywallet.Dao;
+
+import android.arch.persistence.room.Dao;
+import android.arch.persistence.room.Query;
+
+import java.util.List;
+
+import ru.alexeystarchikov.moneywallet.Models.ScheduledTransaction;
+
+/**
+ * Created by alexe on 25.10.2017.
+ */
+
+@Dao
+public interface ScheduledTransactionDao {
+
+    @Query("SELECT * FROM ScheduledTransaction")
+    List<ScheduledTransaction> getAll();
+
+}

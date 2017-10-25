@@ -21,7 +21,7 @@ public class ScheduledTransaction {
     @ColumnInfo(name = "ScheduleID")
     private int mId;
     @ColumnInfo(name = "ReceiverReceiverID")
-    private int mReceiverId;
+    private Integer mReceiverId;
     @ColumnInfo(name = "Date", index = true)
     private Date mDate;
     @ColumnInfo(name = "AccountAccountID")
@@ -33,7 +33,7 @@ public class ScheduledTransaction {
     private Integer mCategoryId;
     @ColumnInfo(name = "ProjectProjectID")
     @Nullable
-    private  Integer mProjectId;
+    private Integer mProjectId;
     @ColumnInfo(name = "IsConfirmed")
     private boolean mConfirmed;
     @ColumnInfo(name = "Number")
@@ -75,11 +75,11 @@ public class ScheduledTransaction {
         mId = id;
     }
 
-    public int getReceiverId() {
+    public Integer getReceiverId() {
         return mReceiverId;
     }
 
-    public void setReceiverId(int receiverId) {
+    public void setReceiverId(@Nullable Integer receiverId) {
         mReceiverId = receiverId;
     }
 
@@ -107,7 +107,7 @@ public class ScheduledTransaction {
         mAmount = amount;
     }
 
-    public int getCategoryId() {
+    public Integer getCategoryId() {
         return mCategoryId;
     }
 
@@ -115,7 +115,7 @@ public class ScheduledTransaction {
         mCategoryId = categoryId;
     }
 
-    public int getProjectId() {
+    public Integer getProjectId() {
         return mProjectId;
     }
 
@@ -155,7 +155,7 @@ public class ScheduledTransaction {
         mContact = contact;
     }
 
-    public int getOtherTransactionId() {
+    public Integer getOtherTransactionId() {
         return mOtherTransactionId;
     }
 

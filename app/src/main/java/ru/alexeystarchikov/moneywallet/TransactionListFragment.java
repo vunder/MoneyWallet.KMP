@@ -94,6 +94,7 @@ public class TransactionListFragment extends Fragment {
                     /*mTransaction.getName() + */"Transaction clicked!", Toast.LENGTH_SHORT)
                     .show();
         }
+
     }
 
     private class TransactionAdapter extends RecyclerView.Adapter<TransactionHolder> {

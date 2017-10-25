@@ -31,7 +31,7 @@ def getVersionCode = { ->
 
 android {
     compileSdkVersion 26
-    buildToolsVersion '26.0.1'
+    buildToolsVersion '26.0.2'
     defaultConfig {
         applicationId "ru.alexeystarchikov.moneywallet"
         minSdkVersion 19
