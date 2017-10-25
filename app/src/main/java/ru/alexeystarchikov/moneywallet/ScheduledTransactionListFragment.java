@@ -88,7 +88,7 @@ public class ScheduledTransactionListFragment extends Fragment {
         private ScheduledTransaction mTransaction;
 
         public ScheduledTransactionHolder(LayoutInflater inflater, ViewGroup parent) {
-            super(inflater.inflate(R.layout.list_item_transaction, parent, false));
+            super(inflater.inflate(R.layout.list_item_scheduled_transaction, parent, false));
 
             itemView.setOnClickListener(this);
 //            mNameTextView = (TextView)itemView.findViewById(R.id.currency_name);
@@ -108,6 +108,30 @@ public class ScheduledTransactionListFragment extends Fragment {
             Toast.makeText(getActivity(),
                     /*mTransaction.getName() + */"Scheduled transaction clicked!", Toast.LENGTH_SHORT)
                     .show();
+        }
+
+    }
+
+    private class ScheduledTransactionGroupHolder extends RecyclerView.ViewHolder {
+
+        private TextView mNameTextView;
+        private TextView mISOCodeTextView;
+        private TextView mIsMainCurrencyTextView;
+        private ScheduledTransaction mTransaction;
+
+        public ScheduledTransactionGroupHolder(LayoutInflater inflater, ViewGroup parent) {
+            super(inflater.inflate(R.layout.list_item_scheduled_transaction_group, parent, false));
+
+//            mNameTextView = (TextView)itemView.findViewById(R.id.currency_name);
+//            mISOCodeTextView = (TextView)itemView.findViewById(R.id.currency_isocode);
+//            mIsMainCurrencyTextView = (TextView)itemView.findViewById(R.id.currency_maincurrency);
+        }
+
+        public void bind(ScheduledTransaction transaction) {
+            mTransaction = transaction;
+//            mNameTextView.setText(mTransaction.getName());
+//            mISOCodeTextView.setText(mTransaction.getISOCode());
+//            mIsMainCurrencyTextView.setVisibility(mTransaction.isMain() ? View.VISIBLE : View.GONE);
         }
 
     }
