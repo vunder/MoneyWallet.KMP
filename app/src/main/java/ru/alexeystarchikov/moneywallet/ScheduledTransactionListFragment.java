@@ -91,14 +91,14 @@ public class ScheduledTransactionListFragment extends Fragment {
             super(inflater.inflate(R.layout.list_item_scheduled_transaction, parent, false));
 
             itemView.setOnClickListener(this);
-//            mNameTextView = (TextView)itemView.findViewById(R.id.currency_name);
+            mNameTextView = (TextView)itemView.findViewById(R.id.schedule_id);
 //            mISOCodeTextView = (TextView)itemView.findViewById(R.id.currency_isocode);
 //            mIsMainCurrencyTextView = (TextView)itemView.findViewById(R.id.currency_maincurrency);
         }
 
         public void bind(ScheduledTransaction transaction) {
             mTransaction = transaction;
-//            mNameTextView.setText(mTransaction.getName());
+            mNameTextView.setText("id=" + mTransaction.getId());
 //            mISOCodeTextView.setText(mTransaction.getISOCode());
 //            mIsMainCurrencyTextView.setVisibility(mTransaction.isMain() ? View.VISIBLE : View.GONE);
         }
@@ -122,14 +122,14 @@ public class ScheduledTransactionListFragment extends Fragment {
         public ScheduledTransactionGroupHolder(LayoutInflater inflater, ViewGroup parent) {
             super(inflater.inflate(R.layout.list_item_scheduled_transaction_group, parent, false));
 
-//            mNameTextView = (TextView)itemView.findViewById(R.id.currency_name);
+            mNameTextView = (TextView)itemView.findViewById(R.id.schedule_id);
 //            mISOCodeTextView = (TextView)itemView.findViewById(R.id.currency_isocode);
 //            mIsMainCurrencyTextView = (TextView)itemView.findViewById(R.id.currency_maincurrency);
         }
 
         public void bind(ScheduledTransaction transaction) {
             mTransaction = transaction;
-//            mNameTextView.setText(mTransaction.getName());
+            mNameTextView.setText(mTransaction.getId());
 //            mISOCodeTextView.setText(mTransaction.getISOCode());
 //            mIsMainCurrencyTextView.setVisibility(mTransaction.isMain() ? View.VISIBLE : View.GONE);
         }
