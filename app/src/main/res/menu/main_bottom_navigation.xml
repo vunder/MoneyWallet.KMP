@@ -16,4 +16,9 @@
         android:icon="@drawable/ic_account_balance_wallet_black_24dp"
         android:title="@string/title_budgets"/>
 
+    <item
+        android:id="@+id/main_navigation_schedule"
+        android:icon="@drawable/ic_schedule_black_24dp"
+        android:title="@string/title_schedule"/>
+
 </menu>

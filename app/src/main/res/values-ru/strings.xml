@@ -64,4 +64,5 @@
     <string name="description_settings_application">Общие настройки приложений</string>
     <string name="title_settings_restore_choose_file">Выберите файл для восстановления базы данных</string>
 	<string name="title_settings_restore_install_file_manager">Для работы приложения необходимо установить файловый менеджер</string>
+    <string name="title_schedule">План</string>
 </resources>

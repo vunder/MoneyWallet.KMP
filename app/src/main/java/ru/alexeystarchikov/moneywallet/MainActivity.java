@@ -41,6 +41,13 @@ public class MainActivity extends AppCompatActivity {
                         .setTransition(FragmentTransaction.TRANSIT_FRAGMENT_FADE)
                         .commit();
                 return true;
+            case R.id.main_navigation_schedule:
+                getSupportFragmentManager()
+                        .beginTransaction()
+                        .replace(R.id.fragment_container_main, ScheduledTransactionListFragment.newInstance())
+                        .setTransition(FragmentTransaction.TRANSIT_FRAGMENT_FADE)
+                        .commit();
+                return true;
         }
         return false;
     }
@@ -85,6 +92,8 @@ public class MainActivity extends AppCompatActivity {
                 outState.putInt(SELECTED_TAB_ID, R.id.main_navigation_accounts);
             } else if (fragmentClass == BudgetListFragment.class) {
                 outState.putInt(SELECTED_TAB_ID, R.id.main_navigation_budgets);
+            } else if (fragmentClass == ScheduledTransactionListFragment.class) {
+                outState.putInt(SELECTED_TAB_ID, R.id.main_navigation_schedule);
             }
         }
     }
