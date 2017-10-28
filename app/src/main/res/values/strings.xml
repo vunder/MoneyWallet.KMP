@@ -66,6 +66,10 @@
     <string name="description_settings_synchronization">Data synchronization settings</string>
     <string name="title_settings_restore_choose_file">Select a File to restore database</string>
     <string name="title_settings_restore_install_file_manager">Please install a File Manager</string>
+    <string name="schedule_group_expired">Expired</string>
+    <string name="schedule_group_week">This week</string>
+    <string name="schedule_group_month">This month</string>
+    <string name="schedule_group_later">Later</string>
 
     <!-- TODO: Remove or change this placeholder text -->
 </resources>

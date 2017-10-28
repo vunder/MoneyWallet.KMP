@@ -11,9 +11,14 @@ import android.view.ViewGroup;
 import android.widget.TextView;
 import android.widget.Toast;
 
+import java.math.BigDecimal;
+import java.util.ArrayList;
+import java.util.Calendar;
+import java.util.Date;
 import java.util.List;
 
 import ru.alexeystarchikov.moneywallet.Dao.MoneyWalletDatabase;
+import ru.alexeystarchikov.moneywallet.Models.Currency;
 import ru.alexeystarchikov.moneywallet.Models.ScheduledTransaction;
 
 
@@ -79,28 +84,29 @@ public class ScheduledTransactionListFragment extends Fragment {
         mScheduledTransactionRecyclerView.setAdapter(mAdapter);
     }
 
+    private class ScheduleItem {
+        public ScheduledTransaction Transaction;
+        public String GroupTitle;
+        public BigDecimal Amount;
+        public boolean IsHeader;
+    }
+
     private class ScheduledTransactionHolder extends RecyclerView.ViewHolder
             implements View.OnClickListener {
 
-        private TextView mNameTextView;
-        private TextView mISOCodeTextView;
-        private TextView mIsMainCurrencyTextView;
+        private TextView mDateTextView;
         private ScheduledTransaction mTransaction;
 
         public ScheduledTransactionHolder(LayoutInflater inflater, ViewGroup parent) {
             super(inflater.inflate(R.layout.list_item_scheduled_transaction, parent, false));
 
             itemView.setOnClickListener(this);
-            mNameTextView = (TextView)itemView.findViewById(R.id.schedule_id);
-//            mISOCodeTextView = (TextView)itemView.findViewById(R.id.currency_isocode);
-//            mIsMainCurrencyTextView = (TextView)itemView.findViewById(R.id.currency_maincurrency);
+            mDateTextView = (TextView)itemView.findViewById(R.id.schedule_date);
         }
 
         public void bind(ScheduledTransaction transaction) {
             mTransaction = transaction;
-            mNameTextView.setText("id=" + mTransaction.getId());
-//            mISOCodeTextView.setText(mTransaction.getISOCode());
-//            mIsMainCurrencyTextView.setVisibility(mTransaction.isMain() ? View.VISIBLE : View.GONE);
+            mDateTextView.setText("id=" + mTransaction.getId());
         }
 
         @Override
@@ -114,50 +120,114 @@ public class ScheduledTransactionListFragment extends Fragment {
 
     private class ScheduledTransactionGroupHolder extends RecyclerView.ViewHolder {
 
-        private TextView mNameTextView;
-        private TextView mISOCodeTextView;
-        private TextView mIsMainCurrencyTextView;
-        private ScheduledTransaction mTransaction;
+        private TextView mTitleTextView;
+        private TextView mAmountTextView;
+        private ScheduleItem mItem;
 
         public ScheduledTransactionGroupHolder(LayoutInflater inflater, ViewGroup parent) {
             super(inflater.inflate(R.layout.list_item_scheduled_transaction_group, parent, false));
 
-            mNameTextView = (TextView)itemView.findViewById(R.id.schedule_id);
-//            mISOCodeTextView = (TextView)itemView.findViewById(R.id.currency_isocode);
-//            mIsMainCurrencyTextView = (TextView)itemView.findViewById(R.id.currency_maincurrency);
+            mTitleTextView = itemView.findViewById(R.id.schedule_group_title);
+            mAmountTextView = itemView.findViewById(R.id.schedule_group_amount);
         }
 
-        public void bind(ScheduledTransaction transaction) {
-            mTransaction = transaction;
-            mNameTextView.setText(mTransaction.getId());
-//            mISOCodeTextView.setText(mTransaction.getISOCode());
-//            mIsMainCurrencyTextView.setVisibility(mTransaction.isMain() ? View.VISIBLE : View.GONE);
+        public void bind(ScheduleItem item, Currency currency) {
+            mItem = item;
+            mTitleTextView.setText(mItem.GroupTitle);
+            mAmountTextView.setText(currency.amountToText(mItem.Amount));
         }
 
     }
 
-    private class ScheduledTransactionAdapter extends RecyclerView.Adapter<ScheduledTransactionListFragment.ScheduledTransactionHolder> {
+    private class ScheduledTransactionAdapter extends RecyclerView.Adapter<RecyclerView.ViewHolder> {
 
-        private List<ScheduledTransaction> mTransactions;
+        private List<ScheduleItem> mItems;
+        private Currency mCurrency;
+
+        private String getTitle(ScheduledTransaction transaction) {
+            Calendar calendar = Calendar.getInstance();
+            Date now = calendar.getTime();
+            int dof = calendar.get(Calendar.DAY_OF_WEEK);
+            int fdof = calendar.getActualMinimum(Calendar.DAY_OF_WEEK);
+            int shift = 7 + (fdof - dof);
+            while (shift > 7)
+            {
+                shift -= 7;
+            }
+            calendar.add(Calendar.DATE, shift);
+            Date week = calendar.getTime();
+            calendar.add(Calendar.DATE, -shift);
+            calendar.add(Calendar.MONTH, 1);
+            Calendar monthCalendar = Calendar.getInstance();
+            monthCalendar.set(Calendar.YEAR, calendar.get(Calendar.YEAR));
+            monthCalendar.set(Calendar.MONTH, calendar.get(Calendar.MONTH));
+            monthCalendar.set(Calendar.DAY_OF_MONTH, 1);
+
+            if (transaction.getNextPayDate().before(now))
+                return getString(R.string.schedule_group_expired);
+            if (transaction.getNextPayDate().before(week))
+                return getString(R.string.schedule_group_week);
+            if (transaction.getNextPayDate().before(monthCalendar.getTime()))
+                return getString(R.string.schedule_group_month);
+            return getString(R.string.schedule_group_later);
+        }
 
         public ScheduledTransactionAdapter(List<ScheduledTransaction> scheduledTransactions) {
-            mTransactions = scheduledTransactions;
+            mCurrency = MoneyWalletDatabase.getInstance(getContext().getApplicationContext())
+                    .getCurrencyDao()
+                    .getMainCurrency();
+            mItems = new ArrayList<>();
+            String title = "";
+            for (ScheduledTransaction transaction : scheduledTransactions) {
+                String newTitle = getTitle(transaction);
+                if (title.isEmpty() || !title.equals(newTitle)) {
+                    title = newTitle;
+                    ScheduleItem item = new ScheduleItem();
+                    item.IsHeader = true;
+                    item.GroupTitle = newTitle;
+                    item.Amount = BigDecimal.valueOf(0);
+                    mItems.add(item);
+                }
+                ScheduleItem item = new ScheduleItem();
+                item.Transaction = transaction;
+                mItems.add(item);
+            }
+            ScheduleItem header = null;
+            for (ScheduleItem item : mItems) {
+                if (item.IsHeader) {
+                    header = item;
+                } else if (header != null) {
+                    header.Amount = header.Amount.add(item.Transaction.getAmount());
+                }
+            }
         }
 
         @Override
         public int getItemCount() {
-            return mTransactions.size();
+            return mItems.size();
         }
 
         @Override
-        public void onBindViewHolder(ScheduledTransactionListFragment.ScheduledTransactionHolder holder, int position) {
-            ScheduledTransaction transaction = mTransactions.get(position);
-            holder.bind(transaction);
+        public int getItemViewType(int position) {
+            return mItems.get(position).IsHeader ? 1 : 0;
         }
 
         @Override
-        public ScheduledTransactionListFragment.ScheduledTransactionHolder onCreateViewHolder(ViewGroup parent, int viewType) {
+        public void onBindViewHolder(RecyclerView.ViewHolder holder, int position) {
+            if (mItems.get(position).IsHeader) {
+                ScheduleItem item = mItems.get(position);
+                ((ScheduledTransactionGroupHolder)holder).bind(item, mCurrency);
+            } else {
+                ScheduledTransaction transaction = mItems.get(position).Transaction;
+                ((ScheduledTransactionHolder)holder).bind(transaction);
+            }
+        }
+
+        @Override
+        public RecyclerView.ViewHolder onCreateViewHolder(ViewGroup parent, int viewType) {
             LayoutInflater layoutInflater = LayoutInflater.from(getActivity());
+            if (viewType == 1)
+                return new ScheduledTransactionListFragment.ScheduledTransactionGroupHolder(layoutInflater, parent);
             return new ScheduledTransactionListFragment.ScheduledTransactionHolder(layoutInflater, parent);
         }
 
