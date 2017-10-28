@@ -4,31 +4,26 @@ package ru.alexeystarchikov.moneywallet;
 import android.content.Intent;
 import android.graphics.Bitmap;
 import android.graphics.BitmapFactory;
-import android.graphics.Color;
 import android.os.Bundle;
 import android.support.v4.app.Fragment;
-import android.support.v4.content.ContextCompat;
 import android.support.v7.widget.LinearLayoutManager;
 import android.support.v7.widget.RecyclerView;
-import android.util.DisplayMetrics;
 import android.view.LayoutInflater;
 import android.view.View;
 import android.view.ViewGroup;
 import android.widget.ImageView;
 import android.widget.TextView;
-import android.widget.Toast;
 
 import java.math.BigDecimal;
-import java.util.ArrayList;
 import java.util.Dictionary;
-import java.util.Enumeration;
 import java.util.Hashtable;
 import java.util.List;
-import java.util.Map;
 
 import ru.alexeystarchikov.moneywallet.Dao.MoneyWalletDatabase;
 import ru.alexeystarchikov.moneywallet.Models.Account;
 import ru.alexeystarchikov.moneywallet.Models.Currency;
+
+import static android.support.v4.content.ContextCompat.getColor;
 
 
 /**
@@ -180,9 +175,9 @@ public class AccountListFragment extends Fragment {
             }
             mBalanceTextView.setText(mCurrency.amountToText(mAccount.getBalance()));
             if (mAccount.getBalance().compareTo(BigDecimal.ZERO) < 0) {
-                mBalanceTextView.setTextColor(ContextCompat.getColor(getContext(), R.color.accountNegativeBalance));
+                mBalanceTextView.setTextColor(getColor(getContext(), R.color.accountNegativeBalance));
             } else {
-                mBalanceTextView.setTextColor(ContextCompat.getColor(getContext(), android.R.color.tab_indicator_text));
+                mBalanceTextView.setTextColor(getColor(getContext(), android.R.color.tab_indicator_text));
             }
         }
 

@@ -1,0 +1,18 @@
+package ru.alexeystarchikov.moneywallet.Dao;
+
+import android.arch.persistence.room.Dao;
+import android.arch.persistence.room.Query;
+
+import ru.alexeystarchikov.moneywallet.Models.Receiver;
+
+/**
+ * Created by alexe on 28.10.2017.
+ */
+
+@Dao
+public interface ReceiverDao {
+
+    @Query("SELECT * FROM Receiver WHERE ReceiverID=:id")
+    Receiver get(int id);
+
+}

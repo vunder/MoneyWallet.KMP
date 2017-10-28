@@ -7,6 +7,7 @@ import android.arch.persistence.room.PrimaryKey;
 
 import java.math.BigDecimal;
 import java.math.RoundingMode;
+import java.text.NumberFormat;
 import java.util.ArrayList;
 import java.util.List;
 
@@ -50,7 +51,12 @@ public final class Currency {
     }
 
     public String amountToText(BigDecimal amount, boolean addSuffix) {
-        StringBuilder stringAmount = new StringBuilder(amount.setScale(getDigits(), RoundingMode.HALF_EVEN).toString());
+        StringBuilder stringAmount = new StringBuilder(
+                NumberFormat.getInstance().format(
+                        amount.setScale(getDigits(),
+                        RoundingMode.HALF_EVEN)
+                )
+        );
         if (addSuffix) {
             if (isPrefix()) {
                 stringAmount.insert(0, getSuffix());

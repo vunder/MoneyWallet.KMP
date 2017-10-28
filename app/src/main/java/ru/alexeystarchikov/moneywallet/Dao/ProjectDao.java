@@ -18,6 +18,9 @@ public interface ProjectDao {
     @Insert
     void add(Project project);
 
+    @Query("SELECT * FROM Project WHERE ProjectID=:id")
+    Project get(int id);
+
     @Query("SELECT * FROM Project")
     List<Project> getAll();
 }

@@ -2,11 +2,9 @@ package ru.alexeystarchikov.moneywallet.Models;
 
 import org.junit.Test;
 
-import static org.junit.Assert.*;
-
 import java.math.BigDecimal;
 
-import ru.alexeystarchikov.moneywallet.Models.Currency;
+import static org.junit.Assert.assertEquals;
 
 /**
  * Example local unit test, which will execute on the development machine (host).
@@ -19,18 +17,18 @@ public class CurrencyUnitTest {
     public void amountToText_Prefix_isCorrect() throws Exception {
         Currency currency = new Currency("", "$", 2, "USD", true, true);
         BigDecimal amount = BigDecimal.valueOf(450.24);
-        assertEquals("Default convertion", "$450.24", currency.amountToText(amount));
-        assertEquals("With suffix", "$450.24", currency.amountToText(amount, true));
-        assertEquals("Without suffix", "450.24", currency.amountToText(amount, false));
+        assertEquals("Default convertion", "$450,24", currency.amountToText(amount));
+        assertEquals("With suffix", "$450,24", currency.amountToText(amount, true));
+        assertEquals("Without suffix", "450,24", currency.amountToText(amount, false));
     }
 
     @Test
     public void amountToText_Suffix_isCorrect() throws Exception {
         Currency currency = new Currency("", "$", 2, "USD", false, true);
         BigDecimal amount = BigDecimal.valueOf(450.24);
-        assertEquals("Default convertion", "450.24$", currency.amountToText(amount));
-        assertEquals("With suffix", "450.24$", currency.amountToText(amount, true));
-        assertEquals("Without suffix", "450.24", currency.amountToText(amount, false));
+        assertEquals("Default convertion", "450,24$", currency.amountToText(amount));
+        assertEquals("With suffix", "450,24$", currency.amountToText(amount, true));
+        assertEquals("Without suffix", "450,24", currency.amountToText(amount, false));
     }
 
 }

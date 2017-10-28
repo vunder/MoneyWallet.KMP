@@ -6,7 +6,6 @@ import android.arch.persistence.room.Query;
 
 import java.util.List;
 
-import ru.alexeystarchikov.moneywallet.Models.Category;
 import ru.alexeystarchikov.moneywallet.Models.Currency;
 
 /**
@@ -27,6 +26,9 @@ public interface CurrencyDao {
 
     @Query("SELECT * FROM Currency WHERE CurrencyID=:id")
     Currency get(int id);
+
+    @Query("SELECT * FROM Currency INNER JOIN Account ON Account.CurrencyCurrencyID=Currency.CurrencyID WHERE Account.AccountID=:accountId")
+    Currency getForAccount(int accountId);
 
     @Query("SELECT count() > 0 FROM Currency")
     boolean hasItems();

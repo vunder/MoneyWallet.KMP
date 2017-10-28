@@ -12,9 +12,6 @@ import java.util.GregorianCalendar;
 import java.util.List;
 import java.util.Locale;
 
-import io.reactivex.Single;
-import io.reactivex.android.schedulers.AndroidSchedulers;
-import io.reactivex.schedulers.Schedulers;
 import ru.alexeystarchikov.moneywallet.Models.Account;
 import ru.alexeystarchikov.moneywallet.Models.AccountGroupPair;
 import ru.alexeystarchikov.moneywallet.Models.AccountType;
@@ -66,6 +63,7 @@ public abstract class MoneyWalletDatabase extends RoomDatabase {
     public abstract TransactionDao getTransactionDao();
     public abstract BudgetDao getBudgetDao();
     public abstract ScheduledTransactionDao getScheduledTransactionDao();
+    public abstract ReceiverDao getReceiverDao();
 
     private static MoneyWalletDatabase mInstance;
 

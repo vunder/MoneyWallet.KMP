@@ -4,9 +4,14 @@ package ru.alexeystarchikov.moneywallet;
 import android.os.Bundle;
 import android.support.v4.app.Fragment;
 import android.support.v7.widget.RecyclerView;
+import android.util.Log;
+import android.view.ContextMenu;
 import android.view.LayoutInflater;
+import android.view.MenuInflater;
+import android.view.MenuItem;
 import android.view.View;
 import android.view.ViewGroup;
+import android.widget.ImageView;
 import android.widget.TextView;
 import android.widget.Toast;
 
@@ -15,14 +20,20 @@ import com.brandongogetap.stickyheaders.exposed.StickyHeader;
 import com.brandongogetap.stickyheaders.exposed.StickyHeaderHandler;
 
 import java.math.BigDecimal;
+import java.text.SimpleDateFormat;
 import java.util.ArrayList;
 import java.util.Calendar;
 import java.util.Date;
+import java.util.Dictionary;
+import java.util.Hashtable;
 import java.util.List;
 
 import ru.alexeystarchikov.moneywallet.Dao.MoneyWalletDatabase;
 import ru.alexeystarchikov.moneywallet.Models.Currency;
+import ru.alexeystarchikov.moneywallet.Models.ScheduleType;
 import ru.alexeystarchikov.moneywallet.Models.ScheduledTransaction;
+
+import static android.support.v4.content.ContextCompat.getColor;
 
 
 /**
@@ -89,6 +100,27 @@ public class ScheduledTransactionListFragment extends Fragment {
         mScheduledTransactionRecyclerView.setAdapter(mAdapter);
     }
 
+    @Override
+    public boolean onContextItemSelected(MenuItem item) {
+        int position = -1;
+        try {
+            position = mAdapter.getPosition();
+        } catch (Exception e) {
+            Log.d(TAG, e.getLocalizedMessage(), e);
+            return super.onContextItemSelected(item);
+        }
+        ScheduledTransaction transaction = mAdapter.mItems.get(position).Transaction;
+        switch (item.getItemId()) {
+            case R.id.schedule_item_menu_edit:
+                Toast.makeText(getContext(), "Edit schedule #" + transaction.getAmount().toString(), Toast.LENGTH_SHORT).show();
+                return true;
+            case R.id.schedule_item_menu_delete:
+                Toast.makeText(getContext(), "Delete schedule #" + transaction.getAmount().toString(), Toast.LENGTH_SHORT).show();
+                return true;
+        }
+        return super.onContextItemSelected(item);
+    }
+
     private class ScheduleItem {
         public ScheduledTransaction Transaction;
         public boolean IsHeader;
@@ -106,21 +138,70 @@ public class ScheduledTransactionListFragment extends Fragment {
     }
 
     private class ScheduledTransactionHolder extends RecyclerView.ViewHolder
-            implements View.OnClickListener {
+            implements View.OnClickListener, View.OnCreateContextMenuListener {
 
         private TextView mDateTextView;
+        private ImageView mIconTextView;
+        private TextView mAmountTextView;
+        private TextView mAccountTextView;
+        private TextView mReceiverTextView;
+        private TextView mCategoryTextView;
+        private TextView mProjectTextView;
         private ScheduledTransaction mTransaction;
 
         public ScheduledTransactionHolder(LayoutInflater inflater, ViewGroup parent) {
             super(inflater.inflate(R.layout.list_item_scheduled_transaction, parent, false));
 
             itemView.setOnClickListener(this);
-            mDateTextView = (TextView)itemView.findViewById(R.id.schedule_date);
+            itemView.setOnCreateContextMenuListener(this);
+            mIconTextView = itemView.findViewById(R.id.schedule_icon);
+            mDateTextView = itemView.findViewById(R.id.schedule_date);
+            mAmountTextView = itemView.findViewById(R.id.schedule_amount);
+            mAccountTextView = itemView.findViewById(R.id.schedule_account);
+            mReceiverTextView = itemView.findViewById(R.id.schedule_receiver);
+            mCategoryTextView = itemView.findViewById(R.id.schedule_category);
+            mProjectTextView = itemView.findViewById(R.id.schedule_project);
         }
 
-        public void bind(ScheduledTransaction transaction) {
+        public void bind(ScheduledTransaction transaction,
+                         Dictionary<Integer, Currency> currencies,
+                         Dictionary<Integer, String> accounts,
+                         Dictionary<Integer, String> receivers,
+                         Dictionary<Integer, String> categories,
+                         Dictionary<Integer, String> projects) {
             mTransaction = transaction;
-            mDateTextView.setText("id=" + mTransaction.getId());
+            boolean once = mTransaction.getType() == ScheduleType.Once;
+            mIconTextView.setImageResource(once ?
+                    R.drawable.ic_insert_invitation_black_24dp :
+                    R.drawable.ic_repeat_black_24dp
+            );
+            SimpleDateFormat dateFormat = new SimpleDateFormat("dd.MM");
+            mDateTextView.setText(dateFormat.format(mTransaction.getNextPayDate()));
+            mAmountTextView.setText(currencies.get(mTransaction.getAccountId()).amountToText(mTransaction.getAmount()));
+            if (mTransaction.getAmount().compareTo(BigDecimal.ZERO) < 0) {
+                mAmountTextView.setTextColor(getColor(getContext(), R.color.amountNegative));
+            } else {
+                mAmountTextView.setTextColor(getColor(getContext(), R.color.amountPositive));
+            }
+            mAccountTextView.setText(accounts.get(mTransaction.getAccountId()));
+            if (mTransaction.getReceiverId() != null) {
+                mReceiverTextView.setText(receivers.get(mTransaction.getReceiverId()));
+                mReceiverTextView.setVisibility(View.VISIBLE);
+            } else {
+                mReceiverTextView.setVisibility(View.GONE);
+            }
+            if (mTransaction.getCategoryId() != null) {
+                mCategoryTextView.setText(categories.get(mTransaction.getCategoryId()));
+                mReceiverTextView.setVisibility(View.VISIBLE);
+            } else {
+                mReceiverTextView.setVisibility(View.GONE);
+            }
+            if (mTransaction.getProjectId() != null) {
+                mProjectTextView.setText(projects.get(mTransaction.getProjectId()));
+                mReceiverTextView.setVisibility(View.VISIBLE);
+            } else {
+                mReceiverTextView.setVisibility(View.GONE);
+            }
         }
 
         @Override
@@ -128,6 +209,13 @@ public class ScheduledTransactionListFragment extends Fragment {
             Toast.makeText(getActivity(),
                     /*mTransaction.getName() + */"Scheduled transaction clicked!", Toast.LENGTH_SHORT)
                     .show();
+        }
+
+        @Override
+        public void onCreateContextMenu(ContextMenu contextMenu, View view,
+                                        ContextMenu.ContextMenuInfo contextMenuInfo) {
+            MenuInflater inflater = getActivity().getMenuInflater();
+            inflater.inflate(R.menu.context_menu_schedule_item, contextMenu);
         }
 
     }
@@ -157,10 +245,30 @@ public class ScheduledTransactionListFragment extends Fragment {
             implements StickyHeaderHandler{
 
         private List<ScheduleItem> mItems;
-        private Currency mCurrency;
+        private Currency mMainCurrency;
+        private Dictionary<Integer, Currency> mCurrencies = new Hashtable<>();
+        private Dictionary<Integer, String> mAccounts = new Hashtable<>();
+        private Dictionary<Integer, String> mReceivers = new Hashtable<>();
+        private Dictionary<Integer, String> mCategories = new Hashtable<>();
+        private Dictionary<Integer, String> mProjects = new Hashtable<>();
+
+        private int mPosition;
+
+        public int getPosition() {
+            return mPosition;
+        }
+
+        public void setPosition(int value) {
+            mPosition = value;
+        }
 
         private String getTitle(ScheduledTransaction transaction) {
             Calendar calendar = Calendar.getInstance();
+            calendar.set(Calendar.AM_PM, Calendar.AM);
+            calendar.set(Calendar.HOUR, 0);
+            calendar.set(Calendar.MINUTE, 0);
+            calendar.set(Calendar.SECOND, 0);
+            calendar.set(Calendar.MILLISECOND, 0);
             Date now = calendar.getTime();
             int dof = calendar.get(Calendar.DAY_OF_WEEK);
             int fdof = calendar.getActualMinimum(Calendar.DAY_OF_WEEK);
@@ -169,11 +277,17 @@ public class ScheduledTransactionListFragment extends Fragment {
             {
                 shift -= 7;
             }
+            shift += 1;
             calendar.add(Calendar.DATE, shift);
             Date week = calendar.getTime();
             calendar.add(Calendar.DATE, -shift);
             calendar.add(Calendar.MONTH, 1);
             Calendar monthCalendar = Calendar.getInstance();
+            monthCalendar.set(Calendar.AM_PM, Calendar.AM);
+            monthCalendar.set(Calendar.HOUR, 0);
+            monthCalendar.set(Calendar.MINUTE, 0);
+            monthCalendar.set(Calendar.SECOND, 0);
+            monthCalendar.set(Calendar.MILLISECOND, 0);
             monthCalendar.set(Calendar.YEAR, calendar.get(Calendar.YEAR));
             monthCalendar.set(Calendar.MONTH, calendar.get(Calendar.MONTH));
             monthCalendar.set(Calendar.DAY_OF_MONTH, 1);
@@ -188,7 +302,7 @@ public class ScheduledTransactionListFragment extends Fragment {
         }
 
         public ScheduledTransactionAdapter(List<ScheduledTransaction> scheduledTransactions) {
-            mCurrency = MoneyWalletDatabase.getInstance(getContext().getApplicationContext())
+            mMainCurrency = MoneyWalletDatabase.getInstance(getContext().getApplicationContext())
                     .getCurrencyDao()
                     .getMainCurrency();
             mItems = new ArrayList<>();
@@ -225,13 +339,71 @@ public class ScheduledTransactionListFragment extends Fragment {
         }
 
         @Override
-        public void onBindViewHolder(RecyclerView.ViewHolder holder, int position) {
+        public void onBindViewHolder(RecyclerView.ViewHolder holder, final int position) {
             if (mItems.get(position).IsHeader) {
                 ScheduleItem item = mItems.get(position);
-                ((ScheduledTransactionGroupHolder)holder).bind((ScheduleHeader)item, mCurrency);
+                ((ScheduledTransactionGroupHolder)holder).bind((ScheduleHeader)item, mMainCurrency);
             } else {
                 ScheduledTransaction transaction = mItems.get(position).Transaction;
-                ((ScheduledTransactionHolder)holder).bind(transaction);
+                Currency currency = mCurrencies.get(transaction.getAccountId());
+                if (currency == null) {
+                    currency = MoneyWalletDatabase
+                            .getInstance(getContext().getApplicationContext())
+                            .getCurrencyDao()
+                            .getForAccount(transaction.getAccountId());
+                    mCurrencies.put(transaction.getAccountId(), currency);
+                }
+                String account = mAccounts.get(transaction.getAccountId());
+                if (account == null) {
+                    account = MoneyWalletDatabase
+                            .getInstance(getContext().getApplicationContext())
+                            .getAccountDao()
+                            .get(transaction.getAccountId())
+                            .getName();
+                    mAccounts.put(transaction.getAccountId(), account);
+                }
+                if (transaction.getReceiverId() != null) {
+                    String receiver = mReceivers.get(transaction.getReceiverId());
+                    if (receiver == null) {
+                        receiver = MoneyWalletDatabase
+                                .getInstance(getContext().getApplicationContext())
+                                .getReceiverDao()
+                                .get(transaction.getReceiverId())
+                                .getName();
+                        mReceivers.put(transaction.getReceiverId(), receiver);
+                    }
+                }
+                if (transaction.getCategoryId() != null) {
+                    String category = mCategories.get(transaction.getCategoryId());
+                    if (category == null) {
+                        category = MoneyWalletDatabase
+                                .getInstance(getContext().getApplicationContext())
+                                .getCategoryDao()
+                                .get(transaction.getCategoryId())
+                                .getFullName();
+                        mCategories.put(transaction.getCategoryId(), category);
+                    }
+                }
+                if (transaction.getProjectId() != null) {
+                    String project = mProjects.get(transaction.getProjectId());
+                    if (project == null) {
+                        project = MoneyWalletDatabase
+                                .getInstance(getContext().getApplicationContext())
+                                .getProjectDao()
+                                .get(transaction.getProjectId())
+                                .getFullName();
+                        mProjects.put(transaction.getProjectId(), project);
+                    }
+                }
+                ((ScheduledTransactionHolder)holder).bind(transaction, mCurrencies, mAccounts,
+                        mReceivers, mCategories, mProjects);
+                holder.itemView.setOnLongClickListener(new View.OnLongClickListener() {
+                    @Override
+                    public boolean onLongClick(View v) {
+                        setPosition(position);
+                        return false;
+                    }
+                });
             }
         }
 
