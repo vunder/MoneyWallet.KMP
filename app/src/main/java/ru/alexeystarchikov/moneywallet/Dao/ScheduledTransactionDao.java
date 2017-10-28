@@ -14,7 +14,7 @@ import ru.alexeystarchikov.moneywallet.Models.ScheduledTransaction;
 @Dao
 public interface ScheduledTransactionDao {
 
-    @Query("SELECT * FROM ScheduledTransaction ORDER BY NextPayDate")
+    @Query("SELECT * FROM ScheduledTransaction WHERE Type<>0 ORDER BY NextPayDate")
     List<ScheduledTransaction> getAll();
 
 }
