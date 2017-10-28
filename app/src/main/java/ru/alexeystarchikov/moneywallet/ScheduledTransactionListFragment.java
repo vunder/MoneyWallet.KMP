@@ -3,13 +3,16 @@ package ru.alexeystarchikov.moneywallet;
 
 import android.os.Bundle;
 import android.support.v4.app.Fragment;
-import android.support.v7.widget.LinearLayoutManager;
 import android.support.v7.widget.RecyclerView;
 import android.view.LayoutInflater;
 import android.view.View;
 import android.view.ViewGroup;
 import android.widget.TextView;
 import android.widget.Toast;
+
+import com.brandongogetap.stickyheaders.StickyLayoutManager;
+import com.brandongogetap.stickyheaders.exposed.StickyHeader;
+import com.brandongogetap.stickyheaders.exposed.StickyHeaderHandler;
 
 import java.math.BigDecimal;
 import java.util.ArrayList;
@@ -69,7 +72,6 @@ public class ScheduledTransactionListFragment extends Fragment {
         // Inflate the layout for this fragment
         View view = inflater.inflate(R.layout.fragment_scheduled_transactions, container, false);
         mScheduledTransactionRecyclerView = view.findViewById(R.id.scheduled_transaction_recycler_view);
-        mScheduledTransactionRecyclerView.setLayoutManager(new LinearLayoutManager(getActivity()));
 
         updateUI();
 
@@ -81,14 +83,26 @@ public class ScheduledTransactionListFragment extends Fragment {
                 .getScheduledTransactionDao()
                 .getAll();
         mAdapter = new ScheduledTransactionListFragment.ScheduledTransactionAdapter(scheduledTransactions);
+        StickyLayoutManager layoutManager = new StickyLayoutManager(getContext().getApplicationContext(), mAdapter);
+        layoutManager.elevateHeaders(true);
+        mScheduledTransactionRecyclerView.setLayoutManager(layoutManager);
         mScheduledTransactionRecyclerView.setAdapter(mAdapter);
     }
 
     private class ScheduleItem {
         public ScheduledTransaction Transaction;
+        public boolean IsHeader;
+    }
+
+    private class ScheduleHeader extends ScheduleItem implements StickyHeader {
         public String GroupTitle;
         public BigDecimal Amount;
-        public boolean IsHeader;
+
+        public ScheduleHeader(String title, BigDecimal amount) {
+            GroupTitle = title;
+            Amount = amount;
+            IsHeader = true;
+        }
     }
 
     private class ScheduledTransactionHolder extends RecyclerView.ViewHolder
@@ -122,7 +136,7 @@ public class ScheduledTransactionListFragment extends Fragment {
 
         private TextView mTitleTextView;
         private TextView mAmountTextView;
-        private ScheduleItem mItem;
+        private ScheduleHeader mItem;
 
         public ScheduledTransactionGroupHolder(LayoutInflater inflater, ViewGroup parent) {
             super(inflater.inflate(R.layout.list_item_scheduled_transaction_group, parent, false));
@@ -131,7 +145,7 @@ public class ScheduledTransactionListFragment extends Fragment {
             mAmountTextView = itemView.findViewById(R.id.schedule_group_amount);
         }
 
-        public void bind(ScheduleItem item, Currency currency) {
+        public void bind(ScheduleHeader item, Currency currency) {
             mItem = item;
             mTitleTextView.setText(mItem.GroupTitle);
             mAmountTextView.setText(currency.amountToText(mItem.Amount));
@@ -139,7 +153,8 @@ public class ScheduledTransactionListFragment extends Fragment {
 
     }
 
-    private class ScheduledTransactionAdapter extends RecyclerView.Adapter<RecyclerView.ViewHolder> {
+    private class ScheduledTransactionAdapter extends RecyclerView.Adapter<RecyclerView.ViewHolder>
+            implements StickyHeaderHandler{
 
         private List<ScheduleItem> mItems;
         private Currency mCurrency;
@@ -182,10 +197,7 @@ public class ScheduledTransactionListFragment extends Fragment {
                 String newTitle = getTitle(transaction);
                 if (title.isEmpty() || !title.equals(newTitle)) {
                     title = newTitle;
-                    ScheduleItem item = new ScheduleItem();
-                    item.IsHeader = true;
-                    item.GroupTitle = newTitle;
-                    item.Amount = BigDecimal.valueOf(0);
+                    ScheduleItem item = new ScheduleHeader(newTitle, BigDecimal.valueOf(0));
                     mItems.add(item);
                 }
                 ScheduleItem item = new ScheduleItem();
@@ -197,7 +209,7 @@ public class ScheduledTransactionListFragment extends Fragment {
                 if (item.IsHeader) {
                     header = item;
                 } else if (header != null) {
-                    header.Amount = header.Amount.add(item.Transaction.getAmount());
+                    ((ScheduleHeader)header).Amount = ((ScheduleHeader)header).Amount.add(item.Transaction.getAmount());
                 }
             }
         }
@@ -216,7 +228,7 @@ public class ScheduledTransactionListFragment extends Fragment {
         public void onBindViewHolder(RecyclerView.ViewHolder holder, int position) {
             if (mItems.get(position).IsHeader) {
                 ScheduleItem item = mItems.get(position);
-                ((ScheduledTransactionGroupHolder)holder).bind(item, mCurrency);
+                ((ScheduledTransactionGroupHolder)holder).bind((ScheduleHeader)item, mCurrency);
             } else {
                 ScheduledTransaction transaction = mItems.get(position).Transaction;
                 ((ScheduledTransactionHolder)holder).bind(transaction);
@@ -231,6 +243,10 @@ public class ScheduledTransactionListFragment extends Fragment {
             return new ScheduledTransactionListFragment.ScheduledTransactionHolder(layoutInflater, parent);
         }
 
+        @Override
+        public List<?> getAdapterData() {
+            return mItems;
+        }
     }
 
 }
