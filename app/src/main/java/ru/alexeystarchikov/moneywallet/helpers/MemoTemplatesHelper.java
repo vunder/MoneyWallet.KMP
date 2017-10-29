@@ -29,13 +29,13 @@ public class MemoTemplatesHelper {
     public static String processTemplates(Context content, String input, Date date) {
         String result = input;
         result = Pattern
-                .compile(String.format("\\{(DATE|%s)\\}", content.getString(R.string.template_date)))
+                .compile(String.format("\\{(DATE|%s)\\}", content.getString(R.string.template_date)), Pattern.CASE_INSENSITIVE)
                 .matcher(result)
                 .replaceAll(DateFormat.getDateInstance().format(date));
         result = Pattern
-                .compile(String.format("\\{(TIME|%s)\\}", content.getString(R.string.template_time)))
+                .compile(String.format("\\{(TIME|%s)\\}", content.getString(R.string.template_time)), Pattern.CASE_INSENSITIVE)
                 .matcher(result)
-                .replaceAll(DateFormat.getTimeInstance().format(date));
+                .replaceAll(DateFormat.getTimeInstance(DateFormat.SHORT).format(date));
 
         String template = String.format("\\{(DAY|MONTH|YEAR|%s|%s|%s)\\s*([+-]?)\\s*(\\d*)\\}",
                 content.getString(R.string.template_day),
