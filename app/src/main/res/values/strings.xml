@@ -71,5 +71,9 @@
     <string name="schedule_group_month">This month</string>
     <string name="schedule_group_later">Later</string>
 
+    <string name="template_day">DAY</string>
+    <string name="template_month">MONTH</string>
+    <string name="template_year">YEAR</string>
+
     <!-- TODO: Remove or change this placeholder text -->
 </resources>

@@ -69,4 +69,8 @@
 	<string name="schedule_group_week">Эта неделя</string>
 	<string name="schedule_group_month">Этот месяц</string>
 	<string name="schedule_group_later">Позже</string>
+
+	<string name="template_day">ДЕНЬ</string>
+	<string name="template_month">МЕСЯЦ</string>
+	<string name="template_year">ГОД</string>
 </resources>

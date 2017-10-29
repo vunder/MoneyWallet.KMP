@@ -3,6 +3,7 @@ package ru.alexeystarchikov.moneywallet;
 
 import android.os.Bundle;
 import android.support.v4.app.Fragment;
+import android.support.v7.widget.LinearLayoutManager;
 import android.support.v7.widget.RecyclerView;
 import android.util.Log;
 import android.view.ContextMenu;
@@ -15,9 +16,8 @@ import android.widget.ImageView;
 import android.widget.TextView;
 import android.widget.Toast;
 
-import com.brandongogetap.stickyheaders.StickyLayoutManager;
-import com.brandongogetap.stickyheaders.exposed.StickyHeader;
-import com.brandongogetap.stickyheaders.exposed.StickyHeaderHandler;
+//import com.brandongogetap.stickyheaders.exposed.StickyHeader;
+//import com.brandongogetap.stickyheaders.exposed.StickyHeaderHandler;
 
 import java.math.BigDecimal;
 import java.text.SimpleDateFormat;
@@ -32,6 +32,7 @@ import ru.alexeystarchikov.moneywallet.Dao.MoneyWalletDatabase;
 import ru.alexeystarchikov.moneywallet.Models.Currency;
 import ru.alexeystarchikov.moneywallet.Models.ScheduleType;
 import ru.alexeystarchikov.moneywallet.Models.ScheduledTransaction;
+import ru.alexeystarchikov.moneywallet.helpers.MemoTemplatesHelper;
 
 import static android.support.v4.content.ContextCompat.getColor;
 
@@ -94,9 +95,10 @@ public class ScheduledTransactionListFragment extends Fragment {
                 .getScheduledTransactionDao()
                 .getAll();
         mAdapter = new ScheduledTransactionListFragment.ScheduledTransactionAdapter(scheduledTransactions);
-        StickyLayoutManager layoutManager = new StickyLayoutManager(getContext().getApplicationContext(), mAdapter);
-        layoutManager.elevateHeaders(true);
-        mScheduledTransactionRecyclerView.setLayoutManager(layoutManager);
+//        StickyLayoutManager layoutManager = new StickyLayoutManager(getContext().getApplicationContext(), mAdapter);
+//        layoutManager.elevateHeaders(true);
+//        mScheduledTransactionRecyclerView.setLayoutManager(layoutManager);
+        mScheduledTransactionRecyclerView.setLayoutManager(new LinearLayoutManager(getActivity()));
         mScheduledTransactionRecyclerView.setAdapter(mAdapter);
     }
 
@@ -126,7 +128,7 @@ public class ScheduledTransactionListFragment extends Fragment {
         public boolean IsHeader;
     }
 
-    private class ScheduleHeader extends ScheduleItem implements StickyHeader {
+    private class ScheduleHeader extends ScheduleItem /*implements StickyHeader*/ {
         public String GroupTitle;
         public BigDecimal Amount;
 
@@ -147,6 +149,7 @@ public class ScheduledTransactionListFragment extends Fragment {
         private TextView mReceiverTextView;
         private TextView mCategoryTextView;
         private TextView mProjectTextView;
+        private TextView mMemoTextView;
         private ScheduledTransaction mTransaction;
 
         public ScheduledTransactionHolder(LayoutInflater inflater, ViewGroup parent) {
@@ -161,6 +164,7 @@ public class ScheduledTransactionListFragment extends Fragment {
             mReceiverTextView = itemView.findViewById(R.id.schedule_receiver);
             mCategoryTextView = itemView.findViewById(R.id.schedule_category);
             mProjectTextView = itemView.findViewById(R.id.schedule_project);
+            mMemoTextView = itemView.findViewById(R.id.schedule_memo);
         }
 
         public void bind(ScheduledTransaction transaction,
@@ -192,15 +196,24 @@ public class ScheduledTransactionListFragment extends Fragment {
             }
             if (mTransaction.getCategoryId() != null) {
                 mCategoryTextView.setText(categories.get(mTransaction.getCategoryId()));
-                mReceiverTextView.setVisibility(View.VISIBLE);
+                mCategoryTextView.setVisibility(View.VISIBLE);
             } else {
-                mReceiverTextView.setVisibility(View.GONE);
+                mCategoryTextView.setVisibility(View.GONE);
             }
             if (mTransaction.getProjectId() != null) {
                 mProjectTextView.setText(projects.get(mTransaction.getProjectId()));
-                mReceiverTextView.setVisibility(View.VISIBLE);
+                mProjectTextView.setVisibility(View.VISIBLE);
             } else {
-                mReceiverTextView.setVisibility(View.GONE);
+                mProjectTextView.setVisibility(View.GONE);
+            }
+            String memo = mTransaction.getMemo().trim();
+            if (memo.length() > 0) {
+                memo = MemoTemplatesHelper.processTemplates(getContext(), memo,
+                        mTransaction.getNextPayDate());
+                mMemoTextView.setText(memo);
+                mMemoTextView.setVisibility(View.VISIBLE);
+            } else {
+                mMemoTextView.setVisibility(View.GONE);
             }
         }
 
@@ -242,7 +255,7 @@ public class ScheduledTransactionListFragment extends Fragment {
     }
 
     private class ScheduledTransactionAdapter extends RecyclerView.Adapter<RecyclerView.ViewHolder>
-            implements StickyHeaderHandler{
+            /*implements StickyHeaderHandler*/{
 
         private List<ScheduleItem> mItems;
         private Currency mMainCurrency;
@@ -415,10 +428,12 @@ public class ScheduledTransactionListFragment extends Fragment {
             return new ScheduledTransactionListFragment.ScheduledTransactionHolder(layoutInflater, parent);
         }
 
+        /*
         @Override
         public List<?> getAdapterData() {
             return mItems;
         }
+        */
     }
 
 }
