@@ -2,7 +2,6 @@ package ru.alexeystarchikov.moneywallet;
 
 
 import android.os.Bundle;
-import android.provider.CalendarContract;
 import android.support.design.widget.CollapsingToolbarLayout;
 import android.support.v4.app.Fragment;
 import android.support.v4.content.ContextCompat;
@@ -10,11 +9,11 @@ import android.support.v7.widget.LinearLayoutManager;
 import android.support.v7.widget.RecyclerView;
 import android.support.v7.widget.Toolbar;
 import android.view.LayoutInflater;
-import android.view.Menu;
-import android.view.MenuInflater;
+import android.view.MenuItem;
 import android.view.View;
 import android.view.ViewGroup;
 import android.widget.TextView;
+import android.widget.Toast;
 
 import java.math.BigDecimal;
 import java.util.List;
@@ -64,6 +63,7 @@ public class AccountDetailsFragment extends Fragment {
     @Override
     public void onCreate(Bundle savedInstanceState) {
         super.onCreate(savedInstanceState);
+        //setHasOptionsMenu(true);
         if (getArguments() != null) {
             int accountId = getArguments().getInt(ARG_ACCOUNT_ID);
             mAccount = MoneyWalletDatabase
@@ -84,17 +84,18 @@ public class AccountDetailsFragment extends Fragment {
     @Override
     public View onCreateView(LayoutInflater inflater, ViewGroup container,
                              Bundle savedInstanceState) {
+        setHasOptionsMenu(true);
         // Inflate the layout for this fragment
         View view = inflater.inflate(R.layout.fragment_account_details, container, false);
-        mTransactionRecyclerView = (RecyclerView)view.findViewById(R.id.account_details_transaction_recycler_view);
+        mTransactionRecyclerView = view.findViewById(R.id.account_details_transaction_recycler_view);
         mTransactionRecyclerView.setLayoutManager(new LinearLayoutManager(getActivity()));
         ((CollapsingToolbarLayout)view.findViewById(R.id.account_details_collapsing)).setTitle(mAccount.getName());
 
         //Setting toolbar
-        Toolbar toolbar = (Toolbar) view.findViewById(R.id.account_details_toolbar);
+        Toolbar toolbar = view.findViewById(R.id.account_details_toolbar);
         ((SingleFragmentActivity)getActivity()).setSupportActionBar(toolbar);
 
-        ((TextView) view.findViewById(R.id.account_details_no_transactions)).setVisibility(
+        view.findViewById(R.id.account_details_no_transactions).setVisibility(
                 MoneyWalletDatabase.getInstance(getContext().getApplicationContext()).getTransactionDao()
                         .getCountForAccount(mAccount.getId()) == 0 ?
                         View.VISIBLE :
@@ -104,6 +105,19 @@ public class AccountDetailsFragment extends Fragment {
         updateUI();
 
         return view;
+    }
+
+    @Override
+    public boolean onOptionsItemSelected(MenuItem item) {
+        switch (item.getItemId()) {
+            case R.id.account_details_menu_edit:
+                Toast.makeText(getContext(), "Editing account " + mAccount.getName(), Toast.LENGTH_SHORT).show();
+                return true;
+            case R.id.account_details_menu_delete:
+                Toast.makeText(getContext(), "Deleting account " + mAccount.getName(), Toast.LENGTH_SHORT).show();
+                return true;
+        }
+        return super.onOptionsItemSelected(item);
     }
 
     private void updateUI() {
