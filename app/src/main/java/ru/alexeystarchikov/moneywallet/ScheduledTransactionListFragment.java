@@ -286,11 +286,11 @@ public class ScheduledTransactionListFragment extends Fragment {
             int dof = calendar.get(Calendar.DAY_OF_WEEK);
             int fdof = calendar.getActualMinimum(Calendar.DAY_OF_WEEK);
             int shift = 7 + (fdof - dof);
+            shift += 1;//!!! because of weeks numbers
             while (shift > 7)
             {
                 shift -= 7;
             }
-            shift += 1;
             calendar.add(Calendar.DATE, shift);
             Date week = calendar.getTime();
             calendar.add(Calendar.DATE, -shift);
