@@ -1,6 +1,8 @@
 package ru.alexeystarchikov.moneywallet;
 
 
+import android.graphics.Bitmap;
+import android.graphics.BitmapFactory;
 import android.os.Bundle;
 import android.support.design.widget.CollapsingToolbarLayout;
 import android.support.v4.app.Fragment;
@@ -12,6 +14,7 @@ import android.view.LayoutInflater;
 import android.view.MenuItem;
 import android.view.View;
 import android.view.ViewGroup;
+import android.widget.ImageView;
 import android.widget.TextView;
 import android.widget.Toast;
 
@@ -101,6 +104,42 @@ public class AccountDetailsFragment extends Fragment {
                         View.VISIBLE :
                         View.GONE
         );
+
+        ImageView imageView = view.findViewById(R.id.account_details_image);
+        if (mAccount.hasImage()) {
+            Bitmap bmp = BitmapFactory.decodeByteArray(mAccount.getImage(), 0,
+                    mAccount.getImage().length);
+            imageView.setImageBitmap(bmp);
+        } else {
+            switch (mAccount.getType()) {
+                case BankAccount:
+                    imageView.setImageResource(R.mipmap.account_type_bankaccount);
+                    break;
+                case Cash:
+                    imageView.setImageResource(R.mipmap.account_type_cash);
+                    break;
+                case Credit:
+                    imageView.setImageResource(R.mipmap.account_type_bankload);
+                    break;
+                case CreditCard:
+                    imageView.setImageResource(R.mipmap.account_type_creditcard);
+                    break;
+                case DebitCard:
+                    imageView.setImageResource(R.mipmap.account_type_debitcard);
+                    break;
+                case Investments:
+                    imageView.setImageResource(R.mipmap.account_type_investments);
+                    break;
+                case Loan:
+                    imageView.setImageResource(R.mipmap.account_type_loan);
+                    break;
+                case Other:
+                    imageView.setImageResource(R.mipmap.account_type_other);
+                default:
+                    imageView.setImageResource(android.R.color.transparent);
+                    break;
+            }
+        }
 
         updateUI();
 
