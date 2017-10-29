@@ -73,4 +73,6 @@
 	<string name="template_day">ДЕНЬ</string>
 	<string name="template_month">МЕСЯЦ</string>
 	<string name="template_year">ГОД</string>
+	<string name="template_date">ДАТА</string>
+	<string name="template_time">ВРЕМЯ</string>
 </resources>

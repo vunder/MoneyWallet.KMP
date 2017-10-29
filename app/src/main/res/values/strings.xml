@@ -74,6 +74,8 @@
     <string name="template_day">DAY</string>
     <string name="template_month">MONTH</string>
     <string name="template_year">YEAR</string>
+    <string name="template_date">DATE</string>
+    <string name="template_time">TIME</string>
 
     <!-- TODO: Remove or change this placeholder text -->
 </resources>
