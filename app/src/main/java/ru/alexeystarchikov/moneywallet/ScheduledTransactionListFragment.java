@@ -142,6 +142,7 @@ public class ScheduledTransactionListFragment extends Fragment {
     private class ScheduledTransactionHolder extends RecyclerView.ViewHolder
             implements View.OnClickListener, View.OnCreateContextMenuListener {
 
+        private ScheduledTransaction mTransaction;
         private TextView mDateTextView;
         private ImageView mIconTextView;
         private TextView mAmountTextView;
@@ -150,7 +151,6 @@ public class ScheduledTransactionListFragment extends Fragment {
         private TextView mCategoryTextView;
         private TextView mProjectTextView;
         private TextView mMemoTextView;
-        private ScheduledTransaction mTransaction;
 
         public ScheduledTransactionHolder(LayoutInflater inflater, ViewGroup parent) {
             super(inflater.inflate(R.layout.list_item_scheduled_transaction, parent, false));
