@@ -1,0 +1,130 @@
+<?xml version="1.0" encoding="utf-8"?>
+<android.support.constraint.ConstraintLayout xmlns:android="http://schemas.android.com/apk/res/android"
+                                             xmlns:app="http://schemas.android.com/apk/res-auto"
+                                             xmlns:tools="http://schemas.android.com/tools"
+                                             android:layout_width="match_parent"
+                                             android:layout_height="match_parent"
+                                             android:paddingLeft="8dp"
+                                             android:paddingRight="8dp"
+                                             android:paddingTop="10dp"
+                                             android:paddingBottom="10dp">
+
+    <LinearLayout
+        android:id="@+id/layout_transfer_icons"
+        android:layout_width="wrap_content"
+        android:layout_height="wrap_content"
+        android:orientation="vertical"
+        app:layout_constraintStart_toStartOf="parent"
+        app:layout_constraintTop_toTopOf="parent">
+
+    </LinearLayout>
+
+    <LinearLayout
+        android:id="@+id/layout_transfer_date_number"
+        android:layout_width="wrap_content"
+        android:layout_height="wrap_content"
+        android:orientation="vertical"
+        app:layout_constraintStart_toEndOf="@id/layout_transfer_icons"
+        app:layout_constraintTop_toTopOf="parent">
+
+        <TextView
+            android:id="@+id/transfer_date_year"
+            android:layout_width="match_parent"
+            android:layout_height="wrap_content"
+            android:text="2014"
+            android:textSize="9sp"
+            android:gravity="right"/>
+
+        <TextView
+            android:id="@+id/transfer_date"
+            android:layout_width="wrap_content"
+            android:layout_height="wrap_content"
+            android:text="20.11"
+            android:textSize="12sp"/>
+
+        <TextView
+            android:id="@+id/transfer_number"
+            android:layout_width="match_parent"
+            android:layout_height="wrap_content"
+            android:text="3021"
+            android:textSize="8sp"/>
+
+    </LinearLayout>
+
+    <TextView
+        android:id="@+id/transfer_category"
+        android:layout_width="0dp"
+        android:layout_height="wrap_content"
+        android:layout_marginEnd="8dp"
+        android:layout_marginStart="8dp"
+        android:ellipsize="end"
+        android:maxLines="1"
+        android:text="from [My Account]"
+        app:layout_constraintEnd_toStartOf="@id/layout_transfer_account_amount"
+        app:layout_constraintStart_toEndOf="@id/layout_transfer_date_number"
+        app:layout_constraintTop_toTopOf="parent"/>
+
+    <TextView
+        android:id="@+id/transfer_receiver"
+        android:layout_width="0dp"
+        android:layout_height="wrap_content"
+        android:layout_marginEnd="8dp"
+        android:layout_marginStart="8dp"
+        android:ellipsize="end"
+        android:maxLines="1"
+        android:text="to [Other Account]"
+        app:layout_constraintEnd_toStartOf="@id/layout_transfer_account_amount"
+        app:layout_constraintStart_toEndOf="@id/layout_transfer_date_number"
+        app:layout_constraintTop_toBottomOf="@id/transfer_category"/>
+
+    <TextView
+        android:id="@+id/transfer_project"
+        android:layout_width="0dp"
+        android:layout_height="wrap_content"
+        android:layout_marginEnd="8dp"
+        android:layout_marginStart="8dp"
+        android:ellipsize="end"
+        android:maxLines="1"
+        android:text="Project1:Project2"
+        android:textSize="10sp"
+        android:textStyle="bold"
+        app:layout_constraintEnd_toStartOf="@id/layout_transfer_account_amount"
+        app:layout_constraintStart_toEndOf="@id/layout_transfer_date_number"
+        app:layout_constraintTop_toBottomOf="@id/transfer_receiver"/>
+
+    <TextView
+        android:id="@+id/transfer_memo"
+        android:layout_width="0dp"
+        android:layout_height="wrap_content"
+        android:layout_marginEnd="8dp"
+        android:layout_marginStart="8dp"
+        android:text="Some notes for transfer"
+        android:textSize="10sp"
+        app:layout_constraintEnd_toStartOf="@id/layout_transfer_account_amount"
+        app:layout_constraintStart_toEndOf="@id/layout_transfer_date_number"
+        app:layout_constraintTop_toBottomOf="@id/transfer_project"/>
+
+    <LinearLayout
+        android:id="@+id/layout_transfer_account_amount"
+        android:layout_width="wrap_content"
+        android:layout_height="wrap_content"
+        android:orientation="vertical"
+        android:gravity="right"
+        app:layout_constraintEnd_toEndOf="parent"
+        app:layout_constraintTop_toTopOf="parent">
+
+        <TextView
+            android:id="@+id/transfer_amount"
+            android:layout_width="wrap_content"
+            android:layout_height="wrap_content"
+            android:text="-$145.64"/>
+
+        <TextView
+            android:id="@+id/transfer_account_name_or_balance"
+            android:layout_width="wrap_content"
+            android:layout_height="wrap_content"
+            android:text="My Cash"/>
+
+    </LinearLayout>
+
+</android.support.constraint.ConstraintLayout>
