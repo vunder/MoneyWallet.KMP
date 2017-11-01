@@ -290,7 +290,7 @@ public class AccountDetailsFragment extends Fragment {
         @Override
         public void onClick(View view) {
             Toast.makeText(getActivity(),
-                    /*mTransaction.getName() + */"Transaction clicked!", Toast.LENGTH_SHORT)
+                    /*mTransaction.getName() + */"Scheduled transaction clicked!", Toast.LENGTH_SHORT)
                     .show();
         }
 
@@ -377,7 +377,7 @@ public class AccountDetailsFragment extends Fragment {
         @Override
         public void onClick(View view) {
             Toast.makeText(getActivity(),
-                    /*mTransaction.getName() + */"Transaction clicked!", Toast.LENGTH_SHORT)
+                    /*mTransaction.getName() + */"Scheduled transfer clicked!", Toast.LENGTH_SHORT)
                     .show();
         }
 
