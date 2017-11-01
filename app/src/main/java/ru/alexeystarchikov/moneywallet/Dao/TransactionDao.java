@@ -24,4 +24,7 @@ public interface TransactionDao {
     @Query("SELECT * FROM \"Transaction\" WHERE AccountAccountID=:accountId ORDER BY Date DESC LIMIT :take OFFSET :skip")
     List<Transaction> getForAccount(int accountId, int take, int skip);
 
+    @Query("SELECT * FROM \"Transaction\" WHERE TransactionID=:id LIMIT 1")
+    Transaction get(int id);
+
 }

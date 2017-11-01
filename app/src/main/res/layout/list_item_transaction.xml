@@ -33,6 +33,7 @@
             android:layout_height="wrap_content"
             android:text="2014"
             android:textSize="9sp"
+            android:textColor="@android:color/primary_text_light"
             android:gravity="right"/>
 
         <TextView
@@ -40,6 +41,7 @@
             android:layout_width="wrap_content"
             android:layout_height="wrap_content"
             android:text="20.11"
+            android:textColor="@android:color/primary_text_light"
             android:textSize="12sp"/>
 
         <TextView
@@ -60,6 +62,7 @@
         android:ellipsize="end"
         android:maxLines="1"
         android:text="Cat1:Cat2"
+        android:textColor="@android:color/primary_text_light"
         app:layout_constraintEnd_toStartOf="@id/layout_transaction_account_amount"
         app:layout_constraintStart_toEndOf="@id/layout_transaction_date_number"
         app:layout_constraintTop_toTopOf="parent"/>
@@ -75,6 +78,7 @@
         android:text="Some receiver"
         android:textSize="10sp"
         android:textStyle="bold"
+        android:textColor="@android:color/primary_text_light"
         app:layout_constraintEnd_toStartOf="@id/layout_transaction_account_amount"
         app:layout_constraintStart_toEndOf="@id/layout_transaction_date_number"
         app:layout_constraintTop_toBottomOf="@id/transaction_category"/>

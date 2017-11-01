@@ -32,6 +32,7 @@ import ru.alexeystarchikov.moneywallet.Dao.MoneyWalletDatabase;
 import ru.alexeystarchikov.moneywallet.Models.Currency;
 import ru.alexeystarchikov.moneywallet.Models.ScheduleType;
 import ru.alexeystarchikov.moneywallet.Models.ScheduledTransaction;
+import ru.alexeystarchikov.moneywallet.helpers.DateTimeHelper;
 import ru.alexeystarchikov.moneywallet.helpers.MemoTemplatesHelper;
 
 import static android.support.v4.content.ContextCompat.getColor;
@@ -143,6 +144,7 @@ public class ScheduledTransactionListFragment extends Fragment {
             implements View.OnClickListener, View.OnCreateContextMenuListener {
 
         private ScheduledTransaction mTransaction;
+        private TextView mYearTextView;
         private TextView mDateTextView;
         private ImageView mIconTextView;
         private TextView mAmountTextView;
@@ -158,6 +160,7 @@ public class ScheduledTransactionListFragment extends Fragment {
             itemView.setOnClickListener(this);
             itemView.setOnCreateContextMenuListener(this);
             mIconTextView = itemView.findViewById(R.id.schedule_icon);
+            mYearTextView = itemView.findViewById(R.id.schedule_date_year);
             mDateTextView = itemView.findViewById(R.id.schedule_date);
             mAmountTextView = itemView.findViewById(R.id.schedule_amount);
             mAccountTextView = itemView.findViewById(R.id.schedule_account);
@@ -179,6 +182,13 @@ public class ScheduledTransactionListFragment extends Fragment {
                     R.drawable.ic_insert_invitation_black_24dp :
                     R.drawable.ic_repeat_black_24dp
             );
+            int year = DateTimeHelper.getYear(mTransaction.getDate());
+            if (year != DateTimeHelper.getYear()) {
+                mYearTextView.setText(Integer.toString(year));
+                mYearTextView.setVisibility(View.VISIBLE);
+            } else {
+                mYearTextView.setVisibility(View.GONE);
+            }
             SimpleDateFormat dateFormat = new SimpleDateFormat("dd.MM");
             mDateTextView.setText(dateFormat.format(mTransaction.getNextPayDate()));
             mAmountTextView.setText(currencies.get(mTransaction.getAccountId()).amountToText(mTransaction.getAmount()));
