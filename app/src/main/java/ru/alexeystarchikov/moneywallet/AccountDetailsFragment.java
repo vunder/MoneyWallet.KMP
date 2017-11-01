@@ -6,7 +6,6 @@ import android.graphics.BitmapFactory;
 import android.os.Bundle;
 import android.support.design.widget.CollapsingToolbarLayout;
 import android.support.v4.app.Fragment;
-import android.support.v4.content.ContextCompat;
 import android.support.v7.widget.LinearLayoutManager;
 import android.support.v7.widget.RecyclerView;
 import android.support.v7.widget.Toolbar;
@@ -24,7 +23,6 @@ import android.widget.Toast;
 import java.math.BigDecimal;
 import java.text.SimpleDateFormat;
 import java.util.ArrayList;
-import java.util.Calendar;
 import java.util.Dictionary;
 import java.util.Hashtable;
 import java.util.List;
@@ -33,7 +31,6 @@ import ru.alexeystarchikov.moneywallet.Dao.MoneyWalletDatabase;
 import ru.alexeystarchikov.moneywallet.Dao.TransactionDao;
 import ru.alexeystarchikov.moneywallet.Models.Account;
 import ru.alexeystarchikov.moneywallet.Models.Currency;
-import ru.alexeystarchikov.moneywallet.Models.ScheduledTransaction;
 import ru.alexeystarchikov.moneywallet.Models.Transaction;
 import ru.alexeystarchikov.moneywallet.helpers.DateTimeHelper;
 import ru.alexeystarchikov.moneywallet.helpers.MemoTemplatesHelper;
@@ -194,10 +191,10 @@ public class AccountDetailsFragment extends Fragment {
         }
         Transaction transaction = mAdapter.mTransactionList.get(position).Transaction;
         switch (item.getItemId()) {
-            case R.id.schedule_item_menu_edit:
+            case R.id.transaction_item_menu_edit:
                 Toast.makeText(getContext(), "Edit transaction #" + transaction.getAmount().toString(), Toast.LENGTH_SHORT).show();
                 return true;
-            case R.id.schedule_item_menu_delete:
+            case R.id.transaction_item_menu_delete:
                 Toast.makeText(getContext(), "Delete transaction #" + transaction.getAmount().toString(), Toast.LENGTH_SHORT).show();
                 return true;
         }
@@ -276,7 +273,7 @@ public class AccountDetailsFragment extends Fragment {
             } else {
                 mProjectTextView.setVisibility(View.GONE);
             }
-            String memo = mTransaction.getMemo().trim();
+            String memo = mTransaction.getMemo() != null ? mTransaction.getMemo().trim() : "";
             if (memo.length() > 0) {
                 memo = MemoTemplatesHelper.processTemplates(getContext(), memo,
                         mTransaction.getDate());
@@ -327,7 +324,7 @@ public class AccountDetailsFragment extends Fragment {
             mDateTextView = itemView.findViewById(R.id.transfer_date);
             mYearTextView = itemView.findViewById(R.id.transfer_date_year);
             mAmountTextView = itemView.findViewById(R.id.transfer_amount);
-            mAccountTextView = itemView.findViewById(R.id.transaction_account_name_or_balance);
+            mAccountTextView = itemView.findViewById(R.id.transfer_account_name_or_balance);
             mDestTextView = itemView.findViewById(R.id.transfer_dest);
             mSourceTextView = itemView.findViewById(R.id.transfer_source);
             mProjectTextView = itemView.findViewById(R.id.transfer_project);
@@ -338,8 +335,6 @@ public class AccountDetailsFragment extends Fragment {
                          Transaction otherTransaction,
                          Dictionary<Integer, Currency> currencies,
                          Dictionary<Integer, String> accounts,
-                         Dictionary<Integer, String> receivers,
-                         Dictionary<Integer, String> categories,
                          Dictionary<Integer, String> projects) {
             mTransaction = transaction;
             mOtherTransaction = otherTransaction;
@@ -355,15 +350,25 @@ public class AccountDetailsFragment extends Fragment {
             mDateTextView.setText(dateFormat.format(mTransaction.getDate()));
             mAmountTextView.setText(currencies.get(mTransaction.getAccountId()).amountToText(mTransaction.getAmount().abs()));
             mAccountTextView.setText(accounts.get(mTransaction.getAccountId()));
-            mDestTextView.setText(accounts.get(mOtherTransaction.getAccountId()));
-            mSourceTextView.setText(accounts.get(mTransaction.getAccountId()));
+            mDestTextView.setText(
+                    String.format(
+                            getString(R.string.transfer_dest),
+                            accounts.get(mOtherTransaction.getAccountId())
+                    )
+            );
+            mSourceTextView.setText(
+                    String.format(
+                            getString(R.string.transfer_source),
+                            accounts.get(mTransaction.getAccountId())
+                    )
+            );
             if (mTransaction.getProjectId() != null) {
                 mProjectTextView.setText(projects.get(mTransaction.getProjectId()));
                 mProjectTextView.setVisibility(View.VISIBLE);
             } else {
                 mProjectTextView.setVisibility(View.GONE);
             }
-            String memo = mTransaction.getMemo().trim();
+            String memo = mTransaction.getMemo() != null ? mTransaction.getMemo().trim() : "";
             if (memo.length() > 0) {
                 memo = MemoTemplatesHelper.processTemplates(getContext(), memo,
                         mTransaction.getDate());
@@ -377,7 +382,7 @@ public class AccountDetailsFragment extends Fragment {
         @Override
         public void onClick(View view) {
             Toast.makeText(getActivity(),
-                    /*mTransaction.getName() + */"Scheduled transfer clicked!", Toast.LENGTH_SHORT)
+                    /*mTransaction.getName() + */"Transfer clicked!", Toast.LENGTH_SHORT)
                     .show();
         }
 
@@ -394,6 +399,7 @@ public class AccountDetailsFragment extends Fragment {
 
         public TransactionListItem(Transaction transaction) {
             this.Transaction = transaction;
+            this.OtherTransaction = null;
         }
 
         public Transaction Transaction;
@@ -428,7 +434,6 @@ public class AccountDetailsFragment extends Fragment {
         public TransactionAdapter(TransactionDao transactionsDao) {
             mTransactionsDao = transactionsDao;
             fillList();
-//            mTransactionList = mTransactionsDao.getForAccount(mAccount.getId(), mPosMax - mPosMin + 1, mPosMin);
         }
 
         private void fillList() {
@@ -447,81 +452,110 @@ public class AccountDetailsFragment extends Fragment {
             return mTransactionsDao.getCountForAccount(mAccount.getId());
         }
 
-        @Override
-        public void onBindViewHolder(RecyclerView.ViewHolder holder, final int position) {
+        private void processCurrencyForAccount(int accountId) {
+            Currency currency = mCurrencies.get(accountId);
+            if (currency == null) {
+                currency = MoneyWalletDatabase
+                        .getInstance(getContext().getApplicationContext())
+                        .getCurrencyDao()
+                        .getForAccount(accountId);
+                mCurrencies.put(accountId, currency);
+            }
+        }
+
+        private void processAccount(int accountId) {
+            String account = mAccounts.get(accountId);
+            if (account == null) {
+                account = MoneyWalletDatabase
+                        .getInstance(getContext().getApplicationContext())
+                        .getAccountDao()
+                        .get(accountId)
+                        .getName();
+                mAccounts.put(accountId, account);
+            }
+        }
+
+        private void processReceiver(int receiverId) {
+            String receiver = mReceivers.get(receiverId);
+            if (receiver == null) {
+                receiver = MoneyWalletDatabase
+                        .getInstance(getContext().getApplicationContext())
+                        .getReceiverDao()
+                        .get(receiverId)
+                        .getName();
+                mReceivers.put(receiverId, receiver);
+            }
+        }
+
+        private void processCategory(int categoryId) {
+            String category = mCategories.get(categoryId);
+            if (category == null) {
+                category = MoneyWalletDatabase
+                        .getInstance(getContext().getApplicationContext())
+                        .getCategoryDao()
+                        .get(categoryId)
+                        .getFullName();
+                mCategories.put(categoryId, category);
+            }
+        }
+
+        private void processProject(int projectId) {
+            String project = mProjects.get(projectId);
+            if (project == null) {
+                project = MoneyWalletDatabase
+                        .getInstance(getContext().getApplicationContext())
+                        .getProjectDao()
+                        .get(projectId)
+                        .getFullName();
+                mProjects.put(projectId, project);
+            }
+        }
+
+        private void checkPosition(int position) {
             if (position > mPosMax) {
                 mPosMax = position + INCREMENT;
                 if (mPosMax - mPosMin > WINDOWS_SIZE) {
                     mPosMin = mPosMax - WINDOWS_SIZE;
                 }
                 fillList();
-//                mTransactionList = mTransactionsDao.getForAccount(mAccount.getId(), mPosMax - mPosMin + 1, mPosMin);
             } else if (position < mPosMin) {
                 mPosMin = Math.max(0, position - INCREMENT);
                 if (mPosMax - mPosMin > WINDOWS_SIZE) {
                     mPosMax = mPosMin + WINDOWS_SIZE - 1;
                 }
                 fillList();
-//                mTransactionList = mTransactionsDao.getForAccount(mAccount.getId(), mPosMax - mPosMin + 1, mPosMin);
             }
+        }
+
+        @Override
+        public void onBindViewHolder(RecyclerView.ViewHolder holder, final int position) {
+            checkPosition(position);
             TransactionListItem transaction = mTransactionList.get(position - mPosMin);
-//            Transaction transaction = mTransactionList.get(position - mPosMin);
-            Currency currency = mCurrencies.get(transaction.Transaction.getAccountId());
-            if (currency == null) {
-                currency = MoneyWalletDatabase
-                        .getInstance(getContext().getApplicationContext())
-                        .getCurrencyDao()
-                        .getForAccount(transaction.Transaction.getAccountId());
-                mCurrencies.put(transaction.Transaction.getAccountId(), currency);
-            }
-            String account = mAccounts.get(transaction.Transaction.getAccountId());
-            if (account == null) {
-                account = MoneyWalletDatabase
-                        .getInstance(getContext().getApplicationContext())
-                        .getAccountDao()
-                        .get(transaction.Transaction.getAccountId())
-                        .getName();
-                mAccounts.put(transaction.Transaction.getAccountId(), account);
-            }
-            if (transaction.Transaction.getReceiverId() != null) {
-                String receiver = mReceivers.get(transaction.Transaction.getReceiverId());
-                if (receiver == null) {
-                    receiver = MoneyWalletDatabase
-                            .getInstance(getContext().getApplicationContext())
-                            .getReceiverDao()
-                            .get(transaction.Transaction.getReceiverId())
-                            .getName();
-                    mReceivers.put(transaction.Transaction.getReceiverId(), receiver);
+            processCurrencyForAccount(transaction.Transaction.getAccountId());
+            processAccount(transaction.Transaction.getAccountId());
+            if (transaction.OtherTransaction != null) {
+                processCurrencyForAccount(transaction.OtherTransaction.getAccountId());
+                processAccount(transaction.OtherTransaction.getAccountId());
+                if (transaction.OtherTransaction.getProjectId() != null) {
+                    processProject(transaction.OtherTransaction.getProjectId());
                 }
-            }
-            if (transaction.Transaction.getCategoryId() != null) {
-                String category = mCategories.get(transaction.Transaction.getCategoryId());
-                if (category == null) {
-                    category = MoneyWalletDatabase
-                            .getInstance(getContext().getApplicationContext())
-                            .getCategoryDao()
-                            .get(transaction.Transaction.getCategoryId())
-                            .getFullName();
-                    mCategories.put(transaction.Transaction.getCategoryId(), category);
+            } else {
+                if (transaction.Transaction.getReceiverId() != null) {
+                    processReceiver(transaction.Transaction.getReceiverId());
+                }
+                if (transaction.Transaction.getCategoryId() != null) {
+                    processCategory(transaction.Transaction.getCategoryId());
                 }
             }
             if (transaction.Transaction.getProjectId() != null) {
-                String project = mProjects.get(transaction.Transaction.getProjectId());
-                if (project == null) {
-                    project = MoneyWalletDatabase
-                            .getInstance(getContext().getApplicationContext())
-                            .getProjectDao()
-                            .get(transaction.Transaction.getProjectId())
-                            .getFullName();
-                    mProjects.put(transaction.Transaction.getProjectId(), project);
-                }
+                processProject(transaction.Transaction.getProjectId());
             }
             if (transaction.OtherTransaction == null) {
-                ((TransactionHolder)holder).bind(transaction.Transaction, mCurrencies, mAccounts, mReceivers,
-                        mCategories, mProjects);
+                ((TransactionHolder)holder).bind(transaction.Transaction,
+                        mCurrencies, mAccounts, mReceivers, mCategories, mProjects);
             } else {
-                ((TransferHolder)holder).bind(transaction.Transaction, transaction.OtherTransaction, mCurrencies,
-                        mAccounts, mReceivers, mCategories, mProjects);
+                ((TransferHolder)holder).bind(transaction.Transaction, transaction.OtherTransaction,
+                        mCurrencies, mAccounts, mProjects);
             }
             holder.itemView.setOnLongClickListener(new View.OnLongClickListener() {
                 @Override
@@ -542,7 +576,8 @@ public class AccountDetailsFragment extends Fragment {
 
         @Override
         public int getItemViewType(int position) {
-            if (mTransactionList.get(position).OtherTransaction != null)
+            checkPosition(position);
+            if (mTransactionList.get(position - mPosMin).OtherTransaction != null)
                 return 1;
             return 0;
         }

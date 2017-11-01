@@ -192,7 +192,7 @@ public class ScheduledTransactionListFragment extends Fragment {
                     R.drawable.ic_insert_invitation_black_24dp :
                     R.drawable.ic_repeat_black_24dp
             );
-            int year = DateTimeHelper.getYear(mTransaction.getDate());
+            int year = DateTimeHelper.getYear(mTransaction.getNextPayDate());
             if (year != DateTimeHelper.getYear()) {
                 mYearTextView.setText(Integer.toString(year));
                 mYearTextView.setVisibility(View.VISIBLE);
@@ -288,8 +288,6 @@ public class ScheduledTransactionListFragment extends Fragment {
                          ScheduledTransaction otherTransaction,
                          Dictionary<Integer, Currency> currencies,
                          Dictionary<Integer, String> accounts,
-                         Dictionary<Integer, String> receivers,
-                         Dictionary<Integer, String> categories,
                          Dictionary<Integer, String> projects) {
             mTransaction = transaction;
             mOtherTransaction = otherTransaction;
@@ -298,7 +296,7 @@ public class ScheduledTransactionListFragment extends Fragment {
                     R.drawable.ic_insert_invitation_black_24dp :
                     R.drawable.ic_repeat_black_24dp
             );
-            int year = DateTimeHelper.getYear(mTransaction.getDate());
+            int year = DateTimeHelper.getYear(mTransaction.getNextPayDate());
             if (year != DateTimeHelper.getYear()) {
                 mYearTextView.setText(Integer.toString(year));
                 mYearTextView.setVisibility(View.VISIBLE);
@@ -307,10 +305,23 @@ public class ScheduledTransactionListFragment extends Fragment {
             }
             SimpleDateFormat dateFormat = new SimpleDateFormat("dd.MM");
             mDateTextView.setText(dateFormat.format(mTransaction.getNextPayDate()));
-            mAmountTextView.setText(currencies.get(mTransaction.getAccountId()).amountToText(mTransaction.getAmount()));
+            mAmountTextView.setText(
+                    currencies.get(mTransaction.getAccountId())
+                            .amountToText(mTransaction.getAmount().abs())
+            );
             mAccountTextView.setText(accounts.get(mTransaction.getAccountId()));
-            mDestTextView.setText(accounts.get(mOtherTransaction.getAccountId()));
-            mSourceTextView.setText(accounts.get(mTransaction.getAccountId()));
+            mDestTextView.setText(
+                    String.format(
+                            getString(R.string.schedule_transfer_dest),
+                            accounts.get(mOtherTransaction.getAccountId())
+                    )
+            );
+            mSourceTextView.setText(
+                    String.format(
+                            getString(R.string.schedule_transfer_source),
+                            accounts.get(mTransaction.getAccountId())
+                    )
+            );
             if (mTransaction.getProjectId() != null) {
                 mProjectTextView.setText(projects.get(mTransaction.getProjectId()));
                 mProjectTextView.setVisibility(View.VISIBLE);
@@ -331,7 +342,7 @@ public class ScheduledTransactionListFragment extends Fragment {
         @Override
         public void onClick(View view) {
             Toast.makeText(getActivity(),
-                    /*mTransaction.getName() + */"Scheduled transaction clicked!", Toast.LENGTH_SHORT)
+                    /*mTransaction.getName() + */"Scheduled transfer clicked!", Toast.LENGTH_SHORT)
                     .show();
         }
 
@@ -562,14 +573,14 @@ public class ScheduledTransactionListFragment extends Fragment {
                     }
                 }
                 if (transaction.getProjectId() != null) {
-                    processProject(otherTransaction.getProjectId());
+                    processProject(transaction.getProjectId());
                 }
                 if (transaction.getOtherTransactionId() == null) {
                     ((ScheduledTransactionHolder) holder).bind(transaction,
                             mCurrencies, mAccounts, mReceivers, mCategories, mProjects);
                 } else {
                     ((ScheduledTransferHolder) holder).bind(transaction, otherTransaction,
-                            mCurrencies, mAccounts, mReceivers, mCategories, mProjects);
+                            mCurrencies, mAccounts, mProjects);
                 }
                 holder.itemView.setOnLongClickListener(new View.OnLongClickListener() {
                     @Override

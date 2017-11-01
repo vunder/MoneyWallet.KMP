@@ -69,6 +69,11 @@
 	<string name="schedule_group_week">Эта неделя</string>
 	<string name="schedule_group_month">Этот месяц</string>
 	<string name="schedule_group_later">Позже</string>
+	<string name="schedule_transfer_source">из [%s]</string>
+	<string name="schedule_transfer_dest">в [%s]</string>
+
+	<string name="transfer_source">из [%s]</string>
+	<string name="transfer_dest">в [%s]</string>
 
 	<string name="template_day">ДЕНЬ</string>
 	<string name="template_month">МЕСЯЦ</string>

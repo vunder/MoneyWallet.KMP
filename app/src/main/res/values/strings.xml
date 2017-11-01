@@ -70,6 +70,11 @@
     <string name="schedule_group_week">This week</string>
     <string name="schedule_group_month">This month</string>
     <string name="schedule_group_later">Later</string>
+    <string name="schedule_transfer_source">from [%s]</string>
+    <string name="schedule_transfer_dest">to [%s]</string>
+
+    <string name="transfer_source">from [%s]</string>
+    <string name="transfer_dest">to [%s]</string>
 
     <string name="template_day">DAY</string>
     <string name="template_month">MONTH</string>
