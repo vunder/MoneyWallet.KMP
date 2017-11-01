@@ -313,8 +313,8 @@ public class AccountDetailsFragment extends Fragment {
         private ImageView mIconTextView;
         private TextView mAmountTextView;
         private TextView mAccountTextView;
-        private TextView mReceiverTextView;
-        private TextView mCategoryTextView;
+        private TextView mDestTextView;
+        private TextView mSourceTextView;
         private TextView mProjectTextView;
         private TextView mMemoTextView;
 
@@ -324,14 +324,14 @@ public class AccountDetailsFragment extends Fragment {
             itemView.setOnClickListener(this);
             itemView.setOnCreateContextMenuListener(this);
             //mIconTextView = itemView.findViewById(R.id.transaction_icon);
-            mDateTextView = itemView.findViewById(R.id.transaction_date);
-            mYearTextView = itemView.findViewById(R.id.transaction_date_year);
-            mAmountTextView = itemView.findViewById(R.id.transaction_amount);
+            mDateTextView = itemView.findViewById(R.id.transfer_date);
+            mYearTextView = itemView.findViewById(R.id.transfer_date_year);
+            mAmountTextView = itemView.findViewById(R.id.transfer_amount);
             mAccountTextView = itemView.findViewById(R.id.transaction_account_name_or_balance);
-            mReceiverTextView = itemView.findViewById(R.id.transaction_receiver);
-            mCategoryTextView = itemView.findViewById(R.id.transaction_category);
-            mProjectTextView = itemView.findViewById(R.id.transaction_project);
-            mMemoTextView = itemView.findViewById(R.id.transaction_memo);
+            mDestTextView = itemView.findViewById(R.id.transfer_dest);
+            mSourceTextView = itemView.findViewById(R.id.transfer_source);
+            mProjectTextView = itemView.findViewById(R.id.transfer_project);
+            mMemoTextView = itemView.findViewById(R.id.transfer_memo);
         }
 
         public void bind(Transaction transaction,
@@ -355,18 +355,8 @@ public class AccountDetailsFragment extends Fragment {
             mDateTextView.setText(dateFormat.format(mTransaction.getDate()));
             mAmountTextView.setText(currencies.get(mTransaction.getAccountId()).amountToText(mTransaction.getAmount().abs()));
             mAccountTextView.setText(accounts.get(mTransaction.getAccountId()));
-            if (mTransaction.getReceiverId() != null) {
-                mReceiverTextView.setText(receivers.get(mTransaction.getReceiverId()));
-                mReceiverTextView.setVisibility(View.VISIBLE);
-            } else {
-                mReceiverTextView.setVisibility(View.GONE);
-            }
-            if (mTransaction.getCategoryId() != null) {
-                mCategoryTextView.setText(categories.get(mTransaction.getCategoryId()));
-                mCategoryTextView.setVisibility(View.VISIBLE);
-            } else {
-                mCategoryTextView.setVisibility(View.GONE);
-            }
+            mDestTextView.setText(accounts.get(mOtherTransaction.getAccountId()));
+            mSourceTextView.setText(accounts.get(mTransaction.getAccountId()));
             if (mTransaction.getProjectId() != null) {
                 mProjectTextView.setText(projects.get(mTransaction.getProjectId()));
                 mProjectTextView.setVisibility(View.VISIBLE);

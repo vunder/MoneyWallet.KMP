@@ -35,32 +35,32 @@
     </LinearLayout>
 
     <TextView
-        android:id="@+id/scheduled_transfer_category"
+        android:id="@+id/scheduled_transfer_source"
         android:layout_width="0dp"
         android:layout_height="wrap_content"
         android:layout_marginEnd="8dp"
         android:layout_marginStart="8dp"
         android:ellipsize="end"
         android:maxLines="1"
-        android:text="Cat1:Cat2"
+        android:text="from [Account 1]"
         app:layout_constraintEnd_toStartOf="@+id/linearLayout"
         app:layout_constraintStart_toEndOf="@+id/scheduled_transfer_icons_and_date_layout"
         app:layout_constraintTop_toTopOf="parent"/>
 
     <TextView
-        android:id="@+id/scheduled_transfer_receiver"
+        android:id="@+id/scheduled_transfer_dest"
         android:layout_width="0dp"
         android:layout_height="wrap_content"
         android:layout_marginEnd="8dp"
         android:layout_marginStart="8dp"
         android:ellipsize="end"
         android:maxLines="1"
-        android:text="Some receiver"
+        android:text="to [Account 2]"
         android:textSize="10sp"
         android:textStyle="bold"
         app:layout_constraintEnd_toStartOf="@+id/linearLayout"
         app:layout_constraintStart_toEndOf="@+id/scheduled_transfer_icons_and_date_layout"
-        app:layout_constraintTop_toBottomOf="@id/scheduled_transfer_category"/>
+        app:layout_constraintTop_toBottomOf="@id/scheduled_transfer_source"/>
 
     <TextView
         android:id="@+id/scheduled_transfer_project"
@@ -72,8 +72,8 @@
         android:maxLines="1"
         android:text="Project1:Project2"
         app:layout_constraintEnd_toStartOf="@+id/linearLayout"
-        app:layout_constraintStart_toEndOf="@+id/scheduled_transfer_transfer_icons_and_date_layout"
-        app:layout_constraintTop_toBottomOf="@+id/scheduled_transfer_receiver"/>
+        app:layout_constraintStart_toEndOf="@+id/scheduled_transfer_icons_and_date_layout"
+        app:layout_constraintTop_toBottomOf="@+id/scheduled_transfer_dest"/>
 
     <TextView
         android:id="@+id/scheduled_transfer_memo"
