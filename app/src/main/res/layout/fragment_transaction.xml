@@ -10,7 +10,7 @@
                                              android:paddingTop="@dimen/activity_vertical_margin"
                                              android:paddingBottom="@dimen/activity_vertical_margin">
 
-    <DateView
+    <TextView
         android:id="@+id/transaction_edit_date"
         android:layout_width="wrap_content"
         android:layout_height="wrap_content"
@@ -18,7 +18,7 @@
         app:layout_constraintStart_toStartOf="parent"
         app:layout_constraintTop_toTopOf="parent"/>
 
-    <TimeView
+    <TextView
         android:id="@+id/transaction_edit_time"
         android:layout_width="wrap_content"
         android:layout_height="wrap_content"
@@ -85,17 +85,34 @@
         app:layout_constraintEnd_toEndOf="parent"
         app:layout_constraintTop_toBottomOf="@+id/transaction_edit_account"/>
 
-    <EditText
-        android:id="@+id/transaction_edit_memo"
+    <android.support.design.widget.TextInputLayout
+        android:id="@+id/transaction_edit_layout_memo"
         android:layout_width="0dp"
         android:layout_height="wrap_content"
-        android:ems="10"
-        android:inputType="text|textMultiLine"
-        android:singleLine="false"
-        android:text="Transaction notes"
         app:layout_constraintEnd_toEndOf="parent"
         app:layout_constraintStart_toStartOf="parent"
-        app:layout_constraintTop_toBottomOf="@+id/transaction_edit_confirmation"/>
+        app:layout_constraintTop_toBottomOf="@+id/transaction_edit_confirmation">
+
+        <android.support.design.widget.TextInputEditText
+            android:id="@+id/transaction_edit_memo"
+            android:layout_width="match_parent"
+            android:layout_height="wrap_content"
+            android:hint="Memo"
+            android:inputType="text|textMultiLine"
+            android:text="Transaction notes"/>
+
+    </android.support.design.widget.TextInputLayout>
+
+    <TextView
+        android:id="@+id/transaction_edit_project_header"
+        style="@style/HeaderTextStyle"
+        android:layout_width="0dp"
+        android:layout_height="wrap_content"
+        android:layout_marginTop="8dp"
+        android:text="Project"
+        app:layout_constraintEnd_toEndOf="parent"
+        app:layout_constraintStart_toStartOf="parent"
+        app:layout_constraintTop_toBottomOf="@+id/transaction_edit_layout_memo"/>
 
     <TextView
         android:id="@+id/transaction_edit_project"
@@ -105,28 +122,54 @@
         android:text="Project"
         app:layout_constraintEnd_toEndOf="parent"
         app:layout_constraintStart_toStartOf="parent"
-        app:layout_constraintTop_toBottomOf="@+id/transaction_edit_memo"/>
+        app:layout_constraintTop_toBottomOf="@+id/transaction_edit_project_header"/>
 
-    <EditText
-        android:id="@+id/transaction_edit_number"
+    <android.support.design.widget.TextInputLayout
+        android:id="@+id/transaction_edit_layout_number"
         android:layout_width="0dp"
         android:layout_height="wrap_content"
-        android:inputType="text"
         android:layout_marginTop="8dp"
-        android:text="3202"
         app:layout_constraintEnd_toEndOf="parent"
         app:layout_constraintStart_toStartOf="parent"
-        app:layout_constraintTop_toBottomOf="@+id/transaction_edit_project"/>
+        app:layout_constraintTop_toBottomOf="@+id/transaction_edit_project">
 
-    <EditText
-        android:id="@+id/transaction_edit_contact"
+        <android.support.design.widget.TextInputEditText
+            android:id="@+id/transaction_edit_number"
+            android:layout_width="match_parent"
+            android:layout_height="wrap_content"
+            android:hint="Number"
+            android:inputType="text"
+            android:text="3202"/>
+
+    </android.support.design.widget.TextInputLayout>
+
+    <android.support.design.widget.TextInputLayout
+        android:id="@+id/transaction_edit_layout_contact"
         android:layout_width="0dp"
         android:layout_height="wrap_content"
-        android:inputType="text"
         android:layout_marginTop="8dp"
-        android:text="Jack Black"
         app:layout_constraintEnd_toEndOf="parent"
         app:layout_constraintStart_toStartOf="parent"
-        app:layout_constraintTop_toBottomOf="@+id/transaction_edit_number"/>
+        app:layout_constraintTop_toBottomOf="@+id/transaction_edit_layout_number">
+
+        <android.support.design.widget.TextInputEditText
+            android:id="@+id/transaction_edit_contact"
+            android:layout_width="match_parent"
+            android:layout_height="wrap_content"
+            android:hint="Contact"
+            android:inputType="text"
+            android:text="Jack Black"/>
+
+    </android.support.design.widget.TextInputLayout>
+
+    <android.support.design.widget.FloatingActionButton
+        android:id="@+id/transaction_edit_save"
+        android:layout_width="wrap_content"
+        android:layout_height="wrap_content"
+        android:layout_gravity="right|bottom"
+        android:layout_margin="@dimen/activity_horizontal_margin"
+        app:layout_constraintBottom_toBottomOf="parent"
+        app:layout_constraintEnd_toEndOf="parent"
+        app:srcCompat="@drawable/ic_save_white_24dp"/>
 
 </android.support.constraint.ConstraintLayout>

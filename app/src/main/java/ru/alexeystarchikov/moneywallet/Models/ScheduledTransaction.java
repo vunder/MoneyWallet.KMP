@@ -7,6 +7,7 @@ import android.arch.persistence.room.TypeConverters;
 import android.support.annotation.Nullable;
 
 import java.math.BigDecimal;
+import java.util.Calendar;
 import java.util.Date;
 
 /**
@@ -66,6 +67,11 @@ public class ScheduledTransaction {
     private boolean mExecuteAutomatically;
     @ColumnInfo(name = "GenerateNumber")
     private boolean mGenerateNumber;
+
+    public ScheduledTransaction() {
+        mDate = Calendar.getInstance().getTime();
+        mAmount = BigDecimal.ZERO;
+    }
 
     public int getId() {
         return mId;

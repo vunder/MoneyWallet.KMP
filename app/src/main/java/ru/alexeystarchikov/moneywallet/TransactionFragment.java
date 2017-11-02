@@ -2,16 +2,19 @@ package ru.alexeystarchikov.moneywallet;
 
 
 import android.os.Bundle;
+import android.support.design.widget.TextInputEditText;
 import android.support.v4.app.Fragment;
+import android.text.Editable;
+import android.text.TextWatcher;
 import android.view.LayoutInflater;
 import android.view.View;
 import android.view.ViewGroup;
 import android.widget.CheckBox;
-import android.widget.EditText;
 import android.widget.Switch;
 import android.widget.TextView;
 
 import java.math.BigDecimal;
+import java.text.DateFormat;
 import java.util.Date;
 
 import ru.alexeystarchikov.moneywallet.Dao.MoneyWalletDatabase;
@@ -164,26 +167,38 @@ public class TransactionFragment extends Fragment {
         outState.putBoolean(FIELD_CONFIRMATION, mTransaction.isConfirmed());
     }
 
-    //private DateView mDateView;
-    //private TimeView mTimeView
+    private TextView mDateTextView;
+    private TextView mTimeTextView;
     private TextView mAmountTextView;
     private TextView mCategoryTextView;
     private TextView mReceiverTextView;
     private TextView mAccountTextView;
     private CheckBox mConfirmation;
     private Switch mUseLocationSwitch;
-    private EditText mMemoEditText;
+    private TextInputEditText mMemoEditText;
     private TextView mProjectTextView;
-    private EditText mNumberEditText;
-    private EditText mContactEditText;
+    private TextInputEditText mNumberEditText;
+    private TextInputEditText mContactEditText;
 
     @Override
     public View onCreateView(LayoutInflater inflater, ViewGroup container,
                              Bundle savedInstanceState) {
         // Inflate the layout for this fragment
         View view = inflater.inflate(R.layout.fragment_transaction, container, false);
-        view.findViewById(R.id.transaction_edit_date);
-        view.findViewById(R.id.transaction_edit_time);
+
+        //view.findViewById(R.id.transaction_edit_save).setEnabled(false);
+        view.findViewById(R.id.transaction_edit_save).setOnClickListener(new View.OnClickListener() {
+            @Override
+            public void onClick(View view) {
+                getActivity().onBackPressed();
+            }
+        });
+
+        mDateTextView = view.findViewById(R.id.transaction_edit_date);
+        mDateTextView.setText(DateFormat.getDateInstance().format(mTransaction.getDate()));
+
+        mTimeTextView = view.findViewById(R.id.transaction_edit_time);
+        mTimeTextView.setText(DateFormat.getTimeInstance(DateFormat.MEDIUM).format(mTransaction.getDate()));
 
         Currency currency = MoneyWalletDatabase.getInstance(getContext().getApplicationContext())
                 .getCurrencyDao()
@@ -224,6 +239,22 @@ public class TransactionFragment extends Fragment {
 
         mMemoEditText = view.findViewById(R.id.transaction_edit_memo);
         mMemoEditText.setText(mTransaction.getMemo());
+        mMemoEditText.addTextChangedListener(new TextWatcher() {
+            @Override
+            public void beforeTextChanged(CharSequence charSequence, int i, int i1, int i2) {
+
+            }
+
+            @Override
+            public void onTextChanged(CharSequence charSequence, int i, int i1, int i2) {
+                mTransaction.setMemo(mMemoEditText.getText().toString());
+            }
+
+            @Override
+            public void afterTextChanged(Editable editable) {
+
+            }
+        });
 
         mProjectTextView = view.findViewById(R.id.transaction_edit_project);
         if (mTransaction.getProjectId() != null) {
@@ -237,9 +268,41 @@ public class TransactionFragment extends Fragment {
 
         mNumberEditText = view.findViewById(R.id.transaction_edit_number);
         mNumberEditText.setText(mTransaction.getNumber());
+        mNumberEditText.addTextChangedListener(new TextWatcher() {
+            @Override
+            public void beforeTextChanged(CharSequence charSequence, int i, int i1, int i2) {
+
+            }
+
+            @Override
+            public void onTextChanged(CharSequence charSequence, int i, int i1, int i2) {
+                mTransaction.setNumber(mNumberEditText.getText().toString());
+            }
+
+            @Override
+            public void afterTextChanged(Editable editable) {
+
+            }
+        });
 
         mContactEditText = view.findViewById(R.id.transaction_edit_contact);
         mContactEditText.setText(mTransaction.getContact());
+        mContactEditText.addTextChangedListener(new TextWatcher() {
+            @Override
+            public void beforeTextChanged(CharSequence charSequence, int i, int i1, int i2) {
+
+            }
+
+            @Override
+            public void onTextChanged(CharSequence charSequence, int i, int i1, int i2) {
+                mTransaction.setContact(mContactEditText.getText().toString());
+            }
+
+            @Override
+            public void afterTextChanged(Editable editable) {
+
+            }
+        });
 
         return view;
     }
