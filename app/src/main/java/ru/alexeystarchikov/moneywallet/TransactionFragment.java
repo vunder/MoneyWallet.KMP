@@ -1,0 +1,167 @@
+package ru.alexeystarchikov.moneywallet;
+
+
+import android.os.Bundle;
+import android.support.v4.app.Fragment;
+import android.view.LayoutInflater;
+import android.view.View;
+import android.view.ViewGroup;
+
+import java.math.BigDecimal;
+import java.util.Date;
+
+import ru.alexeystarchikov.moneywallet.Dao.MoneyWalletDatabase;
+import ru.alexeystarchikov.moneywallet.Models.Transaction;
+
+
+/**
+ * A simple {@link Fragment} subclass.
+ * Use the {@link TransactionFragment#newInstance} factory method to
+ * create an instance of this fragment.
+ */
+public class TransactionFragment extends Fragment {
+
+    private static final String ARG_TRANSACTION_ID = "TRANSACTION_ID";
+    private static final String FIELD_ACCOUNT_ID = "ACCOUNT_ID";
+    private static final String FIELD_RECEIVER_ID = "RECEIVER_ID";
+    private static final String FIELD_CATEGORY_ID = "CATEGORY_ID";
+    private static final String FIELD_PROJECT_ID = "PROJECT_ID";
+    private static final String FIELD_OTHER_ACCOUNT_ID = "OTHER_ACCOUNT_ID";
+    private static final String FIELD_DATE_TIME = "DATE_TIME";
+    private static final String FIELD_AMOUNT = "AMOUNT";
+    private static final String FIELD_CONTACT = "CONTACT";
+    private static final String FIELD_NUMBER = "NUMBER";
+    private static final String FIELD_MEMO = "MEMO";
+    private static final String FIELD_CONFIRMATION = "CONFIRMATION";
+    private static final String FIELD_USE_LOCATION = "USE_LOCATION";
+    private static final String FIELD_LOCATION = "LOCATION";
+
+    private int mTransactionId;
+    private Transaction mTransaction;
+    private Integer mOtherAccountId;
+
+    public TransactionFragment() {
+        // Required empty public constructor
+    }
+
+    /**
+     * Use this factory method to create a new instance of
+     * this fragment using the provided parameters.
+     *
+     * @param transactionId Parameter 1.
+     * @return A new instance of fragment TransactionFragment.
+     */
+    // TODO: Rename and change types and number of parameters
+    public static TransactionFragment newInstance(int transactionId) {
+        TransactionFragment fragment = new TransactionFragment();
+        Bundle args = new Bundle();
+        args.putInt(ARG_TRANSACTION_ID, transactionId);
+        fragment.setArguments(args);
+        return fragment;
+    }
+
+    @Override
+    public void onCreate(Bundle savedInstanceState) {
+        super.onCreate(savedInstanceState);
+
+        if (getArguments() != null) {
+            mTransactionId = getArguments().getInt(ARG_TRANSACTION_ID, 0);
+        }
+        if (mTransactionId > 0) {
+            mTransaction = MoneyWalletDatabase.getInstance(getContext().getApplicationContext())
+                    .getTransactionDao()
+                    .get(mTransactionId);
+        } else {
+            mTransaction = new Transaction();
+            mTransaction.setAccountId(
+                    MoneyWalletDatabase.getInstance(getContext().getApplicationContext())
+                            .getAccountDao()
+                            .getAll()
+                            .get(0)
+                            .getId()
+            );
+        }
+
+        if (savedInstanceState != null) {
+            if (savedInstanceState.containsKey(FIELD_ACCOUNT_ID)) {
+                mTransaction.setAccountId(savedInstanceState.getInt(FIELD_ACCOUNT_ID));
+            }
+            if (savedInstanceState.containsKey(FIELD_OTHER_ACCOUNT_ID)) {
+                mOtherAccountId = savedInstanceState.getInt(FIELD_OTHER_ACCOUNT_ID);
+                mTransaction.setReceiverId(null);
+                mTransaction.setCategoryId(null);
+            } else {
+                mOtherAccountId = null;
+                if (savedInstanceState.containsKey(FIELD_RECEIVER_ID)) {
+                    mTransaction.setReceiverId(savedInstanceState.getInt(FIELD_RECEIVER_ID));
+                }
+                if (savedInstanceState.containsKey(FIELD_CATEGORY_ID)) {
+                    mTransaction.setCategoryId(savedInstanceState.getInt(FIELD_CATEGORY_ID));
+                }
+            }
+            if (savedInstanceState.containsKey(FIELD_PROJECT_ID)) {
+                mTransaction.setProjectId(savedInstanceState.getInt(FIELD_PROJECT_ID));
+            }
+            if (savedInstanceState.containsKey(FIELD_DATE_TIME)) {
+                mTransaction.setDate((Date)savedInstanceState.getSerializable(FIELD_DATE_TIME));
+            }
+            if (savedInstanceState.containsKey(FIELD_AMOUNT)) {
+                mTransaction.setAmount((BigDecimal)savedInstanceState.getSerializable(FIELD_AMOUNT));
+            }
+            if (savedInstanceState.containsKey(FIELD_CONTACT)) {
+                mTransaction.setContact(savedInstanceState.getString(FIELD_CONTACT));
+            }
+            if (savedInstanceState.containsKey(FIELD_NUMBER)) {
+                mTransaction.setNumber(savedInstanceState.getString(FIELD_NUMBER));
+            }
+            if (savedInstanceState.containsKey(FIELD_MEMO)) {
+                mTransaction.setMemo(savedInstanceState.getString(FIELD_MEMO));
+            }
+            if (savedInstanceState.containsKey(FIELD_CONFIRMATION)) {
+                mTransaction.setConfirmed(savedInstanceState.getBoolean(FIELD_CONFIRMATION));
+            }
+        }
+    }
+
+    @Override
+    public void onSaveInstanceState(Bundle outState) {
+        super.onSaveInstanceState(outState);
+
+        outState.putInt(FIELD_ACCOUNT_ID, mTransaction.getAccountId());
+        if (mOtherAccountId > 0) {
+            outState.putInt(FIELD_OTHER_ACCOUNT_ID, mOtherAccountId);
+        } else {
+            if (mTransaction.getReceiverId() != null) {
+                outState.putInt(FIELD_RECEIVER_ID, mTransaction.getReceiverId());
+            }
+            if (mTransaction.getCategoryId() != null) {
+                outState.putInt(FIELD_CATEGORY_ID, mTransaction.getCategoryId());
+            }
+        }
+        if (mTransaction.getProjectId() != null) {
+            outState.putInt(FIELD_PROJECT_ID, mTransaction.getProjectId());
+        }
+        outState.putSerializable(FIELD_DATE_TIME, mTransaction.getDate());
+        outState.putSerializable(FIELD_AMOUNT, mTransaction.getAmount());
+        if (mTransaction.getContact() != null && mTransaction.getContact().trim().length() > 0) {
+            outState.putString(FIELD_CONTACT, mTransaction.getContact().trim());
+        }
+        if (mTransaction.getNumber() != null && mTransaction.getNumber().trim().length() > 0) {
+            outState.putString(FIELD_NUMBER, mTransaction.getNumber().trim());
+        }
+        if (mTransaction.getMemo() != null && mTransaction.getMemo().trim().length() > 0) {
+            outState.putString(FIELD_MEMO, mTransaction.getMemo().trim());
+        }
+        outState.putBoolean(FIELD_CONFIRMATION, mTransaction.isConfirmed());
+    }
+
+    @Override
+    public View onCreateView(LayoutInflater inflater, ViewGroup container,
+                             Bundle savedInstanceState) {
+        // Inflate the layout for this fragment
+        View view = inflater.inflate(R.layout.fragment_transaction, container, false);
+
+        return view;
+    }
+
+}

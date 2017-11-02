@@ -1,0 +1,23 @@
+package ru.alexeystarchikov.moneywallet;
+
+import android.content.Context;
+import android.content.Intent;
+import android.support.v4.app.Fragment;
+
+public class TransactionActivity extends SingleFragmentActivity {
+
+    private static final String EXTRA_TRANSACTION_ID = TransactionActivity.class.getName() + "TRANSACTION_ID";
+
+    public static Intent newIntent(Context packageContext, int transactionId) {
+        Intent intent = new Intent(packageContext, TransactionActivity.class);
+        intent.putExtra(EXTRA_TRANSACTION_ID, transactionId);
+        return  intent;
+    }
+
+    @Override
+    protected Fragment createFragment() {
+        int transactionId = getIntent().getExtras().getInt(EXTRA_TRANSACTION_ID);
+        return TransactionFragment.newInstance(transactionId);
+    }
+
+}

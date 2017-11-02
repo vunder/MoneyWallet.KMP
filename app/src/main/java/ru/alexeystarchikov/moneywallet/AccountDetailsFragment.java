@@ -55,7 +55,6 @@ public class AccountDetailsFragment extends Fragment {
     private Account mAccount;
     private Currency mCurrency;
 
-
     public AccountDetailsFragment() {
         // Required empty public constructor
     }

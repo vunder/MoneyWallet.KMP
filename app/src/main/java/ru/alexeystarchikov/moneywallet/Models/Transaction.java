@@ -8,6 +8,7 @@ import android.arch.persistence.room.TypeConverters;
 import android.support.annotation.Nullable;
 
 import java.math.BigDecimal;
+import java.util.Calendar;
 import java.util.Date;
 import java.util.NavigableMap;
 
@@ -47,6 +48,10 @@ public final class Transaction {
     @ColumnInfo(name = "OtherTransactionTransactionID")
     @Nullable
     private Integer mOtherTransactionId = null;
+
+    public Transaction() {
+        mDate = Calendar.getInstance().getTime();
+    }
 
     public int getId() {
         return mId;

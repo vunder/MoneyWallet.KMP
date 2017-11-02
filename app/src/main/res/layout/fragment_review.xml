@@ -4,9 +4,12 @@
              android:layout_height="match_parent"
              tools:context="ru.alexeystarchikov.moneywallet.ReviewFragment">
 
-    <!-- TODO: Update blank fragment layout -->
-    <Button
-        android:layout_width="wrap_content"
+    <android.support.design.widget.FloatingActionButton
+        android:id="@+id/button_review_add_transaction"
         android:layout_height="wrap_content"
-        android:text="sdfsdf"/>
+        android:layout_width="wrap_content"
+        android:layout_margin="@dimen/activity_horizontal_margin"
+        android:layout_gravity="right|bottom"
+        />
+
 </FrameLayout>
