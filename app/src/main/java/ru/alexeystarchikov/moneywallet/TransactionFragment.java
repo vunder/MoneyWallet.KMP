@@ -6,11 +6,20 @@ import android.support.v4.app.Fragment;
 import android.view.LayoutInflater;
 import android.view.View;
 import android.view.ViewGroup;
+import android.widget.CheckBox;
+import android.widget.EditText;
+import android.widget.Switch;
+import android.widget.TextView;
 
 import java.math.BigDecimal;
 import java.util.Date;
 
 import ru.alexeystarchikov.moneywallet.Dao.MoneyWalletDatabase;
+import ru.alexeystarchikov.moneywallet.Models.Account;
+import ru.alexeystarchikov.moneywallet.Models.Category;
+import ru.alexeystarchikov.moneywallet.Models.Currency;
+import ru.alexeystarchikov.moneywallet.Models.Project;
+import ru.alexeystarchikov.moneywallet.Models.Receiver;
 import ru.alexeystarchikov.moneywallet.Models.Transaction;
 
 
@@ -155,11 +164,82 @@ public class TransactionFragment extends Fragment {
         outState.putBoolean(FIELD_CONFIRMATION, mTransaction.isConfirmed());
     }
 
+    //private DateView mDateView;
+    //private TimeView mTimeView
+    private TextView mAmountTextView;
+    private TextView mCategoryTextView;
+    private TextView mReceiverTextView;
+    private TextView mAccountTextView;
+    private CheckBox mConfirmation;
+    private Switch mUseLocationSwitch;
+    private EditText mMemoEditText;
+    private TextView mProjectTextView;
+    private EditText mNumberEditText;
+    private EditText mContactEditText;
+
     @Override
     public View onCreateView(LayoutInflater inflater, ViewGroup container,
                              Bundle savedInstanceState) {
         // Inflate the layout for this fragment
         View view = inflater.inflate(R.layout.fragment_transaction, container, false);
+        view.findViewById(R.id.transaction_edit_date);
+        view.findViewById(R.id.transaction_edit_time);
+
+        Currency currency = MoneyWalletDatabase.getInstance(getContext().getApplicationContext())
+                .getCurrencyDao()
+                .getForAccount(mTransaction.getAccountId());
+        mAmountTextView = view.findViewById(R.id.transaction_edit_amount);
+        mAmountTextView.setText(currency.amountToText(mTransaction.getAmount()));
+
+        mCategoryTextView = view.findViewById(R.id.transaction_edit_category);
+        if (mTransaction.getCategoryId() != null) {
+            Category category = MoneyWalletDatabase.getInstance(getContext().getApplicationContext())
+                    .getCategoryDao()
+                    .get(mTransaction.getCategoryId());
+            mCategoryTextView.setText(category.getFullName());
+        } else {
+            mCategoryTextView.setText("<Empty>");
+        }
+
+        mReceiverTextView = view.findViewById(R.id.transaction_edit_receiver);
+        if (mTransaction.getReceiverId() != null) {
+            Receiver receiver = MoneyWalletDatabase.getInstance(getContext().getApplicationContext())
+                    .getReceiverDao()
+                    .get(mTransaction.getReceiverId());
+            mReceiverTextView.setText(receiver.getName());
+        } else {
+            mReceiverTextView.setText("<Empty>");
+        }
+
+        mAccountTextView = view.findViewById(R.id.transaction_edit_account);
+        Account account = MoneyWalletDatabase.getInstance(getContext().getApplicationContext())
+                .getAccountDao()
+                .get(mTransaction.getAccountId());
+        mAccountTextView.setText(account.getName());
+
+        mConfirmation = view.findViewById(R.id.transaction_edit_confirmation);
+        mConfirmation.setChecked(mTransaction.isConfirmed());
+
+        mUseLocationSwitch = view.findViewById(R.id.transaction_edit_use_location);
+
+        mMemoEditText = view.findViewById(R.id.transaction_edit_memo);
+        mMemoEditText.setText(mTransaction.getMemo());
+
+        mProjectTextView = view.findViewById(R.id.transaction_edit_project);
+        if (mTransaction.getProjectId() != null) {
+            Project project = MoneyWalletDatabase.getInstance(getContext().getApplicationContext())
+                    .getProjectDao()
+                    .get(mTransaction.getProjectId());
+            mProjectTextView.setText(project.getFullName());
+        } else {
+            mProjectTextView.setText("<Empty>");
+        }
+
+        mNumberEditText = view.findViewById(R.id.transaction_edit_number);
+        mNumberEditText.setText(mTransaction.getNumber());
+
+        mContactEditText = view.findViewById(R.id.transaction_edit_contact);
+        mContactEditText.setText(mTransaction.getContact());
 
         return view;
     }
