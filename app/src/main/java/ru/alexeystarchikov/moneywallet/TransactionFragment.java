@@ -1,7 +1,11 @@
 package ru.alexeystarchikov.moneywallet;
 
 
+import android.app.DatePickerDialog;
+import android.app.TimePickerDialog;
+import android.content.Context;
 import android.os.Bundle;
+import android.support.annotation.NonNull;
 import android.support.design.widget.TextInputEditText;
 import android.support.v4.app.Fragment;
 import android.text.Editable;
@@ -9,13 +13,19 @@ import android.text.TextWatcher;
 import android.view.LayoutInflater;
 import android.view.View;
 import android.view.ViewGroup;
+import android.widget.ArrayAdapter;
 import android.widget.CheckBox;
+import android.widget.DatePicker;
+import android.widget.Spinner;
 import android.widget.Switch;
 import android.widget.TextView;
+import android.widget.TimePicker;
 
 import java.math.BigDecimal;
 import java.text.DateFormat;
+import java.util.Calendar;
 import java.util.Date;
+import java.util.List;
 
 import ru.alexeystarchikov.moneywallet.Dao.MoneyWalletDatabase;
 import ru.alexeystarchikov.moneywallet.Models.Account;
@@ -172,7 +182,7 @@ public class TransactionFragment extends Fragment {
     private TextView mAmountTextView;
     private TextView mCategoryTextView;
     private TextView mReceiverTextView;
-    private TextView mAccountTextView;
+    private Spinner mAccountSpinner;
     private CheckBox mConfirmation;
     private Switch mUseLocationSwitch;
     private TextInputEditText mMemoEditText;
@@ -196,9 +206,57 @@ public class TransactionFragment extends Fragment {
 
         mDateTextView = view.findViewById(R.id.transaction_edit_date);
         mDateTextView.setText(DateFormat.getDateInstance().format(mTransaction.getDate()));
+        mDateTextView.setClickable(true);
+        mDateTextView.setOnClickListener(new View.OnClickListener() {
+            @Override
+            public void onClick(View view) {
+                Calendar calendar = Calendar.getInstance();
+                calendar.setTime(mTransaction.getDate());
+                DatePickerDialog datePickerDialog = new DatePickerDialog(getActivity(),
+                        new DatePickerDialog.OnDateSetListener() {
+                            @Override
+                            public void onDateSet(DatePicker datePicker, int year, int month, int dayOfMonth) {
+                                Calendar calendar = Calendar.getInstance();
+                                calendar.setTime(mTransaction.getDate());
+                                calendar.set(Calendar.YEAR, year);
+                                calendar.set(Calendar.MONTH, month);
+                                calendar.set(Calendar.DAY_OF_MONTH, dayOfMonth);
+                                mTransaction.setDate(calendar.getTime());
+                                mDateTextView.setText(DateFormat.getDateInstance().format(mTransaction.getDate()));
+                            }
+                        },
+                        calendar.get(Calendar.YEAR), calendar.get(Calendar.MONTH), calendar.get(Calendar.DAY_OF_MONTH)
+                );
+                datePickerDialog.show();
+            }
+        });
 
         mTimeTextView = view.findViewById(R.id.transaction_edit_time);
         mTimeTextView.setText(DateFormat.getTimeInstance(DateFormat.MEDIUM).format(mTransaction.getDate()));
+        mTimeTextView.setClickable(true);
+        mTimeTextView.setOnClickListener(new View.OnClickListener() {
+            @Override
+            public void onClick(View view) {
+                Calendar calendar = Calendar.getInstance();
+                calendar.setTime(mTransaction.getDate());
+                TimePickerDialog timePickerDialog = new TimePickerDialog(getActivity(),
+                        new TimePickerDialog.OnTimeSetListener() {
+                            @Override
+                            public void onTimeSet(TimePicker timePicker, int hourOfDay, int minute) {
+                                Calendar calendar = Calendar.getInstance();
+                                calendar.setTime(mTransaction.getDate());
+                                calendar.set(Calendar.HOUR_OF_DAY, hourOfDay);
+                                calendar.set(Calendar.MINUTE, minute);
+                                mTransaction.setDate(calendar.getTime());
+                                mTimeTextView.setText(DateFormat.getTimeInstance(DateFormat.MEDIUM).format(mTransaction.getDate()));
+                            }
+                        },
+                        calendar.get(Calendar.HOUR_OF_DAY), calendar.get(Calendar.MINUTE),
+                        android.text.format.DateFormat.is24HourFormat(getActivity())
+                );
+                timePickerDialog.show();
+            }
+        });
 
         Currency currency = MoneyWalletDatabase.getInstance(getContext().getApplicationContext())
                 .getCurrencyDao()
@@ -226,11 +284,16 @@ public class TransactionFragment extends Fragment {
             mReceiverTextView.setText("<Empty>");
         }
 
-        mAccountTextView = view.findViewById(R.id.transaction_edit_account);
+        mAccountSpinner = view.findViewById(R.id.transaction_edit_account);
         Account account = MoneyWalletDatabase.getInstance(getContext().getApplicationContext())
                 .getAccountDao()
                 .get(mTransaction.getAccountId());
-        mAccountTextView.setText(account.getName());
+        mAccountSpinner.setPrompt("Account");
+//        mAccountSpinner.setAdapter(new AccountAdapter(getContext().getApplicationContext(), 0,
+//                MoneyWalletDatabase.getInstance(getContext().getApplicationContext())
+//                        .getAccountDao()
+//                        .getAll()
+//        ));
 
         mConfirmation = view.findViewById(R.id.transaction_edit_confirmation);
         mConfirmation.setChecked(mTransaction.isConfirmed());
@@ -305,6 +368,14 @@ public class TransactionFragment extends Fragment {
         });
 
         return view;
+    }
+
+    private class AccountAdapter extends ArrayAdapter<Account> {
+
+        public AccountAdapter(@NonNull Context context, int resource, @NonNull List<Account> objects) {
+            super(context, resource, objects);
+        }
+
     }
 
 }
