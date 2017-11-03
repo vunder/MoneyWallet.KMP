@@ -13,10 +13,14 @@ import android.text.TextWatcher;
 import android.view.LayoutInflater;
 import android.view.View;
 import android.view.ViewGroup;
+import android.widget.AdapterView;
 import android.widget.ArrayAdapter;
+import android.widget.BaseAdapter;
 import android.widget.CheckBox;
 import android.widget.DatePicker;
+import android.widget.SimpleAdapter;
 import android.widget.Spinner;
+import android.widget.SpinnerAdapter;
 import android.widget.Switch;
 import android.widget.TextView;
 import android.widget.TimePicker;
@@ -25,7 +29,10 @@ import java.math.BigDecimal;
 import java.text.DateFormat;
 import java.util.Calendar;
 import java.util.Date;
+import java.util.Dictionary;
+import java.util.Hashtable;
 import java.util.List;
+import java.util.Map;
 
 import ru.alexeystarchikov.moneywallet.Dao.MoneyWalletDatabase;
 import ru.alexeystarchikov.moneywallet.Models.Account;
@@ -285,15 +292,16 @@ public class TransactionFragment extends Fragment {
         }
 
         mAccountSpinner = view.findViewById(R.id.transaction_edit_account);
-        Account account = MoneyWalletDatabase.getInstance(getContext().getApplicationContext())
-                .getAccountDao()
-                .get(mTransaction.getAccountId());
         mAccountSpinner.setPrompt("Account");
-//        mAccountSpinner.setAdapter(new AccountAdapter(getContext().getApplicationContext(), 0,
-//                MoneyWalletDatabase.getInstance(getContext().getApplicationContext())
-//                        .getAccountDao()
-//                        .getAll()
-//        ));
+        AccountAdapter adapter = new AccountAdapter(getContext().getApplicationContext());
+        mAccountSpinner.setAdapter(adapter);
+        mAccountSpinner.setSelection(adapter.getItemPos(mTransaction.getAccountId()));
+        mAccountSpinner.setOnItemClickListener(new AdapterView.OnItemClickListener() {
+            @Override
+            public void onItemClick(AdapterView<?> adapterView, View view, int position, long id) {
+                mTransaction.setAccountId((int)id);
+            }
+        });
 
         mConfirmation = view.findViewById(R.id.transaction_edit_confirmation);
         mConfirmation.setChecked(mTransaction.isConfirmed());
@@ -370,10 +378,58 @@ public class TransactionFragment extends Fragment {
         return view;
     }
 
-    private class AccountAdapter extends ArrayAdapter<Account> {
+    private class AccountAdapter extends BaseAdapter {
 
-        public AccountAdapter(@NonNull Context context, int resource, @NonNull List<Account> objects) {
-            super(context, resource, objects);
+        private List<Account> mAccounts;
+        private Dictionary<Integer, Currency> mCurrencies = new Hashtable<>();
+
+        public AccountAdapter(Context context) {
+            mAccounts = MoneyWalletDatabase.getInstance(context)
+                    .getAccountDao()
+                    .getAll();
+            for (Account account : mAccounts) {
+                Currency currency = mCurrencies.get(account.getCurrencyId());
+                if (currency == null) {
+                    currency = MoneyWalletDatabase
+                            .getInstance(context)
+                            .getCurrencyDao()
+                            .get(account.getCurrencyId());
+                    mCurrencies.put(account.getCurrencyId(), currency);
+                }
+            }
+        }
+
+        @Override
+        public int getCount() {
+            return mAccounts.size();
+        }
+
+        @Override
+        public Object getItem(int i) {
+            return mAccounts.get(i);
+        }
+
+        @Override
+        public long getItemId(int i) {
+            return mAccounts.get(i).getId();
+        }
+
+        @Override
+        public View getView(int i, View view, ViewGroup viewGroup) {
+            LayoutInflater layoutInflater = LayoutInflater.from(getActivity());
+            View itemView = layoutInflater.inflate(R.layout.list_item_simple_account, viewGroup, false);
+            Account account = mAccounts.get(i);
+            ((TextView)itemView.findViewById(R.id.account_simple_name)).setText(account.getName());
+            ((TextView)itemView.findViewById(R.id.account_simple_balance)).setText(mCurrencies.get(account.getCurrencyId()).amountToText(account.getBalance()));
+            return itemView;
+        }
+
+        public int getItemPos(int id) {
+            for (int i = 0; i < mAccounts.size(); ++i) {
+                if (mAccounts.get(i).getId() == id)
+                    return i;
+            }
+            return 0;
         }
 
     }
