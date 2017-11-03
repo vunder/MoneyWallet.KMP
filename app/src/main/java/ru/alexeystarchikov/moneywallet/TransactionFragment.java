@@ -5,7 +5,6 @@ import android.app.DatePickerDialog;
 import android.app.TimePickerDialog;
 import android.content.Context;
 import android.os.Bundle;
-import android.support.annotation.NonNull;
 import android.support.design.widget.TextInputEditText;
 import android.support.v4.app.Fragment;
 import android.text.Editable;
@@ -14,13 +13,10 @@ import android.view.LayoutInflater;
 import android.view.View;
 import android.view.ViewGroup;
 import android.widget.AdapterView;
-import android.widget.ArrayAdapter;
 import android.widget.BaseAdapter;
 import android.widget.CheckBox;
 import android.widget.DatePicker;
-import android.widget.SimpleAdapter;
 import android.widget.Spinner;
-import android.widget.SpinnerAdapter;
 import android.widget.Switch;
 import android.widget.TextView;
 import android.widget.TimePicker;
@@ -32,7 +28,6 @@ import java.util.Date;
 import java.util.Dictionary;
 import java.util.Hashtable;
 import java.util.List;
-import java.util.Map;
 
 import ru.alexeystarchikov.moneywallet.Dao.MoneyWalletDatabase;
 import ru.alexeystarchikov.moneywallet.Models.Account;
@@ -292,14 +287,18 @@ public class TransactionFragment extends Fragment {
         }
 
         mAccountSpinner = view.findViewById(R.id.transaction_edit_account);
-        mAccountSpinner.setPrompt("Account");
         AccountAdapter adapter = new AccountAdapter(getContext().getApplicationContext());
         mAccountSpinner.setAdapter(adapter);
         mAccountSpinner.setSelection(adapter.getItemPos(mTransaction.getAccountId()));
-        mAccountSpinner.setOnItemClickListener(new AdapterView.OnItemClickListener() {
+        mAccountSpinner.setOnItemSelectedListener(new AdapterView.OnItemSelectedListener() {
             @Override
-            public void onItemClick(AdapterView<?> adapterView, View view, int position, long id) {
+            public void onItemSelected(AdapterView<?> adapterView, View view, int position, long id) {
                 mTransaction.setAccountId((int)id);
+            }
+
+            @Override
+            public void onNothingSelected(AdapterView<?> adapterView) {
+
             }
         });
 
@@ -420,7 +419,7 @@ public class TransactionFragment extends Fragment {
             View itemView = layoutInflater.inflate(R.layout.list_item_simple_account, viewGroup, false);
             Account account = mAccounts.get(i);
             ((TextView)itemView.findViewById(R.id.account_simple_name)).setText(account.getName());
-            ((TextView)itemView.findViewById(R.id.account_simple_balance)).setText(mCurrencies.get(account.getCurrencyId()).amountToText(account.getBalance()));
+            ((TextView)itemView.findViewById(R.id.account_simple_balance)).setText(mCurrencies.get(account.getCurrencyId()).amountToText(account.getBalance() != null ? account.getBalance() : BigDecimal.ZERO));
             return itemView;
         }
 
