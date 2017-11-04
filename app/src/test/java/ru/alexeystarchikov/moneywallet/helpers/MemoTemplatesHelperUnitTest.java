@@ -9,7 +9,6 @@ import org.mockito.Mock;
 import org.mockito.MockitoAnnotations;
 import org.mockito.junit.MockitoJUnitRunner;
 
-import java.text.FieldPosition;
 import java.text.SimpleDateFormat;
 import java.util.Calendar;
 import java.util.Date;
@@ -17,7 +16,6 @@ import java.util.Date;
 import ru.alexeystarchikov.moneywallet.R;
 
 import static junit.framework.Assert.assertEquals;
-import static org.mockito.ArgumentMatchers.any;
 import static org.mockito.Mockito.when;
 
 /**
@@ -51,10 +49,10 @@ public class MemoTemplatesHelperUnitTest {
 
     @Test
     public void replaceTemplate_month() {
-        when(mMockContext.getString(R.string.template_month))
-                .thenReturn("month");
-        when(sdf.format(any(Date.class), any(StringBuffer.class), any(FieldPosition.class)))
-                .thenReturn(new StringBuffer("sept!"));
+//        when(mMockContext.getString(R.string.template_month))
+//                .thenReturn("month");
+//        when(sdf.format(any(Date.class), any(StringBuffer.class), any(FieldPosition.class)))
+//                .thenReturn(new StringBuffer("sept!"));
 //        assertEquals("some 8 value", MemoTemplatesHelper.processTemplates(mMockContext, "some {MONTH - 1} value", mDate));
 //        assertEquals("some sept! value", MemoTemplatesHelper.processTemplates(mMockContext, "some {MONTH} value", mDate));
 //        assertEquals("some 11 value", MemoTemplatesHelper.processTemplates(mMockContext, "some {MONTH + 2} value", mDate));
