@@ -36,14 +36,23 @@
         app:layout_constraintTop_toBottomOf="@+id/transaction_edit_date"/>
 
     <TextView
+        android:id="@+id/transaction_edit_category_header"
+        android:layout_width="0dp"
+        android:layout_height="wrap_content"
+        android:layout_marginTop="8dp"
+        android:text="Category"
+        app:layout_constraintEnd_toEndOf="parent"
+        app:layout_constraintStart_toStartOf="parent"
+        app:layout_constraintTop_toBottomOf="@+id/transaction_edit_amount"/>
+
+    <Spinner
         android:id="@+id/transaction_edit_category"
         android:layout_width="0dp"
         android:layout_height="wrap_content"
         android:layout_marginTop="8dp"
-        android:text="Cat 1:Cat2"
         app:layout_constraintEnd_toEndOf="parent"
         app:layout_constraintStart_toStartOf="parent"
-        app:layout_constraintTop_toBottomOf="@+id/transaction_edit_amount"/>
+        app:layout_constraintTop_toBottomOf="@+id/transaction_edit_category_header"/>
 
     <TextView
         android:id="@+id/transaction_edit_receiver_header"

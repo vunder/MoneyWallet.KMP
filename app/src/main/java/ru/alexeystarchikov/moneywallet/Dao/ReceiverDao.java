@@ -3,6 +3,8 @@ package ru.alexeystarchikov.moneywallet.Dao;
 import android.arch.persistence.room.Dao;
 import android.arch.persistence.room.Query;
 
+import java.util.List;
+
 import ru.alexeystarchikov.moneywallet.Models.Receiver;
 
 /**
@@ -14,5 +16,8 @@ public interface ReceiverDao {
 
     @Query("SELECT * FROM Receiver WHERE ReceiverID=:id")
     Receiver get(int id);
+
+    @Query("SELECT * FROM Receiver ORDER BY Name")
+    List<Receiver> getAll();
 
 }

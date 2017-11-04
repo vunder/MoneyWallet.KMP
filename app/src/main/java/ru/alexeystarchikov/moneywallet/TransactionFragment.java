@@ -183,7 +183,7 @@ public class TransactionFragment extends Fragment {
     private TextView mDateTextView;
     private TextView mTimeTextView;
     private TextView mAmountTextView;
-    private TextView mCategoryTextView;
+    private Spinner mCategorySpinner;
     private Spinner mReceiverSpinner;
     private Spinner mAccountSpinner;
     private CheckBox mConfirmation;
@@ -284,30 +284,42 @@ public class TransactionFragment extends Fragment {
             }
         });
 
-        mCategoryTextView = view.findViewById(R.id.transaction_edit_category);
-        if (mTransaction.getCategoryId() != null) {
-            Category category = MoneyWalletDatabase.getInstance(getContext().getApplicationContext())
-                    .getCategoryDao()
-                    .get(mTransaction.getCategoryId());
-            mCategoryTextView.setText(category.getFullName());
-        } else {
-            mCategoryTextView.setText("<Empty>");
-        }
+        mCategorySpinner = view.findViewById(R.id.transaction_edit_category);
+        CategoryAdapter categoryAdapter = new CategoryAdapter(getActivity());
+        mCategorySpinner.setAdapter(categoryAdapter);
+        mCategorySpinner.setSelection(categoryAdapter.getItemPos(mTransaction.getCategoryId() != null ? mTransaction.getCategoryId() : 0));
+        mCategorySpinner.setOnItemSelectedListener(new AdapterView.OnItemSelectedListener() {
+            @Override
+            public void onItemSelected(AdapterView<?> adapterView, View view, int position, long id) {
+                mTransaction.setReceiverId(id > 0 ? (int)id : null);
+            }
+
+            @Override
+            public void onNothingSelected(AdapterView<?> adapterView) {
+
+            }
+        });
 
         mReceiverSpinner = view.findViewById(R.id.transaction_edit_receiver);
-        if (mTransaction.getReceiverId() != null) {
-            Receiver receiver = MoneyWalletDatabase.getInstance(getContext().getApplicationContext())
-                    .getReceiverDao()
-                    .get(mTransaction.getReceiverId());
-            //mReceiverTextView.setText(receiver.getName());
-        } else {
-            //mReceiverTextView.setText("<Empty>");
-        }
+        ReceiverAdapter receiverAdapter = new ReceiverAdapter(getActivity());
+        mReceiverSpinner.setAdapter(receiverAdapter);
+        mReceiverSpinner.setSelection(receiverAdapter.getItemPos(mTransaction.getReceiverId() != null ? mTransaction.getReceiverId() : 0));
+        mReceiverSpinner.setOnItemSelectedListener(new AdapterView.OnItemSelectedListener() {
+            @Override
+            public void onItemSelected(AdapterView<?> adapterView, View view, int position, long id) {
+                mTransaction.setReceiverId(id > 0 ? (int)id : null);
+            }
+
+            @Override
+            public void onNothingSelected(AdapterView<?> adapterView) {
+
+            }
+        });
 
         mAccountSpinner = view.findViewById(R.id.transaction_edit_account);
-        AccountAdapter adapter = new AccountAdapter(getContext().getApplicationContext());
-        mAccountSpinner.setAdapter(adapter);
-        mAccountSpinner.setSelection(adapter.getItemPos(mTransaction.getAccountId()));
+        AccountAdapter accountAdapter = new AccountAdapter(getActivity());
+        mAccountSpinner.setAdapter(accountAdapter);
+        mAccountSpinner.setSelection(accountAdapter.getItemPos(mTransaction.getAccountId()));
         mAccountSpinner.setOnItemSelectedListener(new AdapterView.OnItemSelectedListener() {
             @Override
             public void onItemSelected(AdapterView<?> adapterView, View view, int position, long id) {
@@ -469,6 +481,156 @@ public class TransactionFragment extends Fragment {
             for (int i = 0; i < mAccounts.size(); ++i) {
                 if (mAccounts.get(i).getId() == id)
                     return i;
+            }
+            return 0;
+        }
+
+    }
+
+    private class ReceiverAdapter extends BaseAdapter {
+
+        private List<Receiver> mReceivers;
+
+        public ReceiverAdapter(Context context) {
+            mReceivers = MoneyWalletDatabase.getInstance(context)
+                    .getReceiverDao()
+                    .getAll();
+        }
+
+        @Override
+        public int getCount() {
+            return mReceivers.size() + 1;
+        }
+
+        @Override
+        public Object getItem(int i) {
+            if (i == 0)
+                return null;
+            return mReceivers.get(i - 1);
+        }
+
+        @Override
+        public long getItemId(int i) {
+            if (i == 0)
+                return 0;
+            return mReceivers.get(i - 1).getId();
+        }
+
+        @Override
+        public View getView(int position, View view, ViewGroup viewGroup) {
+            if (position == 0) {
+                return getEmptyView(false);
+            }
+            Receiver receiver = mReceivers.get(position - 1);
+            TextView textView = new TextView(getActivity());
+            textView.setText(receiver.getFullName());
+            return textView;
+        }
+
+        @Override
+        public View getDropDownView(int position, View convertView, ViewGroup parent) {
+            if (position == 0) {
+                return getEmptyView(true);
+            }
+            Receiver receiver = mReceivers.get(position - 1);
+            TextView textView = new TextView(getActivity());
+            final float scale = getContext().getResources().getDisplayMetrics().density;
+            int pixels = (int) (16 * scale + 0.5f);
+            textView.setPadding(pixels, pixels, pixels, pixels);
+            textView.setText(receiver.getFullName());
+            return textView;
+        }
+
+        public View getEmptyView(boolean dropdown) {
+            TextView textView = new TextView(getActivity());
+            textView.setText("<Empty>");
+            if (dropdown) {
+                textView.setHeight(0);
+            }
+            return textView;
+        }
+
+        public int getItemPos(int id) {
+            if (id == 0)
+                return 0;
+            for (int i = 0; i < mReceivers.size(); ++i) {
+                if (mReceivers.get(i).getId() == id)
+                    return i + 1;
+            }
+            return 0;
+        }
+
+    }
+
+    private class CategoryAdapter extends BaseAdapter {
+
+        private List<Category> mCategories;
+
+        public CategoryAdapter(Context context) {
+            mCategories = MoneyWalletDatabase.getInstance(context)
+                    .getCategoryDao()
+                    .getAll();
+        }
+
+        @Override
+        public int getCount() {
+            return mCategories.size() + 1;
+        }
+
+        @Override
+        public Object getItem(int i) {
+            if (i == 0)
+                return null;
+            return mCategories.get(i - 1);
+        }
+
+        @Override
+        public long getItemId(int i) {
+            if (i == 0)
+                return 0;
+            return mCategories.get(i - 1).getId();
+        }
+
+        @Override
+        public View getView(int position, View view, ViewGroup viewGroup) {
+            if (position == 0) {
+                return getEmptyView(false);
+            }
+            Category category = mCategories.get(position - 1);
+            TextView textView = new TextView(getActivity());
+            textView.setText(category.getFullName());
+            return textView;
+        }
+
+        @Override
+        public View getDropDownView(int position, View convertView, ViewGroup parent) {
+            if (position == 0) {
+                return getEmptyView(true);
+            }
+            Category category = mCategories.get(position - 1);
+            TextView textView = new TextView(getActivity());
+            final float scale = getContext().getResources().getDisplayMetrics().density;
+            int pixels = (int) (16 * scale + 0.5f);
+            textView.setPadding(pixels, pixels, pixels, pixels);
+            textView.setText(category.getFullName());
+            return textView;
+        }
+
+        public View getEmptyView(boolean dropdown) {
+            TextView textView = new TextView(getActivity());
+            textView.setText("<Empty>");
+            if (dropdown) {
+                textView.setHeight(0);
+            }
+            return textView;
+        }
+
+        public int getItemPos(int id) {
+            if (id == 0)
+                return 0;
+            for (int i = 0; i < mCategories.size(); ++i) {
+                if (mCategories.get(i).getId() == id)
+                    return i + 1;
             }
             return 0;
         }

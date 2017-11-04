@@ -2,7 +2,6 @@ package ru.alexeystarchikov.moneywallet.Models;
 
 import android.arch.persistence.room.ColumnInfo;
 import android.arch.persistence.room.Entity;
-import android.arch.persistence.room.ForeignKey;
 import android.arch.persistence.room.PrimaryKey;
 import android.support.annotation.Nullable;
 
@@ -26,6 +25,18 @@ public class Project {
     @ColumnInfo(name = "ParentProjectProjectID")
     @Nullable
     private Integer mParentId;
+
+    public Project() {}
+
+    public Project(String name, @Nullable Project parent) {
+        this.mName = name;
+        this.mParentId = parent != null ? parent.getId() : null;
+        if (parent == null) {
+            this.mFullName = name;
+        } else {
+            this.mFullName = parent.getFullName() + ":" + name;
+        }
+    }
 
     public int getId() {
         return mId;

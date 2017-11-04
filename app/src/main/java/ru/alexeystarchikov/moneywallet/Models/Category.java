@@ -35,6 +35,11 @@ public class Category {
         this.mName = name;
         this.mIncome = income;
         this.mParentId = parent != null ? parent.getId() : null;
+        if (parent == null) {
+            this.mFullName = name;
+        } else {
+            this.mFullName = parent.getFullName() + ":" + name;
+        }
     }
 
     @Ignore
