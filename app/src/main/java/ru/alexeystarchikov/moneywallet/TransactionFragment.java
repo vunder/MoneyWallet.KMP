@@ -364,7 +364,7 @@ public class TransactionFragment extends Fragment {
                     .get(mTransaction.getProjectId());
             mProjectTextView.setText(project.getFullName());
         } else {
-            mProjectTextView.setText("<Empty>");
+            mProjectTextView.setText(R.string.EmptyText);
         }
 
         mNumberEditText = view.findViewById(R.id.transaction_edit_number);
@@ -523,7 +523,7 @@ public class TransactionFragment extends Fragment {
             }
             Receiver receiver = mReceivers.get(position - 1);
             TextView textView = new TextView(getActivity());
-            textView.setText(receiver.getFullName());
+            textView.setText(receiver.getName());
             return textView;
         }
 
@@ -537,13 +537,13 @@ public class TransactionFragment extends Fragment {
             final float scale = getContext().getResources().getDisplayMetrics().density;
             int pixels = (int) (16 * scale + 0.5f);
             textView.setPadding(pixels, pixels, pixels, pixels);
-            textView.setText(receiver.getFullName());
+            textView.setText(receiver.getName());
             return textView;
         }
 
         public View getEmptyView(boolean dropdown) {
             TextView textView = new TextView(getActivity());
-            textView.setText("<Empty>");
+            textView.setText(R.string.EmptyText);
             if (dropdown) {
                 textView.setHeight(0);
             }
@@ -618,7 +618,7 @@ public class TransactionFragment extends Fragment {
 
         public View getEmptyView(boolean dropdown) {
             TextView textView = new TextView(getActivity());
-            textView.setText("<Empty>");
+            textView.setText(R.string.EmptyText);
             if (dropdown) {
                 textView.setHeight(0);
             }

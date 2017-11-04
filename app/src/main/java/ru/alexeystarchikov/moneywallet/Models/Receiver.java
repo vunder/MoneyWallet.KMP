@@ -16,8 +16,8 @@ public class Receiver {
     private int mId;
     @ColumnInfo(name = "Name")
     private String mName;
-    @ColumnInfo(name = "FullName")
-    private String mFullName;
+//    @ColumnInfo(name = "FullName")
+//    private String mFullName;
     @ColumnInfo(name = "Description")
     private String mDescription;
 
@@ -37,13 +37,13 @@ public class Receiver {
         mName = name;
     }
 
-    public String getFullName() {
-        return mFullName;
-    }
+//    public String getFullName() {
+//        return mFullName;
+//    }
 
-    public void setFullName(String fullName) {
-        mFullName = fullName;
-    }
+//    public void setFullName(String fullName) {
+//        mFullName = fullName;
+//    }
 
     public String getDescription() {
         return mDescription;

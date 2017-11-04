@@ -81,4 +81,19 @@
     <string name="template_year">YEAR</string>
     <string name="template_date">DATE</string>
     <string name="template_time">TIME</string>
+
+    <string name="EmptyText">&lt;Empty&gt;</string>
+    <string name="SplitText">&lt;Split&gt;</string>
+    <string name="DateText">Date</string>
+    <string name="TimeText">Time</string>
+    <string name="AmountText">Amount</string>
+    <string name="CategoryText">Category</string>
+    <string name="ReceiverText">Receiver</string>
+    <string name="ProjectText">Project</string>
+    <string name="AccountText">Account</string>
+    <string name="MemoText">Memo</string>
+    <string name="NumberText">Number</string>
+    <string name="ContactText">Contact</string>
+    <string name="IsConfirmedText">Is confirmed</string>
+    <string name="UseLocationText">Use location</string>
 </resources>
