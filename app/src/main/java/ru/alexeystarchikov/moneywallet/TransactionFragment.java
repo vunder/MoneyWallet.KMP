@@ -179,11 +179,12 @@ public class TransactionFragment extends Fragment {
         outState.putBoolean(FIELD_CONFIRMATION, mTransaction.isConfirmed());
     }
 
+    private Currency mCurrency;
     private TextView mDateTextView;
     private TextView mTimeTextView;
     private TextView mAmountTextView;
     private TextView mCategoryTextView;
-    private TextView mReceiverTextView;
+    private Spinner mReceiverSpinner;
     private Spinner mAccountSpinner;
     private CheckBox mConfirmation;
     private Switch mUseLocationSwitch;
@@ -205,6 +206,8 @@ public class TransactionFragment extends Fragment {
                 getActivity().onBackPressed();
             }
         });
+
+        updateCurrency();
 
         mDateTextView = view.findViewById(R.id.transaction_edit_date);
         mDateTextView.setText(DateFormat.getDateInstance().format(mTransaction.getDate()));
@@ -260,11 +263,26 @@ public class TransactionFragment extends Fragment {
             }
         });
 
-        Currency currency = MoneyWalletDatabase.getInstance(getContext().getApplicationContext())
-                .getCurrencyDao()
-                .getForAccount(mTransaction.getAccountId());
         mAmountTextView = view.findViewById(R.id.transaction_edit_amount);
-        mAmountTextView.setText(currency.amountToText(mTransaction.getAmount()));
+        updateAmount();
+        mAmountTextView.setClickable(true);
+        mAmountTextView.setOnClickListener(new View.OnClickListener() {
+            @Override
+            public void onClick(View view) {
+                mTransaction.setAmount(BigDecimal.valueOf(15.32));
+                AmountDialogFragment dialog = AmountDialogFragment.newInstance(
+                        mTransaction.getAmount(), mCurrency
+                );
+                dialog.setAmountDialogListener(new AmountDialogFragment.AmountDialogListener() {
+                    @Override
+                    public void onAmountInput(BigDecimal amount) {
+                        mTransaction.setAmount(amount);
+                        updateAmount();
+                    }
+                });
+                dialog.show(getActivity().getSupportFragmentManager(), "AmountEditDialog");
+            }
+        });
 
         mCategoryTextView = view.findViewById(R.id.transaction_edit_category);
         if (mTransaction.getCategoryId() != null) {
@@ -276,14 +294,14 @@ public class TransactionFragment extends Fragment {
             mCategoryTextView.setText("<Empty>");
         }
 
-        mReceiverTextView = view.findViewById(R.id.transaction_edit_receiver);
+        mReceiverSpinner = view.findViewById(R.id.transaction_edit_receiver);
         if (mTransaction.getReceiverId() != null) {
             Receiver receiver = MoneyWalletDatabase.getInstance(getContext().getApplicationContext())
                     .getReceiverDao()
                     .get(mTransaction.getReceiverId());
-            mReceiverTextView.setText(receiver.getName());
+            //mReceiverTextView.setText(receiver.getName());
         } else {
-            mReceiverTextView.setText("<Empty>");
+            //mReceiverTextView.setText("<Empty>");
         }
 
         mAccountSpinner = view.findViewById(R.id.transaction_edit_account);
@@ -294,6 +312,7 @@ public class TransactionFragment extends Fragment {
             @Override
             public void onItemSelected(AdapterView<?> adapterView, View view, int position, long id) {
                 mTransaction.setAccountId((int)id);
+                updateCurrency();
             }
 
             @Override
@@ -375,6 +394,19 @@ public class TransactionFragment extends Fragment {
         });
 
         return view;
+    }
+
+    private void updateCurrency() {
+        mCurrency = MoneyWalletDatabase.getInstance(getContext().getApplicationContext())
+                .getCurrencyDao()
+                .getForAccount(mTransaction.getAccountId());
+        updateAmount();
+    }
+
+    private void updateAmount() {
+        if (mAmountTextView != null) {
+            mAmountTextView.setText(mCurrency.amountToText(mTransaction.getAmount()));
+        }
     }
 
     private class AccountAdapter extends BaseAdapter {
