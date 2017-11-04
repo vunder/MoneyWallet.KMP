@@ -446,10 +446,20 @@ public class TransactionFragment extends Fragment {
         }
 
         @Override
-        public View getView(int i, View view, ViewGroup viewGroup) {
+        public View getView(int position, View view, ViewGroup viewGroup) {
             LayoutInflater layoutInflater = LayoutInflater.from(getActivity());
-            View itemView = layoutInflater.inflate(R.layout.list_item_simple_account, viewGroup, false);
-            Account account = mAccounts.get(i);
+            View itemView = layoutInflater.inflate(R.layout.item_simple_account, viewGroup, false);
+            Account account = mAccounts.get(position);
+            ((TextView)itemView.findViewById(R.id.account_simple_name)).setText(account.getName());
+            ((TextView)itemView.findViewById(R.id.account_simple_balance)).setText(mCurrencies.get(account.getCurrencyId()).amountToText(account.getBalance() != null ? account.getBalance() : BigDecimal.ZERO));
+            return itemView;
+        }
+
+        @Override
+        public View getDropDownView(int position, View convertView, ViewGroup parent) {
+            LayoutInflater layoutInflater = LayoutInflater.from(getActivity());
+            View itemView = layoutInflater.inflate(R.layout.list_item_simple_account, parent, false);
+            Account account = mAccounts.get(position);
             ((TextView)itemView.findViewById(R.id.account_simple_name)).setText(account.getName());
             ((TextView)itemView.findViewById(R.id.account_simple_balance)).setText(mCurrencies.get(account.getCurrencyId()).amountToText(account.getBalance() != null ? account.getBalance() : BigDecimal.ZERO));
             return itemView;
