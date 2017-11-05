@@ -189,7 +189,7 @@ public class TransactionFragment extends Fragment {
     private CheckBox mConfirmation;
     private Switch mUseLocationSwitch;
     private TextInputEditText mMemoEditText;
-    private TextView mProjectTextView;
+    private Spinner mProjectSpinner;
     private TextInputEditText mNumberEditText;
     private TextInputEditText mContactEditText;
 
@@ -357,15 +357,21 @@ public class TransactionFragment extends Fragment {
             }
         });
 
-        mProjectTextView = view.findViewById(R.id.transaction_edit_project);
-        if (mTransaction.getProjectId() != null) {
-            Project project = MoneyWalletDatabase.getInstance(getContext().getApplicationContext())
-                    .getProjectDao()
-                    .get(mTransaction.getProjectId());
-            mProjectTextView.setText(project.getFullName());
-        } else {
-            mProjectTextView.setText(R.string.EmptyText);
-        }
+        mProjectSpinner = view.findViewById(R.id.transaction_edit_project);
+        ProjectAdapter projectAdapter = new ProjectAdapter(getActivity());
+        mProjectSpinner.setAdapter(projectAdapter);
+        mProjectSpinner.setSelection(projectAdapter.getItemPos(mTransaction.getProjectId() != null ? mTransaction.getProjectId() : 0));
+        mProjectSpinner.setOnItemSelectedListener(new AdapterView.OnItemSelectedListener() {
+            @Override
+            public void onItemSelected(AdapterView<?> adapterView, View view, int position, long id) {
+                mTransaction.setProjectId(id > 0 ? (int)id : null);
+            }
+
+            @Override
+            public void onNothingSelected(AdapterView<?> adapterView) {
+
+            }
+        });
 
         mNumberEditText = view.findViewById(R.id.transaction_edit_number);
         mNumberEditText.setText(mTransaction.getNumber());
@@ -630,6 +636,81 @@ public class TransactionFragment extends Fragment {
                 return 0;
             for (int i = 0; i < mCategories.size(); ++i) {
                 if (mCategories.get(i).getId() == id)
+                    return i + 1;
+            }
+            return 0;
+        }
+
+    }
+
+    private class ProjectAdapter extends BaseAdapter {
+
+        private List<Project> mProjects;
+
+        public ProjectAdapter(Context context) {
+            mProjects = MoneyWalletDatabase.getInstance(context)
+                    .getProjectDao()
+                    .getAll();
+        }
+
+        @Override
+        public int getCount() {
+            return mProjects.size() + 1;
+        }
+
+        @Override
+        public Object getItem(int i) {
+            if (i == 0)
+                return null;
+            return mProjects.get(i - 1);
+        }
+
+        @Override
+        public long getItemId(int i) {
+            if (i == 0)
+                return 0;
+            return mProjects.get(i - 1).getId();
+        }
+
+        @Override
+        public View getView(int position, View view, ViewGroup viewGroup) {
+            if (position == 0) {
+                return getEmptyView(false);
+            }
+            Project project = mProjects.get(position - 1);
+            TextView textView = new TextView(getActivity());
+            textView.setText(project.getFullName());
+            return textView;
+        }
+
+        @Override
+        public View getDropDownView(int position, View convertView, ViewGroup parent) {
+            if (position == 0) {
+                return getEmptyView(true);
+            }
+            Project project = mProjects.get(position - 1);
+            TextView textView = new TextView(getActivity());
+            final float scale = getContext().getResources().getDisplayMetrics().density;
+            int pixels = (int) (16 * scale + 0.5f);
+            textView.setPadding(pixels, pixels, pixels, pixels);
+            textView.setText(project.getFullName());
+            return textView;
+        }
+
+        public View getEmptyView(boolean dropdown) {
+            TextView textView = new TextView(getActivity());
+            textView.setText(R.string.EmptyText);
+            if (dropdown) {
+                textView.setHeight(0);
+            }
+            return textView;
+        }
+
+        public int getItemPos(int id) {
+            if (id == 0)
+                return 0;
+            for (int i = 0; i < mProjects.size(); ++i) {
+                if (mProjects.get(i).getId() == id)
                     return i + 1;
             }
             return 0;
