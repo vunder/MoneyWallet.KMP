@@ -8,14 +8,12 @@ import android.support.annotation.NonNull;
 import android.support.v4.app.DialogFragment;
 import android.view.LayoutInflater;
 import android.view.View;
-import android.widget.Button;
 import android.widget.TextView;
 
 import org.jetbrains.annotations.NotNull;
 
 import java.math.BigDecimal;
 import java.text.DecimalFormatSymbols;
-import java.text.NumberFormat;
 
 import ru.alexeystarchikov.moneywallet.Dao.MoneyWalletDatabase;
 import ru.alexeystarchikov.moneywallet.Models.Currency;
@@ -97,6 +95,8 @@ public class AmountDialogFragment extends DialogFragment {
         mHistoryTextView = view.findViewById(R.id.dialog_calculator_history);
         BigDecimal amount = (BigDecimal)(savedInstanceState != null ? savedInstanceState : getArguments())
                 .getSerializable(ARG_AMOUNT);
+        mCalculatorString = "";
+        mCurrentIsNegative = (amount.compareTo(BigDecimal.ZERO) < 0);
         if (amount.equals(BigDecimal.ZERO)) {
             setCurrentNumber("0");
             mText = "";
@@ -111,8 +111,8 @@ public class AmountDialogFragment extends DialogFragment {
                         amountText = amountText.substring(0, amountText.length() - 1);
                     }
                     setCurrentNumber(amountText);
-                    mText = mCurrentNumber.replace(String.valueOf(DecimalFormatSymbols.getInstance().getGroupingSeparator()), "");
                 }
+                mText = mCurrentNumber.replace(String.valueOf(DecimalFormatSymbols.getInstance().getGroupingSeparator()), "");
             } else {
                 setCurrentNumber("0");
                 mText = "";
@@ -123,13 +123,15 @@ public class AmountDialogFragment extends DialogFragment {
         View.OnClickListener digitButtonListner = new View.OnClickListener() {
             @Override
             public void onClick(View view) {
-                int digit = (int)view.getTag();
+                int digit = Integer.parseInt(view.getTag().toString());
                 if (digit >= 0 && digit <= 9) {
-                    mText = "";
-                    mCurrentNumber = "";
-                    mFirstInput = false;
-                    if (mCalculatorString.length() > 0) {
-                        mCurrentIsNegative = false;
+                    if (mFirstInput) {
+                        mText = "";
+                        mCurrentNumber = "";
+                        mFirstInput = false;
+                        if (mCalculatorString.length() > 0) {
+                            mCurrentIsNegative = false;
+                        }
                     }
                 }
                 if (digit == 0 && mCurrentNumber == "0") {
@@ -155,7 +157,8 @@ public class AmountDialogFragment extends DialogFragment {
         view.findViewById(R.id.dialog_calculator_digit7).setOnClickListener(digitButtonListner);
         view.findViewById(R.id.dialog_calculator_digit8).setOnClickListener(digitButtonListner);
         view.findViewById(R.id.dialog_calculator_digit9).setOnClickListener(digitButtonListner);
-        ((Button)view.findViewById(R.id.dialog_calculator_separator)).setText(getDecimalSeparator());
+        //view.findViewById(R.id.dialog_calculator_separator).setText(getDecimalSeparator());
+        String n = view.findViewById(R.id.dialog_calculator_separator).getClass().getSimpleName();
         view.findViewById(R.id.dialog_calculator_separator).setEnabled(mCurrency != null && mCurrency.getDigits() > 0);
         view.findViewById(R.id.dialog_calculator_separator).setOnClickListener(new View.OnClickListener() {
             @Override
