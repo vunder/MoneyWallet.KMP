@@ -3,6 +3,7 @@ package ru.alexeystarchikov.moneywallet.Models;
 import org.junit.Test;
 
 import java.math.BigDecimal;
+import java.text.DecimalFormatSymbols;
 
 import static org.junit.Assert.assertEquals;
 
@@ -26,9 +27,10 @@ public class CurrencyUnitTest {
     public void amountToText_Suffix_isCorrect() throws Exception {
         Currency currency = new Currency("", "$", 2, "USD", false, true);
         BigDecimal amount = BigDecimal.valueOf(450.24);
-        assertEquals("Default convertion", "450,24$", currency.amountToText(amount));
-        assertEquals("With suffix", "450,24$", currency.amountToText(amount, true));
-        assertEquals("Without suffix", "450,24", currency.amountToText(amount, false));
+        char decimalChar = DecimalFormatSymbols.getInstance().getDecimalSeparator();
+        assertEquals("Default convertion", "450" + decimalChar + "24$", currency.amountToText(amount));
+        assertEquals("With suffix", "450" + decimalChar + "24$", currency.amountToText(amount, true));
+        assertEquals("Without suffix", "450" + decimalChar + "24", currency.amountToText(amount, false));
     }
 
 }
