@@ -18,9 +18,10 @@ public class CurrencyUnitTest {
     public void amountToText_Prefix_isCorrect() throws Exception {
         Currency currency = new Currency("", "$", 2, "USD", true, true);
         BigDecimal amount = BigDecimal.valueOf(450.24);
-        assertEquals("Default convertion", "$450,24", currency.amountToText(amount));
-        assertEquals("With suffix", "$450,24", currency.amountToText(amount, true));
-        assertEquals("Without suffix", "450,24", currency.amountToText(amount, false));
+        char decimalChar = DecimalFormatSymbols.getInstance().getDecimalSeparator();
+        assertEquals("Default convertion", "$450"+ decimalChar +"24", currency.amountToText(amount));
+        assertEquals("With suffix", "$450"+ decimalChar +"24", currency.amountToText(amount, true));
+        assertEquals("Without suffix", "450"+ decimalChar +"24", currency.amountToText(amount, false));
     }
 
     @Test
