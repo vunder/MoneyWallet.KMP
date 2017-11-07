@@ -452,7 +452,6 @@ public class AccountDetailsFragment extends Fragment {
         }
 
         private void fillList() {
-            mTransactionList.clear();
             for (Transaction transaction : mTransactionsDao.getForAccount(mAccount.getId(), mPosMax - mPosMin + 1, mPosMin)) {
                 TransactionListItem listItem = new TransactionListItem(transaction);
                 mTransactionList.add(listItem);
@@ -460,6 +459,41 @@ public class AccountDetailsFragment extends Fragment {
                     listItem.OtherTransaction = mTransactionsDao.get(transaction.getOtherTransactionId());
                 }
             }
+        }
+
+        private void updateTop(int maxValue) {
+            for (Transaction transaction : mTransactionsDao.getForAccount(mAccount.getId(), maxValue - mPosMax, mPosMax + 1)) {
+                TransactionListItem listItem = new TransactionListItem(transaction);
+                mTransactionList.add(listItem);
+                if (transaction.getOtherTransactionId() != null) {
+                    listItem.OtherTransaction = mTransactionsDao.get(transaction.getOtherTransactionId());
+                }
+            }
+            if (maxValue - mPosMin >= WINDOWS_SIZE) {
+                while (mTransactionList.size() > WINDOWS_SIZE) {
+                    mTransactionList.remove(0);
+                }
+                mPosMin = maxValue - WINDOWS_SIZE + 1;
+            }
+            mPosMax = maxValue;
+        }
+
+        private void updateBottom(int minValue) {
+            if (mPosMax - minValue >= WINDOWS_SIZE) {
+                while (mTransactionList.size() > WINDOWS_SIZE) {
+                    mTransactionList.remove(mTransactionList.size() - 1);
+                }
+                mPosMax = minValue + WINDOWS_SIZE;
+            }
+            int index = 0;
+            for (Transaction transaction : mTransactionsDao.getForAccount(mAccount.getId(), mPosMin - minValue, minValue)) {
+                TransactionListItem listItem = new TransactionListItem(transaction);
+                mTransactionList.add(index++, listItem);
+                if (transaction.getOtherTransactionId() != null) {
+                    listItem.OtherTransaction = mTransactionsDao.get(transaction.getOtherTransactionId());
+                }
+            }
+            mPosMin = minValue;
         }
 
         @Override
@@ -528,17 +562,9 @@ public class AccountDetailsFragment extends Fragment {
 
         private void checkPosition(int position) {
             if (position > mPosMax) {
-                mPosMax = position + INCREMENT;
-                if (mPosMax - mPosMin > WINDOWS_SIZE) {
-                    mPosMin = mPosMax - WINDOWS_SIZE;
-                }
-                fillList();
+                updateTop(position + INCREMENT);
             } else if (position < mPosMin) {
-                mPosMin = Math.max(0, position - INCREMENT);
-                if (mPosMax - mPosMin > WINDOWS_SIZE) {
-                    mPosMax = mPosMin + WINDOWS_SIZE - 1;
-                }
-                fillList();
+                updateBottom(Math.max(0, position - INCREMENT));
             }
         }
 
@@ -592,8 +618,13 @@ public class AccountDetailsFragment extends Fragment {
         @Override
         public int getItemViewType(int position) {
             checkPosition(position);
-            if (mTransactionList.get(position - mPosMin).OtherTransaction != null)
-                return 1;
+            try {
+                if (mTransactionList.get(position - mPosMin).OtherTransaction != null)
+                    return 1;
+            } catch (Exception exception) {
+                Log.d(TAG, "Index error. Count=" + mTransactionList.size() + " pos=" + position + " min=" + mPosMin + " max=" + mPosMax);
+                return 0;
+            }
             return 0;
         }
     }
