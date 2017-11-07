@@ -21,8 +21,10 @@ import android.widget.Switch;
 import android.widget.TextView;
 import android.widget.TimePicker;
 
+import java.lang.reflect.Array;
 import java.math.BigDecimal;
 import java.text.DateFormat;
+import java.text.DecimalFormat;
 import java.util.Calendar;
 import java.util.Date;
 import java.util.Dictionary;
@@ -199,12 +201,35 @@ public class TransactionFragment extends Fragment {
         // Inflate the layout for this fragment
         View view = inflater.inflate(R.layout.fragment_transaction, container, false);
 
-        //view.findViewById(R.id.transaction_edit_save).setEnabled(false);
-        view.findViewById(R.id.transaction_edit_save).setOnClickListener(new View.OnClickListener() {
-            @Override
-            public void onClick(View view) {
-                getActivity().onBackPressed();
+        view.findViewById(R.id.transaction_edit_save).setEnabled(
+                mTransaction.getAmount().compareTo(BigDecimal.ZERO) != 0
+        );
+        view.findViewById(R.id.transaction_edit_save).setOnClickListener(v -> {
+            if (mTransaction.getId() > 0) {
+                MoneyWalletDatabase.getInstance(getContext().getApplicationContext())
+                        .getTransactionDao()
+                        .update(mTransaction);
+            } else {
+                MoneyWalletDatabase.getInstance(getContext().getApplicationContext())
+                        .getTransactionDao()
+                        .add(mTransaction);
+                Account account = MoneyWalletDatabase.getInstance(getContext().getApplicationContext())
+                        .getAccountDao()
+                        .get(mTransaction.getAccountId());
+                if (account.getBalance() == null) {
+                    account.setBalance(BigDecimal.valueOf(
+                            MoneyWalletDatabase.getInstance(getContext().getApplicationContext())
+                                    .getAccountDao()
+                                    .getBalance(account.getId())
+                            )
+                    );
+                }
+                account.setBalance(account.getBalance().add(mTransaction.getAmount()));
+                MoneyWalletDatabase.getInstance(getContext().getApplicationContext())
+                        .getAccountDao()
+                        .update(account);
             }
+            getActivity().onBackPressed();
         });
 
         updateCurrency();
@@ -269,16 +294,13 @@ public class TransactionFragment extends Fragment {
         mAmountTextView.setOnClickListener(new View.OnClickListener() {
             @Override
             public void onClick(View view) {
-                mTransaction.setAmount(BigDecimal.valueOf(15.32));
-                AmountDialogFragment dialog = AmountDialogFragment.newInstance(
-                        mTransaction.getAmount(), mCurrency
-                );
-                dialog.setAmountDialogListener(new AmountDialogFragment.AmountDialogListener() {
-                    @Override
-                    public void onAmountInput(BigDecimal amount) {
-                        mTransaction.setAmount(amount);
-                        updateAmount();
-                    }
+                AmountDialogFragment dialog = AmountDialogFragment.newInstance(mTransaction.getAmount(), mCurrency);
+                dialog.setAmountDialogListener(amount -> {
+                    mTransaction.setAmount(amount);
+                    view.findViewById(R.id.transaction_edit_save).setEnabled(
+                            mTransaction.getAmount().compareTo(BigDecimal.ZERO) != 0
+                    );
+                    updateAmount();
                 });
                 dialog.show(getActivity().getSupportFragmentManager(), "AmountEditDialog");
             }

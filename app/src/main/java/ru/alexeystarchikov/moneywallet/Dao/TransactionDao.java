@@ -1,7 +1,9 @@
 package ru.alexeystarchikov.moneywallet.Dao;
 
 import android.arch.persistence.room.Dao;
+import android.arch.persistence.room.Insert;
 import android.arch.persistence.room.Query;
+import android.arch.persistence.room.Update;
 
 import java.math.BigDecimal;
 import java.util.List;
@@ -14,6 +16,12 @@ import ru.alexeystarchikov.moneywallet.Models.Transaction;
 
 @Dao
 public interface TransactionDao {
+
+    @Insert
+    void add(Transaction transaction);
+
+    @Update
+    void update(Transaction transaction);
 
     @Query("SELECT * FROM \"Transaction\" WHERE AccountAccountID=:accountId")
     List<Transaction> getForAccount(int accountId);
