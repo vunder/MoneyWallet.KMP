@@ -92,12 +92,12 @@ public class AmountDialogFragment extends DialogFragment {
         return DecimalFormatSymbols.getInstance().getDecimalSeparator();
     }
 
-    private void setupDialog(View view, Bundle savedInstanceState) {
+    private void setupDialog(View dialogView, Bundle savedInstanceState) {
         mCurrency = MoneyWalletDatabase.getInstance(getContext().getApplicationContext())
                 .getCurrencyDao()
                 .get((savedInstanceState != null ? savedInstanceState : getArguments()).getInt(ARG_CURRENCY_ID));
-        mAmountTextView = view.findViewById(R.id.dialog_calculator_amount);
-        mHistoryTextView = view.findViewById(R.id.dialog_calculator_history);
+        mAmountTextView = dialogView.findViewById(R.id.dialog_calculator_amount);
+        mHistoryTextView = dialogView.findViewById(R.id.dialog_calculator_history);
         BigDecimal amount = (BigDecimal) (savedInstanceState != null ? savedInstanceState : getArguments())
                 .getSerializable(ARG_AMOUNT);
         mCalculatorString = "";
@@ -126,8 +126,8 @@ public class AmountDialogFragment extends DialogFragment {
         }
         mFirstInput = true;
 
-        View.OnClickListener digitButtonListner = v -> {
-            int digit = Integer.parseInt(view.getTag().toString());
+        View.OnClickListener digitButtonListner = buttonView -> {
+            int digit = Integer.parseInt(buttonView.getTag().toString());
             if (digit >= 0 && digit <= 9) {
                 if (mFirstInput) {
                     mText = "";
@@ -150,20 +150,20 @@ public class AmountDialogFragment extends DialogFragment {
             mText += Integer.toString(digit);
         };
 
-        view.findViewById(R.id.dialog_calculator_digit0).setOnClickListener(digitButtonListner);
-        view.findViewById(R.id.dialog_calculator_digit1).setOnClickListener(digitButtonListner);
-        view.findViewById(R.id.dialog_calculator_digit2).setOnClickListener(digitButtonListner);
-        view.findViewById(R.id.dialog_calculator_digit3).setOnClickListener(digitButtonListner);
-        view.findViewById(R.id.dialog_calculator_digit4).setOnClickListener(digitButtonListner);
-        view.findViewById(R.id.dialog_calculator_digit5).setOnClickListener(digitButtonListner);
-        view.findViewById(R.id.dialog_calculator_digit6).setOnClickListener(digitButtonListner);
-        view.findViewById(R.id.dialog_calculator_digit7).setOnClickListener(digitButtonListner);
-        view.findViewById(R.id.dialog_calculator_digit8).setOnClickListener(digitButtonListner);
-        view.findViewById(R.id.dialog_calculator_digit9).setOnClickListener(digitButtonListner);
-        //view.findViewById(R.id.dialog_calculator_separator).setText(getDecimalSeparator());
-        String n = view.findViewById(R.id.dialog_calculator_separator).getClass().getSimpleName();
-        view.findViewById(R.id.dialog_calculator_separator).setEnabled(mCurrency != null && mCurrency.getDigits() > 0);
-        view.findViewById(R.id.dialog_calculator_separator).setOnClickListener(v -> {
+        dialogView.findViewById(R.id.dialog_calculator_digit0).setOnClickListener(digitButtonListner);
+        dialogView.findViewById(R.id.dialog_calculator_digit1).setOnClickListener(digitButtonListner);
+        dialogView.findViewById(R.id.dialog_calculator_digit2).setOnClickListener(digitButtonListner);
+        dialogView.findViewById(R.id.dialog_calculator_digit3).setOnClickListener(digitButtonListner);
+        dialogView.findViewById(R.id.dialog_calculator_digit4).setOnClickListener(digitButtonListner);
+        dialogView.findViewById(R.id.dialog_calculator_digit5).setOnClickListener(digitButtonListner);
+        dialogView.findViewById(R.id.dialog_calculator_digit6).setOnClickListener(digitButtonListner);
+        dialogView.findViewById(R.id.dialog_calculator_digit7).setOnClickListener(digitButtonListner);
+        dialogView.findViewById(R.id.dialog_calculator_digit8).setOnClickListener(digitButtonListner);
+        dialogView.findViewById(R.id.dialog_calculator_digit9).setOnClickListener(digitButtonListner);
+        //dialogView.findViewById(R.id.dialog_calculator_separator).setText(getDecimalSeparator());
+        String n = dialogView.findViewById(R.id.dialog_calculator_separator).getClass().getSimpleName();
+        dialogView.findViewById(R.id.dialog_calculator_separator).setEnabled(mCurrency != null && mCurrency.getDigits() > 0);
+        dialogView.findViewById(R.id.dialog_calculator_separator).setOnClickListener(v -> {
             if (!mText.contains(String.valueOf(getDecimalSeparator())) || mFirstInput) {
                 if (mFirstInput) {
                     mText = "";
@@ -182,12 +182,12 @@ public class AmountDialogFragment extends DialogFragment {
                 mText += getDecimalSeparator();
             }
         });
-        view.findViewById(R.id.dialog_calculator_change_sign).setOnClickListener(v -> {
+        dialogView.findViewById(R.id.dialog_calculator_change_sign).setOnClickListener(v -> {
             mFirstInput = false;
             mCurrentIsNegative = !mCurrentIsNegative;
             setCurrentNumber(mCurrentNumber);
         });
-        view.findViewById(R.id.dialog_calculator_clear).setOnClickListener(v -> {
+        dialogView.findViewById(R.id.dialog_calculator_clear).setOnClickListener(v -> {
             mFirstInput = false;
             mText = "";
             mCurrentIsNegative = false;
@@ -195,7 +195,7 @@ public class AmountDialogFragment extends DialogFragment {
             //CalculatorString = string.Empty;
             mPrevNumber = null;
         });
-        view.findViewById(R.id.dialog_calculator_backspace).setOnClickListener(v -> {
+        dialogView.findViewById(R.id.dialog_calculator_backspace).setOnClickListener(v -> {
             mFirstInput = false;
         });
 
@@ -204,10 +204,10 @@ public class AmountDialogFragment extends DialogFragment {
                 //setHistoryText(getHistoryText() + );
             }
         };
-        view.findViewById(R.id.dialog_calculator_add).setOnClickListener(operationButtonListner);
-        view.findViewById(R.id.dialog_calculator_substract).setOnClickListener(operationButtonListner);
-        view.findViewById(R.id.dialog_calculator_multiply).setOnClickListener(operationButtonListner);
-        view.findViewById(R.id.dialog_calculator_devide).setOnClickListener(operationButtonListner);
+        dialogView.findViewById(R.id.dialog_calculator_add).setOnClickListener(operationButtonListner);
+        dialogView.findViewById(R.id.dialog_calculator_substract).setOnClickListener(operationButtonListner);
+        dialogView.findViewById(R.id.dialog_calculator_multiply).setOnClickListener(operationButtonListner);
+        dialogView.findViewById(R.id.dialog_calculator_devide).setOnClickListener(operationButtonListner);
     }
 
     private void setCurrentNumber(String value) {

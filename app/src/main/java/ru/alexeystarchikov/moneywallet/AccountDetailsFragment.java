@@ -206,6 +206,7 @@ public class AccountDetailsFragment extends Fragment {
         private Transaction mTransaction;
         private TextView mDateTextView;
         private TextView mYearTextView;
+        private TextView mNumberTextView;
         private ImageView mIconTextView;
         private TextView mAmountTextView;
         private TextView mAccountTextView;
@@ -222,6 +223,7 @@ public class AccountDetailsFragment extends Fragment {
             //mIconTextView = itemView.findViewById(R.id.transaction_icon);
             mDateTextView = itemView.findViewById(R.id.transaction_date);
             mYearTextView = itemView.findViewById(R.id.transaction_date_year);
+            mNumberTextView = itemView.findViewById(R.id.transaction_number);
             mAmountTextView = itemView.findViewById(R.id.transaction_amount);
             mAccountTextView = itemView.findViewById(R.id.transaction_account_name_or_balance);
             mReceiverTextView = itemView.findViewById(R.id.transaction_receiver);
@@ -247,6 +249,12 @@ public class AccountDetailsFragment extends Fragment {
             }
             SimpleDateFormat dateFormat = new SimpleDateFormat("dd.MM");
             mDateTextView.setText(dateFormat.format(mTransaction.getDate()));
+            if (mTransaction.getNumber() != null && mTransaction.getNumber().trim().length() > 0) {
+                mNumberTextView.setVisibility(View.VISIBLE);
+                mNumberTextView.setText(mTransaction.getNumber().trim());
+            } else {
+                mNumberTextView.setVisibility(View.GONE);
+            }
             mAmountTextView.setText(currencies.get(mTransaction.getAccountId()).amountToText(mTransaction.getAmount()));
             if (mTransaction.getAmount().compareTo(BigDecimal.ZERO) < 0) {
                 mAmountTextView.setTextColor(getColor(getContext(), R.color.amountNegative));
@@ -306,6 +314,7 @@ public class AccountDetailsFragment extends Fragment {
         private Transaction mOtherTransaction;
         private TextView mDateTextView;
         private TextView mYearTextView;
+        private TextView mNumberTextView;
         private ImageView mIconTextView;
         private TextView mAmountTextView;
         private TextView mAccountTextView;
@@ -322,6 +331,7 @@ public class AccountDetailsFragment extends Fragment {
             //mIconTextView = itemView.findViewById(R.id.transaction_icon);
             mDateTextView = itemView.findViewById(R.id.transfer_date);
             mYearTextView = itemView.findViewById(R.id.transfer_date_year);
+            mNumberTextView = itemView.findViewById(R.id.transfer_number);
             mAmountTextView = itemView.findViewById(R.id.transfer_amount);
             mAccountTextView = itemView.findViewById(R.id.transfer_account_name_or_balance);
             mDestTextView = itemView.findViewById(R.id.transfer_dest);
@@ -347,6 +357,12 @@ public class AccountDetailsFragment extends Fragment {
             }
             SimpleDateFormat dateFormat = new SimpleDateFormat("dd.MM");
             mDateTextView.setText(dateFormat.format(mTransaction.getDate()));
+            if (mTransaction.getNumber() != null && mTransaction.getNumber().trim().length() > 0) {
+                mNumberTextView.setVisibility(View.VISIBLE);
+                mNumberTextView.setText(mTransaction.getNumber().trim());
+            } else {
+                mNumberTextView.setVisibility(View.GONE);
+            }
             mAmountTextView.setText(currencies.get(mTransaction.getAccountId()).amountToText(mTransaction.getAmount().abs()));
             mAccountTextView.setText(accounts.get(mTransaction.getAccountId()));
             mDestTextView.setText(
