@@ -237,73 +237,64 @@ public class TransactionFragment extends Fragment {
         mDateTextView = view.findViewById(R.id.transaction_edit_date);
         mDateTextView.setText(DateFormat.getDateInstance().format(mTransaction.getDate()));
         mDateTextView.setClickable(true);
-        mDateTextView.setOnClickListener(new View.OnClickListener() {
-            @Override
-            public void onClick(View view) {
-                Calendar calendar = Calendar.getInstance();
-                calendar.setTime(mTransaction.getDate());
-                DatePickerDialog datePickerDialog = new DatePickerDialog(getActivity(),
-                        new DatePickerDialog.OnDateSetListener() {
-                            @Override
-                            public void onDateSet(DatePicker datePicker, int year, int month, int dayOfMonth) {
-                                Calendar calendar = Calendar.getInstance();
-                                calendar.setTime(mTransaction.getDate());
-                                calendar.set(Calendar.YEAR, year);
-                                calendar.set(Calendar.MONTH, month);
-                                calendar.set(Calendar.DAY_OF_MONTH, dayOfMonth);
-                                mTransaction.setDate(calendar.getTime());
-                                mDateTextView.setText(DateFormat.getDateInstance().format(mTransaction.getDate()));
-                            }
-                        },
-                        calendar.get(Calendar.YEAR), calendar.get(Calendar.MONTH), calendar.get(Calendar.DAY_OF_MONTH)
-                );
-                datePickerDialog.show();
-            }
+        mDateTextView.setOnClickListener(v -> {
+            Calendar calendar = Calendar.getInstance();
+            calendar.setTime(mTransaction.getDate());
+            DatePickerDialog datePickerDialog = new DatePickerDialog(getActivity(),
+                    new DatePickerDialog.OnDateSetListener() {
+                        @Override
+                        public void onDateSet(DatePicker datePicker, int year, int month, int dayOfMonth) {
+                            Calendar calendar = Calendar.getInstance();
+                            calendar.setTime(mTransaction.getDate());
+                            calendar.set(Calendar.YEAR, year);
+                            calendar.set(Calendar.MONTH, month);
+                            calendar.set(Calendar.DAY_OF_MONTH, dayOfMonth);
+                            mTransaction.setDate(calendar.getTime());
+                            mDateTextView.setText(DateFormat.getDateInstance().format(mTransaction.getDate()));
+                        }
+                    },
+                    calendar.get(Calendar.YEAR), calendar.get(Calendar.MONTH), calendar.get(Calendar.DAY_OF_MONTH)
+            );
+            datePickerDialog.show();
         });
 
         mTimeTextView = view.findViewById(R.id.transaction_edit_time);
         mTimeTextView.setText(DateFormat.getTimeInstance(DateFormat.MEDIUM).format(mTransaction.getDate()));
         mTimeTextView.setClickable(true);
-        mTimeTextView.setOnClickListener(new View.OnClickListener() {
-            @Override
-            public void onClick(View view) {
-                Calendar calendar = Calendar.getInstance();
-                calendar.setTime(mTransaction.getDate());
-                TimePickerDialog timePickerDialog = new TimePickerDialog(getActivity(),
-                        new TimePickerDialog.OnTimeSetListener() {
-                            @Override
-                            public void onTimeSet(TimePicker timePicker, int hourOfDay, int minute) {
-                                Calendar calendar = Calendar.getInstance();
-                                calendar.setTime(mTransaction.getDate());
-                                calendar.set(Calendar.HOUR_OF_DAY, hourOfDay);
-                                calendar.set(Calendar.MINUTE, minute);
-                                mTransaction.setDate(calendar.getTime());
-                                mTimeTextView.setText(DateFormat.getTimeInstance(DateFormat.MEDIUM).format(mTransaction.getDate()));
-                            }
-                        },
-                        calendar.get(Calendar.HOUR_OF_DAY), calendar.get(Calendar.MINUTE),
-                        android.text.format.DateFormat.is24HourFormat(getActivity())
-                );
-                timePickerDialog.show();
-            }
+        mTimeTextView.setOnClickListener(v -> {
+            Calendar calendar = Calendar.getInstance();
+            calendar.setTime(mTransaction.getDate());
+            TimePickerDialog timePickerDialog = new TimePickerDialog(getActivity(),
+                    new TimePickerDialog.OnTimeSetListener() {
+                        @Override
+                        public void onTimeSet(TimePicker timePicker, int hourOfDay, int minute) {
+                            Calendar calendar = Calendar.getInstance();
+                            calendar.setTime(mTransaction.getDate());
+                            calendar.set(Calendar.HOUR_OF_DAY, hourOfDay);
+                            calendar.set(Calendar.MINUTE, minute);
+                            mTransaction.setDate(calendar.getTime());
+                            mTimeTextView.setText(DateFormat.getTimeInstance(DateFormat.MEDIUM).format(mTransaction.getDate()));
+                        }
+                    },
+                    calendar.get(Calendar.HOUR_OF_DAY), calendar.get(Calendar.MINUTE),
+                    android.text.format.DateFormat.is24HourFormat(getActivity())
+            );
+            timePickerDialog.show();
         });
 
         mAmountTextView = view.findViewById(R.id.transaction_edit_amount);
         updateAmount();
         mAmountTextView.setClickable(true);
-        mAmountTextView.setOnClickListener(new View.OnClickListener() {
-            @Override
-            public void onClick(View view) {
-                AmountDialogFragment dialog = AmountDialogFragment.newInstance(mTransaction.getAmount(), mCurrency);
-                dialog.setAmountDialogListener(amount -> {
-                    mTransaction.setAmount(amount);
-                    view.findViewById(R.id.transaction_edit_save).setEnabled(
-                            mTransaction.getAmount().compareTo(BigDecimal.ZERO) != 0
-                    );
-                    updateAmount();
-                });
-                dialog.show(getActivity().getSupportFragmentManager(), "AmountEditDialog");
-            }
+        mAmountTextView.setOnClickListener(v -> {
+            AmountDialogFragment dialog = AmountDialogFragment.newInstance(mTransaction.getAmount(), mCurrency);
+            dialog.setAmountDialogListener(amount -> {
+                mTransaction.setAmount(amount);
+                view.findViewById(R.id.transaction_edit_save).setEnabled(
+                        mTransaction.getAmount().compareTo(BigDecimal.ZERO) != 0
+                );
+                updateAmount();
+            });
+            dialog.show(getActivity().getSupportFragmentManager(), "AmountEditDialog");
         });
 
         mCategorySpinner = view.findViewById(R.id.transaction_edit_category);
