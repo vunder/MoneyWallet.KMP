@@ -40,6 +40,12 @@ public class AmountDialogFragment extends DialogFragment {
     private String mCurrentOperation;
     private String mCalculatorHistory;
 
+    public enum NegativeSignUsage {
+        DontCare,
+        PositiveOnly,
+        NegativeOnly;
+    }
+
     public interface AmountDialogListener {
         void onAmountInput(BigDecimal amount);
     }
@@ -52,7 +58,8 @@ public class AmountDialogFragment extends DialogFragment {
     }
 
     public static AmountDialogFragment newInstance(@NotNull BigDecimal amount,
-                                                   @NotNull Currency currency) {
+                                                   @NotNull Currency currency/*,
+                                                   NegativeSignUsage usage*/) {
         AmountDialogFragment fragment = new AmountDialogFragment();
         Bundle args = new Bundle();
         args.putSerializable(ARG_AMOUNT, amount);
