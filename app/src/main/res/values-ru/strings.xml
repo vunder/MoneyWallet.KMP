@@ -95,4 +95,7 @@
 	<string name="ContactText">Контакт</string>
 	<string name="IsConfirmedText">Согласован</string>
 	<string name="UseLocationText">Местоположение</string>
+
+	<string name="Dialog_OK">OK</string>
+	<string name="Dialog_Cancel">Отмена</string>
 </resources>

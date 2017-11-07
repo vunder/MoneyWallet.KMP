@@ -154,7 +154,7 @@ public class TransactionFragment extends Fragment {
         super.onSaveInstanceState(outState);
 
         outState.putInt(FIELD_ACCOUNT_ID, mTransaction.getAccountId());
-        if (mOtherAccountId > 0) {
+        if (mOtherAccountId != null && mOtherAccountId > 0) {
             outState.putInt(FIELD_OTHER_ACCOUNT_ID, mOtherAccountId);
         } else {
             if (mTransaction.getReceiverId() != null) {
