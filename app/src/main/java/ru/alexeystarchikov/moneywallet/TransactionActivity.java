@@ -8,6 +8,10 @@ public class TransactionActivity extends SingleFragmentActivity {
 
     private static final String EXTRA_TRANSACTION_ID = TransactionActivity.class.getName() + "TRANSACTION_ID";
 
+    public static Intent newIntent(Context packageContext) {
+        return  newIntent(packageContext, 0);
+    }
+
     public static Intent newIntent(Context packageContext, int transactionId) {
         Intent intent = new Intent(packageContext, TransactionActivity.class);
         intent.putExtra(EXTRA_TRANSACTION_ID, transactionId);

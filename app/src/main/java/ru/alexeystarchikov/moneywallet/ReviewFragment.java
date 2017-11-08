@@ -51,7 +51,7 @@ public class ReviewFragment extends Fragment {
         view.findViewById(R.id.button_review_add_transaction).setOnClickListener(new View.OnClickListener() {
             @Override
             public void onClick(View view) {
-                Intent transactionIntent = TransactionActivity.newIntent(getActivity(), 0);
+                Intent transactionIntent = TransactionActivity.newIntent(getActivity());
                 startActivity(transactionIntent);
             }
         });

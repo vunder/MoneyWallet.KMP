@@ -153,6 +153,10 @@ public class AccountDetailsFragment extends Fragment {
                     break;
             }
         }
+        view.findViewById(R.id.account_details_new_transaction).setOnClickListener(v -> {
+            Intent transactionIntent = TransactionActivity.newIntent(getActivity());
+            startActivity(transactionIntent);
+        });
 
         updateUI();
 
