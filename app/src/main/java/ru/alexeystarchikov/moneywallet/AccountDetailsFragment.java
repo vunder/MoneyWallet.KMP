@@ -602,12 +602,9 @@ public class AccountDetailsFragment extends Fragment {
                 ((TransferHolder)holder).bind(transaction.Transaction, transaction.OtherTransaction,
                         mCurrencies, mAccounts, mProjects);
             }
-            holder.itemView.setOnLongClickListener(new View.OnLongClickListener() {
-                @Override
-                public boolean onLongClick(View v) {
-                    setPosition(position);
-                    return false;
-                }
+            holder.itemView.setOnLongClickListener(v -> {
+                setPosition(position);
+                return false;
             });
         }
 

@@ -8,11 +8,16 @@ import android.os.Bundle;
 import android.support.v4.app.Fragment;
 import android.support.v7.widget.LinearLayoutManager;
 import android.support.v7.widget.RecyclerView;
+import android.util.Log;
+import android.view.ContextMenu;
 import android.view.LayoutInflater;
+import android.view.MenuInflater;
+import android.view.MenuItem;
 import android.view.View;
 import android.view.ViewGroup;
 import android.widget.ImageView;
 import android.widget.TextView;
+import android.widget.Toast;
 
 import java.math.BigDecimal;
 import java.util.Dictionary;
@@ -22,6 +27,7 @@ import java.util.List;
 import ru.alexeystarchikov.moneywallet.Dao.MoneyWalletDatabase;
 import ru.alexeystarchikov.moneywallet.Models.Account;
 import ru.alexeystarchikov.moneywallet.Models.Currency;
+import ru.alexeystarchikov.moneywallet.Models.Transaction;
 
 import static android.support.v4.content.ContextCompat.getColor;
 
@@ -32,6 +38,8 @@ import static android.support.v4.content.ContextCompat.getColor;
  * create an instance of this fragment.
  */
 public class AccountListFragment extends Fragment {
+
+    private static final String TAG = AccountListFragment.class.getName();
 
     private RecyclerView mAccountRecyclerView;
     private AccountListFragment.AccountAdapter mAdapter;
@@ -79,8 +87,29 @@ public class AccountListFragment extends Fragment {
         mAccountRecyclerView.setAdapter(mAdapter);
     }
 
+    @Override
+    public boolean onContextItemSelected(MenuItem item) {
+        int position = -1;
+        try {
+            position = mAdapter.getPosition();
+        } catch (Exception e) {
+            Log.d(TAG, e.getLocalizedMessage(), e);
+            return super.onContextItemSelected(item);
+        }
+        Account account = mAdapter.mAccounts.get(position);
+        switch (item.getItemId()) {
+            case R.id.account_item_menu_edit:
+                Toast.makeText(getContext(), "Edit account #" + account.getName(), Toast.LENGTH_SHORT).show();
+                return true;
+            case R.id.account_item_menu_delete:
+                Toast.makeText(getContext(), "Delete account #" + account.getName(), Toast.LENGTH_SHORT).show();
+                return true;
+        }
+        return super.onContextItemSelected(item);
+    }
+
     private class AccountHolder extends RecyclerView.ViewHolder
-            implements View.OnClickListener {
+            implements View.OnClickListener, View.OnCreateContextMenuListener {
 
         private ImageView mImageView;
         private TextView mNameTextView;
@@ -94,6 +123,7 @@ public class AccountListFragment extends Fragment {
             super(inflater.inflate(R.layout.list_item_account, parent, false));
 
             itemView.setOnClickListener(this);
+            itemView.setOnCreateContextMenuListener(this);
             mImageView = (ImageView) itemView.findViewById(R.id.account_image);
             mNameTextView = (TextView)itemView.findViewById(R.id.account_name);
             mTypeTextView = (TextView)itemView.findViewById(R.id.account_type);
@@ -186,12 +216,30 @@ public class AccountListFragment extends Fragment {
             Intent intent = AccountDetailsActivity.newIntent(getActivity(), mAccount.getId());
             startActivity(intent);
         }
+
+        @Override
+        public void onCreateContextMenu(ContextMenu contextMenu, View view,
+                                        ContextMenu.ContextMenuInfo contextMenuInfo) {
+            MenuInflater inflater = getActivity().getMenuInflater();
+            inflater.inflate(R.menu.context_menu_account_item, contextMenu);
+        }
+
     }
 
     private class AccountAdapter extends RecyclerView.Adapter<AccountListFragment.AccountHolder> {
 
         private List<Account> mAccounts;
         private Dictionary<Integer, Currency> mCurrencies = new Hashtable<>();
+
+        private int mPosition;
+
+        public int getPosition() {
+            return mPosition;
+        }
+
+        public void setPosition(int value) {
+            mPosition = value;
+        }
 
         public AccountAdapter(List<Account> accounts) {
             mAccounts = accounts;
@@ -214,6 +262,10 @@ public class AccountListFragment extends Fragment {
                 mCurrencies.put(account.getCurrencyId(), currency);
             }
             holder.bind(account, currency);
+            holder.itemView.setOnLongClickListener(v -> {
+                setPosition(position);
+                return false;
+            });
         }
 
         @Override
