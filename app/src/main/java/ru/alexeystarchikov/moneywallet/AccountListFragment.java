@@ -124,11 +124,11 @@ public class AccountListFragment extends Fragment {
 
             itemView.setOnClickListener(this);
             itemView.setOnCreateContextMenuListener(this);
-            mImageView = (ImageView) itemView.findViewById(R.id.account_image);
-            mNameTextView = (TextView)itemView.findViewById(R.id.account_name);
-            mTypeTextView = (TextView)itemView.findViewById(R.id.account_type);
-            mStatusTextView = (TextView)itemView.findViewById(R.id.account_closed);
-            mBalanceTextView = (TextView)itemView.findViewById(R.id.account_balance);
+            mImageView = itemView.findViewById(R.id.account_image);
+            mNameTextView = itemView.findViewById(R.id.account_name);
+            mTypeTextView = itemView.findViewById(R.id.account_type);
+            mStatusTextView = itemView.findViewById(R.id.account_closed);
+            mBalanceTextView = itemView.findViewById(R.id.account_balance);
         }
 
         public void bind(Account account, Currency currency) {
