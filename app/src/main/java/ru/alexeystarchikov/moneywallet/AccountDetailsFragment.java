@@ -1,6 +1,7 @@
 package ru.alexeystarchikov.moneywallet;
 
 
+import android.content.Intent;
 import android.graphics.Bitmap;
 import android.graphics.BitmapFactory;
 import android.os.Bundle;
@@ -191,7 +192,8 @@ public class AccountDetailsFragment extends Fragment {
         Transaction transaction = mAdapter.mTransactionList.get(position).Transaction;
         switch (item.getItemId()) {
             case R.id.transaction_item_menu_edit:
-                Toast.makeText(getContext(), "Edit transaction #" + transaction.getAmount().toString(), Toast.LENGTH_SHORT).show();
+                Intent transactionIntent = TransactionActivity.newIntent(getActivity(), transaction.getId());
+                startActivity(transactionIntent);
                 return true;
             case R.id.transaction_item_menu_delete:
                 Toast.makeText(getContext(), "Delete transaction #" + transaction.getAmount().toString(), Toast.LENGTH_SHORT).show();
@@ -293,9 +295,8 @@ public class AccountDetailsFragment extends Fragment {
 
         @Override
         public void onClick(View view) {
-            Toast.makeText(getActivity(),
-                    /*mTransaction.getName() + */"Scheduled transaction clicked!", Toast.LENGTH_SHORT)
-                    .show();
+            Intent transactionIntent = TransactionActivity.newIntent(getActivity(), mTransaction.getId());
+            startActivity(transactionIntent);
         }
 
         @Override
@@ -396,9 +397,8 @@ public class AccountDetailsFragment extends Fragment {
 
         @Override
         public void onClick(View view) {
-            Toast.makeText(getActivity(),
-                    /*mTransaction.getName() + */"Transfer clicked!", Toast.LENGTH_SHORT)
-                    .show();
+            Intent transactionIntent = TransactionActivity.newIntent(getActivity(), mTransaction.getId());
+            startActivity(transactionIntent);
         }
 
         @Override
