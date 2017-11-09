@@ -1,5 +1,6 @@
 package ru.alexeystarchikov.moneywallet.Dao;
 
+import android.arch.paging.LivePagedListProvider;
 import android.arch.persistence.room.Dao;
 import android.arch.persistence.room.Insert;
 import android.arch.persistence.room.Query;
@@ -23,14 +24,11 @@ public interface TransactionDao {
     @Update
     void update(Transaction transaction);
 
-    @Query("SELECT * FROM \"Transaction\" WHERE AccountAccountID=:accountId")
-    List<Transaction> getForAccount(int accountId);
+    @Query("SELECT * FROM \"Transaction\" WHERE AccountAccountID=:accountId ORDER BY Date DESC")
+    LivePagedListProvider<Integer, Transaction> getForAccount(int accountId);
 
     @Query("SELECT COUNT(*) FROM \"Transaction\" WHERE AccountAccountID=:accountId")
     int getCountForAccount(int accountId);
-
-    @Query("SELECT * FROM \"Transaction\" WHERE AccountAccountID=:accountId ORDER BY Date DESC LIMIT :take OFFSET :skip")
-    List<Transaction> getForAccount(int accountId, int take, int skip);
 
     @Query("SELECT * FROM \"Transaction\" WHERE TransactionID=:id LIMIT 1")
     Transaction get(int id);

@@ -1,12 +1,17 @@
 package ru.alexeystarchikov.moneywallet;
 
 
+import android.arch.lifecycle.LiveData;
+import android.arch.paging.PagedList;
+import android.arch.paging.PagedListAdapter;
 import android.content.Intent;
 import android.graphics.Bitmap;
 import android.graphics.BitmapFactory;
 import android.os.Bundle;
+import android.support.annotation.NonNull;
 import android.support.design.widget.CollapsingToolbarLayout;
 import android.support.v4.app.Fragment;
+import android.support.v7.recyclerview.extensions.DiffCallback;
 import android.support.v7.widget.LinearLayoutManager;
 import android.support.v7.widget.RecyclerView;
 import android.support.v7.widget.Toolbar;
@@ -181,6 +186,7 @@ public class AccountDetailsFragment extends Fragment {
         TransactionDao transactionsDao = MoneyWalletDatabase.getInstance(getContext().getApplicationContext())
                 .getTransactionDao();
         mAdapter = new TransactionAdapter(transactionsDao);
+        mAdapter.transactionsList.observe(this, pagedList -> mAdapter.setList(pagedList));
         mTransactionRecyclerView.setAdapter(mAdapter);
     }
 
@@ -193,7 +199,7 @@ public class AccountDetailsFragment extends Fragment {
             Log.d(TAG, e.getLocalizedMessage(), e);
             return super.onContextItemSelected(item);
         }
-        Transaction transaction = mAdapter.mTransactionList.get(position).Transaction;
+        Transaction transaction = mAdapter.getCurrentList().get(position);
         switch (item.getItemId()) {
             case R.id.transaction_item_menu_edit:
                 Intent transactionIntent = TransactionActivity.newIntent(getActivity(), transaction.getId());
@@ -426,7 +432,7 @@ public class AccountDetailsFragment extends Fragment {
 
     }
 
-    private class TransactionAdapter extends RecyclerView.Adapter<RecyclerView.ViewHolder> {
+    private class TransactionAdapter extends PagedListAdapter<Transaction, RecyclerView.ViewHolder> {
 
         private TransactionDao mTransactionsDao;
         private Dictionary<Integer, Currency> mCurrencies = new Hashtable<>();
@@ -434,11 +440,6 @@ public class AccountDetailsFragment extends Fragment {
         private Dictionary<Integer, String> mReceivers = new Hashtable<>();
         private Dictionary<Integer, String> mCategories = new Hashtable<>();
         private Dictionary<Integer, String> mProjects = new Hashtable<>();
-        private int mPosMin = 0;
-        private int mPosMax = 29;
-        private List<TransactionListItem> mTransactionList = new ArrayList<>();
-        private final int WINDOWS_SIZE = 100;
-        private final int INCREMENT = 25;
 
         private int mPosition;
 
@@ -450,59 +451,31 @@ public class AccountDetailsFragment extends Fragment {
             mPosition = value;
         }
 
+        public final LiveData<PagedList<Transaction>> transactionsList;
+
         public TransactionAdapter(TransactionDao transactionsDao) {
+            super(new DiffCallback<Transaction>() {
+                @Override
+                public boolean areItemsTheSame(@NonNull Transaction oldUser, @NonNull Transaction newUser) {
+                    // User properties may have changed if reloaded from the DB, but ID is fixed
+                    return oldUser.getId() == newUser.getId();
+                }
+
+                @Override
+                public boolean areContentsTheSame(@NonNull Transaction oldUser, @NonNull Transaction newUser) {
+                    // NOTE: if you use equals, your object must properly override Object#equals()
+                    // Incorrectly returning false here will result in too many animations.
+                    return oldUser.equals(newUser);
+                }
+            });
+
             mTransactionsDao = transactionsDao;
-            fillList();
-        }
-
-        private void fillList() {
-            for (Transaction transaction : mTransactionsDao.getForAccount(mAccount.getId(), mPosMax - mPosMin + 1, mPosMin)) {
-                TransactionListItem listItem = new TransactionListItem(transaction);
-                mTransactionList.add(listItem);
-                if (transaction.getOtherTransactionId() != null) {
-                    listItem.OtherTransaction = mTransactionsDao.get(transaction.getOtherTransactionId());
-                }
-            }
-        }
-
-        private void updateTop(int maxValue) {
-            for (Transaction transaction : mTransactionsDao.getForAccount(mAccount.getId(), maxValue - mPosMax, mPosMax + 1)) {
-                TransactionListItem listItem = new TransactionListItem(transaction);
-                mTransactionList.add(listItem);
-                if (transaction.getOtherTransactionId() != null) {
-                    listItem.OtherTransaction = mTransactionsDao.get(transaction.getOtherTransactionId());
-                }
-            }
-            if (maxValue - mPosMin >= WINDOWS_SIZE) {
-                while (mTransactionList.size() > WINDOWS_SIZE) {
-                    mTransactionList.remove(0);
-                }
-                mPosMin = maxValue - WINDOWS_SIZE + 1;
-            }
-            mPosMax = maxValue;
-        }
-
-        private void updateBottom(int minValue) {
-            if (mPosMax - minValue >= WINDOWS_SIZE) {
-                while (mTransactionList.size() > WINDOWS_SIZE) {
-                    mTransactionList.remove(mTransactionList.size() - 1);
-                }
-                mPosMax = minValue + WINDOWS_SIZE;
-            }
-            int index = 0;
-            for (Transaction transaction : mTransactionsDao.getForAccount(mAccount.getId(), mPosMin - minValue, minValue)) {
-                TransactionListItem listItem = new TransactionListItem(transaction);
-                mTransactionList.add(index++, listItem);
-                if (transaction.getOtherTransactionId() != null) {
-                    listItem.OtherTransaction = mTransactionsDao.get(transaction.getOtherTransactionId());
-                }
-            }
-            mPosMin = minValue;
-        }
-
-        @Override
-        public int getItemCount() {
-            return mTransactionsDao.getCountForAccount(mAccount.getId());
+            transactionsList = mTransactionsDao.getForAccount(mAccount.getId()).create(
+                /* initial load position */ 0,
+                    new PagedList.Config.Builder()
+                            .setPageSize(50)
+                            .setPrefetchDistance(50)
+                            .build());
         }
 
         private void processCurrencyForAccount(int accountId) {
@@ -564,42 +537,35 @@ public class AccountDetailsFragment extends Fragment {
             }
         }
 
-        private void checkPosition(int position) {
-            if (position > mPosMax) {
-                updateTop(position + INCREMENT);
-            } else if (position < mPosMin) {
-                updateBottom(Math.max(0, position - INCREMENT));
-            }
-        }
-
         @Override
         public void onBindViewHolder(RecyclerView.ViewHolder holder, final int position) {
-            checkPosition(position);
-            TransactionListItem transaction = mTransactionList.get(position - mPosMin);
-            processCurrencyForAccount(transaction.Transaction.getAccountId());
-            processAccount(transaction.Transaction.getAccountId());
-            if (transaction.OtherTransaction != null) {
-                processCurrencyForAccount(transaction.OtherTransaction.getAccountId());
-                processAccount(transaction.OtherTransaction.getAccountId());
-                if (transaction.OtherTransaction.getProjectId() != null) {
-                    processProject(transaction.OtherTransaction.getProjectId());
+            Transaction transaction = getItem(position);
+            Transaction otherTransaction = null;
+            processCurrencyForAccount(transaction.getAccountId());
+            processAccount(transaction.getAccountId());
+            if (transaction.getOtherTransactionId() != null) {
+                otherTransaction = mTransactionsDao.get(transaction.getOtherTransactionId());
+                processCurrencyForAccount(otherTransaction.getAccountId());
+                processAccount(otherTransaction.getAccountId());
+                if (otherTransaction.getProjectId() != null) {
+                    processProject(otherTransaction.getProjectId());
                 }
             } else {
-                if (transaction.Transaction.getReceiverId() != null) {
-                    processReceiver(transaction.Transaction.getReceiverId());
+                if (transaction.getReceiverId() != null) {
+                    processReceiver(transaction.getReceiverId());
                 }
-                if (transaction.Transaction.getCategoryId() != null) {
-                    processCategory(transaction.Transaction.getCategoryId());
+                if (transaction.getCategoryId() != null) {
+                    processCategory(transaction.getCategoryId());
                 }
             }
-            if (transaction.Transaction.getProjectId() != null) {
-                processProject(transaction.Transaction.getProjectId());
+            if (transaction.getProjectId() != null) {
+                processProject(transaction.getProjectId());
             }
-            if (transaction.OtherTransaction == null) {
-                ((TransactionHolder)holder).bind(transaction.Transaction,
+            if (otherTransaction == null) {
+                ((TransactionHolder) holder).bind(transaction,
                         mCurrencies, mAccounts, mReceivers, mCategories, mProjects);
             } else {
-                ((TransferHolder)holder).bind(transaction.Transaction, transaction.OtherTransaction,
+                ((TransferHolder) holder).bind(transaction, otherTransaction,
                         mCurrencies, mAccounts, mProjects);
             }
             holder.itemView.setOnLongClickListener(v -> {
@@ -618,16 +584,12 @@ public class AccountDetailsFragment extends Fragment {
 
         @Override
         public int getItemViewType(int position) {
-            checkPosition(position);
-            try {
-                if (mTransactionList.get(position - mPosMin).OtherTransaction != null)
-                    return 1;
-            } catch (Exception exception) {
-                Log.d(TAG, "Index error. Count=" + mTransactionList.size() + " pos=" + position + " min=" + mPosMin + " max=" + mPosMax);
-                return 0;
-            }
+            Transaction transaction = getItem(position);
+            if (transaction.getOtherTransactionId() != null)
+                return 1;
             return 0;
         }
+
     }
 
 }
