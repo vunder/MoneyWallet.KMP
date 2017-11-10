@@ -6,9 +6,6 @@ import android.arch.persistence.room.Insert;
 import android.arch.persistence.room.Query;
 import android.arch.persistence.room.Update;
 
-import java.math.BigDecimal;
-import java.util.List;
-
 import ru.alexeystarchikov.moneywallet.Models.Transaction;
 
 /**
@@ -32,5 +29,8 @@ public interface TransactionDao {
 
     @Query("SELECT * FROM \"Transaction\" WHERE TransactionID=:id LIMIT 1")
     Transaction get(int id);
+
+    @Query("SELECT Account.Type FROM \"Transaction\" INNER JOIN Account ON Account.AccountID = \"Transaction\".AccountAccountID  WHERE TransactionID=:transactionId LIMIT 1")
+    int getTransactionAccountType(int transactionId);
 
 }

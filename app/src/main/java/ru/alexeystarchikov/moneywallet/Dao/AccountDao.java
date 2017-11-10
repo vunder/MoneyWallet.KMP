@@ -1,12 +1,12 @@
 package ru.alexeystarchikov.moneywallet.Dao;
 
+import android.arch.lifecycle.LiveData;
 import android.arch.persistence.room.Dao;
 import android.arch.persistence.room.Delete;
 import android.arch.persistence.room.Insert;
 import android.arch.persistence.room.Query;
 import android.arch.persistence.room.Update;
 
-import java.math.BigDecimal;
 import java.util.List;
 
 import ru.alexeystarchikov.moneywallet.Models.Account;
@@ -28,7 +28,10 @@ public interface AccountDao {
     void remove(Account account);
 
     @Query("SELECT * FROM Account ORDER BY Name")
-    List<Account> getAll();
+    LiveData<List<Account>> getAll();
+
+    @Query("SELECT * FROM Account ORDER BY Name")
+    List<Account> all();
 
     @Query("SELECT * FROM Account WHERE AccountID=:id")
     Account get(int id);

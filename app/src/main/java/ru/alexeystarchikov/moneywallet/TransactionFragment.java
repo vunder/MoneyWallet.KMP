@@ -21,10 +21,8 @@ import android.widget.Switch;
 import android.widget.TextView;
 import android.widget.TimePicker;
 
-import java.lang.reflect.Array;
 import java.math.BigDecimal;
 import java.text.DateFormat;
-import java.text.DecimalFormat;
 import java.util.Calendar;
 import java.util.Date;
 import java.util.Dictionary;
@@ -102,7 +100,7 @@ public class TransactionFragment extends Fragment {
             mTransaction.setAccountId(
                     MoneyWalletDatabase.getInstance(getContext().getApplicationContext())
                             .getAccountDao()
-                            .getAll()
+                            .all()
                             .get(0)
                             .getId()
             );
@@ -448,7 +446,7 @@ public class TransactionFragment extends Fragment {
         public AccountAdapter(Context context) {
             mAccounts = MoneyWalletDatabase.getInstance(context)
                     .getAccountDao()
-                    .getAll();
+                    .all();
             for (Account account : mAccounts) {
                 Currency currency = mCurrencies.get(account.getCurrencyId());
                 if (currency == null) {

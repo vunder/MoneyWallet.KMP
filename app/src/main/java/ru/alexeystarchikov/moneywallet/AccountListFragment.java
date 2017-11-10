@@ -20,6 +20,7 @@ import android.widget.TextView;
 import android.widget.Toast;
 
 import java.math.BigDecimal;
+import java.util.ArrayList;
 import java.util.Dictionary;
 import java.util.Hashtable;
 import java.util.List;
@@ -27,7 +28,6 @@ import java.util.List;
 import ru.alexeystarchikov.moneywallet.Dao.MoneyWalletDatabase;
 import ru.alexeystarchikov.moneywallet.Models.Account;
 import ru.alexeystarchikov.moneywallet.Models.Currency;
-import ru.alexeystarchikov.moneywallet.Models.Transaction;
 
 import static android.support.v4.content.ContextCompat.getColor;
 
@@ -80,11 +80,14 @@ public class AccountListFragment extends Fragment {
     }
 
     private void updateUI() {
-        List<Account> accounts = MoneyWalletDatabase.getInstance(getContext().getApplicationContext())
-                .getAccountDao()
-                .getAll();
-        mAdapter = new AccountListFragment.AccountAdapter(accounts);
+        mAdapter = new AccountListFragment.AccountAdapter();
         mAccountRecyclerView.setAdapter(mAdapter);
+        MoneyWalletDatabase.getInstance(getContext().getApplicationContext())
+                .getAccountDao()
+                .getAll()
+                .observe(getActivity(), list -> {
+                    mAdapter.setItems(list);
+                });
     }
 
     @Override
@@ -228,7 +231,7 @@ public class AccountListFragment extends Fragment {
 
     private class AccountAdapter extends RecyclerView.Adapter<AccountListFragment.AccountHolder> {
 
-        private List<Account> mAccounts;
+        private List<Account> mAccounts = new ArrayList<>();
         private Dictionary<Integer, Currency> mCurrencies = new Hashtable<>();
 
         private int mPosition;
@@ -241,8 +244,7 @@ public class AccountListFragment extends Fragment {
             mPosition = value;
         }
 
-        public AccountAdapter(List<Account> accounts) {
-            mAccounts = accounts;
+        public AccountAdapter() {
         }
 
         @Override
@@ -272,6 +274,12 @@ public class AccountListFragment extends Fragment {
         public AccountListFragment.AccountHolder onCreateViewHolder(ViewGroup parent, int viewType) {
             LayoutInflater layoutInflater = LayoutInflater.from(getActivity());
             return new AccountListFragment.AccountHolder(layoutInflater, parent);
+        }
+
+        public void setItems(List<Account> accounts) {
+            mAccounts.clear();
+            mAccounts.addAll(accounts);
+            notifyDataSetChanged();
         }
     }
 
