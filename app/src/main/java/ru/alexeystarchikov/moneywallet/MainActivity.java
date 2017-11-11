@@ -2,6 +2,8 @@ package ru.alexeystarchikov.moneywallet;
 
 import android.content.Intent;
 import android.content.SharedPreferences;
+import android.content.res.Configuration;
+import android.content.res.Resources;
 import android.os.Bundle;
 import android.preference.PreferenceManager;
 import android.support.annotation.NonNull;
@@ -11,11 +13,14 @@ import android.support.v4.app.FragmentManager;
 import android.support.v4.app.FragmentTransaction;
 import android.support.v4.app.TaskStackBuilder;
 import android.support.v7.app.AppCompatActivity;
+import android.util.DisplayMetrics;
 import android.view.Menu;
 import android.view.MenuItem;
 
 import java.util.List;
+import java.util.Locale;
 
+import ru.alexeystarchikov.moneywallet.helpers.AppLanguageHelper;
 import ru.alexeystarchikov.moneywallet.helpers.AppThemeHelper;
 import ru.alexeystarchikov.moneywallet.helpers.PreferencesHelper;
 
@@ -64,6 +69,7 @@ public class MainActivity extends AppCompatActivity implements SharedPreferences
 
         PreferencesHelper.fillDefaultValues(getApplicationContext());
         AppThemeHelper.changeTheme(this);
+        AppLanguageHelper.changeLanguage(this);
 
         setContentView(R.layout.activity_main);
 
@@ -139,6 +145,18 @@ public class MainActivity extends AppCompatActivity implements SharedPreferences
         switch (key) {
             case "app_theme":
                 //Recreating app main activity when changing theme
+                TaskStackBuilder.create(this)
+                        .addNextIntent(new Intent(this, MainActivity.class))
+                        .addNextIntent(this.getIntent())
+                        .startActivities();
+                break;
+            case "app_language":
+                Resources res = getResources();
+                DisplayMetrics dm = res.getDisplayMetrics();
+                Configuration conf = res.getConfiguration();
+                String lang = sharedPreferences.getString(key, "Default");
+                conf.locale = !lang.equals("Default") ? new Locale(lang) : Resources.getSystem().getConfiguration().locale;
+                res.updateConfiguration(conf, dm);
                 TaskStackBuilder.create(this)
                         .addNextIntent(new Intent(this, MainActivity.class))
                         .addNextIntent(this.getIntent())

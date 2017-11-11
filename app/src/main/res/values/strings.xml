@@ -106,10 +106,17 @@
 
     <string name="prefs_app_theme">Theme</string>
     <string name="prefs_app_theme_description">Choose applications color theme (%s)</string>
+    <string name="prefs_app_language">Language</string>
+    <string name="prefs_app_language_description">Application\'s language (%s)</string>
 
     <string-array name="prefs_app_theme_names">
         <item>Default</item>
         <item>Light</item>
         <item>Dark</item>
+    </string-array>
+    <string-array name="prefs_app_language_names">
+        <item>Default</item>
+        <item>English</item>
+        <item>Русский</item>
     </string-array>
 </resources>

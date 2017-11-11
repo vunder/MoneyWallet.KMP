@@ -44,6 +44,14 @@
 
     </PreferenceScreen>
 
+    <ListPreference
+        android:title="@string/prefs_app_language"
+        android:summary="@string/prefs_app_language_description"
+        android:entries="@array/prefs_app_language_names"
+        android:entryValues="@array/prefs_app_language_values"
+        android:key="app_language"
+        android:defaultValue="Default"/>
+
     <CheckBoxPreference
         android:title="check for updates"/>
 

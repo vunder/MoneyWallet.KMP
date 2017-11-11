@@ -105,6 +105,8 @@
 
     <string name="prefs_app_theme">Тема</string>
     <string name="prefs_app_theme_description">Цветовая тема приложения (%s)</string>
+    <string name="prefs_app_language">Язык</string>
+    <string name="prefs_app_language_description">Язык интерфейса (%s)</string>
 
 	<string-array name="prefs_app_theme_names">
 		<item>По-умолчанию</item>
