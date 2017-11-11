@@ -34,6 +34,7 @@ import java.util.Hashtable;
 import ru.alexeystarchikov.moneywallet.Dao.MoneyWalletDatabase;
 import ru.alexeystarchikov.moneywallet.Dao.TransactionDao;
 import ru.alexeystarchikov.moneywallet.Models.Account;
+import ru.alexeystarchikov.moneywallet.Models.AccountType;
 import ru.alexeystarchikov.moneywallet.Models.Currency;
 import ru.alexeystarchikov.moneywallet.Models.Transaction;
 import ru.alexeystarchikov.moneywallet.helpers.DateTimeHelper;
@@ -374,18 +375,56 @@ public class AccountDetailsFragment extends Fragment {
             }
             mAmountTextView.setText(currencies.get(mTransaction.getAccountId()).amountToText(mTransaction.getAmount().abs()));
             mAccountTextView.setText(accounts.get(mTransaction.getAccountId()));
-            mDestTextView.setText(
-                    String.format(
-                            getString(R.string.transfer_dest),
-                            accounts.get(mOtherTransaction.getAccountId())
-                    )
-            );
-            mSourceTextView.setText(
-                    String.format(
-                            getString(R.string.transfer_source),
-                            accounts.get(mTransaction.getAccountId())
-                    )
-            );
+            if (mAccount.getType() == AccountType.Loan) {
+                if (mTransaction.getAmount().compareTo(BigDecimal.ZERO) > 0) {
+                    mSourceTextView.setText(
+                            getString(R.string.transfer_from_account_to_debt_positive)
+                    );
+                } else {
+                    mSourceTextView.setText(
+                            getString(R.string.transfer_from_account_to_debt_negative)
+                    );
+                }
+                mDestTextView.setText(
+                        String.format(
+                                "[%s]",
+                                accounts.get(mOtherTransaction.getAccountId())
+                        )
+                );
+            } else if (
+            MoneyWalletDatabase.getInstance(getContext().getApplicationContext())
+                    .getTransactionDao()
+                    .getTransactionAccountType(mOtherTransaction.getAccountId())
+                == 6/*AccountType.Loan*/) {
+                if (mTransaction.getAmount().compareTo(BigDecimal.ZERO) > 0) {
+                    mSourceTextView.setText(
+                            getString(R.string.transfer_from_debt_to_account_positive)
+                    );
+                } else {
+                    mSourceTextView.setText(
+                            getString(R.string.transfer_from_debt_to_account_negative)
+                    );
+                }
+                mDestTextView.setText(
+                        String.format(
+                                "[%s]",
+                                accounts.get(mOtherTransaction.getAccountId())
+                        )
+                );
+            } else {
+                mDestTextView.setText(
+                        String.format(
+                                getString(R.string.transfer_dest),
+                                accounts.get(mOtherTransaction.getAccountId())
+                        )
+                );
+                mSourceTextView.setText(
+                        String.format(
+                                getString(R.string.transfer_source),
+                                accounts.get(mTransaction.getAccountId())
+                        )
+                );
+            }
             if (mTransaction.getProjectId() != null) {
                 mProjectTextView.setText(projects.get(mTransaction.getProjectId()));
                 mProjectTextView.setVisibility(View.VISIBLE);
@@ -415,120 +454,6 @@ public class AccountDetailsFragment extends Fragment {
             MenuInflater inflater = getActivity().getMenuInflater();
             inflater.inflate(R.menu.context_menu_transaction_item, contextMenu);
         }
-
-    }
-
-    private class TransferToDebtHolder extends RecyclerView.ViewHolder
-            implements View.OnClickListener, View.OnCreateContextMenuListener {
-
-        private Transaction mTransaction;
-        private Transaction mOtherTransaction;
-        private TextView mDateTextView;
-        private TextView mYearTextView;
-        private TextView mNumberTextView;
-        private ImageView mIconTextView;
-        private TextView mAmountTextView;
-        private TextView mAccountTextView;
-        private TextView mDestTextView;
-        private TextView mSourceTextView;
-        private TextView mProjectTextView;
-        private TextView mMemoTextView;
-
-        public TransferToDebtHolder(LayoutInflater inflater, ViewGroup parent) {
-            super(inflater.inflate(R.layout.list_item_transaction_debt, parent, false));
-
-            itemView.setOnClickListener(this);
-            itemView.setOnCreateContextMenuListener(this);
-            //mIconTextView = itemView.findViewById(R.id.transaction_icon);
-            mDateTextView = itemView.findViewById(R.id.transaction_date);
-            mYearTextView = itemView.findViewById(R.id.transaction_date_year);
-            mNumberTextView = itemView.findViewById(R.id.transaction_number);
-            mAmountTextView = itemView.findViewById(R.id.transaction_amount);
-            mAccountTextView = itemView.findViewById(R.id.transaction_account_name_or_balance);
-            mDestTextView = itemView.findViewById(R.id.transaction_receiver);
-            mSourceTextView = itemView.findViewById(R.id.transaction_category);
-            mProjectTextView = itemView.findViewById(R.id.transaction_project);
-            mMemoTextView = itemView.findViewById(R.id.transaction_memo);
-        }
-
-        public void bind(Transaction transaction,
-                         Transaction otherTransaction,
-                         Dictionary<Integer, Currency> currencies,
-                         Dictionary<Integer, String> accounts,
-                         Dictionary<Integer, String> projects) {
-            mTransaction = transaction;
-            mOtherTransaction = otherTransaction;
-
-            int year = DateTimeHelper.getYear(mTransaction.getDate());
-            if (year != DateTimeHelper.getYear()) {
-                mYearTextView.setText(Integer.toString(year));
-                mYearTextView.setVisibility(View.VISIBLE);
-            } else {
-                mYearTextView.setVisibility(View.GONE);
-            }
-            SimpleDateFormat dateFormat = new SimpleDateFormat("dd.MM");
-            mDateTextView.setText(dateFormat.format(mTransaction.getDate()));
-            if (mTransaction.getNumber() != null && mTransaction.getNumber().trim().length() > 0) {
-                mNumberTextView.setVisibility(View.VISIBLE);
-                mNumberTextView.setText(mTransaction.getNumber().trim());
-            } else {
-                mNumberTextView.setVisibility(View.GONE);
-            }
-            mAmountTextView.setText(currencies.get(mTransaction.getAccountId()).amountToText(mTransaction.getAmount().abs()));
-            mAccountTextView.setText(accounts.get(mTransaction.getAccountId()));
-            mDestTextView.setText(
-                    String.format(
-                            getString(R.string.transfer_dest),
-                            accounts.get(mOtherTransaction.getAccountId())
-                    )
-            );
-            mSourceTextView.setText(
-                    String.format(
-                            getString(R.string.transfer_source),
-                            accounts.get(mTransaction.getAccountId())
-                    )
-            );
-            if (mTransaction.getProjectId() != null) {
-                mProjectTextView.setText(projects.get(mTransaction.getProjectId()));
-                mProjectTextView.setVisibility(View.VISIBLE);
-            } else {
-                mProjectTextView.setVisibility(View.GONE);
-            }
-            String memo = mTransaction.getMemo() != null ? mTransaction.getMemo().trim() : "";
-            if (memo.length() > 0) {
-                memo = MemoTemplatesHelper.processTemplates(getContext(), memo,
-                        mTransaction.getDate());
-                mMemoTextView.setText(memo);
-                mMemoTextView.setVisibility(View.VISIBLE);
-            } else {
-                mMemoTextView.setVisibility(View.GONE);
-            }
-        }
-
-        @Override
-        public void onClick(View view) {
-            Intent transactionIntent = TransactionActivity.newIntent(getActivity(), mTransaction.getId());
-            startActivity(transactionIntent);
-        }
-
-        @Override
-        public void onCreateContextMenu(ContextMenu contextMenu, View view,
-                                        ContextMenu.ContextMenuInfo contextMenuInfo) {
-            MenuInflater inflater = getActivity().getMenuInflater();
-            inflater.inflate(R.menu.context_menu_transaction_item, contextMenu);
-        }
-
-    }
-
-    private final class TransactionListItem {
-
-        public TransactionListItem(Transaction transaction) {
-            this.Transaction = transaction;
-            this.OtherTransaction = null;
-        }
-
-        public Transaction Transaction;
-        public Transaction OtherTransaction;
 
     }
 
@@ -665,13 +590,8 @@ public class AccountDetailsFragment extends Fragment {
                 ((TransactionHolder) holder).bind(transaction,
                         mCurrencies, mAccounts, mReceivers, mCategories, mProjects);
             } else {
-                if (holder.getClass() == TransferToDebtHolder.class) {
-                    ((TransferToDebtHolder) holder).bind(transaction, otherTransaction,
-                            mCurrencies, mAccounts, mProjects);
-                } else {
-                    ((TransferHolder) holder).bind(transaction, otherTransaction,
-                            mCurrencies, mAccounts, mProjects);
-                }
+                ((TransferHolder) holder).bind(transaction, otherTransaction,
+                        mCurrencies, mAccounts, mProjects);
             }
             holder.itemView.setOnLongClickListener(v -> {
                 setPosition(position);
@@ -682,8 +602,6 @@ public class AccountDetailsFragment extends Fragment {
         @Override
         public RecyclerView.ViewHolder onCreateViewHolder(ViewGroup parent, int viewType) {
             LayoutInflater layoutInflater = LayoutInflater.from(getActivity());
-            if (viewType == 2)
-                return new TransferToDebtHolder(layoutInflater, parent);
             if (viewType == 1)
                 return new TransferHolder(layoutInflater, parent);
             return new TransactionHolder(layoutInflater, parent);
@@ -693,8 +611,6 @@ public class AccountDetailsFragment extends Fragment {
         public int getItemViewType(int position) {
             Transaction transaction = getItem(position);
             if (transaction.getOtherTransactionId() != null) {
-                if (mTransactionsDao.getTransactionAccountType(transaction.getOtherTransactionId()) == 6/*AccountType.Loan*/)
-                    return 2;
                 return 1;
             }
             return 0;
