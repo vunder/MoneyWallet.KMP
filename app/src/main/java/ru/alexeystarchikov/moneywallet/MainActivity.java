@@ -1,19 +1,25 @@
 package ru.alexeystarchikov.moneywallet;
 
 import android.content.Intent;
+import android.content.SharedPreferences;
 import android.os.Bundle;
+import android.preference.PreferenceManager;
 import android.support.annotation.NonNull;
 import android.support.design.widget.BottomNavigationView;
 import android.support.v4.app.Fragment;
 import android.support.v4.app.FragmentManager;
 import android.support.v4.app.FragmentTransaction;
+import android.support.v4.app.TaskStackBuilder;
 import android.support.v7.app.AppCompatActivity;
 import android.view.Menu;
 import android.view.MenuItem;
 
 import java.util.List;
 
-public class MainActivity extends AppCompatActivity {
+import ru.alexeystarchikov.moneywallet.helpers.AppThemeHelper;
+import ru.alexeystarchikov.moneywallet.helpers.PreferencesHelper;
+
+public class MainActivity extends AppCompatActivity implements SharedPreferences.OnSharedPreferenceChangeListener {
 
     private static final String TAG = MainActivity.class.getSimpleName();
     private static final String SELECTED_TAB_ID = "SELECTED TAB ID";
@@ -55,8 +61,14 @@ public class MainActivity extends AppCompatActivity {
     @Override
     protected void onCreate(Bundle savedInstanceState) {
         super.onCreate(savedInstanceState);
-        //setTheme(R.style.AppTheme);
+
+        PreferencesHelper.fillDefaultValues(getApplicationContext());
+        AppThemeHelper.changeTheme(this);
+
         setContentView(R.layout.activity_main);
+
+        PreferenceManager.getDefaultSharedPreferences(getApplicationContext())
+                .registerOnSharedPreferenceChangeListener(this);
 
         BottomNavigationView navigation = (BottomNavigationView) findViewById(R.id.main_navigation);
         navigation.setOnNavigationItemSelectedListener(new BottomNavigationView.OnNavigationItemSelectedListener() {
@@ -119,6 +131,19 @@ public class MainActivity extends AppCompatActivity {
 
             default:
                 return super.onOptionsItemSelected(item);
+        }
+    }
+
+    @Override
+    public void onSharedPreferenceChanged(SharedPreferences sharedPreferences, String key) {
+        switch (key) {
+            case "app_theme":
+                //Recreating app main activity when changing theme
+                TaskStackBuilder.create(this)
+                        .addNextIntent(new Intent(this, MainActivity.class))
+                        .addNextIntent(this.getIntent())
+                        .startActivities();
+                break;
         }
     }
 

@@ -9,7 +9,7 @@ import ru.alexeystarchikov.moneywallet.R;
  * Created by alexe on 21.10.2017.
  */
 
-public class PreferencesHelper {
+public final class PreferencesHelper {
 
     public static void fillDefaultValues(Context context) {
         PreferenceManager.setDefaultValues(context, R.xml.preferences_application, false);
@@ -17,4 +17,5 @@ public class PreferencesHelper {
         PreferenceManager.setDefaultValues(context, R.xml.preferences_database, false);
         PreferenceManager.setDefaultValues(context, R.xml.preferences_synchronization, false);
     }
+
 }

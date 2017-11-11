@@ -102,4 +102,13 @@
 
 	<string name="dialog_ok">OK</string>
 	<string name="dialog_cancel">Отмена</string>
+
+    <string name="prefs_app_theme">Тема</string>
+    <string name="prefs_app_theme_description">Цветовая тема приложения (%s)</string>
+
+	<string-array name="prefs_app_theme_names">
+		<item>По-умолчанию</item>
+		<item>Светлая</item>
+		<item>Темная</item>
+	</string-array>
 </resources>

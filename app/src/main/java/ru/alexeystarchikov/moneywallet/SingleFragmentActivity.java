@@ -6,6 +6,8 @@ import android.support.v4.app.Fragment;
 import android.support.v4.app.FragmentManager;
 import android.support.v7.app.AppCompatActivity;
 
+import ru.alexeystarchikov.moneywallet.helpers.AppThemeHelper;
+
 /**
  * Created by alexe on 23.08.2017.
  */
@@ -15,7 +17,7 @@ public abstract class SingleFragmentActivity extends AppCompatActivity {
     @Override
     protected void onCreate(@Nullable Bundle savedInstanceState) {
         super.onCreate(savedInstanceState);
-        //setTheme(R.style.LightTheme);
+        AppThemeHelper.changeTheme(this);
         setContentView(R.layout.activity_fragment);
 
         FragmentManager fm = getSupportFragmentManager();
