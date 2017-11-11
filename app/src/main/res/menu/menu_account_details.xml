@@ -1,11 +1,18 @@
 <?xml version="1.0" encoding="utf-8"?>
-<menu xmlns:android="http://schemas.android.com/apk/res/android">
+<menu xmlns:android="http://schemas.android.com/apk/res/android"
+      xmlns:app="http://schemas.android.com/apk/res-auto">
 
+    <!--<item-->
+        <!--android:title="qwe"-->
+        <!--app:showAsAction="always"-->
+        <!--android:icon="@drawable/ic_repeat_black_24dp"/>-->
     <item
         android:id="@+id/account_details_menu_edit"
-        android:title="@string/budget_edit" />
+        android:title="@string/budget_edit"
+        app:showAsAction="never"/>
     <item
         android:id="@+id/account_details_menu_delete"
-        android:title="@string/budget_delete" />
+        android:title="@string/budget_delete"
+        app:showAsAction="never"/>
 
 </menu>

@@ -18,6 +18,7 @@ import android.support.v7.widget.Toolbar;
 import android.util.Log;
 import android.view.ContextMenu;
 import android.view.LayoutInflater;
+import android.view.Menu;
 import android.view.MenuInflater;
 import android.view.MenuItem;
 import android.view.View;
@@ -167,6 +168,20 @@ public class AccountDetailsFragment extends Fragment {
         return view;
     }
 
+    private void updateUI() {
+        //Getting list of transactions and initializing RecyclerView
+        TransactionDao transactionsDao = MoneyWalletDatabase.getInstance(getContext().getApplicationContext())
+                .getTransactionDao();
+        mAdapter = new TransactionAdapter(transactionsDao);
+        mAdapter.transactionsList.observe(this, pagedList -> mAdapter.setList(pagedList));
+        mTransactionRecyclerView.setAdapter(mAdapter);
+    }
+
+    @Override
+    public void onCreateOptionsMenu(Menu menu, MenuInflater inflater) {
+        inflater.inflate(R.menu.menu_account_details, menu);
+    }
+
     @Override
     public boolean onOptionsItemSelected(MenuItem item) {
         switch (item.getItemId()) {
@@ -178,15 +193,6 @@ public class AccountDetailsFragment extends Fragment {
                 return true;
         }
         return super.onOptionsItemSelected(item);
-    }
-
-    private void updateUI() {
-        //Getting list of transactions and initializing RecyclerView
-        TransactionDao transactionsDao = MoneyWalletDatabase.getInstance(getContext().getApplicationContext())
-                .getTransactionDao();
-        mAdapter = new TransactionAdapter(transactionsDao);
-        mAdapter.transactionsList.observe(this, pagedList -> mAdapter.setList(pagedList));
-        mTransactionRecyclerView.setAdapter(mAdapter);
     }
 
     @Override
