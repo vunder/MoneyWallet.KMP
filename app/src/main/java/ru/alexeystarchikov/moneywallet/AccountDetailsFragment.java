@@ -11,6 +11,7 @@ import android.os.Bundle;
 import android.support.annotation.NonNull;
 import android.support.design.widget.CollapsingToolbarLayout;
 import android.support.v4.app.Fragment;
+import android.support.v7.app.ActionBar;
 import android.support.v7.recyclerview.extensions.DiffCallback;
 import android.support.v7.widget.LinearLayoutManager;
 import android.support.v7.widget.RecyclerView;
@@ -32,6 +33,7 @@ import java.text.SimpleDateFormat;
 import java.util.Dictionary;
 import java.util.Hashtable;
 
+import de.hdodenhof.circleimageview.CircleImageView;
 import ru.alexeystarchikov.moneywallet.Dao.MoneyWalletDatabase;
 import ru.alexeystarchikov.moneywallet.Dao.TransactionDao;
 import ru.alexeystarchikov.moneywallet.Models.Account;
@@ -99,7 +101,10 @@ public class AccountDetailsFragment extends Fragment {
         }
     }
 
-    RecyclerView mTransactionRecyclerView;
+    private TextView mBalanceTextView;
+    private TextView mConfirmedBalanceTextView;
+    private TextView mMemoTextView;
+    private RecyclerView mTransactionRecyclerView;
     private TransactionAdapter mAdapter;
 
     @Override
@@ -108,13 +113,27 @@ public class AccountDetailsFragment extends Fragment {
         setHasOptionsMenu(true);
         // Inflate the layout for this fragment
         View view = inflater.inflate(R.layout.fragment_account_details, container, false);
-        mTransactionRecyclerView = view.findViewById(R.id.account_details_transaction_recycler_view);
-        mTransactionRecyclerView.setLayoutManager(new LinearLayoutManager(getActivity()));
-        ((CollapsingToolbarLayout)view.findViewById(R.id.account_details_collapsing)).setTitle(mAccount.getName());
 
+        bindView(view);
+
+        return view;
+    }
+
+    private void bindView(View view) {
         //Setting toolbar
         Toolbar toolbar = view.findViewById(R.id.account_details_toolbar);
         ((SingleFragmentActivity)getActivity()).setSupportActionBar(toolbar);
+
+        final ActionBar actionBar = ((SingleFragmentActivity)getActivity()).getSupportActionBar();
+        if (actionBar != null) {
+            //actionBar.setHomeAsUpIndicator(R.drawable.ic_menu_white_24dp);
+            //actionBar.setDisplayHomeAsUpEnabled(true);
+        }
+
+        ((CollapsingToolbarLayout)view.findViewById(R.id.toolbar_layout)).setTitle(mAccount.getName());
+
+        mTransactionRecyclerView = view.findViewById(R.id.account_details_transaction_recycler_view);
+        mTransactionRecyclerView.setLayoutManager(new LinearLayoutManager(getActivity()));
 
         view.findViewById(R.id.account_details_no_transactions).setVisibility(
                 MoneyWalletDatabase.getInstance(getContext().getApplicationContext()).getTransactionDao()
@@ -158,15 +177,52 @@ public class AccountDetailsFragment extends Fragment {
                     break;
             }
         }
+
         view.findViewById(R.id.account_details_new_transaction).setOnClickListener(v -> {
             Intent transactionIntent = TransactionActivity.newIntent(getActivity());
             startActivity(transactionIntent);
         });
 
-        updateUI();
+        mBalanceTextView = view.findViewById(R.id.account_details_balance);
+        mBalanceTextView.setText(
+                String.format(
+                        "%s %s",
+                        getString(R.string.account_balance_caption),
+                        mCurrency.amountToText(mAccount.getBalance())
+                )
+        );
+        mConfirmedBalanceTextView = view.findViewById(R.id.account_details_confirmed_balance);
+        if (mAccount.getType() == AccountType.BankAccount ||
+                mAccount.getType() == AccountType.CreditCard ||
+                mAccount.getType() == AccountType.DebitCard) {
+            mConfirmedBalanceTextView.setVisibility(View.VISIBLE);
+            mConfirmedBalanceTextView.setText(
+                    String.format(
+                            "%s %s",
+                            getString(R.string.account_confirmed_balance_caption),
+                            mCurrency.amountToText(
+                                    BigDecimal.valueOf(
+                                            MoneyWalletDatabase.getInstance(getContext().getApplicationContext())
+                                                    .getAccountDao()
+                                                    .getConfirmedBalance(mAccount.getId())
+                                    )
+                            )
+                    )
+            );
+        } else {
+            mConfirmedBalanceTextView.setVisibility(View.GONE);
+        }
+        mMemoTextView = view.findViewById(R.id.account_details_memo);
+        if (mAccount.getDescription() != null && mAccount.getDescription().trim().length() > 0) {
+            mMemoTextView.setVisibility(View.VISIBLE);
+            mMemoTextView.setText(mAccount.getDescription().trim());
+        } else {
+            mMemoTextView.setVisibility(View.GONE);
+        }
 
-        return view;
+        updateUI();
     }
+
 
     private void updateUI() {
         //Getting list of transactions and initializing RecyclerView

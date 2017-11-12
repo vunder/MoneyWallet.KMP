@@ -48,7 +48,8 @@
 	<string name="account_type_cash">Наличные</string>
 	<string name="account_type_bankaccount">Банковский счет</string>
 	<string name="account_status_closed">Счет закрыт</string>
-	<string name="account_balance_caption">Баланс:</string>
+    <string name="account_balance_caption">Баланс:</string>
+    <string name="account_confirmed_balance_caption">Согласованный баланс:</string>
 	<string name="title_budgets">Бюджеты</string>
 	<string name="budget_delete">Удалить</string>
 	<string name="budget_edit">Изменить</string>

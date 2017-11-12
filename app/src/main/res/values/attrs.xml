@@ -3,5 +3,4 @@
     <declare-styleable name="CollapsingImageBehavior">
         <attr name="collapsedTarget" format="reference" />
     </declare-styleable>
-
 </resources>

@@ -42,4 +42,7 @@ public interface AccountDao {
     @Query("SELECT TOTAL(Amount) FROM \"Transaction\" WHERE AccountAccountID=:accountId")
     double getBalance(int accountId);
 
+    @Query("SELECT TOTAL(Amount) FROM \"Transaction\" WHERE AccountAccountID=:accountId AND IsConfirmed=1")
+    double getConfirmedBalance(int accountId);
+
 }

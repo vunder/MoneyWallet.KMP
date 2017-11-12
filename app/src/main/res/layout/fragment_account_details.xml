@@ -2,63 +2,77 @@
 <android.support.design.widget.CoordinatorLayout
     xmlns:android="http://schemas.android.com/apk/res/android"
     xmlns:app="http://schemas.android.com/apk/res-auto"
+    xmlns:tools="http://schemas.android.com/tools"
     android:layout_width="match_parent"
-    android:layout_height="match_parent"
-    android:fitsSystemWindows="false">
+    android:layout_height="match_parent">
 
     <android.support.design.widget.AppBarLayout
-        android:id="@+id/account_details_appbar"
+        android:id="@+id/app_bar"
         android:layout_width="match_parent"
         android:layout_height="wrap_content"
-        android:fitsSystemWindows="false"
+        android:fitsSystemWindows="true"
         android:theme="@style/AppTheme.AppBarOverlay">
 
         <android.support.design.widget.CollapsingToolbarLayout
-            android:id="@+id/account_details_collapsing"
+            android:id="@+id/toolbar_layout"
             android:layout_width="match_parent"
             android:layout_height="280dp"
             android:minHeight="108dp"
-            android:fitsSystemWindows="false"
-            app:title="Account name"
+            android:fitsSystemWindows="true"
+            app:title="account name"
             app:contentScrim="?attr/colorPrimary"
             app:expandedTitleGravity="center_horizontal"
             app:expandedTitleMarginTop="140dp"
             app:layout_scrollFlags="scroll|exitUntilCollapsed">
+
+            <LinearLayout
+                android:layout_width="match_parent"
+                android:layout_height="match_parent"
+                app:layout_collapseMode="parallax"
+                android:orientation="vertical">
+
+                <TextView
+                    android:id="@+id/account_details_balance"
+                    android:layout_width="match_parent"
+                    android:layout_height="wrap_content"/>
+
+                <TextView
+                    android:id="@+id/account_details_confirmed_balance"
+                    android:layout_width="match_parent"
+                    android:layout_height="wrap_content"
+                    android:visibility="gone"/>
+
+                <TextView
+                    android:id="@+id/account_details_memo"
+                    android:layout_width="match_parent"
+                    android:layout_height="wrap_content"
+                    android:visibility="gone"/>
+
+            </LinearLayout>
 
             <android.support.v7.widget.Toolbar
                 android:id="@+id/account_details_toolbar"
                 android:layout_width="match_parent"
                 android:layout_height="?attr/actionBarSize"
                 app:layout_collapseMode="pin"
-                app:popupTheme="@style/AppTheme.PopupOverlay"/>
+                app:popupTheme="@style/AppTheme.PopupOverlay">
 
-            <!--<TextView-->
-                <!--android:layout_width="match_parent"-->
-                <!--android:layout_height="wrap_content"-->
-                <!--android:text="Account balance"-->
-                <!--/>-->
+                <Space
+                    android:id="@+id/circle_collapsed_target"
+                    android:layout_width="40dp"
+                    android:layout_height="40dp"/>
 
-            <Space
-                android:id="@+id/account_details_circle_collapsed_target"
-                android:layout_width="40dp"
-                android:layout_height="40dp"/>
+            </android.support.v7.widget.Toolbar>
+
 
         </android.support.design.widget.CollapsingToolbarLayout>
 
     </android.support.design.widget.AppBarLayout>
 
-    <de.hdodenhof.circleimageview.CircleImageView
-        android:id="@+id/account_details_image"
-        android:layout_width="96dp"
-        android:layout_height="96dp"
-        android:src="@mipmap/account_type_bankaccount"
-        android:layout_gravity="top|center_horizontal"
-        android:layout_marginTop="220dp"
-        android:elevation="4dp"
-        app:collapsedTarget="@id/account_details_circle_collapsed_target"
-        app:layout_behavior="ru.alexeystarchikov.moneywallet.CollapsingImageBehavior"/>
-
     <android.support.v4.widget.NestedScrollView
+        xmlns:android="http://schemas.android.com/apk/res/android"
+        xmlns:app="http://schemas.android.com/apk/res-auto"
+        xmlns:tools="http://schemas.android.com/tools"
         android:layout_width="match_parent"
         android:layout_height="match_parent"
         app:layout_behavior="@string/appbar_scrolling_view_behavior">
@@ -69,9 +83,23 @@
             android:layout_height="wrap_content"
             android:textSize="28sp"
             android:lineSpacingExtra="8dp"
+            android:layout_marginTop="40dp"
             android:text="@string/account_details_no_transactions"/>
 
     </android.support.v4.widget.NestedScrollView>
+
+    <de.hdodenhof.circleimageview.CircleImageView
+        android:id="@+id/account_details_image"
+        android:layout_width="110dp"
+        android:layout_height="110dp"
+        android:src="@mipmap/account_type_bankaccount"
+        android:layout_marginTop="220dp"
+        android:layout_gravity="top|center_horizontal"
+        android:elevation="8dp"
+        app:civ_border_color="@android:color/black"
+        app:civ_border_width="2dp"
+        app:collapsedTarget="@id/circle_collapsed_target"
+        app:layout_behavior="ru.alexeystarchikov.moneywallet.CollapsingImageBehavior"/>
 
     <android.support.v7.widget.RecyclerView
         android:id="@+id/account_details_transaction_recycler_view"

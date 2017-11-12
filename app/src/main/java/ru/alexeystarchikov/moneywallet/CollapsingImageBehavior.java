@@ -92,6 +92,6 @@ public class CollapsingImageBehavior extends CoordinatorLayout.Behavior<View> {
             mTarget[Y] += (int) view.getY();
             view = (View) view.getParent();
         }
-
     }
+
 }
