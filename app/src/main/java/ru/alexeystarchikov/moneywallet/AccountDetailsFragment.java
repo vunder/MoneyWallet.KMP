@@ -25,6 +25,7 @@ import android.view.MenuItem;
 import android.view.View;
 import android.view.ViewGroup;
 import android.widget.ImageView;
+import android.widget.LinearLayout;
 import android.widget.TextView;
 import android.widget.Toast;
 
@@ -184,22 +185,14 @@ public class AccountDetailsFragment extends Fragment {
         });
 
         mBalanceTextView = view.findViewById(R.id.account_details_balance);
-        mBalanceTextView.setText(
-                String.format(
-                        "%s %s",
-                        getString(R.string.account_balance_caption),
-                        mCurrency.amountToText(mAccount.getBalance())
-                )
-        );
+        mBalanceTextView.setText(mCurrency.amountToText(mAccount.getBalance()));
         mConfirmedBalanceTextView = view.findViewById(R.id.account_details_confirmed_balance);
+        LinearLayout confirmedBalanceLayout = view.findViewById(R.id.account_details_confirmed_balance_layout);
         if (mAccount.getType() == AccountType.BankAccount ||
                 mAccount.getType() == AccountType.CreditCard ||
                 mAccount.getType() == AccountType.DebitCard) {
-            mConfirmedBalanceTextView.setVisibility(View.VISIBLE);
+            confirmedBalanceLayout.setVisibility(View.VISIBLE);
             mConfirmedBalanceTextView.setText(
-                    String.format(
-                            "%s %s",
-                            getString(R.string.account_confirmed_balance_caption),
                             mCurrency.amountToText(
                                     BigDecimal.valueOf(
                                             MoneyWalletDatabase.getInstance(getContext().getApplicationContext())
@@ -207,10 +200,9 @@ public class AccountDetailsFragment extends Fragment {
                                                     .getConfirmedBalance(mAccount.getId())
                                     )
                             )
-                    )
             );
         } else {
-            mConfirmedBalanceTextView.setVisibility(View.GONE);
+            confirmedBalanceLayout.setVisibility(View.GONE);
         }
         mMemoTextView = view.findViewById(R.id.account_details_memo);
         if (mAccount.getDescription() != null && mAccount.getDescription().trim().length() > 0) {
