@@ -115,9 +115,5 @@
         <item>Light</item>
         <item>Dark</item>
     </string-array>
-    <string-array name="prefs_app_language_names">
-        <item>Default</item>
-        <item>English</item>
-        <item>Русский</item>
-    </string-array>
+
 </resources>

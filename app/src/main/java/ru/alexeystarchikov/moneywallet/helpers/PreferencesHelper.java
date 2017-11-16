@@ -23,17 +23,17 @@ public final class PreferencesHelper {
         PreferenceManager.setDefaultValues(context, R.xml.preferences_synchronization, false);
     }
 
-    private static final String APPLICATION_PREFIX = "Application.";
+    private static final String APPLICATION_PREFIX = "application.";
 
     public static void restoreValues(Activity activity, List<Option> options) {
         SharedPreferences preferences = PreferenceManager.getDefaultSharedPreferences(activity.getApplicationContext());
         SharedPreferences.Editor editor = preferences.edit();
         for (Option option : options) {
-            switch (option.getName()) {
-                case APPLICATION_PREFIX + "Theme":
+            switch (option.getName().toLowerCase()) {
+                case APPLICATION_PREFIX + "theme":
                     editor.putString("app_theme", option.getValue());
                     break;
-                case APPLICATION_PREFIX + "Language":
+                case APPLICATION_PREFIX + "language":
                     if (option.getValue() != null && option.getValue().length() > 0) {
                         editor.putString("app_language", option.getValue().substring(0, 2));
                     } else {
