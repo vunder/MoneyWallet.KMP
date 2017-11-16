@@ -15,6 +15,9 @@ import java.io.InputStream;
 import java.io.OutputStream;
 import java.util.List;
 
+import ru.alexeystarchikov.moneywallet.Dao.MoneyWalletDatabase;
+import ru.alexeystarchikov.moneywallet.helpers.PreferencesHelper;
+
 public class SettingsActivity extends AppCompatPreferenceActivity {
 
     @Override
@@ -97,6 +100,11 @@ public class SettingsActivity extends AppCompatPreferenceActivity {
                             is = getActivity().getContentResolver().openInputStream(uri);
                             os = new FileOutputStream(getActivity().getDatabasePath("moneywallet.sqlite"));
                             Encryption.decrypt(is, os);
+                            PreferencesHelper.restoreValues(getActivity(),
+                                    MoneyWalletDatabase.getInstance(getActivity().getApplicationContext())
+                                            .getOptionDao()
+                                            .getAll()
+                            );
                         } catch (Exception e) {
                             e.printStackTrace();
                         } finally {
