@@ -114,4 +114,7 @@
 		<item>Светлая</item>
 		<item>Темная</item>
 	</string-array>
+
+	<string name="search">Поиск</string>
+
 </resources>
