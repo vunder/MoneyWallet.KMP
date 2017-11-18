@@ -1,225 +1,230 @@
-<ScrollView xmlns:android="http://schemas.android.com/apk/res/android"
-            xmlns:app="http://schemas.android.com/apk/res-auto"
-            android:layout_width="match_parent"
-            android:layout_height="match_parent"
-            android:paddingLeft="@dimen/activity_horizontal_margin"
-            android:paddingRight="@dimen/activity_horizontal_margin"
-            android:paddingTop="@dimen/activity_vertical_margin"
-            android:paddingBottom="@dimen/activity_vertical_margin">
-
-    <android.support.constraint.ConstraintLayout xmlns:android="http://schemas.android.com/apk/res/android"
-                                                 xmlns:app="http://schemas.android.com/apk/res-auto"
-                                                 xmlns:tools="http://schemas.android.com/tools"
-                                                 android:id="@+id/frameLayout"
-                                                 android:layout_width="match_parent"
-                                                 android:layout_height="match_parent"
-                                                 android:focusable="true"
-                                                 android:focusableInTouchMode="true">
-
-        <TextView
-            android:id="@+id/transaction_edit_date"
-            android:layout_width="wrap_content"
-            android:layout_height="wrap_content"
-            android:text="24.11.2017"
-            app:layout_constraintStart_toStartOf="parent"
-            app:layout_constraintTop_toTopOf="parent"/>
-
-        <TextView
-            android:id="@+id/transaction_edit_time"
-            android:layout_width="wrap_content"
-            android:layout_height="wrap_content"
-            android:text="18:25"
-            app:layout_constraintEnd_toEndOf="parent"
-            app:layout_constraintTop_toTopOf="parent"/>
-
-        <TextView
-            android:id="@+id/transaction_edit_amount_header"
-            android:layout_width="0dp"
-            android:layout_height="wrap_content"
-            android:layout_marginTop="8dp"
-            android:text="@string/AmountText"
-            app:layout_constraintEnd_toEndOf="parent"
-            app:layout_constraintStart_toStartOf="parent"
-            app:layout_constraintTop_toBottomOf="@+id/transaction_edit_date"/>
-
-        <Button
-            android:id="@+id/transaction_edit_amount"
-            android:layout_width="0dp"
-            android:layout_height="wrap_content"
-            android:layout_marginTop="8dp"
-            android:text="$100.43"
-            app:layout_constraintEnd_toEndOf="parent"
-            app:layout_constraintStart_toStartOf="parent"
-            app:layout_constraintTop_toBottomOf="@+id/transaction_edit_amount_header"
-            android:textAlignment="textStart"/>
-
-        <TextView
-            android:id="@+id/transaction_edit_category_header"
-            android:layout_width="0dp"
-            android:layout_height="wrap_content"
-            android:layout_marginTop="8dp"
-            android:text="@string/CategoryText"
-            app:layout_constraintEnd_toEndOf="parent"
-            app:layout_constraintStart_toStartOf="parent"
-            app:layout_constraintTop_toBottomOf="@+id/transaction_edit_amount"/>
-
-        <Button
-            android:id="@+id/transaction_edit_category"
-            android:layout_width="0dp"
-            android:layout_height="wrap_content"
-            android:text="@string/EmptyText"
-            android:textAlignment="textStart"
-            app:layout_constraintEnd_toEndOf="parent"
-            app:layout_constraintStart_toStartOf="parent"
-            app:layout_constraintTop_toBottomOf="@+id/transaction_edit_category_header"/>
-
-        <TextView
-            android:id="@+id/transaction_edit_receiver_header"
-            android:layout_width="0dp"
-            android:layout_height="wrap_content"
-            android:layout_marginTop="8dp"
-            android:text="@string/ReceiverText"
-            app:layout_constraintEnd_toEndOf="parent"
-            app:layout_constraintStart_toStartOf="parent"
-            app:layout_constraintTop_toBottomOf="@+id/transaction_edit_category"/>
-
-        <Button
-            android:id="@+id/transaction_edit_receiver"
-            android:layout_width="0dp"
-            android:layout_height="wrap_content"
-            android:text="@string/EmptyText"
-            android:textAlignment="textStart"
-            app:layout_constraintEnd_toEndOf="parent"
-            app:layout_constraintStart_toStartOf="parent"
-            app:layout_constraintTop_toBottomOf="@+id/transaction_edit_receiver_header"/>
-
-        <TextView
-            android:id="@+id/transaction_edit_account_header"
-            android:text="@string/AccountText"
-            android:layout_width="0dp"
-            android:layout_height="wrap_content"
-            android:layout_marginTop="8dp"
-            android:layout_marginBottom="-16dp"
-            app:layout_constraintEnd_toEndOf="parent"
-            app:layout_constraintStart_toStartOf="parent"
-            app:layout_constraintTop_toBottomOf="@+id/transaction_edit_receiver"/>
-
-        <Button
-            android:id="@+id/transaction_edit_account"
-            android:layout_width="0dp"
-            android:layout_height="wrap_content"
-            android:text="&lt;account&gt;"
-            android:textAlignment="textStart"
-            app:layout_constraintEnd_toEndOf="parent"
-            app:layout_constraintStart_toStartOf="parent"
-            app:layout_constraintTop_toBottomOf="@+id/transaction_edit_account_header"/>
-
-        <CheckBox
-            android:id="@+id/transaction_edit_confirmation"
-            android:layout_width="wrap_content"
-            android:layout_height="wrap_content"
-            android:layout_marginTop="8dp"
-            android:text="@string/IsConfirmedText"
-            app:layout_constraintStart_toStartOf="parent"
-            app:layout_constraintTop_toBottomOf="@+id/transaction_edit_account"/>
-
-        <Switch
-            android:id="@+id/transaction_edit_use_location"
-            android:layout_width="wrap_content"
-            android:layout_height="wrap_content"
-            android:layout_marginTop="8dp"
-            android:text="@string/UseLocationText"
-            android:checked="true"
-            app:layout_constraintEnd_toEndOf="parent"
-            app:layout_constraintTop_toBottomOf="@+id/transaction_edit_account"/>
-
-        <android.support.design.widget.TextInputLayout
-            android:id="@+id/transaction_edit_layout_memo"
-            android:layout_width="0dp"
-            android:layout_height="wrap_content"
-            app:layout_constraintEnd_toEndOf="parent"
-            app:layout_constraintStart_toStartOf="parent"
-            app:layout_constraintTop_toBottomOf="@+id/transaction_edit_confirmation">
-
-            <android.support.design.widget.TextInputEditText
-                android:id="@+id/transaction_edit_memo"
+<RelativeLayout xmlns:android="http://schemas.android.com/apk/res/android"
+                xmlns:app="http://schemas.android.com/apk/res-auto"
                 android:layout_width="match_parent"
+                android:layout_height="match_parent"
+                android:paddingLeft="@dimen/activity_horizontal_margin"
+                android:paddingRight="@dimen/activity_horizontal_margin"
+                android:paddingTop="@dimen/activity_vertical_margin"
+                android:paddingBottom="@dimen/activity_vertical_margin">
+
+
+    <ScrollView android:layout_width="match_parent"
+                android:layout_height="match_parent">
+
+        <android.support.constraint.ConstraintLayout android:id="@+id/frameLayout"
+                                                     android:layout_width="match_parent"
+                                                     android:layout_height="match_parent"
+                                                     android:focusable="true"
+                                                     android:focusableInTouchMode="true">
+
+            <TextView
+                android:id="@+id/transaction_edit_date"
+                android:layout_width="wrap_content"
                 android:layout_height="wrap_content"
-                android:hint="@string/MemoText"
-                android:inputType="text|textMultiLine"
-                android:text="Transaction notes"/>
+                android:text="24.11.2017"
+                app:layout_constraintStart_toStartOf="parent"
+                app:layout_constraintTop_toTopOf="parent"/>
 
-        </android.support.design.widget.TextInputLayout>
-
-        <TextView
-            android:id="@+id/transaction_edit_project_header"
-            style="@style/HeaderTextStyle"
-            android:layout_width="0dp"
-            android:layout_height="wrap_content"
-            android:layout_marginTop="8dp"
-            android:text="@string/ProjectText"
-            app:layout_constraintEnd_toEndOf="parent"
-            app:layout_constraintStart_toStartOf="parent"
-            app:layout_constraintTop_toBottomOf="@+id/transaction_edit_layout_memo"/>
-
-        <Button
-            android:id="@+id/transaction_edit_project"
-            android:layout_width="0dp"
-            android:layout_height="wrap_content"
-            android:text="@string/EmptyText"
-            android:textAlignment="textStart"
-            app:layout_constraintEnd_toEndOf="parent"
-            app:layout_constraintStart_toStartOf="parent"
-            app:layout_constraintTop_toBottomOf="@+id/transaction_edit_project_header"/>
-
-        <android.support.design.widget.TextInputLayout
-            android:id="@+id/transaction_edit_layout_number"
-            android:layout_width="0dp"
-            android:layout_height="wrap_content"
-            android:layout_marginTop="8dp"
-            app:layout_constraintEnd_toEndOf="parent"
-            app:layout_constraintStart_toStartOf="parent"
-            app:layout_constraintTop_toBottomOf="@+id/transaction_edit_project">
-
-            <android.support.design.widget.TextInputEditText
-                android:id="@+id/transaction_edit_number"
-                android:layout_width="match_parent"
+            <TextView
+                android:id="@+id/transaction_edit_time"
+                android:layout_width="wrap_content"
                 android:layout_height="wrap_content"
-                android:hint="@string/NumberText"
-                android:inputType="text"
-                android:text="3202"/>
+                android:text="18:25"
+                app:layout_constraintEnd_toEndOf="parent"
+                app:layout_constraintTop_toTopOf="parent"/>
 
-        </android.support.design.widget.TextInputLayout>
-
-        <android.support.design.widget.TextInputLayout
-            android:id="@+id/transaction_edit_layout_contact"
-            android:layout_width="0dp"
-            android:layout_height="wrap_content"
-            android:layout_marginTop="8dp"
-            app:layout_constraintEnd_toEndOf="parent"
-            app:layout_constraintStart_toStartOf="parent"
-            app:layout_constraintTop_toBottomOf="@+id/transaction_edit_layout_number">
-
-            <android.support.design.widget.TextInputEditText
-                android:id="@+id/transaction_edit_contact"
-                android:layout_width="match_parent"
+            <TextView
+                android:id="@+id/transaction_edit_amount_header"
+                android:layout_width="0dp"
                 android:layout_height="wrap_content"
-                android:hint="@string/ContactText"
-                android:inputType="text"
-                android:text="Jack Black"/>
+                android:layout_marginTop="8dp"
+                android:text="@string/AmountText"
+                app:layout_constraintEnd_toEndOf="parent"
+                app:layout_constraintStart_toStartOf="parent"
+                app:layout_constraintTop_toBottomOf="@+id/transaction_edit_date"/>
 
-        </android.support.design.widget.TextInputLayout>
+            <Button
+                android:id="@+id/transaction_edit_amount"
+                android:layout_width="0dp"
+                android:layout_height="wrap_content"
+                android:layout_marginTop="8dp"
+                android:text="$100.43"
+                app:layout_constraintEnd_toEndOf="parent"
+                app:layout_constraintStart_toStartOf="parent"
+                app:layout_constraintTop_toBottomOf="@+id/transaction_edit_amount_header"
+                android:textAlignment="textStart"/>
 
-        <android.support.design.widget.FloatingActionButton
-            android:id="@+id/transaction_edit_save"
-            android:layout_width="wrap_content"
-            android:layout_height="wrap_content"
-            android:layout_gravity="right|bottom"
-            android:layout_margin="@dimen/activity_horizontal_margin"
-            app:layout_constraintBottom_toBottomOf="parent"
-            app:layout_constraintEnd_toEndOf="parent"
-            app:srcCompat="@drawable/ic_save_white_24dp"/>
+            <TextView
+                android:id="@+id/transaction_edit_category_header"
+                android:layout_width="0dp"
+                android:layout_height="wrap_content"
+                android:layout_marginTop="8dp"
+                android:text="@string/CategoryText"
+                app:layout_constraintEnd_toEndOf="parent"
+                app:layout_constraintStart_toStartOf="parent"
+                app:layout_constraintTop_toBottomOf="@+id/transaction_edit_amount"/>
 
-    </android.support.constraint.ConstraintLayout>
+            <Button
+                android:id="@+id/transaction_edit_category"
+                android:layout_width="0dp"
+                android:layout_height="wrap_content"
+                android:text="@string/EmptyText"
+                android:textAlignment="textStart"
+                app:layout_constraintEnd_toEndOf="parent"
+                app:layout_constraintStart_toStartOf="parent"
+                app:layout_constraintTop_toBottomOf="@+id/transaction_edit_category_header"/>
 
-</ScrollView>
+            <TextView
+                android:id="@+id/transaction_edit_receiver_header"
+                android:layout_width="0dp"
+                android:layout_height="wrap_content"
+                android:layout_marginTop="8dp"
+                android:text="@string/ReceiverText"
+                app:layout_constraintEnd_toEndOf="parent"
+                app:layout_constraintStart_toStartOf="parent"
+                app:layout_constraintTop_toBottomOf="@+id/transaction_edit_category"/>
+
+            <Button
+                android:id="@+id/transaction_edit_receiver"
+                android:layout_width="0dp"
+                android:layout_height="wrap_content"
+                android:text="@string/EmptyText"
+                android:textAlignment="textStart"
+                app:layout_constraintEnd_toEndOf="parent"
+                app:layout_constraintStart_toStartOf="parent"
+                app:layout_constraintTop_toBottomOf="@+id/transaction_edit_receiver_header"/>
+
+            <TextView
+                android:id="@+id/transaction_edit_account_header"
+                android:text="@string/AccountText"
+                android:layout_width="0dp"
+                android:layout_height="wrap_content"
+                android:layout_marginTop="8dp"
+                android:layout_marginBottom="-16dp"
+                app:layout_constraintEnd_toEndOf="parent"
+                app:layout_constraintStart_toStartOf="parent"
+                app:layout_constraintTop_toBottomOf="@+id/transaction_edit_receiver"/>
+
+            <Button
+                android:id="@+id/transaction_edit_account"
+                android:layout_width="0dp"
+                android:layout_height="wrap_content"
+                android:text="&lt;account&gt;"
+                android:textAlignment="textStart"
+                app:layout_constraintEnd_toEndOf="parent"
+                app:layout_constraintStart_toStartOf="parent"
+                app:layout_constraintTop_toBottomOf="@+id/transaction_edit_account_header"/>
+
+            <CheckBox
+                android:id="@+id/transaction_edit_confirmation"
+                android:layout_width="wrap_content"
+                android:layout_height="wrap_content"
+                android:layout_marginTop="8dp"
+                android:text="@string/IsConfirmedText"
+                app:layout_constraintStart_toStartOf="parent"
+                app:layout_constraintTop_toBottomOf="@+id/transaction_edit_account"/>
+
+            <Switch
+                android:id="@+id/transaction_edit_use_location"
+                android:layout_width="wrap_content"
+                android:layout_height="wrap_content"
+                android:layout_marginTop="8dp"
+                android:text="@string/UseLocationText"
+                android:checked="true"
+                app:layout_constraintEnd_toEndOf="parent"
+                app:layout_constraintTop_toBottomOf="@+id/transaction_edit_account"/>
+
+            <android.support.design.widget.TextInputLayout
+                android:id="@+id/transaction_edit_layout_memo"
+                android:layout_width="0dp"
+                android:layout_height="wrap_content"
+                app:layout_constraintEnd_toEndOf="parent"
+                app:layout_constraintStart_toStartOf="parent"
+                app:layout_constraintTop_toBottomOf="@+id/transaction_edit_confirmation">
+
+                <android.support.design.widget.TextInputEditText
+                    android:id="@+id/transaction_edit_memo"
+                    android:layout_width="match_parent"
+                    android:layout_height="wrap_content"
+                    android:hint="@string/MemoText"
+                    android:inputType="text|textMultiLine"
+                    android:text="Transaction notes"/>
+
+            </android.support.design.widget.TextInputLayout>
+
+            <TextView
+                android:id="@+id/transaction_edit_project_header"
+                style="@style/HeaderTextStyle"
+                android:layout_width="0dp"
+                android:layout_height="wrap_content"
+                android:layout_marginTop="8dp"
+                android:text="@string/ProjectText"
+                app:layout_constraintEnd_toEndOf="parent"
+                app:layout_constraintStart_toStartOf="parent"
+                app:layout_constraintTop_toBottomOf="@+id/transaction_edit_layout_memo"/>
+
+            <Button
+                android:id="@+id/transaction_edit_project"
+                android:layout_width="0dp"
+                android:layout_height="wrap_content"
+                android:text="@string/EmptyText"
+                android:textAlignment="textStart"
+                app:layout_constraintEnd_toEndOf="parent"
+                app:layout_constraintStart_toStartOf="parent"
+                app:layout_constraintTop_toBottomOf="@+id/transaction_edit_project_header"/>
+
+            <android.support.design.widget.TextInputLayout
+                android:id="@+id/transaction_edit_layout_number"
+                android:layout_width="0dp"
+                android:layout_height="wrap_content"
+                android:layout_marginTop="8dp"
+                app:layout_constraintEnd_toEndOf="parent"
+                app:layout_constraintStart_toStartOf="parent"
+                app:layout_constraintTop_toBottomOf="@+id/transaction_edit_project">
+
+                <android.support.design.widget.TextInputEditText
+                    android:id="@+id/transaction_edit_number"
+                    android:layout_width="match_parent"
+                    android:layout_height="wrap_content"
+                    android:hint="@string/NumberText"
+                    android:inputType="text"
+                    android:text="3202"/>
+
+            </android.support.design.widget.TextInputLayout>
+
+            <android.support.design.widget.TextInputLayout
+                android:id="@+id/transaction_edit_layout_contact"
+                android:layout_width="0dp"
+                android:layout_height="wrap_content"
+                android:layout_marginTop="8dp"
+                app:layout_constraintEnd_toEndOf="parent"
+                app:layout_constraintStart_toStartOf="parent"
+                app:layout_constraintTop_toBottomOf="@+id/transaction_edit_layout_number">
+
+                <android.support.design.widget.TextInputEditText
+                    android:id="@+id/transaction_edit_contact"
+                    android:layout_width="match_parent"
+                    android:layout_height="wrap_content"
+                    android:hint="@string/ContactText"
+                    android:inputType="text"
+                    android:text="Jack Black"/>
+
+            </android.support.design.widget.TextInputLayout>
+
+        </android.support.constraint.ConstraintLayout>
+
+    </ScrollView>
+
+    <android.support.design.widget.FloatingActionButton
+        android:id="@+id/transaction_edit_save"
+        android:layout_width="wrap_content"
+        android:layout_height="wrap_content"
+        android:layout_alignParentRight="true"
+        android:layout_alignParentBottom="true"
+        android:layout_gravity="bottom|right"
+        android:layout_margin="@dimen/activity_horizontal_margin"
+        app:layout_constraintBottom_toBottomOf="parent"
+        app:layout_constraintEnd_toEndOf="parent"
+        app:srcCompat="@drawable/ic_save_white_24dp"/>
+
+</RelativeLayout>
