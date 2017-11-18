@@ -83,7 +83,6 @@ public class AccountSelectionDialogFragment extends DialogFragment {
     }
 
     private void setupDialog(View dialogView, Bundle bundle) {
-        mSearchView = dialogView.findViewById(R.id.search_view);
         mAccountRecyclerView = dialogView.findViewById(R.id.recycler_view);
         mAccountRecyclerView.setLayoutManager(new LinearLayoutManager(getActivity()));
         mAdapter = new AccountSelectionDialogFragment.AccountAdapter();
@@ -94,6 +93,29 @@ public class AccountSelectionDialogFragment extends DialogFragment {
                 .observe(getActivity(), list -> {
                     mAdapter.setItems(list);
                 });
+        mSearchView = dialogView.findViewById(R.id.search_view);
+        mSearchView.setOnQueryTextListener(new SearchView.OnQueryTextListener() {
+            @Override
+            public boolean onQueryTextSubmit(String query) {
+                queryAccounts(query);
+                return true;
+            }
+
+            @Override
+            public boolean onQueryTextChange(String newText) {
+                queryAccounts(newText);
+                return true;
+            }
+
+            private void queryAccounts(String searchText) {
+                MoneyWalletDatabase.getInstance(getContext().getApplicationContext())
+                        .getAccountDao()
+                        .getAll("%" + searchText + "%")
+                        .observe(getActivity(), list -> {
+                            mAdapter.setItems(list);
+                        });
+            }
+        });
     }
 
     private void setSelectedAccount(Account account) {

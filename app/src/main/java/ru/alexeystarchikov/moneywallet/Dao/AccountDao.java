@@ -30,6 +30,9 @@ public interface AccountDao {
     @Query("SELECT * FROM Account ORDER BY Name")
     LiveData<List<Account>> getAll();
 
+    @Query("SELECT * FROM Account WHERE Name LIKE :query ORDER BY Name")
+    LiveData<List<Account>> getAll(String query);
+
     @Query("SELECT * FROM Account ORDER BY Name")
     List<Account> all();
 
