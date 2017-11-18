@@ -1,5 +1,6 @@
 package ru.alexeystarchikov.moneywallet;
 
+import android.app.Dialog;
 import android.content.Intent;
 import android.content.SharedPreferences;
 import android.content.res.Configuration;
@@ -17,6 +18,9 @@ import android.util.DisplayMetrics;
 import android.view.Menu;
 import android.view.MenuItem;
 
+import com.google.android.gms.common.ConnectionResult;
+import com.google.android.gms.common.GoogleApiAvailability;
+
 import java.util.List;
 import java.util.Locale;
 
@@ -28,6 +32,7 @@ public class MainActivity extends AppCompatActivity implements SharedPreferences
 
     private static final String TAG = MainActivity.class.getSimpleName();
     private static final String SELECTED_TAB_ID = "SELECTED TAB ID";
+    private static final int REQUEST_ERROR = 0;
 
     private boolean changeCurrentTap(int id) {
         switch (id) {
@@ -162,6 +167,22 @@ public class MainActivity extends AppCompatActivity implements SharedPreferences
                         .addNextIntent(this.getIntent())
                         .startActivities();
                 break;
+        }
+    }
+
+    @Override
+    protected void onResume() {
+        super.onResume();
+
+        GoogleApiAvailability apiAvailability = GoogleApiAvailability.getInstance();
+        int errorCode = apiAvailability.isGooglePlayServicesAvailable(this);
+        if (errorCode != ConnectionResult.SUCCESS) {
+            Dialog errorDialog = apiAvailability
+                    .getErrorDialog(this, errorCode, REQUEST_ERROR,
+                            dialogInterface -> {
+                                finish();
+                            });
+            errorDialog.show();
         }
     }
 

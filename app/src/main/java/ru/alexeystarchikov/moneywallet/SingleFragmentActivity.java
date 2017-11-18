@@ -1,10 +1,14 @@
 package ru.alexeystarchikov.moneywallet;
 
+import android.app.Dialog;
 import android.os.Bundle;
 import android.support.annotation.Nullable;
 import android.support.v4.app.Fragment;
 import android.support.v4.app.FragmentManager;
 import android.support.v7.app.AppCompatActivity;
+
+import com.google.android.gms.common.ConnectionResult;
+import com.google.android.gms.common.GoogleApiAvailability;
 
 import ru.alexeystarchikov.moneywallet.helpers.AppThemeHelper;
 
@@ -13,6 +17,26 @@ import ru.alexeystarchikov.moneywallet.helpers.AppThemeHelper;
  */
 
 public abstract class SingleFragmentActivity extends AppCompatActivity {
+
+    private static final int REQUEST_ERROR = 0;
+
+    protected abstract Fragment createFragment();
+
+    @Override
+    protected void onResume() {
+        super.onResume();
+
+        GoogleApiAvailability apiAvailability = GoogleApiAvailability.getInstance();
+        int errorCode = apiAvailability.isGooglePlayServicesAvailable(this);
+        if (errorCode != ConnectionResult.SUCCESS) {
+            Dialog errorDialog = apiAvailability
+                    .getErrorDialog(this, errorCode, REQUEST_ERROR,
+                            dialogInterface -> {
+                                finish();
+                            });
+            errorDialog.show();
+        }
+    }
 
     @Override
     protected void onCreate(@Nullable Bundle savedInstanceState) {
@@ -30,5 +54,4 @@ public abstract class SingleFragmentActivity extends AppCompatActivity {
         }
     }
 
-    protected abstract Fragment createFragment();
 }
