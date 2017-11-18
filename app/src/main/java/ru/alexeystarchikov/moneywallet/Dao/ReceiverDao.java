@@ -1,5 +1,6 @@
 package ru.alexeystarchikov.moneywallet.Dao;
 
+import android.arch.lifecycle.LiveData;
 import android.arch.persistence.room.Dao;
 import android.arch.persistence.room.Query;
 
@@ -18,6 +19,12 @@ public interface ReceiverDao {
     Receiver get(int id);
 
     @Query("SELECT * FROM Receiver ORDER BY Name")
-    List<Receiver> getAll();
+    List<Receiver> all();
+
+    @Query("SELECT * FROM Receiver ORDER BY Name")
+    LiveData<List<Receiver>> getAll();
+
+    @Query("SELECT * FROM Receiver WHERE Name LIKE :query ORDER BY Name")
+    LiveData<List<Receiver>> getAll(String query);
 
 }

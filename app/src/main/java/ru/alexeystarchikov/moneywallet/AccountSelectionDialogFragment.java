@@ -122,6 +122,15 @@ public class AccountSelectionDialogFragment extends DialogFragment {
                         .getAll("%" + searchText + "%")
                         .observe(getActivity(), list -> {
                             mAdapter.setItems(list);
+                            if (getArguments().containsKey(ARG_ACCOUNT_ID)) {
+                                int id = getArguments().getInt(ARG_ACCOUNT_ID);
+                                for (int i = 0; i < list.size(); ++i) {
+                                    if (list.get(i).getId() == id) {
+                                        mAccountRecyclerView.scrollToPosition(i);
+                                        break;
+                                    }
+                                }
+                            }
                         });
             }
         });

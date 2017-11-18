@@ -112,6 +112,15 @@ public class CategorySelectionDialogFragment extends DialogFragment {
                         .getAll("%" + searchText + "%")
                         .observe(getActivity(), list -> {
                             mAdapter.setItems(list);
+                            if (getArguments().containsKey(ARG_CATEGORY_ID)) {
+                                int id = getArguments().getInt(ARG_CATEGORY_ID);
+                                for (int i = 0; i < list.size(); ++i) {
+                                    if (list.get(i).getId() == id) {
+                                        mCategoryRecyclerView.scrollToPosition(i);
+                                        break;
+                                    }
+                                }
+                            }
                         });
             }
         });

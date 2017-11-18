@@ -12,12 +12,10 @@ import android.text.TextWatcher;
 import android.view.LayoutInflater;
 import android.view.View;
 import android.view.ViewGroup;
-import android.widget.AdapterView;
 import android.widget.BaseAdapter;
 import android.widget.Button;
 import android.widget.CheckBox;
 import android.widget.DatePicker;
-import android.widget.Spinner;
 import android.widget.Switch;
 import android.widget.TextView;
 import android.widget.TimePicker;
@@ -181,7 +179,7 @@ public class TransactionFragment extends Fragment {
     private TextView mTimeTextView;
     private TextView mAmountTextView;
     private Button mCategoryButton;
-    private Spinner mReceiverSpinner;
+    private Button mReceiverButton;
     private Button mAccountButton;
     private CheckBox mConfirmation;
     private Switch mUseLocationSwitch;
@@ -313,20 +311,25 @@ public class TransactionFragment extends Fragment {
             fragment.show(getFragmentManager(), "Category");
         });
 
-        mReceiverSpinner = view.findViewById(R.id.transaction_edit_receiver);
-        ReceiverAdapter receiverAdapter = new ReceiverAdapter(getActivity());
-        mReceiverSpinner.setAdapter(receiverAdapter);
-        mReceiverSpinner.setSelection(receiverAdapter.getItemPos(mTransaction.getReceiverId() != null ? mTransaction.getReceiverId() : 0));
-        mReceiverSpinner.setOnItemSelectedListener(new AdapterView.OnItemSelectedListener() {
-            @Override
-            public void onItemSelected(AdapterView<?> adapterView, View view, int position, long id) {
-                mTransaction.setReceiverId(id > 0 ? (int)id : null);
-            }
-
-            @Override
-            public void onNothingSelected(AdapterView<?> adapterView) {
-
-            }
+        mReceiverButton = view.findViewById(R.id.transaction_edit_receiver);
+        if (mTransaction.getReceiverId() != null) {
+            mReceiverButton.setText(
+                    MoneyWalletDatabase.getInstance(getContext().getApplicationContext())
+                            .getReceiverDao()
+                            .get(mTransaction.getReceiverId())
+                            .getName()
+            );
+        } else {
+            mReceiverButton.setText(R.string.EmptyText);
+        }
+        mReceiverButton.setOnClickListener(v -> {
+            ReceiverSelectionDialogFragment fragment =
+                    ReceiverSelectionDialogFragment.newInstance(mTransaction.getReceiverId());
+            fragment.setOnReceiverSelectionDialogListener(receiver -> {
+                mReceiverButton.setText(receiver.getName());
+                mTransaction.setReceiverId(receiver.getId());
+            });
+            fragment.show(getFragmentManager(), "Receiver");
         });
 
         mAccountButton = view.findViewById(R.id.transaction_edit_account);
@@ -453,7 +456,7 @@ public class TransactionFragment extends Fragment {
         public ReceiverAdapter(Context context) {
             mReceivers = MoneyWalletDatabase.getInstance(context)
                     .getReceiverDao()
-                    .getAll();
+                    .all();
         }
 
         @Override
