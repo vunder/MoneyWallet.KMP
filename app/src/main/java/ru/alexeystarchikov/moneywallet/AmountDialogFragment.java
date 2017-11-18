@@ -72,7 +72,7 @@ public class AmountDialogFragment extends DialogFragment {
     @Override
     public Dialog onCreateDialog(Bundle savedInstanceState) {
         View view = LayoutInflater.from(getContext()).inflate(R.layout.dialog_calculator, null);
-        setupDialog(view, savedInstanceState);
+        setupDialog(view, savedInstanceState != null ? savedInstanceState : getArguments());
 
         return new AlertDialog.Builder(getActivity())
                 .setPositiveButton(R.string.dialog_ok, (dialogInterface, which) -> {
@@ -92,14 +92,13 @@ public class AmountDialogFragment extends DialogFragment {
         return DecimalFormatSymbols.getInstance().getDecimalSeparator();
     }
 
-    private void setupDialog(View dialogView, Bundle savedInstanceState) {
+    private void setupDialog(View dialogView, Bundle bundle) {
         mCurrency = MoneyWalletDatabase.getInstance(getContext().getApplicationContext())
                 .getCurrencyDao()
-                .get((savedInstanceState != null ? savedInstanceState : getArguments()).getInt(ARG_CURRENCY_ID));
+                .get(bundle.getInt(ARG_CURRENCY_ID));
         mAmountTextView = dialogView.findViewById(R.id.dialog_calculator_amount);
         mHistoryTextView = dialogView.findViewById(R.id.dialog_calculator_history);
-        BigDecimal amount = (BigDecimal) (savedInstanceState != null ? savedInstanceState : getArguments())
-                .getSerializable(ARG_AMOUNT);
+        BigDecimal amount = (BigDecimal) bundle.getSerializable(ARG_AMOUNT);
         mCalculatorString = "";
         mCurrentIsNegative = (amount.compareTo(BigDecimal.ZERO) < 0);
         mPrevNumber = null;
