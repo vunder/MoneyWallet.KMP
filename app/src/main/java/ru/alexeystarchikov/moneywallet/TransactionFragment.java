@@ -177,7 +177,7 @@ public class TransactionFragment extends Fragment {
     private Currency mCurrency;
     private TextView mDateTextView;
     private TextView mTimeTextView;
-    private TextView mAmountTextView;
+    private Button mAmountButton;
     private Button mCategoryButton;
     private Button mReceiverButton;
     private Button mAccountButton;
@@ -275,10 +275,9 @@ public class TransactionFragment extends Fragment {
             timePickerDialog.show();
         });
 
-        mAmountTextView = view.findViewById(R.id.transaction_edit_amount);
+        mAmountButton = view.findViewById(R.id.transaction_edit_amount);
         updateAmount();
-        mAmountTextView.setClickable(true);
-        mAmountTextView.setOnClickListener(v -> {
+        mAmountButton.setOnClickListener(v -> {
             AmountDialogFragment dialog = AmountDialogFragment.newInstance(mTransaction.getAmount(), mCurrency);
             dialog.setAmountDialogListener(amount -> {
                 mTransaction.setAmount(amount);
@@ -444,8 +443,8 @@ public class TransactionFragment extends Fragment {
     }
 
     private void updateAmount() {
-        if (mAmountTextView != null) {
-            mAmountTextView.setText(mCurrency.amountToText(mTransaction.getAmount()));
+        if (mAmountButton != null) {
+            mAmountButton.setText(mCurrency.amountToText(mTransaction.getAmount()));
         }
     }
 
