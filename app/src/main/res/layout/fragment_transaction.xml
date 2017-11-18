@@ -94,13 +94,11 @@
         app:layout_constraintStart_toStartOf="parent"
         app:layout_constraintTop_toBottomOf="@+id/transaction_edit_receiver"/>
 
-    <Spinner
+    <Button
         android:id="@+id/transaction_edit_account"
         android:layout_width="0dp"
         android:layout_height="wrap_content"
-        android:layout_marginEnd="-8dp"
-        android:layout_marginStart="-8dp"
-        android:layout_marginTop="-8dp"
+        android:text="&lt;account&gt;"
         app:layout_constraintEnd_toEndOf="parent"
         app:layout_constraintStart_toStartOf="parent"
         app:layout_constraintTop_toBottomOf="@+id/transaction_edit_account_header"/>

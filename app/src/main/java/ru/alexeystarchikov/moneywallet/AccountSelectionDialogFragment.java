@@ -6,15 +6,26 @@ import android.os.Bundle;
 import android.support.annotation.NonNull;
 import android.support.annotation.Nullable;
 import android.support.v4.app.DialogFragment;
+import android.support.v7.widget.LinearLayoutManager;
+import android.support.v7.widget.RecyclerView;
+import android.support.v7.widget.SearchView;
 import android.view.LayoutInflater;
 import android.view.View;
-
-import org.jetbrains.annotations.NotNull;
+import android.view.ViewGroup;
+import android.widget.ImageView;
+import android.widget.TextView;
 
 import java.math.BigDecimal;
+import java.util.ArrayList;
+import java.util.Dictionary;
+import java.util.Hashtable;
+import java.util.List;
 
+import ru.alexeystarchikov.moneywallet.Dao.MoneyWalletDatabase;
 import ru.alexeystarchikov.moneywallet.Models.Account;
 import ru.alexeystarchikov.moneywallet.Models.Currency;
+
+import static android.support.v4.content.ContextCompat.getColor;
 
 /**
  * Created by alexe on 18.11.2017.
@@ -26,12 +37,15 @@ public class AccountSelectionDialogFragment extends DialogFragment {
 
     private Account mSelectedAccount;
     private AccountSelectionDialogListener mAccountSelectionDialogListener;
+    private RecyclerView mAccountRecyclerView;
+    private SearchView mSearchView;
+    private AccountSelectionDialogFragment.AccountAdapter mAdapter;
 
     public interface AccountSelectionDialogListener {
         void onAccountSelected(Account account);
     }
 
-    public void setAccountSelectionDialogListener(AccountSelectionDialogFragment.AccountSelectionDialogListener listener) {
+    public void setOnAccountSelectionDialogListener(AccountSelectionDialogFragment.AccountSelectionDialogListener listener) {
         mAccountSelectionDialogListener = listener;
     }
 
@@ -60,15 +74,152 @@ public class AccountSelectionDialogFragment extends DialogFragment {
     @Override
     public Dialog onCreateDialog(Bundle savedInstanceState) {
         View view = LayoutInflater.from(getContext()).inflate(R.layout.dialog_account_selection, null);
-//        setupDialog(view, savedInstanceState != null ? savedInstanceState : getArguments());
+        setupDialog(view, savedInstanceState != null ? savedInstanceState : getArguments());
 
         return new AlertDialog.Builder(getActivity())
                 .setCancelable(true)
-                .setNegativeButton(R.string.dialog_cancel, (dialogInterface, which) -> {
-                    dialogInterface.dismiss();
-                })
                 .setView(view)
                 .create();
+    }
+
+    private void setupDialog(View dialogView, Bundle bundle) {
+        mSearchView = dialogView.findViewById(R.id.search_view);
+        mAccountRecyclerView = dialogView.findViewById(R.id.recycler_view);
+        mAccountRecyclerView.setLayoutManager(new LinearLayoutManager(getActivity()));
+        mAdapter = new AccountSelectionDialogFragment.AccountAdapter();
+        mAccountRecyclerView.setAdapter(mAdapter);
+        MoneyWalletDatabase.getInstance(getContext().getApplicationContext())
+                .getAccountDao()
+                .getAll()
+                .observe(getActivity(), list -> {
+                    mAdapter.setItems(list);
+                });
+    }
+
+    private void setSelectedAccount(Account account) {
+        if (mAccountSelectionDialogListener != null) {
+            mAccountSelectionDialogListener.onAccountSelected(account);
+            dismiss();
+        }
+    }
+
+    private class AccountHolder extends RecyclerView.ViewHolder
+            implements View.OnClickListener {
+
+        private ImageView mImageView;
+        private TextView mNameTextView;
+        private TextView mBalanceTextView;
+        private Account mAccount;
+        private Currency mCurrency;
+
+        public AccountHolder(LayoutInflater inflater, ViewGroup parent) {
+            super(inflater.inflate(R.layout.list_item_simple_account, parent, false));
+
+            itemView.setOnClickListener(this);
+            //mImageView = itemView.findViewById(R.id.account_image);
+            mNameTextView = itemView.findViewById(R.id.account_simple_name);
+            mBalanceTextView = itemView.findViewById(R.id.account_simple_balance);
+        }
+
+        public void bind(Account account, Currency currency) {
+            mAccount = account;
+            mCurrency = currency;
+//            if (mAccount.hasImage()) {
+//                Bitmap bmp = BitmapFactory.decodeByteArray(mAccount.getImage(), 0,
+//                        mAccount.getImage().length);
+//                mImageView.setImageBitmap(bmp);
+//            } else {
+//                switch (mAccount.getType()) {
+//                    case BankAccount:
+//                        mImageView.setImageResource(R.mipmap.account_type_bankaccount);
+//                        break;
+//                    case Cash:
+//                        mImageView.setImageResource(R.mipmap.account_type_cash);
+//                        break;
+//                    case Credit:
+//                        mImageView.setImageResource(R.mipmap.account_type_bankload);
+//                        break;
+//                    case CreditCard:
+//                        mImageView.setImageResource(R.mipmap.account_type_creditcard);
+//                        break;
+//                    case DebitCard:
+//                        mImageView.setImageResource(R.mipmap.account_type_debitcard);
+//                        break;
+//                    case Investments:
+//                        mImageView.setImageResource(R.mipmap.account_type_investments);
+//                        break;
+//                    case Loan:
+//                        mImageView.setImageResource(R.mipmap.account_type_loan);
+//                        break;
+//                    case Other:
+//                        mImageView.setImageResource(R.mipmap.account_type_other);
+//                    default:
+//                        mImageView.setImageResource(android.R.color.transparent);
+//                        break;
+//                }
+//            }
+            mNameTextView.setText(mAccount.getName());
+            if (mAccount.getBalance() == null) {
+                mAccount.setBalance(BigDecimal.valueOf(
+                        MoneyWalletDatabase
+                                .getInstance(getContext().getApplicationContext())
+                                .getAccountDao()
+                                .getBalance(mAccount.getId())
+                ));
+            }
+            mBalanceTextView.setText(mCurrency.amountToText(mAccount.getBalance()));
+            if (mAccount.getBalance().compareTo(BigDecimal.ZERO) < 0) {
+                mBalanceTextView.setTextColor(getColor(getContext(), R.color.accountNegativeBalance));
+            } else {
+                mBalanceTextView.setTextColor(getColor(getContext(), android.R.color.tab_indicator_text));
+            }
+        }
+
+        @Override
+        public void onClick(View view) {
+            setSelectedAccount(mAccount);
+        }
+
+    }
+
+    private class AccountAdapter extends RecyclerView.Adapter<AccountSelectionDialogFragment.AccountHolder> {
+
+        private List<Account> mAccounts = new ArrayList<>();
+        private Dictionary<Integer, Currency> mCurrencies = new Hashtable<>();
+
+        public AccountAdapter() {
+        }
+
+        @Override
+        public int getItemCount() {
+            return mAccounts.size();
+        }
+
+        @Override
+        public void onBindViewHolder(AccountSelectionDialogFragment.AccountHolder holder, int position) {
+            Account account = mAccounts.get(position);
+            Currency currency = mCurrencies.get(account.getCurrencyId());
+            if (currency == null) {
+                currency = MoneyWalletDatabase
+                        .getInstance(getContext().getApplicationContext())
+                        .getCurrencyDao()
+                        .get(account.getCurrencyId());
+                mCurrencies.put(account.getCurrencyId(), currency);
+            }
+            holder.bind(account, currency);
+        }
+
+        @Override
+        public AccountSelectionDialogFragment.AccountHolder onCreateViewHolder(ViewGroup parent, int viewType) {
+            LayoutInflater layoutInflater = LayoutInflater.from(getActivity());
+            return new AccountSelectionDialogFragment.AccountHolder(layoutInflater, parent);
+        }
+
+        public void setItems(List<Account> accounts) {
+            mAccounts.clear();
+            mAccounts.addAll(accounts);
+            notifyDataSetChanged();
+        }
     }
 
 }

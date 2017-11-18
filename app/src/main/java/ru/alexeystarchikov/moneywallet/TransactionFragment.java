@@ -14,6 +14,7 @@ import android.view.View;
 import android.view.ViewGroup;
 import android.widget.AdapterView;
 import android.widget.BaseAdapter;
+import android.widget.Button;
 import android.widget.CheckBox;
 import android.widget.DatePicker;
 import android.widget.Spinner;
@@ -25,8 +26,6 @@ import java.math.BigDecimal;
 import java.text.DateFormat;
 import java.util.Calendar;
 import java.util.Date;
-import java.util.Dictionary;
-import java.util.Hashtable;
 import java.util.List;
 
 import ru.alexeystarchikov.moneywallet.Dao.MoneyWalletDatabase;
@@ -185,7 +184,7 @@ public class TransactionFragment extends Fragment {
     private TextView mAmountTextView;
     private Spinner mCategorySpinner;
     private Spinner mReceiverSpinner;
-    private Spinner mAccountSpinner;
+    private Button mAccountButton;
     private CheckBox mConfirmation;
     private Switch mUseLocationSwitch;
     private TextInputEditText mMemoEditText;
@@ -327,21 +326,22 @@ public class TransactionFragment extends Fragment {
             }
         });
 
-        mAccountSpinner = view.findViewById(R.id.transaction_edit_account);
-        AccountAdapter accountAdapter = new AccountAdapter(getActivity());
-        mAccountSpinner.setAdapter(accountAdapter);
-        mAccountSpinner.setSelection(accountAdapter.getItemPos(mTransaction.getAccountId()));
-        mAccountSpinner.setOnItemSelectedListener(new AdapterView.OnItemSelectedListener() {
-            @Override
-            public void onItemSelected(AdapterView<?> adapterView, View view, int position, long id) {
-                mTransaction.setAccountId((int)id);
+        mAccountButton = view.findViewById(R.id.transaction_edit_account);
+        mAccountButton.setText(
+                MoneyWalletDatabase.getInstance(getContext().getApplicationContext())
+                        .getAccountDao()
+                        .get(mTransaction.getAccountId())
+                        .getName()
+        );
+        mAccountButton.setOnClickListener(v -> {
+            AccountSelectionDialogFragment fragment =
+                    AccountSelectionDialogFragment.newInstance(mTransaction.getAccountId());
+            fragment.setOnAccountSelectionDialogListener(account -> {
+                mAccountButton.setText(account.getName());
+                mTransaction.setAccountId(account.getId());
                 updateCurrency();
-            }
-
-            @Override
-            public void onNothingSelected(AdapterView<?> adapterView) {
-
-            }
+            });
+            fragment.show(getFragmentManager(), "12");
         });
 
         mConfirmation = view.findViewById(R.id.transaction_edit_confirmation);
@@ -436,72 +436,6 @@ public class TransactionFragment extends Fragment {
         if (mAmountTextView != null) {
             mAmountTextView.setText(mCurrency.amountToText(mTransaction.getAmount()));
         }
-    }
-
-    private class AccountAdapter extends BaseAdapter {
-
-        private List<Account> mAccounts;
-        private Dictionary<Integer, Currency> mCurrencies = new Hashtable<>();
-
-        public AccountAdapter(Context context) {
-            mAccounts = MoneyWalletDatabase.getInstance(context)
-                    .getAccountDao()
-                    .all();
-            for (Account account : mAccounts) {
-                Currency currency = mCurrencies.get(account.getCurrencyId());
-                if (currency == null) {
-                    currency = MoneyWalletDatabase
-                            .getInstance(context)
-                            .getCurrencyDao()
-                            .get(account.getCurrencyId());
-                    mCurrencies.put(account.getCurrencyId(), currency);
-                }
-            }
-        }
-
-        @Override
-        public int getCount() {
-            return mAccounts.size();
-        }
-
-        @Override
-        public Object getItem(int i) {
-            return mAccounts.get(i);
-        }
-
-        @Override
-        public long getItemId(int i) {
-            return mAccounts.get(i).getId();
-        }
-
-        @Override
-        public View getView(int position, View view, ViewGroup viewGroup) {
-            LayoutInflater layoutInflater = LayoutInflater.from(getActivity());
-            View itemView = layoutInflater.inflate(R.layout.item_simple_account, viewGroup, false);
-            Account account = mAccounts.get(position);
-            ((TextView)itemView.findViewById(R.id.account_simple_name)).setText(account.getName());
-            ((TextView)itemView.findViewById(R.id.account_simple_balance)).setText(mCurrencies.get(account.getCurrencyId()).amountToText(account.getBalance() != null ? account.getBalance() : BigDecimal.ZERO));
-            return itemView;
-        }
-
-        @Override
-        public View getDropDownView(int position, View convertView, ViewGroup parent) {
-            LayoutInflater layoutInflater = LayoutInflater.from(getActivity());
-            View itemView = layoutInflater.inflate(R.layout.list_item_simple_account, parent, false);
-            Account account = mAccounts.get(position);
-            ((TextView)itemView.findViewById(R.id.account_simple_name)).setText(account.getName());
-            ((TextView)itemView.findViewById(R.id.account_simple_balance)).setText(mCurrencies.get(account.getCurrencyId()).amountToText(account.getBalance() != null ? account.getBalance() : BigDecimal.ZERO));
-            return itemView;
-        }
-
-        public int getItemPos(int id) {
-            for (int i = 0; i < mAccounts.size(); ++i) {
-                if (mAccounts.get(i).getId() == id)
-                    return i;
-            }
-            return 0;
-        }
-
     }
 
     private class ReceiverAdapter extends BaseAdapter {
