@@ -1,5 +1,6 @@
 package ru.alexeystarchikov.moneywallet.Dao;
 
+import android.arch.lifecycle.LiveData;
 import android.arch.persistence.room.Dao;
 import android.arch.persistence.room.Insert;
 import android.arch.persistence.room.Query;
@@ -22,5 +23,12 @@ public interface ProjectDao {
     Project get(int id);
 
     @Query("SELECT * FROM Project")
-    List<Project> getAll();
+    List<Project> all();
+
+    @Query("SELECT * FROM Project ORDER BY Name")
+    LiveData<List<Project>> getAll();
+
+    @Query("SELECT * FROM Project WHERE Name LIKE :query ORDER BY Name")
+    LiveData<List<Project>> getAll(String query);
+
 }
