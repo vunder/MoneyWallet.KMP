@@ -116,5 +116,7 @@
 	</string-array>
 
 	<string name="search">Поиск</string>
+	<string name="category_type_income_short">Дох</string>
+	<string name="category_type_expense_short">Расх</string>
 
 </resources>

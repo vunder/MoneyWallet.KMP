@@ -25,10 +25,10 @@ public interface ProjectDao {
     @Query("SELECT * FROM Project")
     List<Project> all();
 
-    @Query("SELECT * FROM Project ORDER BY Name")
+    @Query("SELECT * FROM Project ORDER BY FullName")
     LiveData<List<Project>> getAll();
 
-    @Query("SELECT * FROM Project WHERE Name LIKE :query ORDER BY Name")
+    @Query("SELECT * FROM Project WHERE FullName LIKE :query ORDER BY FullName")
     LiveData<List<Project>> getAll(String query);
 
 }

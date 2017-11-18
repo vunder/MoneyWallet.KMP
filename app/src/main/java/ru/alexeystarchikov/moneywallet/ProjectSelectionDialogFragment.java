@@ -80,6 +80,15 @@ public class ProjectSelectionDialogFragment extends DialogFragment {
                 .getAll()
                 .observe(getActivity(), list -> {
                     mAdapter.setItems(list);
+                    if (getArguments().containsKey(ARG_PROJECT_ID)) {
+                        int id = getArguments().getInt(ARG_PROJECT_ID);
+                        for (int i = 0; i < list.size(); ++i) {
+                            if (list.get(i).getId() == id) {
+                                mProjectRecyclerView.scrollToPosition(i);
+                                break;
+                            }
+                        }
+                    }
                 });
         mSearchView = dialogView.findViewById(R.id.search_view);
         mSearchView.setOnQueryTextListener(new SearchView.OnQueryTextListener() {

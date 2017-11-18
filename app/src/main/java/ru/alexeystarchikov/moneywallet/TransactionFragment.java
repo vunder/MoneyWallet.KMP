@@ -30,7 +30,6 @@ import java.util.List;
 
 import ru.alexeystarchikov.moneywallet.Dao.MoneyWalletDatabase;
 import ru.alexeystarchikov.moneywallet.Models.Account;
-import ru.alexeystarchikov.moneywallet.Models.Category;
 import ru.alexeystarchikov.moneywallet.Models.Currency;
 import ru.alexeystarchikov.moneywallet.Models.Receiver;
 import ru.alexeystarchikov.moneywallet.Models.Transaction;
@@ -181,7 +180,7 @@ public class TransactionFragment extends Fragment {
     private TextView mDateTextView;
     private TextView mTimeTextView;
     private TextView mAmountTextView;
-    private Spinner mCategorySpinner;
+    private Button mCategoryButton;
     private Spinner mReceiverSpinner;
     private Button mAccountButton;
     private CheckBox mConfirmation;
@@ -293,20 +292,25 @@ public class TransactionFragment extends Fragment {
             dialog.show(getActivity().getSupportFragmentManager(), "AmountEditDialog");
         });
 
-        mCategorySpinner = view.findViewById(R.id.transaction_edit_category);
-        CategoryAdapter categoryAdapter = new CategoryAdapter(getActivity());
-        mCategorySpinner.setAdapter(categoryAdapter);
-        mCategorySpinner.setSelection(categoryAdapter.getItemPos(mTransaction.getCategoryId() != null ? mTransaction.getCategoryId() : 0));
-        mCategorySpinner.setOnItemSelectedListener(new AdapterView.OnItemSelectedListener() {
-            @Override
-            public void onItemSelected(AdapterView<?> adapterView, View view, int position, long id) {
-                mTransaction.setReceiverId(id > 0 ? (int)id : null);
-            }
-
-            @Override
-            public void onNothingSelected(AdapterView<?> adapterView) {
-
-            }
+        mCategoryButton = view.findViewById(R.id.transaction_edit_category);
+        if (mTransaction.getCategoryId() != null) {
+            mCategoryButton.setText(
+                    MoneyWalletDatabase.getInstance(getContext().getApplicationContext())
+                            .getCategoryDao()
+                            .get(mTransaction.getCategoryId())
+                            .getFullName()
+            );
+        } else {
+            mCategoryButton.setText(R.string.EmptyText);
+        }
+        mCategoryButton.setOnClickListener(v -> {
+            CategorySelectionDialogFragment fragment =
+                    CategorySelectionDialogFragment.newInstance(mTransaction.getCategoryId());
+            fragment.setOnCategorySelectionDialogListener(category -> {
+                mCategoryButton.setText(category.getFullName());
+                mTransaction.setCategoryId(category.getId());
+            });
+            fragment.show(getFragmentManager(), "Category");
         });
 
         mReceiverSpinner = view.findViewById(R.id.transaction_edit_receiver);
@@ -340,7 +344,7 @@ public class TransactionFragment extends Fragment {
                 mTransaction.setAccountId(account.getId());
                 updateCurrency();
             });
-            fragment.show(getFragmentManager(), "12");
+            fragment.show(getFragmentManager(), "Account");
         });
 
         mConfirmation = view.findViewById(R.id.transaction_edit_confirmation);
@@ -385,7 +389,7 @@ public class TransactionFragment extends Fragment {
                 mProjectButton.setText(project.getFullName());
                 mTransaction.setProjectId(project.getId());
             });
-            fragment.show(getFragmentManager(), "12");
+            fragment.show(getFragmentManager(), "Project");
         });
 
         mNumberEditText = view.findViewById(R.id.transaction_edit_number);
@@ -510,81 +514,6 @@ public class TransactionFragment extends Fragment {
                 return 0;
             for (int i = 0; i < mReceivers.size(); ++i) {
                 if (mReceivers.get(i).getId() == id)
-                    return i + 1;
-            }
-            return 0;
-        }
-
-    }
-
-    private class CategoryAdapter extends BaseAdapter {
-
-        private List<Category> mCategories;
-
-        public CategoryAdapter(Context context) {
-            mCategories = MoneyWalletDatabase.getInstance(context)
-                    .getCategoryDao()
-                    .getAll();
-        }
-
-        @Override
-        public int getCount() {
-            return mCategories.size() + 1;
-        }
-
-        @Override
-        public Object getItem(int i) {
-            if (i == 0)
-                return null;
-            return mCategories.get(i - 1);
-        }
-
-        @Override
-        public long getItemId(int i) {
-            if (i == 0)
-                return 0;
-            return mCategories.get(i - 1).getId();
-        }
-
-        @Override
-        public View getView(int position, View view, ViewGroup viewGroup) {
-            if (position == 0) {
-                return getEmptyView(false);
-            }
-            Category category = mCategories.get(position - 1);
-            TextView textView = new TextView(getActivity());
-            textView.setText(category.getFullName());
-            return textView;
-        }
-
-        @Override
-        public View getDropDownView(int position, View convertView, ViewGroup parent) {
-            if (position == 0) {
-                return getEmptyView(true);
-            }
-            Category category = mCategories.get(position - 1);
-            TextView textView = new TextView(getActivity());
-            final float scale = getContext().getResources().getDisplayMetrics().density;
-            int pixels = (int) (16 * scale + 0.5f);
-            textView.setPadding(pixels, pixels, pixels, pixels);
-            textView.setText(category.getFullName());
-            return textView;
-        }
-
-        public View getEmptyView(boolean dropdown) {
-            TextView textView = new TextView(getActivity());
-            textView.setText(R.string.EmptyText);
-            if (dropdown) {
-                textView.setHeight(0);
-            }
-            return textView;
-        }
-
-        public int getItemPos(int id) {
-            if (id == 0)
-                return 0;
-            for (int i = 0; i < mCategories.size(); ++i) {
-                if (mCategories.get(i).getId() == id)
                     return i + 1;
             }
             return 0;

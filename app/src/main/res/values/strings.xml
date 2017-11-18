@@ -117,5 +117,7 @@
     </string-array>
 
     <string name="search">Search</string>
+    <string name="category_type_income_short">Inc</string>
+    <string name="category_type_expense_short">Exp</string>
 
 </resources>

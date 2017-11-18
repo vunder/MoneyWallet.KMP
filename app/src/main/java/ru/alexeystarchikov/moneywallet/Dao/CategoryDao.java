@@ -1,5 +1,6 @@
 package ru.alexeystarchikov.moneywallet.Dao;
 
+import android.arch.lifecycle.LiveData;
 import android.arch.persistence.room.Dao;
 import android.arch.persistence.room.Insert;
 import android.arch.persistence.room.Query;
@@ -29,7 +30,13 @@ public interface CategoryDao {
     void update(List<Category> categories);
 
     @Query("SELECT * FROM Category")
-    List<Category> getAll();
+    List<Category> all();
+
+    @Query("SELECT * FROM Category ORDER BY IsIncome DESC, FullName")
+    LiveData<List<Category>> getAll();
+
+    @Query("SELECT * FROM Category WHERE FullName LIKE :query ORDER BY IsIncome DESC, FullName")
+    LiveData<List<Category>> getAll(String query);
 
     @Query("SELECT count() > 0 FROM Category")
     boolean hasItems();
