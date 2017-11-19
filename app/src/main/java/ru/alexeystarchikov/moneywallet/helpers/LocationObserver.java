@@ -15,7 +15,7 @@ import android.support.v4.app.ActivityCompat;
  * Created by alexe on 19.11.2017.
  */
 
-public class LocationObserver extends LiveData<Location> implements LocationListener {
+public class LocationObserver extends LiveData<Location> {
 
     private Context mContext;
     private Lifecycle mLifecycle;
@@ -46,37 +46,43 @@ public class LocationObserver extends LiveData<Location> implements LocationList
             // for ActivityCompat#requestPermissions for more details.
             return;
         }
-        mLocationManager.requestLocationUpdates(LocationManager.NETWORK_PROVIDER, 0, 0, this);
-        mLocationManager.requestLocationUpdates(LocationManager.GPS_PROVIDER, 0, 0, this);
+        mLocationManager.requestLocationUpdates(LocationManager.NETWORK_PROVIDER, 0, 0, mLocationListener);
+        mLocationManager.requestLocationUpdates(LocationManager.GPS_PROVIDER, 0, 0, mLocationListener);
         checkForBetterPosition(mLocationManager.getLastKnownLocation(LocationManager.NETWORK_PROVIDER));
         checkForBetterPosition(mLocationManager.getLastKnownLocation(LocationManager.GPS_PROVIDER));
     }
 
     @Override
     protected void onInactive() {
-        mLocationManager.removeUpdates(this);
+        if (mLocationManager.isProviderEnabled(LocationManager.NETWORK_PROVIDER) ||
+                mLocationManager.isProviderEnabled(LocationManager.GPS_PROVIDER))
+        {
+            mLocationManager.removeUpdates(mLocationListener);
+        }
         super.onInactive();
     }
 
-    @Override
-    public void onLocationChanged(Location location) {
-        checkForBetterPosition(location);
-    }
+    private LocationListener mLocationListener = new LocationListener() {
+        @Override
+        public void onLocationChanged(Location location) {
+            checkForBetterPosition(location);
+        }
 
-    @Override
-    public void onStatusChanged(String s, int i, Bundle bundle) {
+        @Override
+        public void onStatusChanged(String s, int i, Bundle bundle) {
 
-    }
+        }
 
-    @Override
-    public void onProviderEnabled(String s) {
+        @Override
+        public void onProviderEnabled(String s) {
 
-    }
+        }
 
-    @Override
-    public void onProviderDisabled(String s) {
+        @Override
+        public void onProviderDisabled(String s) {
 
-    }
+        }
+    };
 
     private static final int TWO_MINUTES = 1000 * 60 * 2;
 
@@ -85,6 +91,8 @@ public class LocationObserver extends LiveData<Location> implements LocationList
      * @param currentBestLocation  The current Location fix, to which you want to compare the new one
      */
     private boolean isBetterLocation(Location location, Location currentBestLocation) {
+        if (location == null)
+            return false;
         if (currentBestLocation == null) {
             // A new location is always better than no location
             return true;

@@ -3,12 +3,16 @@ package ru.alexeystarchikov.moneywallet;
 
 import android.app.DatePickerDialog;
 import android.app.TimePickerDialog;
+import android.arch.lifecycle.Observer;
 import android.content.Context;
+import android.location.Location;
 import android.os.Bundle;
+import android.support.annotation.Nullable;
 import android.support.design.widget.TextInputEditText;
 import android.support.v4.app.Fragment;
 import android.text.Editable;
 import android.text.TextWatcher;
+import android.util.Log;
 import android.view.LayoutInflater;
 import android.view.View;
 import android.view.ViewGroup;
@@ -31,6 +35,7 @@ import ru.alexeystarchikov.moneywallet.Models.Account;
 import ru.alexeystarchikov.moneywallet.Models.Currency;
 import ru.alexeystarchikov.moneywallet.Models.Receiver;
 import ru.alexeystarchikov.moneywallet.Models.Transaction;
+import ru.alexeystarchikov.moneywallet.helpers.LocationObserver;
 
 
 /**
@@ -38,7 +43,7 @@ import ru.alexeystarchikov.moneywallet.Models.Transaction;
  * Use the {@link TransactionFragment#newInstance} factory method to
  * create an instance of this fragment.
  */
-public class TransactionFragment extends Fragment {
+public class TransactionFragment extends Fragment implements Observer<Location> {
 
     private static final String ARG_TRANSACTION_ID = "TRANSACTION_ID";
     private static final String FIELD_ACCOUNT_ID = "ACCOUNT_ID";
@@ -54,10 +59,12 @@ public class TransactionFragment extends Fragment {
     private static final String FIELD_CONFIRMATION = "CONFIRMATION";
     private static final String FIELD_USE_LOCATION = "USE_LOCATION";
     private static final String FIELD_LOCATION = "LOCATION";
+    private static final String TAG = TransactionFragment.class.getSimpleName();
 
     private int mTransactionId;
     private Transaction mTransaction;
     private Integer mOtherAccountId;
+    private LocationObserver mLocationObserver;
 
     public TransactionFragment() {
         // Required empty public constructor
@@ -78,6 +85,23 @@ public class TransactionFragment extends Fragment {
         fragment.setArguments(args);
         return fragment;
     }
+
+    @Override
+    public void onResume() {
+        super.onResume();
+
+        if (mLocationObserver == null) {
+            mLocationObserver = new LocationObserver(getContext(), null);
+        }
+        mLocationObserver.observe(this, mLocationObserverOwner);
+    }
+
+    private Observer<Location> mLocationObserverOwner = new Observer<Location>() {
+        @Override
+        public void onChanged(@Nullable Location location) {
+            Log.d(TAG, "NEW LOCATION lat=" + location.getLatitude() + " lon=" + location.getLongitude());
+        }
+    };
 
     @Override
     public void onCreate(Bundle savedInstanceState) {
