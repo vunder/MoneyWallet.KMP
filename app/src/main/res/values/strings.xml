@@ -119,5 +119,6 @@
     <string name="search">Search</string>
     <string name="category_type_income_short">Inc</string>
     <string name="category_type_expense_short">Exp</string>
+    <string name="transaction_set_location">Location</string>
 
 </resources>

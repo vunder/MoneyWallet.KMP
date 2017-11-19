@@ -7,6 +7,7 @@ import android.arch.persistence.room.Query;
 import android.arch.persistence.room.Update;
 
 import ru.alexeystarchikov.moneywallet.Models.Transaction;
+import ru.alexeystarchikov.moneywallet.Models.TransactionLocation;
 
 /**
  * Created by alexe on 03.10.2017.
@@ -32,5 +33,8 @@ public interface TransactionDao {
 
     @Query("SELECT Account.Type FROM \"Transaction\" INNER JOIN Account ON Account.AccountID = \"Transaction\".AccountAccountID  WHERE TransactionID=:transactionId LIMIT 1")
     int getTransactionAccountType(int transactionId);
+
+    @Query("SELECT * FROM TransactionLocation WHERE ParentTransactionTransactionID=:id")
+    TransactionLocation getLocation(int id);
 
 }
