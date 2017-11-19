@@ -1,6 +1,5 @@
 package ru.alexeystarchikov.moneywallet;
 
-import android.app.Dialog;
 import android.content.Intent;
 import android.content.SharedPreferences;
 import android.content.res.Configuration;
@@ -18,14 +17,12 @@ import android.util.DisplayMetrics;
 import android.view.Menu;
 import android.view.MenuItem;
 
-import com.google.android.gms.common.ConnectionResult;
-import com.google.android.gms.common.GoogleApiAvailability;
-
 import java.util.List;
 import java.util.Locale;
 
 import ru.alexeystarchikov.moneywallet.helpers.AppLanguageHelper;
 import ru.alexeystarchikov.moneywallet.helpers.AppThemeHelper;
+import ru.alexeystarchikov.moneywallet.helpers.PermissionsHelper;
 import ru.alexeystarchikov.moneywallet.helpers.PreferencesHelper;
 
 public class MainActivity extends AppCompatActivity implements SharedPreferences.OnSharedPreferenceChangeListener {
@@ -174,16 +171,18 @@ public class MainActivity extends AppCompatActivity implements SharedPreferences
     protected void onResume() {
         super.onResume();
 
-        GoogleApiAvailability apiAvailability = GoogleApiAvailability.getInstance();
-        int errorCode = apiAvailability.isGooglePlayServicesAvailable(this);
-        if (errorCode != ConnectionResult.SUCCESS) {
-            Dialog errorDialog = apiAvailability
-                    .getErrorDialog(this, errorCode, REQUEST_ERROR,
-                            dialogInterface -> {
-                                finish();
-                            });
-            errorDialog.show();
-        }
+        PermissionsHelper.requestPermissions(this);
+
+//        GoogleApiAvailability apiAvailability = GoogleApiAvailability.getInstance();
+//        int errorCode = apiAvailability.isGooglePlayServicesAvailable(this);
+//        if (errorCode != ConnectionResult.SUCCESS) {
+//            Dialog errorDialog = apiAvailability
+//                    .getErrorDialog(this, errorCode, REQUEST_ERROR,
+//                            dialogInterface -> {
+//                                finish();
+//                            });
+//            errorDialog.show();
+//        }
     }
 
 }
