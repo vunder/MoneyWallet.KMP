@@ -43,7 +43,7 @@ import ru.alexeystarchikov.moneywallet.helpers.LocationObserver;
  * Use the {@link TransactionFragment#newInstance} factory method to
  * create an instance of this fragment.
  */
-public class TransactionFragment extends Fragment implements Observer<Location> {
+public class TransactionFragment extends Fragment {
 
     private static final String ARG_TRANSACTION_ID = "TRANSACTION_ID";
     private static final String FIELD_ACCOUNT_ID = "ACCOUNT_ID";
