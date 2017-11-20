@@ -39,6 +39,7 @@ import ru.alexeystarchikov.moneywallet.Models.Account;
 import ru.alexeystarchikov.moneywallet.Models.Currency;
 import ru.alexeystarchikov.moneywallet.Models.Receiver;
 import ru.alexeystarchikov.moneywallet.Models.Transaction;
+import ru.alexeystarchikov.moneywallet.Models.TransactionLocation;
 import ru.alexeystarchikov.moneywallet.helpers.LocationObserver;
 
 
@@ -211,8 +212,19 @@ public class TransactionFragment extends Fragment {
     public boolean onOptionsItemSelected(MenuItem item) {
         switch (item.getItemId()) {
             case R.id.menu_transaction_location:
-                Intent transactionIntent = MapsActivity.newIntent(getActivity(), null, null);
-                startActivity(transactionIntent);
+                LocationSelectionDialogFragment dialog;
+                TransactionLocation location = MoneyWalletDatabase.getInstance(getContext().getApplicationContext())
+                        .getTransactionDao()
+                        .getLocation(mTransactionId);
+                if (location != null) {
+                    dialog = LocationSelectionDialogFragment.newInstance(location.getLatitude(), location.getLongitude());
+                } else {
+                    dialog = LocationSelectionDialogFragment.newInstance();
+                }
+                dialog.setOnLocationSelectionDialogListener((lat, lon) -> {
+                    //
+                });
+                dialog.show(getActivity().getSupportFragmentManager(), "LocationSelectionDialog");
                 break;
         }
         return super.onOptionsItemSelected(item);

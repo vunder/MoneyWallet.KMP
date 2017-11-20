@@ -48,8 +48,6 @@
         </activity>
         <activity android:name=".TransactionActivity">
         </activity>
-        <activity android:name=".MapsActivity">
-        </activity>
     </application>
 
 </manifest>
