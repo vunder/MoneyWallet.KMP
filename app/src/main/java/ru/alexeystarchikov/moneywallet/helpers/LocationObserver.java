@@ -21,7 +21,7 @@ public class LocationObserver extends LiveData<Location> {
     private Lifecycle mLifecycle;
     private LocationManager mLocationManager;
     private Location mLocation;
-    private static LocationObserver mInstance;
+    private boolean mTemporaryValue;
 
     public LocationObserver(Context context, Lifecycle lifecycle) {
         mContext = context;
@@ -46,10 +46,11 @@ public class LocationObserver extends LiveData<Location> {
             // for ActivityCompat#requestPermissions for more details.
             return;
         }
-        mLocationManager.requestLocationUpdates(LocationManager.NETWORK_PROVIDER, 0, 0, mLocationListener);
-        mLocationManager.requestLocationUpdates(LocationManager.GPS_PROVIDER, 0, 0, mLocationListener);
+        mTemporaryValue = true;
         checkForBetterPosition(mLocationManager.getLastKnownLocation(LocationManager.NETWORK_PROVIDER));
         checkForBetterPosition(mLocationManager.getLastKnownLocation(LocationManager.GPS_PROVIDER));
+        mLocationManager.requestLocationUpdates(LocationManager.NETWORK_PROVIDER, 0, 0, mLocationListener);
+        mLocationManager.requestLocationUpdates(LocationManager.GPS_PROVIDER, 0, 0, mLocationListener);
     }
 
     @Override
@@ -65,6 +66,7 @@ public class LocationObserver extends LiveData<Location> {
     private LocationListener mLocationListener = new LocationListener() {
         @Override
         public void onLocationChanged(Location location) {
+            mTemporaryValue = false;
             checkForBetterPosition(location);
         }
 
@@ -145,6 +147,8 @@ public class LocationObserver extends LiveData<Location> {
     private void checkForBetterPosition(Location location) {
         if (isBetterLocation(location, mLocation)) {
             mLocation = location;
+            Bundle bundle = new Bundle();
+            bundle.putByte("isTemp", (byte)mTemporaryValue);
             postValue(mLocation);
         }
     }
