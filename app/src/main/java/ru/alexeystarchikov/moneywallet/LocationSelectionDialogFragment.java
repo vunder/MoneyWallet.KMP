@@ -132,7 +132,7 @@ public class LocationSelectionDialogFragment extends DialogFragment {
             mLocationObserver = null;
             if (mMarker == null) {
                 mMarker = mMap.addMarker(new MarkerOptions().position(new LatLng(mLatitude, mLongitude)));
-                if (location.getExtras() != null && location.getByte("isTmp", 0) == 1) {
+                if (location.getExtras() != null && location.getByte("isTmp", (byte)0) == (byte)1) {
                     mLatitude = location.getLatitude();
                     mLongitude = location.getLongitude();
                 }
