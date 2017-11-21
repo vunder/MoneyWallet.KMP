@@ -148,7 +148,7 @@ public class LocationObserver extends LiveData<Location> {
         if (isBetterLocation(location, mLocation)) {
             mLocation = location;
             Bundle bundle = new Bundle();
-            bundle.putByte("isTemp", (byte)mTemporaryValue);
+            bundle.putByte("isTemp", mTemporaryValue ? : 1 : 0);
             postValue(mLocation);
         }
     }
