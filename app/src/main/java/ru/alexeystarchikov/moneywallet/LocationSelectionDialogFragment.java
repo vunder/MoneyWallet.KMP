@@ -78,7 +78,7 @@ public class LocationSelectionDialogFragment extends DialogFragment {
         return new AlertDialog.Builder(getActivity())
                 .setCancelable(true)
                 .setPositiveButton(R.string.dialog_ok, (dialogInterface, which) -> {
-                    if (mLocationObserver != null) {
+                    if (mLocationSelectionDialogListener != null) {
                         mLocationSelectionDialogListener.onLocationSelected(mLatitude, mLongitude);
                     }
                     dialogInterface.dismiss();
@@ -114,7 +114,8 @@ public class LocationSelectionDialogFragment extends DialogFragment {
             });
             // Add a marker and move the camera
             if (mLatitude != null && mLongitude != null) {
-                moveCamera();
+                mMarker = mMap.addMarker(new MarkerOptions().position(new LatLng(mLatitude, mLongitude)));
+                moveCamera(mLatitude, mLongitude);
             } else {
                 mLocationObserver = new LocationObserver(getContext(), null);
                 mLocationObserver.observe(this, mLocationObserverOwner);
@@ -130,16 +131,18 @@ public class LocationSelectionDialogFragment extends DialogFragment {
             mLocationObserver.removeObserver(this);
             mLocationObserver = null;
             if (mMarker == null) {
-                mLatitude = location.getLatitude();
-                mLongitude = location.getLongitude();
-                moveCamera();
+                mMarker = mMap.addMarker(new MarkerOptions().position(new LatLng(mLatitude, mLongitude)));
+                if (location.getExtras() != null && !(boolean)location.getByte("isTmp", 0)) {
+                    mLatitude = location.getLatitude();
+                    mLongitude = location.getLongitude();
+                }
+                moveCamera(location.getLatitude(), location.getLongitude());
             }
         }
     };
 
-    private void moveCamera() {
-        mMarker = mMap.addMarker(new MarkerOptions().position(new LatLng(mLatitude, mLongitude)));
-        mMap.animateCamera(CameraUpdateFactory.newLatLngZoom(mMarker.getPosition(), ZOOM_LEVEL));
+    private void moveCamera(double latitude, double longutude) {
+        mMap.animateCamera(CameraUpdateFactory.newLatLngZoom(new LatLng(latitude, longutude), ZOOM_LEVEL));
     }
 
     @Override
