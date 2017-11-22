@@ -70,8 +70,18 @@
                 android:layout_height="wrap_content"
                 android:text="@string/EmptyText"
                 android:textAlignment="textStart"
-                app:layout_constraintEnd_toEndOf="parent"
+                app:layout_constraintEnd_toStartOf="@id/transaction_edit_category_clear"
                 app:layout_constraintStart_toStartOf="parent"
+                app:layout_constraintTop_toBottomOf="@+id/transaction_edit_category_header"/>
+
+            <Button
+                android:id="@+id/transaction_edit_category_clear"
+                android:layout_width="wrap_content"
+                android:layout_height="wrap_content"
+                android:text="x"
+                android:minWidth="50dp"
+                app:layout_constraintStart_toEndOf="@id/transaction_edit_category"
+                app:layout_constraintEnd_toEndOf="parent"
                 app:layout_constraintTop_toBottomOf="@+id/transaction_edit_category_header"/>
 
             <TextView
@@ -90,8 +100,18 @@
                 android:layout_height="wrap_content"
                 android:text="@string/EmptyText"
                 android:textAlignment="textStart"
-                app:layout_constraintEnd_toEndOf="parent"
+                app:layout_constraintEnd_toStartOf="@id/transaction_edit_receiver_clear"
                 app:layout_constraintStart_toStartOf="parent"
+                app:layout_constraintTop_toBottomOf="@+id/transaction_edit_receiver_header"/>
+
+            <Button
+                android:id="@+id/transaction_edit_receiver_clear"
+                android:layout_width="wrap_content"
+                android:layout_height="wrap_content"
+                android:text="x"
+                android:minWidth="50dp"
+                app:layout_constraintStart_toEndOf="@id/transaction_edit_receiver"
+                app:layout_constraintEnd_toEndOf="parent"
                 app:layout_constraintTop_toBottomOf="@+id/transaction_edit_receiver_header"/>
 
             <TextView
@@ -169,8 +189,18 @@
                 android:layout_height="wrap_content"
                 android:text="@string/EmptyText"
                 android:textAlignment="textStart"
-                app:layout_constraintEnd_toEndOf="parent"
+                app:layout_constraintEnd_toStartOf="@id/transaction_edit_project_clear"
                 app:layout_constraintStart_toStartOf="parent"
+                app:layout_constraintTop_toBottomOf="@+id/transaction_edit_project_header"/>
+
+            <Button
+                android:id="@+id/transaction_edit_project_clear"
+                android:layout_width="wrap_content"
+                android:layout_height="wrap_content"
+                android:text="x"
+                android:minWidth="50dp"
+                app:layout_constraintStart_toEndOf="@id/transaction_edit_project"
+                app:layout_constraintEnd_toEndOf="parent"
                 app:layout_constraintTop_toBottomOf="@+id/transaction_edit_project_header"/>
 
             <android.support.design.widget.TextInputLayout

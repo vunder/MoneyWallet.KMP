@@ -366,6 +366,10 @@ public class TransactionFragment extends Fragment {
             });
             fragment.show(getFragmentManager(), "Category");
         });
+        view.findViewById(R.id.transaction_edit_category_clear).setOnClickListener(v -> {
+            mCategoryButton.setText(R.string.EmptyText);
+            mTransaction.setCategoryId(null);
+        });
 
         mReceiverButton = view.findViewById(R.id.transaction_edit_receiver);
         if (mTransaction.getReceiverId() != null) {
@@ -386,6 +390,10 @@ public class TransactionFragment extends Fragment {
                 mTransaction.setReceiverId(receiver.getId());
             });
             fragment.show(getFragmentManager(), "Receiver");
+        });
+        view.findViewById(R.id.transaction_edit_receiver_clear).setOnClickListener(v -> {
+            mReceiverButton.setText(R.string.EmptyText);
+            mTransaction.setReceiverId(null);
         });
 
         mAccountButton = view.findViewById(R.id.transaction_edit_account);
@@ -449,6 +457,10 @@ public class TransactionFragment extends Fragment {
                 mTransaction.setProjectId(project.getId());
             });
             fragment.show(getFragmentManager(), "Project");
+        });
+        view.findViewById(R.id.transaction_edit_project_clear).setOnClickListener(v -> {
+            mProjectButton.setText(R.string.EmptyText);
+            mTransaction.setProjectId(null);
         });
 
         mNumberEditText = view.findViewById(R.id.transaction_edit_number);
