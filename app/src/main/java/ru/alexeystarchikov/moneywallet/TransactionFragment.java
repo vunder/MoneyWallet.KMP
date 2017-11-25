@@ -1,16 +1,23 @@
 package ru.alexeystarchikov.moneywallet;
 
 
+import android.Manifest;
 import android.app.DatePickerDialog;
 import android.app.TimePickerDialog;
 import android.arch.lifecycle.Observer;
-import android.content.Context;
-import android.content.Intent;
+import android.content.ContentResolver;
+import android.content.pm.PackageManager;
+import android.database.Cursor;
 import android.location.Location;
 import android.os.Bundle;
+import android.provider.ContactsContract;
+import android.support.annotation.NonNull;
 import android.support.annotation.Nullable;
 import android.support.design.widget.TextInputEditText;
+import android.support.v4.app.ActivityCompat;
 import android.support.v4.app.Fragment;
+import android.support.v4.content.ContextCompat;
+import android.support.v7.widget.AppCompatAutoCompleteTextView;
 import android.text.Editable;
 import android.text.TextWatcher;
 import android.util.Log;
@@ -20,7 +27,7 @@ import android.view.MenuInflater;
 import android.view.MenuItem;
 import android.view.View;
 import android.view.ViewGroup;
-import android.widget.BaseAdapter;
+import android.widget.ArrayAdapter;
 import android.widget.Button;
 import android.widget.CheckBox;
 import android.widget.DatePicker;
@@ -30,6 +37,7 @@ import android.widget.TimePicker;
 
 import java.math.BigDecimal;
 import java.text.DateFormat;
+import java.util.ArrayList;
 import java.util.Calendar;
 import java.util.Date;
 import java.util.List;
@@ -37,7 +45,6 @@ import java.util.List;
 import ru.alexeystarchikov.moneywallet.Dao.MoneyWalletDatabase;
 import ru.alexeystarchikov.moneywallet.Models.Account;
 import ru.alexeystarchikov.moneywallet.Models.Currency;
-import ru.alexeystarchikov.moneywallet.Models.Receiver;
 import ru.alexeystarchikov.moneywallet.Models.Transaction;
 import ru.alexeystarchikov.moneywallet.Models.TransactionLocation;
 import ru.alexeystarchikov.moneywallet.helpers.LocationObserver;
@@ -108,9 +115,21 @@ public class TransactionFragment extends Fragment {
         }
     };
 
+    private static final int CONTACTS_PERMISSION_REQUEST = 1;
+
     @Override
     public void onCreate(Bundle savedInstanceState) {
         super.onCreate(savedInstanceState);
+
+        if (ContextCompat.checkSelfPermission(getContext(),
+                Manifest.permission.READ_CONTACTS)
+                != PackageManager.PERMISSION_GRANTED) {
+            ActivityCompat.requestPermissions(getActivity(),
+                    new String[] { Manifest.permission.READ_CONTACTS },
+                    CONTACTS_PERMISSION_REQUEST);
+        } else {
+            createContactsAdapter();
+        }
 
         if (getArguments() != null) {
             mTransactionId = getArguments().getInt(ARG_TRANSACTION_ID, 0);
@@ -168,6 +187,31 @@ public class TransactionFragment extends Fragment {
             if (savedInstanceState.containsKey(FIELD_CONFIRMATION)) {
                 mTransaction.setConfirmed(savedInstanceState.getBoolean(FIELD_CONFIRMATION));
             }
+        }
+    }
+
+    @Override
+    public void onRequestPermissionsResult(int requestCode, @NonNull String[] permissions, @NonNull int[] grantResults) {
+        switch (requestCode) {
+            case CONTACTS_PERMISSION_REQUEST:
+                if (grantResults.length > 0 && grantResults[0] == PackageManager.PERMISSION_GRANTED){
+                    createContactsAdapter();
+                }
+                break;
+            default:
+                super.onRequestPermissionsResult(requestCode, permissions, grantResults);
+                break;
+        }
+    }
+
+    private void createContactsAdapter() {
+        mContactAdapter = new ArrayAdapter<String>(
+                getContext(),
+                android.R.layout.simple_dropdown_item_1line,
+                getContactList()
+        );
+        if (mContactTextView != null) {
+            mContactTextView.setAdapter(mContactAdapter);
         }
     }
 
@@ -242,7 +286,8 @@ public class TransactionFragment extends Fragment {
     private TextInputEditText mMemoEditText;
     private Button mProjectButton;
     private TextInputEditText mNumberEditText;
-    private TextInputEditText mContactEditText;
+    private AppCompatAutoCompleteTextView mContactTextView;
+    private ArrayAdapter<String> mContactAdapter;
 
     @Override
     public View onCreateView(LayoutInflater inflater, ViewGroup container,
@@ -482,9 +527,9 @@ public class TransactionFragment extends Fragment {
             }
         });
 
-        mContactEditText = view.findViewById(R.id.transaction_edit_contact);
-        mContactEditText.setText(mTransaction.getContact());
-        mContactEditText.addTextChangedListener(new TextWatcher() {
+        mContactTextView = view.findViewById(R.id.transaction_edit_contact);
+        mContactTextView.setText(mTransaction.getContact());
+        mContactTextView.addTextChangedListener(new TextWatcher() {
             @Override
             public void beforeTextChanged(CharSequence charSequence, int i, int i1, int i2) {
 
@@ -492,7 +537,7 @@ public class TransactionFragment extends Fragment {
 
             @Override
             public void onTextChanged(CharSequence charSequence, int i, int i1, int i2) {
-                mTransaction.setContact(mContactEditText.getText().toString());
+                mTransaction.setContact(mContactTextView.getText().toString());
             }
 
             @Override
@@ -500,8 +545,49 @@ public class TransactionFragment extends Fragment {
 
             }
         });
+        if (mContactAdapter != null) {
+            mContactTextView.setAdapter(mContactAdapter);
+        }
 
         return view;
+    }
+
+    private List<String> getContactList() {
+        List<String> contacts = new ArrayList<>();
+        ContentResolver cr = getActivity().getContentResolver();
+        Cursor cur = cr.query(ContactsContract.Contacts.CONTENT_URI,
+                null, null, null, null);
+
+        if ((cur != null ? cur.getCount() : 0) > 0) {
+            while (cur != null && cur.moveToNext()) {
+                String id = cur.getString(
+                        cur.getColumnIndex(ContactsContract.Contacts._ID));
+                String name = cur.getString(cur.getColumnIndex(
+                        ContactsContract.Contacts.DISPLAY_NAME));
+
+                contacts.add(name);
+
+//                if (cur.getInt(cur.getColumnIndex(
+//                        ContactsContract.Contacts.HAS_PHONE_NUMBER)) > 0) {
+//                    Cursor pCur = cr.query(
+//                            ContactsContract.CommonDataKinds.Phone.CONTENT_URI,
+//                            null,
+//                            ContactsContract.CommonDataKinds.Phone.CONTACT_ID + " = ?",
+//                            new String[]{id}, null);
+//                    while (pCur.moveToNext()) {
+//                        String phoneNo = pCur.getString(pCur.getColumnIndex(
+//                                ContactsContract.CommonDataKinds.Phone.NUMBER));
+//                        Log.i(TAG, "Name: " + name);
+//                        Log.i(TAG, "Phone Number: " + phoneNo);
+//                    }
+//                    pCur.close();
+//                }
+            }
+        }
+        if(cur != null){
+            cur.close();
+        }
+        return contacts;
     }
 
     private void updateCurrency() {
@@ -515,81 +601,6 @@ public class TransactionFragment extends Fragment {
         if (mAmountButton != null) {
             mAmountButton.setText(mCurrency.amountToText(mTransaction.getAmount()));
         }
-    }
-
-    private class ReceiverAdapter extends BaseAdapter {
-
-        private List<Receiver> mReceivers;
-
-        public ReceiverAdapter(Context context) {
-            mReceivers = MoneyWalletDatabase.getInstance(context)
-                    .getReceiverDao()
-                    .all();
-        }
-
-        @Override
-        public int getCount() {
-            return mReceivers.size() + 1;
-        }
-
-        @Override
-        public Object getItem(int i) {
-            if (i == 0)
-                return null;
-            return mReceivers.get(i - 1);
-        }
-
-        @Override
-        public long getItemId(int i) {
-            if (i == 0)
-                return 0;
-            return mReceivers.get(i - 1).getId();
-        }
-
-        @Override
-        public View getView(int position, View view, ViewGroup viewGroup) {
-            if (position == 0) {
-                return getEmptyView(false);
-            }
-            Receiver receiver = mReceivers.get(position - 1);
-            TextView textView = new TextView(getActivity());
-            textView.setText(receiver.getName());
-            return textView;
-        }
-
-        @Override
-        public View getDropDownView(int position, View convertView, ViewGroup parent) {
-            if (position == 0) {
-                return getEmptyView(true);
-            }
-            Receiver receiver = mReceivers.get(position - 1);
-            TextView textView = new TextView(getActivity());
-            final float scale = getContext().getResources().getDisplayMetrics().density;
-            int pixels = (int) (16 * scale + 0.5f);
-            textView.setPadding(pixels, pixels, pixels, pixels);
-            textView.setText(receiver.getName());
-            return textView;
-        }
-
-        public View getEmptyView(boolean dropdown) {
-            TextView textView = new TextView(getActivity());
-            textView.setText(R.string.EmptyText);
-            if (dropdown) {
-                textView.setHeight(0);
-            }
-            return textView;
-        }
-
-        public int getItemPos(int id) {
-            if (id == 0)
-                return 0;
-            for (int i = 0; i < mReceivers.size(); ++i) {
-                if (mReceivers.get(i).getId() == id)
-                    return i + 1;
-            }
-            return 0;
-        }
-
     }
 
 }
