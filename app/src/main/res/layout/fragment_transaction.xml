@@ -235,6 +235,7 @@
                     android:id="@+id/transaction_edit_contact"
                     android:layout_width="match_parent"
                     android:layout_height="wrap_content"
+                    android:layout_marginBottom="80dp"
                     android:hint="@string/ContactText"
                     android:text="Jack Black"
                     android:completionThreshold="1"/>
