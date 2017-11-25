@@ -8,23 +8,16 @@ import android.os.Bundle;
 import android.support.annotation.NonNull;
 import android.support.annotation.Nullable;
 import android.support.v4.app.DialogFragment;
-import android.support.v4.app.FragmentManager;
-import android.util.Log;
 import android.view.LayoutInflater;
 import android.view.View;
 
 import com.google.android.gms.maps.CameraUpdateFactory;
 import com.google.android.gms.maps.GoogleMap;
 import com.google.android.gms.maps.MapView;
-import com.google.android.gms.maps.OnMapReadyCallback;
-import com.google.android.gms.maps.SupportMapFragment;
 import com.google.android.gms.maps.model.LatLng;
 import com.google.android.gms.maps.model.Marker;
 import com.google.android.gms.maps.model.MarkerOptions;
 
-import java.math.BigDecimal;
-
-import ru.alexeystarchikov.moneywallet.Models.Category;
 import ru.alexeystarchikov.moneywallet.helpers.LocationObserver;
 
 /**
@@ -103,10 +96,13 @@ public class LocationSelectionDialogFragment extends DialogFragment {
             mMap = googleMap;
             mMap.setMapType(GoogleMap.MAP_TYPE_NORMAL);
             mMap.setOnMapClickListener(latLng -> {
-                if (mMarker == null) {
+                mLatitude = latLng.latitude;
+                mLongitude = latLng.longitude;
+                if (mLocationObserver != null) {
                     mLocationObserver.removeObserver(mLocationObserverOwner);
                     mLocationObserver = null;
-
+                }
+                if (mMarker == null) {
                     mMarker = mMap.addMarker(new MarkerOptions().position(latLng));
                 } else {
                     mMarker.setPosition(latLng);
@@ -115,7 +111,7 @@ public class LocationSelectionDialogFragment extends DialogFragment {
             // Add a marker and move the camera
             if (mLatitude != null && mLongitude != null) {
                 mMarker = mMap.addMarker(new MarkerOptions().position(new LatLng(mLatitude, mLongitude)));
-                moveCamera(mLatitude, mLongitude);
+                mMap.moveCamera(CameraUpdateFactory.newLatLngZoom(new LatLng(mLatitude, mLongitude), ZOOM_LEVEL));
             } else {
                 mLocationObserver = new LocationObserver(getContext(), null);
                 mLocationObserver.observe(this, mLocationObserverOwner);
@@ -131,19 +127,15 @@ public class LocationSelectionDialogFragment extends DialogFragment {
             mLocationObserver.removeObserver(this);
             mLocationObserver = null;
             if (mMarker == null) {
-                mMarker = mMap.addMarker(new MarkerOptions().position(new LatLng(mLatitude, mLongitude)));
-                if (location.getExtras() != null && location.getExtras().getByte("isTemp", (byte)0) == 0) {
-                    mLatitude = location.getLatitude();
-                    mLongitude = location.getLongitude();
-                }
-                moveCamera(location.getLatitude(), location.getLongitude());
+                mMap.animateCamera(
+                        CameraUpdateFactory.newLatLngZoom(
+                                new LatLng(location.getLatitude(), location.getLongitude()),
+                                ZOOM_LEVEL
+                        )
+                );
             }
         }
     };
-
-    private void moveCamera(double latitude, double longutude) {
-        mMap.animateCamera(CameraUpdateFactory.newLatLngZoom(new LatLng(latitude, longutude), ZOOM_LEVEL));
-    }
 
     @Override
     public void onSaveInstanceState(Bundle outState) {
