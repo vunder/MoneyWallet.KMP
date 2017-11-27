@@ -96,8 +96,6 @@ public class LocationSelectionDialogFragment extends DialogFragment {
             mMap = googleMap;
             mMap.setMapType(GoogleMap.MAP_TYPE_NORMAL);
             mMap.setOnMapClickListener(latLng -> {
-                mLatitude = latLng.latitude;
-                mLongitude = latLng.longitude;
                 if (mLocationObserver != null) {
                     mLocationObserver.removeObserver(mLocationObserverOwner);
                     mLocationObserver = null;

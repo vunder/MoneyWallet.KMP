@@ -360,7 +360,7 @@ public class TransactionFragment extends Fragment {
                             .getTransactionDao()
                             .update(mTransactionLocation);
                 } else {
-                    mTransactionLocation.setTransactionId(mTransaction.getId());
+                    mTransactionLocation.setTransactionId(mTransactionId);
                     MoneyWalletDatabase.getInstance(getContext().getApplicationContext())
                             .getTransactionDao()
                             .add(mTransactionLocation);
