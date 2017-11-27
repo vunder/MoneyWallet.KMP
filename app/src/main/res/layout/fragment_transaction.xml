@@ -74,15 +74,15 @@
                 app:layout_constraintStart_toStartOf="parent"
                 app:layout_constraintTop_toBottomOf="@+id/transaction_edit_category_header"/>
 
-            <Button
+            <ImageButton
                 android:id="@+id/transaction_edit_category_clear"
                 android:layout_width="wrap_content"
-                android:layout_height="wrap_content"
-                android:text="x"
-                android:minWidth="50dp"
-                app:layout_constraintStart_toEndOf="@id/transaction_edit_category"
+                android:layout_height="0dp"
                 app:layout_constraintEnd_toEndOf="parent"
-                app:layout_constraintTop_toBottomOf="@+id/transaction_edit_category_header"/>
+                app:layout_constraintStart_toEndOf="@id/transaction_edit_category"
+                app:layout_constraintTop_toBottomOf="@+id/transaction_edit_category_header"
+                app:layout_constraintBottom_toBottomOf="@id/transaction_edit_category"
+                app:srcCompat="@drawable/ic_clear_black_24dp"/>
 
             <TextView
                 android:id="@+id/transaction_edit_receiver_header"
@@ -104,15 +104,15 @@
                 app:layout_constraintStart_toStartOf="parent"
                 app:layout_constraintTop_toBottomOf="@+id/transaction_edit_receiver_header"/>
 
-            <Button
+            <ImageButton
                 android:id="@+id/transaction_edit_receiver_clear"
                 android:layout_width="wrap_content"
-                android:layout_height="wrap_content"
-                android:text="x"
-                android:minWidth="50dp"
-                app:layout_constraintStart_toEndOf="@id/transaction_edit_receiver"
+                android:layout_height="0dp"
                 app:layout_constraintEnd_toEndOf="parent"
-                app:layout_constraintTop_toBottomOf="@+id/transaction_edit_receiver_header"/>
+                app:layout_constraintStart_toEndOf="@id/transaction_edit_receiver"
+                app:layout_constraintTop_toBottomOf="@+id/transaction_edit_receiver_header"
+                app:layout_constraintBottom_toBottomOf="@id/transaction_edit_receiver"
+                app:srcCompat="@drawable/ic_clear_black_24dp"/>
 
             <TextView
                 android:id="@+id/transaction_edit_account_header"
@@ -193,15 +193,15 @@
                 app:layout_constraintStart_toStartOf="parent"
                 app:layout_constraintTop_toBottomOf="@+id/transaction_edit_project_header"/>
 
-            <Button
+            <ImageButton
                 android:id="@+id/transaction_edit_project_clear"
                 android:layout_width="wrap_content"
-                android:layout_height="wrap_content"
-                android:text="x"
-                android:minWidth="50dp"
+                android:layout_height="0dp"
                 app:layout_constraintStart_toEndOf="@id/transaction_edit_project"
                 app:layout_constraintEnd_toEndOf="parent"
-                app:layout_constraintTop_toBottomOf="@+id/transaction_edit_project_header"/>
+                app:layout_constraintTop_toBottomOf="@+id/transaction_edit_project_header"
+                app:layout_constraintBottom_toBottomOf="@id/transaction_edit_project"
+                app:srcCompat="@drawable/ic_clear_black_24dp"/>
 
             <android.support.design.widget.TextInputLayout
                 android:id="@+id/transaction_edit_layout_number"
@@ -235,6 +235,7 @@
                     android:id="@+id/transaction_edit_contact"
                     android:layout_width="match_parent"
                     android:layout_height="wrap_content"
+                    android:layout_marginBottom="80dp"
                     android:hint="@string/ContactText"
                     android:text="Jack Black"
                     android:completionThreshold="1"/>
