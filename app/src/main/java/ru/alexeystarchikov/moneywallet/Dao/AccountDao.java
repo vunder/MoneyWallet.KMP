@@ -19,7 +19,7 @@ import ru.alexeystarchikov.moneywallet.Models.Account;
 public interface AccountDao {
 
     @Insert
-    void add(Account account);
+    long add(Account account);
 
     @Update
     void update(Account account);

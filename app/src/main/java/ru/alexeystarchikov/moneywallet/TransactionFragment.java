@@ -9,6 +9,8 @@ import android.content.ContentResolver;
 import android.content.pm.PackageManager;
 import android.database.Cursor;
 import android.location.Location;
+import android.location.LocationManager;
+import android.os.Build;
 import android.os.Bundle;
 import android.provider.ContactsContract;
 import android.support.annotation.NonNull;
@@ -20,7 +22,6 @@ import android.support.v4.content.ContextCompat;
 import android.support.v7.widget.AppCompatAutoCompleteTextView;
 import android.text.Editable;
 import android.text.TextWatcher;
-import android.util.Log;
 import android.view.LayoutInflater;
 import android.view.Menu;
 import android.view.MenuInflater;
@@ -45,6 +46,7 @@ import java.util.List;
 import ru.alexeystarchikov.moneywallet.Dao.MoneyWalletDatabase;
 import ru.alexeystarchikov.moneywallet.Models.Account;
 import ru.alexeystarchikov.moneywallet.Models.Currency;
+import ru.alexeystarchikov.moneywallet.Models.LocationSourceEnum;
 import ru.alexeystarchikov.moneywallet.Models.Transaction;
 import ru.alexeystarchikov.moneywallet.Models.TransactionLocation;
 import ru.alexeystarchikov.moneywallet.helpers.LocationObserver;
@@ -70,12 +72,14 @@ public class TransactionFragment extends Fragment {
     private static final String FIELD_MEMO = "MEMO";
     private static final String FIELD_CONFIRMATION = "CONFIRMATION";
     private static final String FIELD_USE_LOCATION = "USE_LOCATION";
-    private static final String FIELD_LOCATION = "LOCATION";
+    private static final String FIELD_POSITION = "POSITION";
     private static final String TAG = TransactionFragment.class.getSimpleName();
 
     private int mTransactionId;
     private Transaction mTransaction;
     private Integer mOtherAccountId;
+    private TransactionLocation mTransactionLocation;
+    private Location mPosition;
     private LocationObserver mLocationObserver;
 
     public TransactionFragment() {
@@ -111,7 +115,7 @@ public class TransactionFragment extends Fragment {
     private Observer<Location> mLocationObserverOwner = new Observer<Location>() {
         @Override
         public void onChanged(@Nullable Location location) {
-            Log.d(TAG, "NEW LOCATION lat=" + location.getLatitude() + " lon=" + location.getLongitude());
+            mPosition = location;
         }
     };
 
@@ -138,6 +142,9 @@ public class TransactionFragment extends Fragment {
             mTransaction = MoneyWalletDatabase.getInstance(getContext().getApplicationContext())
                     .getTransactionDao()
                     .get(mTransactionId);
+            mTransactionLocation = MoneyWalletDatabase.getInstance(getContext().getApplicationContext())
+                    .getTransactionDao()
+                    .getLocation(mTransactionId);
         } else {
             mTransaction = new Transaction();
             mTransaction.setAccountId(
@@ -186,6 +193,9 @@ public class TransactionFragment extends Fragment {
             }
             if (savedInstanceState.containsKey(FIELD_CONFIRMATION)) {
                 mTransaction.setConfirmed(savedInstanceState.getBoolean(FIELD_CONFIRMATION));
+            }
+            if (savedInstanceState.containsKey(FIELD_POSITION)) {
+                mPosition = savedInstanceState.getParcelable(FIELD_POSITION);
             }
         }
     }
@@ -245,6 +255,9 @@ public class TransactionFragment extends Fragment {
             outState.putString(FIELD_MEMO, mTransaction.getMemo().trim());
         }
         outState.putBoolean(FIELD_CONFIRMATION, mTransaction.isConfirmed());
+        if (mPosition != null) {
+            outState.putParcelable(FIELD_POSITION, mPosition);
+        }
     }
 
     @Override
@@ -257,16 +270,20 @@ public class TransactionFragment extends Fragment {
         switch (item.getItemId()) {
             case R.id.menu_transaction_location:
                 LocationSelectionDialogFragment dialog;
-                TransactionLocation location = MoneyWalletDatabase.getInstance(getContext().getApplicationContext())
-                        .getTransactionDao()
-                        .getLocation(mTransactionId);
-                if (location != null) {
-                    dialog = LocationSelectionDialogFragment.newInstance(location.getLatitude(), location.getLongitude());
+                if (mTransactionLocation != null) {
+                    dialog = LocationSelectionDialogFragment.newInstance(mTransactionLocation.getLatitude(), mTransactionLocation.getLongitude());
+                } else if (mPosition != null) {
+                    dialog = LocationSelectionDialogFragment.newInstance(mPosition.getLatitude(), mPosition.getLongitude());
                 } else {
                     dialog = LocationSelectionDialogFragment.newInstance();
                 }
                 dialog.setOnLocationSelectionDialogListener((lat, lon) -> {
-                    //
+                    if (mTransactionLocation == null) {
+                        mTransactionLocation = new TransactionLocation();
+                    }
+                    mTransactionLocation.setLatitude(lat);
+                    mTransactionLocation.setLongitude(lon);
+                    mTransactionLocation.setLocationSource(LocationSourceEnum.Manual);
                 });
                 dialog.show(getActivity().getSupportFragmentManager(), "LocationSelectionDialog");
                 break;
@@ -300,29 +317,76 @@ public class TransactionFragment extends Fragment {
                 mTransaction.getAmount().compareTo(BigDecimal.ZERO) != 0
         );
         view.findViewById(R.id.transaction_edit_save).setOnClickListener(v -> {
+            //updating balance
+            Account account = MoneyWalletDatabase.getInstance(getContext().getApplicationContext())
+                    .getAccountDao()
+                    .get(mTransaction.getAccountId());
+            if (account.getBalance() == null) {
+                account.setBalance(BigDecimal.valueOf(
+                        MoneyWalletDatabase.getInstance(getContext().getApplicationContext())
+                                .getAccountDao()
+                                .getBalance(account.getId())
+                        )
+                );
+                MoneyWalletDatabase.getInstance(getContext().getApplicationContext())
+                        .getAccountDao()
+                        .update(account);
+            }
+            if (mTransaction.getId() > 0) {
+                account.setBalance(account.getBalance().add(mTransaction.getAmount()));
+            } else {
+                Transaction oldTransaction = MoneyWalletDatabase.getInstance(getContext().getApplicationContext())
+                        .getTransactionDao()
+                        .get(mTransactionId);
+                account.setBalance(account.getBalance().subtract(oldTransaction.getAmount()).add(mTransaction.getAmount()));
+            }
+            MoneyWalletDatabase.getInstance(getContext().getApplicationContext())
+                    .getAccountDao()
+                    .update(account);
+
             if (mTransaction.getId() > 0) {
                 MoneyWalletDatabase.getInstance(getContext().getApplicationContext())
                         .getTransactionDao()
                         .update(mTransaction);
             } else {
-                MoneyWalletDatabase.getInstance(getContext().getApplicationContext())
+                mTransactionId = (int)MoneyWalletDatabase.getInstance(getContext().getApplicationContext())
                         .getTransactionDao()
                         .add(mTransaction);
-                Account account = MoneyWalletDatabase.getInstance(getContext().getApplicationContext())
-                        .getAccountDao()
-                        .get(mTransaction.getAccountId());
-                if (account.getBalance() == null) {
-                    account.setBalance(BigDecimal.valueOf(
-                            MoneyWalletDatabase.getInstance(getContext().getApplicationContext())
-                                    .getAccountDao()
-                                    .getBalance(account.getId())
-                            )
-                    );
+            }
+            //updating location
+            if (mTransactionLocation != null) {
+                if (mTransactionLocation.getId() > 0) {
+                    MoneyWalletDatabase.getInstance(getContext().getApplicationContext())
+                            .getTransactionDao()
+                            .update(mTransactionLocation);
+                } else {
+                    mTransactionLocation.setTransactionId(mTransaction.getId());
+                    MoneyWalletDatabase.getInstance(getContext().getApplicationContext())
+                            .getTransactionDao()
+                            .add(mTransactionLocation);
                 }
-                account.setBalance(account.getBalance().add(mTransaction.getAmount()));
+            } else if (mPosition != null) {
+                mTransactionLocation = new TransactionLocation();
+                mTransactionLocation.setTransactionId(mTransactionId);
+                mTransactionLocation.setLatitude(mPosition.getLatitude());
+                mTransactionLocation.setLongitude(mPosition.getLongitude());
+                mTransactionLocation.setAccuracy(mPosition.getAccuracy());
+                if (mPosition.hasAltitude()) {
+                    mTransactionLocation.setAltitude(mPosition.getAltitude());
+                    if (Build.VERSION.SDK_INT >= Build.VERSION_CODES.O) {
+                        if (mPosition.hasVerticalAccuracy()) {
+                            mTransactionLocation.setAltitudeAccuracy((double) mPosition.getVerticalAccuracyMeters());
+                        }
+                    }
+                    if (mPosition.getProvider().equals(LocationManager.GPS_PROVIDER)) {
+                        mTransactionLocation.setLocationSource(LocationSourceEnum.Satellite);
+                    } else if (mPosition.getProvider().equals(LocationManager.NETWORK_PROVIDER)) {
+                        mTransactionLocation.setLocationSource(LocationSourceEnum.Cellular);
+                    }
+                }
                 MoneyWalletDatabase.getInstance(getContext().getApplicationContext())
-                        .getAccountDao()
-                        .update(account);
+                        .getTransactionDao()
+                        .add(mTransactionLocation);
             }
             getActivity().onBackPressed();
         });

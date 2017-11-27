@@ -111,6 +111,8 @@ public class LocationSelectionDialogFragment extends DialogFragment {
                 } else {
                     mMarker.setPosition(latLng);
                 }
+                mLatitude = latLng.latitude;
+                mLongitude = latLng.longitude;
             });
             // Add a marker and move the camera
             if (mLatitude != null && mLongitude != null) {

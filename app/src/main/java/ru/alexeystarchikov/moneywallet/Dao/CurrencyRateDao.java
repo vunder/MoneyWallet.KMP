@@ -19,10 +19,10 @@ import ru.alexeystarchikov.moneywallet.Models.CurrencyRate;
 public interface CurrencyRateDao {
 
     @Insert
-    void addRange(List<CurrencyRate> rateList);
+    long[] addRange(List<CurrencyRate> rateList);
 
     @Insert
-    void add(CurrencyRate rate);
+    long add(CurrencyRate rate);
 
     @Delete
     void remove(CurrencyRate rate);

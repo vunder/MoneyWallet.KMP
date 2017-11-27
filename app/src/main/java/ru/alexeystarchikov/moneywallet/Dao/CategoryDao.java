@@ -18,10 +18,10 @@ import ru.alexeystarchikov.moneywallet.Models.Category;
 public interface CategoryDao {
 
     @Insert
-    void add(Category category);
+    long add(Category category);
 
     @Insert
-    void add(List<Category> categories);
+    long[] add(List<Category> categories);
 
     @Update
     void update(Category category);

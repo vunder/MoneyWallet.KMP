@@ -16,10 +16,10 @@ import ru.alexeystarchikov.moneywallet.Models.Currency;
 public interface CurrencyDao {
 
     @Insert
-    void add(Currency currency);
+    long add(Currency currency);
 
     @Insert
-    void add(List<Currency> currencies);
+    long[] add(List<Currency> currencies);
 
     @Query("SELECT * FROM Currency")
     List<Currency> getAll();

@@ -51,6 +51,9 @@ public final class Currency {
     }
 
     public String amountToText(BigDecimal amount, boolean addSuffix) {
+        if (amount == null) {
+            amount = BigDecimal.ZERO;
+        }
         StringBuilder stringAmount = new StringBuilder(
                 NumberFormat.getInstance().format(
                         amount.setScale(getDigits(),

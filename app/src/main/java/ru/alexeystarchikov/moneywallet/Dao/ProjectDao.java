@@ -17,7 +17,7 @@ import ru.alexeystarchikov.moneywallet.Models.Project;
 public interface ProjectDao {
 
     @Insert
-    void add(Project project);
+    long add(Project project);
 
     @Query("SELECT * FROM Project WHERE ProjectID=:id")
     Project get(int id);

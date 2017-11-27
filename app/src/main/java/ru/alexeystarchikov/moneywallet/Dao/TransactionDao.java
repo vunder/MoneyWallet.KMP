@@ -17,10 +17,16 @@ import ru.alexeystarchikov.moneywallet.Models.TransactionLocation;
 public interface TransactionDao {
 
     @Insert
-    void add(Transaction transaction);
+    long add(Transaction transaction);
+
+    @Insert
+    long add(TransactionLocation transactionLocation);
 
     @Update
     void update(Transaction transaction);
+
+    @Update
+    void update(TransactionLocation transactionLocation);
 
     @Query("SELECT * FROM \"Transaction\" WHERE AccountAccountID=:accountId ORDER BY Date DESC")
     LivePagedListProvider<Integer, Transaction> getForAccount(int accountId);
@@ -34,7 +40,7 @@ public interface TransactionDao {
     @Query("SELECT Account.Type FROM \"Transaction\" INNER JOIN Account ON Account.AccountID = \"Transaction\".AccountAccountID  WHERE TransactionID=:transactionId LIMIT 1")
     int getTransactionAccountType(int transactionId);
 
-    @Query("SELECT * FROM TransactionLocation WHERE ParentTransactionTransactionID=:id")
-    TransactionLocation getLocation(int id);
+    @Query("SELECT * FROM TransactionLocation WHERE ParentTransactionTransactionID=:transactionId")
+    TransactionLocation getLocation(int transactionId);
 
 }
