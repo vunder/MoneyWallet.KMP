@@ -333,12 +333,12 @@ public class TransactionFragment extends Fragment {
                         .update(account);
             }
             if (mTransaction.getId() > 0) {
-                account.setBalance(account.getBalance().add(mTransaction.getAmount()));
-            } else {
                 Transaction oldTransaction = MoneyWalletDatabase.getInstance(getContext().getApplicationContext())
                         .getTransactionDao()
                         .get(mTransactionId);
                 account.setBalance(account.getBalance().subtract(oldTransaction.getAmount()).add(mTransaction.getAmount()));
+            } else {
+                account.setBalance(account.getBalance().add(mTransaction.getAmount()));
             }
             MoneyWalletDatabase.getInstance(getContext().getApplicationContext())
                     .getAccountDao()
