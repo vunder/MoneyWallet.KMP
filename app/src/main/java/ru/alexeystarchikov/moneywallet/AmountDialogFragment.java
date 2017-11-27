@@ -114,8 +114,8 @@ public class AmountDialogFragment extends DialogFragment {
                     if (amountText.indexOf(getDecimalSeparator()) >= 0) {
                         amountText = amountText.substring(0, amountText.length() - 1);
                     }
-                    setCurrentNumber(amountText);
                 }
+                setCurrentNumber(amountText);
                 mText = mCurrentNumber.replace(String.valueOf(DecimalFormatSymbols.getInstance().getGroupingSeparator()), "");
             } else {
                 setCurrentNumber("0");
@@ -210,11 +210,15 @@ public class AmountDialogFragment extends DialogFragment {
 
     private void setCurrentNumber(String value) {
         mCurrentNumber = value;
-        mAmountTextView.setText(/*getCurrentNumber()*/mCurrentNumber);
+        mAmountTextView.setText(getCurrentNumber());
     }
 
     private String getCurrentNumber() {
-        return "";
+        double number = Math.abs(Double.parseDouble(mCurrentNumber));
+        if (mCurrentIsNegative)
+            number = -number;
+        mCurrentNumber = Double.toString(number);
+        return mCurrentNumber;
     }
 
     private void setHistoryText() {
