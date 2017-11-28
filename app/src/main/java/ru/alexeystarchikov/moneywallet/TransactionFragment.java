@@ -22,6 +22,8 @@ import android.support.v4.content.ContextCompat;
 import android.support.v7.widget.AppCompatAutoCompleteTextView;
 import android.text.Editable;
 import android.text.TextWatcher;
+import android.util.DisplayMetrics;
+import android.util.TypedValue;
 import android.view.LayoutInflater;
 import android.view.Menu;
 import android.view.MenuInflater;
@@ -32,6 +34,8 @@ import android.widget.ArrayAdapter;
 import android.widget.Button;
 import android.widget.CheckBox;
 import android.widget.DatePicker;
+import android.widget.LinearLayout;
+import android.widget.ScrollView;
 import android.widget.Switch;
 import android.widget.TextView;
 import android.widget.TimePicker;
@@ -312,6 +316,16 @@ public class TransactionFragment extends Fragment {
         setHasOptionsMenu(true);
         // Inflate the layout for this fragment
         View view = inflater.inflate(R.layout.fragment_transaction, container, false);
+
+        ((LinearLayout)view.findViewById(R.id.transaction_edit_scrollViewLayout)).addView(inflater.inflate(R.layout.fragment_transaction_transaction, container, false));
+        LinearLayout linearLayout = new LinearLayout(getContext());
+        linearLayout.setOrientation(LinearLayout.VERTICAL);
+        LinearLayout.LayoutParams lp = new LinearLayout.LayoutParams(LinearLayout.LayoutParams.WRAP_CONTENT, LinearLayout.LayoutParams.WRAP_CONTENT);
+        DisplayMetrics metrics = getContext().getResources().getDisplayMetrics();
+        lp.setMargins(0, 0, 0,
+                (int)TypedValue.applyDimension(TypedValue.COMPLEX_UNIT_DIP, 80, getResources().getDisplayMetrics()));
+        linearLayout.setLayoutParams(lp);
+        ((LinearLayout)view.findViewById(R.id.transaction_edit_scrollViewLayout)).addView(linearLayout);
 
         view.findViewById(R.id.transaction_edit_save).setEnabled(
                 mTransaction.getAmount().compareTo(BigDecimal.ZERO) != 0

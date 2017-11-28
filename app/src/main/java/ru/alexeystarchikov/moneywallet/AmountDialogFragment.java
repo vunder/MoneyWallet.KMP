@@ -99,7 +99,7 @@ public class AmountDialogFragment extends DialogFragment {
         mHistoryTextView = dialogView.findViewById(R.id.dialog_calculator_history);
         BigDecimal amount = (BigDecimal) bundle.getSerializable(ARG_AMOUNT);
         mCalculatorString = "";
-        mCurrentIsNegative = (amount.compareTo(BigDecimal.ZERO) < 0);
+        mCurrentIsNegative = (amount.compareTo(BigDecimal.ZERO) <= 0);
         mPrevNumber = null;
         if (amount.equals(BigDecimal.ZERO)) {
             setCurrentNumber("0");
