@@ -172,19 +172,19 @@ public class TransactionSplitsFragment extends TransactionFragmentBase {
                          Dictionary<Integer, String> categories,
                          Dictionary<Integer, String> projects) {
             mSplit = split;
-            if (split.getCategoryId() != null) {
-                mCategoryView.setText(categories.get(split.getCategoryId()));
+            if (mSplit.getCategoryId() != null) {
+                mCategoryView.setText(categories.get(mSplit.getCategoryId()));
             } else {
                 mCategoryView.setText(getString(R.string.EmptyText));
             }
-            if (split.getProjectId() != null) {
-                mProjectView.setText(projects.get(split.getProjectId()));
+            if (mSplit.getProjectId() != null) {
+                mProjectView.setText(projects.get(mSplit.getProjectId()));
             } else {
                 mProjectView.setText(getString(R.string.EmptyText));
             }
-            mAmountView.setText(currency.amountToText(split.getAmount()));
-            if (split.getMemo() != null && split.getMemo().trim().length() > 0) {
-                mMemoView.setText(split.getMemo().trim());
+            mAmountView.setText(currency.amountToText(mSplit.getAmount()));
+            if (mSplit.getMemo() != null && mSplit.getMemo().trim().length() > 0) {
+                mMemoView.setText(mSplit.getMemo().trim());
                 mMemoView.setVisibility(View.VISIBLE);
             } else {
                 mMemoView.setVisibility(View.GONE);
