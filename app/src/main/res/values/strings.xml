@@ -83,6 +83,9 @@
     <string name="template_date">DATE</string>
     <string name="template_time">TIME</string>
 
+    <string name="transaction_text">transaction</string>
+    <string name="splits_text">splits</string>
+    <string name="has_splits_text">&lt;Split&gt;</string>
     <string name="EmptyText">&lt;Empty&gt;</string>
     <string name="SplitText">&lt;Split&gt;</string>
     <string name="DateText">Date</string>

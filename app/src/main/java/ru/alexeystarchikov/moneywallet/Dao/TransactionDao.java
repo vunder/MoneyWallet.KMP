@@ -43,4 +43,7 @@ public interface TransactionDao {
     @Query("SELECT * FROM TransactionLocation WHERE ParentTransactionTransactionID=:transactionId")
     TransactionLocation getLocation(int transactionId);
 
+    @Query("SELECT count() > 0 FROM Split WHERE ParentTransactionTransactionID=:transactionId")
+    boolean hasSplits(int transactionId);
+
 }

@@ -82,6 +82,9 @@
 	<string name="template_date">ДАТА</string>
 	<string name="template_time">ВРЕМЯ</string>
 
+	<string name="transaction_text">платеж</string>
+	<string name="splits_text">сплиты</string>
+	<string name="has_splits_text">&lt;Разделенный&gt;</string>
 	<string name="EmptyText">&lt;Пусто&gt;</string>
 	<string name="SplitText">&lt;Разделенный&gt;</string>
 	<string name="DateText">Дата</string>

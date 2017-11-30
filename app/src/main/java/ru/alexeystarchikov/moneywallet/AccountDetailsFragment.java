@@ -319,7 +319,8 @@ public class AccountDetailsFragment extends Fragment {
                          Dictionary<Integer, String> accounts,
                          Dictionary<Integer, String> receivers,
                          Dictionary<Integer, String> categories,
-                         Dictionary<Integer, String> projects) {
+                         Dictionary<Integer, String> projects,
+                         boolean hasSplits) {
             mTransaction = transaction;
 
             int year = DateTimeHelper.getYear(mTransaction.getDate());
@@ -354,13 +355,23 @@ public class AccountDetailsFragment extends Fragment {
                 mCategoryTextView.setText(categories.get(mTransaction.getCategoryId()));
                 mCategoryTextView.setVisibility(View.VISIBLE);
             } else {
-                mCategoryTextView.setVisibility(View.GONE);
+                if (hasSplits) {
+                    mCategoryTextView.setText(getString(R.string.has_splits_text));
+                    mCategoryTextView.setVisibility(View.VISIBLE);
+                } else {
+                    mCategoryTextView.setVisibility(View.GONE);
+                }
             }
             if (mTransaction.getProjectId() != null) {
                 mProjectTextView.setText(projects.get(mTransaction.getProjectId()));
                 mProjectTextView.setVisibility(View.VISIBLE);
             } else {
-                mProjectTextView.setVisibility(View.GONE);
+                if (hasSplits) {
+                    mProjectTextView.setText(getString(R.string.has_splits_text));
+                    mProjectTextView.setVisibility(View.VISIBLE);
+                } else {
+                    mProjectTextView.setVisibility(View.GONE);
+                }
             }
             String memo = mTransaction.getMemo() != null ? mTransaction.getMemo().trim() : "";
             if (memo.length() > 0) {
@@ -637,6 +648,7 @@ public class AccountDetailsFragment extends Fragment {
         public void onBindViewHolder(RecyclerView.ViewHolder holder, final int position) {
             Transaction transaction = getItem(position);
             Transaction otherTransaction = null;
+            boolean hasSplits = false;
             processCurrencyForAccount(transaction.getAccountId());
             processAccount(transaction.getAccountId());
             if (transaction.getOtherTransactionId() != null) {
@@ -652,6 +664,8 @@ public class AccountDetailsFragment extends Fragment {
                 }
                 if (transaction.getCategoryId() != null) {
                     processCategory(transaction.getCategoryId());
+                } else {
+                    hasSplits = mTransactionsDao.hasSplits(transaction.getId());
                 }
             }
             if (transaction.getProjectId() != null) {
@@ -659,7 +673,7 @@ public class AccountDetailsFragment extends Fragment {
             }
             if (otherTransaction == null) {
                 ((TransactionHolder) holder).bind(transaction,
-                        mCurrencies, mAccounts, mReceivers, mCategories, mProjects);
+                        mCurrencies, mAccounts, mReceivers, mCategories, mProjects, hasSplits);
             } else {
                 ((TransferHolder) holder).bind(transaction, otherTransaction,
                         mCurrencies, mAccounts, mProjects);

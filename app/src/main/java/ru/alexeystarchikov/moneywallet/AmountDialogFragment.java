@@ -217,8 +217,7 @@ public class AmountDialogFragment extends DialogFragment {
         double number = Math.abs(Double.parseDouble(mCurrentNumber));
         if (mCurrentIsNegative)
             number = -number;
-        mCurrentNumber = Double.toString(number);
-        return mCurrentNumber;
+        return Double.toString(number);
     }
 
     private void setHistoryText() {
