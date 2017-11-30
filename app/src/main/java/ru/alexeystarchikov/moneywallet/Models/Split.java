@@ -50,7 +50,7 @@ public class Split {
         mAmount = amount;
     }
 
-    public int getProjectId() {
+    public Integer getProjectId() {
         return mProjectId;
     }
 
@@ -58,7 +58,7 @@ public class Split {
         mProjectId = projectId;
     }
 
-    public int getCategoryId() {
+    public Integer getCategoryId() {
         return mCategoryId;
     }
 

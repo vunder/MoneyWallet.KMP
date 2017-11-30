@@ -4,9 +4,10 @@
     <string name="title_accounts">Accounts</string>
     <string name="title_budgets">Budgets</string>
     <string name="title_schedule">Schedule</string>
+    <string name="new_item">New</string>
+    <!-- Currency strings -->
     <string name="currency_title_new_currency">New currency</string>
     <string name="currency_maincurrency">Main currency</string>
-    <!-- Currency strings -->
     <string name="currency_name">Name</string>
     <string name="currency_iso_code">ISO code</string>
     <string name="currency_suffix">Suffix</string>
