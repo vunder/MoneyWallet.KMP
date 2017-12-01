@@ -69,7 +69,7 @@ import ru.alexeystarchikov.moneywallet.helpers.LocationObserver;
  */
 public class TransactionFragment extends Fragment {
 
-    public static final String ARG_TRANSACTION_ID = "TRANSACTION_ID";
+    public static final String ARG_TRANSACTION_ID = TransactionFragment.class.getName() + ".TRANSACTION_ID";
     private static final String FIELD_POSITION = "POSITION";
 
     public TransactionFragment() {

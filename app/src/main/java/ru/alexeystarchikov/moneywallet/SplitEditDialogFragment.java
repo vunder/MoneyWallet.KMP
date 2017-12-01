@@ -1,0 +1,240 @@
+package ru.alexeystarchikov.moneywallet;
+
+import android.app.AlertDialog;
+import android.app.Dialog;
+import android.os.Bundle;
+import android.support.annotation.NonNull;
+import android.support.annotation.Nullable;
+import android.support.design.widget.TextInputEditText;
+import android.support.v4.app.DialogFragment;
+import android.text.Editable;
+import android.text.TextWatcher;
+import android.view.LayoutInflater;
+import android.view.View;
+import android.view.ViewGroup;
+import android.widget.Button;
+
+import java.math.BigDecimal;
+
+import ru.alexeystarchikov.moneywallet.Dao.MoneyWalletDatabase;
+import ru.alexeystarchikov.moneywallet.Models.Account;
+import ru.alexeystarchikov.moneywallet.Models.Currency;
+import ru.alexeystarchikov.moneywallet.Models.Split;
+
+/**
+ * Created by alexe on 01.12.2017.
+ */
+
+public class SplitEditDialogFragment extends DialogFragment {
+
+    private static final String ARG_SPLIT_ID = SplitEditDialogFragment.class.getName() + ".SPLIT_ID";
+    private static final String ARG_CATEGORY_ID = SplitEditDialogFragment.class.getName() + ".CATEGORY_ID";
+    private static final String ARG_PROJECT_ID = SplitEditDialogFragment.class.getName() + ".PROJECT_ID";
+    private static final String ARG_AMOUNT = SplitEditDialogFragment.class.getName() + ".AMOUNT";
+    private static final String ARG_MEMO = SplitEditDialogFragment.class.getName() + ".MEMO";
+    private static final String ARG_CURRENCY_ID = SplitEditDialogFragment.class.getName() + ".CURRENCY_ID";
+
+    public static SplitEditDialogFragment newInstance(Integer splitId, int currencyId) {
+        SplitEditDialogFragment fragment = new SplitEditDialogFragment();
+        Bundle args = new Bundle();
+        if (splitId != null) {
+            args.putInt(ARG_SPLIT_ID, splitId);
+        }
+        args.putInt(ARG_CURRENCY_ID, currencyId);
+        fragment.setArguments(args);
+        return fragment;
+    }
+
+    public static SplitEditDialogFragment newInstance(Integer categoryId, Integer projectId, BigDecimal amount,
+                                                      String memo, int currencyId) {
+        SplitEditDialogFragment fragment = new SplitEditDialogFragment();
+        Bundle args = new Bundle();
+        if (categoryId != null) {
+            args.putInt(ARG_CATEGORY_ID, categoryId);
+        }
+        if (projectId != null) {
+            args.putInt(ARG_PROJECT_ID, projectId);
+        }
+        if (amount != null) {
+            args.putSerializable(ARG_AMOUNT, amount);
+        }
+        if (memo != null && memo.trim().length() > 0) {
+            args.putSerializable(ARG_MEMO, memo.trim());
+        }
+        args.putInt(ARG_CURRENCY_ID, currencyId);
+        fragment.setArguments(args);
+        return fragment;
+    }
+
+    private Split mSplit;
+    private Currency mCurrency;
+
+    public interface SplitEditDialogListener {
+        void onSplitEdit(Split split);
+    }
+
+    private SplitEditDialogListener mDialogListener;
+
+    public void setDialogListener(SplitEditDialogListener listener) {
+        mDialogListener = listener;
+    }
+
+    @NonNull
+    @Override
+    public Dialog onCreateDialog(Bundle savedInstanceState) {
+        View view = LayoutInflater.from(getContext()).inflate(R.layout.dialog_split_edit, null);
+        setupDialog(view, savedInstanceState != null ? savedInstanceState : getArguments());
+
+        return new AlertDialog.Builder(getActivity())
+                .setCancelable(true)
+                .setPositiveButton(R.string.dialog_ok, (dialogInterface, which) -> {
+                    if (mDialogListener != null) {
+                        mDialogListener.onSplitEdit(mSplit);
+                    }
+                    dialogInterface.dismiss();
+                })
+                .setNegativeButton(R.string.dialog_cancel, (dialogInterface, which) -> {
+                    dialogInterface.dismiss();
+                })
+                .setView(view)
+                .create();
+    }
+
+    @Override
+    public void onSaveInstanceState(Bundle outState) {
+        super.onSaveInstanceState(outState);
+        if (mSplit != null) {
+            if (mSplit.getId() > 0) {
+                outState.putInt(ARG_SPLIT_ID, mSplit.getId());
+            }
+            if (mSplit.getCategoryId() != null) {
+                outState.putInt(ARG_CATEGORY_ID, mSplit.getCategoryId());
+            }
+            if (mSplit.getProjectId() != null) {
+                outState.putInt(ARG_PROJECT_ID, mSplit.getProjectId());
+            }
+            outState.putSerializable(ARG_AMOUNT, mSplit.getAmount());
+            if (mSplit.getMemo() != null && mSplit.getMemo().trim().length() > 0) {
+                outState.putString(ARG_MEMO, mSplit.getMemo().trim());
+            }
+        }
+        outState.putInt(ARG_CURRENCY_ID, mCurrency.getId());
+    }
+
+    private Button mCategoryButton;
+    private Button mProjectButton;
+    private Button mAmountButton;
+    private TextInputEditText mMemoEditText;
+
+    private void setupDialog(View dialogView, Bundle bundle) {
+        if (bundle.containsKey(ARG_SPLIT_ID)) {
+            mSplit = MoneyWalletDatabase.getInstance(getContext().getApplicationContext())
+                    .getTransactionDao()
+                    .getSplit(bundle.getInt(ARG_SPLIT_ID));
+        } else {
+            mSplit = new Split();
+        }
+        mCurrency = MoneyWalletDatabase.getInstance(getContext().getApplicationContext())
+                .getCurrencyDao()
+                .get(bundle.getInt(ARG_CURRENCY_ID));
+        if (bundle.containsKey(ARG_CATEGORY_ID)) {
+            mSplit.setCategoryId(bundle.getInt(ARG_CATEGORY_ID));
+        }
+        if (bundle.containsKey(ARG_PROJECT_ID)) {
+            mSplit.setProjectId(bundle.getInt(ARG_PROJECT_ID));
+        }
+        if (bundle.containsKey(ARG_AMOUNT)) {
+            mSplit.setAmount((BigDecimal) bundle.getSerializable(ARG_AMOUNT));
+        }
+        if (bundle.containsKey(ARG_MEMO)) {
+            mSplit.setMemo(bundle.getString(ARG_MEMO));
+        }
+
+        mCategoryButton = dialogView.findViewById(R.id.split_edit_category);
+        if (mSplit.getCategoryId() != null) {
+            mCategoryButton.setText(
+                    MoneyWalletDatabase.getInstance(getContext().getApplicationContext())
+                            .getCategoryDao()
+                            .get(mSplit.getCategoryId())
+                            .getFullName()
+            );
+        } else {
+            mCategoryButton.setText(R.string.EmptyText);
+        }
+        mCategoryButton.setOnClickListener(v -> {
+            CategorySelectionDialogFragment fragment =
+                    CategorySelectionDialogFragment.newInstance(mSplit.getCategoryId());
+            fragment.setOnCategorySelectionDialogListener(category -> {
+                mCategoryButton.setText(category.getFullName());
+                mSplit.setCategoryId(category.getId());
+            });
+            fragment.show(getFragmentManager(), "Category");
+        });
+        dialogView.findViewById(R.id.split_edit_category_clear).setOnClickListener(v -> {
+            mCategoryButton.setText(R.string.EmptyText);
+            mSplit.setCategoryId(null);
+        });
+
+        mProjectButton = dialogView.findViewById(R.id.split_edit_project);
+        if (mSplit.getProjectId() != null) {
+            mProjectButton.setText(
+                    MoneyWalletDatabase.getInstance(getContext().getApplicationContext())
+                            .getProjectDao()
+                            .get(mSplit.getProjectId())
+                            .getFullName()
+            );
+        } else {
+            mProjectButton.setText(R.string.EmptyText);
+        }
+        mProjectButton.setOnClickListener(v -> {
+            ProjectSelectionDialogFragment fragment =
+                    ProjectSelectionDialogFragment.newInstance(mSplit.getProjectId());
+            fragment.setOnProjectSelectionDialogListener(project -> {
+                mProjectButton.setText(project.getFullName());
+                mSplit.setProjectId(project.getId());
+            });
+            fragment.show(getFragmentManager(), "Project");
+        });
+        dialogView.findViewById(R.id.split_edit_project_clear).setOnClickListener(v -> {
+            mProjectButton.setText(R.string.EmptyText);
+            mSplit.setProjectId(null);
+        });
+
+        mAmountButton = dialogView.findViewById(R.id.split_edit_amount);
+        updateAmount();
+        mAmountButton.setOnClickListener(v -> {
+            AmountDialogFragment dialog = AmountDialogFragment.newInstance(mSplit.getAmount(), mCurrency);
+            dialog.setAmountDialogListener(amount -> {
+                mSplit.setAmount(amount);
+                updateAmount();
+            });
+            dialog.show(getActivity().getSupportFragmentManager(), "AmountEditDialog");
+        });
+
+        mMemoEditText = dialogView.findViewById(R.id.split_edit_memo);
+        mMemoEditText.setText(mSplit.getMemo());
+        mMemoEditText.addTextChangedListener(new TextWatcher() {
+            @Override
+            public void beforeTextChanged(CharSequence charSequence, int i, int i1, int i2) {
+
+            }
+
+            @Override
+            public void onTextChanged(CharSequence charSequence, int i, int i1, int i2) {
+                mSplit.setMemo(mMemoEditText.getText().toString());
+            }
+
+            @Override
+            public void afterTextChanged(Editable editable) {
+
+            }
+        });
+    }
+
+    private void updateAmount() {
+        if (mAmountButton != null) {
+            mAmountButton.setText(mCurrency.amountToText(mSplit.getAmount()));
+        }
+    }
+
+}
