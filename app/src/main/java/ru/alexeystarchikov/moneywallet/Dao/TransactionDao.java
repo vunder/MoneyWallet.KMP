@@ -6,6 +6,9 @@ import android.arch.persistence.room.Insert;
 import android.arch.persistence.room.Query;
 import android.arch.persistence.room.Update;
 
+import java.util.List;
+
+import ru.alexeystarchikov.moneywallet.Models.Split;
 import ru.alexeystarchikov.moneywallet.Models.Transaction;
 import ru.alexeystarchikov.moneywallet.Models.TransactionLocation;
 
@@ -45,5 +48,11 @@ public interface TransactionDao {
 
     @Query("SELECT count() > 0 FROM Split WHERE ParentTransactionTransactionID=:transactionId")
     boolean hasSplits(int transactionId);
+
+    @Query("SELECT * FROM Split WHERE ParentTransactionTransactionID=:transactionId")
+    List<Split> getSplits(int transactionId);
+
+    @Query("SELECT * FROM Split WHERE SplitID=:splitId")
+    Split getSplit(int splitId);
 
 }

@@ -1,6 +1,7 @@
 package ru.alexeystarchikov.moneywallet;
 
 import android.os.Bundle;
+import android.service.autofill.FillEventHistory;
 import android.support.annotation.Nullable;
 import android.support.v7.widget.LinearLayoutManager;
 import android.support.v7.widget.RecyclerView;
@@ -17,22 +18,12 @@ import java.util.Hashtable;
 import java.util.List;
 
 import ru.alexeystarchikov.moneywallet.Dao.MoneyWalletDatabase;
+import ru.alexeystarchikov.moneywallet.Dao.TransactionDao;
 import ru.alexeystarchikov.moneywallet.Models.Currency;
 import ru.alexeystarchikov.moneywallet.Models.Split;
 
 
 public class TransactionSplitsFragment extends TransactionFragmentBase {
-
-    public interface TransactionListener {
-        void onHasSplits(boolean hasSplits);
-    }
-
-    private TransactionListener mTransactionListener;
-    private SplitsAdapter mSplitsAdapter;
-
-    public void setTransactionListener(TransactionListener listener) {
-        mTransactionListener = listener;
-    }
 
     public static TransactionSplitsFragment newInstance(int transactionId) {
         TransactionSplitsFragment fragment = new TransactionSplitsFragment();
@@ -42,9 +33,37 @@ public class TransactionSplitsFragment extends TransactionFragmentBase {
         return fragment;
     }
 
+    private static final String FIELD_SPLITS_TO_REMOVE = "SPLITS_TO_REMOVE";
+
+    public interface TransactionListener {
+        void onHasSplits(boolean hasSplits);
+    }
+
+    private int mTransactionId;
+    private TransactionListener mTransactionListener;
+    private SplitsAdapter mSplitsAdapter;
+    private List<Split> mSplitsToRemove = new ArrayList<>();
+
+    public void setTransactionListener(TransactionListener listener) {
+        mTransactionListener = listener;
+    }
+
     @Override
     public void onCreate(@Nullable Bundle savedInstanceState) {
         super.onCreate(savedInstanceState);
+
+        if (getArguments() != null && getArguments().containsKey(TransactionFragment.ARG_TRANSACTION_ID)) {
+            mTransactionId = getArguments().getInt(TransactionFragment.ARG_TRANSACTION_ID);
+        }
+        if (savedInstanceState != null) {
+            if (savedInstanceState.containsKey(FIELD_SPLITS_TO_REMOVE)) {
+                TransactionDao dao = MoneyWalletDatabase.getInstance(getContext().getApplicationContext())
+                        .getTransactionDao();
+                for (int i = 0; i < savedInstanceState.getInt(FIELD_SPLITS_TO_REMOVE); ++i) {
+                    mSplitsToRemove.add(dao.getSplit(savedInstanceState.getInt(FIELD_SPLITS_TO_REMOVE + i)));
+                }
+            }
+        }
     }
 
     @Nullable
@@ -76,10 +95,33 @@ public class TransactionSplitsFragment extends TransactionFragmentBase {
 
         RecyclerView recyclerView = view.findViewById(R.id.recycler_view);
         recyclerView.setLayoutManager(new LinearLayoutManager(getActivity()));
-        mSplitsAdapter = new SplitsAdapter();
+        List<Split> splits = MoneyWalletDatabase.getInstance(getContext().getApplicationContext())
+                .getTransactionDao()
+                .getSplits(mTransactionId);
+        for (Split split : mSplitsToRemove) {
+            for (int i = 0; i < splits.size(); ++i) {
+                if (splits.get(i).getId() == split.getId()) {
+                    splits.remove(i);
+                    break;
+                }
+            }
+        }
+        mSplitsAdapter = new SplitsAdapter(splits);
         recyclerView.setAdapter(mSplitsAdapter);
 
         return view;
+    }
+
+    @Override
+    public void onSaveInstanceState(Bundle outState) {
+        super.onSaveInstanceState(outState);
+
+        if (mSplitsToRemove.size() > 0) {
+            outState.putInt(FIELD_SPLITS_TO_REMOVE, mSplitsToRemove.size());
+            for (int i = 0; i < mSplitsToRemove.size(); ++i) {
+                outState.putInt(FIELD_SPLITS_TO_REMOVE + i, mSplitsToRemove.get(i).getId());
+            }
+        }
     }
 
     @Override
@@ -118,8 +160,8 @@ public class TransactionSplitsFragment extends TransactionFragmentBase {
             }
         }
 
-        public SplitsAdapter() {
-            mSplits = new ArrayList<>();
+        public SplitsAdapter(List<Split> splits) {
+            mSplits = splits;
             mCurrency = MoneyWalletDatabase.getInstance(getContext().getApplicationContext())
                     .getCurrencyDao()
                     .getMainCurrency();
@@ -146,6 +188,10 @@ public class TransactionSplitsFragment extends TransactionFragmentBase {
         public SplitViewHolder onCreateViewHolder(ViewGroup parent, int viewType) {
             LayoutInflater layoutInflater = LayoutInflater.from(getActivity());
             return new SplitViewHolder(layoutInflater, parent);
+        }
+
+        public List<Split> getSplits() {
+            return mSplits;
         }
 
     }

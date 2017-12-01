@@ -3,6 +3,7 @@ package ru.alexeystarchikov.moneywallet;
 
 import android.Manifest;
 import android.app.DatePickerDialog;
+import android.app.FragmentTransaction;
 import android.app.TimePickerDialog;
 import android.arch.lifecycle.Observer;
 import android.content.ContentResolver;
@@ -111,6 +112,9 @@ public class TransactionFragment extends Fragment {
 //                mTransaction.getAmount().compareTo(BigDecimal.ZERO) != 0
 //        );
         view.findViewById(R.id.transaction_edit_save).setOnClickListener(v -> {
+            for (Fragment fragment : ((ViewPagerAdapter)mViewPager.getAdapter()).getFragments()) {
+                ((TransactionFragmentBase)fragment).saveTransaction();
+            }
 //            //updating balance
 //            Account account = MoneyWalletDatabase.getInstance(getContext().getApplicationContext())
 //                    .getAccountDao()
@@ -208,7 +212,7 @@ public class TransactionFragment extends Fragment {
         viewPager.setAdapter(adapter);
     }
 
-    class ViewPagerAdapter extends FragmentPagerAdapter {
+    private class ViewPagerAdapter extends FragmentPagerAdapter {
         private final List<Fragment> mFragmentList = new ArrayList<>();
         private final List<String> mFragmentTitleList = new ArrayList<>();
 
@@ -234,6 +238,10 @@ public class TransactionFragment extends Fragment {
         @Override
         public CharSequence getPageTitle(int position) {
             return mFragmentTitleList.get(position);
+        }
+
+        public List<Fragment> getFragments() {
+            return mFragmentList;
         }
     }
 
