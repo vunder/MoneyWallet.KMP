@@ -21,7 +21,6 @@ import ru.alexeystarchikov.moneywallet.Dao.MoneyWalletDatabase;
 import ru.alexeystarchikov.moneywallet.Dao.TransactionDao;
 import ru.alexeystarchikov.moneywallet.Models.Currency;
 import ru.alexeystarchikov.moneywallet.Models.Split;
-import ru.alexeystarchikov.moneywallet.Models.Transaction;
 
 
 public class TransactionSplitsFragment extends TransactionFragmentBase {
@@ -122,6 +121,12 @@ public class TransactionSplitsFragment extends TransactionFragmentBase {
             for (int i = 0; i < mSplitsToRemove.size(); ++i) {
                 outState.putInt(FIELD_SPLITS_TO_REMOVE + i, mSplitsToRemove.get(i).getId());
             }
+        }
+    }
+
+    public void resetSplits() {
+        if (mTransactionListener != null) {
+            mTransactionListener.onHasSplits(false);
         }
     }
 

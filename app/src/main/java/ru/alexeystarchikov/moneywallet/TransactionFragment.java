@@ -250,6 +250,9 @@ public class TransactionFragment extends Fragment {
                 TransactionTransactionFragment.newInstance(getArguments().getInt(ARG_TRANSACTION_ID));
         TransactionSplitsFragment splitsFragment =
                 TransactionSplitsFragment.newInstance(getArguments().getInt(ARG_TRANSACTION_ID));
+        transactionFragment.setTransactionListener(() -> {
+            splitsFragment.resetSplits();
+        });
         splitsFragment.setTransactionListener(hasSplits -> {
             transactionFragment.setHasSplits(hasSplits);
         });

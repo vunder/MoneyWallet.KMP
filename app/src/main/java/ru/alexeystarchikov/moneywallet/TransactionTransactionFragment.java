@@ -12,6 +12,7 @@ import android.support.annotation.NonNull;
 import android.support.design.widget.TextInputEditText;
 import android.support.v4.app.ActivityCompat;
 import android.support.v4.content.ContextCompat;
+import android.support.v7.app.AlertDialog;
 import android.support.v7.widget.AppCompatAutoCompleteTextView;
 import android.text.Editable;
 import android.text.TextWatcher;
@@ -60,10 +61,19 @@ public class TransactionTransactionFragment extends TransactionFragmentBase {
     private static final String FIELD_CONFIRMATION = "CONFIRMATION";
     private static final String FIELD_USE_LOCATION = "USE_LOCATION";
 
+    public interface TransactionListener {
+        void onResetSplits();
+    }
+
+    private TransactionListener mTransactionListener;
     private int mTransactionId;
     private Transaction mTransaction;
     private Integer mOtherAccountId;
     private boolean mHasSplits;
+
+    public void setTransactionListener(TransactionListener listener) {
+        mTransactionListener = listener;
+    }
 
     private static final int CONTACTS_PERMISSION_REQUEST = 1;
 
@@ -298,17 +308,37 @@ public class TransactionTransactionFragment extends TransactionFragmentBase {
             mCategoryButton.setText(R.string.EmptyText);
         }
         mCategoryButton.setOnClickListener(v -> {
-            CategorySelectionDialogFragment fragment =
-                    CategorySelectionDialogFragment.newInstance(mTransaction.getCategoryId());
-            fragment.setOnCategorySelectionDialogListener(category -> {
-                mCategoryButton.setText(category.getFullName());
-                mTransaction.setCategoryId(category.getId());
-            });
-            fragment.show(getFragmentManager(), "Category");
+            if (mHasSplits) {
+                new AlertDialog.Builder(getContext())
+                        .setMessage(R.string.splits_reset_ask)
+                        .setPositiveButton(R.string.dialog_yes, (d, w) -> {
+                            if (mTransactionListener != null) {
+                                mTransactionListener.onResetSplits();
+                            }
+                            selectCategory();
+                        })
+                        .setNegativeButton(R.string.dialog_no, (d, w) -> { })
+                        .show();
+            } else {
+                selectCategory();
+            }
         });
         view.findViewById(R.id.transaction_edit_category_clear).setOnClickListener(v -> {
-            mCategoryButton.setText(R.string.EmptyText);
-            mTransaction.setCategoryId(null);
+            if (mHasSplits) {
+                new AlertDialog.Builder(getContext())
+                        .setMessage(R.string.splits_reset_ask)
+                        .setPositiveButton(R.string.dialog_yes, (d, w) -> {
+                            mTransaction.setCategoryId(null);
+                            if (mTransactionListener != null) {
+                                mTransactionListener.onResetSplits();
+                            }
+                        })
+                        .setNegativeButton(R.string.dialog_no, (d, w) -> { })
+                        .show();
+            } else {
+                mCategoryButton.setText(R.string.EmptyText);
+                mTransaction.setCategoryId(null);
+            }
         });
 
         mReceiverButton = view.findViewById(R.id.transaction_edit_receiver);
@@ -395,17 +425,37 @@ public class TransactionTransactionFragment extends TransactionFragmentBase {
             mProjectButton.setText(R.string.EmptyText);
         }
         mProjectButton.setOnClickListener(v -> {
-            ProjectSelectionDialogFragment fragment =
-                    ProjectSelectionDialogFragment.newInstance(mTransaction.getProjectId());
-            fragment.setOnProjectSelectionDialogListener(project -> {
-                mProjectButton.setText(project.getFullName());
-                mTransaction.setProjectId(project.getId());
-            });
-            fragment.show(getFragmentManager(), "Project");
+            if (mHasSplits) {
+                new AlertDialog.Builder(getContext())
+                        .setMessage(R.string.splits_reset_ask)
+                        .setPositiveButton(R.string.dialog_yes, (d, w) -> {
+                            if (mTransactionListener != null) {
+                                mTransactionListener.onResetSplits();
+                            }
+                            selectProject();
+                        })
+                        .setNegativeButton(R.string.dialog_no, (d, w) -> { })
+                        .show();
+            } else {
+                selectProject();
+            }
         });
         view.findViewById(R.id.transaction_edit_project_clear).setOnClickListener(v -> {
-            mProjectButton.setText(R.string.EmptyText);
-            mTransaction.setProjectId(null);
+            if (mHasSplits) {
+                new AlertDialog.Builder(getContext())
+                        .setMessage(R.string.splits_reset_ask)
+                        .setPositiveButton(R.string.dialog_yes, (d, w) -> {
+                            mTransaction.setProjectId(null);
+                            if (mTransactionListener != null) {
+                                mTransactionListener.onResetSplits();
+                            }
+                        })
+                        .setNegativeButton(R.string.dialog_no, (d, w) -> { })
+                        .show();
+            } else {
+                mProjectButton.setText(R.string.EmptyText);
+                mTransaction.setProjectId(null);
+            }
         });
 
         mNumberEditText = view.findViewById(R.id.transaction_edit_number);
@@ -450,6 +500,26 @@ public class TransactionTransactionFragment extends TransactionFragmentBase {
         }
 
         return view;
+    }
+
+    private void selectCategory() {
+        CategorySelectionDialogFragment fragment =
+                CategorySelectionDialogFragment.newInstance(mTransaction.getCategoryId());
+        fragment.setOnCategorySelectionDialogListener(category -> {
+            mCategoryButton.setText(category.getFullName());
+            mTransaction.setCategoryId(category.getId());
+        });
+        fragment.show(getFragmentManager(), "Category");
+    }
+
+    private void selectProject() {
+        ProjectSelectionDialogFragment fragment =
+                ProjectSelectionDialogFragment.newInstance(mTransaction.getProjectId());
+        fragment.setOnProjectSelectionDialogListener(project -> {
+            mProjectButton.setText(project.getFullName());
+            mTransaction.setProjectId(project.getId());
+        });
+        fragment.show(getFragmentManager(), "Project");
     }
 
     private List<String> getContactList() {

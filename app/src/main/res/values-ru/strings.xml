@@ -104,9 +104,12 @@
     <string name="transfer_from_debt_to_account_negative">Вам вернули долг</string>
     <string name="transfer_from_account_to_debt_positive">Вы вернули долг</string>
     <string name="transfer_from_account_to_debt_negative">Вы одолжили</string>
+	<string name="splits_reset_ask">В платеже есть сплиты. Сбросить их?</string>
 
 	<string name="dialog_ok">OK</string>
 	<string name="dialog_cancel">Отмена</string>
+	<string name="dialog_yes">Да</string>
+	<string name="dialog_no">Нет</string>
 
     <string name="prefs_app_theme">Тема</string>
     <string name="prefs_app_theme_description">Цветовая тема приложения (%s)</string>
