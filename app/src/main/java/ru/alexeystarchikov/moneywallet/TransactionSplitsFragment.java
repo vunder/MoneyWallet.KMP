@@ -21,6 +21,7 @@ import ru.alexeystarchikov.moneywallet.Dao.MoneyWalletDatabase;
 import ru.alexeystarchikov.moneywallet.Dao.TransactionDao;
 import ru.alexeystarchikov.moneywallet.Models.Currency;
 import ru.alexeystarchikov.moneywallet.Models.Split;
+import ru.alexeystarchikov.moneywallet.Models.Transaction;
 
 
 public class TransactionSplitsFragment extends TransactionFragmentBase {
@@ -125,8 +126,13 @@ public class TransactionSplitsFragment extends TransactionFragmentBase {
     }
 
     @Override
-    public void saveTransaction() {
+    public boolean canSave() {
+        return true;
+    }
 
+    @Override
+    public int saveTransaction(int transactionId) {
+        return transactionId;
     }
 
     private class SplitsAdapter extends RecyclerView.Adapter<SplitViewHolder> {

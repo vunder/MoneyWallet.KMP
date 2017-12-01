@@ -3,15 +3,12 @@ package ru.alexeystarchikov.moneywallet;
 import android.Manifest;
 import android.app.DatePickerDialog;
 import android.app.TimePickerDialog;
-import android.arch.lifecycle.Observer;
 import android.content.ContentResolver;
 import android.content.pm.PackageManager;
 import android.database.Cursor;
-import android.location.Location;
 import android.os.Bundle;
 import android.provider.ContactsContract;
 import android.support.annotation.NonNull;
-import android.support.annotation.Nullable;
 import android.support.design.widget.TextInputEditText;
 import android.support.v4.app.ActivityCompat;
 import android.support.v4.content.ContextCompat;
@@ -19,9 +16,6 @@ import android.support.v7.widget.AppCompatAutoCompleteTextView;
 import android.text.Editable;
 import android.text.TextWatcher;
 import android.view.LayoutInflater;
-import android.view.Menu;
-import android.view.MenuInflater;
-import android.view.MenuItem;
 import android.view.View;
 import android.view.ViewGroup;
 import android.widget.ArrayAdapter;
@@ -38,11 +32,9 @@ import java.util.Date;
 import java.util.List;
 
 import ru.alexeystarchikov.moneywallet.Dao.MoneyWalletDatabase;
+import ru.alexeystarchikov.moneywallet.Models.Account;
 import ru.alexeystarchikov.moneywallet.Models.Currency;
-import ru.alexeystarchikov.moneywallet.Models.LocationSourceEnum;
 import ru.alexeystarchikov.moneywallet.Models.Transaction;
-import ru.alexeystarchikov.moneywallet.Models.TransactionLocation;
-import ru.alexeystarchikov.moneywallet.helpers.LocationObserver;
 
 
 public class TransactionTransactionFragment extends TransactionFragmentBase {
@@ -67,31 +59,11 @@ public class TransactionTransactionFragment extends TransactionFragmentBase {
     private static final String FIELD_MEMO = "MEMO";
     private static final String FIELD_CONFIRMATION = "CONFIRMATION";
     private static final String FIELD_USE_LOCATION = "USE_LOCATION";
-    private static final String FIELD_POSITION = "POSITION";
 
     private int mTransactionId;
     private Transaction mTransaction;
     private Integer mOtherAccountId;
-    private TransactionLocation mTransactionLocation;
-    private Location mPosition;
-    private LocationObserver mLocationObserver;
-
-    @Override
-    public void onResume() {
-        super.onResume();
-
-        if (mLocationObserver == null) {
-            mLocationObserver = new LocationObserver(getContext(), null);
-        }
-        mLocationObserver.observe(this, mLocationObserverOwner);
-    }
-
-    private Observer<Location> mLocationObserverOwner = new Observer<Location>() {
-        @Override
-        public void onChanged(@Nullable Location location) {
-            mPosition = location;
-        }
-    };
+    private boolean mHasSplits;
 
     private static final int CONTACTS_PERMISSION_REQUEST = 1;
 
@@ -116,9 +88,9 @@ public class TransactionTransactionFragment extends TransactionFragmentBase {
             mTransaction = MoneyWalletDatabase.getInstance(getContext().getApplicationContext())
                     .getTransactionDao()
                     .get(mTransactionId);
-            mTransactionLocation = MoneyWalletDatabase.getInstance(getContext().getApplicationContext())
+            mHasSplits =  MoneyWalletDatabase.getInstance(getContext().getApplicationContext())
                     .getTransactionDao()
-                    .getLocation(mTransactionId);
+                    .hasSplits(mTransactionId);
         } else {
             mTransaction = new Transaction();
             mTransaction.setAccountId(
@@ -128,6 +100,7 @@ public class TransactionTransactionFragment extends TransactionFragmentBase {
                             .get(0)
                             .getId()
             );
+            mHasSplits = false;
         }
 
         if (savedInstanceState != null) {
@@ -167,9 +140,6 @@ public class TransactionTransactionFragment extends TransactionFragmentBase {
             }
             if (savedInstanceState.containsKey(FIELD_CONFIRMATION)) {
                 mTransaction.setConfirmed(savedInstanceState.getBoolean(FIELD_CONFIRMATION));
-            }
-            if (savedInstanceState.containsKey(FIELD_POSITION)) {
-                mPosition = savedInstanceState.getParcelable(FIELD_POSITION);
             }
         }
     }
@@ -229,40 +199,6 @@ public class TransactionTransactionFragment extends TransactionFragmentBase {
             outState.putString(FIELD_MEMO, mTransaction.getMemo().trim());
         }
         outState.putBoolean(FIELD_CONFIRMATION, mTransaction.isConfirmed());
-        if (mPosition != null) {
-            outState.putParcelable(FIELD_POSITION, mPosition);
-        }
-    }
-
-    @Override
-    public void onCreateOptionsMenu(Menu menu, MenuInflater inflater) {
-        inflater.inflate(R.menu.menu_transaction, menu);
-    }
-
-    @Override
-    public boolean onOptionsItemSelected(MenuItem item) {
-        switch (item.getItemId()) {
-            case R.id.menu_transaction_location:
-                LocationSelectionDialogFragment dialog;
-                if (mTransactionLocation != null) {
-                    dialog = LocationSelectionDialogFragment.newInstance(mTransactionLocation.getLatitude(), mTransactionLocation.getLongitude());
-                } else if (mPosition != null) {
-                    dialog = LocationSelectionDialogFragment.newInstance(mPosition.getLatitude(), mPosition.getLongitude());
-                } else {
-                    dialog = LocationSelectionDialogFragment.newInstance();
-                }
-                dialog.setOnLocationSelectionDialogListener((lat, lon) -> {
-                    if (mTransactionLocation == null) {
-                        mTransactionLocation = new TransactionLocation();
-                    }
-                    mTransactionLocation.setLatitude(lat);
-                    mTransactionLocation.setLongitude(lon);
-                    mTransactionLocation.setLocationSource(LocationSourceEnum.Manual);
-                });
-                dialog.show(getActivity().getSupportFragmentManager(), "LocationSelectionDialog");
-                break;
-        }
-        return super.onOptionsItemSelected(item);
     }
 
     private Currency mCurrency;
@@ -283,7 +219,6 @@ public class TransactionTransactionFragment extends TransactionFragmentBase {
     @Override
     public View onCreateView(LayoutInflater inflater, ViewGroup container,
                              Bundle savedInstanceState) {
-        setHasOptionsMenu(true);
         // Inflate the layout for this fragment
         View view = inflater.inflate(R.layout.fragment_transaction_transaction, container, false);
 
@@ -357,6 +292,8 @@ public class TransactionTransactionFragment extends TransactionFragmentBase {
                             .get(mTransaction.getCategoryId())
                             .getFullName()
             );
+        } else if (mHasSplits) {
+            mCategoryButton.setText(R.string.has_splits_text);
         } else {
             mCategoryButton.setText(R.string.EmptyText);
         }
@@ -452,6 +389,8 @@ public class TransactionTransactionFragment extends TransactionFragmentBase {
                             .get(mTransaction.getProjectId())
                             .getFullName()
             );
+        } else if (mHasSplits) {
+            mProjectButton.setText(R.string.has_splits_text);
         } else {
             mProjectButton.setText(R.string.EmptyText);
         }
@@ -565,12 +504,60 @@ public class TransactionTransactionFragment extends TransactionFragmentBase {
     }
 
     public void setHasSplits(boolean hasSplits) {
-
+        mHasSplits = hasSplits;
+        mTransaction.setCategoryId(null);
+        mTransaction.setProjectId(null);
+        String text = getString(mHasSplits ? R.string.has_splits_text : R.string.EmptyText);
+        mCategoryButton.setText(text);
+        mProjectButton.setText(text);
     }
 
     @Override
-    public void saveTransaction() {
+    public boolean canSave() {
+        return mTransaction.getAmount().compareTo(BigDecimal.ZERO) != 0;
+    }
 
+    @Override
+    public int saveTransaction(int transactionId) {
+        //updating balance
+        Account account = MoneyWalletDatabase.getInstance(getContext().getApplicationContext())
+                .getAccountDao()
+                .get(mTransaction.getAccountId());
+        if (account.getBalance() == null) {
+            account.setBalance(BigDecimal.valueOf(
+                    MoneyWalletDatabase.getInstance(getContext().getApplicationContext())
+                            .getAccountDao()
+                            .getBalance(account.getId())
+                    )
+            );
+            MoneyWalletDatabase.getInstance(getContext().getApplicationContext())
+                    .getAccountDao()
+                    .update(account);
+        }
+        if (mTransaction.getId() > 0) {
+            Transaction oldTransaction = MoneyWalletDatabase.getInstance(getContext().getApplicationContext())
+                    .getTransactionDao()
+                    .get(mTransactionId);
+            account.setBalance(account.getBalance().subtract(oldTransaction.getAmount()).add(mTransaction.getAmount()));
+        } else {
+            account.setBalance(account.getBalance().add(mTransaction.getAmount()));
+        }
+        MoneyWalletDatabase.getInstance(getContext().getApplicationContext())
+                .getAccountDao()
+                .update(account);
+
+        if (mTransaction.getId() > 0) {
+            MoneyWalletDatabase.getInstance(getContext().getApplicationContext())
+                    .getTransactionDao()
+                    .update(mTransaction);
+        } else {
+            mTransactionId = (int)MoneyWalletDatabase.getInstance(getContext().getApplicationContext())
+                    .getTransactionDao()
+                    .add(mTransaction);
+            mTransaction.setId(mTransactionId);
+        }
+
+        return mTransactionId;
     }
 
 }
