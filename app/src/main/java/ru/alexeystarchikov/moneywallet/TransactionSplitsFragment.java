@@ -3,7 +3,6 @@ package ru.alexeystarchikov.moneywallet;
 import android.content.SharedPreferences;
 import android.os.Bundle;
 import android.preference.PreferenceManager;
-import android.service.autofill.FillEventHistory;
 import android.support.annotation.Nullable;
 import android.support.v7.widget.LinearLayoutManager;
 import android.support.v7.widget.RecyclerView;
@@ -12,7 +11,6 @@ import android.view.LayoutInflater;
 import android.view.View;
 import android.view.ViewGroup;
 import android.widget.TextView;
-import android.widget.Toast;
 
 import java.util.ArrayList;
 import java.util.Dictionary;
@@ -36,12 +34,14 @@ public class TransactionSplitsFragment extends TransactionFragmentBase {
     }
 
     private static final String FIELD_SPLITS_TO_REMOVE = "SPLITS_TO_REMOVE";
+    private static final String FIELD_SPLITS_TO_ADD = "SPLITS_TO_ADD";
 
     public interface TransactionListener {
         void onHasSplits(boolean hasSplits);
     }
 
     private int mTransactionId;
+    private int mAccountId;
     private TransactionListener mTransactionListener;
     private SplitsAdapter mSplitsAdapter;
     private List<Split> mSplitsToRemove = new ArrayList<>();
@@ -56,6 +56,25 @@ public class TransactionSplitsFragment extends TransactionFragmentBase {
 
         if (getArguments() != null && getArguments().containsKey(TransactionFragment.ARG_TRANSACTION_ID)) {
             mTransactionId = getArguments().getInt(TransactionFragment.ARG_TRANSACTION_ID);
+        }
+        if (mTransactionId > 0) {
+            mAccountId = MoneyWalletDatabase.getInstance(getContext().getApplicationContext())
+                    .getTransactionDao()
+                    .get(mTransactionId)
+                    .getAccountId();
+        } else {
+            SharedPreferences preferences = PreferenceManager.getDefaultSharedPreferences(getContext().getApplicationContext());
+            if (preferences.contains("last_used_account_id")) {
+                //last used account
+                mAccountId = preferences.getInt("last_used_account_id", 0);
+            }
+            if (mAccountId <= 0) {
+                mAccountId = MoneyWalletDatabase.getInstance(getContext().getApplicationContext())
+                        .getAccountDao()
+                        .all()
+                        .get(0)
+                        .getId();
+            }
         }
         if (savedInstanceState != null) {
             if (savedInstanceState.containsKey(FIELD_SPLITS_TO_REMOVE)) {
@@ -79,34 +98,14 @@ public class TransactionSplitsFragment extends TransactionFragmentBase {
         toolbar.setOnMenuItemClickListener(menuItem -> {
             switch (menuItem.getItemId()) {
                 case R.id.item_add:
-                    int accountId = 0;
-                    if (mTransactionId > 0) {
-                        accountId = MoneyWalletDatabase.getInstance(getContext().getApplicationContext())
-                                .getTransactionDao()
-                                .get(mTransactionId)
-                                .getAccountId();
-                    } else {
-                        SharedPreferences preferences = PreferenceManager.getDefaultSharedPreferences(getContext().getApplicationContext());
-                        if (preferences.contains("last_used_account_id")) {
-                            //last used account
-                            accountId = preferences.getInt("last_used_account_id", 0);
-                        }
-                        if (accountId <= 0) {
-                            accountId = MoneyWalletDatabase.getInstance(getContext().getApplicationContext())
-                                            .getAccountDao()
-                                            .all()
-                                            .get(0)
-                                            .getId();
-                        }
-                    }
                     SplitEditDialogFragment fragment = SplitEditDialogFragment.newInstance(null,
                             MoneyWalletDatabase.getInstance(getContext().getApplicationContext())
                                     .getCurrencyDao()
-                                    .getForAccount(accountId)
+                                    .getForAccount(mAccountId)
                                     .getId()
                     );
                     fragment.setDialogListener(split -> {
-
+                        mSplitsAdapter.addSplit(split);
                     });
                     fragment.show(getChildFragmentManager(), "AddSplit");
                     return true;
@@ -126,9 +125,24 @@ public class TransactionSplitsFragment extends TransactionFragmentBase {
 
         RecyclerView recyclerView = view.findViewById(R.id.recycler_view);
         recyclerView.setLayoutManager(new LinearLayoutManager(getActivity()));
-        List<Split> splits = MoneyWalletDatabase.getInstance(getContext().getApplicationContext())
-                .getTransactionDao()
-                .getSplits(mTransactionId);
+        List<Split> splits = null;
+        if (savedInstanceState != null) {
+            if (savedInstanceState.containsKey(FIELD_SPLITS_TO_REMOVE)) {
+                for (int i = 0; i < savedInstanceState.getInt(FIELD_SPLITS_TO_REMOVE); ++i) {
+                    mSplitsToRemove.add((Split)savedInstanceState.getParcelable(FIELD_SPLITS_TO_REMOVE + i));
+                }
+            }
+            if (savedInstanceState.containsKey(FIELD_SPLITS_TO_ADD)) {
+                for (int i = 0; i < savedInstanceState.getInt(FIELD_SPLITS_TO_ADD); ++i) {
+                    splits.add((Split)savedInstanceState.getParcelable(FIELD_SPLITS_TO_ADD + i));
+                }
+            }
+        }
+        if (splits == null) {
+            splits = MoneyWalletDatabase.getInstance(getContext().getApplicationContext())
+                    .getTransactionDao()
+                    .getSplits(mTransactionId);
+        }
         for (Split split : mSplitsToRemove) {
             for (int i = 0; i < splits.size(); ++i) {
                 if (splits.get(i).getId() == split.getId()) {
@@ -137,7 +151,7 @@ public class TransactionSplitsFragment extends TransactionFragmentBase {
                 }
             }
         }
-        mSplitsAdapter = new SplitsAdapter(splits);
+        mSplitsAdapter = new SplitsAdapter(splits, mAccountId);
         recyclerView.setAdapter(mSplitsAdapter);
 
         return view;
@@ -150,8 +164,17 @@ public class TransactionSplitsFragment extends TransactionFragmentBase {
         if (mSplitsToRemove.size() > 0) {
             outState.putInt(FIELD_SPLITS_TO_REMOVE, mSplitsToRemove.size());
             for (int i = 0; i < mSplitsToRemove.size(); ++i) {
-                outState.putInt(FIELD_SPLITS_TO_REMOVE + i, mSplitsToRemove.get(i).getId());
+                outState.putParcelable(FIELD_SPLITS_TO_REMOVE + i, mSplitsToRemove.get(i));
             }
+        }
+        int count = 0;
+        for (Split split : mSplitsAdapter.getSplits()) {
+            if (split.getId() == 0) {
+                outState.putParcelable(FIELD_SPLITS_TO_ADD + count++, split);
+            }
+        }
+        if (count > 0) {
+            outState.putInt(FIELD_SPLITS_TO_ADD, count);
         }
     }
 
@@ -202,11 +225,11 @@ public class TransactionSplitsFragment extends TransactionFragmentBase {
             }
         }
 
-        public SplitsAdapter(List<Split> splits) {
+        public SplitsAdapter(List<Split> splits, int accountId) {
             mSplits = splits;
             mCurrency = MoneyWalletDatabase.getInstance(getContext().getApplicationContext())
                     .getCurrencyDao()
-                    .getMainCurrency();
+                    .getForAccount(accountId);
         }
 
         @Override
@@ -234,6 +257,11 @@ public class TransactionSplitsFragment extends TransactionFragmentBase {
 
         public List<Split> getSplits() {
             return mSplits;
+        }
+
+        public void addSplit(Split split) {
+            mSplits.add(split);
+            notifyDataSetChanged();
         }
 
     }
