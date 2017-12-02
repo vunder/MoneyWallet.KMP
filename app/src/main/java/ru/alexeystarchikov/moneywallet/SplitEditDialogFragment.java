@@ -83,6 +83,7 @@ public class SplitEditDialogFragment extends DialogFragment {
         setupDialog(view, savedInstanceState != null ? savedInstanceState : getArguments());
 
         return new AlertDialog.Builder(getActivity())
+                .setTitle(mSplit.getId() > 0 ? R.string.edit_split_title : R.string.new_split_title)
                 .setCancelable(true)
                 .setPositiveButton(R.string.dialog_ok, (dialogInterface, which) -> {
                     if (mDialogListener != null) {

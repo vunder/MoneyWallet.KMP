@@ -3,13 +3,13 @@
                                              xmlns:app="http://schemas.android.com/apk/res-auto"
                                              xmlns:tools="http://schemas.android.com/tools"
                                              android:layout_width="match_parent"
-                                             android:layout_height="wrap_content">
+                                             android:layout_height="wrap_content"
+                                             android:layout_marginTop="@dimen/activity_vertical_margin">
 
     <TextView
         android:id="@+id/split_category"
         android:layout_width="0dp"
         android:layout_height="wrap_content"
-        android:layout_marginTop="8dp"
         android:maxLines="1"
         android:text="Category1:Category2"
         android:textColor="@android:color/primary_text_light"
@@ -22,7 +22,6 @@
         android:id="@+id/split_amount"
         android:layout_width="wrap_content"
         android:layout_height="wrap_content"
-        android:layout_marginTop="8dp"
         android:text="$123.54"
         android:textColor="@android:color/primary_text_light"
         android:textSize="20sp"
@@ -34,11 +33,10 @@
         android:layout_width="0dp"
         android:layout_height="wrap_content"
         android:layout_marginEnd="8dp"
-        android:layout_marginTop="8dp"
         android:maxLines="1"
         android:text="Project1:Project2"
         android:textColor="@android:color/primary_text_light"
-        android:textSize="18sp"
+        android:textSize="16sp"
         app:layout_constraintEnd_toStartOf="@+id/split_amount"
         app:layout_constraintStart_toStartOf="parent"
         app:layout_constraintTop_toBottomOf="@+id/split_category"/>
@@ -47,7 +45,6 @@
         android:id="@+id/split_memo"
         android:layout_width="0dp"
         android:layout_height="wrap_content"
-        android:layout_marginTop="8dp"
         android:text="Some notes for current split"
         app:layout_constraintEnd_toEndOf="parent"
         app:layout_constraintStart_toStartOf="parent"
