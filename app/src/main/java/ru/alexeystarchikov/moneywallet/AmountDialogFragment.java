@@ -76,7 +76,7 @@ public class AmountDialogFragment extends DialogFragment {
         return new AlertDialog.Builder(getActivity())
                 .setPositiveButton(R.string.dialog_ok, (dialogInterface, which) -> {
                     if (mAmountDialogListener != null) {
-                        mAmountDialogListener.onAmountInput(BigDecimal.valueOf(Double.parseDouble(mCurrentNumber)));
+                        mAmountDialogListener.onAmountInput(BigDecimal.valueOf(Double.parseDouble(getCurrentNumber())));
                     }
                     dialogInterface.dismiss();
                 })
