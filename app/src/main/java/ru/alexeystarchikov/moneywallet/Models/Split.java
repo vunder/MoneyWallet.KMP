@@ -2,9 +2,10 @@ package ru.alexeystarchikov.moneywallet.Models;
 
 import android.arch.persistence.room.ColumnInfo;
 import android.arch.persistence.room.Entity;
-import android.arch.persistence.room.ForeignKey;
 import android.arch.persistence.room.PrimaryKey;
 import android.arch.persistence.room.TypeConverters;
+import android.os.Parcel;
+import android.os.Parcelable;
 import android.support.annotation.Nullable;
 
 import java.math.BigDecimal;
@@ -15,7 +16,7 @@ import java.math.BigDecimal;
 
 @Entity(tableName = "Split")
 @TypeConverters({ BigDecimalTypeConverter.class })
-public class Split {
+public class Split implements Parcelable {
 
     @PrimaryKey(autoGenerate = true)
     @ColumnInfo(name = "SplitID")
@@ -86,4 +87,56 @@ public class Split {
         mTransactionId = transactionId;
     }
 
+
+    protected Split(Parcel in) {
+        mId = in.readInt();
+        if (in.readByte() == 0) {
+            mProjectId = null;
+        } else {
+            mProjectId = in.readInt();
+        }
+        if (in.readByte() == 0) {
+            mCategoryId = null;
+        } else {
+            mCategoryId = in.readInt();
+        }
+        mMemo = in.readString();
+        mTransactionId = in.readInt();
+    }
+
+    public static final Creator<Split> CREATOR = new Creator<Split>() {
+        @Override
+        public Split createFromParcel(Parcel in) {
+            return new Split(in);
+        }
+
+        @Override
+        public Split[] newArray(int size) {
+            return new Split[size];
+        }
+    };
+
+    @Override
+    public int describeContents() {
+        return 0;
+    }
+
+    @Override
+    public void writeToParcel(Parcel parcel, int i) {
+        parcel.writeInt(mId);
+        if (mProjectId == null) {
+            parcel.writeByte((byte) 0);
+        } else {
+            parcel.writeByte((byte) 1);
+            parcel.writeInt(mProjectId);
+        }
+        if (mCategoryId == null) {
+            parcel.writeByte((byte) 0);
+        } else {
+            parcel.writeByte((byte) 1);
+            parcel.writeInt(mCategoryId);
+        }
+        parcel.writeString(mMemo);
+        parcel.writeInt(mTransactionId);
+    }
 }
