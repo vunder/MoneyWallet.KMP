@@ -129,12 +129,12 @@ public class TransactionSplitsFragment extends TransactionFragmentBase {
         if (savedInstanceState != null) {
             if (savedInstanceState.containsKey(FIELD_SPLITS_TO_REMOVE)) {
                 for (int i = 0; i < savedInstanceState.getInt(FIELD_SPLITS_TO_REMOVE); ++i) {
-                    mSplitsToRemove.add((Split)savedInstanceState.getParcelable(FIELD_SPLITS_TO_REMOVE + i));
+                    mSplitsToRemove.add(savedInstanceState.getParcelable(FIELD_SPLITS_TO_REMOVE + i));
                 }
             }
             if (savedInstanceState.containsKey(FIELD_SPLITS_TO_ADD)) {
                 for (int i = 0; i < savedInstanceState.getInt(FIELD_SPLITS_TO_ADD); ++i) {
-                    splits.add((Split)savedInstanceState.getParcelable(FIELD_SPLITS_TO_ADD + i));
+                    splits.add(savedInstanceState.getParcelable(FIELD_SPLITS_TO_ADD + i));
                 }
             }
         }
