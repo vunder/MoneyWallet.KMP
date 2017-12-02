@@ -1,6 +1,8 @@
 package ru.alexeystarchikov.moneywallet;
 
+import android.content.SharedPreferences;
 import android.os.Bundle;
+import android.preference.PreferenceManager;
 import android.service.autofill.FillEventHistory;
 import android.support.annotation.Nullable;
 import android.support.v7.widget.LinearLayoutManager;
@@ -77,7 +79,31 @@ public class TransactionSplitsFragment extends TransactionFragmentBase {
         toolbar.setOnMenuItemClickListener(menuItem -> {
             switch (menuItem.getItemId()) {
                 case R.id.item_add:
-                    Toast.makeText(getContext(), "add split", Toast.LENGTH_SHORT).show();
+                    int accountId = 0;
+                    if (mTransactionId > 0) {
+                        accountId = MoneyWalletDatabase.getInstance(getContext().getApplicationContext())
+                                .getTransactionDao()
+                                .get(mTransactionId)
+                                .getAccountId();
+                    } else {
+                        SharedPreferences preferences = PreferenceManager.getDefaultSharedPreferences(getContext().getApplicationContext());
+                        if (preferences.contains("last_used_account_id")) {
+                            //last used account
+                            accountId = preferences.getInt("last_used_account_id", 0);
+                        }
+                        if (accountId <= 0) {
+                            accountId = MoneyWalletDatabase.getInstance(getContext().getApplicationContext())
+                                            .getAccountDao()
+                                            .all()
+                                            .get(0)
+                                            .getId();
+                        }
+                    }
+                    SplitEditDialogFragment fragment = SplitEditDialogFragment.newInstance(null, accountId);
+                    fragment.setDialogListener(split -> {
+
+                    });
+                    fragment.show(getChildFragmentManager(), "AddSplit");
                     return true;
                 case R.id.item_edit:
                     if (menuItem.isEnabled()) {

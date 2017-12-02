@@ -40,6 +40,15 @@ public final class PreferencesHelper {
                         editor.remove("app_language");
                     }
                     break;
+                case APPLICATION_PREFIX + "lastusedaccountid":
+                    editor.putInt("last_used_account_id", Integer.parseInt(option.getValue()));
+                    break;
+                case APPLICATION_PREFIX + "lastusedcategoryid":
+                    editor.putInt("last_used_category_id", Integer.parseInt(option.getValue()));
+                    break;
+                case APPLICATION_PREFIX + "lastusedprojectid":
+                    editor.putInt("last_used_project_id", Integer.parseInt(option.getValue()));
+                    break;
             }
         }
         editor.commit();

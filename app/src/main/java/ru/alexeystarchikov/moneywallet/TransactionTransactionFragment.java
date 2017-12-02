@@ -4,9 +4,11 @@ import android.Manifest;
 import android.app.DatePickerDialog;
 import android.app.TimePickerDialog;
 import android.content.ContentResolver;
+import android.content.SharedPreferences;
 import android.content.pm.PackageManager;
 import android.database.Cursor;
 import android.os.Bundle;
+import android.preference.PreferenceManager;
 import android.provider.ContactsContract;
 import android.support.annotation.NonNull;
 import android.support.design.widget.TextInputEditText;
@@ -103,13 +105,28 @@ public class TransactionTransactionFragment extends TransactionFragmentBase {
                     .hasSplits(mTransactionId);
         } else {
             mTransaction = new Transaction();
-            mTransaction.setAccountId(
-                    MoneyWalletDatabase.getInstance(getContext().getApplicationContext())
-                            .getAccountDao()
-                            .all()
-                            .get(0)
-                            .getId()
-            );
+            SharedPreferences preferences = PreferenceManager.getDefaultSharedPreferences(getContext().getApplicationContext());
+            int accountId = 0;
+            if (preferences.contains("last_used_account_id")) {
+                //last used account
+                accountId = preferences.getInt("last_used_account_id", 0);
+            }
+            if (accountId > 0) {
+                mTransaction.setAccountId(
+                        MoneyWalletDatabase.getInstance(getContext().getApplicationContext())
+                                .getAccountDao()
+                                .get(accountId)
+                                .getId()
+                );
+            } else {
+                mTransaction.setAccountId(
+                        MoneyWalletDatabase.getInstance(getContext().getApplicationContext())
+                                .getAccountDao()
+                                .all()
+                                .get(0)
+                                .getId()
+                );
+            }
             mHasSplits = false;
         }
 
@@ -380,6 +397,9 @@ public class TransactionTransactionFragment extends TransactionFragmentBase {
                 mAccountButton.setText(account.getName());
                 mTransaction.setAccountId(account.getId());
                 updateCurrency();
+                //updating last used account
+                SharedPreferences preferences = PreferenceManager.getDefaultSharedPreferences(getContext().getApplicationContext());
+                preferences.edit().putInt("last_used_account_id", account.getId()).commit();
             });
             fragment.show(getFragmentManager(), "Account");
         });
