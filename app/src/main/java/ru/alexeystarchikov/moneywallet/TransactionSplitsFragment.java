@@ -261,13 +261,15 @@ public class TransactionSplitsFragment extends TransactionFragmentBase {
 
     }
 
-    private class SplitViewHolder extends RecyclerView.ViewHolder {
+    private class SplitViewHolder extends RecyclerView.ViewHolder
+            implements View.OnClickListener {
 
         private TextView mCategoryView;
         private TextView mProjectView;
         private TextView mAmountView;
         private TextView mMemoView;
         private Split mSplit;
+        private Currency mCurrency;
 
         public SplitViewHolder(LayoutInflater inflater, ViewGroup parent) {
             super(inflater.inflate(R.layout.list_item_split, parent, false));
@@ -276,6 +278,7 @@ public class TransactionSplitsFragment extends TransactionFragmentBase {
             mProjectView = itemView.findViewById(R.id.split_project);
             mAmountView = itemView.findViewById(R.id.split_amount);
             mMemoView = itemView.findViewById(R.id.split_memo);
+            itemView.setOnClickListener(this);
         }
 
         public void bind(Split split,
@@ -283,6 +286,7 @@ public class TransactionSplitsFragment extends TransactionFragmentBase {
                          Dictionary<Integer, String> categories,
                          Dictionary<Integer, String> projects) {
             mSplit = split;
+            mCurrency = currency;
             if (mSplit.getCategoryId() != null) {
                 mCategoryView.setText(categories.get(mSplit.getCategoryId()));
             } else {
@@ -293,13 +297,26 @@ public class TransactionSplitsFragment extends TransactionFragmentBase {
             } else {
                 mProjectView.setText(getString(R.string.EmptyText));
             }
-            mAmountView.setText(currency.amountToText(mSplit.getAmount()));
+            mAmountView.setText(mCurrency.amountToText(mSplit.getAmount()));
             if (mSplit.getMemo() != null && mSplit.getMemo().trim().length() > 0) {
                 mMemoView.setText(mSplit.getMemo().trim());
                 mMemoView.setVisibility(View.VISIBLE);
             } else {
                 mMemoView.setVisibility(View.GONE);
             }
+        }
+
+        @Override
+        public void onClick(View view) {
+            SplitEditDialogFragment fragment = SplitEditDialogFragment.newInstance(mSplit, mCurrency.getId());
+            fragment.setDialogListener(split -> {
+                mSplit.setCategoryId(split.getCategoryId());
+                mSplit.setProjectId(split.getProjectId());
+                mSplit.setAmount(split.getAmount());
+                mSplit.setMemo(split.getMemo());
+                mSplitsAdapter.notifyItemChanged(mSplitsAdapter.mSplits.indexOf(mSplit));
+            });
+            fragment.show(getChildFragmentManager(), "EditSplit");
         }
 
     }
