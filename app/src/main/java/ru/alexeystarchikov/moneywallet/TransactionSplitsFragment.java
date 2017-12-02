@@ -99,7 +99,12 @@ public class TransactionSplitsFragment extends TransactionFragmentBase {
                                             .getId();
                         }
                     }
-                    SplitEditDialogFragment fragment = SplitEditDialogFragment.newInstance(null, accountId);
+                    SplitEditDialogFragment fragment = SplitEditDialogFragment.newInstance(null,
+                            MoneyWalletDatabase.getInstance(getContext().getApplicationContext())
+                                    .getCurrencyDao()
+                                    .getForAccount(accountId)
+                                    .getId()
+                    );
                     fragment.setDialogListener(split -> {
 
                     });

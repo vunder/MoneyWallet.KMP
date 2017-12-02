@@ -34,6 +34,10 @@ public class Split {
     @ColumnInfo(name = "ParentTransactionTransactionID")
     private int mTransactionId;
 
+    public Split() {
+        mAmount = BigDecimal.ZERO;
+    }
+
     public int getId() {
         return mId;
     }

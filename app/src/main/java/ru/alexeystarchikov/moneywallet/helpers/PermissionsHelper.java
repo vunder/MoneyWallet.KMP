@@ -5,6 +5,9 @@ import android.app.Activity;
 import android.content.pm.PackageManager;
 import android.support.v4.app.ActivityCompat;
 
+import java.util.ArrayList;
+import java.util.List;
+
 /**
  * Created by alexe on 19.11.2017.
  */
@@ -12,19 +15,21 @@ import android.support.v4.app.ActivityCompat;
 public class PermissionsHelper {
 
     public static void requestPermissions(Activity activity) {
-        int fineLocationPermissions = ActivityCompat.checkSelfPermission(
+        List<String> permissions = new ArrayList<>();
+        if (ActivityCompat.checkSelfPermission(
                 activity.getApplicationContext(),
-                Manifest.permission.ACCESS_FINE_LOCATION
-        );
-        int coarseLocationPermissions = ActivityCompat.checkSelfPermission(
+                Manifest.permission.ACCESS_FINE_LOCATION) != PackageManager.PERMISSION_GRANTED)
+            permissions.add(Manifest.permission.ACCESS_FINE_LOCATION);
+        if (ActivityCompat.checkSelfPermission(
                 activity.getApplicationContext(),
-                Manifest.permission.ACCESS_COARSE_LOCATION
-        );
-        if (fineLocationPermissions != PackageManager.PERMISSION_GRANTED || coarseLocationPermissions != PackageManager.PERMISSION_GRANTED) {
-            ActivityCompat.requestPermissions(activity, new String[] {
-                    Manifest.permission.ACCESS_FINE_LOCATION,
-                    Manifest.permission.ACCESS_COARSE_LOCATION
-            }, 0);
+                Manifest.permission.ACCESS_COARSE_LOCATION) != PackageManager.PERMISSION_GRANTED)
+            permissions.add(Manifest.permission.ACCESS_COARSE_LOCATION);
+//        if (ActivityCompat.checkSelfPermission(
+//                activity.getApplicationContext(),
+//                Manifest.permission.READ_CONTACTS) != PackageManager.PERMISSION_GRANTED)
+//            permissions.add(Manifest.permission.READ_CONTACTS);
+        if (permissions.size() > 0) {
+            ActivityCompat.requestPermissions(activity, permissions.toArray(new String[permissions.size()]), 0);
         }
     }
 
