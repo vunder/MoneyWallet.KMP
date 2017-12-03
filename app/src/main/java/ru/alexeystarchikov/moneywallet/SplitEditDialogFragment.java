@@ -30,6 +30,7 @@ public class SplitEditDialogFragment extends DialogFragment {
     private static final String ARG_AMOUNT = SplitEditDialogFragment.class.getName() + ".AMOUNT";
     private static final String ARG_MEMO = SplitEditDialogFragment.class.getName() + ".MEMO";
     private static final String ARG_CURRENCY_ID = SplitEditDialogFragment.class.getName() + ".CURRENCY_ID";
+    private static final String FIELD_HAS_CHANGED = "HAS_CHANGED";
 
     public static SplitEditDialogFragment newInstance(Integer splitId, int currencyId) {
         SplitEditDialogFragment fragment = new SplitEditDialogFragment();
@@ -63,6 +64,7 @@ public class SplitEditDialogFragment extends DialogFragment {
         return fragment;
     }
 
+    private boolean mHasChanged;
     private Split mSplit;
     private Currency mCurrency;
 
@@ -86,7 +88,7 @@ public class SplitEditDialogFragment extends DialogFragment {
                 .setTitle(mSplit.getId() > 0 ? R.string.edit_split_title : R.string.new_split_title)
                 .setCancelable(true)
                 .setPositiveButton(R.string.dialog_ok, (dialogInterface, which) -> {
-                    if (mDialogListener != null) {
+                    if (mDialogListener != null && mHasChanged) {
                         mDialogListener.onSplitEdit(mSplit);
                     }
                     dialogInterface.dismiss();
@@ -116,6 +118,7 @@ public class SplitEditDialogFragment extends DialogFragment {
                 outState.putString(ARG_MEMO, mSplit.getMemo().trim());
             }
         }
+        outState.putBoolean(FIELD_HAS_CHANGED, mHasChanged);
         outState.putInt(ARG_CURRENCY_ID, mCurrency.getId());
     }
 
@@ -147,6 +150,7 @@ public class SplitEditDialogFragment extends DialogFragment {
         if (bundle.containsKey(ARG_MEMO)) {
             mSplit.setMemo(bundle.getString(ARG_MEMO));
         }
+        mHasChanged = bundle.containsKey(FIELD_HAS_CHANGED) && bundle.getBoolean(FIELD_HAS_CHANGED);
 
         mCategoryButton = dialogView.findViewById(R.id.split_edit_category);
         if (mSplit.getCategoryId() != null) {
@@ -165,12 +169,14 @@ public class SplitEditDialogFragment extends DialogFragment {
             fragment.setOnCategorySelectionDialogListener(category -> {
                 mCategoryButton.setText(category.getFullName());
                 mSplit.setCategoryId(category.getId());
+                mHasChanged = true;
             });
             fragment.show(getFragmentManager(), "Category");
         });
         dialogView.findViewById(R.id.split_edit_category_clear).setOnClickListener(v -> {
             mCategoryButton.setText(R.string.EmptyText);
             mSplit.setCategoryId(null);
+            mHasChanged = true;
         });
 
         mProjectButton = dialogView.findViewById(R.id.split_edit_project);
@@ -190,12 +196,14 @@ public class SplitEditDialogFragment extends DialogFragment {
             fragment.setOnProjectSelectionDialogListener(project -> {
                 mProjectButton.setText(project.getFullName());
                 mSplit.setProjectId(project.getId());
+                mHasChanged = true;
             });
             fragment.show(getFragmentManager(), "Project");
         });
         dialogView.findViewById(R.id.split_edit_project_clear).setOnClickListener(v -> {
             mProjectButton.setText(R.string.EmptyText);
             mSplit.setProjectId(null);
+            mHasChanged = true;
         });
 
         mAmountButton = dialogView.findViewById(R.id.split_edit_amount);
@@ -205,6 +213,7 @@ public class SplitEditDialogFragment extends DialogFragment {
             dialog.setAmountDialogListener(amount -> {
                 mSplit.setAmount(amount);
                 updateAmount();
+                mHasChanged = true;
             });
             dialog.show(getActivity().getSupportFragmentManager(), "AmountEditDialog");
         });
@@ -220,6 +229,7 @@ public class SplitEditDialogFragment extends DialogFragment {
             @Override
             public void onTextChanged(CharSequence charSequence, int i, int i1, int i2) {
                 mSplit.setMemo(mMemoEditText.getText().toString());
+                mHasChanged = true;
             }
 
             @Override
