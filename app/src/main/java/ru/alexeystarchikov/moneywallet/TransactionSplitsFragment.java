@@ -270,7 +270,28 @@ public class TransactionSplitsFragment extends TransactionFragmentBase {
                 editSplit(split);
                 return true;
             case R.id.split_item_menu_delete:
-                Toast.makeText(getContext(), "Delete split #" + split.getId(), Toast.LENGTH_SHORT).show();
+                if (split.getId() == 0) {
+                    //Deleting added split
+                    for (int i = 0; i < mSplitsToAdd.size(); ++ i) {
+                        if (mSplitsToAdd.get(i).getCategoryId().equals(split.getCategoryId()) &&
+                                mSplitsToAdd.get(i).getProjectId().equals(split.getCategoryId()) &&
+                                mSplitsToAdd.get(i).getAmount().compareTo(split.getAmount()) == 0 &&
+                                mSplitsToAdd.get(i).getMemo().equals(split.getMemo())) {
+                            mSplitsToAdd.remove(i);
+                            break;
+                        }
+                    }
+                } else {
+                    //Deleting existing split. Trying to find it in "edit-list"
+                    for (int i = 0; i < mSplitsToEdit.size(); ++ i) {
+                        if (mSplitsToEdit.get(i).getId() == split.getId()) {
+                            mSplitsToEdit.remove(i);
+                            mSplitsToRemove.add(split);
+                            break;
+                        }
+                    }
+                }
+                mSplitsAdapter.removeSplit(split);
                 return true;
         }
         return super.onContextItemSelected(item);
@@ -356,6 +377,11 @@ public class TransactionSplitsFragment extends TransactionFragmentBase {
 
         public void addSplit(Split split) {
             mSplits.add(split);
+            notifyDataSetChanged();
+        }
+
+        public void removeSplit(Split split) {
+            mSplits.remove(split);
             notifyDataSetChanged();
         }
 
