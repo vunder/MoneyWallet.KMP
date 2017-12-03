@@ -273,10 +273,11 @@ public class TransactionSplitsFragment extends TransactionFragmentBase {
                 if (split.getId() == 0) {
                     //Deleting added split
                     for (int i = 0; i < mSplitsToAdd.size(); ++ i) {
-                        if (mSplitsToAdd.get(i).getCategoryId().equals(split.getCategoryId()) &&
-                                mSplitsToAdd.get(i).getProjectId().equals(split.getCategoryId()) &&
+                        Split s = mSplitsToAdd.get(i);
+                        if ((s.getCategoryId() != null && split.getCategoryId() != null && s.getCategoryId().equals(split.getCategoryId())) &&
+                                (s.getProjectId() != null && split.getProjectId() != null && s.getProjectId().equals(split.getProjectId())) &&
                                 mSplitsToAdd.get(i).getAmount().compareTo(split.getAmount()) == 0 &&
-                                mSplitsToAdd.get(i).getMemo().equals(split.getMemo())) {
+                                (s.getMemo() != null && split.getMemo() != null && s.getMemo().equals(split.getMemo()))) {
                             mSplitsToAdd.remove(i);
                             break;
                         }
@@ -292,6 +293,9 @@ public class TransactionSplitsFragment extends TransactionFragmentBase {
                     }
                 }
                 mSplitsAdapter.removeSplit(split);
+                if (mSplitsAdapter.getItemCount() == 0) {
+                    raiseHasSplits(false);
+                }
                 return true;
         }
         return super.onContextItemSelected(item);
