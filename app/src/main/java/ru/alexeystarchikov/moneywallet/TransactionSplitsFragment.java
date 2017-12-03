@@ -6,6 +6,8 @@ import android.preference.PreferenceManager;
 import android.support.annotation.Nullable;
 import android.support.v7.widget.LinearLayoutManager;
 import android.support.v7.widget.RecyclerView;
+import android.util.Log;
+import android.view.ContextMenu;
 import android.view.LayoutInflater;
 import android.view.Menu;
 import android.view.MenuInflater;
@@ -13,6 +15,7 @@ import android.view.MenuItem;
 import android.view.View;
 import android.view.ViewGroup;
 import android.widget.TextView;
+import android.widget.Toast;
 
 import java.util.ArrayList;
 import java.util.Dictionary;
@@ -26,6 +29,8 @@ import ru.alexeystarchikov.moneywallet.Models.Split;
 
 
 public class TransactionSplitsFragment extends TransactionFragmentBase {
+
+    private static final String TAG = TransactionSplitsFragment.class.getName();
 
     public static TransactionSplitsFragment newInstance(int transactionId) {
         TransactionSplitsFragment fragment = new TransactionSplitsFragment();
@@ -223,12 +228,69 @@ public class TransactionSplitsFragment extends TransactionFragmentBase {
         return transactionId;
     }
 
+    private void editSplit(Split split) {
+        Currency currency = MoneyWalletDatabase.getInstance(getContext().getApplicationContext())
+                .getCurrencyDao()
+                .getForAccount(mAccountId);
+        SplitEditDialogFragment fragment = SplitEditDialogFragment.newInstance(split, currency.getId());
+        fragment.setDialogListener(s -> {
+            split.setCategoryId(s.getCategoryId());
+            split.setProjectId(s.getProjectId());
+            split.setAmount(s.getAmount());
+            split.setMemo(s.getMemo());
+            mSplitsAdapter.notifyItemChanged(mSplitsAdapter.mSplits.indexOf(split));
+            if (split.getId() > 0) {
+                boolean found = false;
+                for (int i = 0; i < mSplitsToEdit.size(); ++i) {
+                    if (split.getId() == mSplitsToEdit.get(i).getId()) {
+                        found = true;
+                        break;
+                    }
+                }
+                if (!found) {
+                    mSplitsToEdit.add(s);
+                }
+            }
+        });
+        fragment.show(getChildFragmentManager(), "EditSplit");
+    }
+
+    @Override
+    public boolean onContextItemSelected(MenuItem item) {
+        int position = -1;
+        try {
+            position = mSplitsAdapter.getPosition();
+        } catch (Exception e) {
+            Log.d(TAG, e.getLocalizedMessage(), e);
+            return super.onContextItemSelected(item);
+        }
+        Split split = mSplitsAdapter.mSplits.get(position);
+        switch (item.getItemId()) {
+            case R.id.split_item_menu_edit:
+                editSplit(split);
+                return true;
+            case R.id.split_item_menu_delete:
+                Toast.makeText(getContext(), "Delete split #" + split.getId(), Toast.LENGTH_SHORT).show();
+                return true;
+        }
+        return super.onContextItemSelected(item);
+    }
+
     private class SplitsAdapter extends RecyclerView.Adapter<SplitViewHolder> {
 
         private List<Split> mSplits;
         private Currency mCurrency;
         private Dictionary<Integer, String> mCategories = new Hashtable<>();
         private Dictionary<Integer, String> mProjects = new Hashtable<>();
+        private int mPosition;
+
+        public int getPosition() {
+            return mPosition;
+        }
+
+        public void setPosition(int value) {
+            mPosition = value;
+        }
 
         private void processCategory(int categoryId) {
             String category = mCategories.get(categoryId);
@@ -276,6 +338,10 @@ public class TransactionSplitsFragment extends TransactionFragmentBase {
                 processProject(split.getProjectId());
             }
             holder.bind(split, mCurrency, mCategories, mProjects);
+            holder.itemView.setOnLongClickListener(v -> {
+                setPosition(position);
+                return false;
+            });
         }
 
         @Override
@@ -301,7 +367,7 @@ public class TransactionSplitsFragment extends TransactionFragmentBase {
     }
 
     private class SplitViewHolder extends RecyclerView.ViewHolder
-            implements View.OnClickListener {
+            implements View.OnClickListener, View.OnCreateContextMenuListener {
 
         private TextView mCategoryView;
         private TextView mProjectView;
@@ -318,6 +384,7 @@ public class TransactionSplitsFragment extends TransactionFragmentBase {
             mAmountView = itemView.findViewById(R.id.split_amount);
             mMemoView = itemView.findViewById(R.id.split_memo);
             itemView.setOnClickListener(this);
+            itemView.setOnCreateContextMenuListener(this);
         }
 
         public void bind(Split split,
@@ -347,27 +414,38 @@ public class TransactionSplitsFragment extends TransactionFragmentBase {
 
         @Override
         public void onClick(View view) {
-            SplitEditDialogFragment fragment = SplitEditDialogFragment.newInstance(mSplit, mCurrency.getId());
-            fragment.setDialogListener(split -> {
-                mSplit.setCategoryId(split.getCategoryId());
-                mSplit.setProjectId(split.getProjectId());
-                mSplit.setAmount(split.getAmount());
-                mSplit.setMemo(split.getMemo());
-                mSplitsAdapter.notifyItemChanged(mSplitsAdapter.mSplits.indexOf(mSplit));
-                if (mSplit.getId() > 0) {
-                    boolean found = false;
-                    for (int i = 0; i < mSplitsToEdit.size(); ++i) {
-                        if (mSplit.getId() == mSplitsToEdit.get(i).getId()) {
-                            found = true;
-                            break;
-                        }
-                    }
-                    if (!found) {
-                        mSplitsToEdit.add(split);
-                    }
-                }
-            });
-            fragment.show(getChildFragmentManager(), "EditSplit");
+            if (mSplit == null)
+                return;
+
+            editSplit(mSplit);
+//            SplitEditDialogFragment fragment = SplitEditDialogFragment.newInstance(mSplit, mCurrency.getId());
+//            fragment.setDialogListener(split -> {
+//                mSplit.setCategoryId(split.getCategoryId());
+//                mSplit.setProjectId(split.getProjectId());
+//                mSplit.setAmount(split.getAmount());
+//                mSplit.setMemo(split.getMemo());
+//                mSplitsAdapter.notifyItemChanged(mSplitsAdapter.mSplits.indexOf(mSplit));
+//                if (mSplit.getId() > 0) {
+//                    boolean found = false;
+//                    for (int i = 0; i < mSplitsToEdit.size(); ++i) {
+//                        if (mSplit.getId() == mSplitsToEdit.get(i).getId()) {
+//                            found = true;
+//                            break;
+//                        }
+//                    }
+//                    if (!found) {
+//                        mSplitsToEdit.add(split);
+//                    }
+//                }
+//            });
+//            fragment.show(getChildFragmentManager(), "EditSplit");
+        }
+
+        @Override
+        public void onCreateContextMenu(ContextMenu contextMenu, View view,
+                                        ContextMenu.ContextMenuInfo contextMenuInfo) {
+            MenuInflater inflater = getActivity().getMenuInflater();
+            inflater.inflate(R.menu.context_menu_split_item, contextMenu);
         }
 
     }
