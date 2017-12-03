@@ -20,6 +20,7 @@ import java.util.Hashtable;
 import java.util.List;
 
 import ru.alexeystarchikov.moneywallet.Dao.MoneyWalletDatabase;
+import ru.alexeystarchikov.moneywallet.Dao.TransactionDao;
 import ru.alexeystarchikov.moneywallet.Models.Currency;
 import ru.alexeystarchikov.moneywallet.Models.Split;
 
@@ -205,6 +206,20 @@ public class TransactionSplitsFragment extends TransactionFragmentBase {
 
     @Override
     public int saveTransaction(int transactionId) {
+        TransactionDao dao = MoneyWalletDatabase.getInstance(getContext().getApplicationContext())
+                .getTransactionDao();
+        //adding splits
+        for (int i = 0; i < mSplitsToAdd.size(); ++i) {
+            dao.add(mSplitsToAdd.get(i));
+        }
+        //editing splits
+        for (int i = 0; i < mSplitsToEdit.size(); ++i) {
+            dao.update(mSplitsToEdit.get(i));
+        }
+        //removing splits
+        for (int i = 0; i < mSplitsToRemove.size(); ++i) {
+            dao.remove(mSplitsToRemove.get(i));
+        }
         return transactionId;
     }
 

@@ -2,6 +2,7 @@ package ru.alexeystarchikov.moneywallet.Dao;
 
 import android.arch.paging.LivePagedListProvider;
 import android.arch.persistence.room.Dao;
+import android.arch.persistence.room.Delete;
 import android.arch.persistence.room.Insert;
 import android.arch.persistence.room.Query;
 import android.arch.persistence.room.Update;
@@ -25,11 +26,26 @@ public interface TransactionDao {
     @Insert
     long add(TransactionLocation transactionLocation);
 
+    @Insert
+    long add(Split split);
+
     @Update
     void update(Transaction transaction);
 
     @Update
     void update(TransactionLocation transactionLocation);
+
+    @Update
+    void update(Split split);
+
+    @Delete
+    void remove(Transaction transaction);
+
+    @Delete
+    void remove(TransactionLocation transactionLocation);
+
+    @Delete
+    void remove(Split split);
 
     @Query("SELECT * FROM \"Transaction\" WHERE AccountAccountID=:accountId ORDER BY Date DESC")
     LivePagedListProvider<Integer, Transaction> getForAccount(int accountId);
