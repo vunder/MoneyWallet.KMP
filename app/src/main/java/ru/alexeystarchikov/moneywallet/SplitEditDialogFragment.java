@@ -32,11 +32,21 @@ public class SplitEditDialogFragment extends DialogFragment {
     private static final String ARG_CURRENCY_ID = SplitEditDialogFragment.class.getName() + ".CURRENCY_ID";
     private static final String FIELD_HAS_CHANGED = "HAS_CHANGED";
 
-    public static SplitEditDialogFragment newInstance(Integer splitId, int currencyId) {
+    public static SplitEditDialogFragment newInstance(Split split, int currencyId) {
         SplitEditDialogFragment fragment = new SplitEditDialogFragment();
         Bundle args = new Bundle();
-        if (splitId != null) {
-            args.putInt(ARG_SPLIT_ID, splitId);
+        if (split != null) {
+            args.putInt(ARG_SPLIT_ID, split.getId());
+            if (split.getCategoryId() != null) {
+                args.putInt(ARG_CATEGORY_ID, split.getCategoryId());
+            }
+            if (split.getProjectId() != null) {
+                args.putInt(ARG_PROJECT_ID, split.getProjectId());
+            }
+            args.putSerializable(ARG_AMOUNT, split.getAmount());
+            if (split.getMemo() != null && split.getMemo().trim().length() > 0) {
+                args.putSerializable(ARG_MEMO, split.getMemo().trim());
+            }
         }
         args.putInt(ARG_CURRENCY_ID, currencyId);
         fragment.setArguments(args);

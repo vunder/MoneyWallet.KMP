@@ -6,8 +6,10 @@ import android.preference.PreferenceManager;
 import android.support.annotation.Nullable;
 import android.support.v7.widget.LinearLayoutManager;
 import android.support.v7.widget.RecyclerView;
-import android.support.v7.widget.Toolbar;
 import android.view.LayoutInflater;
+import android.view.Menu;
+import android.view.MenuInflater;
+import android.view.MenuItem;
 import android.view.View;
 import android.view.ViewGroup;
 import android.widget.TextView;
@@ -87,41 +89,11 @@ public class TransactionSplitsFragment extends TransactionFragmentBase {
         }
     }
 
-    @Nullable
     @Override
     public View onCreateView(LayoutInflater inflater, @Nullable ViewGroup container,
                              @Nullable Bundle savedInstanceState) {
+        setHasOptionsMenu(true);
         View view = inflater.inflate(R.layout.fragment_transaction_splits, container, false);
-
-        Toolbar toolbar = view.findViewById(R.id.toolbar);
-        toolbar.inflateMenu(R.menu.menu_split);
-        toolbar.setOnMenuItemClickListener(menuItem -> {
-            switch (menuItem.getItemId()) {
-                case R.id.item_add:
-                    SplitEditDialogFragment fragment = SplitEditDialogFragment.newInstance(null,
-                            MoneyWalletDatabase.getInstance(getContext().getApplicationContext())
-                                    .getCurrencyDao()
-                                    .getForAccount(mAccountId)
-                                    .getId()
-                    );
-                    fragment.setDialogListener(split -> {
-                        mSplitsAdapter.addSplit(split);
-                    });
-                    fragment.show(getChildFragmentManager(), "AddSplit");
-                    return true;
-                case R.id.item_edit:
-                    if (menuItem.isEnabled()) {
-
-                    }
-                    return true;
-                case R.id.item_delete:
-                    if (menuItem.isEnabled()) {
-
-                    }
-                    return true;
-            }
-            return false;
-        });
 
         RecyclerView recyclerView = view.findViewById(R.id.recycler_view);
         recyclerView.setLayoutManager(new LinearLayoutManager(getActivity()));
@@ -155,6 +127,29 @@ public class TransactionSplitsFragment extends TransactionFragmentBase {
         recyclerView.setAdapter(mSplitsAdapter);
 
         return view;
+    }
+
+    @Override
+    public void onCreateOptionsMenu(Menu menu, MenuInflater inflater) {
+        inflater.inflate(R.menu.menu_transaction_splits, menu);
+    }
+
+    @Override
+    public boolean onOptionsItemSelected(MenuItem item) {
+        if (item.getItemId() == R.id.menu_split_add) {
+            SplitEditDialogFragment fragment = SplitEditDialogFragment.newInstance(null,
+                    MoneyWalletDatabase.getInstance(getContext().getApplicationContext())
+                            .getCurrencyDao()
+                            .getForAccount(mAccountId)
+                            .getId()
+            );
+            fragment.setDialogListener(split -> {
+                mSplitsAdapter.addSplit(split);
+            });
+            fragment.show(getChildFragmentManager(), "AddSplit");
+            return true;
+        }
+        return super.onOptionsItemSelected(item);
     }
 
     @Override
@@ -266,13 +261,15 @@ public class TransactionSplitsFragment extends TransactionFragmentBase {
 
     }
 
-    private class SplitViewHolder extends RecyclerView.ViewHolder {
+    private class SplitViewHolder extends RecyclerView.ViewHolder
+            implements View.OnClickListener {
 
         private TextView mCategoryView;
         private TextView mProjectView;
         private TextView mAmountView;
         private TextView mMemoView;
         private Split mSplit;
+        private Currency mCurrency;
 
         public SplitViewHolder(LayoutInflater inflater, ViewGroup parent) {
             super(inflater.inflate(R.layout.list_item_split, parent, false));
@@ -281,6 +278,7 @@ public class TransactionSplitsFragment extends TransactionFragmentBase {
             mProjectView = itemView.findViewById(R.id.split_project);
             mAmountView = itemView.findViewById(R.id.split_amount);
             mMemoView = itemView.findViewById(R.id.split_memo);
+            itemView.setOnClickListener(this);
         }
 
         public void bind(Split split,
@@ -288,6 +286,7 @@ public class TransactionSplitsFragment extends TransactionFragmentBase {
                          Dictionary<Integer, String> categories,
                          Dictionary<Integer, String> projects) {
             mSplit = split;
+            mCurrency = currency;
             if (mSplit.getCategoryId() != null) {
                 mCategoryView.setText(categories.get(mSplit.getCategoryId()));
             } else {
@@ -298,13 +297,26 @@ public class TransactionSplitsFragment extends TransactionFragmentBase {
             } else {
                 mProjectView.setText(getString(R.string.EmptyText));
             }
-            mAmountView.setText(currency.amountToText(mSplit.getAmount()));
+            mAmountView.setText(mCurrency.amountToText(mSplit.getAmount()));
             if (mSplit.getMemo() != null && mSplit.getMemo().trim().length() > 0) {
                 mMemoView.setText(mSplit.getMemo().trim());
                 mMemoView.setVisibility(View.VISIBLE);
             } else {
                 mMemoView.setVisibility(View.GONE);
             }
+        }
+
+        @Override
+        public void onClick(View view) {
+            SplitEditDialogFragment fragment = SplitEditDialogFragment.newInstance(mSplit, mCurrency.getId());
+            fragment.setDialogListener(split -> {
+                mSplit.setCategoryId(split.getCategoryId());
+                mSplit.setProjectId(split.getProjectId());
+                mSplit.setAmount(split.getAmount());
+                mSplit.setMemo(split.getMemo());
+                mSplitsAdapter.notifyItemChanged(mSplitsAdapter.mSplits.indexOf(mSplit));
+            });
+            fragment.show(getChildFragmentManager(), "EditSplit");
         }
 
     }
