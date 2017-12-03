@@ -20,7 +20,6 @@ import java.util.Hashtable;
 import java.util.List;
 
 import ru.alexeystarchikov.moneywallet.Dao.MoneyWalletDatabase;
-import ru.alexeystarchikov.moneywallet.Dao.TransactionDao;
 import ru.alexeystarchikov.moneywallet.Models.Currency;
 import ru.alexeystarchikov.moneywallet.Models.Split;
 
@@ -35,8 +34,10 @@ public class TransactionSplitsFragment extends TransactionFragmentBase {
         return fragment;
     }
 
-    private static final String FIELD_SPLITS_TO_REMOVE = "SPLITS_TO_REMOVE";
+    private static final String FIELD_SPLITS = "SPLITS";
     private static final String FIELD_SPLITS_TO_ADD = "SPLITS_TO_ADD";
+    private static final String FIELD_SPLITS_TO_EDIT = "SPLITS_TO_EDIT";
+    private static final String FIELD_SPLITS_TO_REMOVE = "SPLITS_TO_REMOVE";
 
     public interface TransactionListener {
         void onHasSplits(boolean hasSplits);
@@ -46,10 +47,18 @@ public class TransactionSplitsFragment extends TransactionFragmentBase {
     private int mAccountId;
     private TransactionListener mTransactionListener;
     private SplitsAdapter mSplitsAdapter;
+    private List<Split> mSplitsToAdd = new ArrayList<>();
+    private List<Split> mSplitsToEdit = new ArrayList<>();
     private List<Split> mSplitsToRemove = new ArrayList<>();
 
     public void setTransactionListener(TransactionListener listener) {
         mTransactionListener = listener;
+    }
+
+    private void raiseHasSplits(boolean hasSplits) {
+        if (mTransactionListener != null) {
+            mTransactionListener.onHasSplits(hasSplits);
+        }
     }
 
     @Override
@@ -79,11 +88,19 @@ public class TransactionSplitsFragment extends TransactionFragmentBase {
             }
         }
         if (savedInstanceState != null) {
+            if (savedInstanceState.containsKey(FIELD_SPLITS_TO_ADD)) {
+                for (int i = 0; i < savedInstanceState.getInt(FIELD_SPLITS_TO_ADD); ++i) {
+                    mSplitsToAdd.add(savedInstanceState.getParcelable(FIELD_SPLITS_TO_ADD + i));
+                }
+            }
+            if (savedInstanceState.containsKey(FIELD_SPLITS_TO_EDIT)) {
+                for (int i = 0; i < savedInstanceState.getInt(FIELD_SPLITS_TO_EDIT); ++i) {
+                    mSplitsToEdit.add(savedInstanceState.getParcelable(FIELD_SPLITS_TO_EDIT + i));
+                }
+            }
             if (savedInstanceState.containsKey(FIELD_SPLITS_TO_REMOVE)) {
-                TransactionDao dao = MoneyWalletDatabase.getInstance(getContext().getApplicationContext())
-                        .getTransactionDao();
                 for (int i = 0; i < savedInstanceState.getInt(FIELD_SPLITS_TO_REMOVE); ++i) {
-                    mSplitsToRemove.add(dao.getSplit(savedInstanceState.getInt(FIELD_SPLITS_TO_REMOVE + i)));
+                    mSplitsToRemove.add(savedInstanceState.getParcelable(FIELD_SPLITS_TO_REMOVE + i));
                 }
             }
         }
@@ -99,14 +116,9 @@ public class TransactionSplitsFragment extends TransactionFragmentBase {
         recyclerView.setLayoutManager(new LinearLayoutManager(getActivity()));
         List<Split> splits = null;
         if (savedInstanceState != null) {
-            if (savedInstanceState.containsKey(FIELD_SPLITS_TO_REMOVE)) {
-                for (int i = 0; i < savedInstanceState.getInt(FIELD_SPLITS_TO_REMOVE); ++i) {
-                    mSplitsToRemove.add(savedInstanceState.getParcelable(FIELD_SPLITS_TO_REMOVE + i));
-                }
-            }
-            if (savedInstanceState.containsKey(FIELD_SPLITS_TO_ADD)) {
-                for (int i = 0; i < savedInstanceState.getInt(FIELD_SPLITS_TO_ADD); ++i) {
-                    splits.add(savedInstanceState.getParcelable(FIELD_SPLITS_TO_ADD + i));
+            if (savedInstanceState.containsKey(FIELD_SPLITS)) {
+                for (int i = 0; i < savedInstanceState.getInt(FIELD_SPLITS); ++i) {
+                    splits.add(savedInstanceState.getParcelable(FIELD_SPLITS + i));
                 }
             }
         }
@@ -114,14 +126,6 @@ public class TransactionSplitsFragment extends TransactionFragmentBase {
             splits = MoneyWalletDatabase.getInstance(getContext().getApplicationContext())
                     .getTransactionDao()
                     .getSplits(mTransactionId);
-        }
-        for (Split split : mSplitsToRemove) {
-            for (int i = 0; i < splits.size(); ++i) {
-                if (splits.get(i).getId() == split.getId()) {
-                    splits.remove(i);
-                    break;
-                }
-            }
         }
         mSplitsAdapter = new SplitsAdapter(splits, mAccountId);
         recyclerView.setAdapter(mSplitsAdapter);
@@ -145,6 +149,10 @@ public class TransactionSplitsFragment extends TransactionFragmentBase {
             );
             fragment.setDialogListener(split -> {
                 mSplitsAdapter.addSplit(split);
+                mSplitsToAdd.add(split);
+                if (mSplitsAdapter.getItemCount() == 1) {
+                    raiseHasSplits(true);
+                }
             });
             fragment.show(getChildFragmentManager(), "AddSplit");
             return true;
@@ -156,27 +164,38 @@ public class TransactionSplitsFragment extends TransactionFragmentBase {
     public void onSaveInstanceState(Bundle outState) {
         super.onSaveInstanceState(outState);
 
+        if (mSplitsAdapter.getItemCount() > 0) {
+            outState.putInt(FIELD_SPLITS, mSplitsAdapter.getItemCount());
+            for (int i = 0; i < mSplitsAdapter.getItemCount(); ++i) {
+                outState.putParcelable(FIELD_SPLITS + i, mSplitsAdapter.getSplits().get(i));
+            }
+        }
+        if (mSplitsToAdd.size() > 0) {
+            outState.putInt(FIELD_SPLITS_TO_ADD, mSplitsToAdd.size());
+            for (int i = 0; i < mSplitsToAdd.size(); ++i) {
+                outState.putParcelable(FIELD_SPLITS_TO_ADD + i, mSplitsToAdd.get(i));
+            }
+        }
+        if (mSplitsToEdit.size() > 0) {
+            outState.putInt(FIELD_SPLITS_TO_EDIT, mSplitsToEdit.size());
+            for (int i = 0; i < mSplitsToEdit.size(); ++i) {
+                outState.putParcelable(FIELD_SPLITS_TO_EDIT + i, mSplitsToEdit.get(i));
+            }
+        }
         if (mSplitsToRemove.size() > 0) {
             outState.putInt(FIELD_SPLITS_TO_REMOVE, mSplitsToRemove.size());
             for (int i = 0; i < mSplitsToRemove.size(); ++i) {
                 outState.putParcelable(FIELD_SPLITS_TO_REMOVE + i, mSplitsToRemove.get(i));
             }
         }
-        int count = 0;
-        for (Split split : mSplitsAdapter.getSplits()) {
-            if (split.getId() == 0) {
-                outState.putParcelable(FIELD_SPLITS_TO_ADD + count++, split);
-            }
-        }
-        if (count > 0) {
-            outState.putInt(FIELD_SPLITS_TO_ADD, count);
-        }
     }
 
     public void resetSplits() {
-        if (mTransactionListener != null) {
-            mTransactionListener.onHasSplits(false);
-        }
+        mSplitsToAdd.clear();
+        mSplitsToRemove.addAll(mSplitsToEdit);
+        mSplitsToEdit.clear();
+        mSplitsAdapter.resetSplits();
+        raiseHasSplits(false);
     }
 
     @Override
@@ -259,6 +278,11 @@ public class TransactionSplitsFragment extends TransactionFragmentBase {
             notifyDataSetChanged();
         }
 
+        public void resetSplits() {
+            mSplits.clear();
+            notifyDataSetChanged();
+        }
+
     }
 
     private class SplitViewHolder extends RecyclerView.ViewHolder
@@ -315,6 +339,18 @@ public class TransactionSplitsFragment extends TransactionFragmentBase {
                 mSplit.setAmount(split.getAmount());
                 mSplit.setMemo(split.getMemo());
                 mSplitsAdapter.notifyItemChanged(mSplitsAdapter.mSplits.indexOf(mSplit));
+                if (mSplit.getId() > 0) {
+                    boolean found = false;
+                    for (int i = 0; i < mSplitsToEdit.size(); ++i) {
+                        if (mSplit.getId() == mSplitsToEdit.get(i).getId()) {
+                            found = true;
+                            break;
+                        }
+                    }
+                    if (!found) {
+                        mSplitsToEdit.add(split);
+                    }
+                }
             });
             fragment.show(getChildFragmentManager(), "EditSplit");
         }
