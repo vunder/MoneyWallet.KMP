@@ -128,9 +128,13 @@ public class TransactionSplitsFragment extends TransactionFragmentBase {
             }
         }
         if (splits == null) {
-            splits = MoneyWalletDatabase.getInstance(getContext().getApplicationContext())
-                    .getTransactionDao()
-                    .getSplits(mTransactionId);
+            if (mTransactionId > 0) {
+                splits = MoneyWalletDatabase.getInstance(getContext().getApplicationContext())
+                        .getTransactionDao()
+                        .getSplits(mTransactionId);
+            } else {
+                splits = new ArrayList<>();
+            }
         }
         mSplitsAdapter = new SplitsAdapter(splits, mAccountId);
         recyclerView.setAdapter(mSplitsAdapter);

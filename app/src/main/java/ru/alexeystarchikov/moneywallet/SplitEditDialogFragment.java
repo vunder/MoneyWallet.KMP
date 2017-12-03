@@ -30,11 +30,13 @@ public class SplitEditDialogFragment extends DialogFragment {
     private static final String ARG_AMOUNT = SplitEditDialogFragment.class.getName() + ".AMOUNT";
     private static final String ARG_MEMO = SplitEditDialogFragment.class.getName() + ".MEMO";
     private static final String ARG_CURRENCY_ID = SplitEditDialogFragment.class.getName() + ".CURRENCY_ID";
+    private static final String ARG_NEW_SPLIT = SplitEditDialogFragment.class.getName() + ".NEW_SPLIT";
     private static final String FIELD_HAS_CHANGED = "HAS_CHANGED";
 
     public static SplitEditDialogFragment newInstance(Split split, int currencyId) {
         SplitEditDialogFragment fragment = new SplitEditDialogFragment();
         Bundle args = new Bundle();
+        args.putBoolean(ARG_NEW_SPLIT, split != null && split.getId() > 0);
         if (split != null) {
             if (split.getId() > 0) {
                 args.putInt(ARG_SPLIT_ID, split.getId());
@@ -94,10 +96,11 @@ public class SplitEditDialogFragment extends DialogFragment {
     @Override
     public Dialog onCreateDialog(Bundle savedInstanceState) {
         View view = LayoutInflater.from(getContext()).inflate(R.layout.dialog_split_edit, null);
+        boolean isNewSplit = getArguments().containsKey(ARG_NEW_SPLIT) && getArguments().getBoolean(ARG_NEW_SPLIT);
         setupDialog(view, savedInstanceState != null ? savedInstanceState : getArguments());
 
         return new AlertDialog.Builder(getActivity())
-                .setTitle(mSplit.getId() > 0 ? R.string.edit_split_title : R.string.new_split_title)
+                .setTitle(isNewSplit ? R.string.new_split_title : R.string.edit_split_title)
                 .setCancelable(true)
                 .setPositiveButton(R.string.dialog_ok, (dialogInterface, which) -> {
                     if (mDialogListener != null && mHasChanged) {
