@@ -15,7 +15,6 @@ import android.view.MenuItem;
 import android.view.View;
 import android.view.ViewGroup;
 import android.widget.TextView;
-import android.widget.Toast;
 
 import java.util.ArrayList;
 import java.util.Dictionary;
@@ -215,6 +214,7 @@ public class TransactionSplitsFragment extends TransactionFragmentBase {
                 .getTransactionDao();
         //adding splits
         for (int i = 0; i < mSplitsToAdd.size(); ++i) {
+            mSplitsToAdd.get(i).setTransactionId(transactionId);
             dao.add(mSplitsToAdd.get(i));
         }
         //editing splits
