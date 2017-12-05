@@ -180,7 +180,7 @@ public class SettingsActivity extends AppCompatPreferenceActivity {
 
             @Override
             public String[] getScopes() {
-                return new String[] { "onedrive.readwrite", "offline.access" };
+                return new String[] { "offline_access", "onedrive.readwrite" };
             }
         };
 
