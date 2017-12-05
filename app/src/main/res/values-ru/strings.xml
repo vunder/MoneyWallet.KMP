@@ -117,6 +117,8 @@
     <string name="prefs_app_theme_description">Цветовая тема приложения (%s)</string>
     <string name="prefs_app_language">Язык</string>
     <string name="prefs_app_language_description">Язык интерфейса (%s)</string>
+	<string name="prefs_restore">Восстановить</string>
+	<string name="prefs_restore_description">Восстановить базу данных из файла архива</string>
 
 	<string-array name="prefs_app_theme_names">
 		<item>По-умолчанию</item>

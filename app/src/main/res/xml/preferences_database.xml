@@ -6,7 +6,8 @@
 
     <Preference
         android:key="button_database_restore"
-        android:title="restore"/>
+        android:title="@string/prefs_restore"
+        android:summary="@string/prefs_restore_description"/>
 
     <Preference
         android:title="import QIF"/>

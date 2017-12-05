@@ -118,6 +118,8 @@
     <string name="prefs_app_theme_description">Choose applications color theme (%s)</string>
     <string name="prefs_app_language">Language</string>
     <string name="prefs_app_language_description">Application\'s language (%s)</string>
+    <string name="prefs_restore">Restore</string>
+    <string name="prefs_restore_description">Restore database from backup file</string>
 
     <string-array name="prefs_app_theme_names">
         <item>Default</item>
