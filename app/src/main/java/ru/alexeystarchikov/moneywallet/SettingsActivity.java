@@ -9,6 +9,14 @@ import android.preference.PreferenceScreen;
 import android.support.annotation.Nullable;
 import android.widget.Toast;
 
+import com.onedrive.sdk.authentication.MSAAuthenticator;
+import com.onedrive.sdk.concurrency.ICallback;
+import com.onedrive.sdk.core.ClientException;
+import com.onedrive.sdk.core.DefaultClientConfig;
+import com.onedrive.sdk.core.IClientConfig;
+import com.onedrive.sdk.extensions.IOneDriveClient;
+import com.onedrive.sdk.extensions.OneDriveClient;
+
 import java.io.FileOutputStream;
 import java.io.IOException;
 import java.io.InputStream;
@@ -68,21 +76,21 @@ public class SettingsActivity extends AppCompatPreferenceActivity {
         @Override
         public boolean onPreferenceTreeClick(PreferenceScreen preferenceScreen, Preference preference) {
             if (preference.getKey() != null && preference.getKey().equals("button_database_restore")) {
-                Intent intent = new Intent(Intent.ACTION_GET_CONTENT);
-                intent.setType("*/*");
-                intent.addCategory(Intent.CATEGORY_OPENABLE);
-                try {
-                    startActivityForResult(
-                            Intent.createChooser(intent, getString(R.string.title_settings_restore_choose_file)),
-                            FILE_SELECT_CODE);
-                } catch (android.content.ActivityNotFoundException ex) {
-                    // Potentially direct the user to the Market with a Dialog
-                    Toast.makeText(getActivity().getApplicationContext(),
-                            R.string.title_settings_restore_install_file_manager,
-                            Toast.LENGTH_SHORT
-                    ).show();
-                }
-                return true;
+                    Intent intent = new Intent(Intent.ACTION_GET_CONTENT);
+                    intent.setType("*/*");
+                    intent.addCategory(Intent.CATEGORY_OPENABLE);
+                    try {
+                        startActivityForResult(
+                                Intent.createChooser(intent, getString(R.string.title_settings_restore_choose_file)),
+                                FILE_SELECT_CODE);
+                    } catch (android.content.ActivityNotFoundException ex) {
+                        // Potentially direct the user to the Market with a Dialog
+                        Toast.makeText(getActivity().getApplicationContext(),
+                                R.string.title_settings_restore_install_file_manager,
+                                Toast.LENGTH_SHORT
+                        ).show();
+                    }
+                    return true;
             }
             return false;
         }
@@ -135,6 +143,49 @@ public class SettingsActivity extends AppCompatPreferenceActivity {
 
             addPreferencesFromResource(R.xml.preferences_synchronization);
         }
+
+        @Override
+        public boolean onPreferenceTreeClick(PreferenceScreen preferenceScreen, Preference preference) {
+            if (preference.getKey().equals("button_cloud_provider")) {
+//                    if (value.length() == 0) {
+//                        String at = msaAuthenticator.getAccountInfo().getAccessToken();
+//                        if (at.length() == 0) {
+//                            msaAuthenticator.init();
+//                        }
+//                    }
+                new OneDriveClient.Builder()
+                        .fromConfig(oneDriveConfig)
+                        .loginAndBuildClient(getActivity(), new ICallback<IOneDriveClient>() {
+                            @Override
+                            public void success(IOneDriveClient oneDriveClient) {
+                                String token = oneDriveClient.getAuthenticator().getAccountInfo().getAccessToken();
+                                String sr = oneDriveClient.getAuthenticator().getAccountInfo().getServiceRoot();
+                            }
+
+                            @Override
+                            public void failure(ClientException ex) {
+
+                            }
+                        });
+                return true;
+            }
+            return false;
+        }
+
+        final MSAAuthenticator msaAuthenticator = new MSAAuthenticator() {
+            @Override
+            public String getClientId() {
+                return "000000004C0CA55A";
+            }
+
+            @Override
+            public String[] getScopes() {
+                return new String[] { "onedrive.readwrite", "offline.access" };
+            }
+        };
+
+        final IClientConfig oneDriveConfig = DefaultClientConfig.createWithAuthenticator(msaAuthenticator);
+
     }
 
 }
