@@ -21,6 +21,7 @@ import android.view.MenuItem;
 import android.view.View;
 import android.view.ViewGroup;
 
+import java.math.BigDecimal;
 import java.util.ArrayList;
 import java.util.List;
 
@@ -148,7 +149,7 @@ public class TransactionFragment extends Fragment {
         //((AppCompatActivity)getActivity()).getSupportActionBar().setDisplayHomeAsUpEnabled(true);
 
         mViewPager = view.findViewById(R.id.viewpager);
-        setupViewPager(mViewPager);
+        setupViewPager(view, mViewPager);
 
         mTabLayout = view.findViewById(R.id.tabs);
         mTabLayout.setupWithViewPager(mViewPager);
@@ -217,9 +218,20 @@ public class TransactionFragment extends Fragment {
                 TransactionTransactionFragment.newInstance(getArguments().getInt(ARG_TRANSACTION_ID));
         TransactionSplitsFragment splitsFragment =
                 TransactionSplitsFragment.newInstance(getArguments().getInt(ARG_TRANSACTION_ID));
-        transactionFragment.setTransactionListener(() -> {
-            splitsFragment.resetSplits();
+        transactionFragment.setTransactionListener(new TransactionTransactionFragment.TransactionListener() {
+            @Override
+            public void onResetSplits() {
+                splitsFragment.resetSplits();
+            }
+
+            @Override
+            public void onAmountChanged(BigDecimal amount) {
+                getView().findViewById(R.id.transaction_edit_save).setEnabled(
+                        amount.compareTo(BigDecimal.ZERO) != 0
+                );
+            }
         });
+
         splitsFragment.setTransactionListener(hasSplits -> {
             transactionFragment.setHasSplits(hasSplits);
         });

@@ -65,6 +65,7 @@ public class TransactionTransactionFragment extends TransactionFragmentBase {
 
     public interface TransactionListener {
         void onResetSplits();
+        void onAmountChanged(BigDecimal amount);
     }
 
     private TransactionListener mTransactionListener;
@@ -75,6 +76,18 @@ public class TransactionTransactionFragment extends TransactionFragmentBase {
 
     public void setTransactionListener(TransactionListener listener) {
         mTransactionListener = listener;
+    }
+
+    private void raiseResetSplits() {
+        if (mTransactionListener != null) {
+            mTransactionListener.onResetSplits();
+        }
+    }
+
+    private void raiseAmountChanged(BigDecimal amount) {
+        if (mTransactionListener != null) {
+            mTransactionListener.onAmountChanged(amount);
+        }
     }
 
     private static final int CONTACTS_PERMISSION_REQUEST = 1;
@@ -303,9 +316,7 @@ public class TransactionTransactionFragment extends TransactionFragmentBase {
             AmountDialogFragment dialog = AmountDialogFragment.newInstance(mTransaction.getAmount(), mCurrency);
             dialog.setAmountDialogListener(amount -> {
                 mTransaction.setAmount(amount);
-                view.findViewById(R.id.transaction_edit_save).setEnabled(
-                        mTransaction.getAmount().compareTo(BigDecimal.ZERO) != 0
-                );
+                raiseAmountChanged(amount);
                 updateAmount();
             });
             dialog.show(getActivity().getSupportFragmentManager(), "AmountEditDialog");
@@ -329,9 +340,7 @@ public class TransactionTransactionFragment extends TransactionFragmentBase {
                 new AlertDialog.Builder(getContext())
                         .setMessage(R.string.splits_reset_ask)
                         .setPositiveButton(R.string.dialog_yes, (d, w) -> {
-                            if (mTransactionListener != null) {
-                                mTransactionListener.onResetSplits();
-                            }
+                            raiseResetSplits();
                             selectCategory();
                         })
                         .setNegativeButton(R.string.dialog_no, (d, w) -> { })
@@ -346,9 +355,7 @@ public class TransactionTransactionFragment extends TransactionFragmentBase {
                         .setMessage(R.string.splits_reset_ask)
                         .setPositiveButton(R.string.dialog_yes, (d, w) -> {
                             mTransaction.setCategoryId(null);
-                            if (mTransactionListener != null) {
-                                mTransactionListener.onResetSplits();
-                            }
+                            raiseResetSplits();
                         })
                         .setNegativeButton(R.string.dialog_no, (d, w) -> { })
                         .show();
@@ -449,9 +456,7 @@ public class TransactionTransactionFragment extends TransactionFragmentBase {
                 new AlertDialog.Builder(getContext())
                         .setMessage(R.string.splits_reset_ask)
                         .setPositiveButton(R.string.dialog_yes, (d, w) -> {
-                            if (mTransactionListener != null) {
-                                mTransactionListener.onResetSplits();
-                            }
+                            raiseResetSplits();
                             selectProject();
                         })
                         .setNegativeButton(R.string.dialog_no, (d, w) -> { })
@@ -466,9 +471,7 @@ public class TransactionTransactionFragment extends TransactionFragmentBase {
                         .setMessage(R.string.splits_reset_ask)
                         .setPositiveButton(R.string.dialog_yes, (d, w) -> {
                             mTransaction.setProjectId(null);
-                            if (mTransactionListener != null) {
-                                mTransactionListener.onResetSplits();
-                            }
+                            raiseResetSplits();
                         })
                         .setNegativeButton(R.string.dialog_no, (d, w) -> { })
                         .show();
