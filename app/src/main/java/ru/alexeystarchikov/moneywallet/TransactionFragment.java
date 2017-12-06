@@ -149,7 +149,7 @@ public class TransactionFragment extends Fragment {
         //((AppCompatActivity)getActivity()).getSupportActionBar().setDisplayHomeAsUpEnabled(true);
 
         mViewPager = view.findViewById(R.id.viewpager);
-        setupViewPager(view, mViewPager);
+        setupViewPager(mViewPager);
 
         mTabLayout = view.findViewById(R.id.tabs);
         mTabLayout.setupWithViewPager(mViewPager);
