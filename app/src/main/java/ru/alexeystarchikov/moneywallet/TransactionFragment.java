@@ -226,9 +226,9 @@ public class TransactionFragment extends Fragment {
 
             @Override
             public void onAmountChanged(BigDecimal amount) {
-                getView().findViewById(R.id.transaction_edit_save).setEnabled(
-                        amount.compareTo(BigDecimal.ZERO) != 0
-                );
+//                getView().findViewById(R.id.transaction_edit_save).setEnabled(
+//                        amount.compareTo(BigDecimal.ZERO) != 0
+//                );
             }
         });
 
