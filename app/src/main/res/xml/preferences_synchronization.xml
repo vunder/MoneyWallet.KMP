@@ -5,7 +5,7 @@
         android:key="button_cloud_provider"
         android:title="cloud provider"/>
 
-    <PreferenceScreen
-        android:title="sync settings"/>
+    <!--<PreferenceScreen-->
+        <!--android:title="sync settings"/>-->
 
 </PreferenceScreen>

@@ -1,15 +1,15 @@
 <?xml version="1.0" encoding="utf-8"?>
 <PreferenceScreen xmlns:android="http://schemas.android.com/apk/res/android">
 
-    <PreferenceScreen
-        android:title="password">
-        <CheckBoxPreference
-            android:title="password protection"/>
-        <CheckBoxPreference
-            android:title="lock in background"/>
-        <CheckBoxPreference
-            android:title="protect quick input"/>
-    </PreferenceScreen>
+    <!--<PreferenceScreen-->
+        <!--android:title="password">-->
+        <!--<CheckBoxPreference-->
+            <!--android:title="password protection"/>-->
+        <!--<CheckBoxPreference-->
+            <!--android:title="lock in background"/>-->
+        <!--<CheckBoxPreference-->
+            <!--android:title="protect quick input"/>-->
+    <!--</PreferenceScreen>-->
 
     <ListPreference
         android:title="@string/prefs_app_theme"
@@ -19,30 +19,30 @@
         android:key="app_theme"
         android:defaultValue="Default"/>
 
-    <PreferenceScreen
-        android:title="location">
+    <!--<PreferenceScreen-->
+        <!--android:title="location">-->
 
-    </PreferenceScreen>
+    <!--</PreferenceScreen>-->
 
-    <PreferenceScreen
-        android:title="background execution">
+    <!--<PreferenceScreen-->
+        <!--android:title="background execution">-->
 
-    </PreferenceScreen>
+    <!--</PreferenceScreen>-->
 
-    <PreferenceScreen
-        android:title="tiles">
+    <!--<PreferenceScreen-->
+        <!--android:title="tiles">-->
 
-    </PreferenceScreen>
+    <!--</PreferenceScreen>-->
 
-    <PreferenceScreen
-        android:title="confirmations">
+    <!--<PreferenceScreen-->
+        <!--android:title="confirmations">-->
 
-    </PreferenceScreen>
+    <!--</PreferenceScreen>-->
 
-    <PreferenceScreen
-        android:title="notifications">
+    <!--<PreferenceScreen-->
+        <!--android:title="notifications">-->
 
-    </PreferenceScreen>
+    <!--</PreferenceScreen>-->
 
     <ListPreference
         android:title="@string/prefs_app_language"
@@ -52,10 +52,10 @@
         android:key="app_language"
         android:defaultValue="Default"/>
 
-    <CheckBoxPreference
-        android:title="check for updates"/>
+    <!--<CheckBoxPreference-->
+        <!--android:title="check for updates"/>-->
 
-    <Preference
-        android:title="crash reports"/>
+    <!--<Preference-->
+        <!--android:title="crash reports"/>-->
 
 </PreferenceScreen>

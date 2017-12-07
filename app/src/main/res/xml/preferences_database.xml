@@ -1,27 +1,27 @@
 <?xml version="1.0" encoding="utf-8"?>
 <PreferenceScreen xmlns:android="http://schemas.android.com/apk/res/android">
 
-    <Preference
-        android:title="backup"/>
+    <!--<Preference-->
+        <!--android:title="backup"/>-->
 
     <Preference
         android:key="button_database_restore"
         android:title="@string/prefs_restore"
         android:summary="@string/prefs_restore_description"/>
 
-    <Preference
-        android:title="import QIF"/>
+    <!--<Preference-->
+        <!--android:title="import QIF"/>-->
 
-    <Preference
-        android:title="import CSV"/>
+    <!--<Preference-->
+        <!--android:title="import CSV"/>-->
 
-    <Preference
-        android:title="export"/>
+    <!--<Preference-->
+        <!--android:title="export"/>-->
 
-    <Preference
-        android:title="shrink"/>
+    <!--<Preference-->
+        <!--android:title="shrink"/>-->
 
-    <Preference
-        android:title="reset database"/>
+    <!--<Preference-->
+        <!--android:title="reset database"/>-->
 
 </PreferenceScreen>
