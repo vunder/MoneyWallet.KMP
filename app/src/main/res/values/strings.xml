@@ -120,6 +120,10 @@
     <string name="prefs_app_language_description">Application\'s language (%s)</string>
     <string name="prefs_restore">Restore</string>
     <string name="prefs_restore_description">Restore database from backup file</string>
+    <string name="prefs_sync_cloud_provider">Cloud provider</string>
+    <string name="prefs_sync_settings">Synchronization settings</string>
+    <string name="prefs_sync_configure">Configure sync</string>
+    <string name="prefs_sync_configure_description">Configure synchronization parameters</string>
 
     <string-array name="prefs_app_theme_names">
         <item>Default</item>

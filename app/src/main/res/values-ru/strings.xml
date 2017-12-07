@@ -119,6 +119,10 @@
     <string name="prefs_app_language_description">Язык интерфейса (%s)</string>
 	<string name="prefs_restore">Восстановить</string>
 	<string name="prefs_restore_description">Восстановить базу данных из файла архива</string>
+	<string name="prefs_sync_cloud_provider">Провайдер</string>
+	<string name="prefs_sync_settings">Синхронизация платежей</string>
+	<string name="prefs_sync_configure">Настройка</string>
+	<string name="prefs_sync_configure_description">Настроить параметры синхронизации платеже</string>
 
 	<string-array name="prefs_app_theme_names">
 		<item>По-умолчанию</item>

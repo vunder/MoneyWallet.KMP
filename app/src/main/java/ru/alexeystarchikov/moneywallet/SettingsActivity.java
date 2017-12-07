@@ -146,28 +146,35 @@ public class SettingsActivity extends AppCompatPreferenceActivity {
 
         @Override
         public boolean onPreferenceTreeClick(PreferenceScreen preferenceScreen, Preference preference) {
-            if (preference.getKey().equals("button_cloud_provider")) {
+            if (preference.getKey() == null)
+                return false;
+
+            switch (preference.getKey()) {
+                case "button_cloud_provider":
 //                    if (value.length() == 0) {
 //                        String at = msaAuthenticator.getAccountInfo().getAccessToken();
 //                        if (at.length() == 0) {
 //                            msaAuthenticator.init();
 //                        }
 //                    }
-                new OneDriveClient.Builder()
-                        .fromConfig(oneDriveConfig)
-                        .loginAndBuildClient(getActivity(), new ICallback<IOneDriveClient>() {
-                            @Override
-                            public void success(IOneDriveClient oneDriveClient) {
-                                String token = oneDriveClient.getAuthenticator().getAccountInfo().getAccessToken();
-                                String sr = oneDriveClient.getAuthenticator().getAccountInfo().getServiceRoot();
-                            }
+                    new OneDriveClient.Builder()
+                            .fromConfig(oneDriveConfig)
+                            .loginAndBuildClient(getActivity(), new ICallback<IOneDriveClient>() {
+                                @Override
+                                public void success(IOneDriveClient oneDriveClient) {
+                                    String token = oneDriveClient.getAuthenticator().getAccountInfo().getAccessToken();
+                                    String sr = oneDriveClient.getAuthenticator().getAccountInfo().getServiceRoot();
+                                }
 
-                            @Override
-                            public void failure(ClientException ex) {
+                                @Override
+                                public void failure(ClientException ex) {
 
-                            }
-                        });
-                return true;
+                                }
+                            });
+                    return true;
+
+                    case "button_cloud_sync":
+                        return true;
             }
             return false;
         }
