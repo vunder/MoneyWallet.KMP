@@ -95,7 +95,7 @@
 	<string name="ReceiverText">Получатель</string>
 	<string name="ProjectText">Проект</string>
 	<string name="AccountText">Счет</string>
-	<string name="MemoText">Примечяние</string>
+	<string name="MemoText">Примечание</string>
 	<string name="NumberText">Номер</string>
 	<string name="ContactText">Контакт</string>
 	<string name="IsConfirmedText">Согласован</string>
