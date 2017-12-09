@@ -5,6 +5,7 @@ import android.app.Dialog;
 import android.os.Bundle;
 import android.support.annotation.NonNull;
 import android.support.v4.app.DialogFragment;
+import android.support.v7.widget.AppCompatButton;
 import android.view.LayoutInflater;
 import android.view.View;
 import android.widget.TextView;
@@ -12,7 +13,11 @@ import android.widget.TextView;
 import org.jetbrains.annotations.NotNull;
 
 import java.math.BigDecimal;
+import java.text.DecimalFormat;
 import java.text.DecimalFormatSymbols;
+import java.text.NumberFormat;
+import java.text.ParseException;
+import java.util.Locale;
 
 import ru.alexeystarchikov.moneywallet.Dao.MoneyWalletDatabase;
 import ru.alexeystarchikov.moneywallet.Models.Currency;
@@ -76,7 +81,11 @@ public class AmountDialogFragment extends DialogFragment {
         return new AlertDialog.Builder(getActivity())
                 .setPositiveButton(R.string.dialog_ok, (dialogInterface, which) -> {
                     if (mAmountDialogListener != null) {
-                        mAmountDialogListener.onAmountInput(BigDecimal.valueOf(Double.parseDouble(getCurrentNumber())));
+                        try {
+                            mAmountDialogListener.onAmountInput(BigDecimal.valueOf(NumberFormat.getInstance(Locale.getDefault()).parse(getCurrentNumber()).doubleValue()));
+                        } catch (ParseException e) {
+                            e.printStackTrace();
+                        }
                     }
                     dialogInterface.dismiss();
                 })
@@ -88,7 +97,7 @@ public class AmountDialogFragment extends DialogFragment {
     }
 
     private char getDecimalSeparator() {
-        return DecimalFormatSymbols.getInstance().getDecimalSeparator();
+        return DecimalFormatSymbols.getInstance(Locale.getDefault()).getDecimalSeparator();
     }
 
     private void setupDialog(View dialogView, Bundle bundle) {
@@ -158,8 +167,8 @@ public class AmountDialogFragment extends DialogFragment {
         dialogView.findViewById(R.id.dialog_calculator_digit7).setOnClickListener(digitButtonListner);
         dialogView.findViewById(R.id.dialog_calculator_digit8).setOnClickListener(digitButtonListner);
         dialogView.findViewById(R.id.dialog_calculator_digit9).setOnClickListener(digitButtonListner);
-        //dialogView.findViewById(R.id.dialog_calculator_separator).setText(getDecimalSeparator());
-        String n = dialogView.findViewById(R.id.dialog_calculator_separator).getClass().getSimpleName();
+        String d = new String(new char[] { getDecimalSeparator() });
+        ((AppCompatButton)dialogView.findViewById(R.id.dialog_calculator_separator)).setText(d);
         dialogView.findViewById(R.id.dialog_calculator_separator).setEnabled(mCurrency != null && mCurrency.getDigits() > 0);
         dialogView.findViewById(R.id.dialog_calculator_separator).setOnClickListener(v -> {
             if (!mText.contains(String.valueOf(getDecimalSeparator())) || mFirstInput) {
@@ -214,10 +223,15 @@ public class AmountDialogFragment extends DialogFragment {
     }
 
     private String getCurrentNumber() {
-        double number = Math.abs(Double.parseDouble(mCurrentNumber));
+        double number = 0;
+        try {
+            number = Math.abs(NumberFormat.getInstance(Locale.getDefault()).parse(mCurrentNumber).doubleValue());
+        } catch (ParseException e) {
+            e.printStackTrace();
+        }
         if (mCurrentIsNegative)
             number = -number;
-        return Double.toString(number);
+        return DecimalFormat.getInstance(Locale.getDefault()).format(number);
     }
 
     private void setHistoryText() {
