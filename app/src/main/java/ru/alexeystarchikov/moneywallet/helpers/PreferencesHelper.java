@@ -4,6 +4,7 @@ import android.app.Activity;
 import android.content.Context;
 import android.content.SharedPreferences;
 import android.preference.PreferenceManager;
+import android.provider.Settings;
 
 import java.util.List;
 
@@ -21,6 +22,13 @@ public final class PreferencesHelper {
         PreferenceManager.setDefaultValues(context, R.xml.preferences_transactions, false);
         PreferenceManager.setDefaultValues(context, R.xml.preferences_database, false);
         PreferenceManager.setDefaultValues(context, R.xml.preferences_synchronization, false);
+        SharedPreferences sp = PreferenceManager.getDefaultSharedPreferences(context);
+        if (!sp.contains("sync_device_name") || sp.getString("sync_device_name", null) != null) {
+            sp.edit().putString(
+                    "sync_device_name",
+                    Settings.Secure.getString(context.getContentResolver(),
+                            Settings.Secure.ANDROID_ID)).commit();
+        }
     }
 
     private static final String APPLICATION_PREFIX = "application.";

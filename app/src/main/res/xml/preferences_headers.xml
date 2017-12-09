@@ -2,22 +2,22 @@
 <preference-headers xmlns:android="http://schemas.android.com/apk/res/android">
 
     <header
-        android:fragment="ru.alexeystarchikov.moneywallet.SettingsActivity$ApplicationPreferenceFragment"
+        android:fragment="ru.alexeystarchikov.moneywallet.Preferences.SettingsActivity$ApplicationPreferenceFragment"
         android:title="@string/title_settings_application"
         android:summary="@string/description_settings_application"
         android:icon="@drawable/ic_settings_black_24dp"/>
     <header
-        android:fragment="ru.alexeystarchikov.moneywallet.SettingsActivity$TransactionsPreferenceFragment"
+        android:fragment="ru.alexeystarchikov.moneywallet.Preferences.SettingsActivity$TransactionsPreferenceFragment"
         android:title="@string/title_settings_transactions"
         android:summary="@string/description_settings_transactions"
         android:icon="@drawable/ic_receipt_black_24dp"/>
     <header
-        android:fragment="ru.alexeystarchikov.moneywallet.SettingsActivity$DatabasePreferenceFragment"
+        android:fragment="ru.alexeystarchikov.moneywallet.Preferences.SettingsActivity$DatabasePreferenceFragment"
         android:title="@string/title_settings_database"
         android:summary="@string/description_settings_database"
         android:icon="@drawable/ic_data_usage_black_24dp"/>
     <header
-        android:fragment="ru.alexeystarchikov.moneywallet.SettingsActivity$SynchronizationPreferenceFragment"
+        android:fragment="ru.alexeystarchikov.moneywallet.Preferences.SettingsActivity$SynchronizationPreferenceFragment"
         android:title="@string/title_settings_synchronization"
         android:summary="@string/description_settings_synchronization"
         android:icon="@drawable/ic_sync_black_24dp"/>

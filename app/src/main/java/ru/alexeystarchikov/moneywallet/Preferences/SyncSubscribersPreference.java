@@ -1,0 +1,117 @@
+package ru.alexeystarchikov.moneywallet.Preferences;
+
+import android.app.Activity;
+import android.content.Context;
+import android.preference.DialogPreference;
+import android.util.AttributeSet;
+import android.view.View;
+
+import com.onedrive.sdk.authentication.MSAAuthenticator;
+import com.onedrive.sdk.concurrency.ICallback;
+import com.onedrive.sdk.core.ClientException;
+import com.onedrive.sdk.core.DefaultClientConfig;
+import com.onedrive.sdk.core.IClientConfig;
+import com.onedrive.sdk.extensions.Folder;
+import com.onedrive.sdk.extensions.IOneDriveClient;
+import com.onedrive.sdk.extensions.Item;
+import com.onedrive.sdk.extensions.OneDriveClient;
+
+import java.util.ArrayList;
+import java.util.List;
+
+import ru.alexeystarchikov.moneywallet.R;
+
+public class SyncSubscribersPreference extends DialogPreference {
+
+    public SyncSubscribersPreference(Context context, AttributeSet attrs) {
+        super(context, attrs);
+
+        setDialogLayoutResource(R.layout.dialog_pref_sync);
+    }
+
+    private List<String> mSubscribers = new ArrayList<>();
+
+    public void setSubscribers(List<String> value) {
+        mSubscribers = value;
+        String stringValue = "";
+        persistString(stringValue);
+        //getPersistedString()
+    }
+
+    @Override
+    protected void onBindDialogView(View view) {
+        super.onBindDialogView(view);
+
+        new OneDriveClient.Builder()
+                .fromConfig(oneDriveConfig)
+                .loginAndBuildClient((Activity) getContext(), new ICallback<IOneDriveClient>() {
+                    @Override
+                    public void success(IOneDriveClient oneDriveClient) {
+
+                        ICallback<Item> endFolder = new ICallback<Item>() {
+                            @Override
+                            public void success(Item item) {
+
+                            }
+
+                            @Override
+                            public void failure(ClientException ex) {
+
+                            }
+                        };
+
+                        ICallback<Item> syncFolder = new ICallback<Item>() {
+                            @Override
+                            public void success(Item item) {
+                                endFolder.success(item);
+                            }
+
+                            @Override
+                            public void failure(ClientException ex) {
+                                Item sItem = new Item();
+                                sItem.name = "Synchronization";
+                                sItem.folder = new Folder();
+                                oneDriveClient.getDrive().getRoot().getItemWithPath("MoneyWallet").getItemWithPath("Synchronization").buildRequest().post(sItem, endFolder);
+                            }
+                        };
+
+                        ICallback<Item> mwFolder = new ICallback<Item>() {
+                            @Override
+                            public void success(Item item) {
+                                oneDriveClient.getDrive().getItems(item.id).getItemWithPath("Synchronization").buildRequest().get(syncFolder);
+                            }
+
+                            @Override
+                            public void failure(ClientException ex) {
+                                Item mwItem = new Item();
+                                mwItem.name = "MoneyWallet";
+                                mwItem.folder = new Folder();
+                                oneDriveClient.getDrive().getRoot().getItemWithPath("MoneyWallet").buildRequest().post(mwItem);
+                            }
+                        };
+
+                        oneDriveClient.getDrive().getRoot().getItemWithPath("MoneyWallet").buildRequest().get(mwFolder);
+                    }
+
+                    @Override
+                    public void failure(ClientException ex) {
+
+                    }
+                });
+    }
+
+    final MSAAuthenticator msaAuthenticator = new MSAAuthenticator() {
+        @Override
+        public String getClientId() {
+            return "000000004C0CA55A";
+        }
+
+        @Override
+        public String[] getScopes() {
+            return new String[] { "offline_access", "onedrive.readwrite" };
+        }
+    };
+
+    final IClientConfig oneDriveConfig = DefaultClientConfig.createWithAuthenticator(msaAuthenticator);
+
+}

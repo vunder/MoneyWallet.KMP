@@ -136,4 +136,10 @@
     <string name="category_type_expense_short">Exp</string>
     <string name="transaction_set_location">Location</string>
 
+    <string name="sync_dialog_device_name">Device name</string>
+    <string name="sync_dialog_subscribers">Subscribers</string>
+    <string name="sync_dialog_wifi_only">Use Wi-Fi only</string>
+    <string name="sync_dialog_wifi_only_on">Use Wi-Fi connection only to sync data</string>
+    <string name="sync_dialog_wifi_only_off">Use any connection to sync data</string>
+
 </resources>

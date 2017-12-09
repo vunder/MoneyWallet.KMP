@@ -5,14 +5,25 @@
         android:key="button_cloud_provider"
         android:title="@string/prefs_sync_cloud_provider"/>
 
-    <PreferenceScreen
-        android:title="@string/prefs_sync_settings">
+    <PreferenceCategory
+        android:title="@string/prefs_sync_settings"
+        android:summary="@string/prefs_sync_configure_description">
 
-        <Preference
-            android:key="button_cloud_sync"
-            android:title="@string/prefs_sync_configure"
-            android:summary="@string/prefs_sync_configure_description"/>
+        <EditTextPreference
+            android:key="sync_device_name"
+            android:title="@string/sync_dialog_device_name"/>
 
-    </PreferenceScreen>
+        <ru.alexeystarchikov.moneywallet.Preferences.SyncSubscribersPreference
+            android:key="sync_subscribers"
+            android:title="@string/sync_dialog_subscribers"
+            />
+
+        <SwitchPreference
+            android:key="sync_use_wifi_only"
+            android:title="@string/sync_dialog_wifi_only"
+            android:summaryOff="@string/sync_dialog_wifi_only_off"
+            android:summaryOn="@string/sync_dialog_wifi_only_on"/>
+
+    </PreferenceCategory>
 
 </PreferenceScreen>

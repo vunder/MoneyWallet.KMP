@@ -43,7 +43,7 @@
             android:theme="@style/AppTheme.NoActionBar">
         </activity>
         <activity
-            android:name=".SettingsActivity"
+            android:name=".Preferences.SettingsActivity"
             android:label="@string/title_activity_settings">
         </activity>
         <activity android:name=".TransactionActivity"
