@@ -158,6 +158,7 @@ public class SettingsActivity extends AppCompatPreferenceActivity {
 
             SyncSubscribersPreference ssp =
                     (SyncSubscribersPreference)findPreference("sync_subscribers");
+            ssp.setSummary(ssp.getValue());
         }
 
         @Override
@@ -181,6 +182,9 @@ public class SettingsActivity extends AppCompatPreferenceActivity {
                     EditTextPreference etp = (EditTextPreference)findPreference(key);
                     etp.setSummary(etp.getText());
                     break;
+                case "sync_subscribers":
+                    SyncSubscribersPreference ssp = (SyncSubscribersPreference)findPreference(key);
+                    ssp.setSummary(ssp.getValue());
             }
         }
 
