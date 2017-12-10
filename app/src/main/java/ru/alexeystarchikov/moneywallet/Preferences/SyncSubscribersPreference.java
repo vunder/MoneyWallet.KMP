@@ -66,7 +66,8 @@ public class SyncSubscribersPreference extends DialogPreference {
                                                 for (Item item : iItemCollectionPage.getCurrentPage()) {
                                                     adapter.add(item.name);
                                                 }
-                                                ((ListView)view).setAdapter(adapter);
+                                                ((ListView)view.findViewById(R.id.sync_dialog_subscribers_list)).setAdapter(adapter);
+                                                view.findViewById(R.id.sync_dialog_progressBar).setVisibility(View.GONE);
                                             }
 
                                             @Override
