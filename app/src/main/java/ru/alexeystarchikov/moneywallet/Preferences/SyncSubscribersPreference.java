@@ -5,6 +5,8 @@ import android.content.Context;
 import android.preference.DialogPreference;
 import android.util.AttributeSet;
 import android.view.View;
+import android.widget.ArrayAdapter;
+import android.widget.ListView;
 
 import com.onedrive.sdk.authentication.MSAAuthenticator;
 import com.onedrive.sdk.concurrency.ICallback;
@@ -12,6 +14,7 @@ import com.onedrive.sdk.core.ClientException;
 import com.onedrive.sdk.core.DefaultClientConfig;
 import com.onedrive.sdk.core.IClientConfig;
 import com.onedrive.sdk.extensions.Folder;
+import com.onedrive.sdk.extensions.IItemCollectionPage;
 import com.onedrive.sdk.extensions.IOneDriveClient;
 import com.onedrive.sdk.extensions.Item;
 import com.onedrive.sdk.extensions.OneDriveClient;
@@ -51,7 +54,26 @@ public class SyncSubscribersPreference extends DialogPreference {
                         ICallback<Item> endFolder = new ICallback<Item>() {
                             @Override
                             public void success(Item item) {
+                                oneDriveClient
+                                        .getDrive()
+                                        .getItems(item.id)
+                                        .getChildren()
+                                        .buildRequest()
+                                        .get(new ICallback<IItemCollectionPage>() {
+                                            @Override
+                                            public void success(IItemCollectionPage iItemCollectionPage) {
+                                                ArrayAdapter<String> adapter = new ArrayAdapter<String>(getContext(), android.R.layout.simple_list_item_single_choice);
+                                                for (Item item : iItemCollectionPage.getCurrentPage()) {
+                                                    adapter.add(item.name);
+                                                }
+                                                ((ListView)view).setAdapter(adapter);
+                                            }
 
+                                            @Override
+                                            public void failure(ClientException ex) {
+
+                                            }
+                                        });
                             }
 
                             @Override
