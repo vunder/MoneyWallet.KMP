@@ -8,7 +8,6 @@ import android.text.TextUtils;
 import android.util.AttributeSet;
 import android.util.SparseBooleanArray;
 import android.view.View;
-import android.widget.AdapterView;
 import android.widget.ArrayAdapter;
 import android.widget.ListView;
 
@@ -24,6 +23,7 @@ import com.onedrive.sdk.extensions.Item;
 import com.onedrive.sdk.extensions.OneDriveClient;
 
 import java.util.ArrayList;
+import java.util.Collections;
 import java.util.List;
 
 import ru.alexeystarchikov.moneywallet.R;
@@ -61,17 +61,13 @@ public class SyncSubscribersPreference extends DialogPreference {
     private List<String> getItems() {
         String value = getPersistedString("");
         List<String> list = new ArrayList<>();
-        for (String item : TextUtils.split(value, ",")) {
-            list.add(item);
-        }
+        Collections.addAll(list, TextUtils.split(value, ","));
         return list;
     }
 
     @Override
     protected void onBindDialogView(View view) {
         super.onBindDialogView(view);
-
-        SyncSubscribersPreference pref = this;
 
         new OneDriveClient.Builder()
                 .fromConfig(oneDriveConfig)
@@ -90,7 +86,7 @@ public class SyncSubscribersPreference extends DialogPreference {
                                         .get(new ICallback<IItemCollectionPage>() {
                                             @Override
                                             public void success(IItemCollectionPage iItemCollectionPage) {
-                                                ArrayAdapter<String> adapter = new ArrayAdapter<String>(getContext(), android.R.layout.simple_list_item_multiple_choice);
+                                                ArrayAdapter<String> adapter = new ArrayAdapter<>(getContext(), android.R.layout.simple_list_item_multiple_choice);
                                                 for (Item item : iItemCollectionPage.getCurrentPage()) {
                                                     mSubscribers.add(item.name);
                                                     adapter.add(item.name);
@@ -105,11 +101,8 @@ public class SyncSubscribersPreference extends DialogPreference {
                                                     }
                                                 }
                                                 mCheckedItems = listView.getCheckedItemPositions();
-                                                listView.setOnItemClickListener(new AdapterView.OnItemClickListener() {
-                                                    @Override
-                                                    public void onItemClick(AdapterView<?> adapterView, View view, int position, long id) {
-                                                        mCheckedItems = listView.getCheckedItemPositions();
-                                                    }
+                                                listView.setOnItemClickListener((adapterView, view, position, id) -> {
+                                                    mCheckedItems = listView.getCheckedItemPositions();
                                                 });
 
                                                 view.findViewById(R.id.sync_dialog_progressBar).setVisibility(View.GONE);
@@ -168,7 +161,7 @@ public class SyncSubscribersPreference extends DialogPreference {
                 });
     }
 
-    final MSAAuthenticator msaAuthenticator = new MSAAuthenticator() {
+    private final MSAAuthenticator msaAuthenticator = new MSAAuthenticator() {
         @Override
         public String getClientId() {
             return "000000004C0CA55A";
@@ -180,6 +173,6 @@ public class SyncSubscribersPreference extends DialogPreference {
         }
     };
 
-    final IClientConfig oneDriveConfig = DefaultClientConfig.createWithAuthenticator(msaAuthenticator);
+    private final IClientConfig oneDriveConfig = DefaultClientConfig.createWithAuthenticator(msaAuthenticator);
 
 }
