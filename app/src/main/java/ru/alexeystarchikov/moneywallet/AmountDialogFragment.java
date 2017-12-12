@@ -72,7 +72,6 @@ public class AmountDialogFragment extends DialogFragment {
         return fragment;
     }
 
-    @NonNull
     @Override
     public Dialog onCreateDialog(Bundle savedInstanceState) {
         View view = LayoutInflater.from(getContext()).inflate(R.layout.dialog_calculator, null);
@@ -94,6 +93,18 @@ public class AmountDialogFragment extends DialogFragment {
                 })
                 .setView(view)
                 .create();
+    }
+
+    @Override
+    public void onSaveInstanceState(Bundle outState) {
+        super.onSaveInstanceState(outState);
+
+        outState.putInt(ARG_CURRENCY_ID, mCurrency.getId());
+        try {
+            outState.putSerializable(ARG_AMOUNT, BigDecimal.valueOf(NumberFormat.getInstance(Locale.getDefault()).parse(getCurrentNumber()).doubleValue()));
+        } catch (ParseException e) {
+            e.printStackTrace();
+        }
     }
 
     private char getDecimalSeparator() {
