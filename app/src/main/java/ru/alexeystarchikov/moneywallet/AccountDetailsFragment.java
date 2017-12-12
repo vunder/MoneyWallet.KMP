@@ -185,6 +185,15 @@ public class AccountDetailsFragment extends Fragment {
         });
 
         mBalanceTextView = view.findViewById(R.id.account_details_balance);
+        if (mAccount.getBalance() == null) {
+            mAccount.setBalance(
+                    BigDecimal.valueOf(
+                        MoneyWalletDatabase.getInstance(getContext().getApplicationContext())
+                                .getAccountDao()
+                                .getBalance(mAccount.getId())
+                    )
+            );
+        }
         mBalanceTextView.setText(mCurrency.amountToText(mAccount.getBalance()));
         mConfirmedBalanceTextView = view.findViewById(R.id.account_details_confirmed_balance);
         LinearLayout confirmedBalanceLayout = view.findViewById(R.id.account_details_confirmed_balance_layout);
