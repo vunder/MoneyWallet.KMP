@@ -159,6 +159,7 @@ public class SettingsActivity extends AppCompatPreferenceActivity {
             SyncSubscribersPreference ssp =
                     (SyncSubscribersPreference)findPreference("sync_subscribers");
             ssp.setSummary(ssp.getValue());
+            ssp.setDeviceName(etp.getText());
         }
 
         @Override

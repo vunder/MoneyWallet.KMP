@@ -10,6 +10,7 @@ import android.util.SparseBooleanArray;
 import android.view.View;
 import android.widget.ArrayAdapter;
 import android.widget.ListView;
+import android.widget.Toast;
 
 import com.onedrive.sdk.authentication.MSAAuthenticator;
 import com.onedrive.sdk.concurrency.ICallback;
@@ -36,20 +37,25 @@ public class SyncSubscribersPreference extends DialogPreference {
         setDialogLayoutResource(R.layout.dialog_pref_sync);
     }
 
-    private List<String> mSubscribers = new ArrayList<>();
-    private SparseBooleanArray mCheckedItems;
+    private List<String> subscribers = new ArrayList<>();
+    private SparseBooleanArray checkedItems;
+    private String deviceName;
 
     public String getValue() {
         return getPersistedString("");
+    }
+
+    public void setDeviceName(String value) {
+        deviceName = value;
     }
 
     @Override
     public void onClick(DialogInterface dialog, int which) {
         if (which == DialogInterface.BUTTON_POSITIVE) {
             List<String> items = new ArrayList<>();
-            for (int i = 0; i < mCheckedItems.size(); ++i) {
-                if (mCheckedItems.valueAt(i)) {
-                    items.add(mSubscribers.get(i));
+            for (int i = 0; i < checkedItems.size(); ++i) {
+                if (checkedItems.valueAt(i)) {
+                    items.add(subscribers.get(i));
                 }
             }
             String value = TextUtils.join(",", items);
@@ -88,21 +94,23 @@ public class SyncSubscribersPreference extends DialogPreference {
                                             public void success(IItemCollectionPage iItemCollectionPage) {
                                                 ArrayAdapter<String> adapter = new ArrayAdapter<>(getContext(), android.R.layout.simple_list_item_multiple_choice);
                                                 for (Item item : iItemCollectionPage.getCurrentPage()) {
-                                                    mSubscribers.add(item.name);
-                                                    adapter.add(item.name);
+                                                    if (!item.name.equals(deviceName)) {
+                                                        subscribers.add(item.name);
+                                                        adapter.add(item.name);
+                                                    }
                                                 }
 
                                                 ListView listView = view.findViewById(R.id.sync_dialog_subscribers_list);
                                                 listView.setAdapter(adapter);
                                                 for (String item : getItems()) {
-                                                    int pos = mSubscribers.indexOf(item);
+                                                    int pos = subscribers.indexOf(item);
                                                     if (pos > -1) {
                                                         listView.setItemChecked(pos, true);
                                                     }
                                                 }
-                                                mCheckedItems = listView.getCheckedItemPositions();
+                                                checkedItems = listView.getCheckedItemPositions();
                                                 listView.setOnItemClickListener((adapterView, view, position, id) -> {
-                                                    mCheckedItems = listView.getCheckedItemPositions();
+                                                    checkedItems = listView.getCheckedItemPositions();
                                                 });
 
                                                 view.findViewById(R.id.sync_dialog_progressBar).setVisibility(View.GONE);
