@@ -15,10 +15,26 @@ import com.onedrive.sdk.extensions.IOneDriveClient;
 import com.onedrive.sdk.extensions.Item;
 import com.onedrive.sdk.extensions.OneDriveClient;
 
+import org.jetbrains.annotations.NotNull;
+
 import java.util.ArrayList;
 import java.util.List;
 
 public class OneDriveClientWrapper {
+
+    private static OneDriveClientWrapper mInstance;
+    private static Object mLock = new Object();
+
+    public static OneDriveClientWrapper getInstance(Activity activity) {
+        if (mInstance == null) {
+            synchronized (mLock) {
+                if (mInstance == null) {
+                    mInstance = new OneDriveClientWrapper(activity);
+                }
+            }
+        }
+        return mInstance;
+    }
 
     public interface ListSubscribersListener {
         void onListSubscribers(List<String> subscribers);
@@ -32,26 +48,16 @@ public class OneDriveClientWrapper {
     private boolean initialized;
     private IOneDriveClient mClient;
     private String mDeviceName;
-    private ListSubscribersListener mListSubscribersListener;
-    private RegisterListener mRegisterListener;
 
     private static final String FIELD_DEVICE_NAME = OneDriveClientWrapper.class.getName() + ".DeviceName";
 
-    public OneDriveClientWrapper(Activity activity) {
+    private OneDriveClientWrapper(Activity activity) {
         this.mActivity = activity;
         SharedPreferences sharedPreferences = PreferenceManager.getDefaultSharedPreferences(mActivity);
         mDeviceName = sharedPreferences.getString(FIELD_DEVICE_NAME, "");
     }
 
-    public void setListSubscribersListener(ListSubscribersListener listener) {
-        mListSubscribersListener = listener;
-    }
-
-    public void setRegisterListener(RegisterListener listener) {
-        mRegisterListener = listener;
-    }
-
-    public void listSubscribers() {
+    public void listSubscribers(@NotNull ListSubscribersListener listSubscribersListener) {
         ICallback<Item> endFolder = new ICallback<Item>() {
             @Override
             public void success(Item item) {
@@ -63,13 +69,11 @@ public class OneDriveClientWrapper {
                     .get(new ICallback<IItemCollectionPage>() {
                         @Override
                         public void success(IItemCollectionPage iItemCollectionPage) {
-                            if (mListSubscribersListener != null) {
-                                List<String> list = new ArrayList<>();
-                                for (Item item : iItemCollectionPage.getCurrentPage()) {
-                                    list.add(item.name);
-                                }
-                                mListSubscribersListener.onListSubscribers(list);
+                            List<String> list = new ArrayList<>();
+                            for (Item item : iItemCollectionPage.getCurrentPage()) {
+                                list.add(item.name);
                             }
+                            listSubscribersListener.onListSubscribers(list);
                         }
 
                         @Override
@@ -139,7 +143,7 @@ public class OneDriveClientWrapper {
 
     }
 
-    public void register(String deviceName) {
+    public void register(String deviceName, @NotNull RegisterListener registerListener) {
         mDeviceName = deviceName;
 
         ICallback<Item> endFolder = new ICallback<Item>() {
@@ -159,8 +163,7 @@ public class OneDriveClientWrapper {
                                         .edit()
                                         .putString(FIELD_DEVICE_NAME, mDeviceName)
                                         .commit();
-                                if (mRegisterListener != null)
-                                    mRegisterListener.onRegister();
+                                registerListener.onRegister();
                             }
 
                             @Override
