@@ -406,7 +406,7 @@ public class TransactionTransactionFragment extends TransactionFragmentBase {
                 updateCurrency();
                 //updating last used account
                 SharedPreferences preferences = PreferenceManager.getDefaultSharedPreferences(getContext().getApplicationContext());
-                preferences.edit().putInt("last_used_account_id", account.getId()).commit();
+                preferences.edit().putInt("last_used_account_id", account.getId()).apply();
             });
             fragment.show(getFragmentManager(), "Account");
         });

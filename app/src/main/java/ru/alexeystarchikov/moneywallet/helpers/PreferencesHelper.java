@@ -11,10 +11,6 @@ import java.util.List;
 import ru.alexeystarchikov.moneywallet.Models.Option;
 import ru.alexeystarchikov.moneywallet.R;
 
-/**
- * Created by alexe on 21.10.2017.
- */
-
 public final class PreferencesHelper {
 
     public static void fillDefaultValues(Context context) {
@@ -22,12 +18,13 @@ public final class PreferencesHelper {
         PreferenceManager.setDefaultValues(context, R.xml.preferences_transactions, false);
         PreferenceManager.setDefaultValues(context, R.xml.preferences_database, false);
         PreferenceManager.setDefaultValues(context, R.xml.preferences_synchronization, false);
-        SharedPreferences sp = PreferenceManager.getDefaultSharedPreferences(context);
-        if (!sp.contains("sync_device_name") || sp.getString("sync_device_name", null) != null) {
-            sp.edit().putString(
+        SharedPreferences sharedPreferences = PreferenceManager.getDefaultSharedPreferences(context);
+        if (!sharedPreferences.contains("sync_device_name") ||
+                sharedPreferences.getString("sync_device_name", null) != null) {
+            sharedPreferences.edit().putString(
                     "sync_device_name",
                     Settings.Secure.getString(context.getContentResolver(),
-                            Settings.Secure.ANDROID_ID)).commit();
+                            Settings.Secure.ANDROID_ID)).apply();
         }
     }
 
@@ -59,7 +56,7 @@ public final class PreferencesHelper {
                     break;
             }
         }
-        editor.commit();
+        editor.apply();
     }
 
 }

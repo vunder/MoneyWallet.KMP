@@ -45,16 +45,18 @@ public class OneDriveClientWrapper {
     }
 
     private Activity mActivity;
-    private boolean initialized;
+    private boolean mRegistered;
     private IOneDriveClient mClient;
     private String mDeviceName;
 
     private static final String FIELD_DEVICE_NAME = OneDriveClientWrapper.class.getName() + ".DeviceName";
+    private static final String FIELD_REGISTERED = OneDriveClientWrapper.class.getName() + ".Registered";
 
     private OneDriveClientWrapper(Activity activity) {
         this.mActivity = activity;
         SharedPreferences sharedPreferences = PreferenceManager.getDefaultSharedPreferences(mActivity);
         mDeviceName = sharedPreferences.getString(FIELD_DEVICE_NAME, "");
+        mRegistered = sharedPreferences.getBoolean(FIELD_REGISTERED, false);
     }
 
     public void listSubscribers(@NotNull ListSubscribersListener listSubscribersListener) {
@@ -121,7 +123,7 @@ public class OneDriveClientWrapper {
 
         if (mClient == null) {
             new OneDriveClient.Builder()
-                    .fromConfig(oneDriveConfig)
+                    .fromConfig(mOneDriveConfig)
                     .loginAndBuildClient(mActivity, new ICallback<IOneDriveClient>() {
                         @Override
                         public void success(IOneDriveClient oneDriveClient) {
@@ -139,13 +141,110 @@ public class OneDriveClientWrapper {
         }
     }
 
-    private void unregister() {
+    private void doUnregister(String deviceName, @NotNull RegisterListener registerListener) {
+        ICallback<Item> endFolder = new ICallback<Item>() {
+            @Override
+            public void success(Item item) {
+                mClient
+                        .getDrive()
+                        .getItems(item.id)
+                        .getChildren()
+                        .buildRequest()
+                        .get(new ICallback<IItemCollectionPage>() {
+                            @Override
+                            public void success(IItemCollectionPage iItemCollectionPage) {
+                                List<String> list = new ArrayList<>();
+                                for (Item item : iItemCollectionPage.getCurrentPage()) {
+                                    if (item.name.equals(deviceName)) {
+                                        mClient
+                                                .getDrive()
+                                                .getItems(item.id)
+                                                .buildRequest()
+                                                .delete(new ICallback<Void>() {
+                                                    @Override
+                                                    public void success(Void aVoid) {
+                                                        mRegistered = false;
+                                                        PreferenceManager.getDefaultSharedPreferences(mActivity)
+                                                                .edit()
+                                                                .putBoolean(FIELD_REGISTERED, mRegistered)
+                                                                .apply();
+                                                        registerListener.onRegister();
+                                                    }
 
+                                                    @Override
+                                                    public void failure(ClientException ex) {
+
+                                                    }
+                                                });
+                                        break;
+                                    }
+                                }
+                            }
+
+                            @Override
+                            public void failure(ClientException ex) {
+
+                            }
+                        });
+            }
+
+            @Override
+            public void failure(ClientException ex) {
+
+            }
+        };
+
+        ICallback<Item> syncFolder = new ICallback<Item>() {
+            @Override
+            public void success(Item item) {
+                endFolder.success(item);
+            }
+
+            @Override
+            public void failure(ClientException ex) {
+                Item sItem = new Item();
+                sItem.name = "Synchronization";
+                sItem.folder = new Folder();
+                mClient.getDrive().getRoot().getItemWithPath("MoneyWallet").getItemWithPath("Synchronization").buildRequest().post(sItem, endFolder);
+            }
+        };
+
+        ICallback<Item> mwFolder = new ICallback<Item>() {
+            @Override
+            public void success(Item item) {
+                mClient.getDrive().getItems(item.id).getItemWithPath("Synchronization").buildRequest().get(syncFolder);
+            }
+
+            @Override
+            public void failure(ClientException ex) {
+                Item mwItem = new Item();
+                mwItem.name = "MoneyWallet";
+                mwItem.folder = new Folder();
+                mClient.getDrive().getRoot().getItemWithPath("MoneyWallet").buildRequest().post(mwItem);
+            }
+        };
+
+        if (mClient == null) {
+            new OneDriveClient.Builder()
+                    .fromConfig(mOneDriveConfig)
+                    .loginAndBuildClient(mActivity, new ICallback<IOneDriveClient>() {
+                        @Override
+                        public void success(IOneDriveClient oneDriveClient) {
+                            mClient = oneDriveClient;
+                            mClient.getDrive().getRoot().getItemWithPath("MoneyWallet").buildRequest().get(mwFolder);
+                        }
+
+                        @Override
+                        public void failure(ClientException ex) {
+
+                        }
+                    });
+        } else {
+            mClient.getDrive().getRoot().getItemWithPath("MoneyWallet").buildRequest().get(mwFolder);
+        }
     }
 
-    public void register(String deviceName, @NotNull RegisterListener registerListener) {
-        mDeviceName = deviceName;
-
+    private void doRegister(String deviceName, @NotNull RegisterListener registerListener) {
         ICallback<Item> endFolder = new ICallback<Item>() {
             @Override
             public void success(Item item) {
@@ -159,10 +258,13 @@ public class OneDriveClientWrapper {
                         .post(dItem, new ICallback<Item>() {
                             @Override
                             public void success(Item item) {
+                                mDeviceName = deviceName;
+                                mRegistered = true;
                                 PreferenceManager.getDefaultSharedPreferences(mActivity)
                                         .edit()
                                         .putString(FIELD_DEVICE_NAME, mDeviceName)
-                                        .commit();
+                                        .putBoolean(FIELD_REGISTERED, mRegistered)
+                                        .apply();
                                 registerListener.onRegister();
                             }
 
@@ -211,7 +313,7 @@ public class OneDriveClientWrapper {
 
         if (mClient == null) {
             new OneDriveClient.Builder()
-                    .fromConfig(oneDriveConfig)
+                    .fromConfig(mOneDriveConfig)
                     .loginAndBuildClient(mActivity, new ICallback<IOneDriveClient>() {
                         @Override
                         public void success(IOneDriveClient oneDriveClient) {
@@ -229,7 +331,17 @@ public class OneDriveClientWrapper {
         }
     }
 
-    private final MSAAuthenticator msaAuthenticator = new MSAAuthenticator() {
+    public void register(String deviceName, @NotNull RegisterListener registerListener) {
+        if (mRegistered && !mDeviceName.equals(deviceName)) {
+            doUnregister(mDeviceName, () -> {
+                doRegister(deviceName, registerListener);
+            });
+        } else {
+            doRegister(deviceName, registerListener);
+        }
+    }
+
+    private final MSAAuthenticator mMsaAuthenticator = new MSAAuthenticator() {
         @Override
         public String getClientId() {
             return "000000004C0CA55A";
@@ -241,6 +353,6 @@ public class OneDriveClientWrapper {
         }
     };
 
-    private final IClientConfig oneDriveConfig = DefaultClientConfig.createWithAuthenticator(msaAuthenticator);
+    private final IClientConfig mOneDriveConfig = DefaultClientConfig.createWithAuthenticator(mMsaAuthenticator);
 
 }
