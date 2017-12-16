@@ -382,6 +382,10 @@ public class OneDriveClientWrapper {
         }
     }
 
+    public boolean getInitialized() {
+        return mClient != null && mClient.getAuthenticator().getAccountInfo().isExpired();
+    }
+
     private final MSAAuthenticator mMsaAuthenticator = new MSAAuthenticator() {
         @Override
         public String getClientId() {

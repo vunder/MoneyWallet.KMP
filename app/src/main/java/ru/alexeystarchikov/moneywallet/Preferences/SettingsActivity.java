@@ -1,6 +1,5 @@
 package ru.alexeystarchikov.moneywallet.Preferences;
 
-import android.content.Context;
 import android.content.Intent;
 import android.content.SharedPreferences;
 import android.net.Uri;
@@ -161,19 +160,18 @@ public class SettingsActivity extends AppCompatPreferenceActivity {
         }
 
         @Override
-        public void onAttach(Context context) {
-            super.onAttach(context);
-
-            OneDriveClientWrapper.getInstance(getActivity()).init(initialized -> {
-                findPreference("sync_category").setEnabled(initialized);
-            });
-        }
-
-        @Override
         public void onResume() {
             super.onResume();
-            getPreferenceScreen().getSharedPreferences()
-                    .registerOnSharedPreferenceChangeListener(this);
+
+            SharedPreferences sharedPreferences = getPreferenceScreen().getSharedPreferences();
+            sharedPreferences.registerOnSharedPreferenceChangeListener(this);
+            OneDriveClientWrapper.getInstance(getActivity()).init(initialized -> {
+                findPreference("sync_category").setEnabled(initialized);
+                findPreference("sync_enabled").setEnabled(initialized &&
+                        sharedPreferences.getString("sync_device_name", "").length() > 0 &&
+                        sharedPreferences.getString("sync_subscribers", "").length() > 0
+                );
+            });
         }
 
         @Override
@@ -188,7 +186,18 @@ public class SettingsActivity extends AppCompatPreferenceActivity {
             switch (key) {
                 case "sync_device_name":
                     EditTextPreference etp = (EditTextPreference)findPreference(key);
-                    etp.setSummary(etp.getText());
+                    String deviceName = etp.getText();
+                    etp.setSummary(deviceName);
+                    if (sharedPreferences.getBoolean("sync_enabled", false)) {
+                        OneDriveClientWrapper.getInstance(getActivity())
+                                .register(deviceName, () ->
+                                    Toast.makeText(
+                                            getActivity(),
+                                            String.format("Registered with device name \"%s\"!", deviceName),
+                                            Toast.LENGTH_SHORT
+                                    ).show()
+                                );
+                    }
                     break;
                 case "sync_subscribers":
                     SyncSubscribersPreference ssp = (SyncSubscribersPreference)findPreference(key);
