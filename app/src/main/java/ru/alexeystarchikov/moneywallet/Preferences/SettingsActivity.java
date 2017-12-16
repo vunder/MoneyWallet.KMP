@@ -183,10 +183,34 @@ public class SettingsActivity extends AppCompatPreferenceActivity {
 
         @Override
         public void onSharedPreferenceChanged(SharedPreferences sharedPreferences, String key) {
+            final String deviceName = sharedPreferences.getString("sync_device_name", "");
             switch (key) {
+                case "sync_enabled":
+                    findPreference(key).setEnabled(false);
+                    if (sharedPreferences.getBoolean(key, false)) {
+                        OneDriveClientWrapper.getInstance(getActivity())
+                                .register(deviceName, () -> {
+                                    findPreference(key).setEnabled(true);
+                                    Toast.makeText(
+                                            getActivity(),
+                                            String.format("Registered with device name \"%s\"!", deviceName),
+                                            Toast.LENGTH_SHORT
+                                    ).show();
+                                });
+                    } else {
+                        OneDriveClientWrapper.getInstance(getActivity())
+                                .unregister(deviceName, () -> {
+                                    findPreference(key).setEnabled(true);
+                                    Toast.makeText(
+                                            getActivity(),
+                                            String.format("Unregistered with device name \"%s\"!", deviceName),
+                                            Toast.LENGTH_SHORT
+                                    ).show();
+                                });
+                    }
+                    break;
                 case "sync_device_name":
                     EditTextPreference etp = (EditTextPreference)findPreference(key);
-                    String deviceName = etp.getText();
                     etp.setSummary(deviceName);
                     if (sharedPreferences.getBoolean("sync_enabled", false)) {
                         OneDriveClientWrapper.getInstance(getActivity())

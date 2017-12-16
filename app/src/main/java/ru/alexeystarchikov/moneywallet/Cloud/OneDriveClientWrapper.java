@@ -183,7 +183,7 @@ public class OneDriveClientWrapper {
         }
     }
 
-    private void doUnregister(String deviceName, @NotNull RegisterListener registerListener) {
+    public void unregister(String deviceName, @NotNull RegisterListener registerListener) {
         ICallback<Item> endFolder = new ICallback<Item>() {
             @Override
             public void success(Item item) {
@@ -374,7 +374,7 @@ public class OneDriveClientWrapper {
 
     public void register(String deviceName, @NotNull RegisterListener registerListener) {
         if (mRegistered && !mDeviceName.equals(deviceName)) {
-            doUnregister(mDeviceName, () -> {
+            unregister(mDeviceName, () -> {
                 doRegister(deviceName, registerListener);
             });
         } else {
