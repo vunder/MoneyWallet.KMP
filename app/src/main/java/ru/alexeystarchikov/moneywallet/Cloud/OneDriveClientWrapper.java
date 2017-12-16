@@ -195,7 +195,6 @@ public class OneDriveClientWrapper {
                         .get(new ICallback<IItemCollectionPage>() {
                             @Override
                             public void success(IItemCollectionPage iItemCollectionPage) {
-                                List<String> list = new ArrayList<>();
                                 for (Item item : iItemCollectionPage.getCurrentPage()) {
                                     if (item.name.equals(deviceName)) {
                                         mClient
