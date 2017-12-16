@@ -1,5 +1,6 @@
 package ru.alexeystarchikov.moneywallet.Preferences;
 
+import android.content.Context;
 import android.content.Intent;
 import android.content.SharedPreferences;
 import android.net.Uri;
@@ -12,12 +13,8 @@ import android.support.annotation.Nullable;
 import android.widget.Toast;
 
 import com.onedrive.sdk.authentication.MSAAuthenticator;
-import com.onedrive.sdk.concurrency.ICallback;
-import com.onedrive.sdk.core.ClientException;
 import com.onedrive.sdk.core.DefaultClientConfig;
 import com.onedrive.sdk.core.IClientConfig;
-import com.onedrive.sdk.extensions.IOneDriveClient;
-import com.onedrive.sdk.extensions.OneDriveClient;
 
 import java.io.FileOutputStream;
 import java.io.IOException;
@@ -26,6 +23,7 @@ import java.io.OutputStream;
 import java.util.List;
 
 import ru.alexeystarchikov.moneywallet.AppCompatPreferenceActivity;
+import ru.alexeystarchikov.moneywallet.Cloud.OneDriveClientWrapper;
 import ru.alexeystarchikov.moneywallet.Dao.MoneyWalletDatabase;
 import ru.alexeystarchikov.moneywallet.Encryption;
 import ru.alexeystarchikov.moneywallet.R;
@@ -163,6 +161,15 @@ public class SettingsActivity extends AppCompatPreferenceActivity {
         }
 
         @Override
+        public void onAttach(Context context) {
+            super.onAttach(context);
+
+            OneDriveClientWrapper.getInstance(getActivity()).init(initialized -> {
+                findPreference("sync_category").setEnabled(initialized);
+            });
+        }
+
+        @Override
         public void onResume() {
             super.onResume();
             getPreferenceScreen().getSharedPreferences()
@@ -196,26 +203,9 @@ public class SettingsActivity extends AppCompatPreferenceActivity {
 
             switch (preference.getKey()) {
                 case "button_cloud_provider":
-//                    if (value.length() == 0) {
-//                        String at = msaAuthenticator.getAccountInfo().getAccessToken();
-//                        if (at.length() == 0) {
-//                            msaAuthenticator.init();
-//                        }
-//                    }
-                    new OneDriveClient.Builder()
-                            .fromConfig(oneDriveConfig)
-                            .loginAndBuildClient(getActivity(), new ICallback<IOneDriveClient>() {
-                                @Override
-                                public void success(IOneDriveClient oneDriveClient) {
-                                    String token = oneDriveClient.getAuthenticator().getAccountInfo().getAccessToken();
-                                    String sr = oneDriveClient.getAuthenticator().getAccountInfo().getServiceRoot();
-                                }
-
-                                @Override
-                                public void failure(ClientException ex) {
-
-                                }
-                            });
+                    OneDriveClientWrapper.getInstance(getActivity()).init(initialized -> {
+                        findPreference("sync_category").setEnabled(initialized);
+                    });
                     return true;
             }
             return false;

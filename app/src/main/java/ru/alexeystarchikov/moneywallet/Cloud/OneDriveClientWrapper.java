@@ -4,6 +4,7 @@ import android.app.Activity;
 import android.content.SharedPreferences;
 import android.preference.PreferenceManager;
 
+import com.onedrive.sdk.authentication.IAccountInfo;
 import com.onedrive.sdk.authentication.MSAAuthenticator;
 import com.onedrive.sdk.concurrency.ICallback;
 import com.onedrive.sdk.core.ClientException;
@@ -36,6 +37,10 @@ public class OneDriveClientWrapper {
         return mInstance;
     }
 
+    public interface InitListener {
+        void onInit(boolean initialized);
+    }
+
     public interface ListSubscribersListener {
         void onListSubscribers(List<String> subscribers);
     }
@@ -57,6 +62,43 @@ public class OneDriveClientWrapper {
         SharedPreferences sharedPreferences = PreferenceManager.getDefaultSharedPreferences(mActivity);
         mDeviceName = sharedPreferences.getString(FIELD_DEVICE_NAME, "");
         mRegistered = sharedPreferences.getBoolean(FIELD_REGISTERED, false);
+    }
+
+    public void init(InitListener initListener) {
+        if (mClient == null) {
+            new OneDriveClient.Builder()
+                    .fromConfig(mOneDriveConfig)
+                    .loginAndBuildClient(mActivity, new ICallback<IOneDriveClient>() {
+                        @Override
+                        public void success(IOneDriveClient oneDriveClient) {
+                            mClient = oneDriveClient;
+                            initListener.onInit(true);
+                        }
+
+                        @Override
+                        public void failure(ClientException ex) {
+                            mClient = null;
+                            initListener.onInit(false);
+                        }
+                    });
+        } else {
+            if (mClient.getAuthenticator().getAccountInfo().isExpired()) {
+                mClient.getAuthenticator().loginSilent(new ICallback<IAccountInfo>() {
+                    @Override
+                    public void success(IAccountInfo iAccountInfo) {
+                        initListener.onInit(true);
+                    }
+
+                    @Override
+                    public void failure(ClientException ex) {
+                        mClient = null;
+                        initListener.onInit(false);
+                    }
+                });
+            } else {
+                initListener.onInit(true);
+            }
+        }
     }
 
     public void listSubscribers(@NotNull ListSubscribersListener listSubscribersListener) {
