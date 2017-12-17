@@ -8,6 +8,7 @@ import android.preference.EditTextPreference;
 import android.preference.Preference;
 import android.preference.PreferenceFragment;
 import android.preference.PreferenceScreen;
+import android.preference.SwitchPreference;
 import android.support.annotation.Nullable;
 import android.widget.Toast;
 
@@ -188,22 +189,39 @@ public class SettingsActivity extends AppCompatPreferenceActivity {
                 case "sync_enabled":
                     findPreference(key).setEnabled(false);
                     if (sharedPreferences.getBoolean(key, false)) {
+                        Toast.makeText(
+                                getActivity(),
+                                String.format("Registering device \"%s\"...", deviceName),
+                                Toast.LENGTH_SHORT
+                        ).show();
                         OneDriveClientWrapper.getInstance(getActivity())
-                                .register(deviceName, () -> {
+                                .register(deviceName, (success) -> {
                                     findPreference(key).setEnabled(true);
                                     Toast.makeText(
                                             getActivity(),
-                                            String.format("Registered with device name \"%s\"!", deviceName),
+                                            success
+                                                ? String.format("Registered with device name \"%s\"!", deviceName)
+                                                : "Error while registering device",
                                             Toast.LENGTH_SHORT
                                     ).show();
+                                    if (!success) {
+                                        ((SwitchPreference)findPreference(key)).setChecked(false);
+                                    }
                                 });
                     } else {
+                        Toast.makeText(
+                                getActivity(),
+                                String.format("Unregistering device \"%s\"...", deviceName),
+                                Toast.LENGTH_SHORT
+                        ).show();
                         OneDriveClientWrapper.getInstance(getActivity())
-                                .unregister(deviceName, () -> {
+                                .unregister(deviceName, (success) -> {
                                     findPreference(key).setEnabled(true);
                                     Toast.makeText(
                                             getActivity(),
-                                            String.format("Unregistered with device name \"%s\"!", deviceName),
+                                            success
+                                                ? String.format("Unregistered with device name \"%s\"!", deviceName)
+                                                : "Error while unregistering device",
                                             Toast.LENGTH_SHORT
                                     ).show();
                                 });
@@ -213,14 +231,21 @@ public class SettingsActivity extends AppCompatPreferenceActivity {
                     EditTextPreference etp = (EditTextPreference)findPreference(key);
                     etp.setSummary(deviceName);
                     if (sharedPreferences.getBoolean("sync_enabled", false)) {
+                        findPreference("sync_enabled").setEnabled(false);
                         OneDriveClientWrapper.getInstance(getActivity())
-                                .register(deviceName, () ->
+                                .register(deviceName, (success) -> {
+                                    findPreference("sync_enabled").setEnabled(true);
                                     Toast.makeText(
                                             getActivity(),
-                                            String.format("Registered with device name \"%s\"!", deviceName),
+                                            success
+                                                    ? String.format("Registered with device name \"%s\"!", deviceName)
+                                                    : "Error while registering device",
                                             Toast.LENGTH_SHORT
-                                    ).show()
-                                );
+                                    ).show();
+                                    if (!success) {
+                                        ((SwitchPreference)findPreference(key)).setChecked(false);
+                                    }
+                                });
                     }
                     break;
                 case "sync_subscribers":

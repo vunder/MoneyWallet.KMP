@@ -46,7 +46,7 @@ public class OneDriveClientWrapper {
     }
 
     public interface RegisterListener {
-        void onRegister();
+        void onRegister(boolean success);
     }
 
     private Activity mActivity;
@@ -106,25 +106,25 @@ public class OneDriveClientWrapper {
             @Override
             public void success(Item item) {
                 mClient
-                    .getDrive()
-                    .getItems(item.id)
-                    .getChildren()
-                    .buildRequest()
-                    .get(new ICallback<IItemCollectionPage>() {
-                        @Override
-                        public void success(IItemCollectionPage iItemCollectionPage) {
-                            List<String> list = new ArrayList<>();
-                            for (Item item : iItemCollectionPage.getCurrentPage()) {
-                                list.add(item.name);
+                        .getDrive()
+                        .getItems(item.id)
+                        .getChildren()
+                        .buildRequest()
+                        .get(new ICallback<IItemCollectionPage>() {
+                            @Override
+                            public void success(IItemCollectionPage iItemCollectionPage) {
+                                List<String> list = new ArrayList<>();
+                                for (Item item : iItemCollectionPage.getCurrentPage()) {
+                                    list.add(item.name);
+                                }
+                                listSubscribersListener.onListSubscribers(list);
                             }
-                            listSubscribersListener.onListSubscribers(list);
-                        }
 
-                        @Override
-                        public void failure(ClientException ex) {
+                            @Override
+                            public void failure(ClientException ex) {
 
-                        }
-                    });
+                            }
+                        });
             }
 
             @Override
@@ -209,12 +209,12 @@ public class OneDriveClientWrapper {
                                                                 .edit()
                                                                 .putBoolean(FIELD_REGISTERED, mRegistered)
                                                                 .apply();
-                                                        registerListener.onRegister();
+                                                        registerListener.onRegister(true);
                                                     }
 
                                                     @Override
                                                     public void failure(ClientException ex) {
-
+                                                        registerListener.onRegister(false);
                                                     }
                                                 });
                                         break;
@@ -224,14 +224,14 @@ public class OneDriveClientWrapper {
 
                             @Override
                             public void failure(ClientException ex) {
-
+                                registerListener.onRegister(false);
                             }
                         });
             }
 
             @Override
             public void failure(ClientException ex) {
-
+                registerListener.onRegister(false);
             }
         };
 
@@ -277,7 +277,7 @@ public class OneDriveClientWrapper {
 
                         @Override
                         public void failure(ClientException ex) {
-
+                            registerListener.onRegister(false);
                         }
                     });
         } else {
@@ -290,11 +290,12 @@ public class OneDriveClientWrapper {
             @Override
             public void success(Item item) {
                 Item dItem = new Item();
-                dItem.name = mDeviceName;
+                dItem.name = deviceName;
                 dItem.folder = new Folder();
                 mClient
                         .getDrive()
                         .getItems(item.id)
+                        .getChildren()
                         .buildRequest()
                         .post(dItem, new ICallback<Item>() {
                             @Override
@@ -306,19 +307,19 @@ public class OneDriveClientWrapper {
                                         .putString(FIELD_DEVICE_NAME, mDeviceName)
                                         .putBoolean(FIELD_REGISTERED, mRegistered)
                                         .apply();
-                                registerListener.onRegister();
+                                registerListener.onRegister(true);
                             }
 
                             @Override
                             public void failure(ClientException ex) {
-
+                                registerListener.onRegister(false);
                             }
                         });
             }
 
             @Override
             public void failure(ClientException ex) {
-
+                registerListener.onRegister(false);
             }
         };
 
@@ -364,7 +365,7 @@ public class OneDriveClientWrapper {
 
                         @Override
                         public void failure(ClientException ex) {
-
+                            registerListener.onRegister(false);
                         }
                     });
         } else {
@@ -374,8 +375,12 @@ public class OneDriveClientWrapper {
 
     public void register(String deviceName, @NotNull RegisterListener registerListener) {
         if (mRegistered && !mDeviceName.equals(deviceName)) {
-            unregister(mDeviceName, () -> {
-                doRegister(deviceName, registerListener);
+            unregister(mDeviceName, (success) -> {
+                if (success) {
+                    doRegister(deviceName, registerListener);
+                } else  {
+                    registerListener.onRegister(false);
+                }
             });
         } else {
             doRegister(deviceName, registerListener);
