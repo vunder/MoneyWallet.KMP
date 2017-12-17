@@ -387,8 +387,13 @@ public class OneDriveClientWrapper {
         }
     }
 
-    public boolean getInitialized() {
+    public boolean isInitialized() {
         return mClient != null && mClient.getAuthenticator().getAccountInfo().isExpired();
+    }
+
+    public boolean isSyncEnabled() {
+        return PreferenceManager.getDefaultSharedPreferences(mActivity)
+                .getBoolean("sync_enabled", false);
     }
 
     private final MSAAuthenticator mMsaAuthenticator = new MSAAuthenticator() {
