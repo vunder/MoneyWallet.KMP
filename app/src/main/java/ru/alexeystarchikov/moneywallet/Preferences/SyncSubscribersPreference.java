@@ -64,31 +64,36 @@ public class SyncSubscribersPreference extends DialogPreference {
     protected void onBindDialogView(View view) {
         super.onBindDialogView(view);
 
+        ArrayAdapter<String> adapter = new ArrayAdapter<>(getContext(), android.R.layout.simple_list_item_multiple_choice);
         OneDriveClientWrapper.getInstance((Activity) getContext())
-                .listSubscribers(list -> {
-                    ArrayAdapter<String> adapter = new ArrayAdapter<>(getContext(), android.R.layout.simple_list_item_multiple_choice);
-                    for (String name : list) {
-                        if (!name.equals(mDeviceName)) {
-                            mSubscribers.add(name);
-                            adapter.add(name);
-                        }
-                    }
+                .getSubscribers()
+                .subscribe(
+                        x -> {
+                            if (!x.equals(mDeviceName)) {
+                                mSubscribers.add(x);
+                                adapter.add(x);
+                            }
+                        },
+                        error -> {
+                            view.findViewById(R.id.sync_dialog_progressBar).setVisibility(View.GONE);
+                        },
+                        () -> {
+                            ListView listView = view.findViewById(R.id.sync_dialog_subscribers_list);
+                            listView.setAdapter(adapter);
+                            for (String item : getItems()) {
+                                int pos = mSubscribers.indexOf(item);
+                                if (pos > -1) {
+                                    listView.setItemChecked(pos, true);
+                                }
+                            }
+                            mCheckedItems = listView.getCheckedItemPositions();
+                            listView.setOnItemClickListener((adapterView, v, position, id) -> {
+                                mCheckedItems = listView.getCheckedItemPositions();
+                            });
 
-                    ListView listView = view.findViewById(R.id.sync_dialog_subscribers_list);
-                    listView.setAdapter(adapter);
-                    for (String item : getItems()) {
-                        int pos = mSubscribers.indexOf(item);
-                        if (pos > -1) {
-                            listView.setItemChecked(pos, true);
+                            view.findViewById(R.id.sync_dialog_progressBar).setVisibility(View.GONE);
                         }
-                    }
-                    mCheckedItems = listView.getCheckedItemPositions();
-                    listView.setOnItemClickListener((adapterView, v, position, id) -> {
-                        mCheckedItems = listView.getCheckedItemPositions();
-                    });
-
-                    view.findViewById(R.id.sync_dialog_progressBar).setVisibility(View.GONE);
-                });
+                );
     }
 
 }

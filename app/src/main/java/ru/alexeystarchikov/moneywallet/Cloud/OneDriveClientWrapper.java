@@ -18,8 +18,9 @@ import com.onedrive.sdk.extensions.OneDriveClient;
 
 import org.jetbrains.annotations.NotNull;
 
-import java.util.ArrayList;
 import java.util.List;
+
+import io.reactivex.Observable;
 
 public class OneDriveClientWrapper {
 
@@ -101,23 +102,78 @@ public class OneDriveClientWrapper {
         }
     }
 
-    public void listSubscribers(@NotNull ListSubscribersListener listSubscribersListener) {
-        ICallback<Item> endFolder = new ICallback<Item>() {
-            @Override
-            public void success(Item item) {
-                mClient
-                        .getDrive()
-                        .getItems(item.id)
-                        .getChildren()
-                        .buildRequest()
-                        .get(new ICallback<IItemCollectionPage>() {
-                            @Override
-                            public void success(IItemCollectionPage iItemCollectionPage) {
-                                List<String> list = new ArrayList<>();
-                                for (Item item : iItemCollectionPage.getCurrentPage()) {
-                                    list.add(item.name);
+    public Observable<String> getSubscribers() {
+        return Observable.create(o -> {
+            ICallback<Item> endFolder = new ICallback<Item>() {
+                @Override
+                public void success(Item item) {
+                    mClient
+                            .getDrive()
+                            .getItems(item.id)
+                            .getChildren()
+                            .buildRequest()
+                            .get(new ICallback<IItemCollectionPage>() {
+                                @Override
+                                public void success(IItemCollectionPage iItemCollectionPage) {
+                                    //List<String> list = new ArrayList<>();
+                                    for (Item item : iItemCollectionPage.getCurrentPage()) {
+                                        //list.add(item.name);
+                                        o.onNext(item.name);
+                                    }
+                                    o.onComplete();
                                 }
-                                listSubscribersListener.onListSubscribers(list);
+
+                                @Override
+                                public void failure(ClientException ex) {
+                                    o.onError(ex);
+                                }
+                            });
+                }
+
+                @Override
+                public void failure(ClientException ex) {
+                    o.onError(ex);
+                }
+            };
+
+            ICallback<Item> syncFolder = new ICallback<Item>() {
+                @Override
+                public void success(Item item) {
+                    endFolder.success(item);
+                }
+
+                @Override
+                public void failure(ClientException ex) {
+                    Item sItem = new Item();
+                    sItem.name = "Synchronization";
+                    sItem.folder = new Folder();
+                    mClient.getDrive().getRoot().getItemWithPath("MoneyWallet").getItemWithPath("Synchronization").buildRequest().post(sItem, endFolder);
+                }
+            };
+
+            ICallback<Item> mwFolder = new ICallback<Item>() {
+                @Override
+                public void success(Item item) {
+                    mClient.getDrive().getItems(item.id).getItemWithPath("Synchronization").buildRequest().get(syncFolder);
+                }
+
+                @Override
+                public void failure(ClientException ex) {
+                    Item mwItem = new Item();
+                    mwItem.name = "MoneyWallet";
+                    mwItem.folder = new Folder();
+                    mClient.getDrive().getRoot().getItemWithPath("MoneyWallet").buildRequest().post(mwItem);
+                }
+            };
+
+            if (mClient == null) {
+                new OneDriveClient.Builder()
+                        .fromConfig(mOneDriveConfig)
+                        .loginAndBuildClient(mActivity, new ICallback<IOneDriveClient>() {
+                            @Override
+                            public void success(IOneDriveClient oneDriveClient) {
+                                mClient = oneDriveClient;
+                                mClient.getDrive().getRoot().getItemWithPath("MoneyWallet").buildRequest().get(mwFolder);
                             }
 
                             @Override
@@ -125,62 +181,10 @@ public class OneDriveClientWrapper {
 
                             }
                         });
+            } else {
+                mClient.getDrive().getRoot().getItemWithPath("MoneyWallet").buildRequest().get(mwFolder);
             }
-
-            @Override
-            public void failure(ClientException ex) {
-
-            }
-        };
-
-        ICallback<Item> syncFolder = new ICallback<Item>() {
-            @Override
-            public void success(Item item) {
-                endFolder.success(item);
-            }
-
-            @Override
-            public void failure(ClientException ex) {
-                Item sItem = new Item();
-                sItem.name = "Synchronization";
-                sItem.folder = new Folder();
-                mClient.getDrive().getRoot().getItemWithPath("MoneyWallet").getItemWithPath("Synchronization").buildRequest().post(sItem, endFolder);
-            }
-        };
-
-        ICallback<Item> mwFolder = new ICallback<Item>() {
-            @Override
-            public void success(Item item) {
-                mClient.getDrive().getItems(item.id).getItemWithPath("Synchronization").buildRequest().get(syncFolder);
-            }
-
-            @Override
-            public void failure(ClientException ex) {
-                Item mwItem = new Item();
-                mwItem.name = "MoneyWallet";
-                mwItem.folder = new Folder();
-                mClient.getDrive().getRoot().getItemWithPath("MoneyWallet").buildRequest().post(mwItem);
-            }
-        };
-
-        if (mClient == null) {
-            new OneDriveClient.Builder()
-                    .fromConfig(mOneDriveConfig)
-                    .loginAndBuildClient(mActivity, new ICallback<IOneDriveClient>() {
-                        @Override
-                        public void success(IOneDriveClient oneDriveClient) {
-                            mClient = oneDriveClient;
-                            mClient.getDrive().getRoot().getItemWithPath("MoneyWallet").buildRequest().get(mwFolder);
-                        }
-
-                        @Override
-                        public void failure(ClientException ex) {
-
-                        }
-                    });
-        } else {
-            mClient.getDrive().getRoot().getItemWithPath("MoneyWallet").buildRequest().get(mwFolder);
-        }
+        });
     }
 
     public void unregister(String deviceName, @NotNull RegisterListener registerListener) {
