@@ -15,6 +15,10 @@ import java.util.ArrayList;
 import java.util.Collections;
 import java.util.List;
 
+import io.reactivex.android.schedulers.AndroidSchedulers;
+import io.reactivex.internal.observers.DisposableLambdaObserver;
+import io.reactivex.observers.DisposableObserver;
+import io.reactivex.schedulers.Schedulers;
 import ru.alexeystarchikov.moneywallet.Cloud.OneDriveClientWrapper;
 import ru.alexeystarchikov.moneywallet.R;
 
@@ -67,17 +71,24 @@ public class SyncSubscribersPreference extends DialogPreference {
         ArrayAdapter<String> adapter = new ArrayAdapter<>(getContext(), android.R.layout.simple_list_item_multiple_choice);
         OneDriveClientWrapper.getInstance((Activity) getContext())
                 .getSubscribers()
-                .subscribe(
-                        x -> {
-                            if (!x.equals(mDeviceName)) {
-                                mSubscribers.add(x);
-                                adapter.add(x);
+                .subscribeOn(Schedulers.io())
+                .observeOn(AndroidSchedulers.mainThread())
+                .subscribeWith(new DisposableObserver<String>() {
+                        @Override
+                        public void onNext(String s) {
+                            if (!s.equals(mDeviceName)) {
+                                mSubscribers.add(s);
+                                adapter.add(s);
                             }
-                        },
-                        error -> {
+                        }
+
+                        @Override
+                        public void onError(Throwable e) {
                             view.findViewById(R.id.sync_dialog_progressBar).setVisibility(View.GONE);
-                        },
-                        () -> {
+                        }
+
+                        @Override
+                        public void onComplete() {
                             ListView listView = view.findViewById(R.id.sync_dialog_subscribers_list);
                             listView.setAdapter(adapter);
                             for (String item : getItems()) {
@@ -93,6 +104,7 @@ public class SyncSubscribersPreference extends DialogPreference {
 
                             view.findViewById(R.id.sync_dialog_progressBar).setVisibility(View.GONE);
                         }
+                    }
                 );
     }
 

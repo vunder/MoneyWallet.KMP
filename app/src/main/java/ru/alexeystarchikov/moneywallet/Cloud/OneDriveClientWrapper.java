@@ -20,6 +20,7 @@ import org.jetbrains.annotations.NotNull;
 
 import java.util.List;
 
+import io.reactivex.Completable;
 import io.reactivex.Observable;
 
 public class OneDriveClientWrapper {
@@ -389,6 +390,58 @@ public class OneDriveClientWrapper {
         } else {
             doRegister(deviceName, registerListener);
         }
+    }
+
+    public Completable sendTransaction(String subscriber, String filename, byte[] content) {
+        return Completable.create(o -> {
+            String path = String.format("MoneyWallet\\Synchronize\\%s", subscriber);
+            ICallback<Item> folderCallback = new ICallback<Item>() {
+                @Override
+                public void success(Item item) {
+                    mClient
+                            .getDrive()
+                            .getItems(item.id)
+                            .getChildren()
+                            .byId(filename)
+                            .getContent()
+                            .buildRequest()
+                            .put(content, new ICallback<Item>() {
+                                @Override
+                                public void success(Item item) {
+                                    o.onComplete();
+                                }
+
+                                @Override
+                                public void failure(ClientException ex) {
+                                    o.onError(ex);
+                                }
+                            });
+                }
+
+                @Override
+                public void failure(ClientException ex) {
+                    o.onError(ex);
+                }
+            };
+            if (mClient == null) {
+                new OneDriveClient.Builder()
+                        .fromConfig(mOneDriveConfig)
+                        .loginAndBuildClient(mActivity, new ICallback<IOneDriveClient>() {
+                            @Override
+                            public void success(IOneDriveClient oneDriveClient) {
+                                mClient = oneDriveClient;
+                                mClient.getDrive().getRoot().getItemWithPath(path).buildRequest().get(folderCallback);
+                            }
+
+                            @Override
+                            public void failure(ClientException ex) {
+
+                            }
+                        });
+            } else {
+                mClient.getDrive().getRoot().getItemWithPath(path).buildRequest().get(folderCallback);
+            }
+        });
     }
 
     public boolean isInitialized() {
