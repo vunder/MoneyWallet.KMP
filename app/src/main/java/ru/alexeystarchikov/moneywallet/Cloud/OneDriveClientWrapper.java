@@ -18,6 +18,9 @@ import com.onedrive.sdk.extensions.OneDriveClient;
 
 import org.jetbrains.annotations.NotNull;
 
+import java.io.ByteArrayOutputStream;
+import java.io.IOException;
+import java.io.InputStream;
 import java.util.List;
 
 import io.reactivex.Completable;
@@ -121,7 +124,11 @@ public class OneDriveClientWrapper {
                                         //list.add(item.name);
                                         o.onNext(item.name);
                                     }
-                                    o.onComplete();
+                                    if (iItemCollectionPage.getNextPage() != null) {
+                                        iItemCollectionPage.getNextPage().buildRequest().get(this);
+                                    } else {
+                                        o.onComplete();
+                                    }
                                 }
 
                                 @Override
@@ -435,11 +442,83 @@ public class OneDriveClientWrapper {
 
                             @Override
                             public void failure(ClientException ex) {
-
+                                o.onError(ex);
                             }
                         });
             } else {
                 mClient.getDrive().getRoot().getItemWithPath(path).buildRequest().get(folderCallback);
+            }
+        });
+    }
+
+    public Observable<byte[]> getTransactions(String subscriber) {
+        return Observable.create(o ->
+        {
+            String path = String.format("MoneyWallet\\Synchronize\\%s", subscriber);
+            ICallback<IItemCollectionPage> itemsCallback = new ICallback<IItemCollectionPage>() {
+                @Override
+                public void success(IItemCollectionPage collection) {
+                    for (Item item : collection.getCurrentPage()) {
+                        InputStream inputStream = mClient
+                                .getDrive()
+                                .getItems(item.id)
+                                .getContent()
+                                .buildRequest()
+                                .get();
+                        ByteArrayOutputStream buffer = new ByteArrayOutputStream();
+                        int nRead;
+                        byte[] data = new byte[16384];
+                        try {
+                            while ((nRead = inputStream.read(data, 0, data.length)) != -1) {
+                                buffer.write(data, 0, nRead);
+                            }
+                            buffer.flush();
+                            o.onNext(buffer.toByteArray());
+                            mClient.getDrive().getItems(item.id).buildRequest().delete();
+                        } catch (IOException e) {
+                            o.onError(e);
+                            return;
+                        }
+                    }
+                    if (collection.getNextPage() != null) {
+                        collection.getNextPage().buildRequest().get(this);
+                    }
+                }
+
+                @Override
+                public void failure(ClientException ex) {
+                    o.onError(ex);
+                }
+            };
+            if (mClient == null) {
+                new OneDriveClient.Builder()
+                        .fromConfig(mOneDriveConfig)
+                        .loginAndBuildClient(mActivity, new ICallback<IOneDriveClient>() {
+                            @Override
+                            public void success(IOneDriveClient oneDriveClient) {
+                                mClient = oneDriveClient;
+                                mClient
+                                        .getDrive()
+                                        .getRoot()
+                                        .getItemWithPath(path)
+                                        .getChildren()
+                                        .buildRequest()
+                                        .get(itemsCallback);
+                            }
+
+                            @Override
+                            public void failure(ClientException ex) {
+                                o.onError(ex);
+                            }
+                        });
+            } else {
+                mClient
+                        .getDrive()
+                        .getRoot()
+                        .getItemWithPath(path)
+                        .getChildren()
+                        .buildRequest()
+                        .get(itemsCallback);
             }
         });
     }
