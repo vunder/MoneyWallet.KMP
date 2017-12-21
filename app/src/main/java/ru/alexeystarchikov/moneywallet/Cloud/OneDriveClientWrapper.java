@@ -25,6 +25,8 @@ import java.util.List;
 
 import io.reactivex.Completable;
 import io.reactivex.Observable;
+import io.reactivex.android.schedulers.AndroidSchedulers;
+import io.reactivex.schedulers.Schedulers;
 
 public class OneDriveClientWrapper {
 
@@ -192,7 +194,7 @@ public class OneDriveClientWrapper {
             } else {
                 mClient.getDrive().getRoot().getItemWithPath("MoneyWallet").buildRequest().get(mwFolder);
             }
-        });
+        });//.subscribeOn(Schedulers.io()).observeOn(AndroidSchedulers.mainThread());
     }
 
     public void unregister(String deviceName, @NotNull RegisterListener registerListener) {
@@ -452,36 +454,18 @@ public class OneDriveClientWrapper {
     }
 
     public Observable<byte[]> getTransactions(String subscriber) {
-        return Observable.create(o ->
-        {
-            String path = String.format("MoneyWallet\\Synchronize\\%s", subscriber);
+        return Observable.create(o -> {
+            String path = String.format("MoneyWallet/Synchronization/%s", subscriber);
             ICallback<IItemCollectionPage> itemsCallback = new ICallback<IItemCollectionPage>() {
                 @Override
                 public void success(IItemCollectionPage collection) {
                     for (Item item : collection.getCurrentPage()) {
-                        InputStream inputStream = mClient
-                                .getDrive()
-                                .getItems(item.id)
-                                .getContent()
-                                .buildRequest()
-                                .get();
-                        ByteArrayOutputStream buffer = new ByteArrayOutputStream();
-                        int nRead;
-                        byte[] data = new byte[16384];
-                        try {
-                            while ((nRead = inputStream.read(data, 0, data.length)) != -1) {
-                                buffer.write(data, 0, nRead);
-                            }
-                            buffer.flush();
-                            o.onNext(buffer.toByteArray());
-                            mClient.getDrive().getItems(item.id).buildRequest().delete();
-                        } catch (IOException e) {
-                            o.onError(e);
-                            return;
-                        }
+                        o.onNext(item.id);
                     }
                     if (collection.getNextPage() != null) {
                         collection.getNextPage().buildRequest().get(this);
+                    } else {
+                        o.onComplete();
                     }
                 }
 
@@ -520,7 +504,52 @@ public class OneDriveClientWrapper {
                         .buildRequest()
                         .get(itemsCallback);
             }
-        });
+        })
+                .subscribeOn(Schedulers.io())
+                .observeOn(Schedulers.io())
+                .flatMap(itemId -> {
+                    return Observable.create(o -> {
+                       mClient
+                               .getDrive()
+                               .getItems(itemId.toString())
+                               .getContent()
+                               .buildRequest()
+                               .get(new ICallback<InputStream>() {
+                                   @Override
+                                   public void success(InputStream inputStream) {
+                                       ByteArrayOutputStream buffer = new ByteArrayOutputStream();
+                                       int nRead;
+                                       byte[] data = new byte[16384];
+                                       try {
+                                           while ((nRead = inputStream.read(data, 0, data.length)) != -1) {
+                                               buffer.write(data, 0, nRead);
+                                           }
+                                           buffer.flush();
+                                           mClient.getDrive().getItems(itemId.toString()).buildRequest().delete(new ICallback<Void>() {
+                                               @Override
+                                               public void success(Void aVoid) {
+                                                   o.onNext(buffer.toByteArray());
+                                                   o.onComplete();
+                                               }
+
+                                               @Override
+                                               public void failure(ClientException ex) {
+                                                   o.onError(ex);
+                                               }
+                                           });
+                                       } catch (IOException e) {
+                                           o.onError(e);
+                                           return;
+                                       }
+                                   }
+
+                                   @Override
+                                   public void failure(ClientException ex) {
+                                       o.onError(ex);
+                                   }
+                               });
+                    });
+                });
     }
 
     public boolean isInitialized() {
