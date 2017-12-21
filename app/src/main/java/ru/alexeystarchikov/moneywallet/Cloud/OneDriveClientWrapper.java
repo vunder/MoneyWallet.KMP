@@ -25,7 +25,6 @@ import java.util.List;
 
 import io.reactivex.Completable;
 import io.reactivex.Observable;
-import io.reactivex.android.schedulers.AndroidSchedulers;
 import io.reactivex.schedulers.Schedulers;
 
 public class OneDriveClientWrapper {
@@ -460,7 +459,7 @@ public class OneDriveClientWrapper {
                 @Override
                 public void success(IItemCollectionPage collection) {
                     for (Item item : collection.getCurrentPage()) {
-                        o.onNext(item.id);
+                        o.onNext(item);
                     }
                     if (collection.getNextPage() != null) {
                         collection.getNextPage().buildRequest().get(this);
@@ -507,11 +506,11 @@ public class OneDriveClientWrapper {
         })
                 .subscribeOn(Schedulers.io())
                 .observeOn(Schedulers.io())
-                .flatMap(itemId -> {
+                .concatMap(itemId -> {
                     return Observable.create(o -> {
                        mClient
                                .getDrive()
-                               .getItems(itemId.toString())
+                               .getItems(((Item)itemId).id)
                                .getContent()
                                .buildRequest()
                                .get(new ICallback<InputStream>() {
@@ -525,7 +524,7 @@ public class OneDriveClientWrapper {
                                                buffer.write(data, 0, nRead);
                                            }
                                            buffer.flush();
-                                           mClient.getDrive().getItems(itemId.toString()).buildRequest().delete(new ICallback<Void>() {
+                                           mClient.getDrive().getItems(((Item)itemId).id).buildRequest().delete(new ICallback<Void>() {
                                                @Override
                                                public void success(Void aVoid) {
                                                    o.onNext(buffer.toByteArray());
