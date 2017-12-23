@@ -12,4 +12,25 @@ public enum LocationSourceEnum {
     IPAddress,
     Unknown,
     Manual;
+
+    public String toString() {
+        switch (this) {
+            case None:
+                return "None";
+            case Cellular:
+                return "Cellular";
+            case Satellite:
+                return "Satellite";
+            case WiFi:
+                return "WiFi";
+            case IPAddress:
+                return "IPAddress";
+            case Unknown:
+                return "Unknown";
+            case Manual:
+                return "Manual";
+        }
+        return null;
+    }
+
 }

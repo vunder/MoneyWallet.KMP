@@ -21,7 +21,6 @@ import org.jetbrains.annotations.NotNull;
 import java.io.ByteArrayOutputStream;
 import java.io.IOException;
 import java.io.InputStream;
-import java.util.List;
 
 import io.reactivex.Completable;
 import io.reactivex.Observable;
@@ -45,10 +44,6 @@ public class OneDriveClientWrapper {
 
     public interface InitListener {
         void onInit(boolean initialized);
-    }
-
-    public interface ListSubscribersListener {
-        void onListSubscribers(List<String> subscribers);
     }
 
     public interface RegisterListener {
