@@ -1,0 +1,67 @@
+package ru.alexeystarchikov.moneywallet.Cloud.Models;
+
+import android.app.Activity;
+
+import java.text.SimpleDateFormat;
+import java.util.ArrayList;
+import java.util.List;
+
+import ru.alexeystarchikov.moneywallet.Dao.MoneyWalletDatabase;
+import ru.alexeystarchikov.moneywallet.Models.Split;
+import ru.alexeystarchikov.moneywallet.Models.Transaction;
+
+public class TransactionModel {
+    public String ID;
+    public String Account;
+    public String Date;
+    public String Receiver;
+    public String Amount;
+    public String Category;
+    public String Project;
+    public String Memo;
+    public String Number;
+    public boolean IsConfirmed;
+    public String Contact;
+    public List<SplitModel> Splits;
+    public LocationModel Position;
+
+    public static TransactionModel toTransactionModel(int transactionId, Activity activity) {
+        MoneyWalletDatabase db = MoneyWalletDatabase.getInstance(activity.getApplicationContext());
+        TransactionModel model = new TransactionModel();
+        Transaction transaction = db.getTransactionDao().get(transactionId);
+        model.ID = Integer.toString(transaction.getId());
+        model.Account = db.getAccountDao().get(transaction.getAccountId()).getName();
+        model.Date = new SimpleDateFormat("yyyy-MM-dd hh:mm:ss").format(transaction.getDate());
+        if (transaction.getReceiverId() != null) {
+            model.Receiver = db.getReceiverDao().get(transaction.getReceiverId()).getName();
+        }
+        model.Amount = transaction.getAmount().toString();
+        if (transaction.getCategoryId() != null) {
+            model.Category = db.getCategoryDao().get(transaction.getCategoryId()).getFullName();
+        }
+        if (transaction.getProjectId() != null) {
+            model.Project = db.getProjectDao().get(transaction.getProjectId()).getFullName();
+        }
+        if (transaction.getMemo() != null && transaction.getMemo().trim().length() > 0) {
+            model.Memo = transaction.getMemo();
+        }
+        if (transaction.getNumber() != null && transaction.getNumber().trim().length() > 0) {
+            model.Number = transaction.getNumber();
+        }
+        model.IsConfirmed = transaction.isConfirmed();
+        if (transaction.getContact() != null && transaction.getContact().trim().length() > 0) {
+            model.Contact = transaction.getContact();
+        }
+
+        for (Split split : db.getTransactionDao().getSplits(transactionId)) {
+            if (model.Splits == null) {
+                model.Splits = new ArrayList<>();
+            }
+            model.Splits.add(SplitModel.toSplitModel(split, activity));
+        }
+
+        model.Position = LocationModel.toLocationModel(transactionId, activity);
+
+        return model;
+    }
+}
