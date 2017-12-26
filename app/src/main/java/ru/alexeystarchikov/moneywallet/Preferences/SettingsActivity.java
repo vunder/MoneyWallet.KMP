@@ -172,6 +172,9 @@ public class SettingsActivity extends AppCompatPreferenceActivity {
                         sharedPreferences.getString("sync_device_name", "").length() > 0 &&
                         sharedPreferences.getString("sync_subscribers", "").length() > 0
                 );
+                if (!initialized) {
+                    sharedPreferences.edit().putBoolean("sync_enabled", false).apply();
+                }
             });
         }
 
@@ -206,6 +209,7 @@ public class SettingsActivity extends AppCompatPreferenceActivity {
                                     ).show();
                                     if (!success) {
                                         ((SwitchPreference)findPreference(key)).setChecked(false);
+                                        sharedPreferences.edit().putBoolean("sync_enabled", false).apply();
                                     }
                                 });
                     } else {
@@ -243,6 +247,7 @@ public class SettingsActivity extends AppCompatPreferenceActivity {
                                             Toast.LENGTH_SHORT
                                     ).show();
                                     if (!success) {
+                                        sharedPreferences.edit().putBoolean("sync_enabled", false).apply();
                                         ((SwitchPreference)findPreference(key)).setChecked(false);
                                     }
                                 });

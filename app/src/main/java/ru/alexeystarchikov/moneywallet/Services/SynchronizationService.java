@@ -1,6 +1,7 @@
 package ru.alexeystarchikov.moneywallet.Services;
 
 import android.app.Activity;
+import android.content.SharedPreferences;
 import android.preference.PreferenceManager;
 import android.text.TextUtils;
 
@@ -8,8 +9,6 @@ import org.w3c.dom.Document;
 import org.w3c.dom.Element;
 
 import java.io.ByteArrayOutputStream;
-import java.io.OutputStream;
-import java.text.SimpleDateFormat;
 import java.util.ArrayList;
 import java.util.Calendar;
 import java.util.Collections;
@@ -17,7 +16,6 @@ import java.util.List;
 
 import javax.xml.parsers.DocumentBuilder;
 import javax.xml.parsers.DocumentBuilderFactory;
-import javax.xml.parsers.ParserConfigurationException;
 import javax.xml.transform.Result;
 import javax.xml.transform.Source;
 import javax.xml.transform.Transformer;
@@ -29,9 +27,6 @@ import ru.alexeystarchikov.moneywallet.Cloud.Models.LocationModel;
 import ru.alexeystarchikov.moneywallet.Cloud.Models.SplitModel;
 import ru.alexeystarchikov.moneywallet.Cloud.Models.TransactionModel;
 import ru.alexeystarchikov.moneywallet.Cloud.OneDriveClientWrapper;
-import ru.alexeystarchikov.moneywallet.Dao.MoneyWalletDatabase;
-import ru.alexeystarchikov.moneywallet.Models.Transaction;
-import ru.alexeystarchikov.moneywallet.Models.TransactionLocation;
 
 
 public class SynchronizationService {
@@ -66,46 +61,49 @@ public class SynchronizationService {
     }
 
     public void sendTransaction(TransactionModel oldModel, TransactionModel newModel) {
-        DocumentBuilderFactory factory = DocumentBuilderFactory.newInstance();
-        for (String subscriber : getSubsribers()) {
-            try {
-                DocumentBuilder builder = factory.newDocumentBuilder();
-                Document dom = builder.newDocument();
-                Element root = dom.createElement("Transaction");
-                dom.appendChild(root);
+        SharedPreferences preferences = PreferenceManager.getDefaultSharedPreferences(mActivity);
+        if (preferences.getBoolean("sync_enabled", false)) {
+            DocumentBuilderFactory factory = DocumentBuilderFactory.newInstance();
+            for (String subscriber : getSubsribers()) {
+                try {
+                    DocumentBuilder builder = factory.newDocumentBuilder();
+                    Document dom = builder.newDocument();
+                    Element root = dom.createElement("Transaction");
+                    dom.appendChild(root);
 
-                root.appendChild(createElement(dom, "Operation", "Add"));
-                root.appendChild(createElement(dom, "Sender", PreferenceManager.getDefaultSharedPreferences(mActivity).getString("sync_device_name", "")));
-                root.appendChild(createElement(dom, "Dest", subscriber));
-
-                if (oldModel == null && newModel != null) {
                     root.appendChild(createElement(dom, "Operation", "Add"));
-                    writeTransactionToDOM(dom, root, newModel);
-                } else if (oldModel != null && newModel != null) {
-                    root.appendChild(createElement(dom, "Operation", "Edit"));
-                    Element sourceElement = dom.createElement("SourceTransaction");
-                    root.appendChild(sourceElement);
-                    writeTransactionToDOM(dom, sourceElement, oldModel);
-                    writeTransactionToDOM(dom, root, newModel);
-                } else if (oldModel != null && newModel == null) {
-                    root.appendChild(createElement(dom, "Operation", "Delete"));
-                    writeTransactionToDOM(dom, root, oldModel);
+                    root.appendChild(createElement(dom, "Sender", PreferenceManager.getDefaultSharedPreferences(mActivity).getString("sync_device_name", "")));
+                    root.appendChild(createElement(dom, "Dest", subscriber));
+
+                    if (oldModel == null && newModel != null) {
+                        root.appendChild(createElement(dom, "Operation", "Add"));
+                        writeTransactionToDOM(dom, root, newModel);
+                    } else if (oldModel != null && newModel != null) {
+                        root.appendChild(createElement(dom, "Operation", "Edit"));
+                        Element sourceElement = dom.createElement("SourceTransaction");
+                        root.appendChild(sourceElement);
+                        writeTransactionToDOM(dom, sourceElement, oldModel);
+                        writeTransactionToDOM(dom, root, newModel);
+                    } else if (oldModel != null && newModel == null) {
+                        root.appendChild(createElement(dom, "Operation", "Delete"));
+                        writeTransactionToDOM(dom, root, oldModel);
+                    }
+
+                    Transformer transformer = TransformerFactory.newInstance().newTransformer();
+                    ByteArrayOutputStream byteArrayOutputStream = new ByteArrayOutputStream();
+                    Result output = new StreamResult(byteArrayOutputStream);
+                    Source input = new DOMSource(dom);
+
+                    transformer.transform(input, output);
+
+                    OneDriveClientWrapper.getInstance(mActivity).sendTransaction(
+                            subscriber,
+                            Long.toString(Calendar.getInstance().getTime().getTime()) + ".xml",
+                            byteArrayOutputStream.toByteArray()
+                    );
+                } catch (Exception e) {
+                    e.printStackTrace();
                 }
-
-                Transformer transformer = TransformerFactory.newInstance().newTransformer();
-                ByteArrayOutputStream byteArrayOutputStream = new ByteArrayOutputStream();
-                Result output = new StreamResult(byteArrayOutputStream);
-                Source input = new DOMSource(dom);
-
-                transformer.transform(input, output);
-
-                OneDriveClientWrapper.getInstance(mActivity).sendTransaction(
-                        subscriber,
-                        Long.toString(Calendar.getInstance().getTime().getTime()) + ".xml",
-                        byteArrayOutputStream.toByteArray()
-                );
-            } catch (Exception e) {
-                e.printStackTrace();
             }
         }
     }
