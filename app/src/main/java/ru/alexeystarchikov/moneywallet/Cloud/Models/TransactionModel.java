@@ -1,6 +1,8 @@
 package ru.alexeystarchikov.moneywallet.Cloud.Models;
 
 import android.app.Activity;
+import android.os.Parcel;
+import android.os.Parcelable;
 
 import java.text.SimpleDateFormat;
 import java.util.ArrayList;
@@ -10,7 +12,7 @@ import ru.alexeystarchikov.moneywallet.Dao.MoneyWalletDatabase;
 import ru.alexeystarchikov.moneywallet.Models.Split;
 import ru.alexeystarchikov.moneywallet.Models.Transaction;
 
-public class TransactionModel {
+public class TransactionModel implements Parcelable {
     public String ID;
     public String Account;
     public String Date;
@@ -63,5 +65,141 @@ public class TransactionModel {
         model.Position = LocationModel.toLocationModel(transactionId, activity);
 
         return model;
+    }
+
+    public TransactionModel() {
+
+    }
+
+    protected TransactionModel(Parcel in) {
+        ID = in.readString();
+        Account = in.readString();
+        Date = in.readString();
+        if (in.readByte() == 0) {
+            Receiver = null;
+        } else {
+            Receiver = in.readString();
+        }
+        Amount = in.readString();
+        if (in.readByte() == 0) {
+            Category = null;
+        } else {
+            Category = in.readString();
+        }
+        if (in.readByte() == 0) {
+            Project = null;
+        } else {
+            Project = in.readString();
+        }
+        if (in.readByte() == 0) {
+            Memo = null;
+        } else {
+            Memo = in.readString();
+        }
+        if (in.readByte() == 0) {
+            Number = null;
+        } else {
+            Number = in.readString();
+        }
+        IsConfirmed = in.readByte() == 1;
+        if (in.readByte() == 0) {
+            Contact = null;
+        } else {
+            Contact = in.readString();
+        }
+        if (in.readByte() == 0) {
+            Position = null;
+        } else {
+            Position = in.readParcelable(LocationModel.class.getClassLoader());
+        }
+        if (in.readInt() == 0) {
+            Splits = null;
+        } else {
+            int count = in.readInt();
+            Splits = new ArrayList<>();
+            for (int i = 0; i < count; ++i) {
+                Splits.add(in.readParcelable(SplitModel.class.getClassLoader()));
+            }
+        }
+    }
+
+    public static final Parcelable.Creator<TransactionModel> CREATOR = new Parcelable.Creator<TransactionModel>() {
+        @Override
+        public TransactionModel createFromParcel(Parcel in) {
+            return new TransactionModel(in);
+        }
+
+        @Override
+        public TransactionModel[] newArray(int size) {
+            return new TransactionModel[size];
+        }
+    };
+
+    @Override
+    public int describeContents() {
+        return 0;
+    }
+
+    @Override
+    public void writeToParcel(Parcel parcel, int flags) {
+        parcel.writeString(ID);
+        parcel.writeString(Account);
+        parcel.writeString(Date);
+        if (Receiver != null && Receiver.length() > 0) {
+            parcel.writeByte((byte)1);
+            parcel.writeString(Receiver);
+        } else {
+            parcel.writeByte((byte)0);
+        }
+        parcel.writeString(Amount);
+        if (Category != null && Category.length() > 0) {
+            parcel.writeByte((byte)1);
+            parcel.writeString(Category);
+        } else {
+            parcel.writeByte((byte)0);
+        }
+        if (Project != null && Project.length() > 0) {
+            parcel.writeByte((byte)1);
+            parcel.writeString(Project);
+        } else {
+            parcel.writeByte((byte)0);
+        }
+        if (Memo != null && Memo.length() > 0) {
+            parcel.writeByte((byte)1);
+            parcel.writeString(Memo);
+        } else {
+            parcel.writeByte((byte)0);
+        }
+        if (Number != null && Number.length() > 0) {
+            parcel.writeByte((byte)1);
+            parcel.writeString(Number);
+        } else {
+            parcel.writeByte((byte)0);
+        }
+        if (IsConfirmed) {
+            parcel.writeByte((byte) 1);
+        } else {
+            parcel.writeByte((byte) 0);
+        }
+        if (Contact != null && Contact.length() > 0) {
+            parcel.writeByte((byte)1);
+            parcel.writeString(Contact);
+        } else {
+            parcel.writeByte((byte)0);
+        }
+        if (Position != null) {
+            parcel.writeByte((byte) 1);
+            parcel.writeParcelable(Position, flags);
+        } else {
+            parcel.writeByte((byte) 0);
+        }
+        if (Splits != null && Splits.size() > 0) {
+            parcel.writeInt(Splits.size());
+            for (int i = 0; i < Splits.size(); ++i) {
+                parcel.writeParcelable(Splits.get(i), flags);
+            }
+        } else {
+            parcel.writeInt(0);
+        }
     }
 }

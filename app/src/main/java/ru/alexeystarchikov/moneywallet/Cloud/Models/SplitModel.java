@@ -1,11 +1,13 @@
 package ru.alexeystarchikov.moneywallet.Cloud.Models;
 
 import android.app.Activity;
+import android.os.Parcel;
+import android.os.Parcelable;
 
 import ru.alexeystarchikov.moneywallet.Dao.MoneyWalletDatabase;
 import ru.alexeystarchikov.moneywallet.Models.Split;
 
-public class SplitModel {
+public class SplitModel implements Parcelable {
     public String ID;
     public String Category;
     public String Project;
@@ -32,5 +34,68 @@ public class SplitModel {
             model.Memo = split.getMemo();
         }
         return model;
+    }
+
+    public SplitModel() {
+
+    }
+
+    protected SplitModel(Parcel in) {
+        ID = in.readString();
+        if (in.readByte() == 0) {
+            Category = null;
+        } else {
+            Category = in.readString();
+        }
+        if (in.readByte() == 0) {
+            Project = null;
+        } else {
+            Project = in.readString();
+        }
+        if (in.readByte() == 0) {
+            Memo = null;
+        } else {
+            Memo = in.readString();
+        }
+    }
+
+    public static final Creator<SplitModel> CREATOR = new Creator<SplitModel>() {
+        @Override
+        public SplitModel createFromParcel(Parcel in) {
+            return new SplitModel(in);
+        }
+
+        @Override
+        public SplitModel[] newArray(int size) {
+            return new SplitModel[size];
+        }
+    };
+
+    @Override
+    public int describeContents() {
+        return 0;
+    }
+
+    @Override
+    public void writeToParcel(Parcel parcel, int flags) {
+        parcel.writeString(ID);
+        if (Category != null && Category.length() > 0) {
+            parcel.writeByte((byte)1);
+            parcel.writeString(Category);
+        } else {
+            parcel.writeByte((byte)0);
+        }
+        if (Project != null && Project.length() > 0) {
+            parcel.writeByte((byte)1);
+            parcel.writeString(Project);
+        } else {
+            parcel.writeByte((byte)0);
+        }
+        if (Memo != null && Memo.length() > 0) {
+            parcel.writeByte((byte)1);
+            parcel.writeString(Memo);
+        } else {
+            parcel.writeByte((byte)0);
+        }
     }
 }
