@@ -81,6 +81,12 @@ public class SynchronizationService {
                 if (oldModel == null && newModel != null) {
                     root.appendChild(createElement(dom, "Operation", "Add"));
                     writeTransactionToDOM(dom, root, newModel);
+                } else if (oldModel != null && newModel != null) {
+                    root.appendChild(createElement(dom, "Operation", "Edit"));
+                    Element sourceElement = dom.createElement("SourceTransaction");
+                    root.appendChild(sourceElement);
+                    writeTransactionToDOM(dom, sourceElement, oldModel);
+                    writeTransactionToDOM(dom, root, newModel);
                 }
 
                 Transformer transformer = TransformerFactory.newInstance().newTransformer();
