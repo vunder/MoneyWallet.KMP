@@ -34,6 +34,7 @@ import java.util.Calendar;
 import java.util.Date;
 import java.util.List;
 
+import ru.alexeystarchikov.moneywallet.Cloud.Models.TransactionModel;
 import ru.alexeystarchikov.moneywallet.Dao.MoneyWalletDatabase;
 import ru.alexeystarchikov.moneywallet.Models.Account;
 import ru.alexeystarchikov.moneywallet.Models.Currency;
@@ -62,6 +63,7 @@ public class TransactionTransactionFragment extends TransactionFragmentBase {
     private static final String FIELD_MEMO = "MEMO";
     private static final String FIELD_CONFIRMATION = "CONFIRMATION";
     private static final String FIELD_USE_LOCATION = "USE_LOCATION";
+    private static final String FIELD_OLD_TRANSACTION = "OLD_TRANSACTION";
 
     public interface TransactionListener {
         void onResetSplits();
@@ -116,8 +118,10 @@ public class TransactionTransactionFragment extends TransactionFragmentBase {
             mHasSplits =  MoneyWalletDatabase.getInstance(getContext().getApplicationContext())
                     .getTransactionDao()
                     .hasSplits(mTransactionId);
+            mOldTransaction = TransactionModel.toTransactionModel(mTransactionId, getActivity());
         } else {
             mTransaction = new Transaction();
+            mOldTransaction = null;
             SharedPreferences preferences = PreferenceManager.getDefaultSharedPreferences(getContext().getApplicationContext());
             int accountId = 0;
             if (preferences.contains("last_used_account_id")) {
@@ -181,6 +185,9 @@ public class TransactionTransactionFragment extends TransactionFragmentBase {
             if (savedInstanceState.containsKey(FIELD_CONFIRMATION)) {
                 mTransaction.setConfirmed(savedInstanceState.getBoolean(FIELD_CONFIRMATION));
             }
+            if (savedInstanceState.containsKey(FIELD_OLD_TRANSACTION)) {
+                mOldTransaction = savedInstanceState.getParcelable(FIELD_OLD_TRANSACTION);
+            }
         }
     }
 
@@ -239,6 +246,9 @@ public class TransactionTransactionFragment extends TransactionFragmentBase {
             outState.putString(FIELD_MEMO, mTransaction.getMemo().trim());
         }
         outState.putBoolean(FIELD_CONFIRMATION, mTransaction.isConfirmed());
+        if (mOldTransaction != null) {
+            outState.putParcelable(FIELD_OLD_TRANSACTION, mOldTransaction);
+        }
     }
 
     private Currency mCurrency;
@@ -255,6 +265,7 @@ public class TransactionTransactionFragment extends TransactionFragmentBase {
     private TextInputEditText mNumberEditText;
     private AppCompatAutoCompleteTextView mContactTextView;
     private ArrayAdapter<String> mContactAdapter;
+    private TransactionModel mOldTransaction;
 
     @Override
     public View onCreateView(LayoutInflater inflater, ViewGroup container,
