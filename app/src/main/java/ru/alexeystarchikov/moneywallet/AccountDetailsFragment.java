@@ -464,7 +464,7 @@ public class AccountDetailsFragment extends Fragment {
             } else {
                 mNumberTextView.setVisibility(View.GONE);
             }
-            mAmountTextView.setText(currencies.get(mTransaction.getAccountId()).amountToText(mTransaction.getAmount().abs()));
+            mAmountTextView.setText(currencies.get(mTransaction.getAccountId()).amountToText(mTransaction.getAmount()));
             mAccountTextView.setText(accounts.get(mTransaction.getAccountId()));
             if (mAccount.getType() == AccountType.Loan) {
                 if (mTransaction.getAmount().compareTo(BigDecimal.ZERO) > 0) {
