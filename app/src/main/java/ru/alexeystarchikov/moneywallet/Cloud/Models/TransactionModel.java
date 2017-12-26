@@ -26,11 +26,28 @@ public class TransactionModel implements Parcelable {
     public String Contact;
     public List<SplitModel> Splits;
     public LocationModel Position;
+    public TransactionModel OtherTransaction;
 
     public static TransactionModel toTransactionModel(int transactionId, Activity activity) {
+        Transaction transaction = MoneyWalletDatabase.getInstance(activity.getApplicationContext())
+                .getTransactionDao()
+                .get(transactionId);
+        TransactionModel model = processTransactionModel(transaction, activity);
+
+        if (transaction.getOtherTransactionId() != null) {
+            model.OtherTransaction = processTransactionModel(
+                    MoneyWalletDatabase.getInstance(activity.getApplicationContext())
+                            .getTransactionDao()
+                            .get(transaction.getOtherTransactionId()),
+                    activity);
+        }
+
+        return model;
+    }
+
+    private static TransactionModel processTransactionModel(Transaction transaction, Activity activity) {
         MoneyWalletDatabase db = MoneyWalletDatabase.getInstance(activity.getApplicationContext());
         TransactionModel model = new TransactionModel();
-        Transaction transaction = db.getTransactionDao().get(transactionId);
         model.ID = Integer.toString(transaction.getId());
         model.Account = db.getAccountDao().get(transaction.getAccountId()).getName();
         model.Date = new SimpleDateFormat("yyyy-MM-dd hh:mm:ss").format(transaction.getDate());
@@ -55,14 +72,14 @@ public class TransactionModel implements Parcelable {
             model.Contact = transaction.getContact();
         }
 
-        for (Split split : db.getTransactionDao().getSplits(transactionId)) {
+        for (Split split : db.getTransactionDao().getSplits(transaction.getId())) {
             if (model.Splits == null) {
                 model.Splits = new ArrayList<>();
             }
             model.Splits.add(SplitModel.toSplitModel(split, activity));
         }
 
-        model.Position = LocationModel.toLocationModel(transactionId, activity);
+        model.Position = LocationModel.toLocationModel(transaction.getId(), activity);
 
         return model;
     }
@@ -72,6 +89,16 @@ public class TransactionModel implements Parcelable {
     }
 
     protected TransactionModel(Parcel in) {
+        loadFromParcel(in);
+        if (in.readByte() == 0) {
+            OtherTransaction = null;
+        } else {
+            OtherTransaction = new TransactionModel();
+            OtherTransaction.loadFromParcel(in);
+        }
+    }
+
+    private void loadFromParcel(Parcel in) {
         ID = in.readString();
         Account = in.readString();
         Date = in.readString();
@@ -142,6 +169,16 @@ public class TransactionModel implements Parcelable {
 
     @Override
     public void writeToParcel(Parcel parcel, int flags) {
+        saveToParcel(parcel, flags);
+        if (OtherTransaction != null) {
+            parcel.writeByte((byte) 1);
+            OtherTransaction.saveToParcel(parcel, flags);
+        } else {
+            parcel.writeByte((byte) 0);
+        }
+    }
+
+    private void saveToParcel(Parcel parcel, int flags) {
         parcel.writeString(ID);
         parcel.writeString(Account);
         parcel.writeString(Date);
