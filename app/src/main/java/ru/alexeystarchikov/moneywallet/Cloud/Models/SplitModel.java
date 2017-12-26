@@ -9,6 +9,7 @@ import ru.alexeystarchikov.moneywallet.Models.Split;
 
 public class SplitModel implements Parcelable {
     public String ID;
+    public String Amount;
     public String Category;
     public String Project;
     public String Memo;
@@ -24,6 +25,7 @@ public class SplitModel implements Parcelable {
         MoneyWalletDatabase db = MoneyWalletDatabase.getInstance(activity.getApplicationContext());
         SplitModel model = new SplitModel();
         model.ID = Integer.toString(split.getId());
+        model.Amount = split.getAmount().toString();
         if (split.getCategoryId() != null) {
             model.Category = db.getCategoryDao().get(split.getCategoryId()).getFullName();
         }
@@ -42,6 +44,7 @@ public class SplitModel implements Parcelable {
 
     protected SplitModel(Parcel in) {
         ID = in.readString();
+        Amount = in.readString();
         if (in.readByte() == 0) {
             Category = null;
         } else {
@@ -79,6 +82,7 @@ public class SplitModel implements Parcelable {
     @Override
     public void writeToParcel(Parcel parcel, int flags) {
         parcel.writeString(ID);
+        parcel.writeString(Amount);
         if (Category != null && Category.length() > 0) {
             parcel.writeByte((byte)1);
             parcel.writeString(Category);

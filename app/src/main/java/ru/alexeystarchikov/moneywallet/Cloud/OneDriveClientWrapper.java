@@ -32,14 +32,15 @@ public class OneDriveClientWrapper {
     private static Object mLock = new Object();
 
     public static OneDriveClientWrapper getInstance(Activity activity) {
-        if (mInstance == null) {
-            synchronized (mLock) {
-                if (mInstance == null) {
-                    mInstance = new OneDriveClientWrapper(activity);
-                }
-            }
-        }
-        return mInstance;
+//        if (mInstance == null) {
+//            synchronized (mLock) {
+//                if (mInstance == null) {
+//                    mInstance = new OneDriveClientWrapper(activity);
+//                }
+//            }
+//        }
+//        return mInstance;
+        return new OneDriveClientWrapper(activity);
     }
 
     public interface InitListener {

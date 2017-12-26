@@ -7,15 +7,28 @@ import android.text.TextUtils;
 import org.w3c.dom.Document;
 import org.w3c.dom.Element;
 
+import java.io.ByteArrayOutputStream;
+import java.io.OutputStream;
 import java.text.SimpleDateFormat;
 import java.util.ArrayList;
+import java.util.Calendar;
 import java.util.Collections;
 import java.util.List;
 
 import javax.xml.parsers.DocumentBuilder;
 import javax.xml.parsers.DocumentBuilderFactory;
 import javax.xml.parsers.ParserConfigurationException;
+import javax.xml.transform.Result;
+import javax.xml.transform.Source;
+import javax.xml.transform.Transformer;
+import javax.xml.transform.TransformerFactory;
+import javax.xml.transform.dom.DOMSource;
+import javax.xml.transform.stream.StreamResult;
 
+import ru.alexeystarchikov.moneywallet.Cloud.Models.LocationModel;
+import ru.alexeystarchikov.moneywallet.Cloud.Models.SplitModel;
+import ru.alexeystarchikov.moneywallet.Cloud.Models.TransactionModel;
+import ru.alexeystarchikov.moneywallet.Cloud.OneDriveClientWrapper;
 import ru.alexeystarchikov.moneywallet.Dao.MoneyWalletDatabase;
 import ru.alexeystarchikov.moneywallet.Models.Transaction;
 import ru.alexeystarchikov.moneywallet.Models.TransactionLocation;
@@ -27,14 +40,15 @@ public class SynchronizationService {
     private static Object mLock = new Object();
 
     public static SynchronizationService getInstance(Activity activity) {
-        if (mInstance == null) {
-            synchronized (mLock) {
-                if (mInstance == null) {
-                    mInstance = new SynchronizationService(activity);
-                }
-            }
-        }
-        return mInstance;
+//        if (mInstance == null) {
+//            synchronized (mLock) {
+//                if (mInstance == null) {
+//                    mInstance = new SynchronizationService(activity);
+//                }
+//            }
+//        }
+//        return mInstance;
+        return new SynchronizationService(activity);
     }
 
     private Activity mActivity;
@@ -51,61 +65,106 @@ public class SynchronizationService {
         return list;
     }
 
-    public void createTransaction(int transactionId) {
-        MoneyWalletDatabase db = MoneyWalletDatabase.getInstance(mActivity.getApplicationContext());
-        Transaction transaction = db
-                .getTransactionDao()
-                .get(transactionId);
-        TransactionLocation location = db
-                .getTransactionDao()
-                .getLocation(transactionId);
+    public void sendTransaction(TransactionModel oldModel, TransactionModel newModel) {
+        DocumentBuilderFactory factory = DocumentBuilderFactory.newInstance();
         for (String subscriber : getSubsribers()) {
-            DocumentBuilderFactory factory = DocumentBuilderFactory.newInstance();
             try {
                 DocumentBuilder builder = factory.newDocumentBuilder();
                 Document dom = builder.newDocument();
                 Element root = dom.createElement("Transaction");
                 dom.appendChild(root);
+
                 root.appendChild(createElement(dom, "Operation", "Add"));
                 root.appendChild(createElement(dom, "Sender", PreferenceManager.getDefaultSharedPreferences(mActivity).getString("sync_device_name", "")));
                 root.appendChild(createElement(dom, "Dest", subscriber));
-                root.appendChild(createElement(dom, "ID", Integer.toString(transactionId)));
-                root.appendChild(createElement(dom, "Account", db.getAccountDao().get(transaction.getAccountId()).getName()));
-                root.appendChild(createElement(dom, "Date", new SimpleDateFormat("yyyy-MM-dd hh:mm:ss").format(transaction.getDate())));
-                if (transaction.getReceiverId() != null) {
-                    root.appendChild(createElement(dom, "Receiver", db.getReceiverDao().get(transaction.getReceiverId()).getName()));
+
+                if (oldModel == null && newModel != null) {
+                    root.appendChild(createElement(dom, "Operation", "Add"));
+                    writeTransactionToDOM(dom, root, newModel);
                 }
-                root.appendChild(createElement(dom, "Amount", transaction.getAmount().toString()));
-                if (transaction.getCategoryId() != null) {
-                    root.appendChild(createElement(dom, "Category", db.getCategoryDao().get(transaction.getCategoryId()).getFullName()));
-                }
-                if (transaction.getProjectId() != null) {
-                    root.appendChild(createElement(dom, "Project", db.getProjectDao().get(transaction.getProjectId()).getFullName()));
-                }
-                if (transaction.getMemo() != null && transaction.getMemo().trim().length() > 0) {
-                    root.appendChild(createElement(dom, "Memo", transaction.getMemo()));
-                }
-                if (transaction.getNumber() != null && transaction.getNumber().trim().length() > 0) {
-                    root.appendChild(createElement(dom, "Number", transaction.getNumber()));
-                }
-                root.appendChild(createElement(dom, "IsConfirmed", transaction.isConfirmed() ? "true" : "false"));
-                if (location != null) {
-                    Element position = dom.createElement("Position");
-                    root.appendChild(position);
-                    position.appendChild(createElement(dom, "ID", Integer.toString(location.getId())));
-                    position.appendChild(createElement(dom, "Latitude", Double.toString(location.getLatitude())));
-                    position.appendChild(createElement(dom, "Longutude", Double.toString(location.getLongitude())));
-                    position.appendChild(createElement(dom, "Accuracy", Double.toString(location.getAccuracy())));
-                    if (location.getAltitude() != null) {
-                        position.appendChild(createElement(dom, "Altitude", Double.toString(location.getAltitude())));
-                    }
-                    position.appendChild(createElement(dom, "AltitudeAccuracy", Double.toString(location.getAltitudeAccuracy())));
-                    position.appendChild(createElement(dom, "Source", location.getLocationSource().toString()));
-                }
-            } catch (ParserConfigurationException e) {
+
+                Transformer transformer = TransformerFactory.newInstance().newTransformer();
+                ByteArrayOutputStream byteArrayOutputStream = new ByteArrayOutputStream();
+                Result output = new StreamResult(byteArrayOutputStream);
+                Source input = new DOMSource(dom);
+
+                transformer.transform(input, output);
+
+                OneDriveClientWrapper.getInstance(mActivity).sendTransaction(
+                        subscriber,
+                        Long.toString(Calendar.getInstance().getTime().getTime()) + ".xml",
+                        byteArrayOutputStream.toByteArray()
+                );
+            } catch (Exception e) {
                 e.printStackTrace();
             }
         }
+    }
+
+    private void writeTransactionToDOM(Document dom, Element element, TransactionModel model) {
+        element.appendChild(createElement(dom, "ID", model.ID));
+        element.appendChild(createElement(dom, "Account", model.Account));
+        element.appendChild(createElement(dom, "Date", model.Date));
+        if (model.Receiver != null) {
+            element.appendChild(createElement(dom, "Receiver", model.Receiver));
+        }
+        element.appendChild(createElement(dom, "Amount", model.Amount));
+        if (model.Category != null) {
+            element.appendChild(createElement(dom, "Category", model.Category));
+        }
+        if (model.Project != null) {
+            element.appendChild(createElement(dom, "Project", model.Project));
+        }
+        if (model.Memo != null) {
+            element.appendChild(createElement(dom, "Memo", model.Memo));
+        }
+        if (model.Number != null) {
+            element.appendChild(createElement(dom, "Number", model.Number));
+        }
+        element.appendChild(createElement(dom, "IsConfirmed", model.IsConfirmed ? "true" : "false"));
+        if (model.Contact != null) {
+            element.appendChild(createElement(dom, "Contact", model.Contact));
+        }
+        if (model.Splits != null) {
+            Element splitsElement = dom.createElement("Splits");
+            element.appendChild(splitsElement);
+            for (int i = 0; i < model.Splits.size(); ++i) {
+                Element splitElement = dom.createElement("Split");
+                splitsElement.appendChild(splitElement);
+                writeSplitToDOM(dom, splitElement, model.Splits.get(i));
+            }
+        }
+        if (model.Position != null) {
+            Element positionElement = dom.createElement("Position");
+            element.appendChild(positionElement);
+            writeLocationToDOM(dom, positionElement, model.Position);
+        }
+    }
+
+    private void writeSplitToDOM(Document dom, Element element, SplitModel model) {
+        element.appendChild(createElement(dom, "ID", model.ID));
+        element.appendChild(createElement(dom, "Amount", model.Amount));
+        if (model.Category != null) {
+            element.appendChild(createElement(dom, "Category", model.Category));
+        }
+        if (model.Project != null) {
+            element.appendChild(createElement(dom, "Project", model.Project));
+        }
+        if (model.Memo != null) {
+            element.appendChild(createElement(dom, "Memo", model.Memo));
+        }
+    }
+
+    private void writeLocationToDOM(Document dom, Element element, LocationModel model) {
+        element.appendChild(createElement(dom, "ID", model.ID));
+        element.appendChild(createElement(dom, "Latitude", model.Latitude));
+        element.appendChild(createElement(dom, "Longitude", model.Longitude));
+        element.appendChild(createElement(dom, "Accuracy", model.Accuracy));
+        if (model.Altitude != null) {
+            element.appendChild(createElement(dom, "Altitude", model.Altitude));
+        }
+        element.appendChild(createElement(dom, "AltitudeAccuracy", model.AltitudeAccuracy));
+        element.appendChild(createElement(dom, "Source", model.Source));
     }
 
     private Element createElement(Document dom, String elementName, String elementValue) {

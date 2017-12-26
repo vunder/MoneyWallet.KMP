@@ -25,9 +25,12 @@ import java.math.BigDecimal;
 import java.util.ArrayList;
 import java.util.List;
 
+import ru.alexeystarchikov.moneywallet.Cloud.Models.TransactionModel;
 import ru.alexeystarchikov.moneywallet.Dao.MoneyWalletDatabase;
 import ru.alexeystarchikov.moneywallet.Models.LocationSourceEnum;
+import ru.alexeystarchikov.moneywallet.Models.Transaction;
 import ru.alexeystarchikov.moneywallet.Models.TransactionLocation;
+import ru.alexeystarchikov.moneywallet.Services.SynchronizationService;
 import ru.alexeystarchikov.moneywallet.helpers.LocationObserver;
 
 
@@ -39,6 +42,7 @@ public class TransactionFragment extends Fragment {
 
     public static final String ARG_TRANSACTION_ID = TransactionFragment.class.getName() + ".TRANSACTION_ID";
     private static final String FIELD_POSITION = "POSITION";
+    private static final String FIELD_OLD_TRANSACTION = "OLD_TRANSACTION";
 
     public TransactionFragment() {
 
@@ -55,6 +59,7 @@ public class TransactionFragment extends Fragment {
     private TransactionLocation mTransactionLocation;
     private Location mPosition;
     private LocationObserver mLocationObserver;
+    private TransactionModel mOldTransaction;
 
     @Override
     public void onCreate(@Nullable Bundle savedInstanceState) {
@@ -68,11 +73,17 @@ public class TransactionFragment extends Fragment {
             mTransactionLocation = MoneyWalletDatabase.getInstance(getContext().getApplicationContext())
                     .getTransactionDao()
                     .getLocation(transactionId);
+            mOldTransaction = TransactionModel.toTransactionModel(transactionId, getActivity());
+        } else {
+            mOldTransaction = null;
         }
 
         if (savedInstanceState != null) {
             if (savedInstanceState.containsKey(FIELD_POSITION)) {
                 mPosition = savedInstanceState.getParcelable(FIELD_POSITION);
+            }
+            if (savedInstanceState.containsKey(FIELD_OLD_TRANSACTION)) {
+                mOldTransaction = savedInstanceState.getParcelable(FIELD_OLD_TRANSACTION);
             }
         }
     }
@@ -100,6 +111,9 @@ public class TransactionFragment extends Fragment {
 
         if (mPosition != null) {
             outState.putParcelable(FIELD_POSITION, mPosition);
+        }
+        if (mOldTransaction != null) {
+            outState.putParcelable(FIELD_OLD_TRANSACTION, mOldTransaction);
         }
     }
 
@@ -206,6 +220,8 @@ public class TransactionFragment extends Fragment {
                         .getTransactionDao()
                         .add(mTransactionLocation);
             }
+            TransactionModel newTransaction = TransactionModel.toTransactionModel(transactionId, getActivity());
+            SynchronizationService.getInstance(getActivity()).sendTransaction(mOldTransaction, newTransaction);
             getActivity().onBackPressed();
         });
 
