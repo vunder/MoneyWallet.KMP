@@ -146,6 +146,11 @@ public class SynchronizationService {
             element.appendChild(positionElement);
             writeLocationToDOM(dom, positionElement, model.Position);
         }
+        if (model.OtherTransaction != null) {
+            Element positionElement = dom.createElement("OtherTransaction");
+            element.appendChild(positionElement);
+            writeTransactionToDOM(dom, positionElement, model.OtherTransaction);
+        }
     }
 
     private void writeSplitToDOM(Document dom, Element element, SplitModel model) {
