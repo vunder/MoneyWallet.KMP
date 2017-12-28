@@ -154,17 +154,17 @@ public final class Transaction {
             return true;
 
         Transaction other = (Transaction)obj;
-        return ((mReceiverId == null && other.mReceiverId == null) || (mReceiverId.equals(other.mReceiverId))) &&
+        return (mReceiverId == other.mReceiverId || (mReceiverId != null && mReceiverId.equals(other.mReceiverId))) &&
                 mDate.toString().equals(other.mDate.toString()) &&
                 mAccountId == other.mAccountId &&
                 mAmount.compareTo(other.mAmount) == 0 &&
-                ((mCategoryId == null && other.mCategoryId == null) || mCategoryId.equals(other.mCategoryId)) &&
-                ((mProjectId == null && other.mProjectId == null) || mProjectId.equals(other.mProjectId)) &&
+                (mCategoryId == other.mCategoryId || (mCategoryId != null && mCategoryId.equals(other.mCategoryId))) &&
+                (mProjectId == other.mProjectId || (mProjectId != null && mProjectId.equals(other.mProjectId))) &&
                 mConfirmed == other.mConfirmed &&
-                ((mNumber == null && other.mNumber == null) || mNumber.equals(other.mNumber)) &&
-                ((mMemo == null && other.mMemo == null) || mMemo.equals(other.mMemo)) &&
-                ((mContact == null && other.mContact == null) || mContact.equals(other.mContact)) &&
-                ((mOtherTransactionId == null && other.mOtherTransactionId == null) || mOtherTransactionId.equals(other.mOtherTransactionId));
+                (mNumber == other.mNumber || (mNumber != null && mNumber.equals(other.mNumber))) &&
+                (mMemo == other.mMemo || (mMemo != null && mMemo.equals(other.mMemo))) &&
+                (mContact == other.mContact || (mContact != null && mContact.equals(other.mContact))) &&
+                (mOtherTransactionId == other.mOtherTransactionId || (mOtherTransactionId != null && mOtherTransactionId.equals(other.mOtherTransactionId)));
     }
 
 }
