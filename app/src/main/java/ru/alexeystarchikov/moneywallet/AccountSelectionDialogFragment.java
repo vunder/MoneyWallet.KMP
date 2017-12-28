@@ -211,7 +211,7 @@ public class AccountSelectionDialogFragment extends DialogFragment {
             if (mAccount.getBalance().compareTo(BigDecimal.ZERO) < 0) {
                 mBalanceTextView.setTextColor(getColor(getContext(), R.color.accountNegativeBalance));
             } else {
-                mBalanceTextView.setTextColor(getColor(getContext(), android.R.color.tab_indicator_text));
+                mBalanceTextView.setTextColor(getColor(getContext(), R.color.accountPositiveBalance));
             }
         }
 

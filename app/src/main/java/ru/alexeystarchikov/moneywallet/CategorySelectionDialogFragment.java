@@ -14,21 +14,22 @@ import android.view.View;
 import android.view.ViewGroup;
 import android.widget.TextView;
 
+import java.math.BigDecimal;
 import java.util.ArrayList;
 import java.util.List;
+import java.util.Locale;
 
 import ru.alexeystarchikov.moneywallet.Dao.MoneyWalletDatabase;
+import ru.alexeystarchikov.moneywallet.Models.Account;
 import ru.alexeystarchikov.moneywallet.Models.Category;
 
 import static android.support.v4.content.ContextCompat.getColor;
 
-/**
- * Created by alexe on 18.11.2017.
- */
-
 public class CategorySelectionDialogFragment extends DialogFragment {
 
     private static final String ARG_CATEGORY_ID = CategorySelectionDialogFragment.class.getName() + ".CATEGORY_ID";
+    private static final String ARG_ACCOUNT_ID = CategorySelectionDialogFragment.class.getName() + ".ACCOUNT_ID";
+    private static final String ARG_SHOW_ACCOUNTS = CategorySelectionDialogFragment.class.getName() + ".SHOW_ACCOUNTS";
 
     private CategorySelectionDialogFragment.CategorySelectionDialogListener mCategorySelectionDialogListener;
     private RecyclerView mCategoryRecyclerView;
@@ -37,6 +38,7 @@ public class CategorySelectionDialogFragment extends DialogFragment {
 
     public interface CategorySelectionDialogListener {
         void onCategorySelected(Category category);
+        void onAccountSelected(Account account);
     }
 
     public void setOnCategorySelectionDialogListener(CategorySelectionDialogFragment.CategorySelectionDialogListener listener) {
@@ -46,16 +48,21 @@ public class CategorySelectionDialogFragment extends DialogFragment {
     public CategorySelectionDialogFragment() {
     }
 
-    public static CategorySelectionDialogFragment newInstance(@Nullable Category category) {
-        return newInstance(category.getId());
+    public static CategorySelectionDialogFragment newInstance(@Nullable Integer categoryId) {
+        return newInstance(categoryId, null, false);
     }
 
-    public static CategorySelectionDialogFragment newInstance(Integer categoryId) {
+    public static CategorySelectionDialogFragment newInstance(@Nullable Integer categoryId,
+                                                              @Nullable Integer accountId,
+                                                              boolean showAccounts) {
         CategorySelectionDialogFragment fragment = new CategorySelectionDialogFragment();
         Bundle args = new Bundle();
         if (categoryId != null && categoryId > 0) {
             args.putInt(ARG_CATEGORY_ID, categoryId);
+        } else if (accountId != null && accountId > 0) {
+            args.putInt(ARG_ACCOUNT_ID, accountId);
         }
+        args.putBoolean(ARG_SHOW_ACCOUNTS, showAccounts);
         fragment.setArguments(args);
         return fragment;
     }
@@ -80,16 +87,33 @@ public class CategorySelectionDialogFragment extends DialogFragment {
         MoneyWalletDatabase.getInstance(getContext().getApplicationContext())
                 .getCategoryDao()
                 .getAll()
-                .observe(getActivity(), list -> {
-                    mAdapter.setItems(list);
-                    if (getArguments().containsKey(ARG_CATEGORY_ID)) {
-                        int id = getArguments().getInt(ARG_CATEGORY_ID);
-                        for (int i = 0; i < list.size(); ++i) {
-                            if (list.get(i).getId() == id) {
+                .observe(getActivity(), categories -> {
+                    mAdapter.setCategories(categories);
+                    if (bundle.containsKey(ARG_CATEGORY_ID)) {
+                        int id = bundle.getInt(ARG_CATEGORY_ID);
+                        for (int i = 0; i < categories.size(); ++i) {
+                            if (categories.get(i).getId() == id) {
                                 mCategoryRecyclerView.scrollToPosition(i);
                                 break;
                             }
                         }
+                    }
+                    if (bundle.getBoolean(ARG_SHOW_ACCOUNTS, false)) {
+                        MoneyWalletDatabase.getInstance(getContext().getApplicationContext())
+                                .getAccountDao()
+                                .getAll()
+                                .observe(getActivity(), accounts -> {
+                                    mAdapter.setAccounts(accounts);
+                                    if (bundle.containsKey(ARG_ACCOUNT_ID)) {
+                                        int id = bundle.getInt(ARG_ACCOUNT_ID);
+                                        for (int i = 0; i < accounts.size(); ++i) {
+                                            if (accounts.get(i).getId() == id) {
+                                                mCategoryRecyclerView.scrollToPosition(categories.size() + i);
+                                                break;
+                                            }
+                                        }
+                                    }
+                                });
                     }
                 });
         mSearchView = dialogView.findViewById(R.id.search_view);
@@ -107,21 +131,21 @@ public class CategorySelectionDialogFragment extends DialogFragment {
             }
 
             private void queryCategories(String searchText) {
-                MoneyWalletDatabase.getInstance(getContext().getApplicationContext())
-                        .getCategoryDao()
-                        .getAll("%" + searchText + "%")
-                        .observe(getActivity(), list -> {
-                            mAdapter.setItems(list);
-                            if (getArguments().containsKey(ARG_CATEGORY_ID)) {
-                                int id = getArguments().getInt(ARG_CATEGORY_ID);
-                                for (int i = 0; i < list.size(); ++i) {
-                                    if (list.get(i).getId() == id) {
-                                        mCategoryRecyclerView.scrollToPosition(i);
-                                        break;
-                                    }
-                                }
-                            }
-                        });
+//                MoneyWalletDatabase.getInstance(getContext().getApplicationContext())
+//                        .getCategoryDao()
+//                        .getAll("%" + searchText + "%")
+//                        .observe(getActivity(), list -> {
+//                            mAdapter.setItems(list);
+//                            if (getArguments().containsKey(ARG_CATEGORY_ID)) {
+//                                int id = getArguments().getInt(ARG_CATEGORY_ID);
+//                                for (int i = 0; i < list.size(); ++i) {
+//                                    if (list.get(i).getId() == id) {
+//                                        mCategoryRecyclerView.scrollToPosition(i);
+//                                        break;
+//                                    }
+//                                }
+//                            }
+//                        });
             }
         });
     }
@@ -129,6 +153,13 @@ public class CategorySelectionDialogFragment extends DialogFragment {
     private void setSelectedCategory(Category category) {
         if (mCategorySelectionDialogListener != null) {
             mCategorySelectionDialogListener.onCategorySelected(category);
+            dismiss();
+        }
+    }
+
+    private void setSelectedAccount(Account account) {
+        if (mCategorySelectionDialogListener != null) {
+            mCategorySelectionDialogListener.onAccountSelected(account);
             dismiss();
         }
     }
@@ -168,9 +199,68 @@ public class CategorySelectionDialogFragment extends DialogFragment {
 
     }
 
-    private class CategoryAdapter extends RecyclerView.Adapter<CategorySelectionDialogFragment.CategoryHolder> {
+    private class AccountHolder extends RecyclerView.ViewHolder
+            implements View.OnClickListener {
 
-        private List<Category> mCategories = new ArrayList<>();
+        private TextView mNameTextView;
+        private TextView mBalanceTextView;
+        private Account mAccount;
+
+        public AccountHolder(LayoutInflater inflater, ViewGroup parent) {
+            super(inflater.inflate(R.layout.list_item_simple_account, parent, false));
+
+            itemView.setOnClickListener(this);
+            mNameTextView = itemView.findViewById(R.id.account_simple_name);
+            mBalanceTextView = itemView.findViewById(R.id.account_simple_balance);
+        }
+
+
+        public void bind(Account account) {
+            mAccount = account;
+            mNameTextView.setText("From/To [" + mAccount.getName() + "]");
+            if (mAccount.getBalance() == null) {
+                mAccount.setBalance(BigDecimal.valueOf(
+                        MoneyWalletDatabase.getInstance(getContext().getApplicationContext())
+                                .getAccountDao()
+                                .getBalance(mAccount.getId())
+                ));
+            }
+            mBalanceTextView.setText(mAccount.getBalance().toString());
+            if (mAccount.getBalance().compareTo(BigDecimal.ZERO) < 0) {
+                mBalanceTextView.setTextColor(getColor(getContext(), R.color.accountNegativeBalance));
+            } else {
+                mBalanceTextView.setTextColor(getColor(getContext(), R.color.accountPositiveBalance));
+            }
+        }
+
+        @Override
+        public void onClick(View view) {
+            setSelectedAccount(mAccount);
+        }
+
+    }
+
+    public class CategoryItem {
+        public Category Category;
+        public Account Account;
+
+        public CategoryItem(Category category) {
+            this(category, null);
+        }
+
+        public CategoryItem(Account account) {
+            this(null, account);
+        }
+
+        private CategoryItem(Category category, Account account) {
+            this.Category = category;
+            this.Account = account;
+        }
+    }
+
+    private class CategoryAdapter extends RecyclerView.Adapter<RecyclerView.ViewHolder> {
+
+        private ArrayList<CategoryItem> mCategories = new ArrayList<>();
 
         public CategoryAdapter() {
         }
@@ -181,20 +271,46 @@ public class CategorySelectionDialogFragment extends DialogFragment {
         }
 
         @Override
-        public void onBindViewHolder(CategorySelectionDialogFragment.CategoryHolder holder, int position) {
-            Category category = mCategories.get(position);
-            holder.bind(category);
+        public void onBindViewHolder(RecyclerView.ViewHolder holder, int position) {
+            CategoryItem category = mCategories.get(position);
+            if (category.Category != null) {
+                ((CategorySelectionDialogFragment.CategoryHolder)holder).bind(category.Category);
+            } else if (category.Account != null) {
+                ((CategorySelectionDialogFragment.AccountHolder)holder).bind(category.Account);
+            }
         }
 
         @Override
-        public CategorySelectionDialogFragment.CategoryHolder onCreateViewHolder(ViewGroup parent, int viewType) {
+        public int getItemViewType(int position) {
+            return mCategories.get(position).Account != null ? 1 : 0;
+        }
+
+        @Override
+        public RecyclerView.ViewHolder onCreateViewHolder(ViewGroup parent, int viewType) {
             LayoutInflater layoutInflater = LayoutInflater.from(getActivity());
+            if (viewType == 1)
+                return new CategorySelectionDialogFragment.AccountHolder(layoutInflater, parent);
             return new CategorySelectionDialogFragment.CategoryHolder(layoutInflater, parent);
         }
 
-        public void setItems(List<Category> categories) {
-            mCategories.clear();
-            mCategories.addAll(categories);
+        public void setCategories(List<Category> categories) {
+            while (mCategories.size() > 0 && mCategories.get(0).Category != null) {
+                mCategories.remove(0);
+            }
+            for (int i = 0; i < categories.size(); ++i) {
+                mCategories.add(i, new CategoryItem(categories.get(i)));
+            }
+            notifyDataSetChanged();
+        }
+
+        public void setAccounts(List<Account> accounts) {
+            while (mCategories.size() > 0 && mCategories.get(mCategories.size() - 1).Account != null) {
+                mCategories.remove(mCategories.size() - 1);
+            }
+            int shift = mCategories.size();
+            for (int i = 0; i < accounts.size(); ++i) {
+                mCategories.add(i + shift, new CategoryItem(accounts.get(i)));
+            }
             notifyDataSetChanged();
         }
     }

@@ -15,6 +15,8 @@ import android.widget.Button;
 import java.math.BigDecimal;
 
 import ru.alexeystarchikov.moneywallet.Dao.MoneyWalletDatabase;
+import ru.alexeystarchikov.moneywallet.Models.Account;
+import ru.alexeystarchikov.moneywallet.Models.Category;
 import ru.alexeystarchikov.moneywallet.Models.Currency;
 import ru.alexeystarchikov.moneywallet.Models.Split;
 
@@ -181,10 +183,18 @@ public class SplitEditDialogFragment extends DialogFragment {
         mCategoryButton.setOnClickListener(v -> {
             CategorySelectionDialogFragment fragment =
                     CategorySelectionDialogFragment.newInstance(mSplit.getCategoryId());
-            fragment.setOnCategorySelectionDialogListener(category -> {
-                mCategoryButton.setText(category.getFullName());
-                mSplit.setCategoryId(category.getId());
-                mHasChanged = true;
+            fragment.setOnCategorySelectionDialogListener(new CategorySelectionDialogFragment.CategorySelectionDialogListener() {
+                @Override
+                public void onCategorySelected(Category category) {
+                    mCategoryButton.setText(category.getFullName());
+                    mSplit.setCategoryId(category.getId());
+                    mHasChanged = true;
+                }
+
+                @Override
+                public void onAccountSelected(Account account) {
+
+                }
             });
             fragment.show(getFragmentManager(), "Category");
         });

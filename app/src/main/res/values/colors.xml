@@ -7,4 +7,5 @@
     <color name="amountNegative">#FFFF0000</color>
     <color name="amountTransfer">#0000FF</color>
     <color name="accountNegativeBalance">#FFF56E74</color>
+    <color name="accountPositiveBalance">@android:color/tab_indicator_text</color>
 </resources>

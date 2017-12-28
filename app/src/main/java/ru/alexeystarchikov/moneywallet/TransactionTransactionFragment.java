@@ -36,6 +36,7 @@ import java.util.List;
 
 import ru.alexeystarchikov.moneywallet.Dao.MoneyWalletDatabase;
 import ru.alexeystarchikov.moneywallet.Models.Account;
+import ru.alexeystarchikov.moneywallet.Models.Category;
 import ru.alexeystarchikov.moneywallet.Models.Currency;
 import ru.alexeystarchikov.moneywallet.Models.Transaction;
 
@@ -116,8 +117,15 @@ public class TransactionTransactionFragment extends TransactionFragmentBase {
             mHasSplits =  MoneyWalletDatabase.getInstance(getContext().getApplicationContext())
                     .getTransactionDao()
                     .hasSplits(mTransactionId);
+            if (mTransaction.getOtherTransactionId() != null) {
+                mOtherAccountId = MoneyWalletDatabase.getInstance(getContext().getApplicationContext())
+                        .getTransactionDao()
+                        .get(mTransaction.getOtherTransactionId())
+                        .getAccountId();
+            }
         } else {
             mTransaction = new Transaction();
+            mOtherAccountId = null;
             SharedPreferences preferences = PreferenceManager.getDefaultSharedPreferences(getContext().getApplicationContext());
             int accountId = 0;
             if (preferences.contains("last_used_account_id")) {
@@ -363,6 +371,7 @@ public class TransactionTransactionFragment extends TransactionFragmentBase {
                 mCategoryButton.setText(R.string.EmptyText);
                 mTransaction.setCategoryId(null);
             }
+            mOtherAccountId = null;
         });
 
         mReceiverButton = view.findViewById(R.id.transaction_edit_receiver);
@@ -527,10 +536,25 @@ public class TransactionTransactionFragment extends TransactionFragmentBase {
 
     private void selectCategory() {
         CategorySelectionDialogFragment fragment =
-                CategorySelectionDialogFragment.newInstance(mTransaction.getCategoryId());
-        fragment.setOnCategorySelectionDialogListener(category -> {
-            mCategoryButton.setText(category.getFullName());
-            mTransaction.setCategoryId(category.getId());
+                CategorySelectionDialogFragment.newInstance(
+                        mTransaction.getCategoryId(),
+                        mOtherAccountId,
+                        true
+                );
+        fragment.setOnCategorySelectionDialogListener(new CategorySelectionDialogFragment.CategorySelectionDialogListener() {
+            @Override
+            public void onCategorySelected(Category category) {
+                mCategoryButton.setText(category.getFullName());
+                mTransaction.setCategoryId(category.getId());
+                mOtherAccountId = null;
+            }
+
+            @Override
+            public void onAccountSelected(Account account) {
+                mCategoryButton.setText("[" + account.getName() + "]");
+                mTransaction.setCategoryId(null);
+                mOtherAccountId = account.getId();
+            }
         });
         fragment.show(getFragmentManager(), "Category");
     }
