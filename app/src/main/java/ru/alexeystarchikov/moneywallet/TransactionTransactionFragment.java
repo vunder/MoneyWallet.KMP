@@ -663,9 +663,7 @@ public class TransactionTransactionFragment extends TransactionFragmentBase {
                 db.getAccountDao().update(oldOtherAccount);
                 if (mTransaction.getOtherTransactionId() == null) {
                     //removing transaction when changing transfer to transaction
-                    db.getTransactionDao().removeLocation(oldOtherTransaction.getId());
-                    db.getTransactionDao().removeSplits(oldOtherTransaction.getId());
-                    db.getTransactionDao().removeTransaction(oldOtherTransaction.getId());
+                    db.getTransactionDao().remove(oldOtherTransaction);
                 }
             }
         } else {
