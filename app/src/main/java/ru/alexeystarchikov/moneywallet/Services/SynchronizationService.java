@@ -100,7 +100,7 @@ public class SynchronizationService {
                             subscriber,
                             Long.toString(Calendar.getInstance().getTime().getTime()) + ".xml",
                             byteArrayOutputStream.toByteArray()
-                    );
+                    ).subscribe();
                 } catch (Exception e) {
                     e.printStackTrace();
                 }
@@ -181,7 +181,7 @@ public class SynchronizationService {
 
     private Element createElement(Document dom, String elementName, String elementValue) {
         Element element = dom.createElement(elementName);
-        element.setNodeValue(elementValue);
+        element.setTextContent(elementValue);
         return element;
     }
 

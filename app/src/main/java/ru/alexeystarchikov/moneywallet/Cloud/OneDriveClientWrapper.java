@@ -62,7 +62,7 @@ public class OneDriveClientWrapper {
     private OneDriveClientWrapper(Activity activity) {
         this.mActivity = activity;
         SharedPreferences sharedPreferences = PreferenceManager.getDefaultSharedPreferences(mActivity);
-        mDeviceName = sharedPreferences.getString(FIELD_DEVICE_NAME, "");
+        mDeviceName = sharedPreferences.getString("sync_device_name", "");// sharedPreferences.getString(FIELD_DEVICE_NAME, "");
         mRegistered = sharedPreferences.getBoolean(FIELD_REGISTERED, false);
     }
 
@@ -398,7 +398,7 @@ public class OneDriveClientWrapper {
 
     public Completable sendTransaction(String subscriber, String filename, byte[] content) {
         return Completable.create(o -> {
-            String path = String.format("MoneyWallet\\Synchronize\\%s", subscriber);
+            String path = String.format("MoneyWallet/Synchronization/%s", subscriber);
             ICallback<Item> folderCallback = new ICallback<Item>() {
                 @Override
                 public void success(Item item) {
@@ -450,7 +450,7 @@ public class OneDriveClientWrapper {
 
     public Observable<byte[]> getTransactions(String subscriber) {
         return Observable.create(o -> {
-            String path = String.format("MoneyWallet/Synchronization/%s", subscriber);
+            String path = String.format("MoneyWallet\\Synchronization\\%s", subscriber);
             ICallback<IItemCollectionPage> itemsCallback = new ICallback<IItemCollectionPage>() {
                 @Override
                 public void success(IItemCollectionPage collection) {

@@ -221,11 +221,11 @@ public class TransactionFragment extends Fragment {
                             mTransactionLocation.setAltitudeAccuracy((double) mPosition.getVerticalAccuracyMeters());
                         }
                     }
-                    if (mPosition.getProvider().equals(LocationManager.GPS_PROVIDER)) {
-                        mTransactionLocation.setLocationSource(LocationSourceEnum.Satellite);
-                    } else if (mPosition.getProvider().equals(LocationManager.NETWORK_PROVIDER)) {
-                        mTransactionLocation.setLocationSource(LocationSourceEnum.Cellular);
-                    }
+                }
+                if (mPosition.getProvider().equals(LocationManager.GPS_PROVIDER)) {
+                    mTransactionLocation.setLocationSource(LocationSourceEnum.Satellite);
+                } else if (mPosition.getProvider().equals(LocationManager.NETWORK_PROVIDER)) {
+                    mTransactionLocation.setLocationSource(LocationSourceEnum.Cellular);
                 }
                 db.getTransactionDao().add(mTransactionLocation);
                 if (transaction.getOtherTransactionId() != null) {
