@@ -28,6 +28,7 @@ import java.util.List;
 import ru.alexeystarchikov.moneywallet.Cloud.Models.TransactionModel;
 import ru.alexeystarchikov.moneywallet.Dao.MoneyWalletDatabase;
 import ru.alexeystarchikov.moneywallet.Models.LocationSourceEnum;
+import ru.alexeystarchikov.moneywallet.Models.Transaction;
 import ru.alexeystarchikov.moneywallet.Models.TransactionLocation;
 import ru.alexeystarchikov.moneywallet.Services.SynchronizationService;
 import ru.alexeystarchikov.moneywallet.helpers.LocationObserver;
@@ -183,7 +184,8 @@ public class TransactionFragment extends Fragment {
                 }
             }
 
-            //Transaction oldTransaction
+            MoneyWalletDatabase db = MoneyWalletDatabase.getInstance(getContext().getApplicationContext());
+            Transaction oldTransaction = mTransactionId > 0 ? db.getTransactionDao().get(mTransactionId) : null;
 
             //fragments processing
             int transactionId = 0;
@@ -191,19 +193,20 @@ public class TransactionFragment extends Fragment {
                 transactionId = ((TransactionFragmentBase)fragment).saveTransaction(transactionId);
             }
 
+            Transaction transaction = db.getTransactionDao().get(transactionId);
             //updating location
             if (mTransactionLocation != null) {
                 if (mTransactionLocation.getId() > 0) {
-                    //there were no location before
-                    MoneyWalletDatabase.getInstance(getContext().getApplicationContext())
-                            .getTransactionDao()
-                            .update(mTransactionLocation);
+                    //there was no location before
+                    db.getTransactionDao().update(mTransactionLocation);
+
                 } else {
                     //updating existing location
                     mTransactionLocation.setTransactionId(transactionId);
-                    MoneyWalletDatabase.getInstance(getContext().getApplicationContext())
-                            .getTransactionDao()
-                            .add(mTransactionLocation);
+                    db.getTransactionDao().add(mTransactionLocation);
+                    if (oldTransaction != null && transaction.getOtherTransactionId() == null) {
+                        db.getTransactionDao().removeLocation(oldTransaction.getId());
+                    }
                 }
             } else if (mPosition != null) {
                 mTransactionLocation = new TransactionLocation();
@@ -224,9 +227,11 @@ public class TransactionFragment extends Fragment {
                         mTransactionLocation.setLocationSource(LocationSourceEnum.Cellular);
                     }
                 }
-                MoneyWalletDatabase.getInstance(getContext().getApplicationContext())
-                        .getTransactionDao()
-                        .add(mTransactionLocation);
+                db.getTransactionDao().add(mTransactionLocation);
+                if (transaction.getOtherTransactionId() != null) {
+                    mTransactionLocation.setTransactionId(transaction.getOtherTransactionId());
+                    db.getTransactionDao().add(mTransactionLocation);
+                }
             }
             TransactionModel newTransaction = TransactionModel.toTransactionModel(transactionId, getActivity());
             SynchronizationService.getInstance(getActivity()).sendTransaction(mOldTransaction, newTransaction);

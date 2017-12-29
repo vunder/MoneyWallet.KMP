@@ -700,6 +700,7 @@ public class TransactionTransactionFragment extends TransactionFragmentBase {
             }
         } else {
             mTransactionId = (int)db.getTransactionDao().add(mTransaction);
+            mTransaction.setId(mTransactionId);
             if (otherTransaction != null) {
                 otherTransaction.setOtherTransactionId(mTransactionId);
                 int otherTransactionId = (int)db.getTransactionDao().add(otherTransaction);
@@ -707,7 +708,6 @@ public class TransactionTransactionFragment extends TransactionFragmentBase {
                 mTransaction.setOtherTransactionId(otherTransactionId);
                 db.getTransactionDao().update(mTransaction);
             }
-            mTransaction.setId(mTransactionId);
         }
 
         return mTransactionId;
