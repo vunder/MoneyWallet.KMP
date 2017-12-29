@@ -175,9 +175,6 @@ public class TransactionFragment extends Fragment {
         mTabLayout = view.findViewById(R.id.tabs);
         mTabLayout.setupWithViewPager(mViewPager);
 
-//        view.findViewById(R.id.transaction_edit_save).setEnabled(
-//                mTransaction.getAmount().compareTo(BigDecimal.ZERO) != 0
-//        );
         view.findViewById(R.id.transaction_edit_save).setOnClickListener(v -> {
             //checking canSave
             for (Fragment fragment : ((ViewPagerAdapter)mViewPager.getAdapter()).getFragments()) {
@@ -260,9 +257,6 @@ public class TransactionFragment extends Fragment {
 
             @Override
             public void onAmountChanged(BigDecimal amount) {
-//                getView().findViewById(R.id.transaction_edit_save).setEnabled(
-//                        amount.compareTo(BigDecimal.ZERO) != 0
-//                );
             }
         });
 

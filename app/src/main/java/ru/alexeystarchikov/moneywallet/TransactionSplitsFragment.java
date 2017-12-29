@@ -452,27 +452,6 @@ public class TransactionSplitsFragment extends TransactionFragmentBase {
                 return;
 
             editSplit(mSplit);
-//            SplitEditDialogFragment fragment = SplitEditDialogFragment.newInstance(mSplit, mCurrency.getId());
-//            fragment.setDialogListener(split -> {
-//                mSplit.setCategoryId(split.getCategoryId());
-//                mSplit.setProjectId(split.getProjectId());
-//                mSplit.setAmount(split.getAmount());
-//                mSplit.setMemo(split.getMemo());
-//                mSplitsAdapter.notifyItemChanged(mSplitsAdapter.mSplits.indexOf(mSplit));
-//                if (mSplit.getId() > 0) {
-//                    boolean found = false;
-//                    for (int i = 0; i < mSplitsToEdit.size(); ++i) {
-//                        if (mSplit.getId() == mSplitsToEdit.get(i).getId()) {
-//                            found = true;
-//                            break;
-//                        }
-//                    }
-//                    if (!found) {
-//                        mSplitsToEdit.add(split);
-//                    }
-//                }
-//            });
-//            fragment.show(getChildFragmentManager(), "EditSplit");
         }
 
         @Override
