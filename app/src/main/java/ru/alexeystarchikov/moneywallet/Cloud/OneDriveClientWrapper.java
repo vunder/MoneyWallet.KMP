@@ -1,7 +1,10 @@
 package ru.alexeystarchikov.moneywallet.Cloud;
 
 import android.app.Activity;
+import android.content.Context;
 import android.content.SharedPreferences;
+import android.net.ConnectivityManager;
+import android.net.NetworkInfo;
 import android.preference.PreferenceManager;
 
 import com.onedrive.sdk.authentication.IAccountInfo;
@@ -612,8 +615,15 @@ public class OneDriveClientWrapper {
                 });
     }
 
+    public boolean isNetworkEnabled() {
+        ConnectivityManager cm = (ConnectivityManager)mActivity.getSystemService(Context.CONNECTIVITY_SERVICE);
+        NetworkInfo activeNetwork = cm.getActiveNetworkInfo();
+        boolean isConnected = activeNetwork != null && activeNetwork.isConnectedOrConnecting();
+        return isConnected;
+    }
+
     public boolean isInitialized() {
-        return mClient != null && mClient.getAuthenticator().getAccountInfo().isExpired();
+        return mClient != null && !mClient.getAuthenticator().getAccountInfo().isExpired();
     }
 
     public boolean isSyncEnabled() {

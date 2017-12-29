@@ -9,6 +9,8 @@ import org.w3c.dom.Document;
 import org.w3c.dom.Element;
 
 import java.io.ByteArrayOutputStream;
+import java.io.File;
+import java.io.FileOutputStream;
 import java.util.ArrayList;
 import java.util.Calendar;
 import java.util.Collections;
@@ -96,11 +98,26 @@ public class SynchronizationService {
 
                     transformer.transform(input, output);
 
-                    OneDriveClientWrapper.getInstance(mActivity).sendTransaction(
-                            subscriber,
-                            Long.toString(Calendar.getInstance().getTime().getTime()) + ".xml",
-                            byteArrayOutputStream.toByteArray()
-                    ).subscribe();
+                    OneDriveClientWrapper wrapper = OneDriveClientWrapper.getInstance(mActivity);
+                    if (wrapper.isSyncEnabled()) {
+                        String filename = Long.toString(Calendar.getInstance().getTime().getTime()) + "_" + subscriber + ".xml";
+                        if (wrapper.isNetworkEnabled() && wrapper.isInitialized()) {
+                            wrapper.sendTransaction(
+                                    subscriber,
+                                    filename,
+                                    byteArrayOutputStream.toByteArray()
+                            ).subscribe();
+                        } else {
+                            File folder = new File(mActivity.getFilesDir().getPath() + "/MoneyWallet");
+                            if (!folder.exists()) {
+                                folder.mkdir();
+                            }
+                            File file = new File(folder, filename);
+                            FileOutputStream outputStream = new FileOutputStream(file);
+                            outputStream.write(byteArrayOutputStream.toByteArray());
+                            outputStream.close();
+                        }
+                    }
                 } catch (Exception e) {
                     e.printStackTrace();
                 }
