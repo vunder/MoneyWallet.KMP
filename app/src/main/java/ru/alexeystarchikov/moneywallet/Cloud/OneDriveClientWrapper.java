@@ -10,6 +10,7 @@ import com.onedrive.sdk.concurrency.ICallback;
 import com.onedrive.sdk.core.ClientException;
 import com.onedrive.sdk.core.DefaultClientConfig;
 import com.onedrive.sdk.core.IClientConfig;
+import com.onedrive.sdk.core.OneDriveErrorCodes;
 import com.onedrive.sdk.extensions.Folder;
 import com.onedrive.sdk.extensions.IItemCollectionPage;
 import com.onedrive.sdk.extensions.IOneDriveClient;
@@ -24,6 +25,7 @@ import java.io.InputStream;
 
 import io.reactivex.Completable;
 import io.reactivex.Observable;
+import io.reactivex.Single;
 import io.reactivex.schedulers.Schedulers;
 
 public class OneDriveClientWrapper {
@@ -396,6 +398,63 @@ public class OneDriveClientWrapper {
         }
     }
 
+    private Single<Item> createSubscriberFolder(String subscriber) {
+        return Single.create(o -> {
+            mClient.getDrive().getRoot().getItemWithPath("MoneyWallet").buildRequest().get(new ICallback<Item>() {
+                @Override
+                public void success(Item mwItem) {
+                    mClient.getDrive().getItems(mwItem.id).getItemWithPath("Synchronization").buildRequest().get(new ICallback<Item>() {
+                        @Override
+                        public void success(Item syncItem) {
+                            mClient.getDrive().getItems(syncItem.id).getChildren(subscriber).buildRequest().get(new ICallback<Item>() {
+                                @Override
+                                public void success(Item item) {
+                                    o.onSuccess(item);
+                                }
+
+                                @Override
+                                public void failure(ClientException ex) {
+                                    if (ex.isError(OneDriveErrorCodes.ItemNotFound)) {
+                                        Item newItem = new Item();
+                                        newItem.name = subscriber;
+                                        newItem.folder = new Folder();
+                                        mClient.getDrive().getItems(syncItem.id).getChildren().buildRequest().post(newItem, this);
+                                    } else {
+                                        o.onError(ex);
+                                    }
+                                }
+                            });
+                        }
+
+                        @Override
+                        public void failure(ClientException ex) {
+                            if (ex.isError(OneDriveErrorCodes.ItemNotFound)) {
+                                Item newItem = new Item();
+                                newItem.name = "Synchronization";
+                                newItem.folder = new Folder();
+                                mClient.getDrive().getItems(mwItem.id).getChildren().buildRequest().post(newItem, this);
+                            } else {
+                                o.onError(ex);
+                            }
+                        }
+                    });
+                }
+
+                @Override
+                public void failure(ClientException ex) {
+                    if (ex.isError(OneDriveErrorCodes.ItemNotFound)) {
+                        Item newItem = new Item();
+                        newItem.name = "MoneyWallet";
+                        newItem.folder = new Folder();
+                        mClient.getDrive().getRoot().getChildren().buildRequest().post(newItem, this);
+                    } else {
+                        o.onError(ex);
+                    }
+                }
+            });
+        });
+    }
+
     public Completable sendTransaction(String subscriber, String filename, byte[] content) {
         return Completable.create(o -> {
             String path = String.format("MoneyWallet/Synchronization/%s", subscriber);
@@ -424,7 +483,13 @@ public class OneDriveClientWrapper {
 
                 @Override
                 public void failure(ClientException ex) {
-                    o.onError(ex);
+                    if (ex.isError(OneDriveErrorCodes.ItemNotFound)) {
+                        createSubscriberFolder(subscriber).subscribe(item -> {
+                            this.success(item);
+                        });
+                    } else {
+                        o.onError(ex);
+                    }
                 }
             };
             if (mClient == null) {
