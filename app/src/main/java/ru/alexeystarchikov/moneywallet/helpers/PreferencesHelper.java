@@ -20,7 +20,7 @@ public final class PreferencesHelper {
         PreferenceManager.setDefaultValues(context, R.xml.preferences_synchronization, false);
         SharedPreferences sharedPreferences = PreferenceManager.getDefaultSharedPreferences(context);
         if (!sharedPreferences.contains("sync_device_name") ||
-                sharedPreferences.getString("sync_device_name", null) != null) {
+                sharedPreferences.getString("sync_device_name", null) == null) {
             sharedPreferences.edit().putString(
                     "sync_device_name",
                     Settings.Secure.getString(context.getContentResolver(),
