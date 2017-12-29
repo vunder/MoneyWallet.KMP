@@ -22,6 +22,7 @@ import java.util.Locale;
 import ru.alexeystarchikov.moneywallet.Dao.MoneyWalletDatabase;
 import ru.alexeystarchikov.moneywallet.Models.Account;
 import ru.alexeystarchikov.moneywallet.Models.Category;
+import ru.alexeystarchikov.moneywallet.Models.Currency;
 
 import static android.support.v4.content.ContextCompat.getColor;
 
@@ -205,6 +206,7 @@ public class CategorySelectionDialogFragment extends DialogFragment {
         private TextView mNameTextView;
         private TextView mBalanceTextView;
         private Account mAccount;
+        private Currency mCurrency;
 
         public AccountHolder(LayoutInflater inflater, ViewGroup parent) {
             super(inflater.inflate(R.layout.list_item_simple_account, parent, false));
@@ -215,8 +217,9 @@ public class CategorySelectionDialogFragment extends DialogFragment {
         }
 
 
-        public void bind(Account account) {
+        public void bind(Account account, Currency currency) {
             mAccount = account;
+            mCurrency = currency;
             mNameTextView.setText("From/To [" + mAccount.getName() + "]");
             if (mAccount.getBalance() == null) {
                 mAccount.setBalance(BigDecimal.valueOf(
@@ -224,8 +227,11 @@ public class CategorySelectionDialogFragment extends DialogFragment {
                                 .getAccountDao()
                                 .getBalance(mAccount.getId())
                 ));
+                MoneyWalletDatabase.getInstance(getContext().getApplicationContext())
+                        .getAccountDao()
+                        .update(mAccount);
             }
-            mBalanceTextView.setText(mAccount.getBalance().toString());
+            mBalanceTextView.setText(mCurrency.amountToText(mAccount.getBalance()));
             if (mAccount.getBalance().compareTo(BigDecimal.ZERO) < 0) {
                 mBalanceTextView.setTextColor(getColor(getContext(), R.color.accountNegativeBalance));
             } else {
@@ -243,18 +249,20 @@ public class CategorySelectionDialogFragment extends DialogFragment {
     public class CategoryItem {
         public Category Category;
         public Account Account;
+        public Currency Currency;
 
         public CategoryItem(Category category) {
-            this(category, null);
+            this(category, null, null);
         }
 
-        public CategoryItem(Account account) {
-            this(null, account);
+        public CategoryItem(Account account, Currency currency) {
+            this(null, account, currency);
         }
 
-        private CategoryItem(Category category, Account account) {
+        private CategoryItem(Category category, Account account, Currency currency) {
             this.Category = category;
             this.Account = account;
+            this.Currency = currency;
         }
     }
 
@@ -276,7 +284,7 @@ public class CategorySelectionDialogFragment extends DialogFragment {
             if (category.Category != null) {
                 ((CategorySelectionDialogFragment.CategoryHolder)holder).bind(category.Category);
             } else if (category.Account != null) {
-                ((CategorySelectionDialogFragment.AccountHolder)holder).bind(category.Account);
+                ((CategorySelectionDialogFragment.AccountHolder)holder).bind(category.Account, category.Currency);
             }
         }
 
@@ -309,7 +317,12 @@ public class CategorySelectionDialogFragment extends DialogFragment {
             }
             int shift = mCategories.size();
             for (int i = 0; i < accounts.size(); ++i) {
-                mCategories.add(i + shift, new CategoryItem(accounts.get(i)));
+                mCategories.add(i + shift, new CategoryItem(
+                        accounts.get(i),
+                        MoneyWalletDatabase.getInstance(getContext().getApplicationContext())
+                        .getCurrencyDao()
+                        .getForAccount(accounts.get(i).getId())
+                ));
             }
             notifyDataSetChanged();
         }
