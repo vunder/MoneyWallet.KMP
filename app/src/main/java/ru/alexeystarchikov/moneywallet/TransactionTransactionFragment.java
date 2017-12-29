@@ -661,6 +661,10 @@ public class TransactionTransactionFragment extends TransactionFragmentBase {
                 }
                 oldOtherAccount.setBalance(oldOtherAccount.getBalance().subtract(oldOtherTransaction.getAmount()));
                 db.getAccountDao().update(oldOtherAccount);
+                if (mTransaction.getOtherTransactionId() == null) {
+                    //removing transaction when changing transfer to transaction
+                    db.getTransactionDao().remove(oldOtherTransaction);
+                }
             }
         } else {
             account.setBalance(account.getBalance().add(mTransaction.getAmount()));

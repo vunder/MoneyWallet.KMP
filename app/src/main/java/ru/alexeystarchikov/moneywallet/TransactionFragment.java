@@ -188,10 +188,12 @@ public class TransactionFragment extends Fragment {
             //updating location
             if (mTransactionLocation != null) {
                 if (mTransactionLocation.getId() > 0) {
+                    //there were no location before
                     MoneyWalletDatabase.getInstance(getContext().getApplicationContext())
                             .getTransactionDao()
                             .update(mTransactionLocation);
                 } else {
+                    //updating existing location
                     mTransactionLocation.setTransactionId(transactionId);
                     MoneyWalletDatabase.getInstance(getContext().getApplicationContext())
                             .getTransactionDao()
