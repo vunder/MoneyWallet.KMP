@@ -636,41 +636,71 @@ public class TransactionTransactionFragment extends TransactionFragmentBase {
 
     @Override
     public int saveTransaction(int transactionId) {
+        MoneyWalletDatabase db = MoneyWalletDatabase.getInstance(getContext().getApplicationContext());
         //updating balance
-        Account account = MoneyWalletDatabase.getInstance(getContext().getApplicationContext())
-                .getAccountDao()
-                .get(mTransaction.getAccountId());
+        Account account = db.getAccountDao().get(mTransaction.getAccountId());
         if (account.getBalance() == null) {
-            account.setBalance(BigDecimal.valueOf(
-                    MoneyWalletDatabase.getInstance(getContext().getApplicationContext())
-                            .getAccountDao()
-                            .getBalance(account.getId())
-                    )
-            );
-            MoneyWalletDatabase.getInstance(getContext().getApplicationContext())
-                    .getAccountDao()
-                    .update(account);
+            account.setBalance(BigDecimal.valueOf(db.getAccountDao().getBalance(account.getId())));
+            db.getAccountDao().update(account);
+        }
+        Account otherAccount = mOtherAccountId != null ?
+                db.getAccountDao().get(mOtherAccountId) :
+                null;
+        if (otherAccount != null && otherAccount.getBalance() == null) {
+            otherAccount.setBalance(BigDecimal.valueOf(db.getAccountDao().getBalance(otherAccount.getId())));
+            db.getAccountDao().update(otherAccount);
         }
         if (mTransaction.getId() > 0) {
-            Transaction oldTransaction = MoneyWalletDatabase.getInstance(getContext().getApplicationContext())
-                    .getTransactionDao()
-                    .get(mTransactionId);
+            Transaction oldTransaction = db.getTransactionDao().get(mTransactionId);
             account.setBalance(account.getBalance().subtract(oldTransaction.getAmount()).add(mTransaction.getAmount()));
+            if (oldTransaction.getOtherTransactionId() != null) {
+                Transaction oldOtherTransaction = db.getTransactionDao().get(oldTransaction.getOtherTransactionId());
+                Account oldOtherAccount = db.getAccountDao().get(oldOtherTransaction.getAccountId());
+                if (oldOtherAccount.getBalance() == null) {
+                    oldOtherAccount.setBalance(BigDecimal.valueOf(db.getAccountDao().getBalance(oldOtherAccount.getId())));
+                }
+                oldOtherAccount.setBalance(oldOtherAccount.getBalance().subtract(oldOtherTransaction.getAmount()));
+                db.getAccountDao().update(oldOtherAccount);
+            }
         } else {
             account.setBalance(account.getBalance().add(mTransaction.getAmount()));
         }
-        MoneyWalletDatabase.getInstance(getContext().getApplicationContext())
-                .getAccountDao()
-                .update(account);
+        db.getAccountDao().update(account);
+        if (otherAccount != null) {
+            otherAccount.setBalance(otherAccount.getBalance().add(mTransaction.getAmount().negate()));
+            db.getAccountDao().update(otherAccount);
+        }
 
+        Transaction otherTransaction = null;
+        if (otherAccount != null) {
+            otherTransaction = mTransaction.getId() > 0 ?
+                    db.getTransactionDao().get(mTransaction.getOtherTransactionId()) :
+                    new Transaction();
+            otherTransaction.setReceiverId(null);
+            otherTransaction.setDate(mTransaction.getDate());
+            otherTransaction.setAccountId(mOtherAccountId);
+            otherTransaction.setAmount(mTransaction.getAmount().negate());
+            otherTransaction.setCategoryId(null);
+            otherTransaction.setProjectId(mTransaction.getProjectId());
+            otherTransaction.setConfirmed(mTransaction.isConfirmed());
+            otherTransaction.setNumber(mTransaction.getNumber());
+            otherTransaction.setMemo(mTransaction.getMemo());
+            otherTransaction.setContact(mTransaction.getContact());
+        }
         if (mTransaction.getId() > 0) {
-            MoneyWalletDatabase.getInstance(getContext().getApplicationContext())
-                    .getTransactionDao()
-                    .update(mTransaction);
+            db.getTransactionDao().update(mTransaction);
+            if (otherTransaction != null) {
+                db.getTransactionDao().update(otherTransaction);
+            }
         } else {
-            mTransactionId = (int)MoneyWalletDatabase.getInstance(getContext().getApplicationContext())
-                    .getTransactionDao()
-                    .add(mTransaction);
+            mTransactionId = (int)db.getTransactionDao().add(mTransaction);
+            if (otherTransaction != null) {
+                otherTransaction.setOtherTransactionId(mTransactionId);
+                int otherTransactionId = (int)db.getTransactionDao().add(otherTransaction);
+
+                mTransaction.setOtherTransactionId(otherTransactionId);
+                db.getTransactionDao().update(mTransaction);
+            }
             mTransaction.setId(mTransactionId);
         }
 
