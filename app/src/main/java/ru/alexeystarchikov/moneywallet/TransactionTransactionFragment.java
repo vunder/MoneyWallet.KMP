@@ -631,6 +631,8 @@ public class TransactionTransactionFragment extends TransactionFragmentBase {
 
     @Override
     public boolean canSave() {
+        if (mTransaction == null)
+            return false;
         return mTransaction.getAmount().compareTo(BigDecimal.ZERO) != 0;
     }
 

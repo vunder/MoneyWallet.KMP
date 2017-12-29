@@ -41,6 +41,7 @@ import ru.alexeystarchikov.moneywallet.helpers.LocationObserver;
 public class TransactionFragment extends Fragment {
 
     public static final String ARG_TRANSACTION_ID = TransactionFragment.class.getName() + ".TRANSACTION_ID";
+    private static final String FIELD_TRANSACTION_ID = "TRANSACTION_ID";
     private static final String FIELD_POSITION = "POSITION";
     private static final String FIELD_OLD_TRANSACTION = "OLD_TRANSACTION";
 
@@ -56,6 +57,7 @@ public class TransactionFragment extends Fragment {
         return fragment;
     }
 
+    private int mTransactionId;
     private TransactionLocation mTransactionLocation;
     private Location mPosition;
     private LocationObserver mLocationObserver;
@@ -65,20 +67,23 @@ public class TransactionFragment extends Fragment {
     public void onCreate(@Nullable Bundle savedInstanceState) {
         super.onCreate(savedInstanceState);
 
-        int transactionId = 0;
+        mTransactionId = 0;
         if (getArguments() != null) {
-            transactionId = getArguments().getInt(TransactionFragment.ARG_TRANSACTION_ID, 0);
+            mTransactionId = getArguments().getInt(TransactionFragment.ARG_TRANSACTION_ID, 0);
         }
-        if (transactionId > 0) {
+        if (mTransactionId > 0) {
             mTransactionLocation = MoneyWalletDatabase.getInstance(getContext().getApplicationContext())
                     .getTransactionDao()
-                    .getLocation(transactionId);
-            mOldTransaction = TransactionModel.toTransactionModel(transactionId, getActivity());
+                    .getLocation(mTransactionId);
+            mOldTransaction = TransactionModel.toTransactionModel(mTransactionId, getActivity());
         } else {
             mOldTransaction = null;
         }
 
         if (savedInstanceState != null) {
+            if (savedInstanceState.containsKey(FIELD_TRANSACTION_ID)) {
+                mTransactionId = savedInstanceState.getInt(FIELD_TRANSACTION_ID);
+            }
             if (savedInstanceState.containsKey(FIELD_POSITION)) {
                 mPosition = savedInstanceState.getParcelable(FIELD_POSITION);
             }
@@ -109,6 +114,9 @@ public class TransactionFragment extends Fragment {
     public void onSaveInstanceState(Bundle outState) {
         super.onSaveInstanceState(outState);
 
+        if (mTransactionId > 0) {
+            outState.putInt(FIELD_TRANSACTION_ID, mTransactionId);
+        }
         if (mPosition != null) {
             outState.putParcelable(FIELD_POSITION, mPosition);
         }
@@ -178,6 +186,8 @@ public class TransactionFragment extends Fragment {
                     return;
                 }
             }
+
+            //Transaction oldTransaction
 
             //fragments processing
             int transactionId = 0;
