@@ -47,6 +47,15 @@ public interface TransactionDao {
     @Delete
     void remove(Split split);
 
+    @Query("DELETE FROM \"Transaction\" WHERE TransactionID=:transactionId")
+    void removeTransaction(int transactionId);
+
+    @Query("DELETE FROM Split WHERE ParentTransactionTransactionID=:transactionId")
+    void removeSplits(int transactionId);
+
+    @Query("DELETE FROM TransactionLocation WHERE ParentTransactionTransactionID=:transactionId")
+    void removeLocation(int transactionId);
+
     @Query("SELECT * FROM \"Transaction\" WHERE AccountAccountID=:accountId ORDER BY Date DESC")
     LivePagedListProvider<Integer, Transaction> getForAccount(int accountId);
 
