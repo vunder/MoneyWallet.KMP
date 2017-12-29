@@ -28,7 +28,6 @@ import java.util.List;
 import ru.alexeystarchikov.moneywallet.Cloud.Models.TransactionModel;
 import ru.alexeystarchikov.moneywallet.Dao.MoneyWalletDatabase;
 import ru.alexeystarchikov.moneywallet.Models.LocationSourceEnum;
-import ru.alexeystarchikov.moneywallet.Models.Transaction;
 import ru.alexeystarchikov.moneywallet.Models.TransactionLocation;
 import ru.alexeystarchikov.moneywallet.Services.SynchronizationService;
 import ru.alexeystarchikov.moneywallet.helpers.LocationObserver;
@@ -242,10 +241,17 @@ public class TransactionFragment extends Fragment {
 
     private void setupViewPager(ViewPager viewPager) {
         ViewPagerAdapter adapter = new ViewPagerAdapter(this.getChildFragmentManager());
-        TransactionTransactionFragment transactionFragment =
-                TransactionTransactionFragment.newInstance(getArguments().getInt(ARG_TRANSACTION_ID));
-        TransactionSplitsFragment splitsFragment =
-                TransactionSplitsFragment.newInstance(getArguments().getInt(ARG_TRANSACTION_ID));
+        TransactionTransactionFragment transactionFragment;
+        TransactionSplitsFragment splitsFragment;
+        if (this.getChildFragmentManager().getFragments().size() == 0) {
+            transactionFragment =
+                    TransactionTransactionFragment.newInstance(getArguments().getInt(ARG_TRANSACTION_ID));
+            splitsFragment =
+                    TransactionSplitsFragment.newInstance(getArguments().getInt(ARG_TRANSACTION_ID));
+        } else {
+            transactionFragment = (TransactionTransactionFragment)this.getChildFragmentManager().getFragments().get(0);
+            splitsFragment = (TransactionSplitsFragment)this.getChildFragmentManager().getFragments().get(1);
+        }
         transactionFragment.setTransactionListener(new TransactionTransactionFragment.TransactionListener() {
             @Override
             public void onResetSplits() {
