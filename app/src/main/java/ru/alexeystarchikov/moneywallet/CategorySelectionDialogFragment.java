@@ -134,21 +134,20 @@ public class CategorySelectionDialogFragment extends DialogFragment {
             }
 
             private void queryCategories(String searchText) {
-//                MoneyWalletDatabase.getInstance(getContext().getApplicationContext())
-//                        .getCategoryDao()
-//                        .getAll("%" + searchText + "%")
-//                        .observe(getActivity(), list -> {
-//                            mAdapter.setItems(list);
-//                            if (getArguments().containsKey(ARG_CATEGORY_ID)) {
-//                                int id = getArguments().getInt(ARG_CATEGORY_ID);
-//                                for (int i = 0; i < list.size(); ++i) {
-//                                    if (list.get(i).getId() == id) {
-//                                        mCategoryRecyclerView.scrollToPosition(i);
-//                                        break;
-//                                    }
-//                                }
-//                            }
-//                        });
+                MoneyWalletDatabase.getInstance(getContext().getApplicationContext())
+                        .getCategoryDao()
+                        .getAll("%" + searchText + "%")
+                        .observe(getActivity(), categories -> {
+                            mAdapter.setCategories(categories);
+                            if (bundle.getBoolean(ARG_SHOW_ACCOUNTS, false)) {
+                                MoneyWalletDatabase.getInstance(getContext().getApplicationContext())
+                                        .getAccountDao()
+                                        .getAll("%" + searchText + "%")
+                                        .observe(getActivity(), accounts -> {
+                                            mAdapter.setAccounts(accounts, MoneyWalletDatabase.getInstance(getContext().getApplicationContext()).getCurrencyDao().getAll());
+                                        });
+                            }
+                        });
             }
         });
     }
