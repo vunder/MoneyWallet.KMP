@@ -16,6 +16,8 @@ import android.widget.TextView;
 
 import java.math.BigDecimal;
 import java.util.ArrayList;
+import java.util.Dictionary;
+import java.util.Hashtable;
 import java.util.List;
 import java.util.Locale;
 
@@ -104,7 +106,7 @@ public class CategorySelectionDialogFragment extends DialogFragment {
                                 .getAccountDao()
                                 .getAll()
                                 .observe(getActivity(), accounts -> {
-                                    mAdapter.setAccounts(accounts);
+                                    mAdapter.setAccounts(accounts, MoneyWalletDatabase.getInstance(getContext().getApplicationContext()).getCurrencyDao().getAll());
                                     if (bundle.containsKey(ARG_ACCOUNT_ID)) {
                                         int id = bundle.getInt(ARG_ACCOUNT_ID);
                                         for (int i = 0; i < accounts.size(); ++i) {
@@ -311,18 +313,24 @@ public class CategorySelectionDialogFragment extends DialogFragment {
             notifyDataSetChanged();
         }
 
-        public void setAccounts(List<Account> accounts) {
+        public void setAccounts(List<Account> accounts, List<Currency> currencies) {
             while (mCategories.size() > 0 && mCategories.get(mCategories.size() - 1).Account != null) {
                 mCategories.remove(mCategories.size() - 1);
             }
             int shift = mCategories.size();
+             Dictionary<Integer, Currency> currencyHashtable = new Hashtable<>();
             for (int i = 0; i < accounts.size(); ++i) {
-                mCategories.add(i + shift, new CategoryItem(
-                        accounts.get(i),
-                        MoneyWalletDatabase.getInstance(getContext().getApplicationContext())
-                        .getCurrencyDao()
-                        .getForAccount(accounts.get(i).getId())
-                ));
+                Currency currency = currencyHashtable.get(accounts.get(i).getCurrencyId());
+                if (currency == null) {
+                    for (int j = 0; j < currencies.size(); ++j) {
+                        if (currencies.get(j).getId() == accounts.get(i).getCurrencyId()) {
+                            currency = currencies.get(j);
+                            currencyHashtable.put(currency.getId(), currency);
+                            break;
+                        }
+                    }
+                }
+                mCategories.add(i + shift, new CategoryItem(accounts.get(i), currency));
             }
             notifyDataSetChanged();
         }
