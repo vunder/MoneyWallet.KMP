@@ -19,8 +19,14 @@ import java.util.ArrayList;
 import java.util.Dictionary;
 import java.util.Hashtable;
 import java.util.List;
-import java.util.Locale;
+import java.util.concurrent.TimeUnit;
 
+import io.reactivex.Observable;
+import io.reactivex.android.schedulers.AndroidSchedulers;
+import io.reactivex.functions.Consumer;
+import io.reactivex.schedulers.Schedulers;
+import io.reactivex.subjects.PublishSubject;
+import ru.alexeystarchikov.moneywallet.Dao.CurrencyDao;
 import ru.alexeystarchikov.moneywallet.Dao.MoneyWalletDatabase;
 import ru.alexeystarchikov.moneywallet.Models.Account;
 import ru.alexeystarchikov.moneywallet.Models.Category;
@@ -120,36 +126,42 @@ public class CategorySelectionDialogFragment extends DialogFragment {
                     }
                 });
         mSearchView = dialogView.findViewById(R.id.search_view);
-        mSearchView.setOnQueryTextListener(new SearchView.OnQueryTextListener() {
-            @Override
-            public boolean onQueryTextSubmit(String query) {
-                queryCategories(query);
-                return true;
-            }
+        RxSearchObservable.fromView(mSearchView)
+                .debounce(300, TimeUnit.MILLISECONDS)
+                .distinctUntilChanged()
+                .subscribeOn(Schedulers.io())
+                .observeOn(AndroidSchedulers.mainThread())
+                .subscribe(this::queryCategories);
+    }
+//        mSearchView.setOnQueryTextListener(new SearchView.OnQueryTextListener() {
+//            @Override
+//            public boolean onQueryTextSubmit(String query) {
+//                queryCategories(query);
+//                return true;
+//            }
+//
+//            @Override
+//            public boolean onQueryTextChange(String newText) {
+//                queryCategories(newText);
+//                return true;
+//            }
+//
 
-            @Override
-            public boolean onQueryTextChange(String newText) {
-                queryCategories(newText);
-                return true;
-            }
-
-            private void queryCategories(String searchText) {
-                MoneyWalletDatabase.getInstance(getContext().getApplicationContext())
-                        .getCategoryDao()
-                        .getAll("%" + searchText + "%")
-                        .observe(getActivity(), categories -> {
-                            mAdapter.setCategories(categories);
-                            if (bundle.getBoolean(ARG_SHOW_ACCOUNTS, false)) {
-                                MoneyWalletDatabase.getInstance(getContext().getApplicationContext())
-                                        .getAccountDao()
-                                        .getAll("%" + searchText + "%")
-                                        .observe(getActivity(), accounts -> {
-                                            mAdapter.setAccounts(accounts, MoneyWalletDatabase.getInstance(getContext().getApplicationContext()).getCurrencyDao().getAll());
-                                        });
-                            }
-                        });
-            }
-        });
+    private void queryCategories(String searchText) {
+        MoneyWalletDatabase.getInstance(getContext().getApplicationContext())
+                .getCategoryDao()
+                .getAll("%" + searchText + "%")
+                .observe(getActivity(), categories -> {
+                    mAdapter.setCategories(categories);
+                    if (getArguments().getBoolean(ARG_SHOW_ACCOUNTS, false)) {
+                        MoneyWalletDatabase.getInstance(getContext().getApplicationContext())
+                                .getAccountDao()
+                                .getAll("%" + searchText + "%")
+                                .observe(getActivity(), accounts -> {
+                                    mAdapter.setAccounts(accounts, MoneyWalletDatabase.getInstance(getContext().getApplicationContext()).getCurrencyDao().getAll());
+                                });
+                    }
+                });
     }
 
     private void setSelectedCategory(Category category) {
@@ -173,7 +185,7 @@ public class CategorySelectionDialogFragment extends DialogFragment {
         private TextView mTypeTextView;
         private Category mCategory;
 
-        public CategoryHolder(LayoutInflater inflater, ViewGroup parent) {
+        private CategoryHolder(LayoutInflater inflater, ViewGroup parent) {
             super(inflater.inflate(R.layout.list_item_simple_category, parent, false));
 
             itemView.setOnClickListener(this);
@@ -209,14 +221,13 @@ public class CategorySelectionDialogFragment extends DialogFragment {
         private Account mAccount;
         private Currency mCurrency;
 
-        public AccountHolder(LayoutInflater inflater, ViewGroup parent) {
+        private AccountHolder(LayoutInflater inflater, ViewGroup parent) {
             super(inflater.inflate(R.layout.list_item_simple_account, parent, false));
 
             itemView.setOnClickListener(this);
             mNameTextView = itemView.findViewById(R.id.account_simple_name);
             mBalanceTextView = itemView.findViewById(R.id.account_simple_balance);
         }
-
 
         public void bind(Account account, Currency currency) {
             mAccount = account;
@@ -252,11 +263,11 @@ public class CategorySelectionDialogFragment extends DialogFragment {
         public Account Account;
         public Currency Currency;
 
-        public CategoryItem(Category category) {
+        private CategoryItem(Category category) {
             this(category, null, null);
         }
 
-        public CategoryItem(Account account, Currency currency) {
+        private CategoryItem(Account account, Currency currency) {
             this(null, account, currency);
         }
 
@@ -271,7 +282,7 @@ public class CategorySelectionDialogFragment extends DialogFragment {
 
         private ArrayList<CategoryItem> mCategories = new ArrayList<>();
 
-        public CategoryAdapter() {
+        private CategoryAdapter() {
         }
 
         @Override
@@ -302,7 +313,7 @@ public class CategorySelectionDialogFragment extends DialogFragment {
             return new CategorySelectionDialogFragment.CategoryHolder(layoutInflater, parent);
         }
 
-        public void setCategories(List<Category> categories) {
+        private void setCategories(List<Category> categories) {
             while (mCategories.size() > 0 && mCategories.get(0).Category != null) {
                 mCategories.remove(0);
             }
@@ -312,12 +323,12 @@ public class CategorySelectionDialogFragment extends DialogFragment {
             notifyDataSetChanged();
         }
 
-        public void setAccounts(List<Account> accounts, List<Currency> currencies) {
+        private void setAccounts(List<Account> accounts, List<Currency> currencies) {
             while (mCategories.size() > 0 && mCategories.get(mCategories.size() - 1).Account != null) {
                 mCategories.remove(mCategories.size() - 1);
             }
             int shift = mCategories.size();
-             Dictionary<Integer, Currency> currencyHashtable = new Hashtable<>();
+            Dictionary<Integer, Currency> currencyHashtable = new Hashtable<>();
             for (int i = 0; i < accounts.size(); ++i) {
                 Currency currency = currencyHashtable.get(accounts.get(i).getCurrencyId());
                 if (currency == null) {
@@ -333,6 +344,31 @@ public class CategorySelectionDialogFragment extends DialogFragment {
             }
             notifyDataSetChanged();
         }
+    }
+
+    public static class RxSearchObservable {
+
+        public static Observable<String> fromView(SearchView searchView) {
+            final Observable<String> observable = Observable.create(o -> {
+
+                searchView.setOnQueryTextListener(new SearchView.OnQueryTextListener() {
+                    @Override
+                    public boolean onQueryTextSubmit(String query) {
+                        o.onComplete();
+                        return true;
+                    }
+
+                    @Override
+                    public boolean onQueryTextChange(String newText) {
+                        o.onNext(newText);
+                        return true;
+                    }
+                });
+            });
+
+            return observable;
+        }
+
     }
 
 }
