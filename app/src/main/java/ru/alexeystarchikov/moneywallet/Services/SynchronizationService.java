@@ -100,7 +100,7 @@ public class SynchronizationService {
 
                     OneDriveClientWrapper wrapper = OneDriveClientWrapper.getInstance(mActivity);
                     if (wrapper.isSyncEnabled()) {
-                        String filename = Long.toString(Calendar.getInstance().getTime().getTime()) + "_" + subscriber + ".xml";
+                        String filename = Long.toString(Calendar.getInstance().getTime().getTime()) + ".xml";
                         if (wrapper.isNetworkEnabled() && wrapper.isInitialized()) {
                             wrapper.sendTransaction(
                                     subscriber,
@@ -112,7 +112,7 @@ public class SynchronizationService {
                             if (!folder.exists()) {
                                 folder.mkdir();
                             }
-                            File file = new File(folder, filename);
+                            File file = new File(folder, filename.replace(".xml",  "_" + subscriber + ".xml"));
                             FileOutputStream outputStream = new FileOutputStream(file);
                             outputStream.write(byteArrayOutputStream.toByteArray());
                             outputStream.close();
