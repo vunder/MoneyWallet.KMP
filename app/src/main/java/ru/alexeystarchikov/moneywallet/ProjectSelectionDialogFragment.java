@@ -16,9 +16,15 @@ import android.widget.TextView;
 
 import java.util.ArrayList;
 import java.util.List;
+import java.util.concurrent.TimeUnit;
 
+import io.reactivex.Observable;
+import io.reactivex.android.schedulers.AndroidSchedulers;
+import io.reactivex.schedulers.Schedulers;
 import ru.alexeystarchikov.moneywallet.Dao.MoneyWalletDatabase;
 import ru.alexeystarchikov.moneywallet.Models.Project;
+
+import static ru.alexeystarchikov.moneywallet.Settings.SEARCH_DELAY;
 
 /**
  * Created by alexe on 18.11.2017.
@@ -91,37 +97,26 @@ public class ProjectSelectionDialogFragment extends DialogFragment {
                     }
                 });
         mSearchView = dialogView.findViewById(R.id.search_view);
-        mSearchView.setOnQueryTextListener(new SearchView.OnQueryTextListener() {
-            @Override
-            public boolean onQueryTextSubmit(String query) {
-                queryProjects(query);
-                return true;
-            }
-
-            @Override
-            public boolean onQueryTextChange(String newText) {
-                queryProjects(newText);
-                return true;
-            }
-
-            private void queryProjects(String searchText) {
-                MoneyWalletDatabase.getInstance(getContext().getApplicationContext())
-                        .getProjectDao()
-                        .getAll("%" + searchText + "%")
-                        .observe(getActivity(), list -> {
-                            mAdapter.setItems(list);
-                            if (getArguments().containsKey(ARG_PROJECT_ID)) {
-                                int id = getArguments().getInt(ARG_PROJECT_ID);
-                                for (int i = 0; i < list.size(); ++i) {
-                                    if (list.get(i).getId() == id) {
-                                        mProjectRecyclerView.scrollToPosition(i);
-                                        break;
-                                    }
-                                }
-                            }
-                        });
-            }
-        });
+        RxSearchObservable.fromView(mSearchView)
+                .debounce(SEARCH_DELAY, TimeUnit.MILLISECONDS)
+                .distinctUntilChanged()
+                .switchMap(searchText -> {
+                    Observable<List<Project>> observable = Observable.create(source -> {
+                        MoneyWalletDatabase.getInstance(getContext().getApplicationContext())
+                                .getProjectDao()
+                                .getAll("%" + searchText + "%")
+                                .observe(getActivity(), projects -> {
+                                    source.onNext(projects);
+                                    source.onComplete();
+                                });
+                    });
+                    return observable;
+                })
+                .subscribeOn(Schedulers.io())
+                .observeOn(AndroidSchedulers.mainThread())
+                .subscribe(account -> {
+                    mAdapter.setItems(account);
+                });
     }
 
     private void setSelectedProject(Project project) {

@@ -21,18 +21,15 @@ import java.util.Hashtable;
 import java.util.List;
 import java.util.concurrent.TimeUnit;
 
-import io.reactivex.Observable;
 import io.reactivex.android.schedulers.AndroidSchedulers;
-import io.reactivex.functions.Consumer;
 import io.reactivex.schedulers.Schedulers;
-import io.reactivex.subjects.PublishSubject;
-import ru.alexeystarchikov.moneywallet.Dao.CurrencyDao;
 import ru.alexeystarchikov.moneywallet.Dao.MoneyWalletDatabase;
 import ru.alexeystarchikov.moneywallet.Models.Account;
 import ru.alexeystarchikov.moneywallet.Models.Category;
 import ru.alexeystarchikov.moneywallet.Models.Currency;
 
 import static android.support.v4.content.ContextCompat.getColor;
+import static ru.alexeystarchikov.moneywallet.Settings.SEARCH_DELAY;
 
 public class CategorySelectionDialogFragment extends DialogFragment {
 
@@ -127,25 +124,12 @@ public class CategorySelectionDialogFragment extends DialogFragment {
                 });
         mSearchView = dialogView.findViewById(R.id.search_view);
         RxSearchObservable.fromView(mSearchView)
-                .debounce(300, TimeUnit.MILLISECONDS)
+                .debounce(SEARCH_DELAY, TimeUnit.MILLISECONDS)
                 .distinctUntilChanged()
                 .subscribeOn(Schedulers.io())
                 .observeOn(AndroidSchedulers.mainThread())
                 .subscribe(this::queryCategories);
     }
-//        mSearchView.setOnQueryTextListener(new SearchView.OnQueryTextListener() {
-//            @Override
-//            public boolean onQueryTextSubmit(String query) {
-//                queryCategories(query);
-//                return true;
-//            }
-//
-//            @Override
-//            public boolean onQueryTextChange(String newText) {
-//                queryCategories(newText);
-//                return true;
-//            }
-//
 
     private void queryCategories(String searchText) {
         MoneyWalletDatabase.getInstance(getContext().getApplicationContext())
@@ -344,31 +328,6 @@ public class CategorySelectionDialogFragment extends DialogFragment {
             }
             notifyDataSetChanged();
         }
-    }
-
-    public static class RxSearchObservable {
-
-        public static Observable<String> fromView(SearchView searchView) {
-            final Observable<String> observable = Observable.create(o -> {
-
-                searchView.setOnQueryTextListener(new SearchView.OnQueryTextListener() {
-                    @Override
-                    public boolean onQueryTextSubmit(String query) {
-                        o.onComplete();
-                        return true;
-                    }
-
-                    @Override
-                    public boolean onQueryTextChange(String newText) {
-                        o.onNext(newText);
-                        return true;
-                    }
-                });
-            });
-
-            return observable;
-        }
-
     }
 
 }

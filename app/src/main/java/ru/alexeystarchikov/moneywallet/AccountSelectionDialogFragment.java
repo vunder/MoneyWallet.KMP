@@ -20,12 +20,17 @@ import java.util.ArrayList;
 import java.util.Dictionary;
 import java.util.Hashtable;
 import java.util.List;
+import java.util.concurrent.TimeUnit;
 
+import io.reactivex.Observable;
+import io.reactivex.android.schedulers.AndroidSchedulers;
+import io.reactivex.schedulers.Schedulers;
 import ru.alexeystarchikov.moneywallet.Dao.MoneyWalletDatabase;
 import ru.alexeystarchikov.moneywallet.Models.Account;
 import ru.alexeystarchikov.moneywallet.Models.Currency;
 
 import static android.support.v4.content.ContextCompat.getColor;
+import static ru.alexeystarchikov.moneywallet.Settings.SEARCH_DELAY;
 
 /**
  * Created by alexe on 18.11.2017.
@@ -103,37 +108,26 @@ public class AccountSelectionDialogFragment extends DialogFragment {
                     }
                 });
         mSearchView = dialogView.findViewById(R.id.search_view);
-        mSearchView.setOnQueryTextListener(new SearchView.OnQueryTextListener() {
-            @Override
-            public boolean onQueryTextSubmit(String query) {
-                queryAccounts(query);
-                return true;
-            }
-
-            @Override
-            public boolean onQueryTextChange(String newText) {
-                queryAccounts(newText);
-                return true;
-            }
-
-            private void queryAccounts(String searchText) {
-                MoneyWalletDatabase.getInstance(getContext().getApplicationContext())
-                        .getAccountDao()
-                        .getAll("%" + searchText + "%")
-                        .observe(getActivity(), list -> {
-                            mAdapter.setItems(list);
-                            if (getArguments().containsKey(ARG_ACCOUNT_ID)) {
-                                int id = getArguments().getInt(ARG_ACCOUNT_ID);
-                                for (int i = 0; i < list.size(); ++i) {
-                                    if (list.get(i).getId() == id) {
-                                        mAccountRecyclerView.scrollToPosition(i);
-                                        break;
-                                    }
-                                }
-                            }
-                        });
-            }
-        });
+        RxSearchObservable.fromView(mSearchView)
+                .debounce(SEARCH_DELAY, TimeUnit.MILLISECONDS)
+                .distinctUntilChanged()
+                .switchMap(searchText -> {
+                    Observable<List<Account>> observable = Observable.create(source -> {
+                        MoneyWalletDatabase.getInstance(getContext().getApplicationContext())
+                                .getAccountDao()
+                                .getAll("%" + searchText + "%")
+                                .observe(getActivity(), accounts -> {
+                                    source.onNext(accounts);
+                                    source.onComplete();
+                                });
+                    });
+                    return observable;
+                })
+                .subscribeOn(Schedulers.io())
+                .observeOn(AndroidSchedulers.mainThread())
+                .subscribe(account -> {
+                    mAdapter.setItems(account);
+                });
     }
 
     private void setSelectedAccount(Account account) {
