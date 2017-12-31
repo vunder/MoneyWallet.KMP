@@ -28,6 +28,9 @@ import ru.alexeystarchikov.moneywallet.helpers.PreferencesHelper;
 
 public class MainActivity extends AppCompatActivity implements SharedPreferences.OnSharedPreferenceChangeListener {
 
+    public static final String MESSENGER_INTENT_KEY
+            = BuildConfig.APPLICATION_ID + ".MESSENGER_INTENT_KEY";
+
     private static final String TAG = MainActivity.class.getSimpleName();
     private static final String SELECTED_TAB_ID = "SELECTED TAB ID";
     private static final int REQUEST_ERROR = 0;
