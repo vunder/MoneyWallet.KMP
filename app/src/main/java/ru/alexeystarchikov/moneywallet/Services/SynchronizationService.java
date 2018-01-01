@@ -5,9 +5,12 @@ import android.content.SharedPreferences;
 import android.preference.PreferenceManager;
 import android.text.TextUtils;
 
+import org.jetbrains.annotations.NotNull;
 import org.w3c.dom.Document;
 import org.w3c.dom.Element;
+import org.w3c.dom.NodeList;
 
+import java.io.ByteArrayInputStream;
 import java.io.ByteArrayOutputStream;
 import java.io.File;
 import java.io.FileOutputStream;
@@ -108,7 +111,7 @@ public class SynchronizationService {
                                     byteArrayOutputStream.toByteArray()
                             ).subscribe();
                         } else {
-                            File folder = new File(mActivity.getFilesDir().getPath() + "/MoneyWallet");
+                            File folder = new File(mActivity.getFilesDir().getPath() + "/SyncSend");
                             if (!folder.exists()) {
                                 folder.mkdir();
                             }
@@ -126,6 +129,15 @@ public class SynchronizationService {
     }
 
     private void writeTransactionToDOM(Document dom, Element element, TransactionModel model) {
+        writeTransactionBodyToDOM(dom, element, model);
+        if (model.OtherTransaction != null) {
+            Element positionElement = dom.createElement("OtherTransaction");
+            element.appendChild(positionElement);
+            writeTransactionBodyToDOM(dom, positionElement, model.OtherTransaction);
+        }
+    }
+
+    private void writeTransactionBodyToDOM(Document dom, Element element, TransactionModel model) {
         element.appendChild(createElement(dom, "ID", model.ID));
         element.appendChild(createElement(dom, "Account", model.Account));
         element.appendChild(createElement(dom, "Date", model.Date));
@@ -163,11 +175,6 @@ public class SynchronizationService {
             element.appendChild(positionElement);
             writeLocationToDOM(dom, positionElement, model.Position);
         }
-        if (model.OtherTransaction != null) {
-            Element positionElement = dom.createElement("OtherTransaction");
-            element.appendChild(positionElement);
-            writeTransactionToDOM(dom, positionElement, model.OtherTransaction);
-        }
     }
 
     private void writeSplitToDOM(Document dom, Element element, SplitModel model) {
@@ -200,6 +207,98 @@ public class SynchronizationService {
         Element element = dom.createElement(elementName);
         element.setTextContent(elementValue);
         return element;
+    }
+
+    public interface SynchronizationInterface {
+        void onAddTransaction(TransactionModel model);
+        void onEditTransaction(TransactionModel oldModel, TransactionModel newModel);
+        void onRemoveTransaction(TransactionModel model);
+    }
+
+    public void receiveTransaction(@NotNull byte[] data, @NotNull SynchronizationInterface sync) {
+        DocumentBuilderFactory factory = DocumentBuilderFactory.newInstance();
+        try
+        {
+            DocumentBuilder builder = factory.newDocumentBuilder();
+            Document dom = builder.parse(new ByteArrayInputStream(data));
+            Element root = dom.getDocumentElement();
+            String operation = root.getElementsByTagName("Operation").item(0).getTextContent();
+            String sender = root.getElementsByTagName("Sender").item(0).getTextContent();
+            String dest = root.getElementsByTagName("Dest").item(0).getTextContent();
+            if (dest.equals(PreferenceManager.getDefaultSharedPreferences(mActivity).getString("sync_device_name", "")) &&
+                    getSubsribers().contains(sender)) {
+                TransactionModel newModel = parseModel(root);
+                if (operation.equals("Add")) {
+                    sync.onAddTransaction(newModel);
+                } else if (operation.equals("Edit")) {
+                    TransactionModel oldModel = parseModel((Element) root.getElementsByTagName("SourceTransaction").item(0));
+                    sync.onEditTransaction(oldModel, newModel);
+                } else if (operation.equals("Delete")) {
+                    sync.onRemoveTransaction(newModel);
+                }
+            }
+        } catch (Exception e) {
+            e.printStackTrace();
+        }
+    }
+
+    private TransactionModel parseModel(Element element) {
+        TransactionModel model = new TransactionModel();
+        parseModelBody(model, element);
+        NodeList nodes = element.getElementsByTagName("OtherTransaction");
+        if (nodes != null && nodes.getLength() > 0) {
+            model.OtherTransaction = new TransactionModel();
+            parseModelBody(model.OtherTransaction, (Element)nodes.item(0));
+        }
+        return model;
+    }
+
+    private void parseModelBody(TransactionModel model, Element element) {
+        model.ID = element.getElementsByTagName("ID").item(0).getTextContent();
+        model.Account = element.getElementsByTagName("Account").item(0).getTextContent();
+        model.Date = element.getElementsByTagName("Date").item(0).getTextContent();
+        NodeList nodes = element.getElementsByTagName("Receiver");
+        if (nodes != null && nodes.getLength() > 0) {
+            model.Receiver = nodes.item(0).getTextContent();
+        }
+        model.Amount = element.getElementsByTagName("Amount").item(0).getTextContent();
+        nodes = element.getElementsByTagName("Category");
+        if (nodes != null && nodes.getLength() > 0) {
+            model.Category = nodes.item(0).getTextContent();
+        }
+        nodes = element.getElementsByTagName("Project");
+        if (nodes != null && nodes.getLength() > 0) {
+            model.Project = nodes.item(0).getTextContent();
+        }
+        nodes = element.getElementsByTagName("Memo");
+        if (nodes != null && nodes.getLength() > 0) {
+            model.Memo = nodes.item(0).getTextContent();
+        }
+        nodes = element.getElementsByTagName("Number");
+        if (nodes != null && nodes.getLength() > 0) {
+            model.Number = nodes.item(0).getTextContent();
+        }
+        model.IsConfirmed = element.getElementsByTagName("IsConfirmed").item(0).getTextContent().equals("true");
+        nodes = element.getElementsByTagName("Contact");
+        if (nodes != null && nodes.getLength() > 0) {
+            model.Contact = nodes.item(0).getTextContent();
+        }
+        nodes = element.getElementsByTagName("Splits");
+        if (nodes != null && nodes.getLength() > 0) {
+            nodes = nodes.item(0).getChildNodes();
+            model.Splits = new ArrayList<>();
+            for (int i = 0; i < nodes.getLength(); ++i) {
+                model.Splits.add(parseSplitModel((Element)nodes.item(i)));
+            }
+        }
+    }
+
+    private SplitModel parseSplitModel(@NotNull Element element) {
+        return null;
+    }
+
+    private LocationModel parseLocationModel(@NotNull Element element) {
+        return null;
     }
 
 }

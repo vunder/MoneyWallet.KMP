@@ -32,10 +32,10 @@ public class MainActivity extends AppCompatActivity implements SharedPreferences
             = BuildConfig.APPLICATION_ID + ".MESSENGER_INTENT_KEY";
 
     private static final String TAG = MainActivity.class.getSimpleName();
-    private static final String SELECTED_TAB_ID = "SELECTED TAB ID";
+    private static final String SELECTED_TAB_ID = "SELECTED_TAB_ID";
     private static final int REQUEST_ERROR = 0;
 
-    private boolean changeCurrentTap(int id) {
+    private boolean changeCurrentTab(int id) {
         switch (id) {
             case R.id.main_navigation_review:
                 getSupportFragmentManager()
@@ -86,13 +86,13 @@ public class MainActivity extends AppCompatActivity implements SharedPreferences
         navigation.setOnNavigationItemSelectedListener(new BottomNavigationView.OnNavigationItemSelectedListener() {
             @Override
             public boolean onNavigationItemSelected(@NonNull MenuItem item) {
-                return changeCurrentTap(item.getItemId());
+                return changeCurrentTab(item.getItemId());
             }
         });
 
         if (savedInstanceState != null) {
             if (savedInstanceState.containsKey(SELECTED_TAB_ID)) {
-                changeCurrentTap(savedInstanceState.getInt(SELECTED_TAB_ID));
+                changeCurrentTab(savedInstanceState.getInt(SELECTED_TAB_ID));
             }
         }
         if (getSupportFragmentManager().getFragments().size() == 0) {
