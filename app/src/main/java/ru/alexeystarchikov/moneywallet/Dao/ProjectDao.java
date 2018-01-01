@@ -31,4 +31,7 @@ public interface ProjectDao {
     @Query("SELECT * FROM Project WHERE FullName LIKE :query ORDER BY FullName")
     LiveData<List<Project>> getAll(String query);
 
+    @Query("SELECT * FROM Project WHERE ParentProjectProjectID=:parentId AND Name LIKE :name")
+    Project find(String name, Integer parentId);
+
 }

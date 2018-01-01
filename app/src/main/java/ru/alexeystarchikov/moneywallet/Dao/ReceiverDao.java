@@ -2,6 +2,7 @@ package ru.alexeystarchikov.moneywallet.Dao;
 
 import android.arch.lifecycle.LiveData;
 import android.arch.persistence.room.Dao;
+import android.arch.persistence.room.Insert;
 import android.arch.persistence.room.Query;
 
 import java.util.List;
@@ -15,6 +16,9 @@ import ru.alexeystarchikov.moneywallet.Models.Receiver;
 @Dao
 public interface ReceiverDao {
 
+    @Insert
+    long add(Receiver receiver);
+
     @Query("SELECT * FROM Receiver WHERE ReceiverID=:id")
     Receiver get(int id);
 
@@ -26,5 +30,8 @@ public interface ReceiverDao {
 
     @Query("SELECT * FROM Receiver WHERE Name LIKE :query ORDER BY Name")
     LiveData<List<Receiver>> getAll(String query);
+
+    @Query("SELECT * FROM Receiver WHERE Name=:name LIMIT 1")
+    Receiver find(String name);
 
 }

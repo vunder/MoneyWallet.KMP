@@ -3,12 +3,18 @@ package ru.alexeystarchikov.moneywallet.Cloud.Models;
 import android.app.Activity;
 import android.os.Parcel;
 import android.os.Parcelable;
+import android.text.TextUtils;
 
+import java.math.BigDecimal;
+import java.text.ParsePosition;
 import java.text.SimpleDateFormat;
 import java.util.ArrayList;
 import java.util.List;
 
 import ru.alexeystarchikov.moneywallet.Dao.MoneyWalletDatabase;
+import ru.alexeystarchikov.moneywallet.Models.Category;
+import ru.alexeystarchikov.moneywallet.Models.Project;
+import ru.alexeystarchikov.moneywallet.Models.Receiver;
 import ru.alexeystarchikov.moneywallet.Models.Split;
 import ru.alexeystarchikov.moneywallet.Models.Transaction;
 
@@ -82,6 +88,81 @@ public class TransactionModel implements Parcelable {
         model.Position = LocationModel.toLocationModel(transaction.getId(), activity);
 
         return model;
+    }
+
+    public static Transaction toTransaction(TransactionModel model, Activity activity) {
+        MoneyWalletDatabase db = MoneyWalletDatabase.getInstance(activity.getApplicationContext());
+        ru.alexeystarchikov.moneywallet.Models.Account account = db.getAccountDao().find(model.Account);
+        if (account == null)
+            return null;
+        Transaction transaction = new Transaction();
+        transaction.setAccountId(account.getId());
+        transaction.setDate(new SimpleDateFormat("yyyy-MM-dd hh:mm:ss").parse(model.Date, new ParsePosition(0)));
+        if (!TextUtils.isEmpty(model.Receiver)) {
+            ru.alexeystarchikov.moneywallet.Models.Receiver receiver = db.getReceiverDao().find(model.Receiver);
+            if (receiver == null) {
+                receiver = new Receiver();
+                receiver.setName(model.Receiver);
+                receiver.setId((int)db.getReceiverDao().add(receiver));
+            }
+            transaction.setReceiverId(receiver.getId());
+        }
+        transaction.setAmount(BigDecimal.valueOf(Double.parseDouble(model.Amount)));
+        if (!TextUtils.isEmpty(model.Category)) {
+            String[] parts = model.Category.split(":");
+            Integer parentId = null;
+            ru.alexeystarchikov.moneywallet.Models.Category category = null;
+            for (int i = 0; i < parts.length; ++i) {
+                category = db.getCategoryDao().find(parts[i], parentId);
+                if (category == null) {
+                    category = new Category(parts[i], transaction.getAmount().compareTo(BigDecimal.ZERO) > 0);
+                    category.setParentId(parentId);
+                    StringBuilder name = new StringBuilder(parts[0]);
+                    for (int j = 1; j < i; ++j) {
+                        name.append(":").append(parts[j]);
+                    }
+                    if (i > 0) {
+                        name.append(":").append(parts[i]);
+                    }
+                    category.setFullName(name.toString());
+                    parentId = (int)db.getCategoryDao().add(category);
+                }
+            }
+            transaction.setCategoryId(parentId);
+        }
+        if (!TextUtils.isEmpty(model.Project)) {
+            String[] parts = model.Project.split(":");
+            Integer parentId = null;
+            ru.alexeystarchikov.moneywallet.Models.Project project = null;
+            for (int i = 0; i < parts.length; ++i) {
+                project = db.getProjectDao().find(parts[i], parentId);
+                if (project == null) {
+                    project = new Project(parts[i], null);
+                    project.setParentId(parentId);
+                    StringBuilder name = new StringBuilder(parts[0]);
+                    for (int j = 1; j < i; ++j) {
+                        name.append(":").append(parts[j]);
+                    }
+                    if (i > 0) {
+                        name.append(":").append(parts[i]);
+                    }
+                    project.setFullName(name.toString());
+                    parentId = (int)db.getProjectDao().add(project);
+                }
+            }
+            transaction.setProjectId(parentId);
+        }
+        if (!TextUtils.isEmpty(model.Memo)) {
+            transaction.setMemo(model.Memo);
+        }
+        if (!TextUtils.isEmpty(model.Number)) {
+            transaction.setMemo(model.Number);
+        }
+        transaction.setConfirmed(model.IsConfirmed);
+        if (!TextUtils.isEmpty(model.Contact)) {
+            transaction.setMemo(model.Contact);
+        }
+        return transaction;
     }
 
     public TransactionModel() {

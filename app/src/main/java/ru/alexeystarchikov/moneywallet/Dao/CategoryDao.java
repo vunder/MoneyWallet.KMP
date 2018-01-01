@@ -44,4 +44,7 @@ public interface CategoryDao {
     @Query("SELECT * FROM Category WHERE CategoryID=:id")
     Category get(int id);
 
+    @Query("SELECT * FROM Category WHERE ParentCategoryCategoryID=:parentId AND Name LIKE :name")
+    Category find(String name, Integer parentId);
+
 }

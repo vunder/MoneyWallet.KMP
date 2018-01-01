@@ -48,4 +48,7 @@ public interface AccountDao {
     @Query("SELECT TOTAL(Amount) FROM \"Transaction\" WHERE AccountAccountID=:accountId AND IsConfirmed=1")
     double getConfirmedBalance(int accountId);
 
+    @Query("SELECT * FROM Account WHERE Name LIKE :name LIMIT 1")
+    Account find(String name);
+
 }

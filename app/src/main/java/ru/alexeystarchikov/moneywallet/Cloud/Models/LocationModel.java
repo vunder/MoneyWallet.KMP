@@ -3,8 +3,10 @@ package ru.alexeystarchikov.moneywallet.Cloud.Models;
 import android.app.Activity;
 import android.os.Parcel;
 import android.os.Parcelable;
+import android.text.TextUtils;
 
 import ru.alexeystarchikov.moneywallet.Dao.MoneyWalletDatabase;
+import ru.alexeystarchikov.moneywallet.Models.LocationSourceEnum;
 import ru.alexeystarchikov.moneywallet.Models.TransactionLocation;
 
 public class LocationModel implements Parcelable {
@@ -32,6 +34,19 @@ public class LocationModel implements Parcelable {
         model.AltitudeAccuracy = Double.toString(location.getAltitudeAccuracy());
         model.Source = location.getLocationSource().toString();
         return model;
+    }
+
+    public static TransactionLocation toTransactionLocation(LocationModel model) {
+        TransactionLocation location = new TransactionLocation();
+        location.setLatitude(Double.parseDouble(model.Latitude));
+        location.setLongitude(Double.parseDouble(model.Longitude));
+        location.setAccuracy(Double.parseDouble(model.Accuracy));
+        if (!TextUtils.isEmpty(model.Altitude)) {
+            location.setAltitude(Double.parseDouble(model.Altitude));
+        }
+        location.setAltitudeAccuracy(Double.parseDouble(model.AltitudeAccuracy));
+        location.setLocationSource(LocationSourceEnum.parse(model.Source));
+        return location;
     }
 
     public LocationModel() {
