@@ -291,14 +291,44 @@ public class SynchronizationService {
                 model.Splits.add(parseSplitModel((Element)nodes.item(i)));
             }
         }
+        nodes = element.getElementsByTagName("Position");
+        if (nodes != null && nodes.getLength() > 0) {
+            model.Position = parseLocationModel((Element)nodes.item(0));
+        }
     }
 
     private SplitModel parseSplitModel(@NotNull Element element) {
-        return null;
+        SplitModel model = new SplitModel();
+        model.ID = element.getElementsByTagName("ID").item(0).getTextContent();
+        model.Amount = element.getElementsByTagName("Amount").item(0).getTextContent();
+        NodeList nodes = element.getElementsByTagName("Category");
+        if (nodes != null && nodes.getLength() > 0) {
+            model.Category = nodes.item(0).getTextContent();
+        }
+        nodes = element.getElementsByTagName("Project");
+        if (nodes != null && nodes.getLength() > 0) {
+            model.Project = nodes.item(0).getTextContent();
+        }
+        nodes = element.getElementsByTagName("Memo");
+        if (nodes != null && nodes.getLength() > 0) {
+            model.Memo = nodes.item(0).getTextContent();
+        }
+        return model;
     }
 
     private LocationModel parseLocationModel(@NotNull Element element) {
-        return null;
+        LocationModel model = new LocationModel();
+        model.ID = element.getElementsByTagName("ID").item(0).getTextContent();
+        model.Latitude = element.getElementsByTagName("Amount").item(0).getTextContent();
+        model.Longitude = element.getElementsByTagName("Longitude").item(0).getTextContent();
+        model.Accuracy = element.getElementsByTagName("Accuracy").item(0).getTextContent();
+        NodeList nodes = element.getElementsByTagName("Altitude");
+        if (nodes != null && nodes.getLength() > 0) {
+            model.Altitude = nodes.item(0).getTextContent();
+        }
+        model.AltitudeAccuracy = element.getElementsByTagName("AltitudeAccuracy").item(0).getTextContent();
+        model.Source = element.getElementsByTagName("Source").item(0).getTextContent();
+        return model;
     }
 
 }
