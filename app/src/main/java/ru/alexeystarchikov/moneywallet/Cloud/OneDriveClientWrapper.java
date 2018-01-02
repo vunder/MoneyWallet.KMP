@@ -29,8 +29,6 @@ import java.io.InputStream;
 import io.reactivex.Completable;
 import io.reactivex.Observable;
 import io.reactivex.Single;
-import io.reactivex.SingleSource;
-import io.reactivex.android.schedulers.AndroidSchedulers;
 import io.reactivex.schedulers.Schedulers;
 
 public class OneDriveClientWrapper {
@@ -524,7 +522,7 @@ public class OneDriveClientWrapper {
 
     public Observable<byte[]> getTransactions(String subscriber) {
         return Observable.create(o -> {
-            String path = String.format("MoneyWallet\\Synchronization\\%s", subscriber);
+            String path = String.format("MoneyWallet/Synchronization/%s", subscriber);
             ICallback<IItemCollectionPage> itemsCallback = new ICallback<IItemCollectionPage>() {
                 @Override
                 public void success(IItemCollectionPage collection) {

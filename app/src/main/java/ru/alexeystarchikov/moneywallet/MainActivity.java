@@ -14,6 +14,7 @@ import android.support.v4.app.FragmentTransaction;
 import android.support.v4.app.TaskStackBuilder;
 import android.support.v7.app.AppCompatActivity;
 import android.util.DisplayMetrics;
+import android.util.Log;
 import android.view.Menu;
 import android.view.MenuItem;
 
@@ -24,6 +25,7 @@ import java.util.List;
 import java.util.Locale;
 
 import io.reactivex.Observable;
+import io.reactivex.android.schedulers.AndroidSchedulers;
 import ru.alexeystarchikov.moneywallet.Cloud.OneDriveClientWrapper;
 import ru.alexeystarchikov.moneywallet.Preferences.SettingsActivity;
 import ru.alexeystarchikov.moneywallet.Services.SynchronizationService;
@@ -166,6 +168,11 @@ public class MainActivity extends AppCompatActivity implements SharedPreferences
                         .addNextIntent(this.getIntent())
                         .startActivities();
                 break;
+            case "sync_enabled":
+                if (sharedPreferences.getBoolean(key, false)) {
+                    querySynchronization();
+                }
+                break;
         }
     }
 
@@ -186,66 +193,64 @@ public class MainActivity extends AppCompatActivity implements SharedPreferences
 //            errorDialog.show();
 //        }
 
-        querySynchronization();
+        new Handler().postDelayed(this::querySynchronization, 3000);
     }
 
     private void querySynchronization() {
         if (PreferenceManager.getDefaultSharedPreferences(this).getBoolean("sync_enabled", false)) {
+            Log.d(TAG, "querySynchronization");
             Handler handler = new Handler();
             handler.postDelayed(this::processSynchronization, 30 * 1000);
         }
     }
 
     private void processSynchronization() {
+        Log.d(TAG, "processSynchronization");
         OneDriveClientWrapper wrapper = OneDriveClientWrapper.getInstance(this);
         if (!wrapper.isNetworkEnabled() || !wrapper.isSyncEnabled()) {
             querySynchronization();
             return;
         }
-        if (!wrapper.isInitialized()) {
-            wrapper.init().subscribe(
-                    initialized -> {
+        wrapper.init().subscribe(
+                initialized -> {
+                    SynchronizationService service = SynchronizationService.getInstance(this);
+                    Observable<byte[]> dataObservable = null;
+                    for (String subscriber : service.getSubsribers()) {
+                        Observable<byte[]> observable = wrapper.getTransactions(subscriber);
+                        if (dataObservable == null) {
+                            dataObservable = observable;
+                        } else {
+                            dataObservable = dataObservable.mergeWith(observable);
+                        }
+                    }
+                    File folder = new File(this.getFilesDir().getPath() + "/SyncReceive");
+                    if (!folder.exists()) {
+                        folder.mkdir();
+                    }
+                    if (dataObservable != null) {
+                        dataObservable.observeOn(AndroidSchedulers.mainThread()).subscribe(
+                                bytes -> {
+                                    StringBuilder filename = new StringBuilder(Long.toString(Calendar.getInstance(Locale.getDefault()).getTime().getTime()));
+                                    File file;
+                                    do {
+                                        file = new File(folder, filename + ".xml");
+                                        if (file.exists()) {
+                                            filename.append("1");
+                                        }
+                                    } while (file.exists());
+                                    FileOutputStream outputStream = new FileOutputStream(file);
+                                    outputStream.write(bytes);
+                                    outputStream.close();
+                                },
+                                exception -> {
+                                },
+                                this::querySynchronization
+                        );
+                    } else {
                         querySynchronization();
                     }
-            );
-            return;
-        }
-        SynchronizationService service = SynchronizationService.getInstance(this);
-        Observable<byte[]> dataObservable = null;
-        for (String subscriber : service.getSubsribers()) {
-            Observable<byte[]> observable = wrapper.getTransactions(subscriber);
-            if (dataObservable == null) {
-                dataObservable = observable;
-            } else {
-                dataObservable = dataObservable.mergeWith(observable);
-            }
-        }
-        File folder = new File(this.getFilesDir().getPath() + "/SyncReceive");
-        if (!folder.exists()) {
-            folder.mkdir();
-        }
-        if (dataObservable != null) {
-            dataObservable.subscribe(
-                    bytes -> {
-                        StringBuilder filename = new StringBuilder(Long.toString(Calendar.getInstance(Locale.getDefault()).getTime().getTime()));
-                        File file;
-                        do {
-                            file = new File(folder, filename + ".xml");
-                            if (file.exists()) {
-                                filename.append("1");
-                            }
-                        } while (file.exists());
-                        FileOutputStream outputStream = new FileOutputStream(file);
-                        outputStream.write(bytes);
-                        outputStream.close();
-                    },
-                    exception -> {
-                    },
-                    this::querySynchronization
-            );
-        } else {
-            querySynchronization();
-        }
+                }
+        );
     }
 
 }
