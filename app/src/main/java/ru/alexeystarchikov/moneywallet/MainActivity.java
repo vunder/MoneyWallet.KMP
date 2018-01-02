@@ -18,13 +18,21 @@ import android.view.Menu;
 import android.view.MenuItem;
 
 import java.io.File;
+import java.lang.ref.WeakReference;
+import java.math.BigDecimal;
 import java.util.List;
 import java.util.Locale;
 
 import io.reactivex.Observable;
 import io.reactivex.android.schedulers.AndroidSchedulers;
+import ru.alexeystarchikov.moneywallet.Cloud.Models.LocationModel;
 import ru.alexeystarchikov.moneywallet.Cloud.Models.TransactionModel;
 import ru.alexeystarchikov.moneywallet.Cloud.OneDriveClientWrapper;
+import ru.alexeystarchikov.moneywallet.Dao.AccountDao;
+import ru.alexeystarchikov.moneywallet.Dao.MoneyWalletDatabase;
+import ru.alexeystarchikov.moneywallet.Models.Account;
+import ru.alexeystarchikov.moneywallet.Models.Transaction;
+import ru.alexeystarchikov.moneywallet.Models.TransactionLocation;
 import ru.alexeystarchikov.moneywallet.Preferences.SettingsActivity;
 import ru.alexeystarchikov.moneywallet.Services.SynchronizationService;
 import ru.alexeystarchikov.moneywallet.helpers.AppLanguageHelper;
@@ -191,6 +199,7 @@ public class MainActivity extends AppCompatActivity implements SharedPreferences
 //            errorDialog.show();
 //        }
 
+        mActivity = new WeakReference<MainActivity>(this);
         new Handler().postDelayed(this::querySynchronization, 3000);
     }
 
@@ -201,8 +210,21 @@ public class MainActivity extends AppCompatActivity implements SharedPreferences
         }
     }
 
+    private WeakReference<MainActivity> mActivity;
+
+    private void updateAccountBalance(AccountDao dao, int accountId, BigDecimal amount) {
+        Account account = dao.get(accountId);
+        if (account.getBalance() == null) {
+            account.setBalance(BigDecimal.valueOf(dao.getBalance(accountId)));
+        }
+        account.setBalance(account.getBalance().add(amount));
+        dao.update(account);
+    }
+
     private void processSynchronization() {
-        OneDriveClientWrapper wrapper = OneDriveClientWrapper.getInstance(this);
+        if (mActivity.get() == null)
+            return;
+        OneDriveClientWrapper wrapper = OneDriveClientWrapper.getInstance(mActivity.get());
         if (!wrapper.isSyncEnabled()) {
             return;
         }
@@ -212,7 +234,9 @@ public class MainActivity extends AppCompatActivity implements SharedPreferences
         }
         wrapper.init().subscribe(
                 initialized -> {
-                    SynchronizationService service = SynchronizationService.getInstance(this);
+                    if (mActivity.get() == null)
+                        return;
+                    SynchronizationService service = SynchronizationService.getInstance(mActivity.get());
                     Observable<byte[]> dataObservable = null;
                     for (String subscriber : service.getSubsribers()) {
                         Observable<byte[]> observable = wrapper.getTransactions(subscriber);
@@ -229,10 +253,35 @@ public class MainActivity extends AppCompatActivity implements SharedPreferences
                     if (dataObservable != null) {
                         dataObservable.observeOn(AndroidSchedulers.mainThread()).subscribe(
                                 bytes -> {
+                                    if (mActivity.get() == null) {
+                                        //Save data to cache
+                                        return;
+                                    }
                                     service.receiveTransaction(bytes, new SynchronizationService.SynchronizationInterface() {
                                         @Override
                                         public void onAddTransaction(TransactionModel model) {
-
+                                            MoneyWalletDatabase db = MoneyWalletDatabase.getInstance(mActivity.get());
+                                            Transaction transaction = TransactionModel.toTransaction(model, mActivity.get());
+                                            transaction.setId((int)db.getTransactionDao().add(transaction));
+                                            if (model.Position != null) {
+                                                TransactionLocation location = LocationModel.toTransactionLocation(model.Position);
+                                                location.setTransactionId(transaction.getId());
+                                                db.getTransactionDao().add(location);
+                                            }
+                                            updateAccountBalance(db.getAccountDao(), transaction.getAccountId(), transaction.getAmount());
+                                            if (model.OtherTransaction != null) {
+                                                Transaction otherTransaction = TransactionModel.toTransaction(model.OtherTransaction, mActivity.get());
+                                                otherTransaction.setOtherTransactionId(transaction.getId());
+                                                otherTransaction.setId((int)db.getTransactionDao().add(otherTransaction));
+                                                transaction.setOtherTransactionId(otherTransaction.getId());
+                                                db.getTransactionDao().update(transaction);
+                                                if (model.OtherTransaction.Position != null) {
+                                                    TransactionLocation location = LocationModel.toTransactionLocation(model.OtherTransaction.Position);
+                                                    location.setTransactionId(otherTransaction.getId());
+                                                    db.getTransactionDao().add(location);
+                                                }
+                                                updateAccountBalance(db.getAccountDao(), otherTransaction.getAccountId(), otherTransaction.getAmount());
+                                            }
                                         }
 
                                         @Override
