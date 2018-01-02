@@ -13,10 +13,6 @@ import ru.alexeystarchikov.moneywallet.Models.Split;
 import ru.alexeystarchikov.moneywallet.Models.Transaction;
 import ru.alexeystarchikov.moneywallet.Models.TransactionLocation;
 
-/**
- * Created by alexe on 03.10.2017.
- */
-
 @Dao
 public interface TransactionDao {
 
@@ -47,12 +43,6 @@ public interface TransactionDao {
     @Delete
     void remove(Split split);
 
-    @Query("DELETE FROM \"Transaction\" WHERE TransactionID=:transactionId")
-    void removeTransaction(int transactionId);
-
-    @Query("DELETE FROM Split WHERE ParentTransactionTransactionID=:transactionId")
-    void removeSplits(int transactionId);
-
     @Query("DELETE FROM TransactionLocation WHERE ParentTransactionTransactionID=:transactionId")
     void removeLocation(int transactionId);
 
@@ -79,5 +69,8 @@ public interface TransactionDao {
 
     @Query("SELECT * FROM Split WHERE SplitID=:splitId")
     Split getSplit(int splitId);
+
+    @Query("SELECT \"Transaction\".* FROM \"Transaction\" LEFT JOIN Account ON Account.AccountID=\"Transaction\".AccountAccountID LEFT JOIN Receiver ON Receiver.ReceiverID=\"Transaction\".ReceiverReceiverID LEFT JOIN Category ON Category.CategoryID=\"Transaction\".CategoryCategoryID LEFT JOIN Project ON Project.ProjectID=\"Transaction\".ProjectProjectID WHERE Date=:date AND Amount=:amount AND (:receiver IS NULL OR Receiver.Name=:receiver) AND (:category IS NULL OR Category.FullName=:category) AND (:project IS NULL OR Project.FullName=:project) AND Account.Name=:account LIMIT 1")
+    Transaction find(String date, double amount, String account, String receiver, String category, String project);
 
 }

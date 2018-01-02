@@ -2,7 +2,6 @@ package ru.alexeystarchikov.moneywallet.Models;
 
 import android.arch.persistence.room.ColumnInfo;
 import android.arch.persistence.room.Entity;
-import android.arch.persistence.room.ForeignKey;
 import android.arch.persistence.room.PrimaryKey;
 import android.arch.persistence.room.TypeConverters;
 import android.support.annotation.Nullable;
@@ -96,6 +95,15 @@ public class TransactionLocation {
 
     public void setLocationSource(LocationSourceEnum locationSource) {
         mLocationSource = locationSource;
+    }
+
+    public void assignData(TransactionLocation source) {
+        mLatitude = source.mLatitude;
+        mLongitude = source.mLongitude;
+        mAltitude = source.mAltitude;
+        mAccuracy = source.mAccuracy;
+        mAltitudeAccuracy = source.mAltitudeAccuracy;
+        mLocationSource = source.mLocationSource;
     }
 
 }
