@@ -424,6 +424,22 @@ public class MainActivity extends AppCompatActivity implements SharedPreferences
                                                 db.getTransactionDao().removeSplits(transaction.getId());
                                                 db.getTransactionDao().remove(transaction);
                                             }
+                                            if (model.OtherTransaction != null) {
+                                                transaction = db.getTransactionDao().find(
+                                                        model.OtherTransaction.Date,
+                                                        Double.parseDouble(model.OtherTransaction.Amount),
+                                                        model.OtherTransaction.Account,
+                                                        model.OtherTransaction.Receiver,
+                                                        model.OtherTransaction.Category,
+                                                        model.OtherTransaction.Project
+                                                );
+                                                if (transaction != null) {
+                                                    updateAccountBalance(db.getAccountDao(), transaction.getAccountId(), transaction.getAmount().negate());
+                                                    db.getTransactionDao().removeLocation(transaction.getId());
+                                                    db.getTransactionDao().removeSplits(transaction.getId());
+                                                    db.getTransactionDao().remove(transaction);
+                                                }
+                                            }
                                         }
                                     });
                                 },
