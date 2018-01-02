@@ -29,6 +29,8 @@ import java.io.InputStream;
 import io.reactivex.Completable;
 import io.reactivex.Observable;
 import io.reactivex.Single;
+import io.reactivex.SingleSource;
+import io.reactivex.android.schedulers.AndroidSchedulers;
 import io.reactivex.schedulers.Schedulers;
 
 public class OneDriveClientWrapper {
@@ -71,41 +73,45 @@ public class OneDriveClientWrapper {
         mRegistered = sharedPreferences.getBoolean(FIELD_REGISTERED, false);
     }
 
-    public void init(InitListener initListener) {
-        if (mClient == null) {
-            new OneDriveClient.Builder()
-                    .fromConfig(mOneDriveConfig)
-                    .loginAndBuildClient(mActivity, new ICallback<IOneDriveClient>() {
+    public Single<Boolean> init() {
+        return Single.create(source -> {
+            if (mClient == null) {
+                new OneDriveClient.Builder()
+                        .fromConfig(mOneDriveConfig)
+                        .loginAndBuildClient(mActivity, new ICallback<IOneDriveClient>() {
+                            @Override
+                            public void success(IOneDriveClient oneDriveClient) {
+                                mClient = oneDriveClient;
+                                source.onSuccess(true);
+                            }
+
+                            @Override
+                            public void failure(ClientException ex) {
+                                mClient = null;
+                                //source.onError(ex);
+                                source.onSuccess(false);
+                            }
+                        });
+            } else {
+                if (mClient.getAuthenticator().getAccountInfo().isExpired()) {
+                    mClient.getAuthenticator().loginSilent(new ICallback<IAccountInfo>() {
                         @Override
-                        public void success(IOneDriveClient oneDriveClient) {
-                            mClient = oneDriveClient;
-                            initListener.onInit(true);
+                        public void success(IAccountInfo iAccountInfo) {
+                            source.onSuccess(true);
                         }
 
                         @Override
                         public void failure(ClientException ex) {
                             mClient = null;
-                            initListener.onInit(false);
+                            //source.onError(ex);
+                            source.onSuccess(false);
                         }
                     });
-        } else {
-            if (mClient.getAuthenticator().getAccountInfo().isExpired()) {
-                mClient.getAuthenticator().loginSilent(new ICallback<IAccountInfo>() {
-                    @Override
-                    public void success(IAccountInfo iAccountInfo) {
-                        initListener.onInit(true);
-                    }
-
-                    @Override
-                    public void failure(ClientException ex) {
-                        mClient = null;
-                        initListener.onInit(false);
-                    }
-                });
-            } else {
-                initListener.onInit(true);
+                } else {
+                    source.onSuccess(true);
+                }
             }
-        }
+        });
     }
 
     public Observable<String> getSubscribers() {

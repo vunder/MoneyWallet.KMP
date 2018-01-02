@@ -34,7 +34,7 @@ android {
     buildToolsVersion '27.0.2'
     defaultConfig {
         applicationId "ru.alexeystarchikov.moneywallet"
-        minSdkVersion 21
+        minSdkVersion 19
         targetSdkVersion 25
         versionCode getVersionCode()
         versionName getVersionTag()

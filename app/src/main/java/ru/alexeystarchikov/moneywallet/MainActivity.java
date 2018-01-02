@@ -5,8 +5,8 @@ import android.content.SharedPreferences;
 import android.content.res.Configuration;
 import android.content.res.Resources;
 import android.os.Bundle;
+import android.os.Handler;
 import android.preference.PreferenceManager;
-import android.support.annotation.NonNull;
 import android.support.design.widget.BottomNavigationView;
 import android.support.v4.app.Fragment;
 import android.support.v4.app.FragmentManager;
@@ -17,19 +17,22 @@ import android.util.DisplayMetrics;
 import android.view.Menu;
 import android.view.MenuItem;
 
+import java.io.File;
+import java.io.FileOutputStream;
+import java.util.Calendar;
 import java.util.List;
 import java.util.Locale;
 
+import io.reactivex.Observable;
+import ru.alexeystarchikov.moneywallet.Cloud.OneDriveClientWrapper;
 import ru.alexeystarchikov.moneywallet.Preferences.SettingsActivity;
+import ru.alexeystarchikov.moneywallet.Services.SynchronizationService;
 import ru.alexeystarchikov.moneywallet.helpers.AppLanguageHelper;
 import ru.alexeystarchikov.moneywallet.helpers.AppThemeHelper;
 import ru.alexeystarchikov.moneywallet.helpers.PermissionsHelper;
 import ru.alexeystarchikov.moneywallet.helpers.PreferencesHelper;
 
 public class MainActivity extends AppCompatActivity implements SharedPreferences.OnSharedPreferenceChangeListener {
-
-    public static final String MESSENGER_INTENT_KEY
-            = BuildConfig.APPLICATION_ID + ".MESSENGER_INTENT_KEY";
 
     private static final String TAG = MainActivity.class.getSimpleName();
     private static final String SELECTED_TAB_ID = "SELECTED_TAB_ID";
@@ -82,13 +85,8 @@ public class MainActivity extends AppCompatActivity implements SharedPreferences
         PreferenceManager.getDefaultSharedPreferences(getApplicationContext())
                 .registerOnSharedPreferenceChangeListener(this);
 
-        BottomNavigationView navigation = (BottomNavigationView) findViewById(R.id.main_navigation);
-        navigation.setOnNavigationItemSelectedListener(new BottomNavigationView.OnNavigationItemSelectedListener() {
-            @Override
-            public boolean onNavigationItemSelected(@NonNull MenuItem item) {
-                return changeCurrentTab(item.getItemId());
-            }
-        });
+        BottomNavigationView navigation = findViewById(R.id.main_navigation);
+        navigation.setOnNavigationItemSelectedListener(menuItem -> changeCurrentTab(menuItem.getItemId()));
 
         if (savedInstanceState != null) {
             if (savedInstanceState.containsKey(SELECTED_TAB_ID)) {
@@ -187,6 +185,67 @@ public class MainActivity extends AppCompatActivity implements SharedPreferences
 //                            });
 //            errorDialog.show();
 //        }
+
+        querySynchronization();
+    }
+
+    private void querySynchronization() {
+        if (PreferenceManager.getDefaultSharedPreferences(this).getBoolean("sync_enabled", false)) {
+            Handler handler = new Handler();
+            handler.postDelayed(this::processSynchronization, 30 * 1000);
+        }
+    }
+
+    private void processSynchronization() {
+        OneDriveClientWrapper wrapper = OneDriveClientWrapper.getInstance(this);
+        if (!wrapper.isNetworkEnabled() || !wrapper.isSyncEnabled()) {
+            querySynchronization();
+            return;
+        }
+        if (!wrapper.isInitialized()) {
+            wrapper.init().subscribe(
+                    initialized -> {
+                        querySynchronization();
+                    }
+            );
+            return;
+        }
+        SynchronizationService service = SynchronizationService.getInstance(this);
+        Observable<byte[]> dataObservable = null;
+        for (String subscriber : service.getSubsribers()) {
+            Observable<byte[]> observable = wrapper.getTransactions(subscriber);
+            if (dataObservable == null) {
+                dataObservable = observable;
+            } else {
+                dataObservable = dataObservable.mergeWith(observable);
+            }
+        }
+        File folder = new File(this.getFilesDir().getPath() + "/SyncReceive");
+        if (!folder.exists()) {
+            folder.mkdir();
+        }
+        if (dataObservable != null) {
+            dataObservable.subscribe(
+                    bytes -> {
+                        StringBuilder filename = new StringBuilder(Long.toString(Calendar.getInstance(Locale.getDefault()).getTime().getTime()));
+                        File file;
+                        do {
+                            file = new File(folder, filename + ".xml");
+                            if (file.exists()) {
+                                filename.append("1");
+                            }
+                        } while (file.exists());
+                        FileOutputStream outputStream = new FileOutputStream(file);
+                        outputStream.write(bytes);
+                        outputStream.close();
+                    },
+                    exception -> {
+                    },
+                    this::querySynchronization
+            );
+        } else {
+            querySynchronization();
+        }
     }
 
 }

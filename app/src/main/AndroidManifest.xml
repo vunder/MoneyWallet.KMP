@@ -50,10 +50,6 @@
                   android:theme="@style/AppTheme.NoActionBar">
         </activity>
 
-        <service
-            android:name=".Services.SyncDataSendJobService"
-            android:permission="android.permission.BIND_JOB_SERVICE"
-            android:exported="true"/>
     </application>
 
 </manifest>

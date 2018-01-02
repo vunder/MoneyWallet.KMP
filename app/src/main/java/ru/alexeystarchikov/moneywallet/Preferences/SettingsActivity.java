@@ -166,16 +166,18 @@ public class SettingsActivity extends AppCompatPreferenceActivity {
 
             SharedPreferences sharedPreferences = getPreferenceScreen().getSharedPreferences();
             sharedPreferences.registerOnSharedPreferenceChangeListener(this);
-            OneDriveClientWrapper.getInstance(getActivity()).init(initialized -> {
-                findPreference("sync_category").setEnabled(initialized);
-                findPreference("sync_enabled").setEnabled(initialized &&
-                        sharedPreferences.getString("sync_device_name", "").length() > 0 &&
-                        sharedPreferences.getString("sync_subscribers", "").length() > 0
-                );
-                if (!initialized) {
-                    sharedPreferences.edit().putBoolean("sync_enabled", false).apply();
-                }
-            });
+            OneDriveClientWrapper.getInstance(getActivity()).init().subscribe(
+                    initialized -> {
+                        findPreference("sync_category").setEnabled(initialized);
+                        findPreference("sync_enabled").setEnabled(initialized &&
+                                sharedPreferences.getString("sync_device_name", "").length() > 0 &&
+                                sharedPreferences.getString("sync_subscribers", "").length() > 0
+                        );
+                        if (!initialized) {
+                            sharedPreferences.edit().putBoolean("sync_enabled", false).apply();
+                        }
+                    }
+            );
         }
 
         @Override
@@ -266,9 +268,11 @@ public class SettingsActivity extends AppCompatPreferenceActivity {
 
             switch (preference.getKey()) {
                 case "button_cloud_provider":
-                    OneDriveClientWrapper.getInstance(getActivity()).init(initialized -> {
-                        findPreference("sync_category").setEnabled(initialized);
-                    });
+                    OneDriveClientWrapper.getInstance(getActivity()).init().subscribe(
+                            initialized -> {
+                                findPreference("sync_category").setEnabled(initialized);
+                            }
+                    );
                     return true;
             }
             return false;

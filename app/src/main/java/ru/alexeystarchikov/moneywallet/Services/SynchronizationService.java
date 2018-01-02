@@ -57,7 +57,7 @@ public class SynchronizationService {
         this.mActivity = activity;
     }
 
-    private List<String> getSubsribers() {
+    public List<String> getSubsribers() {
         List<String> list = new ArrayList<>();
         String value = PreferenceManager.getDefaultSharedPreferences(mActivity)
                 .getString("sync_subscribers", "");
