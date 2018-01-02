@@ -16,7 +16,6 @@ import java.util.Collections;
 import java.util.List;
 
 import io.reactivex.android.schedulers.AndroidSchedulers;
-import io.reactivex.internal.observers.DisposableLambdaObserver;
 import io.reactivex.observers.DisposableObserver;
 import io.reactivex.schedulers.Schedulers;
 import ru.alexeystarchikov.moneywallet.Cloud.OneDriveClientWrapper;
@@ -48,7 +47,7 @@ public class SyncSubscribersPreference extends DialogPreference {
             List<String> items = new ArrayList<>();
             for (int i = 0; i < mCheckedItems.size(); ++i) {
                 if (mCheckedItems.valueAt(i)) {
-                    items.add(mSubscribers.get(i));
+                    items.add(mSubscribers.get(mCheckedItems.keyAt(i)));
                 }
             }
             String value = TextUtils.join(",", items);
@@ -69,6 +68,7 @@ public class SyncSubscribersPreference extends DialogPreference {
         super.onBindDialogView(view);
 
         ArrayAdapter<String> adapter = new ArrayAdapter<>(getContext(), android.R.layout.simple_list_item_multiple_choice);
+        mSubscribers.clear();
         OneDriveClientWrapper.getInstance((Activity) getContext())
                 .getSubscribers()
                 .subscribeOn(Schedulers.io())

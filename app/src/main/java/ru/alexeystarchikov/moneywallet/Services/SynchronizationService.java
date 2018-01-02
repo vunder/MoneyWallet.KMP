@@ -319,7 +319,7 @@ public class SynchronizationService {
     private LocationModel parseLocationModel(@NotNull Element element) {
         LocationModel model = new LocationModel();
         model.ID = element.getElementsByTagName("ID").item(0).getTextContent();
-        model.Latitude = element.getElementsByTagName("Amount").item(0).getTextContent();
+        model.Latitude = element.getElementsByTagName("Latitude").item(0).getTextContent();
         model.Longitude = element.getElementsByTagName("Longitude").item(0).getTextContent();
         model.Accuracy = element.getElementsByTagName("Accuracy").item(0).getTextContent();
         NodeList nodes = element.getElementsByTagName("Altitude");

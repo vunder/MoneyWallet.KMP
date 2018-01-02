@@ -14,18 +14,16 @@ import android.support.v4.app.FragmentTransaction;
 import android.support.v4.app.TaskStackBuilder;
 import android.support.v7.app.AppCompatActivity;
 import android.util.DisplayMetrics;
-import android.util.Log;
 import android.view.Menu;
 import android.view.MenuItem;
 
 import java.io.File;
-import java.io.FileOutputStream;
-import java.util.Calendar;
 import java.util.List;
 import java.util.Locale;
 
 import io.reactivex.Observable;
 import io.reactivex.android.schedulers.AndroidSchedulers;
+import ru.alexeystarchikov.moneywallet.Cloud.Models.TransactionModel;
 import ru.alexeystarchikov.moneywallet.Cloud.OneDriveClientWrapper;
 import ru.alexeystarchikov.moneywallet.Preferences.SettingsActivity;
 import ru.alexeystarchikov.moneywallet.Services.SynchronizationService;
@@ -205,7 +203,10 @@ public class MainActivity extends AppCompatActivity implements SharedPreferences
 
     private void processSynchronization() {
         OneDriveClientWrapper wrapper = OneDriveClientWrapper.getInstance(this);
-        if (!wrapper.isNetworkEnabled() || !wrapper.isSyncEnabled()) {
+        if (!wrapper.isSyncEnabled()) {
+            return;
+        }
+        if (!wrapper.isNetworkEnabled() && wrapper.isSyncEnabled()) {
             querySynchronization();
             return;
         }
@@ -228,17 +229,22 @@ public class MainActivity extends AppCompatActivity implements SharedPreferences
                     if (dataObservable != null) {
                         dataObservable.observeOn(AndroidSchedulers.mainThread()).subscribe(
                                 bytes -> {
-                                    StringBuilder filename = new StringBuilder(Long.toString(Calendar.getInstance(Locale.getDefault()).getTime().getTime()));
-                                    File file;
-                                    do {
-                                        file = new File(folder, filename + ".xml");
-                                        if (file.exists()) {
-                                            filename.append("1");
+                                    service.receiveTransaction(bytes, new SynchronizationService.SynchronizationInterface() {
+                                        @Override
+                                        public void onAddTransaction(TransactionModel model) {
+
                                         }
-                                    } while (file.exists());
-                                    FileOutputStream outputStream = new FileOutputStream(file);
-                                    outputStream.write(bytes);
-                                    outputStream.close();
+
+                                        @Override
+                                        public void onEditTransaction(TransactionModel oldModel, TransactionModel newModel) {
+
+                                        }
+
+                                        @Override
+                                        public void onRemoveTransaction(TransactionModel model) {
+
+                                        }
+                                    });
                                 },
                                 exception -> {
                                 },
