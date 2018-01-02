@@ -220,8 +220,12 @@ public class MainActivity extends AppCompatActivity implements SharedPreferences
 
     private void updateAccountBalance(AccountDao dao, int accountId, BigDecimal amount) {
         Account account = dao.get(accountId);
+        updateAccountBalance(dao, account, amount);
+    }
+
+    private void updateAccountBalance(AccountDao dao, Account account, BigDecimal amount) {
         if (account.getBalance() == null) {
-            account.setBalance(BigDecimal.valueOf(dao.getBalance(accountId)));
+            account.setBalance(BigDecimal.valueOf(dao.getBalance(account.getId())));
         }
         account.setBalance(account.getBalance().add(amount));
         dao.update(account);
@@ -379,6 +383,8 @@ public class MainActivity extends AppCompatActivity implements SharedPreferences
                                             oldTransaction.setConfirmed(newModel.IsConfirmed);
                                             oldTransaction.setContact(newModel.Contact);
                                             db.getTransactionDao().update(oldTransaction);
+                                            updateAccountBalance(db.getAccountDao(), db.getAccountDao().find(oldModel.Account).getId(), BigDecimal.valueOf(Double.parseDouble(oldModel.Amount)).negate());
+                                            updateAccountBalance(db.getAccountDao(), db.getAccountDao().find(newModel.Account).getId(), BigDecimal.valueOf(Double.parseDouble(newModel.Amount)));
                                             //Splits
                                             //Location
                                             TransactionLocation oldLocation = db.getTransactionDao().getLocation(oldTransaction.getId());
@@ -401,7 +407,21 @@ public class MainActivity extends AppCompatActivity implements SharedPreferences
 
                                         @Override
                                         public void onRemoveTransaction(TransactionModel model) {
-
+                                            MoneyWalletDatabase db = MoneyWalletDatabase.getInstance(mActivity.get());
+                                            if (db.getAccountDao().find(model.Account) == null)
+                                                return;
+                                            Transaction transaction = db.getTransactionDao().find(
+                                                    model.Date,
+                                                    Double.parseDouble(model.Amount),
+                                                    model.Account,
+                                                    model.Receiver,
+                                                    model.Category,
+                                                    model.Project
+                                            );
+                                            if (transaction != null) {
+                                                db.getTransactionDao().remove(transaction);
+                                                updateAccountBalance(db.getAccountDao(), transaction.getAccountId(), transaction.getAmount().negate());
+                                            }
                                         }
                                     });
                                 },
