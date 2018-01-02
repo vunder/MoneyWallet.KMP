@@ -198,14 +198,12 @@ public class MainActivity extends AppCompatActivity implements SharedPreferences
 
     private void querySynchronization() {
         if (PreferenceManager.getDefaultSharedPreferences(this).getBoolean("sync_enabled", false)) {
-            Log.d(TAG, "querySynchronization");
             Handler handler = new Handler();
             handler.postDelayed(this::processSynchronization, 30 * 1000);
         }
     }
 
     private void processSynchronization() {
-        Log.d(TAG, "processSynchronization");
         OneDriveClientWrapper wrapper = OneDriveClientWrapper.getInstance(this);
         if (!wrapper.isNetworkEnabled() || !wrapper.isSyncEnabled()) {
             querySynchronization();
