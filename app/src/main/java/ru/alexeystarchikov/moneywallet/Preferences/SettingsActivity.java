@@ -12,10 +12,6 @@ import android.preference.SwitchPreference;
 import android.support.annotation.Nullable;
 import android.widget.Toast;
 
-import com.onedrive.sdk.authentication.MSAAuthenticator;
-import com.onedrive.sdk.core.DefaultClientConfig;
-import com.onedrive.sdk.core.IClientConfig;
-
 import java.io.FileOutputStream;
 import java.io.IOException;
 import java.io.InputStream;
@@ -270,20 +266,6 @@ public class SettingsActivity extends AppCompatPreferenceActivity {
             }
             return false;
         }
-
-        final MSAAuthenticator msaAuthenticator = new MSAAuthenticator() {
-            @Override
-            public String getClientId() {
-                return "000000004C0CA55A";
-            }
-
-            @Override
-            public String[] getScopes() {
-                return new String[] { "offline_access", "onedrive.readwrite" };
-            }
-        };
-
-        final IClientConfig oneDriveConfig = DefaultClientConfig.createWithAuthenticator(msaAuthenticator);
 
         private void updateAvailability() {
             SharedPreferences sharedPreferences = getPreferenceScreen().getSharedPreferences();
