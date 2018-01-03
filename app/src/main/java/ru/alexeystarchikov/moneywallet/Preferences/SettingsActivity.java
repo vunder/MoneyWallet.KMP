@@ -166,18 +166,7 @@ public class SettingsActivity extends AppCompatPreferenceActivity {
 
             SharedPreferences sharedPreferences = getPreferenceScreen().getSharedPreferences();
             sharedPreferences.registerOnSharedPreferenceChangeListener(this);
-            OneDriveClientWrapper.getInstance(getActivity()).init().subscribe(
-                    initialized -> {
-                        findPreference("sync_category").setEnabled(initialized);
-                        findPreference("sync_enabled").setEnabled(initialized &&
-                                sharedPreferences.getString("sync_device_name", "").length() > 0 &&
-                                sharedPreferences.getString("sync_subscribers", "").length() > 0
-                        );
-                        if (!initialized) {
-                            sharedPreferences.edit().putBoolean("sync_enabled", false).apply();
-                        }
-                    }
-            );
+            updateAvailability();
         }
 
         @Override
@@ -261,6 +250,7 @@ public class SettingsActivity extends AppCompatPreferenceActivity {
                 case "sync_subscribers":
                     ssp = (SyncSubscribersPreference)findPreference(key);
                     ssp.setSummary(ssp.getValue());
+                    updateAvailability();
             }
         }
 
@@ -294,6 +284,22 @@ public class SettingsActivity extends AppCompatPreferenceActivity {
         };
 
         final IClientConfig oneDriveConfig = DefaultClientConfig.createWithAuthenticator(msaAuthenticator);
+
+        private void updateAvailability() {
+            SharedPreferences sharedPreferences = getPreferenceScreen().getSharedPreferences();
+            OneDriveClientWrapper.getInstance(getActivity()).init().subscribe(
+                    initialized -> {
+                        findPreference("sync_category").setEnabled(initialized);
+                        findPreference("sync_enabled").setEnabled(initialized &&
+                                sharedPreferences.getString("sync_device_name", "").length() > 0 &&
+                                sharedPreferences.getString("sync_subscribers", "").length() > 0
+                        );
+                        if (!initialized) {
+                            sharedPreferences.edit().putBoolean("sync_enabled", false).apply();
+                        }
+                    }
+            );
+        }
 
     }
 
