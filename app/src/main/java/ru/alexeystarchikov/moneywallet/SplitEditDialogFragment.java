@@ -3,6 +3,7 @@ package ru.alexeystarchikov.moneywallet;
 import android.app.AlertDialog;
 import android.app.Dialog;
 import android.os.Bundle;
+import android.preference.PreferenceManager;
 import android.support.annotation.NonNull;
 import android.support.design.widget.TextInputEditText;
 import android.support.v4.app.DialogFragment;
@@ -189,6 +190,14 @@ public class SplitEditDialogFragment extends DialogFragment {
                     mCategoryButton.setText(category.getFullName());
                     mSplit.setCategoryId(category.getId());
                     mHasChanged = true;
+                    if (PreferenceManager.getDefaultSharedPreferences(getActivity())
+                            .getBoolean("auto_correct_amount", true)) {
+                        if (category.isIncome()) {
+                            mSplit.setAmount(mSplit.getAmount().abs());
+                        } else {
+                            mSplit.setAmount(mSplit.getAmount().abs().negate());
+                        }
+                    }
                 }
 
                 @Override
