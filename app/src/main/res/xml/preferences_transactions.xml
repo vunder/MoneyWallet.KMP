@@ -1,8 +1,8 @@
 <?xml version="1.0" encoding="utf-8"?>
 <PreferenceScreen xmlns:android="http://schemas.android.com/apk/res/android">
 
-    <!--<PreferenceScreen-->
-        <!--android:title="transactions">-->
+    <PreferenceCategory
+        android:title="@string/title_settings_transactions">
 
         <!--<Preference-->
             <!--android:title="date format"/>-->
@@ -10,8 +10,11 @@
         <!--<CheckBoxPreference-->
             <!--android:title="auto fill fields"/>-->
 
-        <!--<CheckBoxPreference-->
-            <!--android:title="auto correct amount"/>-->
+        <SwitchPreference
+            android:title="@string/prefs_trn_auto_correct_amount"
+            android:key="auto_correct_amount"
+            android:summary="@string/prefs_trn_auto_correct_amount_description"
+            android:defaultValue="true"/>
 
         <!--<CheckBoxPreference-->
             <!--android:title="edit amount after reconciliation"/>-->
@@ -22,7 +25,7 @@
         <!--<ListPreference-->
             <!--android:title="font size"/>-->
 
-    <!--</PreferenceScreen>-->
+    </PreferenceCategory>
 
     <!--<PreferenceScreen-->
         <!--android:title="quick input"/>-->
