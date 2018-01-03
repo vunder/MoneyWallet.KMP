@@ -2,8 +2,8 @@ package ru.alexeystarchikov.moneywallet;
 
 
 import android.os.Bundle;
+import android.support.annotation.NonNull;
 import android.support.v4.app.Fragment;
-import android.support.v7.widget.LinearLayoutManager;
 import android.support.v7.widget.RecyclerView;
 import android.util.Log;
 import android.view.ContextMenu;
@@ -16,8 +16,9 @@ import android.widget.ImageView;
 import android.widget.TextView;
 import android.widget.Toast;
 
-//import com.brandongogetap.stickyheaders.exposed.StickyHeader;
-//import com.brandongogetap.stickyheaders.exposed.StickyHeaderHandler;
+import com.brandongogetap.stickyheaders.StickyLayoutManager;
+import com.brandongogetap.stickyheaders.exposed.StickyHeader;
+import com.brandongogetap.stickyheaders.exposed.StickyHeaderHandler;
 
 import java.math.BigDecimal;
 import java.text.SimpleDateFormat;
@@ -27,6 +28,7 @@ import java.util.Date;
 import java.util.Dictionary;
 import java.util.Hashtable;
 import java.util.List;
+import java.util.Locale;
 
 import ru.alexeystarchikov.moneywallet.Dao.MoneyWalletDatabase;
 import ru.alexeystarchikov.moneywallet.Dao.ScheduledTransactionDao;
@@ -81,7 +83,7 @@ public class ScheduledTransactionListFragment extends Fragment {
     }
 
     @Override
-    public View onCreateView(LayoutInflater inflater, ViewGroup container,
+    public View onCreateView(@NonNull LayoutInflater inflater, ViewGroup container,
                              Bundle savedInstanceState) {
         // Inflate the layout for this fragment
         View view = inflater.inflate(R.layout.fragment_scheduled_transactions, container, false);
@@ -97,11 +99,16 @@ public class ScheduledTransactionListFragment extends Fragment {
                 .getScheduledTransactionDao()
                 .getSchedule();
         mAdapter = new ScheduledTransactionListFragment.ScheduledTransactionAdapter(scheduledTransactions);
-//        StickyLayoutManager layoutManager = new StickyLayoutManager(getContext().getApplicationContext(), mAdapter);
-//        layoutManager.elevateHeaders(true);
-//        mScheduledTransactionRecyclerView.setLayoutManager(layoutManager);
-        mScheduledTransactionRecyclerView.setLayoutManager(new LinearLayoutManager(getActivity()));
-        mScheduledTransactionRecyclerView.setAdapter(mAdapter);
+        StickyLayoutManager layoutManager = new StickyLayoutManager(getContext().getApplicationContext(), new StickyHeaderHandler() {
+            @Override
+            public List<?> getAdapterData() {
+                return mAdapter.getAdapterData();
+            }
+        });
+        layoutManager.elevateHeaders(true);
+        mScheduledTransactionRecyclerView.setLayoutManager(layoutManager);
+//        mScheduledTransactionRecyclerView.setLayoutManager(new LinearLayoutManager(getActivity()));
+//        mScheduledTransactionRecyclerView.setAdapter(mAdapter);
     }
 
     @Override
@@ -127,14 +134,15 @@ public class ScheduledTransactionListFragment extends Fragment {
 
     private class ScheduleItem {
         public ScheduledTransaction Transaction;
-        public boolean IsHeader;
+        protected boolean IsHeader;
     }
 
-    private class ScheduleHeader extends ScheduleItem /*implements StickyHeader*/ {
-        public String GroupTitle;
+    private class ScheduleHeader extends ScheduleItem
+            implements StickyHeader {
+        private String GroupTitle;
         public BigDecimal Amount;
 
-        public ScheduleHeader(String title, BigDecimal amount) {
+        private ScheduleHeader(String title, BigDecimal amount) {
             GroupTitle = title;
             Amount = amount;
             IsHeader = true;
@@ -142,9 +150,9 @@ public class ScheduledTransactionListFragment extends Fragment {
     }
 
     private class ScheduledTransferItem extends ScheduleItem {
-        public ScheduledTransaction OtherTransaction;
+        private ScheduledTransaction OtherTransaction;
 
-        public ScheduledTransferItem(ScheduledTransaction transaction, ScheduledTransaction otherTransaction) {
+        private ScheduledTransferItem(ScheduledTransaction transaction, ScheduledTransaction otherTransaction) {
             this.Transaction = transaction;
             this.OtherTransaction = otherTransaction;
         }
@@ -164,7 +172,7 @@ public class ScheduledTransactionListFragment extends Fragment {
         private TextView mProjectTextView;
         private TextView mMemoTextView;
 
-        public ScheduledTransactionHolder(LayoutInflater inflater, ViewGroup parent) {
+        private ScheduledTransactionHolder(LayoutInflater inflater, ViewGroup parent) {
             super(inflater.inflate(R.layout.list_item_scheduled_transaction, parent, false));
 
             itemView.setOnClickListener(this);
@@ -199,7 +207,7 @@ public class ScheduledTransactionListFragment extends Fragment {
             } else {
                 mYearTextView.setVisibility(View.GONE);
             }
-            SimpleDateFormat dateFormat = new SimpleDateFormat("dd.MM");
+            SimpleDateFormat dateFormat = new SimpleDateFormat("dd.MM", Locale.getDefault());
             mDateTextView.setText(dateFormat.format(mTransaction.getNextPayDate()));
             mAmountTextView.setText(currencies.get(mTransaction.getAccountId()).amountToText(mTransaction.getAmount()));
             if (mTransaction.getAmount().compareTo(BigDecimal.ZERO) < 0) {
@@ -268,7 +276,7 @@ public class ScheduledTransactionListFragment extends Fragment {
         private TextView mProjectTextView;
         private TextView mMemoTextView;
 
-        public ScheduledTransferHolder(LayoutInflater inflater, ViewGroup parent) {
+        private ScheduledTransferHolder(LayoutInflater inflater, ViewGroup parent) {
             super(inflater.inflate(R.layout.list_item_scheduled_transfer, parent, false));
 
             itemView.setOnClickListener(this);
@@ -303,7 +311,7 @@ public class ScheduledTransactionListFragment extends Fragment {
             } else {
                 mYearTextView.setVisibility(View.GONE);
             }
-            SimpleDateFormat dateFormat = new SimpleDateFormat("dd.MM");
+            SimpleDateFormat dateFormat = new SimpleDateFormat("dd.MM", Locale.getDefault());
             mDateTextView.setText(dateFormat.format(mTransaction.getNextPayDate()));
             mAmountTextView.setText(
                     currencies.get(mTransaction.getAccountId())
@@ -361,7 +369,7 @@ public class ScheduledTransactionListFragment extends Fragment {
         private TextView mAmountTextView;
         private ScheduleHeader mItem;
 
-        public ScheduledTransactionGroupHolder(LayoutInflater inflater, ViewGroup parent) {
+        private ScheduledTransactionGroupHolder(LayoutInflater inflater, ViewGroup parent) {
             super(inflater.inflate(R.layout.list_item_scheduled_transaction_group, parent, false));
 
             mTitleTextView = itemView.findViewById(R.id.schedule_group_title);
@@ -377,7 +385,7 @@ public class ScheduledTransactionListFragment extends Fragment {
     }
 
     private class ScheduledTransactionAdapter extends RecyclerView.Adapter<RecyclerView.ViewHolder>
-            /*implements StickyHeaderHandler*/{
+            implements StickyHeaderHandler{
 
         private List<ScheduleItem> mItems;
         private Currency mMainCurrency;
@@ -436,7 +444,7 @@ public class ScheduledTransactionListFragment extends Fragment {
             return getString(R.string.schedule_group_later);
         }
 
-        public ScheduledTransactionAdapter(List<ScheduledTransaction> scheduledTransactions) {
+        private ScheduledTransactionAdapter(List<ScheduledTransaction> scheduledTransactions) {
             mMainCurrency = MoneyWalletDatabase.getInstance(getContext().getApplicationContext())
                     .getCurrencyDao()
                     .getMainCurrency();
@@ -545,7 +553,7 @@ public class ScheduledTransactionListFragment extends Fragment {
         }
 
         @Override
-        public void onBindViewHolder(RecyclerView.ViewHolder holder, final int position) {
+        public void onBindViewHolder(RecyclerView.ViewHolder holder, int position) {
             if (mItems.get(position).IsHeader) {
                 ScheduleItem item = mItems.get(position);
                 ((ScheduledTransactionGroupHolder)holder).bind((ScheduleHeader)item, mMainCurrency);
@@ -582,12 +590,9 @@ public class ScheduledTransactionListFragment extends Fragment {
                     ((ScheduledTransferHolder) holder).bind(transaction, otherTransaction,
                             mCurrencies, mAccounts, mProjects);
                 }
-                holder.itemView.setOnLongClickListener(new View.OnLongClickListener() {
-                    @Override
-                    public boolean onLongClick(View v) {
-                        setPosition(position);
-                        return false;
-                    }
+                holder.itemView.setOnLongClickListener(v -> {
+                    setPosition(position);
+                    return false;
                 });
             }
         }
@@ -605,12 +610,10 @@ public class ScheduledTransactionListFragment extends Fragment {
             }
         }
 
-        /*
         @Override
         public List<?> getAdapterData() {
             return mItems;
         }
-        */
     }
 
 }
