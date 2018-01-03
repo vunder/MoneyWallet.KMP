@@ -108,7 +108,7 @@ public class ScheduledTransactionListFragment extends Fragment {
         layoutManager.elevateHeaders(true);
         mScheduledTransactionRecyclerView.setLayoutManager(layoutManager);
 //        mScheduledTransactionRecyclerView.setLayoutManager(new LinearLayoutManager(getActivity()));
-//        mScheduledTransactionRecyclerView.setAdapter(mAdapter);
+        mScheduledTransactionRecyclerView.setAdapter(mAdapter);
     }
 
     @Override
@@ -315,7 +315,7 @@ public class ScheduledTransactionListFragment extends Fragment {
             mDateTextView.setText(dateFormat.format(mTransaction.getNextPayDate()));
             mAmountTextView.setText(
                     currencies.get(mTransaction.getAccountId())
-                            .amountToText(mTransaction.getAmount().abs())
+                            .amountToText(mTransaction.getAmount())
             );
             mAccountTextView.setText(accounts.get(mTransaction.getAccountId()));
             mDestTextView.setText(
