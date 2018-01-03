@@ -190,6 +190,8 @@ public class SettingsActivity extends AppCompatPreferenceActivity {
         @Override
         public void onSharedPreferenceChanged(SharedPreferences sharedPreferences, String key) {
             final String deviceName = sharedPreferences.getString("sync_device_name", "");
+            SyncSubscribersPreference ssp =
+                    (SyncSubscribersPreference)findPreference("sync_subscribers");
             switch (key) {
                 case "sync_enabled":
                     findPreference(key).setEnabled(false);
@@ -254,9 +256,10 @@ public class SettingsActivity extends AppCompatPreferenceActivity {
                                     }
                                 });
                     }
+                    ssp.setDeviceName(deviceName);
                     break;
                 case "sync_subscribers":
-                    SyncSubscribersPreference ssp = (SyncSubscribersPreference)findPreference(key);
+                    ssp = (SyncSubscribersPreference)findPreference(key);
                     ssp.setSummary(ssp.getValue());
             }
         }

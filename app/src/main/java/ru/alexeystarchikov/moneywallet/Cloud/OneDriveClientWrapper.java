@@ -67,7 +67,7 @@ public class OneDriveClientWrapper {
     private OneDriveClientWrapper(Activity activity) {
         this.mActivity = activity;
         SharedPreferences sharedPreferences = PreferenceManager.getDefaultSharedPreferences(mActivity);
-        mDeviceName = sharedPreferences.getString("sync_device_name", "");// sharedPreferences.getString(FIELD_DEVICE_NAME, "");
+        mDeviceName = sharedPreferences.getString(FIELD_DEVICE_NAME, sharedPreferences.getString("sync_device_name", ""));
         mRegistered = sharedPreferences.getBoolean(FIELD_REGISTERED, false);
     }
 
