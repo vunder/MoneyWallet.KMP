@@ -2,9 +2,11 @@ package ru.alexeystarchikov.moneywallet;
 
 
 import android.content.Intent;
+import android.content.SharedPreferences;
 import android.graphics.Bitmap;
 import android.graphics.BitmapFactory;
 import android.os.Bundle;
+import android.preference.PreferenceManager;
 import android.support.v4.app.Fragment;
 import android.support.v7.widget.LinearLayoutManager;
 import android.support.v7.widget.RecyclerView;
@@ -216,6 +218,10 @@ public class AccountListFragment extends Fragment {
 
         @Override
         public void onClick(View view) {
+            //updating last used account
+            SharedPreferences preferences = PreferenceManager.getDefaultSharedPreferences(getContext().getApplicationContext());
+            preferences.edit().putInt("last_used_account_id", mAccount.getId()).apply();
+            //launching account details
             Intent intent = AccountDetailsActivity.newIntent(getActivity(), mAccount.getId());
             startActivity(intent);
         }
