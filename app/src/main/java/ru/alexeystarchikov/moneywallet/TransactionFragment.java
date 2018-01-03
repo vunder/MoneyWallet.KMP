@@ -176,69 +176,71 @@ public class TransactionFragment extends Fragment {
         mTabLayout = view.findViewById(R.id.tabs);
         mTabLayout.setupWithViewPager(mViewPager);
 
-        view.findViewById(R.id.transaction_edit_save).setOnClickListener(v -> {
-            //checking canSave
-            for (Fragment fragment : ((ViewPagerAdapter)mViewPager.getAdapter()).getFragments()) {
-                if (!((TransactionFragmentBase)fragment).canSave()) {
-                    return;
-                }
-            }
-
-            MoneyWalletDatabase db = MoneyWalletDatabase.getInstance(getContext().getApplicationContext());
-            Transaction oldTransaction = mTransactionId > 0 ? db.getTransactionDao().get(mTransactionId) : null;
-
-            //fragments processing
-            int transactionId = 0;
-            for (Fragment fragment : ((ViewPagerAdapter)mViewPager.getAdapter()).getFragments()) {
-                transactionId = ((TransactionFragmentBase)fragment).saveTransaction(transactionId);
-            }
-
-            Transaction transaction = db.getTransactionDao().get(transactionId);
-            //updating location
-            if (mTransactionLocation != null) {
-                if (mTransactionLocation.getId() > 0) {
-                    //there was no location before
-                    db.getTransactionDao().update(mTransactionLocation);
-
-                } else {
-                    //updating existing location
-                    mTransactionLocation.setTransactionId(transactionId);
-                    db.getTransactionDao().add(mTransactionLocation);
-                    if (oldTransaction != null && transaction.getOtherTransactionId() == null) {
-                        db.getTransactionDao().removeLocation(oldTransaction.getId());
-                    }
-                }
-            } else if (mPosition != null) {
-                mTransactionLocation = new TransactionLocation();
-                mTransactionLocation.setTransactionId(transactionId);
-                mTransactionLocation.setLatitude(mPosition.getLatitude());
-                mTransactionLocation.setLongitude(mPosition.getLongitude());
-                mTransactionLocation.setAccuracy(mPosition.getAccuracy());
-                if (mPosition.hasAltitude()) {
-                    mTransactionLocation.setAltitude(mPosition.getAltitude());
-                    if (Build.VERSION.SDK_INT >= Build.VERSION_CODES.O) {
-                        if (mPosition.hasVerticalAccuracy()) {
-                            mTransactionLocation.setAltitudeAccuracy((double) mPosition.getVerticalAccuracyMeters());
-                        }
-                    }
-                }
-                if (mPosition.getProvider().equals(LocationManager.GPS_PROVIDER)) {
-                    mTransactionLocation.setLocationSource(LocationSourceEnum.Satellite);
-                } else if (mPosition.getProvider().equals(LocationManager.NETWORK_PROVIDER)) {
-                    mTransactionLocation.setLocationSource(LocationSourceEnum.Cellular);
-                }
-                db.getTransactionDao().add(mTransactionLocation);
-                if (transaction.getOtherTransactionId() != null) {
-                    mTransactionLocation.setTransactionId(transaction.getOtherTransactionId());
-                    db.getTransactionDao().add(mTransactionLocation);
-                }
-            }
-            TransactionModel newTransaction = TransactionModel.toTransactionModel(transactionId, getActivity());
-            SynchronizationService.getInstance(getActivity()).sendTransaction(mOldTransaction, newTransaction);
-            getActivity().onBackPressed();
-        });
+        view.findViewById(R.id.transaction_edit_save).setOnClickListener(this::saveTransaction);
 
         return view;
+    }
+
+    private void saveTransaction(View saveButton) {
+        //checking canSave
+        for (Fragment fragment : ((ViewPagerAdapter)mViewPager.getAdapter()).getFragments()) {
+            if (!((TransactionFragmentBase)fragment).canSave()) {
+                return;
+            }
+        }
+
+        MoneyWalletDatabase db = MoneyWalletDatabase.getInstance(getContext().getApplicationContext());
+        Transaction oldTransaction = mTransactionId > 0 ? db.getTransactionDao().get(mTransactionId) : null;
+
+        //fragments processing
+        int transactionId = 0;
+        for (Fragment fragment : ((ViewPagerAdapter)mViewPager.getAdapter()).getFragments()) {
+            transactionId = ((TransactionFragmentBase)fragment).saveTransaction(transactionId);
+        }
+
+        Transaction transaction = db.getTransactionDao().get(transactionId);
+        //updating location
+        if (mTransactionLocation != null) {
+            if (mTransactionLocation.getId() > 0) {
+                //there was no location before
+                db.getTransactionDao().update(mTransactionLocation);
+
+            } else {
+                //updating existing location
+                mTransactionLocation.setTransactionId(transactionId);
+                db.getTransactionDao().add(mTransactionLocation);
+                if (oldTransaction != null && transaction.getOtherTransactionId() == null) {
+                    db.getTransactionDao().removeLocation(oldTransaction.getId());
+                }
+            }
+        } else if (mPosition != null) {
+            mTransactionLocation = new TransactionLocation();
+            mTransactionLocation.setTransactionId(transactionId);
+            mTransactionLocation.setLatitude(mPosition.getLatitude());
+            mTransactionLocation.setLongitude(mPosition.getLongitude());
+            mTransactionLocation.setAccuracy(mPosition.getAccuracy());
+            if (mPosition.hasAltitude()) {
+                mTransactionLocation.setAltitude(mPosition.getAltitude());
+                if (Build.VERSION.SDK_INT >= Build.VERSION_CODES.O) {
+                    if (mPosition.hasVerticalAccuracy()) {
+                        mTransactionLocation.setAltitudeAccuracy((double) mPosition.getVerticalAccuracyMeters());
+                    }
+                }
+            }
+            if (mPosition.getProvider().equals(LocationManager.GPS_PROVIDER)) {
+                mTransactionLocation.setLocationSource(LocationSourceEnum.Satellite);
+            } else if (mPosition.getProvider().equals(LocationManager.NETWORK_PROVIDER)) {
+                mTransactionLocation.setLocationSource(LocationSourceEnum.Cellular);
+            }
+            db.getTransactionDao().add(mTransactionLocation);
+            if (transaction.getOtherTransactionId() != null) {
+                mTransactionLocation.setTransactionId(transaction.getOtherTransactionId());
+                db.getTransactionDao().add(mTransactionLocation);
+            }
+        }
+        TransactionModel newTransaction = TransactionModel.toTransactionModel(transactionId, getActivity());
+        SynchronizationService.getInstance(getActivity()).sendTransaction(mOldTransaction, newTransaction);
+        getActivity().onBackPressed();
     }
 
     private void setupViewPager(ViewPager viewPager) {

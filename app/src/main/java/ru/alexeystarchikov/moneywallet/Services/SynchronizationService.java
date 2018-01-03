@@ -13,6 +13,7 @@ import org.w3c.dom.NodeList;
 import java.io.ByteArrayInputStream;
 import java.io.ByteArrayOutputStream;
 import java.io.File;
+import java.io.FileInputStream;
 import java.io.FileOutputStream;
 import java.util.ArrayList;
 import java.util.Calendar;
@@ -27,6 +28,7 @@ import javax.xml.transform.Transformer;
 import javax.xml.transform.TransformerFactory;
 import javax.xml.transform.dom.DOMSource;
 import javax.xml.transform.stream.StreamResult;
+import javax.xml.transform.stream.StreamSource;
 
 import ru.alexeystarchikov.moneywallet.Cloud.Models.LocationModel;
 import ru.alexeystarchikov.moneywallet.Cloud.Models.SplitModel;
@@ -98,13 +100,12 @@ public class SynchronizationService {
                     ByteArrayOutputStream byteArrayOutputStream = new ByteArrayOutputStream();
                     Result output = new StreamResult(byteArrayOutputStream);
                     Source input = new DOMSource(dom);
-
                     transformer.transform(input, output);
 
                     OneDriveClientWrapper wrapper = OneDriveClientWrapper.getInstance(mActivity);
                     if (wrapper.isSyncEnabled()) {
                         String filename = Long.toString(Calendar.getInstance().getTime().getTime()) + ".xml";
-                        if (wrapper.isNetworkEnabled() && wrapper.isInitialized()) {
+                        if (wrapper.isNetworkEnabled()) {
                             wrapper.sendTransaction(
                                     subscriber,
                                     filename,
@@ -123,6 +124,52 @@ public class SynchronizationService {
                     }
                 } catch (Exception e) {
                     e.printStackTrace();
+                }
+            }
+        }
+    }
+
+    public void sendCache() {
+        SharedPreferences preferences = PreferenceManager.getDefaultSharedPreferences(mActivity);
+        if (preferences.getBoolean("sync_enabled", false)) {
+            File folder = new File(mActivity.getFilesDir().getPath() + "/SyncSend");
+            if (folder.exists()) {
+                File[] files = folder.listFiles();
+                DocumentBuilderFactory factory = DocumentBuilderFactory.newInstance();
+                for (int i = 0; i < files.length; ++i) {
+                    try {
+                        FileInputStream inputStream = new FileInputStream(files[i]);
+                        OneDriveClientWrapper wrapper = OneDriveClientWrapper.getInstance(mActivity);
+                        boolean fileDeleteFlag = false;
+                        if (wrapper.isSyncEnabled()) {
+                            String filename = Long.toString(Calendar.getInstance().getTime().getTime()) + ".xml";
+                            if (wrapper.isNetworkEnabled()) {
+                                Transformer transformer = TransformerFactory.newInstance().newTransformer();
+                                ByteArrayOutputStream byteArrayOutputStream = new ByteArrayOutputStream();
+                                Result output = new StreamResult(byteArrayOutputStream);
+                                Source input = new StreamSource(inputStream);
+                                transformer.transform(input, output);
+
+                                String text = new String(byteArrayOutputStream.toByteArray());
+                                String subscriber = text.substring(
+                                        text.indexOf("<Dest>") + 6,
+                                        text.indexOf("</Dest>")
+                                );
+
+                                wrapper.sendTransaction(
+                                        subscriber,
+                                        filename,
+                                        byteArrayOutputStream.toByteArray()
+                                ).subscribe();
+                                fileDeleteFlag = true;
+                            }
+                        }
+                        inputStream.close();
+                        if (fileDeleteFlag)
+                            files[i].delete();
+                    } catch (Exception e) {
+                        e.printStackTrace();
+                    }
                 }
             }
         }
@@ -316,7 +363,7 @@ public class SynchronizationService {
         return model;
     }
 
-    private LocationModel parseLocationModel(@NotNull Element element) {
+    private static LocationModel parseLocationModel(@NotNull Element element) {
         LocationModel model = new LocationModel();
         model.ID = element.getElementsByTagName("ID").item(0).getTextContent();
         model.Latitude = element.getElementsByTagName("Latitude").item(0).getTextContent();
