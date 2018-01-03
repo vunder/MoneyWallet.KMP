@@ -118,6 +118,7 @@
     <string name="prefs_app_theme_description">Choose applications color theme (%s)</string>
     <string name="prefs_app_language">Language</string>
     <string name="prefs_app_language_description">Application\'s language (%s)</string>
+    <string name="prefs_app_app_version">Application\'s version</string>
     <string name="prefs_trn_auto_correct_amount">Auto correct amount</string>
     <string name="prefs_trn_auto_correct_amount_description">Automatically correct amount value according to transaction category: only positive amount for income categories and only negative amount for expense categories</string>
     <string name="prefs_restore">Restore</string>

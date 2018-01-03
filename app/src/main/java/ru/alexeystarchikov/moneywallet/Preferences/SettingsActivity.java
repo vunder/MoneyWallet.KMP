@@ -19,6 +19,7 @@ import java.io.OutputStream;
 import java.util.List;
 
 import ru.alexeystarchikov.moneywallet.AppCompatPreferenceActivity;
+import ru.alexeystarchikov.moneywallet.BuildConfig;
 import ru.alexeystarchikov.moneywallet.Cloud.OneDriveClientWrapper;
 import ru.alexeystarchikov.moneywallet.Dao.MoneyWalletDatabase;
 import ru.alexeystarchikov.moneywallet.Encryption;
@@ -48,6 +49,7 @@ public class SettingsActivity extends AppCompatPreferenceActivity {
             super.onCreate(savedInstanceState);
 
             addPreferencesFromResource(R.xml.preferences_application);
+            findPreference("app_version").setSummary(BuildConfig.VERSION_NAME);
         }
     }
 

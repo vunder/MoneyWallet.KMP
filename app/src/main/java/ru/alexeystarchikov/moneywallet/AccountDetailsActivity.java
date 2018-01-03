@@ -4,10 +4,6 @@ import android.content.Context;
 import android.content.Intent;
 import android.support.v4.app.Fragment;
 
-/**
- * Created by alexe on 01.10.2017.
- */
-
 public class AccountDetailsActivity extends SingleFragmentActivity {
 
     private static final String EXTRA_ACCOUNT_ID = AccountDetailsActivity.class.getName() + "ACCOUNT_ID";
