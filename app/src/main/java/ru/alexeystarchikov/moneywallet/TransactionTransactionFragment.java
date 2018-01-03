@@ -547,6 +547,13 @@ public class TransactionTransactionFragment extends TransactionFragmentBase {
                 mCategoryButton.setText(category.getFullName());
                 mTransaction.setCategoryId(category.getId());
                 mOtherAccountId = null;
+                if (PreferenceManager.getDefaultSharedPreferences(getActivity()).getBoolean("auto_correct_amount", true)) {
+                    if (category.isIncome()) {
+                        mTransaction.setAmount(mTransaction.getAmount().abs());
+                    } else {
+                        mTransaction.setAmount(mTransaction.getAmount().abs().negate());
+                    }
+                }
             }
 
             @Override
