@@ -129,7 +129,7 @@ public class TransactionFragment extends Fragment {
         if (mPosition != null) {
             outState.putParcelable(FIELD_POSITION, mPosition);
         }
-        if (mTransactionLocation != null) {
+        if (mTransactionLocation != null && mTransactionLocation.getId() == 0) {
             outState.putDouble(FIELD_TRANSACTION_LOCATION_LAT, mTransactionLocation.getLatitude());
             outState.putDouble(FIELD_TRANSACTION_LOCATION_LON, mTransactionLocation.getLongitude());
         }
