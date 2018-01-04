@@ -58,10 +58,4 @@
     <!--<Preference-->
         <!--android:title="crash reports"/>-->
 
-    <Preference
-        android:key="app_version"
-        android:title="@string/prefs_app_app_version"
-        android:persistent="false"
-        />
-
 </PreferenceScreen>

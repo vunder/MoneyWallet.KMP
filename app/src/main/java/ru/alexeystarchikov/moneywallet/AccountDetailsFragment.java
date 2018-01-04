@@ -136,13 +136,6 @@ public class AccountDetailsFragment extends Fragment {
         mTransactionRecyclerView = view.findViewById(R.id.account_details_transaction_recycler_view);
         mTransactionRecyclerView.setLayoutManager(new LinearLayoutManager(getActivity()));
 
-        view.findViewById(R.id.account_details_no_transactions).setVisibility(
-                MoneyWalletDatabase.getInstance(getContext().getApplicationContext()).getTransactionDao()
-                        .getCountForAccount(mAccount.getId()) == 0 ?
-                        View.VISIBLE :
-                        View.GONE
-        );
-
         ImageView imageView = view.findViewById(R.id.account_details_image);
         if (mAccount.hasImage()) {
             Bitmap bmp = BitmapFactory.decodeByteArray(mAccount.getImage(), 0,
@@ -221,16 +214,25 @@ public class AccountDetailsFragment extends Fragment {
             mMemoTextView.setVisibility(View.GONE);
         }
 
-        updateUI();
+        updateUI(view);
     }
 
 
-    private void updateUI() {
+    private void updateUI(View view) {
         //Getting list of transactions and initializing RecyclerView
         TransactionDao transactionsDao = MoneyWalletDatabase.getInstance(getContext().getApplicationContext())
                 .getTransactionDao();
         mAdapter = new TransactionAdapter(transactionsDao);
-        mAdapter.transactionsList.observe(this, pagedList -> mAdapter.setList(pagedList));
+        mAdapter.transactionsList.observe(this, pagedList ->
+        {
+            mAdapter.setList(pagedList);
+            view.findViewById(R.id.account_details_no_transactions).setVisibility(
+                    MoneyWalletDatabase.getInstance(getContext().getApplicationContext()).getTransactionDao()
+                            .getCountForAccount(mAccount.getId()) == 0 ?
+                            View.VISIBLE :
+                            View.GONE
+            );
+        });
         mTransactionRecyclerView.setAdapter(mAdapter);
     }
 

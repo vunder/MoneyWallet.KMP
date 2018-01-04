@@ -22,4 +22,7 @@
         android:summary="@string/description_settings_synchronization"
         android:icon="@drawable/ic_sync_black_24dp"/>
 
+    <header
+        android:title="@string/prefs_app_app_version"/>
+
 </preference-headers>

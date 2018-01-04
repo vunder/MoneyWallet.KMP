@@ -19,6 +19,7 @@ import java.io.OutputStream;
 import java.util.List;
 
 import ru.alexeystarchikov.moneywallet.AppCompatPreferenceActivity;
+import ru.alexeystarchikov.moneywallet.BuildConfig;
 import ru.alexeystarchikov.moneywallet.Cloud.OneDriveClientWrapper;
 import ru.alexeystarchikov.moneywallet.Dao.MoneyWalletDatabase;
 import ru.alexeystarchikov.moneywallet.Encryption;
@@ -30,6 +31,8 @@ public class SettingsActivity extends AppCompatPreferenceActivity {
     @Override
     public void onBuildHeaders(List<Header> target) {
         loadHeadersFromResource(R.xml.preferences_headers, target);
+
+        target.get(target.size() - 1).summary = BuildConfig.VERSION_NAME;
     }
 
     @Override
