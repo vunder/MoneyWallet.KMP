@@ -43,6 +43,9 @@ public interface TransactionDao {
     @Delete
     void remove(Split split);
 
+    @Query("DELETE FROM \"Transaction\" WHERE TransactionID=:transactionId")
+    void removeTransaction(int transactionId);
+
     @Query("DELETE FROM Split WHERE ParentTransactionTransactionID=:transactionId")
     void removeSplits(int transactionId);
 

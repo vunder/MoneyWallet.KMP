@@ -26,7 +26,6 @@ import java.text.SimpleDateFormat;
 import java.util.List;
 import java.util.Locale;
 
-import io.reactivex.Observable;
 import io.reactivex.android.schedulers.AndroidSchedulers;
 import ru.alexeystarchikov.moneywallet.Cloud.Models.LocationModel;
 import ru.alexeystarchikov.moneywallet.Cloud.Models.TransactionModel;
@@ -322,7 +321,7 @@ public class MainActivity extends AppCompatActivity implements SharedPreferences
                                                     oldModel.Category,
                                                     oldModel.Project
                                             );
-                                            oldTransaction.setDate(new SimpleDateFormat("yyyy-MM-dd hh:mm:ss").parse(newModel.Date, new ParsePosition(0)));
+                                            oldTransaction.setDate(new SimpleDateFormat("yyyy-MM-dd hh:mm:ss", Locale.getDefault()).parse(newModel.Date, new ParsePosition(0)));
                                             oldTransaction.setAccountId(db.getAccountDao().find(newModel.Account).getId());
                                             if (!TextUtils.isEmpty(newModel.Receiver)) {
                                                 Receiver receiver = db.getReceiverDao().find(newModel.Receiver);
@@ -334,6 +333,10 @@ public class MainActivity extends AppCompatActivity implements SharedPreferences
                                                 oldTransaction.setReceiverId(receiver.getId());
                                             }
                                             oldTransaction.setAmount(BigDecimal.valueOf(Double.parseDouble(newModel.Amount)));
+                                            oldTransaction.setMemo(newModel.Memo);
+                                            oldTransaction.setNumber(newModel.Number);
+                                            oldTransaction.setConfirmed(newModel.IsConfirmed);
+                                            oldTransaction.setContact(newModel.Contact);
                                             if (!TextUtils.isEmpty(newModel.Category)) {
                                                 String[] parts = newModel.Category.split(":");
                                                 Integer parentId = null;
@@ -357,6 +360,21 @@ public class MainActivity extends AppCompatActivity implements SharedPreferences
                                                 oldTransaction.setCategoryId(parentId);
                                             } else if (newModel.OtherTransaction != null) {
                                                 //process transfer
+                                                Transaction otherTransaction = TransactionModel.toTransaction(newModel.OtherTransaction, mActivity.get());
+                                                if (oldModel.OtherTransaction == null) {
+                                                    //Create transfer
+                                                    otherTransaction.setOtherTransactionId(oldTransaction.getId());
+                                                    oldTransaction.setOtherTransactionId((int)db.getTransactionDao().add(otherTransaction));
+                                                } else {
+                                                    otherTransaction.setId(findTransaction(db, oldModel).getId());
+                                                    db.getTransactionDao().update(otherTransaction);
+                                                }
+                                            } else if (oldModel.OtherTransaction != null) {
+                                                //Have to remove paired transaction from transfer
+                                                db.getTransactionDao().removeLocation(oldTransaction.getOtherTransactionId());
+                                                db.getTransactionDao().removeSplits(oldTransaction.getOtherTransactionId());
+                                                db.getTransactionDao().removeTransaction(oldTransaction.getOtherTransactionId());
+                                                oldTransaction.setOtherTransactionId(null);
                                             }
                                             if (!TextUtils.isEmpty(newModel.Project)) {
                                                 String[] parts = newModel.Project.split(":");
@@ -380,13 +398,15 @@ public class MainActivity extends AppCompatActivity implements SharedPreferences
                                                 }
                                                 oldTransaction.setProjectId(parentId);
                                             }
-                                            oldTransaction.setMemo(newModel.Memo);
-                                            oldTransaction.setNumber(newModel.Number);
-                                            oldTransaction.setConfirmed(newModel.IsConfirmed);
-                                            oldTransaction.setContact(newModel.Contact);
                                             db.getTransactionDao().update(oldTransaction);
-                                            updateAccountBalance(db.getAccountDao(), db.getAccountDao().find(oldModel.Account).getId(), BigDecimal.valueOf(Double.parseDouble(oldModel.Amount)).negate());
-                                            updateAccountBalance(db.getAccountDao(), db.getAccountDao().find(newModel.Account).getId(), BigDecimal.valueOf(Double.parseDouble(newModel.Amount)));
+                                            updateAccountBalance(db.getAccountDao(), db.getAccountDao().find(oldModel.Account), BigDecimal.valueOf(Double.parseDouble(oldModel.Amount)).negate());
+                                            if (oldModel.OtherTransaction != null) {
+                                                updateAccountBalance(db.getAccountDao(), db.getAccountDao().find(oldModel.OtherTransaction.Account), BigDecimal.valueOf(Double.parseDouble(oldModel.OtherTransaction.Amount)).negate());
+                                            }
+                                            updateAccountBalance(db.getAccountDao(), db.getAccountDao().find(newModel.Account), BigDecimal.valueOf(Double.parseDouble(newModel.Amount)));
+                                            if (newModel.OtherTransaction != null) {
+                                                updateAccountBalance(db.getAccountDao(), db.getAccountDao().find(newModel.OtherTransaction.Account), BigDecimal.valueOf(Double.parseDouble(oldModel.OtherTransaction.Amount)));
+                                            }
                                             //Splits
                                             //Location
                                             TransactionLocation oldLocation = db.getTransactionDao().getLocation(oldTransaction.getId());
