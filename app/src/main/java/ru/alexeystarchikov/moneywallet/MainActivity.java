@@ -23,6 +23,7 @@ import java.lang.ref.WeakReference;
 import java.math.BigDecimal;
 import java.text.ParsePosition;
 import java.text.SimpleDateFormat;
+import java.util.ArrayList;
 import java.util.List;
 import java.util.Locale;
 
@@ -346,6 +347,28 @@ public class MainActivity extends AppCompatActivity implements SharedPreferences
                                             oldTransaction.setNumber(newModel.Number);
                                             oldTransaction.setConfirmed(newModel.IsConfirmed);
                                             oldTransaction.setContact(newModel.Contact);
+                                            if (!TextUtils.isEmpty(newModel.Project)) {
+                                                String[] parts = newModel.Project.split(":");
+                                                Integer parentId = null;
+                                                ru.alexeystarchikov.moneywallet.Models.Project project = null;
+                                                for (int i = 0; i < parts.length; ++i) {
+                                                    project = db.getProjectDao().find(parts[i], parentId);
+                                                    if (project == null) {
+                                                        project = new Project(parts[i], null);
+                                                        project.setParentId(parentId);
+                                                        StringBuilder name = new StringBuilder(parts[0]);
+                                                        for (int j = 1; j < i; ++j) {
+                                                            name.append(":").append(parts[j]);
+                                                        }
+                                                        if (i > 0) {
+                                                            name.append(":").append(parts[i]);
+                                                        }
+                                                        project.setFullName(name.toString());
+                                                        parentId = (int) db.getProjectDao().add(project);
+                                                    }
+                                                }
+                                                oldTransaction.setProjectId(parentId);
+                                            }
                                             if (!TextUtils.isEmpty(newModel.Category)) {
                                                 String[] parts = newModel.Category.split(":");
                                                 Integer parentId = null;
@@ -372,8 +395,11 @@ public class MainActivity extends AppCompatActivity implements SharedPreferences
                                                 Transaction otherTransaction = TransactionModel.toTransaction(newModel.OtherTransaction, mActivity.get());
                                                 if (oldModel.OtherTransaction == null) {
                                                     //Create transfer
+                                                    db.getTransactionDao().removeSplits(oldTransaction.getId());
                                                     otherTransaction.setOtherTransactionId(oldTransaction.getId());
-                                                    oldTransaction.setOtherTransactionId((int)db.getTransactionDao().add(otherTransaction));
+                                                    int id = (int)db.getTransactionDao().add(otherTransaction);
+                                                    otherTransaction.setId(id);
+                                                    oldTransaction.setOtherTransactionId(id);
                                                 } else {
                                                     otherTransaction.setId(findTransaction(db, oldModel).getId());
                                                     db.getTransactionDao().update(otherTransaction);
@@ -385,28 +411,6 @@ public class MainActivity extends AppCompatActivity implements SharedPreferences
                                                 db.getTransactionDao().removeTransaction(oldTransaction.getOtherTransactionId());
                                                 oldTransaction.setOtherTransactionId(null);
                                             }
-                                            if (!TextUtils.isEmpty(newModel.Project)) {
-                                                String[] parts = newModel.Project.split(":");
-                                                Integer parentId = null;
-                                                ru.alexeystarchikov.moneywallet.Models.Project project = null;
-                                                for (int i = 0; i < parts.length; ++i) {
-                                                    project = db.getProjectDao().find(parts[i], parentId);
-                                                    if (project == null) {
-                                                        project = new Project(parts[i], null);
-                                                        project.setParentId(parentId);
-                                                        StringBuilder name = new StringBuilder(parts[0]);
-                                                        for (int j = 1; j < i; ++j) {
-                                                            name.append(":").append(parts[j]);
-                                                        }
-                                                        if (i > 0) {
-                                                            name.append(":").append(parts[i]);
-                                                        }
-                                                        project.setFullName(name.toString());
-                                                        parentId = (int) db.getProjectDao().add(project);
-                                                    }
-                                                }
-                                                oldTransaction.setProjectId(parentId);
-                                            }
                                             db.getTransactionDao().update(oldTransaction);
                                             updateAccountBalance(db.getAccountDao(), db.getAccountDao().find(oldModel.Account), BigDecimal.valueOf(Double.parseDouble(oldModel.Amount)).negate());
                                             if (oldModel.OtherTransaction != null) {
@@ -417,6 +421,69 @@ public class MainActivity extends AppCompatActivity implements SharedPreferences
                                                 updateAccountBalance(db.getAccountDao(), db.getAccountDao().find(newModel.OtherTransaction.Account), BigDecimal.valueOf(Double.parseDouble(oldModel.OtherTransaction.Amount)));
                                             }
                                             //Splits
+                                            if (oldModel.Splits != null || newModel.Splits != null) {
+                                                List<Split> oldSplits = new ArrayList<>();
+                                                if (oldModel.Splits != null) {
+                                                    for (SplitModel splitModel : oldModel.Splits) {
+                                                        oldSplits.add(SplitModel.toSplit(splitModel, mActivity.get()));
+                                                    }
+                                                }
+                                                List<Split> newSplits = new ArrayList<>();
+                                                if (newModel.Splits != null) {
+                                                    for (SplitModel splitModel : newModel.Splits) {
+                                                        newSplits.add(SplitModel.toSplit(splitModel, mActivity.get()));
+                                                    }
+                                                }
+                                                //Removed/Edited splits
+                                                int i = 0;
+                                                while (i < oldSplits.size()) {
+                                                    Split split = null;
+                                                    for (int j = 0; j < newSplits.size(); ++j) {
+                                                        if (newSplits.get(j).getId() == oldSplits.get(i).getId()) {
+                                                            split = newSplits.get(j);
+                                                            break;
+                                                        }
+                                                    }
+                                                    List<Split> presentSplits = db.getTransactionDao().getSplits(oldTransaction.getId());
+                                                    Split currentSplit = null;
+                                                    for (int j = 0; j < presentSplits.size(); ++j) {
+                                                        Split ps = presentSplits.get(j);
+
+                                                        if (ps.getAmount().compareTo(oldSplits.get(i).getAmount()) == 0 &&
+                                                                (ps.getCategoryId() == oldSplits.get(i).getCategoryId() || (ps.getCategoryId() != null && ps.getCategoryId().equals(oldSplits.get(i).getCategoryId()))) &&
+                                                                (ps.getProjectId() == oldSplits.get(i).getProjectId() || (ps.getProjectId() != null && ps.getProjectId().equals(oldSplits.get(i).getProjectId()))) &&
+                                                                (ps.getMemo() == oldSplits.get(i).getMemo() || (ps.getMemo() != null && ps.getMemo().equals(oldSplits.get(i).getMemo())))) {
+                                                            currentSplit = ps;
+                                                            break;
+                                                        }
+                                                    }
+                                                    if (split == null) {
+                                                        //Removed split
+                                                        if (currentSplit != null) {
+                                                            db.getTransactionDao().remove(currentSplit);
+                                                            presentSplits.remove(currentSplit);
+                                                            oldSplits.remove(i);
+                                                        } else {
+                                                            ++i;
+                                                        }
+                                                    } else if (currentSplit != null) {
+                                                        //Edited split
+                                                        currentSplit.setAmount(split.getAmount());
+                                                        currentSplit.setCategoryId(split.getCategoryId());
+                                                        currentSplit.setProjectId(split.getProjectId());
+                                                        currentSplit.setMemo(split.getMemo());
+                                                        db.getTransactionDao().update(currentSplit);
+                                                        oldSplits.remove(i);
+                                                    } else {
+                                                        ++i;
+                                                    }
+                                                }
+                                                //Added splits
+                                                for (Split split : newSplits) {
+                                                    split.setTransactionId(oldTransaction.getId());
+                                                    db.getTransactionDao().add(split);
+                                                }
+                                            }
                                             //Location
                                             TransactionLocation oldLocation = db.getTransactionDao().getLocation(oldTransaction.getId());
                                             TransactionLocation newLocation = null;
