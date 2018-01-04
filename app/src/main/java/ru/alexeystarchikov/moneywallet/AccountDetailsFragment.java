@@ -206,6 +206,31 @@ public class AccountDetailsFragment extends Fragment {
         } else {
             confirmedBalanceLayout.setVisibility(View.GONE);
         }
+
+        MoneyWalletDatabase.getInstance(getContext().getApplicationContext()).getAccountDao().getLive(mAccount.getId())
+                .observe(this, account ->
+                {
+                    if (account == null)
+                        return;
+                    mBalanceTextView.setText(mCurrency.amountToText(account.getBalance()));
+                    if (account.getType() == AccountType.BankAccount ||
+                            account.getType() == AccountType.CreditCard ||
+                            account.getType() == AccountType.DebitCard) {
+                        confirmedBalanceLayout.setVisibility(View.VISIBLE);
+                        mConfirmedBalanceTextView.setText(
+                                mCurrency.amountToText(
+                                        BigDecimal.valueOf(
+                                                MoneyWalletDatabase.getInstance(getContext().getApplicationContext())
+                                                        .getAccountDao()
+                                                        .getConfirmedBalance(account.getId())
+                                        )
+                                )
+                        );
+                    } else {
+                        confirmedBalanceLayout.setVisibility(View.GONE);
+                    }
+                });
+
         mMemoTextView = view.findViewById(R.id.account_details_memo);
         if (mAccount.getDescription() != null && mAccount.getDescription().trim().length() > 0) {
             mMemoTextView.setVisibility(View.VISIBLE);

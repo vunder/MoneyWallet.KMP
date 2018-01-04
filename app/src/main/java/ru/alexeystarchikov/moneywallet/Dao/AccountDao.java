@@ -11,10 +11,6 @@ import java.util.List;
 
 import ru.alexeystarchikov.moneywallet.Models.Account;
 
-/**
- * Created by alexe on 31.08.2017.
- */
-
 @Dao
 public interface AccountDao {
 
@@ -38,6 +34,9 @@ public interface AccountDao {
 
     @Query("SELECT * FROM Account WHERE AccountID=:id")
     Account get(int id);
+
+    @Query("SELECT * FROM Account WHERE AccountID=:id")
+    LiveData<Account> getLive(int id);
 
     @Query("SELECT count() > 0 FROM Account")
     boolean hasItems();
