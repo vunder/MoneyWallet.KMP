@@ -28,6 +28,7 @@ import java.util.Locale;
 
 import io.reactivex.android.schedulers.AndroidSchedulers;
 import ru.alexeystarchikov.moneywallet.Cloud.Models.LocationModel;
+import ru.alexeystarchikov.moneywallet.Cloud.Models.SplitModel;
 import ru.alexeystarchikov.moneywallet.Cloud.Models.TransactionModel;
 import ru.alexeystarchikov.moneywallet.Cloud.OneDriveClientWrapper;
 import ru.alexeystarchikov.moneywallet.Dao.AccountDao;
@@ -36,6 +37,7 @@ import ru.alexeystarchikov.moneywallet.Models.Account;
 import ru.alexeystarchikov.moneywallet.Models.Category;
 import ru.alexeystarchikov.moneywallet.Models.Project;
 import ru.alexeystarchikov.moneywallet.Models.Receiver;
+import ru.alexeystarchikov.moneywallet.Models.Split;
 import ru.alexeystarchikov.moneywallet.Models.Transaction;
 import ru.alexeystarchikov.moneywallet.Models.TransactionLocation;
 import ru.alexeystarchikov.moneywallet.Preferences.SettingsActivity;
@@ -305,6 +307,13 @@ public class MainActivity extends AppCompatActivity implements SharedPreferences
                                                     db.getTransactionDao().add(location);
                                                 }
                                                 updateAccountBalance(db.getAccountDao(), otherTransaction.getAccountId(), otherTransaction.getAmount());
+                                            }
+                                            if (model.Splits != null && model.Splits.size() > 0) {
+                                                for (SplitModel splitModel : model.Splits) {
+                                                    Split split = SplitModel.toSplit(splitModel, mActivity.get());
+                                                    split.setTransactionId(transaction.getId());
+                                                    db.getTransactionDao().add(split);
+                                                }
                                             }
                                         }
 
