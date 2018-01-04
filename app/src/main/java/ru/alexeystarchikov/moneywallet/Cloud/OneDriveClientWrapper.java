@@ -7,9 +7,12 @@ import android.net.ConnectivityManager;
 import android.net.NetworkInfo;
 import android.preference.PreferenceManager;
 
+import com.onedrive.sdk.authentication.AuthorizationInterceptor;
 import com.onedrive.sdk.authentication.IAccountInfo;
 import com.onedrive.sdk.authentication.MSAAuthenticator;
+import com.onedrive.sdk.concurrency.DefaultExecutors;
 import com.onedrive.sdk.concurrency.ICallback;
+import com.onedrive.sdk.concurrency.IExecutors;
 import com.onedrive.sdk.core.ClientException;
 import com.onedrive.sdk.core.DefaultClientConfig;
 import com.onedrive.sdk.core.IClientConfig;
@@ -19,6 +22,10 @@ import com.onedrive.sdk.extensions.IItemCollectionPage;
 import com.onedrive.sdk.extensions.IOneDriveClient;
 import com.onedrive.sdk.extensions.Item;
 import com.onedrive.sdk.extensions.OneDriveClient;
+import com.onedrive.sdk.http.DefaultHttpProvider;
+import com.onedrive.sdk.logger.DefaultLogger;
+import com.onedrive.sdk.logger.ILogger;
+import com.onedrive.sdk.serializer.DefaultSerializer;
 
 import org.jetbrains.annotations.NotNull;
 
@@ -621,13 +628,39 @@ public class OneDriveClientWrapper {
 
     public boolean isNetworkEnabled() {
         ConnectivityManager cm = (ConnectivityManager)mActivity.getSystemService(Context.CONNECTIVITY_SERVICE);
-        NetworkInfo activeNetwork = cm.getActiveNetworkInfo();
-        boolean isConnected = activeNetwork != null && activeNetwork.isConnectedOrConnecting();
-        return isConnected;
+        if (cm != null) {
+            NetworkInfo activeNetwork = cm.getActiveNetworkInfo();
+            return activeNetwork != null && activeNetwork.isConnectedOrConnecting();
+        }
+        return false;
     }
 
-    public boolean isInitialized() {
-        return mClient != null && !mClient.getAuthenticator().getAccountInfo().isExpired();
+    public Single<Boolean> isInitialized() {
+        ILogger logger = new DefaultLogger();
+        IExecutors executors = new DefaultExecutors(logger);
+        mMsaAuthenticator.init(
+                executors,
+                new DefaultHttpProvider(new DefaultSerializer(logger), new AuthorizationInterceptor(mMsaAuthenticator, logger), executors, logger),
+                mActivity,
+                logger
+        );
+        return Single.create(source -> {
+            if (mMsaAuthenticator.getAccountInfo() != null && !mMsaAuthenticator.getAccountInfo().isExpired()) {
+                source.onSuccess(true);
+            } else {
+                mMsaAuthenticator.loginSilent(new ICallback<IAccountInfo>() {
+                    @Override
+                    public void success(IAccountInfo iAccountInfo) {
+                        source.onSuccess(iAccountInfo != null && !iAccountInfo.isExpired());
+                    }
+
+                    @Override
+                    public void failure(ClientException ex) {
+                        source.onSuccess(false);
+                    }
+                });
+            }
+        });
     }
 
     public boolean isSyncEnabled() {

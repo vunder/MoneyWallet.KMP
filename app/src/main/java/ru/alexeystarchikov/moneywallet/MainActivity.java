@@ -207,6 +207,7 @@ public class MainActivity extends AppCompatActivity implements SharedPreferences
 //        }
 
         mActivity = new WeakReference<MainActivity>(this);
+        mWrapper = new WeakReference<OneDriveClientWrapper>(OneDriveClientWrapper.getInstance(this));
         new Handler().postDelayed(this::querySynchronizationToReceive, 3000);
         new Handler().postDelayed(this::querySynchronizationToSend, 3000);
     }
@@ -226,6 +227,7 @@ public class MainActivity extends AppCompatActivity implements SharedPreferences
     }
 
     private WeakReference<MainActivity> mActivity;
+    private WeakReference<OneDriveClientWrapper> mWrapper;
 
     private void updateAccountBalance(AccountDao dao, int accountId, BigDecimal amount) {
         Account account = dao.get(accountId);
@@ -252,25 +254,24 @@ public class MainActivity extends AppCompatActivity implements SharedPreferences
     }
 
     private void processSynchronizationReceive() {
-        if (mActivity.get() == null)
+        if (mActivity.get() == null || mWrapper.get() == null)
             return;
-        OneDriveClientWrapper wrapper = OneDriveClientWrapper.getInstance(mActivity.get());
-        if (!wrapper.isSyncEnabled()) {
+        if (!mWrapper.get().isSyncEnabled()) {
             return;
         }
-        if (!wrapper.isNetworkEnabled() && wrapper.isSyncEnabled()) {
+        if (!mWrapper.get().isNetworkEnabled() && mWrapper.get().isSyncEnabled()) {
             querySynchronizationToReceive();
             return;
         }
-        wrapper.init().subscribe(
+        mWrapper.get().init().subscribe(
                 initialized -> {
-                    if (mActivity.get() == null)
+                    if (mActivity.get() == null || mWrapper.get() == null)
                         return;
                     if (initialized) {
                         SynchronizationService service = SynchronizationService.getInstance(mActivity.get());
                         Observable<byte[]> dataObservable = null;
                         for (String subscriber : service.getSubsribers()) {
-                            Observable<byte[]> observable = wrapper.getTransactions(subscriber);
+                            Observable<byte[]> observable = mWrapper.get().getTransactions(subscriber);
                             if (dataObservable == null) {
                                 dataObservable = observable;
                             } else {
@@ -468,19 +469,18 @@ public class MainActivity extends AppCompatActivity implements SharedPreferences
     }
 
     private void processSynchronizationSend() {
-        if (mActivity.get() == null)
+        if (mActivity.get() == null || mWrapper.get() == null)
             return;
-        OneDriveClientWrapper wrapper = OneDriveClientWrapper.getInstance(mActivity.get());
-        if (!wrapper.isSyncEnabled()) {
+        if (!mWrapper.get().isSyncEnabled()) {
             return;
         }
-        if (!wrapper.isNetworkEnabled() && wrapper.isSyncEnabled()) {
+        if (!mWrapper.get().isNetworkEnabled() && mWrapper.get().isSyncEnabled()) {
             querySynchronizationToSend();
             return;
         }
-        wrapper.init().subscribe(
+        mWrapper.get().init().subscribe(
                 initialized -> {
-                    if (mActivity.get() == null)
+                    if (mActivity.get() == null || mWrapper.get() == null)
                         return;
                     if (initialized) {
                         SynchronizationService service = SynchronizationService.getInstance(mActivity.get());
