@@ -19,7 +19,6 @@ import java.io.OutputStream;
 import java.util.List;
 
 import ru.alexeystarchikov.moneywallet.AppCompatPreferenceActivity;
-import ru.alexeystarchikov.moneywallet.BuildConfig;
 import ru.alexeystarchikov.moneywallet.Cloud.OneDriveClientWrapper;
 import ru.alexeystarchikov.moneywallet.Dao.MoneyWalletDatabase;
 import ru.alexeystarchikov.moneywallet.Encryption;
@@ -49,7 +48,6 @@ public class SettingsActivity extends AppCompatPreferenceActivity {
             super.onCreate(savedInstanceState);
 
             addPreferencesFromResource(R.xml.preferences_application);
-            findPreference("app_version").setSummary(BuildConfig.VERSION_NAME);
         }
     }
 
@@ -139,6 +137,15 @@ public class SettingsActivity extends AppCompatPreferenceActivity {
     public static class SynchronizationPreferenceFragment extends PreferenceFragment
             implements SharedPreferences.OnSharedPreferenceChangeListener {
 
+        private OneDriveClientWrapper mOneDriveClientWrapper;
+
+        private OneDriveClientWrapper getOneDriveClientWrapper() {
+            if (mOneDriveClientWrapper == null) {
+                mOneDriveClientWrapper = OneDriveClientWrapper.getInstance(getActivity());
+            }
+            return mOneDriveClientWrapper;
+        }
+
         @Override
         public void onCreate(@Nullable Bundle savedInstanceState) {
             super.onCreate(savedInstanceState);
@@ -164,6 +171,7 @@ public class SettingsActivity extends AppCompatPreferenceActivity {
 
             SharedPreferences sharedPreferences = getPreferenceScreen().getSharedPreferences();
             sharedPreferences.registerOnSharedPreferenceChangeListener(this);
+
             updateAvailability();
         }
 
@@ -188,7 +196,7 @@ public class SettingsActivity extends AppCompatPreferenceActivity {
                                 String.format("Registering device \"%s\"...", deviceName),
                                 Toast.LENGTH_SHORT
                         ).show();
-                        OneDriveClientWrapper.getInstance(getActivity())
+                        getOneDriveClientWrapper()
                                 .register(deviceName, (success) -> {
                                     findPreference(key).setEnabled(true);
                                     Toast.makeText(
@@ -209,7 +217,7 @@ public class SettingsActivity extends AppCompatPreferenceActivity {
                                 String.format("Unregistering device \"%s\"...", deviceName),
                                 Toast.LENGTH_SHORT
                         ).show();
-                        OneDriveClientWrapper.getInstance(getActivity())
+                        getOneDriveClientWrapper()
                                 .unregister(deviceName, (success) -> {
                                     findPreference(key).setEnabled(true);
                                     Toast.makeText(
@@ -227,7 +235,7 @@ public class SettingsActivity extends AppCompatPreferenceActivity {
                     etp.setSummary(deviceName);
                     if (sharedPreferences.getBoolean("sync_enabled", false)) {
                         findPreference("sync_enabled").setEnabled(false);
-                        OneDriveClientWrapper.getInstance(getActivity())
+                        getOneDriveClientWrapper()
                                 .register(deviceName, (success) -> {
                                     findPreference("sync_enabled").setEnabled(true);
                                     Toast.makeText(
@@ -249,6 +257,7 @@ public class SettingsActivity extends AppCompatPreferenceActivity {
                     ssp = (SyncSubscribersPreference)findPreference(key);
                     ssp.setSummary(ssp.getValue());
                     updateAvailability();
+                    break;
             }
         }
 
@@ -259,7 +268,7 @@ public class SettingsActivity extends AppCompatPreferenceActivity {
 
             switch (preference.getKey()) {
                 case "button_cloud_provider":
-                    OneDriveClientWrapper.getInstance(getActivity()).init().subscribe(
+                    getOneDriveClientWrapper().init().subscribe(
                             initialized -> {
                                 findPreference("sync_category").setEnabled(initialized);
                             }
@@ -271,7 +280,7 @@ public class SettingsActivity extends AppCompatPreferenceActivity {
 
         private void updateAvailability() {
             SharedPreferences sharedPreferences = getPreferenceScreen().getSharedPreferences();
-            OneDriveClientWrapper.getInstance(getActivity()).init().subscribe(
+            getOneDriveClientWrapper().isInitialized().subscribe(
                     initialized -> {
                         findPreference("sync_category").setEnabled(initialized);
                         findPreference("sync_enabled").setEnabled(initialized &&
