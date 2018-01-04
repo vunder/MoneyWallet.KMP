@@ -3,7 +3,8 @@
 
     <PreferenceScreen
         android:key="button_cloud_provider"
-        android:title="@string/prefs_sync_cloud_provider"/>
+        android:title="@string/prefs_sync_cloud_provider"
+        android:enabled="false"/>
 
     <PreferenceCategory
         android:key="sync_category"
