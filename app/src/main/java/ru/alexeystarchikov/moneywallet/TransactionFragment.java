@@ -43,6 +43,8 @@ public class TransactionFragment extends Fragment {
     public static final String ARG_TRANSACTION_ID = TransactionFragment.class.getName() + ".TRANSACTION_ID";
     private static final String FIELD_TRANSACTION_ID = "TRANSACTION_ID";
     private static final String FIELD_POSITION = "POSITION";
+    private static final String FIELD_TRANSACTION_LOCATION_LAT = "TRANSACTION_LOCATION_LAT";
+    private static final String FIELD_TRANSACTION_LOCATION_LON = "TRANSACTION_LOCATION_LON";
     private static final String FIELD_OLD_TRANSACTION = "OLD_TRANSACTION";
 
     public TransactionFragment() {
@@ -87,6 +89,13 @@ public class TransactionFragment extends Fragment {
             if (savedInstanceState.containsKey(FIELD_POSITION)) {
                 mPosition = savedInstanceState.getParcelable(FIELD_POSITION);
             }
+            if (savedInstanceState.containsKey(FIELD_TRANSACTION_LOCATION_LAT) &&
+                    savedInstanceState.containsKey(FIELD_TRANSACTION_LOCATION_LON)) {
+                mTransactionLocation = new TransactionLocation();
+                mTransactionLocation.setLatitude(savedInstanceState.getDouble(FIELD_TRANSACTION_LOCATION_LAT));
+                mTransactionLocation.setLongitude(savedInstanceState.getDouble(FIELD_TRANSACTION_LOCATION_LON));
+                mTransactionLocation.setLocationSource(LocationSourceEnum.Manual);
+            }
             if (savedInstanceState.containsKey(FIELD_OLD_TRANSACTION)) {
                 mOldTransaction = savedInstanceState.getParcelable(FIELD_OLD_TRANSACTION);
             }
@@ -119,6 +128,10 @@ public class TransactionFragment extends Fragment {
         }
         if (mPosition != null) {
             outState.putParcelable(FIELD_POSITION, mPosition);
+        }
+        if (mTransactionLocation != null) {
+            outState.putDouble(FIELD_TRANSACTION_LOCATION_LAT, mTransactionLocation.getLatitude());
+            outState.putDouble(FIELD_TRANSACTION_LOCATION_LON, mTransactionLocation.getLongitude());
         }
         if (mOldTransaction != null) {
             outState.putParcelable(FIELD_OLD_TRANSACTION, mOldTransaction);

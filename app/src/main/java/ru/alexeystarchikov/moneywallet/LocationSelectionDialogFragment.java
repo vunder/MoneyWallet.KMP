@@ -20,10 +20,6 @@ import com.google.android.gms.maps.model.MarkerOptions;
 
 import ru.alexeystarchikov.moneywallet.helpers.LocationObserver;
 
-/**
- * Created by alexe on 20.11.2017.
- */
-
 public class LocationSelectionDialogFragment extends DialogFragment {
 
     private static final String ARG_LATITUDE = LocationSelectionDialogFragment.class.getName() + ".LATITUDE";
