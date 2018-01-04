@@ -651,7 +651,7 @@ public class OneDriveClientWrapper {
                 mMsaAuthenticator.loginSilent(new ICallback<IAccountInfo>() {
                     @Override
                     public void success(IAccountInfo iAccountInfo) {
-                        source.onSuccess(true);
+                        source.onSuccess(iAccountInfo != null && !iAccountInfo.isExpired());
                     }
 
                     @Override

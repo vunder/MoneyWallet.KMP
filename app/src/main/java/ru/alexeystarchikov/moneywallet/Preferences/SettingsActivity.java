@@ -282,6 +282,8 @@ public class SettingsActivity extends AppCompatPreferenceActivity {
             SharedPreferences sharedPreferences = getPreferenceScreen().getSharedPreferences();
             getOneDriveClientWrapper().isInitialized().subscribe(
                     initialized -> {
+                        findPreference("button_cloud_provider").setEnabled(!initialized);
+                        findPreference("button_cloud_provider").setSummary(!initialized ? "Tap to init" : "");
                         findPreference("sync_category").setEnabled(initialized);
                         findPreference("sync_enabled").setEnabled(initialized &&
                                 sharedPreferences.getString("sync_device_name", "").length() > 0 &&
