@@ -321,13 +321,13 @@ public class ScheduledTransactionListFragment extends Fragment {
             mDestTextView.setText(
                     String.format(
                             getString(R.string.schedule_transfer_dest),
-                            accounts.get(mOtherTransaction.getAccountId())
+                            accounts.get(mTransaction.getAmount().compareTo(BigDecimal.ZERO) < 0 ? mOtherTransaction.getAccountId() : mTransaction.getAccountId())
                     )
             );
             mSourceTextView.setText(
                     String.format(
                             getString(R.string.schedule_transfer_source),
-                            accounts.get(mTransaction.getAccountId())
+                            accounts.get(mTransaction.getAmount().compareTo(BigDecimal.ZERO) < 0 ? mTransaction.getAccountId() : mOtherTransaction.getAccountId())
                     )
             );
             if (mTransaction.getProjectId() != null) {
