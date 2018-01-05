@@ -16,6 +16,7 @@ import android.view.View;
 import android.view.ViewGroup;
 import android.widget.TextView;
 
+import java.math.BigDecimal;
 import java.util.ArrayList;
 import java.util.Dictionary;
 import java.util.Hashtable;
@@ -150,12 +151,18 @@ public class TransactionSplitsFragment extends TransactionFragmentBase {
     @Override
     public boolean onOptionsItemSelected(MenuItem item) {
         if (item.getItemId() == R.id.menu_split_add) {
-            SplitEditDialogFragment fragment = SplitEditDialogFragment.newInstance(null,
-                    MoneyWalletDatabase.getInstance(getContext().getApplicationContext())
-                            .getCurrencyDao()
-                            .getForAccount(mAccountId)
-                            .getId()
-            );
+            SplitEditDialogFragment fragment;
+            int currencyId = MoneyWalletDatabase.getInstance(getContext().getApplicationContext())
+                    .getCurrencyDao()
+                    .getForAccount(mAccountId)
+                    .getId();
+            if (mSplitsAdapter.getItemCount() == 0) {
+                fragment = SplitEditDialogFragment.newInstance(null, currencyId);
+            } else {
+                Split split = mSplitsAdapter.getSplits().get(mSplitsAdapter.getItemCount() - 1);
+                fragment = SplitEditDialogFragment.newInstance(split.getCategoryId(), split.getProjectId(),
+                        split.getAmount(), split.getMemo(), currencyId);
+            }
             fragment.setDialogListener(split -> {
                 mSplitsAdapter.addSplit(split);
                 mSplitsToAdd.add(split);
@@ -291,10 +298,10 @@ public class TransactionSplitsFragment extends TransactionFragmentBase {
                     for (int i = 0; i < mSplitsToEdit.size(); ++ i) {
                         if (mSplitsToEdit.get(i).getId() == split.getId()) {
                             mSplitsToEdit.remove(i);
-                            mSplitsToRemove.add(split);
                             break;
                         }
                     }
+                    mSplitsToRemove.add(split);
                 }
                 mSplitsAdapter.removeSplit(split);
                 if (mSplitsAdapter.getItemCount() == 0) {
