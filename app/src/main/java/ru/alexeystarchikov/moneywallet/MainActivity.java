@@ -331,6 +331,7 @@ public class MainActivity extends AppCompatActivity implements SharedPreferences
                                                     oldModel.Category,
                                                     oldModel.Project
                                             );
+                                            updateAccountBalance(db.getAccountDao(), oldTransaction.getAccountId(), oldTransaction.getAmount().negate());
                                             oldTransaction.setDate(new SimpleDateFormat("yyyy-MM-dd hh:mm:ss", Locale.getDefault()).parse(newModel.Date, new ParsePosition(0)));
                                             oldTransaction.setAccountId(db.getAccountDao().find(newModel.Account).getId());
                                             if (!TextUtils.isEmpty(newModel.Receiver)) {
@@ -343,6 +344,7 @@ public class MainActivity extends AppCompatActivity implements SharedPreferences
                                                 oldTransaction.setReceiverId(receiver.getId());
                                             }
                                             oldTransaction.setAmount(BigDecimal.valueOf(Double.parseDouble(newModel.Amount)));
+                                            updateAccountBalance(db.getAccountDao(), oldTransaction.getAccountId(), oldTransaction.getAmount());
                                             oldTransaction.setMemo(newModel.Memo);
                                             oldTransaction.setNumber(newModel.Number);
                                             oldTransaction.setConfirmed(newModel.IsConfirmed);
@@ -393,6 +395,7 @@ public class MainActivity extends AppCompatActivity implements SharedPreferences
                                             } else if (newModel.OtherTransaction != null) {
                                                 //process transfer
                                                 Transaction otherTransaction = TransactionModel.toTransaction(newModel.OtherTransaction, mActivity.get());
+                                                updateAccountBalance(db.getAccountDao(), otherTransaction.getAccountId(), otherTransaction.getAmount().negate());
                                                 if (oldModel.OtherTransaction == null) {
                                                     //Create transfer
                                                     db.getTransactionDao().removeSplits(oldTransaction.getId());
@@ -401,11 +404,15 @@ public class MainActivity extends AppCompatActivity implements SharedPreferences
                                                     otherTransaction.setId(id);
                                                     oldTransaction.setOtherTransactionId(id);
                                                 } else {
-                                                    otherTransaction.setId(findTransaction(db, oldModel).getId());
+                                                    Transaction oldOtherTransaction = findTransaction(db, oldModel);
+                                                    updateAccountBalance(db.getAccountDao(), oldOtherTransaction.getAccountId(), oldOtherTransaction.getAmount().negate());
+                                                    otherTransaction.setId(oldOtherTransaction.getId());
                                                     db.getTransactionDao().update(otherTransaction);
                                                 }
                                             } else if (oldModel.OtherTransaction != null) {
                                                 //Have to remove paired transaction from transfer
+                                                Transaction oldOtherTransaction = db.getTransactionDao().get(oldTransaction.getOtherTransactionId());
+                                                updateAccountBalance(db.getAccountDao(), oldOtherTransaction.getAccountId(), oldOtherTransaction.getAmount().negate());
                                                 db.getTransactionDao().removeLocation(oldTransaction.getOtherTransactionId());
                                                 db.getTransactionDao().removeSplits(oldTransaction.getOtherTransactionId());
                                                 db.getTransactionDao().removeTransaction(oldTransaction.getOtherTransactionId());
