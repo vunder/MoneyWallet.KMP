@@ -120,22 +120,17 @@ public class TransactionSplitsFragment extends TransactionFragmentBase {
 
         RecyclerView recyclerView = view.findViewById(R.id.recycler_view);
         recyclerView.setLayoutManager(new LinearLayoutManager(getActivity()));
-        List<Split> splits = null;
+        List<Split> splits = new ArrayList<>();
         if (savedInstanceState != null) {
             if (savedInstanceState.containsKey(FIELD_SPLITS)) {
                 for (int i = 0; i < savedInstanceState.getInt(FIELD_SPLITS); ++i) {
                     splits.add(savedInstanceState.getParcelable(FIELD_SPLITS + i));
                 }
             }
-        }
-        if (splits == null) {
-            if (mTransactionId > 0) {
-                splits = MoneyWalletDatabase.getInstance(getContext().getApplicationContext())
-                        .getTransactionDao()
-                        .getSplits(mTransactionId);
-            } else {
-                splits = new ArrayList<>();
-            }
+        } else if (mTransactionId > 0) {
+            splits = MoneyWalletDatabase.getInstance(getContext().getApplicationContext())
+                    .getTransactionDao()
+                    .getSplits(mTransactionId);
         }
         mSplitsAdapter = new SplitsAdapter(splits, mAccountId);
         recyclerView.setAdapter(mSplitsAdapter);

@@ -1,112 +1,121 @@
 <?xml version="1.0" encoding="utf-8"?>
-<android.support.constraint.ConstraintLayout xmlns:android="http://schemas.android.com/apk/res/android"
-                                             xmlns:app="http://schemas.android.com/apk/res-auto"
-                                             android:layout_width="match_parent"
-                                             android:layout_height="match_parent"
-                                             android:paddingBottom="@dimen/activity_vertical_margin"
-                                             android:paddingLeft="@dimen/activity_horizontal_margin"
-                                             android:paddingRight="@dimen/activity_horizontal_margin"
-                                             android:paddingTop="@dimen/activity_vertical_margin">
+<ScrollView xmlns:android="http://schemas.android.com/apk/res/android"
+              xmlns:app="http://schemas.android.com/apk/res-auto"
+              android:layout_width="match_parent"
+              android:layout_height="match_parent">
 
-    <TextView
-        android:id="@+id/split_edit_category_header"
-        android:layout_width="0dp"
-        android:layout_height="wrap_content"
-        android:layout_marginTop="8dp"
-        android:text="@string/CategoryText"
-        app:layout_constraintEnd_toEndOf="parent"
-        app:layout_constraintStart_toStartOf="parent"
-        app:layout_constraintTop_toTopOf="parent"/>
+    <android.support.constraint.ConstraintLayout xmlns:android="http://schemas.android.com/apk/res/android"
+                                                 xmlns:app="http://schemas.android.com/apk/res-auto"
+                                                 android:layout_width="match_parent"
+                                                 android:layout_height="match_parent"
+                                                 android:paddingBottom="@dimen/activity_vertical_margin"
+                                                 android:paddingLeft="@dimen/activity_horizontal_margin"
+                                                 android:paddingRight="@dimen/activity_horizontal_margin"
+                                                 android:paddingTop="@dimen/activity_vertical_margin"
+                                                 android:focusable="true"
+                                                 android:focusableInTouchMode="true">
 
-    <Button
-        android:id="@+id/split_edit_category"
-        android:layout_width="0dp"
-        android:layout_height="wrap_content"
-        android:text="@string/EmptyText"
-        android:textAlignment="textStart"
-        app:layout_constraintEnd_toStartOf="@id/split_edit_category_clear"
-        app:layout_constraintStart_toStartOf="parent"
-        app:layout_constraintTop_toBottomOf="@id/split_edit_category_header"/>
-
-    <ImageButton
-        android:id="@+id/split_edit_category_clear"
-        android:layout_width="wrap_content"
-        android:layout_height="0dp"
-        app:layout_constraintEnd_toEndOf="parent"
-        app:layout_constraintStart_toEndOf="@id/split_edit_category"
-        app:layout_constraintTop_toBottomOf="@id/split_edit_category_header"
-        app:layout_constraintBottom_toBottomOf="@id/split_edit_category"
-        app:srcCompat="@drawable/ic_clear_black_24dp"/>
-
-
-    <TextView
-        android:id="@+id/split_edit_project_header"
-        style="@style/HeaderTextStyle"
-        android:layout_width="0dp"
-        android:layout_height="wrap_content"
-        android:layout_marginTop="8dp"
-        android:text="@string/ProjectText"
-        app:layout_constraintEnd_toEndOf="parent"
-        app:layout_constraintStart_toStartOf="parent"
-        app:layout_constraintTop_toBottomOf="@id/split_edit_category"/>
-
-    <Button
-        android:id="@+id/split_edit_project"
-        android:layout_width="0dp"
-        android:layout_height="wrap_content"
-        android:text="@string/EmptyText"
-        android:textAlignment="textStart"
-        app:layout_constraintEnd_toStartOf="@id/split_edit_project_clear"
-        app:layout_constraintStart_toStartOf="parent"
-        app:layout_constraintTop_toBottomOf="@id/split_edit_project_header"/>
-
-    <ImageButton
-        android:id="@+id/split_edit_project_clear"
-        android:layout_width="wrap_content"
-        android:layout_height="0dp"
-        app:layout_constraintStart_toEndOf="@id/split_edit_project"
-        app:layout_constraintEnd_toEndOf="parent"
-        app:layout_constraintTop_toBottomOf="@id/split_edit_project_header"
-        app:layout_constraintBottom_toBottomOf="@id/split_edit_project"
-        app:srcCompat="@drawable/ic_clear_black_24dp"/>
-
-    <TextView
-        android:id="@+id/split_edit_amount_header"
-        android:layout_width="0dp"
-        android:layout_height="wrap_content"
-        android:layout_marginTop="8dp"
-        android:text="@string/AmountText"
-        app:layout_constraintEnd_toEndOf="parent"
-        app:layout_constraintStart_toStartOf="parent"
-        app:layout_constraintTop_toBottomOf="@id/split_edit_project"/>
-
-    <Button
-        android:id="@+id/split_edit_amount"
-        android:layout_width="0dp"
-        android:layout_height="wrap_content"
-        android:layout_marginTop="8dp"
-        android:text="$100.43"
-        app:layout_constraintEnd_toEndOf="parent"
-        app:layout_constraintStart_toStartOf="parent"
-        app:layout_constraintTop_toBottomOf="@id/split_edit_amount_header"
-        android:textAlignment="textStart"/>
-
-    <android.support.design.widget.TextInputLayout
-        android:id="@+id/split_edit_layout_memo"
-        android:layout_width="0dp"
-        android:layout_height="wrap_content"
-        app:layout_constraintEnd_toEndOf="parent"
-        app:layout_constraintStart_toStartOf="parent"
-        app:layout_constraintTop_toBottomOf="@id/split_edit_amount">
-
-        <android.support.design.widget.TextInputEditText
-            android:id="@+id/split_edit_memo"
-            android:layout_width="match_parent"
+        <TextView
+            android:id="@+id/split_edit_category_header"
+            android:layout_width="0dp"
             android:layout_height="wrap_content"
-            android:hint="@string/MemoText"
-            android:inputType="text|textMultiLine"
-            android:text="Transaction notes"/>
+            android:layout_marginTop="8dp"
+            android:text="@string/CategoryText"
+            app:layout_constraintEnd_toEndOf="parent"
+            app:layout_constraintStart_toStartOf="parent"
+            app:layout_constraintTop_toTopOf="parent"/>
 
-    </android.support.design.widget.TextInputLayout>
+        <Button
+            android:id="@+id/split_edit_category"
+            android:layout_width="0dp"
+            android:layout_height="wrap_content"
+            android:text="@string/EmptyText"
+            android:textAlignment="textStart"
+            app:layout_constraintEnd_toStartOf="@id/split_edit_category_clear"
+            app:layout_constraintStart_toStartOf="parent"
+            app:layout_constraintTop_toBottomOf="@id/split_edit_category_header"/>
 
-</android.support.constraint.ConstraintLayout>
+        <ImageButton
+            android:id="@+id/split_edit_category_clear"
+            android:layout_width="wrap_content"
+            android:layout_height="0dp"
+            app:layout_constraintEnd_toEndOf="parent"
+            app:layout_constraintStart_toEndOf="@id/split_edit_category"
+            app:layout_constraintTop_toBottomOf="@id/split_edit_category_header"
+            app:layout_constraintBottom_toBottomOf="@id/split_edit_category"
+            app:srcCompat="@drawable/ic_clear_black_24dp"/>
+
+
+        <TextView
+            android:id="@+id/split_edit_project_header"
+            style="@style/HeaderTextStyle"
+            android:layout_width="0dp"
+            android:layout_height="wrap_content"
+            android:layout_marginTop="8dp"
+            android:text="@string/ProjectText"
+            app:layout_constraintEnd_toEndOf="parent"
+            app:layout_constraintStart_toStartOf="parent"
+            app:layout_constraintTop_toBottomOf="@id/split_edit_category"/>
+
+        <Button
+            android:id="@+id/split_edit_project"
+            android:layout_width="0dp"
+            android:layout_height="wrap_content"
+            android:text="@string/EmptyText"
+            android:textAlignment="textStart"
+            app:layout_constraintEnd_toStartOf="@id/split_edit_project_clear"
+            app:layout_constraintStart_toStartOf="parent"
+            app:layout_constraintTop_toBottomOf="@id/split_edit_project_header"/>
+
+        <ImageButton
+            android:id="@+id/split_edit_project_clear"
+            android:layout_width="wrap_content"
+            android:layout_height="0dp"
+            app:layout_constraintStart_toEndOf="@id/split_edit_project"
+            app:layout_constraintEnd_toEndOf="parent"
+            app:layout_constraintTop_toBottomOf="@id/split_edit_project_header"
+            app:layout_constraintBottom_toBottomOf="@id/split_edit_project"
+            app:srcCompat="@drawable/ic_clear_black_24dp"/>
+
+        <TextView
+            android:id="@+id/split_edit_amount_header"
+            android:layout_width="0dp"
+            android:layout_height="wrap_content"
+            android:layout_marginTop="8dp"
+            android:text="@string/AmountText"
+            app:layout_constraintEnd_toEndOf="parent"
+            app:layout_constraintStart_toStartOf="parent"
+            app:layout_constraintTop_toBottomOf="@id/split_edit_project"/>
+
+        <Button
+            android:id="@+id/split_edit_amount"
+            android:layout_width="0dp"
+            android:layout_height="wrap_content"
+            android:layout_marginTop="8dp"
+            android:text="$100.43"
+            app:layout_constraintEnd_toEndOf="parent"
+            app:layout_constraintStart_toStartOf="parent"
+            app:layout_constraintTop_toBottomOf="@id/split_edit_amount_header"
+            android:textAlignment="textStart"/>
+
+        <android.support.design.widget.TextInputLayout
+            android:id="@+id/split_edit_layout_memo"
+            android:layout_width="0dp"
+            android:layout_height="wrap_content"
+            app:layout_constraintEnd_toEndOf="parent"
+            app:layout_constraintStart_toStartOf="parent"
+            app:layout_constraintTop_toBottomOf="@id/split_edit_amount">
+
+            <android.support.design.widget.TextInputEditText
+                android:id="@+id/split_edit_memo"
+                android:layout_width="match_parent"
+                android:layout_height="wrap_content"
+                android:hint="@string/MemoText"
+                android:inputType="text|textMultiLine"
+                android:text="Transaction notes"/>
+
+        </android.support.design.widget.TextInputLayout>
+
+    </android.support.constraint.ConstraintLayout>
+
+</ScrollView>
