@@ -108,7 +108,7 @@ public class CategorySelectionDialogFragment extends DialogFragment {
                         MoneyWalletDatabase.getInstance(getContext().getApplicationContext())
                                 .getAccountDao()
                                 .getAll()
-                                .observe(getActivity(), accounts -> {
+                                .observe(this, accounts -> {
                                     mAdapter.setAccounts(accounts, MoneyWalletDatabase.getInstance(getContext().getApplicationContext()).getCurrencyDao().getAll());
                                     if (bundle.containsKey(ARG_ACCOUNT_ID)) {
                                         int id = bundle.getInt(ARG_ACCOUNT_ID);

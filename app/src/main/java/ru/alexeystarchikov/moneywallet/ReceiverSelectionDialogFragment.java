@@ -78,7 +78,7 @@ public class ReceiverSelectionDialogFragment extends DialogFragment {
         MoneyWalletDatabase.getInstance(getContext().getApplicationContext())
                 .getReceiverDao()
                 .getAll()
-                .observe(getActivity(), list -> {
+                .observe(this, list -> {
                     mAdapter.setItems(list);
                     if (getArguments().containsKey(ARG_RECEIVER_ID)) {
                         int id = getArguments().getInt(ARG_RECEIVER_ID);

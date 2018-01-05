@@ -197,6 +197,7 @@ public class SplitEditDialogFragment extends DialogFragment {
                         } else {
                             mSplit.setAmount(mSplit.getAmount().abs().negate());
                         }
+                        updateAmount();
                     }
                 }
 

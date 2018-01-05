@@ -554,6 +554,7 @@ public class TransactionTransactionFragment extends TransactionFragmentBase {
                     } else {
                         mTransaction.setAmount(mTransaction.getAmount().abs().negate());
                     }
+                    updateAmount();
                 }
             }
 

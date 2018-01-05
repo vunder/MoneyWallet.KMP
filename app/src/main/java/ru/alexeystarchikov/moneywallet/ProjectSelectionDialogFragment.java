@@ -84,7 +84,7 @@ public class ProjectSelectionDialogFragment extends DialogFragment {
         MoneyWalletDatabase.getInstance(getContext().getApplicationContext())
                 .getProjectDao()
                 .getAll()
-                .observe(getActivity(), list -> {
+                .observe(this, list -> {
                     mAdapter.setItems(list);
                     if (getArguments().containsKey(ARG_PROJECT_ID)) {
                         int id = getArguments().getInt(ARG_PROJECT_ID);
