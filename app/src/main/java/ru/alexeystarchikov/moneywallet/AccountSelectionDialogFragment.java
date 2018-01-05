@@ -81,7 +81,7 @@ public class AccountSelectionDialogFragment extends DialogFragment {
         View view = LayoutInflater.from(getContext()).inflate(R.layout.dialog_account_selection, null);
         setupDialog(view, savedInstanceState != null ? savedInstanceState : getArguments());
 
-        return new AlertDialog.Builder(getActivity())
+        return new AlertDialog.Builder(getContext())
                 .setCancelable(true)
                 .setView(view)
                 .create();
@@ -89,13 +89,13 @@ public class AccountSelectionDialogFragment extends DialogFragment {
 
     private void setupDialog(View dialogView, Bundle bundle) {
         mAccountRecyclerView = dialogView.findViewById(R.id.recycler_view);
-        mAccountRecyclerView.setLayoutManager(new LinearLayoutManager(getActivity()));
+        mAccountRecyclerView.setLayoutManager(new LinearLayoutManager(getContext()));
         mAdapter = new AccountSelectionDialogFragment.AccountAdapter();
         mAccountRecyclerView.setAdapter(mAdapter);
         MoneyWalletDatabase.getInstance(getContext().getApplicationContext())
                 .getAccountDao()
                 .getAll()
-                .observe(getActivity(), list -> {
+                .observe(this, list -> {
                     mAdapter.setItems(list);
                     if (getArguments().containsKey(ARG_ACCOUNT_ID)) {
                         int id = getArguments().getInt(ARG_ACCOUNT_ID);
@@ -116,7 +116,7 @@ public class AccountSelectionDialogFragment extends DialogFragment {
                         MoneyWalletDatabase.getInstance(getContext().getApplicationContext())
                                 .getAccountDao()
                                 .getAll("%" + searchText + "%")
-                                .observe(getActivity(), accounts -> {
+                                .observe(this, accounts -> {
                                     source.onNext(accounts);
                                     source.onComplete();
                                 });
@@ -245,7 +245,7 @@ public class AccountSelectionDialogFragment extends DialogFragment {
 
         @Override
         public AccountSelectionDialogFragment.AccountHolder onCreateViewHolder(ViewGroup parent, int viewType) {
-            LayoutInflater layoutInflater = LayoutInflater.from(getActivity());
+            LayoutInflater layoutInflater = LayoutInflater.from(getContext());
             return new AccountSelectionDialogFragment.AccountHolder(layoutInflater, parent);
         }
 

@@ -21,10 +21,6 @@ import ru.alexeystarchikov.moneywallet.Models.Category;
 import ru.alexeystarchikov.moneywallet.Models.Currency;
 import ru.alexeystarchikov.moneywallet.Models.Split;
 
-/**
- * Created by alexe on 01.12.2017.
- */
-
 public class SplitEditDialogFragment extends DialogFragment {
 
     private static final String ARG_SPLIT_ID = SplitEditDialogFragment.class.getName() + ".SPLIT_ID";
@@ -102,7 +98,7 @@ public class SplitEditDialogFragment extends DialogFragment {
         boolean isNewSplit = getArguments().containsKey(ARG_NEW_SPLIT) && getArguments().getBoolean(ARG_NEW_SPLIT);
         setupDialog(view, savedInstanceState != null ? savedInstanceState : getArguments());
 
-        return new AlertDialog.Builder(getActivity())
+        return new AlertDialog.Builder(getContext())
                 .setTitle(isNewSplit ? R.string.new_split_title : R.string.edit_split_title)
                 .setCancelable(true)
                 .setPositiveButton(R.string.dialog_ok, (dialogInterface, which) -> {
@@ -190,7 +186,7 @@ public class SplitEditDialogFragment extends DialogFragment {
                     mCategoryButton.setText(category.getFullName());
                     mSplit.setCategoryId(category.getId());
                     mHasChanged = true;
-                    if (PreferenceManager.getDefaultSharedPreferences(getActivity())
+                    if (PreferenceManager.getDefaultSharedPreferences(getContext())
                             .getBoolean("auto_correct_amount", true)) {
                         if (category.isIncome()) {
                             mSplit.setAmount(mSplit.getAmount().abs());

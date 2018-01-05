@@ -70,7 +70,7 @@ public class ProjectSelectionDialogFragment extends DialogFragment {
         View view = LayoutInflater.from(getContext()).inflate(R.layout.dialog_project_selection, null);
         setupDialog(view, savedInstanceState != null ? savedInstanceState : getArguments());
 
-        return new AlertDialog.Builder(getActivity())
+        return new AlertDialog.Builder(getContext())
                 .setCancelable(true)
                 .setView(view)
                 .create();
@@ -78,7 +78,7 @@ public class ProjectSelectionDialogFragment extends DialogFragment {
 
     private void setupDialog(View dialogView, Bundle bundle) {
         mProjectRecyclerView = dialogView.findViewById(R.id.recycler_view);
-        mProjectRecyclerView.setLayoutManager(new LinearLayoutManager(getActivity()));
+        mProjectRecyclerView.setLayoutManager(new LinearLayoutManager(getContext()));
         mAdapter = new ProjectSelectionDialogFragment.ProjectAdapter();
         mProjectRecyclerView.setAdapter(mAdapter);
         MoneyWalletDatabase.getInstance(getContext().getApplicationContext())
@@ -105,7 +105,7 @@ public class ProjectSelectionDialogFragment extends DialogFragment {
                         MoneyWalletDatabase.getInstance(getContext().getApplicationContext())
                                 .getProjectDao()
                                 .getAll("%" + searchText + "%")
-                                .observe(getActivity(), projects -> {
+                                .observe(this, projects -> {
                                     source.onNext(projects);
                                     source.onComplete();
                                 });
@@ -171,7 +171,7 @@ public class ProjectSelectionDialogFragment extends DialogFragment {
 
         @Override
         public ProjectSelectionDialogFragment.ProjectHolder onCreateViewHolder(ViewGroup parent, int viewType) {
-            LayoutInflater layoutInflater = LayoutInflater.from(getActivity());
+            LayoutInflater layoutInflater = LayoutInflater.from(getContext());
             return new ProjectSelectionDialogFragment.ProjectHolder(layoutInflater, parent);
         }
 

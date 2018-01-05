@@ -282,7 +282,7 @@ public class TransactionTransactionFragment extends TransactionFragmentBase {
         mDateTextView.setOnClickListener(v -> {
             Calendar calendar = Calendar.getInstance();
             calendar.setTime(mTransaction.getDate());
-            DatePickerDialog datePickerDialog = new DatePickerDialog(getActivity(),
+            DatePickerDialog datePickerDialog = new DatePickerDialog(getContext(),
                     (datePicker, year, month, dayOfMonth) -> {
                         Calendar calendar1 = Calendar.getInstance();
                         calendar1.setTime(mTransaction.getDate());
@@ -303,7 +303,7 @@ public class TransactionTransactionFragment extends TransactionFragmentBase {
         mTimeTextView.setOnClickListener(v -> {
             Calendar calendar = Calendar.getInstance();
             calendar.setTime(mTransaction.getDate());
-            TimePickerDialog timePickerDialog = new TimePickerDialog(getActivity(),
+            TimePickerDialog timePickerDialog = new TimePickerDialog(getContext(),
                     (timePicker, hourOfDay, minute) -> {
                         Calendar calendar12 = Calendar.getInstance();
                         calendar12.setTime(mTransaction.getDate());
@@ -313,7 +313,7 @@ public class TransactionTransactionFragment extends TransactionFragmentBase {
                         mTimeTextView.setText(DateFormat.getTimeInstance(DateFormat.MEDIUM).format(mTransaction.getDate()));
                     },
                     calendar.get(Calendar.HOUR_OF_DAY), calendar.get(Calendar.MINUTE),
-                    android.text.format.DateFormat.is24HourFormat(getActivity())
+                    android.text.format.DateFormat.is24HourFormat(getContext())
             );
             timePickerDialog.show();
         });
@@ -547,7 +547,7 @@ public class TransactionTransactionFragment extends TransactionFragmentBase {
                 mCategoryButton.setText(category.getFullName());
                 mTransaction.setCategoryId(category.getId());
                 mOtherAccountId = null;
-                if (PreferenceManager.getDefaultSharedPreferences(getActivity())
+                if (PreferenceManager.getDefaultSharedPreferences(getContext())
                         .getBoolean("auto_correct_amount", true)) {
                     if (category.isIncome()) {
                         mTransaction.setAmount(mTransaction.getAmount().abs());

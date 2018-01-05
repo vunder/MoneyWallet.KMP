@@ -30,7 +30,7 @@ public class CurrencyListFragment extends Fragment {
     public View onCreateView(LayoutInflater inflater, @Nullable ViewGroup container, @Nullable Bundle savedInstanceState) {
         View view = inflater.inflate(R.layout.fragment_currency_list, container, false);
         mCurrencyRecyclerView = (RecyclerView)view.findViewById(R.id.currency_recycler_view);
-        mCurrencyRecyclerView.setLayoutManager(new LinearLayoutManager(getActivity()));
+        mCurrencyRecyclerView.setLayoutManager(new LinearLayoutManager(getContext()));
 
         updateUI();
 
@@ -71,7 +71,7 @@ public class CurrencyListFragment extends Fragment {
 
         @Override
         public void onClick(View view) {
-            Intent intent = CurrencyActivity.newIntent(getActivity(), mCurrency.getId());
+            Intent intent = CurrencyActivity.newIntent(getContext(), mCurrency.getId());
             startActivity(intent);
         }
     }
@@ -97,7 +97,7 @@ public class CurrencyListFragment extends Fragment {
 
         @Override
         public CurrencyHolder onCreateViewHolder(ViewGroup parent, int viewType) {
-            LayoutInflater layoutInflater = LayoutInflater.from(getActivity());
+            LayoutInflater layoutInflater = LayoutInflater.from(getContext());
             return new CurrencyHolder(layoutInflater, parent);
         }
     }

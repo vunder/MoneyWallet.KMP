@@ -16,7 +16,6 @@ import android.view.View;
 import android.view.ViewGroup;
 import android.widget.TextView;
 
-import java.math.BigDecimal;
 import java.util.ArrayList;
 import java.util.Dictionary;
 import java.util.Hashtable;
@@ -119,7 +118,7 @@ public class TransactionSplitsFragment extends TransactionFragmentBase {
         View view = inflater.inflate(R.layout.fragment_transaction_splits, container, false);
 
         RecyclerView recyclerView = view.findViewById(R.id.recycler_view);
-        recyclerView.setLayoutManager(new LinearLayoutManager(getActivity()));
+        recyclerView.setLayoutManager(new LinearLayoutManager(getContext()));
         List<Split> splits = new ArrayList<>();
         if (savedInstanceState != null) {
             if (savedInstanceState.containsKey(FIELD_SPLITS)) {
@@ -377,7 +376,7 @@ public class TransactionSplitsFragment extends TransactionFragmentBase {
 
         @Override
         public SplitViewHolder onCreateViewHolder(ViewGroup parent, int viewType) {
-            LayoutInflater layoutInflater = LayoutInflater.from(getActivity());
+            LayoutInflater layoutInflater = LayoutInflater.from(getContext());
             return new SplitViewHolder(layoutInflater, parent);
         }
 

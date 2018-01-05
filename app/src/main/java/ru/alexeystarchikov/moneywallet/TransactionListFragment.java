@@ -15,10 +15,6 @@ import java.util.List;
 
 import ru.alexeystarchikov.moneywallet.Models.Transaction;
 
-/**
- * Created by alexe on 25.08.2017.
- */
-
 public class TransactionListFragment extends Fragment {
 
     private static final String ARG_REVIEW_TYPE = TransactionListFragment.class.getName() + ".REVIEW_TYPE";
@@ -50,7 +46,7 @@ public class TransactionListFragment extends Fragment {
     public View onCreateView(LayoutInflater inflater, @Nullable ViewGroup container, @Nullable Bundle savedInstanceState) {
         View view = inflater.inflate(R.layout.fragment_transaction_list, container, false);
         mTransactionRecyclerView = view.findViewById(R.id.transaction_recycler_view);
-        mTransactionRecyclerView.setLayoutManager(new LinearLayoutManager(getActivity()));
+        mTransactionRecyclerView.setLayoutManager(new LinearLayoutManager(getContext()));
 
         updateUI();
 
@@ -58,7 +54,7 @@ public class TransactionListFragment extends Fragment {
     }
 
     private void updateUI() {
-//        CurrencyList currencyList = CurrencyList.get(getActivity());
+//        CurrencyList currencyList = CurrencyList.get(getContext());
 //        List<Transaction> currencies = currencyList.getItems();
         mAdapter = new TransactionAdapter(null);
         mTransactionRecyclerView.setAdapter(mAdapter);
@@ -90,7 +86,7 @@ public class TransactionListFragment extends Fragment {
 
         @Override
         public void onClick(View view) {
-            Toast.makeText(getActivity(),
+            Toast.makeText(getContext(),
                     /*mTransaction.getName() + */"Transaction clicked!", Toast.LENGTH_SHORT)
                     .show();
         }
@@ -118,7 +114,7 @@ public class TransactionListFragment extends Fragment {
 
         @Override
         public TransactionHolder onCreateViewHolder(ViewGroup parent, int viewType) {
-            LayoutInflater layoutInflater = LayoutInflater.from(getActivity());
+            LayoutInflater layoutInflater = LayoutInflater.from(getContext());
             return new TransactionHolder(layoutInflater, parent);
         }
 

@@ -3,7 +3,6 @@ package ru.alexeystarchikov.moneywallet;
 import android.app.AlertDialog;
 import android.app.Dialog;
 import android.os.Bundle;
-import android.support.annotation.NonNull;
 import android.support.v4.app.DialogFragment;
 import android.support.v7.widget.AppCompatButton;
 import android.view.LayoutInflater;
@@ -21,10 +20,6 @@ import java.util.Locale;
 
 import ru.alexeystarchikov.moneywallet.Dao.MoneyWalletDatabase;
 import ru.alexeystarchikov.moneywallet.Models.Currency;
-
-/**
- * Created by alexe on 04.11.2017.
- */
 
 public class AmountDialogFragment extends DialogFragment {
 
@@ -77,7 +72,7 @@ public class AmountDialogFragment extends DialogFragment {
         View view = LayoutInflater.from(getContext()).inflate(R.layout.dialog_calculator, null);
         setupDialog(view, savedInstanceState != null ? savedInstanceState : getArguments());
 
-        return new AlertDialog.Builder(getActivity())
+        return new AlertDialog.Builder(getContext())
                 .setPositiveButton(R.string.dialog_ok, (dialogInterface, which) -> {
                     if (mAmountDialogListener != null) {
                         try {

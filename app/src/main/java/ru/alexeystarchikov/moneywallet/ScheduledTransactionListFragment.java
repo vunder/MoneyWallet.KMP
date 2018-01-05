@@ -107,7 +107,7 @@ public class ScheduledTransactionListFragment extends Fragment {
         });
         layoutManager.elevateHeaders(true);
         mScheduledTransactionRecyclerView.setLayoutManager(layoutManager);
-//        mScheduledTransactionRecyclerView.setLayoutManager(new LinearLayoutManager(getActivity()));
+//        mScheduledTransactionRecyclerView.setLayoutManager(new LinearLayoutManager(getContext()));
         mScheduledTransactionRecyclerView.setAdapter(mAdapter);
     }
 
@@ -247,7 +247,7 @@ public class ScheduledTransactionListFragment extends Fragment {
 
         @Override
         public void onClick(View view) {
-            Toast.makeText(getActivity(),
+            Toast.makeText(getContext(),
                     /*mTransaction.getName() + */"Scheduled transaction clicked!", Toast.LENGTH_SHORT)
                     .show();
         }
@@ -349,7 +349,7 @@ public class ScheduledTransactionListFragment extends Fragment {
 
         @Override
         public void onClick(View view) {
-            Toast.makeText(getActivity(),
+            Toast.makeText(getContext(),
                     /*mTransaction.getName() + */"Scheduled transfer clicked!", Toast.LENGTH_SHORT)
                     .show();
         }
@@ -599,7 +599,7 @@ public class ScheduledTransactionListFragment extends Fragment {
 
         @Override
         public RecyclerView.ViewHolder onCreateViewHolder(ViewGroup parent, int viewType) {
-            LayoutInflater layoutInflater = LayoutInflater.from(getActivity());
+            LayoutInflater layoutInflater = LayoutInflater.from(getContext());
             switch (viewType) {
                 case 0:
                     return new ScheduledTransactionListFragment.ScheduledTransactionGroupHolder(layoutInflater, parent);

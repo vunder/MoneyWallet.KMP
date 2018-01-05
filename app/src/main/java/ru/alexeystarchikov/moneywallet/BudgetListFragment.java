@@ -74,7 +74,7 @@ public class BudgetListFragment extends Fragment {
         // Inflate the layout for this fragment
         View view = inflater.inflate(R.layout.fragment_budget_list, container, false);
         mBudgetRecyclerView = view.findViewById(R.id.budget_recycler_view);
-        mBudgetRecyclerView.setLayoutManager(new LinearLayoutManager(getActivity()));
+        mBudgetRecyclerView.setLayoutManager(new LinearLayoutManager(getContext()));
 
         updateUI();
 
@@ -156,7 +156,7 @@ public class BudgetListFragment extends Fragment {
         @Override
         public void onClick(View view) {
             Toast.makeText(getContext(), "Clicked budget #" + mBudget.getId(), Toast.LENGTH_SHORT).show();
-//            Intent intent = AccountDetailsActivity.newIntent(getActivity(), mBudget.getId());
+//            Intent intent = AccountDetailsActivity.newIntent(getContext(), mBudget.getId());
 //            startActivity(intent);
         }
 
@@ -196,15 +196,12 @@ public class BudgetListFragment extends Fragment {
         }
 
         @Override
-        public void onBindViewHolder(BudgetListFragment.BudgetHolder holder, final int position) {
+        public void onBindViewHolder(BudgetListFragment.BudgetHolder holder, int position) {
             Budget budget = mBudgets.get(position);
             holder.bind(budget, mCurrency);
-            holder.itemView.setOnLongClickListener(new View.OnLongClickListener() {
-                @Override
-                public boolean onLongClick(View v) {
-                    setPosition(position);
-                    return false;
-                }
+            holder.itemView.setOnLongClickListener(v -> {
+                setPosition(position);
+                return false;
             });
         }
 
@@ -216,7 +213,7 @@ public class BudgetListFragment extends Fragment {
 
         @Override
         public BudgetListFragment.BudgetHolder onCreateViewHolder(ViewGroup parent, int viewType) {
-            LayoutInflater layoutInflater = LayoutInflater.from(getActivity());
+            LayoutInflater layoutInflater = LayoutInflater.from(getContext());
             return new BudgetListFragment.BudgetHolder(layoutInflater, parent);
         }
     }

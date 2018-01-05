@@ -34,6 +34,7 @@ import java.math.BigDecimal;
 import java.text.SimpleDateFormat;
 import java.util.Dictionary;
 import java.util.Hashtable;
+import java.util.Locale;
 
 import ru.alexeystarchikov.moneywallet.Dao.MoneyWalletDatabase;
 import ru.alexeystarchikov.moneywallet.Dao.TransactionDao;
@@ -134,7 +135,7 @@ public class AccountDetailsFragment extends Fragment {
         ((CollapsingToolbarLayout)view.findViewById(R.id.toolbar_layout)).setTitle(mAccount.getName());
 
         mTransactionRecyclerView = view.findViewById(R.id.account_details_transaction_recycler_view);
-        mTransactionRecyclerView.setLayoutManager(new LinearLayoutManager(getActivity()));
+        mTransactionRecyclerView.setLayoutManager(new LinearLayoutManager(getContext()));
 
         ImageView imageView = view.findViewById(R.id.account_details_image);
         if (mAccount.hasImage()) {
@@ -173,7 +174,7 @@ public class AccountDetailsFragment extends Fragment {
         }
 
         view.findViewById(R.id.account_details_new_transaction).setOnClickListener(v -> {
-            Intent transactionIntent = TransactionActivity.newIntent(getActivity());
+            Intent transactionIntent = TransactionActivity.newIntent(getContext());
             startActivity(transactionIntent);
         });
 
@@ -308,7 +309,7 @@ public class AccountDetailsFragment extends Fragment {
         Transaction transaction = mAdapter.getCurrentList().get(position);
         switch (item.getItemId()) {
             case R.id.transaction_item_menu_edit:
-                Intent transactionIntent = TransactionActivity.newIntent(getActivity(), transaction.getId());
+                Intent transactionIntent = TransactionActivity.newIntent(getContext(), transaction.getId());
                 startActivity(transactionIntent);
                 return true;
             case R.id.transaction_item_menu_delete:
@@ -422,7 +423,7 @@ public class AccountDetailsFragment extends Fragment {
 
         @Override
         public void onClick(View view) {
-            Intent transactionIntent = TransactionActivity.newIntent(getActivity(), mTransaction.getId());
+            Intent transactionIntent = TransactionActivity.newIntent(getContext(), mTransaction.getId());
             startActivity(transactionIntent);
         }
 
@@ -483,7 +484,7 @@ public class AccountDetailsFragment extends Fragment {
             } else {
                 mYearTextView.setVisibility(View.GONE);
             }
-            SimpleDateFormat dateFormat = new SimpleDateFormat("dd.MM");
+            SimpleDateFormat dateFormat = new SimpleDateFormat("dd.MM", Locale.getDefault());
             mDateTextView.setText(dateFormat.format(mTransaction.getDate()));
             if (mTransaction.getNumber() != null && mTransaction.getNumber().trim().length() > 0) {
                 mNumberTextView.setVisibility(View.VISIBLE);
@@ -533,13 +534,13 @@ public class AccountDetailsFragment extends Fragment {
                 mDestTextView.setText(
                         String.format(
                                 getString(R.string.transfer_dest),
-                                accounts.get(mOtherTransaction.getAccountId())
+                                accounts.get(mTransaction.getAmount().compareTo(BigDecimal.ZERO) < 0 ? mOtherTransaction.getAccountId() : mTransaction.getAccountId())
                         )
                 );
                 mSourceTextView.setText(
                         String.format(
                                 getString(R.string.transfer_source),
-                                accounts.get(mTransaction.getAccountId())
+                                accounts.get(mTransaction.getAmount().compareTo(BigDecimal.ZERO) < 0 ? mTransaction.getAccountId() : mOtherTransaction.getAccountId())
                         )
                 );
             }
@@ -562,7 +563,7 @@ public class AccountDetailsFragment extends Fragment {
 
         @Override
         public void onClick(View view) {
-            Intent transactionIntent = TransactionActivity.newIntent(getActivity(), mTransaction.getId());
+            Intent transactionIntent = TransactionActivity.newIntent(getContext(), mTransaction.getId());
             startActivity(transactionIntent);
         }
 
@@ -722,7 +723,7 @@ public class AccountDetailsFragment extends Fragment {
 
         @Override
         public RecyclerView.ViewHolder onCreateViewHolder(ViewGroup parent, int viewType) {
-            LayoutInflater layoutInflater = LayoutInflater.from(getActivity());
+            LayoutInflater layoutInflater = LayoutInflater.from(getContext());
             if (viewType == 1)
                 return new TransferHolder(layoutInflater, parent);
             return new TransactionHolder(layoutInflater, parent);

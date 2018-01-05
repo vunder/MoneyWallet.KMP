@@ -79,7 +79,7 @@ public class CategorySelectionDialogFragment extends DialogFragment {
         View view = LayoutInflater.from(getContext()).inflate(R.layout.dialog_category_selection, null);
         setupDialog(view, savedInstanceState != null ? savedInstanceState : getArguments());
 
-        return new AlertDialog.Builder(getActivity())
+        return new AlertDialog.Builder(getContext())
                 .setCancelable(true)
                 .setView(view)
                 .create();
@@ -87,13 +87,13 @@ public class CategorySelectionDialogFragment extends DialogFragment {
 
     private void setupDialog(View dialogView, Bundle bundle) {
         mCategoryRecyclerView = dialogView.findViewById(R.id.recycler_view);
-        mCategoryRecyclerView.setLayoutManager(new LinearLayoutManager(getActivity()));
+        mCategoryRecyclerView.setLayoutManager(new LinearLayoutManager(getContext()));
         mAdapter = new CategorySelectionDialogFragment.CategoryAdapter();
         mCategoryRecyclerView.setAdapter(mAdapter);
         MoneyWalletDatabase.getInstance(getContext().getApplicationContext())
                 .getCategoryDao()
                 .getAll()
-                .observe(getActivity(), categories -> {
+                .observe(this, categories -> {
                     mAdapter.setCategories(categories);
                     if (bundle.containsKey(ARG_CATEGORY_ID)) {
                         int id = bundle.getInt(ARG_CATEGORY_ID);
@@ -135,13 +135,13 @@ public class CategorySelectionDialogFragment extends DialogFragment {
         MoneyWalletDatabase.getInstance(getContext().getApplicationContext())
                 .getCategoryDao()
                 .getAll("%" + searchText + "%")
-                .observe(getActivity(), categories -> {
+                .observe(this, categories -> {
                     mAdapter.setCategories(categories);
                     if (getArguments().getBoolean(ARG_SHOW_ACCOUNTS, false)) {
                         MoneyWalletDatabase.getInstance(getContext().getApplicationContext())
                                 .getAccountDao()
                                 .getAll("%" + searchText + "%")
-                                .observe(getActivity(), accounts -> {
+                                .observe(this, accounts -> {
                                     mAdapter.setAccounts(accounts, MoneyWalletDatabase.getInstance(getContext().getApplicationContext()).getCurrencyDao().getAll());
                                 });
                     }
@@ -291,7 +291,7 @@ public class CategorySelectionDialogFragment extends DialogFragment {
 
         @Override
         public RecyclerView.ViewHolder onCreateViewHolder(ViewGroup parent, int viewType) {
-            LayoutInflater layoutInflater = LayoutInflater.from(getActivity());
+            LayoutInflater layoutInflater = LayoutInflater.from(getContext());
             if (viewType == 1)
                 return new CategorySelectionDialogFragment.AccountHolder(layoutInflater, parent);
             return new CategorySelectionDialogFragment.CategoryHolder(layoutInflater, parent);

@@ -87,7 +87,7 @@ public class SettingsActivity extends AppCompatPreferenceActivity {
                                 FILE_SELECT_CODE);
                     } catch (android.content.ActivityNotFoundException ex) {
                         // Potentially direct the user to the Market with a Dialog
-                        Toast.makeText(getActivity().getApplicationContext(),
+                        Toast.makeText(getActivity(),
                                 R.string.title_settings_restore_install_file_manager,
                                 Toast.LENGTH_SHORT
                         ).show();

@@ -1,8 +1,6 @@
 package ru.alexeystarchikov.moneywallet;
 
 
-import android.app.Activity;
-import android.content.Context;
 import android.os.Bundle;
 import android.support.v4.app.Fragment;
 import android.view.LayoutInflater;
@@ -15,7 +13,6 @@ import android.widget.EditText;
 import android.widget.Spinner;
 import android.widget.Switch;
 
-import ru.alexeystarchikov.moneywallet.Dao.CurrencyDao;
 import ru.alexeystarchikov.moneywallet.Dao.MoneyWalletDatabase;
 import ru.alexeystarchikov.moneywallet.Models.Currency;
 
@@ -97,7 +94,7 @@ public class CurrencyFragment extends Fragment {
         });
         mPreffixOrSuffix.setChecked(mCurrency.isPrefix());
         mDigits = view.findViewById(R.id.currency_digits);
-        ArrayAdapter<CharSequence> adapter = ArrayAdapter.createFromResource(getActivity(),
+        ArrayAdapter<CharSequence> adapter = ArrayAdapter.createFromResource(getContext(),
                 R.array.currency_digits_values, android.R.layout.simple_spinner_item);
         adapter.setDropDownViewResource(android.R.layout.simple_spinner_dropdown_item);
         mDigits.setAdapter(adapter);

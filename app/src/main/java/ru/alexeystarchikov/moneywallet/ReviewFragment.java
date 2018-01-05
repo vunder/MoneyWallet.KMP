@@ -49,7 +49,7 @@ public class ReviewFragment extends Fragment {
         // Inflate the layout for this fragment
         View view = inflater.inflate(R.layout.fragment_review, container, false);
         view.findViewById(R.id.button_review_add_transaction).setOnClickListener(v -> {
-            Intent transactionIntent = TransactionActivity.newIntent(getActivity());
+            Intent transactionIntent = TransactionActivity.newIntent(getContext());
             startActivity(transactionIntent);
         });
 

@@ -64,7 +64,7 @@ public class ReceiverSelectionDialogFragment extends DialogFragment {
         View view = LayoutInflater.from(getContext()).inflate(R.layout.dialog_receiver_selection, null);
         setupDialog(view, savedInstanceState != null ? savedInstanceState : getArguments());
 
-        return new AlertDialog.Builder(getActivity())
+        return new AlertDialog.Builder(getContext())
                 .setCancelable(true)
                 .setView(view)
                 .create();
@@ -72,7 +72,7 @@ public class ReceiverSelectionDialogFragment extends DialogFragment {
 
     private void setupDialog(View dialogView, Bundle bundle) {
         mReceiverRecyclerView = dialogView.findViewById(R.id.recycler_view);
-        mReceiverRecyclerView.setLayoutManager(new LinearLayoutManager(getActivity()));
+        mReceiverRecyclerView.setLayoutManager(new LinearLayoutManager(getContext()));
         mAdapter = new ReceiverSelectionDialogFragment.ReceiverAdapter();
         mReceiverRecyclerView.setAdapter(mAdapter);
         MoneyWalletDatabase.getInstance(getContext().getApplicationContext())
@@ -103,25 +103,25 @@ public class ReceiverSelectionDialogFragment extends DialogFragment {
                 queryReceivers(newText);
                 return true;
             }
-
-            private void queryReceivers(String searchText) {
-                MoneyWalletDatabase.getInstance(getContext().getApplicationContext())
-                        .getReceiverDao()
-                        .getAll("%" + searchText + "%")
-                        .observe(getActivity(), list -> {
-                            mAdapter.setItems(list);
-                            if (getArguments().containsKey(ARG_RECEIVER_ID)) {
-                                int id = getArguments().getInt(ARG_RECEIVER_ID);
-                                for (int i = 0; i < list.size(); ++i) {
-                                    if (list.get(i).getId() == id) {
-                                        mReceiverRecyclerView.scrollToPosition(i);
-                                        break;
-                                    }
-                                }
-                            }
-                        });
-            }
         });
+    }
+
+    private void queryReceivers(String searchText) {
+        MoneyWalletDatabase.getInstance(getContext().getApplicationContext())
+                .getReceiverDao()
+                .getAll("%" + searchText + "%")
+                .observe(this, list -> {
+                    mAdapter.setItems(list);
+                    if (getArguments().containsKey(ARG_RECEIVER_ID)) {
+                        int id = getArguments().getInt(ARG_RECEIVER_ID);
+                        for (int i = 0; i < list.size(); ++i) {
+                            if (list.get(i).getId() == id) {
+                                mReceiverRecyclerView.scrollToPosition(i);
+                                break;
+                            }
+                        }
+                    }
+                });
     }
 
     private void setSelectedReceiver(Receiver receiver) {
@@ -176,7 +176,7 @@ public class ReceiverSelectionDialogFragment extends DialogFragment {
 
         @Override
         public ReceiverSelectionDialogFragment.ReceiverHolder onCreateViewHolder(ViewGroup parent, int viewType) {
-            LayoutInflater layoutInflater = LayoutInflater.from(getActivity());
+            LayoutInflater layoutInflater = LayoutInflater.from(getContext());
             return new ReceiverSelectionDialogFragment.ReceiverHolder(layoutInflater, parent);
         }
 

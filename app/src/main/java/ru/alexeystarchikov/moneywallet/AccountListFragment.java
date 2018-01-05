@@ -74,7 +74,7 @@ public class AccountListFragment extends Fragment {
         // Inflate the layout for this fragment
         View view = inflater.inflate(R.layout.fragment_account_list, container, false);
         mAccountRecyclerView = view.findViewById(R.id.account_recycler_view);
-        mAccountRecyclerView.setLayoutManager(new LinearLayoutManager(getActivity()));
+        mAccountRecyclerView.setLayoutManager(new LinearLayoutManager(getContext()));
 
         updateUI();
 
@@ -87,7 +87,7 @@ public class AccountListFragment extends Fragment {
         MoneyWalletDatabase.getInstance(getContext().getApplicationContext())
                 .getAccountDao()
                 .getAll()
-                .observe(getActivity(), list -> {
+                .observe(this, list -> {
                     mAdapter.setItems(list);
                 });
     }
@@ -222,7 +222,7 @@ public class AccountListFragment extends Fragment {
             SharedPreferences preferences = PreferenceManager.getDefaultSharedPreferences(getContext().getApplicationContext());
             preferences.edit().putInt("last_used_account_id", mAccount.getId()).apply();
             //launching account details
-            Intent intent = AccountDetailsActivity.newIntent(getActivity(), mAccount.getId());
+            Intent intent = AccountDetailsActivity.newIntent(getContext(), mAccount.getId());
             startActivity(intent);
         }
 
@@ -278,7 +278,7 @@ public class AccountListFragment extends Fragment {
 
         @Override
         public AccountListFragment.AccountHolder onCreateViewHolder(ViewGroup parent, int viewType) {
-            LayoutInflater layoutInflater = LayoutInflater.from(getActivity());
+            LayoutInflater layoutInflater = LayoutInflater.from(getContext());
             return new AccountListFragment.AccountHolder(layoutInflater, parent);
         }
 

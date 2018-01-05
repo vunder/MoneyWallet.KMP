@@ -64,7 +64,7 @@ public class LocationSelectionDialogFragment extends DialogFragment {
         View view = LayoutInflater.from(getContext()).inflate(R.layout.dialog_location_selection, null);
         setupDialog(view, savedInstanceState != null ? savedInstanceState : getArguments());
 
-        return new AlertDialog.Builder(getActivity())
+        return new AlertDialog.Builder(getContext())
                 .setCancelable(true)
                 .setPositiveButton(R.string.dialog_ok, (dialogInterface, which) -> {
                     if (mLocationSelectionDialogListener != null) {
