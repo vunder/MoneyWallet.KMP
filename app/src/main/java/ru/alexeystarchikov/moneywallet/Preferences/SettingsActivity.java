@@ -259,9 +259,9 @@ public class SettingsActivity extends AppCompatPreferenceActivity {
                 case "sync_subscribers":
                     ssp = (SyncSubscribersPreference)findPreference(key);
                     ssp.setSummary(ssp.getValue());
-                    updateAvailability();
                     break;
             }
+            updateAvailability();
         }
 
         @Override
@@ -286,7 +286,6 @@ public class SettingsActivity extends AppCompatPreferenceActivity {
             getOneDriveClientWrapper().isInitialized().subscribe(
                     initialized -> {
                         findPreference("button_cloud_provider").setEnabled(!initialized);
-                        findPreference("button_cloud_provider").setSummary(!initialized ? "Tap to init" : "");
                         findPreference("sync_category").setEnabled(initialized);
                         findPreference("sync_enabled").setEnabled(initialized &&
                                 sharedPreferences.getString("sync_device_name", "").length() > 0 &&
@@ -294,6 +293,13 @@ public class SettingsActivity extends AppCompatPreferenceActivity {
                         );
                         if (!initialized) {
                             sharedPreferences.edit().putBoolean("sync_enabled", false).apply();
+                            findPreference("button_cloud_provider").setSummary(R.string.prefs_sync_messages_not_signed_in);
+                        } else if (sharedPreferences.getString("sync_subscribers", "").length() <= 0) {
+                            findPreference("button_cloud_provider").setSummary(R.string.prefs_sync_messages_no_subscribers);
+                        } else if (!((SwitchPreference)findPreference("sync_enabled")).isChecked()) {
+                            findPreference("button_cloud_provider").setSummary(R.string.prefs_sync_messages_sync_disabled);
+                        } else {
+                            findPreference("button_cloud_provider").setSummary("");
                         }
                     }
             );

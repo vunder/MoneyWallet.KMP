@@ -126,6 +126,9 @@
 	<string name="prefs_sync_settings">Синхронизация платежей</string>
 	<string name="prefs_sync_configure">Настройка</string>
 	<string name="prefs_sync_configure_description">Настроить параметры синхронизации платеже</string>
+	<string name="prefs_sync_messages_not_signed_in">Вход не выполнен</string>
+	<string name="prefs_sync_messages_no_subscribers">Нет подписчиков</string>
+	<string name="prefs_sync_messages_sync_disabled">Синхронизация выключена</string>
 
 	<string-array name="prefs_app_theme_names">
 		<item>По-умолчанию</item>
