@@ -207,8 +207,12 @@ public class TransactionFragment extends Fragment {
 
         //fragments processing
         int transactionId = 0;
+        boolean useLocation = true;
         for (Fragment fragment : ((ViewPagerAdapter)mViewPager.getAdapter()).getFragments()) {
             transactionId = ((TransactionFragmentBase)fragment).saveTransaction(transactionId);
+            if (fragment instanceof TransactionUseLocation) {
+                useLocation = ((TransactionUseLocation)fragment).useLocation();
+            }
         }
 
         Transaction transaction = db.getTransactionDao().get(transactionId);
@@ -226,7 +230,7 @@ public class TransactionFragment extends Fragment {
                     db.getTransactionDao().removeLocation(oldTransaction.getId());
                 }
             }
-        } else if (mPosition != null) {
+        } else if (useLocation && mPosition != null) {
             mTransactionLocation = new TransactionLocation();
             mTransactionLocation.setTransactionId(transactionId);
             mTransactionLocation.setLatitude(mPosition.getLatitude());

@@ -41,7 +41,8 @@ import ru.alexeystarchikov.moneywallet.Models.Currency;
 import ru.alexeystarchikov.moneywallet.Models.Transaction;
 
 
-public class TransactionTransactionFragment extends TransactionFragmentBase {
+public class TransactionTransactionFragment extends TransactionFragmentBase
+        implements TransactionUseLocation {
 
     public static TransactionTransactionFragment newInstance(int transactionId) {
         TransactionTransactionFragment fragment = new TransactionTransactionFragment();
@@ -247,6 +248,9 @@ public class TransactionTransactionFragment extends TransactionFragmentBase {
             outState.putString(FIELD_MEMO, mTransaction.getMemo().trim());
         }
         outState.putBoolean(FIELD_CONFIRMATION, mTransaction.isConfirmed());
+        if (mTransactionId == 0) {
+            outState.putBoolean(FIELD_USE_LOCATION, mUseLocationSwitch.isChecked());
+        }
     }
 
     private Currency mCurrency;
@@ -427,6 +431,10 @@ public class TransactionTransactionFragment extends TransactionFragmentBase {
         });
 
         mUseLocationSwitch = view.findViewById(R.id.transaction_edit_use_location);
+        mUseLocationSwitch.setVisibility(mTransactionId > 0 ? View.GONE : View.VISIBLE);
+        if (savedInstanceState != null && savedInstanceState.containsKey(FIELD_USE_LOCATION)) {
+            mUseLocationSwitch.setChecked(savedInstanceState.getBoolean(FIELD_USE_LOCATION));
+        }
 
         mMemoEditText = view.findViewById(R.id.transaction_edit_memo);
         mMemoEditText.setText(mTransaction.getMemo());
@@ -732,4 +740,8 @@ public class TransactionTransactionFragment extends TransactionFragmentBase {
         return mTransactionId;
     }
 
+    @Override
+    public boolean useLocation() {
+        return mUseLocationSwitch.isChecked();
+    }
 }
