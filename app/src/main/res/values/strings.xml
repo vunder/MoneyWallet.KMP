@@ -148,4 +148,11 @@
     <string name="sync_dialog_wifi_only_on">Use Wi-Fi connection only to sync data</string>
     <string name="sync_dialog_wifi_only_off">Use any connection to sync data</string>
 
+    <string name="account_edit_type">Account type</string>
+    <string name="account_edit_name">Name</string>
+    <string name="account_edit_currency">Currency</string>
+    <string name="account_edit_initial_balance">Initial balance</string>
+    <string name="account_edit_consider">Consider in budgets and balance</string>
+    <string name="account_edit_description">Description</string>
+
 </resources>
