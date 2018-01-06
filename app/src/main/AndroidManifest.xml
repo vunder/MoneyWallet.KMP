@@ -49,6 +49,10 @@
         <activity android:name=".TransactionActivity"
                   android:theme="@style/AppTheme.NoActionBar">
         </activity>
+        <activity
+            android:name=".AccountEditActivity"
+            android:theme="@style/AppTheme.NoActionBar">
+        </activity>
 
     </application>
 
