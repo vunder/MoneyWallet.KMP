@@ -19,4 +19,11 @@ public enum AccountType {
     AccountType(int value) {
         mValue = value;
     }
+
+    public static AccountType fromValue(int value) {
+        if (value == 0xFF)
+            return AccountType.Other;
+        return AccountType.values()[value];
+    }
+
 }

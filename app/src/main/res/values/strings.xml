@@ -152,6 +152,9 @@
     <string name="account_edit_name">Name</string>
     <string name="account_edit_currency">Currency</string>
     <string name="account_edit_initial_balance">Initial balance</string>
+    <string name="account_edit_state">State</string>
+    <string name="account_edit_state_open">Account open</string>
+    <string name="account_edit_state_closed">Account closed</string>
     <string name="account_edit_consider">Consider in budgets and balance</string>
     <string name="account_edit_description">Description</string>
 
