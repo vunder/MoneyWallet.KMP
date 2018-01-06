@@ -36,6 +36,7 @@ import java.io.InputStream;
 import io.reactivex.Completable;
 import io.reactivex.Observable;
 import io.reactivex.Single;
+import io.reactivex.android.schedulers.AndroidSchedulers;
 import io.reactivex.schedulers.Schedulers;
 
 public class OneDriveClientWrapper {
@@ -660,7 +661,7 @@ public class OneDriveClientWrapper {
                     }
                 });
             }
-        });
+        }).subscribeOn(Schedulers.io()).observeOn(AndroidSchedulers.mainThread()).map(x -> (Boolean)x);
     }
 
     public boolean isSyncEnabled() {
