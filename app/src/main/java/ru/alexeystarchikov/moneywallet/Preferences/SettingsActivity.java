@@ -271,38 +271,35 @@ public class SettingsActivity extends AppCompatPreferenceActivity {
 
             switch (preference.getKey()) {
                 case "button_cloud_provider":
-                    getOneDriveClientWrapper().init().subscribe(
-                            initialized -> {
-                                findPreference("sync_category").setEnabled(initialized);
-                            }
-                    );
+                    getOneDriveClientWrapper().init().subscribe(this::updateUI);
                     return true;
             }
+
             return false;
         }
 
         private void updateAvailability() {
+            getOneDriveClientWrapper().isInitialized().subscribe(this::updateUI);
+        }
+
+        private void updateUI(boolean initialized) {
             SharedPreferences sharedPreferences = getPreferenceScreen().getSharedPreferences();
-            getOneDriveClientWrapper().isInitialized().subscribe(
-                    initialized -> {
-                        findPreference("button_cloud_provider").setEnabled(!initialized);
-                        findPreference("sync_category").setEnabled(initialized);
-                        findPreference("sync_enabled").setEnabled(initialized &&
-                                sharedPreferences.getString("sync_device_name", "").length() > 0 &&
-                                sharedPreferences.getString("sync_subscribers", "").length() > 0
-                        );
-                        if (!initialized) {
-                            sharedPreferences.edit().putBoolean("sync_enabled", false).apply();
-                            findPreference("button_cloud_provider").setSummary(R.string.prefs_sync_messages_not_signed_in);
-                        } else if (sharedPreferences.getString("sync_subscribers", "").length() <= 0) {
-                            findPreference("button_cloud_provider").setSummary(R.string.prefs_sync_messages_no_subscribers);
-                        } else if (!((SwitchPreference)findPreference("sync_enabled")).isChecked()) {
-                            findPreference("button_cloud_provider").setSummary(R.string.prefs_sync_messages_sync_disabled);
-                        } else {
-                            findPreference("button_cloud_provider").setSummary("");
-                        }
-                    }
+            findPreference("button_cloud_provider").setEnabled(!initialized);
+            findPreference("sync_category").setEnabled(initialized);
+            findPreference("sync_enabled").setEnabled(initialized &&
+                    sharedPreferences.getString("sync_device_name", "").length() > 0 &&
+                    sharedPreferences.getString("sync_subscribers", "").length() > 0
             );
+            if (!initialized) {
+                sharedPreferences.edit().putBoolean("sync_enabled", false).apply();
+                findPreference("button_cloud_provider").setSummary(R.string.prefs_sync_messages_not_signed_in);
+            } else if (sharedPreferences.getString("sync_subscribers", "").length() <= 0) {
+                findPreference("button_cloud_provider").setSummary(R.string.prefs_sync_messages_no_subscribers);
+            } else if (!((SwitchPreference)findPreference("sync_enabled")).isChecked()) {
+                findPreference("button_cloud_provider").setSummary(R.string.prefs_sync_messages_sync_disabled);
+            } else {
+                findPreference("button_cloud_provider").setSummary("");
+            }
         }
 
     }
