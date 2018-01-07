@@ -8,9 +8,13 @@ public class AccountEditActivity extends SingleFragmentActivity {
 
     private static final String EXTRA_ACCOUNT_ID = AccountEditActivity.class.getName() + ".ACCOUNT_ID";
 
-    public static Intent newIntent(Context packageContext, int currencyId) {
-        Intent intent = new Intent(packageContext, AccountDetailsActivity.class);
-        intent.putExtra(EXTRA_ACCOUNT_ID, currencyId);
+    public static Intent newIntent(Context packageContext) {
+        return newIntent(packageContext, 0);
+    }
+
+    public static Intent newIntent(Context packageContext, int accountId) {
+        Intent intent = new Intent(packageContext, AccountEditActivity.class);
+        intent.putExtra(EXTRA_ACCOUNT_ID, accountId);
         return  intent;
     }
 

@@ -30,29 +30,20 @@
                 <category android:name="android.intent.category.LAUNCHER"/>
             </intent-filter>
         </activity>
-        <activity android:name=".TransactionListActivity">
-        </activity>
+        <activity android:name=".TransactionListActivity"/>
         <activity
             android:name=".CurrencyListActivity"
-            android:label="@string/title_activity_currencies">
-        </activity>
-        <activity android:name=".CurrencyActivity">
-        </activity>
+            android:label="@string/title_activity_currencies"/>
+        <activity android:name=".CurrencyActivity"/>
         <activity
             android:name=".AccountDetailsActivity"
-            android:theme="@style/AppTheme.NoActionBar">
-        </activity>
+            android:theme="@style/AppTheme.NoActionBar"/>
         <activity
             android:name=".Preferences.SettingsActivity"
-            android:label="@string/title_activity_settings">
-        </activity>
+            android:label="@string/title_activity_settings"/>
         <activity android:name=".TransactionActivity"
-                  android:theme="@style/AppTheme.NoActionBar">
-        </activity>
-        <activity
-            android:name=".AccountEditActivity"
-            android:theme="@style/AppTheme.NoActionBar">
-        </activity>
+                  android:theme="@style/AppTheme.NoActionBar"/>
+        <activity android:name=".AccountEditActivity"/>
 
     </application>
 

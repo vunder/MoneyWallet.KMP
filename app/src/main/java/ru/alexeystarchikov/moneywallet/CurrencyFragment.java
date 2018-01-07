@@ -101,7 +101,7 @@ public class CurrencyFragment extends Fragment {
         mDigits.setSelection(Math.max(0, mCurrency.getDigits() - 1));
         mDigits.setOnItemSelectedListener(new AdapterView.OnItemSelectedListener() {
             @Override
-            public void onItemSelected(AdapterView<?> adapterView, View view, int pos, long l) {
+            public void onItemSelected(AdapterView<?> adapterView, View view, int pos, long id) {
 
             }
 

@@ -13,6 +13,7 @@ import android.support.v7.widget.RecyclerView;
 import android.util.Log;
 import android.view.ContextMenu;
 import android.view.LayoutInflater;
+import android.view.Menu;
 import android.view.MenuInflater;
 import android.view.MenuItem;
 import android.view.View;
@@ -71,6 +72,7 @@ public class AccountListFragment extends Fragment {
     @Override
     public View onCreateView(LayoutInflater inflater, ViewGroup container,
                              Bundle savedInstanceState) {
+        setHasOptionsMenu(true);
         // Inflate the layout for this fragment
         View view = inflater.inflate(R.layout.fragment_account_list, container, false);
         mAccountRecyclerView = view.findViewById(R.id.account_recycler_view);
@@ -90,6 +92,22 @@ public class AccountListFragment extends Fragment {
                 .observe(this, list -> {
                     mAdapter.setItems(list);
                 });
+    }
+
+    @Override
+    public void onCreateOptionsMenu(Menu menu, MenuInflater inflater) {
+        //super.onCreateOptionsMenu(menu, inflater);
+        inflater.inflate(R.menu.menu_account_list, menu);
+    }
+
+    @Override
+    public boolean onOptionsItemSelected(MenuItem item) {
+        if (item.getItemId() == R.id.menu_account_list_add) {
+            Intent accountEditIntent = AccountEditActivity.newIntent(getContext());
+            startActivity(accountEditIntent);
+            return true;
+        }
+        return super.onOptionsItemSelected(item);
     }
 
     @Override

@@ -3,12 +3,22 @@ package ru.alexeystarchikov.moneywallet;
 
 import android.os.Bundle;
 import android.support.annotation.NonNull;
+import android.support.design.widget.TextInputEditText;
 import android.support.v4.app.Fragment;
+import android.text.Editable;
+import android.text.TextWatcher;
 import android.view.LayoutInflater;
 import android.view.View;
 import android.view.ViewGroup;
+import android.widget.AdapterView;
+import android.widget.ArrayAdapter;
+import android.widget.Button;
+import android.widget.Spinner;
+import android.widget.Switch;
+import android.widget.TextView;
 
 import java.math.BigDecimal;
+import java.util.List;
 
 import ru.alexeystarchikov.moneywallet.Dao.MoneyWalletDatabase;
 import ru.alexeystarchikov.moneywallet.Models.Account;
@@ -127,8 +137,150 @@ public class AccountEditFragment extends Fragment {
         return view;
     }
 
-    private void bindView(View view) {
+    private Spinner mTypeSpinner;
+    private TextInputEditText mNameInputEdit;
+    private Spinner mCurrencySpinner;
+    private Button mAmountButton;
+    private Switch mStateSwitch;
+    private Switch mConsiderSwitch;
+    private TextInputEditText mDescriptionEditText;
 
+    private void bindView(View view) {
+        mTypeSpinner = view.findViewById(R.id.account_edit_type);
+        if (mAccountId > 0) {
+            mTypeSpinner.setVisibility(View.GONE);
+            view.findViewById(R.id.account_edit_type_title).setVisibility(View.GONE);
+        } else {
+            ArrayAdapter<String> adapter = new ArrayAdapter<>(getContext(), android.R.layout.simple_list_item_1, new String[] {
+                    getString(R.string.account_edit_type_cash),
+                    getString(R.string.account_edit_type_bank_account),
+                    getString(R.string.account_edit_type_debit_card),
+                    getString(R.string.account_edit_type_credit_card),
+                    getString(R.string.account_edit_type_credit),
+                    getString(R.string.account_edit_type_investments),
+                    getString(R.string.account_edit_type_loan),
+                    getString(R.string.account_edit_type_other)
+            });
+            mTypeSpinner.setAdapter(adapter);
+            mTypeSpinner.setSelection(mAccount.getType() == AccountType.Other ? 7 : mAccount.getType().ordinal());
+            mTypeSpinner.setOnItemSelectedListener(new AdapterView.OnItemSelectedListener() {
+                @Override
+                public void onItemSelected(AdapterView<?> adapterView, View view, int position, long id) {
+                    if (position < 7) {
+                        mAccount.setType(AccountType.fromValue(position));
+                    } else {
+                        mAccount.setType(AccountType.Other);
+                    }
+                }
+
+                @Override
+                public void onNothingSelected(AdapterView<?> adapterView) {
+
+                }
+            });
+        }
+
+        mNameInputEdit = view.findViewById(R.id.account_edit_name);
+        mNameInputEdit.setText(mAccount.getName());
+        mNameInputEdit.addTextChangedListener(new TextWatcher() {
+            @Override
+            public void beforeTextChanged(CharSequence charSequence, int i, int i1, int i2) {
+
+            }
+
+            @Override
+            public void onTextChanged(CharSequence charSequence, int i, int i1, int i2) {
+                mAccount.setName(mNameInputEdit.getText().toString());
+            }
+
+            @Override
+            public void afterTextChanged(Editable editable) {
+
+            }
+        });
+
+        mCurrencySpinner = view.findViewById(R.id.account_edit_currency);
+        List<Currency> currencies = MoneyWalletDatabase.getInstance(getContext().getApplicationContext())
+                .getCurrencyDao()
+                .getAll();
+        ArrayAdapter<String> adapter = new ArrayAdapter<>(getContext(), android.R.layout.simple_list_item_1);
+        for (int i = 0; i < currencies.size(); ++i) {
+            adapter.add(String.format("%s, %s", currencies.get(i).getISOCode(), currencies.get(i).getSuffix()));
+        }
+        mCurrencySpinner.setAdapter(adapter);
+        //mCurrencySpinner.setSelection();
+        mCurrencySpinner.setOnItemSelectedListener(new AdapterView.OnItemSelectedListener() {
+            @Override
+            public void onItemSelected(AdapterView<?> adapterView, View view, int i, long l) {
+                updateInitialBalance();
+            }
+
+            @Override
+            public void onNothingSelected(AdapterView<?> adapterView) {
+
+            }
+        });
+
+        mAmountButton = view.findViewById(R.id.account_edit_initial_balance);
+        if (mAccountId > 0) {
+            mAmountButton.setVisibility(View.GONE);
+            view.findViewById(R.id.account_edit_initial_balance_title).setVisibility(View.GONE);
+        } else {
+            updateInitialBalance();
+            mAmountButton.setOnClickListener(v -> {
+                AmountDialogFragment dialog = AmountDialogFragment.newInstance(mInitialBalance, mCurrency);
+                dialog.setAmountDialogListener(amount -> {
+                    mInitialBalance = amount;
+                    updateInitialBalance();
+                });
+                dialog.show(getActivity().getSupportFragmentManager(), "InitialBalanceEditDialog");
+            });
+        }
+
+        mStateSwitch = view.findViewById(R.id.account_edit_status);
+        mStateSwitch.setChecked(mAccount.isOpen());
+        if (mAccountId == 0) {
+            view.findViewById(R.id.account_edit_status_title).setVisibility(View.GONE);
+            mStateSwitch.setVisibility(View.GONE);
+            view.findViewById(R.id.account_edit_status_value).setVisibility(View.GONE);
+        }
+        mStateSwitch.setOnCheckedChangeListener((compoundButton, checked) -> {
+            ((TextView)view.findViewById(R.id.account_edit_status_value)).setText(
+                    checked ?
+                            R.string.account_edit_state_open :
+                            R.string.account_edit_state_closed
+            );
+            mAccount.setOpen(checked);
+        });
+
+        mConsiderSwitch = view.findViewById(R.id.account_edit_consider);
+        mConsiderSwitch.setChecked(mAccount.isConsiderBalance());
+        mConsiderSwitch.setOnCheckedChangeListener((compoundButton, checked) -> {
+            mAccount.setConsiderBalance(checked);
+        });
+
+        mDescriptionEditText = view.findViewById(R.id.account_edit_description);
+        mDescriptionEditText.setText(mAccount.getDescription());
+        mDescriptionEditText.addTextChangedListener(new TextWatcher() {
+            @Override
+            public void beforeTextChanged(CharSequence charSequence, int i, int i1, int i2) {
+
+            }
+
+            @Override
+            public void onTextChanged(CharSequence charSequence, int i, int i1, int i2) {
+                mAccount.setDescription(mDescriptionEditText.getText().toString());
+            }
+
+            @Override
+            public void afterTextChanged(Editable editable) {
+
+            }
+        });
+    }
+
+    private void updateInitialBalance() {
+        mAmountButton.setText(mCurrency.amountToText(mInitialBalance));
     }
 
 }
