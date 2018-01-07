@@ -78,7 +78,6 @@ public class SynchronizationService {
                     Element root = dom.createElement("Transaction");
                     dom.appendChild(root);
 
-                    root.appendChild(createElement(dom, "Operation", "Add"));
                     root.appendChild(createElement(dom, "Sender", PreferenceManager.getDefaultSharedPreferences(mActivity).getString("sync_device_name", "")));
                     root.appendChild(createElement(dom, "Dest", subscriber));
 
