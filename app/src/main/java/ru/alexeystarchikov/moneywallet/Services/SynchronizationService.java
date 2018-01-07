@@ -103,7 +103,7 @@ public class SynchronizationService {
 
                     OneDriveClientWrapper wrapper = OneDriveClientWrapper.getInstance(mActivity);
                     if (wrapper.isSyncEnabled()) {
-                        String filename = Long.toString(Calendar.getInstance().getTime().getTime()) + ".xml";
+                        String filename = subscriber + "_" + Long.toString(Calendar.getInstance().getTime().getTime()) + ".xml";
                         if (wrapper.isNetworkEnabled()) {
                             wrapper.sendTransaction(
                                     subscriber,
@@ -115,7 +115,7 @@ public class SynchronizationService {
                             if (!folder.exists()) {
                                 folder.mkdir();
                             }
-                            File file = new File(folder, filename.replace(".xml",  "_" + subscriber + ".xml"));
+                            File file = new File(folder, filename);
                             FileOutputStream outputStream = new FileOutputStream(file);
                             outputStream.write(byteArrayOutputStream.toByteArray());
                             outputStream.close();
@@ -141,7 +141,6 @@ public class SynchronizationService {
                         OneDriveClientWrapper wrapper = OneDriveClientWrapper.getInstance(mActivity);
                         boolean fileDeleteFlag = false;
                         if (wrapper.isSyncEnabled()) {
-                            String filename = Long.toString(Calendar.getInstance().getTime().getTime()) + ".xml";
                             if (wrapper.isNetworkEnabled()) {
                                 Transformer transformer = TransformerFactory.newInstance().newTransformer();
                                 ByteArrayOutputStream byteArrayOutputStream = new ByteArrayOutputStream();
@@ -157,7 +156,7 @@ public class SynchronizationService {
 
                                 wrapper.sendTransaction(
                                         subscriber,
-                                        filename,
+                                        files[i].getName(),
                                         byteArrayOutputStream.toByteArray()
                                 ).subscribe();
                                 fileDeleteFlag = true;
