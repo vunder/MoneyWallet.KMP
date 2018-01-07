@@ -332,7 +332,7 @@ public class MainActivity extends AppCompatActivity implements SharedPreferences
                                                     oldModel.Project
                                             );
                                             updateAccountBalance(db.getAccountDao(), oldTransaction.getAccountId(), oldTransaction.getAmount().negate());
-                                            oldTransaction.setDate(new SimpleDateFormat("yyyy-MM-dd hh:mm:ss", Locale.getDefault()).parse(newModel.Date, new ParsePosition(0)));
+                                            oldTransaction.setDate(new SimpleDateFormat("yyyy-MM-dd HH:mm:ss", Locale.getDefault()).parse(newModel.Date, new ParsePosition(0)));
                                             oldTransaction.setAccountId(db.getAccountDao().find(newModel.Account).getId());
                                             if (!TextUtils.isEmpty(newModel.Receiver)) {
                                                 Receiver receiver = db.getReceiverDao().find(newModel.Receiver);

@@ -10,6 +10,7 @@ import java.text.ParsePosition;
 import java.text.SimpleDateFormat;
 import java.util.ArrayList;
 import java.util.List;
+import java.util.Locale;
 
 import ru.alexeystarchikov.moneywallet.Dao.MoneyWalletDatabase;
 import ru.alexeystarchikov.moneywallet.Models.Category;
@@ -56,7 +57,7 @@ public class TransactionModel implements Parcelable {
         TransactionModel model = new TransactionModel();
         model.ID = Integer.toString(transaction.getId());
         model.Account = db.getAccountDao().get(transaction.getAccountId()).getName();
-        model.Date = new SimpleDateFormat("yyyy-MM-dd hh:mm:ss").format(transaction.getDate());
+        model.Date = new SimpleDateFormat("yyyy-MM-dd HH:mm:ss", Locale.getDefault()).format(transaction.getDate());
         if (transaction.getReceiverId() != null) {
             model.Receiver = db.getReceiverDao().get(transaction.getReceiverId()).getName();
         }
@@ -97,7 +98,7 @@ public class TransactionModel implements Parcelable {
             return null;
         Transaction transaction = new Transaction();
         transaction.setAccountId(account.getId());
-        transaction.setDate(new SimpleDateFormat("yyyy-MM-dd hh:mm:ss").parse(model.Date, new ParsePosition(0)));
+        transaction.setDate(new SimpleDateFormat("yyyy-MM-dd HH:mm:ss").parse(model.Date, new ParsePosition(0)));
         if (!TextUtils.isEmpty(model.Receiver)) {
             ru.alexeystarchikov.moneywallet.Models.Receiver receiver = db.getReceiverDao().find(model.Receiver);
             if (receiver == null) {

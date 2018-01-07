@@ -148,6 +148,7 @@
     <string name="sync_dialog_wifi_only_on">Use Wi-Fi connection only to sync data</string>
     <string name="sync_dialog_wifi_only_off">Use any connection to sync data</string>
 
+    <string name="account_edit_create_account">Create account</string>
     <string name="account_edit_type">Account type</string>
     <string name="account_edit_name">Name</string>
     <string name="account_edit_currency">Currency</string>

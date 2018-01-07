@@ -106,10 +106,12 @@ public class TransactionFragment extends Fragment {
     public void onResume() {
         super.onResume();
 
-        if (mLocationObserver == null) {
-            mLocationObserver = new LocationObserver(getContext(), null);
+        if (mTransactionId == 0 || mTransactionLocation == null) {
+            if (mLocationObserver == null) {
+                mLocationObserver = new LocationObserver(getContext(), null);
+            }
+            mLocationObserver.observe(this, mLocationObserverOwner);
         }
-        mLocationObserver.observe(this, mLocationObserverOwner);
     }
 
     private Observer<Location> mLocationObserverOwner = new Observer<Location>() {
