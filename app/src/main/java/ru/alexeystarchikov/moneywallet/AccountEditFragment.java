@@ -4,8 +4,10 @@ package ru.alexeystarchikov.moneywallet;
 import android.os.Bundle;
 import android.support.annotation.NonNull;
 import android.support.design.widget.TextInputEditText;
+import android.support.design.widget.TextInputLayout;
 import android.support.v4.app.Fragment;
 import android.text.Editable;
+import android.text.TextUtils;
 import android.text.TextWatcher;
 import android.view.LayoutInflater;
 import android.view.View;
@@ -191,6 +193,9 @@ public class AccountEditFragment extends Fragment {
             @Override
             public void onTextChanged(CharSequence charSequence, int i, int i1, int i2) {
                 mAccount.setName(mNameInputEdit.getText().toString());
+                if (!TextUtils.isEmpty(mAccount.getName())) {
+                    ((TextInputLayout)view.findViewById(R.id.account_edit_name_layout)).setError(null);
+                }
             }
 
             @Override
@@ -283,6 +288,14 @@ public class AccountEditFragment extends Fragment {
             public void afterTextChanged(Editable editable) {
 
             }
+        });
+
+        view.findViewById(R.id.account_edit_save).setOnClickListener(v -> {
+            ((TextInputLayout)view.findViewById(R.id.account_edit_name_layout)).setError(
+                    mAccount.getName() == null || TextUtils.isEmpty(mAccount.getName()) ?
+                            getString(R.string.account_edit_name_empty_error) :
+                            null
+            );
         });
     }
 

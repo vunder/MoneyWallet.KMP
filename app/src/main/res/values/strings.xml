@@ -166,6 +166,7 @@
     <string name="account_edit_state_closed">Account closed</string>
     <string name="account_edit_consider">Consider in budgets and balance</string>
     <string name="account_edit_description">Description</string>
+    <string name="account_edit_name_empty_error">Account name cannot be empty</string>
 
     <string name="account_delete_title">Deleting account</string>
     <string name="account_detele_message">Deleting account \"%s\" will lead to delete all transactions that depend on this account.</string>

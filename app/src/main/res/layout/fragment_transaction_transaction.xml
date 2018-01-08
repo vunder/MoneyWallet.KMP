@@ -209,7 +209,8 @@
                 android:layout_width="match_parent"
                 android:layout_height="wrap_content"
                 android:hint="@string/NumberText"
-                android:inputType="text"
+                android:inputType="number"
+                android:maxLines="1"
                 android:text="3202"/>
 
         </android.support.design.widget.TextInputLayout>
