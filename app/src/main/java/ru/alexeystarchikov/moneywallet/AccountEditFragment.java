@@ -208,10 +208,17 @@ public class AccountEditFragment extends Fragment {
             adapter.add(String.format("%s, %s", currencies.get(i).getISOCode(), currencies.get(i).getSuffix()));
         }
         mCurrencySpinner.setAdapter(adapter);
-        //mCurrencySpinner.setSelection();
+        for (int i = 0; i < currencies.size(); ++i) {
+            if (mCurrency.getId() == currencies.get(i).getId()) {
+                mCurrencySpinner.setSelection(i);
+                break;
+            }
+        }
         mCurrencySpinner.setOnItemSelectedListener(new AdapterView.OnItemSelectedListener() {
             @Override
-            public void onItemSelected(AdapterView<?> adapterView, View view, int i, long l) {
+            public void onItemSelected(AdapterView<?> adapterView, View view, int pos, long id) {
+                mCurrency = currencies.get(pos);
+                mAccount.setCurrencyId(mCurrency.getId());
                 updateInitialBalance();
             }
 
