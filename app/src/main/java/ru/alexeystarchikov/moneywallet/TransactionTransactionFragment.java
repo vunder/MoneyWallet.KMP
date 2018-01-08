@@ -108,21 +108,16 @@ public class TransactionTransactionFragment extends TransactionFragmentBase
             createContactsAdapter();
         }
 
+        MoneyWalletDatabase db = MoneyWalletDatabase.getInstance(getContext().getApplicationContext());
+
         if (getArguments() != null) {
             mTransactionId = getArguments().getInt(TransactionFragment.ARG_TRANSACTION_ID, 0);
         }
         if (mTransactionId > 0) {
-            mTransaction = MoneyWalletDatabase.getInstance(getContext().getApplicationContext())
-                    .getTransactionDao()
-                    .get(mTransactionId);
-            mHasSplits =  MoneyWalletDatabase.getInstance(getContext().getApplicationContext())
-                    .getTransactionDao()
-                    .hasSplits(mTransactionId);
+            mTransaction = db.getTransactionDao().get(mTransactionId);
+            mHasSplits =  db.getTransactionDao().hasSplits(mTransactionId);
             if (mTransaction.getOtherTransactionId() != null) {
-                mOtherAccountId = MoneyWalletDatabase.getInstance(getContext().getApplicationContext())
-                        .getTransactionDao()
-                        .get(mTransaction.getOtherTransactionId())
-                        .getAccountId();
+                mOtherAccountId = db.getTransactionDao().get(mTransaction.getOtherTransactionId()).getAccountId();
             }
         } else {
             mTransaction = new Transaction();
@@ -134,20 +129,9 @@ public class TransactionTransactionFragment extends TransactionFragmentBase
                 accountId = preferences.getInt("last_used_account_id", 0);
             }
             if (accountId > 0) {
-                mTransaction.setAccountId(
-                        MoneyWalletDatabase.getInstance(getContext().getApplicationContext())
-                                .getAccountDao()
-                                .get(accountId)
-                                .getId()
-                );
+                mTransaction.setAccountId(db.getAccountDao().get(accountId).getId());
             } else {
-                mTransaction.setAccountId(
-                        MoneyWalletDatabase.getInstance(getContext().getApplicationContext())
-                                .getAccountDao()
-                                .all()
-                                .get(0)
-                                .getId()
-                );
+                mTransaction.setAccountId(db.getAccountDao().all().get(0).getId());
             }
             mHasSplits = false;
         }
@@ -280,6 +264,8 @@ public class TransactionTransactionFragment extends TransactionFragmentBase
 
         updateCurrency();
 
+        MoneyWalletDatabase db = MoneyWalletDatabase.getInstance(getContext().getApplicationContext());
+
         mDateTextView = view.findViewById(R.id.transaction_edit_date);
         mDateTextView.setText(DateFormat.getDateInstance().format(mTransaction.getDate()));
         mDateTextView.setClickable(true);
@@ -336,14 +322,12 @@ public class TransactionTransactionFragment extends TransactionFragmentBase
 
         mCategoryButton = view.findViewById(R.id.transaction_edit_category);
         if (mTransaction.getCategoryId() != null) {
-            mCategoryButton.setText(
-                    MoneyWalletDatabase.getInstance(getContext().getApplicationContext())
-                            .getCategoryDao()
-                            .get(mTransaction.getCategoryId())
-                            .getFullName()
-            );
+            mCategoryButton.setText(db.getCategoryDao().get(mTransaction.getCategoryId()).getFullName());
         } else if (mHasSplits) {
             mCategoryButton.setText(R.string.has_splits_text);
+        } else if (mTransaction.getOtherTransactionId() != null) {
+            Account account = db.getAccountDao().get(mOtherAccountId);
+            mCategoryButton.setText("[" + account.getName() + "]");
         } else {
             mCategoryButton.setText(R.string.EmptyText);
         }
@@ -381,7 +365,7 @@ public class TransactionTransactionFragment extends TransactionFragmentBase
         mReceiverButton = view.findViewById(R.id.transaction_edit_receiver);
         if (mTransaction.getReceiverId() != null) {
             mReceiverButton.setText(
-                    MoneyWalletDatabase.getInstance(getContext().getApplicationContext())
+                    db
                             .getReceiverDao()
                             .get(mTransaction.getReceiverId())
                             .getName()
@@ -404,12 +388,7 @@ public class TransactionTransactionFragment extends TransactionFragmentBase
         });
 
         mAccountButton = view.findViewById(R.id.transaction_edit_account);
-        mAccountButton.setText(
-                MoneyWalletDatabase.getInstance(getContext().getApplicationContext())
-                        .getAccountDao()
-                        .get(mTransaction.getAccountId())
-                        .getName()
-        );
+        mAccountButton.setText(db.getAccountDao().get(mTransaction.getAccountId()).getName());
         mAccountButton.setOnClickListener(v -> {
             AccountSelectionDialogFragment fragment =
                     AccountSelectionDialogFragment.newInstance(mTransaction.getAccountId());
@@ -457,12 +436,7 @@ public class TransactionTransactionFragment extends TransactionFragmentBase
 
         mProjectButton = view.findViewById(R.id.transaction_edit_project);
         if (mTransaction.getProjectId() != null) {
-            mProjectButton.setText(
-                    MoneyWalletDatabase.getInstance(getContext().getApplicationContext())
-                            .getProjectDao()
-                            .get(mTransaction.getProjectId())
-                            .getFullName()
-            );
+            mProjectButton.setText(db.getProjectDao().get(mTransaction.getProjectId()).getFullName());
         } else if (mHasSplits) {
             mProjectButton.setText(R.string.has_splits_text);
         } else {
