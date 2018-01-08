@@ -1,9 +1,11 @@
 package ru.alexeystarchikov.moneywallet;
 
 
+import android.app.AlertDialog;
 import android.arch.lifecycle.LiveData;
 import android.arch.paging.PagedList;
 import android.arch.paging.PagedListAdapter;
+import android.content.DialogInterface;
 import android.content.Intent;
 import android.graphics.Bitmap;
 import android.graphics.BitmapFactory;
@@ -34,6 +36,7 @@ import java.math.BigDecimal;
 import java.text.SimpleDateFormat;
 import java.util.Dictionary;
 import java.util.Hashtable;
+import java.util.List;
 import java.util.Locale;
 
 import ru.alexeystarchikov.moneywallet.Dao.MoneyWalletDatabase;
@@ -288,10 +291,26 @@ public class AccountDetailsFragment extends Fragment {
     public boolean onOptionsItemSelected(MenuItem item) {
         switch (item.getItemId()) {
             case R.id.account_details_menu_edit:
-                Toast.makeText(getContext(), "Editing account " + mAccount.getName(), Toast.LENGTH_SHORT).show();
+                Intent accountEditIntent = AccountEditActivity.newIntent(getContext(), mAccount.getId());
+                startActivity(accountEditIntent);
                 return true;
             case R.id.account_details_menu_delete:
-                Toast.makeText(getContext(), "Deleting account " + mAccount.getName(), Toast.LENGTH_SHORT).show();
+                new AlertDialog.Builder(getContext())
+                        .setTitle(R.string.account_delete_title)
+                        .setPositiveButton(R.string.account_delete_button_yes, (dialogInterface, what) -> {})
+                        .setNegativeButton(R.string.dialog_cancel, null)
+                        .setCancelable(true)
+                        .setMessage(String.format(getString(R.string.account_detele_message), mAccount.getName()))
+                        .show();
+                MoneyWalletDatabase db = MoneyWalletDatabase.getInstance(getContext().getApplicationContext());
+                List<Integer> ids = db.getAccountDao().getRelatedAccounts(mAccount.getId());
+                db.getAccountDao().remove(mAccount);
+                for (int i = 0; i < ids.size(); ++i) {
+                    Account otherAccount = db.getAccountDao().get(ids.get(i));
+                    otherAccount.setBalance(BigDecimal.valueOf(db.getAccountDao().getBalance(otherAccount.getId())));
+                    db.getAccountDao().update(otherAccount);
+                }
+                getActivity().onBackPressed();
                 return true;
         }
         return super.onOptionsItemSelected(item);

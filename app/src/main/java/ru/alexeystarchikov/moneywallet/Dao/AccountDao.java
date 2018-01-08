@@ -50,4 +50,7 @@ public interface AccountDao {
     @Query("SELECT * FROM Account WHERE Name LIKE :name LIMIT 1")
     Account find(String name);
 
+    @Query("SELECT DISTINCT \"Transaction\".AccountAccountID FROM \"Transaction\" JOIN \"Transaction\" AS OtherTransaction ON OtherTransaction.TransactionID=\"Transaction\".OtherTransactionTransactionID WHERE OtherTransaction.AccountAccountID=:accountId")
+    List<Integer> getRelatedAccounts(int accountId);
+
 }

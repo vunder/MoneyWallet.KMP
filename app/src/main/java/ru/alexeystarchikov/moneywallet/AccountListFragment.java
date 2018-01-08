@@ -1,6 +1,7 @@
 package ru.alexeystarchikov.moneywallet;
 
 
+import android.app.AlertDialog;
 import android.content.Intent;
 import android.content.SharedPreferences;
 import android.graphics.Bitmap;
@@ -122,10 +123,26 @@ public class AccountListFragment extends Fragment {
         Account account = mAdapter.mAccounts.get(position);
         switch (item.getItemId()) {
             case R.id.account_item_menu_edit:
-                Toast.makeText(getContext(), "Edit account #" + account.getName(), Toast.LENGTH_SHORT).show();
+                Intent accountEditIntent = AccountEditActivity.newIntent(getContext(), account.getId());
+                startActivity(accountEditIntent);
                 return true;
             case R.id.account_item_menu_delete:
-                Toast.makeText(getContext(), "Delete account #" + account.getName(), Toast.LENGTH_SHORT).show();
+                new AlertDialog.Builder(getContext())
+                        .setTitle(R.string.account_delete_title)
+                        .setPositiveButton(R.string.account_delete_button_yes, (dialogInterface, what) -> {})
+                        .setNegativeButton(R.string.dialog_cancel, null)
+                        .setCancelable(true)
+                        .setMessage(String.format(getString(R.string.account_detele_message), account.getName()))
+                        .show();
+                MoneyWalletDatabase db = MoneyWalletDatabase.getInstance(getContext().getApplicationContext());
+                List<Integer> ids = db.getAccountDao().getRelatedAccounts(account.getId());
+                db.getAccountDao().remove(account);
+                for (int i = 0; i < ids.size(); ++i) {
+                    Account otherAccount = db.getAccountDao().get(ids.get(i));
+                    otherAccount.setBalance(BigDecimal.valueOf(db.getAccountDao().getBalance(otherAccount.getId())));
+                    db.getAccountDao().update(otherAccount);
+                }
+                getActivity().onBackPressed();
                 return true;
         }
         return super.onContextItemSelected(item);
