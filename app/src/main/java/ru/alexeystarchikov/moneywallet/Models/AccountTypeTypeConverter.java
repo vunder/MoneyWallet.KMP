@@ -13,7 +13,7 @@ public class AccountTypeTypeConverter {
 
     @TypeConverter
     public static AccountType toAccountType(int value) {
-        if (value == 0xFF ||value == 7)
+        if (value == 0xFF || value == 7)
             return AccountType.Other;
         return AccountType.values()[value];
     }

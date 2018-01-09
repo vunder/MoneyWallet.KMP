@@ -204,6 +204,7 @@ public class AccountListFragment extends Fragment {
                         break;
                     case Other:
                         mImageView.setImageResource(R.mipmap.account_type_other);
+                        break;
                     default:
                         mImageView.setImageResource(android.R.color.transparent);
                         break;

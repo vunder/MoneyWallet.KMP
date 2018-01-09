@@ -106,9 +106,6 @@ public class AccountDetailsFragment extends Fragment {
         }
     }
 
-    private TextView mBalanceTextView;
-    private TextView mConfirmedBalanceTextView;
-    private TextView mMemoTextView;
     private RecyclerView mTransactionRecyclerView;
     private TransactionAdapter mAdapter;
 
@@ -132,10 +129,8 @@ public class AccountDetailsFragment extends Fragment {
         final ActionBar actionBar = ((SingleFragmentActivity)getActivity()).getSupportActionBar();
         if (actionBar != null) {
             //actionBar.setHomeAsUpIndicator(R.drawable.ic_menu_white_24dp);
-            //actionBar.setDisplayHomeAsUpEnabled(true);
+            actionBar.setDisplayHomeAsUpEnabled(true);
         }
-
-        ((CollapsingToolbarLayout)view.findViewById(R.id.toolbar_layout)).setTitle(mAccount.getName());
 
         mTransactionRecyclerView = view.findViewById(R.id.account_details_transaction_recycler_view);
         mTransactionRecyclerView.setLayoutManager(new LinearLayoutManager(getContext()));
@@ -170,6 +165,7 @@ public class AccountDetailsFragment extends Fragment {
                     break;
                 case Other:
                     imageView.setImageResource(R.mipmap.account_type_other);
+                    break;
                 default:
                     imageView.setImageResource(android.R.color.transparent);
                     break;
@@ -181,47 +177,32 @@ public class AccountDetailsFragment extends Fragment {
             startActivity(transactionIntent);
         });
 
-        mBalanceTextView = view.findViewById(R.id.account_details_balance);
+        MoneyWalletDatabase db = MoneyWalletDatabase.getInstance(getContext().getApplicationContext());
+
         if (mAccount.getBalance() == null) {
-            mAccount.setBalance(
-                    BigDecimal.valueOf(
-                        MoneyWalletDatabase.getInstance(getContext().getApplicationContext())
-                                .getAccountDao()
-                                .getBalance(mAccount.getId())
-                    )
-            );
-        }
-        mBalanceTextView.setText(mCurrency.amountToText(mAccount.getBalance()));
-        mConfirmedBalanceTextView = view.findViewById(R.id.account_details_confirmed_balance);
-        LinearLayout confirmedBalanceLayout = view.findViewById(R.id.account_details_confirmed_balance_layout);
-        if (mAccount.getType() == AccountType.BankAccount ||
-                mAccount.getType() == AccountType.CreditCard ||
-                mAccount.getType() == AccountType.DebitCard) {
-            confirmedBalanceLayout.setVisibility(View.VISIBLE);
-            mConfirmedBalanceTextView.setText(
-                            mCurrency.amountToText(
-                                    BigDecimal.valueOf(
-                                            MoneyWalletDatabase.getInstance(getContext().getApplicationContext())
-                                                    .getAccountDao()
-                                                    .getConfirmedBalance(mAccount.getId())
-                                    )
-                            )
-            );
-        } else {
-            confirmedBalanceLayout.setVisibility(View.GONE);
+            mAccount.setBalance(BigDecimal.valueOf(db.getAccountDao().getBalance(mAccount.getId())));
         }
 
-        MoneyWalletDatabase.getInstance(getContext().getApplicationContext()).getAccountDao().getLive(mAccount.getId())
+        db.getAccountDao().getLive(mAccount.getId())
                 .observe(this, account ->
                 {
                     if (account == null)
                         return;
-                    mBalanceTextView.setText(mCurrency.amountToText(account.getBalance()));
+
+                    mAccount = account;
+                    mCurrency = db.getCurrencyDao().getForAccount(mAccount.getId());
+
+                    ((CollapsingToolbarLayout)view.findViewById(R.id.toolbar_layout)).setTitle(account.getName());
+
+                    TextView balanceTextView = view.findViewById(R.id.account_details_balance);
+                    balanceTextView.setText(mCurrency.amountToText(account.getBalance()));
+                    TextView confirmedBalanceTextView = view.findViewById(R.id.account_details_confirmed_balance);
+                    LinearLayout confirmedBalanceLayout = view.findViewById(R.id.account_details_confirmed_balance_layout);
                     if (account.getType() == AccountType.BankAccount ||
                             account.getType() == AccountType.CreditCard ||
                             account.getType() == AccountType.DebitCard) {
                         confirmedBalanceLayout.setVisibility(View.VISIBLE);
-                        mConfirmedBalanceTextView.setText(
+                        confirmedBalanceTextView.setText(
                                 mCurrency.amountToText(
                                         BigDecimal.valueOf(
                                                 MoneyWalletDatabase.getInstance(getContext().getApplicationContext())
@@ -233,15 +214,15 @@ public class AccountDetailsFragment extends Fragment {
                     } else {
                         confirmedBalanceLayout.setVisibility(View.GONE);
                     }
-                });
 
-        mMemoTextView = view.findViewById(R.id.account_details_memo);
-        if (mAccount.getDescription() != null && mAccount.getDescription().trim().length() > 0) {
-            mMemoTextView.setVisibility(View.VISIBLE);
-            mMemoTextView.setText(mAccount.getDescription().trim());
-        } else {
-            mMemoTextView.setVisibility(View.GONE);
-        }
+                    TextView memoTextView = view.findViewById(R.id.account_details_memo);
+                    if (account.getDescription() != null && account.getDescription().trim().length() > 0) {
+                        memoTextView.setVisibility(View.VISIBLE);
+                        memoTextView.setText(account.getDescription().trim());
+                    } else {
+                        memoTextView.setVisibility(View.GONE);
+                    }
+                });
 
         updateUI(view);
     }
