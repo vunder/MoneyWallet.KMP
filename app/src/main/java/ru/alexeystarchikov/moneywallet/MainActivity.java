@@ -515,6 +515,9 @@ public class MainActivity extends AppCompatActivity implements SharedPreferences
                                             MoneyWalletDatabase db = MoneyWalletDatabase.getInstance(mActivity.get());
                                             if (db.getAccountDao().find(model.Account) == null)
                                                 return;
+                                            if (model.OtherTransaction != null &&
+                                                    db.getAccountDao().find(model.OtherTransaction.Account) == null)
+                                                return;
                                             Transaction transaction = db.getTransactionDao().find(
                                                     model.Date,
                                                     Double.parseDouble(model.Amount),
@@ -551,7 +554,7 @@ public class MainActivity extends AppCompatActivity implements SharedPreferences
                                 exception -> {
                                 },
                                 this::querySynchronizationToReceive
-                            );
+                        );
                     } else {
                         querySynchronizationToReceive();
                     }
