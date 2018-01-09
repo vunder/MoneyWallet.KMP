@@ -250,20 +250,21 @@ public class AccountEditFragment extends Fragment {
         }
 
         mStateSwitch = view.findViewById(R.id.account_edit_status);
-        mStateSwitch.setChecked(mAccount.isOpen());
         if (mAccountId == 0) {
             view.findViewById(R.id.account_edit_status_title).setVisibility(View.GONE);
             mStateSwitch.setVisibility(View.GONE);
             view.findViewById(R.id.account_edit_status_value).setVisibility(View.GONE);
+        } else {
+            mStateSwitch.setOnCheckedChangeListener((compoundButton, checked) -> {
+                ((TextView) view.findViewById(R.id.account_edit_status_value)).setText(
+                        checked ?
+                                R.string.account_edit_state_open :
+                                R.string.account_edit_state_closed
+                );
+                mAccount.setOpen(checked);
+            });
+            mStateSwitch.setChecked(mAccount.isOpen());
         }
-        mStateSwitch.setOnCheckedChangeListener((compoundButton, checked) -> {
-            ((TextView)view.findViewById(R.id.account_edit_status_value)).setText(
-                    checked ?
-                            R.string.account_edit_state_open :
-                            R.string.account_edit_state_closed
-            );
-            mAccount.setOpen(checked);
-        });
 
         mConsiderSwitch = view.findViewById(R.id.account_edit_consider);
         mConsiderSwitch.setChecked(mAccount.isConsiderBalance());
