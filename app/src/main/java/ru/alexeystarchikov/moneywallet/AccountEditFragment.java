@@ -26,6 +26,7 @@ import ru.alexeystarchikov.moneywallet.Dao.MoneyWalletDatabase;
 import ru.alexeystarchikov.moneywallet.Models.Account;
 import ru.alexeystarchikov.moneywallet.Models.AccountType;
 import ru.alexeystarchikov.moneywallet.Models.Currency;
+import ru.alexeystarchikov.moneywallet.Models.Transaction;
 
 /**
  * A simple {@link Fragment} subclass.
@@ -243,6 +244,9 @@ public class AccountEditFragment extends Fragment {
                 AmountDialogFragment dialog = AmountDialogFragment.newInstance(mInitialBalance, mCurrency);
                 dialog.setAmountDialogListener(amount -> {
                     mInitialBalance = amount;
+                    if (mAccountId == 0) {
+                        mAccount.setBalance(mInitialBalance);
+                    }
                     updateInitialBalance();
                 });
                 dialog.show(getActivity().getSupportFragmentManager(), "InitialBalanceEditDialog");
@@ -292,11 +296,31 @@ public class AccountEditFragment extends Fragment {
         });
 
         view.findViewById(R.id.account_edit_save).setOnClickListener(v -> {
-            ((TextInputLayout)view.findViewById(R.id.account_edit_name_layout)).setError(
-                    mAccount.getName() == null || TextUtils.isEmpty(mAccount.getName()) ?
-                            getString(R.string.account_edit_name_empty_error) :
-                            null
-            );
+            TextInputLayout til = view.findViewById(R.id.account_edit_name_layout);
+            if (mAccount.getName() == null || TextUtils.isEmpty(mAccount.getName())) {
+                til.setError(getString(R.string.account_edit_name_empty_error));
+                return;
+            } else {
+                til.setError(null);
+            }
+
+            //Saving account
+            MoneyWalletDatabase db = MoneyWalletDatabase.getInstance(getContext().getApplicationContext());
+            if (mAccountId > 0) {
+                db.getAccountDao().update(mAccount);
+            } else {
+                int accountId = (int)db.getAccountDao().add(mAccount);
+                mAccount.setId(accountId);
+                if (mInitialBalance.compareTo(BigDecimal.ZERO) != 0) {
+                    Transaction transaction = new Transaction();
+                    transaction.setAmount(mInitialBalance);
+                    transaction.setAccountId(mAccount.getId());
+                    transaction.setConfirmed(true);
+                    transaction.setMemo(getString(R.string.account_edit_initial_balance_transaction_memo));
+                    db.getTransactionDao().add(transaction);
+                }
+            }
+            getActivity().onBackPressed();
         });
     }
 

@@ -166,6 +166,7 @@
 	<string name="account_edit_consider">Учитывать в бюджетах и балансе</string>
 	<string name="account_edit_description">Описание</string>
 	<string name="account_edit_name_empty_error">Наименование счета не может быть пустым</string>
+    <string name="account_edit_initial_balance_transaction_memo">Начальный баланса</string>
 
 	<string name="account_delete_title">Удаление счета</string>
 	<string name="account_detele_message">Вместе со счетом \"%s\" будут удалены все платежи, принадлежащие данному счету.</string>
