@@ -240,7 +240,11 @@ public class SplitEditDialogFragment extends DialogFragment {
         mAmountButton = dialogView.findViewById(R.id.split_edit_amount);
         updateAmount();
         mAmountButton.setOnClickListener(v -> {
-            AmountDialogFragment dialog = AmountDialogFragment.newInstance(mSplit.getAmount(), mCurrency);
+            Category category = mSplit.getCategoryId() != null ?
+                    MoneyWalletDatabase.getInstance(getContext().getApplicationContext())
+                            .getCategoryDao().get(mSplit.getCategoryId()) :
+                            null;
+            AmountDialogFragment dialog = AmountDialogFragment.newInstance(mSplit.getAmount(), mCurrency, category == null || !category.isIncome());
             dialog.setAmountDialogListener(amount -> {
                 mSplit.setAmount(amount);
                 updateAmount();

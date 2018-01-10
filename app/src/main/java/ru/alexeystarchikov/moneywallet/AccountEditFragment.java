@@ -241,7 +241,7 @@ public class AccountEditFragment extends Fragment {
         } else {
             updateInitialBalance();
             mAmountButton.setOnClickListener(v -> {
-                AmountDialogFragment dialog = AmountDialogFragment.newInstance(mInitialBalance, mCurrency);
+                AmountDialogFragment dialog = AmountDialogFragment.newInstance(mInitialBalance, mCurrency, false);
                 dialog.setAmountDialogListener(amount -> {
                     mInitialBalance = amount;
                     if (mAccountId == 0) {

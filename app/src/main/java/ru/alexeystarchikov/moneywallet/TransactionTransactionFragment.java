@@ -311,7 +311,11 @@ public class TransactionTransactionFragment extends TransactionFragmentBase
         mAmountButton = view.findViewById(R.id.transaction_edit_amount);
         updateAmount();
         mAmountButton.setOnClickListener(v -> {
-            AmountDialogFragment dialog = AmountDialogFragment.newInstance(mTransaction.getAmount(), mCurrency);
+            Category category = mTransaction.getCategoryId() != null ?
+                    MoneyWalletDatabase.getInstance(getContext().getApplicationContext())
+                            .getCategoryDao().get(mTransaction.getCategoryId()) :
+                    null;
+            AmountDialogFragment dialog = AmountDialogFragment.newInstance(mTransaction.getAmount(), mCurrency, category == null || !category.isIncome());
             dialog.setAmountDialogListener(amount -> {
                 mTransaction.setAmount(amount);
                 raiseAmountChanged(amount);

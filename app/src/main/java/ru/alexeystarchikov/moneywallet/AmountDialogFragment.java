@@ -25,6 +25,7 @@ public class AmountDialogFragment extends DialogFragment {
 
     private static final String ARG_AMOUNT = AmountDialogFragment.class.getName() + ".AMOUNT";
     private static final String ARG_CURRENCY_ID = AmountDialogFragment.class.getName() + ".CURRENCY_ID";
+    private static final String ARG_IS_NEGATIVE = AmountDialogFragment.class.getName() + ".IS_NEGATIVE";
 
     private Currency mCurrency;
     private TextView mAmountTextView;
@@ -57,12 +58,14 @@ public class AmountDialogFragment extends DialogFragment {
     }
 
     public static AmountDialogFragment newInstance(@NotNull BigDecimal amount,
-                                                   @NotNull Currency currency/*,
+                                                   @NotNull Currency currency,
+                                                   boolean isNegative/*,
                                                    NegativeSignUsage usage*/) {
         AmountDialogFragment fragment = new AmountDialogFragment();
         Bundle args = new Bundle();
         args.putSerializable(ARG_AMOUNT, amount);
         args.putInt(ARG_CURRENCY_ID, currency.getId());
+        args.putBoolean(ARG_IS_NEGATIVE, isNegative);
         fragment.setArguments(args);
         return fragment;
     }
@@ -95,6 +98,7 @@ public class AmountDialogFragment extends DialogFragment {
         super.onSaveInstanceState(outState);
 
         outState.putInt(ARG_CURRENCY_ID, mCurrency.getId());
+        outState.putBoolean(ARG_IS_NEGATIVE, mCurrentIsNegative);
         try {
             outState.putSerializable(ARG_AMOUNT, BigDecimal.valueOf(NumberFormat.getInstance(Locale.getDefault()).parse(getCurrentNumber()).doubleValue()));
         } catch (ParseException e) {
@@ -114,7 +118,16 @@ public class AmountDialogFragment extends DialogFragment {
         mHistoryTextView = dialogView.findViewById(R.id.dialog_calculator_history);
         BigDecimal amount = (BigDecimal) bundle.getSerializable(ARG_AMOUNT);
         mCalculatorString = "";
-        mCurrentIsNegative = (amount.compareTo(BigDecimal.ZERO) <= 0);
+        if (bundle.containsKey(ARG_IS_NEGATIVE)) {
+            mCurrentIsNegative = bundle.getBoolean(ARG_IS_NEGATIVE, true);
+        } else {
+            mCurrentIsNegative = (amount.compareTo(BigDecimal.ZERO) <= 0);
+        }
+        if (mCurrentIsNegative) {
+            amount = amount.abs().negate();
+        } else {
+            amount = amount.abs();
+        }
         mPrevNumber = null;
         if (amount.equals(BigDecimal.ZERO)) {
             setCurrentNumber("0");
