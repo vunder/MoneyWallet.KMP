@@ -172,4 +172,7 @@
 	<string name="account_detele_message">Вместе со счетом \"%s\" будут удалены все платежи, принадлежащие данному счету.</string>
 	<string name="account_delete_button_yes">Delete</string>
 
+	<string name="recurring_text">повторение</string>
+	<string name="recurring_create_new">Запланировать</string>
+
 </resources>

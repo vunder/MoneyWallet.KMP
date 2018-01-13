@@ -173,4 +173,7 @@
     <string name="account_detele_message">Deleting account \"%s\" will lead to delete all transactions that depend on this account.</string>
     <string name="account_delete_button_yes">Delete</string>
 
+    <string name="recurring_text">recurring</string>
+    <string name="recurring_create_new">Schedule</string>
+
 </resources>

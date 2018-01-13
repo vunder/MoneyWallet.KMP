@@ -1,6 +1,7 @@
 package ru.alexeystarchikov.moneywallet;
 
 
+import android.content.Intent;
 import android.os.Bundle;
 import android.support.annotation.NonNull;
 import android.support.v4.app.Fragment;
@@ -8,6 +9,7 @@ import android.support.v7.widget.RecyclerView;
 import android.util.Log;
 import android.view.ContextMenu;
 import android.view.LayoutInflater;
+import android.view.Menu;
 import android.view.MenuInflater;
 import android.view.MenuItem;
 import android.view.View;
@@ -85,6 +87,7 @@ public class ScheduledTransactionListFragment extends Fragment {
     @Override
     public View onCreateView(@NonNull LayoutInflater inflater, ViewGroup container,
                              Bundle savedInstanceState) {
+        setHasOptionsMenu(true);
         // Inflate the layout for this fragment
         View view = inflater.inflate(R.layout.fragment_scheduled_transactions, container, false);
         mScheduledTransactionRecyclerView = view.findViewById(R.id.scheduled_transaction_recycler_view);
@@ -109,6 +112,21 @@ public class ScheduledTransactionListFragment extends Fragment {
         mScheduledTransactionRecyclerView.setLayoutManager(layoutManager);
 //        mScheduledTransactionRecyclerView.setLayoutManager(new LinearLayoutManager(getContext()));
         mScheduledTransactionRecyclerView.setAdapter(mAdapter);
+    }
+
+    @Override
+    public void onCreateOptionsMenu(Menu menu, MenuInflater inflater) {
+        inflater.inflate(R.menu.menu_scheduled_transactions, menu);
+    }
+
+    @Override
+    public boolean onOptionsItemSelected(MenuItem item) {
+        if (item.getItemId() == R.id.menu_schedule_add) {
+            Intent scheduledTransactionIntent = TransactionActivity.newScheduledIntent(getContext(), 0);
+            startActivity(scheduledTransactionIntent);
+            return true;
+        }
+        return super.onOptionsItemSelected(item);
     }
 
     @Override

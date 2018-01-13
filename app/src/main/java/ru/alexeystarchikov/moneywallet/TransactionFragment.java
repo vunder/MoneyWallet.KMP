@@ -41,7 +41,9 @@ import ru.alexeystarchikov.moneywallet.helpers.LocationObserver;
 public class TransactionFragment extends Fragment {
 
     public static final String ARG_TRANSACTION_ID = TransactionFragment.class.getName() + ".TRANSACTION_ID";
+    public static final String ARG_SCHEDULE_FLAG = TransactionFragment.class.getName() + ".SCHEDULE_FLAG";
     private static final String FIELD_TRANSACTION_ID = "TRANSACTION_ID";
+    private static final String FIELD_SCHEDULE_MODE = "SCHEDULE_MODE";
     private static final String FIELD_POSITION = "POSITION";
     private static final String FIELD_TRANSACTION_LOCATION_LAT = "TRANSACTION_LOCATION_LAT";
     private static final String FIELD_TRANSACTION_LOCATION_LON = "TRANSACTION_LOCATION_LON";
@@ -51,15 +53,17 @@ public class TransactionFragment extends Fragment {
 
     }
 
-    public static TransactionFragment newInstance(int transactionId) {
+    public static TransactionFragment newInstance(int transactionId,  boolean isScheduled) {
         TransactionFragment fragment = new TransactionFragment();
         Bundle args = new Bundle();
         args.putInt(ARG_TRANSACTION_ID, transactionId);
+        args.putBoolean(ARG_SCHEDULE_FLAG, isScheduled);
         fragment.setArguments(args);
         return fragment;
     }
 
     private int mTransactionId;
+    private boolean mScheduleMode;
     private TransactionLocation mTransactionLocation;
     private Location mPosition;
     private LocationObserver mLocationObserver;
@@ -71,9 +75,10 @@ public class TransactionFragment extends Fragment {
 
         mTransactionId = 0;
         if (getArguments() != null) {
-            mTransactionId = getArguments().getInt(TransactionFragment.ARG_TRANSACTION_ID, 0);
+            mTransactionId = getArguments().getInt(ARG_TRANSACTION_ID, 0);
+            mScheduleMode = getArguments().getBoolean(ARG_SCHEDULE_FLAG, false);
         }
-        if (mTransactionId > 0) {
+        if (mTransactionId > 0 && !mScheduleMode) {
             mTransactionLocation = MoneyWalletDatabase.getInstance(getContext().getApplicationContext())
                     .getTransactionDao()
                     .getLocation(mTransactionId);
@@ -85,6 +90,9 @@ public class TransactionFragment extends Fragment {
         if (savedInstanceState != null) {
             if (savedInstanceState.containsKey(FIELD_TRANSACTION_ID)) {
                 mTransactionId = savedInstanceState.getInt(FIELD_TRANSACTION_ID);
+            }
+            if (savedInstanceState.containsKey(FIELD_SCHEDULE_MODE)) {
+                mScheduleMode = savedInstanceState.getBoolean(FIELD_SCHEDULE_MODE);
             }
             if (savedInstanceState.containsKey(FIELD_POSITION)) {
                 mPosition = savedInstanceState.getParcelable(FIELD_POSITION);
@@ -128,6 +136,7 @@ public class TransactionFragment extends Fragment {
         if (mTransactionId > 0) {
             outState.putInt(FIELD_TRANSACTION_ID, mTransactionId);
         }
+        outState.putBoolean(FIELD_SCHEDULE_MODE, mScheduleMode);
         if (mPosition != null) {
             outState.putParcelable(FIELD_POSITION, mPosition);
         }
@@ -171,8 +180,6 @@ public class TransactionFragment extends Fragment {
         return super.onOptionsItemSelected(item);
     }
 
-    private Toolbar mToolbar;
-    private TabLayout mTabLayout;
     private ViewPager mViewPager;
 
     @Nullable
@@ -181,15 +188,15 @@ public class TransactionFragment extends Fragment {
         setHasOptionsMenu(true);
         View view = inflater.inflate(R.layout.fragment_transaction, container, false);
 
-        mToolbar = view.findViewById(R.id.toolbar);
-        ((AppCompatActivity)getActivity()).setSupportActionBar(mToolbar);
+        Toolbar toolbar = view.findViewById(R.id.toolbar);
+        ((AppCompatActivity)getActivity()).setSupportActionBar(toolbar);
         //((AppCompatActivity)getActivity()).getSupportActionBar().setDisplayHomeAsUpEnabled(true);
 
         mViewPager = view.findViewById(R.id.viewpager);
         setupViewPager(mViewPager);
 
-        mTabLayout = view.findViewById(R.id.tabs);
-        mTabLayout.setupWithViewPager(mViewPager);
+        TabLayout tabLayout = view.findViewById(R.id.tabs);
+        tabLayout.setupWithViewPager(mViewPager);
 
         view.findViewById(R.id.transaction_edit_save).setOnClickListener(this::saveTransaction);
 
@@ -266,14 +273,23 @@ public class TransactionFragment extends Fragment {
         ViewPagerAdapter adapter = new ViewPagerAdapter(this.getChildFragmentManager());
         TransactionTransactionFragment transactionFragment;
         TransactionSplitsFragment splitsFragment;
-        if (this.getChildFragmentManager().getFragments().size() == 0) {
+        TransactionRecurringFragment recurringFragment = null;
+        List<Fragment> fragments = this.getChildFragmentManager().getFragments();
+        if (fragments.size() == 0) {
             transactionFragment =
                     TransactionTransactionFragment.newInstance(getArguments().getInt(ARG_TRANSACTION_ID));
             splitsFragment =
                     TransactionSplitsFragment.newInstance(getArguments().getInt(ARG_TRANSACTION_ID));
+            if (mScheduleMode) {
+                recurringFragment =
+                        TransactionRecurringFragment.newInstance(getArguments().getInt(ARG_TRANSACTION_ID));
+            }
         } else {
-            transactionFragment = (TransactionTransactionFragment)this.getChildFragmentManager().getFragments().get(0);
-            splitsFragment = (TransactionSplitsFragment)this.getChildFragmentManager().getFragments().get(1);
+            transactionFragment = (TransactionTransactionFragment)fragments.get(0);
+            splitsFragment = (TransactionSplitsFragment)fragments.get(1);
+            if (mScheduleMode && fragments.size() > 2) {
+                recurringFragment = (TransactionRecurringFragment) fragments.get(2);
+            }
         }
         transactionFragment.setTransactionListener(new TransactionTransactionFragment.TransactionListener() {
             @Override
@@ -297,6 +313,12 @@ public class TransactionFragment extends Fragment {
                 splitsFragment,
                 getString(R.string.splits_text)
         );
+        if (mScheduleMode && recurringFragment != null) {
+            adapter.addFragment(
+                    recurringFragment,
+                    getString(R.string.recurring_text)
+            );
+        }
         viewPager.setAdapter(adapter);
     }
 
