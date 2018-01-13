@@ -17,7 +17,7 @@
             android:id="@+id/recurring_edit_template_title"
             android:layout_width="0dp"
             android:layout_height="wrap_content"
-            android:text="Template"
+            android:text="@string/recurring_template"
             app:layout_constraintEnd_toEndOf="parent"
             app:layout_constraintStart_toStartOf="parent"
             app:layout_constraintTop_toTopOf="parent"/>
@@ -36,7 +36,7 @@
             android:layout_width="match_parent"
             android:layout_height="wrap_content"
             android:layout_marginTop="8dp"
-            android:text="Date"
+            android:text="@string/recurring_date"
             app:layout_constraintEnd_toEndOf="parent"
             app:layout_constraintStart_toStartOf="parent"
             app:layout_constraintTop_toBottomOf="@+id/recurring_edit_template"/>
@@ -65,7 +65,7 @@
                 android:id="@+id/recurring_edit_period"
                 android:layout_width="match_parent"
                 android:layout_height="wrap_content"
-                android:hint="Repeat period"/>
+                android:hint="@string/recurring_period"/>
         </android.support.design.widget.TextInputLayout>
 
         <TextView
@@ -73,7 +73,7 @@
             android:layout_width="match_parent"
             android:layout_height="wrap_content"
             android:layout_marginTop="8dp"
-            android:text="Days of week"
+            android:text="@string/recurring_days_of_week"
             app:layout_constraintEnd_toEndOf="parent"
             app:layout_constraintStart_toStartOf="parent"
             app:layout_constraintTop_toBottomOf="@+id/recurring_edit_period_layout"/>
@@ -90,17 +90,17 @@
             app:layout_constraintTop_toBottomOf="@+id/recurring_edit_days_of_week_title"/>
 
         <TextView
-            android:id="@+id/recurring_edit_some_days_of_week_title"
+            android:id="@+id/recurring_edit_some_days_of_week_of_month_title"
             android:layout_width="match_parent"
             android:layout_height="wrap_content"
             android:layout_marginTop="8dp"
-            android:text="Some days of week"
+            android:text="@string/recurring_days_of_week"
             app:layout_constraintEnd_toEndOf="parent"
             app:layout_constraintStart_toStartOf="parent"
             app:layout_constraintTop_toBottomOf="@+id/recurring_edit_days_of_week"/>
 
         <Button
-            android:id="@+id/recurring_edit_some_days_of_week"
+            android:id="@+id/recurring_edit_some_days_of_week_of_month"
             android:layout_width="0dp"
             android:layout_height="wrap_content"
             android:layout_marginTop="8dp"
@@ -108,28 +108,28 @@
             android:textAlignment="viewStart"
             app:layout_constraintEnd_toEndOf="parent"
             app:layout_constraintStart_toStartOf="parent"
-            app:layout_constraintTop_toBottomOf="@+id/recurring_edit_some_days_of_week_title"/>
+            app:layout_constraintTop_toBottomOf="@+id/recurring_edit_some_days_of_week_of_month_title"/>
 
         <TextView
-            android:id="@+id/recurring_edit_some_days_of_week_period_title"
+            android:id="@+id/recurring_edit_some_days_of_week_of_month_week_title"
             android:layout_width="match_parent"
             android:layout_height="wrap_content"
             android:layout_marginTop="8dp"
-            android:text="Some days of week period"
+            android:text="@string/recurring_days_of_week"
             app:layout_constraintEnd_toEndOf="parent"
             app:layout_constraintStart_toStartOf="parent"
-            app:layout_constraintTop_toBottomOf="@+id/recurring_edit_some_days_of_week"/>
+            app:layout_constraintTop_toBottomOf="@+id/recurring_edit_some_days_of_week_of_month"/>
 
         <Button
-            android:id="@+id/recurring_edit_some_days_of_week_period"
+            android:id="@+id/recurring_edit_some_days_of_week_of_month_week"
             android:layout_width="0dp"
             android:layout_height="wrap_content"
             android:layout_marginTop="8dp"
-            android:text="..."
+            android:text="@string/recurring_some_days_of_week_of_month_week"
             android:textAlignment="viewStart"
             app:layout_constraintEnd_toEndOf="parent"
             app:layout_constraintStart_toStartOf="parent"
-            app:layout_constraintTop_toBottomOf="@id/recurring_edit_some_days_of_week_period_title"/>
+            app:layout_constraintTop_toBottomOf="@id/recurring_edit_some_days_of_week_of_month_week_title"/>
 
         <android.support.design.widget.TextInputLayout
             android:id="@+id/recurring_edit_repeat_count_layout"
@@ -138,13 +138,13 @@
             android:layout_marginTop="8dp"
             app:layout_constraintEnd_toEndOf="parent"
             app:layout_constraintStart_toStartOf="parent"
-            app:layout_constraintTop_toBottomOf="@+id/recurring_edit_some_days_of_week_period">
+            app:layout_constraintTop_toBottomOf="@+id/recurring_edit_some_days_of_week_of_month_week">
 
             <android.support.design.widget.TextInputEditText
                 android:id="@+id/recurring_edit_repeat_count"
                 android:layout_width="match_parent"
                 android:layout_height="wrap_content"
-                android:hint="Repeat count"/>
+                android:hint="@string/recurring_repeat_count"/>
         </android.support.design.widget.TextInputLayout>
 
         <Switch
@@ -152,7 +152,7 @@
             android:layout_width="0dp"
             android:layout_height="wrap_content"
             android:layout_marginTop="8dp"
-            android:text="Business days only"
+            android:text="@string/recurring_business_days_only"
             app:layout_constraintEnd_toEndOf="parent"
             app:layout_constraintStart_toStartOf="parent"
             app:layout_constraintTop_toBottomOf="@+id/recurring_edit_repeat_count_layout"/>
@@ -162,7 +162,7 @@
             android:layout_width="0dp"
             android:layout_height="wrap_content"
             android:layout_marginTop="8dp"
-            android:text="Execute automatically"
+            android:text="@string/recurring_execute_automatically"
             app:layout_constraintEnd_toEndOf="parent"
             app:layout_constraintStart_toStartOf="parent"
             app:layout_constraintTop_toBottomOf="@+id/recurring_edit_business_days_only"/>
@@ -172,7 +172,7 @@
             android:layout_width="0dp"
             android:layout_height="wrap_content"
             android:layout_marginTop="8dp"
-            android:text="Generate number"
+            android:text="@string/recurring_generate_number"
             app:layout_constraintEnd_toEndOf="parent"
             app:layout_constraintStart_toStartOf="parent"
             app:layout_constraintTop_toBottomOf="@+id/recurring_edit_execute_automatically"/>
