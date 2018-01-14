@@ -20,8 +20,14 @@ public enum AccountType {
         mValue = value;
     }
 
-    public static AccountType fromValue(int value) {
-        if (value == 0xFF)
+    public int getInt() {
+        if (this == AccountType.Other)
+            return 0xFF;
+        return this.ordinal();
+    }
+
+    public static AccountType fromInt(int value) {
+        if (value == 0xFF || value == 7)
             return AccountType.Other;
         return AccountType.values()[value];
     }

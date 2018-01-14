@@ -62,7 +62,7 @@ public class ScheduledTransaction {
     @ColumnInfo(name = "PayedCount")
     private int mPayedCount;
     @ColumnInfo(name = "WorkingDaysOnly")
-    private boolean mWorkingDaysOnly;
+    private boolean mBusinessDaysOnly;
     @ColumnInfo(name = "ExecuteAutomatically")
     private boolean mExecuteAutomatically;
     @ColumnInfo(name = "GenerateNumber")
@@ -211,12 +211,12 @@ public class ScheduledTransaction {
         mPayedCount = payedCount;
     }
 
-    public boolean isWorkingDaysOnly() {
-        return mWorkingDaysOnly;
+    public boolean isBusinessDaysOnly() {
+        return mBusinessDaysOnly;
     }
 
-    public void setWorkingDaysOnly(boolean workingDaysOnly) {
-        mWorkingDaysOnly = workingDaysOnly;
+    public void setBusinessDaysOnly(boolean businessDaysOnly) {
+        mBusinessDaysOnly = businessDaysOnly;
     }
 
     public boolean isExecuteAutomatically() {

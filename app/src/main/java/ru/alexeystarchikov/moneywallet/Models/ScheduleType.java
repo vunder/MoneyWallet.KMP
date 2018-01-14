@@ -21,4 +21,12 @@ public enum ScheduleType {
     EveryFirstBankingDayOfMonth,
     EveryLastBankingDayOfMonth;
 
+    public int getInt() {
+        return ordinal();
+    }
+
+    public static ScheduleType fromInt(int  value) {
+        return ScheduleType.values()[value];
+    }
+
 }

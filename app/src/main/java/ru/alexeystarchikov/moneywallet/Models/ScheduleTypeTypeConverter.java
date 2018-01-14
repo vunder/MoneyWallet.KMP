@@ -10,12 +10,12 @@ public class ScheduleTypeTypeConverter {
 
     @TypeConverter
     public static int toInt(ScheduleType value) {
-        return value.ordinal();
+        return value.getInt();
     }
 
     @TypeConverter
     public static ScheduleType toEnum(int value) {
-        return ScheduleType.values()[value];
+        return ScheduleType.fromInt(value);
     }
 
 }

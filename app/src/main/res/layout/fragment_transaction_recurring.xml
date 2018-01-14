@@ -144,7 +144,8 @@
                 android:id="@+id/recurring_edit_repeat_count"
                 android:layout_width="match_parent"
                 android:layout_height="wrap_content"
-                android:hint="@string/recurring_repeat_count"/>
+                android:hint="@string/recurring_repeat_count"
+                android:inputType="number"/>
         </android.support.design.widget.TextInputLayout>
 
         <Switch

@@ -93,7 +93,7 @@ public class AccountEditFragment extends Fragment {
 
         if (savedInstanceState != null) {
             if (savedInstanceState.containsKey(FIELD_TYPE)) {
-                mAccount.setType(AccountType.fromValue(savedInstanceState.getInt(FIELD_TYPE)));
+                mAccount.setType(AccountType.fromInt(savedInstanceState.getInt(FIELD_TYPE)));
             }
             if (savedInstanceState.containsKey(FIELD_NAME)) {
                 mAccount.setName(savedInstanceState.getString(FIELD_NAME));
@@ -170,7 +170,7 @@ public class AccountEditFragment extends Fragment {
                 @Override
                 public void onItemSelected(AdapterView<?> adapterView, View view, int position, long id) {
                     if (position < 7) {
-                        mAccount.setType(AccountType.fromValue(position));
+                        mAccount.setType(AccountType.fromInt(position));
                     } else {
                         mAccount.setType(AccountType.Other);
                     }
