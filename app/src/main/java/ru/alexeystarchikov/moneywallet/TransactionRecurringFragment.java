@@ -226,38 +226,40 @@ public class TransactionRecurringFragment extends TransactionFragmentBase {
                 mScheduledTransaction.getType() == ScheduleType.EveryNMonths;
         boolean isRepeatable = mScheduledTransaction.getType() != ScheduleType.Once;
 
+        ScheduleType scheduleType = mScheduledTransaction.getType();
+
         view.findViewById(R.id.recurring_edit_period_layout).setVisibility(isPeriodical ? View.VISIBLE : View.GONE);
         view.findViewById(R.id.recurring_edit_days_of_week_title).setVisibility(
-                mScheduledTransaction.getType() == ScheduleType.EveryDaysOfWeek ? View.VISIBLE : View.GONE
+                scheduleType == ScheduleType.EveryDaysOfWeek ? View.VISIBLE : View.GONE
         );
         view.findViewById(R.id.recurring_edit_days_of_week).setVisibility(
-                mScheduledTransaction.getType() == ScheduleType.EveryDaysOfWeek ? View.VISIBLE : View.GONE
+                scheduleType == ScheduleType.EveryDaysOfWeek ? View.VISIBLE : View.GONE
         );
         view.findViewById(R.id.recurring_edit_some_days_of_week_of_month_title).setVisibility(
-                mScheduledTransaction.getType() == ScheduleType.EverySomeDayOfWeekOfMonth ?
+                scheduleType == ScheduleType.EverySomeDayOfWeekOfMonth ?
                         View.VISIBLE :
                         View.GONE
         );
         view.findViewById(R.id.recurring_edit_some_days_of_week_of_month).setVisibility(
-                mScheduledTransaction.getType() == ScheduleType.EverySomeDayOfWeekOfMonth ?
+                scheduleType == ScheduleType.EverySomeDayOfWeekOfMonth ?
                         View.VISIBLE :
                         View.GONE
         );
         view.findViewById(R.id.recurring_edit_some_days_of_week_of_month_week_title).setVisibility(
-                mScheduledTransaction.getType() == ScheduleType.EverySomeDayOfWeekOfMonth ?
+                scheduleType == ScheduleType.EverySomeDayOfWeekOfMonth ?
                         View.VISIBLE :
                         View.GONE
         );
         view.findViewById(R.id.recurring_edit_some_days_of_week_of_month_week).setVisibility(
-                mScheduledTransaction.getType() == ScheduleType.EverySomeDayOfWeekOfMonth ?
+                scheduleType == ScheduleType.EverySomeDayOfWeekOfMonth ?
                         View.VISIBLE :
                         View.GONE
         );
         view.findViewById(R.id.recurring_edit_repeat_count_layout).setVisibility(isRepeatable ? View.VISIBLE : View.GONE);
         view.findViewById(R.id.recurring_edit_business_days_only).setVisibility(
-                (mScheduledTransaction.getType() == ScheduleType.EveryFirstBankingDayOfMonth ||
-                        mScheduledTransaction.getType() == ScheduleType.EveryLastBankingDayOfMonth ||
-                        mScheduledTransaction.getType() == ScheduleType.Once) ?
+                (scheduleType == ScheduleType.EveryFirstBankingDayOfMonth ||
+                        scheduleType == ScheduleType.EveryLastBankingDayOfMonth ||
+                        scheduleType == ScheduleType.Once) ?
                         View.GONE :
                         View.VISIBLE
         );
