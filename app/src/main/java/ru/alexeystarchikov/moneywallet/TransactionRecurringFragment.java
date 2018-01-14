@@ -152,12 +152,11 @@ public class TransactionRecurringFragment extends TransactionFragmentBase {
                 android.R.layout.simple_list_item_multiple_choice
         );
         String[] weekDays = new DateFormatSymbols(Locale.getDefault()).getWeekdays();
-        int j = 1;
         for (int i = firstDayOfWeek; i < 8; ++i) {
-            daysOfWeekAdapter.add(weekDays[j++]);
+            daysOfWeekAdapter.add(weekDays[i]);
         }
         for (int i = 1; i < firstDayOfWeek; ++i) {
-            daysOfWeekAdapter.add(weekDays[j++]);
+            daysOfWeekAdapter.add(weekDays[i]);
         }
         MultiSelectSpinner daysOfWeekSpinner = view.findViewById(R.id.recurring_edit_days_of_week);
         daysOfWeekSpinner.setListAdapter(daysOfWeekAdapter);
@@ -171,7 +170,7 @@ public class TransactionRecurringFragment extends TransactionFragmentBase {
         }
         daysOfWeekSpinner.setOnItemSelectedListener(new AdapterView.OnItemSelectedListener() {
             @Override
-            public void onItemSelected(AdapterView<?> adapterView, View view, int i, long l) {
+            public void onItemSelected(AdapterView<?> adapterView, View view, int pos, long id) {
 
             }
 
@@ -219,9 +218,10 @@ public class TransactionRecurringFragment extends TransactionFragmentBase {
         view.findViewById(R.id.recurring_edit_repeat_count_layout).setVisibility(isRepeatable ? View.VISIBLE : View.GONE);
         view.findViewById(R.id.recurring_edit_business_days_only).setVisibility(
                 (mScheduledTransaction.getType() == ScheduleType.EveryFirstBankingDayOfMonth ||
-                        mScheduledTransaction.getType() == ScheduleType.EveryLastBankingDayOfMonth) ?
-                        View.VISIBLE :
-                        View.GONE
+                        mScheduledTransaction.getType() == ScheduleType.EveryLastBankingDayOfMonth ||
+                        mScheduledTransaction.getType() == ScheduleType.Once) ?
+                        View.GONE :
+                        View.VISIBLE
         );
     }
 
