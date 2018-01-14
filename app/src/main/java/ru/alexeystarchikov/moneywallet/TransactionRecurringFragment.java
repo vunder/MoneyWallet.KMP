@@ -4,6 +4,7 @@ import android.os.Bundle;
 import android.support.annotation.NonNull;
 import android.support.annotation.Nullable;
 import android.support.design.widget.TextInputEditText;
+import android.util.Log;
 import android.view.LayoutInflater;
 import android.view.View;
 import android.view.ViewGroup;
@@ -129,6 +130,9 @@ public class TransactionRecurringFragment extends TransactionFragmentBase {
             @Override
             public void onItemSelected(AdapterView<?> adapterView, View view, int pos, long id) {
                 mScheduledTransaction.setType(ScheduleType.fromInt(pos + 1));
+                mScheduledTransaction.setRepeatPeriod(null);
+                mScheduledTransaction.setRepeatCount(null);
+                updateRepeatValues(getView());
                 updateViewVisibility(getView());
             }
 
@@ -137,13 +141,6 @@ public class TransactionRecurringFragment extends TransactionFragmentBase {
 
             }
         });
-        //Repeat period
-        TextInputEditText periodEditText = view.findViewById(R.id.recurring_edit_period);
-        periodEditText.setText(
-                mScheduledTransaction.getRepeatPeriod() != null ?
-                        Integer.toString(mScheduledTransaction.getRepeatPeriod()) :
-                        ""
-        );
         //Day of week
         Calendar calendar = Calendar.getInstance(Locale.getDefault());
         int firstDayOfWeek = calendar.getFirstDayOfWeek();
@@ -160,18 +157,17 @@ public class TransactionRecurringFragment extends TransactionFragmentBase {
         }
         MultiSelectSpinner daysOfWeekSpinner = view.findViewById(R.id.recurring_edit_days_of_week);
         daysOfWeekSpinner.setListAdapter(daysOfWeekAdapter);
-        if (mScheduledTransaction.getRepeatPeriod() != null) {
-            for (int i = 0; i < 7; ++i) {
-                int shift = 1 << i;
-                if ((mScheduledTransaction.getRepeatPeriod() & shift) != 0) {
-                    daysOfWeekSpinner.selectItem(i, true);
-                }
-            }
-        }
         daysOfWeekSpinner.setOnItemSelectedListener(new AdapterView.OnItemSelectedListener() {
             @Override
             public void onItemSelected(AdapterView<?> adapterView, View view, int pos, long id) {
-
+                int period = 0;
+                boolean[] selected = daysOfWeekSpinner.getSelected();
+                for (int i = 0; i < selected.length; ++i) {
+                    if (selected[i]) {
+                        period = period | (1 << i);
+                    }
+                }
+                mScheduledTransaction.setRepeatPeriod(period);
             }
 
             @Override
@@ -180,13 +176,6 @@ public class TransactionRecurringFragment extends TransactionFragmentBase {
             }
         });
 
-        //Repeat count
-        TextInputEditText countEditText = view.findViewById(R.id.recurring_edit_repeat_count);
-        countEditText.setText(
-                mScheduledTransaction.getRepeatCount() != null ?
-                        Integer.toString(mScheduledTransaction.getRepeatCount()) :
-                        ""
-        );
         //Business days
         Switch businessDaysSwitch = view.findViewById(R.id.recurring_edit_business_days_only);
         businessDaysSwitch.setChecked(mScheduledTransaction.isBusinessDaysOnly());
@@ -197,9 +186,38 @@ public class TransactionRecurringFragment extends TransactionFragmentBase {
         Switch generateNumberSwitch = view.findViewById(R.id.recurring_edit_generate_number);
         generateNumberSwitch.setChecked(mScheduledTransaction.isGenerateNumber());
 
+        updateRepeatValues(view);
         updateViewVisibility(view);
 
         return view;
+    }
+
+    private void updateRepeatValues(View view) {
+        //Repeat period
+        TextInputEditText periodEditText = view.findViewById(R.id.recurring_edit_period);
+        periodEditText.setText(
+                mScheduledTransaction.getRepeatPeriod() != null ?
+                        Integer.toString(mScheduledTransaction.getRepeatPeriod()) :
+                        ""
+        );
+        //Day of week
+        MultiSelectSpinner daysOfWeekSpinner = view.findViewById(R.id.recurring_edit_days_of_week);
+        if (mScheduledTransaction.getRepeatPeriod() != null) {
+            for (int i = 0; i < 7; ++i) {
+                int shift = 1 << i;
+                if ((mScheduledTransaction.getRepeatPeriod() & shift) != 0) {
+                    daysOfWeekSpinner.selectItem(i, true);
+                }
+            }
+        }
+
+        //Repeat count
+        TextInputEditText countEditText = view.findViewById(R.id.recurring_edit_repeat_count);
+        countEditText.setText(
+                mScheduledTransaction.getRepeatCount() != null ?
+                        Integer.toString(mScheduledTransaction.getRepeatCount()) :
+                        ""
+        );
     }
 
     private void updateViewVisibility(View view) {
