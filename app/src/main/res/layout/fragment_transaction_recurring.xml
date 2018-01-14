@@ -78,12 +78,11 @@
             app:layout_constraintStart_toStartOf="parent"
             app:layout_constraintTop_toBottomOf="@+id/recurring_edit_period_layout"/>
 
-        <Button
+        <io.apptik.widget.multiselectspinner.MultiSelectSpinner
             android:id="@+id/recurring_edit_days_of_week"
             android:layout_width="0dp"
             android:layout_height="wrap_content"
             android:layout_marginTop="8dp"
-            android:text="Mon, Tue, Fri"
             android:textAlignment="viewStart"
             app:layout_constraintEnd_toEndOf="parent"
             app:layout_constraintStart_toStartOf="parent"

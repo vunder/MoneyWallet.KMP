@@ -12,8 +12,11 @@ import android.widget.ArrayAdapter;
 import android.widget.Spinner;
 import android.widget.Switch;
 
-import java.util.ArrayList;
+import java.text.DateFormatSymbols;
+import java.util.Calendar;
+import java.util.Locale;
 
+import io.apptik.widget.multiselectspinner.MultiSelectSpinner;
 import ru.alexeystarchikov.moneywallet.Dao.MoneyWalletDatabase;
 import ru.alexeystarchikov.moneywallet.Models.ScheduleType;
 import ru.alexeystarchikov.moneywallet.Models.ScheduledTransaction;
@@ -99,11 +102,6 @@ public class TransactionRecurringFragment extends TransactionFragmentBase {
     public View onCreateView(@NonNull LayoutInflater inflater, @Nullable ViewGroup container, @Nullable Bundle savedInstanceState) {
         View view = inflater.inflate(R.layout.fragment_transaction_recurring, container, false);
 
-        boolean isPeriodical = mScheduledTransaction.getType() == ScheduleType.EveryNDays ||
-                mScheduledTransaction.getType() == ScheduleType.EveryNWeeks ||
-                mScheduledTransaction.getType() == ScheduleType.EveryNMonths;
-        boolean isRepeatable = mScheduledTransaction.getType() != ScheduleType.Once;
-
         //Template
         ArrayAdapter<String> templateAdapter = new ArrayAdapter<>(
                 getContext(),
@@ -131,6 +129,7 @@ public class TransactionRecurringFragment extends TransactionFragmentBase {
             @Override
             public void onItemSelected(AdapterView<?> adapterView, View view, int pos, long id) {
                 mScheduledTransaction.setType(ScheduleType.fromInt(pos + 1));
+                updateViewVisibility(getView());
             }
 
             @Override
@@ -140,17 +139,50 @@ public class TransactionRecurringFragment extends TransactionFragmentBase {
         });
         //Repeat period
         TextInputEditText periodEditText = view.findViewById(R.id.recurring_edit_period);
-        view.findViewById(R.id.recurring_edit_period_layout).setVisibility(isPeriodical ? View.VISIBLE : View.GONE);
-        periodEditText.setVisibility(isPeriodical ? View.VISIBLE : View.GONE);
         periodEditText.setText(
                 mScheduledTransaction.getRepeatPeriod() != null ?
                         Integer.toString(mScheduledTransaction.getRepeatPeriod()) :
                         ""
         );
+        //Day of week
+        Calendar calendar = Calendar.getInstance(Locale.getDefault());
+        int firstDayOfWeek = calendar.getFirstDayOfWeek();
+        ArrayAdapter<String> daysOfWeekAdapter = new ArrayAdapter<String>(
+                getContext(),
+                android.R.layout.simple_list_item_multiple_choice
+        );
+        String[] weekDays = new DateFormatSymbols(Locale.getDefault()).getWeekdays();
+        int j = 1;
+        for (int i = firstDayOfWeek; i < 8; ++i) {
+            daysOfWeekAdapter.add(weekDays[j++]);
+        }
+        for (int i = 1; i < firstDayOfWeek; ++i) {
+            daysOfWeekAdapter.add(weekDays[j++]);
+        }
+        MultiSelectSpinner daysOfWeekSpinner = view.findViewById(R.id.recurring_edit_days_of_week);
+        daysOfWeekSpinner.setListAdapter(daysOfWeekAdapter);
+        if (mScheduledTransaction.getRepeatPeriod() != null) {
+            for (int i = 0; i < 7; ++i) {
+                int shift = 1 << i;
+                if ((mScheduledTransaction.getRepeatPeriod() & shift) != 0) {
+                    daysOfWeekSpinner.selectItem(i, true);
+                }
+            }
+        }
+        daysOfWeekSpinner.setOnItemSelectedListener(new AdapterView.OnItemSelectedListener() {
+            @Override
+            public void onItemSelected(AdapterView<?> adapterView, View view, int i, long l) {
+
+            }
+
+            @Override
+            public void onNothingSelected(AdapterView<?> adapterView) {
+
+            }
+        });
+
         //Repeat count
         TextInputEditText countEditText = view.findViewById(R.id.recurring_edit_repeat_count);
-        view.findViewById(R.id.recurring_edit_repeat_count_layout).setVisibility(isRepeatable ? View.VISIBLE : View.GONE);
-        countEditText.setVisibility(isRepeatable ? View.VISIBLE : View.GONE);
         countEditText.setText(
                 mScheduledTransaction.getRepeatCount() != null ?
                         Integer.toString(mScheduledTransaction.getRepeatCount()) :
@@ -166,7 +198,31 @@ public class TransactionRecurringFragment extends TransactionFragmentBase {
         Switch generateNumberSwitch = view.findViewById(R.id.recurring_edit_generate_number);
         generateNumberSwitch.setChecked(mScheduledTransaction.isGenerateNumber());
 
+        updateViewVisibility(view);
+
         return view;
+    }
+
+    private void updateViewVisibility(View view) {
+        boolean isPeriodical = mScheduledTransaction.getType() == ScheduleType.EveryNDays ||
+                mScheduledTransaction.getType() == ScheduleType.EveryNWeeks ||
+                mScheduledTransaction.getType() == ScheduleType.EveryNMonths;
+        boolean isRepeatable = mScheduledTransaction.getType() != ScheduleType.Once;
+
+        view.findViewById(R.id.recurring_edit_period_layout).setVisibility(isPeriodical ? View.VISIBLE : View.GONE);
+        view.findViewById(R.id.recurring_edit_days_of_week_title).setVisibility(
+                mScheduledTransaction.getType() == ScheduleType.EveryDaysOfWeek ? View.VISIBLE : View.GONE
+        );
+        view.findViewById(R.id.recurring_edit_days_of_week).setVisibility(
+                mScheduledTransaction.getType() == ScheduleType.EveryDaysOfWeek ? View.VISIBLE : View.GONE
+        );
+        view.findViewById(R.id.recurring_edit_repeat_count_layout).setVisibility(isRepeatable ? View.VISIBLE : View.GONE);
+        view.findViewById(R.id.recurring_edit_business_days_only).setVisibility(
+                (mScheduledTransaction.getType() == ScheduleType.EveryFirstBankingDayOfMonth ||
+                        mScheduledTransaction.getType() == ScheduleType.EveryLastBankingDayOfMonth) ?
+                        View.VISIBLE :
+                        View.GONE
+        );
     }
 
     @Override
