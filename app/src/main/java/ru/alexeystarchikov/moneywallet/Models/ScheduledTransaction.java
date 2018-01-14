@@ -9,6 +9,7 @@ import android.support.annotation.Nullable;
 import java.math.BigDecimal;
 import java.util.Calendar;
 import java.util.Date;
+import java.util.Locale;
 
 /**
  * Created by alexe on 03.09.2017.
@@ -69,7 +70,8 @@ public class ScheduledTransaction {
     private boolean mGenerateNumber;
 
     public ScheduledTransaction() {
-        mDate = Calendar.getInstance().getTime();
+        mType = ScheduleType.Once;
+        mDate = Calendar.getInstance(Locale.getDefault()).getTime();
         mAmount = BigDecimal.ZERO;
     }
 

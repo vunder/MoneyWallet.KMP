@@ -50,6 +50,8 @@ public class TransactionRecurringFragment extends TransactionFragmentBase {
                     .getScheduledTransactionDao()
                     .get(mScheduledTransactionId)
             ;
+        } else {
+            mScheduledTransaction = new ScheduledTransaction();
         }
         if (savedInstanceState != null) {
             if (savedInstanceState.containsKey(FIELD_TEMPLATE)) {
@@ -124,11 +126,11 @@ public class TransactionRecurringFragment extends TransactionFragmentBase {
         );
         Spinner templateSpinner = view.findViewById(R.id.recurring_edit_template);
         templateSpinner.setAdapter(templateAdapter);
-        templateSpinner.setSelection(mScheduledTransaction.getType().getInt());
+        templateSpinner.setSelection(mScheduledTransaction.getType().getInt() - 1);
         templateSpinner.setOnItemSelectedListener(new AdapterView.OnItemSelectedListener() {
             @Override
             public void onItemSelected(AdapterView<?> adapterView, View view, int pos, long id) {
-
+                mScheduledTransaction.setType(ScheduleType.fromInt(pos + 1));
             }
 
             @Override

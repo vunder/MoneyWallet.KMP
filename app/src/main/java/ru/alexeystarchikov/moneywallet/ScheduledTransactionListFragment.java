@@ -141,7 +141,8 @@ public class ScheduledTransactionListFragment extends Fragment {
         ScheduledTransaction transaction = mAdapter.mItems.get(position).Transaction;
         switch (item.getItemId()) {
             case R.id.schedule_item_menu_edit:
-                Toast.makeText(getContext(), "Edit schedule #" + transaction.getAmount().toString(), Toast.LENGTH_SHORT).show();
+                Intent scheduledTransactionIntent = TransactionActivity.newScheduledIntent(getContext(), transaction.getId());
+                startActivity(scheduledTransactionIntent);
                 return true;
             case R.id.schedule_item_menu_delete:
                 Toast.makeText(getContext(), "Delete schedule #" + transaction.getAmount().toString(), Toast.LENGTH_SHORT).show();
@@ -265,9 +266,8 @@ public class ScheduledTransactionListFragment extends Fragment {
 
         @Override
         public void onClick(View view) {
-            Toast.makeText(getContext(),
-                    /*mTransaction.getName() + */"Scheduled transaction clicked!", Toast.LENGTH_SHORT)
-                    .show();
+            Intent scheduledTransactionIntent = TransactionActivity.newScheduledIntent(getContext(), mTransaction.getId());
+            startActivity(scheduledTransactionIntent);
         }
 
         @Override
