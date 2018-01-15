@@ -157,11 +157,11 @@ public class TransactionModel implements Parcelable {
             transaction.setMemo(model.Memo);
         }
         if (!TextUtils.isEmpty(model.Number)) {
-            transaction.setMemo(model.Number);
+            transaction.setNumber(model.Number);
         }
         transaction.setConfirmed(model.IsConfirmed);
         if (!TextUtils.isEmpty(model.Contact)) {
-            transaction.setMemo(model.Contact);
+            transaction.setContact(model.Contact);
         }
         return transaction;
     }
