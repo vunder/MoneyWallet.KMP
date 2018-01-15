@@ -279,8 +279,10 @@ public class TransactionFragment extends Fragment {
         TransactionRecurringFragment recurringFragment = null;
         List<Fragment> fragments = this.getChildFragmentManager().getFragments();
         if (fragments.size() == 0) {
-            transactionFragment =
-                    TransactionTransactionFragment.newInstance(getArguments().getInt(ARG_TRANSACTION_ID));
+            transactionFragment = TransactionTransactionFragment.newInstance(
+                    getArguments().getInt(ARG_TRANSACTION_ID),
+                    getArguments().getBoolean(ARG_SCHEDULE_FLAG)
+            );
             splitsFragment =
                     TransactionSplitsFragment.newInstance(getArguments().getInt(ARG_TRANSACTION_ID));
             if (mScheduleMode) {
