@@ -114,7 +114,7 @@ public class TransactionFragment extends Fragment {
     public void onResume() {
         super.onResume();
 
-        if (mTransactionId == 0 || mTransactionLocation == null) {
+        if (!mScheduleMode && (mTransactionId == 0 || mTransactionLocation == null)) {
             if (mLocationObserver == null) {
                 mLocationObserver = new LocationObserver(getContext(), null);
             }
@@ -152,6 +152,7 @@ public class TransactionFragment extends Fragment {
     @Override
     public void onCreateOptionsMenu(Menu menu, MenuInflater inflater) {
         inflater.inflate(R.menu.menu_transaction, menu);
+        menu.findItem(R.id.menu_transaction_location).setVisible(!mScheduleMode);
     }
 
     @Override
@@ -216,11 +217,13 @@ public class TransactionFragment extends Fragment {
 
         //fragments processing
         int transactionId = 0;
-        boolean useLocation = true;
-        for (Fragment fragment : ((ViewPagerAdapter)mViewPager.getAdapter()).getFragments()) {
-            transactionId = ((TransactionFragmentBase)fragment).saveTransaction(transactionId);
-            if (fragment instanceof TransactionUseLocation) {
-                useLocation = ((TransactionUseLocation)fragment).useLocation();
+        boolean useLocation = !mScheduleMode;
+        if (useLocation) {
+            for (Fragment fragment : ((ViewPagerAdapter) mViewPager.getAdapter()).getFragments()) {
+                transactionId = ((TransactionFragmentBase) fragment).saveTransaction(transactionId);
+                if (fragment instanceof TransactionUseLocation) {
+                    useLocation = ((TransactionUseLocation) fragment).useLocation();
+                }
             }
         }
 
