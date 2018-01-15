@@ -23,4 +23,7 @@ public interface ScheduledTransactionDao {
     @Query("SELECT * FROM ScheduledTransaction WHERE ScheduleID=:id LIMIT 1")
     ScheduledTransaction get(int id);
 
+    @Query("SELECT count() > 0 FROM ScheduledSplit WHERE ParentTransactionScheduleID=:transactionId")
+    boolean hasSplits(int transactionId);
+
 }

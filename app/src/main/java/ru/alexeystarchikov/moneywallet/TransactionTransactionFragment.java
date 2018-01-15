@@ -44,10 +44,11 @@ import ru.alexeystarchikov.moneywallet.Models.Transaction;
 public class TransactionTransactionFragment extends TransactionFragmentBase
         implements TransactionUseLocation {
 
-    public static TransactionTransactionFragment newInstance(int transactionId) {
+    public static TransactionTransactionFragment newInstance(int transactionId, boolean scheduleMode) {
         TransactionTransactionFragment fragment = new TransactionTransactionFragment();
         Bundle args = new Bundle();
         args.putInt(TransactionFragment.ARG_TRANSACTION_ID, transactionId);
+        args.putBoolean(TransactionFragment.ARG_SCHEDULE_FLAG, scheduleMode);
         fragment.setArguments(args);
         return fragment;
     }
@@ -72,6 +73,7 @@ public class TransactionTransactionFragment extends TransactionFragmentBase
 
     private TransactionListener mTransactionListener;
     private int mTransactionId;
+    private boolean mScheduleMode;
     private Transaction mTransaction;
     private Integer mOtherAccountId;
     private boolean mHasSplits;
@@ -112,6 +114,7 @@ public class TransactionTransactionFragment extends TransactionFragmentBase
 
         if (getArguments() != null) {
             mTransactionId = getArguments().getInt(TransactionFragment.ARG_TRANSACTION_ID, 0);
+            mScheduleMode = getArguments().getBoolean(TransactionFragment.ARG_SCHEDULE_FLAG, false);
         }
         if (mTransactionId > 0) {
             mTransaction = db.getTransactionDao().get(mTransactionId);
@@ -414,7 +417,7 @@ public class TransactionTransactionFragment extends TransactionFragmentBase
         });
 
         mUseLocationSwitch = view.findViewById(R.id.transaction_edit_use_location);
-        mUseLocationSwitch.setVisibility(mTransactionId > 0 ? View.GONE : View.VISIBLE);
+        mUseLocationSwitch.setVisibility(!mScheduleMode && mTransactionId > 0 ? View.GONE : View.VISIBLE);
         if (savedInstanceState != null && savedInstanceState.containsKey(FIELD_USE_LOCATION)) {
             mUseLocationSwitch.setChecked(savedInstanceState.getBoolean(FIELD_USE_LOCATION));
         }
@@ -626,9 +629,7 @@ public class TransactionTransactionFragment extends TransactionFragmentBase
 
     @Override
     public boolean canSave() {
-        if (mTransaction == null)
-            return false;
-        return mTransaction.getAmount().compareTo(BigDecimal.ZERO) != 0;
+        return mTransaction != null && mTransaction.getAmount().compareTo(BigDecimal.ZERO) != 0;
     }
 
     @Override
@@ -720,6 +721,6 @@ public class TransactionTransactionFragment extends TransactionFragmentBase
 
     @Override
     public boolean useLocation() {
-        return mUseLocationSwitch.isChecked();
+        return !mScheduleMode && mUseLocationSwitch.isChecked();
     }
 }
