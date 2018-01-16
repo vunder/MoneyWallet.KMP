@@ -8,6 +8,7 @@ import android.text.TextUtils;
 import org.jetbrains.annotations.NotNull;
 import org.w3c.dom.Document;
 import org.w3c.dom.Element;
+import org.w3c.dom.Node;
 import org.w3c.dom.NodeList;
 
 import java.io.ByteArrayInputStream;
@@ -290,89 +291,123 @@ public class SynchronizationService {
     private TransactionModel parseModel(Element element) {
         TransactionModel model = new TransactionModel();
         parseModelBody(model, element);
-        NodeList nodes = element.getElementsByTagName("OtherTransaction");
-        if (nodes != null && nodes.getLength() > 0) {
-            model.OtherTransaction = new TransactionModel();
-            parseModelBody(model.OtherTransaction, (Element)nodes.item(0));
-        }
-        return model;
-    }
-
-    private void parseModelBody(TransactionModel model, Element element) {
-        model.ID = element.getElementsByTagName("ID").item(0).getTextContent();
-        model.Account = element.getElementsByTagName("Account").item(0).getTextContent();
-        model.Date = element.getElementsByTagName("Date").item(0).getTextContent();
-        NodeList nodes = element.getElementsByTagName("Receiver");
-        if (nodes != null && nodes.getLength() > 0) {
-            model.Receiver = nodes.item(0).getTextContent();
-        }
-        model.Amount = element.getElementsByTagName("Amount").item(0).getTextContent();
-        nodes = element.getElementsByTagName("Category");
-        if (nodes != null && nodes.getLength() > 0) {
-            model.Category = nodes.item(0).getTextContent();
-        }
-        nodes = element.getElementsByTagName("Project");
-        if (nodes != null && nodes.getLength() > 0) {
-            model.Project = nodes.item(0).getTextContent();
-        }
-        nodes = element.getElementsByTagName("Memo");
-        if (nodes != null && nodes.getLength() > 0) {
-            model.Memo = nodes.item(0).getTextContent();
-        }
-        nodes = element.getElementsByTagName("Number");
-        if (nodes != null && nodes.getLength() > 0) {
-            model.Number = nodes.item(0).getTextContent();
-        }
-        model.IsConfirmed = element.getElementsByTagName("IsConfirmed").item(0).getTextContent().equals("true");
-        nodes = element.getElementsByTagName("Contact");
-        if (nodes != null && nodes.getLength() > 0) {
-            model.Contact = nodes.item(0).getTextContent();
-        }
-        nodes = element.getElementsByTagName("Splits");
-        if (nodes != null && nodes.getLength() > 0) {
-            nodes = nodes.item(0).getChildNodes();
-            model.Splits = new ArrayList<>();
-            for (int i = 0; i < nodes.getLength(); ++i) {
-                model.Splits.add(parseSplitModel((Element)nodes.item(i)));
+        NodeList nodes = element.getChildNodes();
+        for (int i = 0; i < nodes.getLength(); ++i) {
+            if (nodes.item(i).getNodeName().equals("OtherTransaction")) {
+                model.OtherTransaction = new TransactionModel();
+                parseModelBody(model.OtherTransaction, nodes.item(i));
             }
         }
-        nodes = element.getElementsByTagName("Position");
-        if (nodes != null && nodes.getLength() > 0) {
-            model.Position = parseLocationModel((Element)nodes.item(0));
+        return model;
+    }
+
+    private void parseModelBody(TransactionModel model, Node elementNode) {
+        NodeList nodes = elementNode.getChildNodes();
+        for (int i = 0; i < nodes.getLength(); ++i) {
+            Node node = nodes.item(i);
+            switch (node.getNodeName()) {
+                case "ID":
+                    model.ID = node.getTextContent();
+                    break;
+                case "Account":
+                    model.Account = node.getTextContent();
+                    break;
+                case "Date":
+                    model.Date = node.getTextContent();
+                    break;
+                case "Receiver":
+                    model.Receiver = node.getTextContent();
+                    break;
+                case "Amount":
+                    model.Amount = node.getTextContent();
+                    break;
+                case "Category":
+                    model.Category = node.getTextContent();
+                    break;
+                case "Project":
+                    model.Project = node.getTextContent();
+                    break;
+                case "Memo":
+                    model.Memo = node.getTextContent();
+                    break;
+                case "Number":
+                    model.Number = node.getTextContent();
+                    break;
+                case "IsConfirmed":
+                    model.IsConfirmed = node.getTextContent().equals("true");
+                    break;
+                case "Contact":
+                    model.Number = node.getTextContent();
+                    break;
+                case "Splits":
+                    NodeList splitNodes = nodes.item(0).getChildNodes();
+                    model.Splits = new ArrayList<>();
+                    for (int j = 0; j < splitNodes.getLength(); ++j) {
+                        model.Splits.add(parseSplitModel((Element)nodes.item(j)));
+                    }
+                    break;
+                case "Position":
+                    model.Position = parseLocationModel((Element)node);
+                    break;
+            }
         }
     }
 
-    private SplitModel parseSplitModel(@NotNull Element element) {
+    private SplitModel parseSplitModel(@NotNull Node elementNode) {
         SplitModel model = new SplitModel();
-        model.ID = element.getElementsByTagName("ID").item(0).getTextContent();
-        model.Amount = element.getElementsByTagName("Amount").item(0).getTextContent();
-        NodeList nodes = element.getElementsByTagName("Category");
-        if (nodes != null && nodes.getLength() > 0) {
-            model.Category = nodes.item(0).getTextContent();
-        }
-        nodes = element.getElementsByTagName("Project");
-        if (nodes != null && nodes.getLength() > 0) {
-            model.Project = nodes.item(0).getTextContent();
-        }
-        nodes = element.getElementsByTagName("Memo");
-        if (nodes != null && nodes.getLength() > 0) {
-            model.Memo = nodes.item(0).getTextContent();
+        NodeList nodes = elementNode.getChildNodes();
+        for (int i = 0; i < nodes.getLength(); ++i) {
+            Node node = nodes.item(i);
+            switch (node.getNodeName()) {
+                case "ID":
+                    model.ID = node.getTextContent();
+                    break;
+                case "Amount":
+                    model.Amount = node.getTextContent();
+                    break;
+                case "Category":
+                    model.Category = node.getTextContent();
+                    break;
+                case "Project":
+                    model.Project = node.getTextContent();
+                    break;
+                case "Memo":
+                    model.Memo = node.getTextContent();
+                    break;
+            }
         }
         return model;
     }
 
-    private static LocationModel parseLocationModel(@NotNull Element element) {
+    private static LocationModel parseLocationModel(@NotNull Node elementNode) {
         LocationModel model = new LocationModel();
-        model.ID = element.getElementsByTagName("ID").item(0).getTextContent();
-        model.Latitude = element.getElementsByTagName("Latitude").item(0).getTextContent();
-        model.Longitude = element.getElementsByTagName("Longitude").item(0).getTextContent();
-        model.Accuracy = element.getElementsByTagName("Accuracy").item(0).getTextContent();
-        NodeList nodes = element.getElementsByTagName("Altitude");
-        if (nodes != null && nodes.getLength() > 0) {
-            model.Altitude = nodes.item(0).getTextContent();
+        NodeList nodes = elementNode.getChildNodes();
+        for (int i = 0; i < nodes.getLength(); ++i) {
+            Node node = nodes.item(i);
+            switch (node.getNodeName()) {
+                case "ID":
+                    model.ID = node.getTextContent();
+                    break;
+                case "Latitude":
+                    model.Latitude = node.getTextContent();
+                    break;
+                case "Longitude":
+                    model.Longitude = node.getTextContent();
+                    break;
+                case "Accuracy":
+                    model.Accuracy = node.getTextContent();
+                    break;
+                case "Altitude":
+                    model.Altitude = node.getTextContent();
+                    break;
+                case "AltitudeAccuracy":
+                    model.AltitudeAccuracy = node.getTextContent();
+                    break;
+                case "Source":
+                    model.Source = node.getTextContent();
+                    break;
+            }
         }
-        model.AltitudeAccuracy = element.getElementsByTagName("AltitudeAccuracy").item(0).getTextContent();
-        model.Source = element.getElementsByTagName("Source").item(0).getTextContent();
         return model;
     }
 
