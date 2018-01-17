@@ -267,16 +267,35 @@ public class SynchronizationService {
             DocumentBuilder builder = factory.newDocumentBuilder();
             Document dom = builder.parse(new ByteArrayInputStream(data));
             Element root = dom.getDocumentElement();
-            String operation = root.getElementsByTagName("Operation").item(0).getTextContent();
-            String sender = root.getElementsByTagName("Sender").item(0).getTextContent();
-            String dest = root.getElementsByTagName("Dest").item(0).getTextContent();
+            String operation = "";
+            String sender = "";
+            String dest = "";
+            Node sourceTransactionNode = null;
+            NodeList nodes = root.getChildNodes();
+            for (int i = 0; i < nodes.getLength(); ++i ) {
+                Node node = nodes.item(i);
+                switch (node.getNodeName()) {
+                    case "Operation":
+                        operation = node.getTextContent();
+                        break;
+                    case "Sender":
+                        sender = node.getTextContent();
+                        break;
+                    case "Dest":
+                        dest = node.getTextContent();
+                        break;
+                    case "SourceTransaction":
+                        sourceTransactionNode = node;
+                        break;
+                }
+            }
             if (dest.equals(PreferenceManager.getDefaultSharedPreferences(mActivity).getString("sync_device_name", "")) &&
                     getSubsribers().contains(sender)) {
                 TransactionModel newModel = parseModel(root);
                 if (operation.equals("Add")) {
                     sync.onAddTransaction(newModel);
                 } else if (operation.equals("Edit")) {
-                    TransactionModel oldModel = parseModel((Element) root.getElementsByTagName("SourceTransaction").item(0));
+                    TransactionModel oldModel = parseModel((Element) sourceTransactionNode);
                     sync.onEditTransaction(oldModel, newModel);
                 } else if (operation.equals("Delete")) {
                     sync.onRemoveTransaction(newModel);
