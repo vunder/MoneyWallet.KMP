@@ -104,7 +104,7 @@ public class ProjectSelectionDialogFragment extends DialogFragment {
                     Observable<List<Project>> observable = Observable.create(source -> {
                         MoneyWalletDatabase.getInstance(getContext().getApplicationContext())
                                 .getProjectDao()
-                                .getAll("%" + searchText + "%")
+                                .getAll(searchText)
                                 .observe(this, projects -> {
                                     source.onNext(projects);
                                     source.onComplete();

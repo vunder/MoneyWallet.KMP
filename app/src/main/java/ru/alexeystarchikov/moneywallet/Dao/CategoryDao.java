@@ -35,7 +35,7 @@ public interface CategoryDao {
     @Query("SELECT * FROM Category ORDER BY IsIncome DESC, FullName")
     LiveData<List<Category>> getAll();
 
-    @Query("SELECT * FROM Category WHERE FullName LIKE :query ORDER BY IsIncome DESC, FullName")
+    @Query("SELECT * FROM Category WHERE FullName LIKE '%' || :query || '%' ORDER BY IsIncome DESC, FullName")
     LiveData<List<Category>> getAll(String query);
 
     @Query("SELECT count() > 0 FROM Category")
@@ -44,7 +44,10 @@ public interface CategoryDao {
     @Query("SELECT * FROM Category WHERE CategoryID=:id")
     Category get(int id);
 
-    @Query("SELECT * FROM Category WHERE ParentCategoryCategoryID=:parentId AND Name LIKE :name")
-    Category find(String name, Integer parentId);
+    @Query("SELECT * FROM Category WHERE ParentCategoryCategoryID IS NULL AND Name LIKE '%' || :name || '%'")
+    Category find(String name);
+
+    @Query("SELECT * FROM Category WHERE ParentCategoryCategoryID=:parentId AND Name LIKE '%' || :name || '%'")
+    Category find(String name, int parentId);
 
 }

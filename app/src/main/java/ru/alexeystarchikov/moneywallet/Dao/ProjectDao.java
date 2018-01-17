@@ -28,10 +28,13 @@ public interface ProjectDao {
     @Query("SELECT * FROM Project ORDER BY FullName")
     LiveData<List<Project>> getAll();
 
-    @Query("SELECT * FROM Project WHERE FullName LIKE :query ORDER BY FullName")
+    @Query("SELECT * FROM Project WHERE FullName LIKE '%' || :query || '%' ORDER BY FullName")
     LiveData<List<Project>> getAll(String query);
 
-    @Query("SELECT * FROM Project WHERE ParentProjectProjectID=:parentId AND Name LIKE :name")
-    Project find(String name, Integer parentId);
+    @Query("SELECT * FROM Project WHERE ParentProjectProjectID IS NULL AND Name LIKE '%' || :name || '%'")
+    Project find(String name);
+
+    @Query("SELECT * FROM Project WHERE ParentProjectProjectID=:parentId AND Name LIKE '%' || :name || '%'")
+    Project find(String name, int parentId);
 
 }

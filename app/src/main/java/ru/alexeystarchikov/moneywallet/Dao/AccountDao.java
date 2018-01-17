@@ -26,7 +26,7 @@ public interface AccountDao {
     @Query("SELECT * FROM Account ORDER BY Name")
     LiveData<List<Account>> getAll();
 
-    @Query("SELECT * FROM Account WHERE Name LIKE :query ORDER BY Name")
+    @Query("SELECT * FROM Account WHERE Name LIKE '%' || :query || '%' ORDER BY Name")
     LiveData<List<Account>> getAll(String query);
 
     @Query("SELECT * FROM Account ORDER BY Name")
@@ -47,7 +47,7 @@ public interface AccountDao {
     @Query("SELECT TOTAL(Amount) FROM \"Transaction\" WHERE AccountAccountID=:accountId AND IsConfirmed=1")
     double getConfirmedBalance(int accountId);
 
-    @Query("SELECT * FROM Account WHERE Name LIKE :name LIMIT 1")
+    @Query("SELECT * FROM Account WHERE Name LIKE '%' || :name || '%' LIMIT 1")
     Account find(String name);
 
     @Query("SELECT DISTINCT \"Transaction\".AccountAccountID FROM \"Transaction\" JOIN \"Transaction\" AS OtherTransaction ON OtherTransaction.TransactionID=\"Transaction\".OtherTransactionTransactionID WHERE OtherTransaction.AccountAccountID=:accountId")

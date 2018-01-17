@@ -109,7 +109,7 @@ public class ReceiverSelectionDialogFragment extends DialogFragment {
     private void queryReceivers(String searchText) {
         MoneyWalletDatabase.getInstance(getContext().getApplicationContext())
                 .getReceiverDao()
-                .getAll("%" + searchText + "%")
+                .getAll(searchText)
                 .observe(this, list -> {
                     mAdapter.setItems(list);
                     if (getArguments().containsKey(ARG_RECEIVER_ID)) {

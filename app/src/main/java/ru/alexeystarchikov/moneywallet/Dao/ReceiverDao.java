@@ -28,7 +28,7 @@ public interface ReceiverDao {
     @Query("SELECT * FROM Receiver ORDER BY Name")
     LiveData<List<Receiver>> getAll();
 
-    @Query("SELECT * FROM Receiver WHERE Name LIKE :query ORDER BY Name")
+    @Query("SELECT * FROM Receiver WHERE Name LIKE '%' || :query || '%' ORDER BY Name")
     LiveData<List<Receiver>> getAll(String query);
 
     @Query("SELECT * FROM Receiver WHERE Name=:name LIMIT 1")

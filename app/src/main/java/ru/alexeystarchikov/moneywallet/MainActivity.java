@@ -354,7 +354,7 @@ public class MainActivity extends AppCompatActivity implements SharedPreferences
                                                 Integer parentId = null;
                                                 ru.alexeystarchikov.moneywallet.Models.Project project = null;
                                                 for (int i = 0; i < parts.length; ++i) {
-                                                    project = db.getProjectDao().find(parts[i], parentId);
+                                                    project = parentId != null ? db.getProjectDao().find(parts[i], parentId) : db.getProjectDao().find(parts[i]);
                                                     if (project == null) {
                                                         project = new Project(parts[i], null);
                                                         project.setParentId(parentId);
@@ -368,6 +368,10 @@ public class MainActivity extends AppCompatActivity implements SharedPreferences
                                                         project.setFullName(name.toString());
                                                         parentId = (int) db.getProjectDao().add(project);
                                                     }
+                                                    else
+                                                    {
+                                                        parentId = project.getId();
+                                                    }
                                                 }
                                                 oldTransaction.setProjectId(parentId);
                                             }
@@ -376,7 +380,7 @@ public class MainActivity extends AppCompatActivity implements SharedPreferences
                                                 Integer parentId = null;
                                                 ru.alexeystarchikov.moneywallet.Models.Category category = null;
                                                 for (int i = 0; i < parts.length; ++i) {
-                                                    category = db.getCategoryDao().find(parts[i], parentId);
+                                                    category = parentId != null ? db.getCategoryDao().find(parts[i], parentId) : db.getCategoryDao().find(parts[i]);
                                                     if (category == null) {
                                                         category = new Category(parts[i], oldTransaction.getAmount().compareTo(BigDecimal.ZERO) > 0);
                                                         category.setParentId(parentId);
@@ -389,6 +393,10 @@ public class MainActivity extends AppCompatActivity implements SharedPreferences
                                                         }
                                                         category.setFullName(name.toString());
                                                         parentId = (int) db.getCategoryDao().add(category);
+                                                    }
+                                                    else
+                                                    {
+                                                        parentId = category.getId();
                                                     }
                                                 }
                                                 oldTransaction.setCategoryId(parentId);

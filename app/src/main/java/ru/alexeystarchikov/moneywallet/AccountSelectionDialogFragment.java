@@ -115,7 +115,7 @@ public class AccountSelectionDialogFragment extends DialogFragment {
                     Observable<List<Account>> observable = Observable.create(source -> {
                         MoneyWalletDatabase.getInstance(getContext().getApplicationContext())
                                 .getAccountDao()
-                                .getAll("%" + searchText + "%")
+                                .getAll(searchText)
                                 .observe(this, accounts -> {
                                     source.onNext(accounts);
                                     source.onComplete();

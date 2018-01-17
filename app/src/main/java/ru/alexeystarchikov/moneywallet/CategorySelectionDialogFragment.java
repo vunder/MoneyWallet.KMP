@@ -134,13 +134,13 @@ public class CategorySelectionDialogFragment extends DialogFragment {
     private void queryCategories(String searchText) {
         MoneyWalletDatabase.getInstance(getContext().getApplicationContext())
                 .getCategoryDao()
-                .getAll("%" + searchText + "%")
+                .getAll(searchText)
                 .observe(this, categories -> {
                     mAdapter.setCategories(categories);
                     if (getArguments().getBoolean(ARG_SHOW_ACCOUNTS, false)) {
                         MoneyWalletDatabase.getInstance(getContext().getApplicationContext())
                                 .getAccountDao()
-                                .getAll("%" + searchText + "%")
+                                .getAll(searchText)
                                 .observe(this, accounts -> {
                                     mAdapter.setAccounts(accounts, MoneyWalletDatabase.getInstance(getContext().getApplicationContext()).getCurrencyDao().getAll());
                                 });
