@@ -16,9 +16,14 @@ import android.widget.TextView;
 
 import java.util.ArrayList;
 import java.util.List;
+import java.util.concurrent.TimeUnit;
 
+import io.reactivex.android.schedulers.AndroidSchedulers;
+import io.reactivex.schedulers.Schedulers;
 import ru.alexeystarchikov.moneywallet.Dao.MoneyWalletDatabase;
 import ru.alexeystarchikov.moneywallet.Models.Receiver;
+
+import static ru.alexeystarchikov.moneywallet.Settings.SEARCH_DELAY;
 
 /**
  * Created by alexe on 18.11.2017.
@@ -91,19 +96,12 @@ public class ReceiverSelectionDialogFragment extends DialogFragment {
                     }
                 });
         mSearchView = dialogView.findViewById(R.id.search_view);
-        mSearchView.setOnQueryTextListener(new SearchView.OnQueryTextListener() {
-            @Override
-            public boolean onQueryTextSubmit(String query) {
-                queryReceivers(query);
-                return true;
-            }
-
-            @Override
-            public boolean onQueryTextChange(String newText) {
-                queryReceivers(newText);
-                return true;
-            }
-        });
+        RxSearchObservable.fromView(mSearchView)
+                .debounce(SEARCH_DELAY, TimeUnit.MILLISECONDS)
+                .distinctUntilChanged()
+                .subscribeOn(Schedulers.io())
+                .observeOn(AndroidSchedulers.mainThread())
+                .subscribe(this::queryReceivers);
     }
 
     private void queryReceivers(String searchText) {
