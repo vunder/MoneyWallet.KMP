@@ -560,6 +560,7 @@ public class MainActivity extends AppCompatActivity implements SharedPreferences
                                     });
                                 },
                                 exception -> {
+                                    querySynchronizationToReceive();
                                 },
                                 this::querySynchronizationToReceive
                         );
