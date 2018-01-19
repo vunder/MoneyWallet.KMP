@@ -82,37 +82,39 @@ public class AccountEditFragment extends Fragment {
             mAccountId = getArguments().getInt(ARG_ACCOUNT_ID);
         }
 
-        MoneyWalletDatabase db = MoneyWalletDatabase.getInstance(getContext().getApplicationContext());
-        if (mAccountId > 0) {
-            mCurrency = db.getCurrencyDao().getForAccount(mAccountId);
-            mAccount = db.getAccountDao().get(mAccountId);
-        } else {
-            mCurrency = db.getCurrencyDao().getMainCurrency();
-            mAccount = new Account("", AccountType.Cash, mCurrency);
-        }
+        if (getContext() != null) {
+            MoneyWalletDatabase db = MoneyWalletDatabase.getInstance(getContext().getApplicationContext());
+            if (mAccountId > 0) {
+                mCurrency = db.getCurrencyDao().getForAccount(mAccountId);
+                mAccount = db.getAccountDao().get(mAccountId);
+            } else {
+                mCurrency = db.getCurrencyDao().getMainCurrency();
+                mAccount = new Account("", AccountType.Cash, mCurrency);
+            }
 
-        if (savedInstanceState != null) {
-            if (savedInstanceState.containsKey(FIELD_TYPE)) {
-                mAccount.setType(AccountType.fromInt(savedInstanceState.getInt(FIELD_TYPE)));
-            }
-            if (savedInstanceState.containsKey(FIELD_NAME)) {
-                mAccount.setName(savedInstanceState.getString(FIELD_NAME));
-            }
-            if (savedInstanceState.containsKey(FIELD_CURRENCY_ID)) {
-                mCurrency = db.getCurrencyDao().get(savedInstanceState.getInt(FIELD_CURRENCY_ID));
-                mAccount.setCurrencyId(mCurrency.getId());
-            }
-            if (savedInstanceState.containsKey(FIELD_INITIAL_BALANCE)) {
-                mInitialBalance = (BigDecimal) savedInstanceState.getSerializable(FIELD_INITIAL_BALANCE);
-            }
-            if (savedInstanceState.containsKey(FIELD_IS_OPEN)) {
-                mAccount.setOpen(savedInstanceState.getBoolean(FIELD_IS_OPEN));
-            }
-            if (savedInstanceState.containsKey(FIELD_CONSIDER)) {
-                mAccount.setConsiderBalance(savedInstanceState.getBoolean(FIELD_CONSIDER));
-            }
-            if (savedInstanceState.containsKey(FIELD_DESCRIPTION)) {
-                mAccount.setDescription(savedInstanceState.getString(FIELD_DESCRIPTION));
+            if (savedInstanceState != null) {
+                if (savedInstanceState.containsKey(FIELD_TYPE)) {
+                    mAccount.setType(AccountType.fromInt(savedInstanceState.getInt(FIELD_TYPE)));
+                }
+                if (savedInstanceState.containsKey(FIELD_NAME)) {
+                    mAccount.setName(savedInstanceState.getString(FIELD_NAME));
+                }
+                if (savedInstanceState.containsKey(FIELD_CURRENCY_ID)) {
+                    mCurrency = db.getCurrencyDao().get(savedInstanceState.getInt(FIELD_CURRENCY_ID));
+                    mAccount.setCurrencyId(mCurrency.getId());
+                }
+                if (savedInstanceState.containsKey(FIELD_INITIAL_BALANCE)) {
+                    mInitialBalance = (BigDecimal) savedInstanceState.getSerializable(FIELD_INITIAL_BALANCE);
+                }
+                if (savedInstanceState.containsKey(FIELD_IS_OPEN)) {
+                    mAccount.setOpen(savedInstanceState.getBoolean(FIELD_IS_OPEN));
+                }
+                if (savedInstanceState.containsKey(FIELD_CONSIDER)) {
+                    mAccount.setConsiderBalance(savedInstanceState.getBoolean(FIELD_CONSIDER));
+                }
+                if (savedInstanceState.containsKey(FIELD_DESCRIPTION)) {
+                    mAccount.setDescription(savedInstanceState.getString(FIELD_DESCRIPTION));
+                }
             }
         }
     }
@@ -131,7 +133,7 @@ public class AccountEditFragment extends Fragment {
     }
 
     @Override
-    public View onCreateView(LayoutInflater inflater, ViewGroup container,
+    public View onCreateView(@NonNull LayoutInflater inflater, ViewGroup container,
                              Bundle savedInstanceState) {
         View view = inflater.inflate(R.layout.fragment_account_edit, container, false);
 
@@ -140,20 +142,16 @@ public class AccountEditFragment extends Fragment {
         return view;
     }
 
-    private Spinner mTypeSpinner;
     private TextInputEditText mNameInputEdit;
-    private Spinner mCurrencySpinner;
     private Button mAmountButton;
-    private Switch mStateSwitch;
-    private Switch mConsiderSwitch;
     private TextInputEditText mDescriptionEditText;
 
     private void bindView(View view) {
-        mTypeSpinner = view.findViewById(R.id.account_edit_type);
+        Spinner typeSpinner = view.findViewById(R.id.account_edit_type);
         if (mAccountId > 0) {
-            mTypeSpinner.setVisibility(View.GONE);
+            typeSpinner.setVisibility(View.GONE);
             view.findViewById(R.id.account_edit_type_title).setVisibility(View.GONE);
-        } else {
+        } else if (getContext() != null) {
             ArrayAdapter<String> adapter = new ArrayAdapter<>(getContext(), android.R.layout.simple_list_item_1, new String[] {
                     getString(R.string.account_edit_type_cash),
                     getString(R.string.account_edit_type_bank_account),
@@ -164,9 +162,9 @@ public class AccountEditFragment extends Fragment {
                     getString(R.string.account_edit_type_loan),
                     getString(R.string.account_edit_type_other)
             });
-            mTypeSpinner.setAdapter(adapter);
-            mTypeSpinner.setSelection(mAccount.getType() == AccountType.Other ? 7 : mAccount.getType().ordinal());
-            mTypeSpinner.setOnItemSelectedListener(new AdapterView.OnItemSelectedListener() {
+            typeSpinner.setAdapter(adapter);
+            typeSpinner.setSelection(mAccount.getType() == AccountType.Other ? 7 : mAccount.getType().ordinal());
+            typeSpinner.setOnItemSelectedListener(new AdapterView.OnItemSelectedListener() {
                 @Override
                 public void onItemSelected(AdapterView<?> adapterView, View view, int position, long id) {
                     if (position < 7) {
@@ -205,34 +203,36 @@ public class AccountEditFragment extends Fragment {
             }
         });
 
-        mCurrencySpinner = view.findViewById(R.id.account_edit_currency);
-        List<Currency> currencies = MoneyWalletDatabase.getInstance(getContext().getApplicationContext())
-                .getCurrencyDao()
-                .getAll();
-        ArrayAdapter<String> adapter = new ArrayAdapter<>(getContext(), android.R.layout.simple_list_item_1);
-        for (int i = 0; i < currencies.size(); ++i) {
-            adapter.add(String.format("%s, %s", currencies.get(i).getISOCode(), currencies.get(i).getSuffix()));
-        }
-        mCurrencySpinner.setAdapter(adapter);
-        for (int i = 0; i < currencies.size(); ++i) {
-            if (mCurrency.getId() == currencies.get(i).getId()) {
-                mCurrencySpinner.setSelection(i);
-                break;
+        if (getContext() != null) {
+            Spinner currencySpinner = view.findViewById(R.id.account_edit_currency);
+            List<Currency> currencies = MoneyWalletDatabase.getInstance(getContext().getApplicationContext())
+                    .getCurrencyDao()
+                    .getAll();
+            ArrayAdapter<String> adapter = new ArrayAdapter<>(getContext(), android.R.layout.simple_list_item_1);
+            for (int i = 0; i < currencies.size(); ++i) {
+                adapter.add(String.format("%s, %s", currencies.get(i).getISOCode(), currencies.get(i).getSuffix()));
             }
-        }
-        mCurrencySpinner.setOnItemSelectedListener(new AdapterView.OnItemSelectedListener() {
-            @Override
-            public void onItemSelected(AdapterView<?> adapterView, View view, int pos, long id) {
-                mCurrency = currencies.get(pos);
-                mAccount.setCurrencyId(mCurrency.getId());
-                updateInitialBalance();
+            currencySpinner.setAdapter(adapter);
+            for (int i = 0; i < currencies.size(); ++i) {
+                if (mCurrency.getId() == currencies.get(i).getId()) {
+                    currencySpinner.setSelection(i);
+                    break;
+                }
             }
+            currencySpinner.setOnItemSelectedListener(new AdapterView.OnItemSelectedListener() {
+                @Override
+                public void onItemSelected(AdapterView<?> adapterView, View view, int pos, long id) {
+                    mCurrency = currencies.get(pos);
+                    mAccount.setCurrencyId(mCurrency.getId());
+                    updateInitialBalance();
+                }
 
-            @Override
-            public void onNothingSelected(AdapterView<?> adapterView) {
+                @Override
+                public void onNothingSelected(AdapterView<?> adapterView) {
 
-            }
-        });
+                }
+            });
+        }
 
         mAmountButton = view.findViewById(R.id.account_edit_initial_balance);
         if (mAccountId > 0) {
@@ -249,17 +249,25 @@ public class AccountEditFragment extends Fragment {
                     }
                     updateInitialBalance();
                 });
-                dialog.show(getActivity().getSupportFragmentManager(), "InitialBalanceEditDialog");
+                if (getActivity() != null) {
+                    dialog.show(getActivity().getSupportFragmentManager(), "InitialBalanceEditDialog");
+                }
             });
         }
 
-        mStateSwitch = view.findViewById(R.id.account_edit_status);
+        Switch stateSwitch = view.findViewById(R.id.account_edit_status);
         if (mAccountId == 0) {
             view.findViewById(R.id.account_edit_status_title).setVisibility(View.GONE);
-            mStateSwitch.setVisibility(View.GONE);
+            stateSwitch.setVisibility(View.GONE);
             view.findViewById(R.id.account_edit_status_value).setVisibility(View.GONE);
         } else {
-            mStateSwitch.setOnCheckedChangeListener((compoundButton, checked) -> {
+            stateSwitch.setChecked(mAccount.isOpen());
+            ((TextView) view.findViewById(R.id.account_edit_status_value)).setText(
+                    mAccount.isOpen() ?
+                            R.string.account_edit_state_open :
+                            R.string.account_edit_state_closed
+            );
+            stateSwitch.setOnCheckedChangeListener((compoundButton, checked) -> {
                 ((TextView) view.findViewById(R.id.account_edit_status_value)).setText(
                         checked ?
                                 R.string.account_edit_state_open :
@@ -267,14 +275,11 @@ public class AccountEditFragment extends Fragment {
                 );
                 mAccount.setOpen(checked);
             });
-            mStateSwitch.setChecked(mAccount.isOpen());
         }
 
-        mConsiderSwitch = view.findViewById(R.id.account_edit_consider);
-        mConsiderSwitch.setChecked(mAccount.isConsiderBalance());
-        mConsiderSwitch.setOnCheckedChangeListener((compoundButton, checked) -> {
-            mAccount.setConsiderBalance(checked);
-        });
+        Switch considerSwitch = view.findViewById(R.id.account_edit_consider);
+        considerSwitch.setChecked(mAccount.isConsiderBalance());
+        considerSwitch.setOnCheckedChangeListener((compoundButton, checked) -> mAccount.setConsiderBalance(checked));
 
         mDescriptionEditText = view.findViewById(R.id.account_edit_description);
         mDescriptionEditText.setText(mAccount.getDescription());
@@ -320,7 +325,9 @@ public class AccountEditFragment extends Fragment {
                     db.getTransactionDao().add(transaction);
                 }
             }
-            getActivity().onBackPressed();
+            if (getActivity() != null) {
+                getActivity().onBackPressed();
+            }
         });
     }
 
