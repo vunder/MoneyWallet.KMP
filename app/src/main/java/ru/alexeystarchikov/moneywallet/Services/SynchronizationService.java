@@ -296,7 +296,7 @@ public class SynchronizationService {
                 if (operation.equals("Add")) {
                     sync.onAddTransaction(newModel);
                 } else if (operation.equals("Edit")) {
-                    TransactionModel oldModel = parseModel((Element) sourceTransactionNode);
+                    TransactionModel oldModel = parseModel(sourceTransactionNode);
                     sync.onEditTransaction(oldModel, newModel);
                 } else if (operation.equals("Delete")) {
                     sync.onRemoveTransaction(newModel);
@@ -307,10 +307,10 @@ public class SynchronizationService {
         }
     }
 
-    private TransactionModel parseModel(Element element) {
+    private TransactionModel parseModel(Node elementNode) {
         TransactionModel model = new TransactionModel();
-        parseModelBody(model, element);
-        NodeList nodes = element.getChildNodes();
+        parseModelBody(model, elementNode);
+        NodeList nodes = elementNode.getChildNodes();
         for (int i = 0; i < nodes.getLength(); ++i) {
             if (nodes.item(i).getNodeName().equals("OtherTransaction")) {
                 model.OtherTransaction = new TransactionModel();
@@ -359,14 +359,16 @@ public class SynchronizationService {
                     model.Number = node.getTextContent();
                     break;
                 case "Splits":
-                    NodeList splitNodes = nodes.item(0).getChildNodes();
+                    NodeList splitNodes = node.getChildNodes();
                     model.Splits = new ArrayList<>();
                     for (int j = 0; j < splitNodes.getLength(); ++j) {
-                        model.Splits.add(parseSplitModel((Element)nodes.item(j)));
+                        if (splitNodes.item(j).getNodeName().equals("Split")) {
+                            model.Splits.add(parseSplitModel(splitNodes.item(j)));
+                        }
                     }
                     break;
                 case "Position":
-                    model.Position = parseLocationModel((Element)node);
+                    model.Position = parseLocationModel(node);
                     break;
             }
         }
