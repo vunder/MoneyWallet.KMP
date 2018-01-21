@@ -215,6 +215,9 @@ public class TransactionSplitsFragment extends TransactionFragmentBase {
 
     @Override
     public int saveTransaction(int transactionId) {
+        if (getContext() == null)
+            return 0;
+
         TransactionDao dao = MoneyWalletDatabase.getInstance(getContext().getApplicationContext())
                 .getTransactionDao();
         //adding splits
@@ -234,6 +237,9 @@ public class TransactionSplitsFragment extends TransactionFragmentBase {
     }
 
     private void editSplit(Split split) {
+        if (getContext() == null)
+            return;
+
         Currency currency = MoneyWalletDatabase.getInstance(getContext().getApplicationContext())
                 .getCurrencyDao()
                 .getForAccount(mAccountId);
@@ -323,6 +329,9 @@ public class TransactionSplitsFragment extends TransactionFragmentBase {
         }
 
         private void processCategory(int categoryId) {
+            if (getContext() == null)
+                return;
+
             String category = mCategories.get(categoryId);
             if (category == null) {
                 category = MoneyWalletDatabase
@@ -335,6 +344,9 @@ public class TransactionSplitsFragment extends TransactionFragmentBase {
         }
 
         private void processProject(int projectId) {
+            if (getContext() == null)
+                return;
+
             String project = mProjects.get(projectId);
             if (project == null) {
                 project = MoneyWalletDatabase
@@ -347,6 +359,9 @@ public class TransactionSplitsFragment extends TransactionFragmentBase {
         }
 
         public SplitsAdapter(List<Split> splits, int accountId) {
+            if (getContext() == null)
+                return;
+
             mSplits = splits;
             mCurrency = MoneyWalletDatabase.getInstance(getContext().getApplicationContext())
                     .getCurrencyDao()

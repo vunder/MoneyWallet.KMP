@@ -11,10 +11,6 @@ import android.location.LocationManager;
 import android.os.Bundle;
 import android.support.v4.app.ActivityCompat;
 
-/**
- * Created by alexe on 19.11.2017.
- */
-
 public class LocationObserver extends LiveData<Location> {
 
     private Context mContext;
@@ -47,8 +43,8 @@ public class LocationObserver extends LiveData<Location> {
             return;
         }
         mTemporaryValue = true;
-        checkForBetterPosition(mLocationManager.getLastKnownLocation(LocationManager.NETWORK_PROVIDER));
-        checkForBetterPosition(mLocationManager.getLastKnownLocation(LocationManager.GPS_PROVIDER));
+        checkForBetterPosition(mLocationManager.getLastKnownLocation(LocationManager.NETWORK_PROVIDER), false);
+        checkForBetterPosition(mLocationManager.getLastKnownLocation(LocationManager.GPS_PROVIDER), false);
         mLocationManager.requestLocationUpdates(LocationManager.NETWORK_PROVIDER, 0, 0, mLocationListener);
         mLocationManager.requestLocationUpdates(LocationManager.GPS_PROVIDER, 0, 0, mLocationListener);
     }
@@ -66,8 +62,7 @@ public class LocationObserver extends LiveData<Location> {
     private LocationListener mLocationListener = new LocationListener() {
         @Override
         public void onLocationChanged(Location location) {
-            mTemporaryValue = false;
-            checkForBetterPosition(location);
+            checkForBetterPosition(location, true);
         }
 
         @Override
@@ -92,13 +87,19 @@ public class LocationObserver extends LiveData<Location> {
      * @param location  The new Location that you want to evaluate
      * @param currentBestLocation  The current Location fix, to which you want to compare the new one
      */
-    private boolean isBetterLocation(Location location, Location currentBestLocation) {
+    private boolean isBetterLocation(Location location, boolean isActual, Location currentBestLocation) {
+        boolean temp = mTemporaryValue;
+        mTemporaryValue = !isActual;
         if (location == null)
             return false;
         if (currentBestLocation == null) {
             // A new location is always better than no location
             return true;
         }
+
+        //Any actual value always better than "getLastKnownLocation"
+        if (temp && isActual)
+            return true;
 
         // Check whether the new location fix is newer or older
         long timeDelta = location.getTime() - currentBestLocation.getTime();
@@ -108,7 +109,7 @@ public class LocationObserver extends LiveData<Location> {
 
         // If it's been more than two minutes since the current location, use the new location
         // because the user has likely moved
-        if (isSignificantlyNewer && mTemporaryValue) {
+        if (isSignificantlyNewer) {
             return true;
         /*
             // If the new location is more than two minutes older, it must be worse
@@ -146,8 +147,8 @@ public class LocationObserver extends LiveData<Location> {
         return provider1.equals(provider2);
     }
 
-    private void checkForBetterPosition(Location location) {
-        if (isBetterLocation(location, mLocation)) {
+    private void checkForBetterPosition(Location location, boolean isActual) {
+        if (isBetterLocation(location, isActual, mLocation)) {
             mLocation = location;
             Bundle bundle = new Bundle();
             bundle.putByte("isTemp", mTemporaryValue ? (byte)1 : 0);
