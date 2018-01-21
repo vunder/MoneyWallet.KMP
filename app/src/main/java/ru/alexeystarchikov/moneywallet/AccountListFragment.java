@@ -8,6 +8,7 @@ import android.graphics.Bitmap;
 import android.graphics.BitmapFactory;
 import android.os.Bundle;
 import android.preference.PreferenceManager;
+import android.support.annotation.NonNull;
 import android.support.v4.app.Fragment;
 import android.support.v7.widget.LinearLayoutManager;
 import android.support.v7.widget.RecyclerView;
@@ -21,17 +22,18 @@ import android.view.View;
 import android.view.ViewGroup;
 import android.widget.ImageView;
 import android.widget.TextView;
-import android.widget.Toast;
 
 import java.math.BigDecimal;
 import java.util.ArrayList;
+import java.util.Arrays;
+import java.util.Collections;
+import java.util.Comparator;
 import java.util.Dictionary;
 import java.util.Hashtable;
 import java.util.List;
 
 import ru.alexeystarchikov.moneywallet.Dao.MoneyWalletDatabase;
 import ru.alexeystarchikov.moneywallet.Models.Account;
-import ru.alexeystarchikov.moneywallet.Models.AccountType;
 import ru.alexeystarchikov.moneywallet.Models.Currency;
 
 import static android.support.v4.content.ContextCompat.getColor;
@@ -65,14 +67,14 @@ public class AccountListFragment extends Fragment {
     @Override
     public void onCreate(Bundle savedInstanceState) {
         super.onCreate(savedInstanceState);
-        if (getArguments() != null) {
+//        if (getArguments() != null) {
 //            mParam1 = getArguments().getString(ARG_PARAM1);
 //            mParam2 = getArguments().getString(ARG_PARAM2);
-        }
+//        }
     }
 
     @Override
-    public View onCreateView(LayoutInflater inflater, ViewGroup container,
+    public View onCreateView(@NonNull LayoutInflater inflater, ViewGroup container,
                              Bundle savedInstanceState) {
         setHasOptionsMenu(true);
         // Inflate the layout for this fragment
@@ -86,13 +88,33 @@ public class AccountListFragment extends Fragment {
     }
 
     private void updateUI() {
-        mAdapter = new AccountListFragment.AccountAdapter();
+        if (getContext() == null)
+            return;
+
+        mAdapter = new AccountAdapter();
         mAccountRecyclerView.setAdapter(mAdapter);
         MoneyWalletDatabase.getInstance(getContext().getApplicationContext())
                 .getAccountDao()
                 .getAll()
                 .observe(this, list -> {
-                    mAdapter.setItems(list);
+                    if (list != null) {
+                        SharedPreferences preferences = PreferenceManager.getDefaultSharedPreferences(getContext().getApplicationContext());
+                        //List<String> items = Arrays.asList(preferences.getString("accounts_order", "").split(","));
+                        List<String> itemsList = Arrays.asList(preferences.getString("accounts_order", "").split(","));
+                        if (itemsList.size() > 0) {
+                            Collections.sort(list, (account, t1) -> {
+                                String id1 = Integer.toString(account.getId());
+                                String id2 = Integer.toString(t1.getId());
+                                int i1 = itemsList.indexOf(id1);
+                                int i2 = itemsList.indexOf(id2);
+                                if (i1 < 0 || i2 < 0)
+                                    //Accounts that are not in the list goes to the end of the list
+                                    return 1;
+                                return i1 - i2;
+                            });
+                        }
+                        mAdapter.setItems(list);
+                    }
                 });
     }
 

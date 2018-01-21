@@ -3,9 +3,13 @@ package ru.alexeystarchikov.moneywallet.helpers;
 import android.app.Activity;
 import android.content.Context;
 import android.content.SharedPreferences;
+import android.net.UrlQuerySanitizer;
 import android.preference.PreferenceManager;
 import android.provider.Settings;
+import android.text.TextUtils;
+import android.webkit.URLUtil;
 
+import java.util.ArrayList;
 import java.util.List;
 
 import ru.alexeystarchikov.moneywallet.Models.Option;
@@ -53,6 +57,13 @@ public final class PreferencesHelper {
                     break;
                 case APPLICATION_PREFIX + "lastusedprojectid":
                     editor.putInt("last_used_project_id", Integer.parseInt(option.getValue()));
+                    break;
+                case APPLICATION_PREFIX + "accountsorder":
+                    List<String> ids = new ArrayList<>();
+                    for (String pair : option.getValue().split("&")) {
+                        ids.add(pair.split("=")[1]);
+                    }
+                    editor.putString("accounts_order", TextUtils.join(",", ids));
                     break;
             }
         }
