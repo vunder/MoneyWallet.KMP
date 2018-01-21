@@ -79,4 +79,7 @@ public interface TransactionDao {
     @Query("SELECT \"Transaction\".* FROM \"Transaction\" LEFT JOIN Account ON Account.AccountID=\"Transaction\".AccountAccountID LEFT JOIN Receiver ON Receiver.ReceiverID=\"Transaction\".ReceiverReceiverID LEFT JOIN Category ON Category.CategoryID=\"Transaction\".CategoryCategoryID LEFT JOIN Project ON Project.ProjectID=\"Transaction\".ProjectProjectID WHERE Date=:date AND Amount=:amount AND (:receiver IS NULL OR Receiver.Name=:receiver) AND (:category IS NULL OR Category.FullName=:category) AND (:project IS NULL OR Project.FullName=:project) AND Account.Name=:account LIMIT 1")
     Transaction find(String date, double amount, String account, String receiver, String category, String project);
 
+    @Query("SELECT Number FROM \"Transaction\" WHERE (AccountAccountID=:accountId) AND Number ORDER BY Date DESC LIMIT 1")
+    String getLatestNumber(int accountId);
+
 }

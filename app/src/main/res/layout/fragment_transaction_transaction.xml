@@ -211,7 +211,8 @@
                 android:hint="@string/NumberText"
                 android:inputType="number"
                 android:maxLines="1"
-                android:text="3202"/>
+                android:text="3202"
+                android:drawableRight="@drawable/ic_sync_black_24dp"/>
 
         </android.support.design.widget.TextInputLayout>
 
@@ -236,7 +237,7 @@
 
         <Space
             android:layout_width="1dp"
-            android:layout_height="120dp"
+            android:layout_height="110dp"
             app:layout_constraintTop_toBottomOf="@id/transaction_edit_layout_contact"/>
 
     </android.support.constraint.ConstraintLayout>

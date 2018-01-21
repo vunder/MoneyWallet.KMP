@@ -17,6 +17,7 @@ import android.support.v4.content.ContextCompat;
 import android.support.v7.app.AlertDialog;
 import android.support.v7.widget.AppCompatAutoCompleteTextView;
 import android.text.Editable;
+import android.text.TextUtils;
 import android.text.TextWatcher;
 import android.view.LayoutInflater;
 import android.view.View;
@@ -99,6 +100,9 @@ public class TransactionTransactionFragment extends TransactionFragmentBase
     @Override
     public void onCreate(Bundle savedInstanceState) {
         super.onCreate(savedInstanceState);
+
+        if (getContext() == null || getActivity() == null)
+            return;
 
         if (ContextCompat.checkSelfPermission(getContext(),
                 Manifest.permission.READ_CONTACTS)
@@ -195,6 +199,9 @@ public class TransactionTransactionFragment extends TransactionFragmentBase
     }
 
     private void createContactsAdapter() {
+        if (getContext() == null)
+            return;
+
         mContactAdapter = new ArrayAdapter<>(
                 getContext(),
                 android.R.layout.simple_dropdown_item_1line,
@@ -206,7 +213,7 @@ public class TransactionTransactionFragment extends TransactionFragmentBase
     }
 
     @Override
-    public void onSaveInstanceState(Bundle outState) {
+    public void onSaveInstanceState(@NonNull Bundle outState) {
         super.onSaveInstanceState(outState);
 
         outState.putInt(FIELD_ACCOUNT_ID, mTransaction.getAccountId());
@@ -247,7 +254,6 @@ public class TransactionTransactionFragment extends TransactionFragmentBase
     private Button mCategoryButton;
     private Button mReceiverButton;
     private Button mAccountButton;
-    private CheckBox mConfirmationCheckBox;
     private Switch mUseLocationSwitch;
     private TextInputEditText mMemoEditText;
     private Button mProjectButton;
@@ -256,7 +262,7 @@ public class TransactionTransactionFragment extends TransactionFragmentBase
     private ArrayAdapter<String> mContactAdapter;
 
     @Override
-    public View onCreateView(LayoutInflater inflater, ViewGroup container,
+    public View onCreateView(@NonNull LayoutInflater inflater, ViewGroup container,
                              Bundle savedInstanceState) {
         // Inflate the layout for this fragment
         View view = inflater.inflate(R.layout.fragment_transaction_transaction, container, false);
@@ -410,9 +416,9 @@ public class TransactionTransactionFragment extends TransactionFragmentBase
             fragment.show(getFragmentManager(), "Account");
         });
 
-        mConfirmationCheckBox = view.findViewById(R.id.transaction_edit_confirmation);
-        mConfirmationCheckBox.setChecked(mTransaction.isConfirmed());
-        mConfirmationCheckBox.setOnCheckedChangeListener((checkBox, checked) -> {
+        CheckBox confirmationCheckBox = view.findViewById(R.id.transaction_edit_confirmation);
+        confirmationCheckBox.setChecked(mTransaction.isConfirmed());
+        confirmationCheckBox.setOnCheckedChangeListener((checkBox, checked) -> {
             mTransaction.setConfirmed(checked);
         });
 
@@ -496,6 +502,14 @@ public class TransactionTransactionFragment extends TransactionFragmentBase
             public void afterTextChanged(Editable editable) {
 
             }
+        });
+        mNumberEditText.setOnClickListener(clickedView -> {
+            String numberText = db.getTransactionDao().getLatestNumber(mTransaction.getAccountId());
+            int number = 1;
+            if (numberText != null && !TextUtils.isEmpty(numberText)) {
+                number = Integer.parseInt(numberText) + 1;
+            }
+            mNumberEditText.setText(Integer.toString(number));
         });
 
         mContactTextView = view.findViewById(R.id.transaction_edit_contact);
