@@ -147,6 +147,9 @@
 	<string name="sync_dialog_wifi_only_on">Использовать только подключение по Wi-Fi для синхронизации</string>
 	<string name="sync_dialog_wifi_only_off">Использовать любое подключение для синхронизации</string>
 
+	<string name="account_list_show_all">Отображать все счета</string>
+	<string name="account_list_show_only_open">Отображать все счета</string>
+
 	<string name="account_edit_create_account">Создать счет</string>
 	<string name="account_edit_type">Тип счета</string>
 	<string name="account_edit_type_cash">Наличные</string>

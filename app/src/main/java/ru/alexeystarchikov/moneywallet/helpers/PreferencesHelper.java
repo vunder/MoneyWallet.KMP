@@ -65,6 +65,9 @@ public final class PreferencesHelper {
                     }
                     editor.putString("accounts_order", TextUtils.join(",", ids));
                     break;
+                case APPLICATION_PREFIX + "viewclosedaccount":
+                    editor.putBoolean("show_closed_accounts", Boolean.parseBoolean(option.getValue()));
+                    break;
             }
         }
         editor.apply();

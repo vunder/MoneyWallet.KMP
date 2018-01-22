@@ -27,7 +27,6 @@ import java.math.BigDecimal;
 import java.util.ArrayList;
 import java.util.Arrays;
 import java.util.Collections;
-import java.util.Comparator;
 import java.util.Dictionary;
 import java.util.Hashtable;
 import java.util.List;
@@ -81,18 +80,18 @@ public class AccountListFragment extends Fragment {
         View view = inflater.inflate(R.layout.fragment_account_list, container, false);
         mAccountRecyclerView = view.findViewById(R.id.account_recycler_view);
         mAccountRecyclerView.setLayoutManager(new LinearLayoutManager(getContext()));
+        mAdapter = new AccountAdapter();
+        mAccountRecyclerView.setAdapter(mAdapter);
 
-        updateUI();
+        updateList();
 
         return view;
     }
 
-    private void updateUI() {
+    private void updateList() {
         if (getContext() == null)
             return;
 
-        mAdapter = new AccountAdapter();
-        mAccountRecyclerView.setAdapter(mAdapter);
         MoneyWalletDatabase.getInstance(getContext().getApplicationContext())
                 .getAccountDao()
                 .getAll()
@@ -122,6 +121,35 @@ public class AccountListFragment extends Fragment {
     public void onCreateOptionsMenu(Menu menu, MenuInflater inflater) {
         //super.onCreateOptionsMenu(menu, inflater);
         inflater.inflate(R.menu.menu_account_list, menu);
+
+        if (getContext() != menu) {
+            MenuItem showAllMenuItem = menu.findItem(R.id.menu_account_list_show_all);
+            MenuItem showOnlyOpenMenuItem = menu.findItem(R.id.menu_account_list_show_only_open);
+            SharedPreferences preferences = PreferenceManager.getDefaultSharedPreferences(getContext().getApplicationContext());
+            Boolean showClosedAccounts = preferences.getBoolean("show_closed_accounts", true);
+            showAllMenuItem.setVisible(showClosedAccounts);
+            showOnlyOpenMenuItem.setVisible(!showClosedAccounts);
+            showAllMenuItem.setOnMenuItemClickListener(menuItem -> {
+                showAllMenuItem.setVisible(true);
+                showOnlyOpenMenuItem.setVisible(false);
+                PreferenceManager.getDefaultSharedPreferences(getContext().getApplicationContext())
+                        .edit()
+                        .putBoolean("show_closed_accounts", true)
+                        .apply();
+                updateList();
+                return true;
+            });
+            showOnlyOpenMenuItem.setOnMenuItemClickListener(menuItem -> {
+                showAllMenuItem.setVisible(false);
+                showOnlyOpenMenuItem.setVisible(true);
+                PreferenceManager.getDefaultSharedPreferences(getContext().getApplicationContext())
+                        .edit()
+                        .putBoolean("show_closed_accounts", false)
+                        .apply();
+                updateList();
+                return true;
+            });
+        }
     }
 
     @Override

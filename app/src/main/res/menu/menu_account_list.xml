@@ -8,4 +8,14 @@
         android:title="@string/account_edit_create_account"
         app:showAsAction="always|collapseActionView"/>
 
+    <item
+        android:id="@+id/menu_account_list_show_all"
+        android:icon="@drawable/ic_add_white_24dp"
+        android:title="@string/account_list_show_all"/>
+
+    <item
+        android:id="@+id/menu_account_list_show_only_open"
+        android:icon="@drawable/ic_add_white_24dp"
+        android:title="@string/account_list_show_only_open"/>
+
 </menu>
