@@ -70,6 +70,7 @@ public class SynchronizationService {
 
     public void sendTransaction(TransactionModel oldModel, TransactionModel newModel) {
         SharedPreferences preferences = PreferenceManager.getDefaultSharedPreferences(mActivity);
+        String sender = PreferenceManager.getDefaultSharedPreferences(mActivity).getString("sync_device_name", "");
         if (preferences.getBoolean("sync_enabled", false)) {
             DocumentBuilderFactory factory = DocumentBuilderFactory.newInstance();
             for (String subscriber : getSubsribers()) {
@@ -79,7 +80,7 @@ public class SynchronizationService {
                     Element root = dom.createElement("Transaction");
                     dom.appendChild(root);
 
-                    root.appendChild(createElement(dom, "Sender", PreferenceManager.getDefaultSharedPreferences(mActivity).getString("sync_device_name", "")));
+                    root.appendChild(createElement(dom, "Sender", sender));
                     root.appendChild(createElement(dom, "Dest", subscriber));
 
                     if (oldModel == null && newModel != null) {
@@ -104,7 +105,7 @@ public class SynchronizationService {
 
                     OneDriveClientWrapper wrapper = OneDriveClientWrapper.getInstance(mActivity);
                     if (wrapper.isSyncEnabled()) {
-                        String filename = subscriber + "_" + Long.toString(Calendar.getInstance().getTime().getTime()) + ".xml";
+                        String filename = sender + "_" + Long.toString(Calendar.getInstance().getTime().getTime()) + "_" + subscriber + ".xml";
                         if (wrapper.isNetworkEnabled()) {
                             wrapper.sendTransaction(
                                     subscriber,
