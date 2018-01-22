@@ -92,12 +92,13 @@ public class AccountListFragment extends Fragment {
         if (getContext() == null)
             return;
 
+        SharedPreferences preferences = PreferenceManager.getDefaultSharedPreferences(getContext().getApplicationContext());
+        Boolean showClosedAccounts = preferences.getBoolean("show_closed_accounts", true);
         MoneyWalletDatabase.getInstance(getContext().getApplicationContext())
                 .getAccountDao()
-                .getAll()
+                .getAll(showClosedAccounts)
                 .observe(this, list -> {
                     if (list != null) {
-                        SharedPreferences preferences = PreferenceManager.getDefaultSharedPreferences(getContext().getApplicationContext());
                         //List<String> items = Arrays.asList(preferences.getString("accounts_order", "").split(","));
                         List<String> itemsList = Arrays.asList(preferences.getString("accounts_order", "").split(","));
                         if (itemsList.size() > 0) {
@@ -127,11 +128,11 @@ public class AccountListFragment extends Fragment {
             MenuItem showOnlyOpenMenuItem = menu.findItem(R.id.menu_account_list_show_only_open);
             SharedPreferences preferences = PreferenceManager.getDefaultSharedPreferences(getContext().getApplicationContext());
             Boolean showClosedAccounts = preferences.getBoolean("show_closed_accounts", true);
-            showAllMenuItem.setVisible(showClosedAccounts);
-            showOnlyOpenMenuItem.setVisible(!showClosedAccounts);
+            showAllMenuItem.setVisible(!showClosedAccounts);
+            showOnlyOpenMenuItem.setVisible(showClosedAccounts);
             showAllMenuItem.setOnMenuItemClickListener(menuItem -> {
-                showAllMenuItem.setVisible(true);
-                showOnlyOpenMenuItem.setVisible(false);
+                showAllMenuItem.setVisible(false);
+                showOnlyOpenMenuItem.setVisible(true);
                 PreferenceManager.getDefaultSharedPreferences(getContext().getApplicationContext())
                         .edit()
                         .putBoolean("show_closed_accounts", true)
@@ -140,8 +141,8 @@ public class AccountListFragment extends Fragment {
                 return true;
             });
             showOnlyOpenMenuItem.setOnMenuItemClickListener(menuItem -> {
-                showAllMenuItem.setVisible(false);
-                showOnlyOpenMenuItem.setVisible(true);
+                showAllMenuItem.setVisible(true);
+                showOnlyOpenMenuItem.setVisible(false);
                 PreferenceManager.getDefaultSharedPreferences(getContext().getApplicationContext())
                         .edit()
                         .putBoolean("show_closed_accounts", false)
