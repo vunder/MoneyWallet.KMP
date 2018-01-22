@@ -28,6 +28,7 @@ import android.view.ViewGroup;
 import android.widget.ArrayAdapter;
 import android.widget.Button;
 import android.widget.CheckBox;
+import android.widget.CompoundButton;
 import android.widget.Switch;
 import android.widget.TextView;
 
@@ -73,6 +74,7 @@ public class TransactionTransactionFragment extends TransactionFragmentBase
     public interface TransactionListener {
         void onResetSplits();
         void onAmountChanged(BigDecimal amount);
+        void onUseLocation(boolean useLocation);
     }
 
     private TransactionListener mTransactionListener;
@@ -95,6 +97,12 @@ public class TransactionTransactionFragment extends TransactionFragmentBase
     private void raiseAmountChanged(BigDecimal amount) {
         if (mTransactionListener != null) {
             mTransactionListener.onAmountChanged(amount);
+        }
+    }
+
+    private void raiseUseLocation(boolean useLocation) {
+        if (mTransactionListener != null) {
+            mTransactionListener.onUseLocation(useLocation);
         }
     }
 
@@ -426,10 +434,13 @@ public class TransactionTransactionFragment extends TransactionFragmentBase
         });
 
         mUseLocationSwitch = view.findViewById(R.id.transaction_edit_use_location);
-        mUseLocationSwitch.setVisibility(!mScheduleMode && mTransactionId > 0 ? View.GONE : View.VISIBLE);
+        mUseLocationSwitch.setVisibility(mScheduleMode || mTransactionId > 0 ? View.GONE : View.VISIBLE);
         if (savedInstanceState != null && savedInstanceState.containsKey(FIELD_USE_LOCATION)) {
             mUseLocationSwitch.setChecked(savedInstanceState.getBoolean(FIELD_USE_LOCATION));
         }
+        mUseLocationSwitch.setOnCheckedChangeListener((compoundButton, state) -> {
+            raiseUseLocation(state);
+        });
 
         mMemoEditText = view.findViewById(R.id.transaction_edit_memo);
         mMemoEditText.setText(mTransaction.getMemo());

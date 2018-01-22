@@ -70,6 +70,7 @@ public class TransactionFragment extends Fragment {
     private Location mPosition;
     private LocationObserver mLocationObserver;
     private TransactionModel mOldTransaction;
+    private Menu mOptionsMenu;
 
     @Override
     public void onCreate(@Nullable Bundle savedInstanceState) {
@@ -155,6 +156,7 @@ public class TransactionFragment extends Fragment {
     public void onCreateOptionsMenu(Menu menu, MenuInflater inflater) {
         inflater.inflate(R.menu.menu_transaction, menu);
         menu.findItem(R.id.menu_transaction_location).setVisible(!mScheduleMode);
+        mOptionsMenu = menu;
     }
 
     @Override
@@ -315,6 +317,11 @@ public class TransactionFragment extends Fragment {
 
             @Override
             public void onAmountChanged(BigDecimal amount) {
+            }
+
+            @Override
+            public void onUseLocation(boolean useLocation) {
+                mOptionsMenu.findItem(R.id.menu_transaction_location).setVisible(useLocation);
             }
         });
 

@@ -371,7 +371,7 @@ public class AccountDetailsFragment extends Fragment {
             } else {
                 mYearTextView.setVisibility(View.GONE);
             }
-            SimpleDateFormat dateFormat = new SimpleDateFormat("dd.MM");
+            SimpleDateFormat dateFormat = new SimpleDateFormat("dd.MM", Locale.getDefault());
             mDateTextView.setText(dateFormat.format(mTransaction.getDate()));
             if (mTransaction.getNumber() != null && mTransaction.getNumber().trim().length() > 0) {
                 mNumberTextView.setVisibility(View.VISIBLE);
