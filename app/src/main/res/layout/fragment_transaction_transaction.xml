@@ -210,9 +210,9 @@
                 android:layout_height="wrap_content"
                 android:hint="@string/NumberText"
                 android:inputType="number"
+                android:drawableRight="@drawable/ic_sync_black_24dp"
                 android:maxLines="1"
-                android:text="3202"
-                android:drawableRight="@drawable/ic_sync_black_24dp"/>
+                android:text="3202"/>
 
         </android.support.design.widget.TextInputLayout>
 

@@ -7,11 +7,13 @@ import android.content.ContentResolver;
 import android.content.SharedPreferences;
 import android.content.pm.PackageManager;
 import android.database.Cursor;
+import android.graphics.drawable.Drawable;
 import android.os.Bundle;
 import android.preference.PreferenceManager;
 import android.provider.ContactsContract;
 import android.support.annotation.NonNull;
 import android.support.design.widget.TextInputEditText;
+import android.support.design.widget.TextInputLayout;
 import android.support.v4.app.ActivityCompat;
 import android.support.v4.content.ContextCompat;
 import android.support.v7.app.AlertDialog;
@@ -20,6 +22,7 @@ import android.text.Editable;
 import android.text.TextUtils;
 import android.text.TextWatcher;
 import android.view.LayoutInflater;
+import android.view.MotionEvent;
 import android.view.View;
 import android.view.ViewGroup;
 import android.widget.ArrayAdapter;
@@ -503,13 +506,29 @@ public class TransactionTransactionFragment extends TransactionFragmentBase
 
             }
         });
-        mNumberEditText.setOnClickListener(clickedView -> {
-            String numberText = db.getTransactionDao().getLatestNumber(mTransaction.getAccountId());
-            int number = 1;
-            if (numberText != null && !TextUtils.isEmpty(numberText)) {
-                number = Integer.parseInt(numberText) + 1;
+        mNumberEditText.setOnTouchListener(new View.OnTouchListener() {
+            @Override
+            public boolean onTouch(View v, MotionEvent event) {
+                final int DRAWABLE_LEFT = 0;
+                final int DRAWABLE_TOP = 1;
+                final int DRAWABLE_RIGHT = 2;
+                final int DRAWABLE_BOTTOM = 3;
+
+                if(event.getAction() == MotionEvent.ACTION_UP) {
+                    if(event.getRawX() >= (mNumberEditText.getRight() - mNumberEditText.getCompoundDrawables()[DRAWABLE_RIGHT].getBounds().width())) {
+                        // your action here
+                        String numberText = db.getTransactionDao().getLatestNumber(mTransaction.getAccountId());
+                        int number = 1;
+                        if (numberText != null && !TextUtils.isEmpty(numberText)) {
+                            number = Integer.parseInt(numberText) + 1;
+                        }
+                        mNumberEditText.setText(Integer.toString(number));
+
+                        return true;
+                    }
+                }
+                return false;
             }
-            mNumberEditText.setText(Integer.toString(number));
         });
 
         mContactTextView = view.findViewById(R.id.transaction_edit_contact);
