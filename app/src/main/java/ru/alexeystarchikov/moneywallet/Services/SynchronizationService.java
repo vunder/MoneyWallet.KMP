@@ -357,7 +357,7 @@ public class SynchronizationService {
                     model.IsConfirmed = node.getTextContent().equals("true");
                     break;
                 case "Contact":
-                    model.Number = node.getTextContent();
+                    model.Contact = node.getTextContent();
                     break;
                 case "Splits":
                     NodeList splitNodes = node.getChildNodes();
