@@ -409,7 +409,7 @@ public class TransactionTransactionFragment extends TransactionFragmentBase
                         //Account
                         Account account = db.getAccountDao().get(transaction.getAccountId());
                         if (mTransaction.getAccountId() != account.getId()) {
-                            ((TextInputEditText)view.findViewById(R.id.transaction_edit_number)).setText("");
+                            mNumberEditText.setText("");
                         }
                         mAccountButton.setText(account.getName());
                         mTransaction.setAccountId(account.getId());
@@ -419,7 +419,47 @@ public class TransactionTransactionFragment extends TransactionFragmentBase
                         raiseAmountChanged(transaction.getAmount());
                         updateAmount();
                         
-                        boolean interrupt = mTransaction.getCategoryId != null || mOtherAccount != null || mTransaction.getProjectId != null || (mTransaction.getContact != null && !TextUtils.isEmpty(mTransaction.getContact()) || (mTransaction.getMemo != null && !TextUtils.isEmpty(mTransaction.getMemo());
+                        boolean interrupt = mTransaction.getCategoryId() != null || mOtherAccount != null || mTransaction.getProjectId() != null || (mTransaction.getContact() != null && !TextUtils.isEmpty(mTransaction.getContact()) || (mTransaction.getMemo() != null && !TextUtils.isEmpty(mTransaction.getMemo());
+                        if (!interrupt) {
+                            if (!mHasSplits) {
+                                //Category
+                                if (transaction.getCategoryId() != null && mTransaction.getCategoryId() == null) {
+                                    Category category = db.getCategoryDao().get(transaction.getCategoryId());
+                                    mCategoryButton.setText(category.getFullName());
+                                    mTransaction.setCategoryId(category.getId());
+                                    mOtherAccountId = null;
+                                    if (PreferenceManager.getDefaultSharedPreferences(getContext())
+                                        .getBoolean("auto_correct_amount", true)) {
+                                        if (category.isIncome()) {
+                                            mTransaction.setAmount(mTransaction.getAmount().abs());
+                                        } else {
+                                            mTransaction.setAmount(mTransaction.getAmount().abs().negate());
+                                        }
+                                        updateAmount();
+                                    }
+                                } else if (transaction.getOtherTransactionId() != null && mOtherAccountId == null) {
+                                    mCategoryButton.setText("[" + account.getName() + "]");
+                                    mTransaction.setCategoryId(null);
+                                    mOtherAccountId = account.getId();
+                                }
+                                //Project
+                                if (mTransaction.getProjectId() == null && transaction.getProjectId() != null) {
+                                    Project project = db.getProjectDao().get(transaction.getProjectId());
+                                    mProjectButton.setText(project.getFullName());
+                                    mTransaction.setProjectId(project.getId());
+                                }
+                            }
+                            //Contact
+                            if (mTransaction.getContact() != null && !TextUtils.isEmpty(mTransaction.getContact()) {
+                                mMemoEditText.setText(transaction.getMemo());
+                                mTransaction.setMemo(transaction.getMemo());
+                            }
+                            //Memo
+                            if (mTransaction.getContact() != null && !TextUtils.isEmpty(mTransaction.getContact()) {
+                                mContactTextView.setContact(transaction.getContact());
+                                mTransaction.setContact(transaction.getContact());
+                            }
+                        }
                     }
                 }
             });
