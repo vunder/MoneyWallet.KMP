@@ -43,6 +43,7 @@ import ru.alexeystarchikov.moneywallet.Dao.MoneyWalletDatabase;
 import ru.alexeystarchikov.moneywallet.Models.Account;
 import ru.alexeystarchikov.moneywallet.Models.Category;
 import ru.alexeystarchikov.moneywallet.Models.Currency;
+import ru.alexeystarchikov.moneywallet.Models.Project;
 import ru.alexeystarchikov.moneywallet.Models.Transaction;
 
 
@@ -419,7 +420,7 @@ public class TransactionTransactionFragment extends TransactionFragmentBase
                         raiseAmountChanged(transaction.getAmount());
                         updateAmount();
                         
-                        boolean interrupt = mTransaction.getCategoryId() != null || mOtherAccount != null || mTransaction.getProjectId() != null || (mTransaction.getContact() != null && !TextUtils.isEmpty(mTransaction.getContact()) || (mTransaction.getMemo() != null && !TextUtils.isEmpty(mTransaction.getMemo());
+                        boolean interrupt = mTransaction.getCategoryId() != null || mOtherAccountId != null || mTransaction.getProjectId() != null || (mTransaction.getContact() != null && !TextUtils.isEmpty(mTransaction.getContact())) || (mTransaction.getMemo() != null && !TextUtils.isEmpty(mTransaction.getMemo()));
                         if (!interrupt) {
                             if (!mHasSplits) {
                                 //Category
@@ -450,13 +451,13 @@ public class TransactionTransactionFragment extends TransactionFragmentBase
                                 }
                             }
                             //Contact
-                            if (mTransaction.getContact() != null && !TextUtils.isEmpty(mTransaction.getContact()) {
+                            if (mTransaction.getContact() != null && !TextUtils.isEmpty(mTransaction.getContact())) {
                                 mMemoEditText.setText(transaction.getMemo());
                                 mTransaction.setMemo(transaction.getMemo());
                             }
                             //Memo
-                            if (mTransaction.getContact() != null && !TextUtils.isEmpty(mTransaction.getContact()) {
-                                mContactTextView.setContact(transaction.getContact());
+                            if (mTransaction.getContact() != null && !TextUtils.isEmpty(mTransaction.getContact())) {
+                                mContactTextView.setText(transaction.getContact());
                                 mTransaction.setContact(transaction.getContact());
                             }
                         }
