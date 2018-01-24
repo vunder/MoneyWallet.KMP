@@ -148,7 +148,7 @@
 	<string name="sync_dialog_wifi_only_off">Использовать любое подключение для синхронизации</string>
 
 	<string name="account_list_show_all">Отображать все счета</string>
-	<string name="account_list_show_only_open">Отображать все счета</string>
+	<string name="account_list_show_only_open">Отображать только открытые счета</string>
 
 	<string name="account_edit_create_account">Создать счет</string>
 	<string name="account_edit_type">Тип счета</string>

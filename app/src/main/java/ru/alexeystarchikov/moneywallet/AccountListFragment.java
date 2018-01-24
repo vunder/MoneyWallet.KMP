@@ -49,6 +49,7 @@ public class AccountListFragment extends Fragment {
 
     private RecyclerView mAccountRecyclerView;
     private AccountListFragment.AccountAdapter mAdapter;
+    private Menu mOptionsMenu;
 
     public AccountListFragment() {
         // Required empty public constructor
@@ -123,42 +124,41 @@ public class AccountListFragment extends Fragment {
         //super.onCreateOptionsMenu(menu, inflater);
         inflater.inflate(R.menu.menu_account_list, menu);
 
-        if (getContext() != menu) {
-            MenuItem showAllMenuItem = menu.findItem(R.id.menu_account_list_show_all);
-            MenuItem showOnlyOpenMenuItem = menu.findItem(R.id.menu_account_list_show_only_open);
+        mOptionsMenu = menu;
+
+        if (getContext() != null) {
             SharedPreferences preferences = PreferenceManager.getDefaultSharedPreferences(getContext().getApplicationContext());
             Boolean showClosedAccounts = preferences.getBoolean("show_closed_accounts", true);
-            showAllMenuItem.setVisible(!showClosedAccounts);
-            showOnlyOpenMenuItem.setVisible(showClosedAccounts);
-            showAllMenuItem.setOnMenuItemClickListener(menuItem -> {
-                showAllMenuItem.setVisible(false);
-                showOnlyOpenMenuItem.setVisible(true);
+            menu.findItem(R.id.menu_account_list_show_all).setVisible(!showClosedAccounts);
+            menu.findItem(R.id.menu_account_list_show_only_open).setVisible(showClosedAccounts);
+        }
+    }
+
+    @Override
+    public boolean onOptionsItemSelected(MenuItem item) {
+        switch (item.getItemId()) {
+            case R.id.menu_account_list_add:
+                Intent accountEditIntent = AccountEditActivity.newIntent(getContext());
+                startActivity(accountEditIntent);
+                return true;
+            case R.id.menu_account_list_show_all:
+                mOptionsMenu.findItem(R.id.menu_account_list_show_all).setVisible(false);
+                mOptionsMenu.findItem(R.id.menu_account_list_show_only_open).setVisible(true);
                 PreferenceManager.getDefaultSharedPreferences(getContext().getApplicationContext())
                         .edit()
                         .putBoolean("show_closed_accounts", true)
                         .apply();
                 updateList();
                 return true;
-            });
-            showOnlyOpenMenuItem.setOnMenuItemClickListener(menuItem -> {
-                showAllMenuItem.setVisible(true);
-                showOnlyOpenMenuItem.setVisible(false);
+            case R.id.menu_account_list_show_only_open:
+                mOptionsMenu.findItem(R.id.menu_account_list_show_all).setVisible(true);
+                mOptionsMenu.findItem(R.id.menu_account_list_show_only_open).setVisible(false);
                 PreferenceManager.getDefaultSharedPreferences(getContext().getApplicationContext())
                         .edit()
                         .putBoolean("show_closed_accounts", false)
                         .apply();
                 updateList();
                 return true;
-            });
-        }
-    }
-
-    @Override
-    public boolean onOptionsItemSelected(MenuItem item) {
-        if (item.getItemId() == R.id.menu_account_list_add) {
-            Intent accountEditIntent = AccountEditActivity.newIntent(getContext());
-            startActivity(accountEditIntent);
-            return true;
         }
         return super.onOptionsItemSelected(item);
     }
