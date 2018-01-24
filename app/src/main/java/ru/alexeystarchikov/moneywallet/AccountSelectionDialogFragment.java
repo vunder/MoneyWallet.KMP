@@ -96,10 +96,24 @@ public class AccountSelectionDialogFragment extends DialogFragment {
         mAccountRecyclerView.setLayoutManager(new LinearLayoutManager(getContext()));
         mAdapter = new AccountSelectionDialogFragment.AccountAdapter();
         mAccountRecyclerView.setAdapter(mAdapter);
+        SharedPreferences preferences = PreferenceManager.getDefaultSharedPreferences(getContext().getApplicationContext());
         MoneyWalletDatabase.getInstance(getContext().getApplicationContext())
                 .getAccountDao()
-                .getAll()
+                .getAll(preferences.getBoolean("show_closed_accounts", true))
                 .observe(this, list -> {
+                    List<String> itemsList = Arrays.asList(preferences.getString("accounts_order", "").split(","));
+                    if (itemsList.size() > 0) {
+                        Collections.sort(list, (account, t1) -> {
+                            String id1 = Integer.toString(account.getId());
+                            String id2 = Integer.toString(t1.getId());
+                            int i1 = itemsList.indexOf(id1);
+                            int i2 = itemsList.indexOf(id2);
+                            if (i1 < 0 || i2 < 0)
+                                //Accounts that are not in the list goes to the end of the list
+                                return 1;
+                            return i1 - i2;
+                        });
+                    }
                     mAdapter.setItems(list);
                     if (getArguments().containsKey(ARG_ACCOUNT_ID)) {
                         int id = getArguments().getInt(ARG_ACCOUNT_ID);
@@ -117,7 +131,6 @@ public class AccountSelectionDialogFragment extends DialogFragment {
                 .distinctUntilChanged()
                 .switchMap(searchText -> {
                     Observable<List<Account>> observable = Observable.create(source -> {
-                        SharedPreferences preferences = PreferenceManager.getDefaultSharedPreferences(getContext().getApplicationContext());
                         Boolean showClosedAccounts = preferences.getBoolean("show_closed_accounts", true);
                         MoneyWalletDatabase.getInstance(getContext().getApplicationContext())
                                 .getAccountDao()
@@ -132,7 +145,6 @@ public class AccountSelectionDialogFragment extends DialogFragment {
                 .subscribeOn(Schedulers.io())
                 .observeOn(AndroidSchedulers.mainThread())
                 .subscribe(list -> {
-                    SharedPreferences preferences = PreferenceManager.getDefaultSharedPreferences(getContext().getApplicationContext());
                     List<String> itemsList = Arrays.asList(preferences.getString("accounts_order", "").split(","));
                     if (itemsList.size() > 0) {
                         Collections.sort(list, (account, t1) -> {
