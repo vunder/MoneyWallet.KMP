@@ -417,6 +417,9 @@ public class TransactionTransactionFragment extends TransactionFragmentBase
             AccountSelectionDialogFragment fragment =
                     AccountSelectionDialogFragment.newInstance(mTransaction.getAccountId());
             fragment.setOnAccountSelectionDialogListener(account -> {
+                if (mTransaction.getAccountId() != account.getId()) {
+                    ((TextInputEditText)view.findViewById(R.id.transaction_edit_number)).setText("");
+                }
                 mAccountButton.setText(account.getName());
                 mTransaction.setAccountId(account.getId());
                 updateCurrency();
