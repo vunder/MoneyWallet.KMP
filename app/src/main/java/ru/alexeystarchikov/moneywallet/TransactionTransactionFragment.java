@@ -403,6 +403,25 @@ public class TransactionTransactionFragment extends TransactionFragmentBase
             fragment.setOnReceiverSelectionDialogListener(receiver -> {
                 mReceiverButton.setText(receiver.getName());
                 mTransaction.setReceiverId(receiver.getId());
+                if (mTransactionId == 0 && !mScheduleMode) {
+                    Transaction transaction = db.getTransactionDao().getLatestTransactionForReceiver(receiver.getId());
+                    if (transaction != null) {
+                        //Account
+                        Account account = db.getAccountDao().get(transaction.getAccountId());
+                        if (mTransaction.getAccountId() != account.getId()) {
+                            ((TextInputEditText)view.findViewById(R.id.transaction_edit_number)).setText("");
+                        }
+                        mAccountButton.setText(account.getName());
+                        mTransaction.setAccountId(account.getId());
+                        updateCurrency();
+                        //Amount
+                        mTransaction.setAmount(transaction.getAmount());
+                        raiseAmountChanged(transaction.getAmount());
+                        updateAmount();
+                        
+                        boolean interrupt = mTransaction.getCategoryId != null || mOtherAccount != null || mTransaction.getProjectId != null || (mTransaction.getContact != null && !TextUtils.isEmpty(mTransaction.getContact()) || (mTransaction.getMemo != null && !TextUtils.isEmpty(mTransaction.getMemo());
+                    }
+                }
             });
             fragment.show(getFragmentManager(), "Receiver");
         });
