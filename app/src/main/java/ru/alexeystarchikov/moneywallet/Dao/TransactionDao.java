@@ -83,6 +83,6 @@ public interface TransactionDao {
     String getLatestNumber(int accountId);
     
     @Query("SELECT * FROM \"Transaction\" WHERE ReceiverReceiverID=:receiverId ORDER BY Date DESC LIMIT 1")
-    Transaction getLatestForReceiver(int receiverId);
+    Transaction getLatestTransactionForReceiver(int receiverId);
 
 }
