@@ -80,21 +80,7 @@ public class ReceiverSelectionDialogFragment extends DialogFragment {
         mReceiverRecyclerView.setLayoutManager(new LinearLayoutManager(getContext()));
         mAdapter = new ReceiverSelectionDialogFragment.ReceiverAdapter();
         mReceiverRecyclerView.setAdapter(mAdapter);
-        MoneyWalletDatabase.getInstance(getContext().getApplicationContext())
-                .getReceiverDao()
-                .getAll()
-                .observe(this, list -> {
-                    mAdapter.setItems(list);
-                    if (getArguments().containsKey(ARG_RECEIVER_ID)) {
-                        int id = getArguments().getInt(ARG_RECEIVER_ID);
-                        for (int i = 0; i < list.size(); ++i) {
-                            if (list.get(i).getId() == id) {
-                                mReceiverRecyclerView.scrollToPosition(i);
-                                break;
-                            }
-                        }
-                    }
-                });
+        queryReceivers("");
         mSearchView = dialogView.findViewById(R.id.search_view);
         RxSearchObservable.fromView(mSearchView)
                 .debounce(SEARCH_DELAY, TimeUnit.MILLISECONDS)
