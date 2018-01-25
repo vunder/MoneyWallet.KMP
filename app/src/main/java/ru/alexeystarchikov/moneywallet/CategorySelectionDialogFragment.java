@@ -2,7 +2,9 @@ package ru.alexeystarchikov.moneywallet;
 
 import android.app.AlertDialog;
 import android.app.Dialog;
+import android.content.SharedPreferences;
 import android.os.Bundle;
+import android.preference.PreferenceManager;
 import android.support.annotation.NonNull;
 import android.support.annotation.Nullable;
 import android.support.v4.app.DialogFragment;
@@ -16,6 +18,8 @@ import android.widget.TextView;
 
 import java.math.BigDecimal;
 import java.util.ArrayList;
+import java.util.Arrays;
+import java.util.Collections;
 import java.util.Dictionary;
 import java.util.Hashtable;
 import java.util.List;
@@ -104,11 +108,26 @@ public class CategorySelectionDialogFragment extends DialogFragment {
                             }
                         }
                     }
+                    SharedPreferences preferences = PreferenceManager.getDefaultSharedPreferences(getContext().getApplicationContext());
+                    Boolean showClosedAccounts = preferences.getBoolean("show_closed_accounts", true);
                     if (bundle.getBoolean(ARG_SHOW_ACCOUNTS, false)) {
                         MoneyWalletDatabase.getInstance(getContext().getApplicationContext())
                                 .getAccountDao()
-                                .getAll()
+                                .getAll(showClosedAccounts)
                                 .observe(this, accounts -> {
+                                    List<String> itemsList = Arrays.asList(preferences.getString("accounts_order", "").split(","));
+                                    if (itemsList.size() > 0) {
+                                        Collections.sort(accounts, (account, t1) -> {
+                                            String id1 = Integer.toString(account.getId());
+                                            String id2 = Integer.toString(t1.getId());
+                                            int i1 = itemsList.indexOf(id1);
+                                            int i2 = itemsList.indexOf(id2);
+                                            if (i1 < 0 || i2 < 0)
+                                                //Accounts that are not in the list goes to the end of the list
+                                                return 1;
+                                            return i1 - i2;
+                                        });
+                                    }
                                     mAdapter.setAccounts(accounts, MoneyWalletDatabase.getInstance(getContext().getApplicationContext()).getCurrencyDao().getAll());
                                     if (bundle.containsKey(ARG_ACCOUNT_ID)) {
                                         int id = bundle.getInt(ARG_ACCOUNT_ID);
@@ -138,10 +157,25 @@ public class CategorySelectionDialogFragment extends DialogFragment {
                 .observe(this, categories -> {
                     mAdapter.setCategories(categories);
                     if (getArguments().getBoolean(ARG_SHOW_ACCOUNTS, false)) {
+                        SharedPreferences preferences = PreferenceManager.getDefaultSharedPreferences(getContext().getApplicationContext());
+                        Boolean showClosedAccounts = preferences.getBoolean("show_closed_accounts", true);
                         MoneyWalletDatabase.getInstance(getContext().getApplicationContext())
                                 .getAccountDao()
-                                .getAll(searchText)
+                                .getAll(searchText, showClosedAccounts)
                                 .observe(this, accounts -> {
+                                    List<String> itemsList = Arrays.asList(preferences.getString("accounts_order", "").split(","));
+                                    if (itemsList.size() > 0) {
+                                        Collections.sort(accounts, (account, t1) -> {
+                                            String id1 = Integer.toString(account.getId());
+                                            String id2 = Integer.toString(t1.getId());
+                                            int i1 = itemsList.indexOf(id1);
+                                            int i2 = itemsList.indexOf(id2);
+                                            if (i1 < 0 || i2 < 0)
+                                                //Accounts that are not in the list goes to the end of the list
+                                                return 1;
+                                            return i1 - i2;
+                                        });
+                                    }
                                     mAdapter.setAccounts(accounts, MoneyWalletDatabase.getInstance(getContext().getApplicationContext()).getCurrencyDao().getAll());
                                 });
                     }
