@@ -47,7 +47,6 @@ public class AccountListFragment extends Fragment {
 
     private static final String TAG = AccountListFragment.class.getName();
 
-    private RecyclerView mAccountRecyclerView;
     private AccountListFragment.AccountAdapter mAdapter;
     private Menu mOptionsMenu;
 
@@ -86,10 +85,10 @@ public class AccountListFragment extends Fragment {
         setHasOptionsMenu(true);
         // Inflate the layout for this fragment
         View view = inflater.inflate(R.layout.fragment_account_list, container, false);
-        mAccountRecyclerView = view.findViewById(R.id.account_recycler_view);
-        mAccountRecyclerView.setLayoutManager(new LinearLayoutManager(getContext()));
+        RecyclerView accountRecyclerView = view.findViewById(R.id.account_recycler_view);
+        accountRecyclerView.setLayoutManager(new LinearLayoutManager(getContext()));
         mAdapter = new AccountAdapter();
-        mAccountRecyclerView.setAdapter(mAdapter);
+        accountRecyclerView.setAdapter(mAdapter);
 
         return view;
     }
