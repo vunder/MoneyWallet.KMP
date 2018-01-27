@@ -74,6 +74,13 @@ public class AccountListFragment extends Fragment {
     }
 
     @Override
+    public void onResume() {
+        super.onResume();
+
+        updateList();
+    }
+
+    @Override
     public View onCreateView(@NonNull LayoutInflater inflater, ViewGroup container,
                              Bundle savedInstanceState) {
         setHasOptionsMenu(true);
@@ -83,8 +90,6 @@ public class AccountListFragment extends Fragment {
         mAccountRecyclerView.setLayoutManager(new LinearLayoutManager(getContext()));
         mAdapter = new AccountAdapter();
         mAccountRecyclerView.setAdapter(mAdapter);
-
-        updateList();
 
         return view;
     }
