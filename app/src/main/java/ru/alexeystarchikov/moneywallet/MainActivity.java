@@ -403,7 +403,7 @@ public class MainActivity extends AppCompatActivity implements SharedPreferences
                                             } else if (newModel.OtherTransaction != null) {
                                                 //process transfer
                                                 Transaction otherTransaction = TransactionModel.toTransaction(newModel.OtherTransaction, mActivity.get());
-                                                updateAccountBalance(db.getAccountDao(), otherTransaction.getAccountId(), otherTransaction.getAmount().negate());
+                                                updateAccountBalance(db.getAccountDao(), otherTransaction.getAccountId(), otherTransaction.getAmount());
                                                 if (oldModel.OtherTransaction == null) {
                                                     //Create transfer
                                                     db.getTransactionDao().removeSplits(oldTransaction.getId());
@@ -427,14 +427,6 @@ public class MainActivity extends AppCompatActivity implements SharedPreferences
                                                 oldTransaction.setOtherTransactionId(null);
                                             }
                                             db.getTransactionDao().update(oldTransaction);
-                                            updateAccountBalance(db.getAccountDao(), db.getAccountDao().find(oldModel.Account), BigDecimal.valueOf(Double.parseDouble(oldModel.Amount)).negate());
-                                            if (oldModel.OtherTransaction != null) {
-                                                updateAccountBalance(db.getAccountDao(), db.getAccountDao().find(oldModel.OtherTransaction.Account), BigDecimal.valueOf(Double.parseDouble(oldModel.OtherTransaction.Amount)).negate());
-                                            }
-                                            updateAccountBalance(db.getAccountDao(), db.getAccountDao().find(newModel.Account), BigDecimal.valueOf(Double.parseDouble(newModel.Amount)));
-                                            if (newModel.OtherTransaction != null) {
-                                                updateAccountBalance(db.getAccountDao(), db.getAccountDao().find(newModel.OtherTransaction.Account), BigDecimal.valueOf(Double.parseDouble(oldModel.OtherTransaction.Amount)));
-                                            }
                                             //Splits
                                             if (oldModel.Splits != null || newModel.Splits != null) {
                                                 List<Split> oldSplits = new ArrayList<>();
