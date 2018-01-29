@@ -816,7 +816,6 @@ public class TransactionTransactionFragment extends TransactionFragmentBase
             otherTransaction.setCategoryId(null);
             otherTransaction.setProjectId(mTransaction.getProjectId());
             otherTransaction.setConfirmed(mTransaction.isConfirmed());
-            otherTransaction.setNumber(mTransaction.getNumber());
             otherTransaction.setMemo(mTransaction.getMemo());
             otherTransaction.setContact(mTransaction.getContact());
         }
