@@ -85,4 +85,10 @@ public interface TransactionDao {
     @Query("SELECT * FROM \"Transaction\" WHERE ReceiverReceiverID=:receiverId ORDER BY Date DESC LIMIT 1")
     Transaction getLatestTransactionForReceiver(int receiverId);
 
+    @Query("SELECT count() > 0 FROM TransactionLocation WHERE ParentTransactionTransactionID=:transactionId")
+    boolean hasLocation(int transactionId);
+
+    @Query("SELECT count() > 0 FROM TransactionImage WHERE ParentTransactionTransactionID=:transactionId")
+    boolean hasImages(int transactionId);
+
 }

@@ -5,10 +5,6 @@ import android.arch.persistence.room.Entity;
 import android.arch.persistence.room.ForeignKey;
 import android.arch.persistence.room.PrimaryKey;
 
-/**
- * Created by alexe on 27.08.2017.
- */
-
 @Entity(tableName = "TransactionImage")
 public class TransactionImage {
 

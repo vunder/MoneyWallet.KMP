@@ -15,7 +15,21 @@
         android:layout_height="wrap_content"
         android:orientation="vertical"
         app:layout_constraintStart_toStartOf="parent"
-        app:layout_constraintTop_toTopOf="parent">
+        app:layout_constraintTop_toTopOf="parent"
+        android:paddingTop="2dp"
+        android:paddingRight="2dp">
+
+        <ImageView
+            android:id="@+id/transaction_icon_location"
+            android:layout_width="10dp"
+            android:layout_height="10dp"
+            app:srcCompat="@drawable/ic_my_location_black_24dp"/>
+
+        <ImageView
+            android:id="@+id/transaction_icon_images"
+            android:layout_width="10dp"
+            android:layout_height="10dp"
+            app:srcCompat="@drawable/ic_attach_file_black_24dp"/>
 
     </LinearLayout>
 

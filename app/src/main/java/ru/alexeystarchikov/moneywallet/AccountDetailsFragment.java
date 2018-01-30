@@ -337,6 +337,8 @@ public class AccountDetailsFragment extends Fragment {
         private TextView mCategoryTextView;
         private TextView mProjectTextView;
         private TextView mMemoTextView;
+        private ImageView mLocationIcon;
+        private ImageView mImagesIcon;
 
         public TransactionHolder(LayoutInflater inflater, ViewGroup parent) {
             super(inflater.inflate(R.layout.list_item_transaction, parent, false));
@@ -353,6 +355,8 @@ public class AccountDetailsFragment extends Fragment {
             mCategoryTextView = itemView.findViewById(R.id.transaction_category);
             mProjectTextView = itemView.findViewById(R.id.transaction_project);
             mMemoTextView = itemView.findViewById(R.id.transaction_memo);
+            mLocationIcon = itemView.findViewById(R.id.transaction_icon_location);
+            mImagesIcon = itemView.findViewById(R.id.transaction_icon_images);
         }
 
         public void bind(Transaction transaction,
@@ -361,9 +365,13 @@ public class AccountDetailsFragment extends Fragment {
                          Dictionary<Integer, String> receivers,
                          Dictionary<Integer, String> categories,
                          Dictionary<Integer, String> projects,
-                         boolean hasSplits) {
+                         boolean hasSplits,
+                         boolean hasLocation,
+                         boolean hasImages) {
             mTransaction = transaction;
 
+            mLocationIcon.setVisibility(hasLocation ? View.VISIBLE : View.GONE);
+            mImagesIcon.setVisibility(hasImages ? View.VISIBLE : View.GONE);
             int year = DateTimeHelper.getYear(mTransaction.getDate());
             if (year != DateTimeHelper.getYear()) {
                 mYearTextView.setText(Integer.toString(year));
@@ -690,6 +698,8 @@ public class AccountDetailsFragment extends Fragment {
             Transaction transaction = getItem(position);
             Transaction otherTransaction = null;
             boolean hasSplits = false;
+            boolean hasLocation = mTransactionsDao.hasLocation(transaction.getId());
+            boolean hasImages = mTransactionsDao.hasImages(transaction.getId());
             processCurrencyForAccount(transaction.getAccountId());
             processAccount(transaction.getAccountId());
             if (transaction.getOtherTransactionId() != null) {
@@ -714,7 +724,7 @@ public class AccountDetailsFragment extends Fragment {
             }
             if (otherTransaction == null) {
                 ((TransactionHolder) holder).bind(transaction,
-                        mCurrencies, mAccounts, mReceivers, mCategories, mProjects, hasSplits);
+                        mCurrencies, mAccounts, mReceivers, mCategories, mProjects, hasSplits, hasLocation, hasImages);
             } else {
                 ((TransferHolder) holder).bind(transaction, otherTransaction,
                         mCurrencies, mAccounts, mProjects);
