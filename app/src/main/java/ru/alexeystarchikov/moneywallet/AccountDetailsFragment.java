@@ -330,7 +330,6 @@ public class AccountDetailsFragment extends Fragment {
         private TextView mDateTextView;
         private TextView mYearTextView;
         private TextView mNumberTextView;
-        private ImageView mIconTextView;
         private TextView mAmountTextView;
         private TextView mAccountTextView;
         private TextView mReceiverTextView;
@@ -456,13 +455,14 @@ public class AccountDetailsFragment extends Fragment {
         private TextView mDateTextView;
         private TextView mYearTextView;
         private TextView mNumberTextView;
-        private ImageView mIconTextView;
         private TextView mAmountTextView;
         private TextView mAccountTextView;
         private TextView mDestTextView;
         private TextView mSourceTextView;
         private TextView mProjectTextView;
         private TextView mMemoTextView;
+        private ImageView mLocationIcon;
+        private ImageView mImagesIcon;
 
         public TransferHolder(LayoutInflater inflater, ViewGroup parent) {
             super(inflater.inflate(R.layout.list_item_transaction_transfer, parent, false));
@@ -479,16 +479,22 @@ public class AccountDetailsFragment extends Fragment {
             mSourceTextView = itemView.findViewById(R.id.transfer_source);
             mProjectTextView = itemView.findViewById(R.id.transfer_project);
             mMemoTextView = itemView.findViewById(R.id.transfer_memo);
+            mLocationIcon = itemView.findViewById(R.id.transfer_icon_location);
+            mImagesIcon = itemView.findViewById(R.id.transfer_icon_images);
         }
 
         public void bind(Transaction transaction,
                          Transaction otherTransaction,
                          Dictionary<Integer, Currency> currencies,
                          Dictionary<Integer, String> accounts,
-                         Dictionary<Integer, String> projects) {
+                         Dictionary<Integer, String> projects,
+                         boolean hasLocation,
+                         boolean hasImages) {
             mTransaction = transaction;
             mOtherTransaction = otherTransaction;
 
+            mLocationIcon.setVisibility(hasLocation ? View.VISIBLE : View.GONE);
+            mImagesIcon.setVisibility(hasImages ? View.VISIBLE : View.GONE);
             int year = DateTimeHelper.getYear(mTransaction.getDate());
             if (year != DateTimeHelper.getYear()) {
                 mYearTextView.setText(Integer.toString(year));
@@ -727,7 +733,7 @@ public class AccountDetailsFragment extends Fragment {
                         mCurrencies, mAccounts, mReceivers, mCategories, mProjects, hasSplits, hasLocation, hasImages);
             } else {
                 ((TransferHolder) holder).bind(transaction, otherTransaction,
-                        mCurrencies, mAccounts, mProjects);
+                        mCurrencies, mAccounts, mProjects, hasLocation, hasImages);
             }
             holder.itemView.setOnLongClickListener(v -> {
                 setPosition(position);
