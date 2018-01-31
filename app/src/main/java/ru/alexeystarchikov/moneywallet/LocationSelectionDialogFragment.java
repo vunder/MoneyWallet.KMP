@@ -24,12 +24,14 @@ public class LocationSelectionDialogFragment extends DialogFragment {
 
     private static final String ARG_LATITUDE = LocationSelectionDialogFragment.class.getName() + ".LATITUDE";
     private static final String ARG_LONGITUDE = LocationSelectionDialogFragment.class.getName() + ".LONGITUDE";
+    private static final String FIELD_CHANGED = "CHANGED";
     private static final int ZOOM_LEVEL = 17;
 
     private LocationSelectionDialogFragment.LocationSelectionDialogListener mLocationSelectionDialogListener;
     private GoogleMap mMap;
     private Double mLatitude;
     private Double mLongitude;
+    private boolean mChanged;
     private Marker mMarker;
 
     public interface LocationSelectionDialogListener {
@@ -67,7 +69,7 @@ public class LocationSelectionDialogFragment extends DialogFragment {
         return new AlertDialog.Builder(getContext())
                 .setCancelable(true)
                 .setPositiveButton(R.string.dialog_ok, (dialogInterface, which) -> {
-                    if (mLocationSelectionDialogListener != null) {
+                    if (mLocationSelectionDialogListener != null && mChanged) {
                         mLocationSelectionDialogListener.onLocationSelected(mLatitude, mLongitude);
                     }
                     dialogInterface.dismiss();
@@ -83,6 +85,9 @@ public class LocationSelectionDialogFragment extends DialogFragment {
         if (bundle != null && bundle.containsKey(ARG_LATITUDE) && bundle.containsKey(ARG_LONGITUDE)) {
             mLatitude = bundle.getDouble(ARG_LATITUDE);
             mLongitude = bundle.getDouble(ARG_LONGITUDE);
+            mChanged = bundle.containsKey(FIELD_CHANGED) && bundle.getBoolean(FIELD_CHANGED, false);
+        } else {
+            mChanged = false;
         }
 
         MapView mapView = dialogView.findViewById(R.id.mapView);
@@ -101,6 +106,7 @@ public class LocationSelectionDialogFragment extends DialogFragment {
                 } else {
                     mMarker.setPosition(latLng);
                 }
+                mChanged = true;
                 mLatitude = latLng.latitude;
                 mLongitude = latLng.longitude;
             });
@@ -141,6 +147,7 @@ public class LocationSelectionDialogFragment extends DialogFragment {
             outState.putDouble(ARG_LATITUDE, mLatitude);
             outState.putDouble(ARG_LONGITUDE, mLongitude);
         }
+        outState.putBoolean(FIELD_CHANGED, mChanged);
     }
 
 }
