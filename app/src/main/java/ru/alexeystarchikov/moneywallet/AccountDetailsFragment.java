@@ -319,6 +319,10 @@ public class AccountDetailsFragment extends Fragment {
             case R.id.transaction_item_menu_delete:
                 Toast.makeText(getContext(), "Delete transaction #" + transaction.getAmount().toString(), Toast.LENGTH_SHORT).show();
                 return true;
+            case R.id.transaction_item_menu_confirm:
+            case R.id.transaction_item_menu_duplicate:
+            case R.id.transaction_item_menu_schedule:
+                return true;
         }
         return super.onContextItemSelected(item);
     }

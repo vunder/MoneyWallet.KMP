@@ -192,6 +192,16 @@ public class MainActivity extends AppCompatActivity implements SharedPreferences
     }
 
     @Override
+    protected void onStart() {
+        super.onStart();
+
+        mActivity = new WeakReference<MainActivity>(this);
+        mWrapper = new WeakReference<OneDriveClientWrapper>(OneDriveClientWrapper.getInstance(this));
+        new Handler().postDelayed(this::querySynchronizationToReceive, 3000);
+        new Handler().postDelayed(this::querySynchronizationToSend, 3000);
+    }
+
+    @Override
     protected void onResume() {
         super.onResume();
 
@@ -207,11 +217,6 @@ public class MainActivity extends AppCompatActivity implements SharedPreferences
 //                            });
 //            errorDialog.show();
 //        }
-
-        mActivity = new WeakReference<MainActivity>(this);
-        mWrapper = new WeakReference<OneDriveClientWrapper>(OneDriveClientWrapper.getInstance(this));
-        new Handler().postDelayed(this::querySynchronizationToReceive, 3000);
-        new Handler().postDelayed(this::querySynchronizationToSend, 3000);
     }
 
     private void querySynchronizationToReceive() {
