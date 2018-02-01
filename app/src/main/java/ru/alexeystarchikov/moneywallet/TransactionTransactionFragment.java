@@ -142,6 +142,8 @@ public class TransactionTransactionFragment extends TransactionFragmentBase
                 mOtherAccountId = db.getTransactionDao().get(mTransaction.getOtherTransactionId()).getAccountId();
             }
             if (getArguments().getBoolean(TransactionFragment.ARG_DUPLICATE, false) && savedInstanceState == null) {
+                mTransaction.setDate(Calendar.getInstance().getTime());
+                mTransaction.setNumber(null);
                 mTransaction.setId(0);
                 mTransactionId = 0;
             }
