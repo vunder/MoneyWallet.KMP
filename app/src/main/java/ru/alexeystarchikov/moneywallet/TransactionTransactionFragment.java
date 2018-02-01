@@ -464,12 +464,12 @@ public class TransactionTransactionFragment extends TransactionFragmentBase
                                 }
                             }
                             //Memo
-                            if (mTransaction.getMemo() != null && !TextUtils.isEmpty(mTransaction.getMemo())) {
+                            if (transaction.getMemo() != null && !TextUtils.isEmpty(transaction.getMemo())) {
                                 mMemoEditText.setText(transaction.getMemo());
                                 mTransaction.setMemo(transaction.getMemo());
                             }
                             //Contact
-                            if (mTransaction.getContact() != null && !TextUtils.isEmpty(mTransaction.getContact())) {
+                            if (transaction.getContact() != null && !TextUtils.isEmpty(transaction.getContact())) {
                                 mContactTextView.setText(transaction.getContact());
                                 mTransaction.setContact(transaction.getContact());
                             }
