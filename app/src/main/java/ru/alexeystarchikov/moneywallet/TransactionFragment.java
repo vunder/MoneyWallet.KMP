@@ -6,6 +6,7 @@ import android.location.Location;
 import android.location.LocationManager;
 import android.os.Build;
 import android.os.Bundle;
+import android.support.annotation.NonNull;
 import android.support.annotation.Nullable;
 import android.support.design.widget.TabLayout;
 import android.support.v4.app.Fragment;
@@ -44,6 +45,7 @@ public class TransactionFragment extends Fragment {
 
     public static final String ARG_TRANSACTION_ID = TransactionFragment.class.getName() + ".TRANSACTION_ID";
     public static final String ARG_SCHEDULE_FLAG = TransactionFragment.class.getName() + ".SCHEDULE_FLAG";
+    public static final String ARG_DUPLICATE = TransactionFragment.class.getName() + ".DUPLICATE";
     private static final String FIELD_TRANSACTION_ID = "TRANSACTION_ID";
     private static final String FIELD_SCHEDULE_MODE = "SCHEDULE_MODE";
     private static final String FIELD_POSITION = "POSITION";
@@ -55,11 +57,12 @@ public class TransactionFragment extends Fragment {
 
     }
 
-    public static TransactionFragment newInstance(int transactionId,  boolean isScheduled) {
+    public static TransactionFragment newInstance(int transactionId,  boolean isScheduled, boolean duplicate) {
         TransactionFragment fragment = new TransactionFragment();
         Bundle args = new Bundle();
         args.putInt(ARG_TRANSACTION_ID, transactionId);
         args.putBoolean(ARG_SCHEDULE_FLAG, isScheduled);
+        args.putBoolean(ARG_DUPLICATE, duplicate);
         fragment.setArguments(args);
         return fragment;
     }
@@ -192,7 +195,7 @@ public class TransactionFragment extends Fragment {
 
     @Nullable
     @Override
-    public View onCreateView(LayoutInflater inflater, @Nullable ViewGroup container, @Nullable Bundle savedInstanceState) {
+    public View onCreateView(@NonNull LayoutInflater inflater, @Nullable ViewGroup container, @Nullable Bundle savedInstanceState) {
         setHasOptionsMenu(true);
         final ActionBar actionBar = ((SingleFragmentActivity)getActivity()).getSupportActionBar();
         if (actionBar != null) {
@@ -287,20 +290,23 @@ public class TransactionFragment extends Fragment {
 
     private void setupViewPager(ViewPager viewPager) {
         ViewPagerAdapter adapter = new ViewPagerAdapter(this.getChildFragmentManager());
-        TransactionTransactionFragment transactionFragment;
-        TransactionSplitsFragment splitsFragment;
+        TransactionTransactionFragment transactionFragment = null;
+        TransactionSplitsFragment splitsFragment = null;
         TransactionRecurringFragment recurringFragment = null;
         List<Fragment> fragments = this.getChildFragmentManager().getFragments();
-        if (fragments.size() == 0) {
-            transactionFragment = TransactionTransactionFragment.newInstance(
-                    getArguments().getInt(ARG_TRANSACTION_ID),
-                    getArguments().getBoolean(ARG_SCHEDULE_FLAG)
-            );
-            splitsFragment =
-                    TransactionSplitsFragment.newInstance(getArguments().getInt(ARG_TRANSACTION_ID));
-            if (mScheduleMode) {
-                recurringFragment =
-                        TransactionRecurringFragment.newInstance(getArguments().getInt(ARG_TRANSACTION_ID));
+        if (fragments.isEmpty()) {
+            if (getArguments() != null) {
+                transactionFragment = TransactionTransactionFragment.newInstance(
+                        getArguments().getInt(ARG_TRANSACTION_ID),
+                        getArguments().getBoolean(ARG_SCHEDULE_FLAG),
+                        getArguments().getBoolean(ARG_DUPLICATE)
+                );
+                splitsFragment =
+                        TransactionSplitsFragment.newInstance(getArguments().getInt(ARG_TRANSACTION_ID));
+                if (mScheduleMode) {
+                    recurringFragment =
+                            TransactionRecurringFragment.newInstance(getArguments().getInt(ARG_TRANSACTION_ID));
+                }
             }
         } else {
             transactionFragment = (TransactionTransactionFragment)fragments.get(0);
@@ -309,33 +315,47 @@ public class TransactionFragment extends Fragment {
                 recurringFragment = (TransactionRecurringFragment) fragments.get(2);
             }
         }
-        transactionFragment.setTransactionListener(new TransactionTransactionFragment.TransactionListener() {
-            @Override
-            public void onResetSplits() {
-                splitsFragment.resetSplits();
-            }
+        if (transactionFragment != null) {
+            TransactionSplitsFragment finalSplitsFragment = splitsFragment;
+            transactionFragment.setTransactionListener(new TransactionTransactionFragment.TransactionListener() {
+                @Override
+                public void onResetSplits() {
+                    if (finalSplitsFragment != null) {
+                        finalSplitsFragment.resetSplits();
+                    }
+                }
 
-            @Override
-            public void onAmountChanged(BigDecimal amount) {
-            }
+                @Override
+                public void onAmountChanged(BigDecimal amount) {
+                }
 
-            @Override
-            public void onUseLocation(boolean useLocation) {
-                mOptionsMenu.findItem(R.id.menu_transaction_location).setVisible(useLocation);
-            }
-        });
+                @Override
+                public void onUseLocation(boolean useLocation) {
+                    mOptionsMenu.findItem(R.id.menu_transaction_location).setVisible(useLocation);
+                }
+            });
+        }
 
-        splitsFragment.setTransactionListener(hasSplits -> {
-            transactionFragment.setHasSplits(hasSplits);
-        });
-        adapter.addFragment(
-                transactionFragment,
-                getString(R.string.transaction_text)
-        );
-        adapter.addFragment(
-                splitsFragment,
-                getString(R.string.splits_text)
-        );
+        if (splitsFragment != null) {
+            TransactionTransactionFragment finalTransactionFragment = transactionFragment;
+            splitsFragment.setTransactionListener(hasSplits -> {
+                if (finalTransactionFragment != null) {
+                    finalTransactionFragment.setHasSplits(hasSplits);
+                }
+            });
+        }
+        if (transactionFragment != null) {
+            adapter.addFragment(
+                    transactionFragment,
+                    getString(R.string.transaction_text)
+            );
+        }
+        if (splitsFragment != null) {
+            adapter.addFragment(
+                    splitsFragment,
+                    getString(R.string.splits_text)
+            );
+        }
         if (mScheduleMode && recurringFragment != null) {
             adapter.addFragment(
                     recurringFragment,

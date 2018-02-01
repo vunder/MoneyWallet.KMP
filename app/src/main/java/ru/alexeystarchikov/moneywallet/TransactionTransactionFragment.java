@@ -50,11 +50,12 @@ import ru.alexeystarchikov.moneywallet.Models.Transaction;
 public class TransactionTransactionFragment extends TransactionFragmentBase
         implements TransactionUseLocation {
 
-    public static TransactionTransactionFragment newInstance(int transactionId, boolean scheduleMode) {
+    public static TransactionTransactionFragment newInstance(int transactionId, boolean scheduleMode, boolean duplicate) {
         TransactionTransactionFragment fragment = new TransactionTransactionFragment();
         Bundle args = new Bundle();
         args.putInt(TransactionFragment.ARG_TRANSACTION_ID, transactionId);
         args.putBoolean(TransactionFragment.ARG_SCHEDULE_FLAG, scheduleMode);
+        args.putBoolean(TransactionFragment.ARG_DUPLICATE, duplicate);
         fragment.setArguments(args);
         return fragment;
     }
@@ -136,9 +137,13 @@ public class TransactionTransactionFragment extends TransactionFragmentBase
         }
         if (mTransactionId > 0) {
             mTransaction = db.getTransactionDao().get(mTransactionId);
-            mHasSplits =  db.getTransactionDao().hasSplits(mTransactionId);
+            mHasSplits = db.getTransactionDao().hasSplits(mTransactionId);
             if (mTransaction.getOtherTransactionId() != null) {
                 mOtherAccountId = db.getTransactionDao().get(mTransaction.getOtherTransactionId()).getAccountId();
+            }
+            if (getArguments().getBoolean(TransactionFragment.ARG_DUPLICATE, false) && savedInstanceState == null) {
+                mTransaction.setId(0);
+                mTransactionId = 0;
             }
         } else {
             mTransaction = new Transaction();

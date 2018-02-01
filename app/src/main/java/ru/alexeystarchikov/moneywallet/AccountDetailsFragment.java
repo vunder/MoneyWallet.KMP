@@ -320,7 +320,11 @@ public class AccountDetailsFragment extends Fragment {
                 Toast.makeText(getContext(), "Delete transaction #" + transaction.getAmount().toString(), Toast.LENGTH_SHORT).show();
                 return true;
             case R.id.transaction_item_menu_confirm:
+                return true;
             case R.id.transaction_item_menu_duplicate:
+                transactionIntent = TransactionActivity.newIntent(getContext(), transaction.getId(), true);
+                startActivity(transactionIntent);
+                return true;
             case R.id.transaction_item_menu_schedule:
                 return true;
         }
