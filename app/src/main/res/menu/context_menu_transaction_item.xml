@@ -7,5 +7,14 @@
     <item
         android:id="@+id/transaction_item_menu_delete"
         android:title="@string/budget_delete" />
+    <item
+        android:id="@+id/transaction_item_menu_confirm"
+        android:title="@string/transaction_confirm" />
+    <item
+        android:id="@+id/transaction_item_menu_duplicate"
+        android:title="@string/transaction_duplicate" />
+    <item
+        android:id="@+id/transaction_item_menu_schedule"
+        android:title="@string/transaction_schedule" />
 
 </menu>

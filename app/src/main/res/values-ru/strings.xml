@@ -141,6 +141,10 @@
 	<string name="category_type_expense_short">Расх</string>
 	<string name="transaction_set_location">Местоположение</string>
 
+	<string name="transaction_confirm">Согласовать</string>
+	<string name="transaction_duplicate">Дублировать</string>
+	<string name="transaction_schedule">Запланировать</string>
+
 	<string name="sync_dialog_device_name">Наименование устройства</string>
 	<string name="sync_dialog_subscribers">Подписчики</string>
 	<string name="sync_dialog_wifi_only">Использовать только Wi-Fi подключение</string>

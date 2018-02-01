@@ -142,6 +142,10 @@
     <string name="category_type_expense_short">Exp</string>
     <string name="transaction_set_location">Location</string>
 
+    <string name="transaction_confirm">Confirm</string>
+    <string name="transaction_duplicate">Duplicate</string>
+    <string name="transaction_schedule">Schedule</string>
+
     <string name="sync_dialog_device_name">Device name</string>
     <string name="sync_dialog_subscribers">Subscribers</string>
     <string name="sync_dialog_wifi_only">Use Wi-Fi only</string>

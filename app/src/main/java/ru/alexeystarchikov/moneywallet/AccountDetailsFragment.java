@@ -443,6 +443,7 @@ public class AccountDetailsFragment extends Fragment {
                                         ContextMenu.ContextMenuInfo contextMenuInfo) {
             MenuInflater inflater = getActivity().getMenuInflater();
             inflater.inflate(R.menu.context_menu_transaction_item, contextMenu);
+            contextMenu.findItem(R.id.transaction_item_menu_confirm).setVisible(!mTransaction.isConfirmed());
         }
 
     }
@@ -590,6 +591,7 @@ public class AccountDetailsFragment extends Fragment {
                                         ContextMenu.ContextMenuInfo contextMenuInfo) {
             MenuInflater inflater = getActivity().getMenuInflater();
             inflater.inflate(R.menu.context_menu_transaction_item, contextMenu);
+            contextMenu.findItem(R.id.transaction_item_menu_confirm).setVisible(!mTransaction.isConfirmed());
         }
 
     }
