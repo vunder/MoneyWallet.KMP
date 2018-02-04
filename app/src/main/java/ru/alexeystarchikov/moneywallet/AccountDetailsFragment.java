@@ -351,7 +351,7 @@ public class AccountDetailsFragment extends Fragment {
                                     db.getTransactionDao().remove(otherTransaction);
                                 }
                                 db.getTransactionDao().remove(transaction);
-                                mAdapter.getCurrentList().remove(finalPosition);
+                                mAdapter.notifyDataSetChanged();
                             })
                             .setNegativeButton(R.string.dialog_no, null)
                             .show();
