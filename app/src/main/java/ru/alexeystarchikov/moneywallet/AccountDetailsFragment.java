@@ -40,12 +40,14 @@ import java.util.Hashtable;
 import java.util.List;
 import java.util.Locale;
 
+import ru.alexeystarchikov.moneywallet.Cloud.Models.TransactionModel;
 import ru.alexeystarchikov.moneywallet.Dao.MoneyWalletDatabase;
 import ru.alexeystarchikov.moneywallet.Dao.TransactionDao;
 import ru.alexeystarchikov.moneywallet.Models.Account;
 import ru.alexeystarchikov.moneywallet.Models.AccountType;
 import ru.alexeystarchikov.moneywallet.Models.Currency;
 import ru.alexeystarchikov.moneywallet.Models.Transaction;
+import ru.alexeystarchikov.moneywallet.Services.SynchronizationService;
 import ru.alexeystarchikov.moneywallet.helpers.DateTimeHelper;
 import ru.alexeystarchikov.moneywallet.helpers.MemoTemplatesHelper;
 
@@ -285,7 +287,7 @@ public class AccountDetailsFragment extends Fragment {
                         .setPositiveButton(R.string.account_delete_button_yes, (dialogInterface, what) -> {})
                         .setNegativeButton(R.string.dialog_cancel, null)
                         .setCancelable(true)
-                        .setMessage(String.format(getString(R.string.account_detele_message), mAccount.getName()))
+                        .setMessage(String.format(getString(R.string.account_delete_message), mAccount.getName()))
                         .show();
                 MoneyWalletDatabase db = MoneyWalletDatabase.getInstance(getContext().getApplicationContext());
                 List<Integer> ids = db.getAccountDao().getRelatedAccounts(mAccount.getId());
@@ -311,22 +313,58 @@ public class AccountDetailsFragment extends Fragment {
             return super.onContextItemSelected(item);
         }
         Transaction transaction = mAdapter.getCurrentList().get(position);
-        switch (item.getItemId()) {
-            case R.id.transaction_item_menu_edit:
-                Intent transactionIntent = TransactionActivity.newIntent(getContext(), transaction.getId());
-                startActivity(transactionIntent);
-                return true;
-            case R.id.transaction_item_menu_delete:
-                Toast.makeText(getContext(), "Delete transaction #" + transaction.getAmount().toString(), Toast.LENGTH_SHORT).show();
-                return true;
-            case R.id.transaction_item_menu_confirm:
-                return true;
-            case R.id.transaction_item_menu_duplicate:
-                transactionIntent = TransactionActivity.newIntent(getContext(), transaction.getId(), true);
-                startActivity(transactionIntent);
-                return true;
-            case R.id.transaction_item_menu_schedule:
-                return true;
+        if (transaction != null && getContext() != null) {
+            switch (item.getItemId()) {
+                case R.id.transaction_item_menu_edit:
+                    Intent transactionIntent = TransactionActivity.newIntent(getContext(), transaction.getId());
+                    startActivity(transactionIntent);
+                    return true;
+                case R.id.transaction_item_menu_delete:
+                    MoneyWalletDatabase db = MoneyWalletDatabase.getInstance(getContext().getApplicationContext());
+                    Currency currency = db.getCurrencyDao().getForAccount(transaction.getAccountId());
+                    int finalPosition = position;
+                    new AlertDialog.Builder(getContext())
+                            .setTitle(R.string.transaction_delete_title)
+                            .setMessage(
+                                    String.format(
+                                            getString(R.string.transaction_delete_message),
+                                            currency.amountToText(transaction.getAmount()),
+                                            new SimpleDateFormat(
+                                                    "dd.MM.yyyy",
+                                                    Locale.getDefault()
+                                            ).format(transaction.getDate())
+                                    )
+                            )
+                            .setCancelable(true)
+                            .setPositiveButton(R.string.dialog_yes, (d, w) ->
+                            {
+                                TransactionModel transactionModel = TransactionModel.toTransactionModel(transaction.getId(), getActivity());
+                                SynchronizationService.getInstance(getActivity()).sendTransaction(transactionModel, null);
+                                Account account = db.getAccountDao().get(transaction.getAccountId());
+                                account.setBalance(account.getBalance().subtract(transaction.getAmount()));
+                                db.getAccountDao().update(account);
+                                if (transaction.getOtherTransactionId() != null) {
+                                    Transaction otherTransaction = db.getTransactionDao().get(transaction.getOtherTransactionId());
+                                    account = db.getAccountDao().get(otherTransaction.getAccountId());
+                                    account.setBalance(account.getBalance().subtract(otherTransaction.getAmount()));
+                                    db.getAccountDao().update(account);
+                                    db.getTransactionDao().remove(otherTransaction);
+                                }
+                                db.getTransactionDao().remove(transaction);
+                                mAdapter.getCurrentList().remove(finalPosition);
+                            })
+                            .setNegativeButton(R.string.dialog_no, null)
+                            .show();
+                    return true;
+                case R.id.transaction_item_menu_confirm:
+                    return true;
+                case R.id.transaction_item_menu_duplicate:
+                    transactionIntent = TransactionActivity.newIntent(getContext(), transaction.getId(), true);
+                    startActivity(transactionIntent);
+                    return true;
+                case R.id.transaction_item_menu_schedule:
+                    return true;
+            }
         }
         return super.onContextItemSelected(item);
     }

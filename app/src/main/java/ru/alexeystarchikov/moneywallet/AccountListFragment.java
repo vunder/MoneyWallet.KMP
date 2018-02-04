@@ -188,7 +188,7 @@ public class AccountListFragment extends Fragment {
                         .setPositiveButton(R.string.account_delete_button_yes, (dialogInterface, what) -> {})
                         .setNegativeButton(R.string.dialog_cancel, null)
                         .setCancelable(true)
-                        .setMessage(String.format(getString(R.string.account_detele_message), account.getName()))
+                        .setMessage(String.format(getString(R.string.account_delete_message), account.getName()))
                         .show();
                 MoneyWalletDatabase db = MoneyWalletDatabase.getInstance(getContext().getApplicationContext());
                 List<Integer> ids = db.getAccountDao().getRelatedAccounts(account.getId());

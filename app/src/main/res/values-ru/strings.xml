@@ -144,6 +144,8 @@
 	<string name="transaction_confirm">Согласовать</string>
 	<string name="transaction_duplicate">Дублировать</string>
 	<string name="transaction_schedule">Запланировать</string>
+	<string name="transaction_delete_title">Подтверждение удаления платежа</string>
+	<string name="transaction_delete_message">Удалить платеж с суммой %s, выполненный %s</string>
 
 	<string name="sync_dialog_device_name">Наименование устройства</string>
 	<string name="sync_dialog_subscribers">Подписчики</string>
@@ -176,7 +178,7 @@
     <string name="account_edit_initial_balance_transaction_memo">Начальный баланса</string>
 
 	<string name="account_delete_title">Удаление счета</string>
-	<string name="account_detele_message">Вместе со счетом \"%s\" будут удалены все платежи, принадлежащие данному счету.</string>
+	<string name="account_delete_message">Вместе со счетом \"%s\" будут удалены все платежи, принадлежащие данному счету.</string>
 	<string name="account_delete_button_yes">Delete</string>
 
 	<string name="recurring_text">повторение</string>
