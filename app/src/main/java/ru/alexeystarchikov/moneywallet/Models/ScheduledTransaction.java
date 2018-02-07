@@ -68,6 +68,7 @@ public class ScheduledTransaction {
     public ScheduledTransaction() {
         mType = ScheduleType.Once;
         mDate = Calendar.getInstance(Locale.getDefault()).getTime();
+        mNextPayDate = mDate;
         mAmount = BigDecimal.ZERO;
     }
 
