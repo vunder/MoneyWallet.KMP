@@ -827,9 +827,11 @@ public class TransactionTransactionFragment extends TransactionFragmentBase
                 //The same account
                 account.setBalance(account.getBalance().subtract(oldTransaction.getAmount()));
             }
-            if (oldTransaction.getOtherTransactionId() != null) {
+            if (oldTransaction.getOtherTransactionId() != null && otherAccount != null) {
                 Transaction oldOtherTransaction = db.getTransactionDao().get(oldTransaction.getOtherTransactionId());
-                Account oldOtherAccount = db.getAccountDao().get(oldOtherTransaction.getAccountId());
+                Account oldOtherAccount = otherAccount.getId() != oldOtherTransaction.getAccountId() ?
+                        db.getAccountDao().get(oldOtherTransaction.getAccountId()) :
+                        otherAccount;
                 if (oldOtherAccount.getBalance() == null) {
                     oldOtherAccount.setBalance(BigDecimal.valueOf(db.getAccountDao().getBalance(oldOtherAccount.getId())));
                 }
