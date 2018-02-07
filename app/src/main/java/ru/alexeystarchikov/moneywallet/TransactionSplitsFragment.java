@@ -3,6 +3,7 @@ package ru.alexeystarchikov.moneywallet;
 import android.content.SharedPreferences;
 import android.os.Bundle;
 import android.preference.PreferenceManager;
+import android.support.annotation.NonNull;
 import android.support.annotation.Nullable;
 import android.support.v7.widget.LinearLayoutManager;
 import android.support.v7.widget.RecyclerView;
@@ -22,8 +23,10 @@ import java.util.Hashtable;
 import java.util.List;
 
 import ru.alexeystarchikov.moneywallet.Dao.MoneyWalletDatabase;
+import ru.alexeystarchikov.moneywallet.Dao.ScheduledTransactionDao;
 import ru.alexeystarchikov.moneywallet.Dao.TransactionDao;
 import ru.alexeystarchikov.moneywallet.Models.Currency;
+import ru.alexeystarchikov.moneywallet.Models.ScheduledSplit;
 import ru.alexeystarchikov.moneywallet.Models.Split;
 
 
@@ -31,10 +34,12 @@ public class TransactionSplitsFragment extends TransactionFragmentBase {
 
     private static final String TAG = TransactionSplitsFragment.class.getName();
 
-    public static TransactionSplitsFragment newInstance(int transactionId) {
+    public static TransactionSplitsFragment newInstance(int transactionId, boolean scheduleMode, boolean duplicate) {
         TransactionSplitsFragment fragment = new TransactionSplitsFragment();
         Bundle args = new Bundle();
         args.putInt(TransactionFragment.ARG_TRANSACTION_ID, transactionId);
+        args.putBoolean(TransactionFragment.ARG_SCHEDULE_FLAG, scheduleMode);
+        args.putBoolean(TransactionFragment.ARG_DUPLICATE, duplicate);
         fragment.setArguments(args);
         return fragment;
     }
@@ -49,6 +54,8 @@ public class TransactionSplitsFragment extends TransactionFragmentBase {
     }
 
     private int mTransactionId;
+    private boolean mScheduleMode;
+    private boolean mDuplicate;
     private int mAccountId;
     private TransactionListener mTransactionListener;
     private SplitsAdapter mSplitsAdapter;
@@ -70,8 +77,15 @@ public class TransactionSplitsFragment extends TransactionFragmentBase {
     public void onCreate(@Nullable Bundle savedInstanceState) {
         super.onCreate(savedInstanceState);
 
-        if (getArguments() != null && getArguments().containsKey(TransactionFragment.ARG_TRANSACTION_ID)) {
-            mTransactionId = getArguments().getInt(TransactionFragment.ARG_TRANSACTION_ID);
+        if (getContext() == null)
+            return;
+
+        if (getArguments() != null) {
+            if (getArguments().containsKey(TransactionFragment.ARG_TRANSACTION_ID)) {
+                mTransactionId = getArguments().getInt(TransactionFragment.ARG_TRANSACTION_ID);
+            }
+            mScheduleMode = getArguments().getBoolean(TransactionFragment.ARG_SCHEDULE_FLAG, false);
+            mDuplicate = getArguments().getBoolean(TransactionFragment.ARG_DUPLICATE, false);
         }
         if (mTransactionId > 0) {
             mAccountId = MoneyWalletDatabase.getInstance(getContext().getApplicationContext())
@@ -112,27 +126,51 @@ public class TransactionSplitsFragment extends TransactionFragmentBase {
     }
 
     @Override
-    public View onCreateView(LayoutInflater inflater, @Nullable ViewGroup container,
+    public View onCreateView(@NonNull LayoutInflater inflater, @Nullable ViewGroup container,
                              @Nullable Bundle savedInstanceState) {
         setHasOptionsMenu(true);
         View view = inflater.inflate(R.layout.fragment_transaction_splits, container, false);
 
-        RecyclerView recyclerView = view.findViewById(R.id.recycler_view);
-        recyclerView.setLayoutManager(new LinearLayoutManager(getContext()));
-        List<Split> splits = new ArrayList<>();
-        if (savedInstanceState != null) {
-            if (savedInstanceState.containsKey(FIELD_SPLITS)) {
-                for (int i = 0; i < savedInstanceState.getInt(FIELD_SPLITS); ++i) {
-                    splits.add(savedInstanceState.getParcelable(FIELD_SPLITS + i));
+        if (getContext() != null) {
+            RecyclerView recyclerView = view.findViewById(R.id.recycler_view);
+            recyclerView.setLayoutManager(new LinearLayoutManager(getContext()));
+            List<Split> splits = new ArrayList<>();
+            if (savedInstanceState != null) {
+                if (savedInstanceState.containsKey(FIELD_SPLITS)) {
+                    for (int i = 0; i < savedInstanceState.getInt(FIELD_SPLITS); ++i) {
+                        splits.add(savedInstanceState.getParcelable(FIELD_SPLITS + i));
+                    }
+                }
+            } else if (mTransactionId > 0) {
+                MoneyWalletDatabase db = MoneyWalletDatabase.getInstance(getContext().getApplicationContext());
+                if (!mScheduleMode) {
+                    splits = db.getTransactionDao().getSplits(mTransactionId);
+                    if (mDuplicate) {
+                        for (Split split : splits) {
+                            split.setId(0);
+                            split.setTransactionId(0);
+                        }
+                    }
+                } else {
+                    List<ScheduledSplit> scheduledSplits = db.getScheduledTransactionDao().getSplits(mTransactionId);
+                    for (ScheduledSplit scheduledSplit : scheduledSplits) {
+                        Split split = new Split();
+                        split.setId(scheduledSplit.getId());
+                        split.setAmount(scheduledSplit.getAmount());
+                        split.setCategoryId(scheduledSplit.getCategoryId());
+                        split.setProjectId(scheduledSplit.getProjectId());
+                        split.setMemo(scheduledSplit.getMemo());
+                        split.setTransactionId(scheduledSplit.getTransactionId());
+                        splits.add(split);
+                    }
                 }
             }
-        } else if (mTransactionId > 0) {
-            splits = MoneyWalletDatabase.getInstance(getContext().getApplicationContext())
-                    .getTransactionDao()
-                    .getSplits(mTransactionId);
+            if (mScheduleMode) {
+                mTransactionId = 0;
+            }
+            mSplitsAdapter = new SplitsAdapter(splits, mAccountId);
+            recyclerView.setAdapter(mSplitsAdapter);
         }
-        mSplitsAdapter = new SplitsAdapter(splits, mAccountId);
-        recyclerView.setAdapter(mSplitsAdapter);
 
         return view;
     }
@@ -216,23 +254,54 @@ public class TransactionSplitsFragment extends TransactionFragmentBase {
     @Override
     public int saveTransaction(int transactionId) {
         if (getContext() == null)
-            return 0;
+            return transactionId;
 
-        TransactionDao dao = MoneyWalletDatabase.getInstance(getContext().getApplicationContext())
-                .getTransactionDao();
-        //adding splits
-        for (int i = 0; i < mSplitsToAdd.size(); ++i) {
-            mSplitsToAdd.get(i).setTransactionId(transactionId);
-            dao.add(mSplitsToAdd.get(i));
+        if (!mScheduleMode) {
+            TransactionDao dao = MoneyWalletDatabase.getInstance(getContext().getApplicationContext())
+                    .getTransactionDao();
+            //adding splits
+            for (int i = 0; i < mSplitsToAdd.size(); ++i) {
+                mSplitsToAdd.get(i).setTransactionId(transactionId);
+                dao.add(mSplitsToAdd.get(i));
+            }
+            //editing splits
+            for (int i = 0; i < mSplitsToEdit.size(); ++i) {
+                dao.update(mSplitsToEdit.get(i));
+            }
+            //removing splits
+            for (int i = 0; i < mSplitsToRemove.size(); ++i) {
+                dao.remove(mSplitsToRemove.get(i));
+            }
+        } else {
+            ScheduledTransactionDao dao = MoneyWalletDatabase.getInstance(getContext().getApplicationContext())
+                    .getScheduledTransactionDao();
+            //adding splits
+            for (int i = 0; i < mSplitsToAdd.size(); ++i) {
+                ScheduledSplit scheduledSplit = new ScheduledSplit();
+                Split split = mSplitsToAdd.get(i);
+                scheduledSplit.setAmount(split.getAmount());
+                scheduledSplit.setCategoryId(split.getCategoryId());
+                scheduledSplit.setProjectId(split.getProjectId());
+                scheduledSplit.setMemo(split.getMemo());
+                scheduledSplit.setTransactionId(transactionId);
+                dao.add(scheduledSplit);
+            }
+            //editing splits
+            for (int i = 0; i < mSplitsToEdit.size(); ++i) {
+                Split split = mSplitsToEdit.get(i);
+                ScheduledSplit scheduledSplit = dao.getSplit(split.getId());
+                scheduledSplit.setAmount(split.getAmount());
+                scheduledSplit.setCategoryId(split.getCategoryId());
+                scheduledSplit.setProjectId(split.getProjectId());
+                scheduledSplit.setMemo(split.getMemo());
+                dao.update(scheduledSplit);
+            }
+            //removing splits
+            for (int i = 0; i < mSplitsToRemove.size(); ++i) {
+                dao.removeSplit(mSplitsToRemove.get(i).getId());
+            }
         }
-        //editing splits
-        for (int i = 0; i < mSplitsToEdit.size(); ++i) {
-            dao.update(mSplitsToEdit.get(i));
-        }
-        //removing splits
-        for (int i = 0; i < mSplitsToRemove.size(); ++i) {
-            dao.remove(mSplitsToRemove.get(i));
-        }
+
         return transactionId;
     }
 

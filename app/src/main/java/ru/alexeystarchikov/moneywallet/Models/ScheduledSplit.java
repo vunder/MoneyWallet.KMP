@@ -49,7 +49,7 @@ public class ScheduledSplit {
         mAmount = amount;
     }
 
-    public int getProjectId() {
+    public Integer getProjectId() {
         return mProjectId;
     }
 
@@ -57,7 +57,7 @@ public class ScheduledSplit {
         mProjectId = projectId;
     }
 
-    public int getCategoryId() {
+    public Integer getCategoryId() {
         return mCategoryId;
     }
 
