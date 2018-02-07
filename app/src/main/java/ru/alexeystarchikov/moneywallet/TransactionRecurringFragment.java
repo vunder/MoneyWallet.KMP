@@ -4,7 +4,6 @@ import android.os.Bundle;
 import android.support.annotation.NonNull;
 import android.support.annotation.Nullable;
 import android.support.design.widget.TextInputEditText;
-import android.util.Log;
 import android.view.LayoutInflater;
 import android.view.View;
 import android.view.ViewGroup;
@@ -50,10 +49,11 @@ public class TransactionRecurringFragment extends TransactionFragmentBase {
             mScheduledTransactionId = getArguments().getInt(TransactionFragment.ARG_TRANSACTION_ID);
         }
         if (mScheduledTransactionId > 0) {
-            mScheduledTransaction = MoneyWalletDatabase.getInstance(getContext().getApplicationContext())
-                    .getScheduledTransactionDao()
-                    .get(mScheduledTransactionId)
-            ;
+            if (getContext() != null) {
+                mScheduledTransaction = MoneyWalletDatabase.getInstance(getContext().getApplicationContext())
+                        .getScheduledTransactionDao()
+                        .get(mScheduledTransactionId);
+            }
         } else {
             mScheduledTransaction = new ScheduledTransaction();
         }
@@ -104,87 +104,89 @@ public class TransactionRecurringFragment extends TransactionFragmentBase {
         View view = inflater.inflate(R.layout.fragment_transaction_recurring, container, false);
 
         //Template
-        ArrayAdapter<String> templateAdapter = new ArrayAdapter<>(
-                getContext(),
-                android.R.layout.simple_dropdown_item_1line,
-                new String[] {
-                        getString(R.string.recurring_template_once),
-                        getString(R.string.recurring_template_every_day),
-                        getString(R.string.recurring_template_every_n_days),
-                        getString(R.string.recurring_template_every_day_of_week),
-                        getString(R.string.recurring_template_every_n_weeks),
-                        getString(R.string.recurring_template_every_day_of_month),
-                        getString(R.string.recurring_template_every_last_day_of_month),
-                        getString(R.string.recurring_template_every_n_moths),
-                        getString(R.string.recurring_template_every_day_of_year),
-                        getString(R.string.recurring_template_every_days_of_week),
-                        getString(R.string.recurring_template_every_some_day_of_week_of_month),
-                        getString(R.string.recurring_template_every_first_business_day_of_month),
-                        getString(R.string.recurring_template_every_last_business_day_of_month)
-                }
-        );
-        Spinner templateSpinner = view.findViewById(R.id.recurring_edit_template);
-        templateSpinner.setAdapter(templateAdapter);
-        templateSpinner.setSelection(mScheduledTransaction.getType().getInt() - 1);
-        templateSpinner.setOnItemSelectedListener(new AdapterView.OnItemSelectedListener() {
-            @Override
-            public void onItemSelected(AdapterView<?> adapterView, View view, int pos, long id) {
-                mScheduledTransaction.setType(ScheduleType.fromInt(pos + 1));
-                mScheduledTransaction.setRepeatPeriod(null);
-                mScheduledTransaction.setRepeatCount(null);
-                updateRepeatValues(getView());
-                updateViewVisibility(getView());
-            }
-
-            @Override
-            public void onNothingSelected(AdapterView<?> adapterView) {
-
-            }
-        });
-        //Day of week
-        Calendar calendar = Calendar.getInstance(Locale.getDefault());
-        int firstDayOfWeek = calendar.getFirstDayOfWeek();
-        ArrayAdapter<String> daysOfWeekAdapter = new ArrayAdapter<String>(
-                getContext(),
-                android.R.layout.simple_list_item_multiple_choice
-        );
-        String[] weekDays = new DateFormatSymbols(Locale.getDefault()).getWeekdays();
-        for (int i = firstDayOfWeek; i < 8; ++i) {
-            daysOfWeekAdapter.add(weekDays[i]);
-        }
-        for (int i = 1; i < firstDayOfWeek; ++i) {
-            daysOfWeekAdapter.add(weekDays[i]);
-        }
-        MultiSelectSpinner daysOfWeekSpinner = view.findViewById(R.id.recurring_edit_days_of_week);
-        daysOfWeekSpinner.setListAdapter(daysOfWeekAdapter);
-        daysOfWeekSpinner.setOnItemSelectedListener(new AdapterView.OnItemSelectedListener() {
-            @Override
-            public void onItemSelected(AdapterView<?> adapterView, View view, int pos, long id) {
-                int period = 0;
-                boolean[] selected = daysOfWeekSpinner.getSelected();
-                for (int i = 0; i < selected.length; ++i) {
-                    if (selected[i]) {
-                        period = period | (1 << i);
+        if (getContext() != null) {
+            ArrayAdapter<String> templateAdapter = new ArrayAdapter<>(
+                    getContext(),
+                    android.R.layout.simple_dropdown_item_1line,
+                    new String[]{
+                            getString(R.string.recurring_template_once),
+                            getString(R.string.recurring_template_every_day),
+                            getString(R.string.recurring_template_every_n_days),
+                            getString(R.string.recurring_template_every_day_of_week),
+                            getString(R.string.recurring_template_every_n_weeks),
+                            getString(R.string.recurring_template_every_day_of_month),
+                            getString(R.string.recurring_template_every_last_day_of_month),
+                            getString(R.string.recurring_template_every_n_moths),
+                            getString(R.string.recurring_template_every_day_of_year),
+                            getString(R.string.recurring_template_every_days_of_week),
+                            getString(R.string.recurring_template_every_some_day_of_week_of_month),
+                            getString(R.string.recurring_template_every_first_business_day_of_month),
+                            getString(R.string.recurring_template_every_last_business_day_of_month)
                     }
+            );
+            Spinner templateSpinner = view.findViewById(R.id.recurring_edit_template);
+            templateSpinner.setAdapter(templateAdapter);
+            templateSpinner.setSelection(mScheduledTransaction.getType().getInt() - 1);
+            templateSpinner.setOnItemSelectedListener(new AdapterView.OnItemSelectedListener() {
+                @Override
+                public void onItemSelected(AdapterView<?> adapterView, View view, int pos, long id) {
+                    mScheduledTransaction.setType(ScheduleType.fromInt(pos + 1));
+                    mScheduledTransaction.setRepeatPeriod(null);
+                    mScheduledTransaction.setRepeatCount(null);
+                    updateRepeatValues(getView());
+                    updateViewVisibility(getView());
                 }
-                mScheduledTransaction.setRepeatPeriod(period);
+
+                @Override
+                public void onNothingSelected(AdapterView<?> adapterView) {
+
+                }
+            });
+            //Day of week
+            Calendar calendar = Calendar.getInstance(Locale.getDefault());
+            int firstDayOfWeek = calendar.getFirstDayOfWeek();
+            ArrayAdapter<String> daysOfWeekAdapter = new ArrayAdapter<>(
+                    getContext(),
+                    android.R.layout.simple_list_item_multiple_choice
+            );
+            String[] weekDays = new DateFormatSymbols(Locale.getDefault()).getWeekdays();
+            for (int i = firstDayOfWeek; i < 8; ++i) {
+                daysOfWeekAdapter.add(weekDays[i]);
             }
-
-            @Override
-            public void onNothingSelected(AdapterView<?> adapterView) {
-
+            for (int i = 1; i < firstDayOfWeek; ++i) {
+                daysOfWeekAdapter.add(weekDays[i]);
             }
-        });
+            MultiSelectSpinner daysOfWeekSpinner = view.findViewById(R.id.recurring_edit_days_of_week);
+            daysOfWeekSpinner.setListAdapter(daysOfWeekAdapter);
+            daysOfWeekSpinner.setOnItemSelectedListener(new AdapterView.OnItemSelectedListener() {
+                @Override
+                public void onItemSelected(AdapterView<?> adapterView, View view, int pos, long id) {
+                    int period = 0;
+                    boolean[] selected = daysOfWeekSpinner.getSelected();
+                    for (int i = 0; i < selected.length; ++i) {
+                        if (selected[i]) {
+                            period = period | (1 << i);
+                        }
+                    }
+                    mScheduledTransaction.setRepeatPeriod(period);
+                }
 
-        //Business days
-        Switch businessDaysSwitch = view.findViewById(R.id.recurring_edit_business_days_only);
-        businessDaysSwitch.setChecked(mScheduledTransaction.isBusinessDaysOnly());
-        //Execute automatically
-        Switch executeAutomaticallySwitch = view.findViewById(R.id.recurring_edit_execute_automatically);
-        executeAutomaticallySwitch.setChecked(mScheduledTransaction.isExecuteAutomatically());
-        //Generate number
-        Switch generateNumberSwitch = view.findViewById(R.id.recurring_edit_generate_number);
-        generateNumberSwitch.setChecked(mScheduledTransaction.isGenerateNumber());
+                @Override
+                public void onNothingSelected(AdapterView<?> adapterView) {
+
+                }
+            });
+
+            //Business days
+            Switch businessDaysSwitch = view.findViewById(R.id.recurring_edit_business_days_only);
+            businessDaysSwitch.setChecked(mScheduledTransaction.isBusinessDaysOnly());
+            //Execute automatically
+            Switch executeAutomaticallySwitch = view.findViewById(R.id.recurring_edit_execute_automatically);
+            executeAutomaticallySwitch.setChecked(mScheduledTransaction.isExecuteAutomatically());
+            //Generate number
+            Switch generateNumberSwitch = view.findViewById(R.id.recurring_edit_generate_number);
+            generateNumberSwitch.setChecked(mScheduledTransaction.isGenerateNumber());
+        }
 
         updateRepeatValues(view);
         updateViewVisibility(view);
