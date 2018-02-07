@@ -166,7 +166,9 @@ public class TransactionFragment extends Fragment {
     public boolean onOptionsItemSelected(MenuItem item) {
         switch (item.getItemId()) {
             case android.R.id.home:
-                getActivity().onBackPressed();
+                if (getActivity() != null) {
+                    getActivity().onBackPressed();
+                }
                 return true;
             case R.id.menu_transaction_location:
                 LocationSelectionDialogFragment dialog;
@@ -197,17 +199,12 @@ public class TransactionFragment extends Fragment {
     @Override
     public View onCreateView(@NonNull LayoutInflater inflater, @Nullable ViewGroup container, @Nullable Bundle savedInstanceState) {
         setHasOptionsMenu(true);
-        final ActionBar actionBar = ((SingleFragmentActivity)getActivity()).getSupportActionBar();
-        if (actionBar != null) {
-            //actionBar.setHomeAsUpIndicator(R.drawable.ic_menu_white_24dp);
-            actionBar.setDisplayHomeAsUpEnabled(true);
-        }
 
         View view = inflater.inflate(R.layout.fragment_transaction, container, false);
 
         Toolbar toolbar = view.findViewById(R.id.toolbar);
         ((AppCompatActivity)getActivity()).setSupportActionBar(toolbar);
-        //((AppCompatActivity)getActivity()).getSupportActionBar().setDisplayHomeAsUpEnabled(true);
+        ((AppCompatActivity)getActivity()).getSupportActionBar().setDisplayHomeAsUpEnabled(true);
 
         mViewPager = view.findViewById(R.id.viewpager);
         setupViewPager(mViewPager);
@@ -221,6 +218,9 @@ public class TransactionFragment extends Fragment {
     }
 
     private void saveTransaction(View saveButton) {
+        if (getContext() == null || getActivity() == null || mViewPager == null || mViewPager.getAdapter() == null)
+            return;
+
         //checking canSave
         for (Fragment fragment : ((ViewPagerAdapter)mViewPager.getAdapter()).getFragments()) {
             if (!((TransactionFragmentBase)fragment).canSave()) {
@@ -243,48 +243,51 @@ public class TransactionFragment extends Fragment {
             }
         }
 
-        Transaction transaction = db.getTransactionDao().get(transactionId);
-        //updating location
-        if (mTransactionLocation != null) {
-            if (mTransactionLocation.getId() > 0) {
-                //there was no location before
-                db.getTransactionDao().update(mTransactionLocation);
+        if (!mScheduleMode) {
+            Transaction transaction = db.getTransactionDao().get(transactionId);
+            //updating location
+            if (mTransactionLocation != null) {
+                if (mTransactionLocation.getId() > 0) {
+                    //there was no location before
+                    db.getTransactionDao().update(mTransactionLocation);
 
-            } else {
-                //updating existing location
-                mTransactionLocation.setTransactionId(transactionId);
-                db.getTransactionDao().add(mTransactionLocation);
-                if (oldTransaction != null && transaction.getOtherTransactionId() == null) {
-                    db.getTransactionDao().removeLocation(oldTransaction.getId());
-                }
-            }
-        } else if (useLocation && mPosition != null) {
-            mTransactionLocation = new TransactionLocation();
-            mTransactionLocation.setTransactionId(transactionId);
-            mTransactionLocation.setLatitude(mPosition.getLatitude());
-            mTransactionLocation.setLongitude(mPosition.getLongitude());
-            mTransactionLocation.setAccuracy(mPosition.getAccuracy());
-            if (mPosition.hasAltitude()) {
-                mTransactionLocation.setAltitude(mPosition.getAltitude());
-                if (Build.VERSION.SDK_INT >= Build.VERSION_CODES.O) {
-                    if (mPosition.hasVerticalAccuracy()) {
-                        mTransactionLocation.setAltitudeAccuracy((double) mPosition.getVerticalAccuracyMeters());
+                } else {
+                    //updating existing location
+                    mTransactionLocation.setTransactionId(transactionId);
+                    db.getTransactionDao().add(mTransactionLocation);
+                    if (oldTransaction != null && transaction.getOtherTransactionId() == null) {
+                        db.getTransactionDao().removeLocation(oldTransaction.getId());
                     }
                 }
-            }
-            if (mPosition.getProvider().equals(LocationManager.GPS_PROVIDER)) {
-                mTransactionLocation.setLocationSource(LocationSourceEnum.Satellite);
-            } else if (mPosition.getProvider().equals(LocationManager.NETWORK_PROVIDER)) {
-                mTransactionLocation.setLocationSource(LocationSourceEnum.Cellular);
-            }
-            db.getTransactionDao().add(mTransactionLocation);
-            if (transaction.getOtherTransactionId() != null) {
-                mTransactionLocation.setTransactionId(transaction.getOtherTransactionId());
+            } else if (useLocation && mPosition != null) {
+                mTransactionLocation = new TransactionLocation();
+                mTransactionLocation.setTransactionId(transactionId);
+                mTransactionLocation.setLatitude(mPosition.getLatitude());
+                mTransactionLocation.setLongitude(mPosition.getLongitude());
+                mTransactionLocation.setAccuracy(mPosition.getAccuracy());
+                if (mPosition.hasAltitude()) {
+                    mTransactionLocation.setAltitude(mPosition.getAltitude());
+                    if (Build.VERSION.SDK_INT >= Build.VERSION_CODES.O) {
+                        if (mPosition.hasVerticalAccuracy()) {
+                            mTransactionLocation.setAltitudeAccuracy((double) mPosition.getVerticalAccuracyMeters());
+                        }
+                    }
+                }
+                if (mPosition.getProvider().equals(LocationManager.GPS_PROVIDER)) {
+                    mTransactionLocation.setLocationSource(LocationSourceEnum.Satellite);
+                } else if (mPosition.getProvider().equals(LocationManager.NETWORK_PROVIDER)) {
+                    mTransactionLocation.setLocationSource(LocationSourceEnum.Cellular);
+                }
                 db.getTransactionDao().add(mTransactionLocation);
+                if (transaction.getOtherTransactionId() != null) {
+                    mTransactionLocation.setTransactionId(transaction.getOtherTransactionId());
+                    db.getTransactionDao().add(mTransactionLocation);
+                }
             }
+            TransactionModel newTransaction = TransactionModel.toTransactionModel(transactionId, getActivity());
+            SynchronizationService.getInstance(getActivity()).sendTransaction(mOldTransaction, newTransaction);
         }
-        TransactionModel newTransaction = TransactionModel.toTransactionModel(transactionId, getActivity());
-        SynchronizationService.getInstance(getActivity()).sendTransaction(mOldTransaction, newTransaction);
+
         getActivity().onBackPressed();
     }
 

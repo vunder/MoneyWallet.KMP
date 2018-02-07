@@ -275,7 +275,9 @@ public class AccountDetailsFragment extends Fragment {
     public boolean onOptionsItemSelected(MenuItem item) {
         switch (item.getItemId()) {
             case android.R.id.home:
-                getActivity().onBackPressed();
+                if (getActivity() != null) {
+                    getActivity().onBackPressed();
+                }
                 return true;
             case R.id.account_details_menu_edit:
                 Intent accountEditIntent = AccountEditActivity.newIntent(getContext(), mAccount.getId());
