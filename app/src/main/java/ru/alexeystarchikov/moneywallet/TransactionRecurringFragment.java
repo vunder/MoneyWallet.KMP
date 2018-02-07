@@ -272,6 +272,24 @@ public class TransactionRecurringFragment extends TransactionFragmentBase {
 
     @Override
     public int saveTransaction(int transactionId) {
+        if (getContext() != null) {
+            ScheduledTransaction scheduledTransaction = MoneyWalletDatabase.getInstance(getContext().getApplicationContext())
+                    .getScheduledTransactionDao()
+                    .get(transactionId);
+            scheduledTransaction.setType(mScheduledTransaction.getType());
+            scheduledTransaction.setRepeatPeriod(mScheduledTransaction.getRepeatPeriod());
+            scheduledTransaction.setRepeatCount(mScheduledTransaction.getRepeatCount());
+            scheduledTransaction.setNextPayDate(mScheduledTransaction.getNextPayDate());
+            scheduledTransaction.setPayedCount(mScheduledTransaction.getPayedCount());
+            scheduledTransaction.setBusinessDaysOnly(mScheduledTransaction.isBusinessDaysOnly());
+            scheduledTransaction.setExecuteAutomatically(mScheduledTransaction.isExecuteAutomatically());
+            scheduledTransaction.setGenerateNumber(mScheduledTransaction.isGenerateNumber());
+
+            MoneyWalletDatabase.getInstance(getContext().getApplicationContext())
+                    .getScheduledTransactionDao()
+                    .update(scheduledTransaction);
+        }
+
         return transactionId;
     }
 

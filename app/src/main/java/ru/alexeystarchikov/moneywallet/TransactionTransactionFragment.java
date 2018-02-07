@@ -44,6 +44,7 @@ import ru.alexeystarchikov.moneywallet.Models.Account;
 import ru.alexeystarchikov.moneywallet.Models.Category;
 import ru.alexeystarchikov.moneywallet.Models.Currency;
 import ru.alexeystarchikov.moneywallet.Models.Project;
+import ru.alexeystarchikov.moneywallet.Models.ScheduleType;
 import ru.alexeystarchikov.moneywallet.Models.ScheduledTransaction;
 import ru.alexeystarchikov.moneywallet.Models.Transaction;
 
@@ -881,51 +882,52 @@ public class TransactionTransactionFragment extends TransactionFragmentBase
     }
 
     private void saveScheduledTransaction(MoneyWalletDatabase db) {
-        ScheduledTransaction transaction = mTransactionId > 0 ?
+        ScheduledTransaction scheduledTransaction = mTransactionId > 0 ?
                 db.getScheduledTransactionDao().get(mTransactionId) :
                 new ScheduledTransaction();
-        transaction.setReceiverId(mTransaction.getReceiverId());
-        transaction.setDate(mTransaction.getDate());
-        transaction.setAccountId(mTransaction.getAccountId());
-        transaction.setAmount(mTransaction.getAmount());
-        transaction.setCategoryId(mTransaction.getCategoryId());
-        transaction.setProjectId(mTransaction.getProjectId());
-        transaction.setConfirmed(mTransaction.isConfirmed());
-        transaction.setNumber(mTransaction.getNumber());
-        transaction.setMemo(mTransaction.getMemo());
-        transaction.setContact(mTransaction.getContact());
+        scheduledTransaction.setReceiverId(mTransaction.getReceiverId());
+        scheduledTransaction.setDate(mTransaction.getDate());
+        scheduledTransaction.setAccountId(mTransaction.getAccountId());
+        scheduledTransaction.setAmount(mTransaction.getAmount());
+        scheduledTransaction.setCategoryId(mTransaction.getCategoryId());
+        scheduledTransaction.setProjectId(mTransaction.getProjectId());
+        scheduledTransaction.setConfirmed(mTransaction.isConfirmed());
+        scheduledTransaction.setNumber(mTransaction.getNumber());
+        scheduledTransaction.setMemo(mTransaction.getMemo());
+        scheduledTransaction.setContact(mTransaction.getContact());
 
-        ScheduledTransaction otherTransaction = null;
+        ScheduledTransaction otherScheduledTransaction = null;
         if (mOtherAccountId != null) {
-            otherTransaction = mTransactionId > 0 ?
+            otherScheduledTransaction = mTransactionId > 0 ?
                     db.getScheduledTransactionDao().get(mTransaction.getOtherTransactionId()) :
                     new ScheduledTransaction();
-            otherTransaction.setReceiverId(null);
-            otherTransaction.setDate(mTransaction.getDate());
-            otherTransaction.setAccountId(mOtherAccountId);
-            otherTransaction.setAmount(mTransaction.getAmount().negate());
-            otherTransaction.setCategoryId(null);
-            otherTransaction.setProjectId(mTransaction.getProjectId());
-            otherTransaction.setConfirmed(mTransaction.isConfirmed());
-            otherTransaction.setMemo(mTransaction.getMemo());
-            otherTransaction.setContact(mTransaction.getContact());
+            otherScheduledTransaction.setType(ScheduleType.None);
+            otherScheduledTransaction.setReceiverId(null);
+            otherScheduledTransaction.setDate(mTransaction.getDate());
+            otherScheduledTransaction.setAccountId(mOtherAccountId);
+            otherScheduledTransaction.setAmount(mTransaction.getAmount().negate());
+            otherScheduledTransaction.setCategoryId(null);
+            otherScheduledTransaction.setProjectId(mTransaction.getProjectId());
+            otherScheduledTransaction.setConfirmed(mTransaction.isConfirmed());
+            otherScheduledTransaction.setMemo(mTransaction.getMemo());
+            otherScheduledTransaction.setContact(mTransaction.getContact());
         }
         if (mTransactionId > 0) {
-            db.getScheduledTransactionDao().update(transaction);
-            if (otherTransaction != null) {
-                db.getScheduledTransactionDao().update(otherTransaction);
+            db.getScheduledTransactionDao().update(scheduledTransaction);
+            if (otherScheduledTransaction != null) {
+                db.getScheduledTransactionDao().update(otherScheduledTransaction);
             }
         } else {
-            mTransactionId = (int)db.getScheduledTransactionDao().add(transaction);
-            transaction.setId(mTransactionId);
+            mTransactionId = (int)db.getScheduledTransactionDao().add(scheduledTransaction);
+            scheduledTransaction.setId(mTransactionId);
             mTransaction.setId(mTransactionId);
-            if (otherTransaction != null) {
-                otherTransaction.setOtherTransactionId(mTransactionId);
-                int otherTransactionId = (int)db.getScheduledTransactionDao().add(otherTransaction);
+            if (otherScheduledTransaction != null) {
+                otherScheduledTransaction.setOtherTransactionId(mTransactionId);
+                int otherTransactionId = (int)db.getScheduledTransactionDao().add(otherScheduledTransaction);
 
-                transaction.setOtherTransactionId(otherTransactionId);
+                scheduledTransaction.setOtherTransactionId(otherTransactionId);
                 mTransaction.setOtherTransactionId(otherTransactionId);
-                db.getScheduledTransactionDao().update(transaction);
+                db.getScheduledTransactionDao().update(scheduledTransaction);
             }
         }
     }
