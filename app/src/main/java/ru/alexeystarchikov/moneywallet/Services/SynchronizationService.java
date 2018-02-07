@@ -105,7 +105,7 @@ public class SynchronizationService {
 
                     OneDriveClientWrapper wrapper = OneDriveClientWrapper.getInstance(mActivity);
                     if (wrapper.isSyncEnabled()) {
-                        String filename = sender + "_" + Long.toString(Calendar.getInstance().getTime().getTime()) + "_" + subscriber + ".xml";
+                        String filename = Long.toString(Calendar.getInstance().getTime().getTime()) + "_" + sender + "_" + subscriber + ".xml";
                         if (wrapper.isNetworkEnabled()) {
                             wrapper.sendTransaction(
                                     subscriber,
