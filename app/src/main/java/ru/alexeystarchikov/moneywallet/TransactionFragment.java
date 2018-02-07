@@ -305,7 +305,11 @@ public class TransactionFragment extends Fragment {
                         getArguments().getBoolean(ARG_DUPLICATE)
                 );
                 splitsFragment =
-                        TransactionSplitsFragment.newInstance(getArguments().getInt(ARG_TRANSACTION_ID));
+                        TransactionSplitsFragment.newInstance(
+                                getArguments().getInt(ARG_TRANSACTION_ID),
+                                getArguments().getBoolean(ARG_SCHEDULE_FLAG),
+                                getArguments().getBoolean(ARG_DUPLICATE)
+                        );
                 if (mScheduleMode) {
                     recurringFragment =
                             TransactionRecurringFragment.newInstance(getArguments().getInt(ARG_TRANSACTION_ID));

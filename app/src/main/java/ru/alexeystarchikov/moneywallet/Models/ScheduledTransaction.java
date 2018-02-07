@@ -11,10 +11,6 @@ import java.util.Calendar;
 import java.util.Date;
 import java.util.Locale;
 
-/**
- * Created by alexe on 03.09.2017.
- */
-
 @Entity(tableName = "ScheduledTransaction")
 @TypeConverters({ DateTypeConverter.class, ScheduleTypeTypeConverter.class, BigDecimalTypeConverter.class })
 public class ScheduledTransaction {

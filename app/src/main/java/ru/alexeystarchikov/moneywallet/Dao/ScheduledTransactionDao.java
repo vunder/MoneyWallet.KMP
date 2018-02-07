@@ -1,18 +1,40 @@
 package ru.alexeystarchikov.moneywallet.Dao;
 
 import android.arch.persistence.room.Dao;
+import android.arch.persistence.room.Delete;
+import android.arch.persistence.room.Insert;
 import android.arch.persistence.room.Query;
+import android.arch.persistence.room.Update;
 
 import java.util.List;
 
+import ru.alexeystarchikov.moneywallet.Models.ScheduledSplit;
 import ru.alexeystarchikov.moneywallet.Models.ScheduledTransaction;
-
-/**
- * Created by alexe on 25.10.2017.
- */
+import ru.alexeystarchikov.moneywallet.Models.Split;
 
 @Dao
 public interface ScheduledTransactionDao {
+
+    @Insert
+    long add(ScheduledTransaction scheduledTransaction);
+
+    @Insert
+    long add(ScheduledSplit scheduledSplit);
+
+    @Update
+    void update(ScheduledTransaction scheduledTransaction);
+
+    @Update
+    void update(ScheduledSplit scheduledSplit);
+
+    @Delete
+    void remove(ScheduledTransaction scheduledTransaction);
+
+    @Delete
+    void remove(ScheduledSplit scheduledSplit);
+
+    @Query("DELETE FROM ScheduledSplit WHERE SplitID=:scheduledSplitId")
+    void removeSplit(int scheduledSplitId);
 
     @Query("SELECT * FROM ScheduledTransaction")
     List<ScheduledTransaction> getAll();
@@ -25,5 +47,11 @@ public interface ScheduledTransactionDao {
 
     @Query("SELECT count() > 0 FROM ScheduledSplit WHERE ParentTransactionScheduleID=:transactionId")
     boolean hasSplits(int transactionId);
+
+    @Query("SELECT * FROM ScheduledSplit WHERE ParentTransactionScheduleID=:transactionId")
+    List<ScheduledSplit> getSplits(int transactionId);
+
+    @Query("SELECT * FROM ScheduledSplit WHERE SplitID=:splitId")
+    ScheduledSplit getSplit(int splitId);
 
 }

@@ -44,6 +44,7 @@ import ru.alexeystarchikov.moneywallet.Models.Account;
 import ru.alexeystarchikov.moneywallet.Models.Category;
 import ru.alexeystarchikov.moneywallet.Models.Currency;
 import ru.alexeystarchikov.moneywallet.Models.Project;
+import ru.alexeystarchikov.moneywallet.Models.ScheduledTransaction;
 import ru.alexeystarchikov.moneywallet.Models.Transaction;
 
 
@@ -136,10 +137,31 @@ public class TransactionTransactionFragment extends TransactionFragmentBase
             mScheduleMode = getArguments().getBoolean(TransactionFragment.ARG_SCHEDULE_FLAG, false);
         }
         if (mTransactionId > 0) {
-            mTransaction = db.getTransactionDao().get(mTransactionId);
-            mHasSplits = db.getTransactionDao().hasSplits(mTransactionId);
-            if (mTransaction.getOtherTransactionId() != null) {
-                mOtherAccountId = db.getTransactionDao().get(mTransaction.getOtherTransactionId()).getAccountId();
+            if (!mScheduleMode) {
+                mTransaction = db.getTransactionDao().get(mTransactionId);
+                mHasSplits = db.getTransactionDao().hasSplits(mTransactionId);
+                if (mTransaction.getOtherTransactionId() != null) {
+                    mOtherAccountId = db.getTransactionDao().get(mTransaction.getOtherTransactionId()).getAccountId();
+                }
+            } else {
+                ScheduledTransaction scheduledTransaction = db.getScheduledTransactionDao().get(mTransactionId);
+                mTransaction = new Transaction();
+                mTransaction.setId(mTransactionId);
+                mTransaction.setReceiverId(scheduledTransaction.getReceiverId());
+                mTransaction.setDate(scheduledTransaction.getDate());
+                mTransaction.setAccountId(scheduledTransaction.getAccountId());
+                mTransaction.setAmount(scheduledTransaction.getAmount());
+                mTransaction.setCategoryId(scheduledTransaction.getCategoryId());
+                mTransaction.setProjectId(scheduledTransaction.getProjectId());
+                mTransaction.setConfirmed(scheduledTransaction.isConfirmed());
+                mTransaction.setNumber(scheduledTransaction.getNumber());
+                mTransaction.setMemo(scheduledTransaction.getMemo());
+                mTransaction.setContact(scheduledTransaction.getContact());
+                mTransaction.setOtherTransactionId(scheduledTransaction.getOtherTransactionId());
+                mHasSplits = db.getScheduledTransactionDao().hasSplits(mTransactionId);
+                if (scheduledTransaction.getOtherTransactionId() != null) {
+                    mOtherAccountId = db.getScheduledTransactionDao().get(scheduledTransaction.getOtherTransactionId()).getAccountId();
+                }
             }
             if (getArguments().getBoolean(TransactionFragment.ARG_DUPLICATE, false) && savedInstanceState == null) {
                 mTransaction.setDate(Calendar.getInstance().getTime());
@@ -601,29 +623,26 @@ public class TransactionTransactionFragment extends TransactionFragmentBase
 
             }
         });
-        mNumberEditText.setOnTouchListener(new View.OnTouchListener() {
-            @Override
-            public boolean onTouch(View v, MotionEvent event) {
-                final int DRAWABLE_LEFT = 0;
-                final int DRAWABLE_TOP = 1;
-                final int DRAWABLE_RIGHT = 2;
-                final int DRAWABLE_BOTTOM = 3;
+        mNumberEditText.setOnTouchListener((v, event) -> {
+            final int DRAWABLE_LEFT = 0;
+            final int DRAWABLE_TOP = 1;
+            final int DRAWABLE_RIGHT = 2;
+            final int DRAWABLE_BOTTOM = 3;
 
-                if(event.getAction() == MotionEvent.ACTION_UP) {
-                    if(event.getRawX() >= (mNumberEditText.getRight() - mNumberEditText.getCompoundDrawables()[DRAWABLE_RIGHT].getBounds().width())) {
-                        // your action here
-                        String numberText = db.getTransactionDao().getLatestNumber(mTransaction.getAccountId());
-                        int number = 1;
-                        if (numberText != null && !TextUtils.isEmpty(numberText)) {
-                            number = Integer.parseInt(numberText) + 1;
-                        }
-                        mNumberEditText.setText(Integer.toString(number));
-
-                        return true;
+            if(event.getAction() == MotionEvent.ACTION_UP) {
+                if(event.getRawX() >= (mNumberEditText.getRight() - mNumberEditText.getCompoundDrawables()[DRAWABLE_RIGHT].getBounds().width())) {
+                    // your action here
+                    String numberText = db.getTransactionDao().getLatestNumber(mTransaction.getAccountId());
+                    int number = 1;
+                    if (numberText != null && !TextUtils.isEmpty(numberText)) {
+                        number = Integer.parseInt(numberText) + 1;
                     }
+                    mNumberEditText.setText(Integer.toString(number));
+
+                    return true;
                 }
-                return false;
             }
+            return false;
         });
 
         mContactTextView = view.findViewById(R.id.transaction_edit_contact);
@@ -762,7 +781,24 @@ public class TransactionTransactionFragment extends TransactionFragmentBase
 
     @Override
     public int saveTransaction(int transactionId) {
-        MoneyWalletDatabase db = MoneyWalletDatabase.getInstance(getContext().getApplicationContext());
+        if (getContext() != null) {
+            MoneyWalletDatabase db = MoneyWalletDatabase.getInstance(getContext().getApplicationContext());
+            if (!mScheduleMode) {
+                saveTransaction(db);
+            } else {
+                saveScheduledTransaction(db);
+            }
+        }
+
+        return mTransactionId;
+    }
+
+    @Override
+    public boolean useLocation() {
+        return !mScheduleMode && mUseLocationSwitch.isChecked();
+    }
+
+    private void saveTransaction(MoneyWalletDatabase db) {
         //updating balance
         Account account = db.getAccountDao().get(mTransaction.getAccountId());
         if (account.getBalance() == null) {
@@ -842,12 +878,55 @@ public class TransactionTransactionFragment extends TransactionFragmentBase
                 db.getTransactionDao().update(mTransaction);
             }
         }
-
-        return mTransactionId;
     }
 
-    @Override
-    public boolean useLocation() {
-        return !mScheduleMode && mUseLocationSwitch.isChecked();
+    private void saveScheduledTransaction(MoneyWalletDatabase db) {
+        ScheduledTransaction transaction = mTransactionId > 0 ?
+                db.getScheduledTransactionDao().get(mTransactionId) :
+                new ScheduledTransaction();
+        transaction.setReceiverId(mTransaction.getReceiverId());
+        transaction.setDate(mTransaction.getDate());
+        transaction.setAccountId(mTransaction.getAccountId());
+        transaction.setAmount(mTransaction.getAmount());
+        transaction.setCategoryId(mTransaction.getCategoryId());
+        transaction.setProjectId(mTransaction.getProjectId());
+        transaction.setConfirmed(mTransaction.isConfirmed());
+        transaction.setNumber(mTransaction.getNumber());
+        transaction.setMemo(mTransaction.getMemo());
+        transaction.setContact(mTransaction.getContact());
+
+        ScheduledTransaction otherTransaction = null;
+        if (mOtherAccountId != null) {
+            otherTransaction = mTransactionId > 0 ?
+                    db.getScheduledTransactionDao().get(mTransaction.getOtherTransactionId()) :
+                    new ScheduledTransaction();
+            otherTransaction.setReceiverId(null);
+            otherTransaction.setDate(mTransaction.getDate());
+            otherTransaction.setAccountId(mOtherAccountId);
+            otherTransaction.setAmount(mTransaction.getAmount().negate());
+            otherTransaction.setCategoryId(null);
+            otherTransaction.setProjectId(mTransaction.getProjectId());
+            otherTransaction.setConfirmed(mTransaction.isConfirmed());
+            otherTransaction.setMemo(mTransaction.getMemo());
+            otherTransaction.setContact(mTransaction.getContact());
+        }
+        if (mTransactionId > 0) {
+            db.getScheduledTransactionDao().update(transaction);
+            if (otherTransaction != null) {
+                db.getScheduledTransactionDao().update(otherTransaction);
+            }
+        } else {
+            mTransactionId = (int)db.getScheduledTransactionDao().add(transaction);
+            transaction.setId(mTransactionId);
+            mTransaction.setId(mTransactionId);
+            if (otherTransaction != null) {
+                otherTransaction.setOtherTransactionId(mTransactionId);
+                int otherTransactionId = (int)db.getScheduledTransactionDao().add(otherTransaction);
+
+                transaction.setOtherTransactionId(otherTransactionId);
+                mTransaction.setOtherTransactionId(otherTransactionId);
+                db.getScheduledTransactionDao().update(transaction);
+            }
+        }
     }
 }
