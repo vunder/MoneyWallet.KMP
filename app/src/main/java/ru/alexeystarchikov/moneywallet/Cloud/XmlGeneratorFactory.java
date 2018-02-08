@@ -1,0 +1,146 @@
+package ru.alexeystarchikov.moneywallet.Cloud;
+
+import android.support.annotation.Nullable;
+
+import org.w3c.dom.Document;
+import org.w3c.dom.Element;
+
+import java.io.ByteArrayOutputStream;
+
+import javax.xml.parsers.DocumentBuilder;
+import javax.xml.parsers.DocumentBuilderFactory;
+import javax.xml.transform.Result;
+import javax.xml.transform.Source;
+import javax.xml.transform.Transformer;
+import javax.xml.transform.TransformerFactory;
+import javax.xml.transform.dom.DOMSource;
+import javax.xml.transform.stream.StreamResult;
+
+import ru.alexeystarchikov.moneywallet.Cloud.Models.LocationModel;
+import ru.alexeystarchikov.moneywallet.Cloud.Models.SplitModel;
+import ru.alexeystarchikov.moneywallet.Cloud.Models.TransactionModel;
+
+public class XmlGeneratorFactory {
+
+    @Nullable
+    public static byte[] SerializeTransaction(TransactionModel oldModel, TransactionModel newModel,
+                                              String sender, String receiver) {
+        DocumentBuilderFactory factory = DocumentBuilderFactory.newInstance();
+        try {
+            DocumentBuilder builder = factory.newDocumentBuilder();
+            Document dom = builder.newDocument();
+            Element root = dom.createElement("Transaction");
+            dom.appendChild(root);
+
+            root.appendChild(createElement(dom, "Sender", sender));
+            root.appendChild(createElement(dom, "Dest", receiver));
+
+            if (oldModel == null && newModel != null) {
+                root.appendChild(createElement(dom, "Operation", "Add"));
+                writeTransactionToDOM(dom, root, newModel);
+            } else if (oldModel != null && newModel != null) {
+                root.appendChild(createElement(dom, "Operation", "Edit"));
+                Element sourceElement = dom.createElement("SourceTransaction");
+                root.appendChild(sourceElement);
+                writeTransactionToDOM(dom, sourceElement, oldModel);
+                writeTransactionToDOM(dom, root, newModel);
+            } else if (oldModel != null && newModel == null) {
+                root.appendChild(createElement(dom, "Operation", "Delete"));
+                writeTransactionToDOM(dom, root, oldModel);
+            }
+
+            Transformer transformer = TransformerFactory.newInstance().newTransformer();
+            ByteArrayOutputStream byteArrayOutputStream = new ByteArrayOutputStream();
+            Result output = new StreamResult(byteArrayOutputStream);
+            Source input = new DOMSource(dom);
+            transformer.transform(input, output);
+
+            return byteArrayOutputStream.toByteArray();
+        } catch (Exception e) {
+            e.printStackTrace();
+            return null;
+        }
+    }
+
+    private static void writeTransactionToDOM(Document dom, Element element, TransactionModel model) {
+        writeTransactionBodyToDOM(dom, element, model);
+        if (model.OtherTransaction != null) {
+            Element positionElement = dom.createElement("OtherTransaction");
+            element.appendChild(positionElement);
+            writeTransactionBodyToDOM(dom, positionElement, model.OtherTransaction);
+        }
+    }
+
+    private static void writeTransactionBodyToDOM(Document dom, Element element, TransactionModel model) {
+        element.appendChild(createElement(dom, "ID", model.ID));
+        element.appendChild(createElement(dom, "Account", model.Account));
+        element.appendChild(createElement(dom, "Date", model.Date));
+        if (model.Receiver != null) {
+            element.appendChild(createElement(dom, "Receiver", model.Receiver));
+        }
+        element.appendChild(createElement(dom, "Amount", model.Amount));
+        if (model.Category != null) {
+            element.appendChild(createElement(dom, "Category", model.Category));
+        }
+        if (model.Project != null) {
+            element.appendChild(createElement(dom, "Project", model.Project));
+        }
+        if (model.Memo != null) {
+            element.appendChild(createElement(dom, "Memo", model.Memo));
+        }
+        if (model.Number != null) {
+            element.appendChild(createElement(dom, "Number", model.Number));
+        }
+        element.appendChild(createElement(dom, "IsConfirmed", model.IsConfirmed ? "true" : "false"));
+        if (model.Contact != null) {
+            element.appendChild(createElement(dom, "Contact", model.Contact));
+        }
+        if (model.Splits != null) {
+            Element splitsElement = dom.createElement("Splits");
+            element.appendChild(splitsElement);
+            for (int i = 0; i < model.Splits.size(); ++i) {
+                Element splitElement = dom.createElement("Split");
+                splitsElement.appendChild(splitElement);
+                writeSplitToDOM(dom, splitElement, model.Splits.get(i));
+            }
+        }
+        if (model.Position != null) {
+            Element positionElement = dom.createElement("Position");
+            element.appendChild(positionElement);
+            writeLocationToDOM(dom, positionElement, model.Position);
+        }
+    }
+
+    private static void writeSplitToDOM(Document dom, Element element, SplitModel model) {
+        element.appendChild(createElement(dom, "ID", model.ID));
+        element.appendChild(createElement(dom, "Amount", model.Amount));
+        if (model.Category != null) {
+            element.appendChild(createElement(dom, "Category", model.Category));
+        }
+        if (model.Project != null) {
+            element.appendChild(createElement(dom, "Project", model.Project));
+        }
+        if (model.Memo != null) {
+            element.appendChild(createElement(dom, "Memo", model.Memo));
+        }
+    }
+
+    private static void writeLocationToDOM(Document dom, Element element, LocationModel model) {
+        element.appendChild(createElement(dom, "ID", model.ID));
+        element.appendChild(createElement(dom, "Latitude", model.Latitude));
+        element.appendChild(createElement(dom, "Longitude", model.Longitude));
+        element.appendChild(createElement(dom, "Accuracy", model.Accuracy));
+        if (model.Altitude != null) {
+            element.appendChild(createElement(dom, "Altitude", model.Altitude));
+        }
+        element.appendChild(createElement(dom, "AltitudeAccuracy", model.AltitudeAccuracy));
+        element.appendChild(createElement(dom, "Source", model.Source));
+    }
+
+    private static Element createElement(Document dom, String elementName, String elementValue) {
+        Element element = dom.createElement(elementName);
+        element.setTextContent(elementValue);
+        return element;
+    }
+
+}

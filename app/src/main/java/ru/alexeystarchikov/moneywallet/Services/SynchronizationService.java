@@ -35,12 +35,13 @@ import ru.alexeystarchikov.moneywallet.Cloud.Models.LocationModel;
 import ru.alexeystarchikov.moneywallet.Cloud.Models.SplitModel;
 import ru.alexeystarchikov.moneywallet.Cloud.Models.TransactionModel;
 import ru.alexeystarchikov.moneywallet.Cloud.OneDriveClientWrapper;
+import ru.alexeystarchikov.moneywallet.Cloud.XmlGeneratorFactory;
 
 
 public class SynchronizationService {
 
-    private static SynchronizationService mInstance;
-    private static Object mLock = new Object();
+//    private static SynchronizationService mInstance;
+//    private static Object mLock = new Object();
 
     public static SynchronizationService getInstance(Activity activity) {
 //        if (mInstance == null) {
@@ -72,36 +73,11 @@ public class SynchronizationService {
         SharedPreferences preferences = PreferenceManager.getDefaultSharedPreferences(mActivity);
         String sender = PreferenceManager.getDefaultSharedPreferences(mActivity).getString("sync_device_name", "");
         if (preferences.getBoolean("sync_enabled", false)) {
-            DocumentBuilderFactory factory = DocumentBuilderFactory.newInstance();
             for (String subscriber : getSubsribers()) {
                 try {
-                    DocumentBuilder builder = factory.newDocumentBuilder();
-                    Document dom = builder.newDocument();
-                    Element root = dom.createElement("Transaction");
-                    dom.appendChild(root);
-
-                    root.appendChild(createElement(dom, "Sender", sender));
-                    root.appendChild(createElement(dom, "Dest", subscriber));
-
-                    if (oldModel == null && newModel != null) {
-                        root.appendChild(createElement(dom, "Operation", "Add"));
-                        writeTransactionToDOM(dom, root, newModel);
-                    } else if (oldModel != null && newModel != null) {
-                        root.appendChild(createElement(dom, "Operation", "Edit"));
-                        Element sourceElement = dom.createElement("SourceTransaction");
-                        root.appendChild(sourceElement);
-                        writeTransactionToDOM(dom, sourceElement, oldModel);
-                        writeTransactionToDOM(dom, root, newModel);
-                    } else if (oldModel != null && newModel == null) {
-                        root.appendChild(createElement(dom, "Operation", "Delete"));
-                        writeTransactionToDOM(dom, root, oldModel);
-                    }
-
-                    Transformer transformer = TransformerFactory.newInstance().newTransformer();
-                    ByteArrayOutputStream byteArrayOutputStream = new ByteArrayOutputStream();
-                    Result output = new StreamResult(byteArrayOutputStream);
-                    Source input = new DOMSource(dom);
-                    transformer.transform(input, output);
+                    byte[] bytes = XmlGeneratorFactory.SerializeTransaction(oldModel, newModel, sender, subscriber);
+                    if (bytes == null)
+                        continue;
 
                     OneDriveClientWrapper wrapper = OneDriveClientWrapper.getInstance(mActivity);
                     if (wrapper.isSyncEnabled()) {
@@ -110,7 +86,7 @@ public class SynchronizationService {
                             wrapper.sendTransaction(
                                     subscriber,
                                     filename,
-                                    byteArrayOutputStream.toByteArray()
+                                    bytes
                             ).subscribe();
                         } else {
                             File folder = new File(mActivity.getFilesDir().getPath() + "/SyncSend");
@@ -119,7 +95,7 @@ public class SynchronizationService {
                             }
                             File file = new File(folder, filename);
                             FileOutputStream outputStream = new FileOutputStream(file);
-                            outputStream.write(byteArrayOutputStream.toByteArray());
+                            outputStream.write(bytes);
                             outputStream.close();
                         }
                     }
@@ -136,7 +112,6 @@ public class SynchronizationService {
             File folder = new File(mActivity.getFilesDir().getPath() + "/SyncSend");
             if (folder.exists()) {
                 File[] files = folder.listFiles();
-                DocumentBuilderFactory factory = DocumentBuilderFactory.newInstance();
                 for (int i = 0; i < files.length; ++i) {
                     try {
                         FileInputStream inputStream = new FileInputStream(files[i]);
@@ -173,87 +148,6 @@ public class SynchronizationService {
                 }
             }
         }
-    }
-
-    private void writeTransactionToDOM(Document dom, Element element, TransactionModel model) {
-        writeTransactionBodyToDOM(dom, element, model);
-        if (model.OtherTransaction != null) {
-            Element positionElement = dom.createElement("OtherTransaction");
-            element.appendChild(positionElement);
-            writeTransactionBodyToDOM(dom, positionElement, model.OtherTransaction);
-        }
-    }
-
-    private void writeTransactionBodyToDOM(Document dom, Element element, TransactionModel model) {
-        element.appendChild(createElement(dom, "ID", model.ID));
-        element.appendChild(createElement(dom, "Account", model.Account));
-        element.appendChild(createElement(dom, "Date", model.Date));
-        if (model.Receiver != null) {
-            element.appendChild(createElement(dom, "Receiver", model.Receiver));
-        }
-        element.appendChild(createElement(dom, "Amount", model.Amount));
-        if (model.Category != null) {
-            element.appendChild(createElement(dom, "Category", model.Category));
-        }
-        if (model.Project != null) {
-            element.appendChild(createElement(dom, "Project", model.Project));
-        }
-        if (model.Memo != null) {
-            element.appendChild(createElement(dom, "Memo", model.Memo));
-        }
-        if (model.Number != null) {
-            element.appendChild(createElement(dom, "Number", model.Number));
-        }
-        element.appendChild(createElement(dom, "IsConfirmed", model.IsConfirmed ? "true" : "false"));
-        if (model.Contact != null) {
-            element.appendChild(createElement(dom, "Contact", model.Contact));
-        }
-        if (model.Splits != null) {
-            Element splitsElement = dom.createElement("Splits");
-            element.appendChild(splitsElement);
-            for (int i = 0; i < model.Splits.size(); ++i) {
-                Element splitElement = dom.createElement("Split");
-                splitsElement.appendChild(splitElement);
-                writeSplitToDOM(dom, splitElement, model.Splits.get(i));
-            }
-        }
-        if (model.Position != null) {
-            Element positionElement = dom.createElement("Position");
-            element.appendChild(positionElement);
-            writeLocationToDOM(dom, positionElement, model.Position);
-        }
-    }
-
-    private void writeSplitToDOM(Document dom, Element element, SplitModel model) {
-        element.appendChild(createElement(dom, "ID", model.ID));
-        element.appendChild(createElement(dom, "Amount", model.Amount));
-        if (model.Category != null) {
-            element.appendChild(createElement(dom, "Category", model.Category));
-        }
-        if (model.Project != null) {
-            element.appendChild(createElement(dom, "Project", model.Project));
-        }
-        if (model.Memo != null) {
-            element.appendChild(createElement(dom, "Memo", model.Memo));
-        }
-    }
-
-    private void writeLocationToDOM(Document dom, Element element, LocationModel model) {
-        element.appendChild(createElement(dom, "ID", model.ID));
-        element.appendChild(createElement(dom, "Latitude", model.Latitude));
-        element.appendChild(createElement(dom, "Longitude", model.Longitude));
-        element.appendChild(createElement(dom, "Accuracy", model.Accuracy));
-        if (model.Altitude != null) {
-            element.appendChild(createElement(dom, "Altitude", model.Altitude));
-        }
-        element.appendChild(createElement(dom, "AltitudeAccuracy", model.AltitudeAccuracy));
-        element.appendChild(createElement(dom, "Source", model.Source));
-    }
-
-    private Element createElement(Document dom, String elementName, String elementValue) {
-        Element element = dom.createElement(elementName);
-        element.setTextContent(elementValue);
-        return element;
     }
 
     public interface SynchronizationInterface {
