@@ -10,7 +10,6 @@ import java.util.List;
 
 import ru.alexeystarchikov.moneywallet.Models.ScheduledSplit;
 import ru.alexeystarchikov.moneywallet.Models.ScheduledTransaction;
-import ru.alexeystarchikov.moneywallet.Models.Split;
 
 @Dao
 public interface ScheduledTransactionDao {

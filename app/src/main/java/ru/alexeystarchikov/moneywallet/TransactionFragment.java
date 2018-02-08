@@ -30,9 +30,15 @@ import java.util.List;
 
 import ru.alexeystarchikov.moneywallet.Cloud.Models.TransactionModel;
 import ru.alexeystarchikov.moneywallet.Dao.MoneyWalletDatabase;
+import ru.alexeystarchikov.moneywallet.Models.HistoryScheduledSplit;
+import ru.alexeystarchikov.moneywallet.Models.HistoryScheduledTransaction;
 import ru.alexeystarchikov.moneywallet.Models.LocationSourceEnum;
+import ru.alexeystarchikov.moneywallet.Models.ScheduleEditHistory;
+import ru.alexeystarchikov.moneywallet.Models.ScheduledSplit;
+import ru.alexeystarchikov.moneywallet.Models.ScheduledTransaction;
 import ru.alexeystarchikov.moneywallet.Models.Transaction;
 import ru.alexeystarchikov.moneywallet.Models.TransactionLocation;
+import ru.alexeystarchikov.moneywallet.Services.HistoryScheduledTransactionFactory;
 import ru.alexeystarchikov.moneywallet.Services.SynchronizationService;
 import ru.alexeystarchikov.moneywallet.helpers.LocationObserver;
 
@@ -136,7 +142,7 @@ public class TransactionFragment extends Fragment {
     };
 
     @Override
-    public void onSaveInstanceState(Bundle outState) {
+    public void onSaveInstanceState(@NonNull Bundle outState) {
         super.onSaveInstanceState(outState);
 
         if (mTransactionId > 0) {
@@ -286,6 +292,38 @@ public class TransactionFragment extends Fragment {
             }
             TransactionModel newTransaction = TransactionModel.toTransactionModel(transactionId, getActivity());
             SynchronizationService.getInstance(getActivity()).sendTransaction(mOldTransaction, newTransaction);
+        } else {
+            ScheduledTransaction scheduledTransaction = db.getScheduledTransactionDao().get(transactionId);
+            boolean hasHistory = db.getHistoryScheduledTransactionDao().hasHistory(transactionId);
+            HistoryScheduledTransaction historyScheduledTransaction =
+                    HistoryScheduledTransactionFactory.fromScheduledTransaction(
+                            scheduledTransaction,
+                            hasHistory ?
+                                    ScheduleEditHistory.Create :
+                                    ScheduleEditHistory.Edit
+                    );
+            historyScheduledTransaction.setId((int)db.getHistoryScheduledTransactionDao().add(historyScheduledTransaction));
+            if (scheduledTransaction.getOtherTransactionId() != null) {
+                ScheduledTransaction otherScheduledTransaction = db.getScheduledTransactionDao().get(scheduledTransaction.getOtherTransactionId());
+                HistoryScheduledTransaction otherHistoryScheduledTransaction =
+                        HistoryScheduledTransactionFactory.fromScheduledTransaction(
+                                otherScheduledTransaction,
+                                hasHistory ?
+                                        ScheduleEditHistory.Create :
+                                        ScheduleEditHistory.Edit
+                        );
+                otherHistoryScheduledTransaction.setOtherId(historyScheduledTransaction.getId());
+                otherHistoryScheduledTransaction.setId((int)db.getHistoryScheduledTransactionDao().add(otherHistoryScheduledTransaction));
+                historyScheduledTransaction.setOtherId(otherHistoryScheduledTransaction.getId());
+                db.getHistoryScheduledTransactionDao().update(historyScheduledTransaction);
+            } else {
+                List<ScheduledSplit> scheduledSplits = db.getScheduledTransactionDao().getSplits(transactionId);
+                for (ScheduledSplit scheduledSplit : scheduledSplits) {
+                    HistoryScheduledSplit historyScheduledSplit = HistoryScheduledTransactionFactory.fromScheduledSplit(scheduledSplit);
+                    historyScheduledSplit.setParentId(historyScheduledTransaction.getId());
+                    db.getHistoryScheduledTransactionDao().add(historyScheduledSplit);
+                }
+            }
         }
 
         getActivity().onBackPressed();
@@ -376,7 +414,7 @@ public class TransactionFragment extends Fragment {
         private final List<Fragment> mFragmentList = new ArrayList<>();
         private final List<String> mFragmentTitleList = new ArrayList<>();
 
-        public ViewPagerAdapter(FragmentManager manager) {
+        ViewPagerAdapter(FragmentManager manager) {
             super(manager);
         }
 
@@ -390,7 +428,7 @@ public class TransactionFragment extends Fragment {
             return mFragmentList.size();
         }
 
-        public void addFragment(Fragment fragment, String title) {
+        void addFragment(Fragment fragment, String title) {
             mFragmentList.add(fragment);
             mFragmentTitleList.add(title);
         }
@@ -400,7 +438,7 @@ public class TransactionFragment extends Fragment {
             return mFragmentTitleList.get(position);
         }
 
-        public List<Fragment> getFragments() {
+        List<Fragment> getFragments() {
             return mFragmentList;
         }
     }
