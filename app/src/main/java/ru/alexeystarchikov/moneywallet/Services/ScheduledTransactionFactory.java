@@ -108,6 +108,22 @@ public class ScheduledTransactionFactory {
                 nextPayDate.add(Calendar.DATE, -1);
         }
 
+        if (businessDaysOnly) {
+            Calendar date = Calendar.getInstance(Locale.getDefault());
+            date.setTime(nextPayDate.getTime());
+            while (nextPayDate.get(Calendar.DAY_OF_WEEK) == Calendar.SATURDAY || nextPayDate.get(Calendar.DAY_OF_WEEK) == Calendar.SUNDAY)
+                date.add(Calendar.DATE, 1);
+            if (date.getTime().after(maxPeriodDate.getTime())) {
+                date.setTime(nextPayDate.getTime());
+                while (nextPayDate.get(Calendar.DAY_OF_WEEK) == Calendar.SATURDAY || nextPayDate.get(Calendar.DAY_OF_WEEK) == Calendar.SUNDAY)
+                    date.add(Calendar.DATE, -1);
+                if (date.getTime().before(lastDate)) {
+                    date.setTime(nextPayDate.getTime());
+                }
+            }
+            nextPayDate.setTime(date.getTime());
+        }
+
         return nextPayDate.getTime();
     }
 
