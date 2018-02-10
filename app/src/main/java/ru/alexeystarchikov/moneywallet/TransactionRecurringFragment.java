@@ -4,11 +4,14 @@ import android.os.Bundle;
 import android.support.annotation.NonNull;
 import android.support.annotation.Nullable;
 import android.support.design.widget.TextInputEditText;
+import android.text.Editable;
+import android.text.TextWatcher;
 import android.view.LayoutInflater;
 import android.view.View;
 import android.view.ViewGroup;
 import android.widget.AdapterView;
 import android.widget.ArrayAdapter;
+import android.widget.CompoundButton;
 import android.widget.Spinner;
 import android.widget.Switch;
 
@@ -140,14 +143,7 @@ public class TransactionRecurringFragment extends TransactionFragmentBase {
                     mScheduledTransaction.setType(ScheduleType.fromInt(pos + 1));
                     mScheduledTransaction.setRepeatPeriod(null);
                     mScheduledTransaction.setRepeatCount(null);
-                    mScheduledTransaction.setNextPayDate(ScheduledTransactionFactory.getNextPayDate(
-                            mScheduledTransaction.getType(),
-                            mScheduledTransaction.getDate(),
-                            mScheduledTransaction.getDate(),
-                            mScheduledTransaction.getPayedCount(),
-                            mScheduledTransaction.getRepeatPeriod(),
-                            mScheduledTransaction.isBusinessDaysOnly()
-                    ));
+                    updateNextPayDate();
                     updateRepeatValues(getView());
                     updateViewVisibility(getView());
                 }
@@ -184,6 +180,7 @@ public class TransactionRecurringFragment extends TransactionFragmentBase {
                         }
                     }
                     mScheduledTransaction.setRepeatPeriod(period);
+                    updateNextPayDate();
                 }
 
                 @Override
@@ -195,12 +192,22 @@ public class TransactionRecurringFragment extends TransactionFragmentBase {
             //Business days
             Switch businessDaysSwitch = view.findViewById(R.id.recurring_edit_business_days_only);
             businessDaysSwitch.setChecked(mScheduledTransaction.isBusinessDaysOnly());
+            businessDaysSwitch.setOnCheckedChangeListener((compoundButton, b) -> {
+                    mScheduledTransaction.setBusinessDaysOnly(b);
+                    updateNextPayDate();
+            });
             //Execute automatically
             Switch executeAutomaticallySwitch = view.findViewById(R.id.recurring_edit_execute_automatically);
             executeAutomaticallySwitch.setChecked(mScheduledTransaction.isExecuteAutomatically());
+            executeAutomaticallySwitch.setOnCheckedChangeListener((compoundButton, b) -> {
+                mScheduledTransaction.setExecuteAutomatically(b);
+            });
             //Generate number
             Switch generateNumberSwitch = view.findViewById(R.id.recurring_edit_generate_number);
             generateNumberSwitch.setChecked(mScheduledTransaction.isGenerateNumber());
+            generateNumberSwitch.setOnCheckedChangeListener((compoundButton, b) -> {
+                mScheduledTransaction.setGenerateNumber(b);
+            });
         }
 
         updateRepeatValues(view);
@@ -217,6 +224,26 @@ public class TransactionRecurringFragment extends TransactionFragmentBase {
                         Integer.toString(mScheduledTransaction.getRepeatPeriod()) :
                         ""
         );
+        periodEditText.addTextChangedListener(new TextWatcher() {
+            @Override
+            public void beforeTextChanged(CharSequence charSequence, int i, int i1, int i2) {
+
+            }
+
+            @Override
+            public void onTextChanged(CharSequence charSequence, int i, int i1, int i2) {
+                int period = 0;
+                if (periodEditText.getText().toString().length() > 0)
+                    period = Math.abs(Integer.parseInt(periodEditText.getText().toString()));
+                if (period > 0)
+                    mScheduledTransaction.setRepeatPeriod(period);
+            }
+
+            @Override
+            public void afterTextChanged(Editable editable) {
+
+            }
+        });
         //Day of week
         MultiSelectSpinner daysOfWeekSpinner = view.findViewById(R.id.recurring_edit_days_of_week);
         if (mScheduledTransaction.getRepeatPeriod() != null) {
@@ -235,6 +262,28 @@ public class TransactionRecurringFragment extends TransactionFragmentBase {
                         Integer.toString(mScheduledTransaction.getRepeatCount()) :
                         ""
         );
+        countEditText.addTextChangedListener(new TextWatcher() {
+            @Override
+            public void beforeTextChanged(CharSequence charSequence, int i, int i1, int i2) {
+
+            }
+
+            @Override
+            public void onTextChanged(CharSequence charSequence, int i, int i1, int i2) {
+                int count = 0;
+                if (countEditText.getText().toString().length() > 0)
+                    count = Math.abs(Integer.parseInt(countEditText.getText().toString()));
+                if (count > 0)
+                    mScheduledTransaction.setRepeatCount(count);
+                else
+                    mScheduledTransaction.setRepeatCount(null);
+            }
+
+            @Override
+            public void afterTextChanged(Editable editable) {
+
+            }
+        });
     }
 
     private void updateViewVisibility(View view) {
@@ -280,6 +329,17 @@ public class TransactionRecurringFragment extends TransactionFragmentBase {
                         View.GONE :
                         View.VISIBLE
         );
+    }
+
+    private void updateNextPayDate() {
+        mScheduledTransaction.setNextPayDate(ScheduledTransactionFactory.getNextPayDate(
+                mScheduledTransaction.getType(),
+                mScheduledTransaction.getDate(),
+                mScheduledTransaction.getDate(),
+                mScheduledTransaction.getPayedCount(),
+                mScheduledTransaction.getRepeatPeriod(),
+                mScheduledTransaction.isBusinessDaysOnly()
+        ));
     }
 
     @Override
