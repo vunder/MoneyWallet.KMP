@@ -30,7 +30,7 @@ public class ScheduledTransactionFactoryUnitTest {
         Assert.assertEquals("03.12.2017", sdf.format(date));
 
         calendar.set(2017, 11, 31);
-        date = date = ScheduledTransactionFactory.getNextPayDate(ScheduleType.EveryDay, calendar.getTime(), calendar.getTime(), 1, null, false);
+        date = ScheduledTransactionFactory.getNextPayDate(ScheduleType.EveryDay, calendar.getTime(), calendar.getTime(), 1, null, false);
         Assert.assertEquals("01.01.2018", sdf.format(date));
     }
 
@@ -45,7 +45,7 @@ public class ScheduledTransactionFactoryUnitTest {
         Assert.assertEquals("04.12.2017", sdf.format(date));
 
         calendar.set(2017, 11, 31);
-        date = date = ScheduledTransactionFactory.getNextPayDate(ScheduleType.EveryDay, calendar.getTime(), calendar.getTime(), 1, null, true);
+        date = ScheduledTransactionFactory.getNextPayDate(ScheduleType.EveryDay, calendar.getTime(), calendar.getTime(), 1, null, true);
         Assert.assertEquals("01.01.2018", sdf.format(date));
     }
 
@@ -93,7 +93,7 @@ public class ScheduledTransactionFactoryUnitTest {
         Assert.assertEquals("16.12.2017", sdf.format(date));
 
         calendar.set(2017, 11, 31);
-        date = date = ScheduledTransactionFactory.getNextPayDate(ScheduleType.EveryWeek, calendar.getTime(), calendar.getTime(), 1, null, false);
+        date = ScheduledTransactionFactory.getNextPayDate(ScheduleType.EveryWeek, calendar.getTime(), calendar.getTime(), 1, null, false);
         Assert.assertEquals("07.01.2018", sdf.format(date));
     }
 
@@ -111,7 +111,7 @@ public class ScheduledTransactionFactoryUnitTest {
         Assert.assertEquals("18.12.2017", sdf.format(date));
 
         calendar.set(2017, 11, 31);
-        date = date = ScheduledTransactionFactory.getNextPayDate(ScheduleType.EveryWeek, calendar.getTime(), calendar.getTime(), 1, null, true);
+        date = ScheduledTransactionFactory.getNextPayDate(ScheduleType.EveryWeek, calendar.getTime(), calendar.getTime(), 1, null, true);
         Assert.assertEquals("08.01.2018", sdf.format(date));
     }
 
