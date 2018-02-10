@@ -12,9 +12,7 @@ import android.support.design.widget.TabLayout;
 import android.support.v4.app.Fragment;
 import android.support.v4.app.FragmentManager;
 import android.support.v4.app.FragmentPagerAdapter;
-import android.support.v4.app.NavUtils;
 import android.support.v4.view.ViewPager;
-import android.support.v7.app.ActionBar;
 import android.support.v7.app.AppCompatActivity;
 import android.support.v7.widget.Toolbar;
 import android.view.LayoutInflater;
@@ -240,12 +238,10 @@ public class TransactionFragment extends Fragment {
         //fragments processing
         int transactionId = 0;
         boolean useLocation = !mScheduleMode;
-        if (useLocation) {
-            for (Fragment fragment : ((ViewPagerAdapter) mViewPager.getAdapter()).getFragments()) {
-                transactionId = ((TransactionFragmentBase) fragment).saveTransaction(transactionId);
-                if (fragment instanceof TransactionUseLocation) {
-                    useLocation = ((TransactionUseLocation) fragment).useLocation();
-                }
+        for (Fragment fragment : ((ViewPagerAdapter) mViewPager.getAdapter()).getFragments()) {
+            transactionId = ((TransactionFragmentBase) fragment).saveTransaction(transactionId);
+            if (fragment instanceof TransactionUseLocation) {
+                useLocation = ((TransactionUseLocation) fragment).useLocation();
             }
         }
 
@@ -298,11 +294,12 @@ public class TransactionFragment extends Fragment {
             HistoryScheduledTransaction historyScheduledTransaction =
                     HistoryScheduledTransactionFactory.fromScheduledTransaction(
                             scheduledTransaction,
-                            hasHistory ?
+                            !hasHistory ?
                                     ScheduleEditHistory.Create :
                                     ScheduleEditHistory.Edit
                     );
-            historyScheduledTransaction.setId((int)db.getHistoryScheduledTransactionDao().add(historyScheduledTransaction));
+            int id = (int)db.getHistoryScheduledTransactionDao().add(historyScheduledTransaction);
+            historyScheduledTransaction.setId(id);
             if (scheduledTransaction.getOtherTransactionId() != null) {
                 ScheduledTransaction otherScheduledTransaction = db.getScheduledTransactionDao().get(scheduledTransaction.getOtherTransactionId());
                 HistoryScheduledTransaction otherHistoryScheduledTransaction =

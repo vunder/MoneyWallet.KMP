@@ -5,6 +5,7 @@ import android.content.Intent;
 import android.os.Bundle;
 import android.support.annotation.NonNull;
 import android.support.v4.app.Fragment;
+import android.support.v7.app.AlertDialog;
 import android.support.v7.widget.RecyclerView;
 import android.util.Log;
 import android.view.ContextMenu;
@@ -131,6 +132,9 @@ public class ScheduledTransactionListFragment extends Fragment {
 
     @Override
     public boolean onContextItemSelected(MenuItem item) {
+        if (getContext() == null) {
+            return super.onContextItemSelected(item);
+        }
         int position = -1;
         try {
             position = mAdapter.getPosition();
@@ -144,8 +148,32 @@ public class ScheduledTransactionListFragment extends Fragment {
                 Intent scheduledTransactionIntent = TransactionActivity.newScheduledIntent(getContext(), transaction.getId());
                 startActivity(scheduledTransactionIntent);
                 return true;
+            case R.id.schedule_item_menu_execute:
+                Toast.makeText(getContext(), "Execute schedule #" + transaction.getAmount().toString(), Toast.LENGTH_SHORT).show();
+                return true;
+            case R.id.schedule_item_menu_edit_and_execute:
+                Toast.makeText(getContext(), "Edit and execute schedule #" + transaction.getAmount().toString(), Toast.LENGTH_SHORT).show();
+                return true;
+            case R.id.schedule_item_menu_skip:
+                Toast.makeText(getContext(), "Skip schedule #" + transaction.getAmount().toString(), Toast.LENGTH_SHORT).show();
+                return true;
+            case R.id.schedule_item_menu_postpone:
+                Currency currency = MoneyWalletDatabase.getInstance(getContext().getApplicationContext())
+                        .getCurrencyDao()
+                        .getForAccount(transaction.getAccountId());
+                SimpleDateFormat sdf = new SimpleDateFormat("dd.MM", Locale.getDefault());
+                new AlertDialog.Builder(getContext())
+                        .setTitle(R.string.schedule_skip_title)
+                        .setMessage(String.format(getString(R.string.schedule_skip_message), sdf.format(transaction.getNextPayDate()), currency.amountToText(transaction.getAmount())))
+                        .setNegativeButton(R.string.dialog_no, null)
+                        .setPositiveButton(R.string.schedule_postpone, null)
+                        .show();
+                return true;
             case R.id.schedule_item_menu_delete:
                 Toast.makeText(getContext(), "Delete schedule #" + transaction.getAmount().toString(), Toast.LENGTH_SHORT).show();
+                return true;
+            case R.id.schedule_item_menu_duplicate:
+                Toast.makeText(getContext(), "Duplicate schedule #" + transaction.getAmount().toString(), Toast.LENGTH_SHORT).show();
                 return true;
         }
         return super.onContextItemSelected(item);
@@ -253,7 +281,7 @@ public class ScheduledTransactionListFragment extends Fragment {
             } else {
                 mProjectTextView.setVisibility(View.GONE);
             }
-            String memo = mTransaction.getMemo().trim();
+            String memo = mTransaction.getMemo() != null ? mTransaction.getMemo().trim() : "";
             if (memo.length() > 0) {
                 memo = MemoTemplatesHelper.processTemplates(getContext(), memo,
                         mTransaction.getNextPayDate());
@@ -356,7 +384,7 @@ public class ScheduledTransactionListFragment extends Fragment {
             } else {
                 mProjectTextView.setVisibility(View.GONE);
             }
-            String memo = mTransaction.getMemo().trim();
+            String memo = mTransaction.getMemo() != null ? mTransaction.getMemo().trim() : "";
             if (memo.length() > 0) {
                 memo = MemoTemplatesHelper.processTemplates(getContext(), memo,
                         mTransaction.getNextPayDate());
@@ -427,7 +455,7 @@ public class ScheduledTransactionListFragment extends Fragment {
         }
 
         private String getTitle(ScheduledTransaction transaction) {
-            Calendar calendar = Calendar.getInstance();
+            Calendar calendar = Calendar.getInstance(Locale.getDefault());
             calendar.set(Calendar.AM_PM, Calendar.AM);
             calendar.set(Calendar.HOUR, 0);
             calendar.set(Calendar.MINUTE, 0);

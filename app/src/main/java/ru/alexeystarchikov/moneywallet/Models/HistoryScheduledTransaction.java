@@ -10,10 +10,6 @@ import android.support.annotation.Nullable;
 import java.math.BigDecimal;
 import java.util.Date;
 
-/**
- * Created by alexe on 03.09.2017.
- */
-
 @Entity(tableName = "HistoryScheduledTransaction")
 @TypeConverters({ DateTypeConverter.class, ScheduleEditHistoryTypeConverter.class, ScheduleTypeTypeConverter.class,
         BigDecimalTypeConverter.class})

@@ -88,10 +88,17 @@ public class TransactionSplitsFragment extends TransactionFragmentBase {
             mDuplicate = getArguments().getBoolean(TransactionFragment.ARG_DUPLICATE, false);
         }
         if (mTransactionId > 0) {
-            mAccountId = MoneyWalletDatabase.getInstance(getContext().getApplicationContext())
-                    .getTransactionDao()
-                    .get(mTransactionId)
-                    .getAccountId();
+            if (!mScheduleMode) {
+                mAccountId = MoneyWalletDatabase.getInstance(getContext().getApplicationContext())
+                        .getTransactionDao()
+                        .get(mTransactionId)
+                        .getAccountId();
+            } else {
+                mAccountId = MoneyWalletDatabase.getInstance(getContext().getApplicationContext())
+                        .getScheduledTransactionDao()
+                        .get(mTransactionId)
+                        .getAccountId();
+            }
         } else {
             SharedPreferences preferences = PreferenceManager.getDefaultSharedPreferences(getContext().getApplicationContext());
             if (preferences.contains("last_used_account_id")) {

@@ -15,7 +15,6 @@ public class HistoryScheduledTransactionFactory {
                                                                        ScheduleEditHistory editMode) {
         HistoryScheduledTransaction item = new HistoryScheduledTransaction();
 
-        item.setId(scheduledTransaction.getAccountId());
         item.setEditMode(editMode);
         item.setProcessingDate(Calendar.getInstance(Locale.getDefault()).getTime());
         item.setParentId(scheduledTransaction.getId());
