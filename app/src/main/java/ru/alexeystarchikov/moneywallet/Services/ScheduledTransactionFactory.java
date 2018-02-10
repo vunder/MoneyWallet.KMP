@@ -45,6 +45,7 @@ public class ScheduledTransactionFactory {
         } else if (type == ScheduleType.EveryYear) {
             nextPayDate.add(Calendar.YEAR, payedCount);
             maxPeriodDate.setTime(nextPayDate.getTime());
+            maxPeriodDate.set(Calendar.DAY_OF_MONTH, maxPeriodDate.getActualMaximum(Calendar.DAY_OF_MONTH));
         } else if (type == ScheduleType.EveryDaysOfWeek) {
             if (payedCount > 0)
                 nextPayDate.add(Calendar.DATE, 1);
@@ -111,11 +112,11 @@ public class ScheduledTransactionFactory {
         if (businessDaysOnly) {
             Calendar date = Calendar.getInstance(Locale.getDefault());
             date.setTime(nextPayDate.getTime());
-            while (nextPayDate.get(Calendar.DAY_OF_WEEK) == Calendar.SATURDAY || nextPayDate.get(Calendar.DAY_OF_WEEK) == Calendar.SUNDAY)
+            while (date.get(Calendar.DAY_OF_WEEK) == Calendar.SATURDAY || date.get(Calendar.DAY_OF_WEEK) == Calendar.SUNDAY)
                 date.add(Calendar.DATE, 1);
             if (date.getTime().after(maxPeriodDate.getTime())) {
                 date.setTime(nextPayDate.getTime());
-                while (nextPayDate.get(Calendar.DAY_OF_WEEK) == Calendar.SATURDAY || nextPayDate.get(Calendar.DAY_OF_WEEK) == Calendar.SUNDAY)
+                while (date.get(Calendar.DAY_OF_WEEK) == Calendar.SATURDAY || date.get(Calendar.DAY_OF_WEEK) == Calendar.SUNDAY)
                     date.add(Calendar.DATE, -1);
                 if (date.getTime().before(lastDate)) {
                     date.setTime(nextPayDate.getTime());

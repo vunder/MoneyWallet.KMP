@@ -24,7 +24,6 @@ public class ScheduledTransactionFactoryUnitTest {
         Calendar calendar = Calendar.getInstance();
         calendar.set(2017, 11, 2);
         Date date = ScheduledTransactionFactory.getNextPayDate(ScheduleType.EveryDay, calendar.getTime(), calendar.getTime(), 0, null, false);
-        Assert.assertEquals("!!!", "02.12.2017", sdf.format(calendar.getTime()));
         Assert.assertEquals("02.12.2017", sdf.format(date));
 
         date = ScheduledTransactionFactory.getNextPayDate(ScheduleType.EveryDay, calendar.getTime(), calendar.getTime(), 1, null, false);
@@ -32,6 +31,21 @@ public class ScheduledTransactionFactoryUnitTest {
 
         calendar.set(2017, 11, 31);
         date = date = ScheduledTransactionFactory.getNextPayDate(ScheduleType.EveryDay, calendar.getTime(), calendar.getTime(), 1, null, false);
+        Assert.assertEquals("01.01.2018", sdf.format(date));
+    }
+
+    @Test
+    public void getNextPayDate_EveryDay_BusinessDays() {
+        Calendar calendar = Calendar.getInstance();
+        calendar.set(2017, 11, 2);
+        Date date = ScheduledTransactionFactory.getNextPayDate(ScheduleType.EveryDay, calendar.getTime(), calendar.getTime(), 0, null, true);
+        Assert.assertEquals("04.12.2017", sdf.format(date));
+
+        date = ScheduledTransactionFactory.getNextPayDate(ScheduleType.EveryDay, calendar.getTime(), calendar.getTime(), 1, null, true);
+        Assert.assertEquals("04.12.2017", sdf.format(date));
+
+        calendar.set(2017, 11, 31);
+        date = date = ScheduledTransactionFactory.getNextPayDate(ScheduleType.EveryDay, calendar.getTime(), calendar.getTime(), 1, null, true);
         Assert.assertEquals("01.01.2018", sdf.format(date));
     }
 
@@ -47,6 +61,21 @@ public class ScheduledTransactionFactoryUnitTest {
 
         calendar.set(2017, 11, 29);
         date = ScheduledTransactionFactory.getNextPayDate(ScheduleType.EveryNDays, calendar.getTime(), calendar.getTime(), 1, 13, false);
+        Assert.assertEquals("11.01.2018", sdf.format(date));
+    }
+
+    @Test
+    public void getNextPayDate_EveryNDays_BusinessDays() {
+        Calendar calendar = Calendar.getInstance();
+        calendar.set(2017, 11, 2);
+        Date date = ScheduledTransactionFactory.getNextPayDate(ScheduleType.EveryNDays, calendar.getTime(), calendar.getTime(), 0, 3, true);
+        Assert.assertEquals("04.12.2017", sdf.format(date));
+
+        date = ScheduledTransactionFactory.getNextPayDate(ScheduleType.EveryNDays, calendar.getTime(), calendar.getTime(), 1, 3, true);
+        Assert.assertEquals("05.12.2017", sdf.format(date));
+
+        calendar.set(2017, 11, 29);
+        date = ScheduledTransactionFactory.getNextPayDate(ScheduleType.EveryNDays, calendar.getTime(), calendar.getTime(), 1, 13, true);
         Assert.assertEquals("11.01.2018", sdf.format(date));
     }
 
@@ -69,6 +98,24 @@ public class ScheduledTransactionFactoryUnitTest {
     }
 
     @Test
+    public void getNextPayDate_EveryWeek_BusinessDays() {
+        Calendar calendar = Calendar.getInstance();
+        calendar.set(2017, 11, 2);
+        Date date = ScheduledTransactionFactory.getNextPayDate(ScheduleType.EveryWeek, calendar.getTime(), calendar.getTime(), 0, null, true);
+        Assert.assertEquals("04.12.2017", sdf.format(date));
+
+        date = ScheduledTransactionFactory.getNextPayDate(ScheduleType.EveryWeek, calendar.getTime(), calendar.getTime(), 1, null, true);
+        Assert.assertEquals("11.12.2017", sdf.format(date));
+
+        date = ScheduledTransactionFactory.getNextPayDate(ScheduleType.EveryWeek, calendar.getTime(), calendar.getTime(), 2, null, true);
+        Assert.assertEquals("18.12.2017", sdf.format(date));
+
+        calendar.set(2017, 11, 31);
+        date = date = ScheduledTransactionFactory.getNextPayDate(ScheduleType.EveryWeek, calendar.getTime(), calendar.getTime(), 1, null, true);
+        Assert.assertEquals("08.01.2018", sdf.format(date));
+    }
+
+    @Test
     public void getNextPayDate_EveryNWeeks() {
         Calendar calendar = Calendar.getInstance();
         calendar.set(2018, 1, 1);
@@ -84,6 +131,21 @@ public class ScheduledTransactionFactoryUnitTest {
     }
 
     @Test
+    public void getNextPayDate_EveryNWeeks_BusinessDays() {
+        Calendar calendar = Calendar.getInstance();
+        calendar.set(2018, 1, 1);
+        Date date = ScheduledTransactionFactory.getNextPayDate(ScheduleType.EveryNWeeks, calendar.getTime(), calendar.getTime(), 0, 3, true);
+        Assert.assertEquals("01.02.2018", sdf.format(date));
+
+        date = ScheduledTransactionFactory.getNextPayDate(ScheduleType.EveryNWeeks, calendar.getTime(), calendar.getTime(), 1, 3, true);
+        Assert.assertEquals("22.02.2018", sdf.format(date));
+
+        calendar.set(2018, 1, 13);
+        date = ScheduledTransactionFactory.getNextPayDate(ScheduleType.EveryNWeeks, calendar.getTime(), calendar.getTime(), 1, 2, true);
+        Assert.assertEquals("27.02.2018", sdf.format(date));
+    }
+
+    @Test
     public void getNextPayDate_EveryMonth() {
         Calendar calendar = Calendar.getInstance();
         calendar.set(2018, 1, 1);
@@ -92,6 +154,18 @@ public class ScheduledTransactionFactoryUnitTest {
 
         calendar.set(2018, 0, 31);
         date = ScheduledTransactionFactory.getNextPayDate(ScheduleType.EveryMonth, calendar.getTime(), calendar.getTime(), 3, null, false);
+        Assert.assertEquals("30.04.2018", sdf.format(date));
+    }
+
+    @Test
+    public void getNextPayDate_EveryMonth_BusinessDays() {
+        Calendar calendar = Calendar.getInstance();
+        calendar.set(2018, 1, 1);
+        Date date = ScheduledTransactionFactory.getNextPayDate(ScheduleType.EveryMonth, calendar.getTime(), calendar.getTime(), 1, null, true);
+        Assert.assertEquals("01.03.2018", sdf.format(date));
+
+        calendar.set(2018, 0, 31);
+        date = ScheduledTransactionFactory.getNextPayDate(ScheduleType.EveryMonth, calendar.getTime(), calendar.getTime(), 3, null, true);
         Assert.assertEquals("30.04.2018", sdf.format(date));
     }
 
@@ -111,6 +185,21 @@ public class ScheduledTransactionFactoryUnitTest {
     }
 
     @Test
+    public void getNextPayDate_EveryNMonths_BusinessDays() {
+        Calendar calendar = Calendar.getInstance();
+        calendar.set(2018, 1, 1);
+        Date date = ScheduledTransactionFactory.getNextPayDate(ScheduleType.EveryNMonths, calendar.getTime(), calendar.getTime(), 0, 3, true);
+        Assert.assertEquals("01.02.2018", sdf.format(date));
+
+        date = ScheduledTransactionFactory.getNextPayDate(ScheduleType.EveryNMonths, calendar.getTime(), calendar.getTime(), 1, 3, true);
+        Assert.assertEquals("01.05.2018", sdf.format(date));
+
+        calendar.set(2018, 0, 31);
+        date = ScheduledTransactionFactory.getNextPayDate(ScheduleType.EveryNMonths, calendar.getTime(), calendar.getTime(), 1, 3, true);
+        Assert.assertEquals("30.04.2018", sdf.format(date));
+    }
+
+    @Test
     public void getNextPayDate_LastDayOfEveryMonth() {
         Calendar calendar = Calendar.getInstance();
         calendar.set(2018, 1, 1);
@@ -122,6 +211,17 @@ public class ScheduledTransactionFactoryUnitTest {
     }
 
     @Test
+    public void getNextPayDate_LastDayOfEveryMonth_BusinessDays() {
+        Calendar calendar = Calendar.getInstance();
+        calendar.set(2018, 1, 1);
+        Date date = ScheduledTransactionFactory.getNextPayDate(ScheduleType.LastDayOfEveryMonth, calendar.getTime(), calendar.getTime(), 0, null, true);
+        Assert.assertEquals("28.02.2018", sdf.format(date));
+
+        date = ScheduledTransactionFactory.getNextPayDate(ScheduleType.LastDayOfEveryMonth, calendar.getTime(), calendar.getTime(), 1, null , true);
+        Assert.assertEquals("30.03.2018", sdf.format(date));
+    }
+
+    @Test
     public void getNextPayDate_EveryYear() {
         Calendar calendar = Calendar.getInstance();
         calendar.set(2018, 1, 1);
@@ -130,6 +230,17 @@ public class ScheduledTransactionFactoryUnitTest {
 
         date = ScheduledTransactionFactory.getNextPayDate(ScheduleType.EveryYear, calendar.getTime(), calendar.getTime(), 2, null, false);
         Assert.assertEquals("01.02.2020", sdf.format(date));
+    }
+
+    @Test
+    public void getNextPayDate_EveryYear_BusinessDays() {
+        Calendar calendar = Calendar.getInstance();
+        calendar.set(2018, 1, 1);
+        Date date = ScheduledTransactionFactory.getNextPayDate(ScheduleType.EveryYear, calendar.getTime(), calendar.getTime(), 0, null, true);
+        Assert.assertEquals("01.02.2018", sdf.format(date));
+
+        date = ScheduledTransactionFactory.getNextPayDate(ScheduleType.EveryYear, calendar.getTime(), calendar.getTime(), 2, null, true);
+        Assert.assertEquals("03.02.2020", sdf.format(date));
     }
 
     @Test
@@ -154,6 +265,27 @@ public class ScheduledTransactionFactoryUnitTest {
     }
 
     @Test
+    public void getNextPayDate_EveryDaysOfWeek_BusinessDays() {
+        Calendar calendar = Calendar.getInstance();
+        calendar.set(2018, 1, 1);
+        Date date = ScheduledTransactionFactory.getNextPayDate(ScheduleType.EveryDaysOfWeek, calendar.getTime(), calendar.getTime(), 0, null, true);
+        Assert.assertEquals("01.02.2018", sdf.format(date));
+
+        date = ScheduledTransactionFactory.getNextPayDate(ScheduleType.EveryDaysOfWeek, calendar.getTime(), calendar.getTime(), 1, null, true);
+        Assert.assertEquals("02.02.2018", sdf.format(date));
+
+        //Sat, Sun
+        date = ScheduledTransactionFactory.getNextPayDate(ScheduleType.EveryDaysOfWeek, calendar.getTime(), calendar.getTime(), 0, 65, true);
+        Assert.assertEquals("05.02.2018", sdf.format(date));
+
+        //Tue, Wed
+        date = ScheduledTransactionFactory.getNextPayDate(ScheduleType.EveryDaysOfWeek, calendar.getTime(), calendar.getTime(), 0, 12, true);
+        Assert.assertEquals("06.02.2018", sdf.format(date));
+        date = ScheduledTransactionFactory.getNextPayDate(ScheduleType.EveryDaysOfWeek, calendar.getTime(), calendar.getTime(), 1, 12, true);
+        Assert.assertEquals("06.02.2018", sdf.format(date));
+    }
+
+    @Test
     public void getNextPayDate_EverySomeDayOfWeekOfMonth() {
         Calendar calendar = Calendar.getInstance();
         calendar.set(2018, 1, 1);
@@ -165,6 +297,21 @@ public class ScheduledTransactionFactoryUnitTest {
 
         calendar.set(2018, 1, 28);
         date = ScheduledTransactionFactory.getNextPayDate(ScheduleType.EverySomeDayOfWeekOfMonth, calendar.getTime(), calendar.getTime(), 1, null, false);
+        Assert.assertEquals("01.03.2018", sdf.format(date));
+    }
+
+    @Test
+    public void getNextPayDate_EverySomeDayOfWeekOfMonth_BusinessDays() {
+        Calendar calendar = Calendar.getInstance();
+        calendar.set(2018, 1, 1);
+        Date date = ScheduledTransactionFactory.getNextPayDate(ScheduleType.EverySomeDayOfWeekOfMonth, calendar.getTime(), calendar.getTime(), 0, null, true);
+        Assert.assertEquals("01.02.2018", sdf.format(date));
+
+        date = ScheduledTransactionFactory.getNextPayDate(ScheduleType.EverySomeDayOfWeekOfMonth, calendar.getTime(), calendar.getTime(), 1, null, true);
+        Assert.assertEquals("01.02.2018", sdf.format(date));
+
+        calendar.set(2018, 1, 28);
+        date = ScheduledTransactionFactory.getNextPayDate(ScheduleType.EverySomeDayOfWeekOfMonth, calendar.getTime(), calendar.getTime(), 1, null, true);
         Assert.assertEquals("01.03.2018", sdf.format(date));
     }
 
@@ -185,6 +332,22 @@ public class ScheduledTransactionFactoryUnitTest {
     }
 
     @Test
+    public void getNextPayDate_EverySomeDayOfWeekOfMonth_FirstWeek_BusinessDays() {
+        Calendar calendar = Calendar.getInstance();
+        calendar.set(2018, 1, 1);
+
+        //Sat
+        Date date = ScheduledTransactionFactory.getNextPayDate(ScheduleType.EverySomeDayOfWeekOfMonth, calendar.getTime(), calendar.getTime(), 1, 6, true);
+        Assert.assertEquals("05.02.2018", sdf.format(date));
+
+        //Sun
+        date = ScheduledTransactionFactory.getNextPayDate(ScheduleType.EverySomeDayOfWeekOfMonth, calendar.getTime(), calendar.getTime(), 0, 0, true);
+        Assert.assertEquals("05.02.2018", sdf.format(date));
+        date = ScheduledTransactionFactory.getNextPayDate(ScheduleType.EverySomeDayOfWeekOfMonth, calendar.getTime(), calendar.getTime(), 1, 0, true);
+        Assert.assertEquals("05.02.2018", sdf.format(date));
+    }
+
+    @Test
     public void getNextPayDate_EverySomeDayOfWeekOfMonth_SecondWeek() {
         Calendar calendar = Calendar.getInstance();
         calendar.set(2018, 1, 1);
@@ -197,6 +360,22 @@ public class ScheduledTransactionFactoryUnitTest {
         date = ScheduledTransactionFactory.getNextPayDate(ScheduleType.EverySomeDayOfWeekOfMonth, calendar.getTime(), calendar.getTime(), 0, 4 + (1 << 8), false);
         Assert.assertEquals("not payed","08.02.2018", sdf.format(date));
         date = ScheduledTransactionFactory.getNextPayDate(ScheduleType.EverySomeDayOfWeekOfMonth, calendar.getTime(), calendar.getTime(), 1, 4 + (1 << 8), false);
+        Assert.assertEquals("08.02.2018", sdf.format(date));
+    }
+
+    @Test
+    public void getNextPayDate_EverySomeDayOfWeekOfMonth_SecondWeek_BusinessDays() {
+        Calendar calendar = Calendar.getInstance();
+        calendar.set(2018, 1, 1);
+
+        //Sat
+        Date date = ScheduledTransactionFactory.getNextPayDate(ScheduleType.EverySomeDayOfWeekOfMonth, calendar.getTime(), calendar.getTime(), 1, 6 + (1 << 8), true);
+        Assert.assertEquals("12.02.2018", sdf.format(date));
+
+        //Thu
+        date = ScheduledTransactionFactory.getNextPayDate(ScheduleType.EverySomeDayOfWeekOfMonth, calendar.getTime(), calendar.getTime(), 0, 4 + (1 << 8), true);
+        Assert.assertEquals("not payed","08.02.2018", sdf.format(date));
+        date = ScheduledTransactionFactory.getNextPayDate(ScheduleType.EverySomeDayOfWeekOfMonth, calendar.getTime(), calendar.getTime(), 1, 4 + (1 << 8), true);
         Assert.assertEquals("08.02.2018", sdf.format(date));
     }
 
@@ -217,6 +396,22 @@ public class ScheduledTransactionFactoryUnitTest {
     }
 
     @Test
+    public void getNextPayDate_EverySomeDayOfWeekOfMonth_ThirdWeek_BusinessDays() {
+        Calendar calendar = Calendar.getInstance();
+        calendar.set(2018, 1, 1);
+
+        //Sat
+        Date date = ScheduledTransactionFactory.getNextPayDate(ScheduleType.EverySomeDayOfWeekOfMonth, calendar.getTime(), calendar.getTime(), 1, 6 + (2 << 8), true);
+        Assert.assertEquals("19.02.2018", sdf.format(date));
+
+        //Thu
+        date = ScheduledTransactionFactory.getNextPayDate(ScheduleType.EverySomeDayOfWeekOfMonth, calendar.getTime(), calendar.getTime(), 0, 4  + (2 << 8), true);
+        Assert.assertEquals("not payed","15.02.2018", sdf.format(date));
+        date = ScheduledTransactionFactory.getNextPayDate(ScheduleType.EverySomeDayOfWeekOfMonth, calendar.getTime(), calendar.getTime(), 1, 4 + (2 << 8), true);
+        Assert.assertEquals("15.02.2018", sdf.format(date));
+    }
+
+    @Test
     public void getNextPayDate_EverySomeDayOfWeekOfMonth_FourthWeek() {
         Calendar calendar = Calendar.getInstance();
         calendar.set(2018, 1, 1);
@@ -229,6 +424,22 @@ public class ScheduledTransactionFactoryUnitTest {
         date = ScheduledTransactionFactory.getNextPayDate(ScheduleType.EverySomeDayOfWeekOfMonth, calendar.getTime(), calendar.getTime(), 0, 4  + (3 << 8), false);
         Assert.assertEquals("not payed","22.02.2018", sdf.format(date));
         date = ScheduledTransactionFactory.getNextPayDate(ScheduleType.EverySomeDayOfWeekOfMonth, calendar.getTime(), calendar.getTime(), 1, 4 + (3 << 8), false);
+        Assert.assertEquals("22.02.2018", sdf.format(date));
+    }
+
+    @Test
+    public void getNextPayDate_EverySomeDayOfWeekOfMonth_FourthWeek_BusinessDays() {
+        Calendar calendar = Calendar.getInstance();
+        calendar.set(2018, 1, 1);
+
+        //Sat
+        Date date = ScheduledTransactionFactory.getNextPayDate(ScheduleType.EverySomeDayOfWeekOfMonth, calendar.getTime(), calendar.getTime(), 1, 6 + (3 << 8), true);
+        Assert.assertEquals("26.02.2018", sdf.format(date));
+
+        //Thu
+        date = ScheduledTransactionFactory.getNextPayDate(ScheduleType.EverySomeDayOfWeekOfMonth, calendar.getTime(), calendar.getTime(), 0, 4  + (3 << 8), true);
+        Assert.assertEquals("not payed","22.02.2018", sdf.format(date));
+        date = ScheduledTransactionFactory.getNextPayDate(ScheduleType.EverySomeDayOfWeekOfMonth, calendar.getTime(), calendar.getTime(), 1, 4 + (3 << 8), true);
         Assert.assertEquals("22.02.2018", sdf.format(date));
     }
 
@@ -255,6 +466,28 @@ public class ScheduledTransactionFactoryUnitTest {
     }
 
     @Test
+    public void getNextPayDate_EverySomeDayOfWeekOfMonth_LastWeek_BusinessDays() {
+        Calendar calendar = Calendar.getInstance();
+        calendar.set(2018, 1, 1);
+
+        //Sat
+        Date date = ScheduledTransactionFactory.getNextPayDate(ScheduleType.EverySomeDayOfWeekOfMonth, calendar.getTime(), calendar.getTime(), 1, 6 + (4 << 8), true);
+        Assert.assertEquals("26.02.2018", sdf.format(date));
+
+        //Thu
+        date = ScheduledTransactionFactory.getNextPayDate(ScheduleType.EverySomeDayOfWeekOfMonth, calendar.getTime(), calendar.getTime(), 0, 4  + (4 << 8), true);
+        Assert.assertEquals("not payed","22.02.2018", sdf.format(date));
+        date = ScheduledTransactionFactory.getNextPayDate(ScheduleType.EverySomeDayOfWeekOfMonth, calendar.getTime(), calendar.getTime(), 1, 4 + (4 << 8), true);
+        Assert.assertEquals("22.02.2018", sdf.format(date));
+
+        //Tue
+        date = ScheduledTransactionFactory.getNextPayDate(ScheduleType.EverySomeDayOfWeekOfMonth, calendar.getTime(), calendar.getTime(), 0, 2  + (4 << 8), true);
+        Assert.assertEquals("not payed","27.02.2018", sdf.format(date));
+        date = ScheduledTransactionFactory.getNextPayDate(ScheduleType.EverySomeDayOfWeekOfMonth, calendar.getTime(), calendar.getTime(), 1, 2 + (4 << 8), true);
+        Assert.assertEquals("27.02.2018", sdf.format(date));
+    }
+
+    @Test
     public void getNextPayDate_EveryFirstBankingDayOfMonth() {
         Calendar calendar = Calendar.getInstance();
         calendar.set(2018, 1, 1);
@@ -268,6 +501,22 @@ public class ScheduledTransactionFactoryUnitTest {
         date = ScheduledTransactionFactory.getNextPayDate(ScheduleType.EveryFirstBankingDayOfMonth, calendar.getTime(), calendar.getTime(), 1, null, false);
         Assert.assertEquals("02.04.2018", sdf.format(date));
     }
+
+    @Test
+    public void getNextPayDate_EveryFirstBankingDayOfMonth_BusinessDays() {
+        Calendar calendar = Calendar.getInstance();
+        calendar.set(2018, 1, 1);
+        Date date = ScheduledTransactionFactory.getNextPayDate(ScheduleType.EveryFirstBankingDayOfMonth, calendar.getTime(), calendar.getTime(), 0, null, true);
+        Assert.assertEquals("01.02.2018", sdf.format(date));
+
+        date = ScheduledTransactionFactory.getNextPayDate(ScheduleType.EveryFirstBankingDayOfMonth, calendar.getTime(), calendar.getTime(), 1, null, true);
+        Assert.assertEquals("01.03.2018", sdf.format(date));
+
+        calendar.set(2018, 2, 2);
+        date = ScheduledTransactionFactory.getNextPayDate(ScheduleType.EveryFirstBankingDayOfMonth, calendar.getTime(), calendar.getTime(), 1, null, true);
+        Assert.assertEquals("02.04.2018", sdf.format(date));
+    }
+
     @Test
     public void getNextPayDate_EveryLastBankingDayOfMonth() {
         Calendar calendar = Calendar.getInstance();
@@ -287,5 +536,23 @@ public class ScheduledTransactionFactoryUnitTest {
         Assert.assertEquals("29.06.2018", sdf.format(date));
     }
 
+    @Test
+    public void getNextPayDate_EveryLastBankingDayOfMonth_BusinessDays() {
+        Calendar calendar = Calendar.getInstance();
+        calendar.set(2018, 1, 1);
+        Date date = ScheduledTransactionFactory.getNextPayDate(ScheduleType.EveryLastBankingDayOfMonth, calendar.getTime(), calendar.getTime(), 0, null, true);
+        Assert.assertEquals("28.02.2018", sdf.format(date));
+
+        date = ScheduledTransactionFactory.getNextPayDate(ScheduleType.EveryLastBankingDayOfMonth, calendar.getTime(), calendar.getTime(), 1, null, true);
+        Assert.assertEquals("30.03.2018", sdf.format(date));
+
+        calendar.set(2018, 2, 2);
+        date = ScheduledTransactionFactory.getNextPayDate(ScheduleType.EveryLastBankingDayOfMonth, calendar.getTime(), calendar.getTime(), 1, null, true);
+        Assert.assertEquals("30.04.2018", sdf.format(date));
+
+        calendar.set(2018, 4, 2);
+        date = ScheduledTransactionFactory.getNextPayDate(ScheduleType.EveryLastBankingDayOfMonth, calendar.getTime(), calendar.getTime(), 1, null, true);
+        Assert.assertEquals("29.06.2018", sdf.format(date));
+    }
 
 }
