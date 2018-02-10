@@ -5,7 +5,6 @@ import java.util.Date;
 import java.util.Locale;
 
 import ru.alexeystarchikov.moneywallet.Models.ScheduleType;
-import ru.alexeystarchikov.moneywallet.Models.ScheduledTransaction;
 
 public class ScheduledTransactionFactory {
 
@@ -46,6 +45,67 @@ public class ScheduledTransactionFactory {
         } else if (type == ScheduleType.EveryYear) {
             nextPayDate.add(Calendar.YEAR, payedCount);
             maxPeriodDate.setTime(nextPayDate.getTime());
+        } else if (type == ScheduleType.EveryDaysOfWeek) {
+            if (payedCount > 0)
+                nextPayDate.add(Calendar.DATE, 1);
+            if (repeatPeriod != null) {
+                while (true){
+                    int shift = 1 << (nextPayDate.get(Calendar.DAY_OF_WEEK) - 1);
+                    if ((repeatPeriod & shift) == 0) {
+                        nextPayDate.add(Calendar.DATE, 1);
+                    } else {
+                        break;
+                    }
+                }
+            }
+            //TODO: Add maxPeriodDate or override workingDaysOnly calculation
+        } else if (type == ScheduleType.EverySomeDayOfWeekOfMonth) {
+            if (payedCount > 0)
+                nextPayDate.add(Calendar.DATE, 1);
+            nextPayDate.set(Calendar.DAY_OF_MONTH, 1);
+            if (repeatPeriod != null) {
+                int dayOfWeek = repeatPeriod & 0xff;
+                int weekNumber = (repeatPeriod >> 8) & 0xff;
+                switch (weekNumber) {
+                    case 0:
+                        while ((nextPayDate.get(Calendar.DAY_OF_WEEK) - 1) != dayOfWeek)
+                            nextPayDate.add(Calendar.DATE, 1);
+                        break;
+                    case 1:
+                    case 2:
+                    case 3:
+                        //Shifting to the next week
+                        int weeksShift = weekNumber;
+                        if (nextPayDate.get(Calendar.DAY_OF_WEEK) != nextPayDate.getFirstDayOfWeek() || dayOfWeek > (nextPayDate.get(Calendar.DAY_OF_WEEK) - 1)) {
+                            if (nextPayDate.get(Calendar.DAY_OF_WEEK) != nextPayDate.getFirstDayOfWeek()) {
+                                --weeksShift;
+                                nextPayDate.add(Calendar.DATE, (7 - (nextPayDate.get(Calendar.DAY_OF_WEEK) - nextPayDate.getFirstDayOfWeek())) % 7);
+                            }
+                        }
+                        nextPayDate.add(Calendar.DATE, 7 * weeksShift);
+                        while ((nextPayDate.get(Calendar.DAY_OF_WEEK) - 1) != dayOfWeek)
+                            nextPayDate.add(Calendar.DATE, 1);
+                        break;
+                    default:
+                        nextPayDate.set(Calendar.DAY_OF_MONTH, nextPayDate.getActualMaximum(Calendar.DAY_OF_MONTH));
+                        while ((nextPayDate.get(Calendar.DAY_OF_WEEK) - 1) != dayOfWeek)
+                            nextPayDate.add(Calendar.DATE, -1);
+                        break;
+                }
+            }
+        } else if (type == ScheduleType.EveryFirstBankingDayOfMonth) {
+            if (payedCount > 0)
+                nextPayDate.add(Calendar.MONTH, 1);
+            nextPayDate.set(Calendar.DAY_OF_MONTH, 1);
+            while (nextPayDate.get(Calendar.DAY_OF_WEEK) == Calendar.SATURDAY || nextPayDate.get(Calendar.DAY_OF_WEEK) == Calendar.SUNDAY)
+                nextPayDate.add(Calendar.DATE, 1);
+        } else if (type == ScheduleType.EveryLastBankingDayOfMonth) {
+            if (payedCount > 0)
+                nextPayDate.add(Calendar.MONTH, 1);
+            nextPayDate.set(Calendar.DAY_OF_MONTH, nextPayDate.getActualMaximum(Calendar.DAY_OF_MONTH));
+            maxPeriodDate.setTime(nextPayDate.getTime());
+            while (nextPayDate.get(Calendar.DAY_OF_WEEK) == Calendar.SATURDAY || nextPayDate.get(Calendar.DAY_OF_WEEK) == Calendar.SUNDAY)
+                nextPayDate.add(Calendar.DATE, -1);
         }
 
         return nextPayDate.getTime();
