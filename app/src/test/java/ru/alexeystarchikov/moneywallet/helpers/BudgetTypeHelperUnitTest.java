@@ -9,10 +9,6 @@ import ru.alexeystarchikov.moneywallet.Models.BudgetType;
 
 import static org.junit.Assert.assertEquals;
 
-/**
- * Created by alexe on 13.10.2017.
- */
-
 public class BudgetTypeHelperUnitTest {
 
     @Test

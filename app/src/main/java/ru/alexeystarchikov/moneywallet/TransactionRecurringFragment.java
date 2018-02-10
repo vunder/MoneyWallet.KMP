@@ -14,12 +14,14 @@ import android.widget.Switch;
 
 import java.text.DateFormatSymbols;
 import java.util.Calendar;
+import java.util.Date;
 import java.util.Locale;
 
 import io.apptik.widget.multiselectspinner.MultiSelectSpinner;
 import ru.alexeystarchikov.moneywallet.Dao.MoneyWalletDatabase;
 import ru.alexeystarchikov.moneywallet.Models.ScheduleType;
 import ru.alexeystarchikov.moneywallet.Models.ScheduledTransaction;
+import ru.alexeystarchikov.moneywallet.Services.ScheduledTransactionFactory;
 
 public class TransactionRecurringFragment extends TransactionFragmentBase {
 
@@ -32,6 +34,7 @@ public class TransactionRecurringFragment extends TransactionFragmentBase {
     }
 
     private static final String FIELD_TEMPLATE = "TEMPLATE";
+    private static final String FIELD_NEXT_PAY_DATE = "NEXT_PAY_DATE";
     private static final String FIELD_REPEAT_PERIOD = "REPEAT_PERIOD";
     private static final String FIELD_REPEAT_COUNT = "REPEAT_COUNT";
     private static final String FIELD_BUSINESS_DAYS_ONLY = "BUSINESS_DAYS_ONLY";
@@ -61,6 +64,9 @@ public class TransactionRecurringFragment extends TransactionFragmentBase {
             if (savedInstanceState.containsKey(FIELD_TEMPLATE)) {
                 mScheduledTransaction.setType(ScheduleType.fromInt(savedInstanceState.getInt(FIELD_TEMPLATE)));
             }
+            if (savedInstanceState.containsKey(FIELD_NEXT_PAY_DATE)) {
+                mScheduledTransaction.setNextPayDate((Date)savedInstanceState.getSerializable(FIELD_NEXT_PAY_DATE));
+            }
             if (savedInstanceState.containsKey(FIELD_REPEAT_PERIOD)) {
                 mScheduledTransaction.setRepeatPeriod(savedInstanceState.getInt(FIELD_REPEAT_PERIOD));
             } else {
@@ -88,6 +94,7 @@ public class TransactionRecurringFragment extends TransactionFragmentBase {
         super.onSaveInstanceState(outState);
 
         outState.putInt(FIELD_TEMPLATE, mScheduledTransaction.getType().getInt());
+        outState.putSerializable(FIELD_NEXT_PAY_DATE, mScheduledTransaction.getNextPayDate());
         if (mScheduledTransaction.getRepeatPeriod() != null) {
             outState.putInt(FIELD_REPEAT_PERIOD, mScheduledTransaction.getRepeatPeriod());
         }
@@ -133,6 +140,14 @@ public class TransactionRecurringFragment extends TransactionFragmentBase {
                     mScheduledTransaction.setType(ScheduleType.fromInt(pos + 1));
                     mScheduledTransaction.setRepeatPeriod(null);
                     mScheduledTransaction.setRepeatCount(null);
+                    mScheduledTransaction.setNextPayDate(ScheduledTransactionFactory.getNextPayDate(
+                            mScheduledTransaction.getType(),
+                            mScheduledTransaction.getDate(),
+                            mScheduledTransaction.getDate(),
+                            mScheduledTransaction.getPayedCount(),
+                            mScheduledTransaction.getRepeatPeriod(),
+                            mScheduledTransaction.isBusinessDaysOnly()
+                    ));
                     updateRepeatValues(getView());
                     updateViewVisibility(getView());
                 }
