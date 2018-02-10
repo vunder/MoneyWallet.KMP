@@ -273,8 +273,10 @@ public class ScheduledTransactionListFragment extends Fragment {
         @Override
         public void onCreateContextMenu(ContextMenu contextMenu, View view,
                                         ContextMenu.ContextMenuInfo contextMenuInfo) {
-            MenuInflater inflater = getActivity().getMenuInflater();
-            inflater.inflate(R.menu.context_menu_schedule_item, contextMenu);
+            if (getActivity() != null) {
+                MenuInflater inflater = getActivity().getMenuInflater();
+                inflater.inflate(R.menu.context_menu_schedule_item, contextMenu);
+            }
         }
 
     }
@@ -367,16 +369,17 @@ public class ScheduledTransactionListFragment extends Fragment {
 
         @Override
         public void onClick(View view) {
-            Toast.makeText(getContext(),
-                    /*mTransaction.getName() + */"Scheduled transfer clicked!", Toast.LENGTH_SHORT)
-                    .show();
+            Intent scheduledTransactionIntent = TransactionActivity.newScheduledIntent(getContext(), mTransaction.getId());
+            startActivity(scheduledTransactionIntent);
         }
 
         @Override
         public void onCreateContextMenu(ContextMenu contextMenu, View view,
                                         ContextMenu.ContextMenuInfo contextMenuInfo) {
-            MenuInflater inflater = getActivity().getMenuInflater();
-            inflater.inflate(R.menu.context_menu_schedule_item, contextMenu);
+            if (getActivity() != null) {
+                MenuInflater inflater = getActivity().getMenuInflater();
+                inflater.inflate(R.menu.context_menu_schedule_item, contextMenu);
+            }
         }
 
     }

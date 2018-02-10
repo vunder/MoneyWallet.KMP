@@ -350,7 +350,8 @@ public class TransactionRecurringFragment extends TransactionFragmentBase {
     @Override
     public int saveTransaction(int transactionId) {
         if (getContext() != null) {
-            ScheduledTransaction scheduledTransaction = MoneyWalletDatabase.getInstance(getContext().getApplicationContext())
+            MoneyWalletDatabase db = MoneyWalletDatabase.getInstance(getContext().getApplicationContext());
+            ScheduledTransaction scheduledTransaction = db
                     .getScheduledTransactionDao()
                     .get(transactionId);
             scheduledTransaction.setType(mScheduledTransaction.getType());
@@ -361,10 +362,20 @@ public class TransactionRecurringFragment extends TransactionFragmentBase {
             scheduledTransaction.setBusinessDaysOnly(mScheduledTransaction.isBusinessDaysOnly());
             scheduledTransaction.setExecuteAutomatically(mScheduledTransaction.isExecuteAutomatically());
             scheduledTransaction.setGenerateNumber(mScheduledTransaction.isGenerateNumber());
+            db.getScheduledTransactionDao().update(scheduledTransaction);
 
-            MoneyWalletDatabase.getInstance(getContext().getApplicationContext())
-                    .getScheduledTransactionDao()
-                    .update(scheduledTransaction);
+            if (scheduledTransaction.getOtherTransactionId() != null) {
+                ScheduledTransaction otherScheduledTransaction = db.getScheduledTransactionDao().get(scheduledTransaction.getOtherTransactionId());
+                otherScheduledTransaction.setType(ScheduleType.None);
+                otherScheduledTransaction.setRepeatPeriod(mScheduledTransaction.getRepeatPeriod());
+                otherScheduledTransaction.setRepeatCount(mScheduledTransaction.getRepeatCount());
+                otherScheduledTransaction.setNextPayDate(mScheduledTransaction.getNextPayDate());
+                otherScheduledTransaction.setPayedCount(mScheduledTransaction.getPayedCount());
+                otherScheduledTransaction.setBusinessDaysOnly(mScheduledTransaction.isBusinessDaysOnly());
+                otherScheduledTransaction.setExecuteAutomatically(mScheduledTransaction.isExecuteAutomatically());
+                otherScheduledTransaction.setGenerateNumber(mScheduledTransaction.isGenerateNumber());
+                db.getScheduledTransactionDao().update(otherScheduledTransaction);
+            }
         }
 
         return transactionId;
