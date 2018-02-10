@@ -155,9 +155,6 @@ public class ScheduledTransactionListFragment extends Fragment {
                 Toast.makeText(getContext(), "Edit and execute schedule #" + transaction.getAmount().toString(), Toast.LENGTH_SHORT).show();
                 return true;
             case R.id.schedule_item_menu_skip:
-                Toast.makeText(getContext(), "Skip schedule #" + transaction.getAmount().toString(), Toast.LENGTH_SHORT).show();
-                return true;
-            case R.id.schedule_item_menu_postpone:
                 Currency currency = MoneyWalletDatabase.getInstance(getContext().getApplicationContext())
                         .getCurrencyDao()
                         .getForAccount(transaction.getAccountId());
@@ -166,8 +163,11 @@ public class ScheduledTransactionListFragment extends Fragment {
                         .setTitle(R.string.schedule_skip_title)
                         .setMessage(String.format(getString(R.string.schedule_skip_message), sdf.format(transaction.getNextPayDate()), currency.amountToText(transaction.getAmount())))
                         .setNegativeButton(R.string.dialog_no, null)
-                        .setPositiveButton(R.string.schedule_postpone, null)
+                        .setPositiveButton(R.string.schedule_skip, null)
                         .show();
+                return true;
+            case R.id.schedule_item_menu_postpone:
+                Toast.makeText(getContext(), "Postpone schedule #" + transaction.getAmount().toString(), Toast.LENGTH_SHORT).show();
                 return true;
             case R.id.schedule_item_menu_delete:
                 Toast.makeText(getContext(), "Delete schedule #" + transaction.getAmount().toString(), Toast.LENGTH_SHORT).show();

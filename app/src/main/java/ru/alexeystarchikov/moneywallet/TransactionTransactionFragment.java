@@ -80,6 +80,7 @@ public class TransactionTransactionFragment extends TransactionFragmentBase
         void onResetSplits();
         void onAmountChanged(BigDecimal amount);
         void onUseLocation(boolean useLocation);
+        void onDateChanged(Date date);
     }
 
     private TransactionListener mTransactionListener;
@@ -109,6 +110,12 @@ public class TransactionTransactionFragment extends TransactionFragmentBase
     private void raiseUseLocation(boolean useLocation) {
         if (mTransactionListener != null) {
             mTransactionListener.onUseLocation(useLocation);
+        }
+    }
+
+    private void raiseDateChanged(Date date) {
+        if (mTransactionListener != null) {
+            mTransactionListener.onDateChanged(date);
         }
     }
 
@@ -338,6 +345,7 @@ public class TransactionTransactionFragment extends TransactionFragmentBase
                         calendar1.set(Calendar.DAY_OF_MONTH, dayOfMonth);
                         mTransaction.setDate(calendar1.getTime());
                         mDateTextView.setText(DateFormat.getDateInstance().format(mTransaction.getDate()));
+                        raiseDateChanged(mTransaction.getDate());
                     },
                     calendar.get(Calendar.YEAR), calendar.get(Calendar.MONTH), calendar.get(Calendar.DAY_OF_MONTH)
             );
@@ -358,6 +366,7 @@ public class TransactionTransactionFragment extends TransactionFragmentBase
                         calendar12.set(Calendar.MINUTE, minute);
                         mTransaction.setDate(calendar12.getTime());
                         mTimeTextView.setText(DateFormat.getTimeInstance(DateFormat.MEDIUM).format(mTransaction.getDate()));
+                        raiseDateChanged(mTransaction.getDate());
                     },
                     calendar.get(Calendar.HOUR_OF_DAY), calendar.get(Calendar.MINUTE),
                     android.text.format.DateFormat.is24HourFormat(getContext())

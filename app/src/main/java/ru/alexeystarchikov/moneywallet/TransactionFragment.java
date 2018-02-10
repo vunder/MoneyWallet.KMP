@@ -24,6 +24,7 @@ import android.view.ViewGroup;
 
 import java.math.BigDecimal;
 import java.util.ArrayList;
+import java.util.Date;
 import java.util.List;
 
 import ru.alexeystarchikov.moneywallet.Cloud.Models.TransactionModel;
@@ -82,6 +83,9 @@ public class TransactionFragment extends Fragment {
     @Override
     public void onCreate(@Nullable Bundle savedInstanceState) {
         super.onCreate(savedInstanceState);
+
+        if (getContext() == null)
+            return;
 
         mTransactionId = 0;
         if (getArguments() != null) {
@@ -175,23 +179,25 @@ public class TransactionFragment extends Fragment {
                 }
                 return true;
             case R.id.menu_transaction_location:
-                LocationSelectionDialogFragment dialog;
-                if (mTransactionLocation != null) {
-                    dialog = LocationSelectionDialogFragment.newInstance(mTransactionLocation.getLatitude(), mTransactionLocation.getLongitude());
-                } else if (mPosition != null) {
-                    dialog = LocationSelectionDialogFragment.newInstance(mPosition.getLatitude(), mPosition.getLongitude());
-                } else {
-                    dialog = LocationSelectionDialogFragment.newInstance();
-                }
-                dialog.setOnLocationSelectionDialogListener((lat, lon) -> {
-                    if (mTransactionLocation == null) {
-                        mTransactionLocation = new TransactionLocation();
+                if (getActivity() != null) {
+                    LocationSelectionDialogFragment dialog;
+                    if (mTransactionLocation != null) {
+                        dialog = LocationSelectionDialogFragment.newInstance(mTransactionLocation.getLatitude(), mTransactionLocation.getLongitude());
+                    } else if (mPosition != null) {
+                        dialog = LocationSelectionDialogFragment.newInstance(mPosition.getLatitude(), mPosition.getLongitude());
+                    } else {
+                        dialog = LocationSelectionDialogFragment.newInstance();
                     }
-                    mTransactionLocation.setLatitude(lat);
-                    mTransactionLocation.setLongitude(lon);
-                    mTransactionLocation.setLocationSource(LocationSourceEnum.Manual);
-                });
-                dialog.show(getActivity().getSupportFragmentManager(), "LocationSelectionDialog");
+                    dialog.setOnLocationSelectionDialogListener((lat, lon) -> {
+                        if (mTransactionLocation == null) {
+                            mTransactionLocation = new TransactionLocation();
+                        }
+                        mTransactionLocation.setLatitude(lat);
+                        mTransactionLocation.setLongitude(lon);
+                        mTransactionLocation.setLocationSource(LocationSourceEnum.Manual);
+                    });
+                    dialog.show(getActivity().getSupportFragmentManager(), "LocationSelectionDialog");
+                }
                 break;
         }
         return super.onOptionsItemSelected(item);
@@ -207,8 +213,13 @@ public class TransactionFragment extends Fragment {
         View view = inflater.inflate(R.layout.fragment_transaction, container, false);
 
         Toolbar toolbar = view.findViewById(R.id.toolbar);
-        ((AppCompatActivity)getActivity()).setSupportActionBar(toolbar);
-        ((AppCompatActivity)getActivity()).getSupportActionBar().setDisplayHomeAsUpEnabled(true);
+        AppCompatActivity activity = (AppCompatActivity) getActivity();
+        if (activity != null) {
+            activity.setSupportActionBar(toolbar);
+            if (activity.getSupportActionBar() != null) {
+                activity.getSupportActionBar().setDisplayHomeAsUpEnabled(true);
+            }
+        }
 
         mViewPager = view.findViewById(R.id.viewpager);
         setupViewPager(mViewPager);
@@ -359,6 +370,7 @@ public class TransactionFragment extends Fragment {
         }
         if (transactionFragment != null) {
             TransactionSplitsFragment finalSplitsFragment = splitsFragment;
+            TransactionRecurringFragment finalRecurringFragment = recurringFragment;
             transactionFragment.setTransactionListener(new TransactionTransactionFragment.TransactionListener() {
                 @Override
                 public void onResetSplits() {
@@ -374,6 +386,13 @@ public class TransactionFragment extends Fragment {
                 @Override
                 public void onUseLocation(boolean useLocation) {
                     mOptionsMenu.findItem(R.id.menu_transaction_location).setVisible(useLocation);
+                }
+
+                @Override
+                public void onDateChanged(Date date) {
+                    if (finalRecurringFragment != null) {
+                        finalRecurringFragment.updateDate(date);
+                    }
                 }
             });
         }

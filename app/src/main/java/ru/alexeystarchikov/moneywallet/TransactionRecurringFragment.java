@@ -11,11 +11,13 @@ import android.view.View;
 import android.view.ViewGroup;
 import android.widget.AdapterView;
 import android.widget.ArrayAdapter;
-import android.widget.CompoundButton;
 import android.widget.Spinner;
 import android.widget.Switch;
+import android.widget.TextView;
 
+import java.text.DateFormat;
 import java.text.DateFormatSymbols;
+import java.text.SimpleDateFormat;
 import java.util.Calendar;
 import java.util.Date;
 import java.util.Locale;
@@ -153,6 +155,8 @@ public class TransactionRecurringFragment extends TransactionFragmentBase {
 
                 }
             });
+            //Date
+            updateStartDate(view);
             //Day of week
             Calendar calendar = Calendar.getInstance(Locale.getDefault());
             int firstDayOfWeek = calendar.getFirstDayOfWeek();
@@ -199,15 +203,11 @@ public class TransactionRecurringFragment extends TransactionFragmentBase {
             //Execute automatically
             Switch executeAutomaticallySwitch = view.findViewById(R.id.recurring_edit_execute_automatically);
             executeAutomaticallySwitch.setChecked(mScheduledTransaction.isExecuteAutomatically());
-            executeAutomaticallySwitch.setOnCheckedChangeListener((compoundButton, b) -> {
-                mScheduledTransaction.setExecuteAutomatically(b);
-            });
+            executeAutomaticallySwitch.setOnCheckedChangeListener((compoundButton, b) -> mScheduledTransaction.setExecuteAutomatically(b));
             //Generate number
             Switch generateNumberSwitch = view.findViewById(R.id.recurring_edit_generate_number);
             generateNumberSwitch.setChecked(mScheduledTransaction.isGenerateNumber());
-            generateNumberSwitch.setOnCheckedChangeListener((compoundButton, b) -> {
-                mScheduledTransaction.setGenerateNumber(b);
-            });
+            generateNumberSwitch.setOnCheckedChangeListener((compoundButton, b) -> mScheduledTransaction.setGenerateNumber(b));
         }
 
         updateRepeatValues(view);
@@ -340,6 +340,19 @@ public class TransactionRecurringFragment extends TransactionFragmentBase {
                 mScheduledTransaction.getRepeatPeriod(),
                 mScheduledTransaction.isBusinessDaysOnly()
         ));
+    }
+
+    private void updateStartDate(View view) {
+        if (view != null) {
+            TextView editDateTextView = view.findViewById(R.id.recurring_edit_date);
+            editDateTextView.setText(DateFormat.getDateInstance().format(mScheduledTransaction.getDate()));
+        }
+    }
+
+    public void updateDate(Date date) {
+        mScheduledTransaction.setDate(date);
+        updateStartDate(getView());
+        updateNextPayDate();
     }
 
     @Override
