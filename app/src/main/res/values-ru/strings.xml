@@ -207,6 +207,8 @@
 	<string name="recurring_generate_number">Сгенерировать номер</string>
 
 	<string name="schedule_execute">Выполнить</string>
+	<string name="schedule_execute_title">Выполнить запланированный платеж</string>
+	<string name="schedule_execute_message">Платеж от %s на сумму %s</string>
 	<string name="schedule_edit_and_execute">Изменить и выполнить</string>
 	<string name="schedule_skip">Пропустить</string>
     <string name="schedule_skip_title">Пропустить запланированный платеж</string>

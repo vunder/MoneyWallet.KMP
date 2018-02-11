@@ -6,14 +6,11 @@ import java.text.DateFormat;
 import java.text.SimpleDateFormat;
 import java.util.Calendar;
 import java.util.Date;
+import java.util.Locale;
 import java.util.regex.Matcher;
 import java.util.regex.Pattern;
 
 import ru.alexeystarchikov.moneywallet.R;
-
-/**
- * Created by alexe on 29.10.2017.
- */
 
 public class MemoTemplatesHelper {
 
@@ -57,15 +54,15 @@ public class MemoTemplatesHelper {
             calendar.setTime(date);
             if (pattern.equals("DAY") || pattern.equals(content.getString(R.string.template_day))) {
                 calendar.add(Calendar.DATE, shift);
-                replacement = new SimpleDateFormat("dd").format(calendar.getTime());
+                replacement = new SimpleDateFormat("dd", Locale.getDefault()).format(calendar.getTime());
             }
             if (pattern.equals("MONTH") || pattern.equals(content.getString(R.string.template_month))) {
                 calendar.add(Calendar.MONTH, shift);
-                replacement = new SimpleDateFormat("MMMM").format(calendar.getTime());
+                replacement = new SimpleDateFormat("MMMM", Locale.getDefault()).format(calendar.getTime());
             }
             if (pattern.equals("YEAR") || pattern.equals(content.getString(R.string.template_year))) {
                 calendar.add(Calendar.YEAR, shift);
-                replacement = new SimpleDateFormat("yyyy").format(calendar.getTime());
+                replacement = new SimpleDateFormat("yyyy", Locale.getDefault()).format(calendar.getTime());
             }
             result = result.replace(matcher.group(), replacement);
         }

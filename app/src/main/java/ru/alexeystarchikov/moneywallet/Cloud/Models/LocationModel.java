@@ -1,6 +1,6 @@
 package ru.alexeystarchikov.moneywallet.Cloud.Models;
 
-import android.app.Activity;
+import android.content.Context;
 import android.os.Parcel;
 import android.os.Parcelable;
 import android.text.TextUtils;
@@ -18,8 +18,8 @@ public class LocationModel implements Parcelable {
     public String AltitudeAccuracy;
     public String Source;
 
-    public static LocationModel toLocationModel(int transactionId, Activity activity) {
-        MoneyWalletDatabase db = MoneyWalletDatabase.getInstance(activity.getApplicationContext());
+    static LocationModel toLocationModel(int transactionId, Context context) {
+        MoneyWalletDatabase db = MoneyWalletDatabase.getInstance(context.getApplicationContext());
         TransactionLocation location = db.getTransactionDao().getLocation(transactionId);
         if (location == null)
             return null;
@@ -53,7 +53,7 @@ public class LocationModel implements Parcelable {
 
     }
 
-    protected LocationModel(Parcel in) {
+    private LocationModel(Parcel in) {
         ID = in.readString();
         Latitude = in.readString();
         Longitude = in.readString();

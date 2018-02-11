@@ -1,6 +1,7 @@
 package ru.alexeystarchikov.moneywallet.Cloud.Models;
 
 import android.app.Activity;
+import android.content.Context;
 import android.os.Parcel;
 import android.os.Parcelable;
 import android.text.TextUtils;
@@ -19,15 +20,15 @@ public class SplitModel implements Parcelable {
     public String Project;
     public String Memo;
 
-    public static SplitModel toSplitModel(int splitId, Activity activity) {
-        MoneyWalletDatabase db = MoneyWalletDatabase.getInstance(activity.getApplicationContext());
-        return toSplitModel(db.getTransactionDao().getSplit(splitId), activity);
+    public static SplitModel toSplitModel(int splitId, Context context) {
+        MoneyWalletDatabase db = MoneyWalletDatabase.getInstance(context.getApplicationContext());
+        return toSplitModel(db.getTransactionDao().getSplit(splitId), context);
     }
 
-    public static SplitModel toSplitModel(Split split, Activity activity) {
+    static SplitModel toSplitModel(Split split, Context context) {
         if (split == null)
             return null;
-        MoneyWalletDatabase db = MoneyWalletDatabase.getInstance(activity.getApplicationContext());
+        MoneyWalletDatabase db = MoneyWalletDatabase.getInstance(context.getApplicationContext());
         SplitModel model = new SplitModel();
         model.ID = Integer.toString(split.getId());
         model.Amount = split.getAmount().toString();
@@ -50,7 +51,7 @@ public class SplitModel implements Parcelable {
         if (!TextUtils.isEmpty(model.Category)) {
             String[] parts = model.Category.split(":");
             Integer parentId = null;
-            ru.alexeystarchikov.moneywallet.Models.Category category = null;
+            ru.alexeystarchikov.moneywallet.Models.Category category;
             for (int i = 0; i < parts.length; ++i) {
                 category = parentId != null ? db.getCategoryDao().find(parts[i], parentId) : db.getCategoryDao().find(parts[i]);
                 if (category == null) {
@@ -76,7 +77,7 @@ public class SplitModel implements Parcelable {
         if (!TextUtils.isEmpty(model.Project)) {
             String[] parts = model.Project.split(":");
             Integer parentId = null;
-            ru.alexeystarchikov.moneywallet.Models.Project project = null;
+            ru.alexeystarchikov.moneywallet.Models.Project project;
             for (int i = 0; i < parts.length; ++i) {
                 project = parentId != null ? db.getProjectDao().find(parts[i], parentId) : db.getProjectDao().find(parts[i]);
                 if (project == null) {
@@ -109,7 +110,7 @@ public class SplitModel implements Parcelable {
 
     }
 
-    protected SplitModel(Parcel in) {
+    private SplitModel(Parcel in) {
         ID = in.readString();
         Amount = in.readString();
         if (in.readByte() == 0) {

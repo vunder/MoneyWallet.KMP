@@ -1,6 +1,7 @@
 package ru.alexeystarchikov.moneywallet.Cloud.Models;
 
 import android.app.Activity;
+import android.content.Context;
 import android.os.Parcel;
 import android.os.Parcelable;
 import android.text.TextUtils;
@@ -35,25 +36,25 @@ public class TransactionModel implements Parcelable {
     public LocationModel Position;
     public TransactionModel OtherTransaction;
 
-    public static TransactionModel toTransactionModel(int transactionId, Activity activity) {
-        Transaction transaction = MoneyWalletDatabase.getInstance(activity.getApplicationContext())
+    public static TransactionModel toTransactionModel(int transactionId, Context context) {
+        Transaction transaction = MoneyWalletDatabase.getInstance(context.getApplicationContext())
                 .getTransactionDao()
                 .get(transactionId);
-        TransactionModel model = processTransactionModel(transaction, activity);
+        TransactionModel model = processTransactionModel(transaction, context);
 
         if (transaction.getOtherTransactionId() != null) {
             model.OtherTransaction = processTransactionModel(
-                    MoneyWalletDatabase.getInstance(activity.getApplicationContext())
+                    MoneyWalletDatabase.getInstance(context.getApplicationContext())
                             .getTransactionDao()
                             .get(transaction.getOtherTransactionId()),
-                    activity);
+                    context);
         }
 
         return model;
     }
 
-    private static TransactionModel processTransactionModel(Transaction transaction, Activity activity) {
-        MoneyWalletDatabase db = MoneyWalletDatabase.getInstance(activity.getApplicationContext());
+    private static TransactionModel processTransactionModel(Transaction transaction, Context context) {
+        MoneyWalletDatabase db = MoneyWalletDatabase.getInstance(context.getApplicationContext());
         TransactionModel model = new TransactionModel();
         model.ID = Integer.toString(transaction.getId());
         model.Account = db.getAccountDao().get(transaction.getAccountId()).getName();
@@ -83,10 +84,10 @@ public class TransactionModel implements Parcelable {
             if (model.Splits == null) {
                 model.Splits = new ArrayList<>();
             }
-            model.Splits.add(SplitModel.toSplitModel(split, activity));
+            model.Splits.add(SplitModel.toSplitModel(split, context));
         }
 
-        model.Position = LocationModel.toLocationModel(transaction.getId(), activity);
+        model.Position = LocationModel.toLocationModel(transaction.getId(), context);
 
         return model;
     }
@@ -98,7 +99,7 @@ public class TransactionModel implements Parcelable {
             return null;
         Transaction transaction = new Transaction();
         transaction.setAccountId(account.getId());
-        transaction.setDate(new SimpleDateFormat("yyyy-MM-dd HH:mm:ss").parse(model.Date, new ParsePosition(0)));
+        transaction.setDate(new SimpleDateFormat("yyyy-MM-dd HH:mm:ss", Locale.getDefault()).parse(model.Date, new ParsePosition(0)));
         if (!TextUtils.isEmpty(model.Receiver)) {
             ru.alexeystarchikov.moneywallet.Models.Receiver receiver = db.getReceiverDao().find(model.Receiver);
             if (receiver == null) {

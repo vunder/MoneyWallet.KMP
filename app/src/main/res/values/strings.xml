@@ -208,6 +208,8 @@
     <string name="recurring_generate_number">Generate number</string>
 
     <string name="schedule_execute">Execute</string>
+    <string name="schedule_execute_title">Execute scheduled transaction</string>
+    <string name="schedule_execute_message">Scheduled transaction from %s with amount %s</string>
     <string name="schedule_edit_and_execute">Edit &amp; execute</string>
     <string name="schedule_skip">Skip</string>
     <string name="schedule_skip_title">Skip scheduled transaction</string>
