@@ -23,7 +23,7 @@ public class TransactionFactory {
         transaction.setCategoryId(scheduledTransaction.getCategoryId());
         transaction.setProjectId(scheduledTransaction.getProjectId());
         transaction.setConfirmed(scheduledTransaction.isConfirmed());
-        if (scheduledTransaction.isGenerateNumber()) {
+        if (scheduledTransaction.isGenerateNumber() && context != null) {
             String numberText = MoneyWalletDatabase.getInstance(context.getApplicationContext())
                     .getTransactionDao()
                     .getLatestNumber(transaction.getAccountId());
@@ -34,9 +34,13 @@ public class TransactionFactory {
             transaction.setNumber(Integer.toString(number));
         }
         if (scheduledTransaction.getMemo() != null) {
-            String memo = MemoTemplatesHelper.processTemplates(context, scheduledTransaction.getMemo(),
-                    transaction.getDate());
-            transaction.setMemo(memo);
+            if (context != null) {
+                String memo = MemoTemplatesHelper.processTemplates(context, scheduledTransaction.getMemo(),
+                        transaction.getDate());
+                transaction.setMemo(memo);
+            } else {
+                transaction.setMemo(scheduledTransaction.getMemo());
+            }
         }
         transaction.setContact(scheduledTransaction.getContact());
 
