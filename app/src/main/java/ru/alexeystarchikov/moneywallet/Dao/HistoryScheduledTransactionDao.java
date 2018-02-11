@@ -31,4 +31,8 @@ public interface HistoryScheduledTransactionDao {
     @Query("SELECT * FROM HistoryScheduledSplit WHERE ParentTransactionHistoryScheduleID=:historyScheduledTransactionId")
     List<HistoryScheduledSplit> getHistorySplits(int historyScheduledTransactionId);
 
+    //4 - ScheduleEditHistory.Postpone
+    @Query("SELECT * FROM HistoryScheduledTransaction WHERE ParentScheduledTransactionID=:scheduledTransactionId AND EditMode<>4 ORDER BY HistoryScheduleID DESC LIMIT 1")
+    HistoryScheduledTransaction getLastHistory(int scheduledTransactionId);
+
 }

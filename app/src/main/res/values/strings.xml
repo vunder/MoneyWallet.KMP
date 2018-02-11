@@ -213,5 +213,7 @@
     <string name="schedule_skip_title">Skip scheduled transaction</string>
     <string name="schedule_skip_message">Scheduled transaction from %s with amount %s</string>
     <string name="schedule_postpone">Postpone</string>
+    <string name="schedule_delete_title">Delete scheduled transaction</string>
+    <string name="schedule_delete_message">Scheduled transaction from %s with amount %s</string>
 
 </resources>

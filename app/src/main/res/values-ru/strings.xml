@@ -212,5 +212,7 @@
     <string name="schedule_skip_title">Пропустить запланированный платеж</string>
     <string name="schedule_skip_message">Платеж от %s на сумму %s</string>
 	<string name="schedule_postpone">Отложить</string>
+	<string name="schedule_delete_title">Удалить запланированный платеж</string>
+	<string name="schedule_delete_message">Платеж от %s на сумму %s</string>
 
 </resources>

@@ -29,6 +29,12 @@ public interface ScheduledTransactionDao {
     @Delete
     void remove(ScheduledTransaction scheduledTransaction);
 
+    @Query("DELETE FROM ScheduledTransaction WHERE ScheduleID=:scheduledTransactionId")
+    void removeScheduledTransaction(int scheduledTransactionId);
+
+    @Query("DELETE FROM ScheduledSplit WHERE ParentTransactionScheduleID=:scheduledTransactionId")
+    void removeSplits(int scheduledTransactionId);
+
     @Delete
     void remove(ScheduledSplit scheduledSplit);
 

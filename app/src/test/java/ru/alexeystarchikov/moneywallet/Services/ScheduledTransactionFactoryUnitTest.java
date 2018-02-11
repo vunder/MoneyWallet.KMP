@@ -9,6 +9,7 @@ import java.util.Calendar;
 import java.util.Date;
 
 import ru.alexeystarchikov.moneywallet.Models.ScheduleType;
+import ru.alexeystarchikov.moneywallet.Models.ScheduledTransaction;
 
 public class ScheduledTransactionFactoryUnitTest {
 
@@ -553,6 +554,39 @@ public class ScheduledTransactionFactoryUnitTest {
         calendar.set(2018, 4, 2);
         date = ScheduledTransactionFactory.getNextPayDate(ScheduleType.EveryLastBankingDayOfMonth, calendar.getTime(), calendar.getTime(), 1, null, true);
         Assert.assertEquals("29.06.2018", sdf.format(date));
+    }
+
+    @Test
+    public void isNothingToExecute_false() {
+        ScheduledTransaction scheduledTransaction = new ScheduledTransaction();
+
+        scheduledTransaction.setType(ScheduleType.EveryDay);
+        Assert.assertFalse(ScheduledTransactionFactory.isNothingToExecute(scheduledTransaction));
+
+        scheduledTransaction.setRepeatCount(10);
+        Assert.assertFalse(ScheduledTransactionFactory.isNothingToExecute(scheduledTransaction));
+
+        scheduledTransaction.setPayedCount(6);
+        Assert.assertFalse(ScheduledTransactionFactory.isNothingToExecute(scheduledTransaction));
+    }
+
+    @Test
+    public void isNothingToExecute_true() {
+        ScheduledTransaction scheduledTransaction = new ScheduledTransaction();
+
+        scheduledTransaction.setType(ScheduleType.None);
+        Assert.assertTrue(ScheduledTransactionFactory.isNothingToExecute(scheduledTransaction));
+
+        scheduledTransaction.setType(ScheduleType.EveryDay);
+        scheduledTransaction.setRepeatCount(7);
+        scheduledTransaction.setPayedCount(7);
+        Assert.assertTrue(ScheduledTransactionFactory.isNothingToExecute(scheduledTransaction));
+
+        scheduledTransaction.setPayedCount(10);
+        Assert.assertTrue(ScheduledTransactionFactory.isNothingToExecute(scheduledTransaction));
+
+        scheduledTransaction.setType(ScheduleType.None);
+        Assert.assertTrue(ScheduledTransactionFactory.isNothingToExecute(scheduledTransaction));
     }
 
 }

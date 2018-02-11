@@ -5,6 +5,7 @@ import java.util.Date;
 import java.util.Locale;
 
 import ru.alexeystarchikov.moneywallet.Models.ScheduleType;
+import ru.alexeystarchikov.moneywallet.Models.ScheduledTransaction;
 
 public class ScheduledTransactionFactory {
 
@@ -126,6 +127,36 @@ public class ScheduledTransactionFactory {
         }
 
         return nextPayDate.getTime();
+    }
+
+    public static Date getNextPayDate(ScheduledTransaction scheduledTransaction) {
+        return getNextPayDate(
+                scheduledTransaction.getType(),
+                scheduledTransaction.getDate(),
+                scheduledTransaction.getNextPayDate(),
+                scheduledTransaction.getPayedCount(),
+                scheduledTransaction.getRepeatPeriod(),
+                scheduledTransaction.isBusinessDaysOnly()
+        );
+    }
+
+    public static Date getNextPayDate(ScheduledTransaction scheduledTransaction, Date lastPayedDate) {
+        return getNextPayDate(
+                scheduledTransaction.getType(),
+                scheduledTransaction.getDate(),
+                lastPayedDate,
+                scheduledTransaction.getPayedCount(),
+                scheduledTransaction.getRepeatPeriod(),
+                scheduledTransaction.isBusinessDaysOnly()
+        );
+    }
+
+    public static boolean isNothingToExecute(ScheduledTransaction scheduledTransaction) {
+        return scheduledTransaction.getType() == ScheduleType.None ||
+                (
+                        scheduledTransaction.getRepeatCount() != null &&
+                        scheduledTransaction.getPayedCount() >= scheduledTransaction.getRepeatCount()
+                );
     }
 
 }
