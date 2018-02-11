@@ -2,7 +2,6 @@ package ru.alexeystarchikov.moneywallet;
 
 
 import android.content.Context;
-import android.content.DialogInterface;
 import android.content.Intent;
 import android.os.Bundle;
 import android.support.annotation.NonNull;
@@ -75,7 +74,6 @@ public class ScheduledTransactionListFragment extends Fragment {
      *
      * @return A new instance of fragment ScheduledTransactionListFragment.
      */
-    // TODO: Rename and change types and number of parameters
     public static ScheduledTransactionListFragment newInstance() {
         ScheduledTransactionListFragment fragment = new ScheduledTransactionListFragment();
         Bundle args = new Bundle();
@@ -88,10 +86,10 @@ public class ScheduledTransactionListFragment extends Fragment {
     @Override
     public void onCreate(Bundle savedInstanceState) {
         super.onCreate(savedInstanceState);
-        if (getArguments() != null) {
+//        if (getArguments() != null) {
 //            mParam1 = getArguments().getString(ARG_PARAM1);
 //            mParam2 = getArguments().getString(ARG_PARAM2);
-        }
+//        }
     }
 
     @Override
@@ -108,16 +106,14 @@ public class ScheduledTransactionListFragment extends Fragment {
     }
 
     private void updateUI() {
+        if (getContext() == null)
+            return;
+
         List<ScheduledTransaction> scheduledTransactions = MoneyWalletDatabase.getInstance(getContext().getApplicationContext())
                 .getScheduledTransactionDao()
                 .getSchedule();
         mAdapter = new ScheduledTransactionListFragment.ScheduledTransactionAdapter(scheduledTransactions);
-        StickyLayoutManager layoutManager = new StickyLayoutManager(getContext().getApplicationContext(), new StickyHeaderHandler() {
-            @Override
-            public List<?> getAdapterData() {
-                return mAdapter.getAdapterData();
-            }
-        });
+        StickyLayoutManager layoutManager = new StickyLayoutManager(getContext().getApplicationContext(), () -> mAdapter.getAdapterData());
         layoutManager.elevateHeaders(true);
         mScheduledTransactionRecyclerView.setLayoutManager(layoutManager);
 //        mScheduledTransactionRecyclerView.setLayoutManager(new LinearLayoutManager(getContext()));
@@ -144,7 +140,7 @@ public class ScheduledTransactionListFragment extends Fragment {
         if (getContext() == null) {
             return super.onContextItemSelected(item);
         }
-        int position = -1;
+        int position;
         try {
             position = mAdapter.getPosition();
         } catch (Exception e) {
@@ -230,7 +226,7 @@ public class ScheduledTransactionListFragment extends Fragment {
             HistoryScheduledTransaction historyItem = db
                     .getHistoryScheduledTransactionDao()
                     .getLastHistory(model.getId());
-            Date nextPayDate = model.getNextPayDate();
+            Date nextPayDate;
             if (historyItem != null) {
                 nextPayDate = ScheduledTransactionFactory.getNextPayDate(model, historyItem.getNextPayDate());
             } else {
@@ -281,7 +277,7 @@ public class ScheduledTransactionListFragment extends Fragment {
 
     private class ScheduleItem {
         public ScheduledTransaction Transaction;
-        protected boolean IsHeader;
+        boolean IsHeader;
     }
 
     private class ScheduleHeader extends ScheduleItem
@@ -341,6 +337,9 @@ public class ScheduledTransactionListFragment extends Fragment {
                          Dictionary<Integer, String> receivers,
                          Dictionary<Integer, String> categories,
                          Dictionary<Integer, String> projects) {
+            if (getContext() == null)
+                return;
+
             mTransaction = transaction;
             boolean once = mTransaction.getType() == ScheduleType.Once;
             mIconTextView.setImageResource(once ?
@@ -349,7 +348,7 @@ public class ScheduledTransactionListFragment extends Fragment {
             );
             int year = DateTimeHelper.getYear(mTransaction.getNextPayDate());
             if (year != DateTimeHelper.getYear()) {
-                mYearTextView.setText(Integer.toString(year));
+                mYearTextView.setText(String.format(Locale.getDefault(), "%d", year));
                 mYearTextView.setVisibility(View.VISIBLE);
             } else {
                 mYearTextView.setVisibility(View.GONE);
@@ -454,7 +453,7 @@ public class ScheduledTransactionListFragment extends Fragment {
             );
             int year = DateTimeHelper.getYear(mTransaction.getNextPayDate());
             if (year != DateTimeHelper.getYear()) {
-                mYearTextView.setText(Integer.toString(year));
+                mYearTextView.setText(String.format(Locale.getDefault(), "%d", year));
                 mYearTextView.setVisibility(View.VISIBLE);
             } else {
                 mYearTextView.setVisibility(View.GONE);
@@ -648,61 +647,42 @@ public class ScheduledTransactionListFragment extends Fragment {
             return 1;
         }
 
-        private void processCurrencyForAccount(int accountId) {
+        private void processCurrencyForAccount(MoneyWalletDatabase db, int accountId) {
             Currency currency = mCurrencies.get(accountId);
             if (currency == null) {
-                currency = MoneyWalletDatabase
-                        .getInstance(getContext().getApplicationContext())
-                        .getCurrencyDao()
-                        .getForAccount(accountId);
+                currency = db.getCurrencyDao().getForAccount(accountId);
                 mCurrencies.put(accountId, currency);
             }
         }
 
-        private void processAccount(int accountId) {
+        private void processAccount(MoneyWalletDatabase db, int accountId) {
             String account = mAccounts.get(accountId);
             if (account == null) {
-                account = MoneyWalletDatabase
-                        .getInstance(getContext().getApplicationContext())
-                        .getAccountDao()
-                        .get(accountId)
-                        .getName();
+                account = db.getAccountDao().get(accountId).getName();
                 mAccounts.put(accountId, account);
             }
         }
 
-        private void processReceiver(int receiverId) {
+        private void processReceiver(MoneyWalletDatabase db, int receiverId) {
             String receiver = mReceivers.get(receiverId);
             if (receiver == null) {
-                receiver = MoneyWalletDatabase
-                        .getInstance(getContext().getApplicationContext())
-                        .getReceiverDao()
-                        .get(receiverId)
-                        .getName();
+                receiver = db.getReceiverDao().get(receiverId).getName();
                 mReceivers.put(receiverId, receiver);
             }
         }
 
-        private void processCategory(int categoryId) {
+        private void processCategory(MoneyWalletDatabase db, int categoryId) {
             String category = mCategories.get(categoryId);
             if (category == null) {
-                category = MoneyWalletDatabase
-                        .getInstance(getContext().getApplicationContext())
-                        .getCategoryDao()
-                        .get(categoryId)
-                        .getFullName();
+                category = db.getCategoryDao().get(categoryId).getFullName();
                 mCategories.put(categoryId, category);
             }
         }
 
-        private void processProject(int projectId) {
+        private void processProject(MoneyWalletDatabase db, int projectId) {
             String project = mProjects.get(projectId);
             if (project == null) {
-                project = MoneyWalletDatabase
-                        .getInstance(getContext().getApplicationContext())
-                        .getProjectDao()
-                        .get(projectId)
-                        .getFullName();
+                project = db.getProjectDao().get(projectId).getFullName();
                 mProjects.put(projectId, project);
             }
         }
@@ -712,31 +692,29 @@ public class ScheduledTransactionListFragment extends Fragment {
             if (mItems.get(position).IsHeader) {
                 ScheduleItem item = mItems.get(position);
                 ((ScheduledTransactionGroupHolder)holder).bind((ScheduleHeader)item, mMainCurrency);
-            } else {
+            } else if (getContext() != null) {
                 ScheduledTransaction transaction = mItems.get(position).Transaction;
-                processCurrencyForAccount(transaction.getAccountId());
-                processAccount(transaction.getAccountId());
+                MoneyWalletDatabase db = MoneyWalletDatabase.getInstance(getContext().getApplicationContext());
+                processCurrencyForAccount(db, transaction.getAccountId());
+                processAccount(db, transaction.getAccountId());
                 ScheduledTransaction otherTransaction = null;
                 if (transaction.getOtherTransactionId() != null) {
-                    otherTransaction = MoneyWalletDatabase
-                            .getInstance(getContext().getApplicationContext())
-                            .getScheduledTransactionDao()
-                            .get(transaction.getOtherTransactionId());
-                    processCurrencyForAccount(otherTransaction.getAccountId());
-                    processAccount(otherTransaction.getAccountId());
+                    otherTransaction = ((ScheduledTransferItem)mItems.get(position)).OtherTransaction;
+                    processCurrencyForAccount(db, otherTransaction.getAccountId());
+                    processAccount(db, otherTransaction.getAccountId());
                     if (otherTransaction.getProjectId() != null) {
-                        processProject(otherTransaction.getProjectId());
+                        processProject(db, otherTransaction.getProjectId());
                     }
                 } else {
                     if (transaction.getReceiverId() != null) {
-                        processReceiver(transaction.getReceiverId());
+                        processReceiver(db, transaction.getReceiverId());
                     }
                     if (transaction.getCategoryId() != null) {
-                        processCategory(transaction.getCategoryId());
+                        processCategory(db, transaction.getCategoryId());
                     }
                 }
                 if (transaction.getProjectId() != null) {
-                    processProject(transaction.getProjectId());
+                    processProject(db, transaction.getProjectId());
                 }
                 if (transaction.getOtherTransactionId() == null) {
                     ((ScheduledTransactionHolder) holder).bind(transaction,
