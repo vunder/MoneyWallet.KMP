@@ -126,7 +126,7 @@ public class AccountSelectionDialogFragment extends DialogFragment {
                     }
                 });
         mSearchView = dialogView.findViewById(R.id.search_view);
-        RxSearchObservable.fromView(mSearchView)
+        RxObservable.fromView(mSearchView)
                 .debounce(SEARCH_DELAY, TimeUnit.MILLISECONDS)
                 .distinctUntilChanged()
                 .switchMap(searchText -> {

@@ -82,7 +82,7 @@ public class ReceiverSelectionDialogFragment extends DialogFragment {
         mReceiverRecyclerView.setAdapter(mAdapter);
         queryReceivers("");
         mSearchView = dialogView.findViewById(R.id.search_view);
-        RxSearchObservable.fromView(mSearchView)
+        RxObservable.fromView(mSearchView)
                 .debounce(SEARCH_DELAY, TimeUnit.MILLISECONDS)
                 .distinctUntilChanged()
                 .subscribeOn(Schedulers.io())

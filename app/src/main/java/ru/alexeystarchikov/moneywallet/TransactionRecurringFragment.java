@@ -20,12 +20,15 @@ import java.text.DateFormatSymbols;
 import java.util.Calendar;
 import java.util.Date;
 import java.util.Locale;
+import java.util.concurrent.TimeUnit;
 
 import io.apptik.widget.multiselectspinner.MultiSelectSpinner;
 import ru.alexeystarchikov.moneywallet.Dao.MoneyWalletDatabase;
 import ru.alexeystarchikov.moneywallet.Models.ScheduleType;
 import ru.alexeystarchikov.moneywallet.Models.ScheduledTransaction;
 import ru.alexeystarchikov.moneywallet.Services.ScheduledTransactionFactory;
+
+import static ru.alexeystarchikov.moneywallet.Settings.SEARCH_DELAY;
 
 public class TransactionRecurringFragment extends TransactionFragmentBase {
 
@@ -141,12 +144,15 @@ public class TransactionRecurringFragment extends TransactionFragmentBase {
             templateSpinner.setOnItemSelectedListener(new AdapterView.OnItemSelectedListener() {
                 @Override
                 public void onItemSelected(AdapterView<?> adapterView, View view, int pos, long id) {
-                    mScheduledTransaction.setType(ScheduleType.fromInt(pos + 1));
-                    mScheduledTransaction.setRepeatPeriod(null);
-                    mScheduledTransaction.setRepeatCount(null);
-                    updateNextPayDate();
-                    updateRepeatValues(getView());
-                    updateViewVisibility(getView());
+                    ScheduleType scheduleType = ScheduleType.fromInt(pos + 1);
+                    if (scheduleType != mScheduledTransaction.getType()) {
+                        mScheduledTransaction.setType(ScheduleType.fromInt(pos + 1));
+                        mScheduledTransaction.setRepeatPeriod(null);
+                        mScheduledTransaction.setRepeatCount(null);
+                        updateNextPayDate();
+                        updateRepeatValues(getView());
+                        updateViewVisibility(getView());
+                    }
                 }
 
                 @Override
@@ -156,6 +162,7 @@ public class TransactionRecurringFragment extends TransactionFragmentBase {
             });
             //Date
             updateStartDate(view);
+            updateRepeatValues(view);
             //Day of week
             Calendar calendar = Calendar.getInstance(Locale.getDefault());
             int firstDayOfWeek = calendar.getFirstDayOfWeek();
@@ -208,8 +215,39 @@ public class TransactionRecurringFragment extends TransactionFragmentBase {
             generateNumberSwitch.setChecked(mScheduledTransaction.isGenerateNumber());
             generateNumberSwitch.setOnCheckedChangeListener((compoundButton, b) -> mScheduledTransaction.setGenerateNumber(b));
         }
+        //Repeat count
+        TextInputEditText countEditText = view.findViewById(R.id.recurring_edit_repeat_count);
+        RxObservable.fromTextInputEditText(countEditText)
+                .debounce(SEARCH_DELAY, TimeUnit.MILLISECONDS)
+                .distinctUntilChanged()
+                .subscribe(o -> {
+                    int count = 0;
+                    if (o.length() > 0)
+                        count = Math.abs(Integer.parseInt(o));
+                    if (count > 0) {
+                        if (count != mScheduledTransaction.getRepeatCount())
+                            mScheduledTransaction.setRepeatCount(count);
+                    } else
+                        mScheduledTransaction.setRepeatCount(null);
+                });
 
-        updateRepeatValues(view);
+        //Repeat period
+        TextInputEditText periodEditText = view.findViewById(R.id.recurring_edit_period);
+        RxObservable.fromTextInputEditText(periodEditText)
+                .debounce(SEARCH_DELAY, TimeUnit.MILLISECONDS)
+                .distinctUntilChanged()
+                .subscribe(o -> {
+                    int period = 0;
+                    if (o.length() > 0)
+                        period = Math.abs(Integer.parseInt(o));
+                    if (period > 0) {
+                        if (period != mScheduledTransaction.getRepeatPeriod())
+                            mScheduledTransaction.setRepeatPeriod(period);
+                    } else {
+                        mScheduledTransaction.setRepeatPeriod(null);
+                    }
+                });
+
         updateViewVisibility(view);
 
         return view;
@@ -223,26 +261,6 @@ public class TransactionRecurringFragment extends TransactionFragmentBase {
                         Integer.toString(mScheduledTransaction.getRepeatPeriod()) :
                         ""
         );
-        periodEditText.addTextChangedListener(new TextWatcher() {
-            @Override
-            public void beforeTextChanged(CharSequence charSequence, int i, int i1, int i2) {
-
-            }
-
-            @Override
-            public void onTextChanged(CharSequence charSequence, int i, int i1, int i2) {
-                int period = 0;
-                if (periodEditText.getText().toString().length() > 0)
-                    period = Math.abs(Integer.parseInt(periodEditText.getText().toString()));
-                if (period > 0)
-                    mScheduledTransaction.setRepeatPeriod(period);
-            }
-
-            @Override
-            public void afterTextChanged(Editable editable) {
-
-            }
-        });
         //Day of week
         MultiSelectSpinner daysOfWeekSpinner = view.findViewById(R.id.recurring_edit_days_of_week);
         if (mScheduledTransaction.getRepeatPeriod() != null) {
@@ -261,28 +279,6 @@ public class TransactionRecurringFragment extends TransactionFragmentBase {
                         Integer.toString(mScheduledTransaction.getRepeatCount()) :
                         ""
         );
-        countEditText.addTextChangedListener(new TextWatcher() {
-            @Override
-            public void beforeTextChanged(CharSequence charSequence, int i, int i1, int i2) {
-
-            }
-
-            @Override
-            public void onTextChanged(CharSequence charSequence, int i, int i1, int i2) {
-                int count = 0;
-                if (countEditText.getText().toString().length() > 0)
-                    count = Math.abs(Integer.parseInt(countEditText.getText().toString()));
-                if (count > 0)
-                    mScheduledTransaction.setRepeatCount(count);
-                else
-                    mScheduledTransaction.setRepeatCount(null);
-            }
-
-            @Override
-            public void afterTextChanged(Editable editable) {
-
-            }
-        });
     }
 
     private void updateViewVisibility(View view) {
