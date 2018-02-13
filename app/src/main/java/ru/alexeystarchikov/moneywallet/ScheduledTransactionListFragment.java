@@ -3,6 +3,7 @@ package ru.alexeystarchikov.moneywallet;
 
 import android.app.Activity;
 import android.content.Context;
+import android.content.DialogInterface;
 import android.content.Intent;
 import android.os.Bundle;
 import android.support.annotation.NonNull;
@@ -67,13 +68,6 @@ public class ScheduledTransactionListFragment extends Fragment {
 
     private static final String TAG = BudgetListFragment.class.getName();
 
-    private RecyclerView mScheduledTransactionRecyclerView;
-    private ScheduledTransactionListFragment.ScheduledTransactionAdapter mAdapter;
-
-    public ScheduledTransactionListFragment() {
-        // Required empty public constructor
-    }
-
     /**
      * Use this factory method to create a new instance of
      * this fragment using the provided parameters.
@@ -87,6 +81,13 @@ public class ScheduledTransactionListFragment extends Fragment {
 //        args.putString(ARG_PARAM2, param2);
         fragment.setArguments(args);
         return fragment;
+    }
+
+    private RecyclerView mScheduledTransactionRecyclerView;
+    private ScheduledTransactionListFragment.ScheduledTransactionAdapter mAdapter;
+
+    public ScheduledTransactionListFragment() {
+        // Required empty public constructor
     }
 
     @Override
@@ -212,7 +213,30 @@ public class ScheduledTransactionListFragment extends Fragment {
                         .show();
                 return true;
             case R.id.schedule_item_menu_postpone:
-                Toast.makeText(getContext(), "Postpone schedule #" + transaction.getAmount().toString(), Toast.LENGTH_SHORT).show();
+                if (getActivity() != null) {
+                    SchedulePostponeDialogFragment dialog = SchedulePostponeDialogFragment.newInstance(transaction.getNextPayDate());
+                    dialog.setListener(date -> {
+                        if (date.before(transaction.getNextPayDate())) {
+                            new AlertDialog.Builder(getContext())
+                                    .setTitle(R.string.schedule_postpone_wrong_date_title)
+                                    .setMessage(R.string.schedule_postpone_wrong_date_message)
+                                    .show();
+                        } else {
+                            //Postponing item
+                            List<ScheduledSplit> scheduledSplits = db.getScheduledTransactionDao().getSplits(transaction.getId());
+                            ScheduledTransaction otherTransaction = transaction.getOtherTransactionId() != null ?
+                                    db.getScheduledTransactionDao().get(transaction.getOtherTransactionId()) :
+                                    null;
+                            postponeScheduledTransaction(getContext(), transaction, otherTransaction, date);
+                            //Updating history
+                            updateScheduledHistory(getContext(), transaction, otherTransaction, scheduledSplits, ScheduleEditHistory.Postpone);
+                            //Updating UI
+                            mAdapter.getItems(db.getScheduledTransactionDao().getSchedule());
+                            mAdapter.notifyDataSetChanged();
+                        }
+                    });
+                    dialog.show(getActivity().getSupportFragmentManager(), "SchedulePostponeDialog");
+                }
                 return true;
             case R.id.schedule_item_menu_delete:
                 new AlertDialog.Builder(getContext())
@@ -308,6 +332,17 @@ public class ScheduledTransactionListFragment extends Fragment {
                 otherModel.setNextPayDate(model.getNextPayDate());
                 db.getScheduledTransactionDao().update(otherModel);
             }
+        }
+    }
+
+    private void postponeScheduledTransaction(Context context, ScheduledTransaction model,
+                                              ScheduledTransaction otherModel, Date nextPayDate) {
+        ScheduledTransactionDao dao = MoneyWalletDatabase.getInstance(context.getApplicationContext()).getScheduledTransactionDao();
+        model.setNextPayDate(nextPayDate);
+        dao.update(model);
+        if (otherModel != null) {
+            otherModel.setNextPayDate(nextPayDate);
+            dao.update(otherModel);
         }
     }
 

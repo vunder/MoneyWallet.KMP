@@ -74,9 +74,7 @@ public class LocationSelectionDialogFragment extends DialogFragment {
                     }
                     dialogInterface.dismiss();
                 })
-                .setNegativeButton(R.string.dialog_cancel, (dialogInterface, which) -> {
-                    dialogInterface.dismiss();
-                })
+                .setNegativeButton(R.string.dialog_cancel, (dialogInterface, which) -> dialogInterface.dismiss())
                 .setView(view)
                 .create();
     }

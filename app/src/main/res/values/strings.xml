@@ -215,6 +215,13 @@
     <string name="schedule_skip_title">Skip scheduled transaction</string>
     <string name="schedule_skip_message">Scheduled transaction from %s with amount %s</string>
     <string name="schedule_postpone">Postpone</string>
+    <string name="schedule_postpone_title">Postpone scheduled transaction</string>
+    <string name="schedule_postpone_1day">1 day</string>
+    <string name="schedule_postpone_3days">3 day</string>
+    <string name="schedule_postpone_week">Week</string>
+    <string name="schedule_postpone_custom">Select date</string>
+    <string name="schedule_postpone_wrong_date_title">Incorrect date</string>
+    <string name="schedule_postpone_wrong_date_message">New value of schedule execution date could not be less or equals to current value</string>
     <string name="schedule_delete_title">Delete scheduled transaction</string>
     <string name="schedule_delete_message">Scheduled transaction from %s with amount %s</string>
 
