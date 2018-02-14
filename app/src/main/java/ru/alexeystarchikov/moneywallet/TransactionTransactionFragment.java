@@ -7,13 +7,11 @@ import android.content.ContentResolver;
 import android.content.SharedPreferences;
 import android.content.pm.PackageManager;
 import android.database.Cursor;
-import android.graphics.drawable.Drawable;
 import android.os.Bundle;
 import android.preference.PreferenceManager;
 import android.provider.ContactsContract;
 import android.support.annotation.NonNull;
 import android.support.design.widget.TextInputEditText;
-import android.support.design.widget.TextInputLayout;
 import android.support.v4.app.ActivityCompat;
 import android.support.v4.content.ContextCompat;
 import android.support.v7.app.AlertDialog;
@@ -28,7 +26,6 @@ import android.view.ViewGroup;
 import android.widget.ArrayAdapter;
 import android.widget.Button;
 import android.widget.CheckBox;
-import android.widget.CompoundButton;
 import android.widget.Switch;
 import android.widget.TextView;
 
@@ -46,6 +43,7 @@ import ru.alexeystarchikov.moneywallet.Models.Currency;
 import ru.alexeystarchikov.moneywallet.Models.Project;
 import ru.alexeystarchikov.moneywallet.Models.ScheduleType;
 import ru.alexeystarchikov.moneywallet.Models.ScheduledTransaction;
+import ru.alexeystarchikov.moneywallet.Models.Split;
 import ru.alexeystarchikov.moneywallet.Models.Transaction;
 
 
@@ -81,6 +79,7 @@ public class TransactionTransactionFragment extends TransactionFragmentBase
         void onAmountChanged(BigDecimal amount);
         void onUseLocation(boolean useLocation);
         void onDateChanged(Date date);
+        void onSetSplits(List<Split> splits);
     }
 
     private TransactionListener mTransactionListener;
@@ -116,6 +115,12 @@ public class TransactionTransactionFragment extends TransactionFragmentBase
     private void raiseDateChanged(Date date) {
         if (mTransactionListener != null) {
             mTransactionListener.onDateChanged(date);
+        }
+    }
+
+    private void raiseSetSplits(List<Split> splits) {
+        if (mTransactionListener != null) {
+            mTransactionListener.onSetSplits(splits);
         }
     }
 
@@ -328,416 +333,429 @@ public class TransactionTransactionFragment extends TransactionFragmentBase
 
         updateCurrency();
 
-        MoneyWalletDatabase db = MoneyWalletDatabase.getInstance(getContext().getApplicationContext());
+        if (getContext() != null && getActivity() != null && getFragmentManager() != null) {
+            MoneyWalletDatabase db = MoneyWalletDatabase.getInstance(getContext().getApplicationContext());
 
-        mDateTextView = view.findViewById(R.id.transaction_edit_date);
-        mDateTextView.setText(DateFormat.getDateInstance().format(mTransaction.getDate()));
-        mDateTextView.setClickable(true);
-        mDateTextView.setOnClickListener(v -> {
-            Calendar calendar = Calendar.getInstance();
-            calendar.setTime(mTransaction.getDate());
-            DatePickerDialog datePickerDialog = new DatePickerDialog(getContext(),
-                    (datePicker, year, month, dayOfMonth) -> {
-                        Calendar calendar1 = Calendar.getInstance();
-                        calendar1.setTime(mTransaction.getDate());
-                        calendar1.set(Calendar.YEAR, year);
-                        calendar1.set(Calendar.MONTH, month);
-                        calendar1.set(Calendar.DAY_OF_MONTH, dayOfMonth);
-                        mTransaction.setDate(calendar1.getTime());
-                        mDateTextView.setText(DateFormat.getDateInstance().format(mTransaction.getDate()));
-                        raiseDateChanged(mTransaction.getDate());
-                    },
-                    calendar.get(Calendar.YEAR), calendar.get(Calendar.MONTH), calendar.get(Calendar.DAY_OF_MONTH)
-            );
-            datePickerDialog.show();
-        });
-
-        mTimeTextView = view.findViewById(R.id.transaction_edit_time);
-        mTimeTextView.setText(DateFormat.getTimeInstance(DateFormat.MEDIUM).format(mTransaction.getDate()));
-        mTimeTextView.setClickable(true);
-        mTimeTextView.setOnClickListener(v -> {
-            Calendar calendar = Calendar.getInstance();
-            calendar.setTime(mTransaction.getDate());
-            TimePickerDialog timePickerDialog = new TimePickerDialog(getContext(),
-                    (timePicker, hourOfDay, minute) -> {
-                        Calendar calendar12 = Calendar.getInstance();
-                        calendar12.setTime(mTransaction.getDate());
-                        calendar12.set(Calendar.HOUR_OF_DAY, hourOfDay);
-                        calendar12.set(Calendar.MINUTE, minute);
-                        mTransaction.setDate(calendar12.getTime());
-                        mTimeTextView.setText(DateFormat.getTimeInstance(DateFormat.MEDIUM).format(mTransaction.getDate()));
-                        raiseDateChanged(mTransaction.getDate());
-                    },
-                    calendar.get(Calendar.HOUR_OF_DAY), calendar.get(Calendar.MINUTE),
-                    android.text.format.DateFormat.is24HourFormat(getContext())
-            );
-            timePickerDialog.show();
-        });
-
-        mAmountButton = view.findViewById(R.id.transaction_edit_amount);
-        updateAmount();
-        mAmountButton.setOnClickListener(v -> {
-            Category category = mTransaction.getCategoryId() != null ?
-                    MoneyWalletDatabase.getInstance(getContext().getApplicationContext())
-                            .getCategoryDao().get(mTransaction.getCategoryId()) :
-                    null;
-            AmountDialogFragment dialog = AmountDialogFragment.newInstance(mTransaction.getAmount(), mCurrency, category == null || !category.isIncome());
-            dialog.setAmountDialogListener(amount -> {
-                mTransaction.setAmount(amount);
-                raiseAmountChanged(amount);
-                updateAmount();
+            mDateTextView = view.findViewById(R.id.transaction_edit_date);
+            mDateTextView.setText(DateFormat.getDateInstance().format(mTransaction.getDate()));
+            mDateTextView.setClickable(true);
+            mDateTextView.setOnClickListener(v -> {
+                Calendar calendar = Calendar.getInstance();
+                calendar.setTime(mTransaction.getDate());
+                DatePickerDialog datePickerDialog = new DatePickerDialog(getContext(),
+                        (datePicker, year, month, dayOfMonth) -> {
+                            Calendar calendar1 = Calendar.getInstance();
+                            calendar1.setTime(mTransaction.getDate());
+                            calendar1.set(Calendar.YEAR, year);
+                            calendar1.set(Calendar.MONTH, month);
+                            calendar1.set(Calendar.DAY_OF_MONTH, dayOfMonth);
+                            mTransaction.setDate(calendar1.getTime());
+                            mDateTextView.setText(DateFormat.getDateInstance().format(mTransaction.getDate()));
+                            raiseDateChanged(mTransaction.getDate());
+                        },
+                        calendar.get(Calendar.YEAR), calendar.get(Calendar.MONTH), calendar.get(Calendar.DAY_OF_MONTH)
+                );
+                datePickerDialog.show();
             });
-            dialog.show(getActivity().getSupportFragmentManager(), "AmountEditDialog");
-        });
 
-        mCategoryButton = view.findViewById(R.id.transaction_edit_category);
-        if (mTransaction.getCategoryId() != null) {
-            mCategoryButton.setText(db.getCategoryDao().get(mTransaction.getCategoryId()).getFullName());
-        } else if (mHasSplits) {
-            mCategoryButton.setText(R.string.has_splits_text);
-        } else if (mTransaction.getOtherTransactionId() != null) {
-            Account account = db.getAccountDao().get(mOtherAccountId);
-            mCategoryButton.setText(String.format("[%s]", account.getName()));
-        } else {
-            mCategoryButton.setText(R.string.EmptyText);
-        }
-        mCategoryButton.setOnClickListener(v -> {
-            if (mHasSplits) {
-                new AlertDialog.Builder(getContext())
-                        .setMessage(R.string.splits_reset_ask)
-                        .setPositiveButton(R.string.dialog_yes, (d, w) -> {
-                            raiseResetSplits();
-                            selectCategory();
-                        })
-                        .setNegativeButton(R.string.dialog_no, (d, w) -> { })
-                        .show();
-            } else {
-                selectCategory();
-            }
-        });
-        view.findViewById(R.id.transaction_edit_category_clear).setOnClickListener(v -> {
-            if (mHasSplits) {
-                new AlertDialog.Builder(getContext())
-                        .setMessage(R.string.splits_reset_ask)
-                        .setPositiveButton(R.string.dialog_yes, (d, w) -> {
-                            mTransaction.setCategoryId(null);
-                            raiseResetSplits();
-                        })
-                        .setNegativeButton(R.string.dialog_no, (d, w) -> { })
-                        .show();
+            mTimeTextView = view.findViewById(R.id.transaction_edit_time);
+            mTimeTextView.setText(DateFormat.getTimeInstance(DateFormat.MEDIUM).format(mTransaction.getDate()));
+            mTimeTextView.setClickable(true);
+            mTimeTextView.setOnClickListener(v -> {
+                Calendar calendar = Calendar.getInstance();
+                calendar.setTime(mTransaction.getDate());
+                TimePickerDialog timePickerDialog = new TimePickerDialog(getContext(),
+                        (timePicker, hourOfDay, minute) -> {
+                            Calendar calendar12 = Calendar.getInstance();
+                            calendar12.setTime(mTransaction.getDate());
+                            calendar12.set(Calendar.HOUR_OF_DAY, hourOfDay);
+                            calendar12.set(Calendar.MINUTE, minute);
+                            mTransaction.setDate(calendar12.getTime());
+                            mTimeTextView.setText(DateFormat.getTimeInstance(DateFormat.MEDIUM).format(mTransaction.getDate()));
+                            raiseDateChanged(mTransaction.getDate());
+                        },
+                        calendar.get(Calendar.HOUR_OF_DAY), calendar.get(Calendar.MINUTE),
+                        android.text.format.DateFormat.is24HourFormat(getContext())
+                );
+                timePickerDialog.show();
+            });
+
+            mAmountButton = view.findViewById(R.id.transaction_edit_amount);
+            updateAmount();
+            mAmountButton.setOnClickListener(v -> {
+                Category category = mTransaction.getCategoryId() != null ?
+                        MoneyWalletDatabase.getInstance(getContext().getApplicationContext())
+                                .getCategoryDao().get(mTransaction.getCategoryId()) :
+                        null;
+                AmountDialogFragment dialog = AmountDialogFragment.newInstance(mTransaction.getAmount(), mCurrency, category == null || !category.isIncome());
+                dialog.setAmountDialogListener(amount -> {
+                    mTransaction.setAmount(amount);
+                    raiseAmountChanged(amount);
+                    updateAmount();
+                });
+                dialog.show(getActivity().getSupportFragmentManager(), "AmountEditDialog");
+            });
+
+            mCategoryButton = view.findViewById(R.id.transaction_edit_category);
+            if (mTransaction.getCategoryId() != null) {
+                mCategoryButton.setText(db.getCategoryDao().get(mTransaction.getCategoryId()).getFullName());
+            } else if (mHasSplits) {
+                mCategoryButton.setText(R.string.has_splits_text);
+            } else if (mTransaction.getOtherTransactionId() != null) {
+                Account account = db.getAccountDao().get(mOtherAccountId);
+                mCategoryButton.setText(String.format("[%s]", account.getName()));
             } else {
                 mCategoryButton.setText(R.string.EmptyText);
-                mTransaction.setCategoryId(null);
             }
-            mOtherAccountId = null;
-        });
+            mCategoryButton.setOnClickListener(v -> {
+                if (mHasSplits) {
+                    new AlertDialog.Builder(getContext())
+                            .setMessage(R.string.splits_reset_ask)
+                            .setPositiveButton(R.string.dialog_yes, (d, w) -> {
+                                raiseResetSplits();
+                                selectCategory();
+                            })
+                            .setNegativeButton(R.string.dialog_no, (d, w) -> {
+                            })
+                            .show();
+                } else {
+                    selectCategory();
+                }
+            });
+            view.findViewById(R.id.transaction_edit_category_clear).setOnClickListener(v -> {
+                if (mHasSplits) {
+                    new AlertDialog.Builder(getContext())
+                            .setMessage(R.string.splits_reset_ask)
+                            .setPositiveButton(R.string.dialog_yes, (d, w) -> {
+                                mTransaction.setCategoryId(null);
+                                raiseResetSplits();
+                            })
+                            .setNegativeButton(R.string.dialog_no, (d, w) -> {
+                            })
+                            .show();
+                } else {
+                    mCategoryButton.setText(R.string.EmptyText);
+                    mTransaction.setCategoryId(null);
+                }
+                mOtherAccountId = null;
+            });
 
-        mReceiverButton = view.findViewById(R.id.transaction_edit_receiver);
-        if (mTransaction.getReceiverId() != null) {
-            mReceiverButton.setText(
-                    db
-                            .getReceiverDao()
-                            .get(mTransaction.getReceiverId())
-                            .getName()
-            );
-        } else {
-            mReceiverButton.setText(R.string.EmptyText);
-        }
-        mReceiverButton.setOnClickListener(v -> {
-            ReceiverSelectionDialogFragment fragment =
-                    ReceiverSelectionDialogFragment.newInstance(mTransaction.getReceiverId());
-            fragment.setOnReceiverSelectionDialogListener(receiver -> {
-                mReceiverButton.setText(receiver.getName());
-                Integer id = mTransaction.getReceiverId();
-                mTransaction.setReceiverId(receiver.getId());
-                if (id == null && mTransactionId == 0 && !mScheduleMode) {
-                    Transaction transaction = db.getTransactionDao().getLatestTransactionForReceiver(receiver.getId());
-                    if (transaction != null) {
-                        //Account
-                        if (!mAccountChanged) {
-                            Account account = db.getAccountDao().get(transaction.getAccountId());
-                            if (mTransaction.getAccountId() != account.getId()) {
-                                mNumberEditText.setText("");
+            mReceiverButton = view.findViewById(R.id.transaction_edit_receiver);
+            if (mTransaction.getReceiverId() != null) {
+                mReceiverButton.setText(
+                        db
+                                .getReceiverDao()
+                                .get(mTransaction.getReceiverId())
+                                .getName()
+                );
+            } else {
+                mReceiverButton.setText(R.string.EmptyText);
+            }
+            mReceiverButton.setOnClickListener(v -> {
+                ReceiverSelectionDialogFragment fragment =
+                        ReceiverSelectionDialogFragment.newInstance(mTransaction.getReceiverId());
+                fragment.setOnReceiverSelectionDialogListener(receiver -> {
+                    mReceiverButton.setText(receiver.getName());
+                    Integer id = mTransaction.getReceiverId();
+                    mTransaction.setReceiverId(receiver.getId());
+                    if (id == null && mTransactionId == 0 && !mScheduleMode) {
+                        Transaction transaction = db.getTransactionDao().getLatestTransactionForReceiver(receiver.getId());
+                        if (transaction != null) {
+                            //Account
+                            if (!mAccountChanged) {
+                                Account account = db.getAccountDao().get(transaction.getAccountId());
+                                if (mTransaction.getAccountId() != account.getId()) {
+                                    mNumberEditText.setText("");
+                                }
+                                mAccountButton.setText(account.getName());
+                                mTransaction.setAccountId(account.getId());
+                                updateCurrency();
                             }
-                            mAccountButton.setText(account.getName());
-                            mTransaction.setAccountId(account.getId());
-                            updateCurrency();
-                        }
-                        //Amount
-                        if (mTransaction.getAmount().compareTo(BigDecimal.ZERO) == 0) {
-                            mTransaction.setAmount(transaction.getAmount());
-                            raiseAmountChanged(transaction.getAmount());
-                            updateAmount();
-                        }
-                        
-                        boolean interrupt = mTransaction.getCategoryId() != null || mOtherAccountId != null || mTransaction.getProjectId() != null || (mTransaction.getContact() != null && !TextUtils.isEmpty(mTransaction.getContact())) || (mTransaction.getMemo() != null && !TextUtils.isEmpty(mTransaction.getMemo()));
-                        if (!interrupt) {
-                            if (!mHasSplits) {
-                                //Category
-                                if (transaction.getCategoryId() != null && mTransaction.getCategoryId() == null) {
-                                    Category category = db.getCategoryDao().get(transaction.getCategoryId());
-                                    mCategoryButton.setText(category.getFullName());
-                                    mTransaction.setCategoryId(category.getId());
-                                    mOtherAccountId = null;
-                                    if (PreferenceManager.getDefaultSharedPreferences(getContext())
-                                        .getBoolean("auto_correct_amount", true)) {
-                                        if (category.isIncome()) {
-                                            mTransaction.setAmount(mTransaction.getAmount().abs());
-                                        } else {
-                                            mTransaction.setAmount(mTransaction.getAmount().abs().negate());
+                            //Amount
+                            if (mTransaction.getAmount().compareTo(BigDecimal.ZERO) == 0) {
+                                mTransaction.setAmount(transaction.getAmount());
+                                raiseAmountChanged(transaction.getAmount());
+                                updateAmount();
+                            }
+
+                            boolean interrupt = mTransaction.getCategoryId() != null || mOtherAccountId != null || mTransaction.getProjectId() != null || (mTransaction.getContact() != null && !TextUtils.isEmpty(mTransaction.getContact())) || (mTransaction.getMemo() != null && !TextUtils.isEmpty(mTransaction.getMemo()));
+                            if (!interrupt) {
+                                if (!mHasSplits) {
+                                    //Category
+                                    if (transaction.getCategoryId() != null && mTransaction.getCategoryId() == null) {
+                                        Category category = db.getCategoryDao().get(transaction.getCategoryId());
+                                        mCategoryButton.setText(category.getFullName());
+                                        mTransaction.setCategoryId(category.getId());
+                                        mOtherAccountId = null;
+                                        if (PreferenceManager.getDefaultSharedPreferences(getContext())
+                                                .getBoolean("auto_correct_amount", true)) {
+                                            if (category.isIncome()) {
+                                                mTransaction.setAmount(mTransaction.getAmount().abs());
+                                            } else {
+                                                mTransaction.setAmount(mTransaction.getAmount().abs().negate());
+                                            }
+                                            updateAmount();
                                         }
-                                        updateAmount();
+                                    } else if (transaction.getOtherTransactionId() != null && mOtherAccountId == null) {
+                                        Transaction otherTransaction = db.getTransactionDao().get(transaction.getOtherTransactionId());
+                                        Account account = db.getAccountDao().get(otherTransaction.getAccountId());
+                                        mCategoryButton.setText(String.format("[%s]", account.getName()));
+                                        mTransaction.setCategoryId(null);
+                                        mOtherAccountId = account.getId();
                                     }
-                                } else if (transaction.getOtherTransactionId() != null && mOtherAccountId == null) {
-                                    Transaction otherTransaction = db.getTransactionDao().get(transaction.getOtherTransactionId());
-                                    Account account = db.getAccountDao().get(otherTransaction.getAccountId());
-                                    mCategoryButton.setText(String.format("[%s]", account.getName()));
-                                    mTransaction.setCategoryId(null);
-                                    mOtherAccountId = account.getId();
+                                    //Project
+                                    if (mTransaction.getProjectId() == null && transaction.getProjectId() != null) {
+                                        Project project = db.getProjectDao().get(transaction.getProjectId());
+                                        mProjectButton.setText(project.getFullName());
+                                        mTransaction.setProjectId(project.getId());
+                                    }
+                                    //Splits
+                                    List<Split> splits = db.getTransactionDao().getSplits(transaction.getId());
+                                    if (!splits.isEmpty()) {
+                                        raiseSetSplits(splits);
+                                        setHasSplits(true);
+                                    }
                                 }
-                                //Project
-                                if (mTransaction.getProjectId() == null && transaction.getProjectId() != null) {
-                                    Project project = db.getProjectDao().get(transaction.getProjectId());
-                                    mProjectButton.setText(project.getFullName());
-                                    mTransaction.setProjectId(project.getId());
+                                //Memo
+                                if (transaction.getMemo() != null && !TextUtils.isEmpty(transaction.getMemo())) {
+                                    mMemoEditText.setText(transaction.getMemo());
+                                    mTransaction.setMemo(transaction.getMemo());
                                 }
-                            }
-                            //Memo
-                            if (transaction.getMemo() != null && !TextUtils.isEmpty(transaction.getMemo())) {
-                                mMemoEditText.setText(transaction.getMemo());
-                                mTransaction.setMemo(transaction.getMemo());
-                            }
-                            //Contact
-                            if (transaction.getContact() != null && !TextUtils.isEmpty(transaction.getContact())) {
-                                mContactTextView.setText(transaction.getContact());
-                                mTransaction.setContact(transaction.getContact());
+                                //Contact
+                                if (transaction.getContact() != null && !TextUtils.isEmpty(transaction.getContact())) {
+                                    mContactTextView.setText(transaction.getContact());
+                                    mTransaction.setContact(transaction.getContact());
+                                }
                             }
                         }
                     }
+                });
+                fragment.show(getFragmentManager(), "Receiver");
+            });
+            view.findViewById(R.id.transaction_edit_receiver_clear).setOnClickListener(v -> {
+                mReceiverButton.setText(R.string.EmptyText);
+                mTransaction.setReceiverId(null);
+            });
+
+            mAccountButton = view.findViewById(R.id.transaction_edit_account);
+            mAccountButton.setText(db.getAccountDao().get(mTransaction.getAccountId()).getName());
+            mAccountButton.setOnClickListener(v -> {
+                AccountSelectionDialogFragment fragment =
+                        AccountSelectionDialogFragment.newInstance(mTransaction.getAccountId());
+                fragment.setOnAccountSelectionDialogListener(account -> {
+                    if (mTransaction.getAccountId() != account.getId()) {
+                        mNumberEditText.setText("");
+                    }
+                    mAccountButton.setText(account.getName());
+                    mTransaction.setAccountId(account.getId());
+                    updateCurrency();
+                    //updating last used account
+                    SharedPreferences preferences = PreferenceManager.getDefaultSharedPreferences(getContext().getApplicationContext());
+                    preferences.edit().putInt("last_used_account_id", account.getId()).apply();
+                    mAccountChanged = true;
+                });
+                fragment.show(getFragmentManager(), "Account");
+            });
+
+            CheckBox confirmationCheckBox = view.findViewById(R.id.transaction_edit_confirmation);
+            confirmationCheckBox.setChecked(mTransaction.isConfirmed());
+            confirmationCheckBox.setOnCheckedChangeListener((checkBox, checked) -> mTransaction.setConfirmed(checked));
+
+            mUseLocationSwitch = view.findViewById(R.id.transaction_edit_use_location);
+            mUseLocationSwitch.setVisibility(mScheduleMode || mTransactionId > 0 ? View.GONE : View.VISIBLE);
+            if (savedInstanceState != null && savedInstanceState.containsKey(FIELD_USE_LOCATION)) {
+                mUseLocationSwitch.setChecked(savedInstanceState.getBoolean(FIELD_USE_LOCATION));
+            }
+            mUseLocationSwitch.setOnCheckedChangeListener((compoundButton, state) -> raiseUseLocation(state));
+
+            mMemoEditText = view.findViewById(R.id.transaction_edit_memo);
+            mMemoEditText.setText(mTransaction.getMemo());
+            mMemoEditText.addTextChangedListener(new TextWatcher() {
+                @Override
+                public void beforeTextChanged(CharSequence charSequence, int i, int i1, int i2) {
+
+                }
+
+                @Override
+                public void onTextChanged(CharSequence charSequence, int i, int i1, int i2) {
+                    mTransaction.setMemo(mMemoEditText.getText().toString());
+                }
+
+                @Override
+                public void afterTextChanged(Editable editable) {
+
                 }
             });
-            fragment.show(getFragmentManager(), "Receiver");
-        });
-        view.findViewById(R.id.transaction_edit_receiver_clear).setOnClickListener(v -> {
-            mReceiverButton.setText(R.string.EmptyText);
-            mTransaction.setReceiverId(null);
-        });
 
-        mAccountButton = view.findViewById(R.id.transaction_edit_account);
-        mAccountButton.setText(db.getAccountDao().get(mTransaction.getAccountId()).getName());
-        mAccountButton.setOnClickListener(v -> {
-            AccountSelectionDialogFragment fragment =
-                    AccountSelectionDialogFragment.newInstance(mTransaction.getAccountId());
-            fragment.setOnAccountSelectionDialogListener(account -> {
-                if (mTransaction.getAccountId() != account.getId()) {
-                    mNumberEditText.setText("");
-                }
-                mAccountButton.setText(account.getName());
-                mTransaction.setAccountId(account.getId());
-                updateCurrency();
-                //updating last used account
-                SharedPreferences preferences = PreferenceManager.getDefaultSharedPreferences(getContext().getApplicationContext());
-                preferences.edit().putInt("last_used_account_id", account.getId()).apply();
-                mAccountChanged = true;
-            });
-            fragment.show(getFragmentManager(), "Account");
-        });
-
-        CheckBox confirmationCheckBox = view.findViewById(R.id.transaction_edit_confirmation);
-        confirmationCheckBox.setChecked(mTransaction.isConfirmed());
-        confirmationCheckBox.setOnCheckedChangeListener((checkBox, checked) -> {
-            mTransaction.setConfirmed(checked);
-        });
-
-        mUseLocationSwitch = view.findViewById(R.id.transaction_edit_use_location);
-        mUseLocationSwitch.setVisibility(mScheduleMode || mTransactionId > 0 ? View.GONE : View.VISIBLE);
-        if (savedInstanceState != null && savedInstanceState.containsKey(FIELD_USE_LOCATION)) {
-            mUseLocationSwitch.setChecked(savedInstanceState.getBoolean(FIELD_USE_LOCATION));
-        }
-        mUseLocationSwitch.setOnCheckedChangeListener((compoundButton, state) -> {
-            raiseUseLocation(state);
-        });
-
-        mMemoEditText = view.findViewById(R.id.transaction_edit_memo);
-        mMemoEditText.setText(mTransaction.getMemo());
-        mMemoEditText.addTextChangedListener(new TextWatcher() {
-            @Override
-            public void beforeTextChanged(CharSequence charSequence, int i, int i1, int i2) {
-
-            }
-
-            @Override
-            public void onTextChanged(CharSequence charSequence, int i, int i1, int i2) {
-                mTransaction.setMemo(mMemoEditText.getText().toString());
-            }
-
-            @Override
-            public void afterTextChanged(Editable editable) {
-
-            }
-        });
-
-        mProjectButton = view.findViewById(R.id.transaction_edit_project);
-        if (mTransaction.getProjectId() != null) {
-            mProjectButton.setText(db.getProjectDao().get(mTransaction.getProjectId()).getFullName());
-        } else if (mHasSplits) {
-            mProjectButton.setText(R.string.has_splits_text);
-        } else {
-            mProjectButton.setText(R.string.EmptyText);
-        }
-        mProjectButton.setOnClickListener(v -> {
-            if (mHasSplits) {
-                new AlertDialog.Builder(getContext())
-                        .setMessage(R.string.splits_reset_ask)
-                        .setPositiveButton(R.string.dialog_yes, (d, w) -> {
-                            raiseResetSplits();
-                            selectProject();
-                        })
-                        .setNegativeButton(R.string.dialog_no, (d, w) -> { })
-                        .show();
-            } else {
-                selectProject();
-            }
-        });
-        view.findViewById(R.id.transaction_edit_project_clear).setOnClickListener(v -> {
-            if (mHasSplits) {
-                new AlertDialog.Builder(getContext())
-                        .setMessage(R.string.splits_reset_ask)
-                        .setPositiveButton(R.string.dialog_yes, (d, w) -> {
-                            mTransaction.setProjectId(null);
-                            raiseResetSplits();
-                        })
-                        .setNegativeButton(R.string.dialog_no, (d, w) -> { })
-                        .show();
+            mProjectButton = view.findViewById(R.id.transaction_edit_project);
+            if (mTransaction.getProjectId() != null) {
+                mProjectButton.setText(db.getProjectDao().get(mTransaction.getProjectId()).getFullName());
+            } else if (mHasSplits) {
+                mProjectButton.setText(R.string.has_splits_text);
             } else {
                 mProjectButton.setText(R.string.EmptyText);
-                mTransaction.setProjectId(null);
             }
-        });
-
-        mNumberEditText = view.findViewById(R.id.transaction_edit_number);
-        mNumberEditText.setText(mTransaction.getNumber());
-        mNumberEditText.addTextChangedListener(new TextWatcher() {
-            @Override
-            public void beforeTextChanged(CharSequence charSequence, int i, int i1, int i2) {
-
-            }
-
-            @Override
-            public void onTextChanged(CharSequence charSequence, int i, int i1, int i2) {
-                mTransaction.setNumber(mNumberEditText.getText().toString());
-            }
-
-            @Override
-            public void afterTextChanged(Editable editable) {
-
-            }
-        });
-        mNumberEditText.setOnTouchListener((v, event) -> {
-            final int DRAWABLE_LEFT = 0;
-            final int DRAWABLE_TOP = 1;
-            final int DRAWABLE_RIGHT = 2;
-            final int DRAWABLE_BOTTOM = 3;
-
-            if(event.getAction() == MotionEvent.ACTION_UP) {
-                if(event.getRawX() >= (mNumberEditText.getRight() - mNumberEditText.getCompoundDrawables()[DRAWABLE_RIGHT].getBounds().width())) {
-                    // your action here
-                    String numberText = db.getTransactionDao().getLatestNumber(mTransaction.getAccountId());
-                    int number = 1;
-                    if (numberText != null && !TextUtils.isEmpty(numberText)) {
-                        number = Integer.parseInt(numberText) + 1;
-                    }
-                    mNumberEditText.setText(Integer.toString(number));
-
-                    return true;
+            mProjectButton.setOnClickListener(v -> {
+                if (mHasSplits) {
+                    new AlertDialog.Builder(getContext())
+                            .setMessage(R.string.splits_reset_ask)
+                            .setPositiveButton(R.string.dialog_yes, (d, w) -> {
+                                raiseResetSplits();
+                                selectProject();
+                            })
+                            .setNegativeButton(R.string.dialog_no, (d, w) -> {
+                            })
+                            .show();
+                } else {
+                    selectProject();
                 }
+            });
+            view.findViewById(R.id.transaction_edit_project_clear).setOnClickListener(v -> {
+                if (mHasSplits) {
+                    new AlertDialog.Builder(getContext())
+                            .setMessage(R.string.splits_reset_ask)
+                            .setPositiveButton(R.string.dialog_yes, (d, w) -> {
+                                mTransaction.setProjectId(null);
+                                raiseResetSplits();
+                            })
+                            .setNegativeButton(R.string.dialog_no, (d, w) -> {
+                            })
+                            .show();
+                } else {
+                    mProjectButton.setText(R.string.EmptyText);
+                    mTransaction.setProjectId(null);
+                }
+            });
+
+            mNumberEditText = view.findViewById(R.id.transaction_edit_number);
+            mNumberEditText.setText(mTransaction.getNumber());
+            mNumberEditText.addTextChangedListener(new TextWatcher() {
+                @Override
+                public void beforeTextChanged(CharSequence charSequence, int i, int i1, int i2) {
+
+                }
+
+                @Override
+                public void onTextChanged(CharSequence charSequence, int i, int i1, int i2) {
+                    mTransaction.setNumber(mNumberEditText.getText().toString());
+                }
+
+                @Override
+                public void afterTextChanged(Editable editable) {
+
+                }
+            });
+            mNumberEditText.setOnTouchListener((v, event) -> {
+                final int DRAWABLE_LEFT = 0;
+                final int DRAWABLE_TOP = 1;
+                final int DRAWABLE_RIGHT = 2;
+                final int DRAWABLE_BOTTOM = 3;
+
+                if (event.getAction() == MotionEvent.ACTION_UP) {
+                    if (event.getRawX() >= (mNumberEditText.getRight() - mNumberEditText.getCompoundDrawables()[DRAWABLE_RIGHT].getBounds().width())) {
+                        // your action here
+                        String numberText = db.getTransactionDao().getLatestNumber(mTransaction.getAccountId());
+                        int number = 1;
+                        if (numberText != null && !TextUtils.isEmpty(numberText)) {
+                            number = Integer.parseInt(numberText) + 1;
+                        }
+                        mNumberEditText.setText(Integer.toString(number));
+
+                        return true;
+                    }
+                }
+                return v.performClick();
+            });
+
+            mContactTextView = view.findViewById(R.id.transaction_edit_contact);
+            mContactTextView.setText(mTransaction.getContact());
+            mContactTextView.addTextChangedListener(new TextWatcher() {
+                @Override
+                public void beforeTextChanged(CharSequence charSequence, int i, int i1, int i2) {
+
+                }
+
+                @Override
+                public void onTextChanged(CharSequence charSequence, int i, int i1, int i2) {
+                    mTransaction.setContact(mContactTextView.getText().toString());
+                }
+
+                @Override
+                public void afterTextChanged(Editable editable) {
+
+                }
+            });
+            if (mContactAdapter != null) {
+                mContactTextView.setAdapter(mContactAdapter);
             }
-            return false;
-        });
-
-        mContactTextView = view.findViewById(R.id.transaction_edit_contact);
-        mContactTextView.setText(mTransaction.getContact());
-        mContactTextView.addTextChangedListener(new TextWatcher() {
-            @Override
-            public void beforeTextChanged(CharSequence charSequence, int i, int i1, int i2) {
-
-            }
-
-            @Override
-            public void onTextChanged(CharSequence charSequence, int i, int i1, int i2) {
-                mTransaction.setContact(mContactTextView.getText().toString());
-            }
-
-            @Override
-            public void afterTextChanged(Editable editable) {
-
-            }
-        });
-        if (mContactAdapter != null) {
-            mContactTextView.setAdapter(mContactAdapter);
         }
 
         return view;
     }
 
     private void selectCategory() {
-        CategorySelectionDialogFragment fragment =
-                CategorySelectionDialogFragment.newInstance(
-                        mTransaction.getCategoryId(),
-                        mOtherAccountId,
-                        true
-                );
-        fragment.setOnCategorySelectionDialogListener(new CategorySelectionDialogFragment.CategorySelectionDialogListener() {
-            @Override
-            public void onCategorySelected(Category category) {
-                mCategoryButton.setText(category.getFullName());
-                mTransaction.setCategoryId(category.getId());
-                mOtherAccountId = null;
-                if (PreferenceManager.getDefaultSharedPreferences(getContext())
-                        .getBoolean("auto_correct_amount", true)) {
-                    if (category.isIncome()) {
-                        mTransaction.setAmount(mTransaction.getAmount().abs());
-                    } else {
-                        mTransaction.setAmount(mTransaction.getAmount().abs().negate());
+        if (getFragmentManager() != null) {
+            CategorySelectionDialogFragment fragment =
+                    CategorySelectionDialogFragment.newInstance(
+                            mTransaction.getCategoryId(),
+                            mOtherAccountId,
+                            true
+                    );
+            fragment.setOnCategorySelectionDialogListener(new CategorySelectionDialogFragment.CategorySelectionDialogListener() {
+                @Override
+                public void onCategorySelected(Category category) {
+                    mCategoryButton.setText(category.getFullName());
+                    mTransaction.setCategoryId(category.getId());
+                    mOtherAccountId = null;
+                    if (PreferenceManager.getDefaultSharedPreferences(getContext())
+                            .getBoolean("auto_correct_amount", true)) {
+                        if (category.isIncome()) {
+                            mTransaction.setAmount(mTransaction.getAmount().abs());
+                        } else {
+                            mTransaction.setAmount(mTransaction.getAmount().abs().negate());
+                        }
+                        updateAmount();
                     }
-                    updateAmount();
                 }
-            }
 
-            @Override
-            public void onAccountSelected(Account account) {
-                mCategoryButton.setText(String.format("[%s]", account.getName()));
-                mTransaction.setCategoryId(null);
-                mOtherAccountId = account.getId();
-            }
-        });
-        fragment.show(getFragmentManager(), "Category");
+                @Override
+                public void onAccountSelected(Account account) {
+                    mCategoryButton.setText(String.format("[%s]", account.getName()));
+                    mTransaction.setCategoryId(null);
+                    mOtherAccountId = account.getId();
+                }
+            });
+            fragment.show(getFragmentManager(), "Category");
+        }
     }
 
     private void selectProject() {
-        ProjectSelectionDialogFragment fragment =
-                ProjectSelectionDialogFragment.newInstance(mTransaction.getProjectId());
-        fragment.setOnProjectSelectionDialogListener(project -> {
-            mProjectButton.setText(project.getFullName());
-            mTransaction.setProjectId(project.getId());
-        });
-        fragment.show(getFragmentManager(), "Project");
+        if (getFragmentManager() != null) {
+            ProjectSelectionDialogFragment fragment =
+                    ProjectSelectionDialogFragment.newInstance(mTransaction.getProjectId());
+            fragment.setOnProjectSelectionDialogListener(project -> {
+                mProjectButton.setText(project.getFullName());
+                mTransaction.setProjectId(project.getId());
+            });
+            fragment.show(getFragmentManager(), "Project");
+        }
     }
 
     private List<String> getContactList() {
         List<String> contacts = new ArrayList<>();
-        ContentResolver cr = getActivity().getContentResolver();
-        Cursor cur = cr.query(ContactsContract.Contacts.CONTENT_URI,
-                null, null, null, null);
+        if (getActivity() != null) {
+            ContentResolver cr = getActivity().getContentResolver();
+            Cursor cur = cr.query(ContactsContract.Contacts.CONTENT_URI,
+                    null, null, null, null);
 
-        if ((cur != null ? cur.getCount() : 0) > 0) {
-            while (cur != null && cur.moveToNext()) {
+            if ((cur != null ? cur.getCount() : 0) > 0) {
+                while (cur != null && cur.moveToNext()) {
 //                String id = cur.getString(
 //                        cur.getColumnIndex(ContactsContract.Contacts._ID));
-                String name = cur.getString(cur.getColumnIndex(
-                        ContactsContract.Contacts.DISPLAY_NAME));
+                    String name = cur.getString(cur.getColumnIndex(
+                            ContactsContract.Contacts.DISPLAY_NAME));
 
-                contacts.add(name);
+                    contacts.add(name);
 
 //                if (cur.getInt(cur.getColumnIndex(
 //                        ContactsContract.Contacts.HAS_PHONE_NUMBER)) > 0) {
@@ -754,18 +772,21 @@ public class TransactionTransactionFragment extends TransactionFragmentBase
 //                    }
 //                    pCur.close();
 //                }
+                }
             }
-        }
-        if(cur != null){
-            cur.close();
+            if (cur != null) {
+                cur.close();
+            }
         }
         return contacts;
     }
 
     private void updateCurrency() {
-        mCurrency = MoneyWalletDatabase.getInstance(getContext().getApplicationContext())
-                .getCurrencyDao()
-                .getForAccount(mTransaction.getAccountId());
+        if (getContext() != null) {
+            mCurrency = MoneyWalletDatabase.getInstance(getContext().getApplicationContext())
+                    .getCurrencyDao()
+                    .getForAccount(mTransaction.getAccountId());
+        }
         updateAmount();
     }
 

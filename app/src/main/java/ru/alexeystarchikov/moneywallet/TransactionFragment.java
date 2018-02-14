@@ -35,6 +35,7 @@ import ru.alexeystarchikov.moneywallet.Models.LocationSourceEnum;
 import ru.alexeystarchikov.moneywallet.Models.ScheduleEditHistory;
 import ru.alexeystarchikov.moneywallet.Models.ScheduledSplit;
 import ru.alexeystarchikov.moneywallet.Models.ScheduledTransaction;
+import ru.alexeystarchikov.moneywallet.Models.Split;
 import ru.alexeystarchikov.moneywallet.Models.Transaction;
 import ru.alexeystarchikov.moneywallet.Models.TransactionLocation;
 import ru.alexeystarchikov.moneywallet.Services.HistoryScheduledTransactionFactory;
@@ -393,6 +394,11 @@ public class TransactionFragment extends Fragment {
                     if (finalRecurringFragment != null) {
                         finalRecurringFragment.updateDate(date);
                     }
+                }
+
+                @Override
+                public void onSetSplits(List<Split> splits) {
+                    finalSplitsFragment.setSplits(splits);
                 }
             });
         }

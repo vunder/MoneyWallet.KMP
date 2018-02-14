@@ -73,6 +73,22 @@ public class TransactionSplitsFragment extends TransactionFragmentBase {
         }
     }
 
+    public void setSplits(List<Split> splits) {
+        if (mSplitsToAdd.isEmpty() && mSplitsToEdit.isEmpty() && mSplitsToRemove.isEmpty() && !mScheduleMode) {
+            mSplitsAdapter.getSplits().clear();
+            for (Split splitTemplate : splits) {
+                Split split = new Split();
+                split.setAmount(splitTemplate.getAmount());
+                split.setCategoryId(splitTemplate.getCategoryId());
+                split.setProjectId(splitTemplate.getProjectId());
+                split.setMemo(splitTemplate.getMemo());
+                mSplitsToAdd.add(split);
+                mSplitsAdapter.getSplits().add(split);
+            }
+            mSplitsAdapter.notifyDataSetChanged();
+        }
+    }
+
     @Override
     public void onCreate(@Nullable Bundle savedInstanceState) {
         super.onCreate(savedInstanceState);
@@ -216,7 +232,7 @@ public class TransactionSplitsFragment extends TransactionFragmentBase {
     }
 
     @Override
-    public void onSaveInstanceState(Bundle outState) {
+    public void onSaveInstanceState(@NonNull Bundle outState) {
         super.onSaveInstanceState(outState);
 
         if (mSplitsAdapter.getItemCount() > 0) {
