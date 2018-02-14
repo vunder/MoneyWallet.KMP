@@ -87,7 +87,21 @@ public class SynchronizationService {
                                     subscriber,
                                     filename,
                                     bytes
-                            ).subscribe();
+                            ).subscribe(
+                                    //onComplete
+                                    () -> {},
+                                    //onError
+                                    error ->
+                                    {
+                                        File folder = new File(mActivity.getFilesDir().getPath() + "/SyncSend");
+                                        if (!folder.exists()) {
+                                            folder.mkdir();
+                                        }
+                                        File file = new File(folder, filename);
+                                        FileOutputStream outputStream = new FileOutputStream(file);
+                                        outputStream.write(bytes);
+                                        outputStream.close();
+                                    });
                         } else {
                             File folder = new File(mActivity.getFilesDir().getPath() + "/SyncSend");
                             if (!folder.exists()) {
