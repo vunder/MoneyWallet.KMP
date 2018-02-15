@@ -5,7 +5,6 @@ import android.app.AlertDialog;
 import android.arch.lifecycle.LiveData;
 import android.arch.paging.PagedList;
 import android.arch.paging.PagedListAdapter;
-import android.content.DialogInterface;
 import android.content.Intent;
 import android.graphics.Bitmap;
 import android.graphics.BitmapFactory;
@@ -13,7 +12,6 @@ import android.os.Bundle;
 import android.support.annotation.NonNull;
 import android.support.design.widget.CollapsingToolbarLayout;
 import android.support.v4.app.Fragment;
-import android.support.v4.app.NavUtils;
 import android.support.v7.app.ActionBar;
 import android.support.v7.recyclerview.extensions.DiffCallback;
 import android.support.v7.widget.LinearLayoutManager;
@@ -31,7 +29,6 @@ import android.view.ViewGroup;
 import android.widget.ImageView;
 import android.widget.LinearLayout;
 import android.widget.TextView;
-import android.widget.Toast;
 
 import java.math.BigDecimal;
 import java.text.SimpleDateFormat;
@@ -95,7 +92,7 @@ public class AccountDetailsFragment extends Fragment {
     public void onCreate(Bundle savedInstanceState) {
         super.onCreate(savedInstanceState);
 
-        if (getArguments() != null) {
+        if (getArguments() != null && getContext() != null && getActivity() != null) {
             int accountId = getArguments().getInt(ARG_ACCOUNT_ID);
             mAccount = MoneyWalletDatabase
                     .getInstance(getContext().getApplicationContext())
@@ -113,7 +110,7 @@ public class AccountDetailsFragment extends Fragment {
     private TransactionAdapter mAdapter;
 
     @Override
-    public View onCreateView(LayoutInflater inflater, ViewGroup container,
+    public View onCreateView(@NonNull LayoutInflater inflater, ViewGroup container,
                              Bundle savedInstanceState) {
         setHasOptionsMenu(true);
         // Inflate the layout for this fragment
@@ -126,13 +123,15 @@ public class AccountDetailsFragment extends Fragment {
 
     private void bindView(View view) {
         //Setting toolbar
-        Toolbar toolbar = view.findViewById(R.id.account_details_toolbar);
-        ((SingleFragmentActivity)getActivity()).setSupportActionBar(toolbar);
+        if (getActivity() != null) {
+            Toolbar toolbar = view.findViewById(R.id.account_details_toolbar);
+            ((SingleFragmentActivity) getActivity()).setSupportActionBar(toolbar);
 
-        final ActionBar actionBar = ((SingleFragmentActivity)getActivity()).getSupportActionBar();
-        if (actionBar != null) {
-            //actionBar.setHomeAsUpIndicator(R.drawable.ic_menu_white_24dp);
-            actionBar.setDisplayHomeAsUpEnabled(true);
+            final ActionBar actionBar = ((SingleFragmentActivity)getActivity()).getSupportActionBar();
+            if (actionBar != null) {
+                //actionBar.setHomeAsUpIndicator(R.drawable.ic_menu_white_24dp);
+                actionBar.setDisplayHomeAsUpEnabled(true);
+            }
         }
 
         mTransactionRecyclerView = view.findViewById(R.id.account_details_transaction_recycler_view);
@@ -273,41 +272,44 @@ public class AccountDetailsFragment extends Fragment {
 
     @Override
     public boolean onOptionsItemSelected(MenuItem item) {
-        switch (item.getItemId()) {
-            case android.R.id.home:
-                if (getActivity() != null) {
+        if (getContext() != null && getActivity() != null) {
+            switch (item.getItemId()) {
+                case android.R.id.home:
+                    if (getActivity() != null) {
+                        getActivity().onBackPressed();
+                    }
+                    return true;
+                case R.id.account_details_menu_edit:
+                    Intent accountEditIntent = AccountEditActivity.newIntent(getContext(), mAccount.getId());
+                    startActivity(accountEditIntent);
+                    return true;
+                case R.id.account_details_menu_delete:
+                    new AlertDialog.Builder(getContext())
+                            .setTitle(R.string.account_delete_title)
+                            .setPositiveButton(R.string.account_delete_button_yes, (dialogInterface, what) -> {
+                            })
+                            .setNegativeButton(R.string.dialog_cancel, null)
+                            .setCancelable(true)
+                            .setMessage(String.format(getString(R.string.account_delete_message), mAccount.getName()))
+                            .show();
+                    MoneyWalletDatabase db = MoneyWalletDatabase.getInstance(getContext().getApplicationContext());
+                    List<Integer> ids = db.getAccountDao().getRelatedAccounts(mAccount.getId());
+                    db.getAccountDao().remove(mAccount);
+                    for (int i = 0; i < ids.size(); ++i) {
+                        Account otherAccount = db.getAccountDao().get(ids.get(i));
+                        otherAccount.setBalance(BigDecimal.valueOf(db.getAccountDao().getBalance(otherAccount.getId())));
+                        db.getAccountDao().update(otherAccount);
+                    }
                     getActivity().onBackPressed();
-                }
-                return true;
-            case R.id.account_details_menu_edit:
-                Intent accountEditIntent = AccountEditActivity.newIntent(getContext(), mAccount.getId());
-                startActivity(accountEditIntent);
-                return true;
-            case R.id.account_details_menu_delete:
-                new AlertDialog.Builder(getContext())
-                        .setTitle(R.string.account_delete_title)
-                        .setPositiveButton(R.string.account_delete_button_yes, (dialogInterface, what) -> {})
-                        .setNegativeButton(R.string.dialog_cancel, null)
-                        .setCancelable(true)
-                        .setMessage(String.format(getString(R.string.account_delete_message), mAccount.getName()))
-                        .show();
-                MoneyWalletDatabase db = MoneyWalletDatabase.getInstance(getContext().getApplicationContext());
-                List<Integer> ids = db.getAccountDao().getRelatedAccounts(mAccount.getId());
-                db.getAccountDao().remove(mAccount);
-                for (int i = 0; i < ids.size(); ++i) {
-                    Account otherAccount = db.getAccountDao().get(ids.get(i));
-                    otherAccount.setBalance(BigDecimal.valueOf(db.getAccountDao().getBalance(otherAccount.getId())));
-                    db.getAccountDao().update(otherAccount);
-                }
-                getActivity().onBackPressed();
-                return true;
+                    return true;
+            }
         }
         return super.onOptionsItemSelected(item);
     }
 
     @Override
     public boolean onContextItemSelected(MenuItem item) {
-        int position = -1;
+        int position;
         try {
             position = mAdapter.getPosition();
         } catch (Exception e) {
@@ -324,7 +326,6 @@ public class AccountDetailsFragment extends Fragment {
                 case R.id.transaction_item_menu_delete:
                     MoneyWalletDatabase db = MoneyWalletDatabase.getInstance(getContext().getApplicationContext());
                     Currency currency = db.getCurrencyDao().getForAccount(transaction.getAccountId());
-                    int finalPosition = position;
                     new AlertDialog.Builder(getContext())
                             .setTitle(R.string.transaction_delete_title)
                             .setMessage(
@@ -387,7 +388,7 @@ public class AccountDetailsFragment extends Fragment {
         private ImageView mLocationIcon;
         private ImageView mImagesIcon;
 
-        public TransactionHolder(LayoutInflater inflater, ViewGroup parent) {
+        TransactionHolder(LayoutInflater inflater, ViewGroup parent) {
             super(inflater.inflate(R.layout.list_item_transaction, parent, false));
 
             itemView.setOnClickListener(this);
@@ -435,10 +436,12 @@ public class AccountDetailsFragment extends Fragment {
                 mNumberTextView.setVisibility(View.GONE);
             }
             mAmountTextView.setText(currencies.get(mTransaction.getAccountId()).amountToText(mTransaction.getAmount()));
-            if (mTransaction.getAmount().compareTo(BigDecimal.ZERO) < 0) {
-                mAmountTextView.setTextColor(getColor(getContext(), R.color.amountNegative));
-            } else {
-                mAmountTextView.setTextColor(getColor(getContext(), R.color.amountPositive));
+            if (getContext() != null) {
+                if (mTransaction.getAmount().compareTo(BigDecimal.ZERO) < 0) {
+                    mAmountTextView.setTextColor(getColor(getContext(), R.color.amountNegative));
+                } else {
+                    mAmountTextView.setTextColor(getColor(getContext(), R.color.amountPositive));
+                }
             }
             mAccountTextView.setText(accounts.get(mTransaction.getAccountId()));
             if (mTransaction.getReceiverId() != null) {
@@ -489,9 +492,11 @@ public class AccountDetailsFragment extends Fragment {
         @Override
         public void onCreateContextMenu(ContextMenu contextMenu, View view,
                                         ContextMenu.ContextMenuInfo contextMenuInfo) {
-            MenuInflater inflater = getActivity().getMenuInflater();
-            inflater.inflate(R.menu.context_menu_transaction_item, contextMenu);
-            contextMenu.findItem(R.id.transaction_item_menu_confirm).setVisible(!mTransaction.isConfirmed());
+            if (getActivity() != null) {
+                MenuInflater inflater = getActivity().getMenuInflater();
+                inflater.inflate(R.menu.context_menu_transaction_item, contextMenu);
+                contextMenu.findItem(R.id.transaction_item_menu_confirm).setVisible(!mTransaction.isConfirmed());
+            }
         }
 
     }
@@ -513,7 +518,7 @@ public class AccountDetailsFragment extends Fragment {
         private ImageView mLocationIcon;
         private ImageView mImagesIcon;
 
-        public TransferHolder(LayoutInflater inflater, ViewGroup parent) {
+        TransferHolder(LayoutInflater inflater, ViewGroup parent) {
             super(inflater.inflate(R.layout.list_item_transaction_transfer, parent, false));
 
             itemView.setOnClickListener(this);
@@ -534,6 +539,7 @@ public class AccountDetailsFragment extends Fragment {
 
         public void bind(Transaction transaction,
                          Transaction otherTransaction,
+                         MoneyWalletDatabase db,
                          Dictionary<Integer, Currency> currencies,
                          Dictionary<Integer, String> accounts,
                          Dictionary<Integer, String> projects,
@@ -577,11 +583,8 @@ public class AccountDetailsFragment extends Fragment {
                                 accounts.get(mOtherTransaction.getAccountId())
                         )
                 );
-            } else if (
-            MoneyWalletDatabase.getInstance(getContext().getApplicationContext())
-                    .getTransactionDao()
-                    .getTransactionAccountType(mOtherTransaction.getAccountId())
-                == 6/*AccountType.Loan*/) {
+            } else if (db.getTransactionDao().getTransactionAccountType(mOtherTransaction.getAccountId())
+                    == 6/*AccountType.Loan*/) {
                 if (mTransaction.getAmount().compareTo(BigDecimal.ZERO) > 0) {
                     mSourceTextView.setText(
                             getString(R.string.transfer_from_debt_to_account_positive)
@@ -637,9 +640,11 @@ public class AccountDetailsFragment extends Fragment {
         @Override
         public void onCreateContextMenu(ContextMenu contextMenu, View view,
                                         ContextMenu.ContextMenuInfo contextMenuInfo) {
-            MenuInflater inflater = getActivity().getMenuInflater();
-            inflater.inflate(R.menu.context_menu_transaction_item, contextMenu);
-            contextMenu.findItem(R.id.transaction_item_menu_confirm).setVisible(!mTransaction.isConfirmed());
+            if (getActivity() != null) {
+                MenuInflater inflater = getActivity().getMenuInflater();
+                inflater.inflate(R.menu.context_menu_transaction_item, contextMenu);
+                contextMenu.findItem(R.id.transaction_item_menu_confirm).setVisible(!mTransaction.isConfirmed());
+            }
         }
 
     }
@@ -663,9 +668,9 @@ public class AccountDetailsFragment extends Fragment {
             mPosition = value;
         }
 
-        public final LiveData<PagedList<Transaction>> transactionsList;
+        final LiveData<PagedList<Transaction>> transactionsList;
 
-        public TransactionAdapter(TransactionDao transactionsDao) {
+        TransactionAdapter(TransactionDao transactionsDao) {
             super(new DiffCallback<Transaction>() {
                 @Override
                 public boolean areItemsTheSame(@NonNull Transaction oldUser, @NonNull Transaction newUser) {
@@ -690,61 +695,42 @@ public class AccountDetailsFragment extends Fragment {
                             .build());
         }
 
-        private void processCurrencyForAccount(int accountId) {
+        private void processCurrencyForAccount(int accountId, MoneyWalletDatabase db) {
             Currency currency = mCurrencies.get(accountId);
             if (currency == null) {
-                currency = MoneyWalletDatabase
-                        .getInstance(getContext().getApplicationContext())
-                        .getCurrencyDao()
-                        .getForAccount(accountId);
+                currency = db.getCurrencyDao().getForAccount(accountId);
                 mCurrencies.put(accountId, currency);
             }
         }
 
-        private void processAccount(int accountId) {
+        private void processAccount(int accountId, MoneyWalletDatabase db) {
             String account = mAccounts.get(accountId);
             if (account == null) {
-                account = MoneyWalletDatabase
-                        .getInstance(getContext().getApplicationContext())
-                        .getAccountDao()
-                        .get(accountId)
-                        .getName();
+                account = db.getAccountDao().get(accountId).getName();
                 mAccounts.put(accountId, account);
             }
         }
 
-        private void processReceiver(int receiverId) {
+        private void processReceiver(int receiverId, MoneyWalletDatabase db) {
             String receiver = mReceivers.get(receiverId);
             if (receiver == null) {
-                receiver = MoneyWalletDatabase
-                        .getInstance(getContext().getApplicationContext())
-                        .getReceiverDao()
-                        .get(receiverId)
-                        .getName();
+                receiver = db.getReceiverDao().get(receiverId).getName();
                 mReceivers.put(receiverId, receiver);
             }
         }
 
-        private void processCategory(int categoryId) {
+        private void processCategory(int categoryId, MoneyWalletDatabase db) {
             String category = mCategories.get(categoryId);
             if (category == null) {
-                category = MoneyWalletDatabase
-                        .getInstance(getContext().getApplicationContext())
-                        .getCategoryDao()
-                        .get(categoryId)
-                        .getFullName();
+                category = db.getCategoryDao().get(categoryId).getFullName();
                 mCategories.put(categoryId, category);
             }
         }
 
-        private void processProject(int projectId) {
+        private void processProject(int projectId, MoneyWalletDatabase db) {
             String project = mProjects.get(projectId);
             if (project == null) {
-                project = MoneyWalletDatabase
-                        .getInstance(getContext().getApplicationContext())
-                        .getProjectDao()
-                        .get(projectId)
-                        .getFullName();
+                project = db.getProjectDao().get(projectId).getFullName();
                 mProjects.put(projectId, project);
             }
         }
@@ -752,37 +738,41 @@ public class AccountDetailsFragment extends Fragment {
         @Override
         public void onBindViewHolder(RecyclerView.ViewHolder holder, final int position) {
             Transaction transaction = getItem(position);
+            if (transaction == null || getContext() == null)
+                return;
+
             Transaction otherTransaction = null;
             boolean hasSplits = false;
             boolean hasLocation = mTransactionsDao.hasLocation(transaction.getId());
             boolean hasImages = mTransactionsDao.hasImages(transaction.getId());
-            processCurrencyForAccount(transaction.getAccountId());
-            processAccount(transaction.getAccountId());
+            MoneyWalletDatabase db = MoneyWalletDatabase.getInstance(getContext().getApplicationContext());
+            processCurrencyForAccount(transaction.getAccountId(), db);
+            processAccount(transaction.getAccountId(), db);
             if (transaction.getOtherTransactionId() != null) {
                 otherTransaction = mTransactionsDao.get(transaction.getOtherTransactionId());
-                processCurrencyForAccount(otherTransaction.getAccountId());
-                processAccount(otherTransaction.getAccountId());
+                processCurrencyForAccount(otherTransaction.getAccountId(), db);
+                processAccount(otherTransaction.getAccountId(), db);
                 if (otherTransaction.getProjectId() != null) {
-                    processProject(otherTransaction.getProjectId());
+                    processProject(otherTransaction.getProjectId(), db);
                 }
             } else {
                 if (transaction.getReceiverId() != null) {
-                    processReceiver(transaction.getReceiverId());
+                    processReceiver(transaction.getReceiverId(), db);
                 }
                 if (transaction.getCategoryId() != null) {
-                    processCategory(transaction.getCategoryId());
+                    processCategory(transaction.getCategoryId(), db);
                 } else {
                     hasSplits = mTransactionsDao.hasSplits(transaction.getId());
                 }
             }
             if (transaction.getProjectId() != null) {
-                processProject(transaction.getProjectId());
+                processProject(transaction.getProjectId(), db);
             }
             if (otherTransaction == null) {
                 ((TransactionHolder) holder).bind(transaction,
                         mCurrencies, mAccounts, mReceivers, mCategories, mProjects, hasSplits, hasLocation, hasImages);
             } else {
-                ((TransferHolder) holder).bind(transaction, otherTransaction,
+                ((TransferHolder) holder).bind(transaction, otherTransaction, db,
                         mCurrencies, mAccounts, mProjects, hasLocation, hasImages);
             }
             holder.itemView.setOnLongClickListener(v -> {
@@ -802,7 +792,7 @@ public class AccountDetailsFragment extends Fragment {
         @Override
         public int getItemViewType(int position) {
             Transaction transaction = getItem(position);
-            if (transaction.getOtherTransactionId() != null) {
+            if (transaction != null && transaction.getOtherTransactionId() != null) {
                 return 1;
             }
             return 0;
