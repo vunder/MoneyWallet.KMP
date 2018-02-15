@@ -32,6 +32,7 @@ import android.widget.TextView;
 
 import java.math.BigDecimal;
 import java.text.SimpleDateFormat;
+import java.util.ArrayList;
 import java.util.Dictionary;
 import java.util.Hashtable;
 import java.util.List;
@@ -231,6 +232,9 @@ public class AccountDetailsFragment extends Fragment {
 
 
     private void updateUI(View view) {
+        if (getContext() == null)
+            return;
+
         //Getting list of transactions and initializing RecyclerView
         TransactionDao transactionsDao = MoneyWalletDatabase.getInstance(getContext().getApplicationContext())
                 .getTransactionDao();
@@ -408,6 +412,7 @@ public class AccountDetailsFragment extends Fragment {
         }
 
         public void bind(Transaction transaction,
+                         BigDecimal balance,
                          Dictionary<Integer, Currency> currencies,
                          Dictionary<Integer, String> accounts,
                          Dictionary<Integer, String> receivers,
@@ -443,7 +448,7 @@ public class AccountDetailsFragment extends Fragment {
                     mAmountTextView.setTextColor(getColor(getContext(), R.color.amountPositive));
                 }
             }
-            mAccountTextView.setText(accounts.get(mTransaction.getAccountId()));
+            mAccountTextView.setText(currencies.get(mTransaction.getAccountId()).amountToText(balance));
             if (mTransaction.getReceiverId() != null) {
                 mReceiverTextView.setText(receivers.get(mTransaction.getReceiverId()));
                 mReceiverTextView.setVisibility(View.VISIBLE);
@@ -539,6 +544,7 @@ public class AccountDetailsFragment extends Fragment {
 
         public void bind(Transaction transaction,
                          Transaction otherTransaction,
+                         BigDecimal balance,
                          MoneyWalletDatabase db,
                          Dictionary<Integer, Currency> currencies,
                          Dictionary<Integer, String> accounts,
@@ -566,7 +572,7 @@ public class AccountDetailsFragment extends Fragment {
                 mNumberTextView.setVisibility(View.GONE);
             }
             mAmountTextView.setText(currencies.get(mTransaction.getAccountId()).amountToText(mTransaction.getAmount()));
-            mAccountTextView.setText(accounts.get(mTransaction.getAccountId()));
+            mAccountTextView.setText(currencies.get(mTransaction.getAccountId()).amountToText(balance));
             if (mAccount.getType() == AccountType.Loan) {
                 if (mTransaction.getAmount().compareTo(BigDecimal.ZERO) > 0) {
                     mSourceTextView.setText(
@@ -692,6 +698,7 @@ public class AccountDetailsFragment extends Fragment {
                     new PagedList.Config.Builder()
                             .setPageSize(50)
                             .setPrefetchDistance(50)
+                            .setInitialLoadSizeHint(20)
                             .build());
         }
 
@@ -735,6 +742,25 @@ public class AccountDetailsFragment extends Fragment {
             }
         }
 
+        private List<BigDecimal> mBalanceList = new ArrayList<>();
+
+        private BigDecimal getBalance(MoneyWalletDatabase db, int position) {
+            if (position == 0) {
+                double balance = db.getAccountDao().getBalance(mAccount.getId());
+                mBalanceList.add(BigDecimal.valueOf(balance));
+            } else {
+                if (position >= mBalanceList.size()) {
+                    Transaction transaction = getItem(position - 1);
+                    if (transaction != null) {
+                        mBalanceList.add(mBalanceList.get(position - 1).subtract(transaction.getAmount()));
+                    } else {
+                        mBalanceList.add(BigDecimal.ZERO);
+                    }
+                }
+            }
+            return mBalanceList.get(position);
+        }
+
         @Override
         public void onBindViewHolder(RecyclerView.ViewHolder holder, final int position) {
             Transaction transaction = getItem(position);
@@ -769,10 +795,10 @@ public class AccountDetailsFragment extends Fragment {
                 processProject(transaction.getProjectId(), db);
             }
             if (otherTransaction == null) {
-                ((TransactionHolder) holder).bind(transaction,
+                ((TransactionHolder) holder).bind(transaction, getBalance(db, position),
                         mCurrencies, mAccounts, mReceivers, mCategories, mProjects, hasSplits, hasLocation, hasImages);
             } else {
-                ((TransferHolder) holder).bind(transaction, otherTransaction, db,
+                ((TransferHolder) holder).bind(transaction, otherTransaction, getBalance(db, position), db,
                         mCurrencies, mAccounts, mProjects, hasLocation, hasImages);
             }
             holder.itemView.setOnLongClickListener(v -> {

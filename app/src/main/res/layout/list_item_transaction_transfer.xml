@@ -140,6 +140,7 @@
             android:id="@+id/transfer_account_name_or_balance"
             android:layout_width="wrap_content"
             android:layout_height="wrap_content"
+            android:textSize="11sp"
             android:text="My Cash"/>
 
     </LinearLayout>
