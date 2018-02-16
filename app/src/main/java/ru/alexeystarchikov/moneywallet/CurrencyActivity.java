@@ -4,10 +4,6 @@ import android.content.Context;
 import android.content.Intent;
 import android.support.v4.app.Fragment;
 
-/**
- * Created by alexe on 25.08.2017.
- */
-
 public class CurrencyActivity extends SingleFragmentActivity {
 
     private static final String EXTRA_CURRENCY_ID = CurrencyActivity.class.getName() + "CURRENCY_ID";
@@ -20,7 +16,9 @@ public class CurrencyActivity extends SingleFragmentActivity {
 
     @Override
     protected Fragment createFragment() {
-        int currencyId = getIntent().getExtras().getInt(EXTRA_CURRENCY_ID);
+        int currencyId = getIntent().getExtras() != null ?
+                getIntent().getExtras().getInt(EXTRA_CURRENCY_ID) :
+                0;
         return CurrencyFragment.newInstance(currencyId);
     }
 

@@ -53,6 +53,7 @@
 	<string name="account_status_closed">Счет закрыт</string>
     <string name="account_balance_caption">Баланс:</string>
     <string name="account_confirmed_balance_caption">Согласованный баланс:</string>
+	<string name="budget_add">Новый</string>
 	<string name="budget_delete">Удалить</string>
 	<string name="budget_edit">Изменить</string>
 	<string name="currency_title_new_currency">Новая валюта</string>

@@ -2,13 +2,13 @@ package ru.alexeystarchikov.moneywallet;
 
 
 import android.os.Bundle;
+import android.support.annotation.NonNull;
 import android.support.v4.app.Fragment;
 import android.view.LayoutInflater;
 import android.view.View;
 import android.view.ViewGroup;
 import android.widget.AdapterView;
 import android.widget.ArrayAdapter;
-import android.widget.CompoundButton;
 import android.widget.EditText;
 import android.widget.Spinner;
 import android.widget.Switch;
@@ -27,13 +27,6 @@ public class CurrencyFragment extends Fragment {
     private static final String ARG_CURRENCY_ID = "CURRENCY_ID";
 
     private Currency mCurrency;
-    private EditText mName;
-    private EditText mCode;
-    private EditText mSuffix;
-    private Switch mPreffixOrSuffix;
-    private Spinner mDigits;
-    private EditText mExchangeRate;
-
 
     public CurrencyFragment() {
         // Required empty public constructor
@@ -59,58 +52,58 @@ public class CurrencyFragment extends Fragment {
     @Override
     public void onCreate(Bundle savedInstanceState) {
         super.onCreate(savedInstanceState);
-        if (getArguments() != null) {
-            int currencyId = getArguments().getInt(ARG_CURRENCY_ID);
-            mCurrency = MoneyWalletDatabase
-                    .getInstance(getContext().getApplicationContext())
-                    .getCurrencyDao()
-                    .get(currencyId);
-            getActivity().setTitle(mCurrency.getName());
-        } else {
-            mCurrency = new Currency();
-            getActivity().setTitle(R.string.currency_title_new_currency);
+
+        if (getActivity() != null && getContext() != null) {
+            if (getArguments() != null) {
+                int currencyId = getArguments().getInt(ARG_CURRENCY_ID);
+                mCurrency = MoneyWalletDatabase
+                        .getInstance(getContext().getApplicationContext())
+                        .getCurrencyDao()
+                        .get(currencyId);
+                getActivity().setTitle(mCurrency.getName());
+            } else {
+                mCurrency = new Currency();
+                getActivity().setTitle(R.string.currency_title_new_currency);
+            }
         }
     }
 
     @Override
-    public View onCreateView(LayoutInflater inflater, ViewGroup container,
+    public View onCreateView(@NonNull LayoutInflater inflater, ViewGroup container,
                              Bundle savedInstanceState) {
         // Inflate the layout for this fragment
         View view = inflater.inflate(R.layout.fragment_currency, container, false);
 
-        mName = view.findViewById(R.id.currency_name);
-        mName.setText(mCurrency.getName());
-        mCode = view.findViewById(R.id.currency_iso_code);
-        mCode.setText(mCurrency.getISOCode());
-        mSuffix = view.findViewById(R.id.currency_suffix);
-        mSuffix.setText(mCurrency.getSuffix());
-        mPreffixOrSuffix = view.findViewById(R.id.currency_suffix_or_prefix);
-        mPreffixOrSuffix.setText(R.string.currency_use_suffix);
-        mPreffixOrSuffix.setOnCheckedChangeListener(new CompoundButton.OnCheckedChangeListener() {
-            @Override
-            public void onCheckedChanged(CompoundButton compoundButton, boolean b) {
-                mPreffixOrSuffix.setText(b ? R.string.currency_use_prefix : R.string.currency_use_suffix);
-            }
-        });
-        mPreffixOrSuffix.setChecked(mCurrency.isPrefix());
-        mDigits = view.findViewById(R.id.currency_digits);
-        ArrayAdapter<CharSequence> adapter = ArrayAdapter.createFromResource(getContext(),
-                R.array.currency_digits_values, android.R.layout.simple_spinner_item);
-        adapter.setDropDownViewResource(android.R.layout.simple_spinner_dropdown_item);
-        mDigits.setAdapter(adapter);
-        mDigits.setSelection(Math.max(0, mCurrency.getDigits() - 1));
-        mDigits.setOnItemSelectedListener(new AdapterView.OnItemSelectedListener() {
-            @Override
-            public void onItemSelected(AdapterView<?> adapterView, View view, int pos, long id) {
+        EditText nameEditText = view.findViewById(R.id.currency_name);
+        nameEditText.setText(mCurrency.getName());
+        EditText codeEditText = view.findViewById(R.id.currency_iso_code);
+        codeEditText.setText(mCurrency.getISOCode());
+        EditText suffixEditText = view.findViewById(R.id.currency_suffix);
+        suffixEditText.setText(mCurrency.getSuffix());
+        Switch preffixOrSuffixSwitch = view.findViewById(R.id.currency_suffix_or_prefix);
+        preffixOrSuffixSwitch.setText(R.string.currency_use_suffix);
+        preffixOrSuffixSwitch.setOnCheckedChangeListener((compoundButton, b) -> preffixOrSuffixSwitch.setText(b ? R.string.currency_use_prefix : R.string.currency_use_suffix));
+        preffixOrSuffixSwitch.setChecked(mCurrency.isPrefix());
+        if (getContext() != null) {
+            Spinner digitsSpinner = view.findViewById(R.id.currency_digits);
+            ArrayAdapter<CharSequence> adapter = ArrayAdapter.createFromResource(getContext(),
+                    R.array.currency_digits_values, android.R.layout.simple_spinner_item);
+            adapter.setDropDownViewResource(android.R.layout.simple_spinner_dropdown_item);
+            digitsSpinner.setAdapter(adapter);
+            digitsSpinner.setSelection(Math.max(0, mCurrency.getDigits() - 1));
+            digitsSpinner.setOnItemSelectedListener(new AdapterView.OnItemSelectedListener() {
+                @Override
+                public void onItemSelected(AdapterView<?> adapterView, View view, int pos, long id) {
 
-            }
+                }
 
-            @Override
-            public void onNothingSelected(AdapterView<?> adapterView) {
+                @Override
+                public void onNothingSelected(AdapterView<?> adapterView) {
 
-            }
-        });
-        mExchangeRate = view.findViewById(R.id.currency_exchange_rate);
+                }
+            });
+        }
+        //EditText exchangeRateEditText = view.findViewById(R.id.currency_exchange_rate);
 
         return view;
     }

@@ -1,13 +1,16 @@
 package ru.alexeystarchikov.moneywallet;
 
 
+import android.content.Intent;
 import android.os.Bundle;
+import android.support.annotation.NonNull;
 import android.support.v4.app.Fragment;
 import android.support.v7.widget.LinearLayoutManager;
 import android.support.v7.widget.RecyclerView;
 import android.util.Log;
 import android.view.ContextMenu;
 import android.view.LayoutInflater;
+import android.view.Menu;
 import android.view.MenuInflater;
 import android.view.MenuItem;
 import android.view.View;
@@ -19,6 +22,7 @@ import android.widget.Toast;
 import java.math.MathContext;
 import java.text.SimpleDateFormat;
 import java.util.List;
+import java.util.Locale;
 
 import ru.alexeystarchikov.moneywallet.Dao.MoneyWalletDatabase;
 import ru.alexeystarchikov.moneywallet.Models.Budget;
@@ -62,15 +66,16 @@ public class BudgetListFragment extends Fragment {
     @Override
     public void onCreate(Bundle savedInstanceState) {
         super.onCreate(savedInstanceState);
-        if (getArguments() != null) {
+//        if (getArguments() != null) {
 //            mParam1 = getArguments().getString(ARG_PARAM1);
 //            mParam2 = getArguments().getString(ARG_PARAM2);
-        }
+//        }
     }
 
     @Override
-    public View onCreateView(LayoutInflater inflater, ViewGroup container,
+    public View onCreateView(@NonNull LayoutInflater inflater, ViewGroup container,
                              Bundle savedInstanceState) {
+        setHasOptionsMenu(true);
         // Inflate the layout for this fragment
         View view = inflater.inflate(R.layout.fragment_budget_list, container, false);
         mBudgetRecyclerView = view.findViewById(R.id.budget_recycler_view);
@@ -82,16 +87,34 @@ public class BudgetListFragment extends Fragment {
     }
 
     private void updateUI() {
-        List<Budget> budgets = MoneyWalletDatabase.getInstance(getContext().getApplicationContext())
-                .getBudgetDao()
-                .getAll();
-        mAdapter = new BudgetListFragment.BudgetAdapter(budgets);
+        mAdapter = new BudgetListFragment.BudgetAdapter(null);
         mBudgetRecyclerView.setAdapter(mAdapter);
+        if (getContext() != null) {
+            MoneyWalletDatabase.getInstance(getContext().getApplicationContext())
+                    .getBudgetDao()
+                    .getAllObservable()
+                    .observe(this, budgets -> mAdapter.setData(budgets));
+        }
+    }
+
+    @Override
+    public void onCreateOptionsMenu(Menu menu, MenuInflater inflater) {
+        inflater.inflate(R.menu.menu_budgets, menu);
+    }
+
+    @Override
+    public boolean onOptionsItemSelected(MenuItem item) {
+        if (item.getItemId() == R.id.menu_budgets_add) {
+            Intent budgetIntent = BudgetActivity.newIntent(getContext(), 0);
+            startActivity(budgetIntent);
+            return true;
+        }
+        return super.onOptionsItemSelected(item);
     }
 
     @Override
     public boolean onContextItemSelected(MenuItem item) {
-        int position = -1;
+        int position;
         try {
             position = mAdapter.getPosition();
         } catch (Exception e) {
@@ -121,15 +144,15 @@ public class BudgetListFragment extends Fragment {
         private Budget mBudget;
         private Currency mCurrency;
 
-        public BudgetHolder(LayoutInflater inflater, ViewGroup parent) {
+        BudgetHolder(LayoutInflater inflater, ViewGroup parent) {
             super(inflater.inflate(R.layout.list_item_budget, parent, false));
 
             itemView.setOnClickListener(this);
-            mNameTextView = (TextView)itemView.findViewById(R.id.budget_name);
-            mPeriodTextView = (TextView)itemView.findViewById(R.id.budget_period);
-            mLimitTextView = (TextView)itemView.findViewById(R.id.budget_limit);
-            mBalanceTextView = (TextView)itemView.findViewById(R.id.budget_balance);
-            mProgressBar = (ProgressBar)itemView.findViewById(R.id.budget_progress);
+            mNameTextView = itemView.findViewById(R.id.budget_name);
+            mPeriodTextView = itemView.findViewById(R.id.budget_period);
+            mLimitTextView = itemView.findViewById(R.id.budget_limit);
+            mBalanceTextView = itemView.findViewById(R.id.budget_balance);
+            mProgressBar = itemView.findViewById(R.id.budget_progress);
             itemView.setOnCreateContextMenuListener(this);
         }
 
@@ -140,30 +163,39 @@ public class BudgetListFragment extends Fragment {
             mNameTextView.setText(mBudget.getName());
             mLimitTextView.setText(mCurrency.amountToText(mBudget.getLimit()));
             mBalanceTextView.setText(mCurrency.amountToText(mBudget.getBalance()));
-            mProgressBar.setProgress((int)(mBudget.getBalance().divide(mBudget.getLimit(), MathContext.DECIMAL128).doubleValue() * 100));
+            if (mBudget.getBalance() != null) {
+                mProgressBar.setProgress((int) (mBudget.getBalance().divide(mBudget.getLimit(), MathContext.DECIMAL128).doubleValue() * 100));
+            }
             BudgetTypeHelper helper = new BudgetTypeHelper(mBudget.getType());
             SimpleDateFormat dateFormat = null;
             if (mBudget.getType() == BudgetType.Weekly) {
-                dateFormat = new SimpleDateFormat("E");
+                dateFormat = new SimpleDateFormat("E", Locale.getDefault());
             } else if (mBudget.getType() == BudgetType.Monthly) {
-                dateFormat = new SimpleDateFormat("dd.MM");
+                dateFormat = new SimpleDateFormat("dd.MM", Locale.getDefault());
             } else if (mBudget.getType() == BudgetType.Yearly) {
-                dateFormat = new SimpleDateFormat("MMM");
+                dateFormat = new SimpleDateFormat("MMM", Locale.getDefault());
             }
-            mPeriodTextView.setText(dateFormat.format(helper.getDateStart()) + " - " + dateFormat.format(helper.getDateEnd()));
+            if (dateFormat != null) {
+                String text = dateFormat.format(helper.getDateStart()) +
+                        " - " +
+                        dateFormat.format(helper.getDateEnd());
+                mPeriodTextView.setText(text);
+            }
         }
 
         @Override
         public void onClick(View view) {
             Toast.makeText(getContext(), "Clicked budget #" + mBudget.getId(), Toast.LENGTH_SHORT).show();
-//            Intent intent = AccountDetailsActivity.newIntent(getContext(), mBudget.getId());
+//            Intent intent = BudgetDetailsActivity.newIntent(getContext(), mBudget.getId());
 //            startActivity(intent);
         }
 
         @Override
         public void onCreateContextMenu(ContextMenu contextMenu, View view, ContextMenu.ContextMenuInfo contextMenuInfo) {
-            MenuInflater inflater = getActivity().getMenuInflater();
-            inflater.inflate(R.menu.context_menu_budget_item, contextMenu);
+            if (getActivity() != null) {
+                MenuInflater inflater = getActivity().getMenuInflater();
+                inflater.inflate(R.menu.context_menu_budget_item, contextMenu);
+            }
         }
     }
 
@@ -182,17 +214,19 @@ public class BudgetListFragment extends Fragment {
             mPosition = value;
         }
 
-        public BudgetAdapter(List<Budget> budgets) {
+        BudgetAdapter(List<Budget> budgets) {
             mBudgets = budgets;
-            mCurrency = MoneyWalletDatabase
-                    .getInstance(getContext().getApplicationContext())
-                    .getCurrencyDao()
-                    .getMainCurrency();
+            if (getContext() != null) {
+                mCurrency = MoneyWalletDatabase
+                        .getInstance(getContext().getApplicationContext())
+                        .getCurrencyDao()
+                        .getMainCurrency();
+            }
         }
 
         @Override
         public int getItemCount() {
-            return mBudgets.size();
+            return mBudgets != null ? mBudgets.size() : 0;
         }
 
         @Override
@@ -215,6 +249,11 @@ public class BudgetListFragment extends Fragment {
         public BudgetListFragment.BudgetHolder onCreateViewHolder(ViewGroup parent, int viewType) {
             LayoutInflater layoutInflater = LayoutInflater.from(getContext());
             return new BudgetListFragment.BudgetHolder(layoutInflater, parent);
+        }
+
+        public void setData(List<Budget> budgets) {
+            mBudgets = budgets;
+            notifyDataSetChanged();
         }
     }
 
