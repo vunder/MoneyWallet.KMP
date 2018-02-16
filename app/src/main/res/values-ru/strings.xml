@@ -53,9 +53,20 @@
 	<string name="account_status_closed">Счет закрыт</string>
     <string name="account_balance_caption">Баланс:</string>
     <string name="account_confirmed_balance_caption">Согласованный баланс:</string>
+	<!-- Budgets -->
 	<string name="budget_add">Новый</string>
 	<string name="budget_delete">Удалить</string>
 	<string name="budget_edit">Изменить</string>
+	<string name="budget_name">Наименование</string>
+	<string name="budget_type">Тип бюджета</string>
+	<string name="budget_limit">Лимит</string>
+	<string name="budget_categories">Категории</string>
+	<string name="budget_more">дополнительные сведения</string>
+	<string name="budget_date_range">Диапазон дат</string>
+	<string name="budget_projects">Проекты</string>
+	<string name="budget_accounts">Счета</string>
+	<string name="budget_receivers">Получатели</string>
+
 	<string name="currency_title_new_currency">Новая валюта</string>
 	<string name="title_settings_application">Приложение</string>
 	<string name="title_settings_database">База данных</string>

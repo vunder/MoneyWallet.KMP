@@ -34,9 +34,19 @@
     <string name="account_status_closed">Account closed</string>
     <string name="account_balance_caption">Balance:</string>
     <string name="account_confirmed_balance_caption">Confirmed balance:</string>
+    <!-- Budgets -->
     <string name="budget_add">Add</string>
     <string name="budget_edit">Edit</string>
     <string name="budget_delete">Delete</string>
+    <string name="budget_name">Name</string>
+    <string name="budget_type">Budget type</string>
+    <string name="budget_limit">Limit</string>
+    <string name="budget_categories">Categories</string>
+    <string name="budget_more">more</string>
+    <string name="budget_date_range">Date range</string>
+    <string name="budget_projects">Projects</string>
+    <string name="budget_accounts">Accounts</string>
+    <string name="budget_receivers">Receivers</string>
     <!-- Default accounts -->
     <string name="db_account_cash">Cash</string>
     <string name="db_account_creditcard">Credit card</string>

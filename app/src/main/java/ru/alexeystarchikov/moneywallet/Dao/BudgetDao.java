@@ -11,6 +11,9 @@ import ru.alexeystarchikov.moneywallet.Models.Budget;
 @Dao
 public interface BudgetDao {
 
+    @Query("SELECT * FROM Budget WHERE BudgetID=:budgetId")
+    Budget get(int budgetId);
+
     @Query("SELECT * FROM Budget")
     List<Budget> getAll();
 

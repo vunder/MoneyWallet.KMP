@@ -124,7 +124,8 @@ public class BudgetListFragment extends Fragment {
         Budget budget = mAdapter.mBudgets.get(position);
         switch (item.getItemId()) {
             case R.id.budget_item_menu_edit:
-                Toast.makeText(getContext(), "Edit budget #" + budget.getId(), Toast.LENGTH_SHORT).show();
+                Intent budgetIntent = BudgetActivity.newIntent(getContext(), budget.getId());
+                startActivity(budgetIntent);
                 return true;
             case R.id.budget_item_menu_delete:
                 Toast.makeText(getContext(), "Delete budget #" + budget.getId(), Toast.LENGTH_SHORT).show();
