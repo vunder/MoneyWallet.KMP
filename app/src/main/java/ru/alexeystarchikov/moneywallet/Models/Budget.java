@@ -39,6 +39,11 @@ public class Budget {
     @Nullable
     private Integer mEndDate;
 
+    public Budget() {
+        mType = BudgetType.Monthly;
+        mLimit = BigDecimal.ZERO;
+    }
+
     public int getId() {
         return mId;
     }

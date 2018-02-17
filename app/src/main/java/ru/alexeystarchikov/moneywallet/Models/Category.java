@@ -110,4 +110,13 @@ public class Category {
         else
             mParentId = null;
     }
+
+    @Override
+    public boolean equals(Object obj) {
+        if (super.equals(obj))
+            return true;
+
+        Category other = (Category) obj;
+        return mId == other.mId;
+    }
 }

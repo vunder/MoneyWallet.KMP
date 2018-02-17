@@ -42,7 +42,9 @@ public class Account {
     @ColumnInfo(name = "ConsiderBalance")
     private boolean mConsiderBalance = true;
 
-    public Account(){}
+    public Account() {
+        mType = AccountType.Cash;
+    }
 
     public Account(String name, AccountType type, Currency currency) {
         this.mName = name;

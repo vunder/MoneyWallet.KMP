@@ -39,6 +39,7 @@
     <string name="budget_edit">Edit</string>
     <string name="budget_delete">Delete</string>
     <string name="budget_name">Name</string>
+    <string name="budget_name_empty">Budget name cannot be empty</string>
     <string name="budget_type">Budget type</string>
     <string name="budget_limit">Limit</string>
     <string name="budget_categories">Categories</string>
@@ -47,6 +48,11 @@
     <string name="budget_projects">Projects</string>
     <string name="budget_accounts">Accounts</string>
     <string name="budget_receivers">Receivers</string>
+    <string name="budget_type_weekly">Weekly</string>
+    <string name="budget_type_monthly">Monthly</string>
+    <string name="budget_type_yearly">Yearly</string>
+    <string name="budget_categories_empty_title">No selected categories</string>
+    <string name="budget_categories_empty_message">You should select at least on category for budget</string>
     <!-- Default accounts -->
     <string name="db_account_cash">Cash</string>
     <string name="db_account_creditcard">Credit card</string>

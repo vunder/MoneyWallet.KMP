@@ -29,7 +29,7 @@ public interface CategoryDao {
     @Update
     void update(List<Category> categories);
 
-    @Query("SELECT * FROM Category")
+    @Query("SELECT * FROM Category ORDER BY IsIncome DESC, FullName")
     List<Category> all();
 
     @Query("SELECT * FROM Category ORDER BY IsIncome DESC, FullName")

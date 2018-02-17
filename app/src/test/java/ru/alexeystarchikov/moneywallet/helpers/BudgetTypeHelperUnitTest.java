@@ -1,9 +1,11 @@
 package ru.alexeystarchikov.moneywallet.helpers;
 
 import org.junit.Test;
+import org.junit.experimental.categories.Category;
 
 import java.text.SimpleDateFormat;
 import java.util.Calendar;
+import java.util.Locale;
 
 import ru.alexeystarchikov.moneywallet.Models.BudgetType;
 
@@ -17,7 +19,7 @@ public class BudgetTypeHelperUnitTest {
         calendar.set(2017, 9, 13);
         BudgetTypeHelper helper = new BudgetTypeHelper(BudgetType.Weekly, 1, 6, calendar.getTime());
         SimpleDateFormat sdf = new SimpleDateFormat("dd/MM/yyyy");
-        assertEquals("Wrong start date", "09/10/2017", sdf.format(helper.getDateStart()));
+        assertEquals("Wrong start date", "08/10/2017", sdf.format(helper.getDateStart()));
         assertEquals("Wrong end date", "14/10/2017", sdf.format(helper.getDateEnd()));
     }
 
@@ -27,7 +29,7 @@ public class BudgetTypeHelperUnitTest {
         calendar.set(2017, 9, 13);
         BudgetTypeHelper helper = new BudgetTypeHelper(BudgetType.Weekly, 1, 4, calendar.getTime());
         SimpleDateFormat sdf = new SimpleDateFormat("dd/MM/yyyy");
-        assertEquals("Wrong start date", "09/10/2017", sdf.format(helper.getDateStart()));
+        assertEquals("Wrong start date", "08/10/2017", sdf.format(helper.getDateStart()));
         assertEquals("Wrong end date", "12/10/2017", sdf.format(helper.getDateEnd()));
     }
 
@@ -37,7 +39,7 @@ public class BudgetTypeHelperUnitTest {
         calendar.set(2017, 9, 13);
         BudgetTypeHelper helper = new BudgetTypeHelper(BudgetType.Weekly, 4, 1, calendar.getTime());
         SimpleDateFormat sdf = new SimpleDateFormat("dd/MM/yyyy");
-        assertEquals("Wrong start date", "12/10/2017", sdf.format(helper.getDateStart()));
+        assertEquals("Wrong start date", "11/10/2017", sdf.format(helper.getDateStart()));
         assertEquals("Wrong end date", "16/10/2017", sdf.format(helper.getDateEnd()));
     }
 
@@ -47,7 +49,7 @@ public class BudgetTypeHelperUnitTest {
         calendar.set(2017, 9, 13);
         BudgetTypeHelper helper = new BudgetTypeHelper(BudgetType.Weekly, 3, 1, calendar.getTime());
         SimpleDateFormat sdf = new SimpleDateFormat("dd/MM/yyyy");
-        assertEquals("Wrong start date", "11/10/2017", sdf.format(helper.getDateStart()));
+        assertEquals("Wrong start date", "10/10/2017", sdf.format(helper.getDateStart()));
         assertEquals("Wrong end date", "16/10/2017", sdf.format(helper.getDateEnd()));
     }
 
@@ -57,7 +59,7 @@ public class BudgetTypeHelperUnitTest {
         calendar.set(2017, 9, 9);
         BudgetTypeHelper helper = new BudgetTypeHelper(BudgetType.Weekly, 3, 1, calendar.getTime());
         SimpleDateFormat sdf = new SimpleDateFormat("dd/MM/yyyy");
-        assertEquals("Wrong start date", "04/10/2017", sdf.format(helper.getDateStart()));
+        assertEquals("Wrong start date", "03/10/2017", sdf.format(helper.getDateStart()));
         assertEquals("Wrong end date", "09/10/2017", sdf.format(helper.getDateEnd()));
     }
 
@@ -67,7 +69,7 @@ public class BudgetTypeHelperUnitTest {
         calendar.set(2017, 9, 9);
         BudgetTypeHelper helper = new BudgetTypeHelper(BudgetType.Weekly, 5, 3, calendar.getTime());
         SimpleDateFormat sdf = new SimpleDateFormat("dd/MM/yyyy");
-        assertEquals("Wrong start date", "06/10/2017", sdf.format(helper.getDateStart()));
+        assertEquals("Wrong start date", "05/10/2017", sdf.format(helper.getDateStart()));
         assertEquals("Wrong end date", "11/10/2017", sdf.format(helper.getDateEnd()));
     }
 
@@ -78,7 +80,7 @@ public class BudgetTypeHelperUnitTest {
         BudgetTypeHelper helper = new BudgetTypeHelper(BudgetType.Monthly, calendar.getTime());
         SimpleDateFormat sdf = new SimpleDateFormat("dd/MM/yyyy");
         assertEquals("Wrong start date", "01/10/2017", sdf.format(helper.getDateStart()));
-        assertEquals("Wrong end date", "31/10/2017", sdf.format(helper.getDateEnd()));
+        assertEquals("Wrong end date", "01/11/2017", sdf.format(helper.getDateEnd()));
     }
 
     @Test
@@ -88,7 +90,7 @@ public class BudgetTypeHelperUnitTest {
         BudgetTypeHelper helper = new BudgetTypeHelper(BudgetType.Monthly, calendar.getTime());
         SimpleDateFormat sdf = new SimpleDateFormat("dd/MM/yyyy");
         assertEquals("Wrong start date", "01/02/2017", sdf.format(helper.getDateStart()));
-        assertEquals("Wrong end date", "28/02/2017", sdf.format(helper.getDateEnd()));
+        assertEquals("Wrong end date", "01/03/2017", sdf.format(helper.getDateEnd()));
     }
 
     @Test
@@ -98,7 +100,7 @@ public class BudgetTypeHelperUnitTest {
         BudgetTypeHelper helper = new BudgetTypeHelper(BudgetType.Monthly, 3, 30, calendar.getTime());
         SimpleDateFormat sdf = new SimpleDateFormat("dd/MM/yyyy");
         assertEquals("Wrong start date", "03/04/2016", sdf.format(helper.getDateStart()));
-        assertEquals("Wrong end date", "30/04/2016", sdf.format(helper.getDateEnd()));
+        assertEquals("Wrong end date", "01/05/2016", sdf.format(helper.getDateEnd()));
     }
 
     @Test
@@ -128,7 +130,7 @@ public class BudgetTypeHelperUnitTest {
         BudgetTypeHelper helper = new BudgetTypeHelper(BudgetType.Yearly, 2, 11, calendar.getTime());
         SimpleDateFormat sdf = new SimpleDateFormat("dd/MM/yyyy");
         assertEquals("Wrong start date", "01/02/2017", sdf.format(helper.getDateStart()));
-        assertEquals("Wrong end date", "30/11/2017", sdf.format(helper.getDateEnd()));
+        assertEquals("Wrong end date", "01/12/2017", sdf.format(helper.getDateEnd()));
     }
 
     @Test
@@ -138,7 +140,7 @@ public class BudgetTypeHelperUnitTest {
         BudgetTypeHelper helper = new BudgetTypeHelper(BudgetType.Yearly, 1, 12, calendar.getTime());
         SimpleDateFormat sdf = new SimpleDateFormat("dd/MM/yyyy");
         assertEquals("Wrong start date", "01/01/2017", sdf.format(helper.getDateStart()));
-        assertEquals("Wrong end date", "31/12/2017", sdf.format(helper.getDateEnd()));
+        assertEquals("Wrong end date", "01/01/2018", sdf.format(helper.getDateEnd()));
     }
 
     @Test
@@ -148,7 +150,7 @@ public class BudgetTypeHelperUnitTest {
         BudgetTypeHelper helper = new BudgetTypeHelper(BudgetType.Yearly, 9, 5, calendar.getTime());
         SimpleDateFormat sdf = new SimpleDateFormat("dd/MM/yyyy");
         assertEquals("Wrong start date", "01/09/2017", sdf.format(helper.getDateStart()));
-        assertEquals("Wrong end date", "31/05/2018", sdf.format(helper.getDateEnd()));
+        assertEquals("Wrong end date", "01/06/2018", sdf.format(helper.getDateEnd()));
     }
 
     @Test
@@ -158,7 +160,7 @@ public class BudgetTypeHelperUnitTest {
         BudgetTypeHelper helper = new BudgetTypeHelper(BudgetType.Yearly, 10, 5, calendar.getTime());
         SimpleDateFormat sdf = new SimpleDateFormat("dd/MM/yyyy");
         assertEquals("Wrong start date", "01/10/2017", sdf.format(helper.getDateStart()));
-        assertEquals("Wrong end date", "31/05/2018", sdf.format(helper.getDateEnd()));
+        assertEquals("Wrong end date", "01/06/2018", sdf.format(helper.getDateEnd()));
     }
 
     @Test
@@ -168,7 +170,35 @@ public class BudgetTypeHelperUnitTest {
         BudgetTypeHelper helper = new BudgetTypeHelper(BudgetType.Yearly, 11, 5, calendar.getTime());
         SimpleDateFormat sdf = new SimpleDateFormat("dd/MM/yyyy");
         assertEquals("Wrong start date", "01/11/2017", sdf.format(helper.getDateStart()));
-        assertEquals("Wrong end date", "31/05/2018", sdf.format(helper.getDateEnd()));
+        assertEquals("Wrong end date", "01/06/2018", sdf.format(helper.getDateEnd()));
+    }
+
+    @Test
+    public void dateWeekly() {
+        Calendar calendar = Calendar.getInstance(Locale.getDefault());
+        calendar.set(2015, 6, 31);
+        BudgetTypeHelper helper = new BudgetTypeHelper(BudgetType.Weekly, 1, 7, calendar.getTime());
+        SimpleDateFormat sdf = new SimpleDateFormat("dd/MM/yyyy");
+        assertEquals("Wrong start date 31.07.2015, 1-7", "26/07/2015", sdf.format(helper.getDateStart()));
+        assertEquals("Wrong end date 31.07.2015, 1-7", "02/08/2015", sdf.format(helper.getDateEnd()));
+
+        helper = new BudgetTypeHelper(BudgetType.Weekly, 2, 6, calendar.getTime());
+        assertEquals("Wrong start date 31.07.2015, 2-6", "27/07/2015", sdf.format(helper.getDateStart()));
+        assertEquals("Wrong end date 31.07.2015, 2-6", "01/08/2015", sdf.format(helper.getDateEnd()));
+
+        helper = new BudgetTypeHelper(BudgetType.Weekly, -10, 17, calendar.getTime());
+        assertEquals("Wrong start date 31.07.2015, (-10)-17", "26/07/2015", sdf.format(helper.getDateStart()));
+        assertEquals("Wrong end date 31.07.2015, (-10)-17", "02/08/2015", sdf.format(helper.getDateEnd()));
+
+        helper = new BudgetTypeHelper(BudgetType.Weekly, 1, 17, calendar.getTime());
+        assertEquals("Wrong start date 31.07.2015, 1-17", "26/07/2015", sdf.format(helper.getDateStart()));
+        assertEquals("Wrong end date 31.07.2015, 1-17", "02/08/2015", sdf.format(helper.getDateEnd()));
+
+        calendar = Calendar.getInstance(Locale.getDefault());
+        calendar.set(2017, 3, 9);
+        helper = new BudgetTypeHelper(BudgetType.Weekly, 1, 6, calendar.getTime());
+        assertEquals("Wrong start date 09.04.2017, 0-6", "09/04/2017", sdf.format(helper.getDateStart()));
+        assertEquals("Wrong end date 09.04.2017, 0-6", "15/04/2017", sdf.format(helper.getDateEnd()));
     }
 
 }

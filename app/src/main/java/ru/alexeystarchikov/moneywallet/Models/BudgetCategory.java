@@ -4,10 +4,6 @@ import android.arch.persistence.room.ColumnInfo;
 import android.arch.persistence.room.Entity;
 import android.arch.persistence.room.PrimaryKey;
 
-/**
- * Created by alexe on 03.09.2017.
- */
-
 @Entity(tableName = "BudgetCategory")
 public class BudgetCategory {
 
@@ -18,6 +14,15 @@ public class BudgetCategory {
     private int mBudgetId;
     @ColumnInfo(name = "CategoryCategoryID")
     private int mCategoryId;
+
+    public BudgetCategory() {
+
+    }
+
+    public BudgetCategory(int categoryId, int budgetId) {
+        mCategoryId = categoryId;
+        mBudgetId = budgetId;
+    }
 
     public int getId() {
         return mId;

@@ -178,26 +178,20 @@ public class TransactionRecurringFragment extends TransactionFragmentBase {
                 daysOfWeekAdapter.add(weekDays[i]);
             }
             MultiSelectSpinner daysOfWeekSpinner = view.findViewById(R.id.recurring_edit_days_of_week);
-            daysOfWeekSpinner.setListAdapter(daysOfWeekAdapter);
-            daysOfWeekSpinner.setOnItemSelectedListener(new AdapterView.OnItemSelectedListener() {
-                @Override
-                public void onItemSelected(AdapterView<?> adapterView, View view, int pos, long id) {
-                    int period = 0;
-                    boolean[] selected = daysOfWeekSpinner.getSelected();
-                    for (int i = 0; i < selected.length; ++i) {
-                        if (selected[i]) {
-                            period = period | (1 << i);
+            daysOfWeekSpinner
+                    .setListAdapter(daysOfWeekAdapter)
+                    .setListener(selected -> {
+                        if (selected != null) {
+                            int period = 0;
+                            for (int i = 0; i < selected.length; ++i) {
+                                if (selected[i]) {
+                                    period = period | (1 << i);
+                                }
+                            }
+                            mScheduledTransaction.setRepeatPeriod(period);
+                            updateNextPayDate();
                         }
-                    }
-                    mScheduledTransaction.setRepeatPeriod(period);
-                    updateNextPayDate();
-                }
-
-                @Override
-                public void onNothingSelected(AdapterView<?> adapterView) {
-
-                }
-            });
+                    });
 
             //Business days
             Switch businessDaysSwitch = view.findViewById(R.id.recurring_edit_business_days_only);

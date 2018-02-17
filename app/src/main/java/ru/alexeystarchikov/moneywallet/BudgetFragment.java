@@ -1,24 +1,38 @@
 package ru.alexeystarchikov.moneywallet;
 
+import android.database.Cursor;
 import android.os.Bundle;
 import android.support.annotation.NonNull;
 import android.support.annotation.Nullable;
 import android.support.design.widget.TextInputEditText;
 import android.support.v4.app.Fragment;
 import android.support.v7.app.AppCompatActivity;
+import android.text.TextUtils;
 import android.view.LayoutInflater;
 import android.view.MenuItem;
 import android.view.View;
 import android.view.ViewGroup;
-import android.widget.CompoundButton;
+import android.widget.AdapterView;
+import android.widget.ArrayAdapter;
+import android.widget.Button;
+import android.widget.Spinner;
+import android.widget.Toast;
 
 import java.math.BigDecimal;
+import java.text.SimpleDateFormat;
+import java.util.ArrayList;
+import java.util.Calendar;
+import java.util.List;
+import java.util.Locale;
 
+import io.apptik.widget.multiselectspinner.MultiSelectSpinner;
 import ru.alexeystarchikov.moneywallet.Dao.MoneyWalletDatabase;
 import ru.alexeystarchikov.moneywallet.Models.Budget;
-import ru.alexeystarchikov.moneywallet.Models.BudgetType;
+import ru.alexeystarchikov.moneywallet.Models.BudgetCategory;
 import ru.alexeystarchikov.moneywallet.Models.BudgetTypeTypeConverter;
+import ru.alexeystarchikov.moneywallet.Models.Category;
 import ru.alexeystarchikov.moneywallet.Models.Currency;
+import ru.alexeystarchikov.moneywallet.helpers.BudgetTypeHelper;
 
 public class BudgetFragment extends Fragment {
 
@@ -38,6 +52,8 @@ public class BudgetFragment extends Fragment {
     private static final String FIELD_LIMIT = "LIMIT";
 
     private Budget mBudget;
+    private Currency mCurrency;
+    private List<Category> mBudgetCategories= new ArrayList<>();
 
     @Override
     public void onCreate(@Nullable Bundle savedInstanceState) {
@@ -50,8 +66,13 @@ public class BudgetFragment extends Fragment {
         if (getContext() != null) {
             MoneyWalletDatabase db = MoneyWalletDatabase.getInstance(getContext().getApplicationContext());
             mBudget = budgetId > 0 ? db.getBudgetDao().get(budgetId) : new Budget();
+            mCurrency = db.getCurrencyDao().getMainCurrency();
+            if (budgetId > 0) {
+                mBudgetCategories = db.getBudgetDao().getCategories(budgetId);
+            }
         } else {
             mBudget = new Budget();
+            mCurrency = new Currency();
         }
 
         if (savedInstanceState != null) {
@@ -79,16 +100,74 @@ public class BudgetFragment extends Fragment {
         TextInputEditText nameInput = view.findViewById(R.id.budget_name);
         nameInput.setText(mBudget.getName());
 
-        Currency mainCurrency;
+        Spinner typeSpinner = view.findViewById(R.id.budget_type);
         if (getContext() != null) {
-            MoneyWalletDatabase db = MoneyWalletDatabase.getInstance(getContext().getApplicationContext());
-            mainCurrency = db.getCurrencyDao().getMainCurrency();
-        } else {
-            mainCurrency = new Currency();
+            ArrayAdapter<String> adapter = new ArrayAdapter<>(getContext(), android.R.layout.simple_list_item_1, new String[]{
+                    getString(R.string.budget_type_weekly),
+                    getString(R.string.budget_type_monthly),
+                    getString(R.string.budget_type_yearly)
+            });
+            typeSpinner.setAdapter(adapter);
+        }
+        typeSpinner.setSelection(BudgetTypeTypeConverter.toInt(mBudget.getType()));
+        typeSpinner.setOnItemSelectedListener(new AdapterView.OnItemSelectedListener() {
+            @Override
+            public void onItemSelected(AdapterView<?> adapterView, View view, int position, long id) {
+                    mBudget.setType(BudgetTypeTypeConverter.toEnum(position));
+            }
+
+            @Override
+            public void onNothingSelected(AdapterView<?> adapterView) {
+
+            }
+        });
+
+        Button limitButton = view.findViewById(R.id.budget_limit);
+        updateLimitText(view);
+        limitButton.setOnClickListener(v -> {
+            AmountDialogFragment dialog = AmountDialogFragment.newInstance(mBudget.getLimit(), mCurrency, true);
+            dialog.setAmountDialogListener(amount -> {
+                mBudget.setLimit(amount);
+                updateLimitText(getView());
+            });
+            if (getActivity() != null) {
+                dialog.show(getActivity().getSupportFragmentManager(), "BudgetLimitEditDialog");
+            }
+        });
+
+        if (getContext() != null) {
+            ArrayAdapter<String> categoriesAdapter = new ArrayAdapter<>(
+                    getContext(),
+                    android.R.layout.simple_list_item_multiple_choice
+            );
+            List<Category> categoryList = MoneyWalletDatabase.getInstance(getContext().getApplicationContext())
+                    .getCategoryDao()
+                    .all();
+            for (Category category : categoryList) {
+                categoriesAdapter.add(category.getFullName());
+            }
+            MultiSelectSpinner categoriesSpinner = view.findViewById(R.id.budget_categories);
+            categoriesSpinner.setListAdapter(categoriesAdapter);
+            for (int i = 0; i < categoryList.size(); ++i) {
+                if (mBudgetCategories.contains(categoryList.get(i))) {
+                    categoriesSpinner.selectItem(i, true);
+                }
+            }
+            categoriesSpinner.setListener(selected -> {
+                if (selected != null) {
+                    MoneyWalletDatabase db = MoneyWalletDatabase.getInstance(getContext().getApplicationContext());
+                    List<Category> categories = db.getCategoryDao().all();
+                    mBudgetCategories.clear();
+                    for (int i = 0; i < selected.length; ++i) {
+                        if (selected[i]) {
+                            mBudgetCategories.add(categories.get(i));
+                        }
+                    }
+                }
+            });
         }
 
-        CompoundButton limitButton = (CompoundButton)view.findViewById(R.id.budget_limit);
-        limitButton.setText(mainCurrency.amountToText(mBudget.getLimit()));
+        view.findViewById(R.id.budget_save).setOnClickListener(v -> saveBudget());
 
         return view;
     }
@@ -112,5 +191,154 @@ public class BudgetFragment extends Fragment {
                 return true;
         }
         return super.onOptionsItemSelected(item);
+    }
+
+    private void updateLimitText(View view) {
+        ((Button)view.findViewById(R.id.budget_limit)).setText(mCurrency.amountToText(mBudget.getLimit()));
+    }
+
+    private void saveBudget() {
+        if (getView() == null) {
+            return;
+        }
+
+        TextInputEditText nameInput = getView().findViewById(R.id.budget_name);
+        if (mBudget.getName() == null || mBudget.getName().isEmpty()) {
+            nameInput.setError(getString(R.string.budget_name_empty));
+        } else {
+            nameInput.setError(null);
+        }
+        if (mBudgetCategories.isEmpty()) {
+            Toast.makeText(getContext(), R.string.budget_categories_empty_message, Toast.LENGTH_SHORT).show();
+            return;
+        }
+
+        if (getContext() == null) {
+            return;
+        }
+
+        MoneyWalletDatabase db = MoneyWalletDatabase.getInstance(getContext().getApplicationContext());
+        if (mBudget.getId() == 0) {
+            mBudget.setId((int) db.getBudgetDao().add(mBudget));
+            for (Category category : mBudgetCategories) {
+                BudgetCategory budgetCategory = new BudgetCategory(category.getId(), mBudget.getId());
+                db.getBudgetDao().add(budgetCategory);
+            }
+        } else {
+            db.getBudgetDao().update(mBudget);
+            boolean needsUpdate = false;
+            List<Category> budgetCategories = db.getBudgetDao().getCategories(mBudget.getId());
+            //Checking categories to remove
+            for (Category category : budgetCategories) {
+                if (!mBudgetCategories.contains(category)) {
+                    db.getBudgetDao().removeCategory(mBudget.getId(), category.getId());
+                    needsUpdate = true;
+                }
+            }
+            //Checking categories to add
+            budgetCategories = db.getBudgetDao().getCategories(mBudget.getId());
+            for (Category category : mBudgetCategories) {
+                if (!budgetCategories.contains(category)) {
+                    BudgetCategory budgetCategory = new BudgetCategory(category.getId(), mBudget.getId());
+                    db.getBudgetDao().add(budgetCategory);
+                    needsUpdate = true;
+                }
+            }
+            if (needsUpdate) {
+                mBudget.setBalance(null);
+                mBudget.setLastUpdate(Calendar.getInstance(Locale.getDefault()).getTime());
+                //Summing transactions
+                StringBuilder queryBuilder = new StringBuilder("SELECT TOTAL(\"Transaction\".Amount) FROM \"Transaction\" JOIN Account ON (\"Transaction\".AccountAccountID=Account.AccountID)");
+                queryBuilder.append(" WHERE (\"Transaction\".Date>=?) AND (\"Transaction\".Date<?) AND (Account.ConsiderBalance=1)");
+//                if (Accounts.Count > 0)
+//                {
+//                    queryBuilder.AppendFormat(" AND (\"Transaction\".AccountAccountID IN ({0}))", String.Join(",", Accounts.Select(x => x.AccountID)));
+//                }
+                String[] ids = new String[mBudgetCategories.size()];
+                for (int i = 0; i < mBudgetCategories.size(); ++i) {
+                    ids[i] = Integer.toString(mBudgetCategories.get(i).getId());
+                }
+                queryBuilder
+                        .append(" AND (\"Transaction\".CategoryCategoryID IN (")
+                        .append(TextUtils.join(",", ids))
+                        .append("))");
+//                if (Projects.Count > 0)
+//                {
+//                    queryBuilder.Append(" AND (");
+//                    bool hasNull = Projects.Contains(null);
+//                    if (!hasNull || Projects.Count > 1)
+//                        queryBuilder.AppendFormat("(\"Transaction\".ProjectProjectID IN ({0}))", String.Join(",", Projects.Where(x => x != null).Select(x => x.ProjectID)));
+//                    if (hasNull)
+//                    {
+//                        if (Projects.Count > 1)
+//                            queryBuilder.Append(" OR ");
+//                        queryBuilder.Append("(\"Transaction\".ProjectProjectID IS NULL)");
+//                    }
+//                    queryBuilder.Append(")");
+//                }
+//                if (Receivers.Count > 0)
+//                {
+//                    queryBuilder.Append(" AND (");
+//                    bool hasNull = Receivers.Contains(null);
+//                    if (!hasNull || Receivers.Count > 1)
+//                        queryBuilder.AppendFormat("(\"Transaction\".ReceiverReceiverID IN ({0}))", String.Join(",", Receivers.Where(x => x != null).Select(x => x.ReceiverID)));
+//                    if (hasNull)
+//                    {
+//                        if (Receivers.Count > 1)
+//                            queryBuilder.Append(" OR ");
+//                        queryBuilder.Append("(\"Transaction\".ReceiverReceiverID IS NULL)");
+//                    }
+//                    queryBuilder.Append(")");
+//                }
+                BudgetTypeHelper budgetTypeHelper = new BudgetTypeHelper(mBudget.getType());
+//                SimpleDateFormat sdf = new SimpleDateFormat("yyyy\\-MM\\-dd HH\\:mm\\:ss", Locale.getDefault());
+                SimpleDateFormat sdf = new SimpleDateFormat("yyyy-MM-dd HH:mm:ss", Locale.getDefault());
+                Cursor cursor = db.getOpenHelper().getReadableDatabase().query(queryBuilder.toString(), new Object[] { sdf.format(budgetTypeHelper.getDateStart()), sdf.format(budgetTypeHelper.getDateEnd()) });
+                double sum = 0;
+                if (cursor.moveToNext()) {
+                    sum = cursor.getDouble(0);
+                }
+                //Summing splits
+                queryBuilder = new StringBuilder("SELECT total(Split.Amount) FROM Split JOIN \"Transaction\" ON Split.ParentTransactionTransactionID=\"Transaction\".TransactionID JOIN Account ON (\"Transaction\".AccountAccountID=Account.AccountID)");
+                queryBuilder.append(" WHERE (\"Transaction\".Date>=?) AND (\"Transaction\".Date<?) AND (Account.ConsiderBalance=1)");
+//                if (Accounts.Count > 0)
+//                {
+//                    queryBuilder.AppendFormat(" AND (\"Transaction\".AccountAccountID IN ({0}))", String.Join(",", Accounts.Select(x => x.AccountID)));
+//                }
+                ids = new String[mBudgetCategories.size()];
+                for (int i = 0; i < mBudgetCategories.size(); ++i) {
+                    ids[i] = Integer.toString(mBudgetCategories.get(i).getId());
+                }
+                queryBuilder
+                        .append(" AND (Split.CategoryCategoryID IN (")
+                        .append(TextUtils.join(",", ids))
+                        .append("))");
+//                if (Projects.Count > 0)
+//                {
+//                    queryBuilder.Append(" AND (");
+//                    bool hasNull = Projects.Contains(null);
+//                    if (!hasNull || Projects.Count > 1)
+//                        queryBuilder.AppendFormat("(Split.ProjectProjectID IN ({0}))", String.Join(",", Projects.Where(x => x != null).Select(x => x.ProjectID)));
+//                    if (hasNull)
+//                    {
+//                        if (Projects.Count > 1)
+//                            queryBuilder.Append(" OR ");
+//                        queryBuilder.Append("(Split.ProjectProjectID IS NULL)");
+//                    }
+//                    queryBuilder.Append(")");
+//                }
+//                cursor = db.getOpenHelper().getReadableDatabase().query(queryBuilder.toString());
+                cursor = db.getOpenHelper().getReadableDatabase().query(queryBuilder.toString(), new Object[] { sdf.format(budgetTypeHelper.getDateStart()), sdf.format(budgetTypeHelper.getDateEnd()) });
+                if (cursor.moveToNext()) {
+                    sum += cursor.getDouble(0);
+                }
+                mBudget.setBalance(BigDecimal.valueOf(sum));
+                mBudget.setLastUpdate(Calendar.getInstance(Locale.getDefault()).getTime());
+                db.getBudgetDao().update(mBudget);
+            }
+        }
+        if (getActivity() != null) {
+            getActivity().onBackPressed();
+        }
     }
 }

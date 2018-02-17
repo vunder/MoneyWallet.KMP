@@ -76,7 +76,7 @@
             android:text="@string/recurring_days_of_week"
             app:layout_constraintEnd_toEndOf="parent"
             app:layout_constraintStart_toStartOf="parent"
-            app:layout_constraintTop_toBottomOf="@+id/recurring_edit_period_layout"/>
+            app:layout_constraintTop_toBottomOf="@id/recurring_edit_period_layout"/>
 
         <io.apptik.widget.multiselectspinner.MultiSelectSpinner
             android:id="@+id/recurring_edit_days_of_week"
@@ -86,7 +86,7 @@
             android:textAlignment="viewStart"
             app:layout_constraintEnd_toEndOf="parent"
             app:layout_constraintStart_toStartOf="parent"
-            app:layout_constraintTop_toBottomOf="@+id/recurring_edit_days_of_week_title"/>
+            app:layout_constraintTop_toBottomOf="@id/recurring_edit_days_of_week_title"/>
 
         <TextView
             android:id="@+id/recurring_edit_some_days_of_week_of_month_title"
@@ -96,7 +96,7 @@
             android:text="@string/recurring_days_of_week"
             app:layout_constraintEnd_toEndOf="parent"
             app:layout_constraintStart_toStartOf="parent"
-            app:layout_constraintTop_toBottomOf="@+id/recurring_edit_days_of_week"/>
+            app:layout_constraintTop_toBottomOf="@id/recurring_edit_days_of_week"/>
 
         <Button
             android:id="@+id/recurring_edit_some_days_of_week_of_month"

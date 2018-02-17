@@ -2,14 +2,32 @@ package ru.alexeystarchikov.moneywallet.Dao;
 
 import android.arch.lifecycle.LiveData;
 import android.arch.persistence.room.Dao;
+import android.arch.persistence.room.Delete;
+import android.arch.persistence.room.Insert;
 import android.arch.persistence.room.Query;
+import android.arch.persistence.room.Update;
 
 import java.util.List;
 
+import ru.alexeystarchikov.moneywallet.Models.Account;
 import ru.alexeystarchikov.moneywallet.Models.Budget;
+import ru.alexeystarchikov.moneywallet.Models.BudgetCategory;
+import ru.alexeystarchikov.moneywallet.Models.Category;
 
 @Dao
 public interface BudgetDao {
+
+    @Insert
+    long add(Budget budget);
+
+    @Insert
+    long add(BudgetCategory budgetCategory);
+
+    @Update
+    void update(Budget budget);
+
+    @Delete
+    void remove(Budget budget);
 
     @Query("SELECT * FROM Budget WHERE BudgetID=:budgetId")
     Budget get(int budgetId);
@@ -19,5 +37,14 @@ public interface BudgetDao {
 
     @Query("SELECT * FROM Budget")
     LiveData<List<Budget>> getAllObservable();
+
+    @Query("SELECT * FROM BudgetCategory WHERE ParentBudgetBudgetID=:budgetId")
+    List<BudgetCategory> getBudgetCategories(int budgetId);
+
+    @Query("SELECT Category.* FROM BudgetCategory INNER JOIN Category ON Category.CategoryID=BudgetCategory.CategoryCategoryID WHERE BudgetCategory.ParentBudgetBudgetID=:budgetId")
+    List<Category> getCategories(int budgetId);
+
+    @Query("DELETE FROM BudgetCategory WHERE ParentBudgetBudgetID=:budgetId AND CategoryCategoryID=:categoryId")
+    void removeCategory(int budgetId, int categoryId);
 
 }

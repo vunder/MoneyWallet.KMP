@@ -2,12 +2,9 @@ package ru.alexeystarchikov.moneywallet.helpers;
 
 import java.util.Calendar;
 import java.util.Date;
+import java.util.Locale;
 
 import ru.alexeystarchikov.moneywallet.Models.BudgetType;
-
-/**
- * Created by alexe on 13.10.2017.
- */
 
 public class BudgetTypeHelper {
 
@@ -17,7 +14,7 @@ public class BudgetTypeHelper {
     private Date mDateStart;
     private Date mDateEnd;
 
-    public BudgetTypeHelper(BudgetType budgetType, int start, int end, Date date) {
+    BudgetTypeHelper(BudgetType budgetType, int start, int end, Date date) {
         mBudgetType = budgetType;
         mStart = start;
         mEnd = end;
@@ -25,17 +22,17 @@ public class BudgetTypeHelper {
     }
 
     public BudgetTypeHelper(BudgetType budgetType, int start, int end) {
-        this(budgetType, start, end, Calendar.getInstance().getTime());
+        this(budgetType, start, end, Calendar.getInstance(Locale.getDefault()).getTime());
     }
 
-    public BudgetTypeHelper(BudgetType budgetType, Date date) {
+    BudgetTypeHelper(BudgetType budgetType, Date date) {
         mBudgetType = budgetType;
         defaultRange(date);
         calculateDateRange(date);
     }
 
     public BudgetTypeHelper(BudgetType budgetType) {
-        this(budgetType, Calendar.getInstance().getTime());
+        this(budgetType, Calendar.getInstance(Locale.getDefault()).getTime());
     }
 
     private void defaultRange(Date date) {
@@ -43,7 +40,7 @@ public class BudgetTypeHelper {
         if (mBudgetType == BudgetType.Weekly) {
             mEnd = 7;
         } else if (mBudgetType == BudgetType.Monthly) {
-            Calendar calendar = Calendar.getInstance();
+            Calendar calendar = Calendar.getInstance(Locale.getDefault());
             calendar.setTime(date);
             mEnd = calendar.getActualMaximum(Calendar.DAY_OF_MONTH);
         } else if (mBudgetType == BudgetType.Yearly) {
@@ -62,22 +59,22 @@ public class BudgetTypeHelper {
     private void calculateDateRange(Date date) {
         mDateStart = date;
         mDateEnd = mDateStart;
-        Calendar calendar = Calendar.getInstance();
+        Calendar calendar = Calendar.getInstance(Locale.getDefault());
         calendar.setTime(date);
         resetTime(calendar);
         if (mBudgetType == BudgetType.Weekly) {
             mStart = Math.min(7, Math.max(1, mStart));
             mEnd = Math.min(7, Math.max(1, mEnd));
             //Calculating first day of week: shifting back current day to a day of week, when shifting forward to a first day of week
-            int fdow = calendar.getActualMinimum(Calendar.DAY_OF_WEEK);
+            int fdow = calendar.getFirstDayOfWeek();
             int dow = calendar.get(Calendar.DAY_OF_WEEK);
-            calendar.add(Calendar.DATE, - dow + fdow + 1);
-            if ((fdow != 1) && (dow == 1)) {
-                calendar.add(Calendar.DATE, -7);
-            }
-            Calendar calendarEnd = Calendar.getInstance();
+            calendar.add(Calendar.DATE, - dow + fdow - 1);
+//            if ((fdow != 1) && (dow == 1)) {
+//                calendar.add(Calendar.DATE, -7);
+//            }
+            Calendar calendarEnd = Calendar.getInstance(Locale.getDefault());
             calendarEnd.setTime(calendar.getTime());
-            calendarEnd.add(Calendar.DATE, mEnd - 1);
+            calendarEnd.add(Calendar.DATE, mEnd);
             mDateEnd = calendarEnd.getTime();
             if (mEnd > mStart) {
                 calendar.add(Calendar.DATE, mStart - 1);
@@ -99,10 +96,10 @@ public class BudgetTypeHelper {
             if (mEnd > mStart) {
                 int day = Math.min(Math.max(1, Math.min(daysInMonth, Math.max(1, mEnd))), daysInMonth);
                 calendar.set(Calendar.DAY_OF_MONTH, day);
-                //calendar.add(Calendar.DATE, 1);
+                calendar.add(Calendar.DATE, 1);
                 mDateEnd = calendar.getTime();
 
-                calendar = Calendar.getInstance();
+                calendar = Calendar.getInstance(Locale.getDefault());
                 calendar.setTime(date);
                 resetTime(calendar);
                 day = Math.min(daysInMonth, Math.max(1, mStart));
@@ -136,8 +133,8 @@ public class BudgetTypeHelper {
             mEnd = Math.min(12, Math.max(1, mEnd));
             calendar.set(calendar.get(Calendar.YEAR), mEnd - 1, 1);
             calendar.add(Calendar.MONTH, 1);
-            calendar.add(Calendar.DATE, -1);
             mDateEnd = calendar.getTime();
+            calendar.add(Calendar.MONTH, -1);
             if (mEnd > mStart) {
                 calendar.set(calendar.get(Calendar.YEAR), mStart - 1, 1);
                 mDateStart = calendar.getTime();
