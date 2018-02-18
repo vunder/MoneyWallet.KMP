@@ -33,6 +33,7 @@ import ru.alexeystarchikov.moneywallet.Models.BudgetTypeTypeConverter;
 import ru.alexeystarchikov.moneywallet.Models.Category;
 import ru.alexeystarchikov.moneywallet.Models.Currency;
 import ru.alexeystarchikov.moneywallet.helpers.BudgetTypeHelper;
+import ru.alexeystarchikov.moneywallet.helpers.SQLQueryHelper;
 
 public class BudgetFragment extends Fragment {
 
@@ -248,7 +249,7 @@ public class BudgetFragment extends Fragment {
                 mBudget.setBalance(null);
                 mBudget.setLastUpdate(Calendar.getInstance(Locale.getDefault()).getTime());
                 //Summing transactions
-                StringBuilder queryBuilder = new StringBuilder("SELECT TOTAL(\"Transaction\".Amount) FROM \"Transaction\" JOIN Account ON (\"Transaction\".AccountAccountID=Account.AccountID)");
+                StringBuilder queryBuilder = new StringBuilder(String.format("SELECT TOTAL(\"Transaction\".Amount * (%s)) FROM \"Transaction\" JOIN Account ON (\"Transaction\".AccountAccountID=Account.AccountID)", SQLQueryHelper.getCurrencyRateStatement()));
                 queryBuilder.append(" WHERE (\"Transaction\".Date>=?) AND (\"Transaction\".Date<?) AND (Account.ConsiderBalance=1)");
 //                if (Accounts.Count > 0)
 //                {
@@ -291,7 +292,6 @@ public class BudgetFragment extends Fragment {
 //                    queryBuilder.Append(")");
 //                }
                 BudgetTypeHelper budgetTypeHelper = new BudgetTypeHelper(mBudget.getType());
-//                SimpleDateFormat sdf = new SimpleDateFormat("yyyy\\-MM\\-dd HH\\:mm\\:ss", Locale.getDefault());
                 SimpleDateFormat sdf = new SimpleDateFormat("yyyy-MM-dd HH:mm:ss", Locale.getDefault());
                 Cursor cursor = db.getOpenHelper().getReadableDatabase().query(queryBuilder.toString(), new Object[] { sdf.format(budgetTypeHelper.getDateStart()), sdf.format(budgetTypeHelper.getDateEnd()) });
                 double sum = 0;
@@ -299,7 +299,7 @@ public class BudgetFragment extends Fragment {
                     sum = cursor.getDouble(0);
                 }
                 //Summing splits
-                queryBuilder = new StringBuilder("SELECT total(Split.Amount) FROM Split JOIN \"Transaction\" ON Split.ParentTransactionTransactionID=\"Transaction\".TransactionID JOIN Account ON (\"Transaction\".AccountAccountID=Account.AccountID)");
+                queryBuilder = new StringBuilder(String.format("SELECT total(Split.Amount * (%s)) FROM Split JOIN \"Transaction\" ON Split.ParentTransactionTransactionID=\"Transaction\".TransactionID JOIN Account ON (\"Transaction\".AccountAccountID=Account.AccountID)", SQLQueryHelper.getCurrencyRateStatement()));
                 queryBuilder.append(" WHERE (\"Transaction\".Date>=?) AND (\"Transaction\".Date<?) AND (Account.ConsiderBalance=1)");
 //                if (Accounts.Count > 0)
 //                {
