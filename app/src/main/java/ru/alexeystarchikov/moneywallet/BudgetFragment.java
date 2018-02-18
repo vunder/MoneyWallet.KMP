@@ -219,15 +219,18 @@ public class BudgetFragment extends Fragment {
         }
 
         MoneyWalletDatabase db = MoneyWalletDatabase.getInstance(getContext().getApplicationContext());
+        boolean needsUpdate = false;
         if (mBudget.getId() == 0) {
             mBudget.setId((int) db.getBudgetDao().add(mBudget));
             for (Category category : mBudgetCategories) {
                 BudgetCategory budgetCategory = new BudgetCategory(category.getId(), mBudget.getId());
                 db.getBudgetDao().add(budgetCategory);
             }
+            needsUpdate = true;
         } else {
+            Budget budget = db.getBudgetDao().get(mBudget.getId());
+            needsUpdate = budget.getType() != mBudget.getType();
             db.getBudgetDao().update(mBudget);
-            boolean needsUpdate = false;
             List<Category> budgetCategories = db.getBudgetDao().getCategories(mBudget.getId());
             //Checking categories to remove
             for (Category category : budgetCategories) {
@@ -245,24 +248,25 @@ public class BudgetFragment extends Fragment {
                     needsUpdate = true;
                 }
             }
-            if (needsUpdate) {
-                mBudget.setBalance(null);
-                mBudget.setLastUpdate(Calendar.getInstance(Locale.getDefault()).getTime());
-                //Summing transactions
-                StringBuilder queryBuilder = new StringBuilder(String.format("SELECT TOTAL(\"Transaction\".Amount * (%s)) FROM \"Transaction\" JOIN Account ON (\"Transaction\".AccountAccountID=Account.AccountID)", SQLQueryHelper.getCurrencyRateStatement()));
-                queryBuilder.append(" WHERE (\"Transaction\".Date>=?) AND (\"Transaction\".Date<?) AND (Account.ConsiderBalance=1)");
+        }
+        if (needsUpdate) {
+            mBudget.setBalance(null);
+            mBudget.setLastUpdate(Calendar.getInstance(Locale.getDefault()).getTime());
+            //Summing transactions
+            StringBuilder queryBuilder = new StringBuilder(String.format("SELECT TOTAL(\"Transaction\".Amount * (%s)) FROM \"Transaction\" JOIN Account ON (\"Transaction\".AccountAccountID=Account.AccountID)", SQLQueryHelper.getCurrencyRateStatement()));
+            queryBuilder.append(" WHERE (\"Transaction\".Date>=?) AND (\"Transaction\".Date<?) AND (Account.ConsiderBalance=1)");
 //                if (Accounts.Count > 0)
 //                {
 //                    queryBuilder.AppendFormat(" AND (\"Transaction\".AccountAccountID IN ({0}))", String.Join(",", Accounts.Select(x => x.AccountID)));
 //                }
-                String[] ids = new String[mBudgetCategories.size()];
-                for (int i = 0; i < mBudgetCategories.size(); ++i) {
-                    ids[i] = Integer.toString(mBudgetCategories.get(i).getId());
-                }
-                queryBuilder
-                        .append(" AND (\"Transaction\".CategoryCategoryID IN (")
-                        .append(TextUtils.join(",", ids))
-                        .append("))");
+            String[] ids = new String[mBudgetCategories.size()];
+            for (int i = 0; i < mBudgetCategories.size(); ++i) {
+                ids[i] = Integer.toString(mBudgetCategories.get(i).getId());
+            }
+            queryBuilder
+                    .append(" AND (\"Transaction\".CategoryCategoryID IN (")
+                    .append(TextUtils.join(",", ids))
+                    .append("))");
 //                if (Projects.Count > 0)
 //                {
 //                    queryBuilder.Append(" AND (");
@@ -291,28 +295,28 @@ public class BudgetFragment extends Fragment {
 //                    }
 //                    queryBuilder.Append(")");
 //                }
-                BudgetTypeHelper budgetTypeHelper = new BudgetTypeHelper(mBudget.getType());
-                SimpleDateFormat sdf = new SimpleDateFormat("yyyy-MM-dd HH:mm:ss", Locale.getDefault());
-                Cursor cursor = db.getOpenHelper().getReadableDatabase().query(queryBuilder.toString(), new Object[] { sdf.format(budgetTypeHelper.getDateStart()), sdf.format(budgetTypeHelper.getDateEnd()) });
-                double sum = 0;
-                if (cursor.moveToNext()) {
-                    sum = cursor.getDouble(0);
-                }
-                //Summing splits
-                queryBuilder = new StringBuilder(String.format("SELECT total(Split.Amount * (%s)) FROM Split JOIN \"Transaction\" ON Split.ParentTransactionTransactionID=\"Transaction\".TransactionID JOIN Account ON (\"Transaction\".AccountAccountID=Account.AccountID)", SQLQueryHelper.getCurrencyRateStatement()));
-                queryBuilder.append(" WHERE (\"Transaction\".Date>=?) AND (\"Transaction\".Date<?) AND (Account.ConsiderBalance=1)");
+            BudgetTypeHelper budgetTypeHelper = new BudgetTypeHelper(mBudget.getType());
+            SimpleDateFormat sdf = new SimpleDateFormat("yyyy-MM-dd HH:mm:ss", Locale.getDefault());
+            Cursor cursor = db.getOpenHelper().getReadableDatabase().query(queryBuilder.toString(), new Object[] { sdf.format(budgetTypeHelper.getDateStart()), sdf.format(budgetTypeHelper.getDateEnd()) });
+            double sum = 0;
+            if (cursor.moveToNext()) {
+                sum = cursor.getDouble(0);
+            }
+            //Summing splits
+            queryBuilder = new StringBuilder(String.format("SELECT total(Split.Amount * (%s)) FROM Split JOIN \"Transaction\" ON Split.ParentTransactionTransactionID=\"Transaction\".TransactionID JOIN Account ON (\"Transaction\".AccountAccountID=Account.AccountID)", SQLQueryHelper.getCurrencyRateStatement()));
+            queryBuilder.append(" WHERE (\"Transaction\".Date>=?) AND (\"Transaction\".Date<?) AND (Account.ConsiderBalance=1)");
 //                if (Accounts.Count > 0)
 //                {
 //                    queryBuilder.AppendFormat(" AND (\"Transaction\".AccountAccountID IN ({0}))", String.Join(",", Accounts.Select(x => x.AccountID)));
 //                }
-                ids = new String[mBudgetCategories.size()];
-                for (int i = 0; i < mBudgetCategories.size(); ++i) {
-                    ids[i] = Integer.toString(mBudgetCategories.get(i).getId());
-                }
-                queryBuilder
-                        .append(" AND (Split.CategoryCategoryID IN (")
-                        .append(TextUtils.join(",", ids))
-                        .append("))");
+            ids = new String[mBudgetCategories.size()];
+            for (int i = 0; i < mBudgetCategories.size(); ++i) {
+                ids[i] = Integer.toString(mBudgetCategories.get(i).getId());
+            }
+            queryBuilder
+                    .append(" AND (Split.CategoryCategoryID IN (")
+                    .append(TextUtils.join(",", ids))
+                    .append("))");
 //                if (Projects.Count > 0)
 //                {
 //                    queryBuilder.Append(" AND (");
@@ -328,14 +332,13 @@ public class BudgetFragment extends Fragment {
 //                    queryBuilder.Append(")");
 //                }
 //                cursor = db.getOpenHelper().getReadableDatabase().query(queryBuilder.toString());
-                cursor = db.getOpenHelper().getReadableDatabase().query(queryBuilder.toString(), new Object[] { sdf.format(budgetTypeHelper.getDateStart()), sdf.format(budgetTypeHelper.getDateEnd()) });
-                if (cursor.moveToNext()) {
-                    sum += cursor.getDouble(0);
-                }
-                mBudget.setBalance(BigDecimal.valueOf(sum));
-                mBudget.setLastUpdate(Calendar.getInstance(Locale.getDefault()).getTime());
-                db.getBudgetDao().update(mBudget);
+            cursor = db.getOpenHelper().getReadableDatabase().query(queryBuilder.toString(), new Object[] { sdf.format(budgetTypeHelper.getDateStart()), sdf.format(budgetTypeHelper.getDateEnd()) });
+            if (cursor.moveToNext()) {
+                sum += cursor.getDouble(0);
             }
+            mBudget.setBalance(BigDecimal.valueOf(sum));
+            mBudget.setLastUpdate(Calendar.getInstance(Locale.getDefault()).getTime());
+            db.getBudgetDao().update(mBudget);
         }
         if (getActivity() != null) {
             getActivity().onBackPressed();

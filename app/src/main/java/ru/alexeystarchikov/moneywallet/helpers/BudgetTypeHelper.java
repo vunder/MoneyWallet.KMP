@@ -163,4 +163,12 @@ public class BudgetTypeHelper {
     public Date getDateEnd() {
         return mDateEnd;
     }
+
+    public Date getBudgetDateEnd() {
+        Calendar calendar = Calendar.getInstance(Locale.getDefault());
+        calendar.setTime(mDateEnd);
+        calendar.add(Calendar.DATE, -1);
+        return calendar.getTime();
+    }
+
 }

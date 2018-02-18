@@ -179,7 +179,7 @@ public class BudgetListFragment extends Fragment {
             if (dateFormat != null) {
                 String text = dateFormat.format(helper.getDateStart()) +
                         " - " +
-                        dateFormat.format(helper.getDateEnd());
+                        dateFormat.format(helper.getBudgetDateEnd());
                 mPeriodTextView.setText(text);
             }
         }
