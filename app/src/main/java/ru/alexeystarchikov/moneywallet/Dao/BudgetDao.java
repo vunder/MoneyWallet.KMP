@@ -9,7 +9,6 @@ import android.arch.persistence.room.Update;
 
 import java.util.List;
 
-import ru.alexeystarchikov.moneywallet.Models.Account;
 import ru.alexeystarchikov.moneywallet.Models.Budget;
 import ru.alexeystarchikov.moneywallet.Models.BudgetCategory;
 import ru.alexeystarchikov.moneywallet.Models.Category;
@@ -38,8 +37,8 @@ public interface BudgetDao {
     @Query("SELECT * FROM Budget")
     LiveData<List<Budget>> getAllObservable();
 
-    @Query("SELECT * FROM BudgetCategory WHERE ParentBudgetBudgetID=:budgetId")
-    List<BudgetCategory> getBudgetCategories(int budgetId);
+//    @Query("SELECT * FROM BudgetCategory WHERE ParentBudgetBudgetID=:budgetId")
+//    List<BudgetCategory> getBudgetCategories(int budgetId);
 
     @Query("SELECT Category.* FROM BudgetCategory INNER JOIN Category ON Category.CategoryID=BudgetCategory.CategoryCategoryID WHERE BudgetCategory.ParentBudgetBudgetID=:budgetId")
     List<Category> getCategories(int budgetId);
