@@ -27,11 +27,14 @@ import java.util.Locale;
 
 import io.apptik.widget.multiselectspinner.MultiSelectSpinner;
 import ru.alexeystarchikov.moneywallet.Dao.MoneyWalletDatabase;
+import ru.alexeystarchikov.moneywallet.Models.Account;
 import ru.alexeystarchikov.moneywallet.Models.Budget;
 import ru.alexeystarchikov.moneywallet.Models.BudgetCategory;
 import ru.alexeystarchikov.moneywallet.Models.BudgetTypeTypeConverter;
 import ru.alexeystarchikov.moneywallet.Models.Category;
 import ru.alexeystarchikov.moneywallet.Models.Currency;
+import ru.alexeystarchikov.moneywallet.Models.Project;
+import ru.alexeystarchikov.moneywallet.Models.Receiver;
 import ru.alexeystarchikov.moneywallet.helpers.BudgetTypeHelper;
 import ru.alexeystarchikov.moneywallet.helpers.SQLQueryHelper;
 
@@ -51,10 +54,17 @@ public class BudgetFragment extends Fragment {
     private static final String FIELD_NAME = "NAME";
     private static final String FIELD_TYPE = "TYPE";
     private static final String FIELD_LIMIT = "LIMIT";
+    private static final String FIELD_CATEGORIES = "CATEGORIES";
+    private static final String FIELD_PROJECTS = "PROJECTS";
+    private static final String FIELD_RECEIVERS = "RECEIVERS";
+    private static final String FIELD_ACCOUNTS = "ACCOUNTS";
 
     private Budget mBudget;
     private Currency mCurrency;
-    private List<Category> mBudgetCategories= new ArrayList<>();
+    private List<Category> mBudgetCategories = new ArrayList<>();
+    private List<Project> mBudgetProjects = new ArrayList<>();
+    private List<Account> mBudgetAccounts = new ArrayList<>();
+    private List<Receiver> mBudgetReceivers = new ArrayList<>();
 
     @Override
     public void onCreate(@Nullable Bundle savedInstanceState) {
@@ -80,6 +90,33 @@ public class BudgetFragment extends Fragment {
             mBudget.setName(savedInstanceState.getString(FIELD_NAME));
             mBudget.setType(BudgetTypeTypeConverter.toEnum(savedInstanceState.getInt(FIELD_TYPE)));
             mBudget.setLimit((BigDecimal)savedInstanceState.getSerializable(FIELD_LIMIT));
+            if (getContext() != null) {
+                //Categories
+                String[] ids = TextUtils.split(",", savedInstanceState.getString(FIELD_CATEGORIES));
+                mBudgetCategories.clear();
+                MoneyWalletDatabase db = MoneyWalletDatabase.getInstance(getContext().getApplicationContext());
+                for (String stringId : ids) {
+                    mBudgetCategories.add(db.getCategoryDao().get(Integer.parseInt(stringId)));
+                }
+                //Projects
+                ids = TextUtils.split(",", savedInstanceState.getString(FIELD_PROJECTS));
+                mBudgetProjects.clear();
+                for (String stringId : ids) {
+                    mBudgetProjects.add(db.getProjectDao().get(Integer.parseInt(stringId)));
+                }
+                //Accounts
+                ids = TextUtils.split(",", savedInstanceState.getString(FIELD_ACCOUNTS));
+                mBudgetAccounts.clear();
+                for (String stringId : ids) {
+                    mBudgetAccounts.add(db.getAccountDao().get(Integer.parseInt(stringId)));
+                }
+                //Receivers
+                ids = TextUtils.split(",", savedInstanceState.getString(FIELD_RECEIVERS));
+                mBudgetReceivers.clear();
+                for (String stringId : ids) {
+                    mBudgetReceivers.add(db.getReceiverDao().get(Integer.parseInt(stringId)));
+                }
+            }
         }
     }
 
@@ -180,6 +217,30 @@ public class BudgetFragment extends Fragment {
         outState.putString(FIELD_NAME, mBudget.getName());
         outState.putInt(FIELD_TYPE, BudgetTypeTypeConverter.toInt(mBudget.getType()));
         outState.putSerializable(FIELD_LIMIT, mBudget.getLimit());
+        //Categories
+        String[] ids = new String[mBudgetCategories.size()];
+        for (int i = 0; i < mBudgetCategories.size(); ++i) {
+            ids[i] = Integer.toString(mBudgetCategories.get(i).getId());
+        }
+        outState.putString(FIELD_CATEGORIES, TextUtils.join(",", ids));
+        //Projects
+        ids = new String[mBudgetProjects.size()];
+        for (int i = 0; i < mBudgetProjects.size(); ++i) {
+            ids[i] = Integer.toString(mBudgetProjects.get(i).getId());
+        }
+        outState.putString(FIELD_PROJECTS, TextUtils.join(",", ids));
+        //Accounts
+        ids = new String[mBudgetAccounts.size()];
+        for (int i = 0; i < mBudgetAccounts.size(); ++i) {
+            ids[i] = Integer.toString(mBudgetAccounts.get(i).getId());
+        }
+        outState.putString(FIELD_ACCOUNTS, TextUtils.join(",", ids));
+        //Receivers
+        ids = new String[mBudgetReceivers.size()];
+        for (int i = 0; i < mBudgetReceivers.size(); ++i) {
+            ids[i] = Integer.toString(mBudgetReceivers.get(i).getId());
+        }
+        outState.putString(FIELD_RECEIVERS, TextUtils.join(",", ids));
     }
 
     @Override
@@ -219,7 +280,7 @@ public class BudgetFragment extends Fragment {
         }
 
         MoneyWalletDatabase db = MoneyWalletDatabase.getInstance(getContext().getApplicationContext());
-        boolean needsUpdate = false;
+        boolean needsUpdate;
         if (mBudget.getId() == 0) {
             mBudget.setId((int) db.getBudgetDao().add(mBudget));
             for (Category category : mBudgetCategories) {
@@ -255,11 +316,18 @@ public class BudgetFragment extends Fragment {
             //Summing transactions
             StringBuilder queryBuilder = new StringBuilder(String.format("SELECT TOTAL(\"Transaction\".Amount * (%s)) FROM \"Transaction\" JOIN Account ON (\"Transaction\".AccountAccountID=Account.AccountID)", SQLQueryHelper.getCurrencyRateStatement()));
             queryBuilder.append(" WHERE (\"Transaction\".Date>=?) AND (\"Transaction\".Date<?) AND (Account.ConsiderBalance=1)");
-//                if (Accounts.Count > 0)
-//                {
-//                    queryBuilder.AppendFormat(" AND (\"Transaction\".AccountAccountID IN ({0}))", String.Join(",", Accounts.Select(x => x.AccountID)));
-//                }
-            String[] ids = new String[mBudgetCategories.size()];
+            String[] ids;
+            if (!mBudgetAccounts.isEmpty()) {
+                ids = new String[mBudgetAccounts.size()];
+                for (int i = 0; i < mBudgetAccounts.size(); ++i) {
+                    ids[i] = Integer.toString(mBudgetAccounts.get(i).getId());
+                }
+                queryBuilder
+                        .append(" AND (\"Transaction\".AccountAccountID IN (")
+                        .append(TextUtils.join(",", ids))
+                        .append("))");
+            }
+            ids = new String[mBudgetCategories.size()];
             for (int i = 0; i < mBudgetCategories.size(); ++i) {
                 ids[i] = Integer.toString(mBudgetCategories.get(i).getId());
             }
@@ -305,10 +373,16 @@ public class BudgetFragment extends Fragment {
             //Summing splits
             queryBuilder = new StringBuilder(String.format("SELECT total(Split.Amount * (%s)) FROM Split JOIN \"Transaction\" ON Split.ParentTransactionTransactionID=\"Transaction\".TransactionID JOIN Account ON (\"Transaction\".AccountAccountID=Account.AccountID)", SQLQueryHelper.getCurrencyRateStatement()));
             queryBuilder.append(" WHERE (\"Transaction\".Date>=?) AND (\"Transaction\".Date<?) AND (Account.ConsiderBalance=1)");
-//                if (Accounts.Count > 0)
-//                {
-//                    queryBuilder.AppendFormat(" AND (\"Transaction\".AccountAccountID IN ({0}))", String.Join(",", Accounts.Select(x => x.AccountID)));
-//                }
+            if (!mBudgetAccounts.isEmpty()) {
+                ids = new String[mBudgetAccounts.size()];
+                for (int i = 0; i < mBudgetAccounts.size(); ++i) {
+                    ids[i] = Integer.toString(mBudgetAccounts.get(i).getId());
+                }
+                queryBuilder
+                        .append(" AND (\"Transaction\".AccountAccountID IN (")
+                        .append(TextUtils.join(",", ids))
+                        .append("))");
+            }
             ids = new String[mBudgetCategories.size()];
             for (int i = 0; i < mBudgetCategories.size(); ++i) {
                 ids[i] = Integer.toString(mBudgetCategories.get(i).getId());
@@ -331,7 +405,6 @@ public class BudgetFragment extends Fragment {
 //                    }
 //                    queryBuilder.Append(")");
 //                }
-//                cursor = db.getOpenHelper().getReadableDatabase().query(queryBuilder.toString());
             cursor = db.getOpenHelper().getReadableDatabase().query(queryBuilder.toString(), new Object[] { sdf.format(budgetTypeHelper.getDateStart()), sdf.format(budgetTypeHelper.getDateEnd()) });
             if (cursor.moveToNext()) {
                 sum += cursor.getDouble(0);
