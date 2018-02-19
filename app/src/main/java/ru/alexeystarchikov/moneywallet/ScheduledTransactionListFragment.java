@@ -259,7 +259,8 @@ public class ScheduledTransactionListFragment extends Fragment {
                         .show();
                 return true;
             case R.id.schedule_item_menu_duplicate:
-                Toast.makeText(getContext(), "Duplicate schedule #" + transaction.getAmount().toString(), Toast.LENGTH_SHORT).show();
+                scheduledTransactionIntent = TransactionActivity.newScheduledIntent(getContext(), transaction.getId(), true);
+                startActivity(scheduledTransactionIntent);
                 return true;
         }
         return super.onContextItemSelected(item);

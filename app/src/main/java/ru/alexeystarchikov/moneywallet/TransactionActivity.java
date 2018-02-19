@@ -3,13 +3,6 @@ package ru.alexeystarchikov.moneywallet;
 import android.content.Context;
 import android.content.Intent;
 import android.support.v4.app.Fragment;
-import android.text.TextUtils;
-
-import java.io.Serializable;
-import java.math.BigDecimal;
-
-import ru.alexeystarchikov.moneywallet.Dao.MoneyWalletDatabase;
-import ru.alexeystarchikov.moneywallet.Models.Transaction;
 
 public class TransactionActivity extends SingleFragmentActivity {
 
@@ -33,8 +26,13 @@ public class TransactionActivity extends SingleFragmentActivity {
     }
 
     public static Intent newScheduledIntent(Context packageContext, int scheduledTransactionId) {
+        return newScheduledIntent(packageContext, scheduledTransactionId, false);
+    }
+
+    public static Intent newScheduledIntent(Context packageContext, int scheduledTransactionId, boolean duplicate) {
         Intent intent = new Intent(packageContext, TransactionActivity.class);
         intent.putExtra(EXTRA_SCHEDULED_TRANSACTION_ID, scheduledTransactionId);
+        intent.putExtra(EXTRA_DUPLICATE, duplicate);
         return  intent;
     }
 

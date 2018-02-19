@@ -64,6 +64,12 @@ public class TransactionRecurringFragment extends TransactionFragmentBase {
                         .getScheduledTransactionDao()
                         .get(mScheduledTransactionId);
             }
+            if (getArguments().getBoolean(TransactionFragment.ARG_DUPLICATE, false)) {
+                mScheduledTransaction.setId(0);
+                mScheduledTransaction.setDate(Calendar.getInstance().getTime());
+                mScheduledTransactionId = 0;
+                updateNextPayDate();
+            }
         } else {
             mScheduledTransaction = new ScheduledTransaction();
         }

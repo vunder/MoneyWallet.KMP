@@ -112,6 +112,7 @@ public class ScheduledTransaction {
         mAmount = amount;
     }
 
+    @Nullable
     public Integer getCategoryId() {
         return mCategoryId;
     }
@@ -120,6 +121,7 @@ public class ScheduledTransaction {
         mCategoryId = categoryId;
     }
 
+    @Nullable
     public Integer getProjectId() {
         return mProjectId;
     }
@@ -136,6 +138,7 @@ public class ScheduledTransaction {
         mConfirmed = confirmed;
     }
 
+    @Nullable
     public String getNumber() {
         return mNumber;
     }
@@ -144,6 +147,7 @@ public class ScheduledTransaction {
         mNumber = number;
     }
 
+    @Nullable
     public String getMemo() {
         return mMemo;
     }
@@ -152,6 +156,7 @@ public class ScheduledTransaction {
         mMemo = memo;
     }
 
+    @Nullable
     public String getContact() {
         return mContact;
     }
@@ -160,6 +165,7 @@ public class ScheduledTransaction {
         mContact = contact;
     }
 
+    @Nullable
     public Integer getOtherTransactionId() {
         return mOtherTransactionId;
     }
