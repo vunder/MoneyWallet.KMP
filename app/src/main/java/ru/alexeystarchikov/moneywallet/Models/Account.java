@@ -2,16 +2,11 @@ package ru.alexeystarchikov.moneywallet.Models;
 
 import android.arch.persistence.room.ColumnInfo;
 import android.arch.persistence.room.Entity;
-import android.arch.persistence.room.ForeignKey;
 import android.arch.persistence.room.PrimaryKey;
 import android.arch.persistence.room.TypeConverters;
 import android.support.annotation.Nullable;
 
 import java.math.BigDecimal;
-
-/**
- * Created by alexe on 26.08.2017.
- */
 
 @Entity(tableName = "Account")
 @TypeConverters({ AccountTypeTypeConverter.class, BigDecimalTypeConverter.class })
@@ -84,6 +79,7 @@ public class Account {
         mCurrencyId = currencyId;
     }
 
+    @Nullable
     public String getDescription() {
         return mDescription;
     }
@@ -104,6 +100,7 @@ public class Account {
         return mImage != null && mImage.length > 0;
     }
 
+    @Nullable
     public byte[] getImage() {
         return mImage;
     }
@@ -112,6 +109,7 @@ public class Account {
         mImage = image;
     }
 
+    @Nullable
     public String getAdditioanlInfo() {
         return mAdditioanlInfo;
     }
@@ -134,6 +132,15 @@ public class Account {
 
     public void setConsiderBalance(boolean considerBalance) {
         mConsiderBalance = considerBalance;
+    }
+
+    @Override
+    public boolean equals(Object obj) {
+        if (super.equals(obj))
+            return true;
+
+        Account other = (Account) obj;
+        return mId == other.mId;
     }
 
 }

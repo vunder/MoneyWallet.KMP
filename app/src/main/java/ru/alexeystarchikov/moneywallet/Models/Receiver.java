@@ -4,10 +4,6 @@ import android.arch.persistence.room.ColumnInfo;
 import android.arch.persistence.room.Entity;
 import android.arch.persistence.room.PrimaryKey;
 
-/**
- * Created by alexe on 27.08.2017.
- */
-
 @Entity(tableName = "Receiver")
 public class Receiver {
 
@@ -51,6 +47,15 @@ public class Receiver {
 
     public void setDescription(String description) {
         mDescription = description;
+    }
+
+    @Override
+    public boolean equals(Object obj) {
+        if (super.equals(obj))
+            return true;
+
+        Receiver other = (Receiver) obj;
+        return mId == other.mId;
     }
 
 }

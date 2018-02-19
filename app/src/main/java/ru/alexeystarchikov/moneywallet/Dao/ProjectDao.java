@@ -9,10 +9,6 @@ import java.util.List;
 
 import ru.alexeystarchikov.moneywallet.Models.Project;
 
-/**
- * Created by alexe on 31.08.2017.
- */
-
 @Dao
 public interface ProjectDao {
 
@@ -22,7 +18,7 @@ public interface ProjectDao {
     @Query("SELECT * FROM Project WHERE ProjectID=:id")
     Project get(int id);
 
-    @Query("SELECT * FROM Project")
+    @Query("SELECT * FROM Project ORDER BY FullName")
     List<Project> all();
 
     @Query("SELECT * FROM Project ORDER BY FullName")

@@ -6,10 +6,6 @@ import android.arch.persistence.room.Ignore;
 import android.arch.persistence.room.PrimaryKey;
 import android.support.annotation.Nullable;
 
-/**
- * Created by alexe on 27.08.2017.
- */
-
 @Entity(tableName = "Category")
 public class Category {
 
@@ -80,6 +76,7 @@ public class Category {
         mFullName = fullName;
     }
 
+    @Nullable
     public String getDescription() {
         return mDescription;
     }
@@ -96,6 +93,7 @@ public class Category {
         mIncome = income;
     }
 
+    @Nullable
     public Integer getParentId() {
         return mParentId;
     }
@@ -119,4 +117,5 @@ public class Category {
         Category other = (Category) obj;
         return mId == other.mId;
     }
+
 }

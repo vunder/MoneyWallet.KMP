@@ -80,6 +80,9 @@ public class BudgetFragment extends Fragment {
             mCurrency = db.getCurrencyDao().getMainCurrency();
             if (budgetId > 0) {
                 mBudgetCategories = db.getBudgetDao().getCategories(budgetId);
+                mBudgetProjects = db.getBudgetDao().getProjects(budgetId);
+                mBudgetAccounts = db.getBudgetDao().getAccounts(budgetId);
+                mBudgetReceivers = db.getBudgetDao().getReceivers(budgetId);
             }
         } else {
             mBudget = new Budget();
@@ -174,6 +177,7 @@ public class BudgetFragment extends Fragment {
         });
 
         if (getContext() != null) {
+            //Categories
             ArrayAdapter<String> categoriesAdapter = new ArrayAdapter<>(
                     getContext(),
                     android.R.layout.simple_list_item_multiple_choice
@@ -199,6 +203,96 @@ public class BudgetFragment extends Fragment {
                     for (int i = 0; i < selected.length; ++i) {
                         if (selected[i]) {
                             mBudgetCategories.add(categories.get(i));
+                        }
+                    }
+                }
+            });
+            //Projects
+            ArrayAdapter<String> projectsAdapter = new ArrayAdapter<>(
+                    getContext(),
+                    android.R.layout.simple_list_item_multiple_choice
+            );
+            List<Project> projectList = MoneyWalletDatabase.getInstance(getContext().getApplicationContext())
+                    .getProjectDao()
+                    .all();
+            for (Project project : projectList) {
+                projectsAdapter.add(project.getFullName());
+            }
+            MultiSelectSpinner projectsSpinner = view.findViewById(R.id.budget_projects);
+            projectsSpinner.setListAdapter(projectsAdapter);
+            for (int i = 0; i < projectList.size(); ++i) {
+                if (mBudgetProjects.contains(projectList.get(i))) {
+                    projectsSpinner.selectItem(i, true);
+                }
+            }
+            projectsSpinner.setListener(selected -> {
+                if (selected != null) {
+                    MoneyWalletDatabase db = MoneyWalletDatabase.getInstance(getContext().getApplicationContext());
+                    List<Project> projects = db.getProjectDao().all();
+                    mBudgetProjects.clear();
+                    for (int i = 0; i < selected.length; ++i) {
+                        if (selected[i]) {
+                            mBudgetProjects.add(projects.get(i));
+                        }
+                    }
+                }
+            });
+            //Accounts
+            ArrayAdapter<String> accountsAdapter = new ArrayAdapter<>(
+                    getContext(),
+                    android.R.layout.simple_list_item_multiple_choice
+            );
+            List<Account> accountList = MoneyWalletDatabase.getInstance(getContext().getApplicationContext())
+                    .getAccountDao()
+                    .all();
+            for (Account account : accountList) {
+                accountsAdapter.add(account.getName());
+            }
+            MultiSelectSpinner accountsSpinner = view.findViewById(R.id.budget_accounts);
+            accountsSpinner.setListAdapter(accountsAdapter);
+            for (int i = 0; i < accountList.size(); ++i) {
+                if (mBudgetAccounts.contains(accountList.get(i))) {
+                    accountsSpinner.selectItem(i, true);
+                }
+            }
+            accountsSpinner.setListener(selected -> {
+                if (selected != null) {
+                    MoneyWalletDatabase db = MoneyWalletDatabase.getInstance(getContext().getApplicationContext());
+                    List<Account> accounts = db.getAccountDao().all();
+                    mBudgetAccounts.clear();
+                    for (int i = 0; i < selected.length; ++i) {
+                        if (selected[i]) {
+                            mBudgetAccounts.add(accounts.get(i));
+                        }
+                    }
+                }
+            });
+            //Receivers
+            ArrayAdapter<String> receiversAdapter = new ArrayAdapter<>(
+                    getContext(),
+                    android.R.layout.simple_list_item_multiple_choice
+            );
+            List<Receiver> receiverList = MoneyWalletDatabase.getInstance(getContext().getApplicationContext())
+                    .getReceiverDao()
+                    .all();
+            for (Receiver receiver : receiverList) {
+                receiversAdapter.add(receiver.getName());
+            }
+            MultiSelectSpinner receiversSpinner = view.findViewById(R.id.budget_receivers);
+            receiversSpinner.setListAdapter(receiversAdapter);
+            for (int i = 0; i < receiverList.size(); ++i) {
+                if (mBudgetReceivers.contains(receiverList.get(i))) {
+                    receiversSpinner.selectItem(i, true);
+                }
+            }
+            receiversSpinner.setListener(selected -> {
+                if (selected != null) {
+                    MoneyWalletDatabase db = MoneyWalletDatabase.getInstance(getContext().getApplicationContext());
+                    List<Receiver> receivers = db.getReceiverDao().all();
+                    mBudgetReceivers.clear();
+                    for (int i = 0; i < selected.length; ++i) {
+                        if (selected[i]) {
+                            mBudgetReceivers.add(receivers.get(i));
                         }
                     }
                 }

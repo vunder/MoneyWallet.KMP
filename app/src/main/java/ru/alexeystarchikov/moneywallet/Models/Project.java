@@ -5,10 +5,6 @@ import android.arch.persistence.room.Entity;
 import android.arch.persistence.room.PrimaryKey;
 import android.support.annotation.Nullable;
 
-/**
- * Created by alexe on 27.08.2017.
- */
-
 @Entity(tableName = "Project")
 public class Project {
 
@@ -62,6 +58,7 @@ public class Project {
         mFullName = fullName;
     }
 
+    @Nullable
     public String getDescription() {
         return mDescription;
     }
@@ -70,6 +67,7 @@ public class Project {
         mDescription = description;
     }
 
+    @Nullable
     public Integer getParentId() {
         return mParentId;
     }
@@ -83,6 +81,15 @@ public class Project {
             mParentId = project.getId();
         else
             mParentId = null;
+    }
+
+    @Override
+    public boolean equals(Object obj) {
+        if (super.equals(obj))
+            return true;
+
+        Project other = (Project) obj;
+        return mId == other.mId;
     }
 
 }
