@@ -17,6 +17,14 @@ public class Receiver {
     @ColumnInfo(name = "Description")
     private String mDescription;
 
+    public Receiver() {
+
+    }
+
+    public Receiver (String name) {
+        mName = name;
+    }
+
     public int getId() {
         return mId;
     }
@@ -51,6 +59,9 @@ public class Receiver {
 
     @Override
     public boolean equals(Object obj) {
+        if (obj == null)
+            return false;
+
         if (super.equals(obj))
             return true;
 
