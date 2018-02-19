@@ -574,7 +574,7 @@ public class ScheduledTransactionFactoryUnitTest {
     public void isNothingToExecute_true() {
         ScheduledTransaction scheduledTransaction = new ScheduledTransaction();
 
-        scheduledTransaction.setType(ScheduleType.None);
+        scheduledTransaction.setType(ScheduleType.Once);
         Assert.assertTrue(ScheduledTransactionFactory.isNothingToExecute(scheduledTransaction));
 
         scheduledTransaction.setType(ScheduleType.EveryDay);
@@ -585,7 +585,7 @@ public class ScheduledTransactionFactoryUnitTest {
         scheduledTransaction.setPayedCount(10);
         Assert.assertTrue(ScheduledTransactionFactory.isNothingToExecute(scheduledTransaction));
 
-        scheduledTransaction.setType(ScheduleType.None);
+        scheduledTransaction.setType(ScheduleType.Once);
         Assert.assertTrue(ScheduledTransactionFactory.isNothingToExecute(scheduledTransaction));
     }
 

@@ -65,6 +65,7 @@ public class TransactionRecurringFragment extends TransactionFragmentBase {
             if (getArguments().getBoolean(TransactionFragment.ARG_DUPLICATE, false)) {
                 mScheduledTransaction.setId(0);
                 mScheduledTransaction.setDate(Calendar.getInstance().getTime());
+                mScheduledTransaction.setPayedCount(0);
                 mScheduledTransactionId = 0;
                 updateNextPayDate();
             }

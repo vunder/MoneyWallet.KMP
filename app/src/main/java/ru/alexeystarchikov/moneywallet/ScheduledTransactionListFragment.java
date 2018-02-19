@@ -3,7 +3,6 @@ package ru.alexeystarchikov.moneywallet;
 
 import android.app.Activity;
 import android.content.Context;
-import android.content.DialogInterface;
 import android.content.Intent;
 import android.os.Bundle;
 import android.support.annotation.NonNull;
@@ -116,15 +115,20 @@ public class ScheduledTransactionListFragment extends Fragment {
         if (getContext() == null)
             return;
 
-        List<ScheduledTransaction> scheduledTransactions = MoneyWalletDatabase.getInstance(getContext().getApplicationContext())
-                .getScheduledTransactionDao()
-                .getSchedule();
-        mAdapter = new ScheduledTransactionListFragment.ScheduledTransactionAdapter(scheduledTransactions);
+        mAdapter = new ScheduledTransactionListFragment.ScheduledTransactionAdapter(null);
         StickyLayoutManager layoutManager = new StickyLayoutManager(getContext().getApplicationContext(), () -> mAdapter.getAdapterData());
         layoutManager.elevateHeaders(true);
         mScheduledTransactionRecyclerView.setLayoutManager(layoutManager);
 //        mScheduledTransactionRecyclerView.setLayoutManager(new LinearLayoutManager(getContext()));
         mScheduledTransactionRecyclerView.setAdapter(mAdapter);
+
+        MoneyWalletDatabase.getInstance(getContext().getApplicationContext())
+                .getScheduledTransactionDao()
+                .getLiveSchedule()
+                .observe(this, scheduledTransactions -> {
+                    mAdapter.setItems(scheduledTransactions);
+                    mAdapter.notifyDataSetChanged();
+                });
     }
 
     @Override
@@ -181,7 +185,7 @@ public class ScheduledTransactionListFragment extends Fragment {
                                 updateScheduledHistory(getContext(), transaction, otherTransaction, scheduledSplits, ScheduleEditHistory.NothingToExecute);
                             }
                             //Updating UI
-                            mAdapter.getItems(db.getScheduledTransactionDao().getSchedule());
+                            mAdapter.setItems(db.getScheduledTransactionDao().getSchedule());
                             mAdapter.notifyDataSetChanged();
                         })
                         .show();
@@ -207,7 +211,7 @@ public class ScheduledTransactionListFragment extends Fragment {
                                 updateScheduledHistory(getContext(), transaction, otherTransaction, scheduledSplits, ScheduleEditHistory.NothingToExecute);
                             }
                             //Updating UI
-                            mAdapter.getItems(db.getScheduledTransactionDao().getSchedule());
+                            mAdapter.setItems(db.getScheduledTransactionDao().getSchedule());
                             mAdapter.notifyDataSetChanged();
                         })
                         .show();
@@ -231,7 +235,7 @@ public class ScheduledTransactionListFragment extends Fragment {
                             //Updating history
                             updateScheduledHistory(getContext(), transaction, otherTransaction, scheduledSplits, ScheduleEditHistory.Postpone);
                             //Updating UI
-                            mAdapter.getItems(db.getScheduledTransactionDao().getSchedule());
+                            mAdapter.setItems(db.getScheduledTransactionDao().getSchedule());
                             mAdapter.notifyDataSetChanged();
                         }
                     });
@@ -253,7 +257,7 @@ public class ScheduledTransactionListFragment extends Fragment {
                             //Updating history
                             updateScheduledHistory(getContext(), transaction, otherTransaction, scheduledSplits, ScheduleEditHistory.Delete);
                             //Updating UI
-                            mAdapter.getItems(db.getScheduledTransactionDao().getSchedule());
+                            mAdapter.setItems(db.getScheduledTransactionDao().getSchedule());
                             mAdapter.notifyDataSetChanged();
                         })
                         .show();
@@ -639,7 +643,7 @@ public class ScheduledTransactionListFragment extends Fragment {
     private class ScheduledTransactionAdapter extends RecyclerView.Adapter<RecyclerView.ViewHolder>
             implements StickyHeaderHandler{
 
-        private List<ScheduleItem> mItems;
+        private List<ScheduleItem> mItems = new ArrayList<>();
         private Currency mMainCurrency;
         private Dictionary<Integer, Currency> mCurrencies = new Hashtable<>();
         private Dictionary<Integer, String> mAccounts = new Hashtable<>();
@@ -697,15 +701,17 @@ public class ScheduledTransactionListFragment extends Fragment {
         }
 
         private ScheduledTransactionAdapter(List<ScheduledTransaction> scheduledTransactions) {
-            getItems(scheduledTransactions);
+            if (scheduledTransactions != null) {
+                setItems(scheduledTransactions);
+            }
         }
 
-        void getItems(List<ScheduledTransaction> scheduledTransactions) {
+        void setItems(List<ScheduledTransaction> scheduledTransactions) {
             if (getContext() != null) {
                 mMainCurrency = MoneyWalletDatabase.getInstance(getContext().getApplicationContext())
                         .getCurrencyDao()
                         .getMainCurrency();
-                mItems = new ArrayList<>();
+                mItems.clear();
                 String title = "";
                 ScheduledTransactionDao scheduleDao = MoneyWalletDatabase.getInstance(getContext().getApplicationContext())
                         .getScheduledTransactionDao();

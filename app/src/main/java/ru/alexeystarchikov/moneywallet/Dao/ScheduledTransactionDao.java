@@ -1,5 +1,6 @@
 package ru.alexeystarchikov.moneywallet.Dao;
 
+import android.arch.lifecycle.LiveData;
 import android.arch.persistence.room.Dao;
 import android.arch.persistence.room.Delete;
 import android.arch.persistence.room.Insert;
@@ -46,6 +47,9 @@ public interface ScheduledTransactionDao {
 
     @Query("SELECT * FROM ScheduledTransaction WHERE Type<>0 ORDER BY NextPayDate")
     List<ScheduledTransaction> getSchedule();
+
+    @Query("SELECT * FROM ScheduledTransaction WHERE Type<>0 ORDER BY NextPayDate")
+    LiveData<List<ScheduledTransaction>> getLiveSchedule();
 
     @Query("SELECT * FROM ScheduledTransaction WHERE ScheduleID=:id LIMIT 1")
     ScheduledTransaction get(int id);

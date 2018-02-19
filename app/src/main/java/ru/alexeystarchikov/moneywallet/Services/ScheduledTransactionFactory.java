@@ -152,7 +152,7 @@ public class ScheduledTransactionFactory {
     }
 
     public static boolean isNothingToExecute(ScheduledTransaction scheduledTransaction) {
-        return scheduledTransaction.getType() == ScheduleType.None ||
+        return scheduledTransaction.getType() == ScheduleType.Once ||
                 (
                         scheduledTransaction.getRepeatCount() != null &&
                         scheduledTransaction.getPayedCount() >= scheduledTransaction.getRepeatCount()
