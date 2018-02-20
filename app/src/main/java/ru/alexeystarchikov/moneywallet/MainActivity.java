@@ -355,30 +355,38 @@ public class MainActivity extends AppCompatActivity implements SharedPreferences
                                             oldTransaction.setConfirmed(newModel.IsConfirmed);
                                             oldTransaction.setContact(newModel.Contact);
                                             if (!TextUtils.isEmpty(newModel.Project)) {
-                                                String[] parts = newModel.Project.split(":");
-                                                Integer parentId = null;
                                                 ru.alexeystarchikov.moneywallet.Models.Project project = null;
-                                                for (int i = 0; i < parts.length; ++i) {
-                                                    project = parentId != null ? db.getProjectDao().find(parts[i], parentId) : db.getProjectDao().find(parts[i]);
-                                                    if (project == null) {
-                                                        project = new Project(parts[i], null);
-                                                        project.setParentId(parentId);
-                                                        StringBuilder name = new StringBuilder(parts[0]);
-                                                        for (int j = 1; j < i; ++j) {
-                                                            name.append(":").append(parts[j]);
-                                                        }
-                                                        if (i > 0) {
-                                                            name.append(":").append(parts[i]);
-                                                        }
-                                                        project.setFullName(name.toString());
-                                                        parentId = (int) db.getProjectDao().add(project);
-                                                    }
-                                                    else
-                                                    {
-                                                        parentId = project.getId();
-                                                    }
+                                                String[] parts = newModel.Project.split(":");
+                                                project = db.getProjectDao().findFullname(newModel.Project);
+                                                if (project == null) {
+                                                    project = new Project(parts[parts.length - 1], null);
+                                                    project.setFullName(newModel.Project);
+                                                    project.setId((int) db.getProjectDao().add(project));
                                                 }
-                                                oldTransaction.setProjectId(parentId);
+                                                oldTransaction.setProjectId(project.getId());
+                                                //TODO: When projects would get parentness support use code below
+//                                                Integer parentId = null;
+//                                                for (int i = 0; i < parts.length; ++i) {
+//                                                    project = parentId != null ? db.getProjectDao().find(parts[i], parentId) : db.getProjectDao().find(parts[i]);
+//                                                    if (project == null) {
+//                                                        project = new Project(parts[i], null);
+//                                                        project.setParentId(parentId);
+//                                                        StringBuilder name = new StringBuilder(parts[0]);
+//                                                        for (int j = 1; j < i; ++j) {
+//                                                            name.append(":").append(parts[j]);
+//                                                        }
+//                                                        if (i > 0) {
+//                                                            name.append(":").append(parts[i]);
+//                                                        }
+//                                                        project.setFullName(name.toString());
+//                                                        parentId = (int) db.getProjectDao().add(project);
+//                                                    }
+//                                                    else
+//                                                    {
+//                                                        parentId = project.getId();
+//                                                    }
+//                                                }
+//                                                oldTransaction.setProjectId(parentId);
                                             }
                                             if (!TextUtils.isEmpty(newModel.Category)) {
                                                 String[] parts = newModel.Category.split(":");
