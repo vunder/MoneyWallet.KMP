@@ -43,7 +43,6 @@ public class CategorySelectionDialogFragment extends DialogFragment {
 
     private CategorySelectionDialogFragment.CategorySelectionDialogListener mCategorySelectionDialogListener;
     private RecyclerView mCategoryRecyclerView;
-    private SearchView mSearchView;
     private CategorySelectionDialogFragment.CategoryAdapter mAdapter;
 
     public interface CategorySelectionDialogListener {
@@ -94,55 +93,61 @@ public class CategorySelectionDialogFragment extends DialogFragment {
         mCategoryRecyclerView.setLayoutManager(new LinearLayoutManager(getContext()));
         mAdapter = new CategorySelectionDialogFragment.CategoryAdapter();
         mCategoryRecyclerView.setAdapter(mAdapter);
-        MoneyWalletDatabase.getInstance(getContext().getApplicationContext())
-                .getCategoryDao()
-                .getAll()
-                .observe(this, categories -> {
-                    mAdapter.setCategories(categories);
-                    if (bundle.containsKey(ARG_CATEGORY_ID)) {
-                        int id = bundle.getInt(ARG_CATEGORY_ID);
-                        for (int i = 0; i < categories.size(); ++i) {
-                            if (categories.get(i).getId() == id) {
-                                mCategoryRecyclerView.scrollToPosition(i);
-                                break;
+        if (getContext() != null) {
+            MoneyWalletDatabase.getInstance(getContext().getApplicationContext())
+                    .getCategoryDao()
+                    .getAll()
+                    .observe(this, categories -> {
+                        mAdapter.setCategories(categories);
+                        if (categories != null) {
+                            if (bundle.containsKey(ARG_CATEGORY_ID)) {
+                                int id = bundle.getInt(ARG_CATEGORY_ID);
+                                for (int i = 0; i < categories.size(); ++i) {
+                                    if (categories.get(i).getId() == id) {
+                                        mCategoryRecyclerView.scrollToPosition(i);
+                                        break;
+                                    }
+                                }
+                            }
+                            SharedPreferences preferences = PreferenceManager.getDefaultSharedPreferences(getContext().getApplicationContext());
+                            Boolean showClosedAccounts = preferences.getBoolean("show_closed_accounts", true);
+                            if (bundle.getBoolean(ARG_SHOW_ACCOUNTS, false)) {
+                                MoneyWalletDatabase.getInstance(getContext().getApplicationContext())
+                                        .getAccountDao()
+                                        .getAll(showClosedAccounts)
+                                        .observe(this, accounts -> {
+                                            if (accounts != null) {
+                                                List<String> itemsList = Arrays.asList(preferences.getString("accounts_order", "").split(","));
+                                                if (itemsList.size() > 0) {
+                                                    Collections.sort(accounts, (account, t1) -> {
+                                                        String id1 = Integer.toString(account.getId());
+                                                        String id2 = Integer.toString(t1.getId());
+                                                        int i1 = itemsList.indexOf(id1);
+                                                        int i2 = itemsList.indexOf(id2);
+                                                        if (i1 < 0 || i2 < 0)
+                                                            //Accounts that are not in the list goes to the end of the list
+                                                            return 1;
+                                                        return i1 - i2;
+                                                    });
+                                                }
+                                                mAdapter.setAccounts(accounts, MoneyWalletDatabase.getInstance(getContext().getApplicationContext()).getCurrencyDao().getAll());
+                                                if (bundle.containsKey(ARG_ACCOUNT_ID)) {
+                                                    int id = bundle.getInt(ARG_ACCOUNT_ID);
+                                                    for (int i = 0; i < accounts.size(); ++i) {
+                                                        if (accounts.get(i).getId() == id) {
+                                                            mCategoryRecyclerView.scrollToPosition(categories.size() + i);
+                                                            break;
+                                                        }
+                                                    }
+                                                }
+                                            }
+                                        });
                             }
                         }
-                    }
-                    SharedPreferences preferences = PreferenceManager.getDefaultSharedPreferences(getContext().getApplicationContext());
-                    Boolean showClosedAccounts = preferences.getBoolean("show_closed_accounts", true);
-                    if (bundle.getBoolean(ARG_SHOW_ACCOUNTS, false)) {
-                        MoneyWalletDatabase.getInstance(getContext().getApplicationContext())
-                                .getAccountDao()
-                                .getAll(showClosedAccounts)
-                                .observe(this, accounts -> {
-                                    List<String> itemsList = Arrays.asList(preferences.getString("accounts_order", "").split(","));
-                                    if (itemsList.size() > 0) {
-                                        Collections.sort(accounts, (account, t1) -> {
-                                            String id1 = Integer.toString(account.getId());
-                                            String id2 = Integer.toString(t1.getId());
-                                            int i1 = itemsList.indexOf(id1);
-                                            int i2 = itemsList.indexOf(id2);
-                                            if (i1 < 0 || i2 < 0)
-                                                //Accounts that are not in the list goes to the end of the list
-                                                return 1;
-                                            return i1 - i2;
-                                        });
-                                    }
-                                    mAdapter.setAccounts(accounts, MoneyWalletDatabase.getInstance(getContext().getApplicationContext()).getCurrencyDao().getAll());
-                                    if (bundle.containsKey(ARG_ACCOUNT_ID)) {
-                                        int id = bundle.getInt(ARG_ACCOUNT_ID);
-                                        for (int i = 0; i < accounts.size(); ++i) {
-                                            if (accounts.get(i).getId() == id) {
-                                                mCategoryRecyclerView.scrollToPosition(categories.size() + i);
-                                                break;
-                                            }
-                                        }
-                                    }
-                                });
-                    }
-                });
-        mSearchView = dialogView.findViewById(R.id.search_view);
-        RxObservable.fromView(mSearchView)
+                    });
+        }
+        SearchView searchView = dialogView.findViewById(R.id.search_view);
+        RxObservable.fromView(searchView)
                 .debounce(SEARCH_DELAY, TimeUnit.MILLISECONDS)
                 .distinctUntilChanged()
                 .subscribeOn(Schedulers.io())
@@ -151,35 +156,39 @@ public class CategorySelectionDialogFragment extends DialogFragment {
     }
 
     private void queryCategories(String searchText) {
-        MoneyWalletDatabase.getInstance(getContext().getApplicationContext())
-                .getCategoryDao()
-                .getAll(searchText)
-                .observe(this, categories -> {
-                    mAdapter.setCategories(categories);
-                    if (getArguments().getBoolean(ARG_SHOW_ACCOUNTS, false)) {
-                        SharedPreferences preferences = PreferenceManager.getDefaultSharedPreferences(getContext().getApplicationContext());
-                        Boolean showClosedAccounts = preferences.getBoolean("show_closed_accounts", true);
-                        MoneyWalletDatabase.getInstance(getContext().getApplicationContext())
-                                .getAccountDao()
-                                .getAll(searchText, showClosedAccounts)
-                                .observe(this, accounts -> {
-                                    List<String> itemsList = Arrays.asList(preferences.getString("accounts_order", "").split(","));
-                                    if (itemsList.size() > 0) {
-                                        Collections.sort(accounts, (account, t1) -> {
-                                            String id1 = Integer.toString(account.getId());
-                                            String id2 = Integer.toString(t1.getId());
-                                            int i1 = itemsList.indexOf(id1);
-                                            int i2 = itemsList.indexOf(id2);
-                                            if (i1 < 0 || i2 < 0)
-                                                //Accounts that are not in the list goes to the end of the list
-                                                return 1;
-                                            return i1 - i2;
-                                        });
-                                    }
-                                    mAdapter.setAccounts(accounts, MoneyWalletDatabase.getInstance(getContext().getApplicationContext()).getCurrencyDao().getAll());
-                                });
-                    }
-                });
+        if (getContext() != null) {
+            MoneyWalletDatabase.getInstance(getContext().getApplicationContext())
+                    .getCategoryDao()
+                    .getAll(searchText)
+                    .observe(this, categories -> {
+                        mAdapter.setCategories(categories);
+                        if (getArguments() != null && getArguments().getBoolean(ARG_SHOW_ACCOUNTS, false)) {
+                            SharedPreferences preferences = PreferenceManager.getDefaultSharedPreferences(getContext().getApplicationContext());
+                            Boolean showClosedAccounts = preferences.getBoolean("show_closed_accounts", true);
+                            MoneyWalletDatabase.getInstance(getContext().getApplicationContext())
+                                    .getAccountDao()
+                                    .getAll(searchText, showClosedAccounts)
+                                    .observe(this, accounts -> {
+                                        if (accounts != null) {
+                                            List<String> itemsList = Arrays.asList(preferences.getString("accounts_order", "").split(","));
+                                            if (itemsList.size() > 0) {
+                                                Collections.sort(accounts, (account, t1) -> {
+                                                    String id1 = Integer.toString(account.getId());
+                                                    String id2 = Integer.toString(t1.getId());
+                                                    int i1 = itemsList.indexOf(id1);
+                                                    int i2 = itemsList.indexOf(id2);
+                                                    if (i1 < 0 || i2 < 0)
+                                                        //Accounts that are not in the list goes to the end of the list
+                                                        return 1;
+                                                    return i1 - i2;
+                                                });
+                                            }
+                                        }
+                                        mAdapter.setAccounts(accounts, MoneyWalletDatabase.getInstance(getContext().getApplicationContext()).getCurrencyDao().getAll());
+                                    });
+                        }
+                    });
+        }
     }
 
     private void setSelectedCategory(Category category) {
@@ -211,16 +220,17 @@ public class CategorySelectionDialogFragment extends DialogFragment {
             mTypeTextView = itemView.findViewById(R.id.category_type);
         }
 
-
         public void bind(Category category) {
             mCategory = category;
             mNameTextView.setText(mCategory.getFullName());
-            if (mCategory.isIncome()) {
-                mTypeTextView.setText(R.string.category_type_income_short);
-                mTypeTextView.setTextColor(getColor(getContext(), android.R.color.holo_green_dark));
-            } else {
-                mTypeTextView.setText(R.string.category_type_expense_short);
-                mTypeTextView.setTextColor(getColor(getContext(), android.R.color.holo_red_light));
+            if (getContext() != null) {
+                if (mCategory.isIncome()) {
+                    mTypeTextView.setText(R.string.category_type_income_short);
+                    mTypeTextView.setTextColor(getColor(getContext(), android.R.color.holo_green_dark));
+                } else {
+                    mTypeTextView.setText(R.string.category_type_expense_short);
+                    mTypeTextView.setTextColor(getColor(getContext(), android.R.color.holo_red_light));
+                }
             }
         }
 
@@ -250,22 +260,21 @@ public class CategorySelectionDialogFragment extends DialogFragment {
         public void bind(Account account, Currency currency) {
             mAccount = account;
             mCurrency = currency;
-            mNameTextView.setText("From/To [" + mAccount.getName() + "]");
-            if (mAccount.getBalance() == null) {
-                mAccount.setBalance(BigDecimal.valueOf(
-                        MoneyWalletDatabase.getInstance(getContext().getApplicationContext())
-                                .getAccountDao()
-                                .getBalance(mAccount.getId())
-                ));
-                MoneyWalletDatabase.getInstance(getContext().getApplicationContext())
-                        .getAccountDao()
-                        .update(mAccount);
-            }
-            mBalanceTextView.setText(mCurrency.amountToText(mAccount.getBalance()));
-            if (mAccount.getBalance().compareTo(BigDecimal.ZERO) < 0) {
-                mBalanceTextView.setTextColor(getColor(getContext(), R.color.accountNegativeBalance));
-            } else {
-                mBalanceTextView.setTextColor(getColor(getContext(), R.color.accountPositiveBalance));
+            mNameTextView.setText(String.format(getString(R.string.category_transfer), mAccount.getName()));
+            if (getContext() != null) {
+                MoneyWalletDatabase db = MoneyWalletDatabase.getInstance(getContext().getApplicationContext());
+                if (mAccount.getBalance() == null) {
+                    mAccount.setBalance(BigDecimal.valueOf(
+                            db.getAccountDao().getBalance(mAccount.getId())
+                    ));
+                    db.getAccountDao().update(mAccount);
+                }
+                mBalanceTextView.setText(mCurrency.amountToText(mAccount.getBalance()));
+                if (mAccount.getBalance().compareTo(BigDecimal.ZERO) < 0) {
+                    mBalanceTextView.setTextColor(getColor(getContext(), R.color.accountNegativeBalance));
+                } else {
+                    mBalanceTextView.setTextColor(getColor(getContext(), R.color.accountPositiveBalance));
+                }
             }
         }
 

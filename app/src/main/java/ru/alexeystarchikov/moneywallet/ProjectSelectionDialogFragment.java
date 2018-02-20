@@ -26,17 +26,12 @@ import ru.alexeystarchikov.moneywallet.Models.Project;
 
 import static ru.alexeystarchikov.moneywallet.Settings.SEARCH_DELAY;
 
-/**
- * Created by alexe on 18.11.2017.
- */
-
 public class ProjectSelectionDialogFragment extends DialogFragment {
 
     private static final String ARG_PROJECT_ID = ProjectSelectionDialogFragment.class.getName() + ".PROJECT_ID";
 
     private ProjectSelectionDialogFragment.ProjectSelectionDialogListener mProjectSelectionDialogListener;
     private RecyclerView mProjectRecyclerView;
-    private SearchView mSearchView;
     private ProjectSelectionDialogFragment.ProjectAdapter mAdapter;
 
     public interface ProjectSelectionDialogListener {
@@ -51,7 +46,7 @@ public class ProjectSelectionDialogFragment extends DialogFragment {
     }
 
     public static ProjectSelectionDialogFragment newInstance(@Nullable Project project) {
-        return newInstance(project.getId());
+        return newInstance(project != null ? project.getId() : null);
     }
 
     public static ProjectSelectionDialogFragment newInstance(Integer projectId) {
@@ -81,42 +76,40 @@ public class ProjectSelectionDialogFragment extends DialogFragment {
         mProjectRecyclerView.setLayoutManager(new LinearLayoutManager(getContext()));
         mAdapter = new ProjectSelectionDialogFragment.ProjectAdapter();
         mProjectRecyclerView.setAdapter(mAdapter);
-        MoneyWalletDatabase.getInstance(getContext().getApplicationContext())
-                .getProjectDao()
-                .getAll()
-                .observe(this, list -> {
-                    mAdapter.setItems(list);
-                    if (getArguments().containsKey(ARG_PROJECT_ID)) {
-                        int id = getArguments().getInt(ARG_PROJECT_ID);
-                        for (int i = 0; i < list.size(); ++i) {
-                            if (list.get(i).getId() == id) {
-                                mProjectRecyclerView.scrollToPosition(i);
-                                break;
+        if (getContext() != null) {
+            MoneyWalletDatabase.getInstance(getContext().getApplicationContext())
+                    .getProjectDao()
+                    .getAll()
+                    .observe(this, list -> {
+                        mAdapter.setItems(list);
+                        if (getArguments() != null && getArguments().containsKey(ARG_PROJECT_ID) && list != null) {
+                            int id = getArguments().getInt(ARG_PROJECT_ID);
+                            for (int i = 0; i < list.size(); ++i) {
+                                if (list.get(i).getId() == id) {
+                                    mProjectRecyclerView.scrollToPosition(i);
+                                    break;
+                                }
                             }
                         }
-                    }
-                });
-        mSearchView = dialogView.findViewById(R.id.search_view);
-        RxObservable.fromView(mSearchView)
-                .debounce(SEARCH_DELAY, TimeUnit.MILLISECONDS)
-                .distinctUntilChanged()
-                .switchMap(searchText -> {
-                    Observable<List<Project>> observable = Observable.create(source -> {
-                        MoneyWalletDatabase.getInstance(getContext().getApplicationContext())
-                                .getProjectDao()
-                                .getAll(searchText)
-                                .observe(this, projects -> {
-                                    source.onNext(projects);
-                                    source.onComplete();
-                                });
                     });
-                    return observable;
-                })
-                .subscribeOn(Schedulers.io())
-                .observeOn(AndroidSchedulers.mainThread())
-                .subscribe(account -> {
-                    mAdapter.setItems(account);
-                });
+            SearchView searchView = dialogView.findViewById(R.id.search_view);
+            RxObservable.fromView(searchView)
+                    .debounce(SEARCH_DELAY, TimeUnit.MILLISECONDS)
+                    .distinctUntilChanged()
+                    .switchMap(searchText -> Observable.<List<Project>>create(source ->
+                            MoneyWalletDatabase.getInstance(getContext().getApplicationContext())
+                                    .getProjectDao()
+                                    .getAll(searchText)
+                                    .observe(this, projects -> {
+                                        source.onNext(projects);
+                                        source.onComplete();
+                                    })))
+                    .subscribeOn(Schedulers.io())
+                    .observeOn(AndroidSchedulers.mainThread())
+                    .subscribe(projects -> {
+                        mAdapter.setItems(projects);
+                    });
+        }
     }
 
     private void setSelectedProject(Project project) {
@@ -130,9 +123,9 @@ public class ProjectSelectionDialogFragment extends DialogFragment {
             implements View.OnClickListener {
 
         private TextView mNameTextView;
-        protected Project mProject;
+        Project mProject;
 
-        public ProjectHolder(LayoutInflater inflater, ViewGroup parent) {
+        ProjectHolder(LayoutInflater inflater, ViewGroup parent) {
             super(inflater.inflate(R.layout.list_item_simple_project, parent, false));
 
             itemView.setOnClickListener(this);
@@ -155,7 +148,7 @@ public class ProjectSelectionDialogFragment extends DialogFragment {
 
         private List<Project> mProjects = new ArrayList<>();
 
-        public ProjectAdapter() {
+        ProjectAdapter() {
         }
 
         @Override
@@ -175,7 +168,7 @@ public class ProjectSelectionDialogFragment extends DialogFragment {
             return new ProjectSelectionDialogFragment.ProjectHolder(layoutInflater, parent);
         }
 
-        public void setItems(List<Project> projects) {
+        void setItems(List<Project> projects) {
             mProjects.clear();
             mProjects.addAll(projects);
             notifyDataSetChanged();

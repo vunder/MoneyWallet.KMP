@@ -208,34 +208,19 @@ public class BudgetFragment extends Fragment {
                 }
             });
             //Projects
-            ArrayAdapter<String> projectsAdapter = new ArrayAdapter<>(
-                    getContext(),
-                    android.R.layout.simple_list_item_multiple_choice
-            );
-            List<Project> projectList = MoneyWalletDatabase.getInstance(getContext().getApplicationContext())
-                    .getProjectDao()
-                    .all();
-            for (Project project : projectList) {
-                projectsAdapter.add(project.getFullName());
-            }
-            MultiSelectSpinner projectsSpinner = view.findViewById(R.id.budget_projects);
-            projectsSpinner.setListAdapter(projectsAdapter);
-            for (int i = 0; i < projectList.size(); ++i) {
-                if (mBudgetProjects.contains(projectList.get(i))) {
-                    projectsSpinner.selectItem(i, true);
-                }
-            }
-            projectsSpinner.setListener(selected -> {
-                if (selected != null) {
-                    MoneyWalletDatabase db = MoneyWalletDatabase.getInstance(getContext().getApplicationContext());
-                    List<Project> projects = db.getProjectDao().all();
-                    mBudgetProjects.clear();
-                    for (int i = 0; i < selected.length; ++i) {
-                        if (selected[i]) {
-                            mBudgetProjects.add(projects.get(i));
-                        }
+            Button projectsButton = view.findViewById(R.id.budget_projects);
+            updateProjects(view);
+            projectsButton.setOnClickListener(v -> {
+                BudgetProjectSelectionDialogFragment fragment = BudgetProjectSelectionDialogFragment.newInstance(mBudgetProjects);
+                fragment.setOnBudgetProjectSelectionDialogListener(projects ->
+                {
+                    if (projects != null) {
+                        mBudgetProjects.clear();
+                        mBudgetProjects.addAll(projects);
                     }
-                }
+                    updateProjects(getView());
+                });
+                fragment.show(getActivity().getSupportFragmentManager(), "BudgetProjectsSelectionDialog");
             });
             //Accounts
             ArrayAdapter<String> accountsAdapter = new ArrayAdapter<>(
@@ -353,6 +338,25 @@ public class BudgetFragment extends Fragment {
         ((Button)view.findViewById(R.id.budget_limit)).setText(mCurrency.amountToText(mBudget.getLimit()));
     }
 
+    private void updateProjects(View view) {
+        Button projectsButton = view.findViewById(R.id.budget_projects);
+        if (mBudgetProjects.isEmpty()) {
+            projectsButton.setText(R.string.budget_projects_any);
+        } else {
+            String[] projectNames = new String[mBudgetProjects.size()];
+            int index = 0;
+            if (mBudgetProjects.contains(null)) {
+                projectNames[index++] = getString(R.string.budget_projects_empty);
+            }
+            for (Project project : mBudgetProjects) {
+                if (project != null) {
+                    projectNames[index++] = project.getName();
+                }
+            }
+            projectsButton.setText(TextUtils.join(", ", projectNames));
+        }
+    }
+
     private void saveBudget() {
         if (getView() == null) {
             return;
@@ -429,20 +433,30 @@ public class BudgetFragment extends Fragment {
                     .append(" AND (\"Transaction\".CategoryCategoryID IN (")
                     .append(TextUtils.join(",", ids))
                     .append("))");
-//                if (Projects.Count > 0)
-//                {
-//                    queryBuilder.Append(" AND (");
-//                    bool hasNull = Projects.Contains(null);
-//                    if (!hasNull || Projects.Count > 1)
-//                        queryBuilder.AppendFormat("(\"Transaction\".ProjectProjectID IN ({0}))", String.Join(",", Projects.Where(x => x != null).Select(x => x.ProjectID)));
-//                    if (hasNull)
-//                    {
-//                        if (Projects.Count > 1)
-//                            queryBuilder.Append(" OR ");
-//                        queryBuilder.Append("(\"Transaction\".ProjectProjectID IS NULL)");
-//                    }
-//                    queryBuilder.Append(")");
-//                }
+            if (!mBudgetProjects.isEmpty()) {
+                queryBuilder.append(" AND (");
+                boolean hasNull = mBudgetProjects.contains(null);
+                if (!hasNull || mBudgetProjects.size() > 1) {
+                    ids = new String[hasNull ? mBudgetProjects.size() - 1 : mBudgetProjects.size()];
+                    int index = 0;
+                    for (Project project : mBudgetProjects) {
+                        if (project != null) {
+                            ids[index++] = Integer.toString(project.getId());
+                        }
+                    }
+                    queryBuilder
+                            .append("(\"Transaction\".ProjectProjectID IN (")
+                            .append(TextUtils.join(",", ids))
+                            .append("))");
+                }
+                if (hasNull)
+                {
+                    if (mBudgetProjects.size() > 1)
+                        queryBuilder.append(" OR ");
+                    queryBuilder.append("(\"Transaction\".ProjectProjectID IS NULL)");
+                }
+                queryBuilder.append(")");
+            }
 //                if (Receivers.Count > 0)
 //                {
 //                    queryBuilder.Append(" AND (");
@@ -485,20 +499,30 @@ public class BudgetFragment extends Fragment {
                     .append(" AND (Split.CategoryCategoryID IN (")
                     .append(TextUtils.join(",", ids))
                     .append("))");
-//                if (Projects.Count > 0)
-//                {
-//                    queryBuilder.Append(" AND (");
-//                    bool hasNull = Projects.Contains(null);
-//                    if (!hasNull || Projects.Count > 1)
-//                        queryBuilder.AppendFormat("(Split.ProjectProjectID IN ({0}))", String.Join(",", Projects.Where(x => x != null).Select(x => x.ProjectID)));
-//                    if (hasNull)
-//                    {
-//                        if (Projects.Count > 1)
-//                            queryBuilder.Append(" OR ");
-//                        queryBuilder.Append("(Split.ProjectProjectID IS NULL)");
-//                    }
-//                    queryBuilder.Append(")");
-//                }
+            if (!mBudgetProjects.isEmpty()) {
+                queryBuilder.append(" AND (");
+                boolean hasNull = mBudgetProjects.contains(null);
+                if (!hasNull || mBudgetProjects.size() > 1) {
+                    ids = new String[hasNull ? mBudgetProjects.size() - 1 : mBudgetProjects.size()];
+                    int index = 0;
+                    for (Project project : mBudgetProjects) {
+                        if (project != null) {
+                            ids[index++] = Integer.toString(project.getId());
+                        }
+                    }
+                    queryBuilder
+                            .append("(Split.ProjectProjectID IN (")
+                            .append(TextUtils.join(",", ids))
+                            .append("))");
+                }
+                if (hasNull)
+                {
+                    if (mBudgetProjects.size() > 1)
+                        queryBuilder.append(" OR ");
+                    queryBuilder.append("(Split.ProjectProjectID IS NULL)");
+                }
+                queryBuilder.append(")");
+            }
             cursor = db.getOpenHelper().getReadableDatabase().query(queryBuilder.toString(), new Object[] { sdf.format(budgetTypeHelper.getDateStart()), sdf.format(budgetTypeHelper.getDateEnd()) });
             if (cursor.moveToNext()) {
                 sum += cursor.getDouble(0);

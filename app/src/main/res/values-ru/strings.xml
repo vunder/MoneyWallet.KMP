@@ -65,6 +65,8 @@
 	<string name="budget_more">дополнительные сведения</string>
 	<string name="budget_date_range">Диапазон дат</string>
 	<string name="budget_projects">Проекты</string>
+	<string name="budget_projects_any">Любой проект</string>
+	<string name="budget_projects_empty">Пустой проект</string>
 	<string name="budget_accounts">Счета</string>
 	<string name="budget_receivers">Получатели</string>
 	<string name="budget_type_weekly">Еженедельный</string>
@@ -157,6 +159,7 @@
 	<string name="search">Поиск</string>
 	<string name="category_type_income_short">Дох</string>
 	<string name="category_type_expense_short">Расх</string>
+	<string name="category_transfer">Из/В [%s]</string>
 	<string name="transaction_set_location">Местоположение</string>
 
 	<string name="transaction_confirm">Согласовать</string>

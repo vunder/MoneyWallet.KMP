@@ -46,6 +46,8 @@
     <string name="budget_more">more</string>
     <string name="budget_date_range">Date range</string>
     <string name="budget_projects">Projects</string>
+    <string name="budget_projects_any">Any project</string>
+    <string name="budget_projects_empty">Empty project</string>
     <string name="budget_accounts">Accounts</string>
     <string name="budget_receivers">Receivers</string>
     <string name="budget_type_weekly">Weekly</string>
@@ -157,6 +159,7 @@
     <string name="search">Search</string>
     <string name="category_type_income_short">Inc</string>
     <string name="category_type_expense_short">Exp</string>
+    <string name="category_transfer">From/To [%s]</string>
     <string name="transaction_set_location">Location</string>
 
     <string name="transaction_confirm">Confirm</string>
