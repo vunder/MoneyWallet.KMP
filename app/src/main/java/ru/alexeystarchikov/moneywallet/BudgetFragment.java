@@ -365,6 +365,7 @@ public class BudgetFragment extends Fragment {
         TextInputEditText nameInput = getView().findViewById(R.id.budget_name);
         if (mBudget.getName() == null || mBudget.getName().isEmpty()) {
             nameInput.setError(getString(R.string.budget_name_empty));
+            return;
         } else {
             nameInput.setError(null);
         }
