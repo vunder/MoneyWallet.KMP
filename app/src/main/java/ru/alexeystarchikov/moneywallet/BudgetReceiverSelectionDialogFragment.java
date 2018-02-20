@@ -37,7 +37,7 @@ public class BudgetReceiverSelectionDialogFragment extends DialogFragment {
         Bundle args = new Bundle();
         if (receivers != null && !receivers.isEmpty()) {
             String ids[] = new String[receivers.size()];
-            for (int i = 0; i > receivers.size(); ++i) {
+            for (int i = 0; i < receivers.size(); ++i) {
                 ids[i] = receivers.get(i) != null ? Integer.toString(receivers.get(i).getId()) : "null";
             }
             args.putString(ARG_RECEIVERS, TextUtils.join(",", ids));
@@ -98,7 +98,7 @@ public class BudgetReceiverSelectionDialogFragment extends DialogFragment {
         recyclerView.setLayoutManager(new LinearLayoutManager(getContext()));
         List<Integer> ids = new ArrayList<>();
         if (bundle.containsKey(ARG_RECEIVERS)) {
-            String[] stringIds = TextUtils.split(",", bundle.getString(ARG_RECEIVERS, ""));
+            String[] stringIds = TextUtils.split(bundle.getString(ARG_RECEIVERS, ""), ",");
             for (String stringId : stringIds) {
                 ids.add(stringId.equals("null") ? null : Integer.parseInt(stringId));
             }

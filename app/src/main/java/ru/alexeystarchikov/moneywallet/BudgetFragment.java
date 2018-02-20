@@ -95,26 +95,26 @@ public class BudgetFragment extends Fragment {
             mBudget.setLimit((BigDecimal)savedInstanceState.getSerializable(FIELD_LIMIT));
             if (getContext() != null) {
                 //Categories
-                String[] ids = TextUtils.split(",", savedInstanceState.getString(FIELD_CATEGORIES));
+                String[] ids = TextUtils.split(savedInstanceState.getString(FIELD_CATEGORIES), ",");
                 mBudgetCategories.clear();
                 MoneyWalletDatabase db = MoneyWalletDatabase.getInstance(getContext().getApplicationContext());
                 for (String stringId : ids) {
                     mBudgetCategories.add(db.getCategoryDao().get(Integer.parseInt(stringId)));
                 }
                 //Projects
-                ids = TextUtils.split(",", savedInstanceState.getString(FIELD_PROJECTS));
+                ids = TextUtils.split(savedInstanceState.getString(FIELD_PROJECTS), ",");
                 mBudgetProjects.clear();
                 for (String stringId : ids) {
                     mBudgetProjects.add(!stringId.equals("null") ? db.getProjectDao().get(Integer.parseInt(stringId)) : null);
                 }
                 //Accounts
-                ids = TextUtils.split(",", savedInstanceState.getString(FIELD_ACCOUNTS));
+                ids = TextUtils.split(savedInstanceState.getString(FIELD_ACCOUNTS), ",");
                 mBudgetAccounts.clear();
                 for (String stringId : ids) {
                     mBudgetAccounts.add(db.getAccountDao().get(Integer.parseInt(stringId)));
                 }
                 //Receivers
-                ids = TextUtils.split(",", savedInstanceState.getString(FIELD_RECEIVERS));
+                ids = TextUtils.split(savedInstanceState.getString(FIELD_RECEIVERS), ",");
                 mBudgetReceivers.clear();
                 for (String stringId : ids) {
                     mBudgetReceivers.add(!stringId.equals("null") ? db.getReceiverDao().get(Integer.parseInt(stringId)) : null);

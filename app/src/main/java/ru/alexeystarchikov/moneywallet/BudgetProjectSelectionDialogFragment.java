@@ -37,7 +37,7 @@ public class BudgetProjectSelectionDialogFragment extends DialogFragment {
         Bundle args = new Bundle();
         if (projects != null && !projects.isEmpty()) {
             String ids[] = new String[projects.size()];
-            for (int i = 0; i > projects.size(); ++i) {
+            for (int i = 0; i < projects.size(); ++i) {
                 ids[i] = projects.get(i) != null ? Integer.toString(projects.get(i).getId()) : "null";
             }
             args.putString(ARG_PROJECTS, TextUtils.join(",", ids));
@@ -98,7 +98,7 @@ public class BudgetProjectSelectionDialogFragment extends DialogFragment {
         recyclerView.setLayoutManager(new LinearLayoutManager(getContext()));
         List<Integer> ids = new ArrayList<>();
         if (bundle.containsKey(ARG_PROJECTS)) {
-            String[] stringIds = TextUtils.split(",", bundle.getString(ARG_PROJECTS, ""));
+            String[] stringIds = TextUtils.split(bundle.getString(ARG_PROJECTS, ""), ",");
             for (String stringId : stringIds) {
                 ids.add(stringId.equals("null") ? null : Integer.parseInt(stringId));
             }

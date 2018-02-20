@@ -121,6 +121,8 @@
                 android:layout_height="wrap_content"
                 android:layout_marginTop="8dp"
                 android:textAlignment="viewStart"
+                android:maxLines="1"
+                android:ellipsize="end"
                 app:layout_constraintEnd_toEndOf="parent"
                 app:layout_constraintStart_toStartOf="parent"
                 app:layout_constraintTop_toBottomOf="@id/budget_projects_title"/>
@@ -161,14 +163,16 @@
                 android:layout_height="wrap_content"
                 android:layout_marginTop="8dp"
                 android:textAlignment="viewStart"
+                android:maxLines="1"
+                android:ellipsize="end"
                 app:layout_constraintEnd_toEndOf="parent"
                 app:layout_constraintStart_toStartOf="parent"
                 app:layout_constraintTop_toBottomOf="@id/budget_receivers_title"/>
 
-            <!--<Space-->
-                <!--android:layout_width="1dp"-->
-                <!--android:layout_height="110dp"-->
-                <!--app:layout_constraintTop_toBottomOf="@id/budget_categories"/>-->
+            <Space
+                android:layout_width="1dp"
+                android:layout_height="100dp"
+                app:layout_constraintTop_toBottomOf="@id/budget_receivers"/>
 
         </android.support.constraint.ConstraintLayout>
 
