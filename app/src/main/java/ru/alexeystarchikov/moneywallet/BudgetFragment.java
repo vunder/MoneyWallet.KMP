@@ -105,7 +105,7 @@ public class BudgetFragment extends Fragment {
                 ids = TextUtils.split(",", savedInstanceState.getString(FIELD_PROJECTS));
                 mBudgetProjects.clear();
                 for (String stringId : ids) {
-                    mBudgetProjects.add(db.getProjectDao().get(Integer.parseInt(stringId)));
+                    mBudgetProjects.add(!stringId.equals("null") ? db.getProjectDao().get(Integer.parseInt(stringId)) : null);
                 }
                 //Accounts
                 ids = TextUtils.split(",", savedInstanceState.getString(FIELD_ACCOUNTS));
@@ -117,7 +117,7 @@ public class BudgetFragment extends Fragment {
                 ids = TextUtils.split(",", savedInstanceState.getString(FIELD_RECEIVERS));
                 mBudgetReceivers.clear();
                 for (String stringId : ids) {
-                    mBudgetReceivers.add(db.getReceiverDao().get(Integer.parseInt(stringId)));
+                    mBudgetReceivers.add(!stringId.equals("null") ? db.getReceiverDao().get(Integer.parseInt(stringId)) : null);
                 }
             }
         }
@@ -253,34 +253,19 @@ public class BudgetFragment extends Fragment {
                 }
             });
             //Receivers
-            ArrayAdapter<String> receiversAdapter = new ArrayAdapter<>(
-                    getContext(),
-                    android.R.layout.simple_list_item_multiple_choice
-            );
-            List<Receiver> receiverList = MoneyWalletDatabase.getInstance(getContext().getApplicationContext())
-                    .getReceiverDao()
-                    .all();
-            for (Receiver receiver : receiverList) {
-                receiversAdapter.add(receiver.getName());
-            }
-            MultiSelectSpinner receiversSpinner = view.findViewById(R.id.budget_receivers);
-            receiversSpinner.setListAdapter(receiversAdapter);
-            for (int i = 0; i < receiverList.size(); ++i) {
-                if (mBudgetReceivers.contains(receiverList.get(i))) {
-                    receiversSpinner.selectItem(i, true);
-                }
-            }
-            receiversSpinner.setListener(selected -> {
-                if (selected != null) {
-                    MoneyWalletDatabase db = MoneyWalletDatabase.getInstance(getContext().getApplicationContext());
-                    List<Receiver> receivers = db.getReceiverDao().all();
-                    mBudgetReceivers.clear();
-                    for (int i = 0; i < selected.length; ++i) {
-                        if (selected[i]) {
-                            mBudgetReceivers.add(receivers.get(i));
-                        }
+            Button receiversButton = view.findViewById(R.id.budget_receivers);
+            updateReceivers(view);
+            receiversButton.setOnClickListener(v -> {
+                BudgetReceiverSelectionDialogFragment fragment = BudgetReceiverSelectionDialogFragment.newInstance(mBudgetReceivers);
+                fragment.setOnBudgetReceiverSelectionDialogListener(receivers ->
+                {
+                    if (receivers != null) {
+                        mBudgetReceivers.clear();
+                        mBudgetReceivers.addAll(receivers);
                     }
-                }
+                    updateReceivers(getView());
+                });
+                fragment.show(getActivity().getSupportFragmentManager(), "BudgetReceiversSelectionDialog");
             });
         }
 
@@ -305,7 +290,7 @@ public class BudgetFragment extends Fragment {
         //Projects
         ids = new String[mBudgetProjects.size()];
         for (int i = 0; i < mBudgetProjects.size(); ++i) {
-            ids[i] = Integer.toString(mBudgetProjects.get(i).getId());
+            ids[i] = mBudgetProjects != null ? Integer.toString(mBudgetProjects.get(i).getId()) : "null";
         }
         outState.putString(FIELD_PROJECTS, TextUtils.join(",", ids));
         //Accounts
@@ -317,7 +302,7 @@ public class BudgetFragment extends Fragment {
         //Receivers
         ids = new String[mBudgetReceivers.size()];
         for (int i = 0; i < mBudgetReceivers.size(); ++i) {
-            ids[i] = Integer.toString(mBudgetReceivers.get(i).getId());
+            ids[i] = mBudgetReceivers.get(i) != null ? Integer.toString(mBudgetReceivers.get(i).getId()) : "null";
         }
         outState.putString(FIELD_RECEIVERS, TextUtils.join(",", ids));
     }
@@ -354,6 +339,25 @@ public class BudgetFragment extends Fragment {
                 }
             }
             projectsButton.setText(TextUtils.join(", ", projectNames));
+        }
+    }
+
+    private void updateReceivers(View view) {
+        Button receiversButton = view.findViewById(R.id.budget_receivers);
+        if (mBudgetReceivers.isEmpty()) {
+            receiversButton.setText(R.string.budget_receivers_any);
+        } else {
+            String[] receiverNames = new String[mBudgetReceivers.size()];
+            int index = 0;
+            if (mBudgetReceivers.contains(null)) {
+                receiverNames[index++] = getString(R.string.budget_receivers_empty);
+            }
+            for (Receiver receiver : mBudgetReceivers) {
+                if (receiver != null) {
+                    receiverNames[index++] = receiver.getName();
+                }
+            }
+            receiversButton.setText(TextUtils.join(", ", receiverNames));
         }
     }
 
@@ -458,20 +462,30 @@ public class BudgetFragment extends Fragment {
                 }
                 queryBuilder.append(")");
             }
-//                if (Receivers.Count > 0)
-//                {
-//                    queryBuilder.Append(" AND (");
-//                    bool hasNull = Receivers.Contains(null);
-//                    if (!hasNull || Receivers.Count > 1)
-//                        queryBuilder.AppendFormat("(\"Transaction\".ReceiverReceiverID IN ({0}))", String.Join(",", Receivers.Where(x => x != null).Select(x => x.ReceiverID)));
-//                    if (hasNull)
-//                    {
-//                        if (Receivers.Count > 1)
-//                            queryBuilder.Append(" OR ");
-//                        queryBuilder.Append("(\"Transaction\".ReceiverReceiverID IS NULL)");
-//                    }
-//                    queryBuilder.Append(")");
-//                }
+            if (!mBudgetReceivers.isEmpty()) {
+                queryBuilder.append(" AND (");
+                boolean hasNull = mBudgetReceivers.contains(null);
+                if (!hasNull || mBudgetReceivers.size() > 1) {
+                    ids = new String[hasNull ? mBudgetReceivers.size() - 1 : mBudgetReceivers.size()];
+                    int index = 0;
+                    for (Receiver receiver : mBudgetReceivers) {
+                        if (receiver != null) {
+                            ids[index++] = Integer.toString(receiver.getId());
+                        }
+                    }
+                    queryBuilder
+                            .append("(\"Transaction\".ReceiverReceiverID IN (")
+                            .append(TextUtils.join(",", ids))
+                            .append("))");
+                }
+                if (hasNull)
+                {
+                    if (mBudgetReceivers.size() > 1)
+                        queryBuilder.append(" OR ");
+                    queryBuilder.append("(\"Transaction\".ReceiverReceiverID IS NULL)");
+                }
+                queryBuilder.append(")");
+            }
             BudgetTypeHelper budgetTypeHelper = new BudgetTypeHelper(mBudget.getType());
             SimpleDateFormat sdf = new SimpleDateFormat("yyyy-MM-dd HH:mm:ss", Locale.getDefault());
             Cursor cursor = db.getOpenHelper().getReadableDatabase().query(queryBuilder.toString(), new Object[] { sdf.format(budgetTypeHelper.getDateStart()), sdf.format(budgetTypeHelper.getDateEnd()) });

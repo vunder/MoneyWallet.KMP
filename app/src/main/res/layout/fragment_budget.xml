@@ -155,7 +155,7 @@
                 app:layout_constraintStart_toStartOf="parent"
                 app:layout_constraintTop_toBottomOf="@id/budget_accounts"/>
 
-            <io.apptik.widget.multiselectspinner.MultiSelectSpinner
+            <Button
                 android:id="@+id/budget_receivers"
                 android:layout_width="0dp"
                 android:layout_height="wrap_content"

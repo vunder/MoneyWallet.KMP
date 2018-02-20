@@ -69,6 +69,8 @@
 	<string name="budget_projects_empty">Пустой проект</string>
 	<string name="budget_accounts">Счета</string>
 	<string name="budget_receivers">Получатели</string>
+	<string name="budget_receivers_any">Любой получатель</string>
+	<string name="budget_receivers_empty">Пустой получатель</string>
 	<string name="budget_type_weekly">Еженедельный</string>
 	<string name="budget_type_monthly">Ежемесячный</string>
 	<string name="budget_type_yearly">Ежегодный</string>
