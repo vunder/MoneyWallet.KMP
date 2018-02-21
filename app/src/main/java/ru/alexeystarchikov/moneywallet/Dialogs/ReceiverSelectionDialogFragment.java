@@ -27,17 +27,12 @@ import ru.alexeystarchikov.moneywallet.RxObservable;
 
 import static ru.alexeystarchikov.moneywallet.Settings.SEARCH_DELAY;
 
-/**
- * Created by alexe on 18.11.2017.
- */
-
 public class ReceiverSelectionDialogFragment extends DialogFragment {
 
     private static final String ARG_RECEIVER_ID = ReceiverSelectionDialogFragment.class.getName() + ".RECEIVER_ID";
 
     private ReceiverSelectionDialogFragment.ReceiverSelectionDialogListener mReceiverSelectionDialogListener;
     private RecyclerView mReceiverRecyclerView;
-    private SearchView mSearchView;
     private ReceiverSelectionDialogFragment.ReceiverAdapter mAdapter;
 
     public interface ReceiverSelectionDialogListener {
@@ -52,7 +47,7 @@ public class ReceiverSelectionDialogFragment extends DialogFragment {
     }
 
     public static ReceiverSelectionDialogFragment newInstance(@Nullable Receiver receiver) {
-        return newInstance(receiver.getId());
+        return newInstance(receiver != null ? receiver.getId() : null);
     }
 
     public static ReceiverSelectionDialogFragment newInstance(Integer receiverId) {
@@ -69,7 +64,7 @@ public class ReceiverSelectionDialogFragment extends DialogFragment {
     @Override
     public Dialog onCreateDialog(Bundle savedInstanceState) {
         View view = LayoutInflater.from(getContext()).inflate(R.layout.dialog_receiver_selection, null);
-        setupDialog(view, savedInstanceState != null ? savedInstanceState : getArguments());
+        setupDialog(view);
 
         return new AlertDialog.Builder(getContext())
                 .setCancelable(true)
@@ -77,14 +72,14 @@ public class ReceiverSelectionDialogFragment extends DialogFragment {
                 .create();
     }
 
-    private void setupDialog(View dialogView, Bundle bundle) {
+    private void setupDialog(View dialogView) {
         mReceiverRecyclerView = dialogView.findViewById(R.id.recycler_view);
         mReceiverRecyclerView.setLayoutManager(new LinearLayoutManager(getContext()));
         mAdapter = new ReceiverSelectionDialogFragment.ReceiverAdapter();
         mReceiverRecyclerView.setAdapter(mAdapter);
         queryReceivers("");
-        mSearchView = dialogView.findViewById(R.id.search_view);
-        RxObservable.fromView(mSearchView)
+        SearchView searchView = dialogView.findViewById(R.id.search_view);
+        RxObservable.fromView(searchView)
                 .debounce(SEARCH_DELAY, TimeUnit.MILLISECONDS)
                 .distinctUntilChanged()
                 .subscribeOn(Schedulers.io())
@@ -93,21 +88,23 @@ public class ReceiverSelectionDialogFragment extends DialogFragment {
     }
 
     private void queryReceivers(String searchText) {
-        MoneyWalletDatabase.getInstance(getContext().getApplicationContext())
-                .getReceiverDao()
-                .getAll(searchText)
-                .observe(this, list -> {
-                    mAdapter.setItems(list);
-                    if (getArguments().containsKey(ARG_RECEIVER_ID)) {
-                        int id = getArguments().getInt(ARG_RECEIVER_ID);
-                        for (int i = 0; i < list.size(); ++i) {
-                            if (list.get(i).getId() == id) {
-                                mReceiverRecyclerView.scrollToPosition(i);
-                                break;
+        if (getContext() != null) {
+            MoneyWalletDatabase.getInstance(getContext().getApplicationContext())
+                    .getReceiverDao()
+                    .getAll(searchText)
+                    .observe(this, list -> {
+                        mAdapter.setItems(list);
+                        if (getArguments() != null && getArguments().containsKey(ARG_RECEIVER_ID) && list != null) {
+                            int id = getArguments().getInt(ARG_RECEIVER_ID);
+                            for (int i = 0; i < list.size(); ++i) {
+                                if (list.get(i).getId() == id) {
+                                    mReceiverRecyclerView.scrollToPosition(i);
+                                    break;
+                                }
                             }
                         }
-                    }
-                });
+                    });
+        }
     }
 
     private void setSelectedReceiver(Receiver receiver) {
@@ -121,9 +118,9 @@ public class ReceiverSelectionDialogFragment extends DialogFragment {
             implements View.OnClickListener {
 
         private TextView mNameTextView;
-        protected Receiver mReceiver;
+        Receiver mReceiver;
 
-        public ReceiverHolder(LayoutInflater inflater, ViewGroup parent) {
+        ReceiverHolder(LayoutInflater inflater, ViewGroup parent) {
             super(inflater.inflate(R.layout.list_item_simple_receiver, parent, false));
 
             itemView.setOnClickListener(this);
@@ -146,7 +143,7 @@ public class ReceiverSelectionDialogFragment extends DialogFragment {
 
         private List<Receiver> mReceivers = new ArrayList<>();
 
-        public ReceiverAdapter() {
+        ReceiverAdapter() {
         }
 
         @Override
@@ -166,7 +163,7 @@ public class ReceiverSelectionDialogFragment extends DialogFragment {
             return new ReceiverSelectionDialogFragment.ReceiverHolder(layoutInflater, parent);
         }
 
-        public void setItems(List<Receiver> receivers) {
+        void setItems(List<Receiver> receivers) {
             mReceivers.clear();
             mReceivers.addAll(receivers);
             notifyDataSetChanged();

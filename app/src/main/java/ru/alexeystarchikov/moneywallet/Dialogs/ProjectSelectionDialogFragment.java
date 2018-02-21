@@ -108,9 +108,7 @@ public class ProjectSelectionDialogFragment extends DialogFragment {
                                     })))
                     .subscribeOn(Schedulers.io())
                     .observeOn(AndroidSchedulers.mainThread())
-                    .subscribe(projects -> {
-                        mAdapter.setItems(projects);
-                    });
+                    .subscribe(projects -> mAdapter.setItems(projects));
         }
     }
 

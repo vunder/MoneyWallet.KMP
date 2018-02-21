@@ -127,7 +127,7 @@ public class LocationSelectionDialogFragment extends DialogFragment {
         public void onChanged(@Nullable Location location) {
             mLocationObserver.removeObserver(this);
             mLocationObserver = null;
-            if (mMarker == null) {
+            if (mMarker == null && location != null) {
                 mMap.animateCamera(
                         CameraUpdateFactory.newLatLngZoom(
                                 new LatLng(location.getLatitude(), location.getLongitude()),

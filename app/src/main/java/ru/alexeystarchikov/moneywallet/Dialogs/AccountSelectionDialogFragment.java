@@ -14,7 +14,6 @@ import android.support.v7.widget.SearchView;
 import android.view.LayoutInflater;
 import android.view.View;
 import android.view.ViewGroup;
-import android.widget.ImageView;
 import android.widget.TextView;
 
 import java.math.BigDecimal;
@@ -79,7 +78,7 @@ public class AccountSelectionDialogFragment extends DialogFragment {
     @Override
     public Dialog onCreateDialog(Bundle savedInstanceState) {
         View view = LayoutInflater.from(getContext()).inflate(R.layout.dialog_account_selection, null);
-        setupDialog(view, savedInstanceState != null ? savedInstanceState : getArguments());
+        setupDialog(view);
 
         return new AlertDialog.Builder(getContext())
                 .setCancelable(true)
@@ -87,46 +86,48 @@ public class AccountSelectionDialogFragment extends DialogFragment {
                 .create();
     }
 
-    private void setupDialog(View dialogView, Bundle bundle) {
+    private void setupDialog(View dialogView) {
         mAccountRecyclerView = dialogView.findViewById(R.id.recycler_view);
         mAccountRecyclerView.setLayoutManager(new LinearLayoutManager(getContext()));
         mAdapter = new AccountSelectionDialogFragment.AccountAdapter();
         mAccountRecyclerView.setAdapter(mAdapter);
-        SharedPreferences preferences = PreferenceManager.getDefaultSharedPreferences(getContext().getApplicationContext());
-        MoneyWalletDatabase.getInstance(getContext().getApplicationContext())
-                .getAccountDao()
-                .getAll(preferences.getBoolean("show_closed_accounts", true))
-                .observe(this, list -> {
-                    List<String> itemsList = Arrays.asList(preferences.getString("accounts_order", "").split(","));
-                    if (itemsList.size() > 0) {
-                        Collections.sort(list, (account, t1) -> {
-                            String id1 = Integer.toString(account.getId());
-                            String id2 = Integer.toString(t1.getId());
-                            int i1 = itemsList.indexOf(id1);
-                            int i2 = itemsList.indexOf(id2);
-                            if (i1 < 0 || i2 < 0)
-                                //Accounts that are not in the list goes to the end of the list
-                                return 1;
-                            return i1 - i2;
-                        });
-                    }
-                    mAdapter.setItems(list);
-                    if (getArguments().containsKey(ARG_ACCOUNT_ID)) {
-                        int id = getArguments().getInt(ARG_ACCOUNT_ID);
-                        for (int i = 0; i < list.size(); ++i) {
-                            if (list.get(i).getId() == id) {
-                                mAccountRecyclerView.scrollToPosition(i);
-                                break;
+        if (getContext() != null) {
+            SharedPreferences preferences = PreferenceManager.getDefaultSharedPreferences(getContext().getApplicationContext());
+            MoneyWalletDatabase.getInstance(getContext().getApplicationContext())
+                    .getAccountDao()
+                    .getAll(preferences.getBoolean("show_closed_accounts", true))
+                    .observe(this, list -> {
+                        if (list != null) {
+                            List<String> itemsList = Arrays.asList(preferences.getString("accounts_order", "").split(","));
+                            if (itemsList.size() > 0) {
+                                Collections.sort(list, (account, t1) -> {
+                                    String id1 = Integer.toString(account.getId());
+                                    String id2 = Integer.toString(t1.getId());
+                                    int i1 = itemsList.indexOf(id1);
+                                    int i2 = itemsList.indexOf(id2);
+                                    if (i1 < 0 || i2 < 0)
+                                        //Accounts that are not in the list goes to the end of the list
+                                        return 1;
+                                    return i1 - i2;
+                                });
                             }
                         }
-                    }
-                });
-        SearchView searchView = dialogView.findViewById(R.id.search_view);
-        RxObservable.fromView(searchView)
-                .debounce(SEARCH_DELAY, TimeUnit.MILLISECONDS)
-                .distinctUntilChanged()
-                .switchMap(searchText -> {
-                    Observable<List<Account>> observable = Observable.create(source -> {
+                        mAdapter.setItems(list);
+                        if (getArguments() != null && getArguments().containsKey(ARG_ACCOUNT_ID) && list != null) {
+                            int id = getArguments().getInt(ARG_ACCOUNT_ID);
+                            for (int i = 0; i < list.size(); ++i) {
+                                if (list.get(i).getId() == id) {
+                                    mAccountRecyclerView.scrollToPosition(i);
+                                    break;
+                                }
+                            }
+                        }
+                    });
+            SearchView searchView = dialogView.findViewById(R.id.search_view);
+            RxObservable.fromView(searchView)
+                    .debounce(SEARCH_DELAY, TimeUnit.MILLISECONDS)
+                    .distinctUntilChanged()
+                    .switchMap(searchText -> Observable.<List<Account>>create(source -> {
                         Boolean showClosedAccounts = preferences.getBoolean("show_closed_accounts", true);
                         MoneyWalletDatabase.getInstance(getContext().getApplicationContext())
                                 .getAccountDao()
@@ -135,27 +136,26 @@ public class AccountSelectionDialogFragment extends DialogFragment {
                                     source.onNext(accounts);
                                     source.onComplete();
                                 });
+                    }))
+                    .subscribeOn(Schedulers.io())
+                    .observeOn(AndroidSchedulers.mainThread())
+                    .subscribe(list -> {
+                        List<String> itemsList = Arrays.asList(preferences.getString("accounts_order", "").split(","));
+                        if (itemsList.size() > 0) {
+                            Collections.sort(list, (account, t1) -> {
+                                String id1 = Integer.toString(account.getId());
+                                String id2 = Integer.toString(t1.getId());
+                                int i1 = itemsList.indexOf(id1);
+                                int i2 = itemsList.indexOf(id2);
+                                if (i1 < 0 || i2 < 0)
+                                    //Accounts that are not in the list goes to the end of the list
+                                    return 1;
+                                return i1 - i2;
+                            });
+                        }
+                        mAdapter.setItems(list);
                     });
-                    return observable;
-                })
-                .subscribeOn(Schedulers.io())
-                .observeOn(AndroidSchedulers.mainThread())
-                .subscribe(list -> {
-                    List<String> itemsList = Arrays.asList(preferences.getString("accounts_order", "").split(","));
-                    if (itemsList.size() > 0) {
-                        Collections.sort(list, (account, t1) -> {
-                            String id1 = Integer.toString(account.getId());
-                            String id2 = Integer.toString(t1.getId());
-                            int i1 = itemsList.indexOf(id1);
-                            int i2 = itemsList.indexOf(id2);
-                            if (i1 < 0 || i2 < 0)
-                                //Accounts that are not in the list goes to the end of the list
-                                return 1;
-                            return i1 - i2;
-                        });
-                    }
-                    mAdapter.setItems(list);
-                });
+        }
     }
 
     private void setSelectedAccount(Account account) {
@@ -168,7 +168,7 @@ public class AccountSelectionDialogFragment extends DialogFragment {
     private class AccountHolder extends RecyclerView.ViewHolder
             implements View.OnClickListener {
 
-        private ImageView mImageView;
+        //private ImageView mImageView;
         private TextView mNameTextView;
         private TextView mBalanceTextView;
         private Account mAccount;
@@ -220,20 +220,22 @@ public class AccountSelectionDialogFragment extends DialogFragment {
 //                        break;
 //                }
 //            }
-            mNameTextView.setText(mAccount.getName());
-            if (mAccount.getBalance() == null) {
-                mAccount.setBalance(BigDecimal.valueOf(
-                        MoneyWalletDatabase
-                                .getInstance(getContext().getApplicationContext())
-                                .getAccountDao()
-                                .getBalance(mAccount.getId())
-                ));
-            }
-            mBalanceTextView.setText(mCurrency.amountToText(mAccount.getBalance()));
-            if (mAccount.getBalance().compareTo(BigDecimal.ZERO) < 0) {
-                mBalanceTextView.setTextColor(getColor(getContext(), R.color.accountNegativeBalance));
-            } else {
-                mBalanceTextView.setTextColor(getColor(getContext(), R.color.accountPositiveBalance));
+            if (getContext() != null) {
+                mNameTextView.setText(mAccount.getName());
+                if (mAccount.getBalance() == null) {
+                    mAccount.setBalance(BigDecimal.valueOf(
+                            MoneyWalletDatabase
+                                    .getInstance(getContext().getApplicationContext())
+                                    .getAccountDao()
+                                    .getBalance(mAccount.getId())
+                    ));
+                }
+                mBalanceTextView.setText(mCurrency.amountToText(mAccount.getBalance()));
+                if (mAccount.getBalance().compareTo(BigDecimal.ZERO) < 0) {
+                    mBalanceTextView.setTextColor(getColor(getContext(), R.color.accountNegativeBalance));
+                } else {
+                    mBalanceTextView.setTextColor(getColor(getContext(), R.color.accountPositiveBalance));
+                }
             }
         }
 
@@ -259,16 +261,18 @@ public class AccountSelectionDialogFragment extends DialogFragment {
 
         @Override
         public void onBindViewHolder(AccountSelectionDialogFragment.AccountHolder holder, int position) {
-            Account account = mAccounts.get(position);
-            Currency currency = mCurrencies.get(account.getCurrencyId());
-            if (currency == null) {
-                currency = MoneyWalletDatabase
-                        .getInstance(getContext().getApplicationContext())
-                        .getCurrencyDao()
-                        .get(account.getCurrencyId());
-                mCurrencies.put(account.getCurrencyId(), currency);
+            if (getContext() != null) {
+                Account account = mAccounts.get(position);
+                Currency currency = mCurrencies.get(account.getCurrencyId());
+                if (currency == null) {
+                    currency = MoneyWalletDatabase
+                            .getInstance(getContext().getApplicationContext())
+                            .getCurrencyDao()
+                            .get(account.getCurrencyId());
+                    mCurrencies.put(account.getCurrencyId(), currency);
+                }
+                holder.bind(account, currency);
             }
-            holder.bind(account, currency);
         }
 
         @Override
