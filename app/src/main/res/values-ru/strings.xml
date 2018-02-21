@@ -249,7 +249,7 @@
 
 	<!-- Review -->
 	<string name="review_incomes">Доходы</string>
-	<string name="review_expences">Расходы</string>
+	<string name="review_expenses">Расходы</string>
 	<string name="review_total_balance">Общий баланс</string>
 
 </resources>
