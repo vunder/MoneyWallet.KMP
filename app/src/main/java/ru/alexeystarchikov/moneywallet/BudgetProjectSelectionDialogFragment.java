@@ -166,17 +166,8 @@ public class BudgetProjectSelectionDialogFragment extends DialogFragment {
             mListener = listener;
             mNameTextView.setText(project != null ? project.getFullName() : getString(R.string.budget_projects_empty));
             mNameTextView.setOnClickListener(this);
-//            mNameTextView.setOnClickListener(v -> {
-//                mSelected = !mSelected;
-//                mCheckBox.setChecked(mSelected);
-//                itemView.performClick();
-//            });
             mCheckBox.setChecked(selected);
             mCheckBox.setOnClickListener(this);
-//            mCheckBox.setOnClickListener(v -> {
-//                mSelected = mCheckBox.isChecked();
-//                itemView.performClick();
-//            });
             itemView.setOnClickListener(v -> {
                 if (mSelected) {
                     mListener.onCheckProject(mProject);

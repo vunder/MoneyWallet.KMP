@@ -8,10 +8,6 @@ import java.util.List;
 
 import ru.alexeystarchikov.moneywallet.Models.Currency;
 
-/**
- * Created by alexe on 25.09.2017.
- */
-
 @Dao
 public interface CurrencyDao {
 
@@ -27,7 +23,7 @@ public interface CurrencyDao {
     @Query("SELECT * FROM Currency WHERE CurrencyID=:id")
     Currency get(int id);
 
-    @Query("SELECT * FROM Currency INNER JOIN Account ON Account.CurrencyCurrencyID=Currency.CurrencyID WHERE Account.AccountID=:accountId")
+    @Query("SELECT Currency.* FROM Currency INNER JOIN Account ON Account.CurrencyCurrencyID=Currency.CurrencyID WHERE Account.AccountID=:accountId")
     Currency getForAccount(int accountId);
 
     @Query("SELECT count() > 0 FROM Currency")

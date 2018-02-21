@@ -7,10 +7,6 @@ import android.content.Context;
 
 import ru.alexeystarchikov.moneywallet.Models.VersionChange;
 
-/**
- * Created by alexe on 31.08.2017.
- */
-
 @Database(entities = { VersionChange.class }, version = 1)
 public abstract class ChangelogDatabase extends RoomDatabase {
 

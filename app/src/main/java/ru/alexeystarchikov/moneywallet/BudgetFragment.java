@@ -19,6 +19,7 @@ import android.widget.Spinner;
 import android.widget.Toast;
 
 import java.math.BigDecimal;
+import java.text.DateFormatSymbols;
 import java.text.SimpleDateFormat;
 import java.util.ArrayList;
 import java.util.Calendar;
@@ -27,9 +28,11 @@ import java.util.Locale;
 
 import io.apptik.widget.multiselectspinner.MultiSelectSpinner;
 import ru.alexeystarchikov.moneywallet.Dao.MoneyWalletDatabase;
+import ru.alexeystarchikov.moneywallet.Dialogs.BudgetDateRangeDialogFragment;
 import ru.alexeystarchikov.moneywallet.Models.Account;
 import ru.alexeystarchikov.moneywallet.Models.Budget;
 import ru.alexeystarchikov.moneywallet.Models.BudgetCategory;
+import ru.alexeystarchikov.moneywallet.Models.BudgetType;
 import ru.alexeystarchikov.moneywallet.Models.BudgetTypeTypeConverter;
 import ru.alexeystarchikov.moneywallet.Models.Category;
 import ru.alexeystarchikov.moneywallet.Models.Currency;
@@ -154,7 +157,11 @@ public class BudgetFragment extends Fragment {
         typeSpinner.setOnItemSelectedListener(new AdapterView.OnItemSelectedListener() {
             @Override
             public void onItemSelected(AdapterView<?> adapterView, View view, int position, long id) {
+                BudgetType type = BudgetTypeTypeConverter.toEnum(position);
+                if (mBudget.getType() != type) {
                     mBudget.setType(BudgetTypeTypeConverter.toEnum(position));
+                    updateDateRange(getView());
+                }
             }
 
             @Override
@@ -212,8 +219,7 @@ public class BudgetFragment extends Fragment {
             updateProjects(view);
             projectsButton.setOnClickListener(v -> {
                 BudgetProjectSelectionDialogFragment fragment = BudgetProjectSelectionDialogFragment.newInstance(mBudgetProjects);
-                fragment.setOnBudgetProjectSelectionDialogListener(projects ->
-                {
+                fragment.setOnBudgetProjectSelectionDialogListener(projects -> {
                     if (projects != null) {
                         mBudgetProjects.clear();
                         mBudgetProjects.addAll(projects);
@@ -257,8 +263,7 @@ public class BudgetFragment extends Fragment {
             updateReceivers(view);
             receiversButton.setOnClickListener(v -> {
                 BudgetReceiverSelectionDialogFragment fragment = BudgetReceiverSelectionDialogFragment.newInstance(mBudgetReceivers);
-                fragment.setOnBudgetReceiverSelectionDialogListener(receivers ->
-                {
+                fragment.setOnBudgetReceiverSelectionDialogListener(receivers -> {
                     if (receivers != null) {
                         mBudgetReceivers.clear();
                         mBudgetReceivers.addAll(receivers);
@@ -268,6 +273,19 @@ public class BudgetFragment extends Fragment {
                 fragment.show(getActivity().getSupportFragmentManager(), "BudgetReceiversSelectionDialog");
             });
         }
+        //Date range
+        Button dateRangeButton = view.findViewById(R.id.budget_date_range);
+        dateRangeButton.setOnClickListener(v -> {
+            BudgetDateRangeDialogFragment fragment = BudgetDateRangeDialogFragment.newInstance(mBudget.getType(),
+                    mBudget.getStartDate(), mBudget.getEndDate());
+            fragment.setOnSelectListener((dateStart, dateEnd) -> {
+                mBudget.setStartDate(dateStart);
+                mBudget.setEndDate(dateEnd);
+                updateDateRange(getView());
+            });
+            fragment.show(getActivity().getSupportFragmentManager(), "BudgetDateRangeSelectionDialog");
+        });
+        updateDateRange(view);
 
         view.findViewById(R.id.budget_save).setOnClickListener(v -> saveBudget());
 
@@ -358,6 +376,36 @@ public class BudgetFragment extends Fragment {
                 }
             }
             receiversButton.setText(TextUtils.join(", ", receiverNames));
+        }
+    }
+
+    private void updateDateRange(View view) {
+        Button dateRangeButton = view.findViewById(R.id.budget_date_range);
+        DateFormatSymbols dfs = DateFormatSymbols.getInstance(Locale.getDefault());
+        int dateStart = mBudget.getStartDate() != null ? mBudget.getStartDate() : 1;
+        int dateEnd = mBudget.getEndDate() != null ? mBudget.getEndDate() : 31;
+        if (mBudget.getType() == BudgetType.Weekly) {
+            dateStart = Math.min(Math.max(1, dateStart), 7);
+            dateEnd = Math.min(Math.max(1, dateEnd), 7);
+            dateRangeButton.setText(String.format(
+                    Locale.getDefault(),
+                    "%s - %s",
+                    dfs.getWeekdays()[(dateStart + 1) % 7],
+                    dfs.getWeekdays()[(dateEnd + 1) % 7])
+            );
+        } else if (mBudget.getType() == BudgetType.Monthly) {
+            dateStart = Math.min(Math.max(1, dateStart), 31);
+            dateEnd = Math.min(Math.max(1, dateEnd), 31);
+            dateRangeButton.setText(String.format(Locale.getDefault(), "%d - %d", dateStart, dateEnd));
+        } else {//if (mBudget.getType() == BudgetType.Yearly) {
+            dateStart = Math.min(Math.max(1, dateStart), 12);
+            dateEnd = Math.min(Math.max(1, dateEnd), 12);
+            dateRangeButton.setText(String.format(
+                    Locale.getDefault(),
+                    "%s - %s",
+                    dfs.getMonths()[dateStart - 1],
+                    dfs.getMonths()[dateEnd - 1])
+            );
         }
     }
 

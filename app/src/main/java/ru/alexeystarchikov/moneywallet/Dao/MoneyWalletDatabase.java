@@ -40,10 +40,6 @@ import ru.alexeystarchikov.moneywallet.Models.TransactionLocation;
 import ru.alexeystarchikov.moneywallet.Models.Version;
 import ru.alexeystarchikov.moneywallet.R;
 
-/**
- * Created by alexe on 31.08.2017.
- */
-
 @Database(
         entities = {
                 Account.class, AccountGroupPair.class, AccountsGroup.class, BudgetAccount.class,
@@ -157,7 +153,7 @@ public abstract class MoneyWalletDatabase extends RoomDatabase {
         CurrencyDao currencies = mInstance.getCurrencyDao();
         CurrencyRateDao rates = mInstance.getCurrencyRateDao();
         List<Currency> currencyList = new ArrayList<>();
-        Date date = Calendar.getInstance().getTime();
+        Date date;
         if (!currencies.hasItems()) {
             switch (Locale.getDefault().getCountry().toLowerCase()) {
                 case "us":

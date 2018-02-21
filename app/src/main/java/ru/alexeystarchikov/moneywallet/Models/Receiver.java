@@ -2,6 +2,7 @@ package ru.alexeystarchikov.moneywallet.Models;
 
 import android.arch.persistence.room.ColumnInfo;
 import android.arch.persistence.room.Entity;
+import android.arch.persistence.room.Ignore;
 import android.arch.persistence.room.PrimaryKey;
 
 @Entity(tableName = "Receiver")
@@ -21,6 +22,7 @@ public class Receiver {
 
     }
 
+    @Ignore
     public Receiver (String name) {
         mName = name;
     }
