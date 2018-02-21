@@ -41,5 +41,21 @@
     <style name="ToolbarColoredBackArrow" parent="AppTheme">
         <item name="android:textColorSecondary">@android:color/white</item>
     </style>
+    
+    <style name="ReviewPeriodTitle" parent="android:TextAppearance">
+        <item name="android:textColor">@android:color/tab_indicator_text</item>
+    </style>
+
+    <style name="ReviewValue" parent="android:TextAppearance">
+        <item name="android:textSize">18sp</item>
+    </style>
+
+    <style name="ReviewIncomesValue" parent="ReviewValue">
+        <item name="android:textColor">@color/amountPositive</item>
+    </style>
+
+    <style name="ReviewExpencesValue" parent="ReviewValue">
+        <item name="android:textColor">@color/amountNegative</item>
+    </style>
 
 </resources>
