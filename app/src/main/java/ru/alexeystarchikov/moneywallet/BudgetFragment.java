@@ -28,7 +28,10 @@ import java.util.Locale;
 
 import io.apptik.widget.multiselectspinner.MultiSelectSpinner;
 import ru.alexeystarchikov.moneywallet.Dao.MoneyWalletDatabase;
+import ru.alexeystarchikov.moneywallet.Dialogs.AmountDialogFragment;
 import ru.alexeystarchikov.moneywallet.Dialogs.BudgetDateRangeDialogFragment;
+import ru.alexeystarchikov.moneywallet.Dialogs.BudgetProjectSelectionDialogFragment;
+import ru.alexeystarchikov.moneywallet.Dialogs.BudgetReceiverSelectionDialogFragment;
 import ru.alexeystarchikov.moneywallet.Models.Account;
 import ru.alexeystarchikov.moneywallet.Models.Budget;
 import ru.alexeystarchikov.moneywallet.Models.BudgetCategory;

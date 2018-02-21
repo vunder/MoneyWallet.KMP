@@ -39,6 +39,7 @@ import ru.alexeystarchikov.moneywallet.Cloud.Models.TransactionModel;
 import ru.alexeystarchikov.moneywallet.Dao.HistoryScheduledTransactionDao;
 import ru.alexeystarchikov.moneywallet.Dao.MoneyWalletDatabase;
 import ru.alexeystarchikov.moneywallet.Dao.ScheduledTransactionDao;
+import ru.alexeystarchikov.moneywallet.Dialogs.SchedulePostponeDialogFragment;
 import ru.alexeystarchikov.moneywallet.Models.Account;
 import ru.alexeystarchikov.moneywallet.Models.Currency;
 import ru.alexeystarchikov.moneywallet.Models.HistoryScheduledSplit;

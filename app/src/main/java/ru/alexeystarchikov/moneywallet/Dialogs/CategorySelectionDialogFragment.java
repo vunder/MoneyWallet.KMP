@@ -1,4 +1,4 @@
-package ru.alexeystarchikov.moneywallet;
+package ru.alexeystarchikov.moneywallet.Dialogs;
 
 import android.app.AlertDialog;
 import android.app.Dialog;
@@ -31,6 +31,8 @@ import ru.alexeystarchikov.moneywallet.Dao.MoneyWalletDatabase;
 import ru.alexeystarchikov.moneywallet.Models.Account;
 import ru.alexeystarchikov.moneywallet.Models.Category;
 import ru.alexeystarchikov.moneywallet.Models.Currency;
+import ru.alexeystarchikov.moneywallet.R;
+import ru.alexeystarchikov.moneywallet.RxObservable;
 
 import static android.support.v4.content.ContextCompat.getColor;
 import static ru.alexeystarchikov.moneywallet.Settings.SEARCH_DELAY;

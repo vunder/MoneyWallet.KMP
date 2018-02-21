@@ -29,6 +29,7 @@ import java.util.List;
 
 import ru.alexeystarchikov.moneywallet.Cloud.Models.TransactionModel;
 import ru.alexeystarchikov.moneywallet.Dao.MoneyWalletDatabase;
+import ru.alexeystarchikov.moneywallet.Dialogs.LocationSelectionDialogFragment;
 import ru.alexeystarchikov.moneywallet.Models.HistoryScheduledSplit;
 import ru.alexeystarchikov.moneywallet.Models.HistoryScheduledTransaction;
 import ru.alexeystarchikov.moneywallet.Models.LocationSourceEnum;

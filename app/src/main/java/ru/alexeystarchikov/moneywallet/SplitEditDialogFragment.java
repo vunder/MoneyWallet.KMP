@@ -16,6 +16,9 @@ import android.widget.Button;
 import java.math.BigDecimal;
 
 import ru.alexeystarchikov.moneywallet.Dao.MoneyWalletDatabase;
+import ru.alexeystarchikov.moneywallet.Dialogs.AmountDialogFragment;
+import ru.alexeystarchikov.moneywallet.Dialogs.CategorySelectionDialogFragment;
+import ru.alexeystarchikov.moneywallet.Dialogs.ProjectSelectionDialogFragment;
 import ru.alexeystarchikov.moneywallet.Models.Account;
 import ru.alexeystarchikov.moneywallet.Models.Category;
 import ru.alexeystarchikov.moneywallet.Models.Currency;

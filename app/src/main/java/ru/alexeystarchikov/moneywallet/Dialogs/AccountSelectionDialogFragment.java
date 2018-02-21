@@ -1,4 +1,4 @@
-package ru.alexeystarchikov.moneywallet;
+package ru.alexeystarchikov.moneywallet.Dialogs;
 
 import android.app.AlertDialog;
 import android.app.Dialog;
@@ -32,22 +32,18 @@ import io.reactivex.schedulers.Schedulers;
 import ru.alexeystarchikov.moneywallet.Dao.MoneyWalletDatabase;
 import ru.alexeystarchikov.moneywallet.Models.Account;
 import ru.alexeystarchikov.moneywallet.Models.Currency;
+import ru.alexeystarchikov.moneywallet.R;
+import ru.alexeystarchikov.moneywallet.RxObservable;
 
 import static android.support.v4.content.ContextCompat.getColor;
 import static ru.alexeystarchikov.moneywallet.Settings.SEARCH_DELAY;
-
-/**
- * Created by alexe on 18.11.2017.
- */
 
 public class AccountSelectionDialogFragment extends DialogFragment {
 
     private static final String ARG_ACCOUNT_ID = AccountSelectionDialogFragment.class.getName() + ".ACCOUNT_ID";
 
-    private Account mSelectedAccount;
     private AccountSelectionDialogListener mAccountSelectionDialogListener;
     private RecyclerView mAccountRecyclerView;
-    private SearchView mSearchView;
     private AccountSelectionDialogFragment.AccountAdapter mAdapter;
 
     public interface AccountSelectionDialogListener {
@@ -125,8 +121,8 @@ public class AccountSelectionDialogFragment extends DialogFragment {
                         }
                     }
                 });
-        mSearchView = dialogView.findViewById(R.id.search_view);
-        RxObservable.fromView(mSearchView)
+        SearchView searchView = dialogView.findViewById(R.id.search_view);
+        RxObservable.fromView(searchView)
                 .debounce(SEARCH_DELAY, TimeUnit.MILLISECONDS)
                 .distinctUntilChanged()
                 .switchMap(searchText -> {
@@ -178,7 +174,7 @@ public class AccountSelectionDialogFragment extends DialogFragment {
         private Account mAccount;
         private Currency mCurrency;
 
-        public AccountHolder(LayoutInflater inflater, ViewGroup parent) {
+        AccountHolder(LayoutInflater inflater, ViewGroup parent) {
             super(inflater.inflate(R.layout.list_item_simple_account, parent, false));
 
             itemView.setOnClickListener(this);
@@ -253,7 +249,7 @@ public class AccountSelectionDialogFragment extends DialogFragment {
         private List<Account> mAccounts = new ArrayList<>();
         private Dictionary<Integer, Currency> mCurrencies = new Hashtable<>();
 
-        public AccountAdapter() {
+        AccountAdapter() {
         }
 
         @Override
@@ -281,7 +277,7 @@ public class AccountSelectionDialogFragment extends DialogFragment {
             return new AccountSelectionDialogFragment.AccountHolder(layoutInflater, parent);
         }
 
-        public void setItems(List<Account> accounts) {
+        void setItems(List<Account> accounts) {
             mAccounts.clear();
             mAccounts.addAll(accounts);
             notifyDataSetChanged();

@@ -1,7 +1,7 @@
 package ru.alexeystarchikov.moneywallet;
 
-class Settings {
+public class Settings {
 
-    static final int SEARCH_DELAY = 650;
+    public static final int SEARCH_DELAY = 650;
 
 }

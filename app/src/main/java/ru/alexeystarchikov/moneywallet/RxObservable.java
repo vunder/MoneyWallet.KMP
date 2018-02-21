@@ -7,9 +7,9 @@ import android.text.TextWatcher;
 
 import io.reactivex.Observable;
 
-class RxObservable {
+public class RxObservable {
 
-    static Observable<String> fromView(SearchView searchView) {
+    public static Observable<String> fromView(SearchView searchView) {
         return Observable.create(o -> {
             searchView.setOnQueryTextListener(new SearchView.OnQueryTextListener() {
                 @Override
