@@ -13,6 +13,9 @@ import android.widget.Spinner;
 import android.widget.Switch;
 import android.widget.TextView;
 
+import com.jakewharton.rxbinding2.support.design.widget.RxTextInputLayout;
+import com.jakewharton.rxbinding2.widget.RxTextView;
+
 import java.text.DateFormat;
 import java.text.DateFormatSymbols;
 import java.util.Calendar;
@@ -216,13 +219,13 @@ public class TransactionRecurringFragment extends TransactionFragmentBase {
         }
         //Repeat count
         TextInputEditText countEditText = view.findViewById(R.id.recurring_edit_repeat_count);
-        RxObservable.fromTextInputEditText(countEditText)
+        RxTextView.textChanges(countEditText)
                 .debounce(SEARCH_DELAY, TimeUnit.MILLISECONDS)
                 .distinctUntilChanged()
                 .subscribe(o -> {
                     int count = 0;
                     if (o.length() > 0)
-                        count = Math.abs(Integer.parseInt(o));
+                        count = Math.abs(Integer.parseInt(o.toString()));
                     if (count > 0) {
                         if (mScheduledTransaction.getRepeatCount() == null || count != mScheduledTransaction.getRepeatCount())
                             mScheduledTransaction.setRepeatCount(count);
@@ -232,13 +235,13 @@ public class TransactionRecurringFragment extends TransactionFragmentBase {
 
         //Repeat period
         TextInputEditText periodEditText = view.findViewById(R.id.recurring_edit_period);
-        RxObservable.fromTextInputEditText(periodEditText)
+        RxTextView.textChanges(periodEditText)
                 .debounce(SEARCH_DELAY, TimeUnit.MILLISECONDS)
                 .distinctUntilChanged()
                 .subscribe(o -> {
                     int period = 0;
                     if (o.length() > 0)
-                        period = Math.abs(Integer.parseInt(o));
+                        period = Math.abs(Integer.parseInt(o.toString()));
                     if (period > 0) {
                         if (mScheduledTransaction.getRepeatPeriod() == null || period != mScheduledTransaction.getRepeatPeriod())
                             mScheduledTransaction.setRepeatPeriod(period);

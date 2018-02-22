@@ -14,6 +14,8 @@ import android.view.View;
 import android.view.ViewGroup;
 import android.widget.TextView;
 
+import com.jakewharton.rxbinding2.support.v7.widget.RxSearchView;
+
 import java.util.ArrayList;
 import java.util.List;
 import java.util.concurrent.TimeUnit;
@@ -24,7 +26,6 @@ import io.reactivex.schedulers.Schedulers;
 import ru.alexeystarchikov.moneywallet.Dao.MoneyWalletDatabase;
 import ru.alexeystarchikov.moneywallet.Models.Project;
 import ru.alexeystarchikov.moneywallet.R;
-import ru.alexeystarchikov.moneywallet.RxObservable;
 
 import static ru.alexeystarchikov.moneywallet.Settings.SEARCH_DELAY;
 
@@ -95,13 +96,13 @@ public class ProjectSelectionDialogFragment extends DialogFragment {
                         }
                     });
             SearchView searchView = dialogView.findViewById(R.id.search_view);
-            RxObservable.fromView(searchView)
+            RxSearchView.queryTextChangeEvents(searchView)
                     .debounce(SEARCH_DELAY, TimeUnit.MILLISECONDS)
                     .distinctUntilChanged()
                     .switchMap(searchText -> Observable.<List<Project>>create(source ->
                             MoneyWalletDatabase.getInstance(getContext().getApplicationContext())
                                     .getProjectDao()
-                                    .getAll(searchText)
+                                    .getAll(searchText.queryText().toString())
                                     .observe(this, projects -> {
                                         source.onNext(projects);
                                         source.onComplete();

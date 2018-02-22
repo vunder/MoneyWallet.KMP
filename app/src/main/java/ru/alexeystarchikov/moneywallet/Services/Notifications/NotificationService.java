@@ -1,0 +1,21 @@
+package ru.alexeystarchikov.moneywallet.Services.Notifications;
+
+import android.util.Pair;
+
+import io.reactivex.Observable;
+import io.reactivex.subjects.PublishSubject;
+import ru.alexeystarchikov.moneywallet.Services.Notifications.Models.TransactionNotification;
+
+public class NotificationService {
+
+    private PublishSubject<Pair<TransactionNotification, TransactionNotification>> mSource = PublishSubject.create();
+
+    public void handle(TransactionNotification oldTransaction, TransactionNotification newTransaction) {
+        mSource.onNext(new Pair<>(oldTransaction, newTransaction));
+    }
+
+    public Observable<Pair<TransactionNotification, TransactionNotification>> queue() {
+        return mSource;//.subscribeOn(Schedulers.io());
+    }
+
+}

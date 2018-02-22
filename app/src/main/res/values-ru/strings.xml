@@ -251,5 +251,6 @@
 	<string name="review_incomes">Доходы</string>
 	<string name="review_expenses">Расходы</string>
 	<string name="review_total_balance">Общий баланс</string>
+	<string name="review_sample_amount">123.45₽</string>
 
 </resources>

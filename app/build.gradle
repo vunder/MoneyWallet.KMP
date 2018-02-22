@@ -103,4 +103,11 @@ dependencies {
     compile 'com.microsoft.services.msa:msa-auth:0.8.6'
     compile 'io.apptik.widget:multiselectspinner:1.0.12'
     //compile 'com.microsoft.azure:azure-mobile-android:3.4.0'
+    compile 'com.trello.rxlifecycle2:rxlifecycle:2.2.1'
+    compile 'com.trello.rxlifecycle2:rxlifecycle-android:2.2.1'
+    compile 'com.jakewharton.rxbinding2:rxbinding:2.1.1'
+    compile 'com.jakewharton.rxbinding2:rxbinding-support-v4:2.1.1'
+    compile 'com.jakewharton.rxbinding2:rxbinding-appcompat-v7:2.1.1'
+    compile 'com.jakewharton.rxbinding2:rxbinding-design:2.1.1'
+    compile 'com.jakewharton.rxbinding2:rxbinding-recyclerview-v7:2.1.1'
 }
