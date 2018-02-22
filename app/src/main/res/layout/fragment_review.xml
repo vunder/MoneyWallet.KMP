@@ -31,10 +31,10 @@
             app:layout_constraintTop_toTopOf="parent"/>
 
         <TextView
-            android:id="@+id/review_expences_title"
+            android:id="@+id/review_expenses_title"
             android:layout_width="wrap_content"
             android:layout_height="wrap_content"
-            android:text="@string/review_expences"
+            android:text="@string/review_expenses"
             app:layout_constraintStart_toStartOf="@id/guideline2"
             app:layout_constraintTop_toTopOf="parent"/>
 
@@ -74,8 +74,8 @@
             app:layout_constraintTop_toBottomOf="@+id/review_day_title"/>
 
         <TextView
-            android:id="@+id/review_expences_day"
-            style="@style/ReviewExpencesValue"
+            android:id="@+id/review_expenses_day"
+            style="@style/ReviewExpensesValue"
             android:layout_width="wrap_content"
             android:layout_height="wrap_content"
             android:text="@string/review_sample_amount"
@@ -103,8 +103,8 @@
             app:layout_constraintTop_toBottomOf="@+id/review_week_title"/>
 
         <TextView
-            android:id="@+id/review_expences_week"
-            style="@style/ReviewExpencesValue"
+            android:id="@+id/review_expenses_week"
+            style="@style/ReviewExpensesValue"
             android:layout_width="wrap_content"
             android:layout_height="wrap_content"
             android:text="@string/review_sample_amount"
@@ -132,8 +132,8 @@
             app:layout_constraintTop_toBottomOf="@+id/review_month_title"/>
 
         <TextView
-            android:id="@+id/review_expences_month"
-            style="@style/ReviewExpencesValue"
+            android:id="@+id/review_expenses_month"
+            style="@style/ReviewExpensesValue"
             android:layout_width="wrap_content"
             android:layout_height="wrap_content"
             android:text="@string/review_sample_amount"

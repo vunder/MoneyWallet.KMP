@@ -54,7 +54,7 @@
         <item name="android:textColor">@color/amountPositive</item>
     </style>
 
-    <style name="ReviewExpencesValue" parent="ReviewValue">
+    <style name="ReviewExpensesValue" parent="ReviewValue">
         <item name="android:textColor">@color/amountNegative</item>
     </style>
 

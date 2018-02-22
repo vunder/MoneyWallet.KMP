@@ -89,19 +89,19 @@ public class ReviewFragment extends Fragment {
         TextView dayIncomeTextView = view.findViewById(R.id.review_incomes_day);
         dayIncomeTextView.setText(mCurrency.amountToText(mDayIncome));
 
-        TextView dayExpenseTextView = view.findViewById(R.id.review_expences_day);
+        TextView dayExpenseTextView = view.findViewById(R.id.review_expenses_day);
         dayExpenseTextView.setText(mCurrency.amountToText(mDayExpense));
 
         TextView weekIncomeTextView = view.findViewById(R.id.review_incomes_week);
         weekIncomeTextView.setText(mCurrency.amountToText(mWeekIncome));
 
-        TextView weekExpenseTextView = view.findViewById(R.id.review_expences_week);
+        TextView weekExpenseTextView = view.findViewById(R.id.review_expenses_week);
         weekExpenseTextView.setText(mCurrency.amountToText(mWeekExpense));
 
         TextView monthIncomeTextView = view.findViewById(R.id.review_incomes_month);
         monthIncomeTextView.setText(mCurrency.amountToText(mMonthIncome));
 
-        TextView monthExpenseTextView = view.findViewById(R.id.review_expences_month);
+        TextView monthExpenseTextView = view.findViewById(R.id.review_expenses_month);
         monthExpenseTextView.setText(mCurrency.amountToText(mMonthExpense));
 
         TextView totalBalanceTextView = view.findViewById(R.id.review_total_balance);
