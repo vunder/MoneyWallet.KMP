@@ -21,7 +21,7 @@ public class TransactionFactoryUnitTest {
         scheduledTransaction.setProjectId(null);
         scheduledTransaction.setMemo("some notes");
         scheduledTransaction.setContact("John Smith");
-        Transaction transaction = TransactionFactory.fromScheduledTransaction(scheduledTransaction, null);
+        Transaction transaction = TransactionFactory.fromScheduledTransaction(scheduledTransaction, null, null);
         Assert.assertEquals(17, transaction.getAccountId());
         Assert.assertEquals(BigDecimal.valueOf(345.765), transaction.getAmount());
         Assert.assertNotNull(transaction.getReceiverId());

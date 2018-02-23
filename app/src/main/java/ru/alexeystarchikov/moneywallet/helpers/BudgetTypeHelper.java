@@ -13,11 +13,21 @@ public class BudgetTypeHelper {
     private Integer mEnd;
     private Date mDateStart;
     private Date mDateEnd;
+    private Locale mLocale;
 
     BudgetTypeHelper(BudgetType budgetType, int start, int end, Date date) {
         mBudgetType = budgetType;
         mStart = start;
         mEnd = end;
+        mLocale = Locale.getDefault();
+        calculateDateRange(date);
+    }
+
+    BudgetTypeHelper(BudgetType budgetType, int start, int end, Date date, Locale locale) {
+        mBudgetType = budgetType;
+        mStart = start;
+        mEnd = end;
+        mLocale = locale;
         calculateDateRange(date);
     }
 
@@ -27,6 +37,14 @@ public class BudgetTypeHelper {
 
     BudgetTypeHelper(BudgetType budgetType, Date date) {
         mBudgetType = budgetType;
+        mLocale = Locale.getDefault();
+        defaultRange(date);
+        calculateDateRange(date);
+    }
+
+    BudgetTypeHelper(BudgetType budgetType, Date date, Locale locale) {
+        mBudgetType = budgetType;
+        mLocale = locale;
         defaultRange(date);
         calculateDateRange(date);
     }
@@ -35,12 +53,16 @@ public class BudgetTypeHelper {
         this(budgetType, Calendar.getInstance(Locale.getDefault()).getTime());
     }
 
+    public BudgetTypeHelper(BudgetType budgetType, Locale locale) {
+        this(budgetType, Calendar.getInstance(locale).getTime(), locale);
+    }
+
     private void defaultRange(Date date) {
         mStart = 1;
         if (mBudgetType == BudgetType.Weekly) {
             mEnd = 7;
         } else if (mBudgetType == BudgetType.Monthly) {
-            Calendar calendar = Calendar.getInstance(Locale.getDefault());
+            Calendar calendar = Calendar.getInstance(mLocale);
             calendar.setTime(date);
             mEnd = calendar.getActualMaximum(Calendar.DAY_OF_MONTH);
         } else if (mBudgetType == BudgetType.Yearly) {
@@ -59,7 +81,7 @@ public class BudgetTypeHelper {
     private void calculateDateRange(Date date) {
         mDateStart = date;
         mDateEnd = mDateStart;
-        Calendar calendar = Calendar.getInstance(Locale.getDefault());
+        Calendar calendar = Calendar.getInstance(mLocale);
         calendar.setTime(date);
         resetTime(calendar);
         if (mBudgetType == BudgetType.Weekly) {
@@ -72,7 +94,7 @@ public class BudgetTypeHelper {
             if ((fdow != 1) && (dow == 1)) {
                 calendar.add(Calendar.DATE, -7);
             }
-            Calendar calendarEnd = Calendar.getInstance(Locale.getDefault());
+            Calendar calendarEnd = Calendar.getInstance(mLocale);
             calendarEnd.setTime(calendar.getTime());
             calendarEnd.add(Calendar.DATE, mEnd);
             mDateEnd = calendarEnd.getTime();
@@ -99,7 +121,7 @@ public class BudgetTypeHelper {
                 calendar.add(Calendar.DATE, 1);
                 mDateEnd = calendar.getTime();
 
-                calendar = Calendar.getInstance(Locale.getDefault());
+                calendar = Calendar.getInstance(mLocale);
                 calendar.setTime(date);
                 resetTime(calendar);
                 day = Math.min(daysInMonth, Math.max(1, mStart));
@@ -165,7 +187,7 @@ public class BudgetTypeHelper {
     }
 
     public Date getBudgetDateEnd() {
-        Calendar calendar = Calendar.getInstance(Locale.getDefault());
+        Calendar calendar = Calendar.getInstance(mLocale);
         calendar.setTime(mDateEnd);
         calendar.add(Calendar.DATE, -1);
         return calendar.getTime();
