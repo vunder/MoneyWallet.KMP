@@ -10,10 +10,10 @@ import ru.alexeystarchikov.moneywallet.Models.ScheduledTransaction;
 public class ScheduledTransactionFactory {
 
     public static Date getNextPayDate(ScheduleType type, Date startDate, Date lastDate, int payedCount,
-                                      Integer repeatPeriod, boolean businessDaysOnly) {
-        Calendar nextPayDate = Calendar.getInstance(Locale.getDefault());
+                                      Integer repeatPeriod, boolean businessDaysOnly, Locale locale) {
+        Calendar nextPayDate = Calendar.getInstance(locale);
         nextPayDate.setTime(lastDate);
-        Calendar maxPeriodDate = Calendar.getInstance(Locale.getDefault());
+        Calendar maxPeriodDate = Calendar.getInstance(locale);
         maxPeriodDate.set(Calendar.DATE, maxPeriodDate.getMaximum(Calendar.DATE));
         if (type == ScheduleType.EveryDay) {
             if (payedCount > 0)
@@ -111,7 +111,7 @@ public class ScheduledTransactionFactory {
         }
 
         if (businessDaysOnly) {
-            Calendar date = Calendar.getInstance(Locale.getDefault());
+            Calendar date = Calendar.getInstance(locale);
             date.setTime(nextPayDate.getTime());
             while (date.get(Calendar.DAY_OF_WEEK) == Calendar.SATURDAY || date.get(Calendar.DAY_OF_WEEK) == Calendar.SUNDAY)
                 date.add(Calendar.DATE, 1);
@@ -129,26 +129,41 @@ public class ScheduledTransactionFactory {
         return nextPayDate.getTime();
     }
 
-    public static Date getNextPayDate(ScheduledTransaction scheduledTransaction) {
+    public static Date getNextPayDate(ScheduleType type, Date startDate, Date lastDate, int payedCount,
+                                      Integer repeatPeriod, boolean businessDaysOnly) {
+        return getNextPayDate(type, startDate, lastDate, payedCount, repeatPeriod, businessDaysOnly, Locale.getDefault());
+    }
+
+    public static Date getNextPayDate(ScheduledTransaction scheduledTransaction, Locale locale) {
         return getNextPayDate(
                 scheduledTransaction.getType(),
                 scheduledTransaction.getDate(),
                 scheduledTransaction.getNextPayDate(),
                 scheduledTransaction.getPayedCount(),
                 scheduledTransaction.getRepeatPeriod(),
-                scheduledTransaction.isBusinessDaysOnly()
+                scheduledTransaction.isBusinessDaysOnly(),
+                locale
         );
     }
 
-    public static Date getNextPayDate(ScheduledTransaction scheduledTransaction, Date lastPayedDate) {
+    public static Date getNextPayDate(ScheduledTransaction scheduledTransaction) {
+        return getNextPayDate(scheduledTransaction, Locale.getDefault());
+    }
+
+    public static Date getNextPayDate(ScheduledTransaction scheduledTransaction, Date lastPayedDate, Locale locale) {
         return getNextPayDate(
                 scheduledTransaction.getType(),
                 scheduledTransaction.getDate(),
                 lastPayedDate,
                 scheduledTransaction.getPayedCount(),
                 scheduledTransaction.getRepeatPeriod(),
-                scheduledTransaction.isBusinessDaysOnly()
+                scheduledTransaction.isBusinessDaysOnly(),
+                locale
         );
+    }
+
+    public static Date getNextPayDate(ScheduledTransaction scheduledTransaction, Date lastPayedDate) {
+        return getNextPayDate(scheduledTransaction, lastPayedDate, Locale.getDefault());
     }
 
     public static boolean isNothingToExecute(ScheduledTransaction scheduledTransaction) {
