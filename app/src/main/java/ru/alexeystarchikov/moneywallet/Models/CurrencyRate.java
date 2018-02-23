@@ -2,16 +2,11 @@ package ru.alexeystarchikov.moneywallet.Models;
 
 import android.arch.persistence.room.ColumnInfo;
 import android.arch.persistence.room.Entity;
-import android.arch.persistence.room.ForeignKey;
 import android.arch.persistence.room.PrimaryKey;
 import android.arch.persistence.room.TypeConverters;
 import android.support.annotation.Nullable;
 
 import java.util.Date;
-
-/**
- * Created by alexe on 23.08.2017.
- */
 
 @Entity(tableName = "CurrencyRate")
 @TypeConverters({ DateTypeConverter.class })
@@ -29,13 +24,13 @@ public final class CurrencyRate {
 
     public CurrencyRate() {}
 
-    public CurrencyRate(@Nullable Currency currency) {
+    CurrencyRate(@Nullable Currency currency) {
         if (currency != null) {
             mParentCurrencyId = currency.getId();
         }
     }
 
-    public CurrencyRate(double rate, @Nullable Currency currency) {
+    CurrencyRate(double rate, @Nullable Currency currency) {
         this(currency);
         mRate = rate;
     }

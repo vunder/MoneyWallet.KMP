@@ -7,6 +7,7 @@ import android.arch.persistence.room.Query;
 import java.util.List;
 
 import ru.alexeystarchikov.moneywallet.Models.Currency;
+import ru.alexeystarchikov.moneywallet.Models.CurrencyRate;
 
 @Dao
 public interface CurrencyDao {
@@ -31,5 +32,8 @@ public interface CurrencyDao {
 
     @Query("SELECt * FROM Currency WHERE IsMain=1 LIMIT 1")
     Currency getMainCurrency();
+
+    @Query("SELECt * FROM CurrencyRate WHERE ParentCurrencyCurrencyID=:currencyId")
+    List<CurrencyRate> getRates(int currencyId);
 
 }

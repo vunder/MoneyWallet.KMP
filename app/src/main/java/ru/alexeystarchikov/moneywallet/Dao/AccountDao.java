@@ -59,4 +59,7 @@ public interface AccountDao {
     @Query("SELECT DISTINCT \"Transaction\".AccountAccountID FROM \"Transaction\" JOIN \"Transaction\" AS OtherTransaction ON OtherTransaction.TransactionID=\"Transaction\".OtherTransactionTransactionID WHERE OtherTransaction.AccountAccountID=:accountId")
     List<Integer> getRelatedAccounts(int accountId);
 
+    @Query("SELECT ConsiderBalance FROM Account WHERE AccountID=:accountId")
+    boolean isConsidered(int accountId);
+
 }

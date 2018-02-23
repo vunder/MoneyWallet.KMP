@@ -3,11 +3,13 @@ package ru.alexeystarchikov.moneywallet.Services;
 import android.app.Service;
 import android.content.Intent;
 import android.content.SharedPreferences;
+import android.database.Cursor;
 import android.os.IBinder;
 import android.preference.PreferenceManager;
 import android.support.annotation.Nullable;
 
 import java.math.BigDecimal;
+import java.text.SimpleDateFormat;
 import java.util.Calendar;
 import java.util.Date;
 import java.util.Locale;
@@ -17,13 +19,18 @@ import javax.inject.Inject;
 import io.reactivex.disposables.Disposable;
 import io.reactivex.schedulers.Schedulers;
 import ru.alexeystarchikov.moneywallet.Dagger.App;
+import ru.alexeystarchikov.moneywallet.Dao.MoneyWalletDatabase;
+import ru.alexeystarchikov.moneywallet.Models.Currency;
 import ru.alexeystarchikov.moneywallet.Models.Transaction;
 import ru.alexeystarchikov.moneywallet.Services.Notifications.NotificationService;
+import ru.alexeystarchikov.moneywallet.helpers.SQLQueryHelper;
 
 public class TransactionsWatcherService extends Service {
 
     @Inject
     NotificationService mNotificationService;
+    @Inject
+    MoneyWalletDatabase mDatabase;
     private Disposable mNotificationsSubscriber;
 
     @Override
@@ -46,9 +53,15 @@ public class TransactionsWatcherService extends Service {
                 .subscribe(pair -> {
                     if (pair.first != null) {
                         processTransactionForReview(pair.first.Transaction, true);
+                        if (pair.first.OtherTransaction != null) {
+                            processTransactionForReview(pair.first.OtherTransaction, true);
+                        }
                     }
                     if (pair.second != null) {
                         processTransactionForReview(pair.second.Transaction, false);
+                        if (pair.second.OtherTransaction != null) {
+                            processTransactionForReview(pair.second.OtherTransaction, false);
+                        }
                     }
                 });
 
@@ -64,9 +77,24 @@ public class TransactionsWatcherService extends Service {
     }
 
     private void processTransactionForReview(Transaction transaction, boolean negative) {
-        if (transaction.getAmount().compareTo(BigDecimal.ZERO) == 0) {
+        if (transaction.getAmount().compareTo(BigDecimal.ZERO) == 0 ||
+                !mDatabase.getAccountDao().isConsidered(transaction.getAccountId())) {
             return;
         }
+
+        BigDecimal amount = transaction.getAmount();
+        Currency currency = mDatabase.getCurrencyDao().getForAccount(transaction.getAccountId());
+        if (!currency.isMain()) {
+            SimpleDateFormat sdf = new SimpleDateFormat("yyyy-MM-dd HH:mm:ss", Locale.getDefault());
+            Cursor cursor = mDatabase.getOpenHelper().getReadableDatabase().query(SQLQueryHelper.getCurrencyRateStatementForCurrency("?", "?"), new Object[] { sdf.format(transaction.getDate()), currency.getId() });
+            if (cursor.moveToNext()) {
+                double rate = cursor.getDouble(0);
+                if (rate != 0) {
+                    amount = amount.multiply(BigDecimal.valueOf(rate));
+                }
+            }
+        }
+        boolean positiveAmount = amount.compareTo(BigDecimal.ZERO) > 0;
 
         SharedPreferences preferences = PreferenceManager.getDefaultSharedPreferences(getApplicationContext());
         BigDecimal dayIncome = BigDecimal.valueOf(preferences.getLong("review_day_income_val", 0), preferences.getInt("review_day_income_scale", 0));
@@ -115,13 +143,13 @@ public class TransactionsWatcherService extends Service {
         SharedPreferences.Editor editor = preferences.edit();
         //Day
         if (transaction.getDate().after(dayStart) && transaction.getDate().before(dayEnd)) {
-            if (transaction.getAmount().compareTo(BigDecimal.ZERO) > 0) {
-                dayIncome = negative ? dayIncome.subtract(transaction.getAmount()) : dayIncome.add(transaction.getAmount());
+            if (positiveAmount) {
+                dayIncome = negative ? dayIncome.subtract(amount) : dayIncome.add(amount);
                 editor
                         .putLong("review_day_income_val", dayIncome.unscaledValue().longValue())
                         .putInt("review_day_income_scale", dayIncome.scale());
             } else {
-                dayExpense = negative ? dayExpense.subtract(transaction.getAmount()) : dayExpense.add(transaction.getAmount());
+                dayExpense = negative ? dayExpense.subtract(amount) : dayExpense.add(amount);
                 editor
                         .putLong("review_day_expense_val", dayExpense.unscaledValue().longValue())
                         .putInt("review_day_expense_scale", dayExpense.scale());
@@ -129,13 +157,13 @@ public class TransactionsWatcherService extends Service {
         }
         //Week
         if (transaction.getDate().after(weekStart) && transaction.getDate().before(weekEnd)) {
-            if (transaction.getAmount().compareTo(BigDecimal.ZERO) > 0) {
-                weekIncome = negative ? weekIncome.subtract(transaction.getAmount()) : weekIncome.add(transaction.getAmount());
+            if (positiveAmount) {
+                weekIncome = negative ? weekIncome.subtract(amount) : weekIncome.add(amount);
                 editor
                         .putLong("review_week_income_val", weekIncome.unscaledValue().longValue())
                         .putInt("review_week_income_scale", weekIncome.scale());
             } else {
-                weekExpense = negative ? weekExpense.subtract(transaction.getAmount()) : weekExpense.add(transaction.getAmount());
+                weekExpense = negative ? weekExpense.subtract(amount) : weekExpense.add(amount);
                 editor
                         .putLong("review_week_expense_val", weekExpense.unscaledValue().longValue())
                         .putInt("review_week_expense_scale", weekExpense.scale());
@@ -143,20 +171,20 @@ public class TransactionsWatcherService extends Service {
         }
         //Month
         if (transaction.getDate().after(monthStart) && transaction.getDate().before(monthEnd)) {
-            if (transaction.getAmount().compareTo(BigDecimal.ZERO) > 0) {
-                monthIncome = negative ? monthIncome.subtract(transaction.getAmount()) : monthIncome.add(transaction.getAmount());
+            if (positiveAmount) {
+                monthIncome = negative ? monthIncome.subtract(amount) : monthIncome.add(amount);
                 editor
                         .putLong("review_month_income_val", monthIncome.unscaledValue().longValue())
                         .putInt("review_month_income_scale", monthIncome.scale());
             } else {
-                monthExpense = negative ? monthExpense.subtract(transaction.getAmount()) : monthExpense.add(transaction.getAmount());
+                monthExpense = negative ? monthExpense.subtract(amount) : monthExpense.add(amount);
                 editor
                         .putLong("review_month_expense_val", monthExpense.unscaledValue().longValue())
                         .putInt("review_month_expense_scale", monthExpense.scale());
             }
         }
         //Total balance
-        totalBalance = negative ? totalBalance.subtract(transaction.getAmount()) : totalBalance.add(transaction.getAmount());
+        totalBalance = negative ? totalBalance.subtract(amount) : totalBalance.add(amount);
         editor
                 .putLong("review_total_balance_val", totalBalance.unscaledValue().longValue())
                 .putInt("review_total_balance_scale", totalBalance.scale());

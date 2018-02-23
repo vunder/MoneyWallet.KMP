@@ -10,13 +10,13 @@ public class SQLQueryHelper {
         return getCurrencyRateStatementForCurrencyInternal("Account.CurrencyCurrencyID", "'now'", "Rate");
     }
 
-//    public static String getCurrencyRateStatementForCurrency(
-//            String currencyId /*= "?"*/,
-//            String date /*= "'now'"*/)
-//    {
-//        return getCurrencyRateStatementForCurrencyInternal(currencyId, date, "Rate");
-//    }
-//
+    public static String getCurrencyRateStatementForCurrency(
+            String currencyId /*= "?"*/,
+            String date /*= "'now'"*/)
+    {
+        return getCurrencyRateStatementForCurrencyInternal(currencyId, date, "Rate");
+    }
+
 //    public static String getCurrencyRateDateStatementForCurrency(
 //            String currencyId /*= "?"*/,
 //            String date /*= "'now'"*/)

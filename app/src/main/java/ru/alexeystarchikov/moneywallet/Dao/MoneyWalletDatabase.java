@@ -157,6 +157,7 @@ public abstract class MoneyWalletDatabase extends RoomDatabase {
                     currencyList.add(new Currency("Euro", "€", 2, "EUR", true, false));
                     currencyList.add(new Currency("Pound sterling", "£", 2, "GBP", true, false));
                     currencies.add(currencyList);
+                    currencyList = instance.getCurrencyDao().getAll();
                     date = new GregorianCalendar(2017, Calendar.SEPTEMBER, 15).getTime();
                     rates.add(new CurrencyRate(date, 1, currencyList.get(0)));
                     rates.add(new CurrencyRate(date, 1.196, currencyList.get(1)));
@@ -168,6 +169,7 @@ public abstract class MoneyWalletDatabase extends RoomDatabase {
                     currencyList.add(new Currency("Euro", "€", 2, "EUR", true, false));
                     currencyList.add(new Currency("Pound sterling", "£", 2, "GBP", true, false));
                     currencies.add(currencyList);
+                    currencyList = instance.getCurrencyDao().getAll();
                     date = new GregorianCalendar(2017, Calendar.SEPTEMBER, 22).getTime();
                     rates.add(new CurrencyRate(date, 1, currencyList.get(0)));
                     rates.add(new CurrencyRate(date, 57.65, currencyList.get(1)));
@@ -179,6 +181,7 @@ public abstract class MoneyWalletDatabase extends RoomDatabase {
                     currencyList.add(new Currency("US Dollar", "$", 2, "USD", true, false));
                     currencyList.add(new Currency("Euro", "€", 2, "EUR", true, false));
                     currencies.add(currencyList);
+                    currencyList = instance.getCurrencyDao().getAll();
                     date = new GregorianCalendar(2017, Calendar.SEPTEMBER, 15).getTime();
                     rates.add(new CurrencyRate(date, 1, currencyList.get(0)));
                     rates.add(new CurrencyRate(date, 0.7362, currencyList.get(1)));
@@ -190,6 +193,7 @@ public abstract class MoneyWalletDatabase extends RoomDatabase {
                     currencyList.add(new Currency("Euro", "€", 2, "EUR", true, false));
                     currencyList.add(new Currency("Pound sterling", "£", 2, "GBP", true, false));
                     currencies.add(currencyList);
+                    currencyList = instance.getCurrencyDao().getAll();
                     date = new GregorianCalendar(2017, Calendar.SEPTEMBER, 22).getTime();
                     rates.add(new CurrencyRate(date, 1, currencyList.get(0)));
                     rates.add(new CurrencyRate(date, 26.22, currencyList.get(1)));
@@ -203,6 +207,7 @@ public abstract class MoneyWalletDatabase extends RoomDatabase {
                     currencyList.add(new Currency("Euro", "€", 2, "EUR", true, false));
                     currencyList.add(new Currency("Pound sterling", "£", 2, "GBP", true, false));
                     currencies.add(currencyList);
+                    currencyList = instance.getCurrencyDao().getAll();
                     date = new GregorianCalendar(2017, Calendar.SEPTEMBER, 15).getTime();
                     rates.add(new CurrencyRate(date, 1, currencyList.get(0)));
                     rates.add(new CurrencyRate(date, 0.03407, currencyList.get(1)));
@@ -217,6 +222,7 @@ public abstract class MoneyWalletDatabase extends RoomDatabase {
                     currencyList.add(new Currency("Pound sterling", "£", 2, "GBP", true, false));
                     currencyList.add(new Currency("Euro", "€", 2, "EUR", true, false));
                     currencies.add(currencyList);
+                    currencyList = instance.getCurrencyDao().getAll();
                     date = new GregorianCalendar(2017, Calendar.SEPTEMBER, 15).getTime();
                     rates.add(new CurrencyRate(date, 1, currencyList.get(0)));
                     rates.add(new CurrencyRate(date, 1.19, currencyList.get(1)));
@@ -231,6 +237,7 @@ public abstract class MoneyWalletDatabase extends RoomDatabase {
                     currencyList.add(new Currency("Euro", "€", 2, "EUR", true, false));
                     currencyList.add(new Currency("Pound sterling", "£", 2, "GBP", true, false));
                     currencies.add(currencyList);
+                    currencyList = instance.getCurrencyDao().getAll();
                     date = new GregorianCalendar(2017, Calendar.SEPTEMBER, 22).getTime();
                     rates.add(new CurrencyRate(date, 1, currencyList.get(0)));
                     rates.add(new CurrencyRate(date, 139, currencyList.get(1)));
@@ -244,6 +251,7 @@ public abstract class MoneyWalletDatabase extends RoomDatabase {
                     currencyList.add(new Currency("Euro", "€", 2, "EUR", true, false));
                     currencyList.add(new Currency("Pound sterling", "£", 2, "GBP", true, false));
                     currencies.add(currencyList);
+                    currencyList = instance.getCurrencyDao().getAll();
                     date = new GregorianCalendar(2017, Calendar.SEPTEMBER, 21).getTime();
                     rates.add(new CurrencyRate(date, 1, currencyList.get(0)));
                     rates.add(new CurrencyRate(date, 3.128, currencyList.get(1)));
@@ -256,6 +264,7 @@ public abstract class MoneyWalletDatabase extends RoomDatabase {
                     currencyList.add(new Currency("Euro", "€", 2, "EUR", true, false));
                     currencyList.add(new Currency("Pound sterling", "£", 2, "GBP", true, false));
                     currencies.add(currencyList);
+                    currencyList = instance.getCurrencyDao().getAll();
                     date = new GregorianCalendar(2017, Calendar.SEPTEMBER, 21).getTime();
                     rates.add(new CurrencyRate(date, 1, currencyList.get(0)));
                     rates.add(new CurrencyRate(date, 13.14, currencyList.get(1)));
@@ -268,6 +277,7 @@ public abstract class MoneyWalletDatabase extends RoomDatabase {
                     currencyList.add(new Currency("Euro", "€", 2, "EUR", true, false));
                     currencyList.add(new Currency("Pound sterling", "£", 2, "GBP", true, false));
                     currencies.add(currencyList);
+                    currencyList = instance.getCurrencyDao().getAll();
                     date = new GregorianCalendar(2017, Calendar.SEPTEMBER, 15).getTime();
                     rates.add(new CurrencyRate(date, 1, currencyList.get(0)));
                     rates.add(new CurrencyRate(date, 4.06, currencyList.get(1)));
@@ -280,6 +290,7 @@ public abstract class MoneyWalletDatabase extends RoomDatabase {
                     currencyList.add(new Currency("Euro", "€", 2, "EUR", true, false));
                     currencyList.add(new Currency("Pound sterling", "£", 2, "GBP", true, false));
                     currencies.add(currencyList);
+                    currencyList = instance.getCurrencyDao().getAll();
                     date = new GregorianCalendar(2017, Calendar.SEPTEMBER, 15).getTime();
                     rates.add(new CurrencyRate(date, 1, currencyList.get(0)));
                     rates.add(new CurrencyRate(date, 18.03, currencyList.get(1)));
@@ -292,6 +303,7 @@ public abstract class MoneyWalletDatabase extends RoomDatabase {
                     currencyList.add(new Currency("Euro", "€", 2, "EUR", true, false));
                     currencyList.add(new Currency("Pound sterling", "£", 2, "GBP", true, false));
                     currencies.add(currencyList);
+                    currencyList = instance.getCurrencyDao().getAll();
                     date = new GregorianCalendar(2017, Calendar.SEPTEMBER, 20).getTime();
                     rates.add(new CurrencyRate(date, 1, currencyList.get(0)));
                     rates.add(new CurrencyRate(date, 1.629, currencyList.get(1)));
@@ -304,6 +316,7 @@ public abstract class MoneyWalletDatabase extends RoomDatabase {
                     currencyList.add(new Currency("Euro", "€", 2, "EUR", true, false));
                     currencyList.add(new Currency("Pound sterling", "£", 2, "GBP", true, false));
                     currencies.add(currencyList);
+                    currencyList = instance.getCurrencyDao().getAll();
                     date = new GregorianCalendar(2017, Calendar.SEPTEMBER, 20).getTime();
                     rates.add(new CurrencyRate(date, 1, currencyList.get(0)));
                     rates.add(new CurrencyRate(date, 1.223, currencyList.get(1)));
@@ -316,6 +329,7 @@ public abstract class MoneyWalletDatabase extends RoomDatabase {
                     currencyList.add(new Currency("Euro", "€", 2, "EUR", true, false));
                     currencyList.add(new Currency("Pound sterling", "£", 2, "GBP", true, false));
                     currencies.add(currencyList);
+                    currencyList = instance.getCurrencyDao().getAll();
                     date = new GregorianCalendar(2017, Calendar.SEPTEMBER, 15).getTime();
                     rates.add(new CurrencyRate(date, 1, currencyList.get(0)));
                     rates.add(new CurrencyRate(date, 33.07, currencyList.get(1)));
@@ -328,6 +342,7 @@ public abstract class MoneyWalletDatabase extends RoomDatabase {
                     currencyList.add(new Currency("Euro", "€", 2, "EUR", true, false));
                     currencyList.add(new Currency("Pound sterling", "£", 2, "GBP", true, false));
                     currencies.add(currencyList);
+                    currencyList = instance.getCurrencyDao().getAll();
                     date = new GregorianCalendar(2017, Calendar.SEPTEMBER, 15).getTime();
                     rates.add(new CurrencyRate(date, 1, currencyList.get(0)));
                     rates.add(new CurrencyRate(date, 3.586, currencyList.get(1)));
@@ -340,6 +355,7 @@ public abstract class MoneyWalletDatabase extends RoomDatabase {
                     currencyList.add(new Currency("Euro", "€", 2, "EUR", true, false));
                     currencyList.add(new Currency("Pound sterling", "£", 2, "GBP", true, false));
                     currencies.add(currencyList);
+                    currencyList = instance.getCurrencyDao().getAll();
                     date = new GregorianCalendar(2017, Calendar.SEPTEMBER, 15).getTime();
                     rates.add(new CurrencyRate(date, 1, currencyList.get(0)));
                     rates.add(new CurrencyRate(date, 64.08, currencyList.get(1)));
@@ -352,6 +368,7 @@ public abstract class MoneyWalletDatabase extends RoomDatabase {
                     currencyList.add(new Currency("Euro", "€", 2, "EUR", true, false));
                     currencyList.add(new Currency("Pound sterling", "£", 2, "GBP", true, false));
                     currencies.add(currencyList);
+                    currencyList = instance.getCurrencyDao().getAll();
                     date = new GregorianCalendar(2017, Calendar.SEPTEMBER, 15).getTime();
                     rates.add(new CurrencyRate(date, 1, currencyList.get(0)));
                     rates.add(new CurrencyRate(date, 21.79, currencyList.get(1)));
@@ -364,6 +381,7 @@ public abstract class MoneyWalletDatabase extends RoomDatabase {
                     currencyList.add(new Currency("Euro", "€", 2, "EUR", true, false));
                     currencyList.add(new Currency("Pound sterling", "£", 2, "GBP", true, false));
                     currencies.add(currencyList);
+                    currencyList = instance.getCurrencyDao().getAll();
                     date = new GregorianCalendar(2017, Calendar.SEPTEMBER, 15).getTime();
                     rates.add(new CurrencyRate(date, 1, currencyList.get(0)));
                     rates.add(new CurrencyRate(date, 3.553, currencyList.get(1)));
@@ -375,6 +393,7 @@ public abstract class MoneyWalletDatabase extends RoomDatabase {
                     currencyList.add(new Currency("US Dollar", "$", 2, "USD", true, false));
                     currencyList.add(new Currency("Pound sterling", "£", 2, "GBP", true, false));
                     currencies.add(currencyList);
+                    currencyList = instance.getCurrencyDao().getAll();
                     date = new GregorianCalendar(2017, Calendar.SEPTEMBER, 22).getTime();
                     rates.add(new CurrencyRate(date, 1, currencyList.get(0)));
                     rates.add(new CurrencyRate(date, 0.8361, currencyList.get(1)));
