@@ -280,18 +280,18 @@ public class ScheduledTransactionListFragment extends Fragment {
             mDatabase.getAccountDao().update(otherAccount);
         }
 
-        Transaction transaction = TransactionFactory.fromScheduledTransaction(model, activity);
+        Transaction transaction = TransactionFactory.fromScheduledTransaction(model, mDatabase, activity);
         transaction.setId((int) mDatabase.getTransactionDao().add(transaction));
 
         if (otherModel != null) {
-            Transaction otherTransaction = TransactionFactory.fromScheduledTransaction(otherModel, activity);
+            Transaction otherTransaction = TransactionFactory.fromScheduledTransaction(otherModel, mDatabase, activity);
             otherTransaction.setOtherTransactionId(transaction.getId());
             otherTransaction.setId((int) mDatabase.getTransactionDao().add(otherTransaction));
             transaction.setOtherTransactionId(otherTransaction.getId());
             mDatabase.getTransactionDao().update(transaction);
         }
 
-        TransactionModel newTransaction = TransactionModel.toTransactionModel(transaction.getId(), activity);
+        TransactionModel newTransaction = TransactionModel.toTransactionModel(transaction.getId(), mDatabase);
         SynchronizationService.getInstance(activity).sendTransaction(null, newTransaction);
 
         //Skipping schedule

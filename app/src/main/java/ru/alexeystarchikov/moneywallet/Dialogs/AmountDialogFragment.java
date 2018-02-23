@@ -3,6 +3,8 @@ package ru.alexeystarchikov.moneywallet.Dialogs;
 import android.app.AlertDialog;
 import android.app.Dialog;
 import android.os.Bundle;
+import android.support.annotation.NonNull;
+import android.support.annotation.Nullable;
 import android.support.v4.app.DialogFragment;
 import android.support.v7.widget.AppCompatButton;
 import android.view.LayoutInflater;
@@ -18,6 +20,9 @@ import java.text.NumberFormat;
 import java.text.ParseException;
 import java.util.Locale;
 
+import javax.inject.Inject;
+
+import ru.alexeystarchikov.moneywallet.Dagger.App;
 import ru.alexeystarchikov.moneywallet.Dao.MoneyWalletDatabase;
 import ru.alexeystarchikov.moneywallet.Models.Currency;
 import ru.alexeystarchikov.moneywallet.R;
@@ -40,6 +45,8 @@ public class AmountDialogFragment extends DialogFragment {
     private BigDecimal mPrevNumber;
     private String mCurrentOperation;
     private String mCalculatorHistory;
+    @Inject
+    MoneyWalletDatabase mDatabase;
 
     public enum NegativeSignUsage {
         DontCare,
@@ -71,6 +78,16 @@ public class AmountDialogFragment extends DialogFragment {
         return fragment;
     }
 
+    @Override
+    public void onCreate(@Nullable Bundle savedInstanceState) {
+        super.onCreate(savedInstanceState);
+
+        if (getActivity() != null) {
+            ((App) getActivity().getApplication()).getAppComponent().inject(this);
+        }
+    }
+
+    @NonNull
     @Override
     public Dialog onCreateDialog(Bundle savedInstanceState) {
         View view = LayoutInflater.from(getContext()).inflate(R.layout.dialog_calculator, null);
@@ -112,7 +129,7 @@ public class AmountDialogFragment extends DialogFragment {
     }
 
     private void setupDialog(View dialogView, Bundle bundle) {
-        mCurrency = MoneyWalletDatabase.getInstance(getContext().getApplicationContext())
+        mCurrency = mDatabase
                 .getCurrencyDao()
                 .get(bundle.getInt(ARG_CURRENCY_ID));
         mAmountTextView = dialogView.findViewById(R.id.dialog_calculator_amount);

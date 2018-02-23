@@ -14,17 +14,19 @@ import android.view.View;
 import android.view.ViewGroup;
 import android.widget.TextView;
 
-import com.jakewharton.rxbinding2.support.v7.widget.RxSearchView;
-
 import java.util.ArrayList;
 import java.util.List;
 import java.util.concurrent.TimeUnit;
 
+import javax.inject.Inject;
+
 import io.reactivex.android.schedulers.AndroidSchedulers;
 import io.reactivex.schedulers.Schedulers;
+import ru.alexeystarchikov.moneywallet.Dagger.App;
 import ru.alexeystarchikov.moneywallet.Dao.MoneyWalletDatabase;
 import ru.alexeystarchikov.moneywallet.Models.Receiver;
 import ru.alexeystarchikov.moneywallet.R;
+import ru.alexeystarchikov.moneywallet.RxExtentions.RxSearchView;
 
 import static ru.alexeystarchikov.moneywallet.Settings.SEARCH_DELAY;
 
@@ -35,6 +37,8 @@ public class ReceiverSelectionDialogFragment extends DialogFragment {
     private ReceiverSelectionDialogFragment.ReceiverSelectionDialogListener mReceiverSelectionDialogListener;
     private RecyclerView mReceiverRecyclerView;
     private ReceiverSelectionDialogFragment.ReceiverAdapter mAdapter;
+    @Inject
+    MoneyWalletDatabase mDatabase;
 
     public interface ReceiverSelectionDialogListener {
         void onReceiverSelected(Receiver receiver);
@@ -61,6 +65,15 @@ public class ReceiverSelectionDialogFragment extends DialogFragment {
         return fragment;
     }
 
+    @Override
+    public void onCreate(@Nullable Bundle savedInstanceState) {
+        super.onCreate(savedInstanceState);
+
+        if (getActivity() != null) {
+            ((App) getActivity().getApplication()).getAppComponent().inject(this);
+        }
+    }
+
     @NonNull
     @Override
     public Dialog onCreateDialog(Bundle savedInstanceState) {
@@ -85,12 +98,12 @@ public class ReceiverSelectionDialogFragment extends DialogFragment {
                 .distinctUntilChanged()
                 .subscribeOn(Schedulers.io())
                 .observeOn(AndroidSchedulers.mainThread())
-                .subscribe(o -> queryReceivers(o.queryText().toString()));
+                .subscribe(this::queryReceivers);
     }
 
     private void queryReceivers(String searchText) {
         if (getContext() != null) {
-            MoneyWalletDatabase.getInstance(getContext().getApplicationContext())
+            mDatabase
                     .getReceiverDao()
                     .getAll(searchText)
                     .observe(this, list -> {

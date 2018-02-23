@@ -4,6 +4,7 @@ import android.content.Intent;
 import android.content.SharedPreferences;
 import android.net.Uri;
 import android.os.Bundle;
+import android.os.PersistableBundle;
 import android.preference.EditTextPreference;
 import android.preference.Preference;
 import android.preference.PreferenceFragment;
@@ -18,9 +19,12 @@ import java.io.InputStream;
 import java.io.OutputStream;
 import java.util.List;
 
+import javax.inject.Inject;
+
 import ru.alexeystarchikov.moneywallet.AppCompatPreferenceActivity;
 import ru.alexeystarchikov.moneywallet.BuildConfig;
 import ru.alexeystarchikov.moneywallet.Cloud.OneDriveClientWrapper;
+import ru.alexeystarchikov.moneywallet.Dagger.App;
 import ru.alexeystarchikov.moneywallet.Dao.MoneyWalletDatabase;
 import ru.alexeystarchikov.moneywallet.Encryption;
 import ru.alexeystarchikov.moneywallet.R;
@@ -66,9 +70,16 @@ public class SettingsActivity extends AppCompatPreferenceActivity {
 
     public static class DatabasePreferenceFragment extends PreferenceFragment {
 
+        @Inject
+        MoneyWalletDatabase mDatabase;
+
         @Override
         public void onCreate(@Nullable Bundle savedInstanceState) {
             super.onCreate(savedInstanceState);
+
+            if (getActivity() != null) {
+                ((App) getActivity().getApplication()).getAppComponent().inject(this);
+            }
 
             addPreferencesFromResource(R.xml.preferences_database);
         }
@@ -111,9 +122,7 @@ public class SettingsActivity extends AppCompatPreferenceActivity {
                             os = new FileOutputStream(getActivity().getDatabasePath("moneywallet.sqlite"));
                             Encryption.decrypt(is, os);
                             PreferencesHelper.restoreValues(getActivity(),
-                                    MoneyWalletDatabase.getInstance(getActivity().getApplicationContext())
-                                            .getOptionDao()
-                                            .getAll()
+                                    mDatabase.getOptionDao().getAll()
                             );
                         } catch (Exception e) {
                             e.printStackTrace();

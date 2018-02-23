@@ -16,8 +16,6 @@ import android.view.View;
 import android.view.ViewGroup;
 import android.widget.TextView;
 
-import com.jakewharton.rxbinding2.support.v7.widget.RxSearchView;
-
 import java.math.BigDecimal;
 import java.util.ArrayList;
 import java.util.Arrays;
@@ -27,13 +25,17 @@ import java.util.Hashtable;
 import java.util.List;
 import java.util.concurrent.TimeUnit;
 
+import javax.inject.Inject;
+
 import io.reactivex.android.schedulers.AndroidSchedulers;
 import io.reactivex.schedulers.Schedulers;
+import ru.alexeystarchikov.moneywallet.Dagger.App;
 import ru.alexeystarchikov.moneywallet.Dao.MoneyWalletDatabase;
 import ru.alexeystarchikov.moneywallet.Models.Account;
 import ru.alexeystarchikov.moneywallet.Models.Category;
 import ru.alexeystarchikov.moneywallet.Models.Currency;
 import ru.alexeystarchikov.moneywallet.R;
+import ru.alexeystarchikov.moneywallet.RxExtentions.RxSearchView;
 
 import static android.support.v4.content.ContextCompat.getColor;
 import static ru.alexeystarchikov.moneywallet.Settings.SEARCH_DELAY;
@@ -47,6 +49,8 @@ public class CategorySelectionDialogFragment extends DialogFragment {
     private CategorySelectionDialogFragment.CategorySelectionDialogListener mCategorySelectionDialogListener;
     private RecyclerView mCategoryRecyclerView;
     private CategorySelectionDialogFragment.CategoryAdapter mAdapter;
+    @Inject
+    MoneyWalletDatabase mDatabase;
 
     public interface CategorySelectionDialogListener {
         void onCategorySelected(Category category);
@@ -79,6 +83,15 @@ public class CategorySelectionDialogFragment extends DialogFragment {
         return fragment;
     }
 
+    @Override
+    public void onCreate(@Nullable Bundle savedInstanceState) {
+        super.onCreate(savedInstanceState);
+
+        if (getActivity() != null) {
+            ((App) getActivity().getApplication()).getAppComponent().inject(this);
+        }
+    }
+
     @NonNull
     @Override
     public Dialog onCreateDialog(Bundle savedInstanceState) {
@@ -97,7 +110,7 @@ public class CategorySelectionDialogFragment extends DialogFragment {
         mAdapter = new CategorySelectionDialogFragment.CategoryAdapter();
         mCategoryRecyclerView.setAdapter(mAdapter);
         if (getContext() != null) {
-            MoneyWalletDatabase.getInstance(getContext().getApplicationContext())
+            mDatabase
                     .getCategoryDao()
                     .getAll()
                     .observe(this, categories -> {
@@ -115,7 +128,7 @@ public class CategorySelectionDialogFragment extends DialogFragment {
                             SharedPreferences preferences = PreferenceManager.getDefaultSharedPreferences(getContext().getApplicationContext());
                             Boolean showClosedAccounts = preferences.getBoolean("show_closed_accounts", true);
                             if (bundle.getBoolean(ARG_SHOW_ACCOUNTS, false)) {
-                                MoneyWalletDatabase.getInstance(getContext().getApplicationContext())
+                                mDatabase
                                         .getAccountDao()
                                         .getAll(showClosedAccounts)
                                         .observe(this, accounts -> {
@@ -133,7 +146,7 @@ public class CategorySelectionDialogFragment extends DialogFragment {
                                                         return i1 - i2;
                                                     });
                                                 }
-                                                mAdapter.setAccounts(accounts, MoneyWalletDatabase.getInstance(getContext().getApplicationContext()).getCurrencyDao().getAll());
+                                                mAdapter.setAccounts(accounts, mDatabase.getCurrencyDao().getAll());
                                                 if (bundle.containsKey(ARG_ACCOUNT_ID)) {
                                                     int id = bundle.getInt(ARG_ACCOUNT_ID);
                                                     for (int i = 0; i < accounts.size(); ++i) {
@@ -155,12 +168,12 @@ public class CategorySelectionDialogFragment extends DialogFragment {
                 .distinctUntilChanged()
                 .subscribeOn(Schedulers.io())
                 .observeOn(AndroidSchedulers.mainThread())
-                .subscribe(o -> queryCategories(o.queryText().toString()));
+                .subscribe(this::queryCategories);
     }
 
     private void queryCategories(String searchText) {
         if (getContext() != null) {
-            MoneyWalletDatabase.getInstance(getContext().getApplicationContext())
+            mDatabase
                     .getCategoryDao()
                     .getAll(searchText)
                     .observe(this, categories -> {
@@ -168,7 +181,7 @@ public class CategorySelectionDialogFragment extends DialogFragment {
                         if (getArguments() != null && getArguments().getBoolean(ARG_SHOW_ACCOUNTS, false)) {
                             SharedPreferences preferences = PreferenceManager.getDefaultSharedPreferences(getContext().getApplicationContext());
                             Boolean showClosedAccounts = preferences.getBoolean("show_closed_accounts", true);
-                            MoneyWalletDatabase.getInstance(getContext().getApplicationContext())
+                            mDatabase
                                     .getAccountDao()
                                     .getAll(searchText, showClosedAccounts)
                                     .observe(this, accounts -> {
@@ -187,7 +200,7 @@ public class CategorySelectionDialogFragment extends DialogFragment {
                                                 });
                                             }
                                         }
-                                        mAdapter.setAccounts(accounts, MoneyWalletDatabase.getInstance(getContext().getApplicationContext()).getCurrencyDao().getAll());
+                                        mAdapter.setAccounts(accounts, mDatabase.getCurrencyDao().getAll());
                                     });
                         }
                     });
@@ -265,12 +278,11 @@ public class CategorySelectionDialogFragment extends DialogFragment {
             mCurrency = currency;
             mNameTextView.setText(String.format(getString(R.string.category_transfer), mAccount.getName()));
             if (getContext() != null) {
-                MoneyWalletDatabase db = MoneyWalletDatabase.getInstance(getContext().getApplicationContext());
                 if (mAccount.getBalance() == null) {
                     mAccount.setBalance(BigDecimal.valueOf(
-                            db.getAccountDao().getBalance(mAccount.getId())
+                            mDatabase.getAccountDao().getBalance(mAccount.getId())
                     ));
-                    db.getAccountDao().update(mAccount);
+                    mDatabase.getAccountDao().update(mAccount);
                 }
                 mBalanceTextView.setText(mCurrency.amountToText(mAccount.getBalance()));
                 if (mAccount.getBalance().compareTo(BigDecimal.ZERO) < 0) {

@@ -431,14 +431,4 @@ public abstract class MoneyWalletDatabase extends RoomDatabase {
         }
         return instance;
     }
-
-    private static MoneyWalletDatabase mInstance;
-
-    public static MoneyWalletDatabase getInstance(Context context) {
-        if (mInstance == null) {
-            mInstance = MoneyWalletDatabase.createInstance(context);
-        }
-        return mInstance;
-    }
-
 }

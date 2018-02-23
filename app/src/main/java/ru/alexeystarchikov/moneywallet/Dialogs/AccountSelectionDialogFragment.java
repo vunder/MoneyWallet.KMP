@@ -16,8 +16,6 @@ import android.view.View;
 import android.view.ViewGroup;
 import android.widget.TextView;
 
-import com.jakewharton.rxbinding2.support.v7.widget.RxSearchView;
-
 import java.math.BigDecimal;
 import java.util.ArrayList;
 import java.util.Arrays;
@@ -27,13 +25,17 @@ import java.util.Hashtable;
 import java.util.List;
 import java.util.concurrent.TimeUnit;
 
+import javax.inject.Inject;
+
 import io.reactivex.Observable;
 import io.reactivex.android.schedulers.AndroidSchedulers;
 import io.reactivex.schedulers.Schedulers;
+import ru.alexeystarchikov.moneywallet.Dagger.App;
 import ru.alexeystarchikov.moneywallet.Dao.MoneyWalletDatabase;
 import ru.alexeystarchikov.moneywallet.Models.Account;
 import ru.alexeystarchikov.moneywallet.Models.Currency;
 import ru.alexeystarchikov.moneywallet.R;
+import ru.alexeystarchikov.moneywallet.RxExtentions.RxSearchView;
 
 import static android.support.v4.content.ContextCompat.getColor;
 import static ru.alexeystarchikov.moneywallet.Settings.SEARCH_DELAY;
@@ -45,6 +47,8 @@ public class AccountSelectionDialogFragment extends DialogFragment {
     private AccountSelectionDialogListener mAccountSelectionDialogListener;
     private RecyclerView mAccountRecyclerView;
     private AccountSelectionDialogFragment.AccountAdapter mAdapter;
+    @Inject
+    MoneyWalletDatabase mDatabase;
 
     public interface AccountSelectionDialogListener {
         void onAccountSelected(Account account);
@@ -75,6 +79,15 @@ public class AccountSelectionDialogFragment extends DialogFragment {
         return fragment;
     }
 
+    @Override
+    public void onCreate(@Nullable Bundle savedInstanceState) {
+        super.onCreate(savedInstanceState);
+
+        if (getActivity() != null) {
+            ((App) getActivity().getApplication()).getAppComponent().inject(this);
+        }
+    }
+
     @NonNull
     @Override
     public Dialog onCreateDialog(Bundle savedInstanceState) {
@@ -94,7 +107,7 @@ public class AccountSelectionDialogFragment extends DialogFragment {
         mAccountRecyclerView.setAdapter(mAdapter);
         if (getContext() != null) {
             SharedPreferences preferences = PreferenceManager.getDefaultSharedPreferences(getContext().getApplicationContext());
-            MoneyWalletDatabase.getInstance(getContext().getApplicationContext())
+            mDatabase
                     .getAccountDao()
                     .getAll(preferences.getBoolean("show_closed_accounts", true))
                     .observe(this, list -> {
@@ -130,9 +143,9 @@ public class AccountSelectionDialogFragment extends DialogFragment {
                     .distinctUntilChanged()
                     .switchMap(searchText -> Observable.<List<Account>>create(source -> {
                         Boolean showClosedAccounts = preferences.getBoolean("show_closed_accounts", true);
-                        MoneyWalletDatabase.getInstance(getContext().getApplicationContext())
+                        mDatabase
                                 .getAccountDao()
-                                .getAll(searchText.queryText().toString(), showClosedAccounts)
+                                .getAll(searchText, showClosedAccounts)
                                 .observe(this, accounts -> {
                                     source.onNext(accounts);
                                     source.onComplete();
@@ -225,8 +238,7 @@ public class AccountSelectionDialogFragment extends DialogFragment {
                 mNameTextView.setText(mAccount.getName());
                 if (mAccount.getBalance() == null) {
                     mAccount.setBalance(BigDecimal.valueOf(
-                            MoneyWalletDatabase
-                                    .getInstance(getContext().getApplicationContext())
+                            mDatabase
                                     .getAccountDao()
                                     .getBalance(mAccount.getId())
                     ));
@@ -262,18 +274,15 @@ public class AccountSelectionDialogFragment extends DialogFragment {
 
         @Override
         public void onBindViewHolder(AccountSelectionDialogFragment.AccountHolder holder, int position) {
-            if (getContext() != null) {
-                Account account = mAccounts.get(position);
-                Currency currency = mCurrencies.get(account.getCurrencyId());
-                if (currency == null) {
-                    currency = MoneyWalletDatabase
-                            .getInstance(getContext().getApplicationContext())
-                            .getCurrencyDao()
-                            .get(account.getCurrencyId());
-                    mCurrencies.put(account.getCurrencyId(), currency);
-                }
-                holder.bind(account, currency);
+            Account account = mAccounts.get(position);
+            Currency currency = mCurrencies.get(account.getCurrencyId());
+            if (currency == null) {
+                currency = mDatabase
+                        .getCurrencyDao()
+                        .get(account.getCurrencyId());
+                mCurrencies.put(account.getCurrencyId(), currency);
             }
+            holder.bind(account, currency);
         }
 
         @Override

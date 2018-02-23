@@ -4,6 +4,7 @@ import android.app.AlertDialog;
 import android.app.Dialog;
 import android.os.Bundle;
 import android.support.annotation.NonNull;
+import android.support.annotation.Nullable;
 import android.support.v4.app.DialogFragment;
 import android.support.v7.widget.AppCompatCheckBox;
 import android.support.v7.widget.AppCompatTextView;
@@ -17,17 +18,19 @@ import android.view.ViewGroup;
 import android.widget.CheckBox;
 import android.widget.TextView;
 
-import com.jakewharton.rxbinding2.support.v7.widget.RxSearchView;
-
 import java.util.ArrayList;
 import java.util.List;
 import java.util.concurrent.TimeUnit;
 
+import javax.inject.Inject;
+
 import io.reactivex.android.schedulers.AndroidSchedulers;
 import io.reactivex.schedulers.Schedulers;
+import ru.alexeystarchikov.moneywallet.Dagger.App;
 import ru.alexeystarchikov.moneywallet.Dao.MoneyWalletDatabase;
 import ru.alexeystarchikov.moneywallet.Models.Project;
 import ru.alexeystarchikov.moneywallet.R;
+import ru.alexeystarchikov.moneywallet.RxExtentions.RxSearchView;
 
 import static ru.alexeystarchikov.moneywallet.Settings.SEARCH_DELAY;
 
@@ -55,6 +58,8 @@ public class BudgetProjectSelectionDialogFragment extends DialogFragment {
     private BudgetProjectSelectionDialogListener mSelectionDialogListener;
     private ProjectAdapter mAdapter;
     private List<Project> mProjects;
+    @Inject
+    MoneyWalletDatabase mDatabase;
 
     public interface BudgetProjectSelectionDialogListener {
         void onSelected(List<Project> projects);
@@ -67,6 +72,15 @@ public class BudgetProjectSelectionDialogFragment extends DialogFragment {
     private void raiseSelection(List<Project> projects) {
         if (mSelectionDialogListener != null) {
             mSelectionDialogListener.onSelected(projects);
+        }
+    }
+
+    @Override
+    public void onCreate(@Nullable Bundle savedInstanceState) {
+        super.onCreate(savedInstanceState);
+
+        if (getActivity() != null) {
+            ((App) getActivity().getApplication()).getAppComponent().inject(this);
         }
     }
 
@@ -108,21 +122,19 @@ public class BudgetProjectSelectionDialogFragment extends DialogFragment {
         }
         mAdapter = new ProjectAdapter(ids);
         recyclerView.setAdapter(mAdapter);
-        if (getContext() != null) {
-            MoneyWalletDatabase.getInstance(getContext().getApplicationContext())
-                    .getProjectDao()
-                    .getAll()
-                    .observe(this, projects -> {
-                        if (ids.isEmpty() && projects != null) {
-                            ids.add(null);
-                            for (Project project : projects) {
-                                ids.add(project.getId());
-                            }
+        mDatabase
+                .getProjectDao()
+                .getAll()
+                .observe(this, projects -> {
+                    if (ids.isEmpty() && projects != null) {
+                        ids.add(null);
+                        for (Project project : projects) {
+                            ids.add(project.getId());
                         }
-                        mProjects = projects;
-                        mAdapter.setItems(mProjects);
-                    });
-        }
+                    }
+                    mProjects = projects;
+                    mAdapter.setItems(mProjects);
+                });
 
         SearchView searchView = dialogView.findViewById(R.id.search_view);
         RxSearchView.queryTextChangeEvents(searchView)
@@ -130,16 +142,14 @@ public class BudgetProjectSelectionDialogFragment extends DialogFragment {
                 .distinctUntilChanged()
                 .subscribeOn(Schedulers.io())
                 .observeOn(AndroidSchedulers.mainThread())
-                .subscribe(o -> queryProjects(o.queryText().toString()));
+                .subscribe(this::queryProjects);
     }
 
     private void queryProjects(String searchText) {
-        if (getContext() != null) {
-            MoneyWalletDatabase.getInstance(getContext().getApplicationContext())
-                    .getProjectDao()
-                    .getAll(searchText)
-                    .observe(this, projects -> mAdapter.setItems(projects));
-        }
+        mDatabase
+                .getProjectDao()
+                .getAll(searchText)
+                .observe(this, projects -> mAdapter.setItems(projects));
     }
 
     private interface ProjectListener {

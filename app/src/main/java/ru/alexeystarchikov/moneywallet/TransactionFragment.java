@@ -103,7 +103,7 @@ public class TransactionFragment extends Fragment {
         }
         if (mTransactionId > 0 && !mScheduleMode) {
             mTransactionLocation = mDatabase.getTransactionDao().getLocation(mTransactionId);
-            mOldTransaction = TransactionModel.toTransactionModel(mTransactionId, getActivity());
+            mOldTransaction = TransactionModel.toTransactionModel(mTransactionId, mDatabase);
         } else {
             mOldTransaction = null;
         }
@@ -251,7 +251,7 @@ public class TransactionFragment extends Fragment {
         }
 
         Transaction oldTransaction = mTransactionId > 0 ? mDatabase.getTransactionDao().get(mTransactionId) : null;
-        TransactionNotification oldTransactionNotification = ModelFactory.toNotification(getContext(), oldTransaction);
+        TransactionNotification oldTransactionNotification = ModelFactory.toNotification(mDatabase, oldTransaction);
 
         //fragments processing
         int transactionId = 0;
@@ -305,10 +305,10 @@ public class TransactionFragment extends Fragment {
                 }
             }
 
-            TransactionNotification newTransactionNotification = ModelFactory.toNotification(getContext(), transaction);
+            TransactionNotification newTransactionNotification = ModelFactory.toNotification(mDatabase, transaction);
             mNotificationService.handle(oldTransactionNotification, newTransactionNotification);
 
-            TransactionModel newTransaction = TransactionModel.toTransactionModel(transactionId, getActivity());
+            TransactionModel newTransaction = TransactionModel.toTransactionModel(transactionId, mDatabase);
             SynchronizationService.getInstance(getActivity()).sendTransaction(mOldTransaction, newTransaction);
         } else {
             ScheduledTransaction scheduledTransaction = mDatabase.getScheduledTransactionDao().get(transactionId);

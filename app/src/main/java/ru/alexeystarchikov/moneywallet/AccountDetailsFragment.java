@@ -137,7 +137,7 @@ public class AccountDetailsFragment extends Fragment {
         mTransactionRecyclerView.setLayoutManager(new LinearLayoutManager(getContext()));
 
         ImageView imageView = view.findViewById(R.id.account_details_image);
-        if (mAccount.hasImage()) {
+        if (mAccount.hasImage() && mAccount.getImage() != null) {
             Bitmap bmp = BitmapFactory.decodeByteArray(mAccount.getImage(), 0,
                     mAccount.getImage().length);
             imageView.setImageBitmap(bmp);
@@ -336,7 +336,7 @@ public class AccountDetailsFragment extends Fragment {
                             .setCancelable(true)
                             .setPositiveButton(R.string.dialog_yes, (d, w) ->
                             {
-                                TransactionModel transactionModel = TransactionModel.toTransactionModel(transaction.getId(), getActivity());
+                                TransactionModel transactionModel = TransactionModel.toTransactionModel(transaction.getId(), mDatabase);
                                 SynchronizationService.getInstance(getActivity()).sendTransaction(transactionModel, null);
                                 Account account = mDatabase.getAccountDao().get(transaction.getAccountId());
                                 account.setBalance(account.getBalance().subtract(transaction.getAmount()));

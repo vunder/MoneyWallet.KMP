@@ -1,7 +1,5 @@
 package ru.alexeystarchikov.moneywallet.Cloud.Models;
 
-import android.app.Activity;
-import android.content.Context;
 import android.os.Parcel;
 import android.os.Parcelable;
 import android.text.TextUtils;
@@ -36,25 +34,20 @@ public class TransactionModel implements Parcelable {
     public LocationModel Position;
     public TransactionModel OtherTransaction;
 
-    public static TransactionModel toTransactionModel(int transactionId, Context context) {
-        Transaction transaction = MoneyWalletDatabase.getInstance(context.getApplicationContext())
-                .getTransactionDao()
-                .get(transactionId);
-        TransactionModel model = processTransactionModel(transaction, context);
+    public static TransactionModel toTransactionModel(int transactionId, MoneyWalletDatabase db) {
+        Transaction transaction = db.getTransactionDao().get(transactionId);
+        TransactionModel model = processTransactionModel(transaction, db);
 
         if (transaction.getOtherTransactionId() != null) {
             model.OtherTransaction = processTransactionModel(
-                    MoneyWalletDatabase.getInstance(context.getApplicationContext())
-                            .getTransactionDao()
-                            .get(transaction.getOtherTransactionId()),
-                    context);
+                    db.getTransactionDao().get(transaction.getOtherTransactionId()),
+                    db);
         }
 
         return model;
     }
 
-    private static TransactionModel processTransactionModel(Transaction transaction, Context context) {
-        MoneyWalletDatabase db = MoneyWalletDatabase.getInstance(context.getApplicationContext());
+    private static TransactionModel processTransactionModel(Transaction transaction, MoneyWalletDatabase db) {
         TransactionModel model = new TransactionModel();
         model.ID = Integer.toString(transaction.getId());
         model.Account = db.getAccountDao().get(transaction.getAccountId()).getName();
@@ -84,16 +77,15 @@ public class TransactionModel implements Parcelable {
             if (model.Splits == null) {
                 model.Splits = new ArrayList<>();
             }
-            model.Splits.add(SplitModel.toSplitModel(split, context));
+            model.Splits.add(SplitModel.toSplitModel(split, db));
         }
 
-        model.Position = LocationModel.toLocationModel(transaction.getId(), context);
+        model.Position = LocationModel.toLocationModel(transaction.getId(), db);
 
         return model;
     }
 
-    public static Transaction toTransaction(TransactionModel model, Activity activity) {
-        MoneyWalletDatabase db = MoneyWalletDatabase.getInstance(activity.getApplicationContext());
+    public static Transaction toTransaction(TransactionModel model, MoneyWalletDatabase db) {
         ru.alexeystarchikov.moneywallet.Models.Account account = db.getAccountDao().find(model.Account);
         if (account == null)
             return null;
@@ -113,7 +105,7 @@ public class TransactionModel implements Parcelable {
         if (!TextUtils.isEmpty(model.Category)) {
             String[] parts = model.Category.split(":");
             Integer parentId = null;
-            ru.alexeystarchikov.moneywallet.Models.Category category = null;
+            ru.alexeystarchikov.moneywallet.Models.Category category;
             for (int i = 0; i < parts.length; ++i) {
                 category = parentId != null ? db.getCategoryDao().find(parts[i], parentId) : db.getCategoryDao().find(parts[i]);
                 if (category == null) {
@@ -139,7 +131,7 @@ public class TransactionModel implements Parcelable {
         if (!TextUtils.isEmpty(model.Project)) {
             String[] parts = model.Project.split(":");
             Integer parentId = null;
-            ru.alexeystarchikov.moneywallet.Models.Project project = null;
+            ru.alexeystarchikov.moneywallet.Models.Project project;
             for (int i = 0; i < parts.length; ++i) {
                 project = parentId != null ? db.getProjectDao().find(parts[i], parentId) : db.getProjectDao().find(parts[i]);
                 if (project == null) {
@@ -179,7 +171,7 @@ public class TransactionModel implements Parcelable {
 
     }
 
-    protected TransactionModel(Parcel in) {
+    private TransactionModel(Parcel in) {
         loadFromParcel(in);
         if (in.readByte() == 0) {
             OtherTransaction = null;

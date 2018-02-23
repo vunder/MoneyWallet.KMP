@@ -14,18 +14,20 @@ import android.view.View;
 import android.view.ViewGroup;
 import android.widget.TextView;
 
-import com.jakewharton.rxbinding2.support.v7.widget.RxSearchView;
-
 import java.util.ArrayList;
 import java.util.List;
 import java.util.concurrent.TimeUnit;
 
+import javax.inject.Inject;
+
 import io.reactivex.Observable;
 import io.reactivex.android.schedulers.AndroidSchedulers;
 import io.reactivex.schedulers.Schedulers;
+import ru.alexeystarchikov.moneywallet.Dagger.App;
 import ru.alexeystarchikov.moneywallet.Dao.MoneyWalletDatabase;
 import ru.alexeystarchikov.moneywallet.Models.Project;
 import ru.alexeystarchikov.moneywallet.R;
+import ru.alexeystarchikov.moneywallet.RxExtentions.RxSearchView;
 
 import static ru.alexeystarchikov.moneywallet.Settings.SEARCH_DELAY;
 
@@ -36,6 +38,8 @@ public class ProjectSelectionDialogFragment extends DialogFragment {
     private ProjectSelectionDialogFragment.ProjectSelectionDialogListener mProjectSelectionDialogListener;
     private RecyclerView mProjectRecyclerView;
     private ProjectSelectionDialogFragment.ProjectAdapter mAdapter;
+    @Inject
+    MoneyWalletDatabase mDatabase;
 
     public interface ProjectSelectionDialogListener {
         void onProjectSelected(Project project);
@@ -62,11 +66,20 @@ public class ProjectSelectionDialogFragment extends DialogFragment {
         return fragment;
     }
 
+    @Override
+    public void onCreate(@Nullable Bundle savedInstanceState) {
+        super.onCreate(savedInstanceState);
+
+        if (getActivity() != null) {
+            ((App) getActivity().getApplication()).getAppComponent().inject(this);
+        }
+    }
+
     @NonNull
     @Override
     public Dialog onCreateDialog(Bundle savedInstanceState) {
         View view = LayoutInflater.from(getContext()).inflate(R.layout.dialog_project_selection, null);
-        setupDialog(view, savedInstanceState != null ? savedInstanceState : getArguments());
+        setupDialog(view);
 
         return new AlertDialog.Builder(getContext())
                 .setCancelable(true)
@@ -74,13 +87,13 @@ public class ProjectSelectionDialogFragment extends DialogFragment {
                 .create();
     }
 
-    private void setupDialog(View dialogView, Bundle bundle) {
+    private void setupDialog(View dialogView) {
         mProjectRecyclerView = dialogView.findViewById(R.id.recycler_view);
         mProjectRecyclerView.setLayoutManager(new LinearLayoutManager(getContext()));
         mAdapter = new ProjectSelectionDialogFragment.ProjectAdapter();
         mProjectRecyclerView.setAdapter(mAdapter);
         if (getContext() != null) {
-            MoneyWalletDatabase.getInstance(getContext().getApplicationContext())
+            mDatabase
                     .getProjectDao()
                     .getAll()
                     .observe(this, list -> {
@@ -100,9 +113,9 @@ public class ProjectSelectionDialogFragment extends DialogFragment {
                     .debounce(SEARCH_DELAY, TimeUnit.MILLISECONDS)
                     .distinctUntilChanged()
                     .switchMap(searchText -> Observable.<List<Project>>create(source ->
-                            MoneyWalletDatabase.getInstance(getContext().getApplicationContext())
+                            mDatabase
                                     .getProjectDao()
-                                    .getAll(searchText.queryText().toString())
+                                    .getAll(searchText)
                                     .observe(this, projects -> {
                                         source.onNext(projects);
                                         source.onComplete();

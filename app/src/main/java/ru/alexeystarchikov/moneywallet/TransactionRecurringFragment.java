@@ -13,8 +13,6 @@ import android.widget.Spinner;
 import android.widget.Switch;
 import android.widget.TextView;
 
-import com.jakewharton.rxbinding2.widget.RxTextView;
-
 import java.text.DateFormat;
 import java.text.DateFormatSymbols;
 import java.util.Calendar;
@@ -25,6 +23,7 @@ import java.util.concurrent.TimeUnit;
 import io.apptik.widget.multiselectspinner.MultiSelectSpinner;
 import ru.alexeystarchikov.moneywallet.Models.ScheduleType;
 import ru.alexeystarchikov.moneywallet.Models.ScheduledTransaction;
+import ru.alexeystarchikov.moneywallet.RxExtentions.RxTextView;
 import ru.alexeystarchikov.moneywallet.Services.ScheduledTransactionFactory;
 
 import static ru.alexeystarchikov.moneywallet.Settings.SEARCH_DELAY;
@@ -221,7 +220,7 @@ public class TransactionRecurringFragment extends TransactionFragmentBase {
                 .subscribe(o -> {
                     int count = 0;
                     if (o.length() > 0)
-                        count = Math.abs(Integer.parseInt(o.toString()));
+                        count = Math.abs(Integer.parseInt(o));
                     if (count > 0) {
                         if (mScheduledTransaction.getRepeatCount() == null || count != mScheduledTransaction.getRepeatCount())
                             mScheduledTransaction.setRepeatCount(count);
@@ -237,7 +236,7 @@ public class TransactionRecurringFragment extends TransactionFragmentBase {
                 .subscribe(o -> {
                     int period = 0;
                     if (o.length() > 0)
-                        period = Math.abs(Integer.parseInt(o.toString()));
+                        period = Math.abs(Integer.parseInt(o));
                     if (period > 0) {
                         if (mScheduledTransaction.getRepeatPeriod() == null || period != mScheduledTransaction.getRepeatPeriod())
                             mScheduledTransaction.setRepeatPeriod(period);

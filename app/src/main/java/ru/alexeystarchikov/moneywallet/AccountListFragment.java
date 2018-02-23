@@ -31,6 +31,9 @@ import java.util.Dictionary;
 import java.util.Hashtable;
 import java.util.List;
 
+import javax.inject.Inject;
+
+import ru.alexeystarchikov.moneywallet.Dagger.App;
 import ru.alexeystarchikov.moneywallet.Dao.MoneyWalletDatabase;
 import ru.alexeystarchikov.moneywallet.Models.Account;
 import ru.alexeystarchikov.moneywallet.Models.Currency;
@@ -47,29 +50,29 @@ public class AccountListFragment extends Fragment {
 
     private static final String TAG = AccountListFragment.class.getName();
 
+    public static AccountListFragment newInstance() {
+        AccountListFragment fragment = new AccountListFragment();
+        Bundle args = new Bundle();
+        fragment.setArguments(args);
+        return fragment;
+    }
+
     private AccountListFragment.AccountAdapter mAdapter;
     private Menu mOptionsMenu;
+    @Inject
+    MoneyWalletDatabase mDatabase;
 
     public AccountListFragment() {
         // Required empty public constructor
     }
 
-    public static AccountListFragment newInstance() {
-        AccountListFragment fragment = new AccountListFragment();
-        Bundle args = new Bundle();
-//        args.putString(ARG_PARAM1, param1);
-//        args.putString(ARG_PARAM2, param2);
-        fragment.setArguments(args);
-        return fragment;
-    }
-
     @Override
     public void onCreate(Bundle savedInstanceState) {
         super.onCreate(savedInstanceState);
-//        if (getArguments() != null) {
-//            mParam1 = getArguments().getString(ARG_PARAM1);
-//            mParam2 = getArguments().getString(ARG_PARAM2);
-//        }
+
+        if (getActivity() != null) {
+            ((App) getActivity().getApplication()).getAppComponent().inject(this);
+        }
     }
 
     @Override
@@ -99,7 +102,7 @@ public class AccountListFragment extends Fragment {
 
         SharedPreferences preferences = PreferenceManager.getDefaultSharedPreferences(getContext().getApplicationContext());
         Boolean showClosedAccounts = preferences.getBoolean("show_closed_accounts", true);
-        MoneyWalletDatabase.getInstance(getContext().getApplicationContext())
+        mDatabase
                 .getAccountDao()
                 .getAll(showClosedAccounts)
                 .observe(this, list -> {
@@ -140,6 +143,9 @@ public class AccountListFragment extends Fragment {
 
     @Override
     public boolean onOptionsItemSelected(MenuItem item) {
+        if (getContext() == null)
+            return super.onOptionsItemSelected(item);
+
         switch (item.getItemId()) {
             case R.id.menu_account_list_add:
                 Intent accountEditIntent = AccountEditActivity.newIntent(getContext());
@@ -169,7 +175,7 @@ public class AccountListFragment extends Fragment {
 
     @Override
     public boolean onContextItemSelected(MenuItem item) {
-        int position = -1;
+        int position;
         try {
             position = mAdapter.getPosition();
         } catch (Exception e) {
@@ -190,15 +196,16 @@ public class AccountListFragment extends Fragment {
                         .setCancelable(true)
                         .setMessage(String.format(getString(R.string.account_delete_message), account.getName()))
                         .show();
-                MoneyWalletDatabase db = MoneyWalletDatabase.getInstance(getContext().getApplicationContext());
-                List<Integer> ids = db.getAccountDao().getRelatedAccounts(account.getId());
-                db.getAccountDao().remove(account);
+                List<Integer> ids = mDatabase.getAccountDao().getRelatedAccounts(account.getId());
+                mDatabase.getAccountDao().remove(account);
                 for (int i = 0; i < ids.size(); ++i) {
-                    Account otherAccount = db.getAccountDao().get(ids.get(i));
-                    otherAccount.setBalance(BigDecimal.valueOf(db.getAccountDao().getBalance(otherAccount.getId())));
-                    db.getAccountDao().update(otherAccount);
+                    Account otherAccount = mDatabase.getAccountDao().get(ids.get(i));
+                    otherAccount.setBalance(BigDecimal.valueOf(mDatabase.getAccountDao().getBalance(otherAccount.getId())));
+                    mDatabase.getAccountDao().update(otherAccount);
                 }
-                getActivity().onBackPressed();
+                if (getActivity() != null) {
+                    getActivity().onBackPressed();
+                }
                 return true;
         }
         return super.onContextItemSelected(item);
@@ -215,7 +222,7 @@ public class AccountListFragment extends Fragment {
         private Account mAccount;
         private Currency mCurrency;
 
-        public AccountHolder(LayoutInflater inflater, ViewGroup parent) {
+        AccountHolder(LayoutInflater inflater, ViewGroup parent) {
             super(inflater.inflate(R.layout.list_item_account, parent, false));
 
             itemView.setOnClickListener(this);
@@ -230,7 +237,7 @@ public class AccountListFragment extends Fragment {
         public void bind(Account account, Currency currency) {
             mAccount = account;
             mCurrency = currency;
-            if (mAccount.hasImage()) {
+            if (mAccount.hasImage() && mAccount.getImage() != null) {
                 Bitmap bmp = BitmapFactory.decodeByteArray(mAccount.getImage(), 0,
                         mAccount.getImage().length);
                 mImageView.setImageBitmap(bmp);
@@ -269,10 +276,7 @@ public class AccountListFragment extends Fragment {
             mNameTextView.setText(mAccount.getName());
             if (mAccount.getBalance() == null) {
                 mAccount.setBalance(BigDecimal.valueOf(
-                        MoneyWalletDatabase
-                                .getInstance(getContext().getApplicationContext())
-                                .getAccountDao()
-                                .getBalance(mAccount.getId())
+                        mDatabase.getAccountDao().getBalance(mAccount.getId())
                 ));
             }
             switch (mAccount.getType()) {
@@ -301,28 +305,34 @@ public class AccountListFragment extends Fragment {
                     mTypeTextView.setText(R.string.account_type_other);
             }
             mBalanceTextView.setText(mCurrency.amountToText(mAccount.getBalance()));
-            if (mAccount.getBalance().compareTo(BigDecimal.ZERO) < 0) {
-                mBalanceTextView.setTextColor(getColor(getContext(), R.color.accountNegativeBalance));
-            } else {
-                mBalanceTextView.setTextColor(getColor(getContext(), R.color.accountPositiveBalance));
+            if (getContext() != null) {
+                if (mAccount.getBalance().compareTo(BigDecimal.ZERO) < 0) {
+                    mBalanceTextView.setTextColor(getColor(getContext(), R.color.accountNegativeBalance));
+                } else {
+                    mBalanceTextView.setTextColor(getColor(getContext(), R.color.accountPositiveBalance));
+                }
             }
         }
 
         @Override
         public void onClick(View view) {
-            //updating last used account
-            SharedPreferences preferences = PreferenceManager.getDefaultSharedPreferences(getContext().getApplicationContext());
-            preferences.edit().putInt("last_used_account_id", mAccount.getId()).apply();
-            //launching account details
-            Intent intent = AccountDetailsActivity.newIntent(getContext(), mAccount.getId());
-            startActivity(intent);
+            if (getContext() != null) {
+                //updating last used account
+                SharedPreferences preferences = PreferenceManager.getDefaultSharedPreferences(getContext().getApplicationContext());
+                preferences.edit().putInt("last_used_account_id", mAccount.getId()).apply();
+                //launching account details
+                Intent intent = AccountDetailsActivity.newIntent(getContext(), mAccount.getId());
+                startActivity(intent);
+            }
         }
 
         @Override
         public void onCreateContextMenu(ContextMenu contextMenu, View view,
                                         ContextMenu.ContextMenuInfo contextMenuInfo) {
-            MenuInflater inflater = getActivity().getMenuInflater();
-            inflater.inflate(R.menu.context_menu_account_item, contextMenu);
+            if (getActivity() != null) {
+                MenuInflater inflater = getActivity().getMenuInflater();
+                inflater.inflate(R.menu.context_menu_account_item, contextMenu);
+            }
         }
 
     }
@@ -342,7 +352,7 @@ public class AccountListFragment extends Fragment {
             mPosition = value;
         }
 
-        public AccountAdapter() {
+        AccountAdapter() {
         }
 
         @Override
@@ -355,10 +365,7 @@ public class AccountListFragment extends Fragment {
             Account account = mAccounts.get(position);
             Currency currency = mCurrencies.get(account.getCurrencyId());
             if (currency == null) {
-                currency = MoneyWalletDatabase
-                        .getInstance(getContext().getApplicationContext())
-                        .getCurrencyDao()
-                        .get(account.getCurrencyId());
+                currency = mDatabase.getCurrencyDao().get(account.getCurrencyId());
                 mCurrencies.put(account.getCurrencyId(), currency);
             }
             holder.bind(account, currency);
@@ -374,7 +381,7 @@ public class AccountListFragment extends Fragment {
             return new AccountListFragment.AccountHolder(layoutInflater, parent);
         }
 
-        public void setItems(List<Account> accounts) {
+        void setItems(List<Account> accounts) {
             mAccounts.clear();
             mAccounts.addAll(accounts);
             notifyDataSetChanged();

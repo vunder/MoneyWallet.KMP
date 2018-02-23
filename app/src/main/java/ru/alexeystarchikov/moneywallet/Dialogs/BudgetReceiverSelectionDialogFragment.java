@@ -3,6 +3,7 @@ package ru.alexeystarchikov.moneywallet.Dialogs;
 import android.app.Dialog;
 import android.os.Bundle;
 import android.support.annotation.NonNull;
+import android.support.annotation.Nullable;
 import android.support.v4.app.DialogFragment;
 import android.support.v7.app.AlertDialog;
 import android.support.v7.widget.AppCompatCheckBox;
@@ -17,17 +18,19 @@ import android.view.ViewGroup;
 import android.widget.CheckBox;
 import android.widget.TextView;
 
-import com.jakewharton.rxbinding2.support.v7.widget.RxSearchView;
-
 import java.util.ArrayList;
 import java.util.List;
 import java.util.concurrent.TimeUnit;
 
+import javax.inject.Inject;
+
 import io.reactivex.android.schedulers.AndroidSchedulers;
 import io.reactivex.schedulers.Schedulers;
+import ru.alexeystarchikov.moneywallet.Dagger.App;
 import ru.alexeystarchikov.moneywallet.Dao.MoneyWalletDatabase;
 import ru.alexeystarchikov.moneywallet.Models.Receiver;
 import ru.alexeystarchikov.moneywallet.R;
+import ru.alexeystarchikov.moneywallet.RxExtentions.RxSearchView;
 
 import static ru.alexeystarchikov.moneywallet.Settings.SEARCH_DELAY;
 
@@ -55,6 +58,8 @@ public class BudgetReceiverSelectionDialogFragment extends DialogFragment {
     private BudgetReceiverSelectionDialogListener mSelectionDialogListener;
     private ReceiverAdapter mAdapter;
     private List<Receiver> mReceivers;
+    @Inject
+    MoneyWalletDatabase mDatabase;
 
     public interface BudgetReceiverSelectionDialogListener {
         void onSelected(List<Receiver> receivers);
@@ -67,6 +72,15 @@ public class BudgetReceiverSelectionDialogFragment extends DialogFragment {
     private void raiseSelection(List<Receiver> receivers) {
         if (mSelectionDialogListener != null) {
             mSelectionDialogListener.onSelected(receivers);
+        }
+    }
+
+    @Override
+    public void onCreate(@Nullable Bundle savedInstanceState) {
+        super.onCreate(savedInstanceState);
+
+        if (getActivity() != null) {
+            ((App) getActivity().getApplication()).getAppComponent().inject(this);
         }
     }
 
@@ -109,7 +123,7 @@ public class BudgetReceiverSelectionDialogFragment extends DialogFragment {
         mAdapter = new ReceiverAdapter(ids);
         recyclerView.setAdapter(mAdapter);
         if (getContext() != null) {
-            MoneyWalletDatabase.getInstance(getContext().getApplicationContext())
+            mDatabase
                     .getReceiverDao()
                     .getAll()
                     .observe(this, receivers -> {
@@ -130,12 +144,12 @@ public class BudgetReceiverSelectionDialogFragment extends DialogFragment {
                 .distinctUntilChanged()
                 .subscribeOn(Schedulers.io())
                 .observeOn(AndroidSchedulers.mainThread())
-                .subscribe(o -> queryReceivers(o.queryText().toString()));
+                .subscribe(this::queryReceivers);
     }
 
     private void queryReceivers(String searchText) {
         if (getContext() != null) {
-            MoneyWalletDatabase.getInstance(getContext().getApplicationContext())
+            mDatabase
                     .getReceiverDao()
                     .getAll(searchText)
                     .observe(this, receivers -> mAdapter.setItems(receivers));

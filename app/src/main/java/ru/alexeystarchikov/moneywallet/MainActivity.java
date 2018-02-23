@@ -296,7 +296,7 @@ public class MainActivity extends AppCompatActivity implements SharedPreferences
                                     service.receiveTransaction(bytes, new SynchronizationService.SynchronizationInterface() {
                                         @Override
                                         public void onAddTransaction(TransactionModel model) {
-                                            Transaction transaction = TransactionModel.toTransaction(model, mActivity.get());
+                                            Transaction transaction = TransactionModel.toTransaction(model, mDatabase);
                                             if (transaction == null)
                                                 return;
                                             transaction.setId((int) mDatabase.getTransactionDao().add(transaction));
@@ -307,7 +307,7 @@ public class MainActivity extends AppCompatActivity implements SharedPreferences
                                             }
                                             updateAccountBalance(mDatabase.getAccountDao(), transaction.getAccountId(), transaction.getAmount());
                                             if (model.OtherTransaction != null) {
-                                                Transaction otherTransaction = TransactionModel.toTransaction(model.OtherTransaction, mActivity.get());
+                                                Transaction otherTransaction = TransactionModel.toTransaction(model.OtherTransaction, mDatabase);
                                                 otherTransaction.setOtherTransactionId(transaction.getId());
                                                 otherTransaction.setId((int) mDatabase.getTransactionDao().add(otherTransaction));
                                                 transaction.setOtherTransactionId(otherTransaction.getId());
@@ -321,7 +321,7 @@ public class MainActivity extends AppCompatActivity implements SharedPreferences
                                             }
                                             if (model.Splits != null && model.Splits.size() > 0) {
                                                 for (SplitModel splitModel : model.Splits) {
-                                                    Split split = SplitModel.toSplit(splitModel, mActivity.get());
+                                                    Split split = SplitModel.toSplit(splitModel, mDatabase);
                                                     split.setTransactionId(transaction.getId());
                                                     mDatabase.getTransactionDao().add(split);
                                                 }
@@ -419,7 +419,7 @@ public class MainActivity extends AppCompatActivity implements SharedPreferences
                                                 oldTransaction.setCategoryId(parentId);
                                             } else if (newModel.OtherTransaction != null) {
                                                 //process transfer
-                                                Transaction otherTransaction = TransactionModel.toTransaction(newModel.OtherTransaction, mActivity.get());
+                                                Transaction otherTransaction = TransactionModel.toTransaction(newModel.OtherTransaction, mDatabase);
                                                 updateAccountBalance(mDatabase.getAccountDao(), otherTransaction.getAccountId(), otherTransaction.getAmount());
                                                 if (oldModel.OtherTransaction == null) {
                                                     //Create transfer
@@ -449,13 +449,13 @@ public class MainActivity extends AppCompatActivity implements SharedPreferences
                                                 List<Split> oldSplits = new ArrayList<>();
                                                 if (oldModel.Splits != null) {
                                                     for (SplitModel splitModel : oldModel.Splits) {
-                                                        oldSplits.add(SplitModel.toSplit(splitModel, mActivity.get()));
+                                                        oldSplits.add(SplitModel.toSplit(splitModel, mDatabase));
                                                     }
                                                 }
                                                 List<Split> newSplits = new ArrayList<>();
                                                 if (newModel.Splits != null) {
                                                     for (SplitModel splitModel : newModel.Splits) {
-                                                        newSplits.add(SplitModel.toSplit(splitModel, mActivity.get()));
+                                                        newSplits.add(SplitModel.toSplit(splitModel, mDatabase));
                                                     }
                                                 }
                                                 //Removed/Edited splits

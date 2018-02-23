@@ -47,6 +47,8 @@ public class ReviewFragment extends Fragment {
 
     @Inject
     NotificationService mNotificationService;
+    @Inject
+    MoneyWalletDatabase mDatabase;
 
     private Currency mCurrency;
     private BigDecimal mDayIncome;
@@ -88,8 +90,7 @@ public class ReviewFragment extends Fragment {
 
     private void updateView() {
         if (getContext() != null) {
-            MoneyWalletDatabase db = MoneyWalletDatabase.getInstance(getContext().getApplicationContext());
-            mCurrency = db.getCurrencyDao().getMainCurrency();
+            mCurrency = mDatabase.getCurrencyDao().getMainCurrency();
             SharedPreferences preferences = PreferenceManager.getDefaultSharedPreferences(getContext());
             mDayIncome = BigDecimal.valueOf(preferences.getLong("review_day_income_val", 0), preferences.getInt("review_day_income_scale", 0));
             mDayExpense = BigDecimal.valueOf(preferences.getLong("review_day_expense_val", 0), preferences.getInt("review_day_expense_scale", 0));

@@ -13,7 +13,7 @@ import ru.alexeystarchikov.moneywallet.helpers.MemoTemplatesHelper;
 
 public class TransactionFactory {
 
-    public static Transaction fromScheduledTransaction(ScheduledTransaction scheduledTransaction, Context context) {
+    public static Transaction fromScheduledTransaction(ScheduledTransaction scheduledTransaction, MoneyWalletDatabase db, Context context) {
         Transaction transaction = new Transaction();
 
         transaction.setReceiverId(scheduledTransaction.getReceiverId());
@@ -23,10 +23,8 @@ public class TransactionFactory {
         transaction.setCategoryId(scheduledTransaction.getCategoryId());
         transaction.setProjectId(scheduledTransaction.getProjectId());
         transaction.setConfirmed(scheduledTransaction.isConfirmed());
-        if (scheduledTransaction.isGenerateNumber() && context != null) {
-            String numberText = MoneyWalletDatabase.getInstance(context.getApplicationContext())
-                    .getTransactionDao()
-                    .getLatestNumber(transaction.getAccountId());
+        if (scheduledTransaction.isGenerateNumber()) {
+            String numberText = db.getTransactionDao().getLatestNumber(transaction.getAccountId());
             int number = 1;
             if (numberText != null && !TextUtils.isEmpty(numberText)) {
                 number = Integer.parseInt(numberText) + 1;

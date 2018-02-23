@@ -1,7 +1,5 @@
 package ru.alexeystarchikov.moneywallet.Cloud.Models;
 
-import android.app.Activity;
-import android.content.Context;
 import android.os.Parcel;
 import android.os.Parcelable;
 import android.text.TextUtils;
@@ -20,15 +18,13 @@ public class SplitModel implements Parcelable {
     public String Project;
     public String Memo;
 
-    public static SplitModel toSplitModel(int splitId, Context context) {
-        MoneyWalletDatabase db = MoneyWalletDatabase.getInstance(context.getApplicationContext());
-        return toSplitModel(db.getTransactionDao().getSplit(splitId), context);
+    static SplitModel toSplitModel(int splitId, MoneyWalletDatabase db) {
+        return toSplitModel(db.getTransactionDao().getSplit(splitId), db);
     }
 
-    static SplitModel toSplitModel(Split split, Context context) {
+    static SplitModel toSplitModel(Split split, MoneyWalletDatabase db) {
         if (split == null)
             return null;
-        MoneyWalletDatabase db = MoneyWalletDatabase.getInstance(context.getApplicationContext());
         SplitModel model = new SplitModel();
         model.ID = Integer.toString(split.getId());
         model.Amount = split.getAmount().toString();
@@ -44,9 +40,8 @@ public class SplitModel implements Parcelable {
         return model;
     }
 
-    public static Split toSplit(SplitModel model, Activity activity) {
+    public static Split toSplit(SplitModel model, MoneyWalletDatabase db) {
         Split split = new Split();
-        MoneyWalletDatabase db = MoneyWalletDatabase.getInstance(activity.getApplicationContext());
         split.setAmount(BigDecimal.valueOf(Double.parseDouble(model.Amount)));
         if (!TextUtils.isEmpty(model.Category)) {
             String[] parts = model.Category.split(":");
