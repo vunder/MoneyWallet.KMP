@@ -73,6 +73,7 @@ public class ReviewFragment extends Fragment
 
         mPreferencesObservable
                 .debounce(500, TimeUnit.MILLISECONDS)
+                .observeOn(AndroidSchedulers.mainThread())
                 .subscribe(o -> {
                     updateValues();
                     updateView(getView());
@@ -86,7 +87,7 @@ public class ReviewFragment extends Fragment
         super.onResume();
         mNotificationSubscriber = mNotificationService.queue()
                 //.compose(provider.bindToLifecycle())
-                .subscribeOn(AndroidSchedulers.mainThread())
+                .observeOn(AndroidSchedulers.mainThread())
                 .subscribe(pair -> {
                     updateValues();
                     updateView(getView());

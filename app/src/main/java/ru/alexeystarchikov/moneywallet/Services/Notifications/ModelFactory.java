@@ -9,8 +9,11 @@ import ru.alexeystarchikov.moneywallet.Services.Notifications.Models.Transaction
 public class ModelFactory {
 
     public static TransactionNotification toNotification(MoneyWalletDatabase db, Transaction transaction) {
+        if (transaction == null)
+            return null;
+
         TransactionNotification notification = new TransactionNotification();
-        if (db != null && transaction != null) {
+        if (db != null) {
             notification.Transaction = db.getTransactionDao().get(transaction.getId());
             notification.Location = db.getTransactionDao().getLocation(transaction.getId());
             notification.Images = db.getTransactionDao().getImages(transaction.getId());
