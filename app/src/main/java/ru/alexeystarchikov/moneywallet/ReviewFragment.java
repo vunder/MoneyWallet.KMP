@@ -12,6 +12,10 @@ import android.view.ViewGroup;
 import android.widget.TextView;
 
 import java.math.BigDecimal;
+import java.text.DateFormat;
+import java.text.SimpleDateFormat;
+import java.util.Calendar;
+import java.util.Locale;
 
 import javax.inject.Inject;
 
@@ -104,17 +108,30 @@ public class ReviewFragment extends Fragment {
         // Inflate the layout for this fragment
         View view = inflater.inflate(R.layout.fragment_review, container, false);
 
+        Calendar calendar = Calendar.getInstance(Locale.getDefault());
+        ((TextView) view.findViewById(R.id.review_day_title)).setText(
+                new SimpleDateFormat("dd MMM", Locale.getDefault()).format(calendar.getTime())
+        );
+
         TextView dayIncomeTextView = view.findViewById(R.id.review_incomes_day);
         dayIncomeTextView.setText(mCurrency.amountToText(mDayIncome));
 
         TextView dayExpenseTextView = view.findViewById(R.id.review_expenses_day);
         dayExpenseTextView.setText(mCurrency.amountToText(mDayExpense));
 
+        ((TextView) view.findViewById(R.id.review_week_title)).setText(
+                String.format(Locale.getDefault(), getString(R.string.review_week_text), calendar.get(Calendar.WEEK_OF_YEAR))
+        );
+
         TextView weekIncomeTextView = view.findViewById(R.id.review_incomes_week);
         weekIncomeTextView.setText(mCurrency.amountToText(mWeekIncome));
 
         TextView weekExpenseTextView = view.findViewById(R.id.review_expenses_week);
         weekExpenseTextView.setText(mCurrency.amountToText(mWeekExpense));
+
+        ((TextView) view.findViewById(R.id.review_month_title)).setText(
+                new SimpleDateFormat("MMM yyyy", Locale.getDefault()).format(calendar.getTime())
+        );
 
         TextView monthIncomeTextView = view.findViewById(R.id.review_incomes_month);
         monthIncomeTextView.setText(mCurrency.amountToText(mMonthIncome));
