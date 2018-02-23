@@ -13,8 +13,11 @@ public class ModelFactory {
         if (context != null) {
             MoneyWalletDatabase db = MoneyWalletDatabase.getInstance(context.getApplicationContext());
             notification.Transaction = db.getTransactionDao().get(transaction.getId());
+            notification.Location = db.getTransactionDao().getLocation(transaction.getId());
+            notification.Images = db.getTransactionDao().getImages(transaction.getId());
             if (transaction.getOtherTransactionId() != null) {
                 notification.OtherTransaction = db.getTransactionDao().get(transaction.getOtherTransactionId());
+                notification.OtherLocation = db.getTransactionDao().getLocation(transaction.getOtherTransactionId());
             } else {
                 notification.Splits = db.getTransactionDao().getSplits(transaction.getId());
             }

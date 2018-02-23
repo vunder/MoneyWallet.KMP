@@ -13,8 +13,14 @@ import android.widget.TextView;
 
 import java.math.BigDecimal;
 
+import javax.inject.Inject;
+
+import io.reactivex.android.schedulers.AndroidSchedulers;
+import io.reactivex.disposables.Disposable;
+import ru.alexeystarchikov.moneywallet.Dagger.App;
 import ru.alexeystarchikov.moneywallet.Dao.MoneyWalletDatabase;
 import ru.alexeystarchikov.moneywallet.Models.Currency;
+import ru.alexeystarchikov.moneywallet.Services.Notifications.NotificationService;
 
 
 /**
@@ -36,13 +42,8 @@ public class ReviewFragment extends Fragment {
         // Required empty public constructor
     }
 
-    private static final String FIELD_DAY_INCOME = "DAY_INCOME";
-    private static final String FIELD_DAY_EXPENSE = "DAY_EXPENSE";
-    private static final String FIELD_WEEK_INCOME = "WEEK_INCOME";
-    private static final String FIELD_WEEK_EXPENSE = "WEEK_EXPENSE";
-    private static final String FIELD_MONTH_INCOME = "MONTH_INCOME";
-    private static final String FIELD_MONTH_EXPENSE = "MONTH_EXPENSE";
-    private static final String FIELD_TOTAL_BALANCE = "TOTAL_BALANCE";
+    @Inject
+    NotificationService mNotificationService;
 
     private Currency mCurrency;
     private BigDecimal mDayIncome;
@@ -52,11 +53,37 @@ public class ReviewFragment extends Fragment {
     private BigDecimal mMonthIncome;
     private BigDecimal mMonthExpense;
     private BigDecimal mTotalBalance;
+    private Disposable mSubscriber;
 
     @Override
     public void onCreate(Bundle savedInstanceState) {
         super.onCreate(savedInstanceState);
 
+        if (getActivity() != null) {
+            ((App) getActivity().getApplication()).getAppComponent().inject(this);
+        }
+
+        updateView();
+    }
+
+    //private final LifecycleProvider<Lifecycle.Event> provider = AndroidLifecycle.createLifecycleProvider(this);
+
+    @Override
+    public void onResume() {
+        super.onResume();
+        mSubscriber = mNotificationService.queue()
+                //.compose(provider.bindToLifecycle())
+                .subscribeOn(AndroidSchedulers.mainThread())
+                .subscribe(pair -> updateView());
+    }
+
+    @Override
+    public void onPause() {
+        mSubscriber.dispose();
+        super.onPause();
+    }
+
+    private void updateView() {
         if (getContext() != null) {
             MoneyWalletDatabase db = MoneyWalletDatabase.getInstance(getContext().getApplicationContext());
             mCurrency = db.getCurrencyDao().getMainCurrency();
@@ -68,15 +95,6 @@ public class ReviewFragment extends Fragment {
             mMonthIncome = BigDecimal.valueOf(preferences.getLong("review_month_income_val", 0), preferences.getInt("review_month_income_scale", 0));
             mMonthExpense = BigDecimal.valueOf(preferences.getLong("review_month_expense_val", 0), preferences.getInt("review_month_expense_scale", 0));
             mTotalBalance = BigDecimal.valueOf(preferences.getLong("review_total_balance_val", 0), preferences.getInt("review_total_balance_scale", 0));
-        }
-        if (savedInstanceState != null) {
-            mDayIncome = (BigDecimal)savedInstanceState.getSerializable(FIELD_DAY_INCOME);
-            mDayExpense = (BigDecimal)savedInstanceState.getSerializable(FIELD_DAY_EXPENSE);
-            mWeekIncome = (BigDecimal)savedInstanceState.getSerializable(FIELD_WEEK_INCOME);
-            mWeekExpense = (BigDecimal)savedInstanceState.getSerializable(FIELD_WEEK_EXPENSE);
-            mMonthIncome = (BigDecimal)savedInstanceState.getSerializable(FIELD_MONTH_INCOME);
-            mMonthExpense = (BigDecimal)savedInstanceState.getSerializable(FIELD_MONTH_EXPENSE);
-            mTotalBalance = (BigDecimal)savedInstanceState.getSerializable(FIELD_TOTAL_BALANCE);
         }
     }
 
@@ -118,13 +136,6 @@ public class ReviewFragment extends Fragment {
     @Override
     public void onSaveInstanceState(@NonNull Bundle outState) {
         super.onSaveInstanceState(outState);
-        outState.putSerializable(FIELD_DAY_INCOME, mDayIncome);
-        outState.putSerializable(FIELD_DAY_EXPENSE, mDayExpense);
-        outState.putSerializable(FIELD_WEEK_INCOME, mWeekIncome);
-        outState.putSerializable(FIELD_WEEK_EXPENSE, mWeekExpense);
-        outState.putSerializable(FIELD_MONTH_INCOME, mMonthIncome);
-        outState.putSerializable(FIELD_MONTH_EXPENSE, mMonthExpense);
-        outState.putSerializable(FIELD_TOTAL_BALANCE, mTotalBalance);
     }
 
 }

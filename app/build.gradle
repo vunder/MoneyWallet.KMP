@@ -8,7 +8,7 @@ def getVersionTag = { ->
         return tagText
     } catch (exception) {
         println exception
-        return "0.0.1";
+        return "0.0.1"
     }
 }
 
@@ -18,14 +18,14 @@ def getVersionCode = { ->
 //        println 'branchName: ' + branchName
 //        def process = "git rev-list " + branchName + " --count".execute()
         def process = "git rev-list master --count".execute()
-        def codeText = process.text.trim();
+        def codeText = process.text.trim()
         println 'codeText: ' + codeText
         def code = Integer.parseInt(codeText)
         println 'code: ' + code
-        return code;
+        return code
     } catch (exception) {
         println exception
-        return 1;
+        return 1
     }
 }
 
@@ -85,7 +85,10 @@ dependencies {
     compile 'android.arch.persistence.room:runtime:1.0.0'
     compile 'com.android.support:recyclerview-v7:27.0.2'
     compile 'com.android.support:appcompat-v7:27.0.2'
-    compile 'com.google.dagger:dagger:2.14.1'
+    implementation 'com.google.dagger:dagger-android:2.14.1'
+    implementation 'com.google.dagger:dagger-android-support:2.14.1' // if you use the support libraries
+    annotationProcessor 'com.google.dagger:dagger-android-processor:2.14.1'
+    annotationProcessor 'com.google.dagger:dagger-compiler:2.14.1'
     compile 'org.jetbrains:annotations-java5:15.0'
     compile 'android.arch.persistence.room:rxjava2:1.0.0'
     compile 'io.reactivex.rxjava2:rxjava:2.1.6'
@@ -103,8 +106,10 @@ dependencies {
     compile 'com.microsoft.services.msa:msa-auth:0.8.6'
     compile 'io.apptik.widget:multiselectspinner:1.0.12'
     //compile 'com.microsoft.azure:azure-mobile-android:3.4.0'
-    compile 'com.trello.rxlifecycle2:rxlifecycle:2.2.1'
-    compile 'com.trello.rxlifecycle2:rxlifecycle-android:2.2.1'
+//    compile 'com.trello.rxlifecycle2:rxlifecycle:2.2.1'
+//    compile 'com.trello.rxlifecycle2:rxlifecycle-android:2.2.1'
+//    compile 'com.trello.rxlifecycle2:rxlifecycle-components:2.2.1'
+//    compile 'com.trello.rxlifecycle2:rxlifecycle-android-lifecycle:2.2.1'
     compile 'com.jakewharton.rxbinding2:rxbinding:2.1.1'
     compile 'com.jakewharton.rxbinding2:rxbinding-support-v4:2.1.1'
     compile 'com.jakewharton.rxbinding2:rxbinding-appcompat-v7:2.1.1'

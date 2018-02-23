@@ -11,6 +11,7 @@ import java.util.List;
 
 import ru.alexeystarchikov.moneywallet.Models.Split;
 import ru.alexeystarchikov.moneywallet.Models.Transaction;
+import ru.alexeystarchikov.moneywallet.Models.TransactionImage;
 import ru.alexeystarchikov.moneywallet.Models.TransactionLocation;
 
 @Dao
@@ -90,5 +91,8 @@ public interface TransactionDao {
 
     @Query("SELECT count() > 0 FROM TransactionImage WHERE ParentTransactionTransactionID=:transactionId")
     boolean hasImages(int transactionId);
+
+    @Query("SELECT * FROM TransactionImage WHERE ParentTransactionTransactionID=:transactionId")
+    List<TransactionImage> getImages(int transactionId);
 
 }

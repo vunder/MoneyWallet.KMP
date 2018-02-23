@@ -1,5 +1,6 @@
 package ru.alexeystarchikov.moneywallet.Services.Notifications;
 
+import android.content.Context;
 import android.util.Pair;
 
 import io.reactivex.Observable;
@@ -7,6 +8,12 @@ import io.reactivex.subjects.PublishSubject;
 import ru.alexeystarchikov.moneywallet.Services.Notifications.Models.TransactionNotification;
 
 public class NotificationService {
+
+    private Context mContext;
+
+    public NotificationService(Context context) {
+        mContext = context;
+    }
 
     private PublishSubject<Pair<TransactionNotification, TransactionNotification>> mSource = PublishSubject.create();
 

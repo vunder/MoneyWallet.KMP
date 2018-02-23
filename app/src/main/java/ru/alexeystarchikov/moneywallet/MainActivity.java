@@ -195,8 +195,8 @@ public class MainActivity extends AppCompatActivity implements SharedPreferences
     protected void onStart() {
         super.onStart();
 
-        mActivity = new WeakReference<MainActivity>(this);
-        mWrapper = new WeakReference<OneDriveClientWrapper>(OneDriveClientWrapper.getInstance(this));
+        mActivity = new WeakReference<>(this);
+        mWrapper = new WeakReference<>(OneDriveClientWrapper.getInstance(this));
         new Handler().postDelayed(this::querySynchronizationToReceive, 3000);
         new Handler().postDelayed(this::querySynchronizationToSend, 3000);
     }
@@ -355,7 +355,7 @@ public class MainActivity extends AppCompatActivity implements SharedPreferences
                                             oldTransaction.setConfirmed(newModel.IsConfirmed);
                                             oldTransaction.setContact(newModel.Contact);
                                             if (!TextUtils.isEmpty(newModel.Project)) {
-                                                ru.alexeystarchikov.moneywallet.Models.Project project = null;
+                                                ru.alexeystarchikov.moneywallet.Models.Project project;
                                                 String[] parts = newModel.Project.split(":");
                                                 project = db.getProjectDao().findFullname(newModel.Project);
                                                 if (project == null) {
@@ -391,7 +391,7 @@ public class MainActivity extends AppCompatActivity implements SharedPreferences
                                             if (!TextUtils.isEmpty(newModel.Category)) {
                                                 String[] parts = newModel.Category.split(":");
                                                 Integer parentId = null;
-                                                ru.alexeystarchikov.moneywallet.Models.Category category = null;
+                                                ru.alexeystarchikov.moneywallet.Models.Category category;
                                                 for (int i = 0; i < parts.length; ++i) {
                                                     category = parentId != null ? db.getCategoryDao().find(parts[i], parentId) : db.getCategoryDao().find(parts[i]);
                                                     if (category == null) {
@@ -564,9 +564,7 @@ public class MainActivity extends AppCompatActivity implements SharedPreferences
                                         }
                                     });
                                 },
-                                exception -> {
-                                    querySynchronizationToReceive();
-                                },
+                                exception -> querySynchronizationToReceive(),
                                 this::querySynchronizationToReceive
                         );
                     } else {
