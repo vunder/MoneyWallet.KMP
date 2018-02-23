@@ -1,6 +1,5 @@
 package ru.alexeystarchikov.moneywallet;
 
-
 import android.content.Intent;
 import android.os.Bundle;
 import android.support.annotation.NonNull;
@@ -24,12 +23,14 @@ import java.text.SimpleDateFormat;
 import java.util.List;
 import java.util.Locale;
 
+import javax.inject.Inject;
+
+import ru.alexeystarchikov.moneywallet.Dagger.App;
 import ru.alexeystarchikov.moneywallet.Dao.MoneyWalletDatabase;
 import ru.alexeystarchikov.moneywallet.Models.Budget;
 import ru.alexeystarchikov.moneywallet.Models.BudgetType;
 import ru.alexeystarchikov.moneywallet.Models.Currency;
 import ru.alexeystarchikov.moneywallet.helpers.BudgetTypeHelper;
-
 
 /**
  * A simple {@link Fragment} subclass.
@@ -42,23 +43,16 @@ public class BudgetListFragment extends Fragment {
 
     private RecyclerView mBudgetRecyclerView;
     private BudgetListFragment.BudgetAdapter mAdapter;
+    @Inject
+    MoneyWalletDatabase mDatabase;
 
     public BudgetListFragment() {
         // Required empty public constructor
     }
 
-    /**
-     * Use this factory method to create a new instance of
-     * this fragment using the provided parameters.
-     *
-     * @return A new instance of fragment BudgetListFragment.
-     */
-    // TODO: Rename and change types and number of parameters
     public static BudgetListFragment newInstance() {
         BudgetListFragment fragment = new BudgetListFragment();
         Bundle args = new Bundle();
-//        args.putString(ARG_PARAM1, param1);
-//        args.putString(ARG_PARAM2, param2);
         fragment.setArguments(args);
         return fragment;
     }
@@ -66,10 +60,10 @@ public class BudgetListFragment extends Fragment {
     @Override
     public void onCreate(Bundle savedInstanceState) {
         super.onCreate(savedInstanceState);
-//        if (getArguments() != null) {
-//            mParam1 = getArguments().getString(ARG_PARAM1);
-//            mParam2 = getArguments().getString(ARG_PARAM2);
-//        }
+
+        if (getActivity() != null) {
+            ((App) getActivity().getApplication()).getAppComponent().inject(this);
+        }
     }
 
     @Override
@@ -90,9 +84,7 @@ public class BudgetListFragment extends Fragment {
         mAdapter = new BudgetListFragment.BudgetAdapter(null);
         mBudgetRecyclerView.setAdapter(mAdapter);
         if (getContext() != null) {
-            MoneyWalletDatabase.getInstance(getContext().getApplicationContext())
-                    .getBudgetDao()
-                    .getAllObservable()
+            mDatabase.getBudgetDao().getAllObservable()
                     .observe(this, budgets -> mAdapter.setData(budgets));
         }
     }
@@ -218,10 +210,7 @@ public class BudgetListFragment extends Fragment {
         BudgetAdapter(List<Budget> budgets) {
             mBudgets = budgets;
             if (getContext() != null) {
-                mCurrency = MoneyWalletDatabase
-                        .getInstance(getContext().getApplicationContext())
-                        .getCurrencyDao()
-                        .getMainCurrency();
+                mCurrency = mDatabase.getCurrencyDao().getMainCurrency();
             }
         }
 

@@ -25,6 +25,9 @@ import android.widget.TextView;
 import java.math.BigDecimal;
 import java.util.List;
 
+import javax.inject.Inject;
+
+import ru.alexeystarchikov.moneywallet.Dagger.App;
 import ru.alexeystarchikov.moneywallet.Dao.MoneyWalletDatabase;
 import ru.alexeystarchikov.moneywallet.Dialogs.AmountDialogFragment;
 import ru.alexeystarchikov.moneywallet.Models.Account;
@@ -38,32 +41,26 @@ import ru.alexeystarchikov.moneywallet.Models.Transaction;
  * create an instance of this fragment.
  */
 public class AccountEditFragment extends Fragment {
-    // TODO: Rename parameter arguments, choose names that match
-    // the fragment initialization parameters, e.g. ARG_ITEM_NUMBER
+
     private static final String ARG_ACCOUNT_ID = "ACCOUNT_ID";
 
-    // TODO: Rename and change types of parameters
-    private int mAccountId;
-
-
-    public AccountEditFragment() {
-        // Required empty public constructor
-    }
-
-    /**
-     * Use this factory method to create a new instance of
-     * this fragment using the provided parameters.
-     *
-     * @param accountId Parameter 1.
-     * @return A new instance of fragment AccountEditFragment.
-     */
-    // TODO: Rename and change types and number of parameters
     public static AccountEditFragment newInstance(int accountId) {
         AccountEditFragment fragment = new AccountEditFragment();
         Bundle args = new Bundle();
         args.putInt(ARG_ACCOUNT_ID, accountId);
         fragment.setArguments(args);
         return fragment;
+    }
+
+    private int mAccountId;
+    private Account mAccount;
+    private Currency mCurrency;
+    private BigDecimal mInitialBalance = BigDecimal.ZERO;
+    @Inject
+    MoneyWalletDatabase mDatabase;
+
+    public AccountEditFragment() {
+        // Required empty public constructor
     }
 
     private static final String FIELD_TYPE = "TYPE";
@@ -74,25 +71,24 @@ public class AccountEditFragment extends Fragment {
     private static final String FIELD_IS_OPEN = "IS_OPEN";
     private static final String FIELD_DESCRIPTION = "DESCRIPTION";
 
-    private Account mAccount;
-    private Currency mCurrency;
-    private BigDecimal mInitialBalance = BigDecimal.ZERO;
-
     @Override
     public void onCreate(Bundle savedInstanceState) {
         super.onCreate(savedInstanceState);
+
+        if (getActivity() != null) {
+            ((App) getActivity().getApplication()).getAppComponent().inject(this);
+        }
 
         if (getArguments() != null) {
             mAccountId = getArguments().getInt(ARG_ACCOUNT_ID);
         }
 
         if (getContext() != null) {
-            MoneyWalletDatabase db = MoneyWalletDatabase.getInstance(getContext().getApplicationContext());
             if (mAccountId > 0) {
-                mCurrency = db.getCurrencyDao().getForAccount(mAccountId);
-                mAccount = db.getAccountDao().get(mAccountId);
+                mCurrency = mDatabase.getCurrencyDao().getForAccount(mAccountId);
+                mAccount = mDatabase.getAccountDao().get(mAccountId);
             } else {
-                mCurrency = db.getCurrencyDao().getMainCurrency();
+                mCurrency = mDatabase.getCurrencyDao().getMainCurrency();
                 mAccount = new Account("", AccountType.Cash, mCurrency);
             }
 
@@ -104,7 +100,7 @@ public class AccountEditFragment extends Fragment {
                     mAccount.setName(savedInstanceState.getString(FIELD_NAME));
                 }
                 if (savedInstanceState.containsKey(FIELD_CURRENCY_ID)) {
-                    mCurrency = db.getCurrencyDao().get(savedInstanceState.getInt(FIELD_CURRENCY_ID));
+                    mCurrency = mDatabase.getCurrencyDao().get(savedInstanceState.getInt(FIELD_CURRENCY_ID));
                     mAccount.setCurrencyId(mCurrency.getId());
                 }
                 if (savedInstanceState.containsKey(FIELD_INITIAL_BALANCE)) {
@@ -217,7 +213,7 @@ public class AccountEditFragment extends Fragment {
 
         if (getContext() != null) {
             Spinner currencySpinner = view.findViewById(R.id.account_edit_currency);
-            List<Currency> currencies = MoneyWalletDatabase.getInstance(getContext().getApplicationContext())
+            List<Currency> currencies = mDatabase
                     .getCurrencyDao()
                     .getAll();
             ArrayAdapter<String> adapter = new ArrayAdapter<>(getContext(), android.R.layout.simple_list_item_1);
@@ -322,11 +318,10 @@ public class AccountEditFragment extends Fragment {
             }
 
             //Saving account
-            MoneyWalletDatabase db = MoneyWalletDatabase.getInstance(getContext().getApplicationContext());
             if (mAccountId > 0) {
-                db.getAccountDao().update(mAccount);
+                mDatabase.getAccountDao().update(mAccount);
             } else {
-                int accountId = (int)db.getAccountDao().add(mAccount);
+                int accountId = (int)mDatabase.getAccountDao().add(mAccount);
                 mAccount.setId(accountId);
                 if (mInitialBalance.compareTo(BigDecimal.ZERO) != 0) {
                     Transaction transaction = new Transaction();
@@ -334,7 +329,7 @@ public class AccountEditFragment extends Fragment {
                     transaction.setAccountId(mAccount.getId());
                     transaction.setConfirmed(true);
                     transaction.setMemo(getString(R.string.account_edit_initial_balance_transaction_memo));
-                    db.getTransactionDao().add(transaction);
+                    mDatabase.getTransactionDao().add(transaction);
                 }
             }
             if (getActivity() != null) {

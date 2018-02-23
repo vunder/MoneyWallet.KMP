@@ -2,6 +2,7 @@ package ru.alexeystarchikov.moneywallet;
 
 import android.content.Intent;
 import android.os.Bundle;
+import android.support.annotation.NonNull;
 import android.support.annotation.Nullable;
 import android.support.v4.app.Fragment;
 import android.support.v7.widget.LinearLayoutManager;
@@ -13,21 +14,32 @@ import android.widget.TextView;
 
 import java.util.List;
 
+import javax.inject.Inject;
+
+import ru.alexeystarchikov.moneywallet.Dagger.App;
 import ru.alexeystarchikov.moneywallet.Dao.MoneyWalletDatabase;
 import ru.alexeystarchikov.moneywallet.Models.Currency;
-
-/**
- * Created by alexe on 23.08.2017.
- */
 
 public class CurrencyListFragment extends Fragment {
 
     private RecyclerView mCurrencyRecyclerView;
     private CurrencyAdapter mAdapter;
+    @Inject
+    MoneyWalletDatabase mDatabase;
+
+    @Override
+    public void onCreate(@Nullable Bundle savedInstanceState) {
+        super.onCreate(savedInstanceState);
+
+        if (getActivity() != null) {
+            ((App) getActivity().getApplication()).getAppComponent().inject(this);
+        }
+    }
 
     @Nullable
     @Override
-    public View onCreateView(LayoutInflater inflater, @Nullable ViewGroup container, @Nullable Bundle savedInstanceState) {
+    public View onCreateView(@NonNull LayoutInflater inflater, @Nullable ViewGroup container,
+                             @Nullable Bundle savedInstanceState) {
         View view = inflater.inflate(R.layout.fragment_currency_list, container, false);
         mCurrencyRecyclerView = (RecyclerView)view.findViewById(R.id.currency_recycler_view);
         mCurrencyRecyclerView.setLayoutManager(new LinearLayoutManager(getContext()));
@@ -38,9 +50,7 @@ public class CurrencyListFragment extends Fragment {
     }
 
     private void updateUI() {
-        List<Currency> currencies = MoneyWalletDatabase.getInstance(getContext().getApplicationContext())
-                .getCurrencyDao()
-                .getAll();
+        List<Currency> currencies = mDatabase.getCurrencyDao().getAll();
         mAdapter = new CurrencyAdapter(currencies);
         mCurrencyRecyclerView.setAdapter(mAdapter);
     }
@@ -53,7 +63,7 @@ public class CurrencyListFragment extends Fragment {
         private TextView mIsMainCurrencyTextView;
         private Currency mCurrency;
 
-        public CurrencyHolder(LayoutInflater inflater, ViewGroup parent) {
+        CurrencyHolder(LayoutInflater inflater, ViewGroup parent) {
             super(inflater.inflate(R.layout.list_item_currency, parent, false));
 
             itemView.setOnClickListener(this);

@@ -1,6 +1,5 @@
 package ru.alexeystarchikov.moneywallet;
 
-
 import android.os.Bundle;
 import android.support.annotation.NonNull;
 import android.support.v4.app.Fragment;
@@ -13,9 +12,11 @@ import android.widget.EditText;
 import android.widget.Spinner;
 import android.widget.Switch;
 
+import javax.inject.Inject;
+
+import ru.alexeystarchikov.moneywallet.Dagger.App;
 import ru.alexeystarchikov.moneywallet.Dao.MoneyWalletDatabase;
 import ru.alexeystarchikov.moneywallet.Models.Currency;
-
 
 /**
  * A simple {@link Fragment} subclass.
@@ -27,6 +28,8 @@ public class CurrencyFragment extends Fragment {
     private static final String ARG_CURRENCY_ID = "CURRENCY_ID";
 
     private Currency mCurrency;
+    @Inject
+    MoneyWalletDatabase mDatabase;
 
     public CurrencyFragment() {
         // Required empty public constructor
@@ -53,13 +56,14 @@ public class CurrencyFragment extends Fragment {
     public void onCreate(Bundle savedInstanceState) {
         super.onCreate(savedInstanceState);
 
+        if (getActivity() != null) {
+            ((App) getActivity().getApplication()).getAppComponent().inject(this);
+        }
+
         if (getActivity() != null && getContext() != null) {
             if (getArguments() != null) {
                 int currencyId = getArguments().getInt(ARG_CURRENCY_ID);
-                mCurrency = MoneyWalletDatabase
-                        .getInstance(getContext().getApplicationContext())
-                        .getCurrencyDao()
-                        .get(currencyId);
+                mCurrency = mDatabase.getCurrencyDao().get(currencyId);
                 getActivity().setTitle(mCurrency.getName());
             } else {
                 mCurrency = new Currency();

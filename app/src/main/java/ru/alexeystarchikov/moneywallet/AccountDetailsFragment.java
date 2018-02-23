@@ -38,13 +38,17 @@ import java.util.Hashtable;
 import java.util.List;
 import java.util.Locale;
 
+import javax.inject.Inject;
+
 import ru.alexeystarchikov.moneywallet.Cloud.Models.TransactionModel;
+import ru.alexeystarchikov.moneywallet.Dagger.App;
 import ru.alexeystarchikov.moneywallet.Dao.MoneyWalletDatabase;
 import ru.alexeystarchikov.moneywallet.Dao.TransactionDao;
 import ru.alexeystarchikov.moneywallet.Models.Account;
 import ru.alexeystarchikov.moneywallet.Models.AccountType;
 import ru.alexeystarchikov.moneywallet.Models.Currency;
 import ru.alexeystarchikov.moneywallet.Models.Transaction;
+import ru.alexeystarchikov.moneywallet.Services.Notifications.NotificationService;
 import ru.alexeystarchikov.moneywallet.Services.SynchronizationService;
 import ru.alexeystarchikov.moneywallet.helpers.DateTimeHelper;
 import ru.alexeystarchikov.moneywallet.helpers.MemoTemplatesHelper;
@@ -61,26 +65,8 @@ public class AccountDetailsFragment extends Fragment {
 
     private static final String TAG = AccountDetailsFragment.class.getName();
 
-    // TODO: Rename parameter arguments, choose names that match
-    // the fragment initialization parameters, e.g. ARG_ITEM_NUMBER
     private static final String ARG_ACCOUNT_ID = "ACCOUNT_ID";
 
-    // TODO: Rename and change types of parameters
-    private Account mAccount;
-    private Currency mCurrency;
-
-    public AccountDetailsFragment() {
-        // Required empty public constructor
-    }
-
-    /**
-     * Use this factory method to create a new instance of
-     * this fragment using the provided parameters.
-     *
-     * @param accountId Parameter 1.
-     * @return A new instance of fragment AccountDetailsFragment.
-     */
-    // TODO: Rename and change types and number of parameters
     public static AccountDetailsFragment newInstance(int accountId) {
         AccountDetailsFragment fragment = new AccountDetailsFragment();
         Bundle args = new Bundle();
@@ -89,26 +75,38 @@ public class AccountDetailsFragment extends Fragment {
         return fragment;
     }
 
+    public AccountDetailsFragment() {
+        // Required empty public constructor
+    }
+
+    private RecyclerView mTransactionRecyclerView;
+    private TransactionAdapter mAdapter;
+    private Account mAccount;
+    private Currency mCurrency;
+    @Inject
+    NotificationService mNotificationService;
+    @Inject
+    MoneyWalletDatabase mDatabase;
+
     @Override
     public void onCreate(Bundle savedInstanceState) {
         super.onCreate(savedInstanceState);
 
+        if (getActivity() != null) {
+            ((App) getActivity().getApplication()).getAppComponent().inject(this);
+        }
+
         if (getArguments() != null && getContext() != null && getActivity() != null) {
             int accountId = getArguments().getInt(ARG_ACCOUNT_ID);
-            mAccount = MoneyWalletDatabase
-                    .getInstance(getContext().getApplicationContext())
+            mAccount = mDatabase
                     .getAccountDao()
                     .get(accountId);
-            mCurrency = MoneyWalletDatabase
-                    .getInstance(getContext().getApplicationContext())
+            mCurrency = mDatabase
                     .getCurrencyDao()
                     .get(mAccount.getCurrencyId());
             getActivity().setTitle(mAccount.getName());
         }
     }
-
-    private RecyclerView mTransactionRecyclerView;
-    private TransactionAdapter mAdapter;
 
     @Override
     public View onCreateView(@NonNull LayoutInflater inflater, ViewGroup container,
@@ -180,20 +178,18 @@ public class AccountDetailsFragment extends Fragment {
             startActivity(transactionIntent);
         });
 
-        MoneyWalletDatabase db = MoneyWalletDatabase.getInstance(getContext().getApplicationContext());
-
         if (mAccount.getBalance() == null) {
-            mAccount.setBalance(BigDecimal.valueOf(db.getAccountDao().getBalance(mAccount.getId())));
+            mAccount.setBalance(BigDecimal.valueOf(mDatabase.getAccountDao().getBalance(mAccount.getId())));
         }
 
-        db.getAccountDao().getLive(mAccount.getId())
+        mDatabase.getAccountDao().getLive(mAccount.getId())
                 .observe(this, account ->
                 {
                     if (account == null)
                         return;
 
                     mAccount = account;
-                    mCurrency = db.getCurrencyDao().getForAccount(mAccount.getId());
+                    mCurrency = mDatabase.getCurrencyDao().getForAccount(mAccount.getId());
 
                     ((CollapsingToolbarLayout)view.findViewById(R.id.toolbar_layout)).setTitle(account.getName());
 
@@ -208,9 +204,7 @@ public class AccountDetailsFragment extends Fragment {
                         confirmedBalanceTextView.setText(
                                 mCurrency.amountToText(
                                         BigDecimal.valueOf(
-                                                MoneyWalletDatabase.getInstance(getContext().getApplicationContext())
-                                                        .getAccountDao()
-                                                        .getConfirmedBalance(account.getId())
+                                                mDatabase.getAccountDao().getConfirmedBalance(account.getId())
                                         )
                                 )
                         );
@@ -236,14 +230,13 @@ public class AccountDetailsFragment extends Fragment {
             return;
 
         //Getting list of transactions and initializing RecyclerView
-        TransactionDao transactionsDao = MoneyWalletDatabase.getInstance(getContext().getApplicationContext())
-                .getTransactionDao();
+        TransactionDao transactionsDao = mDatabase.getTransactionDao();
         mAdapter = new TransactionAdapter(transactionsDao);
         mAdapter.transactionsList.observe(this, pagedList ->
         {
             mAdapter.setList(pagedList);
             view.findViewById(R.id.account_details_no_transactions).setVisibility(
-                    MoneyWalletDatabase.getInstance(getContext().getApplicationContext()).getTransactionDao()
+                    mDatabase.getTransactionDao()
                             .getCountForAccount(mAccount.getId()) == 0 ?
                             View.VISIBLE :
                             View.GONE
@@ -296,13 +289,12 @@ public class AccountDetailsFragment extends Fragment {
                             .setCancelable(true)
                             .setMessage(String.format(getString(R.string.account_delete_message), mAccount.getName()))
                             .show();
-                    MoneyWalletDatabase db = MoneyWalletDatabase.getInstance(getContext().getApplicationContext());
-                    List<Integer> ids = db.getAccountDao().getRelatedAccounts(mAccount.getId());
-                    db.getAccountDao().remove(mAccount);
+                    List<Integer> ids = mDatabase.getAccountDao().getRelatedAccounts(mAccount.getId());
+                    mDatabase.getAccountDao().remove(mAccount);
                     for (int i = 0; i < ids.size(); ++i) {
-                        Account otherAccount = db.getAccountDao().get(ids.get(i));
-                        otherAccount.setBalance(BigDecimal.valueOf(db.getAccountDao().getBalance(otherAccount.getId())));
-                        db.getAccountDao().update(otherAccount);
+                        Account otherAccount = mDatabase.getAccountDao().get(ids.get(i));
+                        otherAccount.setBalance(BigDecimal.valueOf(mDatabase.getAccountDao().getBalance(otherAccount.getId())));
+                        mDatabase.getAccountDao().update(otherAccount);
                     }
                     getActivity().onBackPressed();
                     return true;
@@ -328,8 +320,7 @@ public class AccountDetailsFragment extends Fragment {
                     startActivity(transactionIntent);
                     return true;
                 case R.id.transaction_item_menu_delete:
-                    MoneyWalletDatabase db = MoneyWalletDatabase.getInstance(getContext().getApplicationContext());
-                    Currency currency = db.getCurrencyDao().getForAccount(transaction.getAccountId());
+                    Currency currency = mDatabase.getCurrencyDao().getForAccount(transaction.getAccountId());
                     new AlertDialog.Builder(getContext())
                             .setTitle(R.string.transaction_delete_title)
                             .setMessage(
@@ -347,17 +338,17 @@ public class AccountDetailsFragment extends Fragment {
                             {
                                 TransactionModel transactionModel = TransactionModel.toTransactionModel(transaction.getId(), getActivity());
                                 SynchronizationService.getInstance(getActivity()).sendTransaction(transactionModel, null);
-                                Account account = db.getAccountDao().get(transaction.getAccountId());
+                                Account account = mDatabase.getAccountDao().get(transaction.getAccountId());
                                 account.setBalance(account.getBalance().subtract(transaction.getAmount()));
-                                db.getAccountDao().update(account);
+                                mDatabase.getAccountDao().update(account);
                                 if (transaction.getOtherTransactionId() != null) {
-                                    Transaction otherTransaction = db.getTransactionDao().get(transaction.getOtherTransactionId());
-                                    account = db.getAccountDao().get(otherTransaction.getAccountId());
+                                    Transaction otherTransaction = mDatabase.getTransactionDao().get(transaction.getOtherTransactionId());
+                                    account = mDatabase.getAccountDao().get(otherTransaction.getAccountId());
                                     account.setBalance(account.getBalance().subtract(otherTransaction.getAmount()));
-                                    db.getAccountDao().update(account);
-                                    db.getTransactionDao().remove(otherTransaction);
+                                    mDatabase.getAccountDao().update(account);
+                                    mDatabase.getTransactionDao().remove(otherTransaction);
                                 }
-                                db.getTransactionDao().remove(transaction);
+                                mDatabase.getTransactionDao().remove(transaction);
                                 mAdapter.notifyDataSetChanged();
                             })
                             .setNegativeButton(R.string.dialog_no, null)
@@ -771,34 +762,33 @@ public class AccountDetailsFragment extends Fragment {
             boolean hasSplits = false;
             boolean hasLocation = mTransactionsDao.hasLocation(transaction.getId());
             boolean hasImages = mTransactionsDao.hasImages(transaction.getId());
-            MoneyWalletDatabase db = MoneyWalletDatabase.getInstance(getContext().getApplicationContext());
-            processCurrencyForAccount(transaction.getAccountId(), db);
-            processAccount(transaction.getAccountId(), db);
+            processCurrencyForAccount(transaction.getAccountId(), mDatabase);
+            processAccount(transaction.getAccountId(), mDatabase);
             if (transaction.getOtherTransactionId() != null) {
                 otherTransaction = mTransactionsDao.get(transaction.getOtherTransactionId());
-                processCurrencyForAccount(otherTransaction.getAccountId(), db);
-                processAccount(otherTransaction.getAccountId(), db);
+                processCurrencyForAccount(otherTransaction.getAccountId(), mDatabase);
+                processAccount(otherTransaction.getAccountId(), mDatabase);
                 if (otherTransaction.getProjectId() != null) {
-                    processProject(otherTransaction.getProjectId(), db);
+                    processProject(otherTransaction.getProjectId(), mDatabase);
                 }
             } else {
                 if (transaction.getReceiverId() != null) {
-                    processReceiver(transaction.getReceiverId(), db);
+                    processReceiver(transaction.getReceiverId(), mDatabase);
                 }
                 if (transaction.getCategoryId() != null) {
-                    processCategory(transaction.getCategoryId(), db);
+                    processCategory(transaction.getCategoryId(), mDatabase);
                 } else {
                     hasSplits = mTransactionsDao.hasSplits(transaction.getId());
                 }
             }
             if (transaction.getProjectId() != null) {
-                processProject(transaction.getProjectId(), db);
+                processProject(transaction.getProjectId(), mDatabase);
             }
             if (otherTransaction == null) {
-                ((TransactionHolder) holder).bind(transaction, getBalance(db, position),
+                ((TransactionHolder) holder).bind(transaction, getBalance(mDatabase, position),
                         mCurrencies, mAccounts, mReceivers, mCategories, mProjects, hasSplits, hasLocation, hasImages);
             } else {
-                ((TransferHolder) holder).bind(transaction, otherTransaction, getBalance(db, position), db,
+                ((TransferHolder) holder).bind(transaction, otherTransaction, getBalance(mDatabase, position), mDatabase,
                         mCurrencies, mAccounts, mProjects, hasLocation, hasImages);
             }
             holder.itemView.setOnLongClickListener(v -> {

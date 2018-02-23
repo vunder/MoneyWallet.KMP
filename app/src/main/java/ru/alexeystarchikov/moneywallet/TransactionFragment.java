@@ -1,6 +1,5 @@
 package ru.alexeystarchikov.moneywallet;
 
-
 import android.arch.lifecycle.Observer;
 import android.location.Location;
 import android.location.LocationManager;
@@ -27,7 +26,10 @@ import java.util.ArrayList;
 import java.util.Date;
 import java.util.List;
 
+import javax.inject.Inject;
+
 import ru.alexeystarchikov.moneywallet.Cloud.Models.TransactionModel;
+import ru.alexeystarchikov.moneywallet.Dagger.App;
 import ru.alexeystarchikov.moneywallet.Dao.MoneyWalletDatabase;
 import ru.alexeystarchikov.moneywallet.Dialogs.LocationSelectionDialogFragment;
 import ru.alexeystarchikov.moneywallet.Models.HistoryScheduledSplit;
@@ -40,29 +42,17 @@ import ru.alexeystarchikov.moneywallet.Models.Split;
 import ru.alexeystarchikov.moneywallet.Models.Transaction;
 import ru.alexeystarchikov.moneywallet.Models.TransactionLocation;
 import ru.alexeystarchikov.moneywallet.Services.HistoryScheduledTransactionFactory;
+import ru.alexeystarchikov.moneywallet.Services.Notifications.ModelFactory;
+import ru.alexeystarchikov.moneywallet.Services.Notifications.Models.TransactionNotification;
+import ru.alexeystarchikov.moneywallet.Services.Notifications.NotificationService;
 import ru.alexeystarchikov.moneywallet.Services.SynchronizationService;
 import ru.alexeystarchikov.moneywallet.helpers.LocationObserver;
 
-
-/**
- * A simple {@link Fragment} subclass.
- * create an instance of this fragment.
- */
 public class TransactionFragment extends Fragment {
 
     public static final String ARG_TRANSACTION_ID = TransactionFragment.class.getName() + ".TRANSACTION_ID";
     public static final String ARG_SCHEDULE_FLAG = TransactionFragment.class.getName() + ".SCHEDULE_FLAG";
     public static final String ARG_DUPLICATE = TransactionFragment.class.getName() + ".DUPLICATE";
-    private static final String FIELD_TRANSACTION_ID = "TRANSACTION_ID";
-    private static final String FIELD_SCHEDULE_MODE = "SCHEDULE_MODE";
-    private static final String FIELD_POSITION = "POSITION";
-    private static final String FIELD_TRANSACTION_LOCATION_LAT = "TRANSACTION_LOCATION_LAT";
-    private static final String FIELD_TRANSACTION_LOCATION_LON = "TRANSACTION_LOCATION_LON";
-    private static final String FIELD_OLD_TRANSACTION = "OLD_TRANSACTION";
-
-    public TransactionFragment() {
-
-    }
 
     public static TransactionFragment newInstance(int transactionId,  boolean isScheduled, boolean duplicate) {
         TransactionFragment fragment = new TransactionFragment();
@@ -73,6 +63,22 @@ public class TransactionFragment extends Fragment {
         fragment.setArguments(args);
         return fragment;
     }
+
+    public TransactionFragment() {
+
+    }
+
+    @Inject
+    NotificationService mNotificationService;
+    @Inject
+    MoneyWalletDatabase mDatabase;
+
+    private static final String FIELD_TRANSACTION_ID = "TRANSACTION_ID";
+    private static final String FIELD_SCHEDULE_MODE = "SCHEDULE_MODE";
+    private static final String FIELD_POSITION = "POSITION";
+    private static final String FIELD_TRANSACTION_LOCATION_LAT = "TRANSACTION_LOCATION_LAT";
+    private static final String FIELD_TRANSACTION_LOCATION_LON = "TRANSACTION_LOCATION_LON";
+    private static final String FIELD_OLD_TRANSACTION = "OLD_TRANSACTION";
 
     private int mTransactionId;
     private boolean mScheduleMode;
@@ -86,8 +92,9 @@ public class TransactionFragment extends Fragment {
     public void onCreate(@Nullable Bundle savedInstanceState) {
         super.onCreate(savedInstanceState);
 
-        if (getContext() == null)
-            return;
+        if (getActivity() != null) {
+            ((App) getActivity().getApplication()).getAppComponent().inject(this);
+        }
 
         mTransactionId = 0;
         if (getArguments() != null) {
@@ -95,9 +102,7 @@ public class TransactionFragment extends Fragment {
             mScheduleMode = getArguments().getBoolean(ARG_SCHEDULE_FLAG, false);
         }
         if (mTransactionId > 0 && !mScheduleMode) {
-            mTransactionLocation = MoneyWalletDatabase.getInstance(getContext().getApplicationContext())
-                    .getTransactionDao()
-                    .getLocation(mTransactionId);
+            mTransactionLocation = mDatabase.getTransactionDao().getLocation(mTransactionId);
             mOldTransaction = TransactionModel.toTransactionModel(mTransactionId, getActivity());
         } else {
             mOldTransaction = null;
@@ -229,12 +234,12 @@ public class TransactionFragment extends Fragment {
         TabLayout tabLayout = view.findViewById(R.id.tabs);
         tabLayout.setupWithViewPager(mViewPager);
 
-        view.findViewById(R.id.transaction_edit_save).setOnClickListener(this::saveTransaction);
+        view.findViewById(R.id.transaction_edit_save).setOnClickListener(v -> saveTransaction());
 
         return view;
     }
 
-    private void saveTransaction(View saveButton) {
+    private void saveTransaction() {
         if (getContext() == null || getActivity() == null || mViewPager == null || mViewPager.getAdapter() == null)
             return;
 
@@ -245,8 +250,8 @@ public class TransactionFragment extends Fragment {
             }
         }
 
-        MoneyWalletDatabase db = MoneyWalletDatabase.getInstance(getContext().getApplicationContext());
-        Transaction oldTransaction = mTransactionId > 0 ? db.getTransactionDao().get(mTransactionId) : null;
+        Transaction oldTransaction = mTransactionId > 0 ? mDatabase.getTransactionDao().get(mTransactionId) : null;
+        TransactionNotification oldTransactionNotification = ModelFactory.toNotification(getContext(), oldTransaction);
 
         //fragments processing
         int transactionId = 0;
@@ -259,19 +264,19 @@ public class TransactionFragment extends Fragment {
         }
 
         if (!mScheduleMode) {
-            Transaction transaction = db.getTransactionDao().get(transactionId);
+            Transaction transaction = mDatabase.getTransactionDao().get(transactionId);
             //updating location
             if (mTransactionLocation != null) {
                 if (mTransactionLocation.getId() > 0) {
                     //there was no location before
-                    db.getTransactionDao().update(mTransactionLocation);
+                    mDatabase.getTransactionDao().update(mTransactionLocation);
 
                 } else {
                     //updating existing location
                     mTransactionLocation.setTransactionId(transactionId);
-                    db.getTransactionDao().add(mTransactionLocation);
+                    mDatabase.getTransactionDao().add(mTransactionLocation);
                     if (oldTransaction != null && transaction.getOtherTransactionId() == null) {
-                        db.getTransactionDao().removeLocation(oldTransaction.getId());
+                        mDatabase.getTransactionDao().removeLocation(oldTransaction.getId());
                     }
                 }
             } else if (useLocation && mPosition != null) {
@@ -293,17 +298,21 @@ public class TransactionFragment extends Fragment {
                 } else if (mPosition.getProvider().equals(LocationManager.NETWORK_PROVIDER)) {
                     mTransactionLocation.setLocationSource(LocationSourceEnum.Cellular);
                 }
-                db.getTransactionDao().add(mTransactionLocation);
+                mDatabase.getTransactionDao().add(mTransactionLocation);
                 if (transaction.getOtherTransactionId() != null) {
                     mTransactionLocation.setTransactionId(transaction.getOtherTransactionId());
-                    db.getTransactionDao().add(mTransactionLocation);
+                    mDatabase.getTransactionDao().add(mTransactionLocation);
                 }
             }
+
+            TransactionNotification newTransactionNotification = ModelFactory.toNotification(getContext(), transaction);
+            mNotificationService.handle(oldTransactionNotification, newTransactionNotification);
+
             TransactionModel newTransaction = TransactionModel.toTransactionModel(transactionId, getActivity());
             SynchronizationService.getInstance(getActivity()).sendTransaction(mOldTransaction, newTransaction);
         } else {
-            ScheduledTransaction scheduledTransaction = db.getScheduledTransactionDao().get(transactionId);
-            boolean hasHistory = db.getHistoryScheduledTransactionDao().hasHistory(transactionId);
+            ScheduledTransaction scheduledTransaction = mDatabase.getScheduledTransactionDao().get(transactionId);
+            boolean hasHistory = mDatabase.getHistoryScheduledTransactionDao().hasHistory(transactionId);
             HistoryScheduledTransaction historyScheduledTransaction =
                     HistoryScheduledTransactionFactory.fromScheduledTransaction(
                             scheduledTransaction,
@@ -311,10 +320,10 @@ public class TransactionFragment extends Fragment {
                                     ScheduleEditHistory.Create :
                                     ScheduleEditHistory.Edit
                     );
-            int id = (int)db.getHistoryScheduledTransactionDao().add(historyScheduledTransaction);
+            int id = (int)mDatabase.getHistoryScheduledTransactionDao().add(historyScheduledTransaction);
             historyScheduledTransaction.setId(id);
             if (scheduledTransaction.getOtherTransactionId() != null) {
-                ScheduledTransaction otherScheduledTransaction = db.getScheduledTransactionDao().get(scheduledTransaction.getOtherTransactionId());
+                ScheduledTransaction otherScheduledTransaction = mDatabase.getScheduledTransactionDao().get(scheduledTransaction.getOtherTransactionId());
                 HistoryScheduledTransaction otherHistoryScheduledTransaction =
                         HistoryScheduledTransactionFactory.fromScheduledTransaction(
                                 otherScheduledTransaction,
@@ -323,15 +332,15 @@ public class TransactionFragment extends Fragment {
                                         ScheduleEditHistory.Edit
                         );
                 otherHistoryScheduledTransaction.setOtherId(historyScheduledTransaction.getId());
-                otherHistoryScheduledTransaction.setId((int)db.getHistoryScheduledTransactionDao().add(otherHistoryScheduledTransaction));
+                otherHistoryScheduledTransaction.setId((int)mDatabase.getHistoryScheduledTransactionDao().add(otherHistoryScheduledTransaction));
                 historyScheduledTransaction.setOtherId(otherHistoryScheduledTransaction.getId());
-                db.getHistoryScheduledTransactionDao().update(historyScheduledTransaction);
+                mDatabase.getHistoryScheduledTransactionDao().update(historyScheduledTransaction);
             } else {
-                List<ScheduledSplit> scheduledSplits = db.getScheduledTransactionDao().getSplits(transactionId);
+                List<ScheduledSplit> scheduledSplits = mDatabase.getScheduledTransactionDao().getSplits(transactionId);
                 for (ScheduledSplit scheduledSplit : scheduledSplits) {
                     HistoryScheduledSplit historyScheduledSplit = HistoryScheduledTransactionFactory.fromScheduledSplit(scheduledSplit);
                     historyScheduledSplit.setParentId(historyScheduledTransaction.getId());
-                    db.getHistoryScheduledTransactionDao().add(historyScheduledSplit);
+                    mDatabase.getHistoryScheduledTransactionDao().add(historyScheduledSplit);
                 }
             }
         }

@@ -27,11 +27,14 @@ import java.util.ArrayList;
 import java.util.List;
 import java.util.Locale;
 
+import javax.inject.Inject;
+
 import io.reactivex.android.schedulers.AndroidSchedulers;
 import ru.alexeystarchikov.moneywallet.Cloud.Models.LocationModel;
 import ru.alexeystarchikov.moneywallet.Cloud.Models.SplitModel;
 import ru.alexeystarchikov.moneywallet.Cloud.Models.TransactionModel;
 import ru.alexeystarchikov.moneywallet.Cloud.OneDriveClientWrapper;
+import ru.alexeystarchikov.moneywallet.Dagger.App;
 import ru.alexeystarchikov.moneywallet.Dao.AccountDao;
 import ru.alexeystarchikov.moneywallet.Dao.MoneyWalletDatabase;
 import ru.alexeystarchikov.moneywallet.Models.Account;
@@ -50,9 +53,10 @@ import ru.alexeystarchikov.moneywallet.helpers.PreferencesHelper;
 
 public class MainActivity extends AppCompatActivity implements SharedPreferences.OnSharedPreferenceChangeListener {
 
-    private static final String TAG = MainActivity.class.getSimpleName();
     private static final String SELECTED_TAB_ID = "SELECTED_TAB_ID";
-    private static final int REQUEST_ERROR = 0;
+
+    @Inject
+    MoneyWalletDatabase mDatabase;
 
     private boolean changeCurrentTab(int id) {
         switch (id) {
@@ -91,6 +95,8 @@ public class MainActivity extends AppCompatActivity implements SharedPreferences
     @Override
     protected void onCreate(Bundle savedInstanceState) {
         super.onCreate(savedInstanceState);
+
+        ((App) getApplication()).getAppComponent().inject(this);
 
         PreferencesHelper.fillDefaultValues(getApplicationContext());
         AppThemeHelper.changeTheme(this);
@@ -290,45 +296,43 @@ public class MainActivity extends AppCompatActivity implements SharedPreferences
                                     service.receiveTransaction(bytes, new SynchronizationService.SynchronizationInterface() {
                                         @Override
                                         public void onAddTransaction(TransactionModel model) {
-                                            MoneyWalletDatabase db = MoneyWalletDatabase.getInstance(mActivity.get());
                                             Transaction transaction = TransactionModel.toTransaction(model, mActivity.get());
                                             if (transaction == null)
                                                 return;
-                                            transaction.setId((int) db.getTransactionDao().add(transaction));
+                                            transaction.setId((int) mDatabase.getTransactionDao().add(transaction));
                                             if (model.Position != null) {
                                                 TransactionLocation location = LocationModel.toTransactionLocation(model.Position);
                                                 location.setTransactionId(transaction.getId());
-                                                db.getTransactionDao().add(location);
+                                                mDatabase.getTransactionDao().add(location);
                                             }
-                                            updateAccountBalance(db.getAccountDao(), transaction.getAccountId(), transaction.getAmount());
+                                            updateAccountBalance(mDatabase.getAccountDao(), transaction.getAccountId(), transaction.getAmount());
                                             if (model.OtherTransaction != null) {
                                                 Transaction otherTransaction = TransactionModel.toTransaction(model.OtherTransaction, mActivity.get());
                                                 otherTransaction.setOtherTransactionId(transaction.getId());
-                                                otherTransaction.setId((int) db.getTransactionDao().add(otherTransaction));
+                                                otherTransaction.setId((int) mDatabase.getTransactionDao().add(otherTransaction));
                                                 transaction.setOtherTransactionId(otherTransaction.getId());
-                                                db.getTransactionDao().update(transaction);
+                                                mDatabase.getTransactionDao().update(transaction);
                                                 if (model.OtherTransaction.Position != null) {
                                                     TransactionLocation location = LocationModel.toTransactionLocation(model.OtherTransaction.Position);
                                                     location.setTransactionId(otherTransaction.getId());
-                                                    db.getTransactionDao().add(location);
+                                                    mDatabase.getTransactionDao().add(location);
                                                 }
-                                                updateAccountBalance(db.getAccountDao(), otherTransaction.getAccountId(), otherTransaction.getAmount());
+                                                updateAccountBalance(mDatabase.getAccountDao(), otherTransaction.getAccountId(), otherTransaction.getAmount());
                                             }
                                             if (model.Splits != null && model.Splits.size() > 0) {
                                                 for (SplitModel splitModel : model.Splits) {
                                                     Split split = SplitModel.toSplit(splitModel, mActivity.get());
                                                     split.setTransactionId(transaction.getId());
-                                                    db.getTransactionDao().add(split);
+                                                    mDatabase.getTransactionDao().add(split);
                                                 }
                                             }
                                         }
 
                                         @Override
                                         public void onEditTransaction(TransactionModel oldModel, TransactionModel newModel) {
-                                            MoneyWalletDatabase db = MoneyWalletDatabase.getInstance(mActivity.get());
-                                            if (db.getAccountDao().find(oldModel.Account) == null || db.getAccountDao().find(newModel.Account) == null)
+                                            if (mDatabase.getAccountDao().find(oldModel.Account) == null || mDatabase.getAccountDao().find(newModel.Account) == null)
                                                 return;
-                                            Transaction oldTransaction = db.getTransactionDao().find(
+                                            Transaction oldTransaction = mDatabase.getTransactionDao().find(
                                                     oldModel.Date,
                                                     Double.parseDouble(oldModel.Amount),
                                                     oldModel.Account,
@@ -336,20 +340,20 @@ public class MainActivity extends AppCompatActivity implements SharedPreferences
                                                     oldModel.Category,
                                                     oldModel.Project
                                             );
-                                            updateAccountBalance(db.getAccountDao(), oldTransaction.getAccountId(), oldTransaction.getAmount().negate());
+                                            updateAccountBalance(mDatabase.getAccountDao(), oldTransaction.getAccountId(), oldTransaction.getAmount().negate());
                                             oldTransaction.setDate(new SimpleDateFormat("yyyy-MM-dd HH:mm:ss", Locale.getDefault()).parse(newModel.Date, new ParsePosition(0)));
-                                            oldTransaction.setAccountId(db.getAccountDao().find(newModel.Account).getId());
+                                            oldTransaction.setAccountId(mDatabase.getAccountDao().find(newModel.Account).getId());
                                             if (!TextUtils.isEmpty(newModel.Receiver)) {
-                                                Receiver receiver = db.getReceiverDao().find(newModel.Receiver);
+                                                Receiver receiver = mDatabase.getReceiverDao().find(newModel.Receiver);
                                                 if (receiver == null) {
                                                     receiver = new Receiver();
                                                     receiver.setName(newModel.Receiver);
-                                                    receiver.setId((int) db.getReceiverDao().add(receiver));
+                                                    receiver.setId((int) mDatabase.getReceiverDao().add(receiver));
                                                 }
                                                 oldTransaction.setReceiverId(receiver.getId());
                                             }
                                             oldTransaction.setAmount(BigDecimal.valueOf(Double.parseDouble(newModel.Amount)));
-                                            updateAccountBalance(db.getAccountDao(), oldTransaction.getAccountId(), oldTransaction.getAmount());
+                                            updateAccountBalance(mDatabase.getAccountDao(), oldTransaction.getAccountId(), oldTransaction.getAmount());
                                             oldTransaction.setMemo(newModel.Memo);
                                             oldTransaction.setNumber(newModel.Number);
                                             oldTransaction.setConfirmed(newModel.IsConfirmed);
@@ -357,17 +361,17 @@ public class MainActivity extends AppCompatActivity implements SharedPreferences
                                             if (!TextUtils.isEmpty(newModel.Project)) {
                                                 ru.alexeystarchikov.moneywallet.Models.Project project;
                                                 String[] parts = newModel.Project.split(":");
-                                                project = db.getProjectDao().findFullname(newModel.Project);
+                                                project = mDatabase.getProjectDao().findFullname(newModel.Project);
                                                 if (project == null) {
                                                     project = new Project(parts[parts.length - 1], null);
                                                     project.setFullName(newModel.Project);
-                                                    project.setId((int) db.getProjectDao().add(project));
+                                                    project.setId((int) mDatabase.getProjectDao().add(project));
                                                 }
                                                 oldTransaction.setProjectId(project.getId());
                                                 //TODO: When projects would get parentness support use code below
 //                                                Integer parentId = null;
 //                                                for (int i = 0; i < parts.length; ++i) {
-//                                                    project = parentId != null ? db.getProjectDao().find(parts[i], parentId) : db.getProjectDao().find(parts[i]);
+//                                                    project = parentId != null ? mDatabase.getProjectDao().find(parts[i], parentId) : mDatabase.getProjectDao().find(parts[i]);
 //                                                    if (project == null) {
 //                                                        project = new Project(parts[i], null);
 //                                                        project.setParentId(parentId);
@@ -379,7 +383,7 @@ public class MainActivity extends AppCompatActivity implements SharedPreferences
 //                                                            name.append(":").append(parts[i]);
 //                                                        }
 //                                                        project.setFullName(name.toString());
-//                                                        parentId = (int) db.getProjectDao().add(project);
+//                                                        parentId = (int) mDatabase.getProjectDao().add(project);
 //                                                    }
 //                                                    else
 //                                                    {
@@ -393,7 +397,7 @@ public class MainActivity extends AppCompatActivity implements SharedPreferences
                                                 Integer parentId = null;
                                                 ru.alexeystarchikov.moneywallet.Models.Category category;
                                                 for (int i = 0; i < parts.length; ++i) {
-                                                    category = parentId != null ? db.getCategoryDao().find(parts[i], parentId) : db.getCategoryDao().find(parts[i]);
+                                                    category = parentId != null ? mDatabase.getCategoryDao().find(parts[i], parentId) : mDatabase.getCategoryDao().find(parts[i]);
                                                     if (category == null) {
                                                         category = new Category(parts[i], oldTransaction.getAmount().compareTo(BigDecimal.ZERO) > 0);
                                                         category.setParentId(parentId);
@@ -405,7 +409,7 @@ public class MainActivity extends AppCompatActivity implements SharedPreferences
                                                             name.append(":").append(parts[i]);
                                                         }
                                                         category.setFullName(name.toString());
-                                                        parentId = (int) db.getCategoryDao().add(category);
+                                                        parentId = (int) mDatabase.getCategoryDao().add(category);
                                                     }
                                                     else
                                                     {
@@ -416,30 +420,30 @@ public class MainActivity extends AppCompatActivity implements SharedPreferences
                                             } else if (newModel.OtherTransaction != null) {
                                                 //process transfer
                                                 Transaction otherTransaction = TransactionModel.toTransaction(newModel.OtherTransaction, mActivity.get());
-                                                updateAccountBalance(db.getAccountDao(), otherTransaction.getAccountId(), otherTransaction.getAmount());
+                                                updateAccountBalance(mDatabase.getAccountDao(), otherTransaction.getAccountId(), otherTransaction.getAmount());
                                                 if (oldModel.OtherTransaction == null) {
                                                     //Create transfer
-                                                    db.getTransactionDao().removeSplits(oldTransaction.getId());
+                                                    mDatabase.getTransactionDao().removeSplits(oldTransaction.getId());
                                                     otherTransaction.setOtherTransactionId(oldTransaction.getId());
-                                                    int id = (int)db.getTransactionDao().add(otherTransaction);
+                                                    int id = (int)mDatabase.getTransactionDao().add(otherTransaction);
                                                     otherTransaction.setId(id);
                                                     oldTransaction.setOtherTransactionId(id);
                                                 } else {
-                                                    Transaction oldOtherTransaction = findTransaction(db, oldModel);
-                                                    updateAccountBalance(db.getAccountDao(), oldOtherTransaction.getAccountId(), oldOtherTransaction.getAmount().negate());
+                                                    Transaction oldOtherTransaction = findTransaction(mDatabase, oldModel);
+                                                    updateAccountBalance(mDatabase.getAccountDao(), oldOtherTransaction.getAccountId(), oldOtherTransaction.getAmount().negate());
                                                     otherTransaction.setId(oldOtherTransaction.getId());
-                                                    db.getTransactionDao().update(otherTransaction);
+                                                    mDatabase.getTransactionDao().update(otherTransaction);
                                                 }
                                             } else if (oldModel.OtherTransaction != null) {
                                                 //Have to remove paired transaction from transfer
-                                                Transaction oldOtherTransaction = db.getTransactionDao().get(oldTransaction.getOtherTransactionId());
-                                                updateAccountBalance(db.getAccountDao(), oldOtherTransaction.getAccountId(), oldOtherTransaction.getAmount().negate());
-                                                db.getTransactionDao().removeLocation(oldTransaction.getOtherTransactionId());
-                                                db.getTransactionDao().removeSplits(oldTransaction.getOtherTransactionId());
-                                                db.getTransactionDao().removeTransaction(oldTransaction.getOtherTransactionId());
+                                                Transaction oldOtherTransaction = mDatabase.getTransactionDao().get(oldTransaction.getOtherTransactionId());
+                                                updateAccountBalance(mDatabase.getAccountDao(), oldOtherTransaction.getAccountId(), oldOtherTransaction.getAmount().negate());
+                                                mDatabase.getTransactionDao().removeLocation(oldTransaction.getOtherTransactionId());
+                                                mDatabase.getTransactionDao().removeSplits(oldTransaction.getOtherTransactionId());
+                                                mDatabase.getTransactionDao().removeTransaction(oldTransaction.getOtherTransactionId());
                                                 oldTransaction.setOtherTransactionId(null);
                                             }
-                                            db.getTransactionDao().update(oldTransaction);
+                                            mDatabase.getTransactionDao().update(oldTransaction);
                                             //Splits
                                             if (oldModel.Splits != null || newModel.Splits != null) {
                                                 List<Split> oldSplits = new ArrayList<>();
@@ -464,7 +468,7 @@ public class MainActivity extends AppCompatActivity implements SharedPreferences
                                                             break;
                                                         }
                                                     }
-                                                    List<Split> presentSplits = db.getTransactionDao().getSplits(oldTransaction.getId());
+                                                    List<Split> presentSplits = mDatabase.getTransactionDao().getSplits(oldTransaction.getId());
                                                     Split currentSplit = null;
                                                     for (int j = 0; j < presentSplits.size(); ++j) {
                                                         Split ps = presentSplits.get(j);
@@ -480,7 +484,7 @@ public class MainActivity extends AppCompatActivity implements SharedPreferences
                                                     if (split == null) {
                                                         //Removed split
                                                         if (currentSplit != null) {
-                                                            db.getTransactionDao().remove(currentSplit);
+                                                            mDatabase.getTransactionDao().remove(currentSplit);
                                                             presentSplits.remove(currentSplit);
                                                             oldSplits.remove(i);
                                                         } else {
@@ -492,7 +496,7 @@ public class MainActivity extends AppCompatActivity implements SharedPreferences
                                                         currentSplit.setCategoryId(split.getCategoryId());
                                                         currentSplit.setProjectId(split.getProjectId());
                                                         currentSplit.setMemo(split.getMemo());
-                                                        db.getTransactionDao().update(currentSplit);
+                                                        mDatabase.getTransactionDao().update(currentSplit);
                                                         oldSplits.remove(i);
                                                     } else {
                                                         ++i;
@@ -501,37 +505,36 @@ public class MainActivity extends AppCompatActivity implements SharedPreferences
                                                 //Added splits
                                                 for (Split split : newSplits) {
                                                     split.setTransactionId(oldTransaction.getId());
-                                                    db.getTransactionDao().add(split);
+                                                    mDatabase.getTransactionDao().add(split);
                                                 }
                                             }
                                             //Location
-                                            TransactionLocation oldLocation = db.getTransactionDao().getLocation(oldTransaction.getId());
+                                            TransactionLocation oldLocation = mDatabase.getTransactionDao().getLocation(oldTransaction.getId());
                                             TransactionLocation newLocation = null;
                                             if (newModel.Position != null) {
                                                 newLocation = LocationModel.toTransactionLocation(newModel.Position);
                                             }
                                             if (oldLocation != null) {
                                                 if (newLocation == null) {
-                                                    db.getTransactionDao().remove(oldLocation);
+                                                    mDatabase.getTransactionDao().remove(oldLocation);
                                                 } else {
                                                     oldLocation.assignData(newLocation);
-                                                    db.getTransactionDao().update(oldLocation);
+                                                    mDatabase.getTransactionDao().update(oldLocation);
                                                 }
                                             } else if (newLocation != null) {
                                                 newLocation.setTransactionId(oldTransaction.getId());
-                                                db.getTransactionDao().add(newLocation);
+                                                mDatabase.getTransactionDao().add(newLocation);
                                             }
                                         }
 
                                         @Override
                                         public void onRemoveTransaction(TransactionModel model) {
-                                            MoneyWalletDatabase db = MoneyWalletDatabase.getInstance(mActivity.get());
-                                            if (db.getAccountDao().find(model.Account) == null)
+                                            if (mDatabase.getAccountDao().find(model.Account) == null)
                                                 return;
                                             if (model.OtherTransaction != null &&
-                                                    db.getAccountDao().find(model.OtherTransaction.Account) == null)
+                                                    mDatabase.getAccountDao().find(model.OtherTransaction.Account) == null)
                                                 return;
-                                            Transaction transaction = db.getTransactionDao().find(
+                                            Transaction transaction = mDatabase.getTransactionDao().find(
                                                     model.Date,
                                                     Double.parseDouble(model.Amount),
                                                     model.Account,
@@ -540,13 +543,13 @@ public class MainActivity extends AppCompatActivity implements SharedPreferences
                                                     model.Project
                                             );
                                             if (transaction != null) {
-                                                updateAccountBalance(db.getAccountDao(), transaction.getAccountId(), transaction.getAmount().negate());
-                                                db.getTransactionDao().removeLocation(transaction.getId());
-                                                db.getTransactionDao().removeSplits(transaction.getId());
-                                                db.getTransactionDao().remove(transaction);
+                                                updateAccountBalance(mDatabase.getAccountDao(), transaction.getAccountId(), transaction.getAmount().negate());
+                                                mDatabase.getTransactionDao().removeLocation(transaction.getId());
+                                                mDatabase.getTransactionDao().removeSplits(transaction.getId());
+                                                mDatabase.getTransactionDao().remove(transaction);
                                             }
                                             if (model.OtherTransaction != null) {
-                                                transaction = db.getTransactionDao().find(
+                                                transaction = mDatabase.getTransactionDao().find(
                                                         model.OtherTransaction.Date,
                                                         Double.parseDouble(model.OtherTransaction.Amount),
                                                         model.OtherTransaction.Account,
@@ -555,10 +558,10 @@ public class MainActivity extends AppCompatActivity implements SharedPreferences
                                                         model.OtherTransaction.Project
                                                 );
                                                 if (transaction != null) {
-                                                    updateAccountBalance(db.getAccountDao(), transaction.getAccountId(), transaction.getAmount().negate());
-                                                    db.getTransactionDao().removeLocation(transaction.getId());
-                                                    db.getTransactionDao().removeSplits(transaction.getId());
-                                                    db.getTransactionDao().remove(transaction);
+                                                    updateAccountBalance(mDatabase.getAccountDao(), transaction.getAccountId(), transaction.getAmount().negate());
+                                                    mDatabase.getTransactionDao().removeLocation(transaction.getId());
+                                                    mDatabase.getTransactionDao().removeSplits(transaction.getId());
+                                                    mDatabase.getTransactionDao().remove(transaction);
                                                 }
                                             }
                                         }

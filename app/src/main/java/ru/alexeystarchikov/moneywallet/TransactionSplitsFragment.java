@@ -105,15 +105,9 @@ public class TransactionSplitsFragment extends TransactionFragmentBase {
         }
         if (mTransactionId > 0) {
             if (!mScheduleMode) {
-                mAccountId = MoneyWalletDatabase.getInstance(getContext().getApplicationContext())
-                        .getTransactionDao()
-                        .get(mTransactionId)
-                        .getAccountId();
+                mAccountId = mDatabase.getTransactionDao().get(mTransactionId).getAccountId();
             } else {
-                mAccountId = MoneyWalletDatabase.getInstance(getContext().getApplicationContext())
-                        .getScheduledTransactionDao()
-                        .get(mTransactionId)
-                        .getAccountId();
+                mAccountId = mDatabase.getScheduledTransactionDao().get(mTransactionId).getAccountId();
             }
         } else {
             SharedPreferences preferences = PreferenceManager.getDefaultSharedPreferences(getContext().getApplicationContext());
@@ -122,11 +116,7 @@ public class TransactionSplitsFragment extends TransactionFragmentBase {
                 mAccountId = preferences.getInt("last_used_account_id", 0);
             }
             if (mAccountId <= 0) {
-                mAccountId = MoneyWalletDatabase.getInstance(getContext().getApplicationContext())
-                        .getAccountDao()
-                        .all()
-                        .get(0)
-                        .getId();
+                mAccountId = mDatabase.getAccountDao().all().get(0).getId();
             }
         }
         if (savedInstanceState != null) {
@@ -165,9 +155,8 @@ public class TransactionSplitsFragment extends TransactionFragmentBase {
                     }
                 }
             } else if (mTransactionId > 0) {
-                MoneyWalletDatabase db = MoneyWalletDatabase.getInstance(getContext().getApplicationContext());
                 if (!mScheduleMode) {
-                    splits = db.getTransactionDao().getSplits(mTransactionId);
+                    splits = mDatabase.getTransactionDao().getSplits(mTransactionId);
                     if (mDuplicate) {
                         for (Split split : splits) {
                             split.setId(0);
@@ -175,7 +164,7 @@ public class TransactionSplitsFragment extends TransactionFragmentBase {
                         }
                     }
                 } else {
-                    List<ScheduledSplit> scheduledSplits = db.getScheduledTransactionDao().getSplits(mTransactionId);
+                    List<ScheduledSplit> scheduledSplits = mDatabase.getScheduledTransactionDao().getSplits(mTransactionId);
                     for (ScheduledSplit scheduledSplit : scheduledSplits) {
                         Split split = new Split();
                         split.setId(scheduledSplit.getId());
@@ -207,10 +196,7 @@ public class TransactionSplitsFragment extends TransactionFragmentBase {
     public boolean onOptionsItemSelected(MenuItem item) {
         if (item.getItemId() == R.id.menu_split_add) {
             SplitEditDialogFragment fragment;
-            int currencyId = MoneyWalletDatabase.getInstance(getContext().getApplicationContext())
-                    .getCurrencyDao()
-                    .getForAccount(mAccountId)
-                    .getId();
+            int currencyId = mDatabase.getCurrencyDao().getForAccount(mAccountId).getId();
             if (mSplitsAdapter.getItemCount() == 0) {
                 fragment = SplitEditDialogFragment.newInstance(null, currencyId);
             } else {
@@ -280,8 +266,7 @@ public class TransactionSplitsFragment extends TransactionFragmentBase {
             return transactionId;
 
         if (!mScheduleMode) {
-            TransactionDao dao = MoneyWalletDatabase.getInstance(getContext().getApplicationContext())
-                    .getTransactionDao();
+            TransactionDao dao = mDatabase.getTransactionDao();
             //adding splits
             for (int i = 0; i < mSplitsToAdd.size(); ++i) {
                 mSplitsToAdd.get(i).setTransactionId(transactionId);
@@ -296,8 +281,7 @@ public class TransactionSplitsFragment extends TransactionFragmentBase {
                 dao.remove(mSplitsToRemove.get(i));
             }
         } else {
-            ScheduledTransactionDao dao = MoneyWalletDatabase.getInstance(getContext().getApplicationContext())
-                    .getScheduledTransactionDao();
+            ScheduledTransactionDao dao = mDatabase.getScheduledTransactionDao();
             //adding splits
             for (int i = 0; i < mSplitsToAdd.size(); ++i) {
                 ScheduledSplit scheduledSplit = new ScheduledSplit();
@@ -332,9 +316,7 @@ public class TransactionSplitsFragment extends TransactionFragmentBase {
         if (getContext() == null)
             return;
 
-        Currency currency = MoneyWalletDatabase.getInstance(getContext().getApplicationContext())
-                .getCurrencyDao()
-                .getForAccount(mAccountId);
+        Currency currency = mDatabase.getCurrencyDao().getForAccount(mAccountId);
         SplitEditDialogFragment fragment = SplitEditDialogFragment.newInstance(split, currency.getId());
         fragment.setDialogListener(s -> {
             split.setCategoryId(s.getCategoryId());
@@ -360,7 +342,7 @@ public class TransactionSplitsFragment extends TransactionFragmentBase {
 
     @Override
     public boolean onContextItemSelected(MenuItem item) {
-        int position = -1;
+        int position;
         try {
             position = mSplitsAdapter.getPosition();
         } catch (Exception e) {
@@ -426,11 +408,7 @@ public class TransactionSplitsFragment extends TransactionFragmentBase {
 
             String category = mCategories.get(categoryId);
             if (category == null) {
-                category = MoneyWalletDatabase
-                        .getInstance(getContext().getApplicationContext())
-                        .getCategoryDao()
-                        .get(categoryId)
-                        .getFullName();
+                category = mDatabase.getCategoryDao().get(categoryId).getFullName();
                 mCategories.put(categoryId, category);
             }
         }
@@ -441,23 +419,17 @@ public class TransactionSplitsFragment extends TransactionFragmentBase {
 
             String project = mProjects.get(projectId);
             if (project == null) {
-                project = MoneyWalletDatabase
-                        .getInstance(getContext().getApplicationContext())
-                        .getProjectDao()
-                        .get(projectId)
-                        .getFullName();
+                project = mDatabase.getProjectDao().get(projectId).getFullName();
                 mProjects.put(projectId, project);
             }
         }
 
-        public SplitsAdapter(List<Split> splits, int accountId) {
+        SplitsAdapter(List<Split> splits, int accountId) {
             if (getContext() == null)
                 return;
 
             mSplits = splits;
-            mCurrency = MoneyWalletDatabase.getInstance(getContext().getApplicationContext())
-                    .getCurrencyDao()
-                    .getForAccount(accountId);
+            mCurrency = mDatabase.getCurrencyDao().getForAccount(accountId);
         }
 
         @Override
@@ -491,17 +463,17 @@ public class TransactionSplitsFragment extends TransactionFragmentBase {
             return mSplits;
         }
 
-        public void addSplit(Split split) {
+        void addSplit(Split split) {
             mSplits.add(split);
             notifyDataSetChanged();
         }
 
-        public void removeSplit(Split split) {
+        void removeSplit(Split split) {
             mSplits.remove(split);
             notifyDataSetChanged();
         }
 
-        public void resetSplits() {
+        void resetSplits() {
             mSplits.clear();
             notifyDataSetChanged();
         }
@@ -518,7 +490,7 @@ public class TransactionSplitsFragment extends TransactionFragmentBase {
         private Split mSplit;
         private Currency mCurrency;
 
-        public SplitViewHolder(LayoutInflater inflater, ViewGroup parent) {
+        SplitViewHolder(LayoutInflater inflater, ViewGroup parent) {
             super(inflater.inflate(R.layout.list_item_split, parent, false));
 
             mCategoryView = itemView.findViewById(R.id.split_category);
@@ -565,8 +537,10 @@ public class TransactionSplitsFragment extends TransactionFragmentBase {
         @Override
         public void onCreateContextMenu(ContextMenu contextMenu, View view,
                                         ContextMenu.ContextMenuInfo contextMenuInfo) {
-            MenuInflater inflater = getActivity().getMenuInflater();
-            inflater.inflate(R.menu.context_menu_split_item, contextMenu);
+            if (getActivity() != null) {
+                MenuInflater inflater = getActivity().getMenuInflater();
+                inflater.inflate(R.menu.context_menu_split_item, contextMenu);
+            }
         }
 
     }

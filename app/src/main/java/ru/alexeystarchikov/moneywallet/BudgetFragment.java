@@ -26,7 +26,10 @@ import java.util.Calendar;
 import java.util.List;
 import java.util.Locale;
 
+import javax.inject.Inject;
+
 import io.apptik.widget.multiselectspinner.MultiSelectSpinner;
+import ru.alexeystarchikov.moneywallet.Dagger.App;
 import ru.alexeystarchikov.moneywallet.Dao.MoneyWalletDatabase;
 import ru.alexeystarchikov.moneywallet.Dialogs.AmountDialogFragment;
 import ru.alexeystarchikov.moneywallet.Dialogs.BudgetDateRangeDialogFragment;
@@ -71,24 +74,29 @@ public class BudgetFragment extends Fragment {
     private List<Project> mBudgetProjects = new ArrayList<>();
     private List<Account> mBudgetAccounts = new ArrayList<>();
     private List<Receiver> mBudgetReceivers = new ArrayList<>();
+    @Inject
+    MoneyWalletDatabase mDatabase;
 
     @Override
     public void onCreate(@Nullable Bundle savedInstanceState) {
         super.onCreate(savedInstanceState);
+
+        if (getActivity() != null) {
+            ((App) getActivity().getApplication()).getAppComponent().inject(this);
+        }
 
         int budgetId = getArguments() != null ?
                 getArguments().getInt(ARG_BUDGET_ID, 0) :
                 0;
 
         if (getContext() != null) {
-            MoneyWalletDatabase db = MoneyWalletDatabase.getInstance(getContext().getApplicationContext());
-            mBudget = budgetId > 0 ? db.getBudgetDao().get(budgetId) : new Budget();
-            mCurrency = db.getCurrencyDao().getMainCurrency();
+            mBudget = budgetId > 0 ? mDatabase.getBudgetDao().get(budgetId) : new Budget();
+            mCurrency = mDatabase.getCurrencyDao().getMainCurrency();
             if (budgetId > 0) {
-                mBudgetCategories = db.getBudgetDao().getCategories(budgetId);
-                mBudgetProjects = db.getBudgetDao().getProjects(budgetId);
-                mBudgetAccounts = db.getBudgetDao().getAccounts(budgetId);
-                mBudgetReceivers = db.getBudgetDao().getReceivers(budgetId);
+                mBudgetCategories = mDatabase.getBudgetDao().getCategories(budgetId);
+                mBudgetProjects = mDatabase.getBudgetDao().getProjects(budgetId);
+                mBudgetAccounts = mDatabase.getBudgetDao().getAccounts(budgetId);
+                mBudgetReceivers = mDatabase.getBudgetDao().getReceivers(budgetId);
             }
         } else {
             mBudget = new Budget();
@@ -103,27 +111,26 @@ public class BudgetFragment extends Fragment {
                 //Categories
                 String[] ids = TextUtils.split(savedInstanceState.getString(FIELD_CATEGORIES), ",");
                 mBudgetCategories.clear();
-                MoneyWalletDatabase db = MoneyWalletDatabase.getInstance(getContext().getApplicationContext());
                 for (String stringId : ids) {
-                    mBudgetCategories.add(db.getCategoryDao().get(Integer.parseInt(stringId)));
+                    mBudgetCategories.add(mDatabase.getCategoryDao().get(Integer.parseInt(stringId)));
                 }
                 //Projects
                 ids = TextUtils.split(savedInstanceState.getString(FIELD_PROJECTS), ",");
                 mBudgetProjects.clear();
                 for (String stringId : ids) {
-                    mBudgetProjects.add(!stringId.equals("null") ? db.getProjectDao().get(Integer.parseInt(stringId)) : null);
+                    mBudgetProjects.add(!stringId.equals("null") ? mDatabase.getProjectDao().get(Integer.parseInt(stringId)) : null);
                 }
                 //Accounts
                 ids = TextUtils.split(savedInstanceState.getString(FIELD_ACCOUNTS), ",");
                 mBudgetAccounts.clear();
                 for (String stringId : ids) {
-                    mBudgetAccounts.add(db.getAccountDao().get(Integer.parseInt(stringId)));
+                    mBudgetAccounts.add(mDatabase.getAccountDao().get(Integer.parseInt(stringId)));
                 }
                 //Receivers
                 ids = TextUtils.split(savedInstanceState.getString(FIELD_RECEIVERS), ",");
                 mBudgetReceivers.clear();
                 for (String stringId : ids) {
-                    mBudgetReceivers.add(!stringId.equals("null") ? db.getReceiverDao().get(Integer.parseInt(stringId)) : null);
+                    mBudgetReceivers.add(!stringId.equals("null") ? mDatabase.getReceiverDao().get(Integer.parseInt(stringId)) : null);
                 }
             }
         }
@@ -192,9 +199,7 @@ public class BudgetFragment extends Fragment {
                     getContext(),
                     android.R.layout.simple_list_item_multiple_choice
             );
-            List<Category> categoryList = MoneyWalletDatabase.getInstance(getContext().getApplicationContext())
-                    .getCategoryDao()
-                    .all();
+            List<Category> categoryList = mDatabase.getCategoryDao().all();
             for (Category category : categoryList) {
                 categoriesAdapter.add(category.getFullName());
             }
@@ -207,8 +212,7 @@ public class BudgetFragment extends Fragment {
             }
             categoriesSpinner.setListener(selected -> {
                 if (selected != null) {
-                    MoneyWalletDatabase db = MoneyWalletDatabase.getInstance(getContext().getApplicationContext());
-                    List<Category> categories = db.getCategoryDao().all();
+                    List<Category> categories = mDatabase.getCategoryDao().all();
                     mBudgetCategories.clear();
                     for (int i = 0; i < selected.length; ++i) {
                         if (selected[i]) {
@@ -236,9 +240,7 @@ public class BudgetFragment extends Fragment {
                     getContext(),
                     android.R.layout.simple_list_item_multiple_choice
             );
-            List<Account> accountList = MoneyWalletDatabase.getInstance(getContext().getApplicationContext())
-                    .getAccountDao()
-                    .all();
+            List<Account> accountList = mDatabase.getAccountDao().all();
             for (Account account : accountList) {
                 accountsAdapter.add(account.getName());
             }
@@ -251,8 +253,7 @@ public class BudgetFragment extends Fragment {
             }
             accountsSpinner.setListener(selected -> {
                 if (selected != null) {
-                    MoneyWalletDatabase db = MoneyWalletDatabase.getInstance(getContext().getApplicationContext());
-                    List<Account> accounts = db.getAccountDao().all();
+                    List<Account> accounts = mDatabase.getAccountDao().all();
                     mBudgetAccounts.clear();
                     for (int i = 0; i < selected.length; ++i) {
                         if (selected[i]) {
@@ -433,33 +434,32 @@ public class BudgetFragment extends Fragment {
             return;
         }
 
-        MoneyWalletDatabase db = MoneyWalletDatabase.getInstance(getContext().getApplicationContext());
         boolean needsUpdate;
         if (mBudget.getId() == 0) {
-            mBudget.setId((int) db.getBudgetDao().add(mBudget));
+            mBudget.setId((int) mDatabase.getBudgetDao().add(mBudget));
             for (Category category : mBudgetCategories) {
                 BudgetCategory budgetCategory = new BudgetCategory(category.getId(), mBudget.getId());
-                db.getBudgetDao().add(budgetCategory);
+                mDatabase.getBudgetDao().add(budgetCategory);
             }
             needsUpdate = true;
         } else {
-            Budget budget = db.getBudgetDao().get(mBudget.getId());
+            Budget budget = mDatabase.getBudgetDao().get(mBudget.getId());
             needsUpdate = budget.getType() != mBudget.getType();
-            db.getBudgetDao().update(mBudget);
-            List<Category> budgetCategories = db.getBudgetDao().getCategories(mBudget.getId());
+            mDatabase.getBudgetDao().update(mBudget);
+            List<Category> budgetCategories = mDatabase.getBudgetDao().getCategories(mBudget.getId());
             //Checking categories to remove
             for (Category category : budgetCategories) {
                 if (!mBudgetCategories.contains(category)) {
-                    db.getBudgetDao().removeCategory(mBudget.getId(), category.getId());
+                    mDatabase.getBudgetDao().removeCategory(mBudget.getId(), category.getId());
                     needsUpdate = true;
                 }
             }
             //Checking categories to add
-            budgetCategories = db.getBudgetDao().getCategories(mBudget.getId());
+            budgetCategories = mDatabase.getBudgetDao().getCategories(mBudget.getId());
             for (Category category : mBudgetCategories) {
                 if (!budgetCategories.contains(category)) {
                     BudgetCategory budgetCategory = new BudgetCategory(category.getId(), mBudget.getId());
-                    db.getBudgetDao().add(budgetCategory);
+                    mDatabase.getBudgetDao().add(budgetCategory);
                     needsUpdate = true;
                 }
             }
@@ -539,7 +539,7 @@ public class BudgetFragment extends Fragment {
             }
             BudgetTypeHelper budgetTypeHelper = new BudgetTypeHelper(mBudget.getType());
             SimpleDateFormat sdf = new SimpleDateFormat("yyyy-MM-dd HH:mm:ss", Locale.getDefault());
-            Cursor cursor = db.getOpenHelper().getReadableDatabase().query(queryBuilder.toString(), new Object[] { sdf.format(budgetTypeHelper.getDateStart()), sdf.format(budgetTypeHelper.getDateEnd()) });
+            Cursor cursor = mDatabase.getOpenHelper().getReadableDatabase().query(queryBuilder.toString(), new Object[] { sdf.format(budgetTypeHelper.getDateStart()), sdf.format(budgetTypeHelper.getDateEnd()) });
             double sum = 0;
             if (cursor.moveToNext()) {
                 sum = cursor.getDouble(0);
@@ -589,13 +589,13 @@ public class BudgetFragment extends Fragment {
                 }
                 queryBuilder.append(")");
             }
-            cursor = db.getOpenHelper().getReadableDatabase().query(queryBuilder.toString(), new Object[] { sdf.format(budgetTypeHelper.getDateStart()), sdf.format(budgetTypeHelper.getDateEnd()) });
+            cursor = mDatabase.getOpenHelper().getReadableDatabase().query(queryBuilder.toString(), new Object[] { sdf.format(budgetTypeHelper.getDateStart()), sdf.format(budgetTypeHelper.getDateEnd()) });
             if (cursor.moveToNext()) {
                 sum += cursor.getDouble(0);
             }
             mBudget.setBalance(BigDecimal.valueOf(sum));
             mBudget.setLastUpdate(Calendar.getInstance(Locale.getDefault()).getTime());
-            db.getBudgetDao().update(mBudget);
+            mDatabase.getBudgetDao().update(mBudget);
         }
         if (getActivity() != null) {
             getActivity().onBackPressed();

@@ -13,7 +13,6 @@ import android.widget.Spinner;
 import android.widget.Switch;
 import android.widget.TextView;
 
-import com.jakewharton.rxbinding2.support.design.widget.RxTextInputLayout;
 import com.jakewharton.rxbinding2.widget.RxTextView;
 
 import java.text.DateFormat;
@@ -24,7 +23,6 @@ import java.util.Locale;
 import java.util.concurrent.TimeUnit;
 
 import io.apptik.widget.multiselectspinner.MultiSelectSpinner;
-import ru.alexeystarchikov.moneywallet.Dao.MoneyWalletDatabase;
 import ru.alexeystarchikov.moneywallet.Models.ScheduleType;
 import ru.alexeystarchikov.moneywallet.Models.ScheduledTransaction;
 import ru.alexeystarchikov.moneywallet.Services.ScheduledTransactionFactory;
@@ -61,9 +59,7 @@ public class TransactionRecurringFragment extends TransactionFragmentBase {
         }
         if (mScheduledTransactionId > 0) {
             if (getContext() != null) {
-                mScheduledTransaction = MoneyWalletDatabase.getInstance(getContext().getApplicationContext())
-                        .getScheduledTransactionDao()
-                        .get(mScheduledTransactionId);
+                mScheduledTransaction = mDatabase.getScheduledTransactionDao().get(mScheduledTransactionId);
             }
             if (getArguments().getBoolean(TransactionFragment.ARG_DUPLICATE, false)) {
                 mScheduledTransaction.setId(0);
@@ -360,10 +356,7 @@ public class TransactionRecurringFragment extends TransactionFragmentBase {
     @Override
     public int saveTransaction(int transactionId) {
         if (getContext() != null) {
-            MoneyWalletDatabase db = MoneyWalletDatabase.getInstance(getContext().getApplicationContext());
-            ScheduledTransaction scheduledTransaction = db
-                    .getScheduledTransactionDao()
-                    .get(transactionId);
+            ScheduledTransaction scheduledTransaction = mDatabase.getScheduledTransactionDao().get(transactionId);
             scheduledTransaction.setType(mScheduledTransaction.getType());
             scheduledTransaction.setRepeatPeriod(mScheduledTransaction.getRepeatPeriod());
             scheduledTransaction.setRepeatCount(mScheduledTransaction.getRepeatCount());
@@ -372,10 +365,10 @@ public class TransactionRecurringFragment extends TransactionFragmentBase {
             scheduledTransaction.setBusinessDaysOnly(mScheduledTransaction.isBusinessDaysOnly());
             scheduledTransaction.setExecuteAutomatically(mScheduledTransaction.isExecuteAutomatically());
             scheduledTransaction.setGenerateNumber(mScheduledTransaction.isGenerateNumber());
-            db.getScheduledTransactionDao().update(scheduledTransaction);
+            mDatabase.getScheduledTransactionDao().update(scheduledTransaction);
 
             if (scheduledTransaction.getOtherTransactionId() != null) {
-                ScheduledTransaction otherScheduledTransaction = db.getScheduledTransactionDao().get(scheduledTransaction.getOtherTransactionId());
+                ScheduledTransaction otherScheduledTransaction = mDatabase.getScheduledTransactionDao().get(scheduledTransaction.getOtherTransactionId());
                 otherScheduledTransaction.setType(ScheduleType.None);
                 otherScheduledTransaction.setRepeatPeriod(mScheduledTransaction.getRepeatPeriod());
                 otherScheduledTransaction.setRepeatCount(mScheduledTransaction.getRepeatCount());
@@ -384,7 +377,7 @@ public class TransactionRecurringFragment extends TransactionFragmentBase {
                 otherScheduledTransaction.setBusinessDaysOnly(mScheduledTransaction.isBusinessDaysOnly());
                 otherScheduledTransaction.setExecuteAutomatically(mScheduledTransaction.isExecuteAutomatically());
                 otherScheduledTransaction.setGenerateNumber(mScheduledTransaction.isGenerateNumber());
-                db.getScheduledTransactionDao().update(otherScheduledTransaction);
+                mDatabase.getScheduledTransactionDao().update(otherScheduledTransaction);
             }
         }
 
