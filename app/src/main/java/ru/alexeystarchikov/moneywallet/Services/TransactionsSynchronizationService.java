@@ -45,6 +45,11 @@ import javax.xml.transform.TransformerFactory;
 import javax.xml.transform.stream.StreamResult;
 import javax.xml.transform.stream.StreamSource;
 
+import io.reactivex.Completable;
+import io.reactivex.CompletableObserver;
+import io.reactivex.Observable;
+import io.reactivex.ObservableSource;
+import io.reactivex.Single;
 import io.reactivex.android.schedulers.AndroidSchedulers;
 import io.reactivex.disposables.Disposable;
 import io.reactivex.schedulers.Schedulers;
@@ -219,48 +224,62 @@ public class TransactionsSynchronizationService extends Service
     }
 
     private void sendCache() {
-        if (mWrapper.isSyncEnabled() && !mSending) {
+        if (mWrapper.isSyncEnabled() && mWrapper.isNetworkEnabled() && !mSending) {
             File folder = new File(this.getFilesDir().getPath() + "/SyncSend");
             if (folder.exists() && !mSending) {
                 mSending = true;
                 File[] files = folder.listFiles();
-                for (File file : files) {
-                    try {
-                        FileInputStream inputStream = new FileInputStream(file);
-                        boolean fileDeleteFlag = false;
-                        if (mWrapper.isSyncEnabled() && mWrapper.isNetworkEnabled()) {
-                            Transformer transformer = TransformerFactory.newInstance().newTransformer();
-                            ByteArrayOutputStream byteArrayOutputStream = new ByteArrayOutputStream();
-                            Result output = new StreamResult(byteArrayOutputStream);
-                            Source input = new StreamSource(inputStream);
-                            transformer.transform(input, output);
+                Observable.fromArray(files)
+                        .concatMap(file -> {
+                            try {
+                                FileInputStream inputStream = new FileInputStream(file);
+                                Transformer transformer = TransformerFactory.newInstance().newTransformer();
+                                ByteArrayOutputStream byteArrayOutputStream = new ByteArrayOutputStream();
+                                Result output = new StreamResult(byteArrayOutputStream);
+                                Source input = new StreamSource(inputStream);
+                                transformer.transform(input, output);
 
-                            String text = new String(byteArrayOutputStream.toByteArray());
-                            String subscriber = text.substring(
-                                    text.indexOf("<Dest>") + 6,
-                                    text.indexOf("</Dest>")
-                            );
+                                String text = new String(byteArrayOutputStream.toByteArray());
+                                String subscriber = text.substring(
+                                        text.indexOf("<Dest>") + 6,
+                                        text.indexOf("</Dest>")
+                                );
 
-                            mWrapper.sendTransaction(
-                                    subscriber,
-                                    file.getName(),
-                                    byteArrayOutputStream.toByteArray()
-                            ).subscribe();
-                            fileDeleteFlag = true;
-                        }
-                        inputStream.close();
-                        if (fileDeleteFlag)
-                            if (!file.delete())
-                                break;
-                    } catch (Exception e) {
-                        e.printStackTrace();
-                    }
-                }
-                mSending = false;
+                                byte[] bytes = byteArrayOutputStream.toByteArray();
+                                inputStream.close();
+                                byteArrayOutputStream.close();
+                                return mWrapper.sendTransaction(
+                                        subscriber,
+                                        file.getName(),
+                                        bytes
+                                ).toObservable().map(x -> file);
+                            } catch (Exception e) {
+                                e.printStackTrace();
+                                throw e;
+                            }
+                        })
+                        .subscribe(
+                                file -> file.delete(),
+                                error -> {
+                                    error.printStackTrace();
+                                    mSending = false;
+                                    mCalendarForSend = Calendar.getInstance(Locale.getDefault());
+                                    querySend();
+                                },
+                                () -> {
+                                    mSending = false;
+                                    mCalendarForSend = Calendar.getInstance(Locale.getDefault());
+                                    querySend();
+                                }
+                        );
+            } else {
+                mCalendarForSend = Calendar.getInstance(Locale.getDefault());
+                querySend();
             }
+        } else {
+            mCalendarForSend = Calendar.getInstance(Locale.getDefault());
+            querySend();
         }
-        mCalendarForSend = Calendar.getInstance(Locale.getDefault());
-        querySend();
     }
 
     @Override
