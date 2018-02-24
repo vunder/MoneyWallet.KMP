@@ -292,6 +292,7 @@ public class TransactionsSynchronizationService extends Service
 
     private void receiveCache() {
         if (!mWrapper.isSyncEnabled() || !mWrapper.isNetworkEnabled() || mReceiving) {
+            mCalendarForReceive = Calendar.getInstance(Locale.getDefault());
             queryReceive();
             return;
         }
