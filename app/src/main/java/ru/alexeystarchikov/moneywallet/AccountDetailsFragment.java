@@ -48,6 +48,8 @@ import ru.alexeystarchikov.moneywallet.Models.Account;
 import ru.alexeystarchikov.moneywallet.Models.AccountType;
 import ru.alexeystarchikov.moneywallet.Models.Currency;
 import ru.alexeystarchikov.moneywallet.Models.Transaction;
+import ru.alexeystarchikov.moneywallet.Services.Notifications.ModelFactory;
+import ru.alexeystarchikov.moneywallet.Services.Notifications.Models.TransactionNotification;
 import ru.alexeystarchikov.moneywallet.Services.Notifications.NotificationService;
 import ru.alexeystarchikov.moneywallet.Services.SynchronizationService;
 import ru.alexeystarchikov.moneywallet.helpers.DateTimeHelper;
@@ -337,6 +339,8 @@ public class AccountDetailsFragment extends Fragment {
                             .setPositiveButton(R.string.dialog_yes, (d, w) ->
                             {
                                 TransactionModel transactionModel = TransactionModel.toTransactionModel(transaction.getId(), mDatabase);
+                                TransactionNotification oldTransactionNotification = ModelFactory.toNotification(mDatabase, transaction);
+                                mNotificationService.handle(oldTransactionNotification, null);
                                 SynchronizationService.getInstance(getActivity()).sendTransaction(transactionModel, null);
                                 Account account = mDatabase.getAccountDao().get(transaction.getAccountId());
                                 account.setBalance(account.getBalance().subtract(transaction.getAmount()));
