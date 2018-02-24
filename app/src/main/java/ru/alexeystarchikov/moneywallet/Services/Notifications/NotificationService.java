@@ -21,6 +21,16 @@ public class NotificationService {
         mSource.onNext(new Pair<>(oldTransaction, newTransaction));
     }
 
+    public void handle(TransactionNotification oldTransaction, TransactionNotification newTransaction, boolean fromSync) {
+        if (oldTransaction != null) {
+            oldTransaction.FromSync = fromSync;
+        }
+        if (newTransaction != null) {
+            newTransaction.FromSync = fromSync;
+        }
+        mSource.onNext(new Pair<>(oldTransaction, newTransaction));
+    }
+
     public Observable<Pair<TransactionNotification, TransactionNotification>> queue() {
         return mSource;//.subscribeOn(Schedulers.io());
     }

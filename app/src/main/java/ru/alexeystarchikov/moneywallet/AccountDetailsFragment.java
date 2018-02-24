@@ -40,7 +40,6 @@ import java.util.Locale;
 
 import javax.inject.Inject;
 
-import ru.alexeystarchikov.moneywallet.Cloud.Models.TransactionModel;
 import ru.alexeystarchikov.moneywallet.Dagger.App;
 import ru.alexeystarchikov.moneywallet.Dao.MoneyWalletDatabase;
 import ru.alexeystarchikov.moneywallet.Dao.TransactionDao;
@@ -51,7 +50,6 @@ import ru.alexeystarchikov.moneywallet.Models.Transaction;
 import ru.alexeystarchikov.moneywallet.Services.Notifications.ModelFactory;
 import ru.alexeystarchikov.moneywallet.Services.Notifications.Models.TransactionNotification;
 import ru.alexeystarchikov.moneywallet.Services.Notifications.NotificationService;
-import ru.alexeystarchikov.moneywallet.Services.SynchronizationService;
 import ru.alexeystarchikov.moneywallet.helpers.DateTimeHelper;
 import ru.alexeystarchikov.moneywallet.helpers.MemoTemplatesHelper;
 
@@ -338,10 +336,8 @@ public class AccountDetailsFragment extends Fragment {
                             .setCancelable(true)
                             .setPositiveButton(R.string.dialog_yes, (d, w) ->
                             {
-                                TransactionModel transactionModel = TransactionModel.toTransactionModel(transaction.getId(), mDatabase);
                                 TransactionNotification oldTransactionNotification = ModelFactory.toNotification(mDatabase, transaction);
                                 mNotificationService.handle(oldTransactionNotification, null);
-                                SynchronizationService.getInstance(getActivity()).sendTransaction(transactionModel, null);
                                 Account account = mDatabase.getAccountDao().get(transaction.getAccountId());
                                 account.setBalance(account.getBalance().subtract(transaction.getAmount()));
                                 mDatabase.getAccountDao().update(account);

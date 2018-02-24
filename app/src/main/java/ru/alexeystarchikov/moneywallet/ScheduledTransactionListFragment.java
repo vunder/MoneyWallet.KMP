@@ -35,7 +35,6 @@ import java.util.Locale;
 
 import javax.inject.Inject;
 
-import ru.alexeystarchikov.moneywallet.Cloud.Models.TransactionModel;
 import ru.alexeystarchikov.moneywallet.Dagger.App;
 import ru.alexeystarchikov.moneywallet.Dao.HistoryScheduledTransactionDao;
 import ru.alexeystarchikov.moneywallet.Dao.MoneyWalletDatabase;
@@ -51,8 +50,10 @@ import ru.alexeystarchikov.moneywallet.Models.ScheduledSplit;
 import ru.alexeystarchikov.moneywallet.Models.ScheduledTransaction;
 import ru.alexeystarchikov.moneywallet.Models.Transaction;
 import ru.alexeystarchikov.moneywallet.Services.HistoryScheduledTransactionFactory;
+import ru.alexeystarchikov.moneywallet.Services.Notifications.ModelFactory;
+import ru.alexeystarchikov.moneywallet.Services.Notifications.Models.TransactionNotification;
+import ru.alexeystarchikov.moneywallet.Services.Notifications.NotificationService;
 import ru.alexeystarchikov.moneywallet.Services.ScheduledTransactionFactory;
-import ru.alexeystarchikov.moneywallet.Services.SynchronizationService;
 import ru.alexeystarchikov.moneywallet.Services.TransactionFactory;
 import ru.alexeystarchikov.moneywallet.helpers.DateTimeHelper;
 import ru.alexeystarchikov.moneywallet.helpers.MemoTemplatesHelper;
@@ -74,6 +75,8 @@ public class ScheduledTransactionListFragment extends Fragment {
     private ScheduledTransactionListFragment.ScheduledTransactionAdapter mAdapter;
     @Inject
     MoneyWalletDatabase mDatabase;
+    @Inject
+    NotificationService mNotificationService;
 
     public ScheduledTransactionListFragment() {
         // Required empty public constructor
@@ -291,8 +294,8 @@ public class ScheduledTransactionListFragment extends Fragment {
             mDatabase.getTransactionDao().update(transaction);
         }
 
-        TransactionModel newTransaction = TransactionModel.toTransactionModel(transaction.getId(), mDatabase);
-        SynchronizationService.getInstance(activity).sendTransaction(null, newTransaction);
+        TransactionNotification transactionNotification = ModelFactory.toNotification(mDatabase, transaction);
+        mNotificationService.handle(null, transactionNotification);
 
         //Skipping schedule
         skipScheduledTransaction(model, otherModel);

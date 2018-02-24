@@ -22,8 +22,10 @@ import ru.alexeystarchikov.moneywallet.Dialogs.ProjectSelectionDialogFragment;
 import ru.alexeystarchikov.moneywallet.Dialogs.ReceiverSelectionDialogFragment;
 import ru.alexeystarchikov.moneywallet.MainActivity;
 import ru.alexeystarchikov.moneywallet.Preferences.SettingsActivity;
+import ru.alexeystarchikov.moneywallet.Preferences.SyncSubscribersPreference;
 import ru.alexeystarchikov.moneywallet.ReviewFragment;
 import ru.alexeystarchikov.moneywallet.ScheduledTransactionListFragment;
+import ru.alexeystarchikov.moneywallet.Services.TransactionsSynchronizationService;
 import ru.alexeystarchikov.moneywallet.Services.TransactionsWatcherService;
 import ru.alexeystarchikov.moneywallet.SplitEditDialogFragment;
 import ru.alexeystarchikov.moneywallet.TransactionFragment;
@@ -54,4 +56,7 @@ public interface AppComponent {
     void inject(AccountListFragment fragment);
     void inject(SettingsActivity.DatabasePreferenceFragment fragment);
     void inject(TransactionsWatcherService service);
+    void inject(TransactionsSynchronizationService service);
+    void inject(SyncSubscribersPreference preference);
+    void inject(SettingsActivity.SynchronizationPreferenceFragment fragment);
 }

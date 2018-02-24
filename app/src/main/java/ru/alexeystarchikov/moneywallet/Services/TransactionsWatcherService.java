@@ -77,7 +77,7 @@ public class TransactionsWatcherService extends Service {
     public int onStartCommand(Intent intent, int flags, int startId) {
 
         mNotificationsSubscriber = mNotificationService.queue()
-                .subscribeOn(Schedulers.io())
+                .observeOn(Schedulers.io())
                 .subscribe(pair -> {
                     if (pair.first != null) {
                         processTransactionForReview(pair.first.Transaction, true);

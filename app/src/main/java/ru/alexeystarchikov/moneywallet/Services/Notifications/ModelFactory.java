@@ -1,7 +1,5 @@
 package ru.alexeystarchikov.moneywallet.Services.Notifications;
 
-import android.content.Context;
-
 import ru.alexeystarchikov.moneywallet.Dao.MoneyWalletDatabase;
 import ru.alexeystarchikov.moneywallet.Models.Transaction;
 import ru.alexeystarchikov.moneywallet.Services.Notifications.Models.TransactionNotification;

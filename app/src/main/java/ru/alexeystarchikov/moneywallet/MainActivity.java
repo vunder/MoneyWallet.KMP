@@ -6,7 +6,6 @@ import android.content.res.Configuration;
 import android.content.res.Resources;
 import android.os.Build;
 import android.os.Bundle;
-import android.os.Handler;
 import android.preference.PreferenceManager;
 import android.support.design.widget.BottomNavigationView;
 import android.support.v4.app.Fragment;
@@ -14,46 +13,27 @@ import android.support.v4.app.FragmentManager;
 import android.support.v4.app.FragmentTransaction;
 import android.support.v4.app.TaskStackBuilder;
 import android.support.v7.app.AppCompatActivity;
-import android.text.TextUtils;
 import android.util.DisplayMetrics;
 import android.view.Menu;
 import android.view.MenuItem;
 
-import java.io.File;
-import java.lang.ref.WeakReference;
-import java.math.BigDecimal;
-import java.text.ParsePosition;
-import java.text.SimpleDateFormat;
-import java.util.ArrayList;
 import java.util.List;
 import java.util.Locale;
 
 import javax.inject.Inject;
 
-import io.reactivex.android.schedulers.AndroidSchedulers;
-import ru.alexeystarchikov.moneywallet.Cloud.Models.LocationModel;
-import ru.alexeystarchikov.moneywallet.Cloud.Models.SplitModel;
-import ru.alexeystarchikov.moneywallet.Cloud.Models.TransactionModel;
-import ru.alexeystarchikov.moneywallet.Cloud.OneDriveClientWrapper;
 import ru.alexeystarchikov.moneywallet.Dagger.App;
-import ru.alexeystarchikov.moneywallet.Dao.AccountDao;
 import ru.alexeystarchikov.moneywallet.Dao.MoneyWalletDatabase;
-import ru.alexeystarchikov.moneywallet.Models.Account;
-import ru.alexeystarchikov.moneywallet.Models.Category;
-import ru.alexeystarchikov.moneywallet.Models.Project;
-import ru.alexeystarchikov.moneywallet.Models.Receiver;
-import ru.alexeystarchikov.moneywallet.Models.Split;
-import ru.alexeystarchikov.moneywallet.Models.Transaction;
-import ru.alexeystarchikov.moneywallet.Models.TransactionLocation;
 import ru.alexeystarchikov.moneywallet.Preferences.SettingsActivity;
-import ru.alexeystarchikov.moneywallet.Services.SynchronizationService;
+import ru.alexeystarchikov.moneywallet.Services.TransactionsSynchronizationService;
 import ru.alexeystarchikov.moneywallet.Services.TransactionsWatcherService;
 import ru.alexeystarchikov.moneywallet.helpers.AppLanguageHelper;
 import ru.alexeystarchikov.moneywallet.helpers.AppThemeHelper;
 import ru.alexeystarchikov.moneywallet.helpers.PermissionsHelper;
 import ru.alexeystarchikov.moneywallet.helpers.PreferencesHelper;
 
-public class MainActivity extends AppCompatActivity implements SharedPreferences.OnSharedPreferenceChangeListener {
+public class MainActivity extends AppCompatActivity
+        implements SharedPreferences.OnSharedPreferenceChangeListener {
 
     private static final String SELECTED_TAB_ID = "SELECTED_TAB_ID";
 
@@ -103,8 +83,10 @@ public class MainActivity extends AppCompatActivity implements SharedPreferences
         //Start services
         if (Build.VERSION.SDK_INT < Build.VERSION_CODES.O) {
             startService(new Intent(this, TransactionsWatcherService.class));
+            startService(new Intent(this, TransactionsSynchronizationService.class));
         } else {
             startForegroundService(new Intent(this, TransactionsWatcherService.class));
+            startForegroundService(new Intent(this, TransactionsSynchronizationService.class));
         }
 
         PreferencesHelper.fillDefaultValues(getApplicationContext());
@@ -135,6 +117,7 @@ public class MainActivity extends AppCompatActivity implements SharedPreferences
     @Override
     protected void onDestroy() {
         stopService(new Intent(this, TransactionsWatcherService.class));
+        stopService(new Intent(this, TransactionsSynchronizationService.class));
 
         super.onDestroy();
     }
@@ -204,23 +187,7 @@ public class MainActivity extends AppCompatActivity implements SharedPreferences
                         .addNextIntent(this.getIntent())
                         .startActivities();
                 break;
-            case "sync_enabled":
-                if (sharedPreferences.getBoolean(key, false)) {
-                    querySynchronizationToReceive();
-                    querySynchronizationToSend();
-                }
-                break;
         }
-    }
-
-    @Override
-    protected void onStart() {
-        super.onStart();
-
-        mActivity = new WeakReference<>(this);
-        mWrapper = new WeakReference<>(OneDriveClientWrapper.getInstance(this));
-        new Handler().postDelayed(this::querySynchronizationToReceive, 3000);
-        new Handler().postDelayed(this::querySynchronizationToSend, 3000);
     }
 
     @Override
@@ -239,382 +206,6 @@ public class MainActivity extends AppCompatActivity implements SharedPreferences
 //                            });
 //            errorDialog.show();
 //        }
-    }
-
-    private void querySynchronizationToReceive() {
-        if (PreferenceManager.getDefaultSharedPreferences(this).getBoolean("sync_enabled", false)) {
-            Handler handler = new Handler();
-            handler.postDelayed(this::processSynchronizationReceive, 30 * 1000);
-        }
-    }
-
-    private void querySynchronizationToSend() {
-        if (PreferenceManager.getDefaultSharedPreferences(this).getBoolean("sync_enabled", false)) {
-            Handler handler = new Handler();
-            handler.postDelayed(this::processSynchronizationSend, 30 * 1000);
-        }
-    }
-
-    private WeakReference<MainActivity> mActivity;
-    private WeakReference<OneDriveClientWrapper> mWrapper;
-
-    private void updateAccountBalance(AccountDao dao, int accountId, BigDecimal amount) {
-        Account account = dao.get(accountId);
-        updateAccountBalance(dao, account, amount);
-    }
-
-    private void updateAccountBalance(AccountDao dao, Account account, BigDecimal amount) {
-        if (account.getBalance() == null) {
-            account.setBalance(BigDecimal.valueOf(dao.getBalance(account.getId())));
-        }
-        account.setBalance(account.getBalance().add(amount));
-        dao.update(account);
-    }
-
-    private Transaction findTransaction(MoneyWalletDatabase db, TransactionModel model) {
-        return db.getTransactionDao().find(
-                model.Date,
-                Double.parseDouble(model.Amount),
-                model.Account,
-                model.Receiver,
-                model.Category,
-                model.Project
-        );
-    }
-
-    private void processSynchronizationReceive() {
-        if (mActivity.get() == null || mWrapper.get() == null)
-            return;
-        if (!mWrapper.get().isSyncEnabled()) {
-            return;
-        }
-        if (!mWrapper.get().isNetworkEnabled() && mWrapper.get().isSyncEnabled()) {
-            querySynchronizationToReceive();
-            return;
-        }
-        mWrapper.get().init().subscribe(
-                initialized -> {
-                    if (mActivity.get() == null || mWrapper.get() == null)
-                        return;
-                    String deviceName = PreferenceManager.getDefaultSharedPreferences(this).getString("sync_device_name", "");
-                    if (!TextUtils.isEmpty(deviceName) && initialized) {
-                        SynchronizationService service = SynchronizationService.getInstance(mActivity.get());
-                        File folder = new File(this.getFilesDir().getPath() + "/SyncReceive");
-                        if (!folder.exists()) {
-                            folder.mkdir();
-                        }
-                        mWrapper.get().getTransactions(deviceName).observeOn(AndroidSchedulers.mainThread()).subscribe(
-                                bytes -> {
-                                    if (mActivity.get() == null) {
-                                        //Save data to cache
-                                        return;
-                                    }
-                                    service.receiveTransaction(bytes, new SynchronizationService.SynchronizationInterface() {
-                                        @Override
-                                        public void onAddTransaction(TransactionModel model) {
-                                            Transaction transaction = TransactionModel.toTransaction(model, mDatabase);
-                                            if (transaction == null)
-                                                return;
-                                            transaction.setId((int) mDatabase.getTransactionDao().add(transaction));
-                                            if (model.Position != null) {
-                                                TransactionLocation location = LocationModel.toTransactionLocation(model.Position);
-                                                location.setTransactionId(transaction.getId());
-                                                mDatabase.getTransactionDao().add(location);
-                                            }
-                                            updateAccountBalance(mDatabase.getAccountDao(), transaction.getAccountId(), transaction.getAmount());
-                                            if (model.OtherTransaction != null) {
-                                                Transaction otherTransaction = TransactionModel.toTransaction(model.OtherTransaction, mDatabase);
-                                                otherTransaction.setOtherTransactionId(transaction.getId());
-                                                otherTransaction.setId((int) mDatabase.getTransactionDao().add(otherTransaction));
-                                                transaction.setOtherTransactionId(otherTransaction.getId());
-                                                mDatabase.getTransactionDao().update(transaction);
-                                                if (model.OtherTransaction.Position != null) {
-                                                    TransactionLocation location = LocationModel.toTransactionLocation(model.OtherTransaction.Position);
-                                                    location.setTransactionId(otherTransaction.getId());
-                                                    mDatabase.getTransactionDao().add(location);
-                                                }
-                                                updateAccountBalance(mDatabase.getAccountDao(), otherTransaction.getAccountId(), otherTransaction.getAmount());
-                                            }
-                                            if (model.Splits != null && model.Splits.size() > 0) {
-                                                for (SplitModel splitModel : model.Splits) {
-                                                    Split split = SplitModel.toSplit(splitModel, mDatabase);
-                                                    split.setTransactionId(transaction.getId());
-                                                    mDatabase.getTransactionDao().add(split);
-                                                }
-                                            }
-                                        }
-
-                                        @Override
-                                        public void onEditTransaction(TransactionModel oldModel, TransactionModel newModel) {
-                                            if (mDatabase.getAccountDao().find(oldModel.Account) == null || mDatabase.getAccountDao().find(newModel.Account) == null)
-                                                return;
-                                            Transaction oldTransaction = mDatabase.getTransactionDao().find(
-                                                    oldModel.Date,
-                                                    Double.parseDouble(oldModel.Amount),
-                                                    oldModel.Account,
-                                                    oldModel.Receiver,
-                                                    oldModel.Category,
-                                                    oldModel.Project
-                                            );
-                                            updateAccountBalance(mDatabase.getAccountDao(), oldTransaction.getAccountId(), oldTransaction.getAmount().negate());
-                                            oldTransaction.setDate(new SimpleDateFormat("yyyy-MM-dd HH:mm:ss", Locale.getDefault()).parse(newModel.Date, new ParsePosition(0)));
-                                            oldTransaction.setAccountId(mDatabase.getAccountDao().find(newModel.Account).getId());
-                                            if (!TextUtils.isEmpty(newModel.Receiver)) {
-                                                Receiver receiver = mDatabase.getReceiverDao().find(newModel.Receiver);
-                                                if (receiver == null) {
-                                                    receiver = new Receiver();
-                                                    receiver.setName(newModel.Receiver);
-                                                    receiver.setId((int) mDatabase.getReceiverDao().add(receiver));
-                                                }
-                                                oldTransaction.setReceiverId(receiver.getId());
-                                            }
-                                            oldTransaction.setAmount(BigDecimal.valueOf(Double.parseDouble(newModel.Amount)));
-                                            updateAccountBalance(mDatabase.getAccountDao(), oldTransaction.getAccountId(), oldTransaction.getAmount());
-                                            oldTransaction.setMemo(newModel.Memo);
-                                            oldTransaction.setNumber(newModel.Number);
-                                            oldTransaction.setConfirmed(newModel.IsConfirmed);
-                                            oldTransaction.setContact(newModel.Contact);
-                                            if (!TextUtils.isEmpty(newModel.Project)) {
-                                                ru.alexeystarchikov.moneywallet.Models.Project project;
-                                                String[] parts = newModel.Project.split(":");
-                                                project = mDatabase.getProjectDao().findFullname(newModel.Project);
-                                                if (project == null) {
-                                                    project = new Project(parts[parts.length - 1], null);
-                                                    project.setFullName(newModel.Project);
-                                                    project.setId((int) mDatabase.getProjectDao().add(project));
-                                                }
-                                                oldTransaction.setProjectId(project.getId());
-                                                //TODO: When projects would get parentness support use code below
-//                                                Integer parentId = null;
-//                                                for (int i = 0; i < parts.length; ++i) {
-//                                                    project = parentId != null ? mDatabase.getProjectDao().find(parts[i], parentId) : mDatabase.getProjectDao().find(parts[i]);
-//                                                    if (project == null) {
-//                                                        project = new Project(parts[i], null);
-//                                                        project.setParentId(parentId);
-//                                                        StringBuilder name = new StringBuilder(parts[0]);
-//                                                        for (int j = 1; j < i; ++j) {
-//                                                            name.append(":").append(parts[j]);
-//                                                        }
-//                                                        if (i > 0) {
-//                                                            name.append(":").append(parts[i]);
-//                                                        }
-//                                                        project.setFullName(name.toString());
-//                                                        parentId = (int) mDatabase.getProjectDao().add(project);
-//                                                    }
-//                                                    else
-//                                                    {
-//                                                        parentId = project.getId();
-//                                                    }
-//                                                }
-//                                                oldTransaction.setProjectId(parentId);
-                                            }
-                                            if (!TextUtils.isEmpty(newModel.Category)) {
-                                                String[] parts = newModel.Category.split(":");
-                                                Integer parentId = null;
-                                                ru.alexeystarchikov.moneywallet.Models.Category category;
-                                                for (int i = 0; i < parts.length; ++i) {
-                                                    category = parentId != null ? mDatabase.getCategoryDao().find(parts[i], parentId) : mDatabase.getCategoryDao().find(parts[i]);
-                                                    if (category == null) {
-                                                        category = new Category(parts[i], oldTransaction.getAmount().compareTo(BigDecimal.ZERO) > 0);
-                                                        category.setParentId(parentId);
-                                                        StringBuilder name = new StringBuilder(parts[0]);
-                                                        for (int j = 1; j < i; ++j) {
-                                                            name.append(":").append(parts[j]);
-                                                        }
-                                                        if (i > 0) {
-                                                            name.append(":").append(parts[i]);
-                                                        }
-                                                        category.setFullName(name.toString());
-                                                        parentId = (int) mDatabase.getCategoryDao().add(category);
-                                                    }
-                                                    else
-                                                    {
-                                                        parentId = category.getId();
-                                                    }
-                                                }
-                                                oldTransaction.setCategoryId(parentId);
-                                            } else if (newModel.OtherTransaction != null) {
-                                                //process transfer
-                                                Transaction otherTransaction = TransactionModel.toTransaction(newModel.OtherTransaction, mDatabase);
-                                                updateAccountBalance(mDatabase.getAccountDao(), otherTransaction.getAccountId(), otherTransaction.getAmount());
-                                                if (oldModel.OtherTransaction == null) {
-                                                    //Create transfer
-                                                    mDatabase.getTransactionDao().removeSplits(oldTransaction.getId());
-                                                    otherTransaction.setOtherTransactionId(oldTransaction.getId());
-                                                    int id = (int)mDatabase.getTransactionDao().add(otherTransaction);
-                                                    otherTransaction.setId(id);
-                                                    oldTransaction.setOtherTransactionId(id);
-                                                } else {
-                                                    Transaction oldOtherTransaction = findTransaction(mDatabase, oldModel);
-                                                    updateAccountBalance(mDatabase.getAccountDao(), oldOtherTransaction.getAccountId(), oldOtherTransaction.getAmount().negate());
-                                                    otherTransaction.setId(oldOtherTransaction.getId());
-                                                    mDatabase.getTransactionDao().update(otherTransaction);
-                                                }
-                                            } else if (oldModel.OtherTransaction != null) {
-                                                //Have to remove paired transaction from transfer
-                                                Transaction oldOtherTransaction = mDatabase.getTransactionDao().get(oldTransaction.getOtherTransactionId());
-                                                updateAccountBalance(mDatabase.getAccountDao(), oldOtherTransaction.getAccountId(), oldOtherTransaction.getAmount().negate());
-                                                mDatabase.getTransactionDao().removeLocation(oldTransaction.getOtherTransactionId());
-                                                mDatabase.getTransactionDao().removeSplits(oldTransaction.getOtherTransactionId());
-                                                mDatabase.getTransactionDao().removeTransaction(oldTransaction.getOtherTransactionId());
-                                                oldTransaction.setOtherTransactionId(null);
-                                            }
-                                            mDatabase.getTransactionDao().update(oldTransaction);
-                                            //Splits
-                                            if (oldModel.Splits != null || newModel.Splits != null) {
-                                                List<Split> oldSplits = new ArrayList<>();
-                                                if (oldModel.Splits != null) {
-                                                    for (SplitModel splitModel : oldModel.Splits) {
-                                                        oldSplits.add(SplitModel.toSplit(splitModel, mDatabase));
-                                                    }
-                                                }
-                                                List<Split> newSplits = new ArrayList<>();
-                                                if (newModel.Splits != null) {
-                                                    for (SplitModel splitModel : newModel.Splits) {
-                                                        newSplits.add(SplitModel.toSplit(splitModel, mDatabase));
-                                                    }
-                                                }
-                                                //Removed/Edited splits
-                                                int i = 0;
-                                                while (i < oldSplits.size()) {
-                                                    Split split = null;
-                                                    for (int j = 0; j < newSplits.size(); ++j) {
-                                                        if (newSplits.get(j).getId() == oldSplits.get(i).getId()) {
-                                                            split = newSplits.get(j);
-                                                            break;
-                                                        }
-                                                    }
-                                                    List<Split> presentSplits = mDatabase.getTransactionDao().getSplits(oldTransaction.getId());
-                                                    Split currentSplit = null;
-                                                    for (int j = 0; j < presentSplits.size(); ++j) {
-                                                        Split ps = presentSplits.get(j);
-
-                                                        if (ps.getAmount().compareTo(oldSplits.get(i).getAmount()) == 0 &&
-                                                                (ps.getCategoryId() == oldSplits.get(i).getCategoryId() || (ps.getCategoryId() != null && ps.getCategoryId().equals(oldSplits.get(i).getCategoryId()))) &&
-                                                                (ps.getProjectId() == oldSplits.get(i).getProjectId() || (ps.getProjectId() != null && ps.getProjectId().equals(oldSplits.get(i).getProjectId()))) &&
-                                                                (ps.getMemo() == oldSplits.get(i).getMemo() || (ps.getMemo() != null && ps.getMemo().equals(oldSplits.get(i).getMemo())))) {
-                                                            currentSplit = ps;
-                                                            break;
-                                                        }
-                                                    }
-                                                    if (split == null) {
-                                                        //Removed split
-                                                        if (currentSplit != null) {
-                                                            mDatabase.getTransactionDao().remove(currentSplit);
-                                                            presentSplits.remove(currentSplit);
-                                                            oldSplits.remove(i);
-                                                        } else {
-                                                            ++i;
-                                                        }
-                                                    } else if (currentSplit != null) {
-                                                        //Edited split
-                                                        currentSplit.setAmount(split.getAmount());
-                                                        currentSplit.setCategoryId(split.getCategoryId());
-                                                        currentSplit.setProjectId(split.getProjectId());
-                                                        currentSplit.setMemo(split.getMemo());
-                                                        mDatabase.getTransactionDao().update(currentSplit);
-                                                        oldSplits.remove(i);
-                                                    } else {
-                                                        ++i;
-                                                    }
-                                                }
-                                                //Added splits
-                                                for (Split split : newSplits) {
-                                                    split.setTransactionId(oldTransaction.getId());
-                                                    mDatabase.getTransactionDao().add(split);
-                                                }
-                                            }
-                                            //Location
-                                            TransactionLocation oldLocation = mDatabase.getTransactionDao().getLocation(oldTransaction.getId());
-                                            TransactionLocation newLocation = null;
-                                            if (newModel.Position != null) {
-                                                newLocation = LocationModel.toTransactionLocation(newModel.Position);
-                                            }
-                                            if (oldLocation != null) {
-                                                if (newLocation == null) {
-                                                    mDatabase.getTransactionDao().remove(oldLocation);
-                                                } else {
-                                                    oldLocation.assignData(newLocation);
-                                                    mDatabase.getTransactionDao().update(oldLocation);
-                                                }
-                                            } else if (newLocation != null) {
-                                                newLocation.setTransactionId(oldTransaction.getId());
-                                                mDatabase.getTransactionDao().add(newLocation);
-                                            }
-                                        }
-
-                                        @Override
-                                        public void onRemoveTransaction(TransactionModel model) {
-                                            if (mDatabase.getAccountDao().find(model.Account) == null)
-                                                return;
-                                            if (model.OtherTransaction != null &&
-                                                    mDatabase.getAccountDao().find(model.OtherTransaction.Account) == null)
-                                                return;
-                                            Transaction transaction = mDatabase.getTransactionDao().find(
-                                                    model.Date,
-                                                    Double.parseDouble(model.Amount),
-                                                    model.Account,
-                                                    model.Receiver,
-                                                    model.Category,
-                                                    model.Project
-                                            );
-                                            if (transaction != null) {
-                                                updateAccountBalance(mDatabase.getAccountDao(), transaction.getAccountId(), transaction.getAmount().negate());
-                                                mDatabase.getTransactionDao().removeLocation(transaction.getId());
-                                                mDatabase.getTransactionDao().removeSplits(transaction.getId());
-                                                mDatabase.getTransactionDao().remove(transaction);
-                                            }
-                                            if (model.OtherTransaction != null) {
-                                                transaction = mDatabase.getTransactionDao().find(
-                                                        model.OtherTransaction.Date,
-                                                        Double.parseDouble(model.OtherTransaction.Amount),
-                                                        model.OtherTransaction.Account,
-                                                        model.OtherTransaction.Receiver,
-                                                        model.OtherTransaction.Category,
-                                                        model.OtherTransaction.Project
-                                                );
-                                                if (transaction != null) {
-                                                    updateAccountBalance(mDatabase.getAccountDao(), transaction.getAccountId(), transaction.getAmount().negate());
-                                                    mDatabase.getTransactionDao().removeLocation(transaction.getId());
-                                                    mDatabase.getTransactionDao().removeSplits(transaction.getId());
-                                                    mDatabase.getTransactionDao().remove(transaction);
-                                                }
-                                            }
-                                        }
-                                    });
-                                },
-                                exception -> querySynchronizationToReceive(),
-                                this::querySynchronizationToReceive
-                        );
-                    } else {
-                        querySynchronizationToReceive();
-                    }
-                }
-        );
-    }
-
-    private void processSynchronizationSend() {
-        if (mActivity.get() == null || mWrapper.get() == null)
-            return;
-        if (!mWrapper.get().isSyncEnabled()) {
-            return;
-        }
-        if (!mWrapper.get().isNetworkEnabled() && mWrapper.get().isSyncEnabled()) {
-            querySynchronizationToSend();
-            return;
-        }
-        mWrapper.get().init().subscribe(
-                initialized -> {
-                    if (mActivity.get() == null || mWrapper.get() == null)
-                        return;
-                    if (initialized) {
-                        SynchronizationService service = SynchronizationService.getInstance(mActivity.get());
-                        service.sendCache();
-                    } else {
-                        querySynchronizationToSend();
-                    }
-                }
-        );
     }
 
 }

@@ -15,10 +15,13 @@ import java.util.ArrayList;
 import java.util.Collections;
 import java.util.List;
 
+import javax.inject.Inject;
+
 import io.reactivex.android.schedulers.AndroidSchedulers;
 import io.reactivex.observers.DisposableObserver;
 import io.reactivex.schedulers.Schedulers;
 import ru.alexeystarchikov.moneywallet.Cloud.OneDriveClientWrapper;
+import ru.alexeystarchikov.moneywallet.Dagger.App;
 import ru.alexeystarchikov.moneywallet.R;
 
 public class SyncSubscribersPreference extends DialogPreference {
@@ -27,17 +30,21 @@ public class SyncSubscribersPreference extends DialogPreference {
         super(context, attrs);
 
         setDialogLayoutResource(R.layout.dialog_pref_sync);
+
+        ((App)((Activity)getContext()).getApplication()).getAppComponent().inject(this);
     }
 
     private List<String> mSubscribers = new ArrayList<>();
     private SparseBooleanArray mCheckedItems;
     private String mDeviceName;
+    @Inject
+    OneDriveClientWrapper mWrapper;
 
     public String getValue() {
         return getPersistedString("");
     }
 
-    public void setDeviceName(String value) {
+    void setDeviceName(String value) {
         mDeviceName = value;
     }
 
@@ -69,7 +76,7 @@ public class SyncSubscribersPreference extends DialogPreference {
 
         ArrayAdapter<String> adapter = new ArrayAdapter<>(getContext(), android.R.layout.simple_list_item_multiple_choice);
         mSubscribers.clear();
-        OneDriveClientWrapper.getInstance((Activity) getContext())
+        mWrapper
                 .getSubscribers()
                 .subscribeOn(Schedulers.io())
                 .observeOn(AndroidSchedulers.mainThread())
@@ -98,9 +105,7 @@ public class SyncSubscribersPreference extends DialogPreference {
                                 }
                             }
                             mCheckedItems = listView.getCheckedItemPositions();
-                            listView.setOnItemClickListener((adapterView, v, position, id) -> {
-                                mCheckedItems = listView.getCheckedItemPositions();
-                            });
+                            listView.setOnItemClickListener((adapterView, v, position, id) -> mCheckedItems = listView.getCheckedItemPositions());
 
                             view.findViewById(R.id.sync_dialog_progressBar).setVisibility(View.GONE);
                         }

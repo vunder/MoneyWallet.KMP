@@ -48,6 +48,8 @@
         <activity android:name=".BudgetActivity"/>
         <service android:name=".Services.TransactionsWatcherService"
                  android:exported="false"/>
+        <service android:name=".Services.TransactionsSynchronizationService"
+                 android:exported="false"/>
 
     </application>
 

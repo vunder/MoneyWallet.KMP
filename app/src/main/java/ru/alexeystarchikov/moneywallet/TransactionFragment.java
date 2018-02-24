@@ -28,7 +28,6 @@ import java.util.List;
 
 import javax.inject.Inject;
 
-import ru.alexeystarchikov.moneywallet.Cloud.Models.TransactionModel;
 import ru.alexeystarchikov.moneywallet.Dagger.App;
 import ru.alexeystarchikov.moneywallet.Dao.MoneyWalletDatabase;
 import ru.alexeystarchikov.moneywallet.Dialogs.LocationSelectionDialogFragment;
@@ -45,7 +44,6 @@ import ru.alexeystarchikov.moneywallet.Services.HistoryScheduledTransactionFacto
 import ru.alexeystarchikov.moneywallet.Services.Notifications.ModelFactory;
 import ru.alexeystarchikov.moneywallet.Services.Notifications.Models.TransactionNotification;
 import ru.alexeystarchikov.moneywallet.Services.Notifications.NotificationService;
-import ru.alexeystarchikov.moneywallet.Services.SynchronizationService;
 import ru.alexeystarchikov.moneywallet.helpers.LocationObserver;
 
 public class TransactionFragment extends Fragment {
@@ -78,14 +76,12 @@ public class TransactionFragment extends Fragment {
     private static final String FIELD_POSITION = "POSITION";
     private static final String FIELD_TRANSACTION_LOCATION_LAT = "TRANSACTION_LOCATION_LAT";
     private static final String FIELD_TRANSACTION_LOCATION_LON = "TRANSACTION_LOCATION_LON";
-    private static final String FIELD_OLD_TRANSACTION = "OLD_TRANSACTION";
 
     private int mTransactionId;
     private boolean mScheduleMode;
     private TransactionLocation mTransactionLocation;
     private Location mPosition;
     private LocationObserver mLocationObserver;
-    private TransactionModel mOldTransaction;
     private Menu mOptionsMenu;
 
     @Override
@@ -103,9 +99,6 @@ public class TransactionFragment extends Fragment {
         }
         if (mTransactionId > 0 && !mScheduleMode) {
             mTransactionLocation = mDatabase.getTransactionDao().getLocation(mTransactionId);
-            mOldTransaction = TransactionModel.toTransactionModel(mTransactionId, mDatabase);
-        } else {
-            mOldTransaction = null;
         }
 
         if (savedInstanceState != null) {
@@ -124,9 +117,6 @@ public class TransactionFragment extends Fragment {
                 mTransactionLocation.setLatitude(savedInstanceState.getDouble(FIELD_TRANSACTION_LOCATION_LAT));
                 mTransactionLocation.setLongitude(savedInstanceState.getDouble(FIELD_TRANSACTION_LOCATION_LON));
                 mTransactionLocation.setLocationSource(LocationSourceEnum.Manual);
-            }
-            if (savedInstanceState.containsKey(FIELD_OLD_TRANSACTION)) {
-                mOldTransaction = savedInstanceState.getParcelable(FIELD_OLD_TRANSACTION);
             }
         }
     }
@@ -164,9 +154,6 @@ public class TransactionFragment extends Fragment {
         if (mTransactionLocation != null && mTransactionLocation.getId() == 0) {
             outState.putDouble(FIELD_TRANSACTION_LOCATION_LAT, mTransactionLocation.getLatitude());
             outState.putDouble(FIELD_TRANSACTION_LOCATION_LON, mTransactionLocation.getLongitude());
-        }
-        if (mOldTransaction != null) {
-            outState.putParcelable(FIELD_OLD_TRANSACTION, mOldTransaction);
         }
     }
 
@@ -307,9 +294,6 @@ public class TransactionFragment extends Fragment {
 
             TransactionNotification newTransactionNotification = ModelFactory.toNotification(mDatabase, transaction);
             mNotificationService.handle(oldTransactionNotification, newTransactionNotification);
-
-            TransactionModel newTransaction = TransactionModel.toTransactionModel(transactionId, mDatabase);
-            SynchronizationService.getInstance(getActivity()).sendTransaction(mOldTransaction, newTransaction);
         } else {
             ScheduledTransaction scheduledTransaction = mDatabase.getScheduledTransactionDao().get(transactionId);
             boolean hasHistory = mDatabase.getHistoryScheduledTransactionDao().hasHistory(transactionId);

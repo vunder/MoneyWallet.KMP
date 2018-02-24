@@ -15,5 +15,6 @@ public class TransactionNotification {
     public TransactionLocation OtherLocation;
     public List<Split> Splits;
     public List<TransactionImage> Images;
+    public boolean FromSync;
 
 }
