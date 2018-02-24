@@ -4,6 +4,7 @@ import android.content.Intent;
 import android.content.SharedPreferences;
 import android.content.res.Configuration;
 import android.content.res.Resources;
+import android.os.Build;
 import android.os.Bundle;
 import android.os.Handler;
 import android.preference.PreferenceManager;
@@ -97,9 +98,14 @@ public class MainActivity extends AppCompatActivity implements SharedPreferences
     protected void onCreate(Bundle savedInstanceState) {
         super.onCreate(savedInstanceState);
 
-        startService(new Intent(this, TransactionsWatcherService.class));
-
         ((App) getApplication()).getAppComponent().inject(this);
+
+        //Start services
+        if (Build.VERSION.SDK_INT < Build.VERSION_CODES.O) {
+            startService(new Intent(this, TransactionsWatcherService.class));
+        } else {
+            startForegroundService(new Intent(this, TransactionsWatcherService.class));
+        }
 
         PreferencesHelper.fillDefaultValues(getApplicationContext());
         AppThemeHelper.changeTheme(this);
@@ -124,6 +130,13 @@ public class MainActivity extends AppCompatActivity implements SharedPreferences
                     .add(R.id.fragment_container_main, ReviewFragment.newInstance())
                     .commit();
         }
+    }
+
+    @Override
+    protected void onDestroy() {
+        stopService(new Intent(this, TransactionsWatcherService.class));
+
+        super.onDestroy();
     }
 
     @Override
