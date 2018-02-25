@@ -1,6 +1,5 @@
 package ru.alexeystarchikov.moneywallet;
 
-import android.database.Cursor;
 import android.os.Bundle;
 import android.support.annotation.NonNull;
 import android.support.annotation.Nullable;
@@ -20,7 +19,6 @@ import android.widget.Toast;
 
 import java.math.BigDecimal;
 import java.text.DateFormatSymbols;
-import java.text.SimpleDateFormat;
 import java.util.ArrayList;
 import java.util.Calendar;
 import java.util.List;
@@ -44,8 +42,7 @@ import ru.alexeystarchikov.moneywallet.Models.Category;
 import ru.alexeystarchikov.moneywallet.Models.Currency;
 import ru.alexeystarchikov.moneywallet.Models.Project;
 import ru.alexeystarchikov.moneywallet.Models.Receiver;
-import ru.alexeystarchikov.moneywallet.helpers.BudgetTypeHelper;
-import ru.alexeystarchikov.moneywallet.helpers.SQLQueryHelper;
+import ru.alexeystarchikov.moneywallet.helpers.BudgetBalanceHelper;
 
 public class BudgetFragment extends Fragment {
 
@@ -465,135 +462,7 @@ public class BudgetFragment extends Fragment {
             }
         }
         if (needsUpdate) {
-            mBudget.setBalance(null);
-            mBudget.setLastUpdate(Calendar.getInstance(Locale.getDefault()).getTime());
-            //Summing transactions
-            StringBuilder queryBuilder = new StringBuilder(String.format("SELECT TOTAL(\"Transaction\".Amount * (%s)) FROM \"Transaction\" JOIN Account ON (\"Transaction\".AccountAccountID=Account.AccountID)", SQLQueryHelper.getCurrencyRateStatement()));
-            queryBuilder.append(" WHERE (\"Transaction\".Date>=?) AND (\"Transaction\".Date<?) AND (Account.ConsiderBalance=1)");
-            String[] ids;
-            if (!mBudgetAccounts.isEmpty()) {
-                ids = new String[mBudgetAccounts.size()];
-                for (int i = 0; i < mBudgetAccounts.size(); ++i) {
-                    ids[i] = Integer.toString(mBudgetAccounts.get(i).getId());
-                }
-                queryBuilder
-                        .append(" AND (\"Transaction\".AccountAccountID IN (")
-                        .append(TextUtils.join(",", ids))
-                        .append("))");
-            }
-            ids = new String[mBudgetCategories.size()];
-            for (int i = 0; i < mBudgetCategories.size(); ++i) {
-                ids[i] = Integer.toString(mBudgetCategories.get(i).getId());
-            }
-            queryBuilder
-                    .append(" AND (\"Transaction\".CategoryCategoryID IN (")
-                    .append(TextUtils.join(",", ids))
-                    .append("))");
-            if (!mBudgetProjects.isEmpty()) {
-                queryBuilder.append(" AND (");
-                boolean hasNull = mBudgetProjects.contains(null);
-                if (!hasNull || mBudgetProjects.size() > 1) {
-                    ids = new String[hasNull ? mBudgetProjects.size() - 1 : mBudgetProjects.size()];
-                    int index = 0;
-                    for (Project project : mBudgetProjects) {
-                        if (project != null) {
-                            ids[index++] = Integer.toString(project.getId());
-                        }
-                    }
-                    queryBuilder
-                            .append("(\"Transaction\".ProjectProjectID IN (")
-                            .append(TextUtils.join(",", ids))
-                            .append("))");
-                }
-                if (hasNull)
-                {
-                    if (mBudgetProjects.size() > 1)
-                        queryBuilder.append(" OR ");
-                    queryBuilder.append("(\"Transaction\".ProjectProjectID IS NULL)");
-                }
-                queryBuilder.append(")");
-            }
-            if (!mBudgetReceivers.isEmpty()) {
-                queryBuilder.append(" AND (");
-                boolean hasNull = mBudgetReceivers.contains(null);
-                if (!hasNull || mBudgetReceivers.size() > 1) {
-                    ids = new String[hasNull ? mBudgetReceivers.size() - 1 : mBudgetReceivers.size()];
-                    int index = 0;
-                    for (Receiver receiver : mBudgetReceivers) {
-                        if (receiver != null) {
-                            ids[index++] = Integer.toString(receiver.getId());
-                        }
-                    }
-                    queryBuilder
-                            .append("(\"Transaction\".ReceiverReceiverID IN (")
-                            .append(TextUtils.join(",", ids))
-                            .append("))");
-                }
-                if (hasNull)
-                {
-                    if (mBudgetReceivers.size() > 1)
-                        queryBuilder.append(" OR ");
-                    queryBuilder.append("(\"Transaction\".ReceiverReceiverID IS NULL)");
-                }
-                queryBuilder.append(")");
-            }
-            BudgetTypeHelper budgetTypeHelper = new BudgetTypeHelper(mBudget.getType());
-            SimpleDateFormat sdf = new SimpleDateFormat("yyyy-MM-dd HH:mm:ss", Locale.getDefault());
-            Cursor cursor = mDatabase.getOpenHelper().getReadableDatabase().query(queryBuilder.toString(), new Object[] { sdf.format(budgetTypeHelper.getDateStart()), sdf.format(budgetTypeHelper.getDateEnd()) });
-            double sum = 0;
-            if (cursor.moveToNext()) {
-                sum = cursor.getDouble(0);
-            }
-            //Summing splits
-            queryBuilder = new StringBuilder(String.format("SELECT total(Split.Amount * (%s)) FROM Split JOIN \"Transaction\" ON Split.ParentTransactionTransactionID=\"Transaction\".TransactionID JOIN Account ON (\"Transaction\".AccountAccountID=Account.AccountID)", SQLQueryHelper.getCurrencyRateStatement()));
-            queryBuilder.append(" WHERE (\"Transaction\".Date>=?) AND (\"Transaction\".Date<?) AND (Account.ConsiderBalance=1)");
-            if (!mBudgetAccounts.isEmpty()) {
-                ids = new String[mBudgetAccounts.size()];
-                for (int i = 0; i < mBudgetAccounts.size(); ++i) {
-                    ids[i] = Integer.toString(mBudgetAccounts.get(i).getId());
-                }
-                queryBuilder
-                        .append(" AND (\"Transaction\".AccountAccountID IN (")
-                        .append(TextUtils.join(",", ids))
-                        .append("))");
-            }
-            ids = new String[mBudgetCategories.size()];
-            for (int i = 0; i < mBudgetCategories.size(); ++i) {
-                ids[i] = Integer.toString(mBudgetCategories.get(i).getId());
-            }
-            queryBuilder
-                    .append(" AND (Split.CategoryCategoryID IN (")
-                    .append(TextUtils.join(",", ids))
-                    .append("))");
-            if (!mBudgetProjects.isEmpty()) {
-                queryBuilder.append(" AND (");
-                boolean hasNull = mBudgetProjects.contains(null);
-                if (!hasNull || mBudgetProjects.size() > 1) {
-                    ids = new String[hasNull ? mBudgetProjects.size() - 1 : mBudgetProjects.size()];
-                    int index = 0;
-                    for (Project project : mBudgetProjects) {
-                        if (project != null) {
-                            ids[index++] = Integer.toString(project.getId());
-                        }
-                    }
-                    queryBuilder
-                            .append("(Split.ProjectProjectID IN (")
-                            .append(TextUtils.join(",", ids))
-                            .append("))");
-                }
-                if (hasNull)
-                {
-                    if (mBudgetProjects.size() > 1)
-                        queryBuilder.append(" OR ");
-                    queryBuilder.append("(Split.ProjectProjectID IS NULL)");
-                }
-                queryBuilder.append(")");
-            }
-            cursor = mDatabase.getOpenHelper().getReadableDatabase().query(queryBuilder.toString(), new Object[] { sdf.format(budgetTypeHelper.getDateStart()), sdf.format(budgetTypeHelper.getDateEnd()) });
-            if (cursor.moveToNext()) {
-                sum += cursor.getDouble(0);
-            }
-            mBudget.setBalance(BigDecimal.valueOf(sum));
+            mBudget.setBalance(BudgetBalanceHelper.getBudgetBalance(mBudget.getId(), mDatabase));
             mBudget.setLastUpdate(Calendar.getInstance(Locale.getDefault()).getTime());
             mDatabase.getBudgetDao().update(mBudget);
         }
