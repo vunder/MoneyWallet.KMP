@@ -30,6 +30,7 @@ import ru.alexeystarchikov.moneywallet.Services.TransactionsWatcherService;
 import ru.alexeystarchikov.moneywallet.SplitEditDialogFragment;
 import ru.alexeystarchikov.moneywallet.TransactionFragment;
 import ru.alexeystarchikov.moneywallet.TransactionFragmentBase;
+import ru.alexeystarchikov.moneywallet.TransactionListFragment;
 
 @Component(modules = { AppModule.class, DatabaseModule.class, InternalInfrastructureModule.class })
 @Singleton
@@ -59,4 +60,5 @@ public interface AppComponent {
     void inject(TransactionsSynchronizationService service);
     void inject(SyncSubscribersPreference preference);
     void inject(SettingsActivity.SynchronizationPreferenceFragment fragment);
+    void inject(TransactionListFragment fragment);
 }

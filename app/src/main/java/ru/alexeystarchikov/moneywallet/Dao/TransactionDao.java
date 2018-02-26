@@ -1,5 +1,6 @@
 package ru.alexeystarchikov.moneywallet.Dao;
 
+import android.arch.paging.LivePagedListBuilder;
 import android.arch.paging.LivePagedListProvider;
 import android.arch.persistence.room.Dao;
 import android.arch.persistence.room.Delete;
@@ -7,92 +8,123 @@ import android.arch.persistence.room.Insert;
 import android.arch.persistence.room.Query;
 import android.arch.persistence.room.Update;
 
+import java.text.SimpleDateFormat;
+import java.util.Date;
 import java.util.List;
+import java.util.Locale;
 
+import ru.alexeystarchikov.moneywallet.Models.ReviewType;
 import ru.alexeystarchikov.moneywallet.Models.Split;
 import ru.alexeystarchikov.moneywallet.Models.Transaction;
 import ru.alexeystarchikov.moneywallet.Models.TransactionImage;
 import ru.alexeystarchikov.moneywallet.Models.TransactionLocation;
+import ru.alexeystarchikov.moneywallet.helpers.ReviewHelper;
 
 @Dao
-public interface TransactionDao {
+public abstract class TransactionDao {
 
     @Insert
-    long add(Transaction transaction);
+    public abstract long add(Transaction transaction);
 
     @Insert
-    long add(TransactionLocation transactionLocation);
+    public abstract long add(TransactionLocation transactionLocation);
 
     @Insert
-    long add(Split split);
+    public abstract long add(Split split);
 
     @Update
-    void update(Transaction transaction);
+    public abstract void update(Transaction transaction);
 
     @Update
-    void update(TransactionLocation transactionLocation);
+    public abstract void update(TransactionLocation transactionLocation);
 
     @Update
-    void update(Split split);
+    public abstract void update(Split split);
 
     @Delete
-    void remove(Transaction transaction);
+    public abstract void remove(Transaction transaction);
 
     @Delete
-    void remove(TransactionLocation transactionLocation);
+    public abstract void remove(TransactionLocation transactionLocation);
 
     @Delete
-    void remove(Split split);
+    public abstract void remove(Split split);
 
     @Query("DELETE FROM \"Transaction\" WHERE TransactionID=:transactionId")
-    void removeTransaction(int transactionId);
+    public abstract void removeTransaction(int transactionId);
 
     @Query("DELETE FROM Split WHERE ParentTransactionTransactionID=:transactionId")
-    void removeSplits(int transactionId);
+    public abstract void removeSplits(int transactionId);
 
     @Query("DELETE FROM TransactionLocation WHERE ParentTransactionTransactionID=:transactionId")
-    void removeLocation(int transactionId);
+    public abstract void removeLocation(int transactionId);
 
     @Query("SELECT * FROM \"Transaction\" WHERE AccountAccountID=:accountId ORDER BY Date DESC")
-    LivePagedListProvider<Integer, Transaction> getForAccount(int accountId);
+    public abstract LivePagedListProvider<Integer, Transaction> getForAccount(int accountId);
 
     @Query("SELECT COUNT(*) FROM \"Transaction\" WHERE AccountAccountID=:accountId")
-    int getCountForAccount(int accountId);
+    public abstract int getCountForAccount(int accountId);
 
     @Query("SELECT * FROM \"Transaction\" WHERE TransactionID=:id LIMIT 1")
-    Transaction get(int id);
+    public abstract Transaction get(int id);
 
     @Query("SELECT Account.Type FROM \"Transaction\" INNER JOIN Account ON Account.AccountID = \"Transaction\".AccountAccountID  WHERE TransactionID=:transactionId LIMIT 1")
-    int getTransactionAccountType(int transactionId);
+    public abstract int getTransactionAccountType(int transactionId);
 
     @Query("SELECT * FROM TransactionLocation WHERE ParentTransactionTransactionID=:transactionId")
-    TransactionLocation getLocation(int transactionId);
+    public abstract TransactionLocation getLocation(int transactionId);
 
     @Query("SELECT count() > 0 FROM Split WHERE ParentTransactionTransactionID=:transactionId")
-    boolean hasSplits(int transactionId);
+    public abstract boolean hasSplits(int transactionId);
 
     @Query("SELECT * FROM Split WHERE ParentTransactionTransactionID=:transactionId")
-    List<Split> getSplits(int transactionId);
+    public abstract List<Split> getSplits(int transactionId);
 
     @Query("SELECT * FROM Split WHERE SplitID=:splitId")
-    Split getSplit(int splitId);
+    public abstract Split getSplit(int splitId);
 
     @Query("SELECT \"Transaction\".* FROM \"Transaction\" LEFT JOIN Account ON Account.AccountID=\"Transaction\".AccountAccountID LEFT JOIN Receiver ON Receiver.ReceiverID=\"Transaction\".ReceiverReceiverID LEFT JOIN Category ON Category.CategoryID=\"Transaction\".CategoryCategoryID LEFT JOIN Project ON Project.ProjectID=\"Transaction\".ProjectProjectID WHERE Date=:date AND Amount=:amount AND (:receiver IS NULL OR Receiver.Name=:receiver) AND (:category IS NULL OR Category.FullName=:category) AND (:project IS NULL OR Project.FullName=:project) AND Account.Name=:account LIMIT 1")
-    Transaction find(String date, double amount, String account, String receiver, String category, String project);
+    public abstract Transaction find(String date, double amount, String account, String receiver, String category, String project);
 
     @Query("SELECT Number FROM \"Transaction\" WHERE (AccountAccountID=:accountId) AND Number ORDER BY Date DESC LIMIT 1")
-    String getLatestNumber(int accountId);
+    public abstract String getLatestNumber(int accountId);
     
     @Query("SELECT * FROM \"Transaction\" WHERE ReceiverReceiverID=:receiverId ORDER BY Date DESC LIMIT 1")
-    Transaction getLatestTransactionForReceiver(int receiverId);
+    public abstract Transaction getLatestTransactionForReceiver(int receiverId);
 
     @Query("SELECT count() > 0 FROM TransactionLocation WHERE ParentTransactionTransactionID=:transactionId")
-    boolean hasLocation(int transactionId);
+    public abstract boolean hasLocation(int transactionId);
 
     @Query("SELECT count() > 0 FROM TransactionImage WHERE ParentTransactionTransactionID=:transactionId")
-    boolean hasImages(int transactionId);
+    public abstract boolean hasImages(int transactionId);
 
     @Query("SELECT * FROM TransactionImage WHERE ParentTransactionTransactionID=:transactionId")
-    List<TransactionImage> getImages(int transactionId);
+    public abstract List<TransactionImage> getImages(int transactionId);
+
+    @Query("SELECT * FROM \"Transaction\" WHERE Date>=:dateStart AND Date<:dateEnd AND Amount>0")
+    abstract LivePagedListProvider<Integer, Transaction> queryReviewIncomeTransactions(String dateStart, String dateEnd);
+
+    @Query("SELECT * FROM \"Transaction\" WHERE Date>=:dateStart AND Date<:dateEnd AND Amount<=0")
+    abstract LivePagedListProvider<Integer, Transaction> queryReviewExpenseTransactions(String dateStart, String dateEnd);
+
+    public LivePagedListProvider<Integer, Transaction> getReviewTransactions(ReviewType reviewType) {
+        ReviewHelper reviewHelper = new ReviewHelper();
+        SimpleDateFormat sdf = new SimpleDateFormat("yyyy-MM-dd HH:mm:ss", Locale.getDefault());
+        Date dateStart, dateEnd;
+        if (reviewType.isDay()) {
+            dateStart = reviewHelper.getDayStart();
+            dateEnd = reviewHelper.getDayEnd();
+        } else if (reviewType.isWeek()) {
+            dateStart = reviewHelper.getWeekStart();
+            dateEnd = reviewHelper.getWeekEnd();
+        } else {//if (reviewType.isMonth()) {
+            dateStart = reviewHelper.getMonthStart();
+            dateEnd = reviewHelper.getMonthEnd();
+        }
+
+        if (reviewType.isIncome())
+            return queryReviewIncomeTransactions(sdf.format(dateStart), sdf.format(dateEnd));
+        return queryReviewExpenseTransactions(sdf.format(dateStart), sdf.format(dateEnd));
+    }
 
 }

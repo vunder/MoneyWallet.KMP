@@ -25,6 +25,7 @@ import io.reactivex.subjects.PublishSubject;
 import ru.alexeystarchikov.moneywallet.Dagger.App;
 import ru.alexeystarchikov.moneywallet.Dao.MoneyWalletDatabase;
 import ru.alexeystarchikov.moneywallet.Models.Currency;
+import ru.alexeystarchikov.moneywallet.Models.ReviewType;
 import ru.alexeystarchikov.moneywallet.Services.Notifications.NotificationService;
 
 
@@ -86,7 +87,6 @@ public class ReviewFragment extends Fragment
     public void onResume() {
         super.onResume();
         mNotificationSubscriber = mNotificationService.queue()
-                //.compose(provider.bindToLifecycle())
                 .observeOn(AndroidSchedulers.mainThread())
                 .subscribe(pair -> {
                     updateValues();
@@ -162,6 +162,33 @@ public class ReviewFragment extends Fragment
             Intent transactionIntent = TransactionActivity.newIntent(getContext());
             startActivity(transactionIntent);
         });
+
+        view.findViewById(R.id.review_incomes_day).setOnClickListener(v -> {
+            Intent intent = TransactionListActivity.newIntent(getContext(), ReviewType.DayIncome);
+            startActivity(intent);
+        });
+        view.findViewById(R.id.review_expenses_day).setOnClickListener(v -> {
+            Intent intent = TransactionListActivity.newIntent(getContext(), ReviewType.DayExpense);
+            startActivity(intent);
+        });
+        view.findViewById(R.id.review_incomes_week).setOnClickListener(v -> {
+            Intent intent = TransactionListActivity.newIntent(getContext(), ReviewType.WeekIncome);
+            startActivity(intent);
+        });
+        view.findViewById(R.id.review_expenses_week).setOnClickListener(v -> {
+            Intent intent = TransactionListActivity.newIntent(getContext(), ReviewType.WeekExpense);
+            startActivity(intent);
+        });
+        view.findViewById(R.id.review_incomes_month).setOnClickListener(v -> {
+            Intent intent = TransactionListActivity.newIntent(getContext(), ReviewType.MonthIncome);
+            startActivity(intent);
+        });
+        view.findViewById(R.id.review_expenses_month).setOnClickListener(v -> {
+            Intent intent = TransactionListActivity.newIntent(getContext(), ReviewType.MonthExpense);
+            startActivity(intent);
+        });
+
+        view.findViewById(R.id.review_total_balance);
 
         updateView(view);
 

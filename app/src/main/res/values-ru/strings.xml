@@ -253,5 +253,11 @@
 	<string name="review_total_balance">Общий баланс</string>
 	<string name="review_sample_amount">123.45₽</string>
 	<string name="review_week_text">%d неделя</string>
+	<string name="review_title_day_incomes">Доходы за день</string>
+	<string name="review_title_day_expenses">Расходы за день</string>
+	<string name="review_title_week_incomes">Доходны за неделю</string>
+	<string name="review_title_week_expenses">Расходы за неделю</string>
+	<string name="review_title_month_incomes">Доходы за месяц</string>
+	<string name="review_title_month_expenses">Расходы за месяц</string>
 
 </resources>

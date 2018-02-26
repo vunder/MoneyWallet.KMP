@@ -226,9 +226,6 @@ public class AccountDetailsFragment extends Fragment {
 
 
     private void updateUI(View view) {
-        if (getContext() == null)
-            return;
-
         //Getting list of transactions and initializing RecyclerView
         TransactionDao transactionsDao = mDatabase.getTransactionDao();
         mAdapter = new TransactionAdapter(transactionsDao);
@@ -418,7 +415,7 @@ public class AccountDetailsFragment extends Fragment {
             mImagesIcon.setVisibility(hasImages ? View.VISIBLE : View.GONE);
             int year = DateTimeHelper.getYear(mTransaction.getDate());
             if (year != DateTimeHelper.getYear()) {
-                mYearTextView.setText(Integer.toString(year));
+                mYearTextView.setText(String.format(Locale.getDefault(), "%d", year));//Integer.toString(year));
                 mYearTextView.setVisibility(View.VISIBLE);
             } else {
                 mYearTextView.setVisibility(View.GONE);
@@ -549,7 +546,7 @@ public class AccountDetailsFragment extends Fragment {
             mImagesIcon.setVisibility(hasImages ? View.VISIBLE : View.GONE);
             int year = DateTimeHelper.getYear(mTransaction.getDate());
             if (year != DateTimeHelper.getYear()) {
-                mYearTextView.setText(Integer.toString(year));
+                mYearTextView.setText(String.format(Locale.getDefault(), "%d", year));//Integer.toString(year));
                 mYearTextView.setVisibility(View.VISIBLE);
             } else {
                 mYearTextView.setVisibility(View.GONE);

@@ -16,8 +16,6 @@ import android.support.v4.app.NotificationCompat;
 
 import java.math.BigDecimal;
 import java.text.SimpleDateFormat;
-import java.util.Calendar;
-import java.util.Date;
 import java.util.Locale;
 
 import javax.inject.Inject;
@@ -29,6 +27,7 @@ import ru.alexeystarchikov.moneywallet.Dao.MoneyWalletDatabase;
 import ru.alexeystarchikov.moneywallet.Models.Currency;
 import ru.alexeystarchikov.moneywallet.Models.Transaction;
 import ru.alexeystarchikov.moneywallet.Services.Notifications.NotificationService;
+import ru.alexeystarchikov.moneywallet.helpers.ReviewHelper;
 import ru.alexeystarchikov.moneywallet.helpers.SQLQueryHelper;
 
 public class TransactionsWatcherService extends Service {
@@ -133,44 +132,11 @@ public class TransactionsWatcherService extends Service {
         BigDecimal monthExpense = BigDecimal.valueOf(preferences.getLong("review_month_expense_val", 0), preferences.getInt("review_month_expense_scale", 0));
         BigDecimal totalBalance = BigDecimal.valueOf(preferences.getLong("review_total_balance_val", 0), preferences.getInt("review_total_balance_scale", 0));
 
-        Calendar calendar = Calendar.getInstance(Locale.getDefault());
-        calendar.set(Calendar.AM_PM, Calendar.AM);
-        calendar.set(Calendar.HOUR, 0);
-        calendar.set(Calendar.MINUTE, 0);
-        calendar.set(Calendar.SECOND, 0);
-        calendar.set(Calendar.MILLISECOND, 0);
-        Date dayStart = calendar.getTime();
-        calendar.add(Calendar.DATE, 1);
-        Date dayEnd = calendar.getTime();
-
-        calendar = Calendar.getInstance(Locale.getDefault());
-        calendar.set(Calendar.AM_PM, Calendar.AM);
-        calendar.set(Calendar.HOUR, 0);
-        calendar.set(Calendar.MINUTE, 0);
-        calendar.set(Calendar.SECOND, 0);
-        calendar.set(Calendar.MILLISECOND, 0);
-        int dow = calendar.get(Calendar.DAY_OF_WEEK);
-        int fdow = calendar.getFirstDayOfWeek();
-        calendar.add(Calendar.DATE, -dow + fdow);
-        Date weekStart = calendar.getTime();
-        calendar.add(Calendar.DATE, 7);
-        Date weekEnd = calendar.getTime();
-
-        calendar = Calendar.getInstance(Locale.getDefault());
-        calendar.set(Calendar.AM_PM, Calendar.AM);
-        calendar.set(Calendar.HOUR, 0);
-        calendar.set(Calendar.MINUTE, 0);
-        calendar.set(Calendar.SECOND, 0);
-        calendar.set(Calendar.MILLISECOND, 0);
-        calendar.set(Calendar.DAY_OF_MONTH, 1);
-        Date monthStart = calendar.getTime();
-        calendar.set(Calendar.DAY_OF_MONTH, calendar.getActualMaximum(Calendar.DAY_OF_MONTH));
-        calendar.add(Calendar.DATE, 1);
-        Date monthEnd = calendar.getTime();
+        ReviewHelper reviewHelper = new ReviewHelper();
 
         SharedPreferences.Editor editor = preferences.edit();
         //Day
-        if (transaction.getDate().after(dayStart) && transaction.getDate().before(dayEnd)) {
+        if (transaction.getDate().after(reviewHelper.getDayStart()) && transaction.getDate().before(reviewHelper.getDayEnd())) {
             if (positiveAmount) {
                 dayIncome = negative ? dayIncome.subtract(amount) : dayIncome.add(amount);
                 editor
@@ -184,7 +150,7 @@ public class TransactionsWatcherService extends Service {
             }
         }
         //Week
-        if (transaction.getDate().after(weekStart) && transaction.getDate().before(weekEnd)) {
+        if (transaction.getDate().after(reviewHelper.getWeekStart()) && transaction.getDate().before(reviewHelper.getWeekEnd())) {
             if (positiveAmount) {
                 weekIncome = negative ? weekIncome.subtract(amount) : weekIncome.add(amount);
                 editor
@@ -198,7 +164,7 @@ public class TransactionsWatcherService extends Service {
             }
         }
         //Month
-        if (transaction.getDate().after(monthStart) && transaction.getDate().before(monthEnd)) {
+        if (transaction.getDate().after(reviewHelper.getMonthStart()) && transaction.getDate().before(reviewHelper.getMonthEnd())) {
             if (positiveAmount) {
                 monthIncome = negative ? monthIncome.subtract(amount) : monthIncome.add(amount);
                 editor

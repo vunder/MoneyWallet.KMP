@@ -1,49 +1,110 @@
 package ru.alexeystarchikov.moneywallet;
 
+import android.app.ActionBar;
+import android.arch.lifecycle.LiveData;
+import android.arch.paging.PagedList;
+import android.arch.paging.PagedListAdapter;
+import android.content.Intent;
 import android.os.Bundle;
+import android.support.annotation.NonNull;
 import android.support.annotation.Nullable;
 import android.support.v4.app.Fragment;
+import android.support.v7.recyclerview.extensions.DiffCallback;
 import android.support.v7.widget.LinearLayoutManager;
 import android.support.v7.widget.RecyclerView;
+import android.view.ContextMenu;
 import android.view.LayoutInflater;
+import android.view.MenuInflater;
 import android.view.View;
 import android.view.ViewGroup;
+import android.widget.ImageView;
 import android.widget.TextView;
-import android.widget.Toast;
 
-import java.util.List;
+import java.math.BigDecimal;
+import java.text.SimpleDateFormat;
+import java.util.Dictionary;
+import java.util.Hashtable;
+import java.util.Locale;
 
+import javax.inject.Inject;
+
+import ru.alexeystarchikov.moneywallet.Dagger.App;
+import ru.alexeystarchikov.moneywallet.Dao.MoneyWalletDatabase;
+import ru.alexeystarchikov.moneywallet.Dao.TransactionDao;
+import ru.alexeystarchikov.moneywallet.Models.AccountType;
+import ru.alexeystarchikov.moneywallet.Models.Currency;
+import ru.alexeystarchikov.moneywallet.Models.ReviewType;
 import ru.alexeystarchikov.moneywallet.Models.Transaction;
+import ru.alexeystarchikov.moneywallet.helpers.DateTimeHelper;
+import ru.alexeystarchikov.moneywallet.helpers.MemoTemplatesHelper;
+
+import static android.support.v4.content.ContextCompat.getColor;
 
 public class TransactionListFragment extends Fragment {
 
     private static final String ARG_REVIEW_TYPE = TransactionListFragment.class.getName() + ".REVIEW_TYPE";
 
-    private int mReviewType;
-    private RecyclerView mTransactionRecyclerView;
-    private TransactionListFragment.TransactionAdapter mAdapter;
-
-    public static TransactionListFragment newInstance(int reviewType) {
+    public static TransactionListFragment newInstance(ReviewType reviewType) {
         TransactionListFragment fragment = new TransactionListFragment();
         Bundle args = new Bundle();
-        args.putInt(ARG_REVIEW_TYPE, reviewType);
+        args.putInt(ARG_REVIEW_TYPE, reviewType.ordinal());
         fragment.setArguments(args);
         return fragment;
     }
 
+    @Inject
+    MoneyWalletDatabase mDatabase;
+    private ReviewType mReviewType;
+    private RecyclerView mTransactionRecyclerView;
+    private TransactionListFragment.TransactionAdapter mAdapter;
+
     @Override
     public void onCreate(@Nullable Bundle savedInstanceState) {
         super.onCreate(savedInstanceState);
-        if (getArguments() != null) {
-            mReviewType = getArguments().getInt(ARG_REVIEW_TYPE);
-        } else {
-            mReviewType = 0;
+
+        if (getActivity() != null) {
+            ((App) getActivity().getApplication()).getAppComponent().inject(this);
         }
+
+        if (getArguments() != null) {
+            mReviewType = ReviewType.values()[getArguments().getInt(ARG_REVIEW_TYPE)];
+        } else {
+            mReviewType = ReviewType.MonthExpense;
+        }
+
+        if (getActivity() != null) {
+            ActionBar actionBar = getActivity().getActionBar();
+            if (actionBar != null) {
+                if (mReviewType == ReviewType.DayIncome) {
+                    actionBar.setTitle(R.string.review_title_day_incomes);
+                } else if (mReviewType == ReviewType.DayExpense) {
+                    actionBar.setTitle(R.string.review_title_day_expenses);
+                } else if (mReviewType == ReviewType.WeekIncome) {
+                    actionBar.setTitle(R.string.review_title_week_incomes);
+                } else if (mReviewType == ReviewType.WeekExpense) {
+                    actionBar.setTitle(R.string.review_title_week_expenses);
+                } else if (mReviewType == ReviewType.MonthIncome) {
+                    actionBar.setTitle(R.string.review_title_month_incomes);
+                } else if (mReviewType == ReviewType.MonthExpense) {
+                    actionBar.setTitle(R.string.review_title_month_expenses);
+                }
+            }
+        }
+
+//        if (savedInstanceState != null) {
+//
+//        }
+    }
+
+    @Override
+    public void onSaveInstanceState(@NonNull Bundle outState) {
+        super.onSaveInstanceState(outState);
     }
 
     @Nullable
     @Override
-    public View onCreateView(LayoutInflater inflater, @Nullable ViewGroup container, @Nullable Bundle savedInstanceState) {
+    public View onCreateView(@NonNull LayoutInflater inflater, @Nullable ViewGroup container,
+                             @Nullable Bundle savedInstanceState) {
         View view = inflater.inflate(R.layout.fragment_transaction_list, container, false);
         mTransactionRecyclerView = view.findViewById(R.id.transaction_recycler_view);
         mTransactionRecyclerView.setLayoutManager(new LinearLayoutManager(getContext()));
@@ -54,68 +115,447 @@ public class TransactionListFragment extends Fragment {
     }
 
     private void updateUI() {
-//        CurrencyList currencyList = CurrencyList.get(getContext());
-//        List<Transaction> currencies = currencyList.getItems();
-        mAdapter = new TransactionAdapter(null);
+        //Getting list of transactions and initializing RecyclerView
+        TransactionDao transactionsDao = mDatabase.getTransactionDao();
+        mAdapter = new TransactionAdapter(transactionsDao);
+        mAdapter.transactionsList.observe(this, pagedList ->
+        {
+            mAdapter.setList(pagedList);
+            //TODO: Add "No transactions" text in case there is no transactions
+//            view.findViewById(R.id.account_details_no_transactions).setVisibility(
+//                    mDatabase.getTransactionDao()
+//                            .getCountForAccount(mAccount.getId()) == 0 ?
+//                            View.VISIBLE :
+//                            View.GONE
+//            );
+        });
         mTransactionRecyclerView.setAdapter(mAdapter);
     }
 
     private class TransactionHolder extends RecyclerView.ViewHolder
-            implements View.OnClickListener {
+            implements View.OnClickListener, View.OnCreateContextMenuListener {
 
-        private TextView mNameTextView;
-        private TextView mISOCodeTextView;
-        private TextView mIsMainCurrencyTextView;
         private Transaction mTransaction;
+        private TextView mDateTextView;
+        private TextView mYearTextView;
+        private TextView mNumberTextView;
+        private TextView mAmountTextView;
+        private TextView mAccountTextView;
+        private TextView mReceiverTextView;
+        private TextView mCategoryTextView;
+        private TextView mProjectTextView;
+        private TextView mMemoTextView;
+        private ImageView mLocationIcon;
+        private ImageView mImagesIcon;
 
-        public TransactionHolder(LayoutInflater inflater, ViewGroup parent) {
+        TransactionHolder(LayoutInflater inflater, ViewGroup parent) {
             super(inflater.inflate(R.layout.list_item_transaction, parent, false));
 
             itemView.setOnClickListener(this);
-            mNameTextView = (TextView)itemView.findViewById(R.id.currency_name);
-            mISOCodeTextView = (TextView)itemView.findViewById(R.id.currency_isocode);
-            mIsMainCurrencyTextView = (TextView)itemView.findViewById(R.id.currency_maincurrency);
+            itemView.setOnCreateContextMenuListener(this);
+            //mIconTextView = itemView.findViewById(R.id.transaction_icon);
+            mDateTextView = itemView.findViewById(R.id.transaction_date);
+            mYearTextView = itemView.findViewById(R.id.transaction_date_year);
+            mNumberTextView = itemView.findViewById(R.id.transaction_number);
+            mAmountTextView = itemView.findViewById(R.id.transaction_amount);
+            mAccountTextView = itemView.findViewById(R.id.transaction_account_name_or_balance);
+            mReceiverTextView = itemView.findViewById(R.id.transaction_receiver);
+            mCategoryTextView = itemView.findViewById(R.id.transaction_category);
+            mProjectTextView = itemView.findViewById(R.id.transaction_project);
+            mMemoTextView = itemView.findViewById(R.id.transaction_memo);
+            mLocationIcon = itemView.findViewById(R.id.transaction_icon_location);
+            mImagesIcon = itemView.findViewById(R.id.transaction_icon_images);
         }
 
-        public void bind(Transaction transaction) {
+        public void bind(Transaction transaction,
+                         Dictionary<Integer, Currency> currencies,
+                         Dictionary<Integer, String> accounts,
+                         Dictionary<Integer, String> receivers,
+                         Dictionary<Integer, String> categories,
+                         Dictionary<Integer, String> projects,
+                         boolean hasSplits,
+                         boolean hasLocation,
+                         boolean hasImages) {
             mTransaction = transaction;
-//            mNameTextView.setText(mTransaction.getName());
-//            mISOCodeTextView.setText(mTransaction.getISOCode());
-//            mIsMainCurrencyTextView.setVisibility(mTransaction.isMain() ? View.VISIBLE : View.GONE);
+
+            mLocationIcon.setVisibility(hasLocation ? View.VISIBLE : View.GONE);
+            mImagesIcon.setVisibility(hasImages ? View.VISIBLE : View.GONE);
+            int year = DateTimeHelper.getYear(mTransaction.getDate());
+            if (year != DateTimeHelper.getYear()) {
+                mYearTextView.setText(String.format(Locale.getDefault(), "%d", year));//Integer.toString(year));
+                mYearTextView.setVisibility(View.VISIBLE);
+            } else {
+                mYearTextView.setVisibility(View.GONE);
+            }
+            SimpleDateFormat dateFormat = new SimpleDateFormat("dd.MM", Locale.getDefault());
+            mDateTextView.setText(dateFormat.format(mTransaction.getDate()));
+            if (mTransaction.getNumber() != null && mTransaction.getNumber().trim().length() > 0) {
+                mNumberTextView.setVisibility(View.VISIBLE);
+                mNumberTextView.setText(mTransaction.getNumber().trim());
+            } else {
+                mNumberTextView.setVisibility(View.GONE);
+            }
+            mAmountTextView.setText(currencies.get(mTransaction.getAccountId()).amountToText(mTransaction.getAmount()));
+            if (getContext() != null) {
+                if (mTransaction.getAmount().compareTo(BigDecimal.ZERO) < 0) {
+                    mAmountTextView.setTextColor(getColor(getContext(), R.color.amountNegative));
+                } else {
+                    mAmountTextView.setTextColor(getColor(getContext(), R.color.amountPositive));
+                }
+            }
+            mAccountTextView.setText(accounts.get(mTransaction.getAccountId()));
+            if (mTransaction.getReceiverId() != null) {
+                mReceiverTextView.setText(receivers.get(mTransaction.getReceiverId()));
+                mReceiverTextView.setVisibility(View.VISIBLE);
+            } else {
+                mReceiverTextView.setVisibility(View.GONE);
+            }
+            if (mTransaction.getCategoryId() != null) {
+                mCategoryTextView.setText(categories.get(mTransaction.getCategoryId()));
+                mCategoryTextView.setVisibility(View.VISIBLE);
+            } else {
+                if (hasSplits) {
+                    mCategoryTextView.setText(getString(R.string.has_splits_text));
+                    mCategoryTextView.setVisibility(View.VISIBLE);
+                } else {
+                    mCategoryTextView.setVisibility(View.GONE);
+                }
+            }
+            if (mTransaction.getProjectId() != null) {
+                mProjectTextView.setText(projects.get(mTransaction.getProjectId()));
+                mProjectTextView.setVisibility(View.VISIBLE);
+            } else {
+                if (hasSplits) {
+                    mProjectTextView.setText(getString(R.string.has_splits_text));
+                    mProjectTextView.setVisibility(View.VISIBLE);
+                } else {
+                    mProjectTextView.setVisibility(View.GONE);
+                }
+            }
+            String memo = mTransaction.getMemo() != null ? mTransaction.getMemo().trim() : "";
+            if (memo.length() > 0) {
+                memo = MemoTemplatesHelper.processTemplates(getContext(), memo,
+                        mTransaction.getDate());
+                mMemoTextView.setText(memo);
+                mMemoTextView.setVisibility(View.VISIBLE);
+            } else {
+                mMemoTextView.setVisibility(View.GONE);
+            }
         }
 
         @Override
         public void onClick(View view) {
-            Toast.makeText(getContext(),
-                    /*mTransaction.getName() + */"Transaction clicked!", Toast.LENGTH_SHORT)
-                    .show();
+            Intent transactionIntent = TransactionActivity.newIntent(getContext(), mTransaction.getId());
+            startActivity(transactionIntent);
+        }
+
+        @Override
+        public void onCreateContextMenu(ContextMenu contextMenu, View view,
+                                        ContextMenu.ContextMenuInfo contextMenuInfo) {
+            if (getActivity() != null) {
+                MenuInflater inflater = getActivity().getMenuInflater();
+                inflater.inflate(R.menu.context_menu_transaction_item, contextMenu);
+                contextMenu.findItem(R.id.transaction_item_menu_confirm).setVisible(!mTransaction.isConfirmed());
+            }
         }
 
     }
 
-    private class TransactionAdapter extends RecyclerView.Adapter<TransactionHolder> {
+    private class TransferHolder extends RecyclerView.ViewHolder
+            implements View.OnClickListener, View.OnCreateContextMenuListener {
 
-        private List<Transaction> mTransactions;
+        private Transaction mTransaction;
+        private Transaction mOtherTransaction;
+        private TextView mDateTextView;
+        private TextView mYearTextView;
+        private TextView mNumberTextView;
+        private TextView mAmountTextView;
+        private TextView mAccountTextView;
+        private TextView mDestTextView;
+        private TextView mSourceTextView;
+        private TextView mProjectTextView;
+        private TextView mMemoTextView;
+        private ImageView mLocationIcon;
+        private ImageView mImagesIcon;
 
-        public TransactionAdapter(List<Transaction> transactions) {
-            mTransactions = transactions;
+        TransferHolder(LayoutInflater inflater, ViewGroup parent) {
+            super(inflater.inflate(R.layout.list_item_transaction_transfer, parent, false));
+
+            itemView.setOnClickListener(this);
+            itemView.setOnCreateContextMenuListener(this);
+            //mIconTextView = itemView.findViewById(R.id.transaction_icon);
+            mDateTextView = itemView.findViewById(R.id.transfer_date);
+            mYearTextView = itemView.findViewById(R.id.transfer_date_year);
+            mNumberTextView = itemView.findViewById(R.id.transfer_number);
+            mAmountTextView = itemView.findViewById(R.id.transfer_amount);
+            mAccountTextView = itemView.findViewById(R.id.transfer_account_name_or_balance);
+            mDestTextView = itemView.findViewById(R.id.transfer_dest);
+            mSourceTextView = itemView.findViewById(R.id.transfer_source);
+            mProjectTextView = itemView.findViewById(R.id.transfer_project);
+            mMemoTextView = itemView.findViewById(R.id.transfer_memo);
+            mLocationIcon = itemView.findViewById(R.id.transfer_icon_location);
+            mImagesIcon = itemView.findViewById(R.id.transfer_icon_images);
+        }
+
+        public void bind(Transaction transaction,
+                         Transaction otherTransaction,
+                         MoneyWalletDatabase db,
+                         Dictionary<Integer, Currency> currencies,
+                         Dictionary<Integer, String> accounts,
+                         Dictionary<Integer, String> projects,
+                         boolean hasLocation,
+                         boolean hasImages) {
+            mTransaction = transaction;
+            mOtherTransaction = otherTransaction;
+
+            mLocationIcon.setVisibility(hasLocation ? View.VISIBLE : View.GONE);
+            mImagesIcon.setVisibility(hasImages ? View.VISIBLE : View.GONE);
+            int year = DateTimeHelper.getYear(mTransaction.getDate());
+            if (year != DateTimeHelper.getYear()) {
+                mYearTextView.setText(String.format(Locale.getDefault(), "%d", year));//Integer.toString(year));
+                mYearTextView.setVisibility(View.VISIBLE);
+            } else {
+                mYearTextView.setVisibility(View.GONE);
+            }
+            SimpleDateFormat dateFormat = new SimpleDateFormat("dd.MM", Locale.getDefault());
+            mDateTextView.setText(dateFormat.format(mTransaction.getDate()));
+            if (mTransaction.getNumber() != null && mTransaction.getNumber().trim().length() > 0) {
+                mNumberTextView.setVisibility(View.VISIBLE);
+                mNumberTextView.setText(mTransaction.getNumber().trim());
+            } else {
+                mNumberTextView.setVisibility(View.GONE);
+            }
+            mAmountTextView.setText(currencies.get(mTransaction.getAccountId()).amountToText(mTransaction.getAmount()));
+            mAccountTextView.setText(accounts.get(mTransaction.getAccountId()));
+            if (db.getAccountDao().get(mTransaction.getAccountId()).getType() == AccountType.Loan) {
+                if (mTransaction.getAmount().compareTo(BigDecimal.ZERO) > 0) {
+                    mSourceTextView.setText(
+                            getString(R.string.transfer_from_account_to_debt_positive)
+                    );
+                } else {
+                    mSourceTextView.setText(
+                            getString(R.string.transfer_from_account_to_debt_negative)
+                    );
+                }
+                mDestTextView.setText(
+                        String.format(
+                                "[%s]",
+                                accounts.get(mOtherTransaction.getAccountId())
+                        )
+                );
+            } else if (db.getTransactionDao().getTransactionAccountType(mOtherTransaction.getAccountId())
+                    == 6/*AccountType.Loan*/) {
+                if (mTransaction.getAmount().compareTo(BigDecimal.ZERO) > 0) {
+                    mSourceTextView.setText(
+                            getString(R.string.transfer_from_debt_to_account_positive)
+                    );
+                } else {
+                    mSourceTextView.setText(
+                            getString(R.string.transfer_from_debt_to_account_negative)
+                    );
+                }
+                mDestTextView.setText(
+                        String.format(
+                                "[%s]",
+                                accounts.get(mOtherTransaction.getAccountId())
+                        )
+                );
+            } else {
+                mDestTextView.setText(
+                        String.format(
+                                getString(R.string.transfer_dest),
+                                accounts.get(mTransaction.getAmount().compareTo(BigDecimal.ZERO) < 0 ? mOtherTransaction.getAccountId() : mTransaction.getAccountId())
+                        )
+                );
+                mSourceTextView.setText(
+                        String.format(
+                                getString(R.string.transfer_source),
+                                accounts.get(mTransaction.getAmount().compareTo(BigDecimal.ZERO) < 0 ? mTransaction.getAccountId() : mOtherTransaction.getAccountId())
+                        )
+                );
+            }
+            if (mTransaction.getProjectId() != null) {
+                mProjectTextView.setText(projects.get(mTransaction.getProjectId()));
+                mProjectTextView.setVisibility(View.VISIBLE);
+            } else {
+                mProjectTextView.setVisibility(View.GONE);
+            }
+            String memo = mTransaction.getMemo() != null ? mTransaction.getMemo().trim() : "";
+            if (memo.length() > 0) {
+                memo = MemoTemplatesHelper.processTemplates(getContext(), memo,
+                        mTransaction.getDate());
+                mMemoTextView.setText(memo);
+                mMemoTextView.setVisibility(View.VISIBLE);
+            } else {
+                mMemoTextView.setVisibility(View.GONE);
+            }
         }
 
         @Override
-        public int getItemCount() {
-            return mTransactions.size();
+        public void onClick(View view) {
+            Intent transactionIntent = TransactionActivity.newIntent(getContext(), mTransaction.getId());
+            startActivity(transactionIntent);
         }
 
         @Override
-        public void onBindViewHolder(TransactionHolder holder, int position) {
-            Transaction transaction = mTransactions.get(position);
-            holder.bind(transaction);
+        public void onCreateContextMenu(ContextMenu contextMenu, View view,
+                                        ContextMenu.ContextMenuInfo contextMenuInfo) {
+            if (getActivity() != null) {
+                MenuInflater inflater = getActivity().getMenuInflater();
+                inflater.inflate(R.menu.context_menu_transaction_item, contextMenu);
+                contextMenu.findItem(R.id.transaction_item_menu_confirm).setVisible(!mTransaction.isConfirmed());
+            }
+        }
+
+    }
+
+    private class TransactionAdapter extends PagedListAdapter<Transaction, RecyclerView.ViewHolder> {
+
+        private TransactionDao mTransactionsDao;
+        private Dictionary<Integer, Currency> mCurrencies = new Hashtable<>();
+        private Dictionary<Integer, String> mAccounts = new Hashtable<>();
+        private Dictionary<Integer, String> mReceivers = new Hashtable<>();
+        private Dictionary<Integer, String> mCategories = new Hashtable<>();
+        private Dictionary<Integer, String> mProjects = new Hashtable<>();
+
+        private int mPosition;
+
+        public int getPosition() {
+            return mPosition;
+        }
+
+        public void setPosition(int value) {
+            mPosition = value;
+        }
+
+        final LiveData<PagedList<Transaction>> transactionsList;
+
+        TransactionAdapter(TransactionDao transactionsDao) {
+            super(new DiffCallback<Transaction>() {
+                @Override
+                public boolean areItemsTheSame(@NonNull Transaction oldUser, @NonNull Transaction newUser) {
+                    // User properties may have changed if reloaded from the DB, but ID is fixed
+                    return oldUser.getId() == newUser.getId();
+                }
+
+                @Override
+                public boolean areContentsTheSame(@NonNull Transaction oldUser, @NonNull Transaction newUser) {
+                    // NOTE: if you use equals, your object must properly override Object#equals()
+                    // Incorrectly returning false here will result in too many animations.
+                    return oldUser.equals(newUser);
+                }
+            });
+
+            mTransactionsDao = transactionsDao;
+            transactionsList = mTransactionsDao.getReviewTransactions(mReviewType).create(
+                /* initial load position */ 0,
+                    new PagedList.Config.Builder()
+                            .setPageSize(50)
+                            .setPrefetchDistance(50)
+                            .setInitialLoadSizeHint(20)
+                            .build());
+        }
+
+        private void processCurrencyForAccount(int accountId, MoneyWalletDatabase db) {
+            Currency currency = mCurrencies.get(accountId);
+            if (currency == null) {
+                currency = db.getCurrencyDao().getForAccount(accountId);
+                mCurrencies.put(accountId, currency);
+            }
+        }
+
+        private void processAccount(int accountId, MoneyWalletDatabase db) {
+            String account = mAccounts.get(accountId);
+            if (account == null) {
+                account = db.getAccountDao().get(accountId).getName();
+                mAccounts.put(accountId, account);
+            }
+        }
+
+        private void processReceiver(int receiverId, MoneyWalletDatabase db) {
+            String receiver = mReceivers.get(receiverId);
+            if (receiver == null) {
+                receiver = db.getReceiverDao().get(receiverId).getName();
+                mReceivers.put(receiverId, receiver);
+            }
+        }
+
+        private void processCategory(int categoryId, MoneyWalletDatabase db) {
+            String category = mCategories.get(categoryId);
+            if (category == null) {
+                category = db.getCategoryDao().get(categoryId).getFullName();
+                mCategories.put(categoryId, category);
+            }
+        }
+
+        private void processProject(int projectId, MoneyWalletDatabase db) {
+            String project = mProjects.get(projectId);
+            if (project == null) {
+                project = db.getProjectDao().get(projectId).getFullName();
+                mProjects.put(projectId, project);
+            }
         }
 
         @Override
-        public TransactionHolder onCreateViewHolder(ViewGroup parent, int viewType) {
+        public void onBindViewHolder(RecyclerView.ViewHolder holder, final int position) {
+            Transaction transaction = getItem(position);
+            if (transaction == null || getContext() == null)
+                return;
+
+            Transaction otherTransaction = null;
+            boolean hasSplits = false;
+            boolean hasLocation = mTransactionsDao.hasLocation(transaction.getId());
+            boolean hasImages = mTransactionsDao.hasImages(transaction.getId());
+            processCurrencyForAccount(transaction.getAccountId(), mDatabase);
+            processAccount(transaction.getAccountId(), mDatabase);
+            if (transaction.getOtherTransactionId() != null) {
+                otherTransaction = mTransactionsDao.get(transaction.getOtherTransactionId());
+                processCurrencyForAccount(otherTransaction.getAccountId(), mDatabase);
+                processAccount(otherTransaction.getAccountId(), mDatabase);
+                if (otherTransaction.getProjectId() != null) {
+                    processProject(otherTransaction.getProjectId(), mDatabase);
+                }
+            } else {
+                if (transaction.getReceiverId() != null) {
+                    processReceiver(transaction.getReceiverId(), mDatabase);
+                }
+                if (transaction.getCategoryId() != null) {
+                    processCategory(transaction.getCategoryId(), mDatabase);
+                } else {
+                    hasSplits = mTransactionsDao.hasSplits(transaction.getId());
+                }
+            }
+            if (transaction.getProjectId() != null) {
+                processProject(transaction.getProjectId(), mDatabase);
+            }
+            if (otherTransaction == null) {
+                ((TransactionHolder) holder).bind(transaction, mCurrencies, mAccounts, mReceivers, mCategories,
+                        mProjects, hasSplits, hasLocation, hasImages);
+            } else {
+                ((TransferHolder) holder).bind(transaction, otherTransaction, mDatabase, mCurrencies, mAccounts,
+                        mProjects, hasLocation, hasImages);
+            }
+            holder.itemView.setOnLongClickListener(v -> {
+                setPosition(position);
+                return false;
+            });
+        }
+
+        @Override
+        public RecyclerView.ViewHolder onCreateViewHolder(ViewGroup parent, int viewType) {
             LayoutInflater layoutInflater = LayoutInflater.from(getContext());
+            if (viewType == 1)
+                return new TransferHolder(layoutInflater, parent);
             return new TransactionHolder(layoutInflater, parent);
+        }
+
+        @Override
+        public int getItemViewType(int position) {
+            Transaction transaction = getItem(position);
+            if (transaction != null && transaction.getOtherTransactionId() != null) {
+                return 1;
+            }
+            return 0;
         }
 
     }

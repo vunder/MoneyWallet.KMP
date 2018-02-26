@@ -253,5 +253,11 @@
     <string name="review_total_balance">Total balance</string>
     <string name="review_sample_amount">$123.45</string>
     <string name="review_week_text">Week %d</string>
+    <string name="review_title_day_incomes">This day incomes</string>
+    <string name="review_title_day_expenses">This day expenses</string>
+    <string name="review_title_week_incomes">This week incomes</string>
+    <string name="review_title_week_expenses">This week expenses</string>
+    <string name="review_title_month_incomes">This month incomes</string>
+    <string name="review_title_month_expenses">This month expenses</string>
 
 </resources>
