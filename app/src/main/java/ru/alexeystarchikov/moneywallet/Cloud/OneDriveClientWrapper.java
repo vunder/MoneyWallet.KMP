@@ -395,60 +395,58 @@ public class OneDriveClientWrapper {
     }
 
     private Single<Item> createSubscriberFolder(String subscriber) {
-        return Single.create(o -> {
-            mClient.getDrive().getRoot().getItemWithPath("MoneyWallet").buildRequest().get(new ICallback<Item>() {
-                @Override
-                public void success(Item mwItem) {
-                    mClient.getDrive().getItems(mwItem.id).getItemWithPath("Synchronization").buildRequest().get(new ICallback<Item>() {
-                        @Override
-                        public void success(Item syncItem) {
-                            mClient.getDrive().getItems(syncItem.id).getChildren(subscriber).buildRequest().get(new ICallback<Item>() {
-                                @Override
-                                public void success(Item item) {
-                                    o.onSuccess(item);
-                                }
-
-                                @Override
-                                public void failure(ClientException ex) {
-                                    if (ex.isError(OneDriveErrorCodes.ItemNotFound)) {
-                                        Item newItem = new Item();
-                                        newItem.name = subscriber;
-                                        newItem.folder = new Folder();
-                                        mClient.getDrive().getItems(syncItem.id).getChildren().buildRequest().post(newItem, this);
-                                    } else {
-                                        o.onError(ex);
-                                    }
-                                }
-                            });
-                        }
-
-                        @Override
-                        public void failure(ClientException ex) {
-                            if (ex.isError(OneDriveErrorCodes.ItemNotFound)) {
-                                Item newItem = new Item();
-                                newItem.name = "Synchronization";
-                                newItem.folder = new Folder();
-                                mClient.getDrive().getItems(mwItem.id).getChildren().buildRequest().post(newItem, this);
-                            } else {
-                                o.onError(ex);
+        return Single.create(o -> mClient.getDrive().getRoot().getItemWithPath("MoneyWallet").buildRequest().get(new ICallback<Item>() {
+            @Override
+            public void success(Item mwItem) {
+                mClient.getDrive().getItems(mwItem.id).getItemWithPath("Synchronization").buildRequest().get(new ICallback<Item>() {
+                    @Override
+                    public void success(Item syncItem) {
+                        mClient.getDrive().getItems(syncItem.id).getChildren(subscriber).buildRequest().get(new ICallback<Item>() {
+                            @Override
+                            public void success(Item item) {
+                                o.onSuccess(item);
                             }
-                        }
-                    });
-                }
 
-                @Override
-                public void failure(ClientException ex) {
-                    if (ex.isError(OneDriveErrorCodes.ItemNotFound)) {
-                        Item newItem = new Item();
-                        newItem.name = "MoneyWallet";
-                        newItem.folder = new Folder();
-                        mClient.getDrive().getRoot().getChildren().buildRequest().post(newItem, this);
-                    } else {
-                        o.onError(ex);
+                            @Override
+                            public void failure(ClientException ex) {
+                                if (ex.isError(OneDriveErrorCodes.ItemNotFound)) {
+                                    Item newItem = new Item();
+                                    newItem.name = subscriber;
+                                    newItem.folder = new Folder();
+                                    mClient.getDrive().getItems(syncItem.id).getChildren().buildRequest().post(newItem, this);
+                                } else {
+                                    o.onError(ex);
+                                }
+                            }
+                        });
                     }
+
+                    @Override
+                    public void failure(ClientException ex) {
+                        if (ex.isError(OneDriveErrorCodes.ItemNotFound)) {
+                            Item newItem = new Item();
+                            newItem.name = "Synchronization";
+                            newItem.folder = new Folder();
+                            mClient.getDrive().getItems(mwItem.id).getChildren().buildRequest().post(newItem, this);
+                        } else {
+                            o.onError(ex);
+                        }
+                    }
+                });
+            }
+
+            @Override
+            public void failure(ClientException ex) {
+                if (ex.isError(OneDriveErrorCodes.ItemNotFound)) {
+                    Item newItem = new Item();
+                    newItem.name = "MoneyWallet";
+                    newItem.folder = new Folder();
+                    mClient.getDrive().getRoot().getChildren().buildRequest().post(newItem, this);
+                } else {
+                    o.onError(ex);
                 }
-            });
-        });
+            }
+        }));
     }
 
     public Completable sendTransaction(String subscriber, String filename, byte[] content) {
@@ -480,9 +478,7 @@ public class OneDriveClientWrapper {
                 @Override
                 public void failure(ClientException ex) {
                     if (ex.isError(OneDriveErrorCodes.ItemNotFound)) {
-                        createSubscriberFolder(subscriber).subscribe(item -> {
-                            this.success(item);
-                        });
+                        createSubscriberFolder(subscriber).subscribe(this::success);
                     } else {
                         o.onError(ex);
                     }
@@ -563,49 +559,44 @@ public class OneDriveClientWrapper {
         })
                 .subscribeOn(Schedulers.io())
                 .observeOn(Schedulers.io())
-                .concatMap(itemId -> {
-                    return Observable.create(o -> {
-                       mClient
-                               .getDrive()
-                               .getItems(((Item)itemId).id)
-                               .getContent()
-                               .buildRequest()
-                               .get(new ICallback<InputStream>() {
-                                   @Override
-                                   public void success(InputStream inputStream) {
-                                       ByteArrayOutputStream buffer = new ByteArrayOutputStream();
-                                       int nRead;
-                                       byte[] data = new byte[16384];
-                                       try {
-                                           while ((nRead = inputStream.read(data, 0, data.length)) != -1) {
-                                               buffer.write(data, 0, nRead);
-                                           }
-                                           buffer.flush();
-                                           mClient.getDrive().getItems(((Item)itemId).id).buildRequest().delete(new ICallback<Void>() {
-                                               @Override
-                                               public void success(Void aVoid) {
-                                                   o.onNext(buffer.toByteArray());
-                                                   o.onComplete();
-                                               }
+                .concatMap(itemId -> Observable.create(o -> mClient
+                        .getDrive()
+                        .getItems(((Item)itemId).id)
+                        .getContent()
+                        .buildRequest()
+                        .get(new ICallback<InputStream>() {
+                            @Override
+                            public void success(InputStream inputStream) {
+                                ByteArrayOutputStream buffer = new ByteArrayOutputStream();
+                                int nRead;
+                                byte[] data = new byte[16384];
+                                try {
+                                    while ((nRead = inputStream.read(data, 0, data.length)) != -1) {
+                                        buffer.write(data, 0, nRead);
+                                    }
+                                    buffer.flush();
+                                    mClient.getDrive().getItems(((Item)itemId).id).buildRequest().delete(new ICallback<Void>() {
+                                        @Override
+                                        public void success(Void aVoid) {
+                                            o.onNext(buffer.toByteArray());
+                                            o.onComplete();
+                                        }
 
-                                               @Override
-                                               public void failure(ClientException ex) {
-                                                   o.onError(ex);
-                                               }
-                                           });
-                                       } catch (IOException e) {
-                                           o.onError(e);
-                                           return;
-                                       }
-                                   }
+                                        @Override
+                                        public void failure(ClientException ex) {
+                                            o.onError(ex);
+                                        }
+                                    });
+                                } catch (IOException e) {
+                                    o.onError(e);
+                                }
+                            }
 
-                                   @Override
-                                   public void failure(ClientException ex) {
-                                       o.onError(ex);
-                                   }
-                               });
-                    });
-                });
+                            @Override
+                            public void failure(ClientException ex) {
+                                o.onError(ex);
+                            }
+                        })));
     }
 
     public boolean isNetworkEnabled() {
