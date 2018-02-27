@@ -2,6 +2,7 @@ package ru.alexeystarchikov.moneywallet;
 
 import android.content.Intent;
 import android.content.SharedPreferences;
+import android.database.Cursor;
 import android.os.Bundle;
 import android.preference.PreferenceManager;
 import android.support.annotation.NonNull;
@@ -20,13 +21,14 @@ import java.util.concurrent.TimeUnit;
 import javax.inject.Inject;
 
 import io.reactivex.android.schedulers.AndroidSchedulers;
-import io.reactivex.disposables.Disposable;
 import io.reactivex.subjects.PublishSubject;
 import ru.alexeystarchikov.moneywallet.Dagger.App;
 import ru.alexeystarchikov.moneywallet.Dao.MoneyWalletDatabase;
 import ru.alexeystarchikov.moneywallet.Models.Currency;
 import ru.alexeystarchikov.moneywallet.Models.ReviewType;
 import ru.alexeystarchikov.moneywallet.Services.Notifications.NotificationService;
+import ru.alexeystarchikov.moneywallet.helpers.ReviewHelper;
+import ru.alexeystarchikov.moneywallet.helpers.SQLQueryHelper;
 
 
 public class ReviewFragment extends Fragment
@@ -56,7 +58,7 @@ public class ReviewFragment extends Fragment
     private BigDecimal mMonthIncome;
     private BigDecimal mMonthExpense;
     private BigDecimal mTotalBalance;
-    private Disposable mNotificationSubscriber;
+//    private Disposable mNotificationSubscriber;
     private PublishSubject<String> mPreferencesObservable = PublishSubject.create();
 
     @Override
@@ -76,7 +78,7 @@ public class ReviewFragment extends Fragment
                 .debounce(500, TimeUnit.MILLISECONDS)
                 .observeOn(AndroidSchedulers.mainThread())
                 .subscribe(o -> {
-                    updateValues();
+                    readValues();
                     updateView(getView());
                 });
     }
@@ -86,19 +88,19 @@ public class ReviewFragment extends Fragment
     @Override
     public void onResume() {
         super.onResume();
-        mNotificationSubscriber = mNotificationService.queue()
-                .observeOn(AndroidSchedulers.mainThread())
-                .subscribe(pair -> {
-                    updateValues();
-                    updateView(getView());
-                });
+//        mNotificationSubscriber = mNotificationService.queue()
+//                .observeOn(AndroidSchedulers.mainThread())
+//                .subscribe(pair -> {
+//                    readValues();
+//                    updateView(getView());
+//                });
     }
 
     @Override
     public void onPause() {
-        if (mNotificationSubscriber != null && !mNotificationSubscriber.isDisposed()) {
-            mNotificationSubscriber.dispose();
-        }
+//        if (mNotificationSubscriber != null && !mNotificationSubscriber.isDisposed()) {
+//            mNotificationSubscriber.dispose();
+//        }
         super.onPause();
     }
 
@@ -106,37 +108,134 @@ public class ReviewFragment extends Fragment
         if (getContext() != null) {
             mCurrency = mDatabase.getCurrencyDao().getMainCurrency();
             SharedPreferences preferences = PreferenceManager.getDefaultSharedPreferences(getContext());
-            mDayIncome = BigDecimal.valueOf(preferences.getLong("review_day_income_val", 0), preferences.getInt("review_day_income_scale", 0));
-            mDayExpense = BigDecimal.valueOf(preferences.getLong("review_day_expense_val", 0), preferences.getInt("review_day_expense_scale", 0));
-            mWeekIncome = BigDecimal.valueOf(preferences.getLong("review_week_income_val", 0), preferences.getInt("review_week_income_scale", 0));
-            mWeekExpense = BigDecimal.valueOf(preferences.getLong("review_week_expense_val", 0), preferences.getInt("review_week_expense_scale", 0));
-            mMonthIncome = BigDecimal.valueOf(preferences.getLong("review_month_income_val", 0), preferences.getInt("review_month_income_scale", 0));
-            mMonthExpense = BigDecimal.valueOf(preferences.getLong("review_month_expense_val", 0), preferences.getInt("review_month_expense_scale", 0));
-            mTotalBalance = BigDecimal.valueOf(preferences.getLong("review_total_balance_val", 0), preferences.getInt("review_total_balance_scale", 0));
+            Calendar calendar = Calendar.getInstance(Locale.getDefault());
+            if (preferences.contains("review_last_update_date")) {
+                calendar.setTimeInMillis(preferences.getLong("review_last_update_date", 0));
+            } else {
+                calendar.setTimeInMillis(preferences.getLong("review_last_update_date", 0));
+                calendar.set(1900, 0, 0);
+            }
+            ReviewHelper reviewHelper = new ReviewHelper();
+            if (calendar.getTime().before(reviewHelper.getDayStart()) ||
+                    calendar.getTime().after(reviewHelper.getDayEnd()) ||
+                    calendar.getTime().before(reviewHelper.getWeekStart()) ||
+                    calendar.getTime().after(reviewHelper.getWeekEnd()) ||
+                    calendar.getTime().before(reviewHelper.getMonthStart()) ||
+                    calendar.getTime().after(reviewHelper.getMonthEnd())) {
+                StringBuilder incomesQuery = new StringBuilder()
+                        .append("SELECT total(\"Transaction\".Amount * (")
+                        .append(SQLQueryHelper.getCurrencyRateStatement())
+                        .append(")) FROM \"Transaction\" JOIN Account ON AccountID=AccountAccountID WHERE (Date>=?) AND (Date<?) AND (ConsiderBalance=1) AND (OtherTransactionTransactionID IS NULL) AND (Amount > 0)");
+                StringBuilder expensesQuery = new StringBuilder()
+                        .append("SELECT total(\"Transaction\".Amount * (")
+                        .append(SQLQueryHelper.getCurrencyRateStatement())
+                        .append(")) FROM \"Transaction\" JOIN Account ON AccountID=AccountAccountID WHERE (Date>=?) AND (Date<?) AND (ConsiderBalance=1) AND (OtherTransactionTransactionID IS NULL) AND (Amount < 0)");
+                SimpleDateFormat sdf = new SimpleDateFormat("yyyy-MM-dd HH:mm:ss", Locale.getDefault());
+                SharedPreferences.Editor editor = preferences.edit();
+                if (calendar.getTime().before(reviewHelper.getDayStart()) || calendar.getTime().after(reviewHelper.getDayEnd())) {
+                    Cursor cursor = mDatabase.getOpenHelper().getReadableDatabase().query(incomesQuery.toString(), new Object[] { sdf.format(reviewHelper.getDayStart()), sdf.format(reviewHelper.getDayEnd()) });
+                    if (cursor != null && cursor.moveToNext()) {
+                        mDayIncome = BigDecimal.valueOf(cursor.getDouble(0));
+                        editor
+                                .putLong("review_day_income_val", mDayIncome.unscaledValue().longValue())
+                                .putInt("review_day_income_scale", mDayIncome.scale());
+                    }
+                    cursor = mDatabase.getOpenHelper().getReadableDatabase().query(expensesQuery.toString(), new Object[] { sdf.format(reviewHelper.getDayStart()), sdf.format(reviewHelper.getDayEnd()) });
+                    if (cursor != null && cursor.moveToNext()) {
+                        mDayExpense = BigDecimal.valueOf(cursor.getDouble(0));
+                        editor
+                                .putLong("review_day_expense_val", mDayExpense.unscaledValue().longValue())
+                                .putInt("review_day_expense_scale", mDayExpense.scale());
+                    }
+                }
+                if (calendar.getTime().before(reviewHelper.getWeekStart()) || calendar.getTime().after(reviewHelper.getWeekEnd())) {
+                    Cursor cursor = mDatabase.getOpenHelper().getReadableDatabase().query(incomesQuery.toString(), new Object[] { sdf.format(reviewHelper.getWeekStart()), sdf.format(reviewHelper.getWeekEnd()) });
+                    if (cursor != null && cursor.moveToNext()) {
+                        mWeekIncome = BigDecimal.valueOf(cursor.getDouble(0));
+                        editor
+                                .putLong("review_week_income_val", mWeekIncome.unscaledValue().longValue())
+                                .putInt("review_week_income_scale", mWeekIncome.scale());
+                    }
+                    cursor = mDatabase.getOpenHelper().getReadableDatabase().query(expensesQuery.toString(), new Object[] { sdf.format(reviewHelper.getWeekStart()), sdf.format(reviewHelper.getWeekEnd()) });
+                    if (cursor != null && cursor.moveToNext()) {
+                        mWeekExpense = BigDecimal.valueOf(cursor.getDouble(0));
+                        editor
+                                .putLong("review_week_expense_val", mWeekExpense.unscaledValue().longValue())
+                                .putInt("review_week_expense_scale", mWeekExpense.scale());
+                    }
+                }
+                if (calendar.getTime().before(reviewHelper.getMonthStart()) || calendar.getTime().after(reviewHelper.getMonthEnd())) {
+                    Cursor cursor = mDatabase.getOpenHelper().getReadableDatabase().query(incomesQuery.toString(), new Object[] { sdf.format(reviewHelper.getMonthStart()), sdf.format(reviewHelper.getMonthEnd()) });
+                    if (cursor != null && cursor.moveToNext()) {
+                        mMonthIncome = BigDecimal.valueOf(cursor.getDouble(0));
+                        editor
+                                .putLong("review_month_income_val", mMonthIncome.unscaledValue().longValue())
+                                .putInt("review_month_income_scale", mMonthIncome.scale());
+                    }
+                    cursor = mDatabase.getOpenHelper().getReadableDatabase().query(expensesQuery.toString(), new Object[] { sdf.format(reviewHelper.getMonthStart()), sdf.format(reviewHelper.getMonthEnd()) });
+                    if (cursor != null && cursor.moveToNext()) {
+                        mMonthExpense = BigDecimal.valueOf(cursor.getDouble(0));
+                        editor
+                                .putLong("review_month_expense_val", mMonthExpense.unscaledValue().longValue())
+                                .putInt("review_month_expense_scale", mMonthExpense.scale());
+                    }
+                }
+                //Total amount
+                String totalBalanceQuery = "SELECT total(Amount * (" +
+                        SQLQueryHelper.getCurrencyRateStatementForCurrency("CurrencyCurrencyID", "'now'") +
+                        ")) FROM " +
+                        "(SELECT AccountAccountID, total(Amount) AS \"Amount\", Account.CurrencyCurrencyID AS CurrencyCurrencyID FROM \"Transaction\" " +
+                        "INNER JOIN Account ON Account.AccountID=\"Transaction\".AccountAccountID " +
+                        "WHERE Account.ConsiderBalance=1 " +
+                        "GROUP BY AccountAccountID)";
+                Cursor cursor = mDatabase.getOpenHelper().getReadableDatabase().query(totalBalanceQuery);
+                if (cursor != null && cursor.moveToNext()) {
+                    mTotalBalance = BigDecimal.valueOf(cursor.getDouble(0));
+                    editor
+                            .putLong("review_total_balance_val", mTotalBalance.unscaledValue().longValue())
+                            .putInt("review_total_balance_scale", mTotalBalance.scale());
+                }
+                editor.putLong("review_last_update_date", Calendar.getInstance(Locale.getDefault()).getTimeInMillis())
+                        .apply();
+            }
+            readValues();
         }
     }
 
+    private void readValues() {
+        SharedPreferences preferences = PreferenceManager.getDefaultSharedPreferences(getContext());
+        mDayIncome = BigDecimal.valueOf(preferences.getLong("review_day_income_val", 0), preferences.getInt("review_day_income_scale", 0));
+        mDayExpense = BigDecimal.valueOf(preferences.getLong("review_day_expense_val", 0), preferences.getInt("review_day_expense_scale", 0));
+        mWeekIncome = BigDecimal.valueOf(preferences.getLong("review_week_income_val", 0), preferences.getInt("review_week_income_scale", 0));
+        mWeekExpense = BigDecimal.valueOf(preferences.getLong("review_week_expense_val", 0), preferences.getInt("review_week_expense_scale", 0));
+        mMonthIncome = BigDecimal.valueOf(preferences.getLong("review_month_income_val", 0), preferences.getInt("review_month_income_scale", 0));
+        mMonthExpense = BigDecimal.valueOf(preferences.getLong("review_month_expense_val", 0), preferences.getInt("review_month_expense_scale", 0));
+        mTotalBalance = BigDecimal.valueOf(preferences.getLong("review_total_balance_val", 0), preferences.getInt("review_total_balance_scale", 0));
+    }
+
     private void updateView(View view) {
-        TextView dayIncomeTextView = view.findViewById(R.id.review_incomes_day);
-        dayIncomeTextView.setText(mCurrency.amountToText(mDayIncome));
+        if (view != null) {
+            TextView dayIncomeTextView = view.findViewById(R.id.review_incomes_day);
+            dayIncomeTextView.setText(mCurrency.amountToText(mDayIncome));
 
-        TextView dayExpenseTextView = view.findViewById(R.id.review_expenses_day);
-        dayExpenseTextView.setText(mCurrency.amountToText(mDayExpense));
+            TextView dayExpenseTextView = view.findViewById(R.id.review_expenses_day);
+            dayExpenseTextView.setText(mCurrency.amountToText(mDayExpense));
 
-        TextView weekIncomeTextView = view.findViewById(R.id.review_incomes_week);
-        weekIncomeTextView.setText(mCurrency.amountToText(mWeekIncome));
+            TextView weekIncomeTextView = view.findViewById(R.id.review_incomes_week);
+            weekIncomeTextView.setText(mCurrency.amountToText(mWeekIncome));
 
-        TextView weekExpenseTextView = view.findViewById(R.id.review_expenses_week);
-        weekExpenseTextView.setText(mCurrency.amountToText(mWeekExpense));
+            TextView weekExpenseTextView = view.findViewById(R.id.review_expenses_week);
+            weekExpenseTextView.setText(mCurrency.amountToText(mWeekExpense));
 
-        TextView monthIncomeTextView = view.findViewById(R.id.review_incomes_month);
-        monthIncomeTextView.setText(mCurrency.amountToText(mMonthIncome));
+            TextView monthIncomeTextView = view.findViewById(R.id.review_incomes_month);
+            monthIncomeTextView.setText(mCurrency.amountToText(mMonthIncome));
 
-        TextView monthExpenseTextView = view.findViewById(R.id.review_expenses_month);
-        monthExpenseTextView.setText(mCurrency.amountToText(mMonthExpense));
+            TextView monthExpenseTextView = view.findViewById(R.id.review_expenses_month);
+            monthExpenseTextView.setText(mCurrency.amountToText(mMonthExpense));
 
-        TextView totalBalanceTextView = view.findViewById(R.id.review_total_balance);
-        totalBalanceTextView.setText(mCurrency.amountToText(mTotalBalance));
+            TextView totalBalanceTextView = view.findViewById(R.id.review_total_balance);
+            totalBalanceTextView.setText(mCurrency.amountToText(mTotalBalance));
+        }
     }
 
     @Override
@@ -206,4 +305,5 @@ public class ReviewFragment extends Fragment
             mPreferencesObservable.onNext(key);
         }
     }
+
 }
