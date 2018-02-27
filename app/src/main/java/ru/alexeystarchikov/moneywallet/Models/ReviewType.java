@@ -7,7 +7,8 @@ public enum ReviewType {
     WeekIncome,
     WeekExpense,
     MonthIncome,
-    MonthExpense;
+    MonthExpense,
+    Total;
 
     public boolean isDay() {
         return this == DayIncome || this == DayExpense;

@@ -101,13 +101,20 @@ public abstract class TransactionDao {
     @Query("SELECT * FROM TransactionImage WHERE ParentTransactionTransactionID=:transactionId")
     public abstract List<TransactionImage> getImages(int transactionId);
 
-    @Query("SELECT * FROM \"Transaction\" WHERE Date>=:dateStart AND Date<:dateEnd AND Amount>0")
+    @Query("SELECT * FROM \"Transaction\" ORDER BY Date DESC")
+    abstract LivePagedListProvider<Integer, Transaction> queryReviewTransactions();
+
+    @Query("SELECT * FROM \"Transaction\" WHERE Date>=:dateStart AND Date<:dateEnd AND Amount>0 ORDER BY Date DESC")
     abstract LivePagedListProvider<Integer, Transaction> queryReviewIncomeTransactions(String dateStart, String dateEnd);
 
-    @Query("SELECT * FROM \"Transaction\" WHERE Date>=:dateStart AND Date<:dateEnd AND Amount<=0")
+    @Query("SELECT * FROM \"Transaction\" WHERE Date>=:dateStart AND Date<:dateEnd AND Amount<=0 ORDER BY Date DESC")
     abstract LivePagedListProvider<Integer, Transaction> queryReviewExpenseTransactions(String dateStart, String dateEnd);
 
     public LivePagedListProvider<Integer, Transaction> getReviewTransactions(ReviewType reviewType) {
+        if (reviewType == ReviewType.Total) {
+            return queryReviewTransactions();
+        }
+
         ReviewHelper reviewHelper = new ReviewHelper();
         SimpleDateFormat sdf = new SimpleDateFormat("yyyy-MM-dd HH:mm:ss", Locale.getDefault());
         Date dateStart, dateEnd;

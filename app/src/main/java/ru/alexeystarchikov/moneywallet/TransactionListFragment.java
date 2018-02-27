@@ -90,6 +90,8 @@ public class TransactionListFragment extends Fragment {
                     actionBar.setTitle(R.string.review_title_month_incomes);
                 } else if (mReviewType == ReviewType.MonthExpense) {
                     actionBar.setTitle(R.string.review_title_month_expenses);
+                } else if (mReviewType == ReviewType.Total) {
+                    actionBar.setTitle(R.string.review_title_all_transactions);
                 }
             }
         }

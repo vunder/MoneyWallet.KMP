@@ -259,5 +259,6 @@
 	<string name="review_title_week_expenses">Расходы за неделю</string>
 	<string name="review_title_month_incomes">Доходы за месяц</string>
 	<string name="review_title_month_expenses">Расходы за месяц</string>
+	<string name="review_title_all_transactions">Все платежи</string>
 
 </resources>

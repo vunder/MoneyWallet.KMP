@@ -259,5 +259,6 @@
     <string name="review_title_week_expenses">This week expenses</string>
     <string name="review_title_month_incomes">This month incomes</string>
     <string name="review_title_month_expenses">This month expenses</string>
+    <string name="review_title_all_transactions">All transactions</string>
 
 </resources>

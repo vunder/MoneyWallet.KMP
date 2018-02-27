@@ -286,6 +286,10 @@ public class ReviewFragment extends Fragment
             Intent intent = TransactionListActivity.newIntent(getContext(), ReviewType.MonthExpense);
             startActivity(intent);
         });
+        view.findViewById(R.id.review_total_balance).setOnClickListener(v -> {
+            Intent intent = TransactionListActivity.newIntent(getContext(), ReviewType.Total);
+            startActivity(intent);
+        });
 
         view.findViewById(R.id.review_total_balance);
 
