@@ -37,6 +37,8 @@ import ru.alexeystarchikov.moneywallet.Models.Account;
 import ru.alexeystarchikov.moneywallet.Models.Budget;
 import ru.alexeystarchikov.moneywallet.Models.BudgetAccount;
 import ru.alexeystarchikov.moneywallet.Models.BudgetCategory;
+import ru.alexeystarchikov.moneywallet.Models.BudgetProject;
+import ru.alexeystarchikov.moneywallet.Models.BudgetReceiver;
 import ru.alexeystarchikov.moneywallet.Models.BudgetType;
 import ru.alexeystarchikov.moneywallet.Models.BudgetTypeTypeConverter;
 import ru.alexeystarchikov.moneywallet.Models.Category;
@@ -480,6 +482,42 @@ public class BudgetFragment extends Fragment {
                 if (!budgetAccounts.contains(account)) {
                     BudgetAccount budgetAccount = new BudgetAccount(account.getId(), mBudget.getId());
                     mDatabase.getBudgetDao().add(budgetAccount);
+                    needsUpdate = true;
+                }
+            }
+
+            //Checking projects to remove
+            List<Project> budgetProjects = mDatabase.getBudgetDao().getProjects(mBudget.getId());
+            for (Project project : budgetProjects) {
+                if (!mBudgetProjects.contains(project)) {
+                    mDatabase.getBudgetDao().removeProject(mBudget.getId(), project.getId());
+                    needsUpdate = true;
+                }
+            }
+            //Checking projects to add
+            budgetProjects = mDatabase.getBudgetDao().getProjects(mBudget.getId());
+            for (Project project : mBudgetProjects) {
+                if (!budgetProjects.contains(project)) {
+                    BudgetProject budgetProject = new BudgetProject(project.getId(), mBudget.getId());
+                    mDatabase.getBudgetDao().add(budgetProject);
+                    needsUpdate = true;
+                }
+            }
+
+            //Checking receivers to remove
+            List<Receiver> budgetReceivers = mDatabase.getBudgetDao().getReceivers(mBudget.getId());
+            for (Receiver project : budgetReceivers) {
+                if (!mBudgetReceivers.contains(project)) {
+                    mDatabase.getBudgetDao().removeProject(mBudget.getId(), project.getId());
+                    needsUpdate = true;
+                }
+            }
+            //Checking receivers to add
+            budgetReceivers = mDatabase.getBudgetDao().getReceivers(mBudget.getId());
+            for (Receiver receiver : mBudgetReceivers) {
+                if (!budgetReceivers.contains(receiver)) {
+                    BudgetReceiver budgetReceiver = new BudgetReceiver(receiver.getId(), mBudget.getId());
+                    mDatabase.getBudgetDao().add(budgetReceiver);
                     needsUpdate = true;
                 }
             }

@@ -26,6 +26,7 @@ import ru.alexeystarchikov.moneywallet.Dagger.App;
 import ru.alexeystarchikov.moneywallet.Dao.MoneyWalletDatabase;
 import ru.alexeystarchikov.moneywallet.Models.Currency;
 import ru.alexeystarchikov.moneywallet.Models.Transaction;
+import ru.alexeystarchikov.moneywallet.Services.Notifications.Models.TransactionNotification;
 import ru.alexeystarchikov.moneywallet.Services.Notifications.NotificationService;
 import ru.alexeystarchikov.moneywallet.helpers.ReviewHelper;
 import ru.alexeystarchikov.moneywallet.helpers.SQLQueryHelper;
@@ -80,12 +81,14 @@ public class TransactionsWatcherService extends Service {
                 .subscribe(pair -> {
                     if (pair.first != null) {
                         processTransactionForReview(pair.first.Transaction, true);
+                        processTransactionForBudgets(pair.first, true);
                         if (pair.first.OtherTransaction != null) {
                             processTransactionForReview(pair.first.OtherTransaction, true);
                         }
                     }
                     if (pair.second != null) {
                         processTransactionForReview(pair.second.Transaction, false);
+                        processTransactionForBudgets(pair.second, false);
                         if (pair.second.OtherTransaction != null) {
                             processTransactionForReview(pair.second.OtherTransaction, false);
                         }
@@ -185,6 +188,23 @@ public class TransactionsWatcherService extends Service {
                 .putLong("review_total_balance_val", totalBalance.unscaledValue().longValue())
                 .putInt("review_total_balance_scale", totalBalance.scale());
         editor.apply();
+    }
+
+    private void processTransactionForBudgets(TransactionNotification notification, boolean negative) {
+        if (notification.Transaction.getAmount().compareTo(BigDecimal.ZERO) == 0 ||
+                !mDatabase.getAccountDao().isConsidered(notification.Transaction.getAccountId()) ||
+                (notification.Transaction.getCategoryId() == null && (notification.Splits == null || notification.Splits.isEmpty()))) {
+            return;
+        }
+
+        doProcessTransactionForBudgets(notification.Transaction, negative);
+        if (notification.OtherTransaction != null) {
+            doProcessTransactionForBudgets(notification.OtherTransaction, negative);
+        }
+    }
+
+    private void doProcessTransactionForBudgets(Transaction transaction, boolean negative) {
+        //BigDecimal spend = mDatabase.getBudgetDao().get()
     }
 
 }
