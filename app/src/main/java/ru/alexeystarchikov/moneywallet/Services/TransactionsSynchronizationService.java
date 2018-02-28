@@ -8,7 +8,6 @@ import android.content.Context;
 import android.content.Intent;
 import android.content.SharedPreferences;
 import android.os.Build;
-import android.os.Handler;
 import android.os.IBinder;
 import android.preference.PreferenceManager;
 import android.support.annotation.Nullable;
@@ -34,6 +33,7 @@ import java.util.Calendar;
 import java.util.Collections;
 import java.util.List;
 import java.util.Locale;
+import java.util.concurrent.TimeUnit;
 
 import javax.inject.Inject;
 import javax.xml.parsers.DocumentBuilder;
@@ -46,7 +46,7 @@ import javax.xml.transform.stream.StreamResult;
 import javax.xml.transform.stream.StreamSource;
 
 import io.reactivex.Observable;
-import io.reactivex.android.schedulers.AndroidSchedulers;
+import io.reactivex.Single;
 import io.reactivex.disposables.Disposable;
 import io.reactivex.schedulers.Schedulers;
 import ru.alexeystarchikov.moneywallet.Cloud.Models.LocationModel;
@@ -153,6 +153,9 @@ public class TransactionsSynchronizationService extends Service
     }
 
     private void querySend() {
+        if (!mWrapper.isSyncEnabled())
+            return;
+
         if (mCalendarForSend == null) {
             sendCache();
         } else {
@@ -161,12 +164,19 @@ public class TransactionsSynchronizationService extends Service
             if (calendar.compareTo(mCalendarForSend) > 0) {
                 sendCache();
             } else {
-                new Handler().postDelayed(this::querySend, 30000);
+                Single.create(s -> s.onSuccess(0))
+                        .observeOn(Schedulers.io())
+                        .timeout(30000, TimeUnit.MILLISECONDS)
+                        .subscribe(o -> querySend());
+                //new Handler().postDelayed(this::querySend, 30000);
             }
         }
     }
 
     private void queryReceive() {
+        if (!mWrapper.isSyncEnabled())
+            return;
+
         if (mCalendarForReceive == null) {
             receiveCache();
         } else {
@@ -175,7 +185,11 @@ public class TransactionsSynchronizationService extends Service
             if (calendar.compareTo(mCalendarForReceive) > 0) {
                 receiveCache();
             } else {
-                new Handler().postDelayed(this::queryReceive, 30000);
+                Single.create(s -> s.onSuccess(0))
+                        .observeOn(Schedulers.io())
+                        .timeout(30000, TimeUnit.MILLISECONDS)
+                        .subscribe(o -> queryReceive());
+                //new Handler().postDelayed(this::queryReceive, 30000);
             }
         }
     }
@@ -242,16 +256,17 @@ public class TransactionsSynchronizationService extends Service
                             inputStream.close();
                             byteArrayOutputStream.close();
 
-                            return Observable.create(o -> {
-                                mWrapper.sendTransaction(
-                                        subscriber,
-                                        file.getName(),
-                                        bytes)
-                                .subscribe(() -> {
-                                    o.onNext(file);
-                                    o.onComplete();
-                                });
-                            });
+                            return Observable.create(
+                                    o -> mWrapper.sendTransaction(
+                                            subscriber,
+                                            file.getName(),
+                                            bytes
+                                    )
+                                    .subscribe(() -> {
+                                        o.onNext(file);
+                                        o.onComplete();
+                                    })
+                            );
                         })
                         .subscribe(
                                 file -> file.delete(),
@@ -279,10 +294,19 @@ public class TransactionsSynchronizationService extends Service
 
     @Override
     public void onSharedPreferenceChanged(SharedPreferences sharedPreferences, String key) {
-//        if (key.equals("sync_enabled") && sharedPreferences.getBoolean(key, false)) {
-//            querySynchronizationToReceive();
-//            querySynchronizationToSend();
-//        }
+        if (key.equals("sync_enabled")) {
+            if (sharedPreferences.getBoolean(key, false)) {
+                querySend();
+                queryReceive();
+            } else {
+                File folder = new File(this.getFilesDir().getPath() + "/SyncSend");
+                if (folder.exists()) {
+                    for (File file : folder.listFiles()) {
+                        file.delete();
+                    }
+                }
+            }
+        }
     }
 
     private void receiveCache() {
@@ -300,7 +324,7 @@ public class TransactionsSynchronizationService extends Service
                                     queryReceive();
                                 }
                             }
-                            mWrapper.getTransactions(deviceName).observeOn(AndroidSchedulers.mainThread()).subscribe(
+                            mWrapper.getTransactions(deviceName).subscribe(
                                     bytes -> receiveTransaction(bytes, new SynchronizationInterface() {
                                         @Override
                                         public void onAddTransaction(TransactionModel model) {

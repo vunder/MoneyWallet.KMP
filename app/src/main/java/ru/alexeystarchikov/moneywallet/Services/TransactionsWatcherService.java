@@ -16,6 +16,8 @@ import android.support.v4.app.NotificationCompat;
 
 import java.math.BigDecimal;
 import java.text.SimpleDateFormat;
+import java.util.Calendar;
+import java.util.List;
 import java.util.Locale;
 
 import javax.inject.Inject;
@@ -24,10 +26,18 @@ import io.reactivex.disposables.Disposable;
 import io.reactivex.schedulers.Schedulers;
 import ru.alexeystarchikov.moneywallet.Dagger.App;
 import ru.alexeystarchikov.moneywallet.Dao.MoneyWalletDatabase;
+import ru.alexeystarchikov.moneywallet.Models.Account;
+import ru.alexeystarchikov.moneywallet.Models.Budget;
+import ru.alexeystarchikov.moneywallet.Models.Category;
 import ru.alexeystarchikov.moneywallet.Models.Currency;
+import ru.alexeystarchikov.moneywallet.Models.Project;
+import ru.alexeystarchikov.moneywallet.Models.Receiver;
+import ru.alexeystarchikov.moneywallet.Models.Split;
 import ru.alexeystarchikov.moneywallet.Models.Transaction;
 import ru.alexeystarchikov.moneywallet.Services.Notifications.Models.TransactionNotification;
 import ru.alexeystarchikov.moneywallet.Services.Notifications.NotificationService;
+import ru.alexeystarchikov.moneywallet.helpers.BudgetBalanceHelper;
+import ru.alexeystarchikov.moneywallet.helpers.BudgetTypeHelper;
 import ru.alexeystarchikov.moneywallet.helpers.ReviewHelper;
 import ru.alexeystarchikov.moneywallet.helpers.SQLQueryHelper;
 
@@ -197,14 +207,115 @@ public class TransactionsWatcherService extends Service {
             return;
         }
 
-        doProcessTransactionForBudgets(notification.Transaction, negative);
-        if (notification.OtherTransaction != null) {
-            doProcessTransactionForBudgets(notification.OtherTransaction, negative);
+        List<Budget> budgets = mDatabase.getBudgetDao().getAll();
+        for (Budget budget : budgets) {
+            BudgetTypeHelper budgetTypeHelper = new BudgetTypeHelper(budget.getType());
+            if (notification.Transaction.getDate().compareTo(budgetTypeHelper.getDateStart()) >= 0 &&
+                    notification.Transaction.getDate().compareTo(budgetTypeHelper.getDateEnd()) < 0) {
+                List<Category> categories = mDatabase.getBudgetDao().getCategories(budget.getId());
+                List<Account> accounts = mDatabase.getBudgetDao().getAccounts(budget.getId());
+                List<Project> projects = mDatabase.getBudgetDao().getProjects(budget.getId());
+                List<Receiver> receivers = mDatabase.getBudgetDao().getReceivers(budget.getId());
+
+                doProcessTransactionForBudgets(budget, notification.Transaction, notification.Splits, categories, accounts,
+                        projects, receivers, negative);
+                if (notification.OtherTransaction != null) {
+                    doProcessTransactionForBudgets(budget, notification.OtherTransaction, null, categories, accounts,
+                            projects, receivers, negative);
+                }
+            }
         }
     }
 
-    private void doProcessTransactionForBudgets(Transaction transaction, boolean negative) {
-        //BigDecimal spend = mDatabase.getBudgetDao().get()
+    private void doProcessTransactionForBudgets(Budget budget,
+                                                Transaction transaction, List<Split> splits,
+                                                List<Category> categories, List<Account> accounts,
+                                                List<Project> projects, List<Receiver> receivers,
+                                                boolean negative) {
+        if (!accounts.isEmpty()) {
+            Account account = new Account();
+            account.setId(transaction.getId());
+            if (!accounts.contains(account)) {
+                return;
+            }
+        }
+
+        if (transaction.getCategoryId() != null) {
+            Category category = new Category();
+            category.setId(transaction.getCategoryId());
+            if (!categories.contains(category)) {
+                return;
+            }
+        } else {
+            return;
+        }
+
+        if (!projects.isEmpty()) {
+            if (transaction.getProjectId() != null) {
+                Project project = new Project();
+                project.setId(transaction.getProjectId());
+                if (!projects.contains(project)) {
+                    return;
+                }
+            } else if (!projects.contains(null)){
+                return;
+            }
+        }
+
+        if (!receivers.isEmpty()) {
+            if (transaction.getReceiverId() != null) {
+                Receiver receiver = new Receiver();
+                receiver.setId(transaction.getReceiverId());
+                if (!receivers.contains(receiver)) {
+                    return;
+                }
+            } else if (!receivers.contains(null)){
+                return;
+            }
+        }
+
+        BigDecimal balance = budget.getBalance();
+        if (balance == null) {
+            balance = BudgetBalanceHelper.getBudgetBalance(budget.getId(), mDatabase);
+        }
+        Currency currency = mDatabase.getCurrencyDao().getForAccount(transaction.getAccountId());
+        Cursor cursor = mDatabase.getOpenHelper().getReadableDatabase().query(SQLQueryHelper.getCurrencyRateStatementForCurrency("?", "'now'"), new Object[] { currency.getId() });
+        BigDecimal rate = BigDecimal.ONE;
+        if (cursor != null && cursor.moveToNext()) {
+            rate = BigDecimal.valueOf(cursor.getDouble(0));
+        }
+        if (splits == null || splits.isEmpty()) {
+            balance = negative ? balance.subtract(transaction.getAmount().multiply(rate)) : balance.add(transaction.getAmount().multiply(rate));
+        } else {
+            for (Split split : splits) {
+                if (split.getCategoryId() != null) {
+                    Category category = new Category();
+                    category.setId(split.getCategoryId());
+                    if (!categories.contains(category)) {
+                        continue;
+                    }
+                } else {
+                    continue;
+                }
+                if (!projects.isEmpty()) {
+                    if (split.getProjectId() != null) {
+                        Project project = new Project();
+                        project.setId(transaction.getProjectId());
+                        if (!projects.contains(project)) {
+                            continue;
+                        }
+                    } else if (!projects.contains(null)){
+                        continue;
+                    }
+                }
+                balance = negative ? balance.subtract(split.getAmount().multiply(rate)) : balance.add(split.getAmount().multiply(rate));
+            }
+        }
+        if (budget.getBalance() == null || budget.getBalance().compareTo(balance) != 0) {
+            budget.setBalance(balance);
+            budget.setLastUpdate(Calendar.getInstance(Locale.getDefault()).getTime());
+            mDatabase.getBudgetDao().update(budget);
+        }
     }
 
 }
