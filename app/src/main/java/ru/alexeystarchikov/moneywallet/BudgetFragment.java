@@ -162,6 +162,7 @@ public class BudgetFragment extends Fragment {
                 .distinctUntilChanged()
                 .subscribe(text -> {
                     mBudget.setName(text);
+                    nameInput.setError(null);
                 });
 
 
