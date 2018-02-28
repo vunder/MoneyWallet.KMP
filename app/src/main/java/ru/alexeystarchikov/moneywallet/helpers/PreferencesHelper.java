@@ -67,50 +67,24 @@ public final class PreferencesHelper {
                 case APPLICATION_PREFIX + "viewclosedaccount":
                     editor.putBoolean("show_closed_accounts", Boolean.parseBoolean(option.getValue()));
                     break;
-                case APPLICATION_PREFIX + "daylyincome":
-                    double value = Double.parseDouble(option.getValue());
-                    BigDecimal decimal = BigDecimal.valueOf(value);
-                    editor.putLong("review_day_income_val", decimal.longValue());
-                    editor.putInt("review_day_income_scale", decimal.scale());
-                    break;
-                case APPLICATION_PREFIX + "daylyspend":
-                    value = Double.parseDouble(option.getValue());
-                    decimal = BigDecimal.valueOf(value);
-                    editor.putLong("review_day_expense_val", decimal.unscaledValue().longValue());
-                    editor.putInt("review_day_expense_scale", decimal.scale());
-                    break;
-                case APPLICATION_PREFIX + "weeklyincome":
-                    value = Double.parseDouble(option.getValue());
-                    decimal = BigDecimal.valueOf(value);
-                    editor.putLong("review_week_income_val", decimal.unscaledValue().longValue());
-                    editor.putInt("review_week_income_scale", decimal.scale());
-                    break;
-                case APPLICATION_PREFIX + "weeklyspend":
-                    value = Double.parseDouble(option.getValue());
-                    decimal = BigDecimal.valueOf(value);
-                    editor.putLong("review_week_expense_val", decimal.unscaledValue().longValue());
-                    editor.putInt("review_week_expense_scale", decimal.scale());
-                    break;
-                case APPLICATION_PREFIX + "monthlyincome":
-                    value = Double.parseDouble(option.getValue());
-                    decimal = BigDecimal.valueOf(value);
-                    editor.putLong("review_month_income_val", decimal.unscaledValue().longValue());
-                    editor.putInt("review_month_income_scale", decimal.scale());
-                    break;
-                case APPLICATION_PREFIX + "monthlyspend":
-                    value = Double.parseDouble(option.getValue());
-                    decimal = BigDecimal.valueOf(value);
-                    editor.putLong("review_month_expense_val", decimal.unscaledValue().longValue());
-                    editor.putInt("review_month_expense_scale", decimal.scale());
-                    break;
-                case APPLICATION_PREFIX + "totalbalance":
-                    value = Double.parseDouble(option.getValue());
-                    decimal = BigDecimal.valueOf(value);
-                    editor.putLong("review_total_balance_val", decimal.unscaledValue().longValue());
-                    editor.putInt("review_total_balance_scale", decimal.scale());
-                    break;
             }
         }
+        //Removing review data
+        editor
+                .remove("review_day_income_val")
+                .remove("review_day_income_scale")
+                .remove("review_day_expense_val")
+                .remove("review_day_expense_scale")
+                .remove("review_week_income_val")
+                .remove("review_week_income_scale")
+                .remove("review_week_expense_val")
+                .remove("review_week_expense_scale")
+                .remove("review_month_income_val")
+                .remove("review_month_income_scale")
+                .remove("review_month_expense_val")
+                .remove("review_month_expense_scale")
+                .remove("review_total_balance_val")
+                .remove("review_total_balance_scale");
         editor.apply();
     }
 
