@@ -15,21 +15,30 @@ public class BudgetTypeHelper {
     private Date mDateEnd;
     private Locale mLocale;
 
-    BudgetTypeHelper(BudgetType budgetType, int start, int end, Date date) {
+    public BudgetTypeHelper(BudgetType budgetType, Integer start, Integer end) {
+        Date date = Calendar.getInstance(Locale.getDefault()).getTime();
         mBudgetType = budgetType;
-        mStart = start;
-        mEnd = end;
         mLocale = Locale.getDefault();
+        if (start == null || end == null) {
+            defaultRange(date);
+        } else {
+            mStart = start;
+            mEnd = end;
+        }
         calculateDateRange(date);
     }
 
-    BudgetTypeHelper(BudgetType budgetType, int start, int end, Date date, Locale locale) {
-        mBudgetType = budgetType;
-        mStart = start;
-        mEnd = end;
-        mLocale = locale;
-        calculateDateRange(date);
-    }
+//    BudgetTypeHelper(BudgetType budgetType, int start, int end, Date date) {
+//        this(budgetType, start, end, date, Locale.getDefault());
+//    }
+
+//    BudgetTypeHelper(BudgetType budgetType, int start, int end, Date date, Locale locale) {
+//        mBudgetType = budgetType;
+//        mStart = start;
+//        mEnd = end;
+//        mLocale = locale;
+//        calculateDateRange(date);
+//    }
 
 //    public BudgetTypeHelper(BudgetType budgetType, int start, int end) {
 //        this(budgetType, start, end, Calendar.getInstance(Locale.getDefault()).getTime());
@@ -42,20 +51,20 @@ public class BudgetTypeHelper {
         calculateDateRange(date);
     }
 
-    BudgetTypeHelper(BudgetType budgetType, Date date, Locale locale) {
-        mBudgetType = budgetType;
-        mLocale = locale;
-        defaultRange(date);
-        calculateDateRange(date);
-    }
+//    BudgetTypeHelper(BudgetType budgetType, Date date, Locale locale) {
+//        mBudgetType = budgetType;
+//        mLocale = locale;
+//        defaultRange(date);
+//        calculateDateRange(date);
+//    }
 
     public BudgetTypeHelper(BudgetType budgetType) {
         this(budgetType, Calendar.getInstance(Locale.getDefault()).getTime());
     }
 
-    public BudgetTypeHelper(BudgetType budgetType, Locale locale) {
-        this(budgetType, Calendar.getInstance(locale).getTime(), locale);
-    }
+//    public BudgetTypeHelper(BudgetType budgetType, Locale locale) {
+//        this(budgetType, Calendar.getInstance(locale).getTime(), locale);
+//    }
 
     private void defaultRange(Date date) {
         mStart = 1;

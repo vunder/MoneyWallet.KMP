@@ -94,7 +94,7 @@ public class BudgetBalanceHelper {
             }
             queryBuilder.append(")");
         }
-        BudgetTypeHelper budgetTypeHelper = new BudgetTypeHelper(budget.getType());
+        BudgetTypeHelper budgetTypeHelper = new BudgetTypeHelper(budget.getType(), budget.getStartDate(), budget.getEndDate());
         SimpleDateFormat sdf = new SimpleDateFormat("yyyy-MM-dd HH:mm:ss", Locale.getDefault());
         Cursor cursor = db.getOpenHelper().getReadableDatabase().query(queryBuilder.toString(), new Object[] { sdf.format(budgetTypeHelper.getDateStart()), sdf.format(budgetTypeHelper.getDateEnd()) });
         double sum = 0;

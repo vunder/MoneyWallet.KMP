@@ -275,7 +275,12 @@ public class TransactionsWatcherService extends Service {
         }
 
         BigDecimal balance = budget.getBalance();
-        if (balance == null) {
+        BudgetTypeHelper budgetTypeHelper = new BudgetTypeHelper(budget.getType(), budget.getStartDate(), budget.getEndDate());
+        if (balance == null ||
+                budget.getLastUpdate() == null ||
+                budgetTypeHelper.getDateStart().compareTo(budget.getLastUpdate()) < 0 ||
+                budgetTypeHelper.getDateEnd().compareTo(budget.getLastUpdate()) >= 0)
+        {
             balance = BudgetBalanceHelper.getBudgetBalance(budget.getId(), mDatabase);
         }
         Currency currency = mDatabase.getCurrencyDao().getForAccount(transaction.getAccountId());
