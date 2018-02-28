@@ -9,13 +9,9 @@ import android.support.v7.app.AppCompatActivity;
 import ru.alexeystarchikov.moneywallet.helpers.AppThemeHelper;
 import ru.alexeystarchikov.moneywallet.helpers.PermissionsHelper;
 
-/**
- * Created by alexe on 23.08.2017.
- */
-
 public abstract class SingleFragmentActivity extends AppCompatActivity {
 
-    private static final int REQUEST_ERROR = 0;
+    //private static final int REQUEST_ERROR = 0;
 
     protected abstract Fragment createFragment();
 

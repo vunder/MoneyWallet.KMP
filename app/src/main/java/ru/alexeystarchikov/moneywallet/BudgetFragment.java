@@ -35,6 +35,7 @@ import ru.alexeystarchikov.moneywallet.Dialogs.BudgetProjectSelectionDialogFragm
 import ru.alexeystarchikov.moneywallet.Dialogs.BudgetReceiverSelectionDialogFragment;
 import ru.alexeystarchikov.moneywallet.Models.Account;
 import ru.alexeystarchikov.moneywallet.Models.Budget;
+import ru.alexeystarchikov.moneywallet.Models.BudgetAccount;
 import ru.alexeystarchikov.moneywallet.Models.BudgetCategory;
 import ru.alexeystarchikov.moneywallet.Models.BudgetType;
 import ru.alexeystarchikov.moneywallet.Models.BudgetTypeTypeConverter;
@@ -438,13 +439,17 @@ public class BudgetFragment extends Fragment {
                 BudgetCategory budgetCategory = new BudgetCategory(category.getId(), mBudget.getId());
                 mDatabase.getBudgetDao().add(budgetCategory);
             }
+            for (Account account : mBudgetAccounts) {
+                BudgetAccount budgetAccount = new BudgetAccount(account.getId(), mBudget.getId());
+                mDatabase.getBudgetDao().add(budgetAccount);
+            }
             needsUpdate = true;
         } else {
             Budget budget = mDatabase.getBudgetDao().get(mBudget.getId());
             needsUpdate = budget.getType() != mBudget.getType();
             mDatabase.getBudgetDao().update(mBudget);
-            List<Category> budgetCategories = mDatabase.getBudgetDao().getCategories(mBudget.getId());
             //Checking categories to remove
+            List<Category> budgetCategories = mDatabase.getBudgetDao().getCategories(mBudget.getId());
             for (Category category : budgetCategories) {
                 if (!mBudgetCategories.contains(category)) {
                     mDatabase.getBudgetDao().removeCategory(mBudget.getId(), category.getId());
@@ -457,6 +462,24 @@ public class BudgetFragment extends Fragment {
                 if (!budgetCategories.contains(category)) {
                     BudgetCategory budgetCategory = new BudgetCategory(category.getId(), mBudget.getId());
                     mDatabase.getBudgetDao().add(budgetCategory);
+                    needsUpdate = true;
+                }
+            }
+
+            //Checking accounts to remove
+            List<Account> budgetAccounts = mDatabase.getBudgetDao().getAccounts(mBudget.getId());
+            for (Account account : budgetAccounts) {
+                if (!mBudgetAccounts.contains(account)) {
+                    mDatabase.getBudgetDao().removeAccount(mBudget.getId(), account.getId());
+                    needsUpdate = true;
+                }
+            }
+            //Checking accounts to add
+            budgetAccounts = mDatabase.getBudgetDao().getAccounts(mBudget.getId());
+            for (Account account : mBudgetAccounts) {
+                if (!budgetAccounts.contains(account)) {
+                    BudgetAccount budgetAccount = new BudgetAccount(account.getId(), mBudget.getId());
+                    mDatabase.getBudgetDao().add(budgetAccount);
                     needsUpdate = true;
                 }
             }
