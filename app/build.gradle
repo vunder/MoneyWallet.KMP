@@ -72,7 +72,7 @@ android {
 }
 
 dependencies {
-    compile 'com.android.support:multidex:1.0.1' //for minSdkVersion 20 or lower
+    //compile 'com.android.support:multidex:1.0.1' //for minSdkVersion 20 or lower
     compile fileTree(include: ['*.jar'], dir: 'libs')
     androidTestCompile('com.android.support.test.espresso:espresso-core:2.2.2', {
         exclude group: 'com.android.support', module: 'support-annotations'
