@@ -23,6 +23,7 @@ import java.util.ArrayList;
 import java.util.Calendar;
 import java.util.List;
 import java.util.Locale;
+import java.util.concurrent.TimeUnit;
 
 import javax.inject.Inject;
 
@@ -45,7 +46,10 @@ import ru.alexeystarchikov.moneywallet.Models.Category;
 import ru.alexeystarchikov.moneywallet.Models.Currency;
 import ru.alexeystarchikov.moneywallet.Models.Project;
 import ru.alexeystarchikov.moneywallet.Models.Receiver;
+import ru.alexeystarchikov.moneywallet.RxExtentions.RxTextView;
 import ru.alexeystarchikov.moneywallet.helpers.BudgetBalanceHelper;
+
+import static ru.alexeystarchikov.moneywallet.Settings.SEARCH_DELAY;
 
 public class BudgetFragment extends Fragment {
 
@@ -153,6 +157,13 @@ public class BudgetFragment extends Fragment {
 
         TextInputEditText nameInput = view.findViewById(R.id.budget_name);
         nameInput.setText(mBudget.getName());
+        RxTextView.textChanges(nameInput)
+                .debounce(SEARCH_DELAY, TimeUnit.MILLISECONDS)
+                .distinctUntilChanged()
+                .subscribe(text -> {
+                    mBudget.setName(text);
+                });
+
 
         Spinner typeSpinner = view.findViewById(R.id.budget_type);
         if (getContext() != null) {
