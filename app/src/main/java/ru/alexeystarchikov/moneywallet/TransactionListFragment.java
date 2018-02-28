@@ -1,5 +1,6 @@
 package ru.alexeystarchikov.moneywallet;
 
+import android.app.AlertDialog;
 import android.arch.lifecycle.LiveData;
 import android.arch.paging.PagedList;
 import android.arch.paging.PagedListAdapter;
@@ -32,10 +33,14 @@ import javax.inject.Inject;
 import ru.alexeystarchikov.moneywallet.Dagger.App;
 import ru.alexeystarchikov.moneywallet.Dao.MoneyWalletDatabase;
 import ru.alexeystarchikov.moneywallet.Dao.TransactionDao;
+import ru.alexeystarchikov.moneywallet.Models.Account;
 import ru.alexeystarchikov.moneywallet.Models.AccountType;
 import ru.alexeystarchikov.moneywallet.Models.Currency;
 import ru.alexeystarchikov.moneywallet.Models.ReviewType;
 import ru.alexeystarchikov.moneywallet.Models.Transaction;
+import ru.alexeystarchikov.moneywallet.Services.Notifications.ModelFactory;
+import ru.alexeystarchikov.moneywallet.Services.Notifications.Models.TransactionNotification;
+import ru.alexeystarchikov.moneywallet.Services.Notifications.NotificationService;
 import ru.alexeystarchikov.moneywallet.helpers.DateTimeHelper;
 import ru.alexeystarchikov.moneywallet.helpers.MemoTemplatesHelper;
 
@@ -55,6 +60,8 @@ public class TransactionListFragment extends Fragment {
 
     @Inject
     MoneyWalletDatabase mDatabase;
+    @Inject
+    NotificationService mNotificationService;
     private ReviewType mReviewType;
     private RecyclerView mTransactionRecyclerView;
     private TransactionListFragment.TransactionAdapter mAdapter;
@@ -128,6 +135,70 @@ public class TransactionListFragment extends Fragment {
             return true;
         }
         return super.onOptionsItemSelected(item);
+    }
+
+    @Override
+    public boolean onContextItemSelected(MenuItem item) {
+        int position;
+        try {
+            position = mAdapter.getPosition();
+        } catch (Exception e) {
+            e.printStackTrace();
+            return super.onContextItemSelected(item);
+        }
+        Transaction transaction = mAdapter.getCurrentList() != null ? mAdapter.getCurrentList().get(position) : null;
+        if (transaction != null) {
+            switch (item.getItemId()) {
+                case R.id.transaction_item_menu_edit:
+                    Intent transactionIntent = TransactionActivity.newIntent(getContext(), transaction.getId());
+                    startActivity(transactionIntent);
+                    return true;
+                case R.id.transaction_item_menu_delete:
+                    Currency currency = mDatabase.getCurrencyDao().getForAccount(transaction.getAccountId());
+                    new AlertDialog.Builder(getContext())
+                            .setTitle(R.string.transaction_delete_title)
+                            .setMessage(
+                                    String.format(
+                                            getString(R.string.transaction_delete_message),
+                                            currency.amountToText(transaction.getAmount()),
+                                            new SimpleDateFormat(
+                                                    "dd.MM.yyyy",
+                                                    Locale.getDefault()
+                                            ).format(transaction.getDate())
+                                    )
+                            )
+                            .setCancelable(true)
+                            .setPositiveButton(R.string.dialog_yes, (d, w) ->
+                            {
+                                TransactionNotification oldTransactionNotification = ModelFactory.toNotification(mDatabase, transaction);
+                                mNotificationService.handle(oldTransactionNotification, null);
+                                Account account = mDatabase.getAccountDao().get(transaction.getAccountId());
+                                account.setBalance(account.getBalance().subtract(transaction.getAmount()));
+                                mDatabase.getAccountDao().update(account);
+                                if (transaction.getOtherTransactionId() != null) {
+                                    Transaction otherTransaction = mDatabase.getTransactionDao().get(transaction.getOtherTransactionId());
+                                    account = mDatabase.getAccountDao().get(otherTransaction.getAccountId());
+                                    account.setBalance(account.getBalance().subtract(otherTransaction.getAmount()));
+                                    mDatabase.getAccountDao().update(account);
+                                    mDatabase.getTransactionDao().remove(otherTransaction);
+                                }
+                                mDatabase.getTransactionDao().remove(transaction);
+                                mAdapter.notifyDataSetChanged();
+                            })
+                            .setNegativeButton(R.string.dialog_no, null)
+                            .show();
+                    return true;
+                case R.id.transaction_item_menu_confirm:
+                    return true;
+                case R.id.transaction_item_menu_duplicate:
+                    transactionIntent = TransactionActivity.newIntent(getContext(), transaction.getId(), true);
+                    startActivity(transactionIntent);
+                    return true;
+                case R.id.transaction_item_menu_schedule:
+                    return true;
+            }
+        }
+        return super.onContextItemSelected(item);
     }
 
     private void updateUI() {
