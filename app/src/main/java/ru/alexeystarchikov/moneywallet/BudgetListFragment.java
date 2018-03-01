@@ -20,6 +20,8 @@ import android.widget.Toast;
 
 import java.math.MathContext;
 import java.text.SimpleDateFormat;
+import java.util.Calendar;
+import java.util.Date;
 import java.util.List;
 import java.util.Locale;
 
@@ -30,6 +32,7 @@ import ru.alexeystarchikov.moneywallet.Dao.MoneyWalletDatabase;
 import ru.alexeystarchikov.moneywallet.Models.Budget;
 import ru.alexeystarchikov.moneywallet.Models.BudgetType;
 import ru.alexeystarchikov.moneywallet.Models.Currency;
+import ru.alexeystarchikov.moneywallet.helpers.BudgetBalanceHelper;
 import ru.alexeystarchikov.moneywallet.helpers.BudgetTypeHelper;
 
 /**
@@ -85,7 +88,25 @@ public class BudgetListFragment extends Fragment {
         mBudgetRecyclerView.setAdapter(mAdapter);
         if (getContext() != null) {
             mDatabase.getBudgetDao().getAllObservable()
-                    .observe(this, budgets -> mAdapter.setData(budgets));
+                    .observe(this, budgets -> {
+                        if (budgets != null) {
+                            for (Budget budget : budgets) {
+                                BudgetTypeHelper budgetTypeHelper = new BudgetTypeHelper(
+                                        budget.getType(),
+                                        budget.getStartDate(),
+                                        budget.getEndDate()
+                                );
+                                Date date = budget.getLastUpdate();
+                                if (date != null && (date.compareTo(budgetTypeHelper.getDateStart()) < 0 ||
+                                        date.compareTo(budgetTypeHelper.getDateStart()) >= 0)) {
+                                    budget.setBalance(BudgetBalanceHelper.getBudgetBalance(budget.getId(), mDatabase));
+                                    budget.setLastUpdate(Calendar.getInstance(Locale.getDefault()).getTime());
+                                    mDatabase.getBudgetDao().update(budget);
+                                }
+                            }
+                            mAdapter.setData(budgets);
+                        }
+                    });
         }
     }
 
