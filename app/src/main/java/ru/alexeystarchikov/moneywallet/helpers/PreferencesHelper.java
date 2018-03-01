@@ -83,7 +83,8 @@ public final class PreferencesHelper {
                 .remove("review_month_expense_val")
                 .remove("review_month_expense_scale")
                 .remove("review_total_balance_val")
-                .remove("review_total_balance_scale");
+                .remove("review_total_balance_scale")
+                .remove("review_last_update_date");
         editor.apply();
     }
 
