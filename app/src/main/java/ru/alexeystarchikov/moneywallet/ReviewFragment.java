@@ -78,7 +78,12 @@ public class ReviewFragment extends Fragment
                 .debounce(500, TimeUnit.MILLISECONDS)
                 .observeOn(AndroidSchedulers.mainThread())
                 .subscribe(o -> {
-                    readValues();
+                    SharedPreferences preferences = PreferenceManager.getDefaultSharedPreferences(getContext());
+                    if (preferences.contains("review_total_balance_val")) {
+                        readValues(preferences);
+                    } else {
+                        updateValues();
+                    }
                     updateView(getView());
                 });
     }
@@ -198,12 +203,11 @@ public class ReviewFragment extends Fragment
                 editor.putLong("review_last_update_date", Calendar.getInstance(Locale.getDefault()).getTimeInMillis())
                         .apply();
             }
-            readValues();
+            readValues(preferences);
         }
     }
 
-    private void readValues() {
-        SharedPreferences preferences = PreferenceManager.getDefaultSharedPreferences(getContext());
+    private void readValues(SharedPreferences preferences) {
         mDayIncome = BigDecimal.valueOf(preferences.getLong("review_day_income_val", 0), preferences.getInt("review_day_income_scale", 0));
         mDayExpense = BigDecimal.valueOf(preferences.getLong("review_day_expense_val", 0), preferences.getInt("review_day_expense_scale", 0));
         mWeekIncome = BigDecimal.valueOf(preferences.getLong("review_week_income_val", 0), preferences.getInt("review_week_income_scale", 0));
