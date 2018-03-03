@@ -6,10 +6,6 @@ import android.arch.persistence.room.PrimaryKey;
 import android.arch.persistence.room.TypeConverters;
 import android.support.annotation.Nullable;
 
-/**
- * Created by alexe on 27.08.2017.
- */
-
 @Entity(tableName = "TransactionLocation")
 @TypeConverters({ LocationSourceEnumTypeConverter.class })
 public class TransactionLocation {
@@ -65,6 +61,7 @@ public class TransactionLocation {
         mLongitude = longitude;
     }
 
+    @Nullable
     public Double getAltitude() {
         return mAltitude;
     }

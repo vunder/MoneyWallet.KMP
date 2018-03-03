@@ -15,8 +15,10 @@ import ru.alexeystarchikov.moneywallet.Dao.MoneyWalletDatabase;
 import ru.alexeystarchikov.moneywallet.Models.Category;
 import ru.alexeystarchikov.moneywallet.Models.Project;
 import ru.alexeystarchikov.moneywallet.Models.Receiver;
-import ru.alexeystarchikov.moneywallet.Models.Split;
 import ru.alexeystarchikov.moneywallet.Models.Transaction;
+import ru.alexeystarchikov.moneywallet.Services.Notifications.Models.SplitNotificationModel;
+import ru.alexeystarchikov.moneywallet.Services.Notifications.Models.TransactionNotification;
+import ru.alexeystarchikov.moneywallet.Services.Notifications.Models.TransactionNotificationModel;
 
 public class TransactionModel implements Parcelable {
     public String ID;
@@ -34,53 +36,52 @@ public class TransactionModel implements Parcelable {
     public LocationModel Position;
     public TransactionModel OtherTransaction;
 
-    public static TransactionModel toTransactionModel(int transactionId, MoneyWalletDatabase db) {
-        Transaction transaction = db.getTransactionDao().get(transactionId);
-        TransactionModel model = processTransactionModel(transaction, db);
+    public static TransactionModel toTransactionModel(TransactionNotification transactionNotification) {
+        TransactionModel model = processTransactionModel(transactionNotification.Transaction);
 
-        if (transaction.getOtherTransactionId() != null) {
-            model.OtherTransaction = processTransactionModel(
-                    db.getTransactionDao().get(transaction.getOtherTransactionId()),
-                    db);
+        if (transactionNotification.OtherTransaction != null) {
+            model.OtherTransaction = processTransactionModel(transactionNotification.OtherTransaction);
         }
 
         return model;
     }
 
-    private static TransactionModel processTransactionModel(Transaction transaction, MoneyWalletDatabase db) {
+    private static TransactionModel processTransactionModel(TransactionNotificationModel transactionNotification) {
         TransactionModel model = new TransactionModel();
-        model.ID = Integer.toString(transaction.getId());
-        model.Account = db.getAccountDao().get(transaction.getAccountId()).getName();
-        model.Date = new SimpleDateFormat("yyyy-MM-dd HH:mm:ss", Locale.getDefault()).format(transaction.getDate());
-        if (transaction.getReceiverId() != null) {
-            model.Receiver = db.getReceiverDao().get(transaction.getReceiverId()).getName();
+        model.ID = Integer.toString(transactionNotification.Id);
+        model.Account = transactionNotification.Account.getName();
+        model.Date = new SimpleDateFormat("yyyy-MM-dd HH:mm:ss", Locale.getDefault()).format(transactionNotification.Date);
+        if (transactionNotification.Receiver != null) {
+            model.Receiver = transactionNotification.Receiver.getName();
         }
-        model.Amount = transaction.getAmount().toString();
-        if (transaction.getCategoryId() != null) {
-            model.Category = db.getCategoryDao().get(transaction.getCategoryId()).getFullName();
+        model.Amount = transactionNotification.Amount.toString();
+        if (transactionNotification.Category != null) {
+            model.Category = transactionNotification.Category.getFullName();
         }
-        if (transaction.getProjectId() != null) {
-            model.Project = db.getProjectDao().get(transaction.getProjectId()).getFullName();
+        if (transactionNotification.Project != null) {
+            model.Project = transactionNotification.Project.getFullName();
         }
-        if (transaction.getMemo() != null && transaction.getMemo().trim().length() > 0) {
-            model.Memo = transaction.getMemo();
+        if (transactionNotification.Memo != null && !TextUtils.isEmpty(transactionNotification.Memo.trim())) {
+            model.Memo = transactionNotification.Memo;
         }
-        if (transaction.getNumber() != null && transaction.getNumber().trim().length() > 0) {
-            model.Number = transaction.getNumber();
+        if (transactionNotification.Number != null && !TextUtils.isEmpty(transactionNotification.Number.trim())) {
+            model.Number = transactionNotification.Number;
         }
-        model.IsConfirmed = transaction.isConfirmed();
-        if (transaction.getContact() != null && transaction.getContact().trim().length() > 0) {
-            model.Contact = transaction.getContact();
+        model.IsConfirmed = transactionNotification.Confirmed;
+        if (transactionNotification.Contact != null && !TextUtils.isEmpty(transactionNotification.Contact.trim())) {
+            model.Contact = transactionNotification.Contact;
         }
 
-        for (Split split : db.getTransactionDao().getSplits(transaction.getId())) {
-            if (model.Splits == null) {
-                model.Splits = new ArrayList<>();
+        if (transactionNotification.Splits != null) {
+            for (SplitNotificationModel split : transactionNotification.Splits) {
+                if (model.Splits == null) {
+                    model.Splits = new ArrayList<>();
+                }
+                model.Splits.add(SplitModel.toSplitModel(split));
             }
-            model.Splits.add(SplitModel.toSplitModel(split, db));
         }
 
-        model.Position = LocationModel.toLocationModel(transaction.getId(), db);
+        model.Position = LocationModel.toLocationModel(transactionNotification.Location);
 
         return model;
     }
@@ -163,6 +164,10 @@ public class TransactionModel implements Parcelable {
         transaction.setConfirmed(model.IsConfirmed);
         if (!TextUtils.isEmpty(model.Contact)) {
             transaction.setContact(model.Contact);
+        }
+        if (model.Splits != null && model.Splits.size() > 0) {
+            transaction.setCategoryId(null);
+            transaction.setProjectId(null);
         }
         return transaction;
     }

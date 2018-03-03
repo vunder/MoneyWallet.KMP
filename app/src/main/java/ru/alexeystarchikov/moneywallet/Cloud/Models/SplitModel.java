@@ -10,6 +10,7 @@ import ru.alexeystarchikov.moneywallet.Dao.MoneyWalletDatabase;
 import ru.alexeystarchikov.moneywallet.Models.Category;
 import ru.alexeystarchikov.moneywallet.Models.Project;
 import ru.alexeystarchikov.moneywallet.Models.Split;
+import ru.alexeystarchikov.moneywallet.Services.Notifications.Models.SplitNotificationModel;
 
 public class SplitModel implements Parcelable {
     public String ID;
@@ -18,24 +19,20 @@ public class SplitModel implements Parcelable {
     public String Project;
     public String Memo;
 
-    static SplitModel toSplitModel(int splitId, MoneyWalletDatabase db) {
-        return toSplitModel(db.getTransactionDao().getSplit(splitId), db);
-    }
-
-    static SplitModel toSplitModel(Split split, MoneyWalletDatabase db) {
+    static SplitModel toSplitModel(SplitNotificationModel split) {
         if (split == null)
             return null;
         SplitModel model = new SplitModel();
-        model.ID = Integer.toString(split.getId());
-        model.Amount = split.getAmount().toString();
-        if (split.getCategoryId() != null) {
-            model.Category = db.getCategoryDao().get(split.getCategoryId()).getFullName();
+        model.ID = Integer.toString(split.Id);
+        model.Amount = split.Amount.toString();
+        if (split.Category != null) {
+            model.Category = split.Category.getFullName();
         }
-        if (split.getProjectId() != null) {
-            model.Project = db.getProjectDao().get(split.getProjectId()).getFullName();
+        if (split.Project != null) {
+            model.Project = split.Project.getFullName();
         }
-        if (split.getMemo() != null && split.getMemo().trim().length() > 0) {
-            model.Memo = split.getMemo();
+        if (split.Memo != null && !TextUtils.isEmpty(split.Memo.trim())) {
+            model.Memo = split.Memo;
         }
         return model;
     }

@@ -17,8 +17,7 @@ public class LocationModel implements Parcelable {
     public String AltitudeAccuracy;
     public String Source;
 
-    static LocationModel toLocationModel(int transactionId, MoneyWalletDatabase db) {
-        TransactionLocation location = db.getTransactionDao().getLocation(transactionId);
+    static LocationModel toLocationModel(TransactionLocation location) {
         if (location == null)
             return null;
         LocationModel model = new LocationModel();
