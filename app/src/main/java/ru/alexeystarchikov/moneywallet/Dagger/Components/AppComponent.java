@@ -6,6 +6,7 @@ import dagger.Component;
 import ru.alexeystarchikov.moneywallet.AccountDetailsFragment;
 import ru.alexeystarchikov.moneywallet.AccountEditFragment;
 import ru.alexeystarchikov.moneywallet.AccountListFragment;
+import ru.alexeystarchikov.moneywallet.BudgetDetailsFragment;
 import ru.alexeystarchikov.moneywallet.BudgetFragment;
 import ru.alexeystarchikov.moneywallet.BudgetListFragment;
 import ru.alexeystarchikov.moneywallet.CurrencyFragment;
@@ -61,4 +62,5 @@ public interface AppComponent {
     void inject(SyncSubscribersPreference preference);
     void inject(SettingsActivity.SynchronizationPreferenceFragment fragment);
     void inject(TransactionListFragment fragment);
+    void inject(BudgetDetailsFragment fragment);
 }

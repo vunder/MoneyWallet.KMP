@@ -18,6 +18,7 @@ import android.widget.ProgressBar;
 import android.widget.TextView;
 import android.widget.Toast;
 
+import java.math.BigDecimal;
 import java.math.MathContext;
 import java.text.SimpleDateFormat;
 import java.util.Calendar;
@@ -98,7 +99,7 @@ public class BudgetListFragment extends Fragment {
                                 );
                                 Date date = budget.getLastUpdate();
                                 if (date != null && (date.compareTo(budgetTypeHelper.getDateStart()) < 0 ||
-                                        date.compareTo(budgetTypeHelper.getDateStart()) >= 0)) {
+                                        date.compareTo(budgetTypeHelper.getDateEnd()) >= 0)) {
                                     budget.setBalance(BudgetBalanceHelper.getBudgetBalance(budget.getId(), mDatabase));
                                     budget.setLastUpdate(Calendar.getInstance(Locale.getDefault()).getTime());
                                     mDatabase.getBudgetDao().update(budget);
@@ -177,10 +178,10 @@ public class BudgetListFragment extends Fragment {
             mNameTextView.setText(mBudget.getName());
             mLimitTextView.setText(mCurrency.amountToText(mBudget.getLimit()));
             mBalanceTextView.setText(mCurrency.amountToText(mBudget.getBalance()));
-            if (mBudget.getBalance() != null) {
+            if (mBudget.getBalance() != null && mBudget.getLimit().compareTo(BigDecimal.ZERO) != 0) {
                 mProgressBar.setProgress((int) (mBudget.getBalance().divide(mBudget.getLimit(), MathContext.DECIMAL128).doubleValue() * 100));
             }
-            BudgetTypeHelper helper = new BudgetTypeHelper(mBudget.getType());
+            BudgetTypeHelper helper = new BudgetTypeHelper(mBudget.getType(), mBudget.getStartDate(), mBudget.getEndDate());
             SimpleDateFormat dateFormat = null;
             if (mBudget.getType() == BudgetType.Weekly) {
                 dateFormat = new SimpleDateFormat("E", Locale.getDefault());
@@ -199,9 +200,8 @@ public class BudgetListFragment extends Fragment {
 
         @Override
         public void onClick(View view) {
-            Toast.makeText(getContext(), "Clicked budget #" + mBudget.getId(), Toast.LENGTH_SHORT).show();
-//            Intent intent = BudgetDetailsActivity.newIntent(getContext(), mBudget.getId());
-//            startActivity(intent);
+            Intent intent = BudgetDetailsActivity.newIntent(getContext(), mBudget.getId());
+            startActivity(intent);
         }
 
         @Override

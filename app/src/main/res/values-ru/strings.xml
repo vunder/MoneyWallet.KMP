@@ -76,6 +76,9 @@
 	<string name="budget_type_yearly">Ежегодный</string>
 	<string name="budget_categories_empty_title">Не выбрано категорий</string>
 	<string name="budget_categories_empty_message">Необходимо выбрать хотя бы одну категорию</string>
+	<!-- Budget details -->
+	<string name="budget_details_title">Бюджет &quot;%s&quot;</string>
+	<string name="budget_details_period">С %s По %s</string>
 
 	<string name="currency_title_new_currency">Новая валюта</string>
 	<string name="title_settings_application">Приложение</string>

@@ -46,6 +46,9 @@ public interface BudgetDao {
     @Query("SELECT * FROM Budget WHERE BudgetID=:budgetId")
     Budget get(int budgetId);
 
+    @Query("SELECT * FROM Budget WHERE BudgetID=:budgetId")
+    LiveData<Budget> getLive(int budgetId);
+
     @Query("SELECT * FROM Budget")
     List<Budget> getAll();
 

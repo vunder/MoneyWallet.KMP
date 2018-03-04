@@ -46,6 +46,7 @@
                   android:theme="@style/AppTheme.NoActionBar"/>
         <activity android:name=".AccountEditActivity"/>
         <activity android:name=".BudgetActivity"/>
+        <activity android:name=".BudgetDetailsActivity"/>
         <service android:name=".Services.TransactionsWatcherService"
                  android:exported="false"/>
         <service android:name=".Services.TransactionsSynchronizationService"
