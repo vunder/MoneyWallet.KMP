@@ -28,6 +28,7 @@ import java.util.concurrent.TimeUnit;
 import javax.inject.Inject;
 
 import io.apptik.widget.multiselectspinner.MultiSelectSpinner;
+import io.reactivex.android.schedulers.AndroidSchedulers;
 import ru.alexeystarchikov.moneywallet.Dagger.App;
 import ru.alexeystarchikov.moneywallet.Dao.MoneyWalletDatabase;
 import ru.alexeystarchikov.moneywallet.Dialogs.AmountDialogFragment;
@@ -160,6 +161,7 @@ public class BudgetFragment extends Fragment {
         RxTextView.textChanges(nameInput)
                 .debounce(SEARCH_DELAY, TimeUnit.MILLISECONDS)
                 .distinctUntilChanged()
+                .observeOn(AndroidSchedulers.mainThread())
                 .subscribe(text -> {
                     mBudget.setName(text);
                     nameInput.setError(null);
