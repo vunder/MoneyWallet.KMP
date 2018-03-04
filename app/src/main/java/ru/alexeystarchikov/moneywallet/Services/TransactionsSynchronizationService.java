@@ -166,7 +166,7 @@ public class TransactionsSynchronizationService extends Service
             } else {
                 Single.create(s -> s.onSuccess(0))
                         .observeOn(Schedulers.io())
-                        .timeout(30000, TimeUnit.MILLISECONDS)
+                        .delay(30000, TimeUnit.MILLISECONDS)
                         .subscribe(o -> querySend());
                 //new Handler().postDelayed(this::querySend, 30000);
             }
@@ -187,7 +187,7 @@ public class TransactionsSynchronizationService extends Service
             } else {
                 Single.create(s -> s.onSuccess(0))
                         .observeOn(Schedulers.io())
-                        .timeout(30000, TimeUnit.MILLISECONDS)
+                        .delay(30000, TimeUnit.MILLISECONDS)
                         .subscribe(o -> queryReceive());
                 //new Handler().postDelayed(this::queryReceive, 30000);
             }
