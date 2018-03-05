@@ -8,6 +8,7 @@ import android.preference.PreferenceManager;
 import android.support.annotation.NonNull;
 import android.support.annotation.Nullable;
 import android.support.v4.app.DialogFragment;
+import android.support.v4.app.FragmentManager;
 import android.support.v7.widget.LinearLayoutManager;
 import android.support.v7.widget.RecyclerView;
 import android.support.v7.widget.SearchView;
@@ -44,39 +45,43 @@ public class AccountSelectionDialogFragment extends DialogFragment {
 
     private static final String ARG_ACCOUNT_ID = AccountSelectionDialogFragment.class.getName() + ".ACCOUNT_ID";
 
+    public static Observable<Account> select(FragmentManager fragmentManager, @Nullable Account selected) {
+        return select(fragmentManager, selected != null ? selected.getId() : 0);
+    }
+
+    public static Observable<Account> select(FragmentManager fragmentManager, int accountId) {
+        return Observable.create(s -> {
+            AccountSelectionDialogFragment fragment = new AccountSelectionDialogFragment();
+            Bundle args = new Bundle();
+            if (accountId > 0) {
+                args.putInt(ARG_ACCOUNT_ID, accountId);
+            }
+            fragment.setArguments(args);
+            fragment.show(fragmentManager, "AccountSelectionDialog");
+            fragment.setOnAccountSelectionDialogListener(account -> {
+                if (account != null) {
+                    s.onNext(account);
+                }
+                s.onComplete();
+            });
+        });
+    }
+
     private AccountSelectionDialogListener mAccountSelectionDialogListener;
     private RecyclerView mAccountRecyclerView;
     private AccountSelectionDialogFragment.AccountAdapter mAdapter;
     @Inject
     MoneyWalletDatabase mDatabase;
 
-    public interface AccountSelectionDialogListener {
+    interface AccountSelectionDialogListener {
         void onAccountSelected(Account account);
     }
 
-    public void setOnAccountSelectionDialogListener(AccountSelectionDialogFragment.AccountSelectionDialogListener listener) {
+    void setOnAccountSelectionDialogListener(AccountSelectionDialogFragment.AccountSelectionDialogListener listener) {
         mAccountSelectionDialogListener = listener;
     }
 
     public AccountSelectionDialogFragment() {
-    }
-
-    public static AccountSelectionDialogFragment newInstance(@Nullable Account account) {
-        return newInstance(account != null ? account.getId() : 0);
-    }
-
-    public static AccountSelectionDialogFragment newInstance() {
-        return newInstance(0);
-    }
-
-    public static AccountSelectionDialogFragment newInstance(int accountId) {
-        AccountSelectionDialogFragment fragment = new AccountSelectionDialogFragment();
-        Bundle args = new Bundle();
-        if (accountId > 0) {
-            args.putInt(ARG_ACCOUNT_ID, accountId);
-        }
-        fragment.setArguments(args);
-        return fragment;
     }
 
     @Override
@@ -90,12 +95,14 @@ public class AccountSelectionDialogFragment extends DialogFragment {
 
     @NonNull
     @Override
+    @SuppressWarnings("InflateParams")
     public Dialog onCreateDialog(Bundle savedInstanceState) {
         View view = LayoutInflater.from(getContext()).inflate(R.layout.dialog_account_selection, null);
         setupDialog(view);
 
         return new AlertDialog.Builder(getContext())
                 .setCancelable(true)
+                .setOnCancelListener(dialogInterface -> setSelectedAccount(null))
                 .setView(view)
                 .create();
     }

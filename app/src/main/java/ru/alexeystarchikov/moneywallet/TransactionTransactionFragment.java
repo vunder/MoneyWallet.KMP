@@ -49,6 +49,7 @@ import ru.alexeystarchikov.moneywallet.Models.ScheduleType;
 import ru.alexeystarchikov.moneywallet.Models.ScheduledTransaction;
 import ru.alexeystarchikov.moneywallet.Models.Split;
 import ru.alexeystarchikov.moneywallet.Models.Transaction;
+import ru.alexeystarchikov.moneywallet.RxExtentions.RxButton;
 
 
 public class TransactionTransactionFragment extends TransactionFragmentBase
@@ -534,24 +535,32 @@ public class TransactionTransactionFragment extends TransactionFragmentBase
             });
 
             mAccountButton = view.findViewById(R.id.transaction_edit_account);
-            mAccountButton.setText(mDatabase.getAccountDao().get(mTransaction.getAccountId()).getName());
-            mAccountButton.setOnClickListener(v -> {
-                AccountSelectionDialogFragment fragment =
-                        AccountSelectionDialogFragment.newInstance(mTransaction.getAccountId());
-                fragment.setOnAccountSelectionDialogListener(account -> {
-                    if (mTransaction.getAccountId() != account.getId()) {
-                        mNumberEditText.setText("");
-                    }
-                    mAccountButton.setText(account.getName());
-                    mTransaction.setAccountId(account.getId());
-                    updateCurrency();
-                    //updating last used account
-                    SharedPreferences preferences = PreferenceManager.getDefaultSharedPreferences(getContext().getApplicationContext());
-                    preferences.edit().putInt("last_used_account_id", account.getId()).apply();
-                    mAccountChanged = true;
-                });
-                fragment.show(getFragmentManager(), "Account");
-            });
+            Account accountModel = mDatabase.getAccountDao().get(mTransaction.getAccountId());
+            if (accountModel.getBalance() == null) {
+                accountModel.setBalance(BigDecimal.valueOf(
+                        mDatabase.getAccountDao().getBalance(mTransaction.getAccountId())
+                ));
+                mDatabase.getAccountDao().update(accountModel);
+            }
+            mAccountButton.setText(accountModel.getName());
+            TextView accountBalanceTextView = view.findViewById(R.id.transaction_edit_account_header_balance);
+            accountBalanceTextView.setText(mCurrency.amountToText(accountModel.getBalance()));
+            RxButton.clickEvents(mAccountButton)
+                    .subscribe(v -> AccountSelectionDialogFragment.select(getFragmentManager(), mTransaction.getAccountId())
+                            .subscribe(account ->
+                            {
+                                if (mTransaction.getAccountId() != account.getId()) {
+                                    mNumberEditText.setText("");
+                                }
+                                mAccountButton.setText(account.getName());
+                                accountBalanceTextView.setText(mCurrency.amountToText(account.getBalance()));
+                                mTransaction.setAccountId(account.getId());
+                                updateCurrency();
+                                //updating last used account
+                                SharedPreferences preferences = PreferenceManager.getDefaultSharedPreferences(getContext().getApplicationContext());
+                                preferences.edit().putInt("last_used_account_id", account.getId()).apply();
+                                mAccountChanged = true;
+                            }));
 
             CheckBox confirmationCheckBox = view.findViewById(R.id.transaction_edit_confirmation);
             confirmationCheckBox.setChecked(mTransaction.isConfirmed());

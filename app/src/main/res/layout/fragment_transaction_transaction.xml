@@ -113,9 +113,16 @@
             android:layout_height="wrap_content"
             android:layout_marginTop="8dp"
             android:layout_marginBottom="-16dp"
-            app:layout_constraintEnd_toEndOf="parent"
             app:layout_constraintStart_toStartOf="parent"
             app:layout_constraintTop_toBottomOf="@+id/transaction_edit_receiver"/>
+
+        <TextView
+            android:id="@+id/transaction_edit_account_header_balance"
+            android:layout_width="0dp"
+            android:layout_height="wrap_content"
+            android:text="@string/AccountText"
+            app:layout_constraintEnd_toEndOf="parent"
+            app:layout_constraintTop_toTopOf="@+id/transaction_edit_account_header"/>
 
         <Button
             android:id="@+id/transaction_edit_account"
