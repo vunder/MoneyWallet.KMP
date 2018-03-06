@@ -317,6 +317,7 @@ public class TransactionTransactionFragment extends TransactionFragmentBase
     private Button mCategoryButton;
     private Button mReceiverButton;
     private Button mAccountButton;
+    private TextView mAccountBalanceTextView;
     private Switch mUseLocationSwitch;
     private TextInputEditText mMemoEditText;
     private Button mProjectButton;
@@ -465,6 +466,7 @@ public class TransactionTransactionFragment extends TransactionFragmentBase
                                     mNumberEditText.setText("");
                                 }
                                 mAccountButton.setText(account.getName());
+                                mAccountBalanceTextView.setText(mCurrency.amountToText(account.getBalance()));
                                 mTransaction.setAccountId(account.getId());
                                 updateCurrency();
                             }
@@ -543,8 +545,8 @@ public class TransactionTransactionFragment extends TransactionFragmentBase
                 mDatabase.getAccountDao().update(accountModel);
             }
             mAccountButton.setText(accountModel.getName());
-            TextView accountBalanceTextView = view.findViewById(R.id.transaction_edit_account_header_balance);
-            accountBalanceTextView.setText(mCurrency.amountToText(accountModel.getBalance()));
+            mAccountBalanceTextView = view.findViewById(R.id.transaction_edit_account_header_balance);
+            mAccountBalanceTextView.setText(mCurrency.amountToText(accountModel.getBalance()));
             RxButton.clickEvents(mAccountButton)
                     .subscribe(v -> AccountSelectionDialogFragment.select(getFragmentManager(), mTransaction.getAccountId())
                             .subscribe(account ->
@@ -553,7 +555,7 @@ public class TransactionTransactionFragment extends TransactionFragmentBase
                                     mNumberEditText.setText("");
                                 }
                                 mAccountButton.setText(account.getName());
-                                accountBalanceTextView.setText(mCurrency.amountToText(account.getBalance()));
+                                mAccountBalanceTextView.setText(mCurrency.amountToText(account.getBalance()));
                                 mTransaction.setAccountId(account.getId());
                                 updateCurrency();
                                 //updating last used account
