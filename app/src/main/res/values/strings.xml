@@ -60,6 +60,12 @@
     <!-- Budget details -->
     <string name="budget_details_title">Budget &quot;%s&quot;</string>
     <string name="budget_details_period">From %s To %s</string>
+    <string name="budget_details_spend">Spend</string>
+    <string name="budget_details_earned">Earned</string>
+    <string name="budget_details_left">Left</string>
+    <string name="budget_details_not_earned">Deficit</string>
+    <string name="budget_details_spend_overdraft">Overdraft</string>
+    <string name="budget_details_over_earned">Profits</string>
     <!-- Default accounts -->
     <string name="db_account_cash">Cash</string>
     <string name="db_account_creditcard">Credit card</string>

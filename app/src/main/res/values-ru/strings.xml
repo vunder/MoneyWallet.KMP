@@ -79,6 +79,12 @@
 	<!-- Budget details -->
 	<string name="budget_details_title">Бюджет &quot;%s&quot;</string>
 	<string name="budget_details_period">С %s По %s</string>
+	<string name="budget_details_spend">Потрачено</string>
+	<string name="budget_details_earned">Заработано</string>
+	<string name="budget_details_left">Осталось</string>
+	<string name="budget_details_not_earned">Недостача</string>
+	<string name="budget_details_spend_overdraft">Перерасход</string>
+	<string name="budget_details_over_earned">Счерх прибыли</string>
 
 	<string name="currency_title_new_currency">Новая валюта</string>
 	<string name="title_settings_application">Приложение</string>
