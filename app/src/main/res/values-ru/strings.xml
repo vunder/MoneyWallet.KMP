@@ -77,7 +77,7 @@
 	<string name="budget_categories_empty_title">Не выбрано категорий</string>
 	<string name="budget_categories_empty_message">Необходимо выбрать хотя бы одну категорию</string>
 	<!-- Budget details -->
-	<string name="budget_details_title">Бюджет &quot;%s&quot;</string>
+	<string name="budget_details_title">Бюджет \"%s\"</string>
 	<string name="budget_details_period">С %s По %s</string>
 	<string name="budget_details_spend">Потрачено</string>
 	<string name="budget_details_earned">Заработано</string>

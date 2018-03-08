@@ -58,7 +58,7 @@
     <string name="budget_categories_empty_title">No selected categories</string>
     <string name="budget_categories_empty_message">You should select at least on category for budget</string>
     <!-- Budget details -->
-    <string name="budget_details_title">Budget &quot;%s&quot;</string>
+    <string name="budget_details_title">Budget \"%s\"</string>
     <string name="budget_details_period">From %s To %s</string>
     <string name="budget_details_spend">Spend</string>
     <string name="budget_details_earned">Earned</string>

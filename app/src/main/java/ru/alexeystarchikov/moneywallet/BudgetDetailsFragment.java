@@ -12,6 +12,7 @@ import android.view.LayoutInflater;
 import android.view.MenuItem;
 import android.view.View;
 import android.view.ViewGroup;
+import android.widget.ProgressBar;
 import android.widget.TextView;
 
 import java.text.SimpleDateFormat;
@@ -49,6 +50,14 @@ public class BudgetDetailsFragment extends Fragment {
     private BudgetDetailsViewModel mViewModel;
     @BindView(R.id.budget_details_period)
     TextView mPeriodTextView;
+    @BindView(R.id.budget_details_limit)
+    TextView mLimitTextView;
+    @BindView(R.id.budget_details_spend)
+    TextView mSpendTextView;
+    @BindView(R.id.budget_details_left)
+    TextView mLeftTextView;
+    @BindView(R.id.budget_details_progress)
+    ProgressBar mProgressProgressBar;
     private Unbinder mUnbinder;
 
     @Override
@@ -79,61 +88,29 @@ public class BudgetDetailsFragment extends Fragment {
         mUnbinder = ButterKnife.bind(this, view);
 
         if (getArguments() != null) {
-            mViewModel.setBudgetId(getArguments().getInt(ARG_BUDGET_ID));
+            mDatabase.getBudgetDao().getLive(getArguments().getInt(ARG_BUDGET_ID)).observe(this, budget -> {
+                if (budget != null) {
+                    mViewModel.setBudget(budget);
+                    if (getActivity() != null) {
+                        ActionBar actionBar = ((SingleFragmentActivity) getActivity()).getSupportActionBar();
+                        if (actionBar != null) {
+                            actionBar.setTitle(
+                                    String.format(
+                                            Locale.getDefault(),
+                                            getString(R.string.budget_details_title),
+                                            budget.getName().replace("\"", "\\\"")
+                                    )
+                            );
+                        }
+                    }
+                }
+            });
         }
-
-        mViewModel.getBudget().observe(this, budget -> {
-            if (budget != null) {
-                if (getActivity() != null) {
-                    ActionBar actionBar = ((SingleFragmentActivity)getActivity()).getSupportActionBar();
-                    if (actionBar != null) {
-                        actionBar.setTitle(
-                                String.format(
-                                        Locale.getDefault(),
-                                        getString(R.string.budget_details_title),
-                                        budget.getName()
-                                )
-                        );
-                    }
-                }
-                BudgetTypeHelper budgetTypeHelper = new BudgetTypeHelper(budget.getType(), budget.getStartDate(), budget.getEndDate());
-                if (budget.getType() == BudgetType.Weekly) {
-                    SimpleDateFormat sdf = new SimpleDateFormat("EEEE", Locale.getDefault());
-                    mPeriodTextView.setText(String.format(
-                            Locale.getDefault(),
-                            getString(R.string.budget_details_period),
-                            sdf.format(budgetTypeHelper.getDateStart()),
-                            sdf.format(budgetTypeHelper.getBudgetDateEnd())
-                    ));
-                } else if (budget.getType() == BudgetType.Monthly) {
-                    if (budget.getStartDate() == null && budget.getEndDate() == null) {
-                        SimpleDateFormat sdf = new SimpleDateFormat("MMMM yyyy", Locale.getDefault());
-                        mPeriodTextView.setText(sdf.format(budgetTypeHelper.getDateStart()));
-                    } else {
-                        SimpleDateFormat sdf = new SimpleDateFormat("dd MMMM", Locale.getDefault());
-                        mPeriodTextView.setText(String.format(
-                                Locale.getDefault(),
-                                getString(R.string.budget_details_period),
-                                sdf.format(budgetTypeHelper.getDateStart()),
-                                sdf.format(budgetTypeHelper.getBudgetDateEnd())
-                        ));
-                    }
-                } else if (budget.getType() == BudgetType.Yearly) {
-                    if (budget.getStartDate() == null && budget.getEndDate() == null) {
-                        SimpleDateFormat sdf = new SimpleDateFormat("yyyy", Locale.getDefault());
-                        mPeriodTextView.setText(sdf.format(budgetTypeHelper.getDateStart()));
-                    } else {
-                        SimpleDateFormat sdf = new SimpleDateFormat("MMMM yyyy", Locale.getDefault());
-                        mPeriodTextView.setText(String.format(
-                                Locale.getDefault(),
-                                getString(R.string.budget_details_period),
-                                sdf.format(budgetTypeHelper.getDateStart()),
-                                sdf.format(budgetTypeHelper.getBudgetDateEnd())
-                        ));
-                    }
-                }
-            }
-        });
+        mViewModel.period().observe(this, mPeriodTextView::setText);
+        mViewModel.limit().observe(this, mLimitTextView::setText);
+        mViewModel.spend().observe(this, mSpendTextView::setText);
+        mViewModel.left().observe(this, mLeftTextView::setText);
+        mViewModel.progress().observe(this, mProgressProgressBar::setProgress);
 
         return view;
     }
