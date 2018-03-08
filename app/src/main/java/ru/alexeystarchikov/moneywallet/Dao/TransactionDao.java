@@ -13,6 +13,7 @@ import java.util.Date;
 import java.util.List;
 import java.util.Locale;
 
+import ru.alexeystarchikov.moneywallet.Models.DateTypeConverter;
 import ru.alexeystarchikov.moneywallet.Models.ReviewType;
 import ru.alexeystarchikov.moneywallet.Models.Split;
 import ru.alexeystarchikov.moneywallet.Models.Transaction;
@@ -116,7 +117,6 @@ public abstract class TransactionDao {
         }
 
         ReviewHelper reviewHelper = new ReviewHelper();
-        SimpleDateFormat sdf = new SimpleDateFormat("yyyy-MM-dd HH:mm:ss", Locale.getDefault());
         Date dateStart, dateEnd;
         if (reviewType.isDay()) {
             dateStart = reviewHelper.getDayStart();
@@ -130,8 +130,8 @@ public abstract class TransactionDao {
         }
 
         if (reviewType.isIncome())
-            return queryReviewIncomeTransactions(sdf.format(dateStart), sdf.format(dateEnd));
-        return queryReviewExpenseTransactions(sdf.format(dateStart), sdf.format(dateEnd));
+            return queryReviewIncomeTransactions(DateTypeConverter.toString(dateStart), DateTypeConverter.toString(dateEnd));
+        return queryReviewExpenseTransactions(DateTypeConverter.toString(dateStart), DateTypeConverter.toString(dateEnd));
     }
 
 }

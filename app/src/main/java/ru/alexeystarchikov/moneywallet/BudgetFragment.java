@@ -520,9 +520,9 @@ public class BudgetFragment extends Fragment {
 
             //Checking receivers to remove
             List<Receiver> budgetReceivers = mDatabase.getBudgetDao().getReceivers(mBudget.getId());
-            for (Receiver project : budgetReceivers) {
-                if (!mBudgetReceivers.contains(project)) {
-                    mDatabase.getBudgetDao().removeProject(mBudget.getId(), project.getId());
+            for (Receiver receiver : budgetReceivers) {
+                if (!mBudgetReceivers.contains(receiver)) {
+                    mDatabase.getBudgetDao().removeReceiver(mBudget.getId(), receiver.getId());
                     needsUpdate = true;
                 }
             }

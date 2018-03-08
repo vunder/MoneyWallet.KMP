@@ -6,14 +6,11 @@ import java.text.DateFormat;
 import java.text.ParseException;
 import java.text.SimpleDateFormat;
 import java.util.Date;
-
-/**
- * Created by alexe on 24.09.2017.
- */
+import java.util.Locale;
 
 public class DateTypeConverter {
 
-    static SimpleDateFormat simpleDate =  new SimpleDateFormat("yyyy-MM-dd HH:mm:ss");
+    private static SimpleDateFormat simpleDate =  new SimpleDateFormat("yyyy-MM-dd HH:mm:ss", Locale.getDefault());
 
     @TypeConverter
     public static Date toDate(String value) {

@@ -4,6 +4,7 @@ import android.app.Application;
 import android.arch.lifecycle.AndroidViewModel;
 import android.arch.lifecycle.LiveData;
 import android.arch.lifecycle.MutableLiveData;
+import android.arch.lifecycle.Transformations;
 
 import java.math.BigDecimal;
 import java.math.MathContext;
@@ -17,6 +18,7 @@ import ru.alexeystarchikov.moneywallet.Dao.MoneyWalletDatabase;
 import ru.alexeystarchikov.moneywallet.Models.Budget;
 import ru.alexeystarchikov.moneywallet.Models.BudgetType;
 import ru.alexeystarchikov.moneywallet.Models.Currency;
+import ru.alexeystarchikov.moneywallet.Models.DateTypeConverter;
 import ru.alexeystarchikov.moneywallet.Models.Transaction;
 import ru.alexeystarchikov.moneywallet.R;
 import ru.alexeystarchikov.moneywallet.helpers.BudgetBalanceHelper;
@@ -34,6 +36,7 @@ public class BudgetDetailsViewModel extends AndroidViewModel {
 
     private MoneyWalletDatabase mDatabase;
     private Currency mCurrency;
+    private MutableLiveData<Budget> mBudgetObservable = new MutableLiveData<>();
     private MutableLiveData<String> mPeriodObservable = new MutableLiveData<>();
     private MutableLiveData<String> mLimitObservable = new MutableLiveData<>();
     private MutableLiveData<String> mSpendObservable = new MutableLiveData<>();
@@ -45,11 +48,17 @@ public class BudgetDetailsViewModel extends AndroidViewModel {
             budget.setBalance(BudgetBalanceHelper.getBudgetBalance(budget.getId(), mDatabase));
             mDatabase.getBudgetDao().update(budget);
         } else {
+            mBudgetObservable.postValue(budget);
             updateBudgetPeriodTitle(budget);
             mLimitObservable.postValue(mCurrency.amountToText(budget.getLimit()));
             mSpendObservable.postValue(mCurrency.amountToText(budget.getBalance()));
             mLeftObservable.postValue(mCurrency.amountToText(budget.getLimit().subtract(budget.getBalance())));
-            mProgressObservable.postValue(budget.getBalance().divide(budget.getLimit(), MathContext.DECIMAL128).multiply(BigDecimal.valueOf(100)).intValue());
+            mProgressObservable.postValue(
+                    budget.getBalance()
+                            .divide(budget.getLimit(), MathContext.DECIMAL128)
+                            .multiply(BigDecimal.valueOf(100))
+                            .intValue()
+            );
         }
     }
 
@@ -74,7 +83,15 @@ public class BudgetDetailsViewModel extends AndroidViewModel {
     }
 
     public LiveData<List<Transaction>> transactions() {
-        return null;
+        return Transformations.switchMap(mBudgetObservable, budget ->
+        {
+            BudgetTypeHelper budgetTypeHelper = new BudgetTypeHelper(budget.getType(), budget.getStartDate(), budget.getEndDate());
+            return mDatabase.getBudgetDao().getBudgetTransactions(
+                    budget.getId(),
+                    DateTypeConverter.toString(budgetTypeHelper.getDateStart()),
+                    DateTypeConverter.toString(budgetTypeHelper.getDateEnd())
+            );
+        });
     }
 
     private void updateBudgetPeriodTitle(Budget budget) {

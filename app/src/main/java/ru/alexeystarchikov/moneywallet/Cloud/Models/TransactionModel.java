@@ -13,6 +13,7 @@ import java.util.Locale;
 
 import ru.alexeystarchikov.moneywallet.Dao.MoneyWalletDatabase;
 import ru.alexeystarchikov.moneywallet.Models.Category;
+import ru.alexeystarchikov.moneywallet.Models.DateTypeConverter;
 import ru.alexeystarchikov.moneywallet.Models.Project;
 import ru.alexeystarchikov.moneywallet.Models.Receiver;
 import ru.alexeystarchikov.moneywallet.Models.Transaction;
@@ -50,7 +51,7 @@ public class TransactionModel implements Parcelable {
         TransactionModel model = new TransactionModel();
         model.ID = Integer.toString(transactionNotification.Id);
         model.Account = transactionNotification.Account.getName();
-        model.Date = new SimpleDateFormat("yyyy-MM-dd HH:mm:ss", Locale.getDefault()).format(transactionNotification.Date);
+        model.Date = DateTypeConverter.toString(transactionNotification.Date);
         if (transactionNotification.Receiver != null) {
             model.Receiver = transactionNotification.Receiver.getName();
         }
@@ -92,7 +93,7 @@ public class TransactionModel implements Parcelable {
             return null;
         Transaction transaction = new Transaction();
         transaction.setAccountId(account.getId());
-        transaction.setDate(new SimpleDateFormat("yyyy-MM-dd HH:mm:ss", Locale.getDefault()).parse(model.Date, new ParsePosition(0)));
+        transaction.setDate(DateTypeConverter.toDate(model.Date));
         if (!TextUtils.isEmpty(model.Receiver)) {
             ru.alexeystarchikov.moneywallet.Models.Receiver receiver = db.getReceiverDao().find(model.Receiver);
             if (receiver == null) {

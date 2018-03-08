@@ -87,28 +87,26 @@ public class BudgetListFragment extends Fragment {
     private void updateUI() {
         mAdapter = new BudgetListFragment.BudgetAdapter(null);
         mBudgetRecyclerView.setAdapter(mAdapter);
-        if (getContext() != null) {
-            mDatabase.getBudgetDao().getAllObservable()
-                    .observe(this, budgets -> {
-                        if (budgets != null) {
-                            for (Budget budget : budgets) {
-                                BudgetTypeHelper budgetTypeHelper = new BudgetTypeHelper(
-                                        budget.getType(),
-                                        budget.getStartDate(),
-                                        budget.getEndDate()
-                                );
-                                Date date = budget.getLastUpdate();
-                                if (date != null && (date.compareTo(budgetTypeHelper.getDateStart()) < 0 ||
-                                        date.compareTo(budgetTypeHelper.getDateEnd()) >= 0)) {
-                                    budget.setBalance(BudgetBalanceHelper.getBudgetBalance(budget.getId(), mDatabase));
-                                    budget.setLastUpdate(Calendar.getInstance(Locale.getDefault()).getTime());
-                                    mDatabase.getBudgetDao().update(budget);
-                                }
+        mDatabase.getBudgetDao().getAllObservable()
+                .observe(this, budgets -> {
+                    if (budgets != null) {
+                        for (Budget budget : budgets) {
+                            BudgetTypeHelper budgetTypeHelper = new BudgetTypeHelper(
+                                    budget.getType(),
+                                    budget.getStartDate(),
+                                    budget.getEndDate()
+                            );
+                            Date date = budget.getLastUpdate();
+                            if (date != null && (date.compareTo(budgetTypeHelper.getDateStart()) < 0 ||
+                                    date.compareTo(budgetTypeHelper.getDateEnd()) >= 0)) {
+                                budget.setBalance(BudgetBalanceHelper.getBudgetBalance(budget.getId(), mDatabase));
+                                budget.setLastUpdate(Calendar.getInstance(Locale.getDefault()).getTime());
+                                mDatabase.getBudgetDao().update(budget);
                             }
-                            mAdapter.setData(budgets);
                         }
-                    });
-        }
+                        mAdapter.setData(budgets);
+                    }
+                });
     }
 
     @Override
@@ -230,9 +228,7 @@ public class BudgetListFragment extends Fragment {
 
         BudgetAdapter(List<Budget> budgets) {
             mBudgets = budgets;
-            if (getContext() != null) {
-                mCurrency = mDatabase.getCurrencyDao().getMainCurrency();
-            }
+            mCurrency = mDatabase.getCurrencyDao().getMainCurrency();
         }
 
         @Override

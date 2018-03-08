@@ -26,8 +26,6 @@ import java.io.File;
 import java.io.FileInputStream;
 import java.io.FileOutputStream;
 import java.math.BigDecimal;
-import java.text.ParsePosition;
-import java.text.SimpleDateFormat;
 import java.util.ArrayList;
 import java.util.Calendar;
 import java.util.Collections;
@@ -59,6 +57,7 @@ import ru.alexeystarchikov.moneywallet.Dao.AccountDao;
 import ru.alexeystarchikov.moneywallet.Dao.MoneyWalletDatabase;
 import ru.alexeystarchikov.moneywallet.Models.Account;
 import ru.alexeystarchikov.moneywallet.Models.Category;
+import ru.alexeystarchikov.moneywallet.Models.DateTypeConverter;
 import ru.alexeystarchikov.moneywallet.Models.Project;
 import ru.alexeystarchikov.moneywallet.Models.Receiver;
 import ru.alexeystarchikov.moneywallet.Models.Split;
@@ -379,7 +378,7 @@ public class TransactionsSynchronizationService extends Service
                                             );
                                             TransactionNotification oldTransactionNotification = ModelFactory.toNotification(mDatabase, oldTransaction);
                                             updateAccountBalance(mDatabase.getAccountDao(), oldTransaction.getAccountId(), oldTransaction.getAmount().negate());
-                                            oldTransaction.setDate(new SimpleDateFormat("yyyy-MM-dd HH:mm:ss", Locale.getDefault()).parse(newModel.Date, new ParsePosition(0)));
+                                            oldTransaction.setDate(DateTypeConverter.toDate(newModel.Date));
                                             oldTransaction.setAccountId(mDatabase.getAccountDao().find(newModel.Account).getId());
                                             if (!TextUtils.isEmpty(newModel.Receiver)) {
                                                 Receiver receiver = mDatabase.getReceiverDao().find(newModel.Receiver);

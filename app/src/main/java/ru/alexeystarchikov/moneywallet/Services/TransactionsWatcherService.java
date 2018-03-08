@@ -15,7 +15,6 @@ import android.support.annotation.Nullable;
 import android.support.v4.app.NotificationCompat;
 
 import java.math.BigDecimal;
-import java.text.SimpleDateFormat;
 import java.util.Calendar;
 import java.util.List;
 import java.util.Locale;
@@ -30,6 +29,7 @@ import ru.alexeystarchikov.moneywallet.Models.Account;
 import ru.alexeystarchikov.moneywallet.Models.Budget;
 import ru.alexeystarchikov.moneywallet.Models.Category;
 import ru.alexeystarchikov.moneywallet.Models.Currency;
+import ru.alexeystarchikov.moneywallet.Models.DateTypeConverter;
 import ru.alexeystarchikov.moneywallet.Models.Project;
 import ru.alexeystarchikov.moneywallet.Models.Receiver;
 import ru.alexeystarchikov.moneywallet.Services.Notifications.Models.SplitNotificationModel;
@@ -134,8 +134,7 @@ public class TransactionsWatcherService extends Service {
         BigDecimal amount = transaction.Amount;
         Currency currency = mDatabase.getCurrencyDao().getForAccount(transaction.Account.getId());
         if (!currency.isMain()) {
-            SimpleDateFormat sdf = new SimpleDateFormat("yyyy-MM-dd HH:mm:ss", Locale.getDefault());
-            Cursor cursor = mDatabase.query(SQLQueryHelper.getCurrencyRateStatementForCurrency("?", "?"), new Object[] { sdf.format(transaction.Date), currency.getId() });
+            Cursor cursor = mDatabase.query(SQLQueryHelper.getCurrencyRateStatementForCurrency("?", "?"), new Object[] { DateTypeConverter.toString(transaction.Date), currency.getId() });
             if (cursor.moveToNext()) {
                 double rate = cursor.getDouble(0);
                 if (rate != 0) {

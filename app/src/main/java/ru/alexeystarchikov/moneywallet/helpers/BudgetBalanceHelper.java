@@ -4,14 +4,13 @@ import android.database.Cursor;
 import android.text.TextUtils;
 
 import java.math.BigDecimal;
-import java.text.SimpleDateFormat;
 import java.util.List;
-import java.util.Locale;
 
 import ru.alexeystarchikov.moneywallet.Dao.MoneyWalletDatabase;
 import ru.alexeystarchikov.moneywallet.Models.Account;
 import ru.alexeystarchikov.moneywallet.Models.Budget;
 import ru.alexeystarchikov.moneywallet.Models.Category;
+import ru.alexeystarchikov.moneywallet.Models.DateTypeConverter;
 import ru.alexeystarchikov.moneywallet.Models.Project;
 import ru.alexeystarchikov.moneywallet.Models.Receiver;
 
@@ -95,8 +94,7 @@ public class BudgetBalanceHelper {
             queryBuilder.append(")");
         }
         BudgetTypeHelper budgetTypeHelper = new BudgetTypeHelper(budget.getType(), budget.getStartDate(), budget.getEndDate());
-        SimpleDateFormat sdf = new SimpleDateFormat("yyyy-MM-dd HH:mm:ss", Locale.getDefault());
-        Cursor cursor = db.query(queryBuilder.toString(), new Object[] { sdf.format(budgetTypeHelper.getDateStart()), sdf.format(budgetTypeHelper.getDateEnd()) });
+        Cursor cursor = db.query(queryBuilder.toString(), new Object[] { DateTypeConverter.toString(budgetTypeHelper.getDateStart()), DateTypeConverter.toString(budgetTypeHelper.getDateEnd()) });
         double sum = 0;
         if (cursor.moveToNext()) {
             sum = cursor.getDouble(0);
@@ -146,7 +144,7 @@ public class BudgetBalanceHelper {
             }
             queryBuilder.append(")");
         }
-        cursor = db.query(queryBuilder.toString(), new Object[] { sdf.format(budgetTypeHelper.getDateStart()), sdf.format(budgetTypeHelper.getDateEnd()) });
+        cursor = db.query(queryBuilder.toString(), new Object[] { DateTypeConverter.toString(budgetTypeHelper.getDateStart()), DateTypeConverter.toString(budgetTypeHelper.getDateEnd()) });
         if (cursor.moveToNext()) {
             sum += cursor.getDouble(0);
         }

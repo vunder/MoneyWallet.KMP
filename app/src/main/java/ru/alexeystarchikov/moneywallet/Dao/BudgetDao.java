@@ -19,6 +19,7 @@ import ru.alexeystarchikov.moneywallet.Models.BudgetReceiver;
 import ru.alexeystarchikov.moneywallet.Models.Category;
 import ru.alexeystarchikov.moneywallet.Models.Project;
 import ru.alexeystarchikov.moneywallet.Models.Receiver;
+import ru.alexeystarchikov.moneywallet.Models.Transaction;
 
 @Dao
 public interface BudgetDao {
@@ -79,5 +80,8 @@ public interface BudgetDao {
 
     @Query("DELETE FROM BudgetReceiver WHERE ParentBudgetBudgetID=:budgetId AND ReceiverReceiverID=:receiverId")
     void removeReceiver(int budgetId, int receiverId);
+
+    @Query("SELECT \"Transaction\".* FROM \"Transaction\" JOIN Account ON (\"Transaction\".AccountAccountID=Account.AccountID) WHERE (\"Transaction\".Date>=:startDate) AND (\"Transaction\".Date<:endDate) AND (Account.ConsiderBalance=1) AND (\"Transaction\".CategoryCategoryID IN (SELECT CategoryCategoryID FROM BudgetCategory WHERE ParentBudgetBudgetID=:budgetId)) UNION SELECT \"Transaction\".* FROM \"Transaction\" JOIN Split ON Split.ParentTransactionTransactionID=\"Transaction\".TransactionID JOIN Account ON (\"Transaction\".AccountAccountID=Account.AccountID) WHERE (\"Transaction\".Date>=:startDate) AND (\"Transaction\".Date<:endDate) AND (Account.ConsiderBalance=1) AND (Split.CategoryCategoryID IN (SELECT CategoryCategoryID FROM BudgetCategory WHERE ParentBudgetBudgetID=:budgetId))")
+    LiveData<List<Transaction>> getBudgetTransactions(int budgetId, String startDate, String endDate);
 
 }
