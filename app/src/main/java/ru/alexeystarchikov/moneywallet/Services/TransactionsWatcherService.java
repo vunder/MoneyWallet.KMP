@@ -135,7 +135,7 @@ public class TransactionsWatcherService extends Service {
         Currency currency = mDatabase.getCurrencyDao().getForAccount(transaction.Account.getId());
         if (!currency.isMain()) {
             SimpleDateFormat sdf = new SimpleDateFormat("yyyy-MM-dd HH:mm:ss", Locale.getDefault());
-            Cursor cursor = mDatabase.getOpenHelper().getReadableDatabase().query(SQLQueryHelper.getCurrencyRateStatementForCurrency("?", "?"), new Object[] { sdf.format(transaction.Date), currency.getId() });
+            Cursor cursor = mDatabase.query(SQLQueryHelper.getCurrencyRateStatementForCurrency("?", "?"), new Object[] { sdf.format(transaction.Date), currency.getId() });
             if (cursor.moveToNext()) {
                 double rate = cursor.getDouble(0);
                 if (rate != 0) {
@@ -267,7 +267,7 @@ public class TransactionsWatcherService extends Service {
             balance = BudgetBalanceHelper.getBudgetBalance(budget.getId(), mDatabase);
         }
         Currency currency = mDatabase.getCurrencyDao().get(transaction.Account.getCurrencyId());
-        Cursor cursor = mDatabase.getOpenHelper().getReadableDatabase().query(SQLQueryHelper.getCurrencyRateStatementForCurrency("?", "'now'"), new Object[] { currency.getId() });
+        Cursor cursor = mDatabase.query(SQLQueryHelper.getCurrencyRateStatementForCurrency("?", "'now'"), new Object[] { currency.getId() });
         BigDecimal rate = BigDecimal.ONE;
         if (cursor != null && cursor.moveToNext()) {
             rate = BigDecimal.valueOf(cursor.getDouble(0));

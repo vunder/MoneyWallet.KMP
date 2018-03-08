@@ -43,48 +43,43 @@
                 android:id="@+id/budget_details_limit"
                 android:layout_width="wrap_content"
                 android:layout_height="wrap_content"
-                android:text="TextView"
+                android:text="@string/review_sample_amount"
                 app:layout_constraintEnd_toEndOf="parent"
-                app:layout_constraintTop_toTopOf="@id/budget_details_limit_header"
-                tools:text="@string/review_sample_amount"/>
+                app:layout_constraintTop_toTopOf="@id/budget_details_limit_header"/>
 
             <TextView
                 android:id="@+id/budget_details_spend_header"
                 android:layout_width="wrap_content"
                 android:layout_height="wrap_content"
                 android:layout_marginTop="8dp"
-                android:text="TextView"
+                android:text="@string/budget_details_spend"
                 app:layout_constraintStart_toStartOf="parent"
-                app:layout_constraintTop_toBottomOf="@id/budget_details_limit_header"
-                tools:text="@string/budget_details_spend"/>
+                app:layout_constraintTop_toBottomOf="@id/budget_details_limit_header"/>
 
             <TextView
                 android:id="@+id/budget_details_spend"
                 android:layout_width="wrap_content"
                 android:layout_height="wrap_content"
-                android:text="TextView"
+                android:text="@string/review_sample_amount"
                 app:layout_constraintEnd_toEndOf="parent"
-                app:layout_constraintTop_toTopOf="@id/budget_details_spend_header"
-                tools:text="@string/review_sample_amount"/>
+                app:layout_constraintTop_toTopOf="@id/budget_details_spend_header"/>
 
             <TextView
                 android:id="@+id/budget_details_left_header"
                 android:layout_width="wrap_content"
                 android:layout_height="wrap_content"
                 android:layout_marginTop="8dp"
-                android:text="TextView"
+                android:text="@string/budget_details_left"
                 app:layout_constraintStart_toStartOf="parent"
-                app:layout_constraintTop_toBottomOf="@id/budget_details_spend_header"
-                tools:text="@string/budget_details_left"/>
+                app:layout_constraintTop_toBottomOf="@id/budget_details_spend_header"/>
 
             <TextView
                 android:id="@+id/budget_details_left"
                 android:layout_width="wrap_content"
                 android:layout_height="wrap_content"
-                android:text="TextView"
+                android:text="@string/review_sample_amount"
                 app:layout_constraintEnd_toEndOf="parent"
-                app:layout_constraintTop_toTopOf="@id/budget_details_left_header"
-                tools:text="@string/review_sample_amount"/>
+                app:layout_constraintTop_toTopOf="@id/budget_details_left_header"/>
 
             <ProgressBar
                 android:id="@+id/budget_details_progress"
@@ -92,6 +87,7 @@
                 android:layout_width="0dp"
                 android:layout_height="wrap_content"
                 android:layout_marginTop="8dp"
+                android:max="100"
                 app:layout_constraintEnd_toEndOf="parent"
                 app:layout_constraintStart_toStartOf="parent"
                 app:layout_constraintTop_toBottomOf="@id/budget_details_left_header"/>
