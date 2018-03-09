@@ -78,6 +78,7 @@ public class TransactionTransactionFragment extends TransactionFragmentBase
     private static final String FIELD_CONFIRMATION = "CONFIRMATION";
     private static final String FIELD_USE_LOCATION = "USE_LOCATION";
     private static final String FIELD_ACCOUNT_CHANGED = "ACCOUNT_CHANGED";
+    private static final String FIELD_HAS_SPLITS = "HAS_SPLITS";
 
     public interface TransactionListener {
         void onResetSplits();
@@ -243,6 +244,7 @@ public class TransactionTransactionFragment extends TransactionFragmentBase
             if (savedInstanceState.containsKey(FIELD_ACCOUNT_CHANGED)) {
                 mAccountChanged = savedInstanceState.getBoolean(FIELD_ACCOUNT_CHANGED);
             }
+            mHasSplits = savedInstanceState.getBoolean(FIELD_HAS_SPLITS, false);
         }
     }
 
@@ -308,6 +310,7 @@ public class TransactionTransactionFragment extends TransactionFragmentBase
             outState.putBoolean(FIELD_USE_LOCATION, mUseLocationSwitch.isChecked());
         }
         outState.putBoolean(FIELD_ACCOUNT_CHANGED, mAccountChanged);
+        outState.putBoolean(FIELD_HAS_SPLITS, mHasSplits);
     }
 
     private Currency mCurrency;
