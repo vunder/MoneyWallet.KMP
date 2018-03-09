@@ -49,7 +49,7 @@ import ru.alexeystarchikov.moneywallet.Models.ScheduleType;
 import ru.alexeystarchikov.moneywallet.Models.ScheduledTransaction;
 import ru.alexeystarchikov.moneywallet.Models.Split;
 import ru.alexeystarchikov.moneywallet.Models.Transaction;
-import ru.alexeystarchikov.moneywallet.RxExtentions.RxButton;
+import ru.alexeystarchikov.moneywallet.RxExtentions.RxView;
 
 
 public class TransactionTransactionFragment extends TransactionFragmentBase
@@ -550,7 +550,7 @@ public class TransactionTransactionFragment extends TransactionFragmentBase
             mAccountButton.setText(accountModel.getName());
             mAccountBalanceTextView = view.findViewById(R.id.transaction_edit_account_header_balance);
             mAccountBalanceTextView.setText(mCurrency.amountToText(accountModel.getBalance()));
-            RxButton.clickEvents(mAccountButton)
+            RxView.clickEvents(mAccountButton)
                     .subscribe(v -> AccountSelectionDialogFragment.select(getFragmentManager(), mTransaction.getAccountId())
                             .subscribe(account ->
                             {

@@ -39,7 +39,9 @@ public class BudgetDetailsViewModel extends AndroidViewModel {
     private MutableLiveData<Budget> mBudgetObservable = new MutableLiveData<>();
     private MutableLiveData<String> mPeriodObservable = new MutableLiveData<>();
     private MutableLiveData<String> mLimitObservable = new MutableLiveData<>();
+    private MutableLiveData<String> mSpendHeaderObservable = new MutableLiveData<>();
     private MutableLiveData<String> mSpendObservable = new MutableLiveData<>();
+    private MutableLiveData<String> mLeftHeaderObservable = new MutableLiveData<>();
     private MutableLiveData<String> mLeftObservable = new MutableLiveData<>();
     private MutableLiveData<Integer> mProgressObservable = new MutableLiveData<>();
 
@@ -50,13 +52,30 @@ public class BudgetDetailsViewModel extends AndroidViewModel {
         } else {
             mBudgetObservable.postValue(budget);
             updateBudgetPeriodTitle(budget);
-            mLimitObservable.postValue(mCurrency.amountToText(budget.getLimit()));
-            mSpendObservable.postValue(mCurrency.amountToText(budget.getBalance()));
-            mLeftObservable.postValue(mCurrency.amountToText(budget.getLimit().subtract(budget.getBalance())));
+            BigDecimal amount = budget.getLimit().subtract(budget.getBalance());
+            if (budget.getLimit().compareTo(BigDecimal.ZERO) < 0) {
+                mSpendHeaderObservable.postValue(getApplication().getString(R.string.budget_details_spend));
+                if (amount.compareTo(BigDecimal.ZERO) > 0) {
+                    mLeftHeaderObservable.postValue(getApplication().getString(R.string.budget_details_spend_overdraft));
+                } else {
+                    mLeftHeaderObservable.postValue(getApplication().getString(R.string.budget_details_left));
+                }
+            } else {
+                mSpendHeaderObservable.postValue(getApplication().getString(R.string.budget_details_earned));
+                if (amount.compareTo(BigDecimal.ZERO) < 0) {
+                    mLeftHeaderObservable.postValue(getApplication().getString(R.string.budget_details_over_earned));
+                } else {
+                    mLeftHeaderObservable.postValue(getApplication().getString(R.string.budget_details_not_earned));
+                }
+            }
+            mLimitObservable.postValue(mCurrency.amountToText(budget.getLimit().abs()));
+            mSpendObservable.postValue(mCurrency.amountToText(budget.getBalance().abs()));
+            mLeftObservable.postValue(mCurrency.amountToText(amount.abs()));
             mProgressObservable.postValue(
                     budget.getBalance()
                             .divide(budget.getLimit(), MathContext.DECIMAL128)
                             .multiply(BigDecimal.valueOf(100))
+                            .abs()
                             .intValue()
             );
         }
@@ -70,8 +89,16 @@ public class BudgetDetailsViewModel extends AndroidViewModel {
         return mLimitObservable;
     }
 
+    public LiveData<String> spendHeader() {
+        return mSpendHeaderObservable;
+    }
+
     public LiveData<String> spend() {
         return mSpendObservable;
+    }
+
+    public LiveData<String> leftHeader() {
+        return mLeftHeaderObservable;
     }
 
     public LiveData<String> left() {

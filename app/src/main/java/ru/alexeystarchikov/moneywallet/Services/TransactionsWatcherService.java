@@ -260,10 +260,13 @@ public class TransactionsWatcherService extends Service {
         BudgetTypeHelper budgetTypeHelper = new BudgetTypeHelper(budget.getType(), budget.getStartDate(), budget.getEndDate());
         if (balance == null ||
                 budget.getLastUpdate() == null ||
-                budgetTypeHelper.getDateStart().compareTo(budget.getLastUpdate()) < 0 ||
-                budgetTypeHelper.getDateEnd().compareTo(budget.getLastUpdate()) >= 0)
+                budgetTypeHelper.getDateStart().compareTo(budget.getLastUpdate()) > 0 ||
+                budgetTypeHelper.getDateEnd().compareTo(budget.getLastUpdate()) <= 0)
         {
             balance = BudgetBalanceHelper.getBudgetBalance(budget.getId(), mDatabase);
+            balance = negative ?
+                    balance.add(transaction.Amount) :
+                    balance.subtract(transaction.Amount);
         }
         Currency currency = mDatabase.getCurrencyDao().get(transaction.Account.getCurrencyId());
         Cursor cursor = mDatabase.query(SQLQueryHelper.getCurrencyRateStatementForCurrency("?", "'now'"), new Object[] { currency.getId() });

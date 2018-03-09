@@ -2,6 +2,7 @@ package ru.alexeystarchikov.moneywallet;
 
 import android.arch.lifecycle.ViewModelProvider;
 import android.arch.lifecycle.ViewModelProviders;
+import android.content.Intent;
 import android.os.Bundle;
 import android.support.annotation.NonNull;
 import android.support.annotation.Nullable;
@@ -35,6 +36,7 @@ import ru.alexeystarchikov.moneywallet.Dao.MoneyWalletDatabase;
 import ru.alexeystarchikov.moneywallet.Dao.TransactionDao;
 import ru.alexeystarchikov.moneywallet.Models.Currency;
 import ru.alexeystarchikov.moneywallet.Models.Transaction;
+import ru.alexeystarchikov.moneywallet.RxExtentions.RxView;
 import ru.alexeystarchikov.moneywallet.ViewModels.BudgetDetailsViewModel;
 import ru.alexeystarchikov.moneywallet.helpers.DateTimeHelper;
 import ru.alexeystarchikov.moneywallet.helpers.MemoTemplatesHelper;
@@ -64,8 +66,12 @@ public class BudgetDetailsFragment extends Fragment {
     TextView mPeriodTextView;
     @BindView(R.id.budget_details_limit)
     TextView mLimitTextView;
+    @BindView(R.id.budget_details_spend_header)
+    TextView mSpendHeaderTextView;
     @BindView(R.id.budget_details_spend)
     TextView mSpendTextView;
+    @BindView(R.id.budget_details_left_header)
+    TextView mLeftHeaderTextView;
     @BindView(R.id.budget_details_left)
     TextView mLeftTextView;
     @BindView(R.id.budget_details_progress)
@@ -118,10 +124,17 @@ public class BudgetDetailsFragment extends Fragment {
                     }
                 }
             });
+            RxView.clickEvents(view.findViewById(R.id.budget_details_edit))
+                    .subscribe(o -> {
+                        Intent budgetIntent = BudgetActivity.newIntent(getContext(), getArguments().getInt(ARG_BUDGET_ID));
+                        startActivity(budgetIntent);
+                    });
         }
         mViewModel.period().observe(this, mPeriodTextView::setText);
         mViewModel.limit().observe(this, mLimitTextView::setText);
+        mViewModel.spendHeader().observe(this, mSpendHeaderTextView::setText);
         mViewModel.spend().observe(this, mSpendTextView::setText);
+        mViewModel.leftHeader().observe(this, mLeftHeaderTextView::setText);
         mViewModel.left().observe(this, mLeftTextView::setText);
         mViewModel.progress().observe(this, mProgressProgressBar::setProgress);
 
