@@ -586,7 +586,7 @@ public class TransactionListFragment extends Fragment {
         @Override
         public void onBindViewHolder(RecyclerView.ViewHolder holder, final int position) {
             Transaction transaction = getItem(position);
-            if (transaction == null || getContext() == null)
+            if (transaction == null)
                 return;
 
             Transaction otherTransaction = null;
