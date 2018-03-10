@@ -2,22 +2,15 @@ package ru.alexeystarchikov.moneywallet;
 
 import android.util.Base64;
 
-import java.io.File;
-import java.io.FileInputStream;
-import java.io.FileOutputStream;
+import java.io.ByteArrayOutputStream;
 import java.io.InputStream;
 import java.io.OutputStream;
 
 import javax.crypto.Cipher;
 import javax.crypto.CipherInputStream;
-import javax.crypto.CipherOutputStream;
 import javax.crypto.SecretKey;
 import javax.crypto.spec.IvParameterSpec;
 import javax.crypto.spec.SecretKeySpec;
-
-/**
- * Created by alexe on 06.10.2017.
- */
 
 public class Encryption {
 
@@ -51,19 +44,28 @@ public class Encryption {
             SecretKey key = new SecretKeySpec(KEY, "AES");
             cipher = Cipher.getInstance(CIPHER_ALGORITHM);
             cipher.init(Cipher.ENCRYPT_MODE, key, new IvParameterSpec(SALT));
-        } catch (Exception exception) {
-
-        }
-        CipherOutputStream cipherOutputStream = new CipherOutputStream(outputStream, cipher);
-        int length;
-        byte[] buffer = new byte[1024];
-        try {
-            while ((length = inputStream.read(buffer)) > 0) {
-                cipherOutputStream.write(buffer, 0, length);
+            try (ByteArrayOutputStream baos = new ByteArrayOutputStream()) {
+                int length;
+                byte[] buffer = new byte[1024];
+                while ((length = inputStream.read(buffer)) > 0) {
+                    baos.write(buffer, 0, length);
+                }
+                byte[] b = cipher.doFinal(baos.toByteArray());
+                outputStream.write(b, 0, b.length);
             }
         } catch (Exception exception) {
-
+            exception.printStackTrace();
         }
+//        CipherOutputStream cipherOutputStream = new CipherOutputStream(outputStream, cipher);
+//        int length;
+//        byte[] buffer = new byte[1024];
+//        try {
+//            while ((length = inputStream.read(buffer)) > 0) {
+//                cipherOutputStream.write(buffer, 0, length);
+//            }
+//        } catch (Exception exception) {
+//            exception.printStackTrace();
+//        }
     }
 
     public static String decrypt(String encryptedText) {
@@ -86,7 +88,7 @@ public class Encryption {
             cipher = Cipher.getInstance(CIPHER_ALGORITHM);
             cipher.init(Cipher.DECRYPT_MODE, key, new IvParameterSpec(SALT));
         } catch (Exception exception) {
-
+            exception.printStackTrace();
         }
         CipherInputStream cipherInputStream = new CipherInputStream(inputStream, cipher);
         int length;
@@ -96,7 +98,7 @@ public class Encryption {
                 outputStream.write(buffer, 0, length);
             }
         } catch (Exception exception) {
-
+            exception.printStackTrace();
         }
     }
 
