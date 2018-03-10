@@ -9,6 +9,7 @@ import android.support.annotation.Nullable;
 import android.support.v4.app.Fragment;
 import android.support.v7.app.ActionBar;
 import android.support.v7.app.AppCompatActivity;
+import android.support.v7.util.DiffUtil;
 import android.support.v7.widget.LinearLayoutManager;
 import android.support.v7.widget.RecyclerView;
 import android.view.LayoutInflater;
@@ -354,8 +355,9 @@ public class BudgetDetailsFragment extends Fragment {
         }
 
         public void setData(List<Transaction> transactions) {
+            DiffUtil.DiffResult diffResult = DiffUtil.calculateDiff(new MyDiffCallback(mTransactions, transactions));
+            diffResult.dispatchUpdatesTo(this);
             mTransactions = transactions;
-            notifyDataSetChanged();
         }
 
         private void processCurrencyForAccount(int accountId, MoneyWalletDatabase db) {
@@ -396,6 +398,45 @@ public class BudgetDetailsFragment extends Fragment {
                 project = db.getProjectDao().get(projectId).getFullName();
                 mProjects.put(projectId, project);
             }
+        }
+
+        private class MyDiffCallback extends DiffUtil.Callback{
+
+            List<Transaction> mOldTransactions;
+            List<Transaction> mNewTransactions;
+
+            MyDiffCallback(List<Transaction> newPersons, List<Transaction> oldPersons) {
+                this.mNewTransactions = newPersons;
+                this.mOldTransactions = oldPersons;
+            }
+
+            @Override
+            public int getOldListSize() {
+                return mOldTransactions != null ? mOldTransactions.size() : 0;
+            }
+
+            @Override
+            public int getNewListSize() {
+                return mNewTransactions != null ? mNewTransactions.size() : 0;
+            }
+
+            @Override
+            public boolean areItemsTheSame(int oldItemPosition, int newItemPosition) {
+                return mOldTransactions.get(oldItemPosition).getId() == mNewTransactions.get(newItemPosition).getId();
+            }
+
+            @Override
+            public boolean areContentsTheSame(int oldItemPosition, int newItemPosition) {
+                return mOldTransactions.get(oldItemPosition).equals(mNewTransactions.get(newItemPosition));
+            }
+
+            @Nullable
+            @Override
+            public Object getChangePayload(int oldItemPosition, int newItemPosition) {
+                //you can return particular field for changed item.
+                return super.getChangePayload(oldItemPosition, newItemPosition);
+            }
+
         }
 
     }
