@@ -151,6 +151,9 @@
 	<string name="prefs_app_app_version">Версия приложения</string>
 	<string name="prefs_trn_auto_correct_amount">Авто коррекция суммы платежа</string>
 	<string name="prefs_trn_auto_correct_amount_description">Автоматически корректировать сумму платежа в зависимости от выбранной категории: только положительное значение суммы для доходных категорий, и только отрицательное значение суммы для расходных категорий</string>
+	<string name="prefs_backup">Архивация</string>
+	<string name="prefs_backup_description">Создать архивную копию базы данных</string>
+	<string name="prefs_backup_backup_success">Архивация завершена успешно</string>
 	<string name="prefs_restore">Восстановить</string>
 	<string name="prefs_restore_description">Восстановить базу данных из файла архива</string>
 	<string name="prefs_sync_cloud_provider">Провайдер</string>

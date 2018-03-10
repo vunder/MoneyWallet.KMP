@@ -151,6 +151,9 @@
     <string name="prefs_app_app_version">Application\'s version</string>
     <string name="prefs_trn_auto_correct_amount">Auto correct amount</string>
     <string name="prefs_trn_auto_correct_amount_description">Automatically correct amount value according to transaction category: only positive amount for income categories and only negative amount for expense categories</string>
+    <string name="prefs_backup">Backup</string>
+    <string name="prefs_backup_description">Backup current database</string>
+    <string name="prefs_backup_backup_success">Backup successfully completed</string>
     <string name="prefs_restore">Restore</string>
     <string name="prefs_restore_description">Restore database from backup file</string>
     <string name="prefs_sync_cloud_provider">Cloud provider</string>

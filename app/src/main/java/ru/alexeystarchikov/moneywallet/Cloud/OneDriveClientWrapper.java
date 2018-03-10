@@ -12,6 +12,7 @@ import com.onedrive.sdk.authentication.MSAAuthenticator;
 import com.onedrive.sdk.concurrency.DefaultExecutors;
 import com.onedrive.sdk.concurrency.ICallback;
 import com.onedrive.sdk.concurrency.IExecutors;
+import com.onedrive.sdk.concurrency.IProgressCallback;
 import com.onedrive.sdk.core.ClientException;
 import com.onedrive.sdk.core.DefaultClientConfig;
 import com.onedrive.sdk.core.IClientConfig;
@@ -449,6 +450,44 @@ public class OneDriveClientWrapper {
         }));
     }
 
+    private Single<Item> createBackupFolder() {
+        return Single.create(o -> mClient.getDrive().getRoot().getItemWithPath("MoneyWallet").buildRequest().get(new ICallback<Item>() {
+            @Override
+            public void success(Item mwItem) {
+                mClient.getDrive().getItems(mwItem.id).getItemWithPath("Backup").buildRequest().get(new ICallback<Item>() {
+                    @Override
+                    public void success(Item syncItem) {
+                        o.onSuccess(syncItem);
+                    }
+
+                    @Override
+                    public void failure(ClientException ex) {
+                        if (ex.isError(OneDriveErrorCodes.ItemNotFound)) {
+                            Item newItem = new Item();
+                            newItem.name = "Backup";
+                            newItem.folder = new Folder();
+                            mClient.getDrive().getItems(mwItem.id).getChildren().buildRequest().post(newItem, this);
+                        } else {
+                            o.onError(ex);
+                        }
+                    }
+                });
+            }
+
+            @Override
+            public void failure(ClientException ex) {
+                if (ex.isError(OneDriveErrorCodes.ItemNotFound)) {
+                    Item newItem = new Item();
+                    newItem.name = "MoneyWallet";
+                    newItem.folder = new Folder();
+                    mClient.getDrive().getRoot().getChildren().buildRequest().post(newItem, this);
+                } else {
+                    o.onError(ex);
+                }
+            }
+        }));
+    }
+
     public Completable sendTransaction(String subscriber, String filename, byte[] content) {
         return Completable.create(o -> {
             String path = String.format("MoneyWallet/Synchronization/%s", subscriber);
@@ -640,6 +679,76 @@ public class OneDriveClientWrapper {
     public boolean isSyncEnabled() {
         return PreferenceManager.getDefaultSharedPreferences(mApp.getActivity())
                 .getBoolean("sync_enabled", false);
+    }
+
+    /**
+     * Send database backup file
+     * @param content
+     * Bytes to end
+     * @param filename
+     * Desired filename
+     * @return
+     * Upload progress 0-100
+     */
+    public Observable<Integer> sendBackup(byte[] content, String filename) {
+        return Observable.<Integer>create(o -> {
+            String path = "MoneyWallet/Backup";
+            ICallback<Item> folderCallback = new ICallback<Item>() {
+                @Override
+                public void success(Item item) {
+                    mClient
+                            .getDrive()
+                            .getItems(item.id)
+                            .getChildren()
+                            .byId(filename)
+                            .getContent()
+                            .buildRequest()
+                            .put(content, new IProgressCallback<Item>() {
+                                @Override
+                                public void progress(long current, long max) {
+                                    o.onNext((int)(current / (double)max * 100));
+                                }
+
+                                @Override
+                                public void success(Item item) {
+                                    o.onComplete();
+                                }
+
+                                @Override
+                                public void failure(ClientException ex) {
+                                    o.onError(ex);
+                                }
+                            });
+                }
+
+                @Override
+                public void failure(ClientException ex) {
+                    if (ex.isError(OneDriveErrorCodes.ItemNotFound)) {
+                        createBackupFolder().subscribe(this::success);
+                    } else {
+                        o.onError(ex);
+                    }
+                }
+            };
+            if (mClient == null) {
+                new OneDriveClient.Builder()
+                        .fromConfig(mOneDriveConfig)
+                        .loginAndBuildClient(mApp.getActivity(), new ICallback<IOneDriveClient>() {
+                            @Override
+                            public void success(IOneDriveClient oneDriveClient) {
+                                mClient = oneDriveClient;
+                                mClient.getDrive().getRoot().getItemWithPath(path).buildRequest().get(folderCallback);
+                            }
+
+                            @Override
+                            public void failure(ClientException ex) {
+                                o.onError(ex);
+                            }
+                        });
+            } else {
+                mClient.getDrive().getRoot().getItemWithPath(path).buildRequest().get(folderCallback);
+            }
+        }).distinctUntilChanged();
     }
 
     private final MSAAuthenticator mMsaAuthenticator = new MSAAuthenticator() {

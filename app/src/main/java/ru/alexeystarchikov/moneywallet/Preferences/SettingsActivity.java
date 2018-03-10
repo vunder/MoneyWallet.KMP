@@ -4,20 +4,25 @@ import android.content.Intent;
 import android.content.SharedPreferences;
 import android.net.Uri;
 import android.os.Bundle;
-import android.os.PersistableBundle;
 import android.preference.EditTextPreference;
 import android.preference.Preference;
 import android.preference.PreferenceFragment;
 import android.preference.PreferenceScreen;
 import android.preference.SwitchPreference;
 import android.support.annotation.Nullable;
+import android.util.Log;
 import android.widget.Toast;
 
+import java.io.ByteArrayOutputStream;
+import java.io.FileInputStream;
 import java.io.FileOutputStream;
 import java.io.IOException;
 import java.io.InputStream;
 import java.io.OutputStream;
+import java.text.SimpleDateFormat;
+import java.util.Calendar;
 import java.util.List;
+import java.util.Locale;
 
 import javax.inject.Inject;
 
@@ -72,6 +77,8 @@ public class SettingsActivity extends AppCompatPreferenceActivity {
 
         @Inject
         MoneyWalletDatabase mDatabase;
+        @Inject
+        OneDriveClientWrapper mWrapper;
 
         @Override
         public void onCreate(@Nullable Bundle savedInstanceState) {
@@ -88,22 +95,57 @@ public class SettingsActivity extends AppCompatPreferenceActivity {
 
         @Override
         public boolean onPreferenceTreeClick(PreferenceScreen preferenceScreen, Preference preference) {
-            if (preference.getKey() != null && preference.getKey().equals("button_database_restore")) {
-                    Intent intent = new Intent(Intent.ACTION_GET_CONTENT);
-                    intent.setType("*/*");
-                    intent.addCategory(Intent.CATEGORY_OPENABLE);
-                    try {
-                        startActivityForResult(
-                                Intent.createChooser(intent, getString(R.string.title_settings_restore_choose_file)),
-                                FILE_SELECT_CODE);
-                    } catch (android.content.ActivityNotFoundException ex) {
-                        // Potentially direct the user to the Market with a Dialog
-                        Toast.makeText(getActivity(),
-                                R.string.title_settings_restore_install_file_manager,
-                                Toast.LENGTH_SHORT
-                        ).show();
-                    }
-                    return true;
+            if (preference.getKey() != null) {
+                switch (preference.getKey()) {
+                    case "button_database_backup":
+                        InputStream is;
+                        ByteArrayOutputStream os;
+                        try {
+                            is = new FileInputStream(getActivity().getDatabasePath("moneywallet.sqlite"));
+                            os = new ByteArrayOutputStream();
+                            Encryption.encrypt(is, os);
+                            is.close();
+                            Locale locale = Locale.getDefault();
+                            mWrapper
+                                    .sendBackup(os.toByteArray(), new SimpleDateFormat("yyyy-MM-dd-HH-mm-ss", locale).format(Calendar.getInstance(locale).getTime()) + ".sqlite")
+                                    .subscribe(
+                                            o -> Log.d("Upload progress", o.toString()),
+                                            error -> {
+                                                os.close();
+                                                Toast.makeText(getActivity(),
+                                                        "Upload error\n" + error.getMessage(),
+                                                        Toast.LENGTH_SHORT
+                                                ).show();
+                                            },
+                                            () -> {
+                                                os.close();
+                                                Toast.makeText(getActivity(),
+                                                        R.string.prefs_backup_backup_success,
+                                                        Toast.LENGTH_SHORT
+                                                ).show();
+                                            }
+                                    );
+                        } catch (Exception e) {
+                            e.printStackTrace();
+                        }
+                        return true;
+                    case "button_database_restore":
+                        Intent intent = new Intent(Intent.ACTION_GET_CONTENT);
+                        intent.setType("*/*");
+                        intent.addCategory(Intent.CATEGORY_OPENABLE);
+                        try {
+                            startActivityForResult(
+                                    Intent.createChooser(intent, getString(R.string.title_settings_restore_choose_file)),
+                                    FILE_SELECT_CODE);
+                        } catch (android.content.ActivityNotFoundException ex) {
+                            // Potentially direct the user to the Market with a Dialog
+                            Toast.makeText(getActivity(),
+                                    R.string.title_settings_restore_install_file_manager,
+                                    Toast.LENGTH_SHORT
+                            ).show();
+                        }
+                        return true;
+                }
             }
             return false;
         }
