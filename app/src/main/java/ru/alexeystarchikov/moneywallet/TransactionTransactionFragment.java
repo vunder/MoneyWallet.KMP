@@ -717,8 +717,8 @@ public class TransactionTransactionFragment extends TransactionFragmentBase
                     mCategoryButton.setText(category.getFullName());
                     mTransaction.setCategoryId(category.getId());
                     mOtherAccountId = null;
-                    if (PreferenceManager.getDefaultSharedPreferences(getContext())
-                            .getBoolean("auto_correct_amount", true)) {
+                    SharedPreferences preferences = PreferenceManager.getDefaultSharedPreferences(getContext());
+                    if (preferences.getBoolean("auto_correct_amount", true)) {
                         if (category.isIncome()) {
                             mTransaction.setAmount(mTransaction.getAmount().abs());
                         } else {
@@ -726,6 +726,10 @@ public class TransactionTransactionFragment extends TransactionFragmentBase
                         }
                         updateAmount();
                     }
+                    preferences.edit()
+                            .putInt("last_used_category_id", category.getId())
+                            .remove("last_used_transfer_account_id")
+                            .apply();
                 }
 
                 @Override
@@ -733,6 +737,11 @@ public class TransactionTransactionFragment extends TransactionFragmentBase
                     mCategoryButton.setText(String.format("[%s]", account.getName()));
                     mTransaction.setCategoryId(null);
                     mOtherAccountId = account.getId();
+                    SharedPreferences preferences = PreferenceManager.getDefaultSharedPreferences(getContext());
+                    preferences.edit()
+                            .remove("last_used_category_id")
+                            .putInt("last_used_transfer_account_id", account.getId())
+                            .apply();
                 }
             });
             fragment.show(getFragmentManager(), "Category");

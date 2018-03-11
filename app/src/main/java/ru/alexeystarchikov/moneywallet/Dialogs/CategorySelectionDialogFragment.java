@@ -1,5 +1,6 @@
 package ru.alexeystarchikov.moneywallet.Dialogs;
 
+import android.annotation.SuppressLint;
 import android.app.AlertDialog;
 import android.app.Dialog;
 import android.content.SharedPreferences;
@@ -94,6 +95,7 @@ public class CategorySelectionDialogFragment extends DialogFragment {
 
     @NonNull
     @Override
+    @SuppressLint("InflateParams")
     public Dialog onCreateDialog(Bundle savedInstanceState) {
         View view = LayoutInflater.from(getContext()).inflate(R.layout.dialog_category_selection, null);
         setupDialog(view, savedInstanceState != null ? savedInstanceState : getArguments());
@@ -116,18 +118,24 @@ public class CategorySelectionDialogFragment extends DialogFragment {
                     .observe(this, categories -> {
                         mAdapter.setCategories(categories);
                         if (categories != null) {
+                            SharedPreferences preferences = PreferenceManager.getDefaultSharedPreferences(getContext().getApplicationContext());
+                            int categoryId = 0;
                             if (bundle.containsKey(ARG_CATEGORY_ID)) {
-                                int id = bundle.getInt(ARG_CATEGORY_ID);
+                                categoryId = bundle.getInt(ARG_CATEGORY_ID);
+                            } else if (preferences.contains("last_used_category_id")) {
+                                categoryId = preferences.getInt("last_used_category_id", 0);
+                            }
+                            if (categoryId > 0) {
                                 for (int i = 0; i < categories.size(); ++i) {
-                                    if (categories.get(i).getId() == id) {
+                                    if (categories.get(i).getId() == categoryId) {
                                         mCategoryRecyclerView.scrollToPosition(i);
                                         break;
                                     }
                                 }
                             }
-                            SharedPreferences preferences = PreferenceManager.getDefaultSharedPreferences(getContext().getApplicationContext());
                             Boolean showClosedAccounts = preferences.getBoolean("show_closed_accounts", true);
                             if (bundle.getBoolean(ARG_SHOW_ACCOUNTS, false)) {
+                                int finalCategoryId = categoryId;
                                 mDatabase
                                         .getAccountDao()
                                         .getAll(showClosedAccounts)
@@ -147,12 +155,19 @@ public class CategorySelectionDialogFragment extends DialogFragment {
                                                     });
                                                 }
                                                 mAdapter.setAccounts(accounts, mDatabase.getCurrencyDao().getAll());
-                                                if (bundle.containsKey(ARG_ACCOUNT_ID)) {
-                                                    int id = bundle.getInt(ARG_ACCOUNT_ID);
-                                                    for (int i = 0; i < accounts.size(); ++i) {
-                                                        if (accounts.get(i).getId() == id) {
-                                                            mCategoryRecyclerView.scrollToPosition(categories.size() + i);
-                                                            break;
+                                                if (finalCategoryId == 0) {
+                                                    int accountId = 0;
+                                                    if (bundle.containsKey(ARG_ACCOUNT_ID)) {
+                                                        accountId = bundle.getInt(ARG_ACCOUNT_ID);
+                                                    } else if (preferences.contains("last_used_transfer_account_id")) {
+                                                        accountId = preferences.getInt("last_used_transfer_account_id", 0);
+                                                    }
+                                                    if (accountId > 0) {
+                                                        for (int i = 0; i < accounts.size(); ++i) {
+                                                            if (accounts.get(i).getId() == accountId) {
+                                                                mCategoryRecyclerView.scrollToPosition(categories.size() + i);
+                                                                break;
+                                                            }
                                                         }
                                                     }
                                                 }

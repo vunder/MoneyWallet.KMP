@@ -53,6 +53,9 @@ public final class PreferencesHelper {
                 case APPLICATION_PREFIX + "lastusedcategoryid":
                     editor.putInt("last_used_category_id", Integer.parseInt(option.getValue()));
                     break;
+                case APPLICATION_PREFIX + "lastusedtransferaccountid":
+                    editor.putInt("last_used_transfer_account_id", Integer.parseInt(option.getValue()));
+                    break;
                 case APPLICATION_PREFIX + "lastusedprojectid":
                     editor.putInt("last_used_project_id", Integer.parseInt(option.getValue()));
                     break;
