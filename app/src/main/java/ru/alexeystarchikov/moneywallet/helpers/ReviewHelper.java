@@ -13,12 +13,17 @@ public class ReviewHelper {
     private Date mMonthStart;
     private Date mMonthEnd;
 
-    public ReviewHelper() {
-        calculateDates();
+    public ReviewHelper(Locale locale, Date date) {
+        calculateDates(locale, date);
     }
 
-    private void calculateDates() {
-        Calendar calendar = Calendar.getInstance(Locale.getDefault());
+    public ReviewHelper() {
+        this(Locale.getDefault(), Calendar.getInstance(Locale.getDefault()).getTime());
+    }
+
+    private void calculateDates(Locale locale, Date date) {
+        Calendar calendar = Calendar.getInstance(locale);
+        calendar.setTime(date);
         calendar.set(Calendar.AM_PM, Calendar.AM);
         calendar.set(Calendar.HOUR, 0);
         calendar.set(Calendar.MINUTE, 0);
@@ -28,20 +33,26 @@ public class ReviewHelper {
         calendar.add(Calendar.DATE, 1);
         mDayEnd = calendar.getTime();
 
-        calendar = Calendar.getInstance(Locale.getDefault());
+        calendar = Calendar.getInstance(locale);
+        calendar.setTime(date);
         calendar.set(Calendar.AM_PM, Calendar.AM);
         calendar.set(Calendar.HOUR, 0);
         calendar.set(Calendar.MINUTE, 0);
         calendar.set(Calendar.SECOND, 0);
         calendar.set(Calendar.MILLISECOND, 0);
         int dow = calendar.get(Calendar.DAY_OF_WEEK);
+        if (dow == 1)
+            dow = 8;
         int fdow = calendar.getFirstDayOfWeek();
+        if (fdow == 1)
+            fdow = 8;
         calendar.add(Calendar.DATE, -dow + fdow);
         mWeekStart = calendar.getTime();
         calendar.add(Calendar.DATE, 7);
         mWeekEnd = calendar.getTime();
 
-        calendar = Calendar.getInstance(Locale.getDefault());
+        calendar = Calendar.getInstance(locale);
+        calendar.setTime(date);
         calendar.set(Calendar.AM_PM, Calendar.AM);
         calendar.set(Calendar.HOUR, 0);
         calendar.set(Calendar.MINUTE, 0);

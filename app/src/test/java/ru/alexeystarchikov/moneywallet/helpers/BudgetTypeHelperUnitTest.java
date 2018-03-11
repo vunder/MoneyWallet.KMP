@@ -21,6 +21,17 @@ public class BudgetTypeHelperUnitTest {
     }
 
     @Test
+    public void rangeWeeklyBudget() {
+        Calendar calendar = Calendar.getInstance(mLocale);
+        calendar.set(2018, 2, 11);
+        BudgetTypeHelper helper = new BudgetTypeHelper(BudgetType.Weekly, calendar.getTime(), mLocale);
+        SimpleDateFormat sdf = new SimpleDateFormat("dd/MM/yyyy");
+        assertEquals("Wrong start date", "05/03/2018", sdf.format(helper.getDateStart()));
+        assertEquals("Wrong end date", "12/03/2018", sdf.format(helper.getDateEnd()));
+        assertEquals("Wrong budget end date", "11/03/2018", sdf.format(helper.getBudgetDateEnd()));
+    }
+
+    @Test
     public void dateWeeklyRangeForDate_13Oct2017_1_6() throws Exception {
         Calendar calendar = Calendar.getInstance(mLocale);
         calendar.set(2017, 9, 13);
