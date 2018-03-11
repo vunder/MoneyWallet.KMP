@@ -12,7 +12,9 @@ import android.support.v4.app.DialogFragment;
 import android.support.v7.widget.LinearLayoutManager;
 import android.support.v7.widget.RecyclerView;
 import android.support.v7.widget.SearchView;
+import android.support.v7.widget.Toolbar;
 import android.view.LayoutInflater;
+import android.view.MenuItem;
 import android.view.View;
 import android.view.ViewGroup;
 import android.widget.TextView;
@@ -97,12 +99,14 @@ public class CategorySelectionDialogFragment extends DialogFragment {
     @Override
     @SuppressLint("InflateParams")
     public Dialog onCreateDialog(Bundle savedInstanceState) {
-        View view = LayoutInflater.from(getContext()).inflate(R.layout.dialog_category_selection, null);
+        LayoutInflater inflater = LayoutInflater.from(getContext());
+        View view = inflater.inflate(R.layout.dialog_category_selection, null, false);
         setupDialog(view, savedInstanceState != null ? savedInstanceState : getArguments());
 
         return new AlertDialog.Builder(getContext())
                 .setCancelable(true)
                 .setView(view)
+                //.setCustomTitle(toolbar)
                 .create();
     }
 
@@ -187,6 +191,13 @@ public class CategorySelectionDialogFragment extends DialogFragment {
                 searchView.setIconified(false);
             }
         }
+        Toolbar toolbar = dialogView.findViewById(R.id.toolbar);
+        toolbar.inflateMenu(R.menu.menu_category_selection);
+        MenuItem addMenuItem = toolbar.getMenu().findItem(R.id.category_add);
+        addMenuItem.setOnMenuItemClickListener(menuItem -> {
+            CategoryDialogFragment.edit(getFragmentManager(), 0).subscribe();
+            return true;
+        });
     }
 
     private void queryCategories(String searchText) {

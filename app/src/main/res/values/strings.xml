@@ -143,6 +143,7 @@
     <string name="dialog_cancel">Cancel</string>
     <string name="dialog_yes">Yes</string>
     <string name="dialog_no">No</string>
+    <string name="dialog_save">Save</string>
 
     <string name="prefs_app_theme">Theme</string>
     <string name="prefs_app_theme_description">Choose applications color theme (%s)</string>
@@ -276,5 +277,11 @@
     <string name="review_title_month_incomes">This month incomes</string>
     <string name="review_title_month_expenses">This month expenses</string>
     <string name="review_title_all_transactions">All transactions</string>
+
+    <!-- Category editor -->
+    <string name="category_new_category">New category</string>
+    <string name="category_name">Name</string>
+    <string name="category_description">Description</string>
+    <string name="category_name_empty_error">Category name cannot be empty</string>
 
 </resources>

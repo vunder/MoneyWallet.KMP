@@ -143,6 +143,7 @@
 	<string name="dialog_cancel">Отмена</string>
 	<string name="dialog_yes">Да</string>
 	<string name="dialog_no">Нет</string>
+	<string name="dialog_save">Сохранить</string>
 
     <string name="prefs_app_theme">Тема</string>
     <string name="prefs_app_theme_description">Цветовая тема приложения (%s)</string>
@@ -276,5 +277,10 @@
 	<string name="review_title_month_incomes">Доходы за месяц</string>
 	<string name="review_title_month_expenses">Расходы за месяц</string>
 	<string name="review_title_all_transactions">Все платежи</string>
+
+	<!-- Category editor -->
+	<string name="category_new_category">Новая категория</string>
+	<string name="category_name">Наименование</string>
+	<string name="category_description">Описание</string>
 
 </resources>
