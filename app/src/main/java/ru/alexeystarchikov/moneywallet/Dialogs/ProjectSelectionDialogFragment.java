@@ -2,7 +2,9 @@ package ru.alexeystarchikov.moneywallet.Dialogs;
 
 import android.app.AlertDialog;
 import android.app.Dialog;
+import android.content.SharedPreferences;
 import android.os.Bundle;
+import android.preference.PreferenceManager;
 import android.support.annotation.NonNull;
 import android.support.annotation.Nullable;
 import android.support.v4.app.DialogFragment;
@@ -98,12 +100,20 @@ public class ProjectSelectionDialogFragment extends DialogFragment {
                     .getAll()
                     .observe(this, list -> {
                         mAdapter.setItems(list);
-                        if (getArguments() != null && getArguments().containsKey(ARG_PROJECT_ID) && list != null) {
-                            int id = getArguments().getInt(ARG_PROJECT_ID);
-                            for (int i = 0; i < list.size(); ++i) {
-                                if (list.get(i).getId() == id) {
-                                    mProjectRecyclerView.scrollToPosition(i);
-                                    break;
+                        if (list != null) {
+                            SharedPreferences preferences = PreferenceManager.getDefaultSharedPreferences(getContext().getApplicationContext());
+                            int projectId = 0;
+                            if (getArguments() != null) {
+                                projectId = getArguments().getInt(ARG_PROJECT_ID, 0);
+                            } else if (preferences.contains("last_used_project_id")) {
+                                projectId = preferences.getInt("last_used_project_id", 0);
+                            }
+                            if (projectId > 0) {
+                                for (int i = 0; i < list.size(); ++i) {
+                                    if (list.get(i).getId() == projectId) {
+                                        mProjectRecyclerView.scrollToPosition(i);
+                                        break;
+                                    }
                                 }
                             }
                         }

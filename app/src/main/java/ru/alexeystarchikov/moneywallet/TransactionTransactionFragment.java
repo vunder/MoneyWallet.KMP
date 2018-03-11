@@ -755,6 +755,10 @@ public class TransactionTransactionFragment extends TransactionFragmentBase
             fragment.setOnProjectSelectionDialogListener(project -> {
                 mProjectButton.setText(project.getFullName());
                 mTransaction.setProjectId(project.getId());
+                SharedPreferences preferences = PreferenceManager.getDefaultSharedPreferences(getContext());
+                preferences.edit()
+                        .putInt("last_used_project_id", project.getId())
+                        .apply();
             });
             fragment.show(getFragmentManager(), "Project");
         }
