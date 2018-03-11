@@ -101,6 +101,7 @@ public class SplitEditDialogFragment extends DialogFragment {
 
     @NonNull
     @Override
+    @SuppressWarnings("InflateParams")
     public Dialog onCreateDialog(Bundle savedInstanceState) {
         if (getActivity() != null) {
             ((App) getActivity().getApplication()).getAppComponent().inject(this);

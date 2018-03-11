@@ -97,7 +97,7 @@ public class AccountSelectionDialogFragment extends DialogFragment {
     @Override
     @SuppressWarnings("InflateParams")
     public Dialog onCreateDialog(Bundle savedInstanceState) {
-        View view = LayoutInflater.from(getContext()).inflate(R.layout.dialog_account_selection, null);
+        View view = LayoutInflater.from(getContext()).inflate(R.layout.dialog_account_selection, null, false);
         setupDialog(view);
 
         return new AlertDialog.Builder(getContext())
