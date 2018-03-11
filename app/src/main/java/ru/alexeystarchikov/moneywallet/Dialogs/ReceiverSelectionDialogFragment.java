@@ -1,8 +1,11 @@
 package ru.alexeystarchikov.moneywallet.Dialogs;
 
+import android.annotation.SuppressLint;
 import android.app.AlertDialog;
 import android.app.Dialog;
+import android.content.SharedPreferences;
 import android.os.Bundle;
+import android.preference.PreferenceManager;
 import android.support.annotation.NonNull;
 import android.support.annotation.Nullable;
 import android.support.v4.app.DialogFragment;
@@ -76,6 +79,7 @@ public class ReceiverSelectionDialogFragment extends DialogFragment {
 
     @NonNull
     @Override
+    @SuppressLint("InflateParams")
     public Dialog onCreateDialog(Bundle savedInstanceState) {
         View view = LayoutInflater.from(getContext()).inflate(R.layout.dialog_receiver_selection, null);
         setupDialog(view);
@@ -99,6 +103,12 @@ public class ReceiverSelectionDialogFragment extends DialogFragment {
                 .subscribeOn(Schedulers.io())
                 .observeOn(AndroidSchedulers.mainThread())
                 .subscribe(this::queryReceivers);
+        if (getContext() != null) {
+            SharedPreferences preferences = PreferenceManager.getDefaultSharedPreferences(getContext().getApplicationContext());
+            if (preferences.getBoolean("activate_receiver_search", false)) {
+                searchView.setIconified(false);
+            }
+        }
     }
 
     private void queryReceivers(String searchText) {

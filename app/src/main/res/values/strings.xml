@@ -149,8 +149,12 @@
     <string name="prefs_app_language">Language</string>
     <string name="prefs_app_language_description">Application\'s language (%s)</string>
     <string name="prefs_app_app_version">Application\'s version</string>
+    <string name="prefs_trn_editing_category">Transaction editing</string>
     <string name="prefs_trn_auto_correct_amount">Auto correct amount</string>
     <string name="prefs_trn_auto_correct_amount_description">Automatically correct amount value according to transaction category: only positive amount for income categories and only negative amount for expense categories</string>
+    <string name="prefs_trn_activate_receiver_search">Activate search when selecting receiver</string>
+    <string name="prefs_trn_activate_category_search">Activate search when selecting category</string>
+    <string name="prefs_trn_activate_project_search">Activate search when selecting project</string>
     <string name="prefs_backup">Backup</string>
     <string name="prefs_backup_description">Backup current database</string>
     <string name="prefs_backup_backup_success">Backup successfully completed</string>

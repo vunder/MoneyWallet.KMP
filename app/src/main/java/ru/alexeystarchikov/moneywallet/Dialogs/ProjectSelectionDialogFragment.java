@@ -1,5 +1,6 @@
 package ru.alexeystarchikov.moneywallet.Dialogs;
 
+import android.annotation.SuppressLint;
 import android.app.AlertDialog;
 import android.app.Dialog;
 import android.content.SharedPreferences;
@@ -79,6 +80,7 @@ public class ProjectSelectionDialogFragment extends DialogFragment {
 
     @NonNull
     @Override
+    @SuppressLint("InflateParams")
     public Dialog onCreateDialog(Bundle savedInstanceState) {
         View view = LayoutInflater.from(getContext()).inflate(R.layout.dialog_project_selection, null);
         setupDialog(view);
@@ -95,13 +97,13 @@ public class ProjectSelectionDialogFragment extends DialogFragment {
         mAdapter = new ProjectSelectionDialogFragment.ProjectAdapter();
         mProjectRecyclerView.setAdapter(mAdapter);
         if (getContext() != null) {
+            SharedPreferences preferences = PreferenceManager.getDefaultSharedPreferences(getContext().getApplicationContext());
             mDatabase
                     .getProjectDao()
                     .getAll()
                     .observe(this, list -> {
                         mAdapter.setItems(list);
                         if (list != null) {
-                            SharedPreferences preferences = PreferenceManager.getDefaultSharedPreferences(getContext().getApplicationContext());
                             int projectId = 0;
                             if (getArguments() != null) {
                                 projectId = getArguments().getInt(ARG_PROJECT_ID, 0);
@@ -133,6 +135,9 @@ public class ProjectSelectionDialogFragment extends DialogFragment {
                     .subscribeOn(Schedulers.io())
                     .observeOn(AndroidSchedulers.mainThread())
                     .subscribe(projects -> mAdapter.setItems(projects));
+            if (preferences.getBoolean("activate_project_search", false)) {
+                searchView.setIconified(false);
+            }
         }
     }
 

@@ -112,13 +112,13 @@ public class CategorySelectionDialogFragment extends DialogFragment {
         mAdapter = new CategorySelectionDialogFragment.CategoryAdapter();
         mCategoryRecyclerView.setAdapter(mAdapter);
         if (getContext() != null) {
+            SharedPreferences preferences = PreferenceManager.getDefaultSharedPreferences(getContext().getApplicationContext());
             mDatabase
                     .getCategoryDao()
                     .getAll()
                     .observe(this, categories -> {
                         mAdapter.setCategories(categories);
                         if (categories != null) {
-                            SharedPreferences preferences = PreferenceManager.getDefaultSharedPreferences(getContext().getApplicationContext());
                             int categoryId = 0;
                             if (bundle.containsKey(ARG_CATEGORY_ID)) {
                                 categoryId = bundle.getInt(ARG_CATEGORY_ID);
@@ -176,14 +176,17 @@ public class CategorySelectionDialogFragment extends DialogFragment {
                             }
                         }
                     });
+            SearchView searchView = dialogView.findViewById(R.id.search_view);
+            RxSearchView.queryTextChangeEvents(searchView)
+                    .debounce(SEARCH_DELAY, TimeUnit.MILLISECONDS)
+                    .distinctUntilChanged()
+                    .subscribeOn(Schedulers.io())
+                    .observeOn(AndroidSchedulers.mainThread())
+                    .subscribe(this::queryCategories);
+            if (preferences.getBoolean("activate_category_search", false)) {
+                searchView.setIconified(false);
+            }
         }
-        SearchView searchView = dialogView.findViewById(R.id.search_view);
-        RxSearchView.queryTextChangeEvents(searchView)
-                .debounce(SEARCH_DELAY, TimeUnit.MILLISECONDS)
-                .distinctUntilChanged()
-                .subscribeOn(Schedulers.io())
-                .observeOn(AndroidSchedulers.mainThread())
-                .subscribe(this::queryCategories);
     }
 
     private void queryCategories(String searchText) {

@@ -2,7 +2,7 @@
 <PreferenceScreen xmlns:android="http://schemas.android.com/apk/res/android">
 
     <PreferenceCategory
-        android:title="@string/title_settings_transactions">
+        android:title="@string/prefs_trn_editing_category">
 
         <!--<Preference-->
             <!--android:title="date format"/>-->
@@ -24,6 +24,21 @@
 
         <!--<ListPreference-->
             <!--android:title="font size"/>-->
+
+        <SwitchPreference
+            android:title="@string/prefs_trn_activate_receiver_search"
+            android:key="activate_receiver_search"
+            android:defaultValue="true"/>
+
+        <SwitchPreference
+            android:title="@string/prefs_trn_activate_category_search"
+            android:key="activate_category_search"
+            android:defaultValue="true"/>
+
+        <SwitchPreference
+            android:title="@string/prefs_trn_activate_project_search"
+            android:key="activate_project_search"
+            android:defaultValue="true"/>
 
     </PreferenceCategory>
 

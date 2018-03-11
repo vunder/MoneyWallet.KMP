@@ -69,6 +69,15 @@ public final class PreferencesHelper {
                 case APPLICATION_PREFIX + "viewclosedaccount":
                     editor.putBoolean("show_closed_accounts", Boolean.parseBoolean(option.getValue()));
                     break;
+                case APPLICATION_PREFIX + "activatereceiversearch":
+                    editor.putBoolean("activate_receiver_search", Boolean.parseBoolean(option.getValue()));
+                    break;
+                case APPLICATION_PREFIX + "activatecategorysearch":
+                    editor.putBoolean("activate_category_search", Boolean.parseBoolean(option.getValue()));
+                    break;
+                case APPLICATION_PREFIX + "activateprojectsearch":
+                    editor.putBoolean("activate_project_search", Boolean.parseBoolean(option.getValue()));
+                    break;
             }
         }
         //Removing review data
