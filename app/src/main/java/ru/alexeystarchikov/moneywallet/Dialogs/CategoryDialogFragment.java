@@ -11,6 +11,10 @@ import android.support.v4.app.FragmentManager;
 import android.text.TextUtils;
 import android.view.LayoutInflater;
 import android.view.View;
+import android.widget.ArrayAdapter;
+import android.widget.CompoundButton;
+import android.widget.RadioButton;
+import android.widget.Spinner;
 
 import org.jetbrains.annotations.Contract;
 
@@ -70,6 +74,14 @@ public class CategoryDialogFragment extends DialogFragment {
     TextInputEditText mNameInput;
     @BindView(R.id.category_description)
     TextInputEditText mDescriptionInput;
+    @BindView(R.id.category_type_income)
+    RadioButton mIncomeRadioButton;
+    @BindView(R.id.category_type_expense)
+    RadioButton mExpenseRadioButton;
+    @BindView(R.id.category_type_subcategory_of)
+    RadioButton mSubcategoryRadioButton;
+    @BindView(R.id.category_parent_category)
+    Spinner mCategoriesSpinner;
     private Unbinder mUnbinder;
 
     @Override
@@ -94,17 +106,24 @@ public class CategoryDialogFragment extends DialogFragment {
                 .setCancelable(false)
                 .setOnCancelListener(dialogInterface -> raiseCategory(null))
                 .setPositiveButton(R.string.dialog_save, null)
+                .setNegativeButton(R.string.dialog_cancel, null)
                 .setTitle(R.string.category_new_category)
                 .setView(view)
                 .create();
 
-        dialog.setOnShowListener(dialogInterface -> dialog.getButton(AlertDialog.BUTTON_POSITIVE).setOnClickListener(v -> {
-            Category category = saveCategory();
-            if (category != null) {
-                raiseCategory(category);
+        dialog.setOnShowListener(dialogInterface -> {
+            dialog.getButton(AlertDialog.BUTTON_NEGATIVE).setOnClickListener(v -> {
+                raiseCategory(null);
                 dialogInterface.dismiss();
-            }
-        }));
+            });
+            dialog.getButton(AlertDialog.BUTTON_POSITIVE).setOnClickListener(v -> {
+                Category category = saveCategory();
+                if (category != null) {
+                    raiseCategory(category);
+                    dialogInterface.dismiss();
+                }
+            });
+        });
         dialog.setCanceledOnTouchOutside(false);
 
         return dialog;
@@ -119,6 +138,43 @@ public class CategoryDialogFragment extends DialogFragment {
 
     private void setupDialog() {
         RxTextView.textChanges(mNameInput).subscribe(text -> mNameInput.setError(null));
+        mCategoriesSpinner.setEnabled(false);
+        mIncomeRadioButton.setOnCheckedChangeListener(new CompoundButton.OnCheckedChangeListener() {
+            @Override
+            public void onCheckedChanged(CompoundButton compoundButton, boolean checked) {
+                if (checked) {
+                    mCategoriesSpinner.setEnabled(false);
+                }
+            }
+        });
+        mExpenseRadioButton.setOnCheckedChangeListener(new CompoundButton.OnCheckedChangeListener() {
+            @Override
+            public void onCheckedChanged(CompoundButton compoundButton, boolean checked) {
+                if (checked) {
+                    mCategoriesSpinner.setEnabled(false);
+                }
+            }
+        });
+        mSubcategoryRadioButton.setOnCheckedChangeListener(new CompoundButton.OnCheckedChangeListener() {
+            @Override
+            public void onCheckedChanged(CompoundButton compoundButton, boolean checked) {
+                if (checked) {
+                    mCategoriesSpinner.setEnabled(true);
+                }
+            }
+        });
+        mDatabase.getCategoryDao().getAll().observe(this, categories -> {
+            if (categories != null && getContext() != null) {
+                ArrayAdapter<String> categoriesAdapter = new ArrayAdapter<>(
+                        getContext(),
+                        android.R.layout.simple_list_item_1
+                );
+                for (Category category : categories) {
+                    categoriesAdapter.add(category.getFullName());
+                }
+                mCategoriesSpinner.setAdapter(categoriesAdapter);
+            }
+        });
     }
 
     @Nullable
@@ -132,6 +188,10 @@ public class CategoryDialogFragment extends DialogFragment {
         }
 
         Category category = new Category(mNameInput.getText().toString());
+        String description = mDescriptionInput.getText().toString();
+        if (!TextUtils.isEmpty(description)) {
+            category.setDescription(description);
+        }
         category.setId((int) mDatabase.getCategoryDao().add(category));
         return category;
     }
