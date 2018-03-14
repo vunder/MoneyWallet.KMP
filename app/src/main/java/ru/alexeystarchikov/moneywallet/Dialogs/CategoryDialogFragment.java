@@ -186,30 +186,28 @@ public class CategoryDialogFragment extends DialogFragment {
             mNameInput.setError(null);
         }
 
-        Category category = new Category(mNameInput.getText().toString());
-        String description = mDescriptionInput.getText().toString();
-        if (!TextUtils.isEmpty(description)) {
-            category.setDescription(description);
-        }
+        String name = mNameInput.getText().toString();
+        boolean isIncome;
+        Category parentCategory = null;
+
         if (mIncomeRadioButton.isChecked()) {
-            category.setIncome(true);
-            category.setParent(null);
+            isIncome = true;
         } else if (mExpenseRadioButton.isChecked()) {
-            category.setIncome(false);
-            category.setParent(null);
+            isIncome = false;
         } else if (mSubcategoryRadioButton.isChecked()) {
-            Category parentCategory = (Category) mCategoriesSpinner.getSelectedItem();
-            if (parentCategory != null) {
-                category.setParent(parentCategory);
-                category.setIncome(parentCategory.isIncome());
-            } else {
-                return null;
-            }
+            parentCategory = (Category) mCategoriesSpinner.getSelectedItem();
+            isIncome = parentCategory.isIncome();
         } else {
             mIncomeRadioButton.setError("Set any type!!!");
             mExpenseRadioButton.setError("Set any type!!!");
             mSubcategoryRadioButton.setError("Set any type!!!");
             return null;
+        }
+
+        Category category = new Category(name, isIncome, parentCategory);
+        String description = mDescriptionInput.getText().toString();
+        if (!TextUtils.isEmpty(description)) {
+            category.setDescription(description);
         }
         category.setId((int) mDatabase.getCategoryDao().add(category));
         return category;
