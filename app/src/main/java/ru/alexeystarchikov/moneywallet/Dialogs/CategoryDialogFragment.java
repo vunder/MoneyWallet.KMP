@@ -1,5 +1,6 @@
 package ru.alexeystarchikov.moneywallet.Dialogs;
 
+import android.app.Activity;
 import android.app.AlertDialog;
 import android.app.Dialog;
 import android.os.Bundle;
@@ -11,12 +12,15 @@ import android.support.v4.app.FragmentManager;
 import android.text.TextUtils;
 import android.view.LayoutInflater;
 import android.view.View;
+import android.view.ViewGroup;
 import android.widget.ArrayAdapter;
-import android.widget.CompoundButton;
 import android.widget.RadioButton;
 import android.widget.Spinner;
+import android.widget.TextView;
 
 import org.jetbrains.annotations.Contract;
+
+import java.util.List;
 
 import javax.inject.Inject;
 
@@ -139,40 +143,35 @@ public class CategoryDialogFragment extends DialogFragment {
     private void setupDialog() {
         RxTextView.textChanges(mNameInput).subscribe(text -> mNameInput.setError(null));
         mCategoriesSpinner.setEnabled(false);
-        mIncomeRadioButton.setOnCheckedChangeListener(new CompoundButton.OnCheckedChangeListener() {
-            @Override
-            public void onCheckedChanged(CompoundButton compoundButton, boolean checked) {
-                if (checked) {
-                    mCategoriesSpinner.setEnabled(false);
-                }
+        mIncomeRadioButton.setOnCheckedChangeListener((compoundButton, checked) -> {
+            if (checked) {
+                mCategoriesSpinner.setEnabled(false);
+                mIncomeRadioButton.setError(null);
+                mExpenseRadioButton.setError(null);
+                mSubcategoryRadioButton.setError(null);
             }
         });
-        mExpenseRadioButton.setOnCheckedChangeListener(new CompoundButton.OnCheckedChangeListener() {
-            @Override
-            public void onCheckedChanged(CompoundButton compoundButton, boolean checked) {
-                if (checked) {
-                    mCategoriesSpinner.setEnabled(false);
-                }
+        mExpenseRadioButton.setOnCheckedChangeListener((compoundButton, checked) -> {
+            if (checked) {
+                mCategoriesSpinner.setEnabled(false);
+                mIncomeRadioButton.setError(null);
+                mExpenseRadioButton.setError(null);
+                mSubcategoryRadioButton.setError(null);
             }
         });
-        mSubcategoryRadioButton.setOnCheckedChangeListener(new CompoundButton.OnCheckedChangeListener() {
-            @Override
-            public void onCheckedChanged(CompoundButton compoundButton, boolean checked) {
-                if (checked) {
-                    mCategoriesSpinner.setEnabled(true);
-                }
+        mSubcategoryRadioButton.setOnCheckedChangeListener((compoundButton, checked) -> {
+            if (checked) {
+                mCategoriesSpinner.setEnabled(true);
+                mIncomeRadioButton.setError(null);
+                mExpenseRadioButton.setError(null);
+                mSubcategoryRadioButton.setError(null);
             }
         });
         mDatabase.getCategoryDao().getAll().observe(this, categories -> {
             if (categories != null && getContext() != null) {
-                ArrayAdapter<String> categoriesAdapter = new ArrayAdapter<>(
-                        getContext(),
-                        android.R.layout.simple_list_item_1
-                );
-                for (Category category : categories) {
-                    categoriesAdapter.add(category.getFullName());
-                }
-                mCategoriesSpinner.setAdapter(categoriesAdapter);
+                CategoryAdapter adapter = new CategoryAdapter(getActivity(), R.layout.list_item_simple_category, R.id.category_name, categories);
+                mCategoriesSpinner.setAdapter(adapter);
+                mCategoriesSpinner.setSelected(false);
             }
         });
     }
@@ -192,8 +191,80 @@ public class CategoryDialogFragment extends DialogFragment {
         if (!TextUtils.isEmpty(description)) {
             category.setDescription(description);
         }
+        if (mIncomeRadioButton.isChecked()) {
+            category.setIncome(true);
+            category.setParent(null);
+        } else if (mExpenseRadioButton.isChecked()) {
+            category.setIncome(false);
+            category.setParent(null);
+        } else if (mSubcategoryRadioButton.isChecked()) {
+            Category parentCategory = (Category) mCategoriesSpinner.getSelectedItem();
+            if (parentCategory != null) {
+                category.setParent(parentCategory);
+                category.setIncome(parentCategory.isIncome());
+            } else {
+                return null;
+            }
+        } else {
+            mIncomeRadioButton.setError("Set any type!!!");
+            mExpenseRadioButton.setError("Set any type!!!");
+            mSubcategoryRadioButton.setError("Set any type!!!");
+            return null;
+        }
         category.setId((int) mDatabase.getCategoryDao().add(category));
         return category;
+    }
+
+    private class CategoryAdapter extends ArrayAdapter<Category> {
+
+        CategoryAdapter(Activity context, int resourceId, int textViewId, List<Category> list) {
+            super(context, resourceId, textViewId, list);
+            mInflater = context.getLayoutInflater();
+        }
+
+        private LayoutInflater mInflater;
+
+        @NonNull
+        @Override
+        public View getView(int position, @Nullable View convertView, @NonNull ViewGroup parent) {
+            return getRowView(position, convertView, parent);
+        }
+
+        @Override
+        public View getDropDownView(int position, @Nullable View convertView, @NonNull ViewGroup parent) {
+            return getRowView(position, convertView, parent);
+        }
+
+        private View getRowView(int position, View convertView, ViewGroup parent) {
+            Holder holder;
+            if (convertView == null) {
+                convertView = mInflater.inflate(R.layout.list_item_simple_category_with_margins, parent, false);
+                holder = new Holder();
+                holder.nameTextView = convertView.findViewById(R.id.category_name);
+                holder.typeTextView = convertView.findViewById(R.id.category_type);
+                convertView.setTag(holder);
+            } else {
+                holder = (Holder)convertView.getTag();
+            }
+            Category category = getItem(position);
+            if (category != null) {
+                holder.nameTextView.setText(category.getFullName());
+                holder.typeTextView.setText(category.isIncome() ?
+                        R.string.category_type_income_short :
+                        R.string.category_type_expense_short);
+                holder.typeTextView.setTextColor(getResources().getColor(category.isIncome() ?
+                        R.color.amountPositive :
+                        R.color.amountNegative
+                ));
+            }
+            return convertView;
+        }
+
+        private class Holder {
+            TextView nameTextView;
+            TextView typeTextView;
+        }
+
     }
 
 }
