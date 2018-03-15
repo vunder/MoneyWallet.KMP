@@ -90,6 +90,7 @@ public class TransactionTransactionFragment extends TransactionFragmentBase
 
     private TransactionListener mTransactionListener;
     private int mTransactionId;
+    private boolean mEditMode;
     private boolean mScheduleMode;
     private Transaction mTransaction;
     private Integer mOtherAccountId;
@@ -154,6 +155,7 @@ public class TransactionTransactionFragment extends TransactionFragmentBase
             mScheduleMode = getArguments().getBoolean(TransactionFragment.ARG_SCHEDULE_FLAG, false);
         }
         if (mTransactionId > 0) {
+            mEditMode = true;
             if (!mScheduleMode) {
                 mTransaction = mDatabase.getTransactionDao().get(mTransactionId);
                 mHasSplits = mDatabase.getTransactionDao().hasSplits(mTransactionId);
@@ -846,7 +848,7 @@ public class TransactionTransactionFragment extends TransactionFragmentBase
 
     @Override
     public boolean useLocation() {
-        return !mScheduleMode && mUseLocationSwitch.isChecked();
+        return !mScheduleMode && (mUseLocationSwitch.isChecked() || mEditMode);
     }
 
     private void saveTransaction() {
