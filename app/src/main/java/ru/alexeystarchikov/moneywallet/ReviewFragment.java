@@ -72,20 +72,24 @@ public class ReviewFragment extends Fragment
 
         updateValues();
 
-        PreferenceManager.getDefaultSharedPreferences(getActivity().getApplicationContext())
-                .registerOnSharedPreferenceChangeListener(this);
+        if (getContext() != null) {
+            PreferenceManager.getDefaultSharedPreferences(getContext().getApplicationContext())
+                    .registerOnSharedPreferenceChangeListener(this);
+        }
 
         mPreferencesObservable
                 .debounce(500, TimeUnit.MILLISECONDS)
                 .observeOn(AndroidSchedulers.mainThread())
                 .subscribe(o -> {
-                    SharedPreferences preferences = PreferenceManager.getDefaultSharedPreferences(getContext());
-                    if (preferences.contains("review_total_balance_val")) {
-                        readValues(preferences);
-                    } else {
-                        updateValues();
+                    if (getContext() != null) {
+                        SharedPreferences preferences = PreferenceManager.getDefaultSharedPreferences(getContext().getApplicationContext());
+                        if (preferences.contains("review_total_balance_val")) {
+                            readValues(preferences);
+                        } else {
+                            updateValues();
+                        }
+                        updateView(getView());
                     }
-                    updateView(getView());
                 });
     }
 
@@ -113,7 +117,7 @@ public class ReviewFragment extends Fragment
     private void updateValues() {
         if (getContext() != null) {
             mCurrency = mDatabase.getCurrencyDao().getMainCurrency();
-            SharedPreferences preferences = PreferenceManager.getDefaultSharedPreferences(getContext());
+            SharedPreferences preferences = PreferenceManager.getDefaultSharedPreferences(getContext().getApplicationContext());
             Calendar calendar = Calendar.getInstance(Locale.getDefault());
             if (preferences.contains("review_last_update_date")) {
                 calendar.setTimeInMillis(preferences.getLong("review_last_update_date", 0));
