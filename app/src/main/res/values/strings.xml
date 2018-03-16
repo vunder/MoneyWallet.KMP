@@ -291,6 +291,12 @@
     <string name="receiver_new_receiver">New receiver</string>
     <string name="receiver_name">Name</string>
     <string name="receiver_description">Description</string>
-    <string name="receiver_name_empty_error">receiver name cannot be empty</string>
+    <string name="receiver_name_empty_error">Receiver name cannot be empty</string>
+
+    <!-- Project editor -->
+    <string name="project_new_project">New project</string>
+    <string name="project_name">Name</string>
+    <string name="project_description">Description</string>
+    <string name="project_name_empty_error">Project name cannot be empty</string>
 
 </resources>

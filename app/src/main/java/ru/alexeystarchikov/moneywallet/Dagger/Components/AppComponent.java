@@ -20,6 +20,7 @@ import ru.alexeystarchikov.moneywallet.Dialogs.BudgetProjectSelectionDialogFragm
 import ru.alexeystarchikov.moneywallet.Dialogs.BudgetReceiverSelectionDialogFragment;
 import ru.alexeystarchikov.moneywallet.Dialogs.CategoryDialogFragment;
 import ru.alexeystarchikov.moneywallet.Dialogs.CategorySelectionDialogFragment;
+import ru.alexeystarchikov.moneywallet.Dialogs.ProjectDialogFragment;
 import ru.alexeystarchikov.moneywallet.Dialogs.ProjectSelectionDialogFragment;
 import ru.alexeystarchikov.moneywallet.Dialogs.ReceiverDialogFragment;
 import ru.alexeystarchikov.moneywallet.Dialogs.ReceiverSelectionDialogFragment;
@@ -67,4 +68,5 @@ public interface AppComponent {
     void inject(BudgetDetailsFragment fragment);
     void inject(CategoryDialogFragment fragment);
     void inject(ReceiverDialogFragment fragment);
+    void inject(ProjectDialogFragment fragment);
 }
