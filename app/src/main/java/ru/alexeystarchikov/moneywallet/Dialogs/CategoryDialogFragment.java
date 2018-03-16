@@ -27,7 +27,7 @@ import javax.inject.Inject;
 import butterknife.BindView;
 import butterknife.ButterKnife;
 import butterknife.Unbinder;
-import io.reactivex.Observable;
+import io.reactivex.Maybe;
 import ru.alexeystarchikov.moneywallet.Dagger.App;
 import ru.alexeystarchikov.moneywallet.Dao.MoneyWalletDatabase;
 import ru.alexeystarchikov.moneywallet.Models.Category;
@@ -38,8 +38,8 @@ public class CategoryDialogFragment extends DialogFragment {
 
     private static final String ARG_CATEGORY_ID = CategoryDialogFragment.class.getName() + ".CATEGORY_ID";
 
-    public static Observable<Category> edit(FragmentManager fragmentManager, int categoryId) {
-        return Observable.create(source -> {
+    public static Maybe<Category> edit(FragmentManager fragmentManager, int categoryId) {
+        return Maybe.create(source -> {
             CategoryDialogFragment fragment = new CategoryDialogFragment();
             Bundle args = new Bundle();
             if (categoryId > 0) {
@@ -49,9 +49,10 @@ public class CategoryDialogFragment extends DialogFragment {
             fragment.show(fragmentManager, "CategoryEditDialog");
             fragment.setOnCategoryDialogListener(category -> {
                 if (category != null) {
-                    source.onNext(category);
+                    source.onSuccess(category);
+                } else {
+                    source.onComplete();
                 }
-                source.onComplete();
             });
         });
     }

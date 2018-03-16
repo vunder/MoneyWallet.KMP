@@ -106,7 +106,6 @@ public class CategorySelectionDialogFragment extends DialogFragment {
         return new AlertDialog.Builder(getContext())
                 .setCancelable(true)
                 .setView(view)
-                //.setCustomTitle(toolbar)
                 .create();
     }
 

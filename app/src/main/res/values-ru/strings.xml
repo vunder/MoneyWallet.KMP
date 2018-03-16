@@ -287,4 +287,10 @@
 	<string name="category_type_expense">Расходы</string>
 	<string name="category_type_subcategory">Подкатегория</string>
 
+	<!-- Receiver editor -->
+	<string name="receiver_new_receiver">Новый получатель</string>
+	<string name="receiver_name">Наименование</string>
+	<string name="receiver_description">Описание</string>
+	<string name="receiver_name_empty_error">Наименование получателя не может быть пустым</string>
+
 </resources>

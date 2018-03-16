@@ -287,4 +287,10 @@
     <string name="category_type_expense">Expense</string>
     <string name="category_type_subcategory">Subcategory of</string>
 
+    <!-- Receiver editor -->
+    <string name="receiver_new_receiver">New receiver</string>
+    <string name="receiver_name">Name</string>
+    <string name="receiver_description">Description</string>
+    <string name="receiver_name_empty_error">receiver name cannot be empty</string>
+
 </resources>

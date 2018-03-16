@@ -12,7 +12,9 @@ import android.support.v4.app.DialogFragment;
 import android.support.v7.widget.LinearLayoutManager;
 import android.support.v7.widget.RecyclerView;
 import android.support.v7.widget.SearchView;
+import android.support.v7.widget.Toolbar;
 import android.view.LayoutInflater;
+import android.view.MenuItem;
 import android.view.View;
 import android.view.ViewGroup;
 import android.widget.TextView;
@@ -109,6 +111,17 @@ public class ReceiverSelectionDialogFragment extends DialogFragment {
                 searchView.setIconified(false);
             }
         }
+        Toolbar toolbar = dialogView.findViewById(R.id.toolbar);
+        toolbar.inflateMenu(R.menu.menu_receiver_selection);
+        MenuItem addMenuItem = toolbar.getMenu().findItem(R.id.receiver_add);
+        addMenuItem.setOnMenuItemClickListener(menuItem -> {
+            ReceiverDialogFragment.edit(getFragmentManager(), 0).subscribe(receiver -> {
+                if (receiver != null) {
+                    setSelectedReceiver(receiver);
+                }
+            });
+            return true;
+        });
     }
 
     private void queryReceivers(String searchText) {

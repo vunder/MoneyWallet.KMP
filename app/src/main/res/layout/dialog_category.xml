@@ -1,7 +1,6 @@
 <?xml version="1.0" encoding="utf-8"?>
 <android.support.constraint.ConstraintLayout xmlns:android="http://schemas.android.com/apk/res/android"
                                              xmlns:app="http://schemas.android.com/apk/res-auto"
-                                             xmlns:tools="http://schemas.android.com/tools"
                                              android:layout_width="match_parent"
                                              android:layout_height="wrap_content"
                                              android:paddingStart="@dimen/activity_horizontal_margin"
@@ -22,7 +21,8 @@
             android:id="@+id/category_name"
             android:layout_width="match_parent"
             android:layout_height="wrap_content"
-            android:hint="@string/category_name"/>
+            android:hint="@string/category_name"
+            android:inputType="text|textCapSentences"/>
     </android.support.design.widget.TextInputLayout>
 
     <android.support.design.widget.TextInputLayout
@@ -38,7 +38,8 @@
             android:id="@+id/category_description"
             android:layout_width="match_parent"
             android:layout_height="wrap_content"
-            android:hint="@string/category_description"/>
+            android:hint="@string/category_description"
+            android:inputType="text|textCapSentences"/>
     </android.support.design.widget.TextInputLayout>
 
     <RadioGroup
