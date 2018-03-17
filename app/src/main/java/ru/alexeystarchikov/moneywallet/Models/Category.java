@@ -27,6 +27,7 @@ public class Category {
 
     public Category() {}
 
+	@Ignore
     public Category(String name, boolean income, @Nullable Category parent) {
         this.mName = name;
         this.mIncome = income;
@@ -48,6 +49,7 @@ public class Category {
         this(name, false, null);
     }
 
+	@Ignore
     public Category(String name, @Nullable Category parent) {
         this(name, false, parent);
     }

@@ -312,7 +312,7 @@ public class BudgetDetailsFragment extends Fragment {
         }
 
         @Override
-        public void onBindViewHolder(TransactionHolder holder, int position) {
+        public void onBindViewHolder(@NonNull TransactionHolder holder, int position) {
             Transaction transaction = mTransactions.get(position);
             if (transaction == null)
                 return;
@@ -343,13 +343,14 @@ public class BudgetDetailsFragment extends Fragment {
         }
 
         @Override
-        public void onViewRecycled(TransactionHolder holder) {
+        public void onViewRecycled(@NonNull TransactionHolder holder) {
             holder.itemView.setOnLongClickListener(null);
             super.onViewRecycled(holder);
         }
 
+        @NonNull
         @Override
-        public TransactionHolder onCreateViewHolder(ViewGroup parent, int viewType) {
+        public TransactionHolder onCreateViewHolder(@NonNull ViewGroup parent, int viewType) {
             LayoutInflater layoutInflater = LayoutInflater.from(getContext());
             return new TransactionHolder(layoutInflater, parent);
         }

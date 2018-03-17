@@ -2,6 +2,7 @@ package ru.alexeystarchikov.moneywallet.Models;
 
 import android.arch.persistence.room.ColumnInfo;
 import android.arch.persistence.room.Entity;
+import android.arch.persistence.room.Ignore;
 import android.arch.persistence.room.PrimaryKey;
 import android.support.annotation.Nullable;
 
@@ -24,6 +25,7 @@ public class Project {
 
     public Project() {}
 
+	@Ignore
     public Project(String name, @Nullable Project parent) {
         this.mName = name;
         this.mParentId = parent != null ? parent.getId() : null;

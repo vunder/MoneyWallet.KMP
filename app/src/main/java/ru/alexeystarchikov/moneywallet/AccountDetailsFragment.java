@@ -13,7 +13,7 @@ import android.support.annotation.NonNull;
 import android.support.design.widget.CollapsingToolbarLayout;
 import android.support.v4.app.Fragment;
 import android.support.v7.app.ActionBar;
-import android.support.v7.recyclerview.extensions.DiffCallback;
+import android.support.v7.util.DiffUtil;
 import android.support.v7.widget.LinearLayoutManager;
 import android.support.v7.widget.RecyclerView;
 import android.support.v7.widget.SearchView;
@@ -231,7 +231,7 @@ public class AccountDetailsFragment extends Fragment {
         mAdapter = new TransactionAdapter(transactionsDao);
         mAdapter.transactionsList.observe(this, pagedList ->
         {
-            mAdapter.setList(pagedList);
+            mAdapter.submitList(pagedList);
             view.findViewById(R.id.account_details_no_transactions).setVisibility(
                     mDatabase.getTransactionDao()
                             .getCountForAccount(mAccount.getId()) == 0 ?
@@ -309,6 +309,9 @@ public class AccountDetailsFragment extends Fragment {
             Log.d(TAG, e.getLocalizedMessage(), e);
             return super.onContextItemSelected(item);
         }
+        if (mAdapter.getCurrentList() == null)
+            return super.onContextItemSelected(item);
+
         Transaction transaction = mAdapter.getCurrentList().get(position);
         if (transaction != null && getContext() != null) {
             switch (item.getItemId()) {
@@ -665,7 +668,7 @@ public class AccountDetailsFragment extends Fragment {
         final LiveData<PagedList<Transaction>> transactionsList;
 
         TransactionAdapter(TransactionDao transactionsDao) {
-            super(new DiffCallback<Transaction>() {
+            super(new DiffUtil.ItemCallback<Transaction>() {
                 @Override
                 public boolean areItemsTheSame(@NonNull Transaction oldUser, @NonNull Transaction newUser) {
                     // User properties may have changed if reloaded from the DB, but ID is fixed
@@ -750,7 +753,7 @@ public class AccountDetailsFragment extends Fragment {
         }
 
         @Override
-        public void onBindViewHolder(RecyclerView.ViewHolder holder, final int position) {
+        public void onBindViewHolder(@NonNull RecyclerView.ViewHolder holder, final int position) {
             Transaction transaction = getItem(position);
             if (transaction == null || getContext() == null)
                 return;
@@ -794,8 +797,9 @@ public class AccountDetailsFragment extends Fragment {
             });
         }
 
+        @NonNull
         @Override
-        public RecyclerView.ViewHolder onCreateViewHolder(ViewGroup parent, int viewType) {
+        public RecyclerView.ViewHolder onCreateViewHolder(@NonNull ViewGroup parent, int viewType) {
             LayoutInflater layoutInflater = LayoutInflater.from(getContext());
             if (viewType == 1)
                 return new TransferHolder(layoutInflater, parent);

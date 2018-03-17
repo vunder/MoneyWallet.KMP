@@ -2,6 +2,7 @@ package ru.alexeystarchikov.moneywallet.Models;
 
 import android.arch.persistence.room.ColumnInfo;
 import android.arch.persistence.room.Entity;
+import android.arch.persistence.room.Ignore;
 import android.arch.persistence.room.PrimaryKey;
 
 @Entity(tableName = "BudgetProject")
@@ -19,6 +20,7 @@ public class BudgetProject {
 
     }
 
+	@Ignore
     public BudgetProject(int projectId, int budgetId) {
         mProjectId = projectId;
         mBudgetId = budgetId;
