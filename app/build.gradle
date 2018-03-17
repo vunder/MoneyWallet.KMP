@@ -84,6 +84,7 @@ dependencies {
     compile 'android.arch.lifecycle:runtime:1.1.0'
     compile 'android.arch.lifecycle:extensions:1.1.0'
     compile 'android.arch.persistence.room:runtime:1.0.0'
+    compile 'android.arch.lifecycle:reactivestreams:1.1.0'
     compile 'com.android.support:recyclerview-v7:27.0.2'
     compile 'com.android.support:appcompat-v7:27.0.2'
     implementation 'com.google.dagger:dagger-android:2.14.1'
