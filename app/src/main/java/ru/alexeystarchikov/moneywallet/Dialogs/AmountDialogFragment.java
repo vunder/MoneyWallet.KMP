@@ -2,6 +2,8 @@ package ru.alexeystarchikov.moneywallet.Dialogs;
 
 import android.app.AlertDialog;
 import android.app.Dialog;
+import android.arch.lifecycle.ViewModelProvider;
+import android.arch.lifecycle.ViewModelProviders;
 import android.os.Bundle;
 import android.support.annotation.NonNull;
 import android.support.annotation.Nullable;
@@ -26,6 +28,7 @@ import ru.alexeystarchikov.moneywallet.Dagger.App;
 import ru.alexeystarchikov.moneywallet.Dao.MoneyWalletDatabase;
 import ru.alexeystarchikov.moneywallet.Models.Currency;
 import ru.alexeystarchikov.moneywallet.R;
+import ru.alexeystarchikov.moneywallet.ViewModels.AmountViewModel;
 
 public class AmountDialogFragment extends DialogFragment {
 
@@ -47,6 +50,9 @@ public class AmountDialogFragment extends DialogFragment {
     private String mCalculatorHistory;
     @Inject
     MoneyWalletDatabase mDatabase;
+    @Inject
+    ViewModelProvider.Factory mViewModelFactory;
+    private AmountViewModel mViewModel;
 
     public enum NegativeSignUsage {
         DontCare,
@@ -85,6 +91,8 @@ public class AmountDialogFragment extends DialogFragment {
         if (getActivity() != null) {
             ((App) getActivity().getApplication()).getAppComponent().inject(this);
         }
+
+        mViewModel = ViewModelProviders.of(this, mViewModelFactory).get(AmountViewModel.class);
     }
 
     @NonNull
