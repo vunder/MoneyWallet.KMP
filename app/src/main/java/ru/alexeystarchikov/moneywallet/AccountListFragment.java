@@ -57,7 +57,7 @@ public class AccountListFragment extends Fragment {
         return fragment;
     }
 
-    private AccountListFragment.AccountAdapter mAdapter;
+    private AccountAdapter mAdapter;
     private Menu mOptionsMenu;
     @Inject
     MoneyWalletDatabase mDatabase;
@@ -337,7 +337,7 @@ public class AccountListFragment extends Fragment {
 
     }
 
-    private class AccountAdapter extends RecyclerView.Adapter<AccountListFragment.AccountHolder> {
+    private class AccountAdapter extends RecyclerView.Adapter<AccountHolder> {
 
         private List<Account> mAccounts = new ArrayList<>();
         private Dictionary<Integer, Currency> mCurrencies = new Hashtable<>();
@@ -361,7 +361,7 @@ public class AccountListFragment extends Fragment {
         }
 
         @Override
-        public void onBindViewHolder(AccountListFragment.AccountHolder holder, int position) {
+        public void onBindViewHolder(@NonNull AccountHolder holder, int position) {
             Account account = mAccounts.get(position);
             Currency currency = mCurrencies.get(account.getCurrencyId());
             if (currency == null) {
@@ -375,10 +375,11 @@ public class AccountListFragment extends Fragment {
             });
         }
 
+        @NonNull
         @Override
-        public AccountListFragment.AccountHolder onCreateViewHolder(ViewGroup parent, int viewType) {
+        public AccountHolder onCreateViewHolder(@NonNull ViewGroup parent, int viewType) {
             LayoutInflater layoutInflater = LayoutInflater.from(getContext());
-            return new AccountListFragment.AccountHolder(layoutInflater, parent);
+            return new AccountHolder(layoutInflater, parent);
         }
 
         void setItems(List<Account> accounts) {
