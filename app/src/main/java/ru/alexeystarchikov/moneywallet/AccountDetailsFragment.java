@@ -468,7 +468,7 @@ public class AccountDetailsFragment extends Fragment {
                     mProjectTextView.setVisibility(View.GONE);
                 }
             }
-            String memo = mTransaction.getMemo() != null ? mTransaction.getMemo().trim() : "";
+            String memo = mTransaction.getMemo() != null ? mTransaction.getMemo().trim().replace("\r", "\r\n").replace("\r\n\n", "\r\n") : "";
             if (memo.length() > 0) {
                 memo = MemoTemplatesHelper.processTemplates(getContext(), memo,
                         mTransaction.getDate());
@@ -617,7 +617,7 @@ public class AccountDetailsFragment extends Fragment {
             } else {
                 mProjectTextView.setVisibility(View.GONE);
             }
-            String memo = mTransaction.getMemo() != null ? mTransaction.getMemo().trim() : "";
+            String memo = mTransaction.getMemo() != null ? mTransaction.getMemo().trim().replace("\r", "\r\n").replace("\r\n\n", "\r\n") : "";
             if (memo.length() > 0) {
                 memo = MemoTemplatesHelper.processTemplates(getContext(), memo,
                         mTransaction.getDate());

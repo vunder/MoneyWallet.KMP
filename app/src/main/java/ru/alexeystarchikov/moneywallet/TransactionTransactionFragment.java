@@ -522,8 +522,9 @@ public class TransactionTransactionFragment extends TransactionFragmentBase
                                 }
                                 //Memo
                                 if (transaction.getMemo() != null && !TextUtils.isEmpty(transaction.getMemo())) {
-                                    mMemoEditText.setText(transaction.getMemo());
-                                    mTransaction.setMemo(transaction.getMemo());
+                                    String memo = transaction.getMemo().trim().replace("\r", "\r\n").replace("\r\n\n", "\r\n");
+                                    mMemoEditText.setText(memo);
+                                    mTransaction.setMemo(memo);
                                 }
                                 //Contact
                                 if (transaction.getContact() != null && !TextUtils.isEmpty(transaction.getContact())) {
@@ -581,7 +582,8 @@ public class TransactionTransactionFragment extends TransactionFragmentBase
             mUseLocationSwitch.setOnCheckedChangeListener((compoundButton, state) -> raiseUseLocation(state));
 
             mMemoEditText = view.findViewById(R.id.transaction_edit_memo);
-            mMemoEditText.setText(mTransaction.getMemo());
+            String memo = mTransaction.getMemo() != null ? mTransaction.getMemo().trim().replace("\r", "\r\n").replace("\r\n\n", "\r\n") : "";
+            mMemoEditText.setText(memo);
             mMemoEditText.addTextChangedListener(new TextWatcher() {
                 @Override
                 public void beforeTextChanged(CharSequence charSequence, int i, int i1, int i2) {
