@@ -118,7 +118,7 @@ public class TransactionsWatcherService extends Service {
         );
         if (transactionNotification.OtherTransaction != null) {
             doProcessTransactionForReview(
-                    transactionNotification.Transaction,
+                    transactionNotification.OtherTransaction,
                     true,
                     negative
             );
