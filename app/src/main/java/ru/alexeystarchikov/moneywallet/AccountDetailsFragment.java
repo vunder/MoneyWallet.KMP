@@ -233,8 +233,7 @@ public class AccountDetailsFragment extends Fragment {
         {
             mAdapter.submitList(pagedList);
             view.findViewById(R.id.account_details_no_transactions).setVisibility(
-                    mDatabase.getTransactionDao()
-                            .getCountForAccount(mAccount.getId()) == 0 ?
+                    mDatabase.getTransactionDao().getCountForAccount(mAccount.getId()) == 0 ?
                             View.VISIBLE :
                             View.GONE
             );
@@ -247,7 +246,6 @@ public class AccountDetailsFragment extends Fragment {
         inflater.inflate(R.menu.menu_account_details, menu);
 
         SearchView searchView = (SearchView)menu.findItem(R.id.account_details_menu_search).getActionView();
-        searchView.setSubmitButtonEnabled(true);
         searchView.setOnQueryTextListener(onQueryTextListener);
     }
 
