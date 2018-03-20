@@ -55,12 +55,6 @@ public class AmountDialogFragment extends DialogFragment {
     ViewModelProvider.Factory mViewModelFactory;
     private AmountViewModel mViewModel;
 
-    public enum NegativeSignUsage {
-        DontCare,
-        PositiveOnly,
-        NegativeOnly;
-    }
-
     public interface AmountDialogListener {
         void onAmountInput(BigDecimal amount);
     }

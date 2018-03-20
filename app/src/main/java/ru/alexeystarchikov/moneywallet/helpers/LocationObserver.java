@@ -150,8 +150,6 @@ public class LocationObserver extends LiveData<Location> {
     private void checkForBetterPosition(Location location, boolean isActual) {
         if (isBetterLocation(location, isActual, mLocation)) {
             mLocation = location;
-            Bundle bundle = new Bundle();
-            bundle.putByte("isTemp", mTemporaryValue ? (byte)1 : 0);
             postValue(mLocation);
         }
     }
