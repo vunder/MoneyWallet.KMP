@@ -20,6 +20,8 @@ import butterknife.BindView;
 import butterknife.ButterKnife;
 import butterknife.Unbinder;
 import io.reactivex.Maybe;
+import io.reactivex.disposables.CompositeDisposable;
+import io.reactivex.disposables.Disposable;
 import ru.alexeystarchikov.moneywallet.Dagger.App;
 import ru.alexeystarchikov.moneywallet.Dao.MoneyWalletDatabase;
 import ru.alexeystarchikov.moneywallet.Models.Receiver;
@@ -126,8 +128,16 @@ public class ReceiverDialogFragment extends DialogFragment {
         super.onDestroyView();
     }
 
+    private Disposable mDisposable;
+
     private void setupDialog() {
-        RxTextView.textChanges(mNameInput).subscribe(text -> mNameInput.setError(null));
+        mDisposable = RxTextView.textChanges(mNameInput).subscribe(text -> mNameInput.setError(null));
+    }
+
+    @Override
+    public void onDestroy() {
+        super.onDestroy();
+        mDisposable.dispose();
     }
 
     @Nullable

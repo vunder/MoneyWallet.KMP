@@ -36,6 +36,7 @@ import java.util.Calendar;
 import java.util.Date;
 import java.util.List;
 
+import io.reactivex.disposables.Disposable;
 import ru.alexeystarchikov.moneywallet.Dialogs.AccountSelectionDialogFragment;
 import ru.alexeystarchikov.moneywallet.Dialogs.AmountDialogFragment;
 import ru.alexeystarchikov.moneywallet.Dialogs.CategorySelectionDialogFragment;
@@ -329,6 +330,7 @@ public class TransactionTransactionFragment extends TransactionFragmentBase
     private TextInputEditText mNumberEditText;
     private AppCompatAutoCompleteTextView mContactTextView;
     private ArrayAdapter<String> mContactAdapter;
+    private Disposable mDisposable;
 
     @Override
     public View onCreateView(@NonNull LayoutInflater inflater, ViewGroup container,
@@ -553,7 +555,7 @@ public class TransactionTransactionFragment extends TransactionFragmentBase
             mAccountButton.setText(accountModel.getName());
             mAccountBalanceTextView = view.findViewById(R.id.transaction_edit_account_header_balance);
             mAccountBalanceTextView.setText(mCurrency.amountToText(accountModel.getBalance()));
-            RxView.clickEvents(mAccountButton)
+            mDisposable = RxView.clickEvents(mAccountButton)
                     .subscribe(v -> AccountSelectionDialogFragment.select(getFragmentManager(), mTransaction.getAccountId())
                             .subscribe(account ->
                             {
@@ -705,6 +707,12 @@ public class TransactionTransactionFragment extends TransactionFragmentBase
         }
 
         return view;
+    }
+
+    @Override
+    public void onDestroy() {
+        super.onDestroy();
+        mDisposable.dispose();
     }
 
     private void selectCategory() {

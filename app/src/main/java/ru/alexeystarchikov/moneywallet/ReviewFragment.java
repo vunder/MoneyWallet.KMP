@@ -21,6 +21,7 @@ import java.util.concurrent.TimeUnit;
 import javax.inject.Inject;
 
 import io.reactivex.android.schedulers.AndroidSchedulers;
+import io.reactivex.disposables.Disposable;
 import io.reactivex.subjects.PublishSubject;
 import ru.alexeystarchikov.moneywallet.Dagger.App;
 import ru.alexeystarchikov.moneywallet.Dao.MoneyWalletDatabase;
@@ -61,6 +62,7 @@ public class ReviewFragment extends Fragment
     private BigDecimal mTotalBalance;
 //    private Disposable mNotificationSubscriber;
     private PublishSubject<String> mPreferencesObservable = PublishSubject.create();
+    private Disposable mDisposable;
 
     @Override
     public void onCreate(Bundle savedInstanceState) {
@@ -77,7 +79,7 @@ public class ReviewFragment extends Fragment
                     .registerOnSharedPreferenceChangeListener(this);
         }
 
-        mPreferencesObservable
+        mDisposable = mPreferencesObservable
                 .debounce(500, TimeUnit.MILLISECONDS)
                 .observeOn(AndroidSchedulers.mainThread())
                 .subscribe(o -> {
@@ -91,6 +93,12 @@ public class ReviewFragment extends Fragment
                         updateView(getView());
                     }
                 });
+    }
+
+    @Override
+    public void onDestroy() {
+        super.onDestroy();
+        mDisposable.dispose();
     }
 
     //private final LifecycleProvider<Lifecycle.Event> provider = AndroidLifecycle.createLifecycleProvider(this);

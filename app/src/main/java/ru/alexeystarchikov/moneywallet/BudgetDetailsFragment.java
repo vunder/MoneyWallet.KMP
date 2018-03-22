@@ -32,6 +32,7 @@ import javax.inject.Inject;
 import butterknife.BindView;
 import butterknife.ButterKnife;
 import butterknife.Unbinder;
+import io.reactivex.disposables.Disposable;
 import ru.alexeystarchikov.moneywallet.Dagger.App;
 import ru.alexeystarchikov.moneywallet.Dao.MoneyWalletDatabase;
 import ru.alexeystarchikov.moneywallet.Dao.TransactionDao;
@@ -78,6 +79,7 @@ public class BudgetDetailsFragment extends Fragment {
     @BindView(R.id.budget_details_progress)
     ProgressBar mProgressProgressBar;
     private Unbinder mUnbinder;
+    private Disposable mDisposable;
 
     @Override
     public void onCreate(@Nullable Bundle savedInstanceState) {
@@ -125,7 +127,7 @@ public class BudgetDetailsFragment extends Fragment {
                     }
                 }
             });
-            RxView.clickEvents(view.findViewById(R.id.budget_details_edit))
+            mDisposable = RxView.clickEvents(view.findViewById(R.id.budget_details_edit))
                     .subscribe(o -> {
                         Intent budgetIntent = BudgetActivity.newIntent(getContext(), getArguments().getInt(ARG_BUDGET_ID));
                         startActivity(budgetIntent);
@@ -146,6 +148,12 @@ public class BudgetDetailsFragment extends Fragment {
         mViewModel.transactions().observe(this, adapter::setData);
 
         return view;
+    }
+
+    @Override
+    public void onDestroy() {
+        super.onDestroy();
+        mDisposable.dispose();
     }
 
     @Override

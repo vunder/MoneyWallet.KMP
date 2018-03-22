@@ -31,6 +31,7 @@ import java.util.concurrent.TimeUnit;
 import javax.inject.Inject;
 
 import io.reactivex.android.schedulers.AndroidSchedulers;
+import io.reactivex.disposables.Disposable;
 import io.reactivex.schedulers.Schedulers;
 import ru.alexeystarchikov.moneywallet.Dagger.App;
 import ru.alexeystarchikov.moneywallet.Dao.MoneyWalletDatabase;
@@ -109,6 +110,8 @@ public class CategorySelectionDialogFragment extends DialogFragment {
                 .create();
     }
 
+    private Disposable mDisposable;
+
     private void setupDialog(View dialogView, Bundle bundle) {
         mCategoryRecyclerView = dialogView.findViewById(R.id.recycler_view);
         mCategoryRecyclerView.setLayoutManager(new LinearLayoutManager(getContext()));
@@ -180,7 +183,7 @@ public class CategorySelectionDialogFragment extends DialogFragment {
                         }
                     });
             SearchView searchView = dialogView.findViewById(R.id.search_view);
-            RxSearchView.queryTextChangeEvents(searchView)
+            mDisposable = RxSearchView.queryTextChangeEvents(searchView)
                     .debounce(SEARCH_DELAY, TimeUnit.MILLISECONDS)
                     .distinctUntilChanged()
                     .subscribeOn(Schedulers.io())
@@ -201,6 +204,12 @@ public class CategorySelectionDialogFragment extends DialogFragment {
             });
             return true;
         });
+    }
+
+    @Override
+    public void onDestroy() {
+        super.onDestroy();
+        mDisposable.dispose();
     }
 
     private void queryCategories(String searchText) {

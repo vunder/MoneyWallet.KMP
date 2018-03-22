@@ -29,6 +29,7 @@ import javax.inject.Inject;
 
 import io.apptik.widget.multiselectspinner.MultiSelectSpinner;
 import io.reactivex.android.schedulers.AndroidSchedulers;
+import io.reactivex.disposables.Disposable;
 import ru.alexeystarchikov.moneywallet.Dagger.App;
 import ru.alexeystarchikov.moneywallet.Dao.MoneyWalletDatabase;
 import ru.alexeystarchikov.moneywallet.Dialogs.AmountDialogFragment;
@@ -141,6 +142,8 @@ public class BudgetFragment extends Fragment {
         }
     }
 
+    private Disposable mDisposable;
+
     @Nullable
     @Override
     public View onCreateView(@NonNull LayoutInflater inflater, @Nullable ViewGroup container,
@@ -158,7 +161,7 @@ public class BudgetFragment extends Fragment {
 
         TextInputEditText nameInput = view.findViewById(R.id.budget_name);
         nameInput.setText(mBudget.getName());
-        RxTextView.textChanges(nameInput)
+        mDisposable = RxTextView.textChanges(nameInput)
                 .debounce(SEARCH_DELAY, TimeUnit.MILLISECONDS)
                 .distinctUntilChanged()
                 .observeOn(AndroidSchedulers.mainThread())
@@ -308,6 +311,12 @@ public class BudgetFragment extends Fragment {
         view.findViewById(R.id.budget_save).setOnClickListener(v -> saveBudget());
 
         return view;
+    }
+
+    @Override
+    public void onDestroy() {
+        super.onDestroy();
+        mDisposable.dispose();
     }
 
     @Override

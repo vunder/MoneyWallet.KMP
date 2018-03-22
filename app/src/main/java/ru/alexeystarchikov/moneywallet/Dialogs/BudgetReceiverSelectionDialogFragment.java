@@ -18,6 +18,8 @@ import android.view.ViewGroup;
 import android.widget.CheckBox;
 import android.widget.TextView;
 
+import org.reactivestreams.Subscription;
+
 import java.util.ArrayList;
 import java.util.List;
 import java.util.concurrent.TimeUnit;
@@ -25,6 +27,8 @@ import java.util.concurrent.TimeUnit;
 import javax.inject.Inject;
 
 import io.reactivex.android.schedulers.AndroidSchedulers;
+import io.reactivex.disposables.Disposable;
+import io.reactivex.internal.subscriptions.SubscriptionHelper;
 import io.reactivex.schedulers.Schedulers;
 import ru.alexeystarchikov.moneywallet.Dagger.App;
 import ru.alexeystarchikov.moneywallet.Dao.MoneyWalletDatabase;
@@ -110,6 +114,8 @@ public class BudgetReceiverSelectionDialogFragment extends DialogFragment {
                 .create();
     }
 
+    private Disposable mSubscription;
+
     private void setupDialog(View dialogView, Bundle bundle) {
         RecyclerView recyclerView = dialogView.findViewById(R.id.recycler_view);
         recyclerView.setLayoutManager(new LinearLayoutManager(getContext()));
@@ -139,12 +145,18 @@ public class BudgetReceiverSelectionDialogFragment extends DialogFragment {
         }
 
         SearchView searchView = dialogView.findViewById(R.id.search_view);
-        RxSearchView.queryTextChangeEvents(searchView)
+        mSubscription = RxSearchView.queryTextChangeEvents(searchView)
                 .debounce(SEARCH_DELAY, TimeUnit.MILLISECONDS)
                 .distinctUntilChanged()
                 .subscribeOn(Schedulers.io())
                 .observeOn(AndroidSchedulers.mainThread())
                 .subscribe(this::queryReceivers);
+    }
+
+    @Override
+    public void onDestroy() {
+        super.onDestroy();
+        mSubscription.dispose();
     }
 
     private void queryReceivers(String searchText) {

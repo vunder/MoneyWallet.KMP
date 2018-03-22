@@ -30,6 +30,7 @@ import java.util.Locale;
 
 import javax.inject.Inject;
 
+import io.reactivex.disposables.Disposable;
 import ru.alexeystarchikov.moneywallet.Dagger.App;
 import ru.alexeystarchikov.moneywallet.Dao.MoneyWalletDatabase;
 import ru.alexeystarchikov.moneywallet.Dao.TransactionDao;
@@ -66,6 +67,7 @@ public class TransactionListFragment extends Fragment {
     private ReviewType mReviewType;
     private RecyclerView mTransactionRecyclerView;
     private TransactionListFragment.TransactionAdapter mAdapter;
+    private Disposable mDisposable;
 
     @Override
     public void onCreate(@Nullable Bundle savedInstanceState) {
@@ -121,7 +123,7 @@ public class TransactionListFragment extends Fragment {
         View view = inflater.inflate(R.layout.fragment_transaction_list, container, false);
         mTransactionRecyclerView = view.findViewById(R.id.transaction_recycler_view);
         mTransactionRecyclerView.setLayoutManager(new LinearLayoutManager(getContext()));
-        RxView.clickEvents(view.findViewById(R.id.transactions_add_transaction))
+        mDisposable = RxView.clickEvents(view.findViewById(R.id.transactions_add_transaction))
                 .subscribe(o -> {
                     Intent transactionIntent = TransactionActivity.newIntent(getContext());
                     startActivity(transactionIntent);
@@ -130,6 +132,12 @@ public class TransactionListFragment extends Fragment {
         updateUI();
 
         return view;
+    }
+
+    @Override
+    public void onDestroy() {
+        super.onDestroy();
+        mDisposable.dispose();
     }
 
     @Override
