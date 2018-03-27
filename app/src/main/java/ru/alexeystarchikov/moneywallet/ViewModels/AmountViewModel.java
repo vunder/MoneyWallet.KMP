@@ -8,6 +8,7 @@ import android.support.annotation.NonNull;
 import android.support.v7.app.AppCompatActivity;
 
 import java.math.BigDecimal;
+import java.math.RoundingMode;
 
 import javax.inject.Inject;
 
@@ -32,6 +33,11 @@ public class AmountViewModel extends ViewModel {
     private BigDecimal mCurrentSum;
     private BigDecimal mPrevNumber;
 
+    private BigDecimal mCurrentNumber = BigDecimal.ZERO;
+    private int mDigits = 0;
+    private int mFracs = 0;
+    private boolean mHasFracs = false;
+
     public void setup(BigDecimal amount, Currency currency, boolean isNegative, NegativeSignUsage signUsage) {
         mAmount = amount;
         mCurrency = currency;
@@ -39,4 +45,25 @@ public class AmountViewModel extends ViewModel {
         mSignUsage = signUsage;
     }
 
+    public void inputNumber(String digit) {
+        int number = Integer.valueOf(digit);
+        if (mDigits++ > 0) {
+            mCurrentNumber = new BigDecimal(mCurrentNumber.unscaledValue()).multiply(BigDecimal.TEN);
+        }
+        mCurrentNumber = mCurrentNumber.add(BigDecimal.valueOf(number));
+        if (mHasFracs) {
+            ++mFracs;
+            mCurrentNumber = BigDecimal.valueOf(mCurrentNumber.longValue(), mFracs);
+        }
+    }
+
+    public void separator() {
+        if (!mHasFracs) {
+            mHasFracs = true;
+        }
+    }
+
+    public BigDecimal getCurrentNumber() {
+        return mCurrentNumber;
+    }
 }
