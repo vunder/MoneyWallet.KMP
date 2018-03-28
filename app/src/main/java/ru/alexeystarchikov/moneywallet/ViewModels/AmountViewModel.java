@@ -1,22 +1,12 @@
 package ru.alexeystarchikov.moneywallet.ViewModels;
 
-import android.app.Application;
-import android.arch.lifecycle.AndroidViewModel;
-import android.arch.lifecycle.LiveDataReactiveStreams;
 import android.arch.lifecycle.ViewModel;
-import android.support.annotation.NonNull;
-import android.support.v7.app.AppCompatActivity;
 
 import java.math.BigDecimal;
 import java.math.BigInteger;
-import java.math.RoundingMode;
 
 import javax.inject.Inject;
 
-import io.reactivex.Observable;
-import ru.alexeystarchikov.moneywallet.Dagger.App;
-import ru.alexeystarchikov.moneywallet.Dao.MoneyWalletDatabase;
-import ru.alexeystarchikov.moneywallet.Dialogs.AmountDialogFragment;
 import ru.alexeystarchikov.moneywallet.Models.Currency;
 import ru.alexeystarchikov.moneywallet.Models.NegativeSignUsage;
 
@@ -36,14 +26,22 @@ public class AmountViewModel extends ViewModel {
 
     private BigDecimal mCurrentNumber = BigDecimal.ZERO;
     private int mDigits = 0;
-    private int mFracs = 0;
-    private boolean mHasFracs = false;
+    private int mFraction = 0;
+    private boolean mHasFraction = false;
 
     public void setup(BigDecimal amount, Currency currency, boolean isNegative, NegativeSignUsage signUsage) {
         mAmount = amount;
         mCurrency = currency;
         mIsNegative = isNegative || amount.compareTo(BigDecimal.ZERO) < 0;
         mSignUsage = signUsage;
+        mCurrentNumber = amount;
+        if (amount.compareTo(BigDecimal.ZERO) != 0) {
+            mDigits = mCurrentNumber.unscaledValue().toString().length();
+            mFraction = mAmount.scale();
+        } else {
+            mDigits = 0;
+            mFraction = 0;
+        }
     }
 
     public void inputNumber(String digit) {
@@ -52,27 +50,27 @@ public class AmountViewModel extends ViewModel {
             mCurrentNumber = new BigDecimal(mCurrentNumber.unscaledValue()).multiply(BigDecimal.TEN);
         }
         mCurrentNumber = mCurrentNumber.add(BigDecimal.valueOf(number));
-        if (mHasFracs) {
-            ++mFracs;
-            mCurrentNumber = BigDecimal.valueOf(mCurrentNumber.longValue(), mFracs);
+        if (mHasFraction) {
+            ++mFraction;
+            mCurrentNumber = BigDecimal.valueOf(mCurrentNumber.longValue(), mFraction);
         }
     }
 
     public void separator() {
-        if (!mHasFracs) {
-            mHasFracs = true;
+        if (!mHasFraction) {
+            mHasFraction = true;
         }
     }
 
     public void back() {
         if (mDigits > 0) {
             --mDigits;
-            if (mHasFracs) {
-                if (mFracs > 0) {
-                    mCurrentNumber = new BigDecimal(mCurrentNumber.unscaledValue().divide(BigInteger.TEN), --mFracs);
+            if (mHasFraction) {
+                if (mFraction > 0) {
+                    mCurrentNumber = new BigDecimal(mCurrentNumber.unscaledValue().divide(BigInteger.TEN), --mFraction);
                 } else {
                     mCurrentNumber = new BigDecimal(mCurrentNumber.unscaledValue().divide(BigInteger.TEN));
-                    mHasFracs = false;
+                    mHasFraction = false;
                 }
             } else {
                 mCurrentNumber = new BigDecimal(mCurrentNumber.unscaledValue().divide(BigInteger.TEN));
