@@ -8,6 +8,7 @@ import android.support.annotation.NonNull;
 import android.support.v7.app.AppCompatActivity;
 
 import java.math.BigDecimal;
+import java.math.BigInteger;
 import java.math.RoundingMode;
 
 import javax.inject.Inject;
@@ -60,6 +61,22 @@ public class AmountViewModel extends ViewModel {
     public void separator() {
         if (!mHasFracs) {
             mHasFracs = true;
+        }
+    }
+
+    public void back() {
+        if (mDigits > 0) {
+            --mDigits;
+            if (mHasFracs) {
+                if (mFracs > 0) {
+                    mCurrentNumber = new BigDecimal(mCurrentNumber.unscaledValue().divide(BigInteger.TEN), --mFracs);
+                } else {
+                    mCurrentNumber = new BigDecimal(mCurrentNumber.unscaledValue().divide(BigInteger.TEN));
+                    mHasFracs = false;
+                }
+            } else {
+                mCurrentNumber = new BigDecimal(mCurrentNumber.unscaledValue().divide(BigInteger.TEN));
+            }
         }
     }
 
