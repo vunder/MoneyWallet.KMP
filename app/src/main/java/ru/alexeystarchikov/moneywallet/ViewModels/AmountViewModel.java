@@ -116,6 +116,9 @@ public class AmountViewModel extends ViewModel {
     }
 
     private void operation(String operation) {
+//        if (mStartInput) {
+//            equal();
+//        }
         if (!Utils.isEmpty(mOperation)) {
             //Already pressed some operation. Just replacing it
             mHistory.delete(mHistory.length() - 3, mHistory.length());
