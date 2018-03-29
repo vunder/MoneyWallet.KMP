@@ -10,7 +10,7 @@ public class AmountViewModelUnitTest {
     private AmountViewModel mViewModel;
 
     @Before
-    public void init() {
+    public void setup() {
         mViewModel = new AmountViewModel();
     }
 

@@ -1,7 +1,6 @@
 package ru.alexeystarchikov.moneywallet.ViewModels;
 
 import android.arch.lifecycle.ViewModel;
-import android.text.TextUtils;
 
 import java.math.BigDecimal;
 import java.math.BigInteger;
@@ -10,6 +9,7 @@ import javax.inject.Inject;
 
 import ru.alexeystarchikov.moneywallet.Models.Currency;
 import ru.alexeystarchikov.moneywallet.Models.NegativeSignUsage;
+import ru.alexeystarchikov.moneywallet.Utils;
 
 
 public class AmountViewModel extends ViewModel {
@@ -71,7 +71,7 @@ public class AmountViewModel extends ViewModel {
     public void separator() {
         if (!mHasFraction) {
             mHasFraction = true;
-            if (!TextUtils.isEmpty(mOperation)) {
+            if (!Utils.isEmpty(mOperation)) {
                 mCurrentNumber = BigDecimal.ZERO;
             }
         }
@@ -79,7 +79,7 @@ public class AmountViewModel extends ViewModel {
 
     //"Backspace" operation
     public void back() {
-        if (TextUtils.isEmpty(mOperation) && mDigits > 0) {
+        if (Utils.isEmpty(mOperation) && mDigits > 0) {
             --mDigits;
             if (mHasFraction) {
                 if (mFraction > 0) {
@@ -107,7 +107,7 @@ public class AmountViewModel extends ViewModel {
 
     //"Equals" operation
     public void equals() {
-        if (!TextUtils.isEmpty(mOperation)) {
+        if (!Utils.isEmpty(mOperation)) {
             switch (mOperation) {
                 case "+":
                     mAmount = mAmount.add(mCurrentNumber);
