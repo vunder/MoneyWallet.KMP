@@ -23,6 +23,7 @@ import org.reactivestreams.Subscription;
 import java.util.ArrayList;
 import java.util.List;
 import java.util.concurrent.TimeUnit;
+import java.util.regex.Pattern;
 
 import javax.inject.Inject;
 
@@ -121,7 +122,7 @@ public class BudgetReceiverSelectionDialogFragment extends DialogFragment {
         recyclerView.setLayoutManager(new LinearLayoutManager(getContext()));
         List<Integer> ids = new ArrayList<>();
         if (bundle.containsKey(ARG_RECEIVERS)) {
-            String[] stringIds = TextUtils.split(bundle.getString(ARG_RECEIVERS, ""), ",");
+            String[] stringIds = bundle.getString(ARG_RECEIVERS, "").split(Pattern.quote(","));
             for (String stringId : stringIds) {
                 ids.add(stringId.equals("null") ? null : Integer.parseInt(stringId));
             }

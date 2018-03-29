@@ -24,6 +24,7 @@ import java.util.Calendar;
 import java.util.List;
 import java.util.Locale;
 import java.util.concurrent.TimeUnit;
+import java.util.regex.Pattern;
 
 import javax.inject.Inject;
 
@@ -115,25 +116,25 @@ public class BudgetFragment extends Fragment {
             mBudget.setLimit((BigDecimal)savedInstanceState.getSerializable(FIELD_LIMIT));
             if (getContext() != null) {
                 //Categories
-                String[] ids = TextUtils.split(savedInstanceState.getString(FIELD_CATEGORIES), ",");
+                String[] ids = savedInstanceState.getString(FIELD_CATEGORIES, "").split(Pattern.quote(","));
                 mBudgetCategories.clear();
                 for (String stringId : ids) {
                     mBudgetCategories.add(mDatabase.getCategoryDao().get(Integer.parseInt(stringId)));
                 }
                 //Projects
-                ids = TextUtils.split(savedInstanceState.getString(FIELD_PROJECTS), ",");
+                ids = savedInstanceState.getString(FIELD_PROJECTS, "").split(Pattern.quote(","));
                 mBudgetProjects.clear();
                 for (String stringId : ids) {
                     mBudgetProjects.add(!stringId.equals("null") ? mDatabase.getProjectDao().get(Integer.parseInt(stringId)) : null);
                 }
                 //Accounts
-                ids = TextUtils.split(savedInstanceState.getString(FIELD_ACCOUNTS), ",");
+                ids = savedInstanceState.getString(FIELD_ACCOUNTS, "").split(Pattern.quote(","));
                 mBudgetAccounts.clear();
                 for (String stringId : ids) {
                     mBudgetAccounts.add(mDatabase.getAccountDao().get(Integer.parseInt(stringId)));
                 }
                 //Receivers
-                ids = TextUtils.split(savedInstanceState.getString(FIELD_RECEIVERS), ",");
+                ids = savedInstanceState.getString(FIELD_RECEIVERS, "").split(Pattern.quote(","));
                 mBudgetReceivers.clear();
                 for (String stringId : ids) {
                     mBudgetReceivers.add(!stringId.equals("null") ? mDatabase.getReceiverDao().get(Integer.parseInt(stringId)) : null);

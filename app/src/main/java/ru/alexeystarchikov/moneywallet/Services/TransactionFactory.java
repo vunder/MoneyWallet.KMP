@@ -9,6 +9,7 @@ import java.util.Locale;
 import ru.alexeystarchikov.moneywallet.Dao.MoneyWalletDatabase;
 import ru.alexeystarchikov.moneywallet.Models.ScheduledTransaction;
 import ru.alexeystarchikov.moneywallet.Models.Transaction;
+import ru.alexeystarchikov.moneywallet.Utils;
 import ru.alexeystarchikov.moneywallet.helpers.MemoTemplatesHelper;
 
 public class TransactionFactory {
@@ -26,7 +27,7 @@ public class TransactionFactory {
         if (scheduledTransaction.isGenerateNumber()) {
             String numberText = db.getTransactionDao().getLatestNumber(transaction.getAccountId());
             int number = 1;
-            if (numberText != null && !TextUtils.isEmpty(numberText)) {
+            if (numberText != null && !Utils.isEmpty(numberText)) {
                 number = Integer.parseInt(numberText) + 1;
             }
             transaction.setNumber(Integer.toString(number));

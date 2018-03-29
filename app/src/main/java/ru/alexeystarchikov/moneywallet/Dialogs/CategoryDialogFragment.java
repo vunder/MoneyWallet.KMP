@@ -33,6 +33,7 @@ import ru.alexeystarchikov.moneywallet.Dao.MoneyWalletDatabase;
 import ru.alexeystarchikov.moneywallet.Models.Category;
 import ru.alexeystarchikov.moneywallet.R;
 import ru.alexeystarchikov.moneywallet.RxExtentions.RxTextView;
+import ru.alexeystarchikov.moneywallet.Utils;
 
 public class CategoryDialogFragment extends DialogFragment {
 
@@ -180,7 +181,7 @@ public class CategoryDialogFragment extends DialogFragment {
     @Nullable
     @Contract(pure = true)
     private Category saveCategory() {
-        if (TextUtils.isEmpty(mNameInput.getText().toString())) {
+        if (Utils.isEmpty(mNameInput.getText().toString())) {
             mNameInput.setError(getString(R.string.category_name_empty_error));
             return null;
         } else {
@@ -207,7 +208,7 @@ public class CategoryDialogFragment extends DialogFragment {
 
         Category category = new Category(name, isIncome, parentCategory);
         String description = mDescriptionInput.getText().toString();
-        if (!TextUtils.isEmpty(description)) {
+        if (!Utils.isEmpty(description)) {
             category.setDescription(description);
         }
         category.setId((int) mDatabase.getCategoryDao().add(category));

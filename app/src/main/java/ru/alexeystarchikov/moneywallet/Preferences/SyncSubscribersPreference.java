@@ -14,6 +14,7 @@ import android.widget.ListView;
 import java.util.ArrayList;
 import java.util.Collections;
 import java.util.List;
+import java.util.regex.Pattern;
 
 import javax.inject.Inject;
 
@@ -66,7 +67,7 @@ public class SyncSubscribersPreference extends DialogPreference {
     private List<String> getItems() {
         String value = getPersistedString("");
         List<String> list = new ArrayList<>();
-        Collections.addAll(list, TextUtils.split(value, ","));
+        Collections.addAll(list, value.split(Pattern.quote(",")));
         return list;
     }
 

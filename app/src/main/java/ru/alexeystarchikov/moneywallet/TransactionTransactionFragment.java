@@ -484,7 +484,7 @@ public class TransactionTransactionFragment extends TransactionFragmentBase
                                 updateAmount();
                             }
 
-                            boolean interrupt = mTransaction.getCategoryId() != null || mOtherAccountId != null || mTransaction.getProjectId() != null || (mTransaction.getContact() != null && !TextUtils.isEmpty(mTransaction.getContact())) || (mTransaction.getMemo() != null && !TextUtils.isEmpty(mTransaction.getMemo()));
+                            boolean interrupt = mTransaction.getCategoryId() != null || mOtherAccountId != null || mTransaction.getProjectId() != null || (mTransaction.getContact() != null && !Utils.isEmpty(mTransaction.getContact())) || (mTransaction.getMemo() != null && !Utils.isEmpty(mTransaction.getMemo()));
                             if (!interrupt) {
                                 if (!mHasSplits) {
                                     //Category
@@ -523,13 +523,13 @@ public class TransactionTransactionFragment extends TransactionFragmentBase
                                     }
                                 }
                                 //Memo
-                                if (transaction.getMemo() != null && !TextUtils.isEmpty(transaction.getMemo())) {
+                                if (transaction.getMemo() != null && !Utils.isEmpty(transaction.getMemo())) {
                                     String memo = transaction.getMemo().trim().replace("\r", "\r\n").replace("\r\n\n", "\r\n");
                                     mMemoEditText.setText(memo);
                                     mTransaction.setMemo(memo);
                                 }
                                 //Contact
-                                if (transaction.getContact() != null && !TextUtils.isEmpty(transaction.getContact())) {
+                                if (transaction.getContact() != null && !Utils.isEmpty(transaction.getContact())) {
                                     mContactTextView.setText(transaction.getContact());
                                     mTransaction.setContact(transaction.getContact());
                                 }
@@ -672,7 +672,7 @@ public class TransactionTransactionFragment extends TransactionFragmentBase
                         // your action here
                         String numberText = mDatabase.getTransactionDao().getLatestNumber(mTransaction.getAccountId());
                         int number = 1;
-                        if (numberText != null && !TextUtils.isEmpty(numberText)) {
+                        if (numberText != null && !Utils.isEmpty(numberText)) {
                             number = Integer.parseInt(numberText) + 1;
                         }
                         mNumberEditText.setText(Integer.toString(number));

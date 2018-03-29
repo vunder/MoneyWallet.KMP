@@ -11,6 +11,7 @@ import ru.alexeystarchikov.moneywallet.Models.Category;
 import ru.alexeystarchikov.moneywallet.Models.Project;
 import ru.alexeystarchikov.moneywallet.Models.Split;
 import ru.alexeystarchikov.moneywallet.Services.Notifications.Models.SplitNotificationModel;
+import ru.alexeystarchikov.moneywallet.Utils;
 
 public class SplitModel implements Parcelable {
     public String ID;
@@ -31,7 +32,7 @@ public class SplitModel implements Parcelable {
         if (split.Project != null) {
             model.Project = split.Project.getFullName();
         }
-        if (split.Memo != null && !TextUtils.isEmpty(split.Memo.trim())) {
+        if (split.Memo != null && !Utils.isEmpty(split.Memo.trim())) {
             model.Memo = split.Memo;
         }
         return model;
@@ -40,7 +41,7 @@ public class SplitModel implements Parcelable {
     public static Split toSplit(SplitModel model, MoneyWalletDatabase db) {
         Split split = new Split();
         split.setAmount(BigDecimal.valueOf(Double.parseDouble(model.Amount)));
-        if (!TextUtils.isEmpty(model.Category)) {
+        if (!Utils.isEmpty(model.Category)) {
             String[] parts = model.Category.split(":");
             Integer parentId = null;
             ru.alexeystarchikov.moneywallet.Models.Category category;
@@ -66,7 +67,7 @@ public class SplitModel implements Parcelable {
             }
             split.setCategoryId(parentId);
         }
-        if (!TextUtils.isEmpty(model.Project)) {
+        if (!Utils.isEmpty(model.Project)) {
             String[] parts = model.Project.split(":");
             Integer parentId = null;
             ru.alexeystarchikov.moneywallet.Models.Project project;
@@ -92,7 +93,7 @@ public class SplitModel implements Parcelable {
             }
             split.setProjectId(parentId);
         }
-        if (!TextUtils.isEmpty(model.Memo)) {
+        if (!Utils.isEmpty(model.Memo)) {
             split.setMemo(model.Memo);
         }
         return split;

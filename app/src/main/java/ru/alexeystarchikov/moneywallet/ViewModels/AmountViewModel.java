@@ -4,6 +4,7 @@ import android.arch.lifecycle.ViewModel;
 
 import java.math.BigDecimal;
 import java.math.BigInteger;
+import java.math.RoundingMode;
 
 import javax.inject.Inject;
 
@@ -119,7 +120,7 @@ public class AmountViewModel extends ViewModel {
                     mAmount = mAmount.multiply(mCurrentNumber);
                     break;
                 case "/":
-                    mAmount = mAmount.divide(mCurrentNumber);
+                    mAmount = mAmount.divide(mCurrentNumber, RoundingMode.HALF_EVEN);
                     break;
             }
         }

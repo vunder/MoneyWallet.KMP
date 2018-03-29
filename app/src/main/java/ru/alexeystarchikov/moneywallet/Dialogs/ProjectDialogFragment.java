@@ -25,6 +25,7 @@ import ru.alexeystarchikov.moneywallet.Dao.MoneyWalletDatabase;
 import ru.alexeystarchikov.moneywallet.Models.Project;
 import ru.alexeystarchikov.moneywallet.R;
 import ru.alexeystarchikov.moneywallet.RxExtentions.RxTextView;
+import ru.alexeystarchikov.moneywallet.Utils;
 
 
 public class ProjectDialogFragment extends DialogFragment {
@@ -133,7 +134,7 @@ public class ProjectDialogFragment extends DialogFragment {
     @Nullable
     @Contract(pure = true)
     private Project saveProject() {
-        if (TextUtils.isEmpty(mNameInput.getText().toString())) {
+        if (Utils.isEmpty(mNameInput.getText().toString())) {
             mNameInput.setError(getString(R.string.project_name_empty_error));
             return null;
         } else {
@@ -144,7 +145,7 @@ public class ProjectDialogFragment extends DialogFragment {
 
         Project project = new Project(name, null);
         String description = mDescriptionInput.getText().toString();
-        if (!TextUtils.isEmpty(description)) {
+        if (!Utils.isEmpty(description)) {
             project.setDescription(description);
         }
         project.setId((int) mDatabase.getProjectDao().add(project));

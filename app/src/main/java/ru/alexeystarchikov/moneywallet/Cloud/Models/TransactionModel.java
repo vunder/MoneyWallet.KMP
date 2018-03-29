@@ -20,6 +20,7 @@ import ru.alexeystarchikov.moneywallet.Models.Transaction;
 import ru.alexeystarchikov.moneywallet.Services.Notifications.Models.SplitNotificationModel;
 import ru.alexeystarchikov.moneywallet.Services.Notifications.Models.TransactionNotification;
 import ru.alexeystarchikov.moneywallet.Services.Notifications.Models.TransactionNotificationModel;
+import ru.alexeystarchikov.moneywallet.Utils;
 
 public class TransactionModel implements Parcelable {
     public String ID;
@@ -62,14 +63,14 @@ public class TransactionModel implements Parcelable {
         if (transactionNotification.Project != null) {
             model.Project = transactionNotification.Project.getFullName();
         }
-        if (transactionNotification.Memo != null && !TextUtils.isEmpty(transactionNotification.Memo.trim())) {
+        if (transactionNotification.Memo != null && !Utils.isEmpty(transactionNotification.Memo.trim())) {
             model.Memo = transactionNotification.Memo;
         }
-        if (transactionNotification.Number != null && !TextUtils.isEmpty(transactionNotification.Number.trim())) {
+        if (transactionNotification.Number != null && !Utils.isEmpty(transactionNotification.Number.trim())) {
             model.Number = transactionNotification.Number;
         }
         model.IsConfirmed = transactionNotification.Confirmed;
-        if (transactionNotification.Contact != null && !TextUtils.isEmpty(transactionNotification.Contact.trim())) {
+        if (transactionNotification.Contact != null && !Utils.isEmpty(transactionNotification.Contact.trim())) {
             model.Contact = transactionNotification.Contact;
         }
 
@@ -94,7 +95,7 @@ public class TransactionModel implements Parcelable {
         Transaction transaction = new Transaction();
         transaction.setAccountId(account.getId());
         transaction.setDate(DateTypeConverter.toDate(model.Date));
-        if (!TextUtils.isEmpty(model.Receiver)) {
+        if (!Utils.isEmpty(model.Receiver)) {
             ru.alexeystarchikov.moneywallet.Models.Receiver receiver = db.getReceiverDao().find(model.Receiver);
             if (receiver == null) {
                 receiver = new Receiver();
@@ -104,7 +105,7 @@ public class TransactionModel implements Parcelable {
             transaction.setReceiverId(receiver.getId());
         }
         transaction.setAmount(BigDecimal.valueOf(Double.parseDouble(model.Amount)));
-        if (!TextUtils.isEmpty(model.Category)) {
+        if (!Utils.isEmpty(model.Category)) {
             String[] parts = model.Category.split(":");
             Integer parentId = null;
             ru.alexeystarchikov.moneywallet.Models.Category category;
@@ -130,7 +131,7 @@ public class TransactionModel implements Parcelable {
             }
             transaction.setCategoryId(parentId);
         }
-        if (!TextUtils.isEmpty(model.Project)) {
+        if (!Utils.isEmpty(model.Project)) {
             String[] parts = model.Project.split(":");
             Integer parentId = null;
             ru.alexeystarchikov.moneywallet.Models.Project project;
@@ -156,14 +157,14 @@ public class TransactionModel implements Parcelable {
             }
             transaction.setProjectId(parentId);
         }
-        if (!TextUtils.isEmpty(model.Memo)) {
+        if (!Utils.isEmpty(model.Memo)) {
             transaction.setMemo(model.Memo);
         }
-        if (!TextUtils.isEmpty(model.Number)) {
+        if (!Utils.isEmpty(model.Number)) {
             transaction.setNumber(model.Number);
         }
         transaction.setConfirmed(model.IsConfirmed);
-        if (!TextUtils.isEmpty(model.Contact)) {
+        if (!Utils.isEmpty(model.Contact)) {
             transaction.setContact(model.Contact);
         }
         if (model.Splits != null && model.Splits.size() > 0) {

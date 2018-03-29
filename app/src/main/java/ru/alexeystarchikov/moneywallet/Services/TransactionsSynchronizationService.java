@@ -32,6 +32,7 @@ import java.util.Collections;
 import java.util.List;
 import java.util.Locale;
 import java.util.concurrent.TimeUnit;
+import java.util.regex.Pattern;
 
 import javax.inject.Inject;
 import javax.xml.parsers.DocumentBuilder;
@@ -66,6 +67,7 @@ import ru.alexeystarchikov.moneywallet.Models.TransactionLocation;
 import ru.alexeystarchikov.moneywallet.Services.Notifications.ModelFactory;
 import ru.alexeystarchikov.moneywallet.Services.Notifications.Models.TransactionNotification;
 import ru.alexeystarchikov.moneywallet.Services.Notifications.NotificationService;
+import ru.alexeystarchikov.moneywallet.Utils;
 
 public class TransactionsSynchronizationService extends Service
         implements SharedPreferences.OnSharedPreferenceChangeListener {
@@ -197,7 +199,7 @@ public class TransactionsSynchronizationService extends Service
         List<String> list = new ArrayList<>();
         String value = PreferenceManager.getDefaultSharedPreferences(this)
                 .getString("sync_subscribers", "");
-        Collections.addAll(list, TextUtils.split(value, ","));
+        Collections.addAll(list, value.split(Pattern.quote(",")));
         return list;
     }
 
@@ -314,7 +316,7 @@ public class TransactionsSynchronizationService extends Service
             mWrapper.init().subscribe(
                     initialized -> {
                         String deviceName = PreferenceManager.getDefaultSharedPreferences(this).getString("sync_device_name", "");
-                        if (!TextUtils.isEmpty(deviceName) && initialized) {
+                        if (!Utils.isEmpty(deviceName) && initialized) {
                             File folder = new File(this.getFilesDir().getPath() + "/SyncReceive");
                             if (!folder.exists()) {
                                 if (!folder.mkdir()) {
@@ -380,7 +382,7 @@ public class TransactionsSynchronizationService extends Service
                                             updateAccountBalance(mDatabase.getAccountDao(), oldTransaction.getAccountId(), oldTransaction.getAmount().negate());
                                             oldTransaction.setDate(DateTypeConverter.toDate(newModel.Date));
                                             oldTransaction.setAccountId(mDatabase.getAccountDao().find(newModel.Account).getId());
-                                            if (!TextUtils.isEmpty(newModel.Receiver)) {
+                                            if (!Utils.isEmpty(newModel.Receiver)) {
                                                 Receiver receiver = mDatabase.getReceiverDao().find(newModel.Receiver);
                                                 if (receiver == null) {
                                                     receiver = new Receiver();
@@ -397,7 +399,7 @@ public class TransactionsSynchronizationService extends Service
                                             oldTransaction.setNumber(newModel.Number);
                                             oldTransaction.setConfirmed(newModel.IsConfirmed);
                                             oldTransaction.setContact(newModel.Contact);
-                                            if (!TextUtils.isEmpty(newModel.Project)) {
+                                            if (!Utils.isEmpty(newModel.Project)) {
                                                 Project project;
                                                 String[] parts = newModel.Project.split(":");
                                                 project = mDatabase.getProjectDao().findFullname(newModel.Project);
@@ -433,7 +435,7 @@ public class TransactionsSynchronizationService extends Service
                                             } else {
                                                 oldTransaction.setProjectId(null);
                                             }
-                                            if (!TextUtils.isEmpty(newModel.Category)) {
+                                            if (!Utils.isEmpty(newModel.Category)) {
                                                 String[] parts = newModel.Category.split(":");
                                                 Integer parentId = null;
                                                 Category category;

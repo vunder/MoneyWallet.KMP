@@ -200,7 +200,7 @@ public class AccountEditFragment extends Fragment {
             @Override
             public void onTextChanged(CharSequence charSequence, int i, int i1, int i2) {
                 mAccount.setName(mNameInputEdit.getText().toString());
-                if (!TextUtils.isEmpty(mAccount.getName())) {
+                if (!Utils.isEmpty(mAccount.getName())) {
                     ((TextInputLayout)view.findViewById(R.id.account_edit_name_layout)).setError(null);
                 }
             }
@@ -310,7 +310,7 @@ public class AccountEditFragment extends Fragment {
 
         view.findViewById(R.id.account_edit_save).setOnClickListener(v -> {
             TextInputLayout til = view.findViewById(R.id.account_edit_name_layout);
-            if (mAccount.getName() == null || TextUtils.isEmpty(mAccount.getName())) {
+            if (mAccount.getName() == null || Utils.isEmpty(mAccount.getName())) {
                 til.setError(getString(R.string.account_edit_name_empty_error));
                 return;
             } else {
