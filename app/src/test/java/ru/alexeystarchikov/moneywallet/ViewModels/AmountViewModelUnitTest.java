@@ -133,4 +133,18 @@ public class AmountViewModelUnitTest {
         Assert.assertEquals(121d, mViewModel.getCurrentNumber().doubleValue());
     }
 
+    @Test
+    public void replacingOperations() {
+        mViewModel.inputNumber("1");
+        mViewModel.inputNumber("2");
+        mViewModel.inputNumber("3");
+        mViewModel.plus();
+        Assert.assertEquals("123 + ", mViewModel.history());
+        mViewModel.minus();
+        Assert.assertEquals("123 - ", mViewModel.history());
+        mViewModel.multiply();
+        Assert.assertEquals("123 × ", mViewModel.history());
+        mViewModel.devide();
+        Assert.assertEquals("123 ÷ ", mViewModel.history());
+    }
 }

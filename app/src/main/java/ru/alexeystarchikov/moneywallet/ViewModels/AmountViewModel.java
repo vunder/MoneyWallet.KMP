@@ -100,8 +100,30 @@ public class AmountViewModel extends ViewModel {
         operation("+");
     }
 
+    //"Minus" operation
+    public void minus() {
+        operation("-");
+    }
+
+    //"Multiply" operation
+    public void multiply() {
+        operation("×");
+    }
+
+    //"Devide" operation
+    public void devide() {
+        operation("÷");
+    }
+
     private void operation(String operation) {
-        mHistory.append(mCurrentNumber).append(" ").append(operation).append(" ");
+        if (!Utils.isEmpty(mOperation)) {
+            //Already pressed some operation. Just replacing it
+            mHistory.delete(mHistory.length() - 3, mHistory.length());
+        } else {
+            //There were no operations
+            mHistory.append(mCurrentNumber);
+        }
+        mHistory.append(" ").append(operation).append(" ");
         mOperation = operation;
         mStartInput = true;
     }
@@ -116,10 +138,10 @@ public class AmountViewModel extends ViewModel {
                 case "-":
                     mAmount = mAmount.subtract(mCurrentNumber);
                     break;
-                case "*":
+                case "×":
                     mAmount = mAmount.multiply(mCurrentNumber);
                     break;
-                case "/":
+                case "÷":
                     mAmount = mAmount.divide(mCurrentNumber, RoundingMode.HALF_EVEN);
                     break;
             }
@@ -130,7 +152,7 @@ public class AmountViewModel extends ViewModel {
         return mCurrentNumber;
     }
 
-    private String history() {
+    public String history() {
         return mHistory.toString();
     }
 
