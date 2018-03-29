@@ -1,6 +1,7 @@
 package ru.alexeystarchikov.moneywallet.ViewModels;
 
 import android.arch.lifecycle.ViewModel;
+import android.text.TextUtils;
 
 import java.math.BigDecimal;
 import java.math.BigInteger;
@@ -28,6 +29,9 @@ public class AmountViewModel extends ViewModel {
     private int mDigits = 0;
     private int mFraction = 0;
     private boolean mHasFraction = false;
+    private StringBuilder mHistory = new StringBuilder();
+    private String mOperation = "";
+    private boolean mStartInput = true;
 
     public void setup(BigDecimal amount, Currency currency, boolean isNegative, NegativeSignUsage signUsage) {
         mAmount = amount;
@@ -42,9 +46,17 @@ public class AmountViewModel extends ViewModel {
             mDigits = 0;
             mFraction = 0;
         }
+        mHistory = new StringBuilder();
+        mOperation = "";
     }
 
     public void inputNumber(String digit) {
+        if (mStartInput) {
+            mCurrentNumber = BigDecimal.ZERO;
+            mDigits = 0;
+            mFraction = 0;
+            mStartInput = false;
+        }
         int number = Integer.valueOf(digit);
         if (mDigits++ > 0) {
             mCurrentNumber = new BigDecimal(mCurrentNumber.unscaledValue()).multiply(BigDecimal.TEN);
@@ -59,11 +71,15 @@ public class AmountViewModel extends ViewModel {
     public void separator() {
         if (!mHasFraction) {
             mHasFraction = true;
+            if (!TextUtils.isEmpty(mOperation)) {
+                mCurrentNumber = BigDecimal.ZERO;
+            }
         }
     }
 
+    //"Backspace" operation
     public void back() {
-        if (mDigits > 0) {
+        if (TextUtils.isEmpty(mOperation) && mDigits > 0) {
             --mDigits;
             if (mHasFraction) {
                 if (mFraction > 0) {
@@ -78,7 +94,43 @@ public class AmountViewModel extends ViewModel {
         }
     }
 
+    //"Plus" operation
+    public void plus() {
+        operation("+");
+    }
+
+    private void operation(String operation) {
+        mHistory.append(mCurrentNumber).append(" ").append(operation).append(" ");
+        mOperation = operation;
+        mStartInput = true;
+    }
+
+    //"Equals" operation
+    public void equals() {
+        if (!TextUtils.isEmpty(mOperation)) {
+            switch (mOperation) {
+                case "+":
+                    mAmount = mAmount.add(mCurrentNumber);
+                    break;
+                case "-":
+                    mAmount = mAmount.subtract(mCurrentNumber);
+                    break;
+                case "*":
+                    mAmount = mAmount.multiply(mCurrentNumber);
+                    break;
+                case "/":
+                    mAmount = mAmount.divide(mCurrentNumber);
+                    break;
+            }
+        }
+    }
+
     public BigDecimal getCurrentNumber() {
         return mCurrentNumber;
     }
+
+    private String history() {
+        return mHistory.toString();
+    }
+
 }
