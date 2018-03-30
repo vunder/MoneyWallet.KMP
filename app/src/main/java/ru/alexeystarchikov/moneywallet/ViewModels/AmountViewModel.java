@@ -19,7 +19,7 @@ public class AmountViewModel extends ViewModel {
     AmountViewModel() {
     }
 
-    private BigDecimal mAmount;
+    private BigDecimal mAmount = null;
     private Currency mCurrency;
     private boolean mIsNegative;
     private NegativeSignUsage mSignUsage;
@@ -35,20 +35,21 @@ public class AmountViewModel extends ViewModel {
     private boolean mStartInput = true;
 
     public void setup(BigDecimal amount, Currency currency, boolean isNegative, NegativeSignUsage signUsage) {
-        mAmount = amount;
+        mAmount = null;
         mCurrency = currency;
         mIsNegative = isNegative || amount.compareTo(BigDecimal.ZERO) < 0;
         mSignUsage = signUsage;
         mCurrentNumber = amount;
         if (amount.compareTo(BigDecimal.ZERO) != 0) {
             mDigits = mCurrentNumber.unscaledValue().toString().length();
-            mFraction = mAmount.scale();
+            mFraction = mCurrentNumber.scale();
         } else {
             mDigits = 0;
             mFraction = 0;
         }
         mHistory = new StringBuilder();
         mOperation = "";
+        mStartInput = true;
     }
 
     public void inputNumber(String digit) {
@@ -72,7 +73,7 @@ public class AmountViewModel extends ViewModel {
     public void separator() {
         if (!mHasFraction) {
             mHasFraction = true;
-            if (!Utils.isEmpty(mOperation)) {
+            if (!Utils.isEmpty(mOperation) && mStartInput) {
                 mCurrentNumber = BigDecimal.ZERO;
             }
         }
@@ -116,9 +117,11 @@ public class AmountViewModel extends ViewModel {
     }
 
     private void operation(String operation) {
-//        if (mStartInput) {
-//            equal();
-//        }
+        if (mAmount != null) {
+            calculate();
+        } else {
+            mAmount = mCurrentNumber;
+        }
         if (!Utils.isEmpty(mOperation)) {
             //Already pressed some operation. Just replacing it
             mHistory.delete(mHistory.length() - 3, mHistory.length());
@@ -133,6 +136,14 @@ public class AmountViewModel extends ViewModel {
 
     //"Equals" operation
     public void equals() {
+        calculate();
+        mCurrentNumber = mAmount;
+        mDigits = mCurrentNumber.unscaledValue().toString().length();
+        mFraction = mCurrentNumber.scale();
+        mHistory = new StringBuilder();
+    }
+
+    private void calculate() {
         if (!Utils.isEmpty(mOperation)) {
             switch (mOperation) {
                 case "+":
