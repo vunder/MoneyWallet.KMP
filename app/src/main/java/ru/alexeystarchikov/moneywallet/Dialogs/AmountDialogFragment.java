@@ -35,10 +35,12 @@ public class AmountDialogFragment extends DialogFragment {
     private static final String ARG_AMOUNT = AmountDialogFragment.class.getName() + ".AMOUNT";
     private static final String ARG_CURRENCY_ID = AmountDialogFragment.class.getName() + ".CURRENCY_ID";
     private static final String ARG_IS_NEGATIVE = AmountDialogFragment.class.getName() + ".IS_NEGATIVE";
+    private static final String ARG_SIGN_USAGE = AmountDialogFragment.class.getName() + ".SIGN_USAGE";
 
     private Currency mCurrency;
     private AmountDialogListener mAmountDialogListener;
-    private boolean mCurrentIsNegative;
+    private boolean mIsNegative;
+    private NegativeSignUsage mSignUsage;
     @Inject
     MoneyWalletDatabase mDatabase;
     @Inject
@@ -59,13 +61,20 @@ public class AmountDialogFragment extends DialogFragment {
 
     public static AmountDialogFragment newInstance(@NotNull BigDecimal amount,
                                                    @NotNull Currency currency,
-                                                   boolean isNegative/*,
-                                                   NegativeSignUsage usage*/) {
+                                                   boolean isNegative) {
+        return newInstance(amount, currency, isNegative, NegativeSignUsage.DontCare);
+    }
+
+        public static AmountDialogFragment newInstance(@NotNull BigDecimal amount,
+                                                   @NotNull Currency currency,
+                                                   boolean isNegative,
+                                                   NegativeSignUsage usage) {
         AmountDialogFragment fragment = new AmountDialogFragment();
         Bundle args = new Bundle();
         args.putSerializable(ARG_AMOUNT, amount);
         args.putInt(ARG_CURRENCY_ID, currency.getId());
         args.putBoolean(ARG_IS_NEGATIVE, isNegative);
+        args.putInt(ARG_SIGN_USAGE, usage.ordinal());
         fragment.setArguments(args);
         return fragment;
     }
@@ -116,7 +125,8 @@ public class AmountDialogFragment extends DialogFragment {
         super.onSaveInstanceState(outState);
 
         outState.putInt(ARG_CURRENCY_ID, mCurrency.getId());
-        outState.putBoolean(ARG_IS_NEGATIVE, mCurrentIsNegative);
+        outState.putBoolean(ARG_IS_NEGATIVE, mIsNegative);
+        outState.putInt(ARG_SIGN_USAGE, mSignUsage.ordinal());
 //        try {
 //            outState.putSerializable(ARG_AMOUNT, BigDecimal.valueOf(NumberFormat.getInstance(Locale.getDefault()).parse(getCurrentNumber()).doubleValue()));
 //        } catch (ParseException e) {
@@ -137,12 +147,9 @@ public class AmountDialogFragment extends DialogFragment {
         BigDecimal amount = (BigDecimal) bundle.getSerializable(ARG_AMOUNT);
         if (amount == null)
             amount = BigDecimal.ZERO;
-        if (bundle.containsKey(ARG_IS_NEGATIVE)) {
-            mCurrentIsNegative = bundle.getBoolean(ARG_IS_NEGATIVE, true);
-        } else {
-            mCurrentIsNegative = (amount.compareTo(BigDecimal.ZERO) <= 0);
-        }
-        if (mCurrentIsNegative) {
+        mSignUsage = NegativeSignUsage.values()[bundle.getInt(ARG_SIGN_USAGE, 0)];
+        mIsNegative = bundle.getBoolean(ARG_IS_NEGATIVE, amount.compareTo(BigDecimal.ZERO) < 0);
+        if (mIsNegative) {
             amount = amount.abs().negate();
         } else {
             amount = amount.abs();
@@ -176,7 +183,7 @@ public class AmountDialogFragment extends DialogFragment {
 
         mDisposable.add(mViewModel.currentNumber().subscribe(amountTextView::setText));
         mDisposable.add(mViewModel.history().subscribe(historyTextView::setText));
-        mViewModel.setup(amount, mCurrency, mCurrentIsNegative, NegativeSignUsage.DontCare);
+        mViewModel.setup(amount, mCurrency, mIsNegative, mSignUsage);
     }
 
 }
