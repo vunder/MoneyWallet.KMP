@@ -7,15 +7,20 @@ import org.junit.Test;
 
 import java.math.BigDecimal;
 
+import ru.alexeystarchikov.moneywallet.Models.Currency;
 import ru.alexeystarchikov.moneywallet.Models.NegativeSignUsage;
 
 public class AmountViewModelUnitTest {
 
     private AmountViewModel mViewModel;
+    private Currency mCurrency;
 
     @Before
     public void setup() {
         mViewModel = new AmountViewModel();
+        mCurrency = new Currency();
+        mCurrency.setDigits(2);
+        mViewModel.setup(BigDecimal.ZERO, mCurrency, false, NegativeSignUsage.DontCare);
     }
 
     @Test
@@ -168,7 +173,7 @@ public class AmountViewModelUnitTest {
 
     @Test
     public void plus_operation() {
-        mViewModel.setup(BigDecimal.ZERO, null, false, NegativeSignUsage.DontCare);
+        mViewModel.setup(BigDecimal.ZERO, mCurrency, false, NegativeSignUsage.DontCare);
         mViewModel.inputNumber("1");
         mViewModel.inputNumber("0");
         mViewModel.inputNumber("1");
@@ -184,7 +189,7 @@ public class AmountViewModelUnitTest {
 
     @Test
     public void plus_minus_operations() {
-        mViewModel.setup(BigDecimal.ZERO, null, false, NegativeSignUsage.DontCare);
+        mViewModel.setup(BigDecimal.ZERO, mCurrency, false, NegativeSignUsage.DontCare);
         mViewModel.inputNumber("1");
         mViewModel.plus();
         mViewModel.inputNumber("2");
@@ -204,7 +209,7 @@ public class AmountViewModelUnitTest {
 
     @Test
     public void inputingNegative() {
-        mViewModel.setup(BigDecimal.TEN, null, true, NegativeSignUsage.DontCare);
+        mViewModel.setup(BigDecimal.TEN, mCurrency, true, NegativeSignUsage.DontCare);
         mViewModel.inputNumber("3");
         mViewModel.multiply();
         mViewModel.inputNumber("2");
@@ -215,7 +220,7 @@ public class AmountViewModelUnitTest {
 
     @Test
     public void startsFromTen() {
-        mViewModel.setup(BigDecimal.TEN, null, false, NegativeSignUsage.DontCare);
+        mViewModel.setup(BigDecimal.TEN, mCurrency, false, NegativeSignUsage.DontCare);
         mViewModel.minus();
         mViewModel.inputNumber("3");
         mViewModel.multiply();
@@ -227,7 +232,7 @@ public class AmountViewModelUnitTest {
 
     @Test
     public void changingSign() {
-        mViewModel.setup(BigDecimal.TEN, null, false, NegativeSignUsage.DontCare);
+        mViewModel.setup(BigDecimal.TEN, mCurrency, false, NegativeSignUsage.DontCare);
         mViewModel.plus();
         mViewModel.inputNumber("1");
         mViewModel.inputNumber("0");
@@ -239,7 +244,7 @@ public class AmountViewModelUnitTest {
 
     @Test
     public void deviceByZeroInEquals() {
-        mViewModel.setup(BigDecimal.TEN, null, false, NegativeSignUsage.DontCare);
+        mViewModel.setup(BigDecimal.TEN, mCurrency, false, NegativeSignUsage.DontCare);
         mViewModel.devide();
         mViewModel.inputNumber("0");
         mViewModel.equals();
