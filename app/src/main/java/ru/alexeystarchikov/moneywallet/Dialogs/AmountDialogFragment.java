@@ -41,6 +41,7 @@ public class AmountDialogFragment extends DialogFragment {
     private AmountDialogListener mAmountDialogListener;
     private boolean mIsNegative;
     private NegativeSignUsage mSignUsage;
+    private boolean mInitialized = false;
     @Inject
     MoneyWalletDatabase mDatabase;
     @Inject
@@ -100,6 +101,9 @@ public class AmountDialogFragment extends DialogFragment {
     @Override
     public Dialog onCreateDialog(Bundle savedInstanceState) {
         @SuppressLint("InflateParams") View view = LayoutInflater.from(getContext()).inflate(R.layout.dialog_calculator, null, false);
+        if (savedInstanceState != null) {
+            mInitialized = savedInstanceState.getBoolean("init", false);
+        }
         setupDialog(
                 view,
                 savedInstanceState != null ?
@@ -127,6 +131,7 @@ public class AmountDialogFragment extends DialogFragment {
         outState.putInt(ARG_CURRENCY_ID, mCurrency.getId());
         outState.putBoolean(ARG_IS_NEGATIVE, mIsNegative);
         outState.putInt(ARG_SIGN_USAGE, mSignUsage.ordinal());
+        outState.putBoolean("init", mInitialized);
 //        try {
 //            outState.putSerializable(ARG_AMOUNT, BigDecimal.valueOf(NumberFormat.getInstance(Locale.getDefault()).parse(getCurrentNumber()).doubleValue()));
 //        } catch (ParseException e) {
@@ -183,7 +188,10 @@ public class AmountDialogFragment extends DialogFragment {
 
         mDisposable.add(mViewModel.currentNumber().subscribe(amountTextView::setText));
         mDisposable.add(mViewModel.history().subscribe(historyTextView::setText));
-        mViewModel.setup(amount, mCurrency, mIsNegative, mSignUsage);
+        if (!mInitialized) {
+            mViewModel.setup(amount, mCurrency, mIsNegative, mSignUsage);
+            mInitialized = true;
+        }
     }
 
 }
