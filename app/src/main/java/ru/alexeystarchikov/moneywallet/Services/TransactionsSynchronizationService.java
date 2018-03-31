@@ -12,7 +12,6 @@ import android.os.IBinder;
 import android.preference.PreferenceManager;
 import android.support.annotation.Nullable;
 import android.support.v4.app.NotificationCompat;
-import android.text.TextUtils;
 
 import org.jetbrains.annotations.NotNull;
 import org.w3c.dom.Document;
@@ -46,6 +45,7 @@ import javax.xml.transform.stream.StreamSource;
 
 import io.reactivex.Observable;
 import io.reactivex.Single;
+import io.reactivex.disposables.CompositeDisposable;
 import io.reactivex.disposables.Disposable;
 import io.reactivex.schedulers.Schedulers;
 import ru.alexeystarchikov.moneywallet.Cloud.Models.LocationModel;
@@ -78,7 +78,7 @@ public class TransactionsSynchronizationService extends Service
     MoneyWalletDatabase mDatabase;
     @Inject
     OneDriveClientWrapper mWrapper;
-    private Disposable mNotificationsSubscriber;
+    private CompositeDisposable mDisposable = new CompositeDisposable();
     private Calendar mCalendarForSend;
     private Calendar mCalendarForReceive;
     private boolean mSending = false;
@@ -124,7 +124,7 @@ public class TransactionsSynchronizationService extends Service
     @Override
     public int onStartCommand(Intent intent, int flags, int startId) {
 
-        mNotificationsSubscriber = mNotificationService.queue()
+        mDisposable.add(mNotificationService.queue()
                 .observeOn(Schedulers.io())
                 .subscribe(pair -> {
                     if ((pair.first != null && pair.first.FromSync) || (pair.second != null && pair.second.FromSync))
@@ -138,7 +138,7 @@ public class TransactionsSynchronizationService extends Service
                             null;
                     saveToCache(oldTransaction, newTransaction);
                     sendCache();
-                });
+                }));
         querySend();
         queryReceive();
 
@@ -147,8 +147,8 @@ public class TransactionsSynchronizationService extends Service
 
     @Override
     public void onDestroy() {
-        if (mNotificationsSubscriber != null && !mNotificationsSubscriber.isDisposed()) {
-            mNotificationsSubscriber.dispose();
+        if (mDisposable != null && !mDisposable.isDisposed()) {
+            mDisposable.dispose();
         }
         super.onDestroy();
     }
@@ -473,7 +473,7 @@ public class TransactionsSynchronizationService extends Service
                                                             otherTransaction.setId(id);
                                                             oldTransaction.setOtherTransactionId(id);
                                                         } else {
-                                                            Transaction oldOtherTransaction = findTransaction(mDatabase, oldModel);
+                                                            Transaction oldOtherTransaction = findTransaction(mDatabase, oldModel.OtherTransaction);
                                                             updateAccountBalance(mDatabase.getAccountDao(), oldOtherTransaction.getAccountId(), oldOtherTransaction.getAmount().negate());
                                                             otherTransaction.setId(oldOtherTransaction.getId());
                                                             mDatabase.getTransactionDao().update(otherTransaction);
