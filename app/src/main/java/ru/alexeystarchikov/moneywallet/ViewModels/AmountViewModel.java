@@ -233,7 +233,7 @@ public class AmountViewModel extends ViewModel {
     }
 
     private void raiseCurrentNumber() {
-        mCurrentNumberSubject.onNext(mCurrency.amountToText(mCurrentNumber, false));
+        mCurrentNumberSubject.onNext(mCurrentNumber.toString());
     }
 
     public Observable<String> currentNumber() {

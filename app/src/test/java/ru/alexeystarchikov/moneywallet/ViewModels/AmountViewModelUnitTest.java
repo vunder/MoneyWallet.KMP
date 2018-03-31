@@ -264,4 +264,21 @@ public class AmountViewModelUnitTest {
         Assert.assertEquals("", mViewModel.getHistory());
     }
 
+    @Test
+    public void longFraction() {
+        mViewModel.inputNumber("4");
+        mViewModel.inputNumber("7");
+        mViewModel.separator();
+        mViewModel.inputNumber("1");
+        mViewModel.inputNumber("2");
+        mViewModel.inputNumber("3");
+        mViewModel.inputNumber("4");
+        mViewModel.inputNumber("5");
+        mViewModel.plus();
+        Assert.assertEquals("47.12345 + ", mViewModel.getHistory());
+        mViewModel.inputNumber("1");
+        mViewModel.equals();
+        Assert.assertEquals(48.12345d, mViewModel.getCurrentNumber().doubleValue());
+    }
+
 }
