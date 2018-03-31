@@ -8,6 +8,8 @@ import java.math.RoundingMode;
 
 import javax.inject.Inject;
 
+import io.reactivex.Observable;
+import io.reactivex.subjects.PublishSubject;
 import ru.alexeystarchikov.moneywallet.Models.Currency;
 import ru.alexeystarchikov.moneywallet.Models.NegativeSignUsage;
 import ru.alexeystarchikov.moneywallet.Utils;
@@ -32,6 +34,9 @@ public class AmountViewModel extends ViewModel {
     private String mOperation = "";
     private boolean mStartInput = true;
 
+    //RxJava sources
+    private PublishSubject<String> mCurrentNumberSubject = PublishSubject.create();
+
     public void setup(BigDecimal amount, Currency currency, boolean isNegative, NegativeSignUsage signUsage) {
         mAmount = null;
         mCurrency = currency;
@@ -48,6 +53,7 @@ public class AmountViewModel extends ViewModel {
         mHistory = new StringBuilder();
         mOperation = "";
         mStartInput = true;
+        raiseCurrentNumber();
     }
 
     public void inputNumber(String digit) {
@@ -74,6 +80,7 @@ public class AmountViewModel extends ViewModel {
             ++mFraction;
             mCurrentNumber = BigDecimal.valueOf(mCurrentNumber.longValue(), mFraction);
         }
+        raiseCurrentNumber();
     }
 
     public void separator() {
@@ -84,6 +91,7 @@ public class AmountViewModel extends ViewModel {
                 if (mHistory.length() > 0) {
                     mIsNegative = false;
                 }
+                raiseCurrentNumber();
             }
         }
     }
@@ -102,6 +110,7 @@ public class AmountViewModel extends ViewModel {
             } else {
                 mCurrentNumber = new BigDecimal(mCurrentNumber.unscaledValue().divide(BigInteger.TEN));
             }
+            raiseCurrentNumber();
         }
     }
 
@@ -132,6 +141,7 @@ public class AmountViewModel extends ViewModel {
             mDigits = mCurrentNumber.unscaledValue().toString().length();
             mFraction = mCurrentNumber.scale();
             mHistory = new StringBuilder();
+            raiseCurrentNumber();
         }
     }
 
@@ -139,6 +149,7 @@ public class AmountViewModel extends ViewModel {
     public void sign() {
         mIsNegative = !mIsNegative;
         mCurrentNumber = mCurrentNumber.negate();
+        raiseCurrentNumber();
     }
 
     private void operation(String operation) {
@@ -159,6 +170,7 @@ public class AmountViewModel extends ViewModel {
         mHistory.append(" ").append(operation).append(" ");
         mOperation = operation;
         mStartInput = true;
+        raiseCurrentNumber();
     }
 
     private boolean calculate() {
@@ -192,6 +204,14 @@ public class AmountViewModel extends ViewModel {
 
     public String history() {
         return mHistory.toString();
+    }
+
+    private void raiseCurrentNumber() {
+        mCurrentNumberSubject.onNext(mCurrency.amountToText(mCurrentNumber, false));
+    }
+
+    public Observable<String> currentNumber() {
+        return mCurrentNumberSubject;
     }
 
 }
