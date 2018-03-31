@@ -36,6 +36,7 @@ public class AmountViewModel extends ViewModel {
 
     //RxJava sources
     private PublishSubject<String> mCurrentNumberSubject = PublishSubject.create();
+    private PublishSubject<String> mHistorySubject = PublishSubject.create();
 
     public void setup(BigDecimal amount, Currency currency, boolean isNegative, NegativeSignUsage signUsage) {
         mAmount = null;
@@ -54,6 +55,7 @@ public class AmountViewModel extends ViewModel {
         mOperation = "";
         mStartInput = true;
         raiseCurrentNumber();
+        raiseHistory();
     }
 
     public void inputNumber(String digit) {
@@ -142,6 +144,7 @@ public class AmountViewModel extends ViewModel {
             mFraction = mCurrentNumber.scale();
             mHistory = new StringBuilder();
             raiseCurrentNumber();
+            raiseHistory();
         }
     }
 
@@ -171,6 +174,7 @@ public class AmountViewModel extends ViewModel {
         mOperation = operation;
         mStartInput = true;
         raiseCurrentNumber();
+        raiseHistory();
     }
 
     private boolean calculate() {
@@ -202,7 +206,15 @@ public class AmountViewModel extends ViewModel {
         return mCurrentNumber;
     }
 
-    public String history() {
+    private void raiseHistory() {
+        mHistorySubject.onNext(mHistory.toString());
+    }
+
+    public Observable<String> history() {
+        return mHistorySubject;
+    }
+
+    public String getHistory() {
         return mHistory.toString();
     }
 

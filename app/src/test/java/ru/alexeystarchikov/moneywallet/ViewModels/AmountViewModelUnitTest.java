@@ -149,7 +149,7 @@ public class AmountViewModelUnitTest {
         //Assert.assertEquals("123 × ", mViewModel.history());
         mViewModel.devide();
         //Assert.assertEquals("123 ÷ ", mViewModel.history());
-        Assert.assertEquals("123 + 123 - 246 × 0 ÷ ", mViewModel.history());
+        Assert.assertEquals("123 + 123 - 246 × 0 ÷ ", mViewModel.getHistory());
     }
 
     @Test
@@ -162,7 +162,7 @@ public class AmountViewModelUnitTest {
         mViewModel.inputNumber("2");
         mViewModel.separator();
         mViewModel.inputNumber("1");
-        Assert.assertEquals("101 + ", mViewModel.history());
+        Assert.assertEquals("101 + ", mViewModel.getHistory());
         Assert.assertEquals(42.1, mViewModel.getCurrentNumber().doubleValue());
     }
 
@@ -179,7 +179,7 @@ public class AmountViewModelUnitTest {
         mViewModel.inputNumber("1");
         mViewModel.equals();
         Assert.assertEquals(143.1, mViewModel.getCurrentNumber().doubleValue());
-        Assert.assertEquals("", mViewModel.history());
+        Assert.assertEquals("", mViewModel.getHistory());
     }
 
     @Test
@@ -208,7 +208,7 @@ public class AmountViewModelUnitTest {
         mViewModel.inputNumber("3");
         mViewModel.multiply();
         mViewModel.inputNumber("2");
-        Assert.assertEquals("-3 × ", mViewModel.history());
+        Assert.assertEquals("-3 × ", mViewModel.getHistory());
         mViewModel.equals();
         Assert.assertEquals(-6d, mViewModel.getCurrentNumber().doubleValue());
     }
@@ -220,7 +220,7 @@ public class AmountViewModelUnitTest {
         mViewModel.inputNumber("3");
         mViewModel.multiply();
         mViewModel.inputNumber("2");
-        Assert.assertEquals("10 - 3 × ", mViewModel.history());
+        Assert.assertEquals("10 - 3 × ", mViewModel.getHistory());
         mViewModel.equals();
         Assert.assertEquals(14d, mViewModel.getCurrentNumber().doubleValue());
     }
