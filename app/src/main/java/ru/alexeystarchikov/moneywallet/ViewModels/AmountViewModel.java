@@ -21,10 +21,8 @@ public class AmountViewModel extends ViewModel {
 
     private BigDecimal mAmount = null;
     private Currency mCurrency;
-    private boolean mIsNegative;
+    private boolean mIsNegative = false;
     private NegativeSignUsage mSignUsage;
-    private BigDecimal mCurrentSum;
-    private BigDecimal mPrevNumber;
 
     private BigDecimal mCurrentNumber = BigDecimal.ZERO;
     private int mDigits = 0;
@@ -58,12 +56,17 @@ public class AmountViewModel extends ViewModel {
             mDigits = 0;
             mFraction = 0;
             mStartInput = false;
+            if (mHistory.length() > 0) {
+                mIsNegative = false;
+            }
         }
         int number = Integer.valueOf(digit);
         if (mDigits++ > 0) {
             mCurrentNumber = new BigDecimal(mCurrentNumber.unscaledValue()).multiply(BigDecimal.TEN);
         }
-        mCurrentNumber = mCurrentNumber.add(BigDecimal.valueOf(number));
+        mCurrentNumber = mIsNegative ?
+                mCurrentNumber.subtract(BigDecimal.valueOf(number)) :
+                mCurrentNumber.add(BigDecimal.valueOf(number));
         if (mHasFraction) {
             ++mFraction;
             mCurrentNumber = BigDecimal.valueOf(mCurrentNumber.longValue(), mFraction);
@@ -75,6 +78,9 @@ public class AmountViewModel extends ViewModel {
             mHasFraction = true;
             if (!Utils.isEmpty(mOperation) && mStartInput) {
                 mCurrentNumber = BigDecimal.ZERO;
+                if (mHistory.length() > 0) {
+                    mIsNegative = false;
+                }
             }
         }
     }
@@ -116,6 +122,21 @@ public class AmountViewModel extends ViewModel {
         operation("÷");
     }
 
+    //"Equals" operation
+    public void equals() {
+        calculate();
+        mCurrentNumber = mAmount;
+        mDigits = mCurrentNumber.unscaledValue().toString().length();
+        mFraction = mCurrentNumber.scale();
+        mHistory = new StringBuilder();
+    }
+
+    //"Change sign" operation
+    public void sign() {
+        mIsNegative = !mIsNegative;
+        mCurrentNumber = mCurrentNumber.negate();
+    }
+
     private void operation(String operation) {
         if (mAmount != null) {
             calculate();
@@ -129,18 +150,10 @@ public class AmountViewModel extends ViewModel {
             //There were no operations
             mHistory.append(mCurrentNumber);
         }
+        mCurrentNumber = mAmount;
         mHistory.append(" ").append(operation).append(" ");
         mOperation = operation;
         mStartInput = true;
-    }
-
-    //"Equals" operation
-    public void equals() {
-        calculate();
-        mCurrentNumber = mAmount;
-        mDigits = mCurrentNumber.unscaledValue().toString().length();
-        mFraction = mCurrentNumber.scale();
-        mHistory = new StringBuilder();
     }
 
     private void calculate() {
@@ -159,6 +172,7 @@ public class AmountViewModel extends ViewModel {
                     mAmount = mAmount.divide(mCurrentNumber, RoundingMode.HALF_EVEN);
                     break;
             }
+            mOperation = "";
         }
     }
 

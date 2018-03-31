@@ -143,13 +143,13 @@ public class AmountViewModelUnitTest {
         mViewModel.inputNumber("2");
         mViewModel.inputNumber("3");
         mViewModel.plus();
-        Assert.assertEquals("123 + ", mViewModel.history());
         mViewModel.minus();
-        Assert.assertEquals("123 - ", mViewModel.history());
+        //Assert.assertEquals("123 - ", mViewModel.history());
         mViewModel.multiply();
-        Assert.assertEquals("123 × ", mViewModel.history());
+        //Assert.assertEquals("123 × ", mViewModel.history());
         mViewModel.devide();
-        Assert.assertEquals("123 ÷ ", mViewModel.history());
+        //Assert.assertEquals("123 ÷ ", mViewModel.history());
+        Assert.assertEquals("123 + 123 - 246 × 0 ÷ ", mViewModel.history());
     }
 
     @Test
@@ -200,6 +200,41 @@ public class AmountViewModelUnitTest {
         mViewModel.inputNumber("1");
         mViewModel.equals();
         Assert.assertEquals(11.1, mViewModel.getCurrentNumber().doubleValue());
+    }
+
+    @Test
+    public void inputingNegative() {
+        mViewModel.setup(BigDecimal.TEN, null, true, NegativeSignUsage.DontCare);
+        mViewModel.inputNumber("3");
+        mViewModel.multiply();
+        mViewModel.inputNumber("2");
+        Assert.assertEquals("-3 × ", mViewModel.history());
+        mViewModel.equals();
+        Assert.assertEquals(-6d, mViewModel.getCurrentNumber().doubleValue());
+    }
+
+    @Test
+    public void startsFromTen() {
+        mViewModel.setup(BigDecimal.TEN, null, false, NegativeSignUsage.DontCare);
+        mViewModel.minus();
+        mViewModel.inputNumber("3");
+        mViewModel.multiply();
+        mViewModel.inputNumber("2");
+        Assert.assertEquals("10 - 3 × ", mViewModel.history());
+        mViewModel.equals();
+        Assert.assertEquals(14d, mViewModel.getCurrentNumber().doubleValue());
+    }
+
+    @Test
+    public void changingSign() {
+        mViewModel.setup(BigDecimal.TEN, null, false, NegativeSignUsage.DontCare);
+        mViewModel.plus();
+        mViewModel.inputNumber("1");
+        mViewModel.inputNumber("0");
+        mViewModel.sign();
+        mViewModel.inputNumber("4");
+        mViewModel.equals();
+        Assert.assertEquals(-94d, mViewModel.getCurrentNumber().doubleValue());
     }
 
 }
