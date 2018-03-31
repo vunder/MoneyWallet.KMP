@@ -251,4 +251,17 @@ public class AmountViewModelUnitTest {
         Assert.assertEquals(0d, mViewModel.getCurrentNumber().doubleValue());
     }
 
+    @Test
+    public void clearOperation() {
+        mViewModel.setup(BigDecimal.TEN, mCurrency, false, NegativeSignUsage.DontCare);
+        mViewModel.plus();
+        mViewModel.inputNumber("1");
+        mViewModel.inputNumber("0");
+        mViewModel.sign();
+        mViewModel.inputNumber("4");
+        mViewModel.clear();
+        Assert.assertEquals(0d, mViewModel.getCurrentNumber().doubleValue());
+        Assert.assertEquals("", mViewModel.getHistory());
+    }
+
 }

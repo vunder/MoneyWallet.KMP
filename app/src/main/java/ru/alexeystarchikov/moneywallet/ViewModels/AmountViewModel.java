@@ -156,6 +156,19 @@ public class AmountViewModel extends ViewModel {
         raiseCurrentNumber();
     }
 
+    //"Clear" operation
+    public void clear() {
+        mAmount = null;
+        mCurrentNumber = BigDecimal.ZERO;
+        mDigits = 0;
+        mFraction = 0;
+        mHasFraction = false;
+        mStartInput = true;
+        mHistory = new StringBuilder();
+        raiseCurrentNumber();
+        raiseHistory();
+    }
+
     private void operation(String operation) {
         if (mAmount != null) {
             if (!calculate())
