@@ -125,7 +125,7 @@ public class TransactionFragment extends Fragment {
     public void onResume() {
         super.onResume();
 
-        if (!mScheduleMode && mTransactionId == 0) {
+        if (!mScheduleMode && mTransactionId == 0 && getContext() != null) {
             if (mLocationObserver == null) {
                 mLocationObserver = new LocationObserver(getContext(), null);
             }

@@ -22,7 +22,6 @@ import java.util.Dictionary;
 import java.util.Hashtable;
 import java.util.List;
 
-import ru.alexeystarchikov.moneywallet.Dao.MoneyWalletDatabase;
 import ru.alexeystarchikov.moneywallet.Dao.ScheduledTransactionDao;
 import ru.alexeystarchikov.moneywallet.Dao.TransactionDao;
 import ru.alexeystarchikov.moneywallet.Models.Currency;
@@ -438,7 +437,7 @@ public class TransactionSplitsFragment extends TransactionFragmentBase {
         }
 
         @Override
-        public void onBindViewHolder(SplitViewHolder holder, int position) {
+        public void onBindViewHolder(@NonNull SplitViewHolder holder, int position) {
             Split split = mSplits.get(position);
             if (split.getCategoryId() != null) {
                 processCategory(split.getCategoryId());
@@ -453,8 +452,9 @@ public class TransactionSplitsFragment extends TransactionFragmentBase {
             });
         }
 
+        @NonNull
         @Override
-        public SplitViewHolder onCreateViewHolder(ViewGroup parent, int viewType) {
+        public SplitViewHolder onCreateViewHolder(@NonNull ViewGroup parent, int viewType) {
             LayoutInflater layoutInflater = LayoutInflater.from(getContext());
             return new SplitViewHolder(layoutInflater, parent);
         }
