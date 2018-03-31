@@ -61,12 +61,15 @@ public class AmountViewModel extends ViewModel {
             }
         }
         int number = Integer.valueOf(digit);
-        if (mDigits++ > 0) {
+        if (mDigits > 0) {
             mCurrentNumber = new BigDecimal(mCurrentNumber.unscaledValue()).multiply(BigDecimal.TEN);
         }
-        mCurrentNumber = mIsNegative ?
-                mCurrentNumber.subtract(BigDecimal.valueOf(number)) :
-                mCurrentNumber.add(BigDecimal.valueOf(number));
+        if (number != 0) {
+            ++mDigits;
+            mCurrentNumber = mIsNegative ?
+                    mCurrentNumber.subtract(BigDecimal.valueOf(number)) :
+                    mCurrentNumber.add(BigDecimal.valueOf(number));
+        }
         if (mHasFraction) {
             ++mFraction;
             mCurrentNumber = BigDecimal.valueOf(mCurrentNumber.longValue(), mFraction);
@@ -124,11 +127,12 @@ public class AmountViewModel extends ViewModel {
 
     //"Equals" operation
     public void equals() {
-        calculate();
-        mCurrentNumber = mAmount;
-        mDigits = mCurrentNumber.unscaledValue().toString().length();
-        mFraction = mCurrentNumber.scale();
-        mHistory = new StringBuilder();
+        if (calculate()) {
+            mCurrentNumber = mAmount;
+            mDigits = mCurrentNumber.unscaledValue().toString().length();
+            mFraction = mCurrentNumber.scale();
+            mHistory = new StringBuilder();
+        }
     }
 
     //"Change sign" operation
@@ -139,7 +143,8 @@ public class AmountViewModel extends ViewModel {
 
     private void operation(String operation) {
         if (mAmount != null) {
-            calculate();
+            if (!calculate())
+                return;
         } else {
             mAmount = mCurrentNumber;
         }
@@ -156,7 +161,7 @@ public class AmountViewModel extends ViewModel {
         mStartInput = true;
     }
 
-    private void calculate() {
+    private boolean calculate() {
         if (!Utils.isEmpty(mOperation)) {
             switch (mOperation) {
                 case "+":
@@ -169,11 +174,16 @@ public class AmountViewModel extends ViewModel {
                     mAmount = mAmount.multiply(mCurrentNumber);
                     break;
                 case "÷":
+                    if (mCurrentNumber.compareTo(BigDecimal.ZERO) == 0) {
+                        return false;
+                    }
                     mAmount = mAmount.divide(mCurrentNumber, RoundingMode.HALF_EVEN);
                     break;
             }
             mOperation = "";
+            return true;
         }
+        return false;
     }
 
     public BigDecimal getCurrentNumber() {
