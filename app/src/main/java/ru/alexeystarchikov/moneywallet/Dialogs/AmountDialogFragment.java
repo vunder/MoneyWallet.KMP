@@ -17,17 +17,16 @@ import android.widget.TextView;
 import org.jetbrains.annotations.NotNull;
 
 import java.math.BigDecimal;
-import java.text.DecimalFormat;
 import java.text.DecimalFormatSymbols;
-import java.text.NumberFormat;
-import java.text.ParseException;
 import java.util.Locale;
 
 import javax.inject.Inject;
 
+import io.reactivex.disposables.CompositeDisposable;
 import ru.alexeystarchikov.moneywallet.Dagger.App;
 import ru.alexeystarchikov.moneywallet.Dao.MoneyWalletDatabase;
 import ru.alexeystarchikov.moneywallet.Models.Currency;
+import ru.alexeystarchikov.moneywallet.Models.NegativeSignUsage;
 import ru.alexeystarchikov.moneywallet.R;
 import ru.alexeystarchikov.moneywallet.ViewModels.AmountViewModel;
 
@@ -38,22 +37,14 @@ public class AmountDialogFragment extends DialogFragment {
     private static final String ARG_IS_NEGATIVE = AmountDialogFragment.class.getName() + ".IS_NEGATIVE";
 
     private Currency mCurrency;
-    private TextView mAmountTextView;
-    private TextView mHistoryTextView;
     private AmountDialogListener mAmountDialogListener;
-    private boolean mFirstInput;
-    private String mText;
-    private String mCurrentNumber;
-    private String mCalculatorString;
     private boolean mCurrentIsNegative;
-    private BigDecimal mPrevNumber;
-    private String mCurrentOperation;
-    private String mCalculatorHistory;
     @Inject
     MoneyWalletDatabase mDatabase;
     @Inject
     ViewModelProvider.Factory mViewModelFactory;
     private AmountViewModel mViewModel;
+    private CompositeDisposable mDisposable = new CompositeDisposable();
 
     public interface AmountDialogListener {
         void onAmountInput(BigDecimal amount);
@@ -90,26 +81,32 @@ public class AmountDialogFragment extends DialogFragment {
         mViewModel = ViewModelProviders.of(this, mViewModelFactory).get(AmountViewModel.class);
     }
 
+    @Override
+    public void onDestroy() {
+        super.onDestroy();
+        mDisposable.dispose();
+    }
+
     @NonNull
     @Override
     public Dialog onCreateDialog(Bundle savedInstanceState) {
         @SuppressLint("InflateParams") View view = LayoutInflater.from(getContext()).inflate(R.layout.dialog_calculator, null, false);
-        setupDialog(view, savedInstanceState != null ? savedInstanceState : getArguments());
+        setupDialog(
+                view,
+                savedInstanceState != null ?
+                        savedInstanceState :
+                        (getArguments() != null ? getArguments() : new Bundle())
+        );
 
         return new AlertDialog.Builder(getContext())
                 .setPositiveButton(R.string.dialog_ok, (dialogInterface, which) -> {
+                    mViewModel.equals();
                     if (mAmountDialogListener != null) {
-                        try {
-                            mAmountDialogListener.onAmountInput(BigDecimal.valueOf(NumberFormat.getInstance(Locale.getDefault()).parse(getCurrentNumber()).doubleValue()));
-                        } catch (ParseException e) {
-                            e.printStackTrace();
-                        }
+                        mAmountDialogListener.onAmountInput(mViewModel.getCurrentNumber());
                     }
                     dialogInterface.dismiss();
                 })
-                .setNegativeButton(R.string.dialog_cancel, (dialogInterface, which) -> {
-                    dialogInterface.dismiss();
-                })
+                .setNegativeButton(R.string.dialog_cancel, (dialogInterface, which) -> dialogInterface.dismiss())
                 .setView(view)
                 .create();
     }
@@ -120,11 +117,11 @@ public class AmountDialogFragment extends DialogFragment {
 
         outState.putInt(ARG_CURRENCY_ID, mCurrency.getId());
         outState.putBoolean(ARG_IS_NEGATIVE, mCurrentIsNegative);
-        try {
-            outState.putSerializable(ARG_AMOUNT, BigDecimal.valueOf(NumberFormat.getInstance(Locale.getDefault()).parse(getCurrentNumber()).doubleValue()));
-        } catch (ParseException e) {
-            e.printStackTrace();
-        }
+//        try {
+//            outState.putSerializable(ARG_AMOUNT, BigDecimal.valueOf(NumberFormat.getInstance(Locale.getDefault()).parse(getCurrentNumber()).doubleValue()));
+//        } catch (ParseException e) {
+//            e.printStackTrace();
+//        }
     }
 
     private char getDecimalSeparator() {
@@ -135,10 +132,11 @@ public class AmountDialogFragment extends DialogFragment {
         mCurrency = mDatabase
                 .getCurrencyDao()
                 .get(bundle.getInt(ARG_CURRENCY_ID));
-        mAmountTextView = dialogView.findViewById(R.id.dialog_calculator_amount);
-        mHistoryTextView = dialogView.findViewById(R.id.dialog_calculator_history);
+        TextView amountTextView = dialogView.findViewById(R.id.dialog_calculator_amount);
+        TextView historyTextView = dialogView.findViewById(R.id.dialog_calculator_history);
         BigDecimal amount = (BigDecimal) bundle.getSerializable(ARG_AMOUNT);
-        mCalculatorString = "";
+        if (amount == null)
+            amount = BigDecimal.ZERO;
         if (bundle.containsKey(ARG_IS_NEGATIVE)) {
             mCurrentIsNegative = bundle.getBoolean(ARG_IS_NEGATIVE, true);
         } else {
@@ -149,53 +147,8 @@ public class AmountDialogFragment extends DialogFragment {
         } else {
             amount = amount.abs();
         }
-        mPrevNumber = null;
-        if (amount.equals(BigDecimal.ZERO)) {
-            setCurrentNumber("0");
-            mText = "";
-        } else {
-            String amountText = mCurrency.amountToText(amount, false);
-            if (amountText.length() > 0) {
-                if (amountText.indexOf(getDecimalSeparator()) >= 0) {
-                    while (amountText.endsWith("0")) {
-                        amountText = amountText.substring(0, amountText.length() - 1);
-                    }
-                    if (amountText.indexOf(getDecimalSeparator()) >= 0) {
-                        amountText = amountText.substring(0, amountText.length() - 1);
-                    }
-                }
-                setCurrentNumber(amountText);
-                mText = mCurrentNumber.replace(String.valueOf(DecimalFormatSymbols.getInstance().getGroupingSeparator()), "");
-            } else {
-                setCurrentNumber("0");
-                mText = "";
-            }
-        }
-        mFirstInput = true;
 
-        View.OnClickListener digitButtonListner = buttonView -> {
-            int digit = Integer.parseInt(buttonView.getTag().toString());
-            if (digit >= 0 && digit <= 9) {
-                if (mFirstInput) {
-                    mText = "";
-                    mCurrentNumber = "";
-                    mFirstInput = false;
-                    if (mCalculatorString.length() > 0) {
-                        mCurrentIsNegative = false;
-                    }
-                }
-            }
-            if (digit == 0 && mCurrentNumber == "0") {
-                //Don't allow input 0 when amount=0
-                return;
-            }
-            if (mText.length() > 0) {
-                setCurrentNumber(mCurrentNumber + Integer.toString(digit));
-            } else {
-                setCurrentNumber(Integer.toString(digit));
-            }
-            mText += Integer.toString(digit);
-        };
+        View.OnClickListener digitButtonListner = buttonView -> mViewModel.inputNumber(buttonView.getTag().toString());
 
         dialogView.findViewById(R.id.dialog_calculator_digit0).setOnClickListener(digitButtonListner);
         dialogView.findViewById(R.id.dialog_calculator_digit1).setOnClickListener(digitButtonListner);
@@ -210,76 +163,27 @@ public class AmountDialogFragment extends DialogFragment {
         String d = new String(new char[] { getDecimalSeparator() });
         ((AppCompatButton)dialogView.findViewById(R.id.dialog_calculator_separator)).setText(d);
         dialogView.findViewById(R.id.dialog_calculator_separator).setEnabled(mCurrency != null && mCurrency.getDigits() > 0);
-        dialogView.findViewById(R.id.dialog_calculator_separator).setOnClickListener(v -> {
-            if (!mText.contains(String.valueOf(getDecimalSeparator())) || mFirstInput) {
-                if (mFirstInput) {
-                    mText = "";
-                    mCurrentNumber = "";
-                    mFirstInput = false;
-                    if (mCalculatorString.length() > 0) {
-                        mCurrentIsNegative = false;
-                    }
-                }
-                if (mText.length() > 0) {
-                    setCurrentNumber(mCurrentNumber + getDecimalSeparator());
-                } else {
-                    mText = "0";
-                    setCurrentNumber("0" + getDecimalSeparator());
-                }
-                mText += getDecimalSeparator();
-            }
-        });
-        dialogView.findViewById(R.id.dialog_calculator_change_sign).setOnClickListener(v -> {
-            mFirstInput = false;
-            mCurrentIsNegative = !mCurrentIsNegative;
-            setCurrentNumber(mCurrentNumber);
-        });
+        dialogView.findViewById(R.id.dialog_calculator_separator).setOnClickListener(v -> mViewModel.separator());
+        //dialogView.findViewById(R.id.dialog_calculator_change_sign).setEnabled();
+        dialogView.findViewById(R.id.dialog_calculator_change_sign).setOnClickListener(v -> mViewModel.sign());
         dialogView.findViewById(R.id.dialog_calculator_clear).setOnClickListener(v -> {
-            mFirstInput = false;
-            mText = "";
-            mCurrentIsNegative = false;
-            setCurrentNumber("0");
-            //CalculatorString = string.Empty;
-            mPrevNumber = null;
+//            mFirstInput = false;
+//            mText = "";
+//            mCurrentIsNegative = false;
+//            setCurrentNumber("0");
+//            //CalculatorString = string.Empty;
+//            mPrevNumber = null;
         });
-        dialogView.findViewById(R.id.dialog_calculator_backspace).setOnClickListener(v -> {
-            mFirstInput = false;
-        });
+        dialogView.findViewById(R.id.dialog_calculator_backspace).setOnClickListener(v -> mViewModel.back());
 
-        View.OnClickListener operationButtonListner = v -> {
-            if (mPrevNumber != null && mCurrentOperation != null && mCurrentOperation != "") {
-                //setHistoryText(getHistoryText() + );
-            }
-        };
-        dialogView.findViewById(R.id.dialog_calculator_add).setOnClickListener(operationButtonListner);
-        dialogView.findViewById(R.id.dialog_calculator_substract).setOnClickListener(operationButtonListner);
-        dialogView.findViewById(R.id.dialog_calculator_multiply).setOnClickListener(operationButtonListner);
-        dialogView.findViewById(R.id.dialog_calculator_devide).setOnClickListener(operationButtonListner);
-    }
+        dialogView.findViewById(R.id.dialog_calculator_add).setOnClickListener(v -> mViewModel.plus());
+        dialogView.findViewById(R.id.dialog_calculator_substract).setOnClickListener(v -> mViewModel.minus());
+        dialogView.findViewById(R.id.dialog_calculator_multiply).setOnClickListener(v -> mViewModel.multiply());
+        dialogView.findViewById(R.id.dialog_calculator_devide).setOnClickListener(v -> mViewModel.devide());
 
-    private void setCurrentNumber(String value) {
-        mCurrentNumber = value;
-        mAmountTextView.setText(getCurrentNumber());
-    }
-
-    private String getCurrentNumber() {
-        double number = 0;
-        try {
-            number = Math.abs(NumberFormat.getInstance(Locale.getDefault()).parse(mCurrentNumber).doubleValue());
-        } catch (ParseException e) {
-            e.printStackTrace();
-        }
-        if (mCurrentIsNegative)
-            number = -number;
-        return DecimalFormat.getInstance(Locale.getDefault()).format(number);
-    }
-
-    private void setHistoryText() {
-        mHistoryTextView.setText(mCalculatorHistory);
-    }
-
-    private String getHistoryText() {
-        return mHistoryTextView.getText().toString();
+        mDisposable.add(mViewModel.currentNumber().subscribe(amountTextView::setText));
+        mDisposable.add(mViewModel.history().subscribe(historyTextView::setText));
+        mViewModel.setup(amount, mCurrency, mCurrentIsNegative, NegativeSignUsage.DontCare);
     }
 
 }

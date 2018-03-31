@@ -63,6 +63,7 @@ public class AmountViewModel extends ViewModel {
             mCurrentNumber = BigDecimal.ZERO;
             mDigits = 0;
             mFraction = 0;
+            mHasFraction = false;
             mStartInput = false;
             if (mHistory.length() > 0) {
                 mIsNegative = false;
