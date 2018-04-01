@@ -17,6 +17,10 @@ import android.util.DisplayMetrics;
 import android.view.Menu;
 import android.view.MenuItem;
 
+import com.google.android.gms.ads.AdRequest;
+import com.google.android.gms.ads.AdView;
+import com.google.android.gms.ads.MobileAds;
+
 import java.util.List;
 import java.util.Locale;
 
@@ -112,6 +116,11 @@ public class MainActivity extends AppCompatActivity
                     .add(R.id.fragment_container_main, ReviewFragment.newInstance())
                     .commit();
         }
+
+        MobileAds.initialize(this, BuildConfig.AdModAppId);
+        AdView adView = findViewById(R.id.adView);
+        AdRequest adRequest = new AdRequest.Builder().build();
+        adView.loadAd(adRequest);
     }
 
     @Override

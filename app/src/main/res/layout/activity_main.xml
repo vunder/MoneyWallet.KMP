@@ -9,6 +9,15 @@
     android:orientation="vertical"
     tools:context="ru.alexeystarchikov.moneywallet.MainActivity">
 
+    <com.google.android.gms.ads.AdView
+        xmlns:ads="http://schemas.android.com/apk/res-auto"
+        android:id="@+id/adView"
+        android:layout_width="wrap_content"
+        android:layout_height="wrap_content"
+        android:layout_gravity="center"
+        ads:adSize="BANNER"
+        ads:adUnitId="@string/admob_main_page_block_id"/>
+
     <FrameLayout
         android:id="@+id/fragment_container_main"
         android:layout_width="match_parent"
