@@ -384,6 +384,7 @@ public class TransactionFragment extends Fragment {
 
                 @Override
                 public void onAmountChanged(BigDecimal amount) {
+                    finalSplitsFragment.setTransactionAmount(amount);
                 }
 
                 @Override

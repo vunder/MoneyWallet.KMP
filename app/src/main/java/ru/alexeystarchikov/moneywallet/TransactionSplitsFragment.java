@@ -5,6 +5,7 @@ import android.os.Bundle;
 import android.preference.PreferenceManager;
 import android.support.annotation.NonNull;
 import android.support.annotation.Nullable;
+import android.support.design.widget.Snackbar;
 import android.support.v7.widget.LinearLayoutManager;
 import android.support.v7.widget.RecyclerView;
 import android.util.Log;
@@ -16,7 +17,9 @@ import android.view.MenuItem;
 import android.view.View;
 import android.view.ViewGroup;
 import android.widget.TextView;
+import android.widget.Toast;
 
+import java.math.BigDecimal;
 import java.util.ArrayList;
 import java.util.Dictionary;
 import java.util.Hashtable;
@@ -47,6 +50,7 @@ public class TransactionSplitsFragment extends TransactionFragmentBase {
     private static final String FIELD_SPLITS_TO_ADD = "SPLITS_TO_ADD";
     private static final String FIELD_SPLITS_TO_EDIT = "SPLITS_TO_EDIT";
     private static final String FIELD_SPLITS_TO_REMOVE = "SPLITS_TO_REMOVE";
+    private static final String FIELD_TRANSACTION_AMOUNT = "SPLITS_TO_REMOVE";
 
     public interface TransactionListener {
         void onHasSplits(boolean hasSplits);
@@ -61,6 +65,7 @@ public class TransactionSplitsFragment extends TransactionFragmentBase {
     private List<Split> mSplitsToAdd = new ArrayList<>();
     private List<Split> mSplitsToEdit = new ArrayList<>();
     private List<Split> mSplitsToRemove = new ArrayList<>();
+    private BigDecimal mTransactionAmount;
 
     public void setTransactionListener(TransactionListener listener) {
         mTransactionListener = listener;
@@ -88,6 +93,10 @@ public class TransactionSplitsFragment extends TransactionFragmentBase {
         }
     }
 
+    public void setTransactionAmount(BigDecimal amount) {
+        mTransactionAmount = amount;
+    }
+
     @Override
     public void onCreate(@Nullable Bundle savedInstanceState) {
         super.onCreate(savedInstanceState);
@@ -108,6 +117,7 @@ public class TransactionSplitsFragment extends TransactionFragmentBase {
             } else {
                 mAccountId = mDatabase.getScheduledTransactionDao().get(mTransactionId).getAccountId();
             }
+            mTransactionAmount = mDatabase.getTransactionDao().get(mTransactionId).getAmount();
         } else {
             SharedPreferences preferences = PreferenceManager.getDefaultSharedPreferences(getContext().getApplicationContext());
             if (preferences.contains("last_used_account_id")) {
@@ -119,19 +129,21 @@ public class TransactionSplitsFragment extends TransactionFragmentBase {
             }
         }
         if (savedInstanceState != null) {
-            if (savedInstanceState.containsKey(FIELD_SPLITS_TO_ADD)) {
-                for (int i = 0; i < savedInstanceState.getInt(FIELD_SPLITS_TO_ADD); ++i) {
-                    mSplitsToAdd.add(savedInstanceState.getParcelable(FIELD_SPLITS_TO_ADD + i));
-                }
+            for (int i = 0; i < savedInstanceState.getInt(FIELD_SPLITS_TO_ADD, 0); ++i) {
+                mSplitsToAdd.add(savedInstanceState.getParcelable(FIELD_SPLITS_TO_ADD + i));
             }
-            if (savedInstanceState.containsKey(FIELD_SPLITS_TO_EDIT)) {
-                for (int i = 0; i < savedInstanceState.getInt(FIELD_SPLITS_TO_EDIT); ++i) {
-                    mSplitsToEdit.add(savedInstanceState.getParcelable(FIELD_SPLITS_TO_EDIT + i));
-                }
+            for (int i = 0; i < savedInstanceState.getInt(FIELD_SPLITS_TO_EDIT, 0); ++i) {
+                mSplitsToEdit.add(savedInstanceState.getParcelable(FIELD_SPLITS_TO_EDIT + i));
             }
-            if (savedInstanceState.containsKey(FIELD_SPLITS_TO_REMOVE)) {
-                for (int i = 0; i < savedInstanceState.getInt(FIELD_SPLITS_TO_REMOVE); ++i) {
-                    mSplitsToRemove.add(savedInstanceState.getParcelable(FIELD_SPLITS_TO_REMOVE + i));
+            for (int i = 0; i < savedInstanceState.getInt(FIELD_SPLITS_TO_REMOVE, 0); ++i) {
+                mSplitsToRemove.add(savedInstanceState.getParcelable(FIELD_SPLITS_TO_REMOVE + i));
+            }
+            mTransactionAmount = (BigDecimal) savedInstanceState.getSerializable(FIELD_TRANSACTION_AMOUNT);
+            if (mTransactionAmount == null) {
+                if (mTransactionId > 0) {
+                    mTransactionAmount = mDatabase.getTransactionDao().get(mTransactionId).getAmount();
+                } else {
+                    mTransactionAmount = BigDecimal.ZERO;
                 }
             }
         }
@@ -199,9 +211,12 @@ public class TransactionSplitsFragment extends TransactionFragmentBase {
             if (mSplitsAdapter.getItemCount() == 0) {
                 fragment = SplitEditDialogFragment.newInstance(null, currencyId);
             } else {
-                Split split = mSplitsAdapter.getSplits().get(mSplitsAdapter.getItemCount() - 1);
-                fragment = SplitEditDialogFragment.newInstance(split.getCategoryId(), split.getProjectId(),
-                        split.getAmount(), split.getMemo(), currencyId);
+                BigDecimal amount = mTransactionAmount;
+                for (Split split : mSplitsAdapter.getSplits()) {
+                    amount = amount.subtract(split.getAmount());
+                }
+                fragment = SplitEditDialogFragment.newInstance(null, null,
+                        amount, null, currencyId);
             }
             fragment.setDialogListener(split -> {
                 mSplitsAdapter.addSplit(split);
@@ -244,6 +259,7 @@ public class TransactionSplitsFragment extends TransactionFragmentBase {
                 outState.putParcelable(FIELD_SPLITS_TO_REMOVE + i, mSplitsToRemove.get(i));
             }
         }
+        outState.putSerializable(FIELD_TRANSACTION_AMOUNT, mTransactionAmount);
     }
 
     public void resetSplits() {
@@ -256,7 +272,14 @@ public class TransactionSplitsFragment extends TransactionFragmentBase {
 
     @Override
     public boolean canSave() {
-        return true;
+        BigDecimal amount = mTransactionAmount;
+        for (Split split : mSplitsAdapter.getSplits()) {
+            amount = amount.subtract(split.getAmount());
+        }
+        if (mSplitsAdapter.getItemCount() > 0 && amount.compareTo(BigDecimal.ZERO) != 0) {
+            Toast.makeText(getContext(), R.string.split_sum_not_matches_transaction, Toast.LENGTH_SHORT).show();
+        }
+        return mSplitsAdapter.getItemCount() == 0 || amount.compareTo(BigDecimal.ZERO) == 0;
     }
 
     @Override

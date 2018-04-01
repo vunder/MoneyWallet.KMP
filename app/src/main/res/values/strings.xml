@@ -138,6 +138,7 @@
     <string name="splits_reset_ask">There are several splits in transaction. Sure to reset them?</string>
     <string name="new_split_title">New split</string>
     <string name="edit_split_title">Edit split</string>
+    <string name="split_sum_not_matches_transaction">The sum of all splits does not match transaction\'s amount</string>
 
     <string name="dialog_ok">OK</string>
     <string name="dialog_cancel">Cancel</string>

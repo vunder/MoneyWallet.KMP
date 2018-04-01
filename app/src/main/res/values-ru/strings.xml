@@ -138,6 +138,7 @@
 	<string name="splits_reset_ask">В платеже есть сплиты. Сбросить их?</string>
 	<string name="new_split_title">Новый сплит</string>
 	<string name="edit_split_title">Изменить сплит</string>
+	<string name="split_sum_not_matches_transaction">Сумма всех сплитов не соответствует сумме платежа</string>
 
 	<string name="dialog_ok">OK</string>
 	<string name="dialog_cancel">Отмена</string>
