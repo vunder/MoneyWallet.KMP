@@ -180,6 +180,7 @@ public class AmountDialogFragment extends DialogFragment {
         dialogView.findViewById(R.id.dialog_calculator_change_sign).setOnClickListener(v -> mViewModel.sign());
         dialogView.findViewById(R.id.dialog_calculator_clear).setOnClickListener(v -> mViewModel.clear());
         dialogView.findViewById(R.id.dialog_calculator_backspace).setOnClickListener(v -> mViewModel.back());
+        dialogView.findViewById(R.id.dialog_calculator_equals).setOnClickListener(v -> mViewModel.equals());
 
         dialogView.findViewById(R.id.dialog_calculator_add).setOnClickListener(v -> mViewModel.plus());
         dialogView.findViewById(R.id.dialog_calculator_substract).setOnClickListener(v -> mViewModel.minus());
