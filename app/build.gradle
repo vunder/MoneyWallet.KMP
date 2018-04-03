@@ -54,6 +54,7 @@ android {
         all {
             buildConfigField 'String', "MapsApiKey", GOOGLE_MAPS_API_KEY
             buildConfigField 'String', "AdModAppId", ADMOB_APP_ID
+            buildConfigField 'String', "GooglePlayLicenseKey", GOOGLE_PLAY_LICENSE_KEY
             resValue 'string', "maps_api_key", GOOGLE_MAPS_API_KEY
             resValue 'string', "admob_main_page_block_id", ADMOB_MAIN_PAGE_BLOCK_ID
         }
@@ -89,10 +90,10 @@ dependencies {
     implementation 'com.android.support:support-vector-drawable:27.1.0'
     implementation 'com.android.support.constraint:constraint-layout:1.0.2'
     implementation 'com.android.support:support-v4:27.1.0'
-    implementation 'android.arch.lifecycle:runtime:1.1.0'
-    implementation 'android.arch.lifecycle:extensions:1.1.0'
+    implementation 'android.arch.lifecycle:runtime:1.1.1'
+    implementation 'android.arch.lifecycle:extensions:1.1.1'
     implementation 'android.arch.persistence.room:runtime:1.0.0'
-    implementation 'android.arch.lifecycle:reactivestreams:1.1.0'
+    implementation 'android.arch.lifecycle:reactivestreams:1.1.1'
     implementation 'com.android.support:recyclerview-v7:27.1.0'
     implementation 'com.android.support:appcompat-v7:27.1.0'
     implementation 'com.google.dagger:dagger-android:2.14.1'
@@ -125,4 +126,5 @@ dependencies {
     implementation 'com.jakewharton:butterknife:8.8.1'
     annotationProcessor 'com.jakewharton:butterknife-compiler:8.8.1'
     implementation 'com.google.android.gms:play-services-ads:12.0.1'
+    implementation 'com.anjlab.android.iab.v3:library:1.0.44'
 }
