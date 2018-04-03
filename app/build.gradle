@@ -56,7 +56,6 @@ android {
             buildConfigField 'String', "AdModAppId", ADMOB_APP_ID
             buildConfigField 'String', "GooglePlayLicenseKey", GOOGLE_PLAY_LICENSE_KEY
             resValue 'string', "maps_api_key", GOOGLE_MAPS_API_KEY
-            resValue 'string', "admob_main_page_block_id", ADMOB_MAIN_PAGE_BLOCK_ID
         }
         debug {
         }
