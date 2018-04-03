@@ -15,6 +15,9 @@ import ru.alexeystarchikov.moneywallet.R;
 
 public final class PreferencesHelper {
 
+    public static final String PRO_VERSION = "pro_version";
+    public static final String PRO_VERSION_AVAILABILITY = "has_pro_version";
+
     public static void fillDefaultValues(Context context) {
         PreferenceManager.setDefaultValues(context, R.xml.preferences_application, false);
         PreferenceManager.setDefaultValues(context, R.xml.preferences_transactions, false);

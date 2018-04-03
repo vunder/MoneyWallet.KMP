@@ -7,6 +7,8 @@ import android.content.res.Resources;
 import android.os.Build;
 import android.os.Bundle;
 import android.preference.PreferenceManager;
+import android.support.annotation.NonNull;
+import android.support.annotation.Nullable;
 import android.support.design.widget.BottomNavigationView;
 import android.support.v4.app.Fragment;
 import android.support.v4.app.FragmentManager;
@@ -20,6 +22,8 @@ import android.view.MenuItem;
 import android.view.ViewGroup;
 import android.widget.LinearLayout;
 
+import com.anjlab.android.iab.v3.BillingProcessor;
+import com.anjlab.android.iab.v3.TransactionDetails;
 import com.google.android.gms.ads.AdRequest;
 import com.google.android.gms.ads.AdSize;
 import com.google.android.gms.ads.AdView;
@@ -47,6 +51,7 @@ public class MainActivity extends AppCompatActivity
 
     @Inject
     MoneyWalletDatabase mDatabase;
+    private BillingProcessor mBillingProcessor;
 
     private boolean changeCurrentTab(int id) {
         switch (id) {
@@ -121,6 +126,53 @@ public class MainActivity extends AppCompatActivity
                     .commit();
         }
 
+        SharedPreferences preferences = PreferenceManager.getDefaultSharedPreferences(getApplicationContext());
+        if (preferences.contains(PreferencesHelper.PRO_VERSION_AVAILABILITY)) {
+            if (!preferences.getBoolean(PreferencesHelper.PRO_VERSION_AVAILABILITY, false)) {
+                addAdvertisementBlock();
+            }
+        } else if (BillingProcessor.isIabServiceAvailable(this)) {
+            mBillingProcessor = new BillingProcessor(this,
+                    BuildConfig.GooglePlayLicenseKey,
+                    new BillingProcessor.IBillingHandler() {
+                        @Override
+                        public void onProductPurchased(@NonNull String productId, @Nullable TransactionDetails details) {
+
+                        }
+
+                        @Override
+                        public void onPurchaseHistoryRestored() {
+
+                        }
+
+                        @Override
+                        public void onBillingError(int errorCode, @Nullable Throwable error) {
+
+                        }
+
+                        @Override
+                        public void onBillingInitialized() {
+                            if (mBillingProcessor.loadOwnedPurchasesFromGoogle()) {
+                                preferences.edit()
+                                        .putBoolean(
+                                                PreferencesHelper.PRO_VERSION_AVAILABILITY,
+                                                mBillingProcessor.listOwnedProducts().contains(PreferencesHelper.PRO_VERSION)
+                                        )
+                                        .apply();
+                                if (!preferences.getBoolean(PreferencesHelper.PRO_VERSION_AVAILABILITY, false)) {
+                                    addAdvertisementBlock();
+                                }
+                            } else {
+                                addAdvertisementBlock();
+                            }
+                            mBillingProcessor.release();
+                            mBillingProcessor = null;
+                        }
+                    });
+        }
+    }
+
+    private void addAdvertisementBlock() {
         MobileAds.initialize(this, BuildConfig.AdModAppId);
 
         AdView adView = new AdView(this);
@@ -140,7 +192,9 @@ public class MainActivity extends AppCompatActivity
     protected void onDestroy() {
         stopService(new Intent(this, TransactionsWatcherService.class));
         stopService(new Intent(this, TransactionsSynchronizationService.class));
-
+        if (mBillingProcessor != null) {
+            mBillingProcessor.release();
+        }
         super.onDestroy();
     }
 
