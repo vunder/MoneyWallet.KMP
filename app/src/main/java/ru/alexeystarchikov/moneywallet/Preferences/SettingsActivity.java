@@ -1,19 +1,18 @@
 package ru.alexeystarchikov.moneywallet.Preferences;
 
-import android.annotation.SuppressLint;
 import android.content.Intent;
 import android.content.SharedPreferences;
 import android.net.Uri;
 import android.os.Bundle;
 import android.preference.EditTextPreference;
 import android.preference.Preference;
-import android.preference.PreferenceActivity;
 import android.preference.PreferenceFragment;
 import android.preference.PreferenceManager;
 import android.preference.PreferenceScreen;
 import android.preference.SwitchPreference;
 import android.support.annotation.NonNull;
 import android.support.annotation.Nullable;
+import android.support.v7.app.AlertDialog;
 import android.util.Log;
 import android.widget.Toast;
 
@@ -81,6 +80,18 @@ public class SettingsActivity extends AppCompatPreferenceActivity
                 Toast.makeText(this, "Already bought this", Toast.LENGTH_SHORT).show();
             } else {
                 mBillingProcessor = new BillingProcessor(this, BuildConfig.GooglePlayLicenseKey, this);
+            }
+        } else if (header.titleRes == R.string.prefs_synchronization) {
+            SharedPreferences preferences = PreferenceManager.getDefaultSharedPreferences(getApplicationContext());
+            if (preferences.getBoolean(PreferencesHelper.PRO_VERSION_AVAILABILITY, false)) {
+                super.onHeaderClick(header, position);
+            } else {
+                new AlertDialog.Builder(this)
+                        .setMessage(R.string.prefs_purchase_unlock_sync)
+                        .setTitle(R.string.prefs_purchase_unlock_title)
+                        .setPositiveButton(R.string.dialog_purchase, (dialogInterface, what) -> mBillingProcessor = new BillingProcessor(this, BuildConfig.GooglePlayLicenseKey, this))
+                        .setNegativeButton(R.string.dialog_no, null)
+                        .show();
             }
         } else {
             super.onHeaderClick(header, position);
