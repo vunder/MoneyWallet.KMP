@@ -9,7 +9,9 @@ import android.graphics.BitmapFactory;
 import android.os.Bundle;
 import android.preference.PreferenceManager;
 import android.support.annotation.NonNull;
+import android.support.annotation.Nullable;
 import android.support.v4.app.Fragment;
+import android.support.v7.util.DiffUtil;
 import android.support.v7.widget.LinearLayoutManager;
 import android.support.v7.widget.RecyclerView;
 import android.util.Log;
@@ -383,10 +385,54 @@ public class AccountListFragment extends Fragment {
         }
 
         void setItems(List<Account> accounts) {
-            mAccounts.clear();
-            mAccounts.addAll(accounts);
-            notifyDataSetChanged();
+            DiffUtil.DiffResult diffResult = DiffUtil.calculateDiff(new MyDiffCallback(mAccounts, accounts));
+            diffResult.dispatchUpdatesTo(this);
+            mAccounts = accounts;
+
+//            mAccounts.clear();
+//            mAccounts.addAll(accounts);
+//            notifyDataSetChanged();
         }
+
+        private class MyDiffCallback extends DiffUtil.Callback{
+
+            List<Account> oldAccounts;
+            List<Account> newAccounts;
+
+            MyDiffCallback(List<Account> newItems, List<Account> oldItems) {
+                this.newAccounts = newItems;
+                this.oldAccounts = oldItems;
+            }
+
+            @Override
+            public int getOldListSize() {
+                return oldAccounts != null ? oldAccounts.size() : 0;
+            }
+
+            @Override
+            public int getNewListSize() {
+                return newAccounts != null ? newAccounts.size() : 0;
+            }
+
+            @Override
+            public boolean areItemsTheSame(int oldItemPosition, int newItemPosition) {
+                return oldAccounts.get(oldItemPosition).getId() == newAccounts.get(newItemPosition).getId();
+            }
+
+            @Override
+            public boolean areContentsTheSame(int oldItemPosition, int newItemPosition) {
+                return oldAccounts.get(oldItemPosition).equals(newAccounts.get(newItemPosition));
+            }
+
+            @Nullable
+            @Override
+            public Object getChangePayload(int oldItemPosition, int newItemPosition) {
+                //you can return particular field for changed item.
+                return super.getChangePayload(oldItemPosition, newItemPosition);
+            }
+
+        }
+
     }
 
 }

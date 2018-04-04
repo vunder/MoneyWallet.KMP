@@ -76,7 +76,12 @@ public class SettingsActivity extends AppCompatPreferenceActivity
     @Override
     public void onHeaderClick(Header header, int position) {
         if (header.titleRes == R.string.prefs_purchase) {
-            mBillingProcessor = new BillingProcessor(this, BuildConfig.GooglePlayLicenseKey, this);
+            SharedPreferences preferences = PreferenceManager.getDefaultSharedPreferences(getApplicationContext());
+            if (preferences.getBoolean(PreferencesHelper.PRO_VERSION_AVAILABILITY, false)) {
+                Toast.makeText(this, "Already bought this", Toast.LENGTH_SHORT).show();
+            } else {
+                mBillingProcessor = new BillingProcessor(this, BuildConfig.GooglePlayLicenseKey, this);
+            }
         } else {
             super.onHeaderClick(header, position);
         }
@@ -105,7 +110,10 @@ public class SettingsActivity extends AppCompatPreferenceActivity
 
     @Override
     public void onProductPurchased(@NonNull String productId, @Nullable TransactionDetails details) {
-        mBillingProcessor.consumePurchase(productId);
+        if (productId.equals(PreferencesHelper.PRO_VERSION_AVAILABILITY)) {
+            SharedPreferences preferences = PreferenceManager.getDefaultSharedPreferences(getApplicationContext());
+            preferences.edit().putBoolean(PreferencesHelper.PRO_VERSION_AVAILABILITY, true).apply();
+        }
     }
 
     @Override
