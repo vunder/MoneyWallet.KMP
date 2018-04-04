@@ -6,6 +6,6 @@
         android:title="@string/title_activity_currencies"/>
     <item
         android:id="@+id/main_top_menu_settings"
-        android:title="@string/title_activity_settings"/>
+        android:title="@string/prefs_activity_title"/>
 
 </menu>

@@ -3,23 +3,23 @@
 
     <header
         android:fragment="ru.alexeystarchikov.moneywallet.Preferences.SettingsActivity$ApplicationPreferenceFragment"
-        android:title="@string/title_settings_application"
-        android:summary="@string/description_settings_application"
+        android:title="@string/prefs_application"
+        android:summary="@string/prefs_app_description"
         android:icon="@drawable/ic_settings_black_24dp"/>
     <header
         android:fragment="ru.alexeystarchikov.moneywallet.Preferences.SettingsActivity$TransactionsPreferenceFragment"
-        android:title="@string/title_settings_transactions"
-        android:summary="@string/description_settings_transactions"
+        android:title="@string/prefs_transactions"
+        android:summary="@string/prefs_transactions_description"
         android:icon="@drawable/ic_receipt_black_24dp"/>
     <header
         android:fragment="ru.alexeystarchikov.moneywallet.Preferences.SettingsActivity$DatabasePreferenceFragment"
-        android:title="@string/title_settings_database"
-        android:summary="@string/description_settings_database"
+        android:title="@string/prefs_database"
+        android:summary="@string/prefs_database_description"
         android:icon="@drawable/ic_data_usage_black_24dp"/>
     <header
         android:fragment="ru.alexeystarchikov.moneywallet.Preferences.SettingsActivity$SynchronizationPreferenceFragment"
-        android:title="@string/title_settings_synchronization"
-        android:summary="@string/description_settings_synchronization"
+        android:title="@string/prefs_synchronization"
+        android:summary="@string/prefs_synchronization_description"
         android:icon="@drawable/ic_sync_black_24dp"/>
 
     <header

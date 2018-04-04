@@ -1,17 +1,24 @@
 package ru.alexeystarchikov.moneywallet.Preferences;
 
+import android.annotation.SuppressLint;
 import android.content.Intent;
 import android.content.SharedPreferences;
 import android.net.Uri;
 import android.os.Bundle;
 import android.preference.EditTextPreference;
 import android.preference.Preference;
+import android.preference.PreferenceActivity;
 import android.preference.PreferenceFragment;
+import android.preference.PreferenceManager;
 import android.preference.PreferenceScreen;
 import android.preference.SwitchPreference;
+import android.support.annotation.NonNull;
 import android.support.annotation.Nullable;
 import android.util.Log;
 import android.widget.Toast;
+
+import com.anjlab.android.iab.v3.BillingProcessor;
+import com.anjlab.android.iab.v3.TransactionDetails;
 
 import java.io.ByteArrayOutputStream;
 import java.io.FileInputStream;
@@ -35,11 +42,24 @@ import ru.alexeystarchikov.moneywallet.Encryption;
 import ru.alexeystarchikov.moneywallet.R;
 import ru.alexeystarchikov.moneywallet.helpers.PreferencesHelper;
 
-public class SettingsActivity extends AppCompatPreferenceActivity {
+public class SettingsActivity extends AppCompatPreferenceActivity
+        implements BillingProcessor.IBillingHandler {
 
     @Override
     public void onBuildHeaders(List<Header> target) {
         loadHeadersFromResource(R.xml.preferences_headers, target);
+        SharedPreferences preferences = PreferenceManager.getDefaultSharedPreferences(getApplicationContext());
+        //Do not add "purchase" is case there is no info in options
+        //It means that purchase history processing failed in the main activity
+        if (preferences.contains(PreferencesHelper.PRO_VERSION_AVAILABILITY) &&
+                !preferences.getBoolean(PreferencesHelper.PRO_VERSION_AVAILABILITY, false) &&
+                BillingProcessor.isIabServiceAvailable(this)) {
+            Header header = new Header();
+            header.titleRes = R.string.prefs_purchase;
+            header.summaryRes = R.string.prefs_purchase_description;
+            header.iconRes = R.drawable.ic_shopping_cart_black_24dp;
+            target.add(target.size() - 1, header);
+        }
 
         target.get(target.size() - 1).summary = BuildConfig.VERSION_NAME;
     }
@@ -51,6 +71,52 @@ public class SettingsActivity extends AppCompatPreferenceActivity {
                 || TransactionsPreferenceFragment.class.getName().equals(fragmentName)
                 || DatabasePreferenceFragment.class.getName().equals(fragmentName)
                 || SynchronizationPreferenceFragment.class.getName().equals(fragmentName);
+    }
+
+    @Override
+    public void onHeaderClick(Header header, int position) {
+        if (header.titleRes == R.string.prefs_purchase) {
+            mBillingProcessor = new BillingProcessor(this, BuildConfig.GooglePlayLicenseKey, this);
+        } else {
+            super.onHeaderClick(header, position);
+        }
+    }
+
+    private BillingProcessor mBillingProcessor;
+
+    @Override
+    protected void onDestroy() {
+        if (mBillingProcessor != null) {
+            mBillingProcessor.release();
+        }
+        super.onDestroy();
+    }
+
+    @Override
+    public void onBillingInitialized() {
+        if (!mBillingProcessor.purchase(this, PreferencesHelper.PRO_VERSION))
+            Toast.makeText(this, "err", Toast.LENGTH_SHORT).show();
+    }
+
+    @Override
+    public void onBillingError(int errorCode, @Nullable Throwable error) {
+
+    }
+
+    @Override
+    public void onProductPurchased(@NonNull String productId, @Nullable TransactionDetails details) {
+        mBillingProcessor.consumePurchase(productId);
+    }
+
+    @Override
+    public void onPurchaseHistoryRestored() {
+    }
+
+    @Override
+    protected void onActivityResult(int requestCode, int resultCode, Intent data) {
+        if (!mBillingProcessor.handleActivityResult(requestCode, resultCode, data)) {
+            super.onActivityResult(requestCode, resultCode, data);
+        }
     }
 
     public static class ApplicationPreferenceFragment extends PreferenceFragment {
@@ -135,12 +201,12 @@ public class SettingsActivity extends AppCompatPreferenceActivity {
                         intent.addCategory(Intent.CATEGORY_OPENABLE);
                         try {
                             startActivityForResult(
-                                    Intent.createChooser(intent, getString(R.string.title_settings_restore_choose_file)),
+                                    Intent.createChooser(intent, getString(R.string.prefs_database_restore_choose_file)),
                                     FILE_SELECT_CODE);
                         } catch (android.content.ActivityNotFoundException ex) {
                             // Potentially direct the user to the Market with a Dialog
                             Toast.makeText(getActivity(),
-                                    R.string.title_settings_restore_install_file_manager,
+                                    R.string.prefs_database_restore_install_file_manager,
                                     Toast.LENGTH_SHORT
                             ).show();
                         }
