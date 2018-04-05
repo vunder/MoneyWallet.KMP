@@ -17,6 +17,7 @@ import android.util.Log;
 import android.widget.Toast;
 
 import com.anjlab.android.iab.v3.BillingProcessor;
+import com.anjlab.android.iab.v3.Constants;
 import com.anjlab.android.iab.v3.TransactionDetails;
 
 import java.io.ByteArrayOutputStream;
@@ -116,7 +117,14 @@ public class SettingsActivity extends AppCompatPreferenceActivity
 
     @Override
     public void onBillingError(int errorCode, @Nullable Throwable error) {
-
+        if (errorCode == Constants.BILLING_RESPONSE_RESULT_ITEM_ALREADY_OWNED) {
+            SharedPreferences preferences = PreferenceManager.getDefaultSharedPreferences(getApplicationContext());
+            preferences.edit()
+                    .putBoolean(PreferencesHelper.PRO_VERSION_AVAILABILITY, true)
+                    .apply();
+        } else {
+            Toast.makeText(getBaseContext(), "Purchase error " + errorCode, Toast.LENGTH_LONG).show();
+        }
     }
 
     @Override

@@ -21,8 +21,10 @@ import android.view.Menu;
 import android.view.MenuItem;
 import android.view.ViewGroup;
 import android.widget.LinearLayout;
+import android.widget.Toast;
 
 import com.anjlab.android.iab.v3.BillingProcessor;
+import com.anjlab.android.iab.v3.Constants;
 import com.anjlab.android.iab.v3.TransactionDetails;
 import com.google.android.gms.ads.AdRequest;
 import com.google.android.gms.ads.AdSize;
@@ -147,7 +149,13 @@ public class MainActivity extends AppCompatActivity
 
                         @Override
                         public void onBillingError(int errorCode, @Nullable Throwable error) {
-
+                            if (errorCode == Constants.BILLING_RESPONSE_RESULT_ITEM_ALREADY_OWNED) {
+                                preferences.edit()
+                                        .putBoolean(PreferencesHelper.PRO_VERSION_AVAILABILITY, true)
+                                        .apply();
+                            } else {
+                                Toast.makeText(getBaseContext(), "Purchase error " + errorCode, Toast.LENGTH_LONG).show();
+                            }
                         }
 
                         @Override
