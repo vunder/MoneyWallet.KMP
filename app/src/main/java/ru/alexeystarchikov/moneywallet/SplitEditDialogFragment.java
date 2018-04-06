@@ -250,7 +250,13 @@ public class SplitEditDialogFragment extends DialogFragment {
             Category category = mSplit.getCategoryId() != null ?
                     mDatabase.getCategoryDao().get(mSplit.getCategoryId()) :
                     null;
-            AmountDialogFragment dialog = AmountDialogFragment.newInstance(mSplit.getAmount(), mCurrency, category == null || !category.isIncome());
+            boolean negative;
+            if (mSplit.getAmount().compareTo(BigDecimal.ZERO) == 0) {
+                negative = category == null || !category.isIncome();
+            } else {
+                negative = mSplit.getAmount().compareTo(BigDecimal.ZERO) < 0;
+            }
+            AmountDialogFragment dialog = AmountDialogFragment.newInstance(mSplit.getAmount(), mCurrency, negative);
             dialog.setAmountDialogListener(amount -> {
                 mSplit.setAmount(amount);
                 updateAmount();

@@ -1,6 +1,7 @@
 package ru.alexeystarchikov.moneywallet;
 
 import android.Manifest;
+import android.annotation.SuppressLint;
 import android.app.DatePickerDialog;
 import android.app.TimePickerDialog;
 import android.content.ContentResolver;
@@ -17,7 +18,6 @@ import android.support.v4.content.ContextCompat;
 import android.support.v7.app.AlertDialog;
 import android.support.v7.widget.AppCompatAutoCompleteTextView;
 import android.text.Editable;
-import android.text.TextUtils;
 import android.text.TextWatcher;
 import android.view.LayoutInflater;
 import android.view.MotionEvent;
@@ -35,6 +35,7 @@ import java.util.ArrayList;
 import java.util.Calendar;
 import java.util.Date;
 import java.util.List;
+import java.util.Locale;
 
 import io.reactivex.disposables.Disposable;
 import ru.alexeystarchikov.moneywallet.Dialogs.AccountSelectionDialogFragment;
@@ -332,6 +333,7 @@ public class TransactionTransactionFragment extends TransactionFragmentBase
     private ArrayAdapter<String> mContactAdapter;
     private Disposable mDisposable;
 
+    @SuppressLint("ClickableViewAccessibility")
     @Override
     public View onCreateView(@NonNull LayoutInflater inflater, ViewGroup container,
                              Bundle savedInstanceState) {
@@ -395,7 +397,13 @@ public class TransactionTransactionFragment extends TransactionFragmentBase
                 Category category = mTransaction.getCategoryId() != null ?
                         mDatabase.getCategoryDao().get(mTransaction.getCategoryId()) :
                         null;
-                AmountDialogFragment dialog = AmountDialogFragment.newInstance(mTransaction.getAmount(), mCurrency, category == null || !category.isIncome());
+                boolean negative;
+                if (mTransaction.getAmount().compareTo(BigDecimal.ZERO) == 0) {
+                    negative = category == null || !category.isIncome();
+                } else {
+                    negative = mTransaction.getAmount().compareTo(BigDecimal.ZERO) < 0;
+                }
+                AmountDialogFragment dialog = AmountDialogFragment.newInstance(mTransaction.getAmount(), mCurrency, negative);
                 dialog.setAmountDialogListener(amount -> {
                     mTransaction.setAmount(amount);
                     raiseAmountChanged(amount);
@@ -662,10 +670,10 @@ public class TransactionTransactionFragment extends TransactionFragmentBase
                 }
             });
             mNumberEditText.setOnTouchListener((v, event) -> {
-                final int DRAWABLE_LEFT = 0;
-                final int DRAWABLE_TOP = 1;
+                //final int DRAWABLE_LEFT = 0;
+                //final int DRAWABLE_TOP = 1;
                 final int DRAWABLE_RIGHT = 2;
-                final int DRAWABLE_BOTTOM = 3;
+                //final int DRAWABLE_BOTTOM = 3;
 
                 if (event.getAction() == MotionEvent.ACTION_UP) {
                     if (event.getRawX() >= (mNumberEditText.getRight() - mNumberEditText.getCompoundDrawables()[DRAWABLE_RIGHT].getBounds().width())) {
@@ -675,7 +683,7 @@ public class TransactionTransactionFragment extends TransactionFragmentBase
                         if (numberText != null && !Utils.isEmpty(numberText)) {
                             number = Integer.parseInt(numberText) + 1;
                         }
-                        mNumberEditText.setText(Integer.toString(number));
+                        mNumberEditText.setText(String.format(Locale.getDefault(), "%d", number));
 
                         return true;
                     }
@@ -771,7 +779,7 @@ public class TransactionTransactionFragment extends TransactionFragmentBase
                     null, null, null, null);
 
             if ((cur != null ? cur.getCount() : 0) > 0) {
-                while (cur != null && cur.moveToNext()) {
+                while (cur.moveToNext()) {
 //                String id = cur.getString(
 //                        cur.getColumnIndex(ContactsContract.Contacts._ID));
                     String name = cur.getString(cur.getColumnIndex(
