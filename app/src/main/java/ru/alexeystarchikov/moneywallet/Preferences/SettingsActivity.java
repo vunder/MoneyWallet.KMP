@@ -132,6 +132,8 @@ public class SettingsActivity extends AppCompatPreferenceActivity
         if (productId.equals(PreferencesHelper.PRO_VERSION)) {
             SharedPreferences preferences = PreferenceManager.getDefaultSharedPreferences(getApplicationContext());
             preferences.edit().putBoolean(PreferencesHelper.PRO_VERSION_AVAILABILITY, true).apply();
+        } else {
+            Toast.makeText(getBaseContext(), "Purchased " + productId + " product", Toast.LENGTH_LONG).show();
         }
     }
 
