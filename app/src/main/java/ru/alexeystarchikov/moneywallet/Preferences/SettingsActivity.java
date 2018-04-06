@@ -129,7 +129,7 @@ public class SettingsActivity extends AppCompatPreferenceActivity
 
     @Override
     public void onProductPurchased(@NonNull String productId, @Nullable TransactionDetails details) {
-        if (productId.equals(PreferencesHelper.PRO_VERSION_AVAILABILITY)) {
+        if (productId.equals(PreferencesHelper.PRO_VERSION)) {
             SharedPreferences preferences = PreferenceManager.getDefaultSharedPreferences(getApplicationContext());
             preferences.edit().putBoolean(PreferencesHelper.PRO_VERSION_AVAILABILITY, true).apply();
         }
