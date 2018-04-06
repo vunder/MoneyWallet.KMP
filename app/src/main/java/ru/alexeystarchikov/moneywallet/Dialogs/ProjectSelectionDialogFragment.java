@@ -165,6 +165,12 @@ public class ProjectSelectionDialogFragment extends DialogFragment {
 
     private void setSelectedProject(Project project) {
         if (mProjectSelectionDialogListener != null) {
+            if (project != null) {
+                SharedPreferences preferences = PreferenceManager.getDefaultSharedPreferences(getContext());
+                preferences.edit()
+                        .putInt("last_used_project_id", project.getId())
+                        .apply();
+            }
             mProjectSelectionDialogListener.onProjectSelected(project);
             dismiss();
         }

@@ -738,10 +738,6 @@ public class TransactionTransactionFragment extends TransactionFragmentBase
                         }
                         updateAmount();
                     }
-                    preferences.edit()
-                            .putInt("last_used_category_id", category.getId())
-                            .remove("last_used_transfer_account_id")
-                            .apply();
                 }
 
                 @Override
@@ -749,11 +745,6 @@ public class TransactionTransactionFragment extends TransactionFragmentBase
                     mCategoryButton.setText(String.format("[%s]", account.getName()));
                     mTransaction.setCategoryId(null);
                     mOtherAccountId = account.getId();
-                    SharedPreferences preferences = PreferenceManager.getDefaultSharedPreferences(getContext());
-                    preferences.edit()
-                            .remove("last_used_category_id")
-                            .putInt("last_used_transfer_account_id", account.getId())
-                            .apply();
                 }
             });
             fragment.show(getFragmentManager(), "Category");
@@ -767,10 +758,6 @@ public class TransactionTransactionFragment extends TransactionFragmentBase
             fragment.setOnProjectSelectionDialogListener(project -> {
                 mProjectButton.setText(project.getFullName());
                 mTransaction.setProjectId(project.getId());
-                SharedPreferences preferences = PreferenceManager.getDefaultSharedPreferences(getContext());
-                preferences.edit()
-                        .putInt("last_used_project_id", project.getId())
-                        .apply();
             });
             fragment.show(getFragmentManager(), "Project");
         }

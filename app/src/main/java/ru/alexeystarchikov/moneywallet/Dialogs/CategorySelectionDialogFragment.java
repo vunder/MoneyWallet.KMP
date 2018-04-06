@@ -249,6 +249,13 @@ public class CategorySelectionDialogFragment extends DialogFragment {
     }
 
     private void setSelectedCategory(Category category) {
+        if (category != null) {
+            SharedPreferences preferences = PreferenceManager.getDefaultSharedPreferences(getContext());
+            preferences.edit()
+                    .putInt("last_used_category_id", category.getId())
+                    .remove("last_used_transfer_account_id")
+                    .apply();
+        }
         if (mCategorySelectionDialogListener != null) {
             mCategorySelectionDialogListener.onCategorySelected(category);
             dismiss();
@@ -256,6 +263,13 @@ public class CategorySelectionDialogFragment extends DialogFragment {
     }
 
     private void setSelectedAccount(Account account) {
+        if (account != null) {
+            SharedPreferences preferences = PreferenceManager.getDefaultSharedPreferences(getContext());
+            preferences.edit()
+                    .remove("last_used_category_id")
+                    .putInt("last_used_transfer_account_id", account.getId())
+                    .apply();
+        }
         if (mCategorySelectionDialogListener != null) {
             mCategorySelectionDialogListener.onAccountSelected(account);
             dismiss();
