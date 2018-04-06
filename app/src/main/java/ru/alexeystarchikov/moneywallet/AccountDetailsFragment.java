@@ -352,14 +352,14 @@ public class AccountDetailsFragment extends Fragment {
                             .setNegativeButton(R.string.dialog_no, null)
                             .show();
                     return true;
-                case R.id.transaction_item_menu_confirm:
-                    return true;
+//                case R.id.transaction_item_menu_confirm:
+//                    return true;
                 case R.id.transaction_item_menu_duplicate:
                     transactionIntent = TransactionActivity.newIntent(getContext(), transaction.getId(), true);
                     startActivity(transactionIntent);
                     return true;
-                case R.id.transaction_item_menu_schedule:
-                    return true;
+//                case R.id.transaction_item_menu_schedule:
+//                    return true;
             }
         }
         return super.onContextItemSelected(item);
@@ -617,8 +617,10 @@ public class AccountDetailsFragment extends Fragment {
             }
             String memo = mTransaction.getMemo() != null ? mTransaction.getMemo().trim().replace("\r", "\r\n").replace("\r\n\n", "\r\n") : "";
             if (memo.length() > 0) {
-                memo = MemoTemplatesHelper.processTemplates(getContext(), memo,
-                        mTransaction.getDate());
+                if (getContext() != null) {
+                    memo = MemoTemplatesHelper.processTemplates(getContext(), memo,
+                            mTransaction.getDate());
+                }
                 mMemoTextView.setText(memo);
                 mMemoTextView.setVisibility(View.VISIBLE);
             } else {

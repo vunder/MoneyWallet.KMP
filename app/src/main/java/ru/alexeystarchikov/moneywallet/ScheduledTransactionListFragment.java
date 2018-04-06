@@ -17,7 +17,6 @@ import android.view.View;
 import android.view.ViewGroup;
 import android.widget.ImageView;
 import android.widget.TextView;
-import android.widget.Toast;
 
 import com.brandongogetap.stickyheaders.StickyLayoutManager;
 import com.brandongogetap.stickyheaders.exposed.StickyHeader;
@@ -182,9 +181,9 @@ public class ScheduledTransactionListFragment extends Fragment {
                             })
                             .show();
                     return true;
-                case R.id.schedule_item_menu_edit_and_execute:
-                    Toast.makeText(getContext(), "Edit and execute schedule #" + transaction.getAmount().toString(), Toast.LENGTH_SHORT).show();
-                    return true;
+//                case R.id.schedule_item_menu_edit_and_execute:
+//                    Toast.makeText(getContext(), "Edit and execute schedule #" + transaction.getAmount().toString(), Toast.LENGTH_SHORT).show();
+//                    return true;
                 case R.id.schedule_item_menu_skip:
                     new AlertDialog.Builder(getContext())
                             .setTitle(R.string.schedule_skip_title)
@@ -581,8 +580,10 @@ public class ScheduledTransactionListFragment extends Fragment {
             }
             String memo = mTransaction.getMemo() != null ? mTransaction.getMemo().trim().replace("\r", "\r\n").replace("\r\n\n", "\r\n") : "";
             if (memo.length() > 0) {
-                memo = MemoTemplatesHelper.processTemplates(getContext(), memo,
-                        mTransaction.getNextPayDate());
+                if (getContext() != null) {
+                    memo = MemoTemplatesHelper.processTemplates(getContext(), memo,
+                            mTransaction.getNextPayDate());
+                }
                 mMemoTextView.setText(memo);
                 mMemoTextView.setVisibility(View.VISIBLE);
             } else {
