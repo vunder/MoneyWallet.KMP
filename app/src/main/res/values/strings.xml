@@ -201,6 +201,7 @@
 
     <string name="account_list_show_all">Show all accounts</string>
     <string name="account_list_show_only_open">Show only open accounts</string>
+    <string name="account_list_reorder">Reorder</string>
 
     <string name="account_edit_create_account">Create account</string>
     <string name="account_edit_type">Account type</string>

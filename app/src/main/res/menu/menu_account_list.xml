@@ -16,4 +16,8 @@
         android:id="@+id/menu_account_list_show_only_open"
         android:title="@string/account_list_show_only_open"/>
 
+    <item
+        android:id="@+id/menu_account_list_reorder"
+        android:title="@string/account_list_reorder"/>
+
 </menu>

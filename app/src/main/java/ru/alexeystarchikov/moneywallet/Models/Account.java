@@ -140,7 +140,9 @@ public class Account {
             return true;
 
         Account other = (Account) obj;
-        return mId == other.mId;
+        return mId == other.mId &&
+                (mName != other.mName || (mName != null && mName.equals(other.mName))) &&
+                (mBalance != other.mBalance || (mBalance != null && mBalance.compareTo(other.mBalance) != 0));
     }
 
 }
