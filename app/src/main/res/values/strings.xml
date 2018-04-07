@@ -235,7 +235,7 @@
     <string name="recurring_template_every_n_days">Every N days</string>
     <string name="recurring_template_every_day_of_week">Every day of week (weekly)</string>
     <string name="recurring_template_every_n_weeks">Every N weeks</string>
-    <string name="recurring_template_every_day_of_month">Every days of month (monthly)</string>
+    <string name="recurring_template_every_day_of_month">Every day of month (monthly)</string>
     <string name="recurring_template_every_n_moths">Every N months</string>
     <string name="recurring_template_every_last_day_of_month">Every last day of month</string>
     <string name="recurring_template_every_day_of_year">Evey day of year (yearly)</string>

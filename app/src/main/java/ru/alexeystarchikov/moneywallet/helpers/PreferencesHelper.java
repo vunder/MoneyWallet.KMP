@@ -1,5 +1,6 @@
 package ru.alexeystarchikov.moneywallet.helpers;
 
+import android.annotation.SuppressLint;
 import android.app.Activity;
 import android.content.Context;
 import android.content.SharedPreferences;
@@ -16,8 +17,12 @@ import ru.alexeystarchikov.moneywallet.R;
 public final class PreferencesHelper {
 
     public static final String PRO_VERSION = "pro_version";
+    public static final String SMALL_DONATION = "small_donation";
+    public static final String MEDIUM_DONATION = "medium_donation";
+    public static final String BIG_DONATION = "big_donation";
     public static final String PRO_VERSION_AVAILABILITY = "has_pro_version";
 
+    @SuppressLint("HardwareIds")
     public static void fillDefaultValues(Context context) {
         PreferenceManager.setDefaultValues(context, R.xml.preferences_application, false);
         PreferenceManager.setDefaultValues(context, R.xml.preferences_transactions, false);
