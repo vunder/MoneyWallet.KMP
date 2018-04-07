@@ -21,6 +21,7 @@ import java.util.Locale;
 import java.util.concurrent.TimeUnit;
 
 import io.apptik.widget.multiselectspinner.MultiSelectSpinner;
+import io.reactivex.disposables.CompositeDisposable;
 import ru.alexeystarchikov.moneywallet.Models.ScheduleType;
 import ru.alexeystarchikov.moneywallet.Models.ScheduledTransaction;
 import ru.alexeystarchikov.moneywallet.RxExtentions.RxTextView;
@@ -48,6 +49,7 @@ public class TransactionRecurringFragment extends TransactionFragmentBase {
 
     private int mScheduledTransactionId;
     private ScheduledTransaction mScheduledTransaction;
+    private CompositeDisposable compositeDisposable;
 
     @Override
     public void onCreate(@Nullable Bundle savedInstanceState) {
@@ -97,6 +99,13 @@ public class TransactionRecurringFragment extends TransactionFragmentBase {
                 mScheduledTransaction.setGenerateNumber(savedInstanceState.getBoolean(FIELD_GENERATE_NUMBER));
             }
         }
+    }
+
+    @Override
+    public void onDestroy() {
+        compositeDisposable.dispose();
+
+        super.onDestroy();
     }
 
     @Override
@@ -214,7 +223,7 @@ public class TransactionRecurringFragment extends TransactionFragmentBase {
         }
         //Repeat count
         TextInputEditText countEditText = view.findViewById(R.id.recurring_edit_repeat_count);
-        RxTextView.textChanges(countEditText)
+        compositeDisposable.add(RxTextView.textChanges(countEditText)
                 .debounce(SEARCH_DELAY, TimeUnit.MILLISECONDS)
                 .distinctUntilChanged()
                 .subscribe(o -> {
@@ -226,11 +235,11 @@ public class TransactionRecurringFragment extends TransactionFragmentBase {
                             mScheduledTransaction.setRepeatCount(count);
                     } else
                         mScheduledTransaction.setRepeatCount(null);
-                });
+                }));
 
         //Repeat period
         TextInputEditText periodEditText = view.findViewById(R.id.recurring_edit_period);
-        RxTextView.textChanges(periodEditText)
+        compositeDisposable.add(RxTextView.textChanges(periodEditText)
                 .debounce(SEARCH_DELAY, TimeUnit.MILLISECONDS)
                 .distinctUntilChanged()
                 .subscribe(o -> {
@@ -243,7 +252,7 @@ public class TransactionRecurringFragment extends TransactionFragmentBase {
                     } else {
                         mScheduledTransaction.setRepeatPeriod(null);
                     }
-                });
+                }));
 
         updateViewVisibility(view);
 

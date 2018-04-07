@@ -34,7 +34,7 @@ def getVersionTag = { ->
         def process = "git describe --tags --abbrev=0".execute()
         def tagText = process.text.trim()
         println 'tag: ' + tagText
-        return tagText
+        return "\"" + tagText + "\""
     } catch (exception) {
         println exception
         return "1.0"
