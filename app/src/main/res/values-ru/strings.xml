@@ -246,7 +246,15 @@
 	<string name="recurring_date">Начало периода</string>
 	<string name="recurring_period">Период повтора</string>
 	<string name="recurring_days_of_week">Дни недели</string>
-	<string name="recurring_some_days_of_week_of_month_week">Неделя</string>
+	<string name="recurring_day_of_week">День недели</string>
+	<string name="recurring_week_of_month">Неделя</string>
+	<string-array name="recurring_week_of_month_names">
+		<item>Первая</item>
+		<item>Вторая</item>
+		<item>Третья</item>
+		<item>Четвертая</item>
+		<item>Последняя</item>
+	</string-array>
 	<string name="recurring_repeat_count">Число повторов</string>
 	<string name="recurring_business_days_only">Только по рабочим дням</string>
 	<string name="recurring_execute_automatically">Выполнить автоматически</string>

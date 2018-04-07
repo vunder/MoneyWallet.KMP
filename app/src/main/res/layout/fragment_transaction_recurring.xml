@@ -89,7 +89,7 @@
             app:layout_constraintTop_toBottomOf="@id/recurring_edit_days_of_week_title"/>
 
         <TextView
-            android:id="@+id/recurring_edit_some_days_of_week_of_month_title"
+            android:id="@+id/recurring_edit_single_day_of_week_title"
             android:layout_width="match_parent"
             android:layout_height="wrap_content"
             android:layout_marginTop="8dp"
@@ -98,37 +98,37 @@
             app:layout_constraintStart_toStartOf="parent"
             app:layout_constraintTop_toBottomOf="@id/recurring_edit_days_of_week"/>
 
-        <Button
-            android:id="@+id/recurring_edit_some_days_of_week_of_month"
+        <Spinner
+            android:id="@+id/recurring_edit_single_day_of_week"
             android:layout_width="0dp"
             android:layout_height="wrap_content"
             android:layout_marginTop="8dp"
-            tools:text="Tue, Fri"
             android:textAlignment="viewStart"
+            tools:listheader="ssdd"
             app:layout_constraintEnd_toEndOf="parent"
             app:layout_constraintStart_toStartOf="parent"
-            app:layout_constraintTop_toBottomOf="@+id/recurring_edit_some_days_of_week_of_month_title"/>
+            app:layout_constraintTop_toBottomOf="@id/recurring_edit_single_day_of_week_title"/>
 
         <TextView
-            android:id="@+id/recurring_edit_some_days_of_week_of_month_week_title"
+            android:id="@+id/recurring_edit_week_of_month_title"
             android:layout_width="match_parent"
             android:layout_height="wrap_content"
             android:layout_marginTop="8dp"
-            android:text="@string/recurring_days_of_week"
+            android:text="@string/recurring_week_of_month"
             app:layout_constraintEnd_toEndOf="parent"
             app:layout_constraintStart_toStartOf="parent"
-            app:layout_constraintTop_toBottomOf="@+id/recurring_edit_some_days_of_week_of_month"/>
+            app:layout_constraintTop_toBottomOf="@id/recurring_edit_single_day_of_week"/>
 
-        <Button
-            android:id="@+id/recurring_edit_some_days_of_week_of_month_week"
+        <Spinner
+            android:id="@+id/recurring_edit_week_of_month"
             android:layout_width="0dp"
             android:layout_height="wrap_content"
             android:layout_marginTop="8dp"
-            android:text="@string/recurring_some_days_of_week_of_month_week"
             android:textAlignment="viewStart"
+            android:entries="@array/recurring_week_of_month_names"
             app:layout_constraintEnd_toEndOf="parent"
             app:layout_constraintStart_toStartOf="parent"
-            app:layout_constraintTop_toBottomOf="@id/recurring_edit_some_days_of_week_of_month_week_title"/>
+            app:layout_constraintTop_toBottomOf="@id/recurring_edit_week_of_month_title"/>
 
         <android.support.design.widget.TextInputLayout
             android:id="@+id/recurring_edit_repeat_count_layout"
@@ -137,7 +137,7 @@
             android:layout_marginTop="8dp"
             app:layout_constraintEnd_toEndOf="parent"
             app:layout_constraintStart_toStartOf="parent"
-            app:layout_constraintTop_toBottomOf="@+id/recurring_edit_some_days_of_week_of_month_week">
+            app:layout_constraintTop_toBottomOf="@id/recurring_edit_week_of_month">
 
             <android.support.design.widget.TextInputEditText
                 android:id="@+id/recurring_edit_repeat_count"
