@@ -49,7 +49,7 @@ public class TransactionRecurringFragment extends TransactionFragmentBase {
 
     private int mScheduledTransactionId;
     private ScheduledTransaction mScheduledTransaction;
-    private CompositeDisposable compositeDisposable;
+    private CompositeDisposable compositeDisposable = new CompositeDisposable();
 
     @Override
     public void onCreate(@Nullable Bundle savedInstanceState) {
