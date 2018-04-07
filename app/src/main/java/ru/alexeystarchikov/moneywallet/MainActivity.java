@@ -60,29 +60,33 @@ public class MainActivity extends AppCompatActivity
             case R.id.main_navigation_review:
                 getSupportFragmentManager()
                         .beginTransaction()
+                        .setTransition(FragmentTransaction.TRANSIT_EXIT_MASK)
                         .replace(R.id.fragment_container_main, ReviewFragment.newInstance())
-                        .setTransition(FragmentTransaction.TRANSIT_FRAGMENT_FADE)
+                        .setTransition(FragmentTransaction.TRANSIT_ENTER_MASK)
                         .commit();
                 return true;
             case R.id.main_navigation_accounts:
                 getSupportFragmentManager()
                         .beginTransaction()
+                        .setTransition(FragmentTransaction.TRANSIT_EXIT_MASK)
                         .replace(R.id.fragment_container_main, AccountListFragment.newInstance())
-                        .setTransition(FragmentTransaction.TRANSIT_FRAGMENT_FADE)
+                        .setTransition(FragmentTransaction.TRANSIT_ENTER_MASK)
                         .commit();
                 return true;
             case R.id.main_navigation_budgets:
                 getSupportFragmentManager()
                         .beginTransaction()
+                        .setTransition(FragmentTransaction.TRANSIT_EXIT_MASK)
                         .replace(R.id.fragment_container_main, BudgetListFragment.newInstance())
-                        .setTransition(FragmentTransaction.TRANSIT_FRAGMENT_FADE)
+                        .setTransition(FragmentTransaction.TRANSIT_ENTER_MASK)
                         .commit();
                 return true;
             case R.id.main_navigation_schedule:
                 getSupportFragmentManager()
                         .beginTransaction()
+                        .setTransition(FragmentTransaction.TRANSIT_EXIT_MASK)
                         .replace(R.id.fragment_container_main, ScheduledTransactionListFragment.newInstance())
-                        .setTransition(FragmentTransaction.TRANSIT_FRAGMENT_FADE)
+                        .setTransition(FragmentTransaction.TRANSIT_ENTER_MASK)
                         .commit();
                 return true;
         }
