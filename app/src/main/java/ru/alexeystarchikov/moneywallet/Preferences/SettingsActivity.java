@@ -79,7 +79,7 @@ public class SettingsActivity extends AppCompatPreferenceActivity
             if (preferences.getBoolean(PreferencesHelper.PRO_VERSION_AVAILABILITY, false)) {
                 Toast.makeText(this, "Already bought this", Toast.LENGTH_SHORT).show();
             } else {
-                mBillingProcessor = new BillingProcessor(this, BuildConfig.GooglePlayLicenseKey, this);
+                billingProcessor = new BillingProcessor(this, BuildConfig.GooglePlayLicenseKey, this);
             }
         } else if (header.titleRes == R.string.prefs_synchronization) {
             SharedPreferences preferences = PreferenceManager.getDefaultSharedPreferences(getApplicationContext());
@@ -89,7 +89,7 @@ public class SettingsActivity extends AppCompatPreferenceActivity
                 new AlertDialog.Builder(this)
                         .setMessage(R.string.prefs_purchase_unlock_sync)
                         .setTitle(R.string.prefs_purchase_unlock_title)
-                        .setPositiveButton(R.string.dialog_purchase, (dialogInterface, what) -> mBillingProcessor = new BillingProcessor(this, BuildConfig.GooglePlayLicenseKey, this))
+                        .setPositiveButton(R.string.dialog_purchase, (dialogInterface, what) -> billingProcessor = new BillingProcessor(this, BuildConfig.GooglePlayLicenseKey, this))
                         .setNegativeButton(R.string.dialog_no, null)
                         .show();
             }
@@ -100,20 +100,20 @@ public class SettingsActivity extends AppCompatPreferenceActivity
         }
     }
 
-    private BillingProcessor mBillingProcessor;
+    private BillingProcessor billingProcessor;
 
     @Override
     protected void onDestroy() {
-        if (mBillingProcessor != null) {
-            mBillingProcessor.release();
+        if (billingProcessor != null) {
+            billingProcessor.release();
         }
         super.onDestroy();
     }
 
     @Override
     public void onBillingInitialized() {
-        if (!mBillingProcessor.purchase(this, PreferencesHelper.PRO_VERSION))
-            Toast.makeText(this, "err", Toast.LENGTH_SHORT).show();
+        if (!billingProcessor.purchase(this, PreferencesHelper.PRO_VERSION))
+            Toast.makeText(this, "purchase error", Toast.LENGTH_SHORT).show();
     }
 
     @Override
@@ -144,7 +144,7 @@ public class SettingsActivity extends AppCompatPreferenceActivity
 
     @Override
     protected void onActivityResult(int requestCode, int resultCode, Intent data) {
-        if (!mBillingProcessor.handleActivityResult(requestCode, resultCode, data)) {
+        if (billingProcessor == null || !billingProcessor.handleActivityResult(requestCode, resultCode, data)) {
             super.onActivityResult(requestCode, resultCode, data);
         }
     }

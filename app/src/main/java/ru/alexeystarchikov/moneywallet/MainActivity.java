@@ -53,7 +53,7 @@ public class MainActivity extends AppCompatActivity
 
     @Inject
     MoneyWalletDatabase mDatabase;
-    private BillingProcessor mBillingProcessor;
+    private BillingProcessor billingProcessor;
 
     private boolean changeCurrentTab(int id) {
         switch (id) {
@@ -138,7 +138,7 @@ public class MainActivity extends AppCompatActivity
                 addAdvertisementBlock();
             }
         } else if (BillingProcessor.isIabServiceAvailable(this)) {
-            mBillingProcessor = new BillingProcessor(this,
+            billingProcessor = new BillingProcessor(this,
                     BuildConfig.GooglePlayLicenseKey,
                     new BillingProcessor.IBillingHandler() {
                         @Override
@@ -164,11 +164,11 @@ public class MainActivity extends AppCompatActivity
 
                         @Override
                         public void onBillingInitialized() {
-                            if (mBillingProcessor.loadOwnedPurchasesFromGoogle()) {
+                            if (billingProcessor.loadOwnedPurchasesFromGoogle()) {
                                 preferences.edit()
                                         .putBoolean(
                                                 PreferencesHelper.PRO_VERSION_AVAILABILITY,
-                                                mBillingProcessor.listOwnedProducts().contains(PreferencesHelper.PRO_VERSION)
+                                                billingProcessor.listOwnedProducts().contains(PreferencesHelper.PRO_VERSION)
                                         )
                                         .apply();
                                 if (!preferences.getBoolean(PreferencesHelper.PRO_VERSION_AVAILABILITY, false)) {
@@ -177,8 +177,8 @@ public class MainActivity extends AppCompatActivity
                             } else {
                                 addAdvertisementBlock();
                             }
-                            mBillingProcessor.release();
-                            mBillingProcessor = null;
+                            billingProcessor.release();
+                            billingProcessor = null;
                         }
                     });
         }
@@ -204,8 +204,8 @@ public class MainActivity extends AppCompatActivity
     protected void onDestroy() {
         stopService(new Intent(this, TransactionsWatcherService.class));
         stopService(new Intent(this, TransactionsSynchronizationService.class));
-        if (mBillingProcessor != null) {
-            mBillingProcessor.release();
+        if (billingProcessor != null) {
+            billingProcessor.release();
         }
         super.onDestroy();
     }
@@ -294,6 +294,13 @@ public class MainActivity extends AppCompatActivity
 //                            });
 //            errorDialog.show();
 //        }
+    }
+
+    @Override
+    protected void onActivityResult(int requestCode, int resultCode, Intent data) {
+        if (billingProcessor == null || !billingProcessor.handleActivityResult(requestCode, resultCode, data)) {
+            super.onActivityResult(requestCode, resultCode, data);
+        }
     }
 
 }
