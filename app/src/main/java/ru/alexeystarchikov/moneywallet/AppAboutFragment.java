@@ -108,7 +108,7 @@ public class AppAboutFragment extends Fragment
 
     @Override
     public void onBillingError(int errorCode, @Nullable Throwable error) {
-
+        Toast.makeText(getContext(), "Purchase error " + errorCode, Toast.LENGTH_LONG).show();
     }
 
     @Override
