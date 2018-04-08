@@ -19,10 +19,12 @@ import com.anjlab.android.iab.v3.TransactionDetails;
 
 import java.util.ArrayList;
 import java.util.Arrays;
+import java.util.HashMap;
 import java.util.List;
 
 import io.reactivex.disposables.CompositeDisposable;
 import ru.alexeystarchikov.moneywallet.RxExtentions.RxView;
+import ru.alexeystarchikov.moneywallet.helpers.PreferencesHelper;
 
 public class AppAboutFragment extends Fragment
         implements BillingProcessor.IBillingHandler {
@@ -39,9 +41,15 @@ public class AppAboutFragment extends Fragment
     }
 
     private BillingProcessor billingProcessor;
-    private List<SkuDetails> donationsDetails;
+    private HashMap<String, SkuDetails> donationsDetails = new HashMap<>();
     private CompositeDisposable compositeDisposable = new CompositeDisposable();
-    private ArrayList<String> donationProducts = new ArrayList<>(Arrays.asList("small_donation", "medium_donation", "big_donation"));
+    private ArrayList<String> donationProducts = new ArrayList<>(
+            Arrays.asList(
+                    PreferencesHelper.SMALL_DONATION,
+                    PreferencesHelper.MEDIUM_DONATION,
+                    PreferencesHelper.BIG_DONATION
+            )
+    );
 
     @Override
     public void onCreate(@Nullable Bundle savedInstanceState) {
@@ -90,10 +98,10 @@ public class AppAboutFragment extends Fragment
     public void onProductPurchased(@NonNull String productId, @Nullable TransactionDetails details) {
         if (donationProducts.contains(productId)) {
             if (billingProcessor.consumePurchase(productId)) {
-                for (SkuDetails donation : donationsDetails) {
-                    if (donation.productId.equals(productId)) {
-                        Toast.makeText(getContext(), String.format("Donation %s purchased", donation.priceText), Toast.LENGTH_LONG).show();
-                    }
+                if (donationsDetails.containsKey(productId)) {
+                    Toast.makeText(getContext(), String.format("Donation %s purchased", donationsDetails.get(productId).priceText), Toast.LENGTH_LONG).show();
+                } else {
+                    Toast.makeText(getContext(), String.format("Product %s purchased", productId), Toast.LENGTH_LONG).show();
                 }
             } else {
                 Toast.makeText(getContext(), String.format("Error consuming %s product", productId), Toast.LENGTH_LONG).show();
@@ -113,7 +121,11 @@ public class AppAboutFragment extends Fragment
 
     @Override
     public void onBillingInitialized() {
-        donationsDetails = billingProcessor.getPurchaseListingDetails(donationProducts);
+        List<SkuDetails> details = billingProcessor.getPurchaseListingDetails(donationProducts);
+        donationsDetails.clear();
+        for (SkuDetails skuDetails : details) {
+            donationsDetails.put(skuDetails.productId, skuDetails);
+        }
         updateDonations(getView());
     }
 
@@ -141,21 +153,21 @@ public class AppAboutFragment extends Fragment
             compositeDisposable.clear();
 
             Button button = view.findViewById(R.id.button_small_donation);
-            button.setText(donationsDetails.get(0).priceText);
+            button.setText(donationsDetails.get(PreferencesHelper.SMALL_DONATION).priceText);
             compositeDisposable.add(RxView.clickEvents(button).subscribe(o ->
-                    billingProcessor.purchase(getActivity(), "small_donation")
+                    billingProcessor.purchase(getActivity(), PreferencesHelper.SMALL_DONATION)
             ));
 
             button = view.findViewById(R.id.button_medium_donation);
-            button.setText(donationsDetails.get(1).priceText);
+            button.setText(donationsDetails.get(PreferencesHelper.MEDIUM_DONATION).priceText);
             compositeDisposable.add(RxView.clickEvents(button).subscribe(o ->
-                    billingProcessor.purchase(getActivity(), "medium_donation")
+                    billingProcessor.purchase(getActivity(), PreferencesHelper.MEDIUM_DONATION)
             ));
 
             button = view.findViewById(R.id.button_big_donation);
-            button.setText(donationsDetails.get(2).priceText);
+            button.setText(donationsDetails.get(PreferencesHelper.BIG_DONATION).priceText);
             compositeDisposable.add(RxView.clickEvents(button).subscribe(o ->
-                    billingProcessor.purchase(getActivity(), "big_donation")
+                    billingProcessor.purchase(getActivity(), PreferencesHelper.BIG_DONATION)
             ));
         }
     }
