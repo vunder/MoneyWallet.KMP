@@ -47,6 +47,15 @@ public class SettingsActivity extends AppCompatPreferenceActivity
         implements BillingProcessor.IBillingHandler {
 
     @Override
+    protected void onCreate(Bundle savedInstanceState) {
+        super.onCreate(savedInstanceState);
+
+        if (getSupportActionBar() != null) {
+            getSupportActionBar().setDisplayHomeAsUpEnabled(true);
+        }
+    }
+
+    @Override
     public void onBuildHeaders(List<Header> target) {
         loadHeadersFromResource(R.xml.preferences_headers, target);
         SharedPreferences preferences = PreferenceManager.getDefaultSharedPreferences(getApplicationContext());
