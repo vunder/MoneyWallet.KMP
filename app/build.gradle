@@ -70,6 +70,7 @@ android {
             buildConfigField 'String', "AdMobMainPageBlockId", ADMOB_MAIN_PAGE_BLOCK_ID
             buildConfigField 'String', "ShortVersion", getVersionTag()
             resValue 'string', "maps_api_key", GOOGLE_MAPS_API_KEY
+            resValue 'string', "full_version", getFullVersion()
             resValue 'string', "short_version", getVersionTag()
         }
         debug {

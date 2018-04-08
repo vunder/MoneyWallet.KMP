@@ -23,6 +23,8 @@
         android:icon="@drawable/ic_sync_black_24dp"/>
 
     <header
-        android:title="@string/prefs_app_app_version"/>
+        android:title="@string/prefs_about"
+        android:summary="@string/short_version"
+        android:icon="@drawable/ic_info_outline_black_24dp"/>
 
 </preference-headers>

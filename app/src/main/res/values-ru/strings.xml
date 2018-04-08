@@ -156,6 +156,9 @@
     <string name="prefs_app_language">Язык</string>
     <string name="prefs_app_language_description">Язык интерфейса (%s)</string>
 	<string name="prefs_app_app_version">Версия приложения</string>
+    <string name="prefs_about">О программе</string>
+	<string name="prefs_about_version">Текущая версия</string>
+	<string name="prefs_about_donations">Спонсорство</string>
 	<string name="prefs_trn_editing_category">Редактирование платежа</string>
 	<string name="prefs_trn_auto_correct_amount">Автоматическая коррекция суммы платежа</string>
 	<string name="prefs_trn_auto_correct_amount_description">Автоматически корректировать сумму платежа в зависимости от выбранной категории: только положительное значение суммы для доходных категорий, и только отрицательное значение суммы для расходных категорий</string>

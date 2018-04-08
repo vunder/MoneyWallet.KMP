@@ -33,6 +33,7 @@ import java.util.Locale;
 
 import javax.inject.Inject;
 
+import ru.alexeystarchikov.moneywallet.AppAboutActivity;
 import ru.alexeystarchikov.moneywallet.AppCompatPreferenceActivity;
 import ru.alexeystarchikov.moneywallet.BuildConfig;
 import ru.alexeystarchikov.moneywallet.Cloud.OneDriveClientWrapper;
@@ -58,10 +59,8 @@ public class SettingsActivity extends AppCompatPreferenceActivity
             header.titleRes = R.string.prefs_purchase;
             header.summaryRes = R.string.prefs_purchase_description;
             header.iconRes = R.drawable.ic_shopping_cart_black_24dp;
-            target.add(target.size() - 1, header);
+            target.add(target.size() - 2, header);
         }
-
-        target.get(target.size() - 1).summary = BuildConfig.VERSION_NAME;
     }
 
     @Override
@@ -94,6 +93,8 @@ public class SettingsActivity extends AppCompatPreferenceActivity
                         .setNegativeButton(R.string.dialog_no, null)
                         .show();
             }
+        } else if (header.titleRes == R.string.prefs_about) {
+            startActivity(AppAboutActivity.newIntent(this));
         } else {
             super.onHeaderClick(header, position);
         }

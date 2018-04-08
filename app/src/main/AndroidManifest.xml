@@ -52,6 +52,7 @@
                  android:exported="false"/>
         <service android:name=".Services.TransactionsSynchronizationService"
                  android:exported="false"/>
+        <activity android:name=".AppAboutActivity"/>
 
     </application>
 
