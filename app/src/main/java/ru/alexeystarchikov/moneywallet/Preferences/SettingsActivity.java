@@ -34,6 +34,7 @@ import java.util.Locale;
 
 import javax.inject.Inject;
 
+import io.reactivex.disposables.Disposable;
 import ru.alexeystarchikov.moneywallet.AppAboutActivity;
 import ru.alexeystarchikov.moneywallet.AppCompatPreferenceActivity;
 import ru.alexeystarchikov.moneywallet.BuildConfig;
@@ -195,6 +196,7 @@ public class SettingsActivity extends AppCompatPreferenceActivity
         MoneyWalletDatabase mDatabase;
         @Inject
         OneDriveClientWrapper mWrapper;
+        private Disposable disposable;
 
         @Override
         public void onCreate(@Nullable Bundle savedInstanceState) {
@@ -205,6 +207,15 @@ public class SettingsActivity extends AppCompatPreferenceActivity
             }
 
             addPreferencesFromResource(R.xml.preferences_database);
+        }
+
+        @Override
+        public void onDestroy() {
+            if (disposable != null && !disposable.isDisposed()) {
+                disposable.dispose();
+                disposable = null;
+            }
+            super.onDestroy();
         }
 
         private static final int FILE_SELECT_CODE = 10;
@@ -222,7 +233,11 @@ public class SettingsActivity extends AppCompatPreferenceActivity
                             Encryption.encrypt(is, os);
                             is.close();
                             Locale locale = Locale.getDefault();
-                            mWrapper
+                            if (disposable != null && !disposable.isDisposed()) {
+                                disposable.dispose();
+                                disposable = null;
+                            }
+                            disposable = mWrapper
                                     .sendBackup(os.toByteArray(), new SimpleDateFormat("yyyy-MM-dd-HH-mm-ss", locale).format(Calendar.getInstance(locale).getTime()) + ".sqlite")
                                     .subscribe(
                                             o -> Log.d("Upload progress", o.toString()),
@@ -235,6 +250,8 @@ public class SettingsActivity extends AppCompatPreferenceActivity
                                             },
                                             () -> {
                                                 os.close();
+                                                disposable.dispose();
+                                                disposable = null;
                                                 Toast.makeText(getActivity(),
                                                         R.string.prefs_backup_backup_success,
                                                         Toast.LENGTH_SHORT
@@ -273,27 +290,33 @@ public class SettingsActivity extends AppCompatPreferenceActivity
                     if (resultCode == RESULT_OK) {
                         // Get the Uri of the selected file
                         Uri uri = data.getData();
-                        InputStream is = null;
-                        OutputStream os = null;
-                        try {
-                            is = getActivity().getContentResolver().openInputStream(uri);
-                            os = new FileOutputStream(getActivity().getDatabasePath("moneywallet.sqlite"));
-                            Encryption.decrypt(is, os);
-                            PreferencesHelper.restoreValues(getActivity(),
-                                    mDatabase.getOptionDao().getAll()
-                            );
-                        } catch (Exception e) {
-                            e.printStackTrace();
-                        } finally {
+                        if (uri != null) {
+                            InputStream is = null;
+                            OutputStream os = null;
                             try {
-                                is.close();
-                            } catch (IOException e) {
+                                is = getActivity().getContentResolver().openInputStream(uri);
+                                os = new FileOutputStream(getActivity().getDatabasePath("moneywallet.sqlite"));
+                                Encryption.decrypt(is, os);
+                                PreferencesHelper.restoreValues(getActivity(),
+                                        mDatabase.getOptionDao().getAll()
+                                );
+                            } catch (Exception e) {
                                 e.printStackTrace();
-                            }
-                            try {
-                                os.close();
-                            } catch (IOException e) {
-                                e.printStackTrace();
+                            } finally {
+                                try {
+                                    if (is != null) {
+                                        is.close();
+                                    }
+                                } catch (IOException e) {
+                                    e.printStackTrace();
+                                }
+                                try {
+                                    if (os != null) {
+                                        os.close();
+                                    }
+                                } catch (IOException e) {
+                                    e.printStackTrace();
+                                }
                             }
                         }
                     }
@@ -309,6 +332,7 @@ public class SettingsActivity extends AppCompatPreferenceActivity
 
         @Inject
         OneDriveClientWrapper mWrapper;
+        private Disposable disposable;
 
         @Override
         public void onCreate(@Nullable Bundle savedInstanceState) {
@@ -329,6 +353,15 @@ public class SettingsActivity extends AppCompatPreferenceActivity
                     (SyncSubscribersPreference)findPreference("sync_subscribers");
             ssp.setSummary(ssp.getValue());
             ssp.setDeviceName(etp.getText());
+        }
+
+        @Override
+        public void onDestroy() {
+            if (disposable != null && !disposable.isDisposed()) {
+                disposable.dispose();
+                disposable = null;
+            }
+            super.onDestroy();
         }
 
         @Override
@@ -442,7 +475,11 @@ public class SettingsActivity extends AppCompatPreferenceActivity
         }
 
         private void updateAvailability() {
-            mWrapper.isInitialized().subscribe(this::updateUI);
+            if (disposable != null && !disposable.isDisposed()) {
+                disposable.dispose();
+                disposable = null;
+            }
+            disposable = mWrapper.isInitialized().subscribe(this::updateUI);
         }
 
         private void updateUI(boolean initialized) {
