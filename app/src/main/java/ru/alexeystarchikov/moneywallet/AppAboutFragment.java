@@ -89,8 +89,15 @@ public class AppAboutFragment extends Fragment
     @Override
     public void onProductPurchased(@NonNull String productId, @Nullable TransactionDetails details) {
         if (donationProducts.contains(productId)) {
-            billingProcessor.consumePurchase(productId);
-            Toast.makeText(getContext(), "Donation purchased", Toast.LENGTH_LONG).show();
+            if (billingProcessor.consumePurchase(productId)) {
+                for (SkuDetails donation : donationsDetails) {
+                    if (donation.productId.equals(productId)) {
+                        Toast.makeText(getContext(), String.format("Donation %s purchased", donation.priceText), Toast.LENGTH_LONG).show();
+                    }
+                }
+            } else {
+                Toast.makeText(getContext(), String.format("Error consuming %s product", productId), Toast.LENGTH_LONG).show();
+            }
         }
     }
 
