@@ -226,21 +226,42 @@ public class AccountListFragment extends Fragment {
             case R.id.account_item_menu_delete:
                 new AlertDialog.Builder(getContext())
                         .setTitle(R.string.account_delete_title)
-                        .setPositiveButton(R.string.account_delete_button_yes, (dialogInterface, what) -> {})
+                        .setPositiveButton(R.string.account_delete_button_yes, (dialogInterface, what) -> {
+                            List<Integer> ids = mDatabase.getAccountDao().getRelatedAccounts(account.getId());
+                            mDatabase.getAccountDao().remove(account);
+                            for (int i = 0; i < ids.size(); ++i) {
+                                Account otherAccount = mDatabase.getAccountDao().get(ids.get(i));
+                                otherAccount.setBalance(BigDecimal.valueOf(mDatabase.getAccountDao().getBalance(otherAccount.getId())));
+                                mDatabase.getAccountDao().update(otherAccount);
+                            }
+                            //Clearing "Review" data
+                            SharedPreferences preferences = PreferenceManager.getDefaultSharedPreferences(getContext());
+                            preferences.edit()
+                                    .remove("review_day_income_val")
+                                    .remove("review_day_income_scale")
+                                    .remove("review_day_expense_val")
+                                    .remove("review_day_expense_scale")
+
+                                    .remove("review_week_income_val")
+                                    .remove("review_week_income_scale")
+                                    .remove("review_week_expense_val")
+                                    .remove("review_week_expense_scale")
+
+                                    .remove("review_month_income_val")
+                                    .remove("review_month_income_scale")
+                                    .remove("review_month_expense_val")
+                                    .remove("review_month_expense_scale")
+
+                                    .remove("review_total_balance_val")
+                                    .remove("review_total_balance_scale")
+                                    .remove("review_last_update_date")
+
+                                    .apply();
+                        })
                         .setNegativeButton(R.string.dialog_cancel, null)
                         .setCancelable(true)
                         .setMessage(String.format(getString(R.string.account_delete_message), account.getName()))
                         .show();
-                List<Integer> ids = mDatabase.getAccountDao().getRelatedAccounts(account.getId());
-                mDatabase.getAccountDao().remove(account);
-                for (int i = 0; i < ids.size(); ++i) {
-                    Account otherAccount = mDatabase.getAccountDao().get(ids.get(i));
-                    otherAccount.setBalance(BigDecimal.valueOf(mDatabase.getAccountDao().getBalance(otherAccount.getId())));
-                    mDatabase.getAccountDao().update(otherAccount);
-                }
-                if (getActivity() != null) {
-                    getActivity().onBackPressed();
-                }
                 return true;
         }
         return super.onContextItemSelected(item);
