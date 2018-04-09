@@ -51,6 +51,7 @@ public class AmountViewModel extends ViewModel {
             mDigits = 0;
             mFraction = 0;
         }
+        mHasFraction = mFraction > 0;
         mHistory = new StringBuilder();
         mOperation = "";
         mStartInput = true;
@@ -88,6 +89,7 @@ public class AmountViewModel extends ViewModel {
 
     public void separator() {
         if (!mHasFraction) {
+            mStartInput = false;
             mHasFraction = true;
             if (!Utils.isEmpty(mOperation) && mStartInput) {
                 mCurrentNumber = BigDecimal.ZERO;
@@ -102,6 +104,7 @@ public class AmountViewModel extends ViewModel {
     //"Backspace" operation
     public void back() {
         if (Utils.isEmpty(mOperation) && mDigits > 0) {
+            mStartInput = false;
             --mDigits;
             if (mHasFraction) {
                 if (mFraction > 0) {
