@@ -156,6 +156,7 @@
     <string name="prefs_app_language">Язык</string>
     <string name="prefs_app_language_description">Язык интерфейса (%s)</string>
 	<string name="prefs_app_app_version">Версия приложения</string>
+	<string name="prefs_app_web_site">http://vk.com/MoneyWallet</string>
     <string name="prefs_about">О программе</string>
 	<string name="prefs_about_version">Текущая версия</string>
 	<string name="prefs_about_donations">Спонсорство</string>

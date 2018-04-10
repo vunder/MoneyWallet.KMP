@@ -1,6 +1,7 @@
 package ru.alexeystarchikov.moneywallet;
 
 import android.content.Intent;
+import android.net.Uri;
 import android.os.Bundle;
 import android.support.annotation.NonNull;
 import android.support.annotation.Nullable;
@@ -73,6 +74,11 @@ public class AppAboutFragment extends Fragment
         }
 
         updateDonations(view);
+
+        compositeDisposable.add(RxView.clickEvents(view.findViewById(R.id.imageView2)).subscribe(o -> {
+            Intent browserIntent = new Intent(Intent.ACTION_VIEW, Uri.parse(getString(R.string.prefs_app_web_site)));
+            startActivity(browserIntent);
+        }));
 
         AppCompatActivity activity = (AppCompatActivity) getActivity();
         if (activity != null) {
