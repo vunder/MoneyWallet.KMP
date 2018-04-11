@@ -589,6 +589,7 @@ public class TransactionTransactionFragment extends TransactionFragmentBase
             if (savedInstanceState != null && savedInstanceState.containsKey(FIELD_USE_LOCATION)) {
                 mUseLocationSwitch.setChecked(savedInstanceState.getBoolean(FIELD_USE_LOCATION));
             }
+            mUseLocationSwitch.setChecked(PreferenceManager.getDefaultSharedPreferences(getContext()).getBoolean("default_location_usage", true));
             mUseLocationSwitch.setOnCheckedChangeListener((compoundButton, state) -> raiseUseLocation(state));
 
             mMemoEditText = view.findViewById(R.id.transaction_edit_memo);
@@ -956,7 +957,7 @@ public class TransactionTransactionFragment extends TransactionFragmentBase
         scheduledTransaction.setContact(mTransaction.getContact());
 
         ScheduledTransaction otherScheduledTransaction = null;
-        if (mOtherAccountId != null) {
+        if (mOtherAccountId != null && mTransaction.getOtherTransactionId() != null) {
             otherScheduledTransaction = mTransactionId > 0 ?
                     mDatabase.getScheduledTransactionDao().get(mTransaction.getOtherTransactionId()) :
                     new ScheduledTransaction();

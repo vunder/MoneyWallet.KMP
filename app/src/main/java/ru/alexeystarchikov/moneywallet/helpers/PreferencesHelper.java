@@ -86,6 +86,9 @@ public final class PreferencesHelper {
                 case APPLICATION_PREFIX + "activateprojectsearch":
                     editor.putBoolean("activate_project_search", Boolean.parseBoolean(option.getValue()));
                     break;
+                case APPLICATION_PREFIX + "defaultlocationusage":
+                    editor.putBoolean("default_location_usage", Boolean.parseBoolean(option.getValue()));
+                    break;
             }
         }
         //Removing review data

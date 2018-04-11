@@ -5,6 +5,7 @@ import android.location.Location;
 import android.location.LocationManager;
 import android.os.Build;
 import android.os.Bundle;
+import android.preference.PreferenceManager;
 import android.support.annotation.NonNull;
 import android.support.annotation.Nullable;
 import android.support.design.widget.TabLayout;
@@ -76,6 +77,7 @@ public class TransactionFragment extends Fragment {
     private static final String FIELD_POSITION = "POSITION";
     private static final String FIELD_TRANSACTION_LOCATION_LAT = "TRANSACTION_LOCATION_LAT";
     private static final String FIELD_TRANSACTION_LOCATION_LON = "TRANSACTION_LOCATION_LON";
+    private static final String FIELD_USE_LOCATION = "USE_LOCATION_BY_DEFAULT";
 
     private int mTransactionId;
     private boolean mScheduleMode;
@@ -83,6 +85,7 @@ public class TransactionFragment extends Fragment {
     private Location mPosition;
     private LocationObserver mLocationObserver;
     private Menu mOptionsMenu;
+    private boolean useLocationByDefault;
 
     @Override
     public void onCreate(@Nullable Bundle savedInstanceState) {
@@ -100,6 +103,7 @@ public class TransactionFragment extends Fragment {
         if (mTransactionId > 0 && !mScheduleMode) {
             mTransactionLocation = mDatabase.getTransactionDao().getLocation(mTransactionId);
         }
+        useLocationByDefault = PreferenceManager.getDefaultSharedPreferences(getContext()).getBoolean("default_location_usage", true);
 
         if (savedInstanceState != null) {
             if (savedInstanceState.containsKey(FIELD_TRANSACTION_ID)) {
@@ -118,6 +122,7 @@ public class TransactionFragment extends Fragment {
                 mTransactionLocation.setLongitude(savedInstanceState.getDouble(FIELD_TRANSACTION_LOCATION_LON));
                 mTransactionLocation.setLocationSource(LocationSourceEnum.Manual);
             }
+            useLocationByDefault = savedInstanceState.getBoolean(FIELD_USE_LOCATION, true);
         }
     }
 
@@ -125,11 +130,23 @@ public class TransactionFragment extends Fragment {
     public void onResume() {
         super.onResume();
 
-        if (!mScheduleMode && mTransactionId == 0 && getContext() != null) {
+        if (!mScheduleMode && mTransactionId == 0 && useLocationByDefault) {
+            lookupForLocation();
+        }
+    }
+
+    private void lookupForLocation() {
+        if (getContext() != null) {
             if (mLocationObserver == null) {
                 mLocationObserver = new LocationObserver(getContext(), null);
             }
             mLocationObserver.observe(this, mLocationObserverOwner);
+        }
+    }
+
+    private void stopLocation() {
+        if (mLocationObserver != null) {
+            mLocationObserver.removeObserver(mLocationObserverOwner);
         }
     }
 
@@ -155,12 +172,13 @@ public class TransactionFragment extends Fragment {
             outState.putDouble(FIELD_TRANSACTION_LOCATION_LAT, mTransactionLocation.getLatitude());
             outState.putDouble(FIELD_TRANSACTION_LOCATION_LON, mTransactionLocation.getLongitude());
         }
+        outState.putBoolean(FIELD_USE_LOCATION, useLocationByDefault);
     }
 
     @Override
     public void onCreateOptionsMenu(Menu menu, MenuInflater inflater) {
         inflater.inflate(R.menu.menu_transaction, menu);
-        menu.findItem(R.id.menu_transaction_location).setVisible(!mScheduleMode);
+        menu.findItem(R.id.menu_transaction_location).setVisible(!mScheduleMode && useLocationByDefault);
         mOptionsMenu = menu;
     }
 
@@ -390,6 +408,12 @@ public class TransactionFragment extends Fragment {
                 @Override
                 public void onUseLocation(boolean useLocation) {
                     mOptionsMenu.findItem(R.id.menu_transaction_location).setVisible(useLocation);
+                    useLocationByDefault = useLocation;
+                    if (useLocation) {
+                        lookupForLocation();
+                    } else {
+                        stopLocation();
+                    }
                 }
 
                 @Override

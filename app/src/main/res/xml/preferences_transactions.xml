@@ -16,6 +16,12 @@
             android:summary="@string/prefs_trn_auto_correct_amount_description"
             android:defaultValue="true"/>
 
+        <SwitchPreference
+            android:title="@string/prefs_trn_default_location_usage"
+            android:key="default_location_usage"
+            android:defaultValue="true"
+            />
+
         <!--<CheckBoxPreference-->
             <!--android:title="edit amount after reconciliation"/>-->
 
