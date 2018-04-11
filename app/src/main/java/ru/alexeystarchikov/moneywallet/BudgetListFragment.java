@@ -237,7 +237,7 @@ public class BudgetListFragment extends Fragment {
         }
 
         @Override
-        public void onBindViewHolder(BudgetListFragment.BudgetHolder holder, int position) {
+        public void onBindViewHolder(@NonNull BudgetListFragment.BudgetHolder holder, int position) {
             Budget budget = mBudgets.get(position);
             holder.bind(budget, mCurrency);
             holder.itemView.setOnLongClickListener(v -> {
@@ -247,13 +247,14 @@ public class BudgetListFragment extends Fragment {
         }
 
         @Override
-        public void onViewRecycled(BudgetHolder holder) {
+        public void onViewRecycled(@NonNull BudgetHolder holder) {
             holder.itemView.setOnLongClickListener(null);
             super.onViewRecycled(holder);
         }
 
+        @NonNull
         @Override
-        public BudgetListFragment.BudgetHolder onCreateViewHolder(ViewGroup parent, int viewType) {
+        public BudgetListFragment.BudgetHolder onCreateViewHolder(@NonNull ViewGroup parent, int viewType) {
             LayoutInflater layoutInflater = LayoutInflater.from(getContext());
             return new BudgetListFragment.BudgetHolder(layoutInflater, parent);
         }
