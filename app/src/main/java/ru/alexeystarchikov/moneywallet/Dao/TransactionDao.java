@@ -1,6 +1,6 @@
 package ru.alexeystarchikov.moneywallet.Dao;
 
-import android.arch.paging.LivePagedListBuilder;
+import android.arch.paging.DataSource;
 import android.arch.paging.LivePagedListProvider;
 import android.arch.persistence.room.Dao;
 import android.arch.persistence.room.Delete;
@@ -8,10 +8,8 @@ import android.arch.persistence.room.Insert;
 import android.arch.persistence.room.Query;
 import android.arch.persistence.room.Update;
 
-import java.text.SimpleDateFormat;
 import java.util.Date;
 import java.util.List;
-import java.util.Locale;
 
 import ru.alexeystarchikov.moneywallet.Models.DateTypeConverter;
 import ru.alexeystarchikov.moneywallet.Models.ReviewType;
@@ -103,15 +101,15 @@ public abstract class TransactionDao {
     public abstract List<TransactionImage> getImages(int transactionId);
 
     @Query("SELECT * FROM \"Transaction\" ORDER BY Date DESC")
-    abstract LivePagedListProvider<Integer, Transaction> queryReviewTransactions();
+    abstract DataSource.Factory<Integer, Transaction> queryReviewTransactions();
 
     @Query("SELECT * FROM \"Transaction\" WHERE Date>=:dateStart AND Date<:dateEnd AND Amount>0 ORDER BY Date DESC")
-    abstract LivePagedListProvider<Integer, Transaction> queryReviewIncomeTransactions(String dateStart, String dateEnd);
+    abstract DataSource.Factory<Integer, Transaction> queryReviewIncomeTransactions(String dateStart, String dateEnd);
 
     @Query("SELECT * FROM \"Transaction\" WHERE Date>=:dateStart AND Date<:dateEnd AND Amount<=0 ORDER BY Date DESC")
-    abstract LivePagedListProvider<Integer, Transaction> queryReviewExpenseTransactions(String dateStart, String dateEnd);
+    abstract DataSource.Factory<Integer, Transaction> queryReviewExpenseTransactions(String dateStart, String dateEnd);
 
-    public LivePagedListProvider<Integer, Transaction> getReviewTransactions(ReviewType reviewType) {
+    public DataSource.Factory<Integer, Transaction> getReviewTransactions(ReviewType reviewType) {
         if (reviewType == ReviewType.Total) {
             return queryReviewTransactions();
         }
