@@ -717,7 +717,7 @@ public class AccountDetailsFragment extends Fragment {
                             .setPageSize(50)
                             .setInitialLoadSizeHint(20)
                             .build();
-            transactionsList = (new LivePagedListBuilder<>(mTransactionsDao.getForAccount(mAccount.getId()), pagedListConfig))
+            transactionsList = (new LivePagedListBuilder<>(mTransactionsDao.getForAccount(mAccount.getId(), ""), pagedListConfig))
                     .build();
         }
 

@@ -2,6 +2,8 @@ package ru.alexeystarchikov.moneywallet.Dao;
 
 import android.arch.paging.DataSource;
 import android.arch.paging.LivePagedListProvider;
+import android.arch.persistence.db.SimpleSQLiteQuery;
+import android.arch.persistence.db.SupportSQLiteQuery;
 import android.arch.persistence.room.Dao;
 import android.arch.persistence.room.Delete;
 import android.arch.persistence.room.Insert;
@@ -17,6 +19,7 @@ import ru.alexeystarchikov.moneywallet.Models.Split;
 import ru.alexeystarchikov.moneywallet.Models.Transaction;
 import ru.alexeystarchikov.moneywallet.Models.TransactionImage;
 import ru.alexeystarchikov.moneywallet.Models.TransactionLocation;
+import ru.alexeystarchikov.moneywallet.Utils;
 import ru.alexeystarchikov.moneywallet.helpers.ReviewHelper;
 
 @Dao
@@ -59,7 +62,24 @@ public abstract class TransactionDao {
     public abstract void removeLocation(int transactionId);
 
     @Query("SELECT * FROM \"Transaction\" WHERE AccountAccountID=:accountId ORDER BY Date DESC")
-    public abstract DataSource.Factory<Integer, Transaction> getForAccount(int accountId);
+    abstract DataSource.Factory<Integer, Transaction> getForAccountNoFilter(int accountId);
+
+    @Query("SELECT * FROM \"Transaction\" " +
+            "JOIN Category ON \"Transaction\".CategoryCategoryID=Category.CategoryID " +
+            "WHERE AccountAccountID=:accountId " +
+            "AND (" +
+            "(\"Transaction\".Memo IS NOT NULL AND \"Transaction\".Memo LIKE '%' || :filter || '%')" +
+            ") " +
+            "ORDER BY Date DESC")
+    abstract DataSource.Factory<Integer, Transaction> getForAccountWithFilter(int accountId, String filter);
+
+    public DataSource.Factory<Integer, Transaction> getForAccount(int accountId, String filter)
+    {
+        if (Utils.isEmpty(filter)) {
+            return getForAccountNoFilter(accountId);
+        }
+        return getForAccountWithFilter(accountId, filter);
+    }
 
     @Query("SELECT COUNT(*) FROM \"Transaction\" WHERE AccountAccountID=:accountId")
     public abstract int getCountForAccount(int accountId);
