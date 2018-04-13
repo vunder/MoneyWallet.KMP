@@ -59,7 +59,7 @@ public abstract class TransactionDao {
     public abstract void removeLocation(int transactionId);
 
     @Query("SELECT * FROM \"Transaction\" WHERE AccountAccountID=:accountId ORDER BY Date DESC")
-    public abstract LivePagedListProvider<Integer, Transaction> getForAccount(int accountId);
+    public abstract DataSource.Factory<Integer, Transaction> getForAccount(int accountId);
 
     @Query("SELECT COUNT(*) FROM \"Transaction\" WHERE AccountAccountID=:accountId")
     public abstract int getCountForAccount(int accountId);

@@ -3,6 +3,7 @@ package ru.alexeystarchikov.moneywallet;
 
 import android.app.AlertDialog;
 import android.arch.lifecycle.LiveData;
+import android.arch.paging.LivePagedListBuilder;
 import android.arch.paging.PagedList;
 import android.arch.paging.PagedListAdapter;
 import android.content.Intent;
@@ -709,13 +710,15 @@ public class AccountDetailsFragment extends Fragment {
             });
 
             mTransactionsDao = transactionsDao;
-            transactionsList = mTransactionsDao.getForAccount(mAccount.getId()).create(
-                /* initial load position */ 0,
-                    new PagedList.Config.Builder()
-                            .setPageSize(50)
+            PagedList.Config pagedListConfig =
+                    (new PagedList.Config.Builder())
+                            .setEnablePlaceholders(true)
                             .setPrefetchDistance(50)
+                            .setPageSize(50)
                             .setInitialLoadSizeHint(20)
-                            .build());
+                            .build();
+            transactionsList = (new LivePagedListBuilder<>(mTransactionsDao.getForAccount(mAccount.getId()), pagedListConfig))
+                    .build();
         }
 
         private void processCurrencyForAccount(int accountId, MoneyWalletDatabase db) {
