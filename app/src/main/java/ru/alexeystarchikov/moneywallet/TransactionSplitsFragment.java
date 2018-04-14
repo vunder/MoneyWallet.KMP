@@ -114,10 +114,11 @@ public class TransactionSplitsFragment extends TransactionFragmentBase {
         if (mTransactionId > 0) {
             if (!mScheduleMode) {
                 mAccountId = mDatabase.getTransactionDao().get(mTransactionId).getAccountId();
+                mTransactionAmount = mDatabase.getTransactionDao().get(mTransactionId).getAmount();
             } else {
                 mAccountId = mDatabase.getScheduledTransactionDao().get(mTransactionId).getAccountId();
+                mTransactionAmount = mDatabase.getScheduledTransactionDao().get(mTransactionId).getAmount();
             }
-            mTransactionAmount = mDatabase.getTransactionDao().get(mTransactionId).getAmount();
         } else {
             SharedPreferences preferences = PreferenceManager.getDefaultSharedPreferences(getContext().getApplicationContext());
             if (preferences.contains("last_used_account_id")) {
