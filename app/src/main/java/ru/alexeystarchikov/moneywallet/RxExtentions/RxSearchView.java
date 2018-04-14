@@ -11,7 +11,7 @@ public class RxSearchView {
             searchView.setOnQueryTextListener(new SearchView.OnQueryTextListener() {
                 @Override
                 public boolean onQueryTextSubmit(String query) {
-                    o.onComplete();
+                    o.onNext(query);
                     return true;
                 }
 

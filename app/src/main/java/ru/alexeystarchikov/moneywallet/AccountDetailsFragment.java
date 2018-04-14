@@ -269,7 +269,11 @@ public class AccountDetailsFragment extends Fragment {
                 .distinctUntilChanged()
                 .subscribeOn(Schedulers.io())
                 .observeOn(AndroidSchedulers.mainThread())
-                .subscribe(searchText -> updateUI(getView(), searchText)));
+                .subscribe(
+                        searchText -> updateUI(getView(), searchText),
+                        error -> {},
+                        () -> updateUI(getView(), "")
+                ));
     }
 
     @Override
