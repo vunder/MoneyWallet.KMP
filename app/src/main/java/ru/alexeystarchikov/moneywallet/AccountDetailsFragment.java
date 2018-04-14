@@ -40,9 +40,13 @@ import java.util.Dictionary;
 import java.util.Hashtable;
 import java.util.List;
 import java.util.Locale;
+import java.util.concurrent.TimeUnit;
 
 import javax.inject.Inject;
 
+import io.reactivex.android.schedulers.AndroidSchedulers;
+import io.reactivex.disposables.CompositeDisposable;
+import io.reactivex.schedulers.Schedulers;
 import ru.alexeystarchikov.moneywallet.Dagger.App;
 import ru.alexeystarchikov.moneywallet.Dao.MoneyWalletDatabase;
 import ru.alexeystarchikov.moneywallet.Dao.TransactionDao;
@@ -50,6 +54,7 @@ import ru.alexeystarchikov.moneywallet.Models.Account;
 import ru.alexeystarchikov.moneywallet.Models.AccountType;
 import ru.alexeystarchikov.moneywallet.Models.Currency;
 import ru.alexeystarchikov.moneywallet.Models.Transaction;
+import ru.alexeystarchikov.moneywallet.RxExtentions.RxSearchView;
 import ru.alexeystarchikov.moneywallet.Services.Notifications.ModelFactory;
 import ru.alexeystarchikov.moneywallet.Services.Notifications.Models.TransactionNotification;
 import ru.alexeystarchikov.moneywallet.Services.Notifications.NotificationService;
@@ -57,6 +62,7 @@ import ru.alexeystarchikov.moneywallet.helpers.DateTimeHelper;
 import ru.alexeystarchikov.moneywallet.helpers.MemoTemplatesHelper;
 
 import static android.support.v4.content.ContextCompat.getColor;
+import static ru.alexeystarchikov.moneywallet.Settings.SEARCH_DELAY;
 
 
 /**
@@ -86,6 +92,7 @@ public class AccountDetailsFragment extends Fragment {
     private TransactionAdapter mAdapter;
     private Account mAccount;
     private Currency mCurrency;
+    private CompositeDisposable compositeDisposable = new CompositeDisposable();
     @Inject
     NotificationService mNotificationService;
     @Inject
@@ -121,6 +128,14 @@ public class AccountDetailsFragment extends Fragment {
         bindView(view);
 
         return view;
+    }
+
+    @Override
+    public void onDestroy() {
+        if (compositeDisposable != null) {
+            compositeDisposable.dispose();
+        }
+        super.onDestroy();
     }
 
     private void bindView(View view) {
@@ -224,14 +239,14 @@ public class AccountDetailsFragment extends Fragment {
                     }
                 });
 
-        updateUI(view);
+        updateUI(view, "");
     }
 
 
-    private void updateUI(View view) {
+    private void updateUI(View view, String searchText) {
         //Getting list of transactions and initializing RecyclerView
         TransactionDao transactionsDao = mDatabase.getTransactionDao();
-        mAdapter = new TransactionAdapter(transactionsDao);
+        mAdapter = new TransactionAdapter(transactionsDao, searchText);
         mAdapter.transactionsList.observe(this, pagedList ->
         {
             mAdapter.submitList(pagedList);
@@ -249,21 +264,13 @@ public class AccountDetailsFragment extends Fragment {
         inflater.inflate(R.menu.menu_account_details, menu);
 
         SearchView searchView = (SearchView)menu.findItem(R.id.account_details_menu_search).getActionView();
-        searchView.setOnQueryTextListener(onQueryTextListener);
+        compositeDisposable.add(RxSearchView.queryTextChangeEvents(searchView)
+                .debounce(SEARCH_DELAY, TimeUnit.MILLISECONDS)
+                .distinctUntilChanged()
+                .subscribeOn(Schedulers.io())
+                .observeOn(AndroidSchedulers.mainThread())
+                .subscribe(searchText -> updateUI(getView(), searchText)));
     }
-
-    private SearchView.OnQueryTextListener onQueryTextListener =
-            new SearchView.OnQueryTextListener() {
-                @Override
-                public boolean onQueryTextSubmit(String s) {
-                    return false;
-                }
-
-                @Override
-                public boolean onQueryTextChange(String s) {
-                    return false;
-                }
-            };
 
     @Override
     public boolean onOptionsItemSelected(MenuItem item) {
@@ -693,7 +700,7 @@ public class AccountDetailsFragment extends Fragment {
 
         final LiveData<PagedList<Transaction>> transactionsList;
 
-        TransactionAdapter(TransactionDao transactionsDao) {
+        TransactionAdapter(TransactionDao transactionsDao, String searchText) {
             super(new DiffUtil.ItemCallback<Transaction>() {
                 @Override
                 public boolean areItemsTheSame(@NonNull Transaction oldUser, @NonNull Transaction newUser) {
@@ -717,7 +724,7 @@ public class AccountDetailsFragment extends Fragment {
                             .setPageSize(50)
                             .setInitialLoadSizeHint(20)
                             .build();
-            transactionsList = (new LivePagedListBuilder<>(mTransactionsDao.getForAccount(mAccount.getId(), ""), pagedListConfig))
+            transactionsList = (new LivePagedListBuilder<>(mTransactionsDao.getForAccount(mAccount.getId(), searchText), pagedListConfig))
                     .build();
         }
 
