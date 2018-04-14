@@ -14,8 +14,10 @@ import android.support.v7.app.ActionBar;
 import android.support.v7.util.DiffUtil;
 import android.support.v7.widget.LinearLayoutManager;
 import android.support.v7.widget.RecyclerView;
+import android.support.v7.widget.SearchView;
 import android.view.ContextMenu;
 import android.view.LayoutInflater;
+import android.view.Menu;
 import android.view.MenuInflater;
 import android.view.MenuItem;
 import android.view.View;
@@ -28,10 +30,14 @@ import java.text.SimpleDateFormat;
 import java.util.Dictionary;
 import java.util.Hashtable;
 import java.util.Locale;
+import java.util.concurrent.TimeUnit;
 
 import javax.inject.Inject;
 
+import io.reactivex.android.schedulers.AndroidSchedulers;
+import io.reactivex.disposables.CompositeDisposable;
 import io.reactivex.disposables.Disposable;
+import io.reactivex.schedulers.Schedulers;
 import ru.alexeystarchikov.moneywallet.Dagger.App;
 import ru.alexeystarchikov.moneywallet.Dao.MoneyWalletDatabase;
 import ru.alexeystarchikov.moneywallet.Dao.TransactionDao;
@@ -40,6 +46,7 @@ import ru.alexeystarchikov.moneywallet.Models.AccountType;
 import ru.alexeystarchikov.moneywallet.Models.Currency;
 import ru.alexeystarchikov.moneywallet.Models.ReviewType;
 import ru.alexeystarchikov.moneywallet.Models.Transaction;
+import ru.alexeystarchikov.moneywallet.RxExtentions.RxSearchView;
 import ru.alexeystarchikov.moneywallet.RxExtentions.RxView;
 import ru.alexeystarchikov.moneywallet.Services.Notifications.ModelFactory;
 import ru.alexeystarchikov.moneywallet.Services.Notifications.Models.TransactionNotification;
@@ -48,6 +55,7 @@ import ru.alexeystarchikov.moneywallet.helpers.DateTimeHelper;
 import ru.alexeystarchikov.moneywallet.helpers.MemoTemplatesHelper;
 
 import static android.support.v4.content.ContextCompat.getColor;
+import static ru.alexeystarchikov.moneywallet.Settings.SEARCH_DELAY;
 
 public class TransactionListFragment extends Fragment {
 
@@ -68,7 +76,7 @@ public class TransactionListFragment extends Fragment {
     private ReviewType mReviewType;
     private RecyclerView mTransactionRecyclerView;
     private TransactionListFragment.TransactionAdapter mAdapter;
-    private Disposable mDisposable;
+    private CompositeDisposable compositeDisposable = new CompositeDisposable();
 
     @Override
     public void onCreate(@Nullable Bundle savedInstanceState) {
@@ -124,21 +132,21 @@ public class TransactionListFragment extends Fragment {
         View view = inflater.inflate(R.layout.fragment_transaction_list, container, false);
         mTransactionRecyclerView = view.findViewById(R.id.transaction_recycler_view);
         mTransactionRecyclerView.setLayoutManager(new LinearLayoutManager(getContext()));
-        mDisposable = RxView.clickEvents(view.findViewById(R.id.transactions_add_transaction))
+        compositeDisposable.add(RxView.clickEvents(view.findViewById(R.id.transactions_add_transaction))
                 .subscribe(o -> {
                     Intent transactionIntent = TransactionActivity.newIntent(getContext());
                     startActivity(transactionIntent);
-                });
+                }));
 
-        updateUI();
+        updateUI("");
 
         return view;
     }
 
     @Override
     public void onDestroy() {
+        compositeDisposable.dispose();
         super.onDestroy();
-        mDisposable.dispose();
     }
 
     @Override
@@ -216,10 +224,10 @@ public class TransactionListFragment extends Fragment {
         return super.onContextItemSelected(item);
     }
 
-    private void updateUI() {
+    private void updateUI(String searchText) {
         //Getting list of transactions and initializing RecyclerView
         TransactionDao transactionsDao = mDatabase.getTransactionDao();
-        mAdapter = new TransactionAdapter(transactionsDao);
+        mAdapter = new TransactionAdapter(transactionsDao, searchText);
         mAdapter.transactionsList.observe(this, pagedList ->
         {
             mAdapter.submitList(pagedList);
@@ -232,6 +240,19 @@ public class TransactionListFragment extends Fragment {
 //            );
         });
         mTransactionRecyclerView.setAdapter(mAdapter);
+    }
+
+    @Override
+    public void onCreateOptionsMenu(Menu menu, MenuInflater inflater) {
+        inflater.inflate(R.menu.menu_list_transaction, menu);
+
+        SearchView searchView = (SearchView)menu.findItem(R.id.list_transaction_menu_search).getActionView();
+        compositeDisposable.add(RxSearchView.queryTextChangeEvents(searchView)
+                .debounce(SEARCH_DELAY, TimeUnit.MILLISECONDS)
+                .distinctUntilChanged()
+                .subscribeOn(Schedulers.io())
+                .observeOn(AndroidSchedulers.mainThread())
+                .subscribe(this::updateUI));
     }
 
     private class TransactionHolder extends RecyclerView.ViewHolder
@@ -534,7 +555,7 @@ public class TransactionListFragment extends Fragment {
 
         final LiveData<PagedList<Transaction>> transactionsList;
 
-        TransactionAdapter(TransactionDao transactionsDao) {
+        TransactionAdapter(TransactionDao transactionsDao, String searchText) {
             super(new DiffUtil.ItemCallback<Transaction>() {
                 @Override
                 public boolean areItemsTheSame(@NonNull Transaction oldUser, @NonNull Transaction newUser) {
@@ -558,8 +579,7 @@ public class TransactionListFragment extends Fragment {
                             .setPageSize(50)
                             .setInitialLoadSizeHint(20)
                             .build();
-
-            transactionsList = (new LivePagedListBuilder<>(transactionsDao.getReviewTransactions(mReviewType), pagedListConfig))
+            transactionsList = (new LivePagedListBuilder<>(mTransactionsDao.getReviewTransactions(mReviewType, searchText), pagedListConfig))
                     .build();
         }
 
