@@ -15,6 +15,7 @@ import android.widget.Button;
 import android.widget.Toast;
 
 import com.anjlab.android.iab.v3.BillingProcessor;
+import com.anjlab.android.iab.v3.Constants;
 import com.anjlab.android.iab.v3.SkuDetails;
 import com.anjlab.android.iab.v3.TransactionDetails;
 
@@ -122,17 +123,26 @@ public class AppAboutFragment extends Fragment
 
     @Override
     public void onBillingError(int errorCode, @Nullable Throwable error) {
-        Toast.makeText(getContext(), "Purchase error " + errorCode, Toast.LENGTH_LONG).show();
+        if (errorCode != Constants.BILLING_RESPONSE_RESULT_SERVICE_UNAVAILABLE &&
+                errorCode != Constants.BILLING_RESPONSE_RESULT_DEVELOPER_ERROR) {
+            Toast.makeText(getContext(), "Purchase error " + errorCode, Toast.LENGTH_LONG).show();
+        }
     }
 
     @Override
     public void onBillingInitialized() {
         List<SkuDetails> details = billingProcessor.getPurchaseListingDetails(donationProducts);
         donationsDetails.clear();
-        for (SkuDetails skuDetails : details) {
-            donationsDetails.put(skuDetails.productId, skuDetails);
+        if (details != null) {
+            for (SkuDetails skuDetails : details) {
+                donationsDetails.put(skuDetails.productId, skuDetails);
+            }
+            updateDonations(getView());
+        } else {
+            View view = getView();
+            if (view != null)
+                view.findViewById(R.id.donations_layout).setVisibility(View.GONE);
         }
-        updateDonations(getView());
     }
 
     @Override
