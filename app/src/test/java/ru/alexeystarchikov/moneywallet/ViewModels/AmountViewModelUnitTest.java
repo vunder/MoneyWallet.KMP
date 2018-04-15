@@ -293,4 +293,18 @@ public class AmountViewModelUnitTest {
         Assert.assertEquals(144.3d, viewModel.getCurrentNumber().doubleValue());
     }
 
+    @Test
+    public void operationsAfterEquals() {
+        viewModel.inputNumber("1");
+        viewModel.inputNumber("0");
+        viewModel.minus();
+        viewModel.inputNumber("3");
+        viewModel.equals();
+        viewModel.plus();
+        Assert.assertEquals("7 + ", viewModel.getHistory());
+        viewModel.inputNumber("3");
+        viewModel.equals();
+        Assert.assertEquals(10d, viewModel.getCurrentNumber().doubleValue());
+    }
+
 }

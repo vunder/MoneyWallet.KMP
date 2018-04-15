@@ -144,8 +144,10 @@ public class AmountViewModel extends ViewModel {
     public void equals() {
         if (calculate()) {
             mCurrentNumber = mAmount;
+            mAmount = null;
             mDigits = mCurrentNumber.unscaledValue().toString().length();
             mFraction = mCurrentNumber.scale();
+            mHasFraction = mFraction > 0;
             mHistory = new StringBuilder();
             raiseCurrentNumber();
             raiseHistory();
