@@ -12,6 +12,7 @@ import android.os.IBinder;
 import android.preference.PreferenceManager;
 import android.support.annotation.Nullable;
 import android.support.v4.app.NotificationCompat;
+import android.util.Log;
 
 import org.jetbrains.annotations.NotNull;
 import org.w3c.dom.Document;
@@ -77,7 +78,7 @@ public class TransactionsSynchronizationService extends Service
     MoneyWalletDatabase mDatabase;
     @Inject
     OneDriveClientWrapper mWrapper;
-    private CompositeDisposable mDisposable = new CompositeDisposable();
+    private CompositeDisposable compositeDisposable = new CompositeDisposable();
     private Calendar mCalendarForSend;
     private Calendar mCalendarForReceive;
     private boolean mSending = false;
@@ -123,7 +124,7 @@ public class TransactionsSynchronizationService extends Service
     @Override
     public int onStartCommand(Intent intent, int flags, int startId) {
 
-        mDisposable.add(mNotificationService.queue()
+        compositeDisposable.add(mNotificationService.queue()
                 .observeOn(Schedulers.io())
                 .subscribe(pair -> {
                     if ((pair.first != null && pair.first.FromSync) || (pair.second != null && pair.second.FromSync))
@@ -146,8 +147,8 @@ public class TransactionsSynchronizationService extends Service
 
     @Override
     public void onDestroy() {
-        if (mDisposable != null && !mDisposable.isDisposed()) {
-            mDisposable.dispose();
+        if (compositeDisposable != null && !compositeDisposable.isDisposed()) {
+            compositeDisposable.dispose();
         }
         super.onDestroy();
     }
@@ -164,10 +165,10 @@ public class TransactionsSynchronizationService extends Service
             if (calendar.compareTo(mCalendarForSend) > 0) {
                 sendCache();
             } else {
-                Single.create(s -> s.onSuccess(0))
+                compositeDisposable.add(Single.create(s -> s.onSuccess(0))
                         .observeOn(Schedulers.io())
                         .delay(30000, TimeUnit.MILLISECONDS)
-                        .subscribe(o -> querySend());
+                        .subscribe(o -> querySend()));
                 //new Handler().postDelayed(this::querySend, 30000);
             }
         }
@@ -185,10 +186,10 @@ public class TransactionsSynchronizationService extends Service
             if (calendar.compareTo(mCalendarForReceive) > 0) {
                 receiveCache();
             } else {
-                Single.create(s -> s.onSuccess(0))
+                compositeDisposable.add(Single.create(s -> s.onSuccess(0))
                         .observeOn(Schedulers.io())
                         .delay(30000, TimeUnit.MILLISECONDS)
-                        .subscribe(o -> queryReceive());
+                        .subscribe(o -> queryReceive()));
                 //new Handler().postDelayed(this::queryReceive, 30000);
             }
         }
@@ -237,7 +238,7 @@ public class TransactionsSynchronizationService extends Service
             if (folder.exists() && !mSending) {
                 mSending = true;
                 File[] files = folder.listFiles();
-                Observable.fromArray(files)
+                compositeDisposable.add(Observable.fromArray(files)
                         .<File>concatMap(file -> {
                             FileInputStream inputStream = new FileInputStream(file);
                             Transformer transformer = TransformerFactory.newInstance().newTransformer();
@@ -269,7 +270,11 @@ public class TransactionsSynchronizationService extends Service
                             );
                         })
                         .subscribe(
-                                file -> file.delete(),
+                                file -> {
+                                    if (!file.delete()) {
+                                        Log.d("", file.getName());
+                                    }
+                                },
                                 error -> {
                                     error.printStackTrace();
                                     mCalendarForSend = Calendar.getInstance(Locale.getDefault());
@@ -281,7 +286,7 @@ public class TransactionsSynchronizationService extends Service
                                     mSending = false;
                                     querySend();
                                 }
-                        );
+                        ));
             } else {
                 mCalendarForSend = Calendar.getInstance(Locale.getDefault());
                 querySend();
@@ -302,7 +307,9 @@ public class TransactionsSynchronizationService extends Service
                 File folder = new File(this.getFilesDir().getPath() + "/SyncSend");
                 if (folder.exists()) {
                     for (File file : folder.listFiles()) {
-                        file.delete();
+                        if (!file.delete()) {
+                            Log.d("", file.getName());
+                        }
                     }
                 }
             }
@@ -312,7 +319,7 @@ public class TransactionsSynchronizationService extends Service
     private void receiveCache() {
         if (mWrapper.isSyncEnabled() && mWrapper.isNetworkEnabled() && !mReceiving) {
             mReceiving = true;
-            mWrapper.init().subscribe(
+            compositeDisposable.add(mWrapper.init().subscribe(
                     initialized -> {
                         String deviceName = PreferenceManager.getDefaultSharedPreferences(this).getString("sync_device_name", "");
                         if (!Utils.isEmpty(deviceName) && initialized) {
@@ -324,7 +331,7 @@ public class TransactionsSynchronizationService extends Service
                                     queryReceive();
                                 }
                             }
-                            mWrapper.getTransactions(deviceName).subscribe(
+                            compositeDisposable.add(mWrapper.getTransactions(deviceName).subscribe(
                                     bytes -> receiveTransaction(bytes, new SynchronizationInterface() {
                                         @Override
                                         public void onAddTransaction(TransactionModel model) {
@@ -478,7 +485,7 @@ public class TransactionsSynchronizationService extends Service
                                                             mDatabase.getTransactionDao().update(otherTransaction);
                                                         }
                                                     }
-                                                } else if (oldModel.OtherTransaction != null) {
+                                                } else if (oldModel.OtherTransaction != null && oldTransaction.getOtherTransactionId() != null) {
                                                     //Have to remove paired transaction from transfer
                                                     Transaction oldOtherTransaction = mDatabase.getTransactionDao().get(oldTransaction.getOtherTransactionId());
                                                     updateAccountBalance(mDatabase.getAccountDao(), oldOtherTransaction.getAccountId(), oldOtherTransaction.getAmount().negate());
@@ -625,7 +632,7 @@ public class TransactionsSynchronizationService extends Service
                                         mReceiving = false;
                                         queryReceive();
                                     }
-                            );
+                            ));
                         } else {
                             mCalendarForReceive = Calendar.getInstance(Locale.getDefault());
                             mReceiving = false;
@@ -637,7 +644,7 @@ public class TransactionsSynchronizationService extends Service
                         mReceiving = false;
                         queryReceive();
                     }
-            );
+            ));
         } else {
             mCalendarForReceive = Calendar.getInstance(Locale.getDefault());
             queryReceive();
