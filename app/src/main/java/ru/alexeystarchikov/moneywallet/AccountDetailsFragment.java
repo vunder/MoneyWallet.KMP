@@ -93,6 +93,7 @@ public class AccountDetailsFragment extends Fragment {
     private Account mAccount;
     private Currency mCurrency;
     private CompositeDisposable compositeDisposable = new CompositeDisposable();
+    private boolean hasSearch;
     @Inject
     NotificationService mNotificationService;
     @Inject
@@ -244,6 +245,7 @@ public class AccountDetailsFragment extends Fragment {
 
 
     private void updateUI(View view, String searchText) {
+        hasSearch = !Utils.isEmpty(searchText);
         //Getting list of transactions and initializing RecyclerView
         TransactionDao transactionsDao = mDatabase.getTransactionDao();
         mAdapter = new TransactionAdapter(transactionsDao, searchText);
@@ -440,7 +442,6 @@ public class AccountDetailsFragment extends Fragment {
         public void bind(Transaction transaction,
                          BigDecimal balance,
                          Dictionary<Integer, Currency> currencies,
-                         Dictionary<Integer, String> accounts,
                          Dictionary<Integer, String> receivers,
                          Dictionary<Integer, String> categories,
                          Dictionary<Integer, String> projects,
@@ -474,7 +475,12 @@ public class AccountDetailsFragment extends Fragment {
                     mAmountTextView.setTextColor(getColor(getContext(), R.color.amountPositive));
                 }
             }
-            mAccountTextView.setText(currencies.get(mTransaction.getAccountId()).amountToText(balance));
+            if (balance != null) {
+                mAccountTextView.setText(currencies.get(mTransaction.getAccountId()).amountToText(balance));
+                mAccountTextView.setVisibility(View.VISIBLE);
+            } else {
+                mAccountTextView.setVisibility(View.GONE);
+            }
             if (mTransaction.getReceiverId() != null) {
                 mReceiverTextView.setText(receivers.get(mTransaction.getReceiverId()));
                 mReceiverTextView.setVisibility(View.VISIBLE);
@@ -598,7 +604,12 @@ public class AccountDetailsFragment extends Fragment {
                 mNumberTextView.setVisibility(View.GONE);
             }
             mAmountTextView.setText(currencies.get(mTransaction.getAccountId()).amountToText(mTransaction.getAmount()));
-            mAccountTextView.setText(currencies.get(mTransaction.getAccountId()).amountToText(balance));
+            if (balance != null) {
+                mAccountTextView.setText(currencies.get(mTransaction.getAccountId()).amountToText(balance));
+                mAccountTextView.setVisibility(View.VISIBLE);
+            } else {
+                mAccountTextView.setVisibility(View.GONE);
+            }
             if (mAccount.getType() == AccountType.Loan) {
                 if (mTransaction.getAmount().compareTo(BigDecimal.ZERO) > 0) {
                     mSourceTextView.setText(
@@ -775,6 +786,8 @@ public class AccountDetailsFragment extends Fragment {
         private List<BigDecimal> mBalanceList = new ArrayList<>();
 
         private BigDecimal getBalance(MoneyWalletDatabase db, int position) {
+            if (hasSearch)
+                return null;
             if (position == 0) {
                 double balance = db.getAccountDao().getBalance(mAccount.getId());
                 mBalanceList.add(BigDecimal.valueOf(balance));
@@ -824,11 +837,11 @@ public class AccountDetailsFragment extends Fragment {
                 processProject(transaction.getProjectId(), mDatabase);
             }
             if (otherTransaction == null) {
-                ((TransactionHolder) holder).bind(transaction, getBalance(mDatabase, position),
-                        mCurrencies, mAccounts, mReceivers, mCategories, mProjects, hasSplits, hasLocation, hasImages);
+                ((TransactionHolder) holder).bind(transaction, getBalance(mDatabase, position), mCurrencies,
+                        mReceivers, mCategories, mProjects, hasSplits, hasLocation, hasImages);
             } else {
-                ((TransferHolder) holder).bind(transaction, otherTransaction, getBalance(mDatabase, position), mDatabase,
-                        mCurrencies, mAccounts, mProjects, hasLocation, hasImages);
+                ((TransferHolder) holder).bind(transaction, otherTransaction, getBalance(mDatabase, position),
+                        mDatabase, mCurrencies, mAccounts, mProjects, hasLocation, hasImages);
             }
             holder.itemView.setOnLongClickListener(v -> {
                 setPosition(position);
