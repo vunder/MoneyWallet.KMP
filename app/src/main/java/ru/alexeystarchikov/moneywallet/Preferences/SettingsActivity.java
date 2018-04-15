@@ -134,7 +134,8 @@ public class SettingsActivity extends AppCompatPreferenceActivity
             preferences.edit()
                     .putBoolean(PreferencesHelper.PRO_VERSION_AVAILABILITY, true)
                     .apply();
-        } else {
+        } else if (errorCode != Constants.BILLING_RESPONSE_RESULT_SERVICE_UNAVAILABLE &&
+                errorCode != Constants.BILLING_RESPONSE_RESULT_DEVELOPER_ERROR) {
             Toast.makeText(getBaseContext(), "Purchase error " + errorCode, Toast.LENGTH_LONG).show();
         }
     }

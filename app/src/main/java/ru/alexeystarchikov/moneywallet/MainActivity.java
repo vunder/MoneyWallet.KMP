@@ -157,7 +157,8 @@ public class MainActivity extends AppCompatActivity
                                 preferences.edit()
                                         .putBoolean(PreferencesHelper.PRO_VERSION_AVAILABILITY, true)
                                         .apply();
-                            } else {
+                            } else if (errorCode != Constants.BILLING_RESPONSE_RESULT_SERVICE_UNAVAILABLE &&
+                                    errorCode != Constants.BILLING_RESPONSE_RESULT_DEVELOPER_ERROR) {
                                 Toast.makeText(getBaseContext(), "Purchase error " + errorCode, Toast.LENGTH_LONG).show();
                             }
                         }
@@ -165,12 +166,15 @@ public class MainActivity extends AppCompatActivity
                         @Override
                         public void onBillingInitialized() {
                             if (billingProcessor.loadOwnedPurchasesFromGoogle()) {
-                                preferences.edit()
-                                        .putBoolean(
-                                                PreferencesHelper.PRO_VERSION_AVAILABILITY,
-                                                billingProcessor.listOwnedProducts().contains(PreferencesHelper.PRO_VERSION)
-                                        )
-                                        .apply();
+                                List<String> products = billingProcessor.listOwnedProducts();
+                                if (products != null) {
+                                    preferences.edit()
+                                            .putBoolean(
+                                                    PreferencesHelper.PRO_VERSION_AVAILABILITY,
+                                                    products.contains(PreferencesHelper.PRO_VERSION)
+                                            )
+                                            .apply();
+                                }
                                 if (!preferences.getBoolean(PreferencesHelper.PRO_VERSION_AVAILABILITY, false)) {
                                     addAdvertisementBlock();
                                 }
