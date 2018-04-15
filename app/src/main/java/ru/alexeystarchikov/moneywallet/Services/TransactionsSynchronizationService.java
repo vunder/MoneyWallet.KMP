@@ -46,7 +46,6 @@ import javax.xml.transform.stream.StreamSource;
 import io.reactivex.Observable;
 import io.reactivex.Single;
 import io.reactivex.disposables.CompositeDisposable;
-import io.reactivex.disposables.Disposable;
 import io.reactivex.schedulers.Schedulers;
 import ru.alexeystarchikov.moneywallet.Cloud.Models.LocationModel;
 import ru.alexeystarchikov.moneywallet.Cloud.Models.SplitModel;
