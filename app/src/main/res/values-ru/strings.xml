@@ -197,6 +197,8 @@
 	<string name="transaction_schedule">Запланировать</string>
 	<string name="transaction_delete_title">Подтверждение удаления платежа</string>
 	<string name="transaction_delete_message">Удалить платеж с суммой %s, выполненный %s</string>
+	<string name="transaction_create_title">Создать платеж</string>
+	<string name="transaction_edit_title">Изменить платеж</string>
 
 	<string name="sync_dialog_device_name">Наименование устройства</string>
 	<string name="sync_dialog_subscribers">Подписчики</string>

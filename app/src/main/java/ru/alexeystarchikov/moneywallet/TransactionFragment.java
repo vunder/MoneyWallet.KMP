@@ -98,6 +98,11 @@ public class TransactionFragment extends Fragment {
         mTransactionId = 0;
         if (getArguments() != null) {
             mTransactionId = getArguments().getInt(ARG_TRANSACTION_ID, 0);
+            if (mTransactionId > 0 && !getArguments().getBoolean(ARG_DUPLICATE, false)) {
+                getActivity().setTitle(R.string.transaction_edit_title);
+            } else {
+                getActivity().setTitle(R.string.transaction_create_title);
+            }
             mScheduleMode = getArguments().getBoolean(ARG_SCHEDULE_FLAG, false);
         }
         if (mTransactionId > 0 && !mScheduleMode) {
