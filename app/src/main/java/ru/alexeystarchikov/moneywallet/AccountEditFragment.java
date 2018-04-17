@@ -81,6 +81,12 @@ public class AccountEditFragment extends Fragment {
             mAccountId = getArguments().getInt(ARG_ACCOUNT_ID);
         }
 
+        if (mAccountId > 0) {
+            getActivity().setTitle(R.string.account_edit_title);
+        } else {
+            getActivity().setTitle(R.string.account_create_title);
+        }
+
         if (getContext() != null) {
             if (mAccountId > 0) {
                 mCurrency = mDatabase.getCurrencyDao().getForAccount(mAccountId);

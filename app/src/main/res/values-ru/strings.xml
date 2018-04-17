@@ -41,6 +41,8 @@
 	</string-array>
 	<string name="currency_exchange_rate">Курс обмена</string>
 	<string name="currency_iso_code">ISO-код</string>
+	<string name="currency_create_title">Создать валюту</string>
+	<string name="currency_edit_title">Изменить валюту</string>
 	<string name="account_details_no_transactions">нет платежей</string>
 	<string name="account_type_loan">Заем/Одалживание</string>
 	<string name="account_type_other">Другое</string>
@@ -230,6 +232,8 @@
 	<string name="account_edit_description">Описание</string>
 	<string name="account_edit_name_empty_error">Наименование счета не может быть пустым</string>
     <string name="account_edit_initial_balance_transaction_memo">Начальный баланса</string>
+	<string name="account_create_title">Создать счет</string>
+	<string name="account_edit_title">Изменить счет</string>
 
 	<string name="account_delete_title">Удаление счета</string>
 	<string name="account_delete_message">Вместе со счетом \"%s\" будут удалены все платежи, принадлежащие данному счету.</string>

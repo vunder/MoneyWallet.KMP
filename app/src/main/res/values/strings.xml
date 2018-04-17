@@ -21,6 +21,8 @@
         <item>Three digits</item>
     </string-array>
     <string name="currency_exchange_rate">Exchange rate</string>
+    <string name="currency_create_title">Create currency</string>
+    <string name="currency_edit_title">Edit currency</string>
     <string name="title_activity_currencies">Currencies</string>
     <string name="account_details_no_transactions">no transactions</string>
     <string name="account_type_bankaccount">Bank account</string>
@@ -230,6 +232,8 @@
     <string name="account_edit_description">Description</string>
     <string name="account_edit_name_empty_error">Account name cannot be empty</string>
     <string name="account_edit_initial_balance_transaction_memo">Initial balance</string>
+    <string name="account_create_title">Create account</string>
+    <string name="account_edit_title">Edit account</string>
 
     <string name="account_delete_title">Deleting account</string>
     <string name="account_delete_message">Deleting account \"%s\" will lead to delete all transactions that depend on this account.</string>

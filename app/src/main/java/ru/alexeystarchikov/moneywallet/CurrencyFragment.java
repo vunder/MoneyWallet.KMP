@@ -3,7 +3,10 @@ package ru.alexeystarchikov.moneywallet;
 import android.os.Bundle;
 import android.support.annotation.NonNull;
 import android.support.v4.app.Fragment;
+import android.support.v7.app.ActionBar;
+import android.support.v7.app.AppCompatActivity;
 import android.view.LayoutInflater;
+import android.view.MenuItem;
 import android.view.View;
 import android.view.ViewGroup;
 import android.widget.AdapterView;
@@ -70,14 +73,27 @@ public class CurrencyFragment extends Fragment {
                 getActivity().setTitle(R.string.currency_title_new_currency);
             }
         }
+        if (mCurrency.getId() > 0) {
+            getActivity().setTitle(R.string.currency_edit_title);
+        } else {
+            getActivity().setTitle(R.string.currency_create_title);
+        }
+
     }
 
     @Override
     public View onCreateView(@NonNull LayoutInflater inflater, ViewGroup container,
                              Bundle savedInstanceState) {
+        setHasOptionsMenu(true);
         // Inflate the layout for this fragment
         View view = inflater.inflate(R.layout.fragment_currency, container, false);
 
+        if (getActivity() != null) {
+            ActionBar actionbar = ((AppCompatActivity) getActivity()).getSupportActionBar();
+            if (actionbar != null) {
+                actionbar.setDisplayHomeAsUpEnabled(true);
+            }
+        }
         EditText nameEditText = view.findViewById(R.id.currency_name);
         nameEditText.setText(mCurrency.getName());
         EditText codeEditText = view.findViewById(R.id.currency_iso_code);
@@ -112,4 +128,14 @@ public class CurrencyFragment extends Fragment {
         return view;
     }
 
+    @Override
+    public boolean onOptionsItemSelected(MenuItem item) {
+        if (item.getItemId() == android.R.id.home) {
+            if (getActivity() != null) {
+                getActivity().onBackPressed();
+            }
+            return true;
+        }
+        return super.onOptionsItemSelected(item);
+    }
 }

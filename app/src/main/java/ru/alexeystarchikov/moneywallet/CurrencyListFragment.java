@@ -1,13 +1,16 @@
 package ru.alexeystarchikov.moneywallet;
 
+import android.app.Activity;
 import android.content.Intent;
 import android.os.Bundle;
 import android.support.annotation.NonNull;
 import android.support.annotation.Nullable;
 import android.support.v4.app.Fragment;
+import android.support.v7.app.AppCompatActivity;
 import android.support.v7.widget.LinearLayoutManager;
 import android.support.v7.widget.RecyclerView;
 import android.view.LayoutInflater;
+import android.view.MenuItem;
 import android.view.View;
 import android.view.ViewGroup;
 import android.widget.TextView;
@@ -22,10 +25,8 @@ import ru.alexeystarchikov.moneywallet.Models.Currency;
 
 public class CurrencyListFragment extends Fragment {
 
-    private RecyclerView mCurrencyRecyclerView;
-    private CurrencyAdapter mAdapter;
     @Inject
-    MoneyWalletDatabase mDatabase;
+    MoneyWalletDatabase database;
 
     @Override
     public void onCreate(@Nullable Bundle savedInstanceState) {
@@ -40,19 +41,40 @@ public class CurrencyListFragment extends Fragment {
     @Override
     public View onCreateView(@NonNull LayoutInflater inflater, @Nullable ViewGroup container,
                              @Nullable Bundle savedInstanceState) {
+        setHasOptionsMenu(true);
         View view = inflater.inflate(R.layout.fragment_currency_list, container, false);
-        mCurrencyRecyclerView = (RecyclerView)view.findViewById(R.id.currency_recycler_view);
-        mCurrencyRecyclerView.setLayoutManager(new LinearLayoutManager(getContext()));
 
-        updateUI();
+        AppCompatActivity activity = (AppCompatActivity) getActivity();
+        if (activity != null) {
+            if (activity.getSupportActionBar() != null) {
+                activity.getSupportActionBar().setDisplayHomeAsUpEnabled(true);
+            }
+        }
+
+        updateUI(view);
 
         return view;
     }
 
-    private void updateUI() {
-        List<Currency> currencies = mDatabase.getCurrencyDao().getAll();
-        mAdapter = new CurrencyAdapter(currencies);
-        mCurrencyRecyclerView.setAdapter(mAdapter);
+    @Override
+    public boolean onOptionsItemSelected(MenuItem item) {
+        switch (item.getItemId()) {
+            case android.R.id.home:
+                Activity activity = getActivity();
+                if (activity != null) {
+                    activity.onBackPressed();
+                }
+                return true;
+        }
+        return super.onOptionsItemSelected(item);
+    }
+
+    private void updateUI(View view) {
+        List<Currency> currencies = database.getCurrencyDao().getAll();
+        CurrencyAdapter mAdapter = new CurrencyAdapter(currencies);
+        RecyclerView recyclerView = view.findViewById(R.id.currency_recycler_view);
+        recyclerView.setLayoutManager(new LinearLayoutManager(getContext()));
+        recyclerView.setAdapter(mAdapter);
     }
 
     private class CurrencyHolder extends RecyclerView.ViewHolder
@@ -67,9 +89,9 @@ public class CurrencyListFragment extends Fragment {
             super(inflater.inflate(R.layout.list_item_currency, parent, false));
 
             itemView.setOnClickListener(this);
-            mNameTextView = (TextView)itemView.findViewById(R.id.currency_name);
-            mISOCodeTextView = (TextView)itemView.findViewById(R.id.currency_isocode);
-            mIsMainCurrencyTextView = (TextView)itemView.findViewById(R.id.currency_maincurrency);
+            mNameTextView = itemView.findViewById(R.id.currency_name);
+            mISOCodeTextView = itemView.findViewById(R.id.currency_isocode);
+            mIsMainCurrencyTextView = itemView.findViewById(R.id.currency_maincurrency);
         }
 
         public void bind(Currency currency) {
@@ -88,25 +110,26 @@ public class CurrencyListFragment extends Fragment {
 
     private class CurrencyAdapter extends RecyclerView.Adapter<CurrencyHolder> {
 
-        private List<Currency> mCurrencies;
+        private List<Currency> currencies;
 
-        public CurrencyAdapter(List<Currency> currencies) {
-            mCurrencies = currencies;
+        CurrencyAdapter(List<Currency> currencies) {
+            this.currencies = currencies;
         }
 
         @Override
         public int getItemCount() {
-            return mCurrencies.size();
+            return currencies.size();
         }
 
         @Override
-        public void onBindViewHolder(CurrencyHolder holder, int position) {
-            Currency currency = mCurrencies.get(position);
+        public void onBindViewHolder(@NonNull CurrencyHolder holder, int position) {
+            Currency currency = currencies.get(position);
             holder.bind(currency);
         }
 
+        @NonNull
         @Override
-        public CurrencyHolder onCreateViewHolder(ViewGroup parent, int viewType) {
+        public CurrencyHolder onCreateViewHolder(@NonNull ViewGroup parent, int viewType) {
             LayoutInflater layoutInflater = LayoutInflater.from(getContext());
             return new CurrencyHolder(layoutInflater, parent);
         }
