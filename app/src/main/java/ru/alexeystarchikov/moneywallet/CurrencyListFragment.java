@@ -6,10 +6,14 @@ import android.os.Bundle;
 import android.support.annotation.NonNull;
 import android.support.annotation.Nullable;
 import android.support.v4.app.Fragment;
+import android.support.v7.app.AlertDialog;
 import android.support.v7.app.AppCompatActivity;
 import android.support.v7.widget.LinearLayoutManager;
 import android.support.v7.widget.RecyclerView;
+import android.util.Log;
+import android.view.ContextMenu;
 import android.view.LayoutInflater;
+import android.view.MenuInflater;
 import android.view.MenuItem;
 import android.view.View;
 import android.view.ViewGroup;
@@ -25,6 +29,8 @@ import ru.alexeystarchikov.moneywallet.Models.Currency;
 
 public class CurrencyListFragment extends Fragment {
 
+    private static final String TAG = CurrencyListFragment.class.getName();
+
     @Inject
     MoneyWalletDatabase database;
 
@@ -36,6 +42,8 @@ public class CurrencyListFragment extends Fragment {
             ((App) getActivity().getApplication()).getAppComponent().inject(this);
         }
     }
+
+    private CurrencyAdapter adapter;
 
     @Nullable
     @Override
@@ -52,6 +60,10 @@ public class CurrencyListFragment extends Fragment {
         }
 
         updateUI(view);
+        view.findViewById(R.id.floatingActionButton).setOnClickListener(v -> {
+            Intent intent = CurrencyActivity.newIntent(getContext(), 0);
+            startActivity(intent);
+        });
 
         return view;
     }
@@ -69,48 +81,94 @@ public class CurrencyListFragment extends Fragment {
         return super.onOptionsItemSelected(item);
     }
 
+    @Override
+    public boolean onContextItemSelected(MenuItem item) {
+        int position;
+        try {
+            position = adapter.getPosition();
+        } catch (Exception e) {
+            Log.d(TAG, e.getLocalizedMessage(), e);
+            return super.onContextItemSelected(item);
+        }
+
+        Currency currency = adapter.currencies.get(position);
+        if (currency != null) {
+            switch (item.getItemId()) {
+                case R.id.currency_item_menu_edit:
+                    Intent intent = CurrencyActivity.newIntent(getContext(), currency.getId());
+                    startActivity(intent);
+                    return true;
+                case R.id.currency_item_menu_delete:
+                    if (getContext() != null) {
+                        if (!currency.isMain()) {
+                            new AlertDialog.Builder(getContext())
+                                    .setTitle(String.format(getString(R.string.currency_delete_title), currency.getName(), currency.getISOCode()))
+                                    //.setMessage(String.format(getString(R.string.schedule_delete_message), sdf.format(transaction.getNextPayDate()), currency.amountToText(transaction.getAmount())))
+                                    .setNegativeButton(R.string.dialog_no, null)
+                                    .setPositiveButton(R.string.currency_delete, (dialogInterface, what) -> {
+                                        database.getCurrencyDao().remove(currency);
+                                        adapter.setItems(database.getCurrencyDao().getAll());
+                                    })
+                                    .show();
+                        } else {
+                            new AlertDialog.Builder(getContext())
+                                    .setTitle(String.format(getString(R.string.currency_delete_title), currency.getName(), currency.getISOCode()))
+                                    .setMessage(R.string.currency_delete_cannot_delete_main)
+                                    .setPositiveButton(R.string.dialog_ok, null)
+                                    .show();
+                        }
+                    }
+                    return true;
+            }
+        }
+        return super.onContextItemSelected(item);
+    }
+
     private void updateUI(View view) {
         List<Currency> currencies = database.getCurrencyDao().getAll();
-        CurrencyAdapter mAdapter = new CurrencyAdapter(currencies);
+        adapter = new CurrencyAdapter(currencies);
         RecyclerView recyclerView = view.findViewById(R.id.currency_recycler_view);
         recyclerView.setLayoutManager(new LinearLayoutManager(getContext()));
-        recyclerView.setAdapter(mAdapter);
+        recyclerView.setAdapter(adapter);
     }
 
     private class CurrencyHolder extends RecyclerView.ViewHolder
-            implements View.OnClickListener {
+            implements View.OnCreateContextMenuListener {
 
-        private TextView mNameTextView;
-        private TextView mISOCodeTextView;
-        private TextView mIsMainCurrencyTextView;
-        private Currency mCurrency;
+        private TextView nameTextView;
+        private TextView isoCodeTextView;
+        private TextView isMainCurrencyTextView;
+        private Currency currency;
 
         CurrencyHolder(LayoutInflater inflater, ViewGroup parent) {
             super(inflater.inflate(R.layout.list_item_currency, parent, false));
 
-            itemView.setOnClickListener(this);
-            mNameTextView = itemView.findViewById(R.id.currency_name);
-            mISOCodeTextView = itemView.findViewById(R.id.currency_isocode);
-            mIsMainCurrencyTextView = itemView.findViewById(R.id.currency_maincurrency);
+            itemView.setOnCreateContextMenuListener(this);
+            nameTextView = itemView.findViewById(R.id.currency_name);
+            isoCodeTextView = itemView.findViewById(R.id.currency_isocode);
+            isMainCurrencyTextView = itemView.findViewById(R.id.currency_maincurrency);
         }
 
         public void bind(Currency currency) {
-            mCurrency = currency;
-            mNameTextView.setText(mCurrency.getName());
-            mISOCodeTextView.setText(mCurrency.getISOCode());
-            mIsMainCurrencyTextView.setVisibility(mCurrency.isMain() ? View.VISIBLE : View.GONE);
+            this.currency = currency;
+            nameTextView.setText(this.currency.getName());
+            isoCodeTextView.setText(this.currency.getISOCode());
+            isMainCurrencyTextView.setVisibility(this.currency.isMain() ? View.VISIBLE : View.GONE);
         }
 
         @Override
-        public void onClick(View view) {
-            Intent intent = CurrencyActivity.newIntent(getContext(), mCurrency.getId());
-            startActivity(intent);
+        public void onCreateContextMenu(ContextMenu contextMenu, View view, ContextMenu.ContextMenuInfo contextMenuInfo) {
+            if (getActivity() != null) {
+                MenuInflater inflater = getActivity().getMenuInflater();
+                inflater.inflate(R.menu.context_menu_currency_item, contextMenu);
+            }
         }
     }
 
     private class CurrencyAdapter extends RecyclerView.Adapter<CurrencyHolder> {
 
         private List<Currency> currencies;
+        private  int position;
 
         CurrencyAdapter(List<Currency> currencies) {
             this.currencies = currencies;
@@ -125,6 +183,10 @@ public class CurrencyListFragment extends Fragment {
         public void onBindViewHolder(@NonNull CurrencyHolder holder, int position) {
             Currency currency = currencies.get(position);
             holder.bind(currency);
+            holder.itemView.setOnLongClickListener(v -> {
+                setPosition(position);
+                return false;
+            });
         }
 
         @NonNull
@@ -132,6 +194,19 @@ public class CurrencyListFragment extends Fragment {
         public CurrencyHolder onCreateViewHolder(@NonNull ViewGroup parent, int viewType) {
             LayoutInflater layoutInflater = LayoutInflater.from(getContext());
             return new CurrencyHolder(layoutInflater, parent);
+        }
+        public int getPosition() {
+            return position;
+        }
+
+        public void setPosition(int value) {
+            position = value;
+        }
+
+        public void setItems(List<Currency> currencies) {
+            this.currencies.clear();
+            this.currencies.addAll(currencies);
+            notifyDataSetChanged();
         }
     }
 

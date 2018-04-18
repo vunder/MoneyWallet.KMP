@@ -1,11 +1,14 @@
 package ru.alexeystarchikov.moneywallet.Dao;
 
 import android.arch.persistence.room.Dao;
+import android.arch.persistence.room.Delete;
 import android.arch.persistence.room.Insert;
 import android.arch.persistence.room.Query;
+import android.arch.persistence.room.Update;
 
 import java.util.List;
 
+import ru.alexeystarchikov.moneywallet.Models.Account;
 import ru.alexeystarchikov.moneywallet.Models.Currency;
 import ru.alexeystarchikov.moneywallet.Models.CurrencyRate;
 
@@ -17,6 +20,12 @@ public interface CurrencyDao {
 
     @Insert
     long[] add(List<Currency> currencies);
+
+    @Update
+    void update(Currency currency);
+
+    @Delete
+    void remove(Currency currency);
 
     @Query("SELECT * FROM Currency")
     List<Currency> getAll();

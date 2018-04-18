@@ -2,6 +2,8 @@ package ru.alexeystarchikov.moneywallet;
 
 import android.os.Bundle;
 import android.support.annotation.NonNull;
+import android.support.design.widget.FloatingActionButton;
+import android.support.design.widget.TextInputEditText;
 import android.support.v4.app.Fragment;
 import android.support.v7.app.ActionBar;
 import android.support.v7.app.AppCompatActivity;
@@ -11,15 +13,20 @@ import android.view.View;
 import android.view.ViewGroup;
 import android.widget.AdapterView;
 import android.widget.ArrayAdapter;
-import android.widget.EditText;
 import android.widget.Spinner;
 import android.widget.Switch;
 
 import javax.inject.Inject;
 
+import butterknife.BindView;
+import butterknife.ButterKnife;
+import butterknife.Unbinder;
+import io.reactivex.disposables.CompositeDisposable;
 import ru.alexeystarchikov.moneywallet.Dagger.App;
 import ru.alexeystarchikov.moneywallet.Dao.MoneyWalletDatabase;
 import ru.alexeystarchikov.moneywallet.Models.Currency;
+import ru.alexeystarchikov.moneywallet.RxExtentions.RxTextView;
+import ru.alexeystarchikov.moneywallet.RxExtentions.RxView;
 
 /**
  * A simple {@link Fragment} subclass.
@@ -29,10 +36,6 @@ import ru.alexeystarchikov.moneywallet.Models.Currency;
 public class CurrencyFragment extends Fragment {
 
     private static final String ARG_CURRENCY_ID = "CURRENCY_ID";
-
-    private Currency mCurrency;
-    @Inject
-    MoneyWalletDatabase mDatabase;
 
     public CurrencyFragment() {
         // Required empty public constructor
@@ -55,6 +58,10 @@ public class CurrencyFragment extends Fragment {
         return fragment;
     }
 
+    private Currency currency;
+    @Inject
+    MoneyWalletDatabase database;
+
     @Override
     public void onCreate(Bundle savedInstanceState) {
         super.onCreate(savedInstanceState);
@@ -63,23 +70,29 @@ public class CurrencyFragment extends Fragment {
             ((App) getActivity().getApplication()).getAppComponent().inject(this);
         }
 
-        if (getActivity() != null && getContext() != null) {
-            if (getArguments() != null) {
-                int currencyId = getArguments().getInt(ARG_CURRENCY_ID);
-                mCurrency = mDatabase.getCurrencyDao().get(currencyId);
-                getActivity().setTitle(mCurrency.getName());
-            } else {
-                mCurrency = new Currency();
-                getActivity().setTitle(R.string.currency_title_new_currency);
-            }
-        }
-        if (mCurrency.getId() > 0) {
-            getActivity().setTitle(R.string.currency_edit_title);
-        } else {
-            getActivity().setTitle(R.string.currency_create_title);
+        int currencyId = 0;
+        if (getArguments() != null) {
+            currencyId = getArguments().getInt(ARG_CURRENCY_ID);
         }
 
+        currency = currencyId > 0 ?
+                database.getCurrencyDao().get(currencyId) :
+                new Currency();
+
+        getActivity().setTitle(currency.getId() > 0 ?
+                R.string.currency_edit_title :
+                R.string.currency_create_title);
     }
+
+    private Unbinder unbinder;
+    private CompositeDisposable compositeDisposable = new CompositeDisposable();
+    @BindView(R.id.currency_name)TextInputEditText nameEdit;
+    @BindView(R.id.currency_iso_code)TextInputEditText isoCodeEdit;
+    @BindView(R.id.currency_suffix)TextInputEditText suffixEdit;
+    @BindView(R.id.currency_suffix_or_prefix)Switch suffixOfPrefixSwitch;
+    @BindView(R.id.currency_digits)Spinner digitsSpinner;
+    @BindView(R.id.currency_exchange_rate)TextInputEditText rateEdit;
+    @BindView(R.id.floatingActionButton)FloatingActionButton saveButton;
 
     @Override
     public View onCreateView(@NonNull LayoutInflater inflater, ViewGroup container,
@@ -94,27 +107,44 @@ public class CurrencyFragment extends Fragment {
                 actionbar.setDisplayHomeAsUpEnabled(true);
             }
         }
-        EditText nameEditText = view.findViewById(R.id.currency_name);
-        nameEditText.setText(mCurrency.getName());
-        EditText codeEditText = view.findViewById(R.id.currency_iso_code);
-        codeEditText.setText(mCurrency.getISOCode());
-        EditText suffixEditText = view.findViewById(R.id.currency_suffix);
-        suffixEditText.setText(mCurrency.getSuffix());
-        Switch preffixOrSuffixSwitch = view.findViewById(R.id.currency_suffix_or_prefix);
-        preffixOrSuffixSwitch.setText(R.string.currency_use_suffix);
-        preffixOrSuffixSwitch.setOnCheckedChangeListener((compoundButton, b) -> preffixOrSuffixSwitch.setText(b ? R.string.currency_use_prefix : R.string.currency_use_suffix));
-        preffixOrSuffixSwitch.setChecked(mCurrency.isPrefix());
+
+        unbinder = ButterKnife.bind(this, view);
+
+        nameEdit.setText(currency.getName());
+        compositeDisposable.add(RxTextView.textChanges(nameEdit).subscribe(currency::setName));
+
+        isoCodeEdit.setText(currency.getISOCode());
+        compositeDisposable.add(RxTextView.textChanges(isoCodeEdit).subscribe(currency::setISOCode));
+
+        suffixEdit.setText(currency.getSuffix());
+        compositeDisposable.add(RxTextView.textChanges(isoCodeEdit).subscribe(currency::setSuffix));
+
+        suffixOfPrefixSwitch.setText(R.string.currency_use_suffix);
+        suffixOfPrefixSwitch.setChecked(currency.isPrefix());
+        suffixOfPrefixSwitch.setOnCheckedChangeListener((compoundButton, b) -> {
+            suffixOfPrefixSwitch.setText(b ? R.string.currency_use_prefix : R.string.currency_use_suffix);
+            currency.setPrefix(b);
+        });
         if (getContext() != null) {
-            Spinner digitsSpinner = view.findViewById(R.id.currency_digits);
             ArrayAdapter<CharSequence> adapter = ArrayAdapter.createFromResource(getContext(),
                     R.array.currency_digits_values, android.R.layout.simple_spinner_item);
             adapter.setDropDownViewResource(android.R.layout.simple_spinner_dropdown_item);
             digitsSpinner.setAdapter(adapter);
-            digitsSpinner.setSelection(Math.max(0, mCurrency.getDigits() - 1));
+            digitsSpinner.setSelection(Math.max(0, currency.getDigits() - 1));
             digitsSpinner.setOnItemSelectedListener(new AdapterView.OnItemSelectedListener() {
                 @Override
                 public void onItemSelected(AdapterView<?> adapterView, View view, int pos, long id) {
-
+                    switch (pos) {
+                        case 0:
+                            currency.setDigits(0);
+                            break;
+                        case 1:
+                            currency.setDigits(2);
+                            break;
+                        case 2:
+                            currency.setDigits(3);
+                            break;
+                    }
                 }
 
                 @Override
@@ -125,7 +155,34 @@ public class CurrencyFragment extends Fragment {
         }
         //EditText exchangeRateEditText = view.findViewById(R.id.currency_exchange_rate);
 
+        compositeDisposable.add(RxView.clickEvents(saveButton).subscribe(o -> {
+            nameEdit.setError(Utils.isEmpty(currency.getName()) ?
+                    getString(R.string.currency_save_error_empty_name) :
+                    null);
+            isoCodeEdit.setError(Utils.isEmpty(currency.getISOCode()) ?
+                    getString(R.string.currency_save_error_empty_iso_code) :
+                    null);
+            suffixEdit.setError(Utils.isEmpty(currency.getSuffix()) ?
+                    getString(R.string.currency_save_error_empty_suffix) :
+                    null);
+            if (!currency.isValid())
+                return;
+            database.getCurrencyDao().add(currency);
+        }));
+
         return view;
+    }
+
+    @Override
+    public void onDestroyView() {
+        unbinder.unbind();
+        super.onDestroyView();
+    }
+
+    @Override
+    public void onDestroy() {
+        compositeDisposable.dispose();
+        super.onDestroy();
     }
 
     @Override

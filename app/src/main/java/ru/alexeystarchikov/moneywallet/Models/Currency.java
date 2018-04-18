@@ -11,6 +11,8 @@ import java.text.NumberFormat;
 import java.util.ArrayList;
 import java.util.List;
 
+import ru.alexeystarchikov.moneywallet.Utils;
+
 /**
  * Created by alexe on 23.08.2017.
  */
@@ -132,6 +134,12 @@ public final class Currency {
 
     public List<CurrencyRate> getRates() {
         return mRates;
+    }
+
+    public boolean isValid() {
+        return !Utils.isEmpty(mName) &&
+                !Utils.isEmpty(mISOCode) &&
+                !Utils.isEmpty(mSuffix);
     }
 
     public static final class CurrencyBuilder {

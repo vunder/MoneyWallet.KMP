@@ -27,22 +27,6 @@
 	<string name="db_category4_sub2_phone">Телефон</string>
 	<string name="db_category4_sub3_electricity">Электричество</string>
 	<string name="db_category4_sub4_rent">Квартплата</string>
-	<string name="currency_maincurrency">Основная валюта</string>
-	<string name="currency_use_prefix">Префикс</string>
-	<string name="currency_use_suffix">Суффикс</string>
-	<string name="currency_suffix_or_prefix">Суффикс или префикс</string>
-	<string name="currency_suffix">Суффикс</string>
-	<string name="currency_name">Наименование</string>
-	<string name="currency_digits">Знаков после запятой</string>
-	<string-array name="currency_digits_values">
-		<item>Нет</item>
-		<item>Два знака</item>
-		<item>Три знака</item>
-	</string-array>
-	<string name="currency_exchange_rate">Курс обмена</string>
-	<string name="currency_iso_code">ISO-код</string>
-	<string name="currency_create_title">Создать валюту</string>
-	<string name="currency_edit_title">Изменить валюту</string>
 	<string name="account_details_no_transactions">нет платежей</string>
 	<string name="account_type_loan">Заем/Одалживание</string>
 	<string name="account_type_other">Другое</string>
@@ -88,7 +72,32 @@
 	<string name="budget_details_spend_overdraft">Перерасход</string>
 	<string name="budget_details_over_earned">Счерх прибыли</string>
 
-	<string name="currency_title_new_currency">Новая валюта</string>
+	<!-- Currency strings -->
+	<string name="currency_add">Создать</string>
+	<string name="currency_edit">Изменить</string>
+	<string name="currency_delete">Удалить</string>
+	<string name="currency_maincurrency">Основная валюта</string>
+	<string name="currency_use_prefix">Префикс</string>
+	<string name="currency_use_suffix">Суффикс</string>
+	<string name="currency_suffix_or_prefix">Суффикс или префикс</string>
+	<string name="currency_suffix">Суффикс</string>
+	<string name="currency_name">Наименование</string>
+	<string name="currency_digits">Знаков после запятой</string>
+	<string-array name="currency_digits_values">
+		<item>Нет</item>
+		<item>Два знака</item>
+		<item>Три знака</item>
+	</string-array>
+	<string name="currency_exchange_rate">Курс обмена</string>
+	<string name="currency_iso_code">ISO-код</string>
+	<string name="currency_create_title">Создать валюту</string>
+	<string name="currency_edit_title">Изменить валюту</string>
+	<string name="currency_delete_title">Удалить валюту \"%s, %s\"</string>
+	<string name="currency_delete_cannot_delete_main">Вы не можете удалить валюту, являющуюся основной</string>
+    <string name="currency_save_error_empty_name">Наименование валюты не может быть пусты</string>
+    <string name="currency_save_error_empty_iso_code">Код ISO валюты не может быть пустым</string>
+    <string name="currency_save_error_empty_suffix">Суффикс валюты не может быть пустым</string>
+
 	<string name="prefs_application">Приложение</string>
 	<string name="prefs_database">База данных</string>
 	<string name="prefs_synchronization">Синхронизация</string>

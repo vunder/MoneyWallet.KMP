@@ -28,8 +28,7 @@ public class RxTextView {
             }
         };
         textView.addTextChangedListener(textWatcher);
-        subject.doOnDispose(() -> textView.removeTextChangedListener(textWatcher));
-        return subject;
+        return subject.doOnDispose(() -> textView.removeTextChangedListener(textWatcher));
     }
 
 }
