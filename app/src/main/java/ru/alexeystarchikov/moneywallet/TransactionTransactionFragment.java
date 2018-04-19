@@ -14,7 +14,6 @@ import android.provider.ContactsContract;
 import android.support.annotation.NonNull;
 import android.support.design.widget.TextInputEditText;
 import android.support.v4.app.ActivityCompat;
-import android.support.v4.content.ContextCompat;
 import android.support.v7.app.AlertDialog;
 import android.support.v7.widget.AppCompatAutoCompleteTextView;
 import android.text.Editable;
@@ -142,9 +141,11 @@ public class TransactionTransactionFragment extends TransactionFragmentBase
         if (getContext() == null || getActivity() == null)
             return;
 
-        if (ContextCompat.checkSelfPermission(getContext(),
+        SharedPreferences preferences = PreferenceManager.getDefaultSharedPreferences(getActivity());
+        if (!preferences.getBoolean("asked_for_contact_permissions", false) && ActivityCompat.checkSelfPermission(getActivity(),
                 Manifest.permission.READ_CONTACTS)
                 != PackageManager.PERMISSION_GRANTED) {
+            preferences.edit().putBoolean("asked_for_contact_permissions", true).apply();
             ActivityCompat.requestPermissions(getActivity(),
                     new String[] { Manifest.permission.READ_CONTACTS },
                     CONTACTS_PERMISSION_REQUEST);
@@ -193,7 +194,6 @@ public class TransactionTransactionFragment extends TransactionFragmentBase
         } else {
             mTransaction = new Transaction();
             mOtherAccountId = null;
-            SharedPreferences preferences = PreferenceManager.getDefaultSharedPreferences(getContext().getApplicationContext());
             int accountId = 0;
             if (preferences.contains("last_used_account_id")) {
                 //last used account
