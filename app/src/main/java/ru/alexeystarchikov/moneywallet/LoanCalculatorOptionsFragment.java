@@ -53,19 +53,22 @@ public class LoanCalculatorOptionsFragment extends Fragment {
         compositeDisposable.add(RxTextView.textChanges(amountText).subscribe(text -> {
             try {
                 viewModel.setLoadAmount(Double.parseDouble(text));
-            } catch (Exception exception) {
+            } catch (NumberFormatException exception) {
+                //do nothing
             }
         }));
         compositeDisposable.add(RxTextView.textChanges(monthsText).subscribe(text -> {
             try {
                 viewModel.setMonths(Integer.parseInt(text));
-            } catch (Exception exception) {
+            } catch (NumberFormatException exception) {
+                //do nothing
             }
         }));
         compositeDisposable.add(RxTextView.textChanges(percentText).subscribe(text -> {
             try {
                 viewModel.setYearlyPercent(Double.parseDouble(text));
-            } catch (Exception exception) {
+            } catch (NumberFormatException exception) {
+                //do nothing
             }
         }));
 
