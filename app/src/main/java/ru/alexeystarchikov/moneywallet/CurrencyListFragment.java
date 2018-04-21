@@ -19,6 +19,7 @@ import android.view.View;
 import android.view.ViewGroup;
 import android.widget.TextView;
 
+import java.util.ArrayList;
 import java.util.List;
 
 import javax.inject.Inject;
@@ -106,8 +107,8 @@ public class CurrencyListFragment extends Fragment {
                                     //.setMessage(String.format(getString(R.string.schedule_delete_message), sdf.format(transaction.getNextPayDate()), currency.amountToText(transaction.getAmount())))
                                     .setNegativeButton(R.string.dialog_no, null)
                                     .setPositiveButton(R.string.currency_delete, (dialogInterface, what) -> {
+                                        database.getCurrencyDao().removeRates(currency.getId());
                                         database.getCurrencyDao().remove(currency);
-                                        adapter.setItems(database.getCurrencyDao().getAll());
                                     })
                                     .show();
                         } else {
@@ -125,11 +126,11 @@ public class CurrencyListFragment extends Fragment {
     }
 
     private void updateUI(View view) {
-        List<Currency> currencies = database.getCurrencyDao().getAll();
-        adapter = new CurrencyAdapter(currencies);
+        adapter = new CurrencyAdapter();
         RecyclerView recyclerView = view.findViewById(R.id.currency_recycler_view);
         recyclerView.setLayoutManager(new LinearLayoutManager(getContext()));
         recyclerView.setAdapter(adapter);
+        database.getCurrencyDao().observeAll().observe(this, currencies -> adapter.setItems(currencies));
     }
 
     private class CurrencyHolder extends RecyclerView.ViewHolder
@@ -167,12 +168,10 @@ public class CurrencyListFragment extends Fragment {
 
     private class CurrencyAdapter extends RecyclerView.Adapter<CurrencyHolder> {
 
-        private List<Currency> currencies;
+        private List<Currency> currencies = new ArrayList<>();
         private  int position;
 
-        CurrencyAdapter(List<Currency> currencies) {
-            this.currencies = currencies;
-        }
+        CurrencyAdapter() { }
 
         @Override
         public int getItemCount() {
@@ -203,7 +202,7 @@ public class CurrencyListFragment extends Fragment {
             position = value;
         }
 
-        public void setItems(List<Currency> currencies) {
+        void setItems(List<Currency> currencies) {
             this.currencies.clear();
             this.currencies.addAll(currencies);
             notifyDataSetChanged();

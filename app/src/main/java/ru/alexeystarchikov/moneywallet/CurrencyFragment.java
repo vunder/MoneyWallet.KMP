@@ -167,8 +167,39 @@ public class CurrencyFragment extends Fragment {
                     null);
             if (!currency.isValid())
                 return;
+
+            try {
+                double rate = Math.abs(Double.parseDouble(rateEdit.getText().toString()));
+                if (rate == 0) {
+                    rate = 1;
+                }
+                rateEdit.setError(null);
+                currency.setExchangeRate(rate);
+            } catch (NumberFormatException nfe) {
+                rateEdit.setError(String.format(getString(R.string.currency_save_error_parse_rate), rateEdit.getText().toString()));
+                return;
+            }
+
             database.getCurrencyDao().add(currency);
+
+            getActivity().onBackPressed();
         }));
+
+        compositeDisposable.add(RxTextView.textChanges(rateEdit).subscribe(text -> {
+            try {
+                Double.parseDouble(text);
+                rateEdit.setError(null);
+            } catch (NumberFormatException nfe) {
+                rateEdit.setError(String.format(getString(R.string.currency_save_error_parse_rate), text));
+            }
+        }));
+
+//        new CurrencyListService().currenciesList().subscribe(table -> {
+//                Log.d("currencies", "" + table.currencyModelList.size());
+//        },
+//                error -> {
+//            error.printStackTrace();
+//                });
 
         return view;
     }

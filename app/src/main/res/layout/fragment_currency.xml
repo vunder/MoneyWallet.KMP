@@ -1,7 +1,8 @@
 <RelativeLayout xmlns:android="http://schemas.android.com/apk/res/android"
-                                             xmlns:app="http://schemas.android.com/apk/res-auto"
-                                             android:layout_width="match_parent"
-                                             android:layout_height="match_parent">
+                xmlns:app="http://schemas.android.com/apk/res-auto"
+                xmlns:tools="http://schemas.android.com/tools"
+                android:layout_width="match_parent"
+                android:layout_height="match_parent">
 
     <ScrollView
         android:layout_width="match_parent"
@@ -70,14 +71,13 @@
 
             <TextView
                 android:id="@+id/currency_suffix_or_prefix_header"
-                android:text="@string/currency_suffix_or_prefix"
                 android:layout_width="0dp"
                 android:layout_height="wrap_content"
-                app:layout_constraintTop_toBottomOf="@id/currency_suffix_layout"
-                app:layout_constraintRight_toRightOf="parent"
+                android:labelFor="@id/currency_suffix_or_prefix"
+                android:text="@string/currency_suffix_or_prefix"
                 app:layout_constraintLeft_toLeftOf="parent"
-                android:layout_marginTop="8dp"
-                android:labelFor="@id/currency_suffix_or_prefix"/>
+                app:layout_constraintRight_toRightOf="parent"
+                app:layout_constraintTop_toBottomOf="@id/currency_suffix_layout"/>
 
             <Switch
                 android:id="@+id/currency_suffix_or_prefix"
@@ -113,6 +113,7 @@
                 android:id="@+id/currency_exchange_rate_layout"
                 android:layout_width="0dp"
                 android:layout_height="wrap_content"
+                android:layout_marginTop="8dp"
                 app:errorEnabled="true"
                 app:layout_constraintEnd_toEndOf="parent"
                 app:layout_constraintStart_toStartOf="parent"
@@ -124,7 +125,8 @@
                     android:layout_height="wrap_content"
                     android:hint="@string/currency_exchange_rate"
                     android:inputType="numberDecimal"
-                    android:maxLines="1"/>
+                    android:maxLines="1"
+                    tools:text="1.0"/>
             </android.support.design.widget.TextInputLayout>
 
         </android.support.constraint.ConstraintLayout>

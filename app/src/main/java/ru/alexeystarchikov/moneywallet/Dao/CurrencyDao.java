@@ -1,5 +1,6 @@
 package ru.alexeystarchikov.moneywallet.Dao;
 
+import android.arch.lifecycle.LiveData;
 import android.arch.persistence.room.Dao;
 import android.arch.persistence.room.Delete;
 import android.arch.persistence.room.Insert;
@@ -27,8 +28,14 @@ public interface CurrencyDao {
     @Delete
     void remove(Currency currency);
 
+    @Query("DELETE FROM CurrencyRate WHERE ParentCurrencyCurrencyID=:currencyId")
+    void removeRates(int currencyId);
+
     @Query("SELECT * FROM Currency")
     List<Currency> getAll();
+
+    @Query("SELECT * FROM Currency")
+    LiveData<List<Currency>> observeAll();
 
     @Query("SELECT * FROM Currency WHERE CurrencyID=:id")
     Currency get(int id);

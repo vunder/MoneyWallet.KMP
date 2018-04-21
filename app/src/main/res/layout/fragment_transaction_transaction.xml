@@ -1,6 +1,7 @@
 <?xml version="1.0" encoding="utf-8"?>
 <ScrollView xmlns:android="http://schemas.android.com/apk/res/android"
             xmlns:app="http://schemas.android.com/apk/res-auto"
+            xmlns:tools="http://schemas.android.com/tools"
             android:layout_width="match_parent"
             android:layout_height="match_parent">
 
@@ -13,7 +14,7 @@
             android:id="@+id/transaction_edit_date"
             android:layout_width="wrap_content"
             android:layout_height="wrap_content"
-            android:text="24.11.2017"
+            tools:text="24.11.2017"
             app:layout_constraintStart_toStartOf="parent"
             app:layout_constraintTop_toTopOf="parent"/>
 
@@ -21,7 +22,7 @@
             android:id="@+id/transaction_edit_time"
             android:layout_width="wrap_content"
             android:layout_height="wrap_content"
-            android:text="18:25"
+            tools:text="18:25"
             app:layout_constraintEnd_toEndOf="parent"
             app:layout_constraintTop_toTopOf="parent"/>
 
@@ -40,7 +41,7 @@
             android:layout_width="0dp"
             android:layout_height="wrap_content"
             android:layout_marginTop="8dp"
-            android:text="$100.43"
+            tools:text="$100.43"
             app:layout_constraintEnd_toEndOf="parent"
             app:layout_constraintStart_toStartOf="parent"
             app:layout_constraintTop_toBottomOf="@+id/transaction_edit_amount_header"
@@ -128,7 +129,7 @@
             android:id="@+id/transaction_edit_account"
             android:layout_width="0dp"
             android:layout_height="wrap_content"
-            android:text="&lt;account&gt;"
+            tools:text="&lt;account&gt;"
             android:textAlignment="textStart"
             app:layout_constraintEnd_toEndOf="parent"
             app:layout_constraintStart_toStartOf="parent"
@@ -167,7 +168,7 @@
                 android:layout_height="wrap_content"
                 android:hint="@string/MemoText"
                 android:inputType="text|textMultiLine|textCapSentences"
-                android:text="Transaction notes"/>
+                tools:text="Transaction notes"/>
 
         </android.support.design.widget.TextInputLayout>
 
@@ -217,9 +218,9 @@
                 android:layout_height="wrap_content"
                 android:hint="@string/NumberText"
                 android:inputType="number"
-                android:drawableRight="@drawable/ic_sync_black_24dp"
+                android:drawableEnd="@drawable/ic_sync_black_24dp"
                 android:maxLines="1"
-                android:text="3202"/>
+                tools:text="3202"/>
 
         </android.support.design.widget.TextInputLayout>
 
@@ -237,7 +238,7 @@
                 android:layout_width="match_parent"
                 android:layout_height="wrap_content"
                 android:hint="@string/ContactText"
-                android:text="Jack Black"
+                tools:text="Jack Black"
                 android:completionThreshold="1"/>
 
         </android.support.design.widget.TextInputLayout>

@@ -30,6 +30,7 @@
     <string name="currency_save_error_empty_name">Currency name cannot be empty</string>
     <string name="currency_save_error_empty_iso_code">Currency ISO code cannot be empty</string>
     <string name="currency_save_error_empty_suffix">Currency suffix cannot be empty</string>
+    <string name="currency_save_error_parse_rate">Cannot parse rate value %s</string>
 
     <string name="title_activity_currencies">Currencies</string>
     <string name="account_details_no_transactions">no transactions</string>
