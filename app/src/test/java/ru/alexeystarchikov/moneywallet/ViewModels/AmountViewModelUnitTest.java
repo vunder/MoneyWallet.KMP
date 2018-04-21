@@ -1,9 +1,13 @@
 package ru.alexeystarchikov.moneywallet.ViewModels;
 
+import android.arch.core.executor.testing.InstantTaskExecutorRule;
+
 import junit.framework.Assert;
 
 import org.junit.Before;
+import org.junit.Rule;
 import org.junit.Test;
+import org.junit.rules.TestRule;
 
 import java.math.BigDecimal;
 
@@ -16,6 +20,9 @@ public class AmountViewModelUnitTest {
 
     private AmountViewModel viewModel;
     private Currency currency;
+
+    @Rule
+    public TestRule rule = new InstantTaskExecutorRule();
 
     @Before
     public void setup() {

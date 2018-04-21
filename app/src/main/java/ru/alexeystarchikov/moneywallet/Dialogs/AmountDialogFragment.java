@@ -187,8 +187,8 @@ public class AmountDialogFragment extends DialogFragment {
         dialogView.findViewById(R.id.dialog_calculator_multiply).setOnClickListener(v -> mViewModel.multiply());
         dialogView.findViewById(R.id.dialog_calculator_devide).setOnClickListener(v -> mViewModel.devide());
 
-        mDisposable.add(mViewModel.currentNumber().subscribe(amountTextView::setText));
-        mDisposable.add(mViewModel.history().subscribe(historyTextView::setText));
+        mViewModel.currentNumber().observe(this, amountTextView::setText);
+        mViewModel.history().observe(this, historyTextView::setText);
         if (!mInitialized) {
             mViewModel.setup(amount, mCurrency, mIsNegative, mSignUsage);
             mInitialized = true;

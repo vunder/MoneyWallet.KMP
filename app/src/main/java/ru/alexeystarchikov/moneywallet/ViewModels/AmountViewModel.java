@@ -1,5 +1,7 @@
 package ru.alexeystarchikov.moneywallet.ViewModels;
 
+import android.arch.lifecycle.LiveData;
+import android.arch.lifecycle.MutableLiveData;
 import android.arch.lifecycle.ViewModel;
 
 import java.math.BigDecimal;
@@ -8,8 +10,6 @@ import java.math.RoundingMode;
 
 import javax.inject.Inject;
 
-import io.reactivex.Observable;
-import io.reactivex.subjects.PublishSubject;
 import ru.alexeystarchikov.moneywallet.Models.Currency;
 import ru.alexeystarchikov.moneywallet.Models.NegativeSignUsage;
 import ru.alexeystarchikov.moneywallet.Utils;
@@ -35,8 +35,8 @@ public class AmountViewModel extends ViewModel {
     private boolean mStartInput = true;
 
     //RxJava sources
-    private PublishSubject<String> mCurrentNumberSubject = PublishSubject.create();
-    private PublishSubject<String> mHistorySubject = PublishSubject.create();
+    private MutableLiveData<String> mCurrentNumberSubject = new MutableLiveData<>();
+    private MutableLiveData<String> mHistorySubject = new MutableLiveData<>();
 
     public void setup(BigDecimal amount, Currency currency, boolean isNegative, NegativeSignUsage signUsage) {
         mAmount = null;
@@ -226,10 +226,10 @@ public class AmountViewModel extends ViewModel {
     }
 
     private void raiseHistory() {
-        mHistorySubject.onNext(mHistory.toString());
+        mHistorySubject.postValue(mHistory.toString());
     }
 
-    public Observable<String> history() {
+    public LiveData<String> history() {
         return mHistorySubject;
     }
 
@@ -238,10 +238,10 @@ public class AmountViewModel extends ViewModel {
     }
 
     private void raiseCurrentNumber() {
-        mCurrentNumberSubject.onNext(mCurrentNumber.toString());
+        mCurrentNumberSubject.postValue(mCurrentNumber.toString());
     }
 
-    public Observable<String> currentNumber() {
+    public LiveData<String> currentNumber() {
         return mCurrentNumberSubject;
     }
 
