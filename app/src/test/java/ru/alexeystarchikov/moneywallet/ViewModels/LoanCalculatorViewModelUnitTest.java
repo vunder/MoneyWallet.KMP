@@ -1,13 +1,20 @@
 package ru.alexeystarchikov.moneywallet.ViewModels;
 
+import android.arch.core.executor.testing.InstantTaskExecutorRule;
+
 import junit.framework.Assert;
 
 import org.junit.Before;
+import org.junit.Rule;
 import org.junit.Test;
+import org.junit.rules.TestRule;
 
 public class LoanCalculatorViewModelUnitTest {
 
     private LoanCalculatorViewModel viewModel;
+
+    @Rule
+    public TestRule rule = new InstantTaskExecutorRule();
 
     @Before
     public void setup() {

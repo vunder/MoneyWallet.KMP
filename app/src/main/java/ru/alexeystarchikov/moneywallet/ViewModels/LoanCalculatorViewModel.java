@@ -41,10 +41,10 @@ public class LoanCalculatorViewModel extends ViewModel {
     private int months;
     private double payment;
     private double price;
+    private List<LoanData> chartData = new ArrayList<>();
     private MutableLiveData<Double> paymentLiveData = new MutableLiveData<>();
     private MutableLiveData<Double> priceLiveData = new MutableLiveData<>();
     private MutableLiveData<List<LoanData>> chartLiveData = new MutableLiveData<>();
-    private List<LoanData> chartData = new ArrayList<>();
 
     public void setLoadAmount(double value) {
         amount = value;
