@@ -53,6 +53,7 @@
         <service android:name=".Services.TransactionsSynchronizationService"
                  android:exported="false"/>
         <activity android:name=".AppAboutActivity"/>
+        <activity android:name=".LoanCalculatorActivity"/>
 
     </application>
 

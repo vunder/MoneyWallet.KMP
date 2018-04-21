@@ -9,20 +9,26 @@ import dagger.multibindings.IntoMap;
 import ru.alexeystarchikov.moneywallet.Dagger.ViewModelKey;
 import ru.alexeystarchikov.moneywallet.ViewModels.AmountViewModel;
 import ru.alexeystarchikov.moneywallet.ViewModels.BudgetDetailsViewModel;
+import ru.alexeystarchikov.moneywallet.ViewModels.LoanCalculatorViewModel;
 import ru.alexeystarchikov.moneywallet.ViewModels.ViewModelFactory;
 
 @Module
 public abstract class ViewModelModule {
     @Binds
+    abstract ViewModelProvider.Factory bindViewModelFactory(ViewModelFactory factory);
+
+    @Binds
     @IntoMap
     @ViewModelKey(BudgetDetailsViewModel.class)
-    abstract ViewModel bindBudgetDetailsViewModel(BudgetDetailsViewModel budgetDetailsViewModel);
+    abstract ViewModel bindBudgetDetailsViewModel(BudgetDetailsViewModel viewModel);
 
     @Binds
     @IntoMap
     @ViewModelKey(AmountViewModel.class)
-    abstract ViewModel bindAmountViewModel(AmountViewModel amountViewModel);
+    abstract ViewModel bindAmountViewModel(AmountViewModel viewModel);
 
     @Binds
-    abstract ViewModelProvider.Factory bindViewModelFactory(ViewModelFactory factory);
+    @IntoMap
+    @ViewModelKey(LoanCalculatorViewModel.class)
+    abstract ViewModel bindLoanCalculatorViewModel(LoanCalculatorViewModel viewModel);
 }

@@ -251,6 +251,10 @@ public class MainActivity extends AppCompatActivity
                 Intent settingsIntent = new Intent(this, SettingsActivity.class);
                 startActivity(settingsIntent);
                 return true;
+            case R.id.main_top_menu_loan_calculator:
+                Intent loanCalculatorIntent = LoanCalculatorActivity.newIntent(this);
+                startActivity(loanCalculatorIntent);
+                return true;
 
             default:
                 return super.onOptionsItemSelected(item);

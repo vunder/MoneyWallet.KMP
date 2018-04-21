@@ -21,6 +21,7 @@ public class LoanCalculatorViewModelUnitTest {
         viewModel.setYearlyPercent(10);
         Assert.assertEquals(147.78d, viewModel.getPayment(), 1e-2);
         Assert.assertEquals(4778d, viewModel.getPrice(), 1e-0);
+        Assert.assertEquals(100, viewModel.getChartData().size());
     }
 
 }

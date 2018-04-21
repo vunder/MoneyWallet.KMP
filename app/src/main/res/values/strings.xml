@@ -334,4 +334,7 @@
     <string name="project_description">Description</string>
     <string name="project_name_empty_error">Project name cannot be empty</string>
 
+    <!-- Loan calculator -->
+    <string name="loan_calculator_title">Loan calculator</string>
+
 </resources>

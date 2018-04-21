@@ -161,8 +161,8 @@
 
 	<string name="prefs_purchase">Купить</string>
 	<string name="prefs_purchase_description">Убрать рекламу и разблокировать все функции</string>
-	<string name="prefs_purchase_unlock_sync">Вы можете приобрести дополнительный продукт, чтобы разблокировать синхронизацию</string>
-	<string name="prefs_purchase_unlock_title">Эта фугкция недоступна в бесплатной версии</string>
+	<string name="prefs_purchase_unlock_sync">Вы можете приобрести полную версию программы, чтобы разблокировать синхронизацию</string>
+	<string name="prefs_purchase_unlock_title">Эта функция недоступна в бесплатной версии</string>
     <string name="prefs_app_theme">Тема</string>
     <string name="prefs_app_theme_description">Цветовая тема приложения (%s)</string>
     <string name="prefs_app_language">Язык</string>
@@ -334,5 +334,8 @@
     <string name="project_name">Наименование</string>
     <string name="project_description">Описание</string>
     <string name="project_name_empty_error">Наименование проекта не может быть пустым</string>
+
+	<!-- Loan calculator -->
+	<string name="loan_calculator_title">Кредитный калькулятор</string>
 
 </resources>

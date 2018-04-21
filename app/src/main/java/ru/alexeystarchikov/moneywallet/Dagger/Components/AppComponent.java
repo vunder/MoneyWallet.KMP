@@ -24,6 +24,8 @@ import ru.alexeystarchikov.moneywallet.Dialogs.ProjectDialogFragment;
 import ru.alexeystarchikov.moneywallet.Dialogs.ProjectSelectionDialogFragment;
 import ru.alexeystarchikov.moneywallet.Dialogs.ReceiverDialogFragment;
 import ru.alexeystarchikov.moneywallet.Dialogs.ReceiverSelectionDialogFragment;
+import ru.alexeystarchikov.moneywallet.LoanCalculatorChartFragment;
+import ru.alexeystarchikov.moneywallet.LoanCalculatorOptionsFragment;
 import ru.alexeystarchikov.moneywallet.MainActivity;
 import ru.alexeystarchikov.moneywallet.Preferences.SettingsActivity;
 import ru.alexeystarchikov.moneywallet.Preferences.SyncSubscribersPreference;
@@ -69,4 +71,6 @@ public interface AppComponent {
     void inject(CategoryDialogFragment fragment);
     void inject(ReceiverDialogFragment fragment);
     void inject(ProjectDialogFragment fragment);
+    void inject(LoanCalculatorOptionsFragment fragment);
+    void inject(LoanCalculatorChartFragment fragment);
 }
