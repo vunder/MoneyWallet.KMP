@@ -6,6 +6,7 @@ import android.os.Bundle;
 import android.support.annotation.Nullable;
 import android.support.v4.app.FragmentManager;
 import android.support.v7.app.AppCompatActivity;
+import android.view.MenuItem;
 
 import ru.alexeystarchikov.moneywallet.helpers.AppThemeHelper;
 
@@ -22,6 +23,10 @@ public class LoanCalculatorActivity extends AppCompatActivity {
         AppThemeHelper.changeTheme(this);
         setContentView(R.layout.activity_loan_calculator);
 
+        if (getSupportActionBar() != null) {
+            getSupportActionBar().setDisplayHomeAsUpEnabled(true);
+        }
+
         FragmentManager fm = getSupportFragmentManager();
         fm.beginTransaction()
                 .add(R.id.loan_options, new LoanCalculatorOptionsFragment())
@@ -29,6 +34,16 @@ public class LoanCalculatorActivity extends AppCompatActivity {
         fm.beginTransaction()
                 .add(R.id.loan_chart, new LoanCalculatorChartFragment())
                 .commit();
+    }
+
+    @Override
+    public boolean onOptionsItemSelected(MenuItem item) {
+        switch (item.getItemId()) {
+            case android.R.id.home:
+                onBackPressed();
+                return true;
+        }
+        return super.onOptionsItemSelected(item);
     }
 
 }

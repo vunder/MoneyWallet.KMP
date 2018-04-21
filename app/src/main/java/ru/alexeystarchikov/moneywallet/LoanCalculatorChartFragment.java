@@ -52,13 +52,14 @@ public class LoanCalculatorChartFragment extends Fragment {
         View view = inflater.inflate(R.layout.fragment_loan_calculator_chart, container, false);
         unbinder = ButterKnife.bind(this, view);
 
+        chart.getLegend().setEnabled(false);
         viewModel.chartData().observe(this, list -> {
             if (list != null) {
                 List<BarEntry> entries = new ArrayList<>();
                 for (LoanCalculatorViewModel.LoanData item : list) {
                     entries.add(new BarEntry(item.Period, (float) item.AmountLeft));
                 }
-                BarDataSet dataSet = new BarDataSet(entries, "Label");
+                BarDataSet dataSet = new BarDataSet(entries, null);
                 BarData lineData = new BarData(dataSet);
                 chart.setData(lineData);
                 chart.invalidate();
