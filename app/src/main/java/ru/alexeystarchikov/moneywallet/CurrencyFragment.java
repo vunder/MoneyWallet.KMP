@@ -16,6 +16,8 @@ import android.widget.ArrayAdapter;
 import android.widget.Spinner;
 import android.widget.Switch;
 
+import java.util.Locale;
+
 import javax.inject.Inject;
 
 import butterknife.BindView;
@@ -185,6 +187,7 @@ public class CurrencyFragment extends Fragment {
             getActivity().onBackPressed();
         }));
 
+        rateEdit.setText(String.format(Locale.getDefault(), "%f", 1d));
         compositeDisposable.add(RxTextView.textChanges(rateEdit).subscribe(text -> {
             try {
                 Double.parseDouble(text);
