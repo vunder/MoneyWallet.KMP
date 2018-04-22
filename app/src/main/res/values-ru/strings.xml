@@ -337,5 +337,8 @@
 
 	<!-- Loan calculator -->
 	<string name="loan_calculator_title">Кредитный калькулятор</string>
+	<string name="loan_calculator_amount">Сумма кредита</string>
+	<string name="loan_calculator_months_count">Срок кредита (месяцев)</string>
+	<string name="loan_calculator_yearly_percent">Годовая процентная ставка</string>
 
 </resources>

@@ -17,7 +17,7 @@
             android:id="@+id/loan_amount"
             android:layout_width="match_parent"
             android:layout_height="wrap_content"
-            android:hint="loan amount"
+            android:hint="@string/loan_calculator_amount"
             android:inputType="numberDecimal"
             android:maxLines="1"/>
     </android.support.design.widget.TextInputLayout>
@@ -37,7 +37,7 @@
             android:id="@+id/loan_months"
             android:layout_width="match_parent"
             android:layout_height="wrap_content"
-            android:hint="months"
+            android:hint="@string/loan_calculator_months_count"
             android:inputType="number"
             android:maxLines="1"/>
     </android.support.design.widget.TextInputLayout>
@@ -57,7 +57,7 @@
             android:id="@+id/loan_percent"
             android:layout_width="match_parent"
             android:layout_height="wrap_content"
-            android:hint="percent"
+            android:hint="@string/loan_calculator_yearly_percent"
             android:inputType="number"
             android:maxLines="1"/>
     </android.support.design.widget.TextInputLayout>
