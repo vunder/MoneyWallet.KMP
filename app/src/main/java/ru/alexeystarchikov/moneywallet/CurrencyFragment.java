@@ -160,40 +160,6 @@ public class CurrencyFragment extends Fragment {
             });
         }
 
-        compositeDisposable.add(RxView.clickEvents(saveButton).subscribe(o -> {
-            nameEdit.setError(Utils.isEmpty(currency.getName()) ?
-                    getString(R.string.currency_save_error_empty_name) :
-                    null);
-            isoCodeEdit.setError(Utils.isEmpty(currency.getISOCode()) ?
-                    getString(R.string.currency_save_error_empty_iso_code) :
-                    null);
-            suffixEdit.setError(Utils.isEmpty(currency.getSuffix()) ?
-                    getString(R.string.currency_save_error_empty_suffix) :
-                    null);
-            if (!currency.isValid())
-                return;
-
-            double rate;
-            try {
-                rate = Math.abs(Double.parseDouble(rateEdit.getText().toString()));
-                rateEdit.setError(null);
-            } catch (NumberFormatException nfe) {
-                rateEdit.setError(String.format(getString(R.string.currency_save_error_parse_rate), rateEdit.getText().toString()));
-                return;
-            }
-
-            if (rate == 0) {
-                rate = 1;
-            }
-
-            currency.setId((int) database.getCurrencyDao().add(currency));
-            database.getCurrencyDao().add(
-                    new CurrencyRate(Calendar.getInstance(Locale.getDefault()).getTime(), rate, currency)
-            );
-
-            getActivity().onBackPressed();
-        }));
-
         rateLayout.setVisibility(currency.getId() > 0 ? View.GONE : View.VISIBLE);
         rateEdit.setText(String.format(Locale.getDefault(), "%f", 1d));
         compositeDisposable.add(RxTextView.textChanges(rateEdit).subscribe(text -> {
@@ -211,6 +177,45 @@ public class CurrencyFragment extends Fragment {
 //                error -> {
 //            error.printStackTrace();
 //                });
+
+        compositeDisposable.add(RxView.clickEvents(saveButton).subscribe(o -> {
+            nameEdit.setError(Utils.isEmpty(currency.getName()) ?
+                    getString(R.string.currency_save_error_empty_name) :
+                    null);
+            isoCodeEdit.setError(Utils.isEmpty(currency.getISOCode()) ?
+                    getString(R.string.currency_save_error_empty_iso_code) :
+                    null);
+            suffixEdit.setError(Utils.isEmpty(currency.getSuffix()) ?
+                    getString(R.string.currency_save_error_empty_suffix) :
+                    null);
+            if (!currency.isValid())
+                return;
+
+            if (currency.getId() <= 0) {
+                //Creating new currency
+                double rate;
+                try {
+                    rate = Math.abs(Double.parseDouble(rateEdit.getText().toString()));
+                    rateEdit.setError(null);
+                } catch (NumberFormatException nfe) {
+                    rateEdit.setError(String.format(getString(R.string.currency_save_error_parse_rate), rateEdit.getText().toString()));
+                    return;
+                }
+
+                if (rate == 0) {
+                    rate = 1;
+                }
+
+                currency.setId((int) database.getCurrencyDao().add(currency));
+                database.getCurrencyDao().add(
+                        new CurrencyRate(Calendar.getInstance(Locale.getDefault()).getTime(), rate, currency)
+                );
+            } else {
+                database.getCurrencyDao().update(currency);
+            }
+
+            getActivity().onBackPressed();
+        }));
 
         return view;
     }
