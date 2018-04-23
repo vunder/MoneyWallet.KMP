@@ -98,6 +98,7 @@
     <string name="currency_save_error_empty_iso_code">Код ISO валюты не может быть пустым</string>
     <string name="currency_save_error_empty_suffix">Суффикс валюты не может быть пустым</string>
     <string name="currency_save_error_parse_rate">Невозможно распознать значение курса %s</string>
+	<string name="currency_set_as_current">Сделать основной валютой</string>
 
 	<string name="prefs_application">Приложение</string>
 	<string name="prefs_database">База данных</string>

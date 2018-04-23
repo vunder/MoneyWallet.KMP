@@ -123,6 +123,8 @@ public class CurrencyListFragment extends Fragment {
                         }
                     }
                     return true;
+                case R.id.currency_item_menu_set_as_current:
+                    return true;
             }
         }
         return super.onContextItemSelected(item);
@@ -145,7 +147,6 @@ public class CurrencyListFragment extends Fragment {
         private TextView rateTextView;
         private TextView dateTextView;
         private Currency currency;
-        private CurrencyRate currencyRate;
 
         CurrencyHolder(LayoutInflater inflater, ViewGroup parent) {
             super(inflater.inflate(R.layout.list_item_currency, parent, false));
@@ -160,7 +161,6 @@ public class CurrencyListFragment extends Fragment {
 
         public void bind(Currency currency, CurrencyRate currencyRate) {
             this.currency = currency;
-            this.currencyRate = currencyRate;
             nameTextView.setText(this.currency.getName());
             isoCodeTextView.setText(this.currency.getISOCode());
             isMainCurrencyTextView.setVisibility(this.currency.isMain() ? View.VISIBLE : View.GONE);
@@ -182,6 +182,10 @@ public class CurrencyListFragment extends Fragment {
             if (getActivity() != null) {
                 MenuInflater inflater = getActivity().getMenuInflater();
                 inflater.inflate(R.menu.context_menu_currency_item, contextMenu);
+//                MenuItem menuItem = contextMenu.findItem(R.id.currency_item_menu_set_as_current);
+//                if (menuItem != null) {
+//                    menuItem.setVisible(!currency.isMain());
+//                }
             }
         }
     }
