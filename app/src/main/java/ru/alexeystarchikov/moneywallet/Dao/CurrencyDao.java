@@ -46,10 +46,13 @@ public interface CurrencyDao {
     @Query("SELECT count() > 0 FROM Currency")
     boolean hasItems();
 
-    @Query("SELECt * FROM Currency WHERE IsMain=1 LIMIT 1")
+    @Query("SELECT * FROM Currency WHERE IsMain=1 LIMIT 1")
     Currency getMainCurrency();
 
-    @Query("SELECt * FROM CurrencyRate WHERE ParentCurrencyCurrencyID=:currencyId")
+    @Query("SELECT * FROM CurrencyRate WHERE ParentCurrencyCurrencyID=:currencyId")
     List<CurrencyRate> getRates(int currencyId);
+
+    @Query("SELECT * FROM CurrencyRate WHERE ParentCurrencyCurrencyID=:currencyId ORDER BY Date DESC LIMIT 1")
+    CurrencyRate getRate(int currencyId);
 
 }

@@ -4,6 +4,7 @@ import android.os.Bundle;
 import android.support.annotation.NonNull;
 import android.support.design.widget.FloatingActionButton;
 import android.support.design.widget.TextInputEditText;
+import android.support.design.widget.TextInputLayout;
 import android.support.v4.app.Fragment;
 import android.support.v7.app.ActionBar;
 import android.support.v7.app.AppCompatActivity;
@@ -93,6 +94,7 @@ public class CurrencyFragment extends Fragment {
     @BindView(R.id.currency_suffix)TextInputEditText suffixEdit;
     @BindView(R.id.currency_suffix_or_prefix)Switch suffixOfPrefixSwitch;
     @BindView(R.id.currency_digits)Spinner digitsSpinner;
+    @BindView(R.id.currency_exchange_rate_layout)TextInputLayout rateLayout;
     @BindView(R.id.currency_exchange_rate)TextInputEditText rateEdit;
     @BindView(R.id.floatingActionButton)FloatingActionButton saveButton;
 
@@ -155,7 +157,6 @@ public class CurrencyFragment extends Fragment {
                 }
             });
         }
-        //EditText exchangeRateEditText = view.findViewById(R.id.currency_exchange_rate);
 
         compositeDisposable.add(RxView.clickEvents(saveButton).subscribe(o -> {
             nameEdit.setError(Utils.isEmpty(currency.getName()) ?
@@ -187,6 +188,7 @@ public class CurrencyFragment extends Fragment {
             getActivity().onBackPressed();
         }));
 
+        rateLayout.setVisibility(currency.getId() > 0 ? View.GONE : View.VISIBLE);
         rateEdit.setText(String.format(Locale.getDefault(), "%f", 1d));
         compositeDisposable.add(RxTextView.textChanges(rateEdit).subscribe(text -> {
             try {

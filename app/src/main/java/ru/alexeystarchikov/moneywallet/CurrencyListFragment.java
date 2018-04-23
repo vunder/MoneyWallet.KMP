@@ -19,14 +19,17 @@ import android.view.View;
 import android.view.ViewGroup;
 import android.widget.TextView;
 
+import java.text.SimpleDateFormat;
 import java.util.ArrayList;
 import java.util.List;
+import java.util.Locale;
 
 import javax.inject.Inject;
 
 import ru.alexeystarchikov.moneywallet.Dagger.App;
 import ru.alexeystarchikov.moneywallet.Dao.MoneyWalletDatabase;
 import ru.alexeystarchikov.moneywallet.Models.Currency;
+import ru.alexeystarchikov.moneywallet.Models.CurrencyRate;
 
 public class CurrencyListFragment extends Fragment {
 
@@ -139,7 +142,10 @@ public class CurrencyListFragment extends Fragment {
         private TextView nameTextView;
         private TextView isoCodeTextView;
         private TextView isMainCurrencyTextView;
+        private TextView rateTextView;
+        private TextView dateTextView;
         private Currency currency;
+        private CurrencyRate currencyRate;
 
         CurrencyHolder(LayoutInflater inflater, ViewGroup parent) {
             super(inflater.inflate(R.layout.list_item_currency, parent, false));
@@ -148,13 +154,27 @@ public class CurrencyListFragment extends Fragment {
             nameTextView = itemView.findViewById(R.id.currency_name);
             isoCodeTextView = itemView.findViewById(R.id.currency_isocode);
             isMainCurrencyTextView = itemView.findViewById(R.id.currency_maincurrency);
+            rateTextView = itemView.findViewById(R.id.currency_rate);
+            dateTextView = itemView.findViewById(R.id.currency_update_date);
         }
 
-        public void bind(Currency currency) {
+        public void bind(Currency currency, CurrencyRate currencyRate) {
             this.currency = currency;
+            this.currencyRate = currencyRate;
             nameTextView.setText(this.currency.getName());
             isoCodeTextView.setText(this.currency.getISOCode());
             isMainCurrencyTextView.setVisibility(this.currency.isMain() ? View.VISIBLE : View.GONE);
+            if (!currency.isMain() && currencyRate != null) {
+                String format = "%." + Math.max(currency.getDigits(), 1) * 2 + "f";
+                rateTextView.setText(
+                        String.format(
+                                Locale.getDefault(),
+                                format,
+                                currencyRate.getRate()
+                        )
+                );
+                dateTextView.setText(SimpleDateFormat.getDateInstance().format(currencyRate.getDate()));
+            }
         }
 
         @Override
@@ -181,7 +201,8 @@ public class CurrencyListFragment extends Fragment {
         @Override
         public void onBindViewHolder(@NonNull CurrencyHolder holder, int position) {
             Currency currency = currencies.get(position);
-            holder.bind(currency);
+            CurrencyRate rate = database.getCurrencyDao().getRate(currency.getId());
+            holder.bind(currency, rate);
             holder.itemView.setOnLongClickListener(v -> {
                 setPosition(position);
                 return false;
