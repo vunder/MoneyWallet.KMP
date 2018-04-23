@@ -17,6 +17,7 @@ import android.widget.ArrayAdapter;
 import android.widget.Spinner;
 import android.widget.Switch;
 
+import java.util.Calendar;
 import java.util.Locale;
 
 import javax.inject.Inject;
@@ -28,6 +29,7 @@ import io.reactivex.disposables.CompositeDisposable;
 import ru.alexeystarchikov.moneywallet.Dagger.App;
 import ru.alexeystarchikov.moneywallet.Dao.MoneyWalletDatabase;
 import ru.alexeystarchikov.moneywallet.Models.Currency;
+import ru.alexeystarchikov.moneywallet.Models.CurrencyRate;
 import ru.alexeystarchikov.moneywallet.RxExtentions.RxTextView;
 import ru.alexeystarchikov.moneywallet.RxExtentions.RxView;
 
@@ -171,19 +173,23 @@ public class CurrencyFragment extends Fragment {
             if (!currency.isValid())
                 return;
 
+            double rate;
             try {
-                double rate = Math.abs(Double.parseDouble(rateEdit.getText().toString()));
-                if (rate == 0) {
-                    rate = 1;
-                }
+                rate = Math.abs(Double.parseDouble(rateEdit.getText().toString()));
                 rateEdit.setError(null);
-                currency.setExchangeRate(rate);
             } catch (NumberFormatException nfe) {
                 rateEdit.setError(String.format(getString(R.string.currency_save_error_parse_rate), rateEdit.getText().toString()));
                 return;
             }
 
-            database.getCurrencyDao().add(currency);
+            if (rate == 0) {
+                rate = 1;
+            }
+
+            currency.setId((int) database.getCurrencyDao().add(currency));
+            database.getCurrencyDao().add(
+                    new CurrencyRate(Calendar.getInstance(Locale.getDefault()).getTime(), rate, currency)
+            );
 
             getActivity().onBackPressed();
         }));

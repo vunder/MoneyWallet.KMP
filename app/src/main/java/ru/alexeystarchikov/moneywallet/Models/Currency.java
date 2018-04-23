@@ -13,10 +13,6 @@ import java.util.List;
 
 import ru.alexeystarchikov.moneywallet.Utils;
 
-/**
- * Created by alexe on 23.08.2017.
- */
-
 @Entity(tableName = "Currency")
 public final class Currency {
     @PrimaryKey(autoGenerate = true)
@@ -37,7 +33,9 @@ public final class Currency {
     @Ignore
     private List<CurrencyRate> mRates = new ArrayList<>();
 
-    public Currency() {}
+    public Currency() {
+        mDigits = 2;
+    }
 
     public Currency(String name, String suffix, int digits, String isoCode, boolean prefix, boolean main) {
         this.mName = name;

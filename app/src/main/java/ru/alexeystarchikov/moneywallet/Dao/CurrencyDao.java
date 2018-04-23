@@ -22,6 +22,9 @@ public interface CurrencyDao {
     @Insert
     long[] add(List<Currency> currencies);
 
+    @Insert
+    long add(CurrencyRate currencyRate);
+
     @Update
     void update(Currency currency);
 

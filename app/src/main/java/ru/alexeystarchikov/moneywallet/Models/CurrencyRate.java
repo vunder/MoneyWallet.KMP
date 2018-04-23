@@ -24,7 +24,7 @@ public final class CurrencyRate {
 
     public CurrencyRate() {}
 
-    CurrencyRate(@Nullable Currency currency) {
+    private CurrencyRate(@Nullable Currency currency) {
         if (currency != null) {
             mParentCurrencyId = currency.getId();
         }
