@@ -97,7 +97,6 @@ public class CurrencyFragment extends Fragment {
     @BindView(R.id.currency_suffix)TextInputEditText suffixEdit;
     @BindView(R.id.currency_suffix_or_prefix)Switch suffixOfPrefixSwitch;
     @BindView(R.id.currency_digits)Spinner digitsSpinner;
-    @BindView(R.id.currency_exchange_rate_layout)TextInputLayout rateLayout;
     @BindView(R.id.currency_exchange_rate)TextInputEditText rateEdit;
     @BindView(R.id.floatingActionButton)FloatingActionButton saveButton;
 
@@ -162,14 +161,18 @@ public class CurrencyFragment extends Fragment {
             });
         }
 
-        rateLayout.setVisibility(currency.getId() > 0 ? View.GONE : View.VISIBLE);
-        rateEdit.setText(String.format(Locale.getDefault(), "%f", 1d));
+        double currentRate = 1;
+        if (currency.getId() > 0) {
+            currentRate = database.getCurrencyDao().getRate(currency.getId()).getRate();
+        }
+        String format = "%." + Math.max(currency.getDigits(), 1) * 2 + "f";
+        rateEdit.setText(String.format(Locale.getDefault(), format, currentRate));
         compositeDisposable.add(RxTextView.textChanges(rateEdit).subscribe(text -> {
+            String error = String.format(getString(R.string.currency_save_error_parse_rate), text);
             try {
-                Double.parseDouble(text);
-                rateEdit.setError(null);
+                rateEdit.setError(Double.parseDouble(text) > 0 ? null : error);
             } catch (NumberFormatException nfe) {
-                rateEdit.setError(String.format(getString(R.string.currency_save_error_parse_rate), text));
+                rateEdit.setError(error);
             }
         }));
 
@@ -193,20 +196,21 @@ public class CurrencyFragment extends Fragment {
             if (!currency.isValid())
                 return;
 
+            double rate;
+            try {
+                rate = Math.abs(Double.parseDouble(rateEdit.getText().toString()));
+                rateEdit.setError(null);
+            } catch (NumberFormatException nfe) {
+                rateEdit.setError(String.format(getString(R.string.currency_save_error_parse_rate), rateEdit.getText().toString()));
+                return;
+            }
+
+            if (rate == 0) {
+                rate = 1;
+            }
+                
             if (currency.getId() <= 0) {
                 //Creating new currency
-                double rate;
-                try {
-                    rate = Math.abs(Double.parseDouble(rateEdit.getText().toString()));
-                    rateEdit.setError(null);
-                } catch (NumberFormatException nfe) {
-                    rateEdit.setError(String.format(getString(R.string.currency_save_error_parse_rate), rateEdit.getText().toString()));
-                    return;
-                }
-
-                if (rate == 0) {
-                    rate = 1;
-                }
 
                 currency.setId((int) database.getCurrencyDao().add(currency));
                 database.getCurrencyDao().add(
@@ -214,6 +218,11 @@ public class CurrencyFragment extends Fragment {
                 );
             } else {
                 database.getCurrencyDao().update(currency);
+                if (Math.abs(rate - currentRate) > 1e-6) {
+                    database.getCurrencyDao().add(
+                            new CurrencyRate(Calendar.getInstance(Locale.getDefault()).getTime(), rate, currency)
+                    );
+                }
             }
 
             getActivity().onBackPressed();
