@@ -25,6 +25,7 @@ import javax.inject.Inject;
 
 import butterknife.BindView;
 import butterknife.ButterKnife;
+import butterknife.OnClick;
 import butterknife.Unbinder;
 import io.reactivex.disposables.CompositeDisposable;
 import ru.alexeystarchikov.moneywallet.Dagger.App;
@@ -209,7 +210,7 @@ public class CurrencyFragment extends Fragment {
     }
 
     @OnClick(R.id.floatingActionButton)
-    public void saveCurrency() {
+    void saveCurrency() {
 		nameEdit.setError(Utils.isEmpty(currency.getName()) ?
 				getString(R.string.currency_save_error_empty_name) :
 				null);
