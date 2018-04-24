@@ -11,15 +11,13 @@
     <FrameLayout
         android:id="@+id/loan_options"
         android:layout_width="match_parent"
-        android:layout_height="match_parent"
-        android:layout_weight="1">
+        android:layout_height="wrap_content">
     </FrameLayout>
 
     <FrameLayout
         android:id="@+id/loan_chart"
         android:layout_width="match_parent"
-        android:layout_height="match_parent"
-        android:layout_weight="1">
+        android:layout_height="match_parent">
     </FrameLayout>
 
 </LinearLayout>

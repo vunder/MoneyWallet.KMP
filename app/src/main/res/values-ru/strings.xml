@@ -341,5 +341,7 @@
 	<string name="loan_calculator_amount">Сумма кредита</string>
 	<string name="loan_calculator_months_count">Срок кредита (месяцев)</string>
 	<string name="loan_calculator_yearly_percent">Годовая процентная ставка</string>
+	<string name="loan_calculator_monthly_payment">Платеж</string>
+	<string name="loan_calculator_loan_price">Переплата</string>
 
 </resources>

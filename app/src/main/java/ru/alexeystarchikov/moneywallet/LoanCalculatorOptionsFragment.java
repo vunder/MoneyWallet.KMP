@@ -10,6 +10,9 @@ import android.support.v4.app.Fragment;
 import android.view.LayoutInflater;
 import android.view.View;
 import android.view.ViewGroup;
+import android.widget.TextView;
+
+import java.math.BigDecimal;
 
 import javax.inject.Inject;
 
@@ -18,12 +21,15 @@ import butterknife.ButterKnife;
 import butterknife.Unbinder;
 import io.reactivex.disposables.CompositeDisposable;
 import ru.alexeystarchikov.moneywallet.Dagger.App;
+import ru.alexeystarchikov.moneywallet.Dao.MoneyWalletDatabase;
+import ru.alexeystarchikov.moneywallet.Models.Currency;
 import ru.alexeystarchikov.moneywallet.RxExtentions.RxTextView;
 import ru.alexeystarchikov.moneywallet.ViewModels.LoanCalculatorViewModel;
 
 public class LoanCalculatorOptionsFragment extends Fragment {
 
     @Inject ViewModelProvider.Factory viewModelFactory;
+    @Inject MoneyWalletDatabase database;
     private LoanCalculatorViewModel viewModel;
     private Unbinder unbinder;
     private CompositeDisposable compositeDisposable = new CompositeDisposable();
@@ -42,6 +48,8 @@ public class LoanCalculatorOptionsFragment extends Fragment {
     @BindView(R.id.loan_amount)TextInputEditText amountText;
     @BindView(R.id.loan_months)TextInputEditText monthsText;
     @BindView(R.id.loan_percent)TextInputEditText percentText;
+    @BindView(R.id.loan_payment)TextView paymentText;
+    @BindView(R.id.loan_price)TextView priceText;
 
     @Nullable
     @Override
@@ -71,6 +79,18 @@ public class LoanCalculatorOptionsFragment extends Fragment {
                 //do nothing
             }
         }));
+        viewModel.payment().observe(this, payment -> {
+            if (payment != null) {
+                Currency currency = database.getCurrencyDao().getMainCurrency();
+                paymentText.setText(currency.amountToText(BigDecimal.valueOf(payment)));
+            }
+        });
+        viewModel.price().observe(this, price -> {
+            if (price != null) {
+                Currency currency = database.getCurrencyDao().getMainCurrency();
+                priceText.setText(currency.amountToText(BigDecimal.valueOf(price)));
+            }
+        });
 
         return view;
     }
