@@ -15,6 +15,8 @@ public class ScheduledTransactionFactory {
         nextPayDate.setTime(lastDate);
         Calendar maxPeriodDate = Calendar.getInstance(locale);
         maxPeriodDate.set(Calendar.DATE, maxPeriodDate.getMaximum(Calendar.DATE));
+        Calendar startCalendar = Calendar.getInstance(locale);
+        startCalendar.setTime(startDate);
         if (type == ScheduleType.EveryDay) {
             if (payedCount > 0)
                 nextPayDate.add(Calendar.DATE, 1);
@@ -22,19 +24,23 @@ public class ScheduledTransactionFactory {
             if (payedCount > 0)
                 nextPayDate.add(Calendar.DATE, repeatPeriod != null ? repeatPeriod : 1);
         } else if (type == ScheduleType.EveryWeek) {
-            nextPayDate.add(Calendar.DATE, 7 * payedCount);
+            startCalendar.add(Calendar.DATE, 7 * payedCount);
+            nextPayDate.setTime(startCalendar.getTime());
             maxPeriodDate.setTime(nextPayDate.getTime());
             maxPeriodDate.add(Calendar.DATE, 7 - nextPayDate.get(Calendar.DAY_OF_WEEK) + nextPayDate.getFirstDayOfWeek());
         } else if (type == ScheduleType.EveryNWeeks) {
-            nextPayDate.add(Calendar.DATE, 7 * (repeatPeriod != null ? repeatPeriod : 1) * payedCount);
+            startCalendar.add(Calendar.DATE, 7 * (repeatPeriod != null ? repeatPeriod : 1) * payedCount);
+            nextPayDate.setTime(startCalendar.getTime());
             maxPeriodDate.setTime(nextPayDate.getTime());
             maxPeriodDate.add(Calendar.DATE, 7 - nextPayDate.get(Calendar.DAY_OF_WEEK) + nextPayDate.getFirstDayOfWeek());
         } else if (type == ScheduleType.EveryMonth) {
-            nextPayDate.add(Calendar.MONTH, payedCount);
+            startCalendar.add(Calendar.MONTH, payedCount);
+            nextPayDate.setTime(startCalendar.getTime());
             maxPeriodDate.setTime(nextPayDate.getTime());
             maxPeriodDate.set(Calendar.DAY_OF_MONTH, maxPeriodDate.getActualMaximum(Calendar.DAY_OF_MONTH));
         } else if (type == ScheduleType.EveryNMonths) {
-            nextPayDate.add(Calendar.MONTH, (repeatPeriod != null ? repeatPeriod : 1) * payedCount);
+            startCalendar.add(Calendar.MONTH, (repeatPeriod != null ? repeatPeriod : 1) * payedCount);
+            nextPayDate.setTime(startCalendar.getTime());
             maxPeriodDate.setTime(nextPayDate.getTime());
             maxPeriodDate.set(Calendar.DAY_OF_MONTH, maxPeriodDate.getActualMaximum(Calendar.DAY_OF_MONTH));
         } else if (type == ScheduleType.LastDayOfEveryMonth) {
@@ -44,7 +50,8 @@ public class ScheduledTransactionFactory {
             nextPayDate.set(Calendar.DATE, nextPayDate.getActualMaximum(Calendar.DAY_OF_MONTH));
             maxPeriodDate.setTime(nextPayDate.getTime());
         } else if (type == ScheduleType.EveryYear) {
-            nextPayDate.add(Calendar.YEAR, payedCount);
+            startCalendar.add(Calendar.YEAR, payedCount);
+            nextPayDate.setTime(startCalendar.getTime());
             maxPeriodDate.setTime(nextPayDate.getTime());
             maxPeriodDate.set(Calendar.DAY_OF_MONTH, maxPeriodDate.getActualMaximum(Calendar.DAY_OF_MONTH));
         } else if (type == ScheduleType.EveryDaysOfWeek) {
@@ -64,6 +71,10 @@ public class ScheduledTransactionFactory {
         } else if (type == ScheduleType.EverySomeDayOfWeekOfMonth) {
             if (payedCount > 0)
                 nextPayDate.add(Calendar.DATE, 1);
+            nextPayDate.set(Calendar.HOUR_OF_DAY, startCalendar.get(Calendar.HOUR_OF_DAY));
+            nextPayDate.set(Calendar.MINUTE, startCalendar.get(Calendar.MILLISECOND));
+            nextPayDate.set(Calendar.SECOND, startCalendar.get(Calendar.SECOND));
+            nextPayDate.set(Calendar.MILLISECOND, startCalendar.get(Calendar.MILLISECOND));
             nextPayDate.set(Calendar.DAY_OF_MONTH, 1);
             if (repeatPeriod != null) {
                 int dayOfWeek = repeatPeriod & 0xff;
@@ -98,6 +109,10 @@ public class ScheduledTransactionFactory {
         } else if (type == ScheduleType.EveryFirstBankingDayOfMonth) {
             if (payedCount > 0)
                 nextPayDate.add(Calendar.MONTH, 1);
+            nextPayDate.set(Calendar.HOUR_OF_DAY, startCalendar.get(Calendar.HOUR_OF_DAY));
+            nextPayDate.set(Calendar.MINUTE, startCalendar.get(Calendar.MILLISECOND));
+            nextPayDate.set(Calendar.SECOND, startCalendar.get(Calendar.SECOND));
+            nextPayDate.set(Calendar.MILLISECOND, startCalendar.get(Calendar.MILLISECOND));
             nextPayDate.set(Calendar.DAY_OF_MONTH, 1);
             while (nextPayDate.get(Calendar.DAY_OF_WEEK) == Calendar.SATURDAY || nextPayDate.get(Calendar.DAY_OF_WEEK) == Calendar.SUNDAY)
                 nextPayDate.add(Calendar.DATE, 1);
