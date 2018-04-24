@@ -25,7 +25,9 @@ import javax.inject.Inject;
 
 import butterknife.BindView;
 import butterknife.ButterKnife;
+import butterknife.OnCheckedChanged;
 import butterknife.OnClick;
+import butterknife.OnTextChanged;
 import butterknife.Unbinder;
 import io.reactivex.disposables.CompositeDisposable;
 import ru.alexeystarchikov.moneywallet.Dagger.App;
@@ -117,21 +119,15 @@ public class CurrencyFragment extends Fragment {
         unbinder = ButterKnife.bind(this, view);
 
         nameEdit.setText(currency.getName());
-        compositeDisposable.add(RxTextView.textChanges(nameEdit).subscribe(currency::setName));
 
         isoCodeEdit.setText(currency.getISOCode());
         isoCodeEdit.setFilters(new InputFilter[] { new InputFilter.AllCaps() });
-        compositeDisposable.add(RxTextView.textChanges(isoCodeEdit).subscribe(currency::setISOCode));
 
         suffixEdit.setText(currency.getSuffix());
-        compositeDisposable.add(RxTextView.textChanges(isoCodeEdit).subscribe(currency::setSuffix));
 
         suffixOfPrefixSwitch.setText(R.string.currency_use_suffix);
         suffixOfPrefixSwitch.setChecked(currency.isPrefix());
-        suffixOfPrefixSwitch.setOnCheckedChangeListener((compoundButton, b) -> {
-            suffixOfPrefixSwitch.setText(b ? R.string.currency_use_prefix : R.string.currency_use_suffix);
-            currency.setPrefix(b);
-        });
+
         if (getContext() != null) {
             ArrayAdapter<CharSequence> adapter = ArrayAdapter.createFromResource(getContext(),
                     R.array.currency_digits_values, android.R.layout.simple_spinner_item);
@@ -207,6 +203,27 @@ public class CurrencyFragment extends Fragment {
             return true;
         }
         return super.onOptionsItemSelected(item);
+    }
+
+    @OnTextChanged(R.id.currency_name)
+    void nameChanged(java.lang.CharSequence text) {
+        currency.setName(text);
+    }
+
+    @OnTextChanged(R.id.currency_iso_code)
+    void isoCodeChanged(java.lang.CharSequence text) {
+        currency.setISOCode(text);
+    }
+
+    @OnTextChanged(R.id.currency_suffix)
+    void suffixChanged(java.lang.CharSequence text) {
+        currency.setSuffix(text);
+    }
+
+    @OnCheckedChanged(R.id.currency_suffix_or_prefix)
+    void suffixOrPrefixChanged(boolean checked) {
+        suffixOfPrefixSwitch.setText(checked ? R.string.currency_use_prefix : R.string.currency_use_suffix);
+        currency.setPrefix(checked);
     }
 
     @OnClick(R.id.floatingActionButton)
