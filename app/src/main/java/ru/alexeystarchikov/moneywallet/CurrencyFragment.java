@@ -209,7 +209,7 @@ public class CurrencyFragment extends Fragment {
     }
 
     @OnClick(R.id.floatingActionButton)
-    void saveCurrency() {
+    public void saveCurrency() {
 		nameEdit.setError(Utils.isEmpty(currency.getName()) ?
 				getString(R.string.currency_save_error_empty_name) :
 				null);
