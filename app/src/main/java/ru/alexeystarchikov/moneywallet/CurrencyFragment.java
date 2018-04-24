@@ -2,9 +2,7 @@ package ru.alexeystarchikov.moneywallet;
 
 import android.os.Bundle;
 import android.support.annotation.NonNull;
-import android.support.design.widget.FloatingActionButton;
 import android.support.design.widget.TextInputEditText;
-import android.support.design.widget.TextInputLayout;
 import android.support.v4.app.Fragment;
 import android.support.v7.app.ActionBar;
 import android.support.v7.app.AppCompatActivity;
@@ -13,7 +11,6 @@ import android.view.LayoutInflater;
 import android.view.MenuItem;
 import android.view.View;
 import android.view.ViewGroup;
-import android.widget.AdapterView;
 import android.widget.ArrayAdapter;
 import android.widget.Spinner;
 import android.widget.Switch;
@@ -35,8 +32,6 @@ import ru.alexeystarchikov.moneywallet.Dagger.App;
 import ru.alexeystarchikov.moneywallet.Dao.MoneyWalletDatabase;
 import ru.alexeystarchikov.moneywallet.Models.Currency;
 import ru.alexeystarchikov.moneywallet.Models.CurrencyRate;
-import ru.alexeystarchikov.moneywallet.RxExtentions.RxTextView;
-import ru.alexeystarchikov.moneywallet.RxExtentions.RxView;
 
 /**
  * A simple {@link Fragment} subclass.
@@ -139,7 +134,8 @@ public class CurrencyFragment extends Fragment {
 
         double currentRate = 1;
         if (currency.getId() > 0) {
-            currentRate = database.getCurrencyDao().getRate(currency.getId()).getRate();
+            CurrencyRate model = database.getCurrencyDao().getRate(currency.getId());
+            currentRate = model != null ? model.getRate() : 1;
         }
         String format = "%." + Math.max(currency.getDigits(), 1) * 2 + "f";
         rateEdit.setText(String.format(Locale.getDefault(), format, currentRate));
@@ -259,7 +255,8 @@ public class CurrencyFragment extends Fragment {
 			);
 		} else {
 			database.getCurrencyDao().update(currency);
-			double actualRate = database.getCurrencyDao().getRate(currency.getId()).getRate();
+			CurrencyRate model = database.getCurrencyDao().getRate(currency.getId());
+			double actualRate = model != null ? model.getRate() : 0;
 			if (Math.abs(rate - actualRate) > 1e-6) {
 				database.getCurrencyDao().add(
 						new CurrencyRate(Calendar.getInstance(Locale.getDefault()).getTime(), rate, currency)
@@ -267,7 +264,9 @@ public class CurrencyFragment extends Fragment {
 			}
 		}
 
-		getActivity().onBackPressed();
+		if (getActivity() != null) {
+            getActivity().onBackPressed();
+        }
     }
 
 }
