@@ -98,7 +98,6 @@ public class CurrencyFragment extends Fragment {
     @BindView(R.id.currency_suffix_or_prefix)Switch suffixOfPrefixSwitch;
     @BindView(R.id.currency_digits)Spinner digitsSpinner;
     @BindView(R.id.currency_exchange_rate)TextInputEditText rateEdit;
-    @BindView(R.id.floatingActionButton)FloatingActionButton saveButton;
 
     @Override
     public View onCreateView(@NonNull LayoutInflater inflater, ViewGroup container,
@@ -183,51 +182,6 @@ public class CurrencyFragment extends Fragment {
 //            error.printStackTrace();
 //                });
 
-        compositeDisposable.add(RxView.clickEvents(saveButton).subscribe(o -> {
-            nameEdit.setError(Utils.isEmpty(currency.getName()) ?
-                    getString(R.string.currency_save_error_empty_name) :
-                    null);
-            isoCodeEdit.setError(Utils.isEmpty(currency.getISOCode()) ?
-                    getString(R.string.currency_save_error_empty_iso_code) :
-                    null);
-            suffixEdit.setError(Utils.isEmpty(currency.getSuffix()) ?
-                    getString(R.string.currency_save_error_empty_suffix) :
-                    null);
-            if (!currency.isValid())
-                return;
-
-            double rate;
-            try {
-                rate = Math.abs(Double.parseDouble(rateEdit.getText().toString()));
-                rateEdit.setError(null);
-            } catch (NumberFormatException nfe) {
-                rateEdit.setError(String.format(getString(R.string.currency_save_error_parse_rate), rateEdit.getText().toString()));
-                return;
-            }
-
-            if (rate == 0) {
-                rate = 1;
-            }
-                
-            if (currency.getId() <= 0) {
-                //Creating new currency
-
-                currency.setId((int) database.getCurrencyDao().add(currency));
-                database.getCurrencyDao().add(
-                        new CurrencyRate(Calendar.getInstance(Locale.getDefault()).getTime(), rate, currency)
-                );
-            } else {
-                database.getCurrencyDao().update(currency);
-                if (Math.abs(rate - currentRate) > 1e-6) {
-                    database.getCurrencyDao().add(
-                            new CurrencyRate(Calendar.getInstance(Locale.getDefault()).getTime(), rate, currency)
-                    );
-                }
-            }
-
-            getActivity().onBackPressed();
-        }));
-
         return view;
     }
 
@@ -253,4 +207,52 @@ public class CurrencyFragment extends Fragment {
         }
         return super.onOptionsItemSelected(item);
     }
+
+    @OnClick(R.id.floatingActionButton)
+    private void saveCurrency() {
+		nameEdit.setError(Utils.isEmpty(currency.getName()) ?
+				getString(R.string.currency_save_error_empty_name) :
+				null);
+		isoCodeEdit.setError(Utils.isEmpty(currency.getISOCode()) ?
+				getString(R.string.currency_save_error_empty_iso_code) :
+				null);
+		suffixEdit.setError(Utils.isEmpty(currency.getSuffix()) ?
+				getString(R.string.currency_save_error_empty_suffix) :
+				null);
+		if (!currency.isValid())
+			return;
+
+		double rate;
+		try {
+			rate = Math.abs(Double.parseDouble(rateEdit.getText().toString()));
+			rateEdit.setError(null);
+		} catch (NumberFormatException nfe) {
+			rateEdit.setError(String.format(getString(R.string.currency_save_error_parse_rate), rateEdit.getText().toString()));
+			return;
+		}
+
+		if (rate == 0) {
+			rate = 1;
+		}
+			
+		if (currency.getId() <= 0) {
+			//Creating new currency
+
+			currency.setId((int) database.getCurrencyDao().add(currency));
+			database.getCurrencyDao().add(
+					new CurrencyRate(Calendar.getInstance(Locale.getDefault()).getTime(), rate, currency)
+			);
+		} else {
+			database.getCurrencyDao().update(currency);
+			double actualRate = database.getCurrencyDao().getRate(currency.getId()).getRate();
+			if (Math.abs(rate - actualRate) > 1e-6) {
+				database.getCurrencyDao().add(
+						new CurrencyRate(Calendar.getInstance(Locale.getDefault()).getTime(), rate, currency)
+				);
+			}
+		}
+
+		getActivity().onBackPressed();
+    }
+
 }
