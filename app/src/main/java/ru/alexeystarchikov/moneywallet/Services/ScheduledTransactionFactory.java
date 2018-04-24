@@ -71,8 +71,9 @@ public class ScheduledTransactionFactory {
         } else if (type == ScheduleType.EverySomeDayOfWeekOfMonth) {
             if (payedCount > 0)
                 nextPayDate.add(Calendar.DATE, 1);
+            nextPayDate.set(Calendar.AM_PM, startCalendar.get(Calendar.AM_PM));
             nextPayDate.set(Calendar.HOUR_OF_DAY, startCalendar.get(Calendar.HOUR_OF_DAY));
-            nextPayDate.set(Calendar.MINUTE, startCalendar.get(Calendar.MILLISECOND));
+            nextPayDate.set(Calendar.MINUTE, startCalendar.get(Calendar.MINUTE));
             nextPayDate.set(Calendar.SECOND, startCalendar.get(Calendar.SECOND));
             nextPayDate.set(Calendar.MILLISECOND, startCalendar.get(Calendar.MILLISECOND));
             nextPayDate.set(Calendar.DAY_OF_MONTH, 1);
@@ -109,8 +110,9 @@ public class ScheduledTransactionFactory {
         } else if (type == ScheduleType.EveryFirstBankingDayOfMonth) {
             if (payedCount > 0)
                 nextPayDate.add(Calendar.MONTH, 1);
+            nextPayDate.set(Calendar.AM_PM, startCalendar.get(Calendar.AM_PM));
             nextPayDate.set(Calendar.HOUR_OF_DAY, startCalendar.get(Calendar.HOUR_OF_DAY));
-            nextPayDate.set(Calendar.MINUTE, startCalendar.get(Calendar.MILLISECOND));
+            nextPayDate.set(Calendar.MINUTE, startCalendar.get(Calendar.MINUTE));
             nextPayDate.set(Calendar.SECOND, startCalendar.get(Calendar.SECOND));
             nextPayDate.set(Calendar.MILLISECOND, startCalendar.get(Calendar.MILLISECOND));
             nextPayDate.set(Calendar.DAY_OF_MONTH, 1);
