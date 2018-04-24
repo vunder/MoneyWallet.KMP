@@ -27,7 +27,7 @@ import butterknife.BindView;
 import butterknife.ButterKnife;
 import butterknife.OnCheckedChanged;
 import butterknife.OnClick;
-import butterknife.onItemSelected;
+import butterknife.OnItemSelected;
 import butterknife.OnTextChanged;
 import butterknife.Unbinder;
 import io.reactivex.disposables.CompositeDisposable;
@@ -206,7 +206,7 @@ public class CurrencyFragment extends Fragment {
         currency.setPrefix(checked);
     }
 
-    @onItemSelected(R.id.currency_digits)
+    @OnItemSelected(R.id.currency_digits)
     void digitsChanged(int position) {
         switch (position) {
             case 0:
