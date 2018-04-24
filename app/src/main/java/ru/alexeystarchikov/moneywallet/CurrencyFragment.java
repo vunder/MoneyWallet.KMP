@@ -143,14 +143,6 @@ public class CurrencyFragment extends Fragment {
         }
         String format = "%." + Math.max(currency.getDigits(), 1) * 2 + "f";
         rateEdit.setText(String.format(Locale.getDefault(), format, currentRate));
-        compositeDisposable.add(RxTextView.textChanges(rateEdit).subscribe(text -> {
-            String error = String.format(getString(R.string.currency_save_error_parse_rate), text);
-            try {
-                rateEdit.setError(Double.parseDouble(text) > 0 ? null : error);
-            } catch (NumberFormatException nfe) {
-                rateEdit.setError(error);
-            }
-        }));
 
 //        new CurrencyListService().currenciesList().subscribe(table -> {
 //                Log.d("currencies", "" + table.currencyModelList.size());
@@ -218,6 +210,16 @@ public class CurrencyFragment extends Fragment {
             case 2:
                 currency.setDigits(3);
                 break;
+        }
+    }
+
+    @OnTextChanged(R.id.currency_exchange_rate)
+    void rateChanged(java.lang.CharSequence text) {
+        String error = String.format(getString(R.string.currency_save_error_parse_rate), text);
+        try {
+            rateEdit.setError(Double.parseDouble(text) > 0 ? null : error);
+        } catch (NumberFormatException nfe) {
+            rateEdit.setError(error);
         }
     }
 
