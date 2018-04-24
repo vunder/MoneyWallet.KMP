@@ -217,7 +217,7 @@ public class CurrencyFragment extends Fragment {
     void rateChanged(java.lang.CharSequence text) {
         String error = String.format(getString(R.string.currency_save_error_parse_rate), text);
         try {
-            rateEdit.setError(Double.parseDouble(text) > 0 ? null : error);
+            rateEdit.setError(Double.parseDouble(text.toString()) > 0 ? null : error);
         } catch (NumberFormatException nfe) {
             rateEdit.setError(error);
         }
