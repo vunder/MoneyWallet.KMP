@@ -57,7 +57,7 @@ public class LoanCalculatorChartFragment extends Fragment {
             if (list != null) {
                 List<BarEntry> entries = new ArrayList<>();
                 for (LoanCalculatorViewModel.LoanData item : list) {
-                    entries.add(new BarEntry(item.Period, (float) item.AmountLeft));
+                    entries.add(new BarEntry(item.Period, new float[] { (float) item.AmountLeft, (float) (item.AmountLeft - item.Percents) }));
                 }
                 BarDataSet dataSet = new BarDataSet(entries, null);
                 BarData lineData = new BarData(dataSet);
