@@ -17,7 +17,7 @@
             android:defaultValue="true"/>
 
         <SwitchPreference
-            android:title="@string/prefs_trn_default_location_usage"
+            android:summary="@string/prefs_trn_default_location_usage"
             android:key="default_location_usage"
             android:defaultValue="true"
             />
@@ -32,17 +32,17 @@
             <!--android:title="font size"/>-->
 
         <SwitchPreference
-            android:title="@string/prefs_trn_activate_receiver_search"
+            android:summary="@string/prefs_trn_activate_receiver_search"
             android:key="activate_receiver_search"
             android:defaultValue="true"/>
 
         <SwitchPreference
-            android:title="@string/prefs_trn_activate_category_search"
+            android:summary="@string/prefs_trn_activate_category_search"
             android:key="activate_category_search"
             android:defaultValue="true"/>
 
         <SwitchPreference
-            android:title="@string/prefs_trn_activate_project_search"
+            android:summary="@string/prefs_trn_activate_project_search"
             android:key="activate_project_search"
             android:defaultValue="true"/>
 

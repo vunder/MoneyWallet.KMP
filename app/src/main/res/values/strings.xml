@@ -140,6 +140,9 @@
     <string name="new_split_title">New split</string>
     <string name="edit_split_title">Edit split</string>
     <string name="split_sum_not_matches_transaction">The sum of all splits does not match transaction\'s amount</string>
+    <string name="transaction_editor_has_changed">Transaction has changes</string>
+    <string name="transaction_editor_cancel_changes">By closing editor all made changes would be lost</string>
+    <string name="transaction_editor_confirm_cancel">Close editor</string>
 
     <string name="dialog_ok">OK</string>
     <string name="dialog_cancel">Cancel</string>

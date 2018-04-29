@@ -1,6 +1,7 @@
 package ru.alexeystarchikov.moneywallet;
 
 import android.arch.lifecycle.Observer;
+import android.content.DialogInterface;
 import android.location.Location;
 import android.location.LocationManager;
 import android.os.Build;
@@ -13,6 +14,7 @@ import android.support.v4.app.Fragment;
 import android.support.v4.app.FragmentManager;
 import android.support.v4.app.FragmentPagerAdapter;
 import android.support.v4.view.ViewPager;
+import android.support.v7.app.AlertDialog;
 import android.support.v7.app.AppCompatActivity;
 import android.support.v7.widget.Toolbar;
 import android.view.LayoutInflater;
@@ -78,6 +80,7 @@ public class TransactionFragment extends Fragment {
     private static final String FIELD_TRANSACTION_LOCATION_LAT = "TRANSACTION_LOCATION_LAT";
     private static final String FIELD_TRANSACTION_LOCATION_LON = "TRANSACTION_LOCATION_LON";
     private static final String FIELD_USE_LOCATION = "USE_LOCATION_BY_DEFAULT";
+    private static final String FIELD_HAS_CHANGED = "HAS_CHANGED";
 
     private int mTransactionId;
     private boolean mScheduleMode;
@@ -86,6 +89,7 @@ public class TransactionFragment extends Fragment {
     private LocationObserver mLocationObserver;
     private Menu mOptionsMenu;
     private boolean useLocationByDefault;
+    private boolean hasChanged;
 
     @Override
     public void onCreate(@Nullable Bundle savedInstanceState) {
@@ -128,6 +132,7 @@ public class TransactionFragment extends Fragment {
                 mTransactionLocation.setLocationSource(LocationSourceEnum.Manual);
             }
             useLocationByDefault = savedInstanceState.getBoolean(FIELD_USE_LOCATION, true);
+            hasChanged = savedInstanceState.getBoolean(FIELD_HAS_CHANGED, false);
         }
     }
 
@@ -178,6 +183,7 @@ public class TransactionFragment extends Fragment {
             outState.putDouble(FIELD_TRANSACTION_LOCATION_LON, mTransactionLocation.getLongitude());
         }
         outState.putBoolean(FIELD_USE_LOCATION, useLocationByDefault);
+        outState.putBoolean(FIELD_HAS_CHANGED, hasChanged);
     }
 
     @Override
@@ -192,7 +198,17 @@ public class TransactionFragment extends Fragment {
         switch (item.getItemId()) {
             case android.R.id.home:
                 if (getActivity() != null) {
-                    getActivity().onBackPressed();
+                    if (hasChanged) {
+                        new AlertDialog.Builder(getActivity())
+                                .setTitle(R.string.transaction_editor_has_changed)
+                                .setMessage(R.string.transaction_editor_cancel_changes)
+                                .setPositiveButton(R.string.transaction_editor_confirm_cancel,
+                                        (dialogInterface, what) -> getActivity().onBackPressed())
+                                .setNegativeButton(R.string.dialog_no, null)
+                                .show();
+                    } else {
+                        getActivity().onBackPressed();
+                    }
                 }
                 return true;
             case R.id.menu_transaction_location:
@@ -432,14 +448,27 @@ public class TransactionFragment extends Fragment {
                 public void onSetSplits(List<Split> splits) {
                     finalSplitsFragment.setSplits(splits);
                 }
+
+                @Override
+                public void onChanged() {
+                    hasChanged = true;
+                }
             });
         }
 
         if (splitsFragment != null) {
             TransactionTransactionFragment finalTransactionFragment = transactionFragment;
-            splitsFragment.setTransactionListener(hasSplits -> {
-                if (finalTransactionFragment != null) {
-                    finalTransactionFragment.setHasSplits(hasSplits);
+            splitsFragment.setTransactionListener(new TransactionSplitsFragment.TransactionListener() {
+                @Override
+                public void onHasSplits(boolean hasSplits) {
+                    if (finalTransactionFragment != null) {
+                        finalTransactionFragment.setHasSplits(hasSplits);
+                    }
+                }
+
+                @Override
+                public void onChanged() {
+                    hasChanged = true;
                 }
             });
         }
@@ -460,6 +489,7 @@ public class TransactionFragment extends Fragment {
                     recurringFragment,
                     getString(R.string.recurring_text)
             );
+            recurringFragment.setTransactionListener(() -> hasChanged = true);
         }
         viewPager.setAdapter(adapter);
     }

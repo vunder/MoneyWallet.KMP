@@ -53,6 +53,7 @@ public class TransactionSplitsFragment extends TransactionFragmentBase {
 
     public interface TransactionListener {
         void onHasSplits(boolean hasSplits);
+        void onChanged();
     }
 
     private int mTransactionId;
@@ -73,6 +74,12 @@ public class TransactionSplitsFragment extends TransactionFragmentBase {
     private void raiseHasSplits(boolean hasSplits) {
         if (mTransactionListener != null) {
             mTransactionListener.onHasSplits(hasSplits);
+        }
+    }
+
+    private void raiseChanged() {
+        if (mTransactionListener != null) {
+            mTransactionListener.onChanged();
         }
     }
 
@@ -219,6 +226,7 @@ public class TransactionSplitsFragment extends TransactionFragmentBase {
                         amount, null, currencyId);
             }
             fragment.setDialogListener(split -> {
+                raiseChanged();
                 mSplitsAdapter.addSplit(split);
                 mSplitsToAdd.add(split);
                 if (mSplitsAdapter.getItemCount() == 1) {
@@ -341,6 +349,7 @@ public class TransactionSplitsFragment extends TransactionFragmentBase {
         Currency currency = mDatabase.getCurrencyDao().getForAccount(mAccountId);
         SplitEditDialogFragment fragment = SplitEditDialogFragment.newInstance(split, currency.getId());
         fragment.setDialogListener(s -> {
+            raiseChanged();
             split.setCategoryId(s.getCategoryId());
             split.setProjectId(s.getProjectId());
             split.setAmount(s.getAmount());
@@ -403,6 +412,7 @@ public class TransactionSplitsFragment extends TransactionFragmentBase {
                 if (mSplitsAdapter.getItemCount() == 0) {
                     raiseHasSplits(false);
                 }
+                raiseChanged();
                 return true;
         }
         return super.onContextItemSelected(item);

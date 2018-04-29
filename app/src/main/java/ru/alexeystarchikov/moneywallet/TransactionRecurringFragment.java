@@ -47,6 +47,21 @@ public class TransactionRecurringFragment extends TransactionFragmentBase {
     private static final String FIELD_EXECUTE_AUTOMATICALLY = "EXECUTE_AUTOMATICALLY";
     private static final String FIELD_GENERATE_NUMBER = "GENERATE_NUMBER";
 
+    public interface TransactionListener {
+        void onChanged();
+    }
+
+    public void setTransactionListener(TransactionListener listener) {
+        mTransactionListener = listener;
+    }
+
+    private void raiseChanged() {
+        if (mTransactionListener != null) {
+            mTransactionListener.onChanged();
+        }
+    }
+
+    private TransactionListener mTransactionListener;
     private int mScheduledTransactionId;
     private ScheduledTransaction mScheduledTransaction;
     private CompositeDisposable compositeDisposable = new CompositeDisposable();

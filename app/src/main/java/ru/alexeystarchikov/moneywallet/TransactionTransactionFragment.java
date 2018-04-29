@@ -87,6 +87,7 @@ public class TransactionTransactionFragment extends TransactionFragmentBase
         void onUseLocation(boolean useLocation);
         void onDateChanged(Date date);
         void onSetSplits(List<Split> splits);
+        void onChanged();
     }
 
     private TransactionListener mTransactionListener;
@@ -129,6 +130,12 @@ public class TransactionTransactionFragment extends TransactionFragmentBase
     private void raiseSetSplits(List<Split> splits) {
         if (mTransactionListener != null) {
             mTransactionListener.onSetSplits(splits);
+        }
+    }
+
+    private void raiseChanged() {
+        if (mTransactionListener != null) {
+            mTransactionListener.onChanged();
         }
     }
 
