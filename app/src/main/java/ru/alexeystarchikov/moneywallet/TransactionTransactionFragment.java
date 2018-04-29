@@ -144,13 +144,13 @@ public class TransactionTransactionFragment extends TransactionFragmentBase
         SharedPreferences preferences = PreferenceManager.getDefaultSharedPreferences(getActivity());
         boolean hasContacts = ActivityCompat.checkSelfPermission(getActivity(), Manifest.permission.READ_CONTACTS)
                 == PackageManager.PERMISSION_GRANTED;
-        if (!preferences.getBoolean("asked_for_contact_permissions", false) && !hasContacts) {
+        if (hasContacts) {
+            createContactsAdapter();
+        } else if (!preferences.getBoolean("asked_for_contact_permissions", false)) {
             preferences.edit().putBoolean("asked_for_contact_permissions", true).apply();
             ActivityCompat.requestPermissions(getActivity(),
                     new String[] { Manifest.permission.READ_CONTACTS },
                     CONTACTS_PERMISSION_REQUEST);
-        } else if (hasContacts) {
-            createContactsAdapter();
         }
 
         if (getArguments() != null) {
