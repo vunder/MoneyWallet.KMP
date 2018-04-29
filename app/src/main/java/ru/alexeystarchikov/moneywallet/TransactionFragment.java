@@ -198,17 +198,7 @@ public class TransactionFragment extends Fragment {
         switch (item.getItemId()) {
             case android.R.id.home:
                 if (getActivity() != null) {
-                    if (hasChanged) {
-                        new AlertDialog.Builder(getActivity())
-                                .setTitle(R.string.transaction_editor_has_changed)
-                                .setMessage(R.string.transaction_editor_cancel_changes)
-                                .setPositiveButton(R.string.transaction_editor_confirm_cancel,
-                                        (dialogInterface, what) -> getActivity().onBackPressed())
-                                .setNegativeButton(R.string.dialog_no, null)
-                                .show();
-                    } else {
-                        getActivity().onBackPressed();
-                    }
+                    getActivity().onBackPressed();
                 }
                 return true;
             case R.id.menu_transaction_location:
@@ -234,6 +224,22 @@ public class TransactionFragment extends Fragment {
                 break;
         }
         return super.onOptionsItemSelected(item);
+    }
+
+    public boolean onBackPressed() {
+        if (hasChanged) {
+            if (getActivity() != null) {
+                new AlertDialog.Builder(getActivity())
+                        .setTitle(R.string.transaction_editor_has_changed)
+                        .setMessage(R.string.transaction_editor_cancel_changes)
+                        .setPositiveButton(R.string.transaction_editor_confirm_cancel,
+                                (dialogInterface, what) -> getActivity().onBackPressed())
+                        .setNegativeButton(R.string.dialog_no, null)
+                        .show();
+                return false;
+            }
+        }
+        return true;
     }
 
     private ViewPager mViewPager;

@@ -3,6 +3,9 @@ package ru.alexeystarchikov.moneywallet;
 import android.content.Context;
 import android.content.Intent;
 import android.support.v4.app.Fragment;
+import android.support.v4.app.FragmentManager;
+import android.util.Log;
+import android.view.KeyEvent;
 
 public class TransactionActivity extends SingleFragmentActivity {
 
@@ -49,4 +52,21 @@ public class TransactionActivity extends SingleFragmentActivity {
         );
     }
 
+    @Override
+    public void onBackPressed() {
+        super.onBackPressed();
+    }
+
+    @Override
+    public boolean onKeyDown(int keyCode, KeyEvent event) {
+        if (keyCode == KeyEvent.KEYCODE_BACK) {
+            FragmentManager fm = getSupportFragmentManager();
+            TransactionFragment fragment = (TransactionFragment) fm.findFragmentById(R.id.fragment_container);
+            if (fragment != null) {
+                if (!fragment.onBackPressed())
+                    return true;
+            }
+        }
+        return super.onKeyDown(keyCode, event);
+    }
 }
