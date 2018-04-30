@@ -4,7 +4,6 @@ import android.content.Context;
 import android.content.Intent;
 import android.support.v4.app.Fragment;
 import android.support.v4.app.FragmentManager;
-import android.util.Log;
 import android.view.KeyEvent;
 
 public class TransactionActivity extends SingleFragmentActivity {
@@ -41,14 +40,21 @@ public class TransactionActivity extends SingleFragmentActivity {
 
     @Override
     protected Fragment createFragment() {
-        int transactionId = getIntent().getExtras().containsKey(EXTRA_TRANSACTION_ID) ?
-                getIntent().getExtras().getInt(EXTRA_TRANSACTION_ID) :
-                getIntent().getExtras().getInt(EXTRA_SCHEDULED_TRANSACTION_ID);
+        int transactionId = 0;
+        boolean isSchedule = false;
+        boolean isDuplicate = false;
+        if (getIntent() != null && getIntent().getExtras() != null) {
+            transactionId = getIntent().getExtras().containsKey(EXTRA_TRANSACTION_ID) ?
+                    getIntent().getExtras().getInt(EXTRA_TRANSACTION_ID) :
+                    getIntent().getExtras().getInt(EXTRA_SCHEDULED_TRANSACTION_ID);
+            isSchedule = getIntent().getExtras().containsKey(EXTRA_SCHEDULED_TRANSACTION_ID);
+            isDuplicate = getIntent().getExtras().getBoolean(EXTRA_DUPLICATE, false);
+        }
 
         return TransactionFragment.newInstance(
                 transactionId,
-                getIntent().getExtras().containsKey(EXTRA_SCHEDULED_TRANSACTION_ID),
-                getIntent().getExtras().getBoolean(EXTRA_DUPLICATE, false)
+                isSchedule,
+                isDuplicate
         );
     }
 
