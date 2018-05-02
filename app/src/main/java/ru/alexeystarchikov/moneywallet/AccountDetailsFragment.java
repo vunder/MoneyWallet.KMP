@@ -13,6 +13,7 @@ import android.graphics.BitmapFactory;
 import android.os.Bundle;
 import android.preference.PreferenceManager;
 import android.support.annotation.NonNull;
+import android.support.annotation.Nullable;
 import android.support.design.widget.CollapsingToolbarLayout;
 import android.support.v4.app.Fragment;
 import android.support.v7.app.ActionBar;
@@ -404,6 +405,11 @@ public class AccountDetailsFragment extends Fragment {
         return super.onContextItemSelected(item);
     }
 
+    @Override
+    public void onViewStateRestored(@Nullable Bundle savedInstanceState) {
+        super.onViewStateRestored(savedInstanceState);
+    }
+
     private class TransactionHolder extends RecyclerView.ViewHolder
             implements View.OnClickListener, View.OnCreateContextMenuListener {
 
@@ -740,6 +746,36 @@ public class AccountDetailsFragment extends Fragment {
                             .setInitialLoadSizeHint(20)
                             .build();
             transactionsList = (new LivePagedListBuilder<>(mTransactionsDao.getForAccount(mAccount.getId(), searchText), pagedListConfig))
+                    .setBoundaryCallback(new PagedList.BoundaryCallback<Transaction>() {
+                        @Override
+                        public void onZeroItemsLoaded() {
+                            mBalanceList.clear();
+                            super.onZeroItemsLoaded();
+                        }
+
+                        @Override
+                        public void onItemAtFrontLoaded(@NonNull Transaction itemAtFront) {
+                            if (mBalanceList.size() > 0) {
+                                BigDecimal amount = mBalanceList.get(0);
+                                amount = amount.add(itemAtFront.getAmount());
+                                mBalanceList.add(0, amount);
+                            }
+                            super.onItemAtFrontLoaded(itemAtFront);
+                        }
+
+                        @Override
+                        public void onItemAtEndLoaded(@NonNull Transaction itemAtEnd) {
+//                            if (mBalanceList.size() > 0) {
+//                                mBalanceList.add(itemAtEnd.getAmount());
+//                                for (int i = mBalanceList.size() - 2; i >= 0; --i) {
+//                                    BigDecimal amount = mBalanceList.get(i + 1);
+//                                    amount = amount.subtract(itemAtEnd.getAmount());
+//                                    mBalanceList.set(i, amount);
+//                                }
+//                            }
+                            super.onItemAtEndLoaded(itemAtEnd);
+                        }
+                    })
                     .build();
         }
 

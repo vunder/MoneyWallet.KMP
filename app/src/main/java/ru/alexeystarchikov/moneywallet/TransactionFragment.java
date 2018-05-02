@@ -1,7 +1,6 @@
 package ru.alexeystarchikov.moneywallet;
 
 import android.arch.lifecycle.Observer;
-import android.content.DialogInterface;
 import android.location.Location;
 import android.location.LocationManager;
 import android.os.Build;
