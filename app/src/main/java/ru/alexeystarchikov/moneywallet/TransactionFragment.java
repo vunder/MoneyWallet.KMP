@@ -75,6 +75,7 @@ public class TransactionFragment extends Fragment {
     MoneyWalletDatabase mDatabase;
 
     private static final String FIELD_TRANSACTION_ID = "TRANSACTION_ID";
+    private static final String FIELD_DUPLICATE = "DUPLICATE";
     private static final String FIELD_SCHEDULE_MODE = "SCHEDULE_MODE";
     private static final String FIELD_POSITION = "POSITION";
     private static final String FIELD_TRANSACTION_LOCATION_LAT = "TRANSACTION_LOCATION_LAT";
@@ -83,6 +84,7 @@ public class TransactionFragment extends Fragment {
     private static final String FIELD_HAS_CHANGED = "HAS_CHANGED";
 
     private int mTransactionId;
+    private boolean mDuplicate;
     private boolean mScheduleMode;
     private TransactionLocation mTransactionLocation;
     private Location mPosition;
@@ -102,7 +104,8 @@ public class TransactionFragment extends Fragment {
         mTransactionId = 0;
         if (getArguments() != null) {
             mTransactionId = getArguments().getInt(ARG_TRANSACTION_ID, 0);
-            if (mTransactionId > 0 && !getArguments().getBoolean(ARG_DUPLICATE, false)) {
+            mDuplicate = getArguments().getBoolean(ARG_DUPLICATE, false);
+            if (mTransactionId > 0 && !mDuplicate) {
                 getActivity().setTitle(R.string.transaction_edit_title);
             } else {
                 getActivity().setTitle(R.string.transaction_create_title);
@@ -117,6 +120,9 @@ public class TransactionFragment extends Fragment {
         if (savedInstanceState != null) {
             if (savedInstanceState.containsKey(FIELD_TRANSACTION_ID)) {
                 mTransactionId = savedInstanceState.getInt(FIELD_TRANSACTION_ID);
+            }
+            if (savedInstanceState.containsKey(FIELD_DUPLICATE)) {
+                mDuplicate = savedInstanceState.getBoolean(FIELD_DUPLICATE);
             }
             if (savedInstanceState.containsKey(FIELD_SCHEDULE_MODE)) {
                 mScheduleMode = savedInstanceState.getBoolean(FIELD_SCHEDULE_MODE);
@@ -174,6 +180,7 @@ public class TransactionFragment extends Fragment {
         if (mTransactionId > 0) {
             outState.putInt(FIELD_TRANSACTION_ID, mTransactionId);
         }
+        outState.putBoolean(FIELD_DUPLICATE, mDuplicate);
         outState.putBoolean(FIELD_SCHEDULE_MODE, mScheduleMode);
         if (mPosition != null) {
             outState.putParcelable(FIELD_POSITION, mPosition);
@@ -282,7 +289,9 @@ public class TransactionFragment extends Fragment {
             }
         }
 
-        Transaction oldTransaction = mTransactionId > 0 ? mDatabase.getTransactionDao().get(mTransactionId) : null;
+        Transaction oldTransaction = mTransactionId > 0 && !mDuplicate ?
+                mDatabase.getTransactionDao().get(mTransactionId) :
+                null;
         TransactionNotification oldTransactionNotification = ModelFactory.toNotification(mDatabase, oldTransaction);
 
         //fragments processing
