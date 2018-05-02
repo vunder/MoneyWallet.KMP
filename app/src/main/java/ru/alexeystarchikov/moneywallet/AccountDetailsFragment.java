@@ -405,11 +405,6 @@ public class AccountDetailsFragment extends Fragment {
         return super.onContextItemSelected(item);
     }
 
-    @Override
-    public void onViewStateRestored(@Nullable Bundle savedInstanceState) {
-        super.onViewStateRestored(savedInstanceState);
-    }
-
     private class TransactionHolder extends RecyclerView.ViewHolder
             implements View.OnClickListener, View.OnCreateContextMenuListener {
 
