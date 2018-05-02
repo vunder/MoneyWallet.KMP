@@ -179,6 +179,7 @@ public class TransactionSplitsFragment extends TransactionFragmentBase {
                         for (Split split : splits) {
                             split.setId(0);
                             split.setTransactionId(0);
+                            mSplitsToAdd.add(split);
                         }
                     }
                 } else {
@@ -192,6 +193,7 @@ public class TransactionSplitsFragment extends TransactionFragmentBase {
                         split.setMemo(scheduledSplit.getMemo());
                         split.setTransactionId(scheduledSplit.getTransactionId());
                         splits.add(split);
+                        mSplitsToAdd.add(split);
                     }
                 }
             }
