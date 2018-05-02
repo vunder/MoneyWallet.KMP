@@ -99,7 +99,7 @@ public class LoanCalculatorViewModel extends ViewModel {
             double left = this.amount;
             for (int i = 0; i < months; ++i) {
                 double balance = (months - i - 1) * payment;
-                double amount = i * payment;
+                double amount = (i + 1) * payment;
                 double percent = left * this.percent / 100d / 12d;
                 chartData.add(new LoanData(i, calendar.getTime(), percent, left, balance, amount));
                 calendar.add(Calendar.DATE, 1);

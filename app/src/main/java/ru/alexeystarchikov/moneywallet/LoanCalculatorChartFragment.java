@@ -2,6 +2,7 @@ package ru.alexeystarchikov.moneywallet;
 
 import android.arch.lifecycle.ViewModelProvider;
 import android.arch.lifecycle.ViewModelProviders;
+import android.graphics.Color;
 import android.os.Bundle;
 import android.support.annotation.NonNull;
 import android.support.annotation.Nullable;
@@ -55,13 +56,29 @@ public class LoanCalculatorChartFragment extends Fragment {
         chart.getLegend().setEnabled(false);
         viewModel.chartData().observe(this, list -> {
             if (list != null) {
-                List<BarEntry> entries = new ArrayList<>();
+                List<BarEntry> entries1 = new ArrayList<>();
+                List<BarEntry> entries2 = new ArrayList<>();
                 for (LoanCalculatorViewModel.LoanData item : list) {
-                    entries.add(new BarEntry(item.Period, new float[] { (float) item.AmountLeft, (float) (item.AmountLeft - item.Percents) }));
+                    entries1.add(new BarEntry(item.Period, (float) item.AmountLeft));
+                    entries2.add(new BarEntry(item.Period, (float) item.Amount));
                 }
-                BarDataSet dataSet = new BarDataSet(entries, null);
-                BarData lineData = new BarData(dataSet);
-                chart.setData(lineData);
+
+                float groupSpace = 0.06f;
+                float barSpace = 0.02f; // x2 dataset
+                float barWidth = 0.45f; // x2 dataset
+                // (0.02 + 0.45) * 2 + 0.06 = 1.00 -> interval per "group"
+                BarDataSet barDataSet1 = new BarDataSet(entries1, "Amount left");
+                barDataSet1.setColor(Color.rgb(107, 212, 224));
+                BarDataSet barDataSet2 = new BarDataSet(entries2, "Total payments");
+                barDataSet2.setColor(Color.rgb(18, 143, 181));
+                BarData barData = new BarData(barDataSet1, barDataSet2);
+                barData.setBarWidth(barWidth); // set the width of each bar
+                chart.setData(barData);
+                if (list.size() > 0) {
+                    chart.groupBars(list.get(0).Period, groupSpace, barSpace); // perform the "explicit" grouping
+                    chart.getXAxis().setAxisMinimum(list.get(0).Period);
+                    chart.getXAxis().setAxisMaximum(list.get(list.size() - 1).Period + 1);
+                }
                 chart.invalidate();
             }
         });
