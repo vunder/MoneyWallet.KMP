@@ -65,7 +65,7 @@ public class TransactionSplitsFragment extends TransactionFragmentBase {
     private List<Split> mSplitsToAdd = new ArrayList<>();
     private List<Split> mSplitsToEdit = new ArrayList<>();
     private List<Split> mSplitsToRemove = new ArrayList<>();
-    private BigDecimal mTransactionAmount;
+    private BigDecimal mTransactionAmount = BigDecimal.ZERO;
 
     public void setTransactionListener(TransactionListener listener) {
         mTransactionListener = listener;
