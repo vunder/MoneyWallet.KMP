@@ -170,6 +170,7 @@ public class AmountViewModel extends ViewModel {
         mHasFraction = false;
         mStartInput = true;
         mHistory = new StringBuilder();
+        mOperation = "";
         raiseCurrentNumber();
         raiseHistory();
     }
