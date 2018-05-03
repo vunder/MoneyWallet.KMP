@@ -11,8 +11,6 @@ import org.junit.rules.TestRule;
 
 import java.math.BigDecimal;
 
-import io.reactivex.observers.TestObserver;
-import io.reactivex.subscribers.TestSubscriber;
 import ru.alexeystarchikov.moneywallet.Models.Currency;
 import ru.alexeystarchikov.moneywallet.Models.NegativeSignUsage;
 
