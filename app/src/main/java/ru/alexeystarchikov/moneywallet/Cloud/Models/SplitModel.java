@@ -2,7 +2,6 @@ package ru.alexeystarchikov.moneywallet.Cloud.Models;
 
 import android.os.Parcel;
 import android.os.Parcelable;
-import android.text.TextUtils;
 
 import java.math.BigDecimal;
 
@@ -69,28 +68,36 @@ public class SplitModel implements Parcelable {
         }
         if (!Utils.isEmpty(model.Project)) {
             String[] parts = model.Project.split(":");
-            Integer parentId = null;
-            ru.alexeystarchikov.moneywallet.Models.Project project;
-            for (int i = 0; i < parts.length; ++i) {
-                project = parentId != null ? db.getProjectDao().find(parts[i], parentId) : db.getProjectDao().find(parts[i]);
-                if (project == null) {
-                    project = new Project(parts[i], null);
-                    project.setParentId(parentId);
-                    StringBuilder name = new StringBuilder(parts[0]);
-                    for (int j = 1; j < i; ++j) {
-                        name.append(":").append(parts[j]);
-                    }
-                    if (i > 0) {
-                        name.append(":").append(parts[i]);
-                    }
-                    project.setFullName(name.toString());
-                    parentId = (int)db.getProjectDao().add(project);
-                }
-                else
-                {
-                    parentId = project.getId();
-                }
+            ru.alexeystarchikov.moneywallet.Models.Project project = db.getProjectDao().findFullname(model.Project);
+            if (project == null) {
+                project = new Project(parts[parts.length - 1], null);
+                project.setFullName(model.Project);
+                project.setId((int) db.getProjectDao().add(project));
             }
+            Integer parentId = project.getId();
+            //TODO: When projects would get parentness support use code below
+//            Integer parentId = null;
+//            ru.alexeystarchikov.moneywallet.Models.Project project;
+//            for (int i = 0; i < parts.length; ++i) {
+//                project = parentId != null ? db.getProjectDao().find(parts[i], parentId) : db.getProjectDao().find(parts[i]);
+//                if (project == null) {
+//                    project = new Project(parts[i], null);
+//                    project.setParentId(parentId);
+//                    StringBuilder name = new StringBuilder(parts[0]);
+//                    for (int j = 1; j < i; ++j) {
+//                        name.append(":").append(parts[j]);
+//                    }
+//                    if (i > 0) {
+//                        name.append(":").append(parts[i]);
+//                    }
+//                    project.setFullName(name.toString());
+//                    parentId = (int)db.getProjectDao().add(project);
+//                }
+//                else
+//                {
+//                    parentId = project.getId();
+//                }
+//            }
             split.setProjectId(parentId);
         }
         if (!Utils.isEmpty(model.Memo)) {
