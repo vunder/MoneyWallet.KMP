@@ -498,14 +498,14 @@ public class TransactionListFragment extends Fragment {
             } else {
                 mDestTextView.setText(
                         String.format(
-                                getString(R.string.transfer_dest),
-                                accounts.get(mTransaction.getAmount().compareTo(BigDecimal.ZERO) < 0 ? mOtherTransaction.getAccountId() : mTransaction.getAccountId())
+                                getString(mTransaction.getAmount().compareTo(BigDecimal.ZERO) < 0 ? R.string.transfer_source : R.string.transfer_dest),
+                                accounts.get(mTransaction.getAccountId())
                         )
                 );
                 mSourceTextView.setText(
                         String.format(
-                                getString(R.string.transfer_source),
-                                accounts.get(mTransaction.getAmount().compareTo(BigDecimal.ZERO) < 0 ? mTransaction.getAccountId() : mOtherTransaction.getAccountId())
+                                getString(mTransaction.getAmount().compareTo(BigDecimal.ZERO) < 0 ? R.string.transfer_dest : R.string.transfer_source),
+                                accounts.get(mOtherTransaction.getAccountId())
                         )
                 );
             }
