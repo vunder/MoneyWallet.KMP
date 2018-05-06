@@ -113,6 +113,10 @@ public class TransactionFragment extends Fragment {
         }
         if (mTransactionId > 0 && !mScheduleMode) {
             mTransactionLocation = mDatabase.getTransactionDao().getLocation(mTransactionId);
+            if (mTransactionLocation != null && mDuplicate) {
+                mTransactionLocation.setId(0);
+                mTransactionLocation.setTransactionId(0);
+            }
         }
         useLocationByDefault = PreferenceManager.getDefaultSharedPreferences(getContext()).getBoolean("default_location_usage", true);
 
