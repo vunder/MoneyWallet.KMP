@@ -87,6 +87,7 @@ public class TransactionTransactionFragment extends TransactionFragmentBase
         void onUseLocation(boolean useLocation);
         void onDateChanged(Date date);
         void onSetSplits(List<Split> splits);
+        void onAccountChanged(Account account);
         void onChanged();
     }
 
@@ -130,6 +131,12 @@ public class TransactionTransactionFragment extends TransactionFragmentBase
     private void raiseSetSplits(List<Split> splits) {
         if (mTransactionListener != null) {
             mTransactionListener.onSetSplits(splits);
+        }
+    }
+
+    private void raiseAccountChanged(Account account) {
+        if (mTransactionListener != null) {
+            mTransactionListener.onAccountChanged(account);
         }
     }
 
@@ -496,6 +503,7 @@ public class TransactionTransactionFragment extends TransactionFragmentBase
                                 mAccountButton.setText(account.getName());
                                 mAccountBalanceTextView.setText(mCurrency.amountToText(account.getBalance()));
                                 mTransaction.setAccountId(account.getId());
+                                raiseAccountChanged(account);
                                 updateCurrency();
                                 raiseChanged();
                             }
@@ -601,6 +609,7 @@ public class TransactionTransactionFragment extends TransactionFragmentBase
                                 SharedPreferences preferences = PreferenceManager.getDefaultSharedPreferences(getContext().getApplicationContext());
                                 preferences.edit().putInt("last_used_account_id", account.getId()).apply();
                                 mAccountChanged = true;
+                                raiseAccountChanged(account);
                                 raiseChanged();
                             }));
 

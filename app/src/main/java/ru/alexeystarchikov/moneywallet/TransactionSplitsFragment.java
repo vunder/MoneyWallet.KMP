@@ -99,6 +99,11 @@ public class TransactionSplitsFragment extends TransactionFragmentBase {
         }
     }
 
+    public void setAccount(int accountId) {
+        mAccountId = accountId;
+        mSplitsAdapter.setAccount(accountId);
+    }
+
     public void setTransactionAmount(BigDecimal amount) {
         mTransactionAmount = amount;
     }
@@ -510,6 +515,11 @@ public class TransactionSplitsFragment extends TransactionFragmentBase {
 
         void resetSplits() {
             mSplits.clear();
+            notifyDataSetChanged();
+        }
+
+        void setAccount(int accountId) {
+            mCurrency = mDatabase.getCurrencyDao().getForAccount(accountId);
             notifyDataSetChanged();
         }
 

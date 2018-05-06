@@ -33,6 +33,7 @@ import javax.inject.Inject;
 import ru.alexeystarchikov.moneywallet.Dagger.App;
 import ru.alexeystarchikov.moneywallet.Dao.MoneyWalletDatabase;
 import ru.alexeystarchikov.moneywallet.Dialogs.LocationSelectionDialogFragment;
+import ru.alexeystarchikov.moneywallet.Models.Account;
 import ru.alexeystarchikov.moneywallet.Models.HistoryScheduledSplit;
 import ru.alexeystarchikov.moneywallet.Models.HistoryScheduledTransaction;
 import ru.alexeystarchikov.moneywallet.Models.LocationSourceEnum;
@@ -465,6 +466,13 @@ public class TransactionFragment extends Fragment {
                 @Override
                 public void onSetSplits(List<Split> splits) {
                     finalSplitsFragment.setSplits(splits);
+                }
+
+                @Override
+                public void onAccountChanged(Account account) {
+                    if (finalSplitsFragment != null) {
+                        finalSplitsFragment.setAccount(account.getId());
+                    }
                 }
 
                 @Override
