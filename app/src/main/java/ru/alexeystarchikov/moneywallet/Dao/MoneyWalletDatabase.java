@@ -421,7 +421,7 @@ public abstract class MoneyWalletDatabase extends RoomDatabase {
                     categoryList.get(1)));
             subCategoryList.add(new Category(context.getString(R.string.db_category2_sub2_repair), false,
                     categoryList.get(1)));
-            subCategoryList.add(new Category(context.getString(R.string.db_category2_sub1_gasoline), false,
+            subCategoryList.add(new Category(context.getString(R.string.db_category2_sub3_service), false,
                     categoryList.get(1)));
             subCategoryList.add(new Category(context.getString(R.string.db_category3_sub1_products), false,
                     categoryList.get(2)));
