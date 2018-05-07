@@ -12,6 +12,7 @@ import android.support.v4.app.DialogFragment;
 import android.support.v7.widget.AppCompatButton;
 import android.view.LayoutInflater;
 import android.view.View;
+import android.view.ViewGroup;
 import android.widget.TextView;
 
 import org.jetbrains.annotations.NotNull;
@@ -136,6 +137,19 @@ public class AmountDialogFragment extends DialogFragment {
 //            outState.putSerializable(ARG_AMOUNT, BigDecimal.valueOf(NumberFormat.getInstance(Locale.getDefault()).parse(getCurrentNumber()).doubleValue()));
 //        } catch (ParseException e) {
 //            e.printStackTrace();
+//        }
+    }
+
+    @Override
+    public void onStart() {
+        super.onStart();
+
+//        Dialog dialog = getDialog();
+//        if (dialog != null && dialog.getWindow() != null)
+//        {
+//            int width = ViewGroup.LayoutParams.MATCH_PARENT;
+//            int height = ViewGroup.LayoutParams.MATCH_PARENT;
+//            dialog.getWindow().setLayout(width, height);
 //        }
     }
 
