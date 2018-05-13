@@ -103,7 +103,7 @@ public class AmountViewModel extends ViewModel {
 
     //"Backspace" operation
     public void back() {
-        if (Utils.isEmpty(mOperation) && mDigits > 0) {
+        if ((!mStartInput || Utils.isEmpty(mOperation)) && mDigits > 0) {
             mStartInput = false;
             --mDigits;
             if (mHasFraction) {

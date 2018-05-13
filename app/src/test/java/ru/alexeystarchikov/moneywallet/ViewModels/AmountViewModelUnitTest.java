@@ -351,6 +351,26 @@ public class AmountViewModelUnitTest {
         viewModel.equals();
         Assert.assertEquals("", viewModel.getHistory());
         Assert.assertEquals(0d, viewModel.getCurrentNumber().doubleValue());
+
+    }
+
+    @Test
+    public void deleteAfterSomeCalculations() {
+        viewModel.inputNumber("5");
+        viewModel.inputNumber("2");
+        viewModel.devide();
+        viewModel.inputNumber("2");
+        viewModel.plus();
+        viewModel.inputNumber("1");
+        viewModel.inputNumber("2");
+        viewModel.inputNumber("3");
+        viewModel.inputNumber("4");
+        viewModel.back();
+        viewModel.back();
+        viewModel.separator();
+        viewModel.inputNumber("9");
+        viewModel.inputNumber("8");
+        Assert.assertEquals(12.98d, viewModel.getCurrentNumber().doubleValue());
     }
 
 }
