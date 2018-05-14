@@ -167,13 +167,17 @@ public class TransactionRecurringFragment extends TransactionFragmentBase {
             );
             Spinner templateSpinner = view.findViewById(R.id.recurring_edit_template);
             templateSpinner.setAdapter(templateAdapter);
+            //Shifting back for 1 to match ScheduleType to position
+            //ScheduleType starts from None value, but the list shows items from Once, which has value 1
             templateSpinner.setSelection(mScheduledTransaction.getType().getInt() - 1);
             templateSpinner.setOnItemSelectedListener(new AdapterView.OnItemSelectedListener() {
                 @Override
                 public void onItemSelected(AdapterView<?> adapterView, View view, int pos, long id) {
+                    //Shifting forward for 1 to match ScheduleType to position
+                    //ScheduleType starts from None value, but the list shows items from Once, which has value 1
                     ScheduleType scheduleType = ScheduleType.fromInt(pos + 1);
                     if (scheduleType != mScheduledTransaction.getType()) {
-                        mScheduledTransaction.setType(ScheduleType.fromInt(pos + 1));
+                        mScheduledTransaction.setType(scheduleType);
                         mScheduledTransaction.setRepeatPeriod(null);
                         mScheduledTransaction.setRepeatCount(null);
                         updateNextPayDate();
@@ -192,7 +196,6 @@ public class TransactionRecurringFragment extends TransactionFragmentBase {
             });
             //Date
             updateStartDate(view);
-            updateRepeatValues(view);
             //Days of week
             Calendar calendar = Calendar.getInstance(Locale.getDefault());
             int firstDayOfWeek = calendar.getFirstDayOfWeek();
@@ -224,6 +227,7 @@ public class TransactionRecurringFragment extends TransactionFragmentBase {
                             }
                         }
                     });
+            updateRepeatValues(view);
             //Day of week in month
             ArrayAdapter<String> singleDayOfWeekAdapter = new ArrayAdapter<>(
                     getContext(),
