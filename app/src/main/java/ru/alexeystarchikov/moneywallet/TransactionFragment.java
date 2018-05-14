@@ -327,7 +327,8 @@ public class TransactionFragment extends Fragment {
                     mTransactionLocation.setTransactionId(transactionId);
                     mDatabase.getTransactionDao().add(mTransactionLocation);
                     if (transaction.getOtherTransactionId() != null) {
-                        TransactionLocation otherLocation = mDatabase.getTransactionDao().getLocation(transaction.getOtherTransactionId());
+                        TransactionLocation otherLocation = mDatabase.getTransactionDao().getLocation(transactionId);
+                        otherLocation.setId(0);
                         otherLocation.setTransactionId(transaction.getOtherTransactionId());
                         mDatabase.getTransactionDao().add(otherLocation);
                     }
