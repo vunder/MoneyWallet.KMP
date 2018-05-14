@@ -128,7 +128,7 @@ public class CategorySelectionDialogFragment extends DialogFragment {
                             int categoryId = 0;
                             if (bundle.containsKey(ARG_CATEGORY_ID)) {
                                 categoryId = bundle.getInt(ARG_CATEGORY_ID);
-                            } else if (preferences.contains("last_used_category_id")) {
+                            } else if (!bundle.containsKey(ARG_ACCOUNT_ID) && preferences.contains("last_used_category_id")) {
                                 categoryId = preferences.getInt("last_used_category_id", 0);
                             }
                             if (categoryId > 0) {
@@ -388,7 +388,7 @@ public class CategorySelectionDialogFragment extends DialogFragment {
         }
 
         @Override
-        public void onBindViewHolder(RecyclerView.ViewHolder holder, int position) {
+        public void onBindViewHolder(@NonNull RecyclerView.ViewHolder holder, int position) {
             CategoryItem category = mCategories.get(position);
             if (category.Category != null) {
                 ((CategorySelectionDialogFragment.CategoryHolder)holder).bind(category.Category);
@@ -402,8 +402,9 @@ public class CategorySelectionDialogFragment extends DialogFragment {
             return mCategories.get(position).Account != null ? 1 : 0;
         }
 
+        @NonNull
         @Override
-        public RecyclerView.ViewHolder onCreateViewHolder(ViewGroup parent, int viewType) {
+        public RecyclerView.ViewHolder onCreateViewHolder(@NonNull ViewGroup parent, int viewType) {
             LayoutInflater layoutInflater = LayoutInflater.from(getContext());
             if (viewType == 1)
                 return new CategorySelectionDialogFragment.AccountHolder(layoutInflater, parent);
