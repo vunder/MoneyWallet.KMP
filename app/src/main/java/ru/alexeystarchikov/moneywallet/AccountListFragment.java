@@ -11,10 +11,8 @@ import android.graphics.Canvas;
 import android.os.Bundle;
 import android.preference.PreferenceManager;
 import android.support.annotation.NonNull;
-import android.support.annotation.Nullable;
 import android.support.design.widget.FloatingActionButton;
 import android.support.v4.app.Fragment;
-import android.support.v7.util.DiffUtil;
 import android.support.v7.widget.LinearLayoutManager;
 import android.support.v7.widget.RecyclerView;
 import android.support.v7.widget.helper.ItemTouchHelper;
@@ -46,6 +44,7 @@ import ru.alexeystarchikov.moneywallet.Dagger.App;
 import ru.alexeystarchikov.moneywallet.Dao.MoneyWalletDatabase;
 import ru.alexeystarchikov.moneywallet.Models.Account;
 import ru.alexeystarchikov.moneywallet.Models.Currency;
+import ru.alexeystarchikov.moneywallet.helpers.PreferencesHelper;
 
 import static android.support.v4.content.ContextCompat.getColor;
 
@@ -167,7 +166,7 @@ public class AccountListFragment extends Fragment {
             case R.id.menu_account_list_show_all:
                 mOptionsMenu.findItem(R.id.menu_account_list_show_all).setVisible(false);
                 mOptionsMenu.findItem(R.id.menu_account_list_show_only_open).setVisible(true);
-                PreferenceManager.getDefaultSharedPreferences(getContext().getApplicationContext())
+                PreferenceManager.getDefaultSharedPreferences(getContext())
                         .edit()
                         .putBoolean("show_closed_accounts", true)
                         .apply();
@@ -176,7 +175,7 @@ public class AccountListFragment extends Fragment {
             case R.id.menu_account_list_show_only_open:
                 mOptionsMenu.findItem(R.id.menu_account_list_show_all).setVisible(true);
                 mOptionsMenu.findItem(R.id.menu_account_list_show_only_open).setVisible(false);
-                PreferenceManager.getDefaultSharedPreferences(getContext().getApplicationContext())
+                PreferenceManager.getDefaultSharedPreferences(getContext())
                         .edit()
                         .putBoolean("show_closed_accounts", false)
                         .apply();
@@ -378,7 +377,7 @@ public class AccountListFragment extends Fragment {
             if (getContext() != null) {
                 //updating last used account
                 SharedPreferences preferences = PreferenceManager.getDefaultSharedPreferences(getContext().getApplicationContext());
-                preferences.edit().putInt("last_used_account_id", mAccount.getId()).apply();
+                preferences.edit().putInt(PreferencesHelper.LAST_USED_ACCOUNT_ID, mAccount.getId()).apply();
                 //launching account details
                 Intent intent = AccountDetailsActivity.newIntent(getContext(), mAccount.getId());
                 startActivity(intent);
@@ -483,44 +482,44 @@ public class AccountListFragment extends Fragment {
             notifyDataSetChanged();
         }
 
-        private class MyDiffCallback extends DiffUtil.Callback{
-
-            List<Account> oldAccounts;
-            List<Account> newAccounts;
-
-            MyDiffCallback(List<Account> newItems, List<Account> oldItems) {
-                this.newAccounts = newItems;
-                this.oldAccounts = oldItems;
-            }
-
-            @Override
-            public int getOldListSize() {
-                return oldAccounts != null ? oldAccounts.size() : 0;
-            }
-
-            @Override
-            public int getNewListSize() {
-                return newAccounts != null ? newAccounts.size() : 0;
-            }
-
-            @Override
-            public boolean areItemsTheSame(int oldItemPosition, int newItemPosition) {
-                return oldAccounts.get(oldItemPosition).getId() == newAccounts.get(newItemPosition).getId();
-            }
-
-            @Override
-            public boolean areContentsTheSame(int oldItemPosition, int newItemPosition) {
-                return oldAccounts.get(oldItemPosition).equals(newAccounts.get(newItemPosition));
-            }
-
-            @Nullable
-            @Override
-            public Object getChangePayload(int oldItemPosition, int newItemPosition) {
-                //you can return particular field for changed item.
-                return super.getChangePayload(oldItemPosition, newItemPosition);
-            }
-
-        }
+//        private class MyDiffCallback extends DiffUtil.Callback{
+//
+//            List<Account> oldAccounts;
+//            List<Account> newAccounts;
+//
+//            MyDiffCallback(List<Account> newItems, List<Account> oldItems) {
+//                this.newAccounts = newItems;
+//                this.oldAccounts = oldItems;
+//            }
+//
+//            @Override
+//            public int getOldListSize() {
+//                return oldAccounts != null ? oldAccounts.size() : 0;
+//            }
+//
+//            @Override
+//            public int getNewListSize() {
+//                return newAccounts != null ? newAccounts.size() : 0;
+//            }
+//
+//            @Override
+//            public boolean areItemsTheSame(int oldItemPosition, int newItemPosition) {
+//                return oldAccounts.get(oldItemPosition).getId() == newAccounts.get(newItemPosition).getId();
+//            }
+//
+//            @Override
+//            public boolean areContentsTheSame(int oldItemPosition, int newItemPosition) {
+//                return oldAccounts.get(oldItemPosition).equals(newAccounts.get(newItemPosition));
+//            }
+//
+//            @Nullable
+//            @Override
+//            public Object getChangePayload(int oldItemPosition, int newItemPosition) {
+//                //you can return particular field for changed item.
+//                return super.getChangePayload(oldItemPosition, newItemPosition);
+//            }
+//
+//        }
 
     }
 

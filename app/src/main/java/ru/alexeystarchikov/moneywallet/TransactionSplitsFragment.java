@@ -29,6 +29,7 @@ import ru.alexeystarchikov.moneywallet.Dao.TransactionDao;
 import ru.alexeystarchikov.moneywallet.Models.Currency;
 import ru.alexeystarchikov.moneywallet.Models.ScheduledSplit;
 import ru.alexeystarchikov.moneywallet.Models.Split;
+import ru.alexeystarchikov.moneywallet.helpers.PreferencesHelper;
 
 
 public class TransactionSplitsFragment extends TransactionFragmentBase {
@@ -132,10 +133,7 @@ public class TransactionSplitsFragment extends TransactionFragmentBase {
             }
         } else {
             SharedPreferences preferences = PreferenceManager.getDefaultSharedPreferences(getContext().getApplicationContext());
-            if (preferences.contains("last_used_account_id")) {
-                //last used account
-                mAccountId = preferences.getInt("last_used_account_id", 0);
-            }
+            mAccountId = PreferencesHelper.getLastUsedAccountId(preferences, mDatabase);
             if (mAccountId <= 0) {
                 mAccountId = mDatabase.getAccountDao().all().get(0).getId();
             }

@@ -51,6 +51,7 @@ import ru.alexeystarchikov.moneywallet.Models.ScheduledTransaction;
 import ru.alexeystarchikov.moneywallet.Models.Split;
 import ru.alexeystarchikov.moneywallet.Models.Transaction;
 import ru.alexeystarchikov.moneywallet.RxExtentions.RxView;
+import ru.alexeystarchikov.moneywallet.helpers.PreferencesHelper;
 
 
 public class TransactionTransactionFragment extends TransactionFragmentBase
@@ -208,11 +209,7 @@ public class TransactionTransactionFragment extends TransactionFragmentBase
         } else {
             mTransaction = new Transaction();
             mOtherAccountId = null;
-            int accountId = 0;
-            if (preferences.contains("last_used_account_id")) {
-                //last used account
-                accountId = preferences.getInt("last_used_account_id", 0);
-            }
+            int accountId = PreferencesHelper.getLastUsedAccountId(preferences, mDatabase);
             if (accountId > 0) {
                 mTransaction.setAccountId(mDatabase.getAccountDao().get(accountId).getId());
             } else {
@@ -607,7 +604,7 @@ public class TransactionTransactionFragment extends TransactionFragmentBase
                                 updateCurrency();
                                 //updating last used account
                                 SharedPreferences preferences = PreferenceManager.getDefaultSharedPreferences(getContext().getApplicationContext());
-                                preferences.edit().putInt("last_used_account_id", account.getId()).apply();
+                                preferences.edit().putInt(PreferencesHelper.LAST_USED_ACCOUNT_ID, account.getId()).apply();
                                 mAccountChanged = true;
                                 raiseAccountChanged(account);
                                 raiseChanged();

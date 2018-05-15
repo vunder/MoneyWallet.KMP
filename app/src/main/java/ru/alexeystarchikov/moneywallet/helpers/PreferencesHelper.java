@@ -11,6 +11,7 @@ import android.text.TextUtils;
 import java.util.ArrayList;
 import java.util.List;
 
+import ru.alexeystarchikov.moneywallet.Dao.MoneyWalletDatabase;
 import ru.alexeystarchikov.moneywallet.Models.Option;
 import ru.alexeystarchikov.moneywallet.R;
 
@@ -21,6 +22,8 @@ public final class PreferencesHelper {
     public static final String MEDIUM_DONATION = "medium_donation";
     public static final String BIG_DONATION = "big_donation";
     public static final String PRO_VERSION_AVAILABILITY = "has_pro_version";
+
+    public static final String LAST_USED_ACCOUNT_ID = "last_used_account_id";
 
     @SuppressLint("HardwareIds")
     public static void fillDefaultValues(Context context) {
@@ -56,7 +59,7 @@ public final class PreferencesHelper {
                     }
                     break;
                 case APPLICATION_PREFIX + "lastusedaccountid":
-                    editor.putInt("last_used_account_id", Integer.parseInt(option.getValue()));
+                    editor.putInt(LAST_USED_ACCOUNT_ID, Integer.parseInt(option.getValue()));
                     break;
                 case APPLICATION_PREFIX + "lastusedcategoryid":
                     editor.putInt("last_used_category_id", Integer.parseInt(option.getValue()));
@@ -109,6 +112,15 @@ public final class PreferencesHelper {
                 .remove("review_total_balance_scale")
                 .remove("review_last_update_date");
         editor.apply();
+    }
+
+    public static int getLastUsedAccountId(SharedPreferences preferences, MoneyWalletDatabase db) {
+        int accountId = preferences.getInt(LAST_USED_ACCOUNT_ID, 0);
+        if (accountId > 0 && db.getAccountDao().get(accountId) == null) {
+            accountId = 0;
+            preferences.edit().remove(LAST_USED_ACCOUNT_ID).apply();
+        }
+        return accountId;
     }
 
 }
