@@ -750,9 +750,9 @@ public class AccountDetailsFragment extends Fragment {
                         @Override
                         public void onItemAtFrontLoaded(@NonNull Transaction itemAtFront) {
                             if (mBalanceList.size() > 1) {
-                                BigDecimal amount = mBalanceList.get(1);
+                                BigDecimal amount = mBalanceList.get(0);
                                 amount = amount.add(itemAtFront.getAmount());
-                                mBalanceList.add(1, amount);
+                                mBalanceList.add(0, amount);
                             }
                             super.onItemAtFrontLoaded(itemAtFront);
                         }
