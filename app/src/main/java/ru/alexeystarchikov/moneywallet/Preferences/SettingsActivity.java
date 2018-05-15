@@ -295,6 +295,7 @@ public class SettingsActivity extends AppCompatPreferenceActivity
                             InputStream is = null;
                             OutputStream os = null;
                             try {
+                                mDatabase.getOpenHelper().close();
                                 is = getActivity().getContentResolver().openInputStream(uri);
                                 os = new FileOutputStream(getActivity().getDatabasePath("moneywallet.sqlite"));
                                 Encryption.decrypt(is, os);
