@@ -462,7 +462,8 @@ public class TransactionListFragment extends Fragment {
             }
             mAmountTextView.setText(currencies.get(mTransaction.getAccountId()).amountToText(mTransaction.getAmount()));
             mAccountTextView.setText(accounts.get(mTransaction.getAccountId()));
-            if (db.getAccountDao().get(mTransaction.getAccountId()).getType() == AccountType.Loan) {
+            Account account = db.getAccountDao().get(mTransaction.getAccountId());
+            if (account != null && account.getType() == AccountType.Loan) {
                 if (mTransaction.getAmount().compareTo(BigDecimal.ZERO) > 0) {
                     mSourceTextView.setText(
                             getString(R.string.transfer_from_account_to_debt_positive)
@@ -604,10 +605,11 @@ public class TransactionListFragment extends Fragment {
         }
 
         private void processAccount(int accountId, MoneyWalletDatabase db) {
-            String account = mAccounts.get(accountId);
-            if (account == null) {
-                account = db.getAccountDao().get(accountId).getName();
-                mAccounts.put(accountId, account);
+            String accountName = mAccounts.get(accountId);
+            if (accountName == null) {
+                Account account = db.getAccountDao().get(accountId);
+                accountName = account != null ? account.getName() : "[Deleted " + accountId + "]";
+                mAccounts.put(accountId, accountName);
             }
         }
 

@@ -782,10 +782,11 @@ public class AccountDetailsFragment extends Fragment {
         }
 
         private void processAccount(int accountId, MoneyWalletDatabase db) {
-            String account = mAccounts.get(accountId);
-            if (account == null) {
-                account = db.getAccountDao().get(accountId).getName();
-                mAccounts.put(accountId, account);
+            String accountName = mAccounts.get(accountId);
+            if (accountName == null) {
+                Account account = db.getAccountDao().get(accountId);
+                accountName = account != null ? account.getName() : "[Deleted " + accountId + "]";
+                mAccounts.put(accountId, accountName);
             }
         }
 
