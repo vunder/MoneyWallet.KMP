@@ -30,6 +30,7 @@ import java.util.List;
 
 import javax.inject.Inject;
 
+import io.reactivex.Single;
 import ru.alexeystarchikov.moneywallet.Dagger.App;
 import ru.alexeystarchikov.moneywallet.Dao.MoneyWalletDatabase;
 import ru.alexeystarchikov.moneywallet.Dialogs.LocationSelectionDialogFragment;
@@ -293,16 +294,39 @@ public class TransactionFragment extends Fragment {
             }
         }
 
+        //fragments processing
+        Single<Boolean> queue = null;
+        for (Fragment fragment : ((ViewPagerAdapter) mViewPager.getAdapter()).getFragments()) {
+            if (fragment instanceof TransactionPrepare) {
+                queue = ((TransactionPrepare) fragment).prepare();
+            }
+        }
+        if (queue != null) {
+            queue.subscribe(
+                    o -> {
+                        if (o.booleanValue())
+                            processTransactionSave();
+                    });
+        } else {
+            processTransactionSave();
+        }
+    }
+
+    private void processTransactionSave() {
+        if (getContext() == null || getActivity() == null || mViewPager == null || mViewPager.getAdapter() == null)
+            return;
+
         Transaction oldTransaction = mTransactionId > 0 && !mDuplicate ?
                 mDatabase.getTransactionDao().get(mTransactionId) :
                 null;
         TransactionNotification oldTransactionNotification = ModelFactory.toNotification(mDatabase, oldTransaction);
 
-        //fragments processing
         int transactionId = 0;
         boolean useLocation = !mScheduleMode;
         for (Fragment fragment : ((ViewPagerAdapter) mViewPager.getAdapter()).getFragments()) {
             transactionId = ((TransactionFragmentBase) fragment).saveTransaction(transactionId);
+            if (transactionId < 0)
+                return;
             if (fragment instanceof TransactionUseLocation) {
                 useLocation = ((TransactionUseLocation) fragment).useLocation();
             }

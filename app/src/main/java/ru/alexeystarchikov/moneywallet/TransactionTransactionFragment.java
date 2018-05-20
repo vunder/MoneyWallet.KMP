@@ -30,12 +30,14 @@ import android.widget.TextView;
 
 import java.math.BigDecimal;
 import java.text.DateFormat;
+import java.text.SimpleDateFormat;
 import java.util.ArrayList;
 import java.util.Calendar;
 import java.util.Date;
 import java.util.List;
 import java.util.Locale;
 
+import io.reactivex.Single;
 import io.reactivex.disposables.Disposable;
 import ru.alexeystarchikov.moneywallet.Dialogs.AccountSelectionDialogFragment;
 import ru.alexeystarchikov.moneywallet.Dialogs.AmountDialogFragment;
@@ -55,7 +57,7 @@ import ru.alexeystarchikov.moneywallet.helpers.PreferencesHelper;
 
 
 public class TransactionTransactionFragment extends TransactionFragmentBase
-        implements TransactionUseLocation {
+        implements TransactionUseLocation, TransactionPrepare {
 
     public static TransactionTransactionFragment newInstance(int transactionId, boolean scheduleMode, boolean duplicate) {
         TransactionTransactionFragment fragment = new TransactionTransactionFragment();
@@ -897,6 +899,51 @@ public class TransactionTransactionFragment extends TransactionFragmentBase
     @Override
     public boolean useLocation() {
         return !mScheduleMode && (mUseLocationSwitch.isChecked() || mEditMode);
+    }
+
+    @Override
+    public Single<Boolean> prepare() {
+        return Single.create(s -> {
+            //Checking for currency transfer
+            if (mOtherAccountId != null) {
+                Currency otherCurrency = mDatabase.getCurrencyDao().getForAccount(mOtherAccountId);
+                if (mCurrency.getId() != otherCurrency.getId()) {
+                    View view = LayoutInflater.from(getContext()).inflate(R.layout.dialog_currency_transfer, null, false);
+                    TextView textView = view.findViewById(R.id.currency_from);
+                    textView.setText(String.format("%s, %s", mCurrency.getName(), mCurrency.getSuffix()));
+                    textView = view.findViewById(R.id.currency_dest);
+                    textView.setText(String.format("%s, %s", otherCurrency.getName(), otherCurrency.getSuffix()));
+                    textView = view.findViewById(R.id.current_date);
+                    textView.setText(SimpleDateFormat.getDateTimeInstance().format(Calendar.getInstance(Locale.getDefault()).getTime()));
+                    textView = view.findViewById(R.id.dest_currency_one);
+                    textView.setText(otherCurrency.getISOCode());
+                    textView = view.findViewById(R.id.source_currency_one);
+                    textView.setText(mCurrency.getISOCode());
+                    textView = view.findViewById(R.id.source_currency_many);
+                    textView.setText(mCurrency.getISOCode());
+                    textView = view.findViewById(R.id.dest_currency_many);
+                    textView.setText(otherCurrency.getISOCode());
+                    textView = view.findViewById(R.id.dest_amount_source_currency);
+                    textView.setText(String.format(Locale.getDefault(), "%f", mDatabase.getCurrencyDao().getRate(otherCurrency.getId()).getRate()));
+                    textView = view.findViewById(R.id.source_amount_source_currency);
+                    String format = "%." + Math.max(mCurrency.getDigits(), 1) * 2 + "f";
+                    textView.setText(String.format(format, mTransaction.getAmount().abs().doubleValue()));
+                    textView = view.findViewById(R.id.dest_amount_dest_currency);
+                    textView.setText(String.format(Locale.getDefault(), "%f", mTransaction.getAmount().abs().doubleValue() / mDatabase.getCurrencyDao().getRate(otherCurrency.getId()).getRate()));
+                    AlertDialog dialog = new AlertDialog.Builder(getContext())
+                            .setView(view)
+                            .setTitle(R.string.currency_transfer)
+                            .setPositiveButton(R.string.dialog_ok, (d, w) -> s.onSuccess(true))
+                            .setNegativeButton(R.string.dialog_cancel, (d, w) -> s.onSuccess(false))
+                            .create();
+                    dialog.show();
+                } else {
+                    s.onSuccess(true);
+                }
+            } else {
+                s.onSuccess(true);
+            }
+        });
     }
 
     private void saveTransaction() {
