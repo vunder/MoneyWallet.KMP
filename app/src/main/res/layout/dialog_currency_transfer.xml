@@ -3,7 +3,9 @@
                                              xmlns:app="http://schemas.android.com/apk/res-auto"
                                              xmlns:tools="http://schemas.android.com/tools"
                                              android:layout_width="match_parent"
-                                             android:layout_height="match_parent">
+                                             android:layout_height="match_parent"
+                                             android:layout_marginHorizontal="@dimen/activity_horizontal_margin"
+                                             android:layout_marginVertical="@dimen/activity_vertical_margin">
 
     <android.support.constraint.Guideline
         android:id="@+id/guideline4"
@@ -77,7 +79,6 @@
         android:layout_width="0dp"
         android:layout_height="wrap_content"
         android:layout_marginEnd="8dp"
-        android:layout_marginStart="8dp"
         android:layout_marginTop="8dp"
         app:layout_constraintEnd_toStartOf="@+id/dest_currency_one"
         app:layout_constraintStart_toStartOf="parent"
@@ -86,9 +87,9 @@
         <android.support.design.widget.TextInputEditText
             android:layout_width="match_parent"
             android:layout_height="wrap_content"
+            android:enabled="false"
             android:inputType="numberDecimal"
-            android:text="1"
-            android:enabled="false"/>
+            android:text="1"/>
     </android.support.design.widget.TextInputLayout>
 
     <android.support.design.widget.TextInputLayout
@@ -96,7 +97,6 @@
         android:layout_width="0dp"
         android:layout_height="wrap_content"
         android:layout_marginEnd="8dp"
-        android:layout_marginStart="8dp"
         android:layout_marginTop="8dp"
         app:layout_constraintEnd_toStartOf="@+id/source_currency_one"
         app:layout_constraintStart_toStartOf="parent"
@@ -105,9 +105,9 @@
         <android.support.design.widget.TextInputEditText
             android:layout_width="match_parent"
             android:layout_height="wrap_content"
+            android:enabled="false"
             android:inputType="numberDecimal"
-            android:text="1"
-            android:enabled="false"/>
+            android:text="1"/>
     </android.support.design.widget.TextInputLayout>
 
     <TextView
@@ -116,21 +116,21 @@
         android:layout_height="wrap_content"
         android:layout_marginEnd="8dp"
         android:layout_marginStart="8dp"
-        android:layout_marginTop="8dp"
         android:text="="
+        app:layout_constraintBottom_toBottomOf="@+id/dest_currency_one"
         app:layout_constraintEnd_toEndOf="parent"
         app:layout_constraintStart_toStartOf="parent"
-        app:layout_constraintTop_toBottomOf="@+id/textView10"/>
+        app:layout_constraintTop_toTopOf="@+id/dest_currency_one"/>
 
     <TextView
         android:id="@+id/dest_currency_one"
         android:layout_width="wrap_content"
         android:layout_height="wrap_content"
         android:layout_marginEnd="8dp"
-        android:layout_marginTop="8dp"
-        tools:text="USB"
+        app:layout_constraintBottom_toBottomOf="@+id/textInputLayout"
         app:layout_constraintEnd_toStartOf="@+id/textView13"
-        app:layout_constraintTop_toBottomOf="@+id/textView10"/>
+        app:layout_constraintTop_toTopOf="@+id/textInputLayout"
+        tools:text="USB"/>
 
     <TextView
         android:id="@+id/textView15"
@@ -138,21 +138,21 @@
         android:layout_height="wrap_content"
         android:layout_marginEnd="8dp"
         android:layout_marginStart="8dp"
-        android:layout_marginTop="8dp"
         android:text="="
+        app:layout_constraintBottom_toBottomOf="@+id/source_currency_one"
         app:layout_constraintEnd_toEndOf="parent"
         app:layout_constraintStart_toStartOf="parent"
-        app:layout_constraintTop_toBottomOf="@+id/textView13"/>
+        app:layout_constraintTop_toTopOf="@+id/source_currency_one"/>
 
     <TextView
         android:id="@+id/source_currency_one"
         android:layout_width="wrap_content"
         android:layout_height="wrap_content"
         android:layout_marginEnd="8dp"
-        android:layout_marginTop="8dp"
-        tools:text="RUB"
+        app:layout_constraintBottom_toBottomOf="@+id/textInputLayout2"
         app:layout_constraintEnd_toStartOf="@+id/textView15"
-        app:layout_constraintTop_toBottomOf="@+id/dest_currency_one"/>
+        app:layout_constraintTop_toTopOf="@+id/textInputLayout2"
+        tools:text="RUB"/>
 
     <android.support.design.widget.TextInputLayout
         android:id="@+id/textInputLayout3"
@@ -160,10 +160,9 @@
         android:layout_height="wrap_content"
         android:layout_marginEnd="8dp"
         android:layout_marginStart="8dp"
-        android:layout_marginTop="8dp"
         app:layout_constraintEnd_toStartOf="@+id/source_currency_many"
         app:layout_constraintStart_toEndOf="@+id/textView13"
-        app:layout_constraintTop_toBottomOf="@+id/current_date">
+        app:layout_constraintTop_toTopOf="@+id/textInputLayout">
 
         <android.support.design.widget.TextInputEditText
             android:id="@+id/dest_amount_source_currency"
@@ -178,10 +177,9 @@
         android:layout_height="wrap_content"
         android:layout_marginEnd="8dp"
         android:layout_marginStart="8dp"
-        android:layout_marginTop="8dp"
         app:layout_constraintEnd_toStartOf="@+id/dest_currency_many"
         app:layout_constraintStart_toEndOf="@+id/textView15"
-        app:layout_constraintTop_toBottomOf="@+id/textInputLayout3">
+        app:layout_constraintTop_toTopOf="@+id/textInputLayout2">
 
         <android.support.design.widget.TextInputEditText
             android:id="@+id/dest_amount_dest_currency"
@@ -194,20 +192,18 @@
         android:id="@+id/source_currency_many"
         android:layout_width="wrap_content"
         android:layout_height="wrap_content"
-        android:layout_marginEnd="8dp"
-        android:layout_marginTop="8dp"
+        app:layout_constraintBottom_toBottomOf="@+id/textInputLayout3"
         app:layout_constraintEnd_toEndOf="parent"
-        app:layout_constraintTop_toBottomOf="@+id/current_date"
+        app:layout_constraintTop_toTopOf="@+id/textInputLayout3"
         tools:text="RUB"/>
 
     <TextView
         android:id="@+id/dest_currency_many"
         android:layout_width="wrap_content"
         android:layout_height="wrap_content"
-        android:layout_marginEnd="8dp"
-        android:layout_marginTop="8dp"
+        app:layout_constraintBottom_toBottomOf="@+id/textInputLayout4"
         app:layout_constraintEnd_toEndOf="parent"
-        app:layout_constraintTop_toBottomOf="@+id/textInputLayout3"
+        app:layout_constraintTop_toTopOf="@+id/textInputLayout4"
         tools:text="USD"/>
 
 </android.support.constraint.ConstraintLayout>
