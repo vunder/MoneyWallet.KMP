@@ -29,6 +29,7 @@ import android.widget.Switch;
 import android.widget.TextView;
 
 import java.math.BigDecimal;
+import java.math.MathContext;
 import java.text.DateFormat;
 import java.text.SimpleDateFormat;
 import java.util.ArrayList;
@@ -36,8 +37,10 @@ import java.util.Calendar;
 import java.util.Date;
 import java.util.List;
 import java.util.Locale;
+import java.util.concurrent.atomic.AtomicBoolean;
 
 import io.reactivex.Single;
+import io.reactivex.disposables.CompositeDisposable;
 import io.reactivex.disposables.Disposable;
 import ru.alexeystarchikov.moneywallet.Dialogs.AccountSelectionDialogFragment;
 import ru.alexeystarchikov.moneywallet.Dialogs.AmountDialogFragment;
@@ -52,6 +55,7 @@ import ru.alexeystarchikov.moneywallet.Models.ScheduleType;
 import ru.alexeystarchikov.moneywallet.Models.ScheduledTransaction;
 import ru.alexeystarchikov.moneywallet.Models.Split;
 import ru.alexeystarchikov.moneywallet.Models.Transaction;
+import ru.alexeystarchikov.moneywallet.RxExtentions.RxTextView;
 import ru.alexeystarchikov.moneywallet.RxExtentions.RxView;
 import ru.alexeystarchikov.moneywallet.helpers.PreferencesHelper;
 
@@ -100,6 +104,7 @@ public class TransactionTransactionFragment extends TransactionFragmentBase
     private boolean mScheduleMode;
     private Transaction mTransaction;
     private Integer mOtherAccountId;
+    private BigDecimal mOtherAmount = BigDecimal.ZERO;
     private boolean mHasSplits;
     private boolean mAccountChanged;
 
@@ -903,12 +908,14 @@ public class TransactionTransactionFragment extends TransactionFragmentBase
 
     @Override
     public Single<Boolean> prepare() {
+        if (getContext() == null || mTransaction == null || mTransaction.getAmount() == null)
+            return Single.never();
         return Single.create(s -> {
             //Checking for currency transfer
             if (mOtherAccountId != null) {
                 Currency otherCurrency = mDatabase.getCurrencyDao().getForAccount(mOtherAccountId);
                 if (mCurrency.getId() != otherCurrency.getId()) {
-                    View view = LayoutInflater.from(getContext()).inflate(R.layout.dialog_currency_transfer, null, false);
+                    @SuppressLint("InflateParams") View view = LayoutInflater.from(getContext()).inflate(R.layout.dialog_currency_transfer, null, false);
                     TextView textView = view.findViewById(R.id.currency_from);
                     textView.setText(String.format("%s, %s", mCurrency.getName(), mCurrency.getSuffix()));
                     textView = view.findViewById(R.id.currency_dest);
@@ -923,18 +930,51 @@ public class TransactionTransactionFragment extends TransactionFragmentBase
                     textView.setText(mCurrency.getISOCode());
                     textView = view.findViewById(R.id.dest_currency_many);
                     textView.setText(otherCurrency.getISOCode());
-                    textView = view.findViewById(R.id.dest_amount_source_currency);
-                    textView.setText(String.format(Locale.getDefault(), "%f", mDatabase.getCurrencyDao().getRate(otherCurrency.getId()).getRate()));
                     textView = view.findViewById(R.id.source_amount_source_currency);
                     String format = "%." + Math.max(mCurrency.getDigits(), 1) * 2 + "f";
                     textView.setText(String.format(format, mTransaction.getAmount().abs().doubleValue()));
-                    textView = view.findViewById(R.id.dest_amount_dest_currency);
-                    textView.setText(String.format(Locale.getDefault(), "%f", mTransaction.getAmount().abs().doubleValue() / mDatabase.getCurrencyDao().getRate(otherCurrency.getId()).getRate()));
+
+                    CompositeDisposable compositeDisposable = new CompositeDisposable();
+                    mOtherAmount = mTransaction.getAmount().divide(BigDecimal.valueOf(mDatabase.getCurrencyDao().getRate(otherCurrency.getId()).getRate()), MathContext.DECIMAL128);
+
+                    TextInputEditText rateEdit = view.findViewById(R.id.dest_amount_source_currency);
+                    TextInputEditText amountEdit = view.findViewById(R.id.dest_amount_dest_currency);
+                    format = "%." + Math.max(mCurrency.getDigits(), 1) * 2 + "f";
+                    rateEdit.setText(String.format(Locale.getDefault(), format, mDatabase.getCurrencyDao().getRate(otherCurrency.getId()).getRate()));
+                    format = "%." + Math.max(otherCurrency.getDigits(), 1) * 2 + "f";
+                    amountEdit.setText(String.format(Locale.getDefault(), format, mOtherAmount.abs().doubleValue()));
+                    AtomicBoolean ignore = new AtomicBoolean(false);
+                    compositeDisposable.add(RxTextView.textChanges(rateEdit).filter(text -> !ignore.get()).subscribe(text -> {
+                        try {
+                            double rate = Double.parseDouble(text);
+                            String f = "%." + Math.max(otherCurrency.getDigits(), 1) * 2 + "f";
+                            ignore.set(true);
+                            mOtherAmount = mTransaction.getAmount().divide(BigDecimal.valueOf(rate), MathContext.DECIMAL128);
+                            amountEdit.setText(String.format(Locale.getDefault(), f, mOtherAmount.abs().doubleValue() / rate));
+                            ignore.set(false);
+                        } catch (NumberFormatException ignored) {
+                        }
+                    }));
+                    compositeDisposable.add(RxTextView.textChanges(amountEdit).filter(text -> !ignore.get()).subscribe(text -> {
+                        try {
+                            double amount = Double.parseDouble(text);
+                            mOtherAmount = BigDecimal.valueOf(amount);
+                            String f = "%." + Math.max(mCurrency.getDigits(), 1) * 2 + "f";
+                            ignore.set(true);
+                            rateEdit.setText(String.format(Locale.getDefault(), f, amount / mTransaction.getAmount().abs().doubleValue()));
+                            ignore.set(false);
+                        } catch (NumberFormatException ignored) {
+                        }
+                    }));
+
+
                     AlertDialog dialog = new AlertDialog.Builder(getContext())
                             .setView(view)
                             .setTitle(R.string.currency_transfer)
-                            .setPositiveButton(R.string.dialog_ok, (d, w) -> s.onSuccess(true))
-                            .setNegativeButton(R.string.dialog_cancel, (d, w) -> s.onSuccess(false))
+                            .setPositiveButton(R.string.dialog_ok, (di, w) -> s.onSuccess(true))
+                            .setNegativeButton(R.string.dialog_cancel, (di, w) -> s.onSuccess(false))
+                            .setCancelable(true)
+                            .setOnDismissListener(di -> compositeDisposable.dispose())
                             .create();
                     dialog.show();
                 } else {
@@ -1005,7 +1045,12 @@ public class TransactionTransactionFragment extends TransactionFragmentBase
             otherTransaction.setReceiverId(null);
             otherTransaction.setDate(mTransaction.getDate());
             otherTransaction.setAccountId(mOtherAccountId);
-            otherTransaction.setAmount(mTransaction.getAmount().negate());
+            if (otherAccount.getCurrencyId() != mCurrency.getId()) {
+                mOtherAmount = mOtherAmount.multiply(BigDecimal.valueOf(mTransaction.getAmount().negate().signum()));
+                otherTransaction.setAmount(mOtherAmount);
+            } else {
+                otherTransaction.setAmount(mTransaction.getAmount().negate());
+            }
             otherTransaction.setCategoryId(null);
             otherTransaction.setProjectId(mTransaction.getProjectId());
             otherTransaction.setConfirmed(mTransaction.isConfirmed());
