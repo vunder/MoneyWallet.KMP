@@ -74,8 +74,9 @@ public class AmountViewModel extends ViewModel {
         if (mDigits > 0) {
             mCurrentNumber = new BigDecimal(mCurrentNumber.unscaledValue()).multiply(BigDecimal.TEN);
         }
-        if (number != 0) {
+        if (mDigits > 0 || number != 0)
             ++mDigits;
+        if (number != 0) {
             mCurrentNumber = mIsNegative ?
                     mCurrentNumber.subtract(BigDecimal.valueOf(number)) :
                     mCurrentNumber.add(BigDecimal.valueOf(number));
