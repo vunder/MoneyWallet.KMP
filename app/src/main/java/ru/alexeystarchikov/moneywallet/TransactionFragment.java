@@ -31,6 +31,7 @@ import java.util.List;
 import javax.inject.Inject;
 
 import io.reactivex.Single;
+import io.reactivex.disposables.CompositeDisposable;
 import ru.alexeystarchikov.moneywallet.Dagger.App;
 import ru.alexeystarchikov.moneywallet.Dao.MoneyWalletDatabase;
 import ru.alexeystarchikov.moneywallet.Dialogs.LocationSelectionDialogFragment;
@@ -93,6 +94,7 @@ public class TransactionFragment extends Fragment {
     private Menu mOptionsMenu;
     private boolean useLocationByDefault;
     private boolean hasChanged;
+    private CompositeDisposable mCompositeDisposable = new CompositeDisposable();
 
     @Override
     public void onCreate(@Nullable Bundle savedInstanceState) {
@@ -154,6 +156,12 @@ public class TransactionFragment extends Fragment {
         if (!mScheduleMode && mTransactionId == 0 && useLocationByDefault) {
             lookupForLocation();
         }
+    }
+
+    @Override
+    public void onDestroy() {
+        mCompositeDisposable.dispose();
+        super.onDestroy();
     }
 
     private void lookupForLocation() {
@@ -302,11 +310,7 @@ public class TransactionFragment extends Fragment {
             }
         }
         if (queue != null) {
-            queue.subscribe(
-                    o -> {
-                        if (o.booleanValue())
-                            processTransactionSave();
-                    });
+            mCompositeDisposable.add(queue.filter(o -> o).subscribe(o -> processTransactionSave()));
         } else {
             processTransactionSave();
         }
