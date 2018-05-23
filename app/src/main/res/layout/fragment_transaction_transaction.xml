@@ -168,7 +168,8 @@
                 android:layout_height="wrap_content"
                 android:hint="@string/MemoText"
                 android:inputType="text|textMultiLine|textCapSentences"
-                tools:text="Transaction notes"/>
+                tools:text="Transaction notes"
+                android:importantForAutofill="noExcludeDescendants"/>
 
         </android.support.design.widget.TextInputLayout>
 
