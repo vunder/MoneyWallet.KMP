@@ -10,6 +10,7 @@ import android.arch.persistence.room.Update;
 import java.util.Date;
 import java.util.List;
 
+import ru.alexeystarchikov.moneywallet.Models.AccountType;
 import ru.alexeystarchikov.moneywallet.Models.DateTypeConverter;
 import ru.alexeystarchikov.moneywallet.Models.ReviewType;
 import ru.alexeystarchikov.moneywallet.Models.Split;
@@ -40,8 +41,17 @@ public abstract class TransactionDao {
     @Update
     public abstract void update(Split split);
 
+    @android.arch.persistence.room.Transaction
+    public void removeTransaction(Transaction transaction) {
+        if (transaction.getOtherTransactionId() != null) {
+            Transaction otherTransaction = get(transaction.getOtherTransactionId());
+            remove(otherTransaction);
+        }
+        remove(transaction);
+    }
+
     @Delete
-    public abstract void remove(Transaction transaction);
+    abstract void remove(Transaction transaction);
 
     @Delete
     public abstract void remove(TransactionLocation transactionLocation);
@@ -107,8 +117,13 @@ public abstract class TransactionDao {
     @Query("SELECT * FROM \"Transaction\" WHERE TransactionID=:id LIMIT 1")
     public abstract Transaction get(int id);
 
-    @Query("SELECT Account.Type FROM \"Transaction\" INNER JOIN Account ON Account.AccountID = \"Transaction\".AccountAccountID  WHERE TransactionID=:transactionId LIMIT 1")
-    public abstract int getTransactionAccountType(int transactionId);
+    public AccountType getTransactionAccountType(int transactionId) {
+        int value = getTransactionAccountTypeValue(transactionId);
+        return AccountType.fromInt(value);
+    }
+
+    @Query("SELECT Type FROM Account WHERE AccountID=:accountId LIMIT 1")
+    abstract int getTransactionAccountTypeValue(int accountId);
 
     @Query("SELECT * FROM TransactionLocation WHERE ParentTransactionTransactionID=:transactionId")
     public abstract TransactionLocation getLocation(int transactionId);

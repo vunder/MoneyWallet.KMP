@@ -1,9 +1,5 @@
 package ru.alexeystarchikov.moneywallet.Models;
 
-/**
- * Created by alexe on 26.08.2017.
- */
-
 public enum AccountType {
     Cash(0),
     BankAccount(1),

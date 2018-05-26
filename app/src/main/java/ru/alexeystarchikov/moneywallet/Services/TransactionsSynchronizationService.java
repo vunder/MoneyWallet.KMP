@@ -599,9 +599,6 @@ public class TransactionsSynchronizationService extends Service
                                             TransactionNotification transactionNotification = ModelFactory.toNotification(mDatabase, transaction);
                                             if (transaction != null) {
                                                 updateAccountBalance(mDatabase.getAccountDao(), transaction.getAccountId(), transaction.getAmount().negate());
-                                                mDatabase.getTransactionDao().removeLocation(transaction.getId());
-                                                mDatabase.getTransactionDao().removeSplits(transaction.getId());
-                                                mDatabase.getTransactionDao().remove(transaction);
                                             }
                                             if (model.OtherTransaction != null) {
                                                 transaction = mDatabase.getTransactionDao().find(
@@ -614,11 +611,9 @@ public class TransactionsSynchronizationService extends Service
                                                 );
                                                 if (transaction != null) {
                                                     updateAccountBalance(mDatabase.getAccountDao(), transaction.getAccountId(), transaction.getAmount().negate());
-                                                    mDatabase.getTransactionDao().removeLocation(transaction.getId());
-                                                    mDatabase.getTransactionDao().removeSplits(transaction.getId());
-                                                    mDatabase.getTransactionDao().remove(transaction);
                                                 }
                                             }
+                                            mDatabase.getTransactionDao().removeTransaction(transaction);
                                             mNotificationService.handle(transactionNotification, null, true);
                                         }
                                     }),

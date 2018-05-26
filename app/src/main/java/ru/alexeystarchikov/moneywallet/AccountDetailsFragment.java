@@ -383,9 +383,8 @@ public class AccountDetailsFragment extends Fragment {
                                     account = mDatabase.getAccountDao().get(otherTransaction.getAccountId());
                                     account.setBalance(account.getBalance().subtract(otherTransaction.getAmount()));
                                     mDatabase.getAccountDao().update(account);
-                                    mDatabase.getTransactionDao().remove(otherTransaction);
                                 }
-                                mDatabase.getTransactionDao().remove(transaction);
+                                mDatabase.getTransactionDao().removeTransaction(transaction);
                                 mAdapter.notifyDataSetChanged();
                             })
                             .setNegativeButton(R.string.dialog_no, null)
@@ -627,7 +626,7 @@ public class AccountDetailsFragment extends Fragment {
                         )
                 );
             } else if (db.getTransactionDao().getTransactionAccountType(mOtherTransaction.getAccountId())
-                    == 6/*AccountType.Loan*/) {
+                    == AccountType.Loan) {
                 if (mTransaction.getAmount().compareTo(BigDecimal.ZERO) > 0) {
                     mSourceTextView.setText(
                             getString(R.string.transfer_from_debt_to_account_positive)
@@ -849,10 +848,12 @@ public class AccountDetailsFragment extends Fragment {
             processAccount(transaction.getAccountId(), mDatabase);
             if (transaction.getOtherTransactionId() != null) {
                 otherTransaction = mTransactionsDao.get(transaction.getOtherTransactionId());
-                processCurrencyForAccount(otherTransaction.getAccountId(), mDatabase);
-                processAccount(otherTransaction.getAccountId(), mDatabase);
-                if (otherTransaction.getProjectId() != null) {
-                    processProject(otherTransaction.getProjectId(), mDatabase);
+                if (otherTransaction != null) {
+                    processCurrencyForAccount(otherTransaction.getAccountId(), mDatabase);
+                    processAccount(otherTransaction.getAccountId(), mDatabase);
+                    if (otherTransaction.getProjectId() != null) {
+                        processProject(otherTransaction.getProjectId(), mDatabase);
+                    }
                 }
             } else {
                 if (transaction.getReceiverId() != null) {

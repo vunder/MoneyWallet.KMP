@@ -202,9 +202,8 @@ public class TransactionListFragment extends Fragment {
                                     account = mDatabase.getAccountDao().get(otherTransaction.getAccountId());
                                     account.setBalance(account.getBalance().subtract(otherTransaction.getAmount()));
                                     mDatabase.getAccountDao().update(account);
-                                    mDatabase.getTransactionDao().remove(otherTransaction);
                                 }
-                                mDatabase.getTransactionDao().remove(transaction);
+                                mDatabase.getTransactionDao().removeTransaction(transaction);
                                 mAdapter.notifyDataSetChanged();
                             })
                             .setNegativeButton(R.string.dialog_no, null)
@@ -480,7 +479,7 @@ public class TransactionListFragment extends Fragment {
                         )
                 );
             } else if (db.getTransactionDao().getTransactionAccountType(mOtherTransaction.getAccountId())
-                    == 6/*AccountType.Loan*/) {
+                    == AccountType.Loan) {
                 if (mTransaction.getAmount().compareTo(BigDecimal.ZERO) > 0) {
                     mSourceTextView.setText(
                             getString(R.string.transfer_from_debt_to_account_positive)

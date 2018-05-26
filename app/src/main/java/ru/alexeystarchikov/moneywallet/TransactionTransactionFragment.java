@@ -1026,7 +1026,7 @@ public class TransactionTransactionFragment extends TransactionFragmentBase
                 mDatabase.getAccountDao().update(oldOtherAccount);
                 if (mTransaction.getOtherTransactionId() == null) {
                     //removing transaction when changing transfer to transaction
-                    mDatabase.getTransactionDao().remove(oldOtherTransaction);
+                    mDatabase.getTransactionDao().removeTransaction(oldOtherTransaction);
                 }
             }
         }
@@ -1046,7 +1046,7 @@ public class TransactionTransactionFragment extends TransactionFragmentBase
             otherTransaction.setDate(mTransaction.getDate());
             otherTransaction.setAccountId(mOtherAccountId);
             if (otherAccount.getCurrencyId() != mCurrency.getId()) {
-                mOtherAmount = mOtherAmount.multiply(BigDecimal.valueOf(mTransaction.getAmount().negate().signum()));
+                mOtherAmount = mOtherAmount.abs().multiply(BigDecimal.valueOf(mTransaction.getAmount().negate().signum()));
                 otherTransaction.setAmount(mOtherAmount);
             } else {
                 otherTransaction.setAmount(mTransaction.getAmount().negate());
