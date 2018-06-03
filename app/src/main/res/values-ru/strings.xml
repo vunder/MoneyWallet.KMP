@@ -147,10 +147,10 @@
 	<string name="ContactText">Контакт</string>
 	<string name="IsConfirmedText">Согласован</string>
 	<string name="UseLocationText">Местоположение</string>
-    <string name="transfer_from_debt_to_account_positive">Вы заняли</string>
-    <string name="transfer_from_debt_to_account_negative">Вам вернули долг</string>
-    <string name="transfer_from_account_to_debt_positive">Вы вернули долг</string>
-    <string name="transfer_from_account_to_debt_negative">Вы одолжили</string>
+    <string name="transfer_from_debt_to_account_positive">Возврат долга</string>
+    <string name="transfer_from_debt_to_account_negative">Вы заняли</string>
+    <string name="transfer_from_account_to_debt_positive">Вы одолжили</string>
+    <string name="transfer_from_account_to_debt_negative">Вы вернули долг</string>
 	<string name="splits_reset_ask">В платеже есть сплиты. Сбросить их?</string>
 	<string name="new_split_title">Новый сплит</string>
 	<string name="edit_split_title">Изменить сплит</string>

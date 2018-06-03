@@ -612,11 +612,11 @@ public class AccountDetailsFragment extends Fragment {
             if (mAccount.getType() == AccountType.Loan) {
                 if (mTransaction.getAmount().compareTo(BigDecimal.ZERO) > 0) {
                     mSourceTextView.setText(
-                            getString(R.string.transfer_from_account_to_debt_positive)
+                            getString(R.string.transfer_from_debt_to_account_positive)
                     );
                 } else {
                     mSourceTextView.setText(
-                            getString(R.string.transfer_from_account_to_debt_negative)
+                            getString(R.string.transfer_from_debt_to_account_negative)
                     );
                 }
                 mDestTextView.setText(
@@ -629,11 +629,11 @@ public class AccountDetailsFragment extends Fragment {
                     == AccountType.Loan) {
                 if (mTransaction.getAmount().compareTo(BigDecimal.ZERO) > 0) {
                     mSourceTextView.setText(
-                            getString(R.string.transfer_from_debt_to_account_positive)
+                            getString(R.string.transfer_from_account_to_debt_positive)
                     );
                 } else {
                     mSourceTextView.setText(
-                            getString(R.string.transfer_from_debt_to_account_negative)
+                            getString(R.string.transfer_from_account_to_debt_negative)
                     );
                 }
                 mDestTextView.setText(
