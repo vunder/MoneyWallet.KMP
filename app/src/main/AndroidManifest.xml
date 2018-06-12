@@ -54,7 +54,7 @@
                  android:exported="false"/>
         <activity android:name=".AppAboutActivity"/>
         <activity android:name=".LoanCalculatorActivity"/>
-        <activity android:name=".ReportsActivity"/>
+        <activity android:name=".Reports.ReportsActivity"/>
 
     </application>
 
