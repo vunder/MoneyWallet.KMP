@@ -6,6 +6,8 @@ import android.os.Bundle;
 
 import com.squareup.leakcanary.LeakCanary;
 
+import java.lang.ref.WeakReference;
+
 import ru.alexeystarchikov.moneywallet.Dagger.Components.AppComponent;
 import ru.alexeystarchikov.moneywallet.Dagger.Components.DaggerAppComponent;
 import ru.alexeystarchikov.moneywallet.Dagger.Modules.AppModule;
@@ -15,7 +17,7 @@ import ru.alexeystarchikov.moneywallet.Dagger.Modules.InternalInfrastructureModu
 public class App extends Application implements Application.ActivityLifecycleCallbacks {
 
     private AppComponent mAppComponent;
-    private Activity mActivity;
+    private WeakReference<Activity> mActivity;
 
     @Override
     public void onCreate() {
@@ -43,7 +45,7 @@ public class App extends Application implements Application.ActivityLifecycleCal
     }
 
     public Activity getActivity() {
-        return mActivity;
+        return mActivity.get();
     }
 
     public AppComponent getAppComponent() {
@@ -57,12 +59,12 @@ public class App extends Application implements Application.ActivityLifecycleCal
 
     @Override
     public void onActivityStarted(Activity activity) {
-        mActivity = activity;
+        mActivity = new WeakReference<>(activity);
     }
 
     @Override
     public void onActivityResumed(Activity activity) {
-        mActivity = activity;
+        mActivity = new WeakReference<>(activity);
     }
 
     @Override
@@ -82,6 +84,6 @@ public class App extends Application implements Application.ActivityLifecycleCal
 
     @Override
     public void onActivityDestroyed(Activity activity) {
-
+        mActivity.clear();
     }
 }
