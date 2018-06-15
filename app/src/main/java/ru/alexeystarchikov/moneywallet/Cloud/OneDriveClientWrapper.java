@@ -1,5 +1,6 @@
 package ru.alexeystarchikov.moneywallet.Cloud;
 
+import android.app.Activity;
 import android.content.Context;
 import android.content.SharedPreferences;
 import android.net.ConnectivityManager;
@@ -677,8 +678,19 @@ public class OneDriveClientWrapper {
     }
 
     public boolean isSyncEnabled() {
-        return PreferenceManager.getDefaultSharedPreferences(mApp.getActivity())
-                .getBoolean("sync_enabled", false);
+        Activity activity = mApp.getActivity();
+        if (activity != null) {
+            Context context = activity.getApplicationContext();
+            if (context != null) {
+                SharedPreferences preferences = PreferenceManager.getDefaultSharedPreferences(context);
+                if (preferences != null) {
+                    return preferences.getBoolean("sync_enabled", false);
+                }
+            }
+        }
+        return false;
+//        return PreferenceManager.getDefaultSharedPreferences(mApp.getActivity().getApplicationContext())
+//                .getBoolean("sync_enabled", false);
     }
 
     /**
