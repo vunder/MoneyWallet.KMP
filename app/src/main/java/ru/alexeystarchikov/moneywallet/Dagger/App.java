@@ -17,6 +17,19 @@ public class App extends Application implements Application.ActivityLifecycleCal
     private AppComponent mAppComponent;
     private WeakReference<Activity> mActivity;
 
+//    class ApplicationObserver implements LifecycleObserver {
+//
+//        @OnLifecycleEvent(Lifecycle.Event.ON_START)
+//        void onForeground() {
+//            // App goes to foreground
+//        }
+//
+//        @OnLifecycleEvent(Lifecycle.Event.ON_STOP)
+//        void onBackground() {
+//            // App goes to background
+//        }
+//    }
+
     @Override
     public void onCreate() {
         super.onCreate();
@@ -33,6 +46,8 @@ public class App extends Application implements Application.ActivityLifecycleCal
                 .databaseModule(new DatabaseModule())
                 .internalInfrastructureModule(new InternalInfrastructureModule())
                 .build();
+
+        //ProcessLifecycleOwner.get().getLifecycle().addObserver(new ApplicationObserver());
         registerActivityLifecycleCallbacks(this);
     }
 
