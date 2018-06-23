@@ -45,13 +45,13 @@ android {
     compileSdkVersion 27
     buildToolsVersion '27.0.3'
     defaultConfig {
-        applicationId "ru.alexeystarchikov.moneywallet"
+        applicationId 'ru.alexeystarchikov.moneywallet'
         minSdkVersion 19
         targetSdkVersion 27
         multiDexEnabled true
         versionCode getVersionCode()
         versionName getFullVersion()
-        testInstrumentationRunner "android.support.test.runner.AndroidJUnitRunner"
+        testInstrumentationRunner 'android.support.test.runner.AndroidJUnitRunner'
         vectorDrawables.useSupportLibrary = true
     }
     signingConfigs {
@@ -94,6 +94,9 @@ android {
         sourceCompatibility JavaVersion.VERSION_1_8
         targetCompatibility JavaVersion.VERSION_1_8
     }
+//    sourceSets {
+//        main.res.srcDirs += 'src/main/res-other'
+//    }
 }
 
 dependencies {
@@ -148,7 +151,7 @@ dependencies {
     implementation 'com.anjlab.android.iab.v3:library:1.0.44'
     implementation 'com.squareup.retrofit2:retrofit:2.4.0'
     implementation 'com.squareup.retrofit2:converter-simplexml:2.3.0'
-    implementation "com.squareup.retrofit2:adapter-rxjava2:2.4.0"
+    implementation 'com.squareup.retrofit2:adapter-rxjava2:2.4.0'
     implementation 'com.squareup.okhttp3:okhttp:3.10.0'
     implementation 'com.squareup.okhttp3:logging-interceptor:3.6.0'
     implementation 'com.github.PhilJay:MPAndroidChart:v3.0.3'
