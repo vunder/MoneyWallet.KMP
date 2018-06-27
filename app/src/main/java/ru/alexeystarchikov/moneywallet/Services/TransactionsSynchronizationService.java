@@ -316,6 +316,14 @@ public class TransactionsSynchronizationService extends Service
         }
     }
 
+    private boolean numbersEquals(Integer n1, Integer n2) {
+        return (n1 == null && n2 == null) || (n1 != null && n2 != null && n1.equals(n2));
+    }
+
+    private boolean stringsEquals(String s1, String s2) {
+        return (s1 == null && s2 == null) || (s1 != null && s2 != null && s1.equals(s2));
+    }
+
     private void receiveCache() {
         if (mWrapper.isSyncEnabled() && mWrapper.isNetworkEnabled() && !mReceiving) {
             mReceiving = true;
@@ -526,9 +534,9 @@ public class TransactionsSynchronizationService extends Service
                                                         Split ps = presentSplits.get(j);
 
                                                         if (ps.getAmount().compareTo(oldSplits.get(i).getAmount()) == 0 &&
-                                                                (ps.getCategoryId() == oldSplits.get(i).getCategoryId() || (ps.getCategoryId() != null && ps.getCategoryId().equals(oldSplits.get(i).getCategoryId()))) &&
-                                                                (ps.getProjectId() == oldSplits.get(i).getProjectId() || (ps.getProjectId() != null && ps.getProjectId().equals(oldSplits.get(i).getProjectId()))) &&
-                                                                (ps.getMemo() == oldSplits.get(i).getMemo() || (ps.getMemo() != null && ps.getMemo().equals(oldSplits.get(i).getMemo())))) {
+                                                                numbersEquals(ps.getCategoryId(), oldSplits.get(i).getCategoryId()) &&
+                                                                numbersEquals(ps.getProjectId(), oldSplits.get(i).getProjectId()) &&
+                                                                stringsEquals(ps.getMemo(), oldSplits.get(i).getMemo())) {
                                                             currentSplit = ps;
                                                             break;
                                                         }
