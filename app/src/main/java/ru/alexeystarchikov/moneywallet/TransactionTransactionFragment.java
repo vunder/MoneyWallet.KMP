@@ -5,6 +5,7 @@ import android.annotation.SuppressLint;
 import android.app.DatePickerDialog;
 import android.app.TimePickerDialog;
 import android.content.ContentResolver;
+import android.content.DialogInterface;
 import android.content.SharedPreferences;
 import android.content.pm.PackageManager;
 import android.database.Cursor;
@@ -943,30 +944,6 @@ public class TransactionTransactionFragment extends TransactionFragmentBase
                     rateEdit.setText(String.format(Locale.getDefault(), format, mDatabase.getCurrencyDao().getRate(otherCurrency.getId()).getRate()));
                     format = "%." + Math.max(otherCurrency.getDigits(), 1) * 2 + "f";
                     amountEdit.setText(String.format(Locale.getDefault(), format, mOtherAmount.abs().doubleValue()));
-                    AtomicBoolean ignore = new AtomicBoolean(false);
-                    compositeDisposable.add(RxTextView.textChanges(rateEdit).filter(text -> !ignore.get()).subscribe(text -> {
-                        try {
-                            double rate = Double.parseDouble(text);
-                            String f = "%." + Math.max(otherCurrency.getDigits(), 1) * 2 + "f";
-                            ignore.set(true);
-                            mOtherAmount = mTransaction.getAmount().divide(BigDecimal.valueOf(rate), MathContext.DECIMAL128);
-                            amountEdit.setText(String.format(Locale.getDefault(), f, mOtherAmount.abs().doubleValue() / rate));
-                            ignore.set(false);
-                        } catch (NumberFormatException ignored) {
-                        }
-                    }));
-                    compositeDisposable.add(RxTextView.textChanges(amountEdit).filter(text -> !ignore.get()).subscribe(text -> {
-                        try {
-                            double amount = Double.parseDouble(text);
-                            mOtherAmount = BigDecimal.valueOf(amount);
-                            String f = "%." + Math.max(mCurrency.getDigits(), 1) * 2 + "f";
-                            ignore.set(true);
-                            rateEdit.setText(String.format(Locale.getDefault(), f, amount / mTransaction.getAmount().abs().doubleValue()));
-                            ignore.set(false);
-                        } catch (NumberFormatException ignored) {
-                        }
-                    }));
-
 
                     AlertDialog dialog = new AlertDialog.Builder(getContext())
                             .setView(view)
@@ -976,6 +953,37 @@ public class TransactionTransactionFragment extends TransactionFragmentBase
                             .setCancelable(true)
                             .setOnDismissListener(di -> compositeDisposable.dispose())
                             .create();
+
+                    AtomicBoolean ignore = new AtomicBoolean(false);
+                    compositeDisposable.add(RxTextView.textChanges(rateEdit).filter(text -> !ignore.get()).subscribe(text -> {
+                        try {
+                            double rate = Double.parseDouble(text);
+                            String f = "%." + Math.max(otherCurrency.getDigits(), 1) * 2 + "f";
+                            ignore.set(true);
+                            mOtherAmount = mTransaction.getAmount().divide(BigDecimal.valueOf(rate), MathContext.DECIMAL128);
+                            amountEdit.setText(String.format(Locale.getDefault(), f, mOtherAmount.abs().doubleValue() / rate));
+                            dialog.getButton(DialogInterface.BUTTON_POSITIVE).setEnabled(true);
+                        } catch (NumberFormatException | ArithmeticException ignored) {
+                            dialog.getButton(DialogInterface.BUTTON_POSITIVE).setEnabled(false);
+                        } finally {
+                            ignore.set(false);
+                        }
+                    }));
+                    compositeDisposable.add(RxTextView.textChanges(amountEdit).filter(text -> !ignore.get()).subscribe(text -> {
+                        try {
+                            double amount = Double.parseDouble(text);
+                            mOtherAmount = BigDecimal.valueOf(amount);
+                            String f = "%." + Math.max(mCurrency.getDigits(), 1) * 2 + "f";
+                            ignore.set(true);
+                            rateEdit.setText(String.format(Locale.getDefault(), f, amount / mTransaction.getAmount().abs().doubleValue()));
+                            dialog.getButton(DialogInterface.BUTTON_POSITIVE).setEnabled(true);
+                        } catch (NumberFormatException | ArithmeticException ignored) {
+                            dialog.getButton(DialogInterface.BUTTON_POSITIVE).setEnabled(false);
+                        } finally {
+                            ignore.set(false);
+                        }
+                    }));
+
                     dialog.show();
                 } else {
                     s.onSuccess(true);
