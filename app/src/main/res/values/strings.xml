@@ -350,23 +350,23 @@
     <string name="loan_calculator_loan_price">Price</string>
 
     <!-- Reports -->
-    <string name="report_net_worth"></string>
-    <string name="report_net_worth_description"></string>
-    <string name="report_account_balance"></string>
-    <string name="report_account_balance_description"></string>
-    <string name="report_profit_and_loss"></string>
-    <string name="report_profit_and_loss_description"></string>
-    <string name="report_projects"></string>
-    <string name="report_projects_description"></string>
-    <string name="report_income_categories"></string>
-    <string name="report_income_categories_description"></string>
-    <string name="report_expense_categories"></string>
-    <string name="report_expense_categories_description"></string>
-    <string name="report_dynamics_in_categories"></string>
-    <string name="report_dynamics_in_categories_description"></string>
-    <string name="report_daily_expenses"></string>
-    <string name="report_daily_expenses_description"></string>
-    <string name="report_receivers"></string>
-    <string name="report_receivers_description"></string>
+    <string name="report_net_worth">Net Worth</string>
+    <string name="report_net_worth_description">Net worth monthly based on account balances</string>
+    <string name="report_account_balance">Account Balance</string>
+    <string name="report_account_balance_description">Account balance monthly</string>
+    <string name="report_profit_and_loss">Profit %%amp; Loss Statement</string>
+    <string name="report_profit_and_loss_description">Incomes, expenses and difference by period</string>
+    <string name="report_projects">Projects Report</string>
+    <string name="report_projects_description">Total incomes and expenses by projects</string>
+    <string name="report_income_categories">Income Category</string>
+    <string name="report_income_categories_description">Income summary based on categories</string>
+    <string name="report_expense_categories">Expense Category</string>
+    <string name="report_expense_categories_description">Expense summary based on categories</string>
+    <string name="report_dynamics_in_categories">Dynamics in categories</string>
+    <string name="report_dynamics_in_categories_description">Compare categories spending’s within selected date range</string>
+    <string name="report_daily_expenses">Daily Expenses</string>
+    <string name="report_daily_expenses_description">Expenses report for selected period</string>
+    <string name="report_receivers">Receivers Report</string>
+    <string name="report_receivers_description">Total incomes and expenses by each receiver</string>
 
 </resources>
