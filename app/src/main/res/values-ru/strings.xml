@@ -351,23 +351,23 @@
 	<string name="loan_calculator_loan_price">Переплата</string>
 
 	<!-- Reports -->
-	<string name="report_net_worth"></string>
-	<string name="report_net_worth_description"></string>
-	<string name="report_account_balance"></string>
-	<string name="report_account_balance_description"></string>
-	<string name="report_profit_and_loss"></string>
-	<string name="report_profit_and_loss_description"></string>
-	<string name="report_projects"></string>
-	<string name="report_projects_description"></string>
-	<string name="report_income_categories"></string>
-	<string name="report_income_categories_description"></string>
-	<string name="report_expense_categories"></string>
-	<string name="report_expense_categories_description"></string>
-	<string name="report_dynamics_in_categories"></string>
-	<string name="report_dynamics_in_categories_description"></string>
-	<string name="report_daily_expenses"></string>
-	<string name="report_daily_expenses_description"></string>
-	<string name="report_receivers"></string>
-	<string name="report_receivers_description"></string>
+	<string name="report_net_worth">Капитал</string>
+	<string name="report_net_worth_description">Капитал по месяцам, основанный на балансе счетов</string>
+	<string name="report_account_balance">Баланс Счета</string>
+	<string name="report_account_balance_description">Суммарный баланс по выбранному счету</string>
+	<string name="report_profit_and_loss">Прибыль и Убытки</string>
+	<string name="report_profit_and_loss_description">Доходы, расходы и разница по периодам</string>
+	<string name="report_projects">Отчет по Проектам</string>
+	<string name="report_projects_description">Суммарные доходы и расходы по проектам</string>
+	<string name="report_income_categories">Доходные Категории</string>
+	<string name="report_income_categories_description">Суммарный Доход по категориям</string>
+	<string name="report_expense_categories">Расходные Категории</string>
+	<string name="report_expense_categories_description">Суммарный Расход по категориям</string>
+	<string name="report_dynamics_in_categories">Динамика категорий</string>
+	<string name="report_dynamics_in_categories_description">Сравнить динамику изменений категорий за выбранный период времени</string>
+	<string name="report_daily_expenses">Текущие Расходы</string>
+	<string name="report_daily_expenses_description">График расходов за выбранный период</string>
+	<string name="report_receivers">Отчет по Получателям</string>
+	<string name="report_receivers_description">Суммарные доходы и расходы по получателям</string>
 
 </resources>
