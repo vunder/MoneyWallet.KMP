@@ -10,7 +10,7 @@ import ru.alexeystarchikov.moneywallet.Dagger.ViewModelKey;
 import ru.alexeystarchikov.moneywallet.ViewModels.AmountViewModel;
 import ru.alexeystarchikov.moneywallet.ViewModels.BudgetDetailsViewModel;
 import ru.alexeystarchikov.moneywallet.ViewModels.LoanCalculatorViewModel;
-import ru.alexeystarchikov.moneywallet.ViewModels.Reports.ReportsViewModel;
+import ru.alexeystarchikov.moneywallet.Reports.ViewModels.ReportsViewModel;
 import ru.alexeystarchikov.moneywallet.ViewModels.ViewModelFactory;
 
 @Module
