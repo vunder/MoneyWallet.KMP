@@ -1,6 +1,14 @@
 package ru.alexeystarchikov.moneywallet.Reports.ViewModels;
 
-import android.arch.lifecycle.ViewModel;
+import javax.inject.Inject;
 
-public class NetWorthViewModel extends ViewModel {
+import ru.alexeystarchikov.moneywallet.Dao.MoneyWalletDatabase;
+
+public class NetWorthViewModel extends CustomReportViewModel {
+
+    @Inject
+    public NetWorthViewModel(MoneyWalletDatabase database) {
+        super(database);
+    }
+
 }

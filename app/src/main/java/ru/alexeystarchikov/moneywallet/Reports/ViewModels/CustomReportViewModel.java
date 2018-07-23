@@ -10,7 +10,6 @@ public class CustomReportViewModel extends ViewModel {
 
     private MoneyWalletDatabase mDatabase;
 
-    @Inject
     public CustomReportViewModel(MoneyWalletDatabase database) {
         mDatabase = database;
     }

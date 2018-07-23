@@ -1,14 +1,64 @@
 package ru.alexeystarchikov.moneywallet.Reports.ViewModels;
 
-import android.arch.lifecycle.ViewModel;
+import android.app.Application;
+import android.arch.lifecycle.AndroidViewModel;
+import android.support.annotation.NonNull;
+
+import java.util.ArrayList;
+import java.util.Arrays;
+import java.util.List;
 
 import javax.inject.Inject;
 
-public class ReportsViewModel extends ViewModel {
+import ru.alexeystarchikov.moneywallet.R;
+import ru.alexeystarchikov.moneywallet.Reports.Models.ReportPresenter;
+
+public class ReportsViewModel extends AndroidViewModel {
+
+    private List<ReportPresenter> mReports;
 
     @Inject
-    public ReportsViewModel() {
+    public ReportsViewModel(@NonNull Application application) {
+        super(application);
 
+        mReports = Arrays.asList(
+                new ReportPresenter(
+                        NetWorthViewModel.class,
+                        getApplication().getResources().getString(R.string.report_net_worth),
+                        getApplication().getResources().getString(R.string.report_net_worth_description)),
+                new ReportPresenter(
+                        AccountBalanceViewModel.class,
+                        getApplication().getResources().getString(R.string.report_account_balance),
+                        getApplication().getResources().getString(R.string.report_account_balance_description)),
+                new ReportPresenter(
+                        ProfitAndLossViewModel.class,
+                        getApplication().getResources().getString(R.string.report_profit_and_loss),
+                        getApplication().getResources().getString(R.string.report_profit_and_loss_description)),
+                new ReportPresenter(
+                        ProjectsViewModel.class,
+                        getApplication().getResources().getString(R.string.report_projects),
+                        getApplication().getResources().getString(R.string.report_projects_description)),
+                new ReportPresenter(
+                        IncomeCategoriesViewModel.class,
+                        getApplication().getResources().getString(R.string.report_income_categories),
+                        getApplication().getResources().getString(R.string.report_income_categories_description)),
+                new ReportPresenter(
+                        ExpenseCategoriesViewModel.class,
+                        getApplication().getResources().getString(R.string.report_expense_categories),
+                        getApplication().getResources().getString(R.string.report_expense_categories_description)),
+                new ReportPresenter(
+                        DynamicsInCategoriesViewModel.class,
+                        getApplication().getResources().getString(R.string.report_dynamics_in_categories),
+                        getApplication().getResources().getString(R.string.report_dynamics_in_categories_description)),
+                new ReportPresenter(
+                        DailyExpensesViewModels.class,
+                        getApplication().getResources().getString(R.string.report_daily_expenses),
+                        getApplication().getResources().getString(R.string.report_daily_expenses_description)),
+                new ReportPresenter(
+                        ReceiversViewModel.class,
+                        getApplication().getResources().getString(R.string.report_receivers),
+                        getApplication().getResources().getString(R.string.report_receivers_description))
+        );
     }
 
 }
