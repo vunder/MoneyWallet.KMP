@@ -350,5 +350,23 @@
     <string name="loan_calculator_loan_price">Price</string>
 
     <!-- Reports -->
+    <string name="report_net_worth"></string>
+    <string name="report_net_worth_description"></string>
+    <string name="report_account_balance"></string>
+    <string name="report_account_balance_description"></string>
+    <string name="report_profit_and_loss"></string>
+    <string name="report_profit_and_loss_description"></string>
+    <string name="report_projects"></string>
+    <string name="report_projects_description"></string>
+    <string name="report_income_categories"></string>
+    <string name="report_income_categories_description"></string>
+    <string name="report_expense_categories"></string>
+    <string name="report_expense_categories_description"></string>
+    <string name="report_dynamics_in_categories"></string>
+    <string name="report_dynamics_in_categories_description"></string>
+    <string name="report_daily_expenses"></string>
+    <string name="report_daily_expenses_description"></string>
+    <string name="report_receivers"></string>
+    <string name="report_receivers_description"></string>
 
 </resources>
