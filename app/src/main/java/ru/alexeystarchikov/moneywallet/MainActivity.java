@@ -39,6 +39,7 @@ import javax.inject.Inject;
 import ru.alexeystarchikov.moneywallet.Dagger.App;
 import ru.alexeystarchikov.moneywallet.Dao.MoneyWalletDatabase;
 import ru.alexeystarchikov.moneywallet.Preferences.SettingsActivity;
+import ru.alexeystarchikov.moneywallet.Reports.ReportsActivity;
 import ru.alexeystarchikov.moneywallet.Services.TransactionsSynchronizationService;
 import ru.alexeystarchikov.moneywallet.Services.TransactionsWatcherService;
 import ru.alexeystarchikov.moneywallet.helpers.AppLanguageHelper;
@@ -243,6 +244,10 @@ public class MainActivity extends AppCompatActivity
     @Override
     public boolean onOptionsItemSelected(MenuItem item) {
         switch (item.getItemId()) {
+            case R.id.main_top_menu_reports:
+                Intent reportsIntent = new Intent(this, ReportsActivity.class);
+                startActivity(reportsIntent);
+                return true;
             case R.id.main_top_menu_currencies:
                 Intent currenciesIntent = new Intent(this, CurrencyListActivity.class);
                 startActivity(currenciesIntent);

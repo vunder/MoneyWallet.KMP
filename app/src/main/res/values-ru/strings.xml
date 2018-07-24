@@ -351,6 +351,7 @@
 	<string name="loan_calculator_loan_price">Переплата</string>
 
 	<!-- Reports -->
+	<string name="title_activity_reports">Отчеты</string>
 	<string name="report_net_worth">Капитал</string>
 	<string name="report_net_worth_description">Капитал по месяцам, основанный на балансе счетов</string>
 	<string name="report_account_balance">Баланс Счета</string>

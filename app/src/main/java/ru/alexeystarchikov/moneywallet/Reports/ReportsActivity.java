@@ -1,13 +1,21 @@
 package ru.alexeystarchikov.moneywallet.Reports;
 
+import android.arch.lifecycle.ViewModelProvider;
+import android.arch.lifecycle.ViewModelProviders;
 import android.content.Intent;
 import android.os.Bundle;
 import android.support.annotation.Nullable;
 import android.support.v4.app.Fragment;
 import android.support.v4.app.FragmentManager;
+import android.support.v7.app.ActionBar;
 import android.support.v7.app.AppCompatActivity;
+import android.view.MenuItem;
 
+import javax.inject.Inject;
+
+import ru.alexeystarchikov.moneywallet.Dagger.App;
 import ru.alexeystarchikov.moneywallet.R;
+import ru.alexeystarchikov.moneywallet.Reports.ViewModels.ReportsViewModel;
 import ru.alexeystarchikov.moneywallet.helpers.AppThemeHelper;
 import ru.alexeystarchikov.moneywallet.helpers.PermissionsHelper;
 
@@ -20,12 +28,34 @@ public class ReportsActivity extends AppCompatActivity {
         PermissionsHelper.requestPermissions(this);
     }
 
+    @Inject
+    ViewModelProvider.Factory mViewModelFactory;
+    private ReportsViewModel mViewModel;
+
     @Override
     protected void onCreate(@Nullable Bundle savedInstanceState) {
         super.onCreate(savedInstanceState);
 
+        ActionBar actionBar = getSupportActionBar();
+        if (actionBar != null) {
+            actionBar.setDisplayHomeAsUpEnabled(true);
+            actionBar.setTitle(R.string.title_activity_reports);
+        }
+
         AppThemeHelper.changeTheme(this);
-        setContentView(R.layout.activity_fragment);
+        setContentView(R.layout.activity_reports);
+
+        ((App)getApplication()).getAppComponent().inject(this);
+        mViewModel = ViewModelProviders.of(this, mViewModelFactory).get(ReportsViewModel.class);
+    }
+
+    @Override
+    public boolean onOptionsItemSelected(MenuItem item) {
+        if (item.getItemId() == android.R.id.home) {
+            onBackPressed();
+            return true;
+        }
+        return super.onOptionsItemSelected(item);
     }
 
     @Override

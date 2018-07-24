@@ -350,6 +350,7 @@
     <string name="loan_calculator_loan_price">Price</string>
 
     <!-- Reports -->
+    <string name="title_activity_reports">Reports</string>
     <string name="report_net_worth">Net Worth</string>
     <string name="report_net_worth_description">Net worth monthly based on account balances</string>
     <string name="report_account_balance">Account Balance</string>

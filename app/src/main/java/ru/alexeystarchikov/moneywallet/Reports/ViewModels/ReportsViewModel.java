@@ -4,7 +4,6 @@ import android.app.Application;
 import android.arch.lifecycle.AndroidViewModel;
 import android.support.annotation.NonNull;
 
-import java.util.ArrayList;
 import java.util.Arrays;
 import java.util.List;
 
@@ -59,6 +58,10 @@ public class ReportsViewModel extends AndroidViewModel {
                         getApplication().getResources().getString(R.string.report_receivers),
                         getApplication().getResources().getString(R.string.report_receivers_description))
         );
+    }
+
+    public List<ReportPresenter> getReports() {
+        return mReports;
     }
 
 }
