@@ -12,20 +12,42 @@ import android.view.View;
 import android.view.ViewGroup;
 import android.widget.TextView;
 
+import com.brandongogetap.stickyheaders.StickyLayoutManager;
 import com.brandongogetap.stickyheaders.exposed.StickyHeader;
+import com.brandongogetap.stickyheaders.exposed.StickyHeaderHandler;
+
+import java.util.ArrayList;
+import java.util.List;
 
 import javax.inject.Inject;
 
+import butterknife.BindView;
+import butterknife.ButterKnife;
+import butterknife.Unbinder;
 import ru.alexeystarchikov.moneywallet.Dagger.App;
 import ru.alexeystarchikov.moneywallet.R;
 import ru.alexeystarchikov.moneywallet.Reports.Models.ReportPresenter;
 import ru.alexeystarchikov.moneywallet.Reports.ViewModels.ReportsViewModel;
+import ru.alexeystarchikov.moneywallet.Utils;
 
 public class ReportsListFragment extends Fragment {
+
+    public static ReportsListFragment newInstance() {
+        ReportsListFragment fragment = new ReportsListFragment();
+        Bundle args = new Bundle();
+        fragment.setArguments(args);
+        return fragment;
+    }
+
+    public ReportsListFragment() {
+        // Required empty public constructor
+    }
 
     @Inject
     ViewModelProvider.Factory mViewModelFactory;
     private ReportsViewModel mViewModel;
+    private Unbinder mUnbinder;
+    @BindView(R.id.reports_recycler_view)RecyclerView mReportRecyclerView;
 
     @Override
     public void onCreate(@Nullable Bundle savedInstanceState) {
@@ -35,14 +57,34 @@ public class ReportsListFragment extends Fragment {
             ((App) getActivity().getApplication()).getAppComponent().inject(this);
         }
         mViewModel = ViewModelProviders.of(this, mViewModelFactory).get(ReportsViewModel.class);
+
     }
 
     @Nullable
     @Override
     public View onCreateView(@NonNull LayoutInflater inflater, @Nullable ViewGroup container, @Nullable Bundle savedInstanceState) {
-        View view = inflater.inflate(R.layout.fragment_scheduled_transactions, container, false);
+        View view = inflater.inflate(R.layout.fragment_report_list_reports, container, false);
+
+        mUnbinder = ButterKnife.bind(this, view);
+        updateUI();
 
         return view;
+    }
+
+    @Override
+    public void onDestroyView() {
+        mUnbinder.unbind();
+
+        super.onDestroyView();
+    }
+
+    private void updateUI() {
+        ReportAdapter adapter = new ReportAdapter(mViewModel.getReports().getValue());
+        StickyLayoutManager layoutManager = new StickyLayoutManager(getContext(), adapter);
+        layoutManager.elevateHeaders(true);
+        mReportRecyclerView.setLayoutManager(layoutManager);
+        mReportRecyclerView.setAdapter(adapter);
+        mViewModel.getReports().observe(this, adapter::setItems);
     }
 
     private class CustomReportItem {
@@ -51,29 +93,37 @@ public class ReportsListFragment extends Fragment {
 
     private class ReportGroup extends CustomReportItem
             implements StickyHeader {
-        private String GroupTitle;
+        private boolean IsCustom;
 
-        private ReportGroup(String title) {
-            GroupTitle = title;
+        private ReportGroup(boolean isCustom) {
+            IsCustom = isCustom;
             IsHeader = true;
         }
     }
 
     private class ReportItem extends CustomReportItem {
-        private ReportPresenter mPresenter;
+        private ReportPresenter Presenter;
 
         private ReportItem(ReportPresenter presenter) {
-            mPresenter = presenter;
+            Presenter = presenter;
         }
     }
 
     private class ReportItemHolder extends RecyclerView.ViewHolder {
 
+        private TextView mName;
+        private TextView mDescription;
+
         private ReportItemHolder(LayoutInflater inflater, ViewGroup parent) {
-            super(inflater.inflate(R.layout.list_item_scheduled_transaction, parent, false));
+            super(inflater.inflate(R.layout.list_item_report, parent, false));
+
+            mName = itemView.findViewById(R.id.report_name);
+            mDescription = itemView.findViewById(R.id.report_description);
         }
 
         private void bind(ReportPresenter presenter) {
+            mName.setText(presenter.Name);
+            mDescription.setText(presenter.Description);
         }
     }
 
@@ -82,13 +132,100 @@ public class ReportsListFragment extends Fragment {
         private TextView mTitle;
 
         private ReportGroupHolder(LayoutInflater inflater, ViewGroup parent) {
-            super(inflater.inflate(R.layout.list_item_scheduled_transaction, parent, false));
+            super(inflater.inflate(R.layout.list_item_report_group, parent, false));
+
+            mTitle = itemView.findViewById(R.id.report_group_title);
         }
 
         private void bind(boolean isCustomReport) {
-
+            mTitle.setText(getString(
+                    isCustomReport
+                            ? R.string.reports_group_custom
+                            : R.string.reports_group_standard));
         }
 
+    }
+
+    private class ReportAdapter extends RecyclerView.Adapter<RecyclerView.ViewHolder>
+            implements StickyHeaderHandler {
+
+        private List<CustomReportItem> mItems = new ArrayList<>();
+
+        private int mPosition;
+
+        public int getPosition() {
+            return mPosition;
+        }
+
+        public void setPosition(int value) {
+            mPosition = value;
+        }
+
+        private ReportAdapter(List<ReportPresenter> reports) {
+            if (reports != null) {
+                setItems(reports);
+            }
+        }
+
+        private void setItems(List<ReportPresenter> reports) {
+            mItems.clear();
+            //Adding custom reports
+            for (ReportPresenter presenter : reports) {
+                if (!Utils.isEmpty(presenter.ConfigName)) {
+                    mItems.add(new ReportItem(presenter));
+                }
+            }
+            //Inserting custom header
+            if (mItems.size() > 0) {
+                mItems.add(0, new ReportGroup(true));
+            }
+            //Adding header for standard reports
+            mItems.add(new ReportGroup(false));
+            //Adding standard reports
+            for (ReportPresenter presenter : reports) {
+                if (Utils.isEmpty(presenter.ConfigName)) {
+                    mItems.add(new ReportItem(presenter));
+                }
+            }
+            notifyDataSetChanged();
+        }
+
+        @Override
+        public int getItemCount() {
+            return mItems.size();
+        }
+
+        @Override
+        public int getItemViewType(int position) {
+            CustomReportItem item = mItems.get(position);
+            if (item.IsHeader)
+                return 0;
+            return 1;
+        }
+
+        @Override
+        public void onBindViewHolder(@NonNull RecyclerView.ViewHolder holder, int position) {
+            CustomReportItem item = mItems.get(position);
+            if (item.IsHeader) {
+                ((ReportGroupHolder)holder).bind(((ReportGroup)item).IsCustom);
+            } else {
+                ((ReportItemHolder)holder).bind(((ReportItem)item).Presenter);
+            }
+        }
+
+        @NonNull
+        @Override
+        public RecyclerView.ViewHolder onCreateViewHolder(@NonNull ViewGroup parent, int viewType) {
+            LayoutInflater layoutInflater = LayoutInflater.from(getContext());
+            if (viewType == 0)
+                return new ReportGroupHolder(layoutInflater, parent);
+            return new ReportItemHolder(layoutInflater, parent);
+        }
+
+        @Override
+        public List<?> getAdapterData() {
+            return mItems;
+        }
     }
 
 }

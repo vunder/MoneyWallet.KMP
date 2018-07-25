@@ -2,6 +2,8 @@ package ru.alexeystarchikov.moneywallet.Reports.ViewModels;
 
 import android.app.Application;
 import android.arch.lifecycle.AndroidViewModel;
+import android.arch.lifecycle.LiveData;
+import android.arch.lifecycle.MutableLiveData;
 import android.support.annotation.NonNull;
 
 import java.util.Arrays;
@@ -14,13 +16,13 @@ import ru.alexeystarchikov.moneywallet.Reports.Models.ReportPresenter;
 
 public class ReportsViewModel extends AndroidViewModel {
 
-    private List<ReportPresenter> mReports;
+    private MutableLiveData<List<ReportPresenter>> mReports = new MutableLiveData<>();
 
     @Inject
-    public ReportsViewModel(@NonNull Application application) {
+    ReportsViewModel(@NonNull Application application) {
         super(application);
 
-        mReports = Arrays.asList(
+        mReports.postValue(Arrays.asList(
                 new ReportPresenter(
                         NetWorthViewModel.class,
                         getApplication().getResources().getString(R.string.report_net_worth),
@@ -57,10 +59,10 @@ public class ReportsViewModel extends AndroidViewModel {
                         ReceiversViewModel.class,
                         getApplication().getResources().getString(R.string.report_receivers),
                         getApplication().getResources().getString(R.string.report_receivers_description))
-        );
+        ));
     }
 
-    public List<ReportPresenter> getReports() {
+    public LiveData<List<ReportPresenter>> getReports() {
         return mReports;
     }
 

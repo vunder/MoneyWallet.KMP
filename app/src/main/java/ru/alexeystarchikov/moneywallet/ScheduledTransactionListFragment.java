@@ -149,16 +149,16 @@ public class ScheduledTransactionListFragment extends Fragment {
             Log.d(TAG, e.getLocalizedMessage(), e);
             return super.onContextItemSelected(item);
         }
-        if (getContext() != null) {
-            ScheduledTransaction transaction = mAdapter.mItems.get(position).Transaction;
-            Currency currency = mDatabase.getCurrencyDao().getForAccount(transaction.getAccountId());
-            SimpleDateFormat sdf = new SimpleDateFormat("dd.MM", Locale.getDefault());
-            switch (item.getItemId()) {
-                case R.id.schedule_item_menu_edit:
-                    Intent scheduledTransactionIntent = TransactionActivity.newScheduledIntent(getContext(), transaction.getId());
-                    startActivity(scheduledTransactionIntent);
-                    return true;
-                case R.id.schedule_item_menu_execute:
+        ScheduledTransaction transaction = mAdapter.mItems.get(position).Transaction;
+        Currency currency = mDatabase.getCurrencyDao().getForAccount(transaction.getAccountId());
+        SimpleDateFormat sdf = new SimpleDateFormat("dd.MM", Locale.getDefault());
+        switch (item.getItemId()) {
+            case R.id.schedule_item_menu_edit:
+                Intent scheduledTransactionIntent = TransactionActivity.newScheduledIntent(getContext(), transaction.getId());
+                startActivity(scheduledTransactionIntent);
+                return true;
+            case R.id.schedule_item_menu_execute:
+                if (getContext() != null) {
                     new AlertDialog.Builder(getContext())
                             .setTitle(R.string.schedule_execute_title)
                             .setMessage(String.format(getString(R.string.schedule_execute_message), sdf.format(transaction.getNextPayDate()), currency.amountToText(transaction.getAmount())))
@@ -181,10 +181,13 @@ public class ScheduledTransactionListFragment extends Fragment {
                             })
                             .show();
                     return true;
-//                case R.id.schedule_item_menu_edit_and_execute:
-//                    Toast.makeText(getContext(), "Edit and execute schedule #" + transaction.getAmount().toString(), Toast.LENGTH_SHORT).show();
-//                    return true;
-                case R.id.schedule_item_menu_skip:
+                }
+                break;
+//            case R.id.schedule_item_menu_edit_and_execute:
+//                Toast.makeText(getContext(), "Edit and execute schedule #" + transaction.getAmount().toString(), Toast.LENGTH_SHORT).show();
+//                return true;
+            case R.id.schedule_item_menu_skip:
+                if (getContext() != null) {
                     new AlertDialog.Builder(getContext())
                             .setTitle(R.string.schedule_skip_title)
                             .setMessage(String.format(getString(R.string.schedule_skip_message), sdf.format(transaction.getNextPayDate()), currency.amountToText(transaction.getAmount())))
@@ -207,33 +210,36 @@ public class ScheduledTransactionListFragment extends Fragment {
                             })
                             .show();
                     return true;
-                case R.id.schedule_item_menu_postpone:
-                    if (getActivity() != null) {
-                        SchedulePostponeDialogFragment dialog = SchedulePostponeDialogFragment.newInstance(transaction.getNextPayDate());
-                        dialog.setListener(date -> {
-                            if (date.before(transaction.getNextPayDate())) {
-                                new AlertDialog.Builder(getContext())
-                                        .setTitle(R.string.schedule_postpone_wrong_date_title)
-                                        .setMessage(R.string.schedule_postpone_wrong_date_message)
-                                        .show();
-                            } else {
-                                //Postponing item
-                                List<ScheduledSplit> scheduledSplits = mDatabase.getScheduledTransactionDao().getSplits(transaction.getId());
-                                ScheduledTransaction otherTransaction = transaction.getOtherTransactionId() != null ?
-                                        mDatabase.getScheduledTransactionDao().get(transaction.getOtherTransactionId()) :
-                                        null;
-                                postponeScheduledTransaction(transaction, otherTransaction, date);
-                                //Updating history
-                                updateScheduledHistory(transaction, otherTransaction, scheduledSplits, ScheduleEditHistory.Postpone);
-                                //Updating UI
-                                mAdapter.setItems(mDatabase.getScheduledTransactionDao().getSchedule());
-                                mAdapter.notifyDataSetChanged();
-                            }
-                        });
-                        dialog.show(getActivity().getSupportFragmentManager(), "SchedulePostponeDialog");
-                    }
-                    return true;
-                case R.id.schedule_item_menu_delete:
+                }
+                break;
+            case R.id.schedule_item_menu_postpone:
+                if (getActivity() != null) {
+                    SchedulePostponeDialogFragment dialog = SchedulePostponeDialogFragment.newInstance(transaction.getNextPayDate());
+                    dialog.setListener(date -> {
+                        if (date.before(transaction.getNextPayDate())) {
+                            new AlertDialog.Builder(getContext())
+                                    .setTitle(R.string.schedule_postpone_wrong_date_title)
+                                    .setMessage(R.string.schedule_postpone_wrong_date_message)
+                                    .show();
+                        } else {
+                            //Postponing item
+                            List<ScheduledSplit> scheduledSplits = mDatabase.getScheduledTransactionDao().getSplits(transaction.getId());
+                            ScheduledTransaction otherTransaction = transaction.getOtherTransactionId() != null ?
+                                    mDatabase.getScheduledTransactionDao().get(transaction.getOtherTransactionId()) :
+                                    null;
+                            postponeScheduledTransaction(transaction, otherTransaction, date);
+                            //Updating history
+                            updateScheduledHistory(transaction, otherTransaction, scheduledSplits, ScheduleEditHistory.Postpone);
+                            //Updating UI
+                            mAdapter.setItems(mDatabase.getScheduledTransactionDao().getSchedule());
+                            mAdapter.notifyDataSetChanged();
+                        }
+                    });
+                    dialog.show(getActivity().getSupportFragmentManager(), "SchedulePostponeDialog");
+                }
+                return true;
+            case R.id.schedule_item_menu_delete:
+                if (getContext() != null) {
                     new AlertDialog.Builder(getContext())
                             .setTitle(R.string.schedule_delete_title)
                             .setMessage(String.format(getString(R.string.schedule_delete_message), sdf.format(transaction.getNextPayDate()), currency.amountToText(transaction.getAmount())))
@@ -253,11 +259,12 @@ public class ScheduledTransactionListFragment extends Fragment {
                             })
                             .show();
                     return true;
-                case R.id.schedule_item_menu_duplicate:
-                    scheduledTransactionIntent = TransactionActivity.newScheduledIntent(getContext(), transaction.getId(), true);
-                    startActivity(scheduledTransactionIntent);
-                    return true;
-            }
+                }
+                break;
+            case R.id.schedule_item_menu_duplicate:
+                scheduledTransactionIntent = TransactionActivity.newScheduledIntent(getContext(), transaction.getId(), true);
+                startActivity(scheduledTransactionIntent);
+                return true;
         }
         return super.onContextItemSelected(item);
     }
@@ -630,7 +637,7 @@ public class ScheduledTransactionListFragment extends Fragment {
     }
 
     private class ScheduledTransactionAdapter extends RecyclerView.Adapter<RecyclerView.ViewHolder>
-            implements StickyHeaderHandler{
+            implements StickyHeaderHandler {
 
         private List<ScheduleItem> mItems = new ArrayList<>();
         private Currency mMainCurrency;

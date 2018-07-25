@@ -16,6 +16,7 @@ import javax.inject.Inject;
 import ru.alexeystarchikov.moneywallet.Dagger.App;
 import ru.alexeystarchikov.moneywallet.R;
 import ru.alexeystarchikov.moneywallet.Reports.ViewModels.ReportsViewModel;
+import ru.alexeystarchikov.moneywallet.ReviewFragment;
 import ru.alexeystarchikov.moneywallet.helpers.AppThemeHelper;
 import ru.alexeystarchikov.moneywallet.helpers.PermissionsHelper;
 
@@ -47,6 +48,13 @@ public class ReportsActivity extends AppCompatActivity {
 
         ((App)getApplication()).getAppComponent().inject(this);
         mViewModel = ViewModelProviders.of(this, mViewModelFactory).get(ReportsViewModel.class);
+
+        if (getSupportFragmentManager().getFragments().size() == 0) {
+            getSupportFragmentManager()
+                    .beginTransaction()
+                    .add(R.id.fragment_container, ReportsListFragment.newInstance())
+                    .commit();
+        }
     }
 
     @Override

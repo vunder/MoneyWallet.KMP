@@ -351,11 +351,13 @@
 
     <!-- Reports -->
     <string name="title_activity_reports">Reports</string>
+    <string name="reports_group_standard">Standard</string>
+    <string name="reports_group_custom">Custom</string>
     <string name="report_net_worth">Net Worth</string>
     <string name="report_net_worth_description">Net worth monthly based on account balances</string>
     <string name="report_account_balance">Account Balance</string>
     <string name="report_account_balance_description">Account balance monthly</string>
-    <string name="report_profit_and_loss">Profit %%amp; Loss Statement</string>
+    <string name="report_profit_and_loss">Profit &amp; Loss Statement</string>
     <string name="report_profit_and_loss_description">Incomes, expenses and difference by period</string>
     <string name="report_projects">Projects Report</string>
     <string name="report_projects_description">Total incomes and expenses by projects</string>
