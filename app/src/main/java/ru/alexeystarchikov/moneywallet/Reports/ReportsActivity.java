@@ -9,6 +9,7 @@ import android.support.v4.app.Fragment;
 import android.support.v4.app.FragmentManager;
 import android.support.v7.app.ActionBar;
 import android.support.v7.app.AppCompatActivity;
+import android.util.Log;
 import android.view.MenuItem;
 
 import javax.inject.Inject;
@@ -55,6 +56,10 @@ public class ReportsActivity extends AppCompatActivity {
                     .add(R.id.fragment_container, ReportsListFragment.newInstance())
                     .commit();
         }
+
+        mViewModel.getSelectedReport().observe(this, presenter -> {
+            Log.d(this.getClass().getSimpleName(), "presenter " + presenter.ReportType.getSimpleName());
+        });
     }
 
     @Override

@@ -56,8 +56,7 @@ public class ReportsListFragment extends Fragment {
         if (getActivity() != null) {
             ((App) getActivity().getApplication()).getAppComponent().inject(this);
         }
-        mViewModel = ViewModelProviders.of(this, mViewModelFactory).get(ReportsViewModel.class);
-
+        mViewModel = ViewModelProviders.of(getActivity(), mViewModelFactory).get(ReportsViewModel.class);
     }
 
     @Nullable
@@ -109,8 +108,9 @@ public class ReportsListFragment extends Fragment {
         }
     }
 
-    private class ReportItemHolder extends RecyclerView.ViewHolder {
+    private class ReportItemHolder extends RecyclerView.ViewHolder implements View.OnClickListener {
 
+        private ReportPresenter mPresenter;
         private TextView mName;
         private TextView mDescription;
 
@@ -119,11 +119,18 @@ public class ReportsListFragment extends Fragment {
 
             mName = itemView.findViewById(R.id.report_name);
             mDescription = itemView.findViewById(R.id.report_description);
+            itemView.setOnClickListener(this);
         }
 
         private void bind(ReportPresenter presenter) {
+            mPresenter = presenter;
             mName.setText(presenter.Name);
             mDescription.setText(presenter.Description);
+        }
+
+        @Override
+        public void onClick(View view) {
+            mViewModel.selectReport(mPresenter);
         }
     }
 

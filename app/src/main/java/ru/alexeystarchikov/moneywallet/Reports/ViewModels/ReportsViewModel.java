@@ -17,6 +17,7 @@ import ru.alexeystarchikov.moneywallet.Reports.Models.ReportPresenter;
 public class ReportsViewModel extends AndroidViewModel {
 
     private MutableLiveData<List<ReportPresenter>> mReports = new MutableLiveData<>();
+    private MutableLiveData<ReportPresenter> mSelectedReport = new MutableLiveData<>();
 
     @Inject
     ReportsViewModel(@NonNull Application application) {
@@ -64,6 +65,13 @@ public class ReportsViewModel extends AndroidViewModel {
 
     public LiveData<List<ReportPresenter>> getReports() {
         return mReports;
+    }
+    public LiveData<ReportPresenter> getSelectedReport() {
+        return mSelectedReport;
+    }
+
+    public void selectReport(ReportPresenter selected) {
+        mSelectedReport.postValue(selected);
     }
 
 }
