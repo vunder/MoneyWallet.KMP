@@ -189,10 +189,12 @@ public class MainActivity extends AppCompatActivity
         }
     }
 
+    private AdView adView;
+
     private void addAdvertisementBlock() {
         MobileAds.initialize(this, BuildConfig.AdModAppId);
 
-        AdView adView = new AdView(this);
+        adView = new AdView(this);
         adView.setAdSize(AdSize.BANNER);
         adView.setAdUnitId(BuildConfig.AdMobMainPageBlockId);
 
@@ -209,6 +211,9 @@ public class MainActivity extends AppCompatActivity
     protected void onDestroy() {
         stopService(new Intent(this, TransactionsWatcherService.class));
         stopService(new Intent(this, TransactionsSynchronizationService.class));
+        if (adView != null) {
+            adView.destroy();
+        }
         if (billingProcessor != null) {
             billingProcessor.release();
         }
