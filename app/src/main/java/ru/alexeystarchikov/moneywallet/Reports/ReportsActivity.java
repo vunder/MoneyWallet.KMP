@@ -59,6 +59,10 @@ public class ReportsActivity extends AppCompatActivity {
 
         mViewModel.getSelectedReport().observe(this, presenter -> {
             Log.d(this.getClass().getSimpleName(), "presenter " + presenter.ReportType.getSimpleName());
+            getSupportFragmentManager()
+                    .beginTransaction()
+                    .add(R.id.fragment_container, ReportViewFragment.newInstance())
+                    .commit();
         });
     }
 

@@ -42,23 +42,28 @@ public class NetWorthViewModel extends CustomReportViewModel {
         Date startDate = calendar.getTime();
         //Getting initial value
         Cursor cursor = mDatabase.getOpenHelper().getReadableDatabase().query(sqlTransactions + " Date<?", new Object[] { DateTypeConverter.toString(startDate) });
-        cursor.moveToNext();
-        BigDecimal sum = BigDecimal.valueOf(cursor.getDouble(0));
+        BigDecimal sum = BigDecimal.ZERO;
+        if (cursor.moveToNext()) {
+            sum = BigDecimal.valueOf(cursor.getDouble(0));
+        }
         cursor = mDatabase.getOpenHelper().getReadableDatabase().query(sqlSplits + " Date<?", new Object[] { DateTypeConverter.toString(startDate) });
-        cursor.moveToNext();
-        sum = sum.add(BigDecimal.valueOf(cursor.getDouble(0)));
+        if (cursor.moveToNext()) {
+            sum = sum.add(BigDecimal.valueOf(cursor.getDouble(0)));
+        }
         List<ChartItem> items = new ArrayList<>();
         for (int i = 0; i < 6; ++i) {
             calendar.add(Calendar.MONTH, 1);
             Date date = calendar.getTime();
             //Transactions
             cursor = mDatabase.getOpenHelper().getReadableDatabase().query(sqlTransactions + " Date>=? AND Date<?", new Object[] { DateTypeConverter.toString(startDate), DateTypeConverter.toString(date) });
-            cursor.moveToNext();
-            sum = sum.add(BigDecimal.valueOf(cursor.getDouble(0)));
+            if (cursor.moveToNext()) {
+                sum = sum.add(BigDecimal.valueOf(cursor.getDouble(0)));
+            }
             //Splits
             cursor = mDatabase.getOpenHelper().getReadableDatabase().query(sqlSplits + " Date>=? AND Date<?", new Object[] { DateTypeConverter.toString(startDate), DateTypeConverter.toString(date) });
-            cursor.moveToNext();
-            sum = sum.add(BigDecimal.valueOf(cursor.getDouble(0)));
+            if (cursor.moveToNext()) {
+                sum = sum.add(BigDecimal.valueOf(cursor.getDouble(0)));
+            }
             //Creating chart item
             ChartItem item = new ChartItem();
             item.Date = startDate;
