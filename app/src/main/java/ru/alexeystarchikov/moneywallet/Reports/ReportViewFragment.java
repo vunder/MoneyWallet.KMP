@@ -2,17 +2,37 @@ package ru.alexeystarchikov.moneywallet.Reports;
 
 import android.arch.lifecycle.ViewModelProvider;
 import android.arch.lifecycle.ViewModelProviders;
+import android.graphics.Color;
 import android.os.Bundle;
+import android.support.annotation.NonNull;
 import android.support.annotation.Nullable;
 import android.support.v4.app.Fragment;
+import android.view.LayoutInflater;
+import android.view.View;
+import android.view.ViewGroup;
+
+import com.github.mikephil.charting.charts.LineChart;
+import com.github.mikephil.charting.data.BarData;
+import com.github.mikephil.charting.data.BarDataSet;
+import com.github.mikephil.charting.data.BarEntry;
+import com.github.mikephil.charting.data.Entry;
+import com.github.mikephil.charting.data.LineData;
+import com.github.mikephil.charting.data.LineDataSet;
 
 import java.lang.reflect.Constructor;
 import java.lang.reflect.InvocationTargetException;
+import java.util.ArrayList;
+import java.util.List;
 
 import javax.inject.Inject;
 
+import butterknife.BindView;
+import butterknife.ButterKnife;
+import butterknife.Unbinder;
 import ru.alexeystarchikov.moneywallet.Dagger.App;
 import ru.alexeystarchikov.moneywallet.Dao.MoneyWalletDatabase;
+import ru.alexeystarchikov.moneywallet.R;
+import ru.alexeystarchikov.moneywallet.Reports.Models.ChartItem;
 import ru.alexeystarchikov.moneywallet.Reports.ViewModels.CustomReportViewModel;
 import ru.alexeystarchikov.moneywallet.Reports.ViewModels.ReportsViewModel;
 
@@ -47,10 +67,52 @@ public class ReportViewFragment extends Fragment {
             Constructor constructor = reportsViewModel.getSelectedReport().getValue().ReportType.getConstructor(MoneyWalletDatabase.class);
             Object object = constructor.newInstance(mDatabase);
             mViewModel = (CustomReportViewModel)object;
-            mViewModel.refresh();
         } catch (NoSuchMethodException | IllegalAccessException | java.lang.InstantiationException | InvocationTargetException e) {
             e.printStackTrace();
         }
     }
 
+    private Unbinder mUnbinder;
+    @BindView(R.id.chart)LineChart chart;
+
+    @Nullable
+    @Override
+    public View onCreateView(@NonNull LayoutInflater inflater, @Nullable ViewGroup container, @Nullable Bundle savedInstanceState) {
+        View view = inflater.inflate(R.layout.fragment_report_chart, container, false);
+        mUnbinder = ButterKnife.bind(this, view);
+
+        mViewModel.getData().observe(this, list -> {
+            if (list != null) {
+                List<Entry> entries = new ArrayList<>();
+                for (ChartItem item : list) {
+                    entries.add(new Entry(item.Date.getTime(), item.Value.floatValue()));
+                }
+
+                float groupSpace = 0.06f;
+                float barSpace = 0.02f; // x2 dataset
+                float barWidth = 0.45f; // x2 dataset
+                // (0.02 + 0.45) * 2 + 0.06 = 1.00 -> interval per "group"
+                LineDataSet lineDataSet = new LineDataSet(entries, "Report title");
+                lineDataSet.setColor(Color.rgb(107, 212, 224));
+                LineData lineData = new LineData(lineDataSet);
+                //barData.setBarWidth(barWidth); // set the width of each bar
+                chart.setData(lineData);
+//                if (list.size() > 0) {
+//                    chart.groupBars(list.get(0).Date.getTime(), groupSpace, barSpace); // perform the "explicit" grouping
+//                    chart.getXAxis().setAxisMinimum(list.get(0).Date.getTime());
+//                    chart.getXAxis().setAxisMaximum(list.get(list.size() - 1).Date.getTime() + 1);
+//                }
+                chart.invalidate();
+            }
+        });
+        mViewModel.refresh();
+
+        return view;
+    }
+
+    @Override
+    public void onDestroy() {
+        mUnbinder.unbind();
+        super.onDestroy();
+    }
 }

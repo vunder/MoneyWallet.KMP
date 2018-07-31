@@ -14,7 +14,7 @@ import ru.alexeystarchikov.moneywallet.Reports.Models.ChartItem;
 public class CustomReportViewModel extends ViewModel {
 
     protected MoneyWalletDatabase mDatabase;
-    protected MutableLiveData<List<ChartItem>> mData = new MutableLiveData<>();
+    MutableLiveData<List<ChartItem>> mData = new MutableLiveData<>();
 
     public CustomReportViewModel(MoneyWalletDatabase database) {
         mDatabase = database;
