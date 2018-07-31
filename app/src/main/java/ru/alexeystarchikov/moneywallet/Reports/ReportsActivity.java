@@ -60,7 +60,7 @@ public class ReportsActivity extends AppCompatActivity {
             Log.d(this.getClass().getSimpleName(), "presenter " + presenter.ReportType.getSimpleName());
             getSupportFragmentManager()
                     .beginTransaction()
-                    .add(R.id.fragment_container, ReportViewFragment.newInstance())
+                    .replace(R.id.fragment_container, ReportViewFragment.newInstance())
                     .addToBackStack(presenter.ReportType.getSimpleName() + "." + presenter.ConfigName)
                     .commit();
         });
