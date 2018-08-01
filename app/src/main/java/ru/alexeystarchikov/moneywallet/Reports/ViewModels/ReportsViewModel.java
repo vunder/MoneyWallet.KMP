@@ -27,39 +27,39 @@ public class ReportsViewModel extends AndroidViewModel {
                 new ReportPresenter(
                         NetWorthViewModel.class,
                         getApplication().getResources().getString(R.string.report_net_worth),
-                        getApplication().getResources().getString(R.string.report_net_worth_description)),
-                new ReportPresenter(
-                        AccountBalanceViewModel.class,
-                        getApplication().getResources().getString(R.string.report_account_balance),
-                        getApplication().getResources().getString(R.string.report_account_balance_description)),
-                new ReportPresenter(
-                        ProfitAndLossViewModel.class,
-                        getApplication().getResources().getString(R.string.report_profit_and_loss),
-                        getApplication().getResources().getString(R.string.report_profit_and_loss_description)),
-                new ReportPresenter(
-                        ProjectsViewModel.class,
-                        getApplication().getResources().getString(R.string.report_projects),
-                        getApplication().getResources().getString(R.string.report_projects_description)),
-                new ReportPresenter(
-                        IncomeCategoriesViewModel.class,
-                        getApplication().getResources().getString(R.string.report_income_categories),
-                        getApplication().getResources().getString(R.string.report_income_categories_description)),
-                new ReportPresenter(
-                        ExpenseCategoriesViewModel.class,
-                        getApplication().getResources().getString(R.string.report_expense_categories),
-                        getApplication().getResources().getString(R.string.report_expense_categories_description)),
-                new ReportPresenter(
-                        DynamicsInCategoriesViewModel.class,
-                        getApplication().getResources().getString(R.string.report_dynamics_in_categories),
-                        getApplication().getResources().getString(R.string.report_dynamics_in_categories_description)),
-                new ReportPresenter(
-                        DailyExpensesViewModels.class,
-                        getApplication().getResources().getString(R.string.report_daily_expenses),
-                        getApplication().getResources().getString(R.string.report_daily_expenses_description)),
-                new ReportPresenter(
-                        ReceiversViewModel.class,
-                        getApplication().getResources().getString(R.string.report_receivers),
-                        getApplication().getResources().getString(R.string.report_receivers_description))
+                        getApplication().getResources().getString(R.string.report_net_worth_description))
+//                new ReportPresenter(
+//                        AccountBalanceViewModel.class,
+//                        getApplication().getResources().getString(R.string.report_account_balance),
+//                        getApplication().getResources().getString(R.string.report_account_balance_description)),
+//                new ReportPresenter(
+//                        ProfitAndLossViewModel.class,
+//                        getApplication().getResources().getString(R.string.report_profit_and_loss),
+//                        getApplication().getResources().getString(R.string.report_profit_and_loss_description)),
+//                new ReportPresenter(
+//                        ProjectsViewModel.class,
+//                        getApplication().getResources().getString(R.string.report_projects),
+//                        getApplication().getResources().getString(R.string.report_projects_description)),
+//                new ReportPresenter(
+//                        IncomeCategoriesViewModel.class,
+//                        getApplication().getResources().getString(R.string.report_income_categories),
+//                        getApplication().getResources().getString(R.string.report_income_categories_description)),
+//                new ReportPresenter(
+//                        ExpenseCategoriesViewModel.class,
+//                        getApplication().getResources().getString(R.string.report_expense_categories),
+//                        getApplication().getResources().getString(R.string.report_expense_categories_description)),
+//                new ReportPresenter(
+//                        DynamicsInCategoriesViewModel.class,
+//                        getApplication().getResources().getString(R.string.report_dynamics_in_categories),
+//                        getApplication().getResources().getString(R.string.report_dynamics_in_categories_description)),
+//                new ReportPresenter(
+//                        DailyExpensesViewModels.class,
+//                        getApplication().getResources().getString(R.string.report_daily_expenses),
+//                        getApplication().getResources().getString(R.string.report_daily_expenses_description)),
+//                new ReportPresenter(
+//                        ReceiversViewModel.class,
+//                        getApplication().getResources().getString(R.string.report_receivers),
+//                        getApplication().getResources().getString(R.string.report_receivers_description))
         ));
     }
 

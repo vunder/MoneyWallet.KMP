@@ -7,7 +7,10 @@ import android.os.Bundle;
 import android.support.annotation.NonNull;
 import android.support.annotation.Nullable;
 import android.support.v4.app.Fragment;
+import android.support.v7.app.ActionBar;
 import android.view.LayoutInflater;
+import android.view.Menu;
+import android.view.MenuInflater;
 import android.view.View;
 import android.view.ViewGroup;
 
@@ -33,6 +36,7 @@ import ru.alexeystarchikov.moneywallet.Dagger.App;
 import ru.alexeystarchikov.moneywallet.Dao.MoneyWalletDatabase;
 import ru.alexeystarchikov.moneywallet.R;
 import ru.alexeystarchikov.moneywallet.Reports.Models.ChartItem;
+import ru.alexeystarchikov.moneywallet.Reports.Models.ReportPresenter;
 import ru.alexeystarchikov.moneywallet.Reports.ViewModels.CustomReportViewModel;
 import ru.alexeystarchikov.moneywallet.Reports.ViewModels.ReportsViewModel;
 
@@ -64,9 +68,11 @@ public class ReportViewFragment extends Fragment {
         }
         ReportsViewModel reportsViewModel = ViewModelProviders.of(getActivity(), mViewModelFactory).get(ReportsViewModel.class);
         try {
-            Constructor constructor = reportsViewModel.getSelectedReport().getValue().ReportType.getConstructor(MoneyWalletDatabase.class);
+            ReportPresenter presenter = reportsViewModel.getSelectedReport().getValue();
+            Constructor constructor = presenter.ReportType.getConstructor(MoneyWalletDatabase.class);
             Object object = constructor.newInstance(mDatabase);
             mViewModel = (CustomReportViewModel)object;
+            mViewModel.setPresenter(presenter);
         } catch (NoSuchMethodException | IllegalAccessException | java.lang.InstantiationException | InvocationTargetException e) {
             e.printStackTrace();
         }
@@ -78,11 +84,22 @@ public class ReportViewFragment extends Fragment {
     @Nullable
     @Override
     public View onCreateView(@NonNull LayoutInflater inflater, @Nullable ViewGroup container, @Nullable Bundle savedInstanceState) {
+        setHasOptionsMenu(true);
         View view = inflater.inflate(R.layout.fragment_report_chart, container, false);
         mUnbinder = ButterKnife.bind(this, view);
 
+        mViewModel.reportTitle().observe(this, title ->
+        {
+            if (getActivity() != null) {
+                ActionBar actionBar = ((ReportsActivity) getActivity()).getSupportActionBar();
+                if (actionBar != null) {
+                    actionBar.setTitle(title);
+                }
+            }
+        });
         mViewModel.getData().observe(this, list -> {
-            if (list != null) {
+            chart.clear();
+            if (list != null && !list.isEmpty()) {
                 List<Entry> entries = new ArrayList<>();
                 for (ChartItem item : list) {
                     entries.add(new Entry(item.Date.getTime(), item.Value.floatValue()));
@@ -102,8 +119,8 @@ public class ReportViewFragment extends Fragment {
 //                    chart.getXAxis().setAxisMinimum(list.get(0).Date.getTime());
 //                    chart.getXAxis().setAxisMaximum(list.get(list.size() - 1).Date.getTime() + 1);
 //                }
-                chart.invalidate();
             }
+            chart.invalidate();
         });
         mViewModel.refresh();
 
@@ -115,4 +132,10 @@ public class ReportViewFragment extends Fragment {
         mUnbinder.unbind();
         super.onDestroy();
     }
+
+    @Override
+    public void onCreateOptionsMenu(Menu menu, MenuInflater inflater) {
+        inflater.inflate(R.menu.menu_report, menu);
+    }
+
 }

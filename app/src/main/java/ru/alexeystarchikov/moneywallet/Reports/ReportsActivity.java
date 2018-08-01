@@ -7,9 +7,9 @@ import android.os.Bundle;
 import android.support.annotation.Nullable;
 import android.support.v4.app.Fragment;
 import android.support.v4.app.FragmentManager;
+import android.support.v4.app.FragmentTransaction;
 import android.support.v7.app.ActionBar;
 import android.support.v7.app.AppCompatActivity;
-import android.util.Log;
 import android.view.MenuItem;
 
 import javax.inject.Inject;
@@ -57,12 +57,15 @@ public class ReportsActivity extends AppCompatActivity {
         }
 
         mViewModel.getSelectedReport().observe(this, presenter -> {
-            Log.d(this.getClass().getSimpleName(), "presenter " + presenter.ReportType.getSimpleName());
-            getSupportFragmentManager()
-                    .beginTransaction()
-                    .replace(R.id.fragment_container, ReportViewFragment.newInstance())
-                    .addToBackStack(presenter.ReportType.getSimpleName() + "." + presenter.ConfigName)
-                    .commit();
+            if (presenter != null) {
+                getSupportFragmentManager()
+                        .beginTransaction()
+                        .setTransition(FragmentTransaction.TRANSIT_EXIT_MASK)
+                        .replace(R.id.fragment_container, ReportViewFragment.newInstance())
+                        .setTransition(FragmentTransaction.TRANSIT_ENTER_MASK)
+                        .addToBackStack(presenter.ReportType.getSimpleName() + "." + presenter.ConfigName)
+                        .commit();
+            }
         });
     }
 

@@ -14,11 +14,11 @@ import javax.inject.Inject;
 import ru.alexeystarchikov.moneywallet.Dao.MoneyWalletDatabase;
 import ru.alexeystarchikov.moneywallet.Models.DateTypeConverter;
 import ru.alexeystarchikov.moneywallet.Reports.Models.ChartItem;
+import ru.alexeystarchikov.moneywallet.Reports.Models.ReportPresenter;
 import ru.alexeystarchikov.moneywallet.helpers.SQLQueryHelper;
 
 public class NetWorthViewModel extends CustomReportViewModel {
 
-    @Inject
     public NetWorthViewModel(MoneyWalletDatabase database) {
         super(database);
     }
