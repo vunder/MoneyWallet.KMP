@@ -1,15 +1,11 @@
 package ru.alexeystarchikov.moneywallet.Reports.ViewModels;
 
-import android.app.Application;
-import android.arch.lifecycle.AndroidViewModel;
 import android.arch.lifecycle.LiveData;
 import android.arch.lifecycle.MutableLiveData;
 import android.arch.lifecycle.ViewModel;
-import android.support.annotation.NonNull;
+import android.os.AsyncTask;
 
 import java.util.List;
-
-import javax.inject.Inject;
 
 import ru.alexeystarchikov.moneywallet.Dao.MoneyWalletDatabase;
 import ru.alexeystarchikov.moneywallet.Reports.Models.ChartItem;
@@ -19,14 +15,12 @@ public class CustomReportViewModel extends ViewModel {
 
     protected MoneyWalletDatabase mDatabase;
     MutableLiveData<List<ChartItem>> mData = new MutableLiveData<>();
-    MutableLiveData<String> mReportTitle = new MutableLiveData<>();
+    private MutableLiveData<String> mReportTitle = new MutableLiveData<>();
+    MutableLiveData<Integer> mProgress = new MutableLiveData<>();
 
-    public CustomReportViewModel(MoneyWalletDatabase database) {
-        mDatabase = database;
-    }
-
-    public void setPresenter(ReportPresenter presenter) {
+    public CustomReportViewModel(ReportPresenter presenter, MoneyWalletDatabase database) {
         mReportTitle.postValue(presenter.Name);
+        mDatabase = database;
     }
 
     public LiveData<List<ChartItem>> getData() {
@@ -37,8 +31,38 @@ public class CustomReportViewModel extends ViewModel {
         return mReportTitle;
     }
 
-    public void refresh() {
+    public LiveData<Integer> progress() {
+        return mProgress;
+    }
 
+    void updateInternal() {
+
+    }
+
+    class ReportUpdateTask extends AsyncTask<Void, Integer, Void> {
+
+        @Override
+        protected void onPreExecute() {
+            super.onPreExecute();
+            mProgress.postValue(0);
+        }
+
+        @Override
+        protected Void doInBackground(Void... params) {
+            updateInternal();
+            publishProgress();
+            return null;
+        }
+
+        @Override
+        protected void onPostExecute(Void result) {
+            super.onPostExecute(result);
+            mProgress.postValue(100);
+        }
+    }
+
+    public void refresh() {
+        new ReportUpdateTask().execute();
     }
 
 }

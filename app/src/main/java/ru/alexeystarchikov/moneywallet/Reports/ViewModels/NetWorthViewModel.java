@@ -19,12 +19,12 @@ import ru.alexeystarchikov.moneywallet.helpers.SQLQueryHelper;
 
 public class NetWorthViewModel extends CustomReportViewModel {
 
-    public NetWorthViewModel(MoneyWalletDatabase database) {
-        super(database);
+    public NetWorthViewModel(ReportPresenter presenter, MoneyWalletDatabase database) {
+        super(presenter, database);
     }
 
     @Override
-    public void refresh() {
+    void updateInternal() {
         String sqlTransactions = "SELECT total(Split.Amount * " +
                 "(" + SQLQueryHelper.getCurrencyRateStatement() + "))" +
                 " FROM Split" +
@@ -70,6 +70,12 @@ public class NetWorthViewModel extends CustomReportViewModel {
                 item.Date = startDate;
                 item.Value = sum;
                 items.add(item);
+
+                int index = items.size() - 3;
+                if (index > 0 && items.get(index).Value.compareTo(items.get(index + 1).Value) == 0
+                        && items.get(index + 1).Value.compareTo(items.get(index + 2).Value) == 0) {
+                    items.remove(index);
+                }
             }
 
             startDate = date;

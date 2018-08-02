@@ -8,6 +8,7 @@ import android.support.annotation.NonNull;
 import android.support.annotation.Nullable;
 import android.support.v4.app.Fragment;
 import android.support.v7.app.ActionBar;
+import android.util.Log;
 import android.view.LayoutInflater;
 import android.view.Menu;
 import android.view.MenuInflater;
@@ -69,10 +70,9 @@ public class ReportViewFragment extends Fragment {
         ReportsViewModel reportsViewModel = ViewModelProviders.of(getActivity(), mViewModelFactory).get(ReportsViewModel.class);
         try {
             ReportPresenter presenter = reportsViewModel.getSelectedReport().getValue();
-            Constructor constructor = presenter.ReportType.getConstructor(MoneyWalletDatabase.class);
-            Object object = constructor.newInstance(mDatabase);
+            Constructor constructor = presenter.ReportType.getConstructor(ReportPresenter.class, MoneyWalletDatabase.class);
+            Object object = constructor.newInstance(presenter, mDatabase);
             mViewModel = (CustomReportViewModel)object;
-            mViewModel.setPresenter(presenter);
         } catch (NoSuchMethodException | IllegalAccessException | java.lang.InstantiationException | InvocationTargetException e) {
             e.printStackTrace();
         }
@@ -122,6 +122,7 @@ public class ReportViewFragment extends Fragment {
             }
             chart.invalidate();
         });
+        mViewModel.progress().observe(this, progress -> Log.d("progress", progress + "%"));
         mViewModel.refresh();
 
         return view;
