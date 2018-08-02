@@ -31,7 +31,6 @@ public class ReportsActivity extends AppCompatActivity {
 
     @Inject
     ViewModelProvider.Factory mViewModelFactory;
-    private ReportsViewModel mViewModel;
 
     @Override
     protected void onCreate(@Nullable Bundle savedInstanceState) {
@@ -47,16 +46,23 @@ public class ReportsActivity extends AppCompatActivity {
         setContentView(R.layout.activity_reports);
 
         ((App)getApplication()).getAppComponent().inject(this);
-        mViewModel = ViewModelProviders.of(this, mViewModelFactory).get(ReportsViewModel.class);
+        ReportsViewModel viewModel = ViewModelProviders.of(this, mViewModelFactory).get(ReportsViewModel.class);
 
-        if (getSupportFragmentManager().getFragments().size() == 0) {
+        if (getSupportFragmentManager().getFragments().isEmpty()) {
+            getSupportFragmentManager().addOnBackStackChangedListener(() -> {
+                if (!getSupportFragmentManager().getFragments().isEmpty() &&
+                        getSupportFragmentManager().getFragments().get(0).getClass() == ReportsListFragment.class) {
+                    //Restoring title after custom report
+                    getSupportActionBar().setTitle(R.string.title_activity_reports);
+                }
+            });
             getSupportFragmentManager()
                     .beginTransaction()
                     .add(R.id.fragment_container, ReportsListFragment.newInstance())
                     .commit();
         }
 
-        mViewModel.getSelectedReport().observe(this, presenter -> {
+        viewModel.getSelectedReport().observe(this, presenter -> {
             if (presenter != null) {
                 getSupportFragmentManager()
                         .beginTransaction()
