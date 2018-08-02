@@ -38,6 +38,7 @@ public class NetWorthViewModel extends CustomReportViewModel {
                 " JOIN Account ON Account.AccountID=\"Transaction\".AccountAccountID" +
                 " WHERE";
         Calendar calendar = Calendar.getInstance(Locale.getDefault());
+        Date endDate = calendar.getTime();
         calendar.add(Calendar.MONTH, -6);
         Date startDate = calendar.getTime();
         //Getting initial value
@@ -51,7 +52,8 @@ public class NetWorthViewModel extends CustomReportViewModel {
             sum = sum.add(BigDecimal.valueOf(cursor.getDouble(0)));
         }
         List<ChartItem> items = new ArrayList<>();
-        for (int i = 0; i < 6; ++i) {
+        double total = endDate.getTime() - startDate.getTime();
+        while (startDate.compareTo(endDate) < 0) {
             calendar.add(Calendar.MONTH, 1);
             Date date = calendar.getTime();
             //Transactions
@@ -77,6 +79,8 @@ public class NetWorthViewModel extends CustomReportViewModel {
                     items.remove(index);
                 }
             }
+
+            mProgress.postValue(100 - (int)((endDate.getTime() - date.getTime()) / total * 100));
 
             startDate = date;
         }

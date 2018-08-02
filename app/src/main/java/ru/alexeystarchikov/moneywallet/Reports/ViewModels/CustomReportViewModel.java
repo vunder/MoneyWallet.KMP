@@ -57,7 +57,13 @@ public class CustomReportViewModel extends ViewModel {
         @Override
         protected void onPostExecute(Void result) {
             super.onPostExecute(result);
-            mProgress.postValue(100);
+            mProgress.postValue(null);
+        }
+
+        @Override
+        protected void onCancelled() {
+            super.onCancelled();
+            mProgress.postValue(null);
         }
     }
 

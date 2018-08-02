@@ -158,4 +158,5 @@ dependencies {
     testImplementation 'android.arch.core:core-testing:1.1.1'
 //    debugImplementation 'com.squareup.leakcanary:leakcanary-android:1.5.4'
 //    releaseImplementation 'com.squareup.leakcanary:leakcanary-android-no-op:1.5.4'
+    implementation 'com.daimajia.numberprogressbar:library:1.4@aar'
 }

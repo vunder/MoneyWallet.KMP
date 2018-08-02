@@ -8,17 +8,14 @@ import android.support.annotation.NonNull;
 import android.support.annotation.Nullable;
 import android.support.v4.app.Fragment;
 import android.support.v7.app.ActionBar;
-import android.util.Log;
 import android.view.LayoutInflater;
 import android.view.Menu;
 import android.view.MenuInflater;
 import android.view.View;
 import android.view.ViewGroup;
 
+import com.daimajia.numberprogressbar.NumberProgressBar;
 import com.github.mikephil.charting.charts.LineChart;
-import com.github.mikephil.charting.data.BarData;
-import com.github.mikephil.charting.data.BarDataSet;
-import com.github.mikephil.charting.data.BarEntry;
 import com.github.mikephil.charting.data.Entry;
 import com.github.mikephil.charting.data.LineData;
 import com.github.mikephil.charting.data.LineDataSet;
@@ -80,6 +77,7 @@ public class ReportViewFragment extends Fragment {
 
     private Unbinder mUnbinder;
     @BindView(R.id.chart)LineChart chart;
+    @BindView(R.id.progressBar)NumberProgressBar progressBar;
 
     @Nullable
     @Override
@@ -105,9 +103,9 @@ public class ReportViewFragment extends Fragment {
                     entries.add(new Entry(item.Date.getTime(), item.Value.floatValue()));
                 }
 
-                float groupSpace = 0.06f;
-                float barSpace = 0.02f; // x2 dataset
-                float barWidth = 0.45f; // x2 dataset
+//                float groupSpace = 0.06f;
+//                float barSpace = 0.02f; // x2 dataset
+//                float barWidth = 0.45f; // x2 dataset
                 // (0.02 + 0.45) * 2 + 0.06 = 1.00 -> interval per "group"
                 LineDataSet lineDataSet = new LineDataSet(entries, "Report title");
                 lineDataSet.setColor(Color.rgb(107, 212, 224));
@@ -122,7 +120,14 @@ public class ReportViewFragment extends Fragment {
             }
             chart.invalidate();
         });
-        mViewModel.progress().observe(this, progress -> Log.d("progress", progress + "%"));
+        mViewModel.progress().observe(this, progress -> {
+            if (progress != null && progress > 0) {
+                progressBar.setVisibility(View.VISIBLE);
+                progressBar.setProgress(progress);
+            } else {
+                progressBar.setVisibility(View.INVISIBLE);
+            }
+        });
         mViewModel.refresh();
 
         return view;
