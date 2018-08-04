@@ -50,7 +50,6 @@ public class CustomReportViewModel extends ViewModel {
         @Override
         protected Void doInBackground(Void... params) {
             updateInternal();
-            publishProgress();
             return null;
         }
 
