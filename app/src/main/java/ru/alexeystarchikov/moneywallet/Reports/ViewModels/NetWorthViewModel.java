@@ -23,24 +23,35 @@ public class NetWorthViewModel extends CustomReportViewModel {
 
     @Override
     void updateInternal() {
-        String sqlTransactions = "SELECT total(Split.Amount * " +
-                "(" + SQLQueryHelper.getCurrencyRateStatement() + "))" +
-                " FROM Split" +
-                " JOIN \"Transaction\" ON \"Transaction\".TransactionID=Split.ParentTransactionTransactionID" +
-                " JOIN Account ON Account.AccountID=\"Transaction\".AccountAccountID" +
-                " WHERE" +
-                " ((SELECT count(*) FROM Split WHERE ParentTransactionTransactionID=TransactionID)=0) AND";
+        Calendar calendar = Calendar.getInstance(Locale.getDefault());
+        Date endDate = calendar.getTime();
+        calendar.add(Calendar.MONTH, -6);
+        Date startDate = calendar.getTime();
+
+        StringBuilder conditions = new StringBuilder();
+        applyAccountsFilter(conditions);
+        applyReceiversFilter(conditions);
+        boolean hasCategories = applyCategoriesFilter(conditions);
+        boolean hasProjects = applyProjectsFilter(conditions);
+        applyConfirmationFilter(conditions);
+
+        StringBuilder transactionsConditions = new StringBuilder(conditions);
+        StringBuilder splitsConditions = new StringBuilder();
+        if (hasCategories || hasProjects) {
+            transactionsConditions.append("AND ((SELECT count(*) FROM Split WHERE ParentTransactionTransactionID=TransactionID)=0)").append("\n");
+        }
+        String currencyStatement = SQLQueryHelper.getCurrencyRateStatement();
+
         String sqlSplits = "SELECT total(\"Transaction\".Amount * " +
                 "(" + SQLQueryHelper.getCurrencyRateStatement() + "))" +
                 " FROM \"Transaction\"" +
                 " JOIN Account ON Account.AccountID=\"Transaction\".AccountAccountID" +
                 " WHERE";
-        Calendar calendar = Calendar.getInstance(Locale.getDefault());
-        Date endDate = calendar.getTime();
-        calendar.add(Calendar.MONTH, -6);
-        Date startDate = calendar.getTime();
         //Getting initial value
-        Cursor cursor = mDatabase.getOpenHelper().getReadableDatabase().query(sqlTransactions + " Date<?", new Object[] { DateTypeConverter.toString(startDate) });
+        Cursor cursor = mDatabase.getOpenHelper().getReadableDatabase().query(String.format(
+                "SELECT total(\"Transaction\".Amount * (%s)) FROM \"Transaction\" JOIN Account ON Account.AccountID=\"Transaction\".AccountAccountID WHERE (Date<?) %s",
+                currencyStatement,
+                transactionsConditions), new Object[] { DateTypeConverter.toString(startDate) });
         BigDecimal sum = BigDecimal.ZERO;
         if (cursor.moveToNext()) {
             sum = BigDecimal.valueOf(cursor.getDouble(0));
@@ -55,7 +66,10 @@ public class NetWorthViewModel extends CustomReportViewModel {
             calendar.add(Calendar.MONTH, 1);
             Date date = calendar.getTime();
             //Transactions
-            cursor = mDatabase.getOpenHelper().getReadableDatabase().query(sqlTransactions + " Date>=? AND Date<?", new Object[] { DateTypeConverter.toString(startDate), DateTypeConverter.toString(date) });
+            cursor = mDatabase.getOpenHelper().getReadableDatabase().query(String.format(
+                    "SELECT total(\"Transaction\".Amount * (%s)) FROM \"Transaction\" JOIN Account ON Account.AccountID=\"Transaction\".AccountAccountID WHERE (Date>=?) AND (Date<?) %s",
+                    currencyStatement,
+                    transactionsConditions), new Object[] { DateTypeConverter.toString(startDate), DateTypeConverter.toString(date) });
             if (cursor.moveToNext()) {
                 sum = sum.add(BigDecimal.valueOf(cursor.getDouble(0)));
             }

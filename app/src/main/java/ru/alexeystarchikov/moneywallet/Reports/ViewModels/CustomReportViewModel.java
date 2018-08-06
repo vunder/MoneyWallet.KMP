@@ -1,5 +1,6 @@
 package ru.alexeystarchikov.moneywallet.Reports.ViewModels;
 
+import android.annotation.SuppressLint;
 import android.arch.lifecycle.LiveData;
 import android.arch.lifecycle.MutableLiveData;
 import android.arch.lifecycle.ViewModel;
@@ -39,6 +40,7 @@ public class CustomReportViewModel extends ViewModel {
 
     }
 
+    @SuppressLint("StaticFieldLeak")
     class ReportUpdateTask extends AsyncTask<Void, Integer, Void> {
 
         @Override
@@ -70,4 +72,32 @@ public class CustomReportViewModel extends ViewModel {
         new ReportUpdateTask().execute();
     }
 
+    //Filters
+    boolean applyAccountsFilter(StringBuilder query) {
+        return false;
+    }
+
+    boolean applyReceiversFilter(StringBuilder query) {
+        return false;
+    }
+
+    boolean applyCategoriesFilter(StringBuilder query) {
+        return applyCategoriesFilter(query, "\"Transaction\".CategoryCategoryID");
+    }
+
+    boolean applyCategoriesFilter(StringBuilder query, String field) {
+        return false;
+    }
+
+    boolean applyProjectsFilter(StringBuilder query) {
+        return applyProjectsFilter(query, "\"Transaction\".ProjectProjectID");
+    }
+
+    boolean applyProjectsFilter(StringBuilder query, String field) {
+        return false;
+    }
+
+    boolean applyConfirmationFilter(StringBuilder query) {
+        return false;
+    }
 }
