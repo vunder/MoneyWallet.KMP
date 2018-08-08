@@ -29,6 +29,7 @@ import ru.alexeystarchikov.moneywallet.LoanCalculatorOptionsFragment;
 import ru.alexeystarchikov.moneywallet.MainActivity;
 import ru.alexeystarchikov.moneywallet.Preferences.SettingsActivity;
 import ru.alexeystarchikov.moneywallet.Preferences.SyncSubscribersPreference;
+import ru.alexeystarchikov.moneywallet.Reports.ReportSettingsFragment;
 import ru.alexeystarchikov.moneywallet.Reports.ReportViewFragment;
 import ru.alexeystarchikov.moneywallet.Reports.ReportsActivity;
 import ru.alexeystarchikov.moneywallet.Reports.ReportsListFragment;
@@ -79,4 +80,5 @@ public interface AppComponent {
     void inject(ReportsActivity activity);
     void inject(ReportsListFragment fragment);
     void inject(ReportViewFragment fragment);
+    void inject(ReportSettingsFragment fragment);
 }

@@ -20,8 +20,6 @@ import com.github.mikephil.charting.data.Entry;
 import com.github.mikephil.charting.data.LineData;
 import com.github.mikephil.charting.data.LineDataSet;
 
-import java.lang.reflect.Constructor;
-import java.lang.reflect.InvocationTargetException;
 import java.util.ArrayList;
 import java.util.List;
 
@@ -65,13 +63,9 @@ public class ReportViewFragment extends Fragment {
             ((App) getActivity().getApplication()).getAppComponent().inject(this);
         }
         ReportsViewModel reportsViewModel = ViewModelProviders.of(getActivity(), mViewModelFactory).get(ReportsViewModel.class);
-        try {
-            ReportPresenter presenter = reportsViewModel.getSelectedReport().getValue();
-            Constructor constructor = presenter.ReportType.getConstructor(ReportPresenter.class, MoneyWalletDatabase.class);
-            Object object = constructor.newInstance(presenter, mDatabase);
-            mViewModel = (CustomReportViewModel)object;
-        } catch (NoSuchMethodException | IllegalAccessException | java.lang.InstantiationException | InvocationTargetException e) {
-            e.printStackTrace();
+        ReportPresenter presenter = reportsViewModel.getSelectedReport().getValue();
+        if (presenter != null) {
+            mViewModel = (CustomReportViewModel) ViewModelProviders.of(getActivity(), mViewModelFactory).get(presenter.ReportType);
         }
     }
 

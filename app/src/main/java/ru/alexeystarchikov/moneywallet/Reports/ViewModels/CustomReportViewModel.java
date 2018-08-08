@@ -8,6 +8,8 @@ import android.os.AsyncTask;
 
 import java.util.List;
 
+import javax.inject.Inject;
+
 import ru.alexeystarchikov.moneywallet.Dao.MoneyWalletDatabase;
 import ru.alexeystarchikov.moneywallet.Reports.Models.ChartItem;
 import ru.alexeystarchikov.moneywallet.Reports.Models.ReportPresenter;
@@ -19,9 +21,13 @@ public class CustomReportViewModel extends ViewModel {
     private MutableLiveData<String> mReportTitle = new MutableLiveData<>();
     MutableLiveData<Integer> mProgress = new MutableLiveData<>();
 
-    public CustomReportViewModel(ReportPresenter presenter, MoneyWalletDatabase database) {
-        mReportTitle.postValue(presenter.Name);
+    @Inject
+    public CustomReportViewModel(MoneyWalletDatabase database) {
         mDatabase = database;
+    }
+
+    void setPresenter(ReportPresenter presenter) {
+        mReportTitle.postValue(presenter.Name);
     }
 
     public LiveData<List<ChartItem>> getData() {
@@ -100,4 +106,5 @@ public class CustomReportViewModel extends ViewModel {
     boolean applyConfirmationFilter(StringBuilder query) {
         return false;
     }
+
 }

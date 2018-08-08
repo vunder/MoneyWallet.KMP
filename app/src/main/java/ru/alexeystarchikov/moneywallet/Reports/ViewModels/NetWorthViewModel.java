@@ -9,6 +9,8 @@ import java.util.Date;
 import java.util.List;
 import java.util.Locale;
 
+import javax.inject.Inject;
+
 import ru.alexeystarchikov.moneywallet.Dao.MoneyWalletDatabase;
 import ru.alexeystarchikov.moneywallet.Models.DateTypeConverter;
 import ru.alexeystarchikov.moneywallet.Reports.Models.ChartItem;
@@ -17,8 +19,9 @@ import ru.alexeystarchikov.moneywallet.helpers.SQLQueryHelper;
 
 public class NetWorthViewModel extends CustomReportViewModel {
 
-    public NetWorthViewModel(ReportPresenter presenter, MoneyWalletDatabase database) {
-        super(presenter, database);
+    @Inject
+    public NetWorthViewModel(MoneyWalletDatabase database) {
+        super(database);
     }
 
     @Override

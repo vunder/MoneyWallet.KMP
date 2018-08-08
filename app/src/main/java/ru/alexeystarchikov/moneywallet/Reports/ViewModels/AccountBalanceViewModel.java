@@ -1,12 +1,15 @@
 package ru.alexeystarchikov.moneywallet.Reports.ViewModels;
 
+import javax.inject.Inject;
+
 import ru.alexeystarchikov.moneywallet.Dao.MoneyWalletDatabase;
 import ru.alexeystarchikov.moneywallet.Reports.Models.ReportPresenter;
 
 public class AccountBalanceViewModel extends CustomReportViewModel {
 
-    public AccountBalanceViewModel(ReportPresenter presenter, MoneyWalletDatabase database) {
-        super(presenter, database);
+    @Inject
+    public AccountBalanceViewModel(MoneyWalletDatabase database) {
+        super(database);
     }
 
 }
