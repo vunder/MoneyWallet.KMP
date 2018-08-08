@@ -14,6 +14,7 @@ import android.view.MenuItem;
 
 import javax.inject.Inject;
 
+import io.reactivex.disposables.CompositeDisposable;
 import ru.alexeystarchikov.moneywallet.Dagger.App;
 import ru.alexeystarchikov.moneywallet.R;
 import ru.alexeystarchikov.moneywallet.Reports.ViewModels.ReportsViewModel;
@@ -31,6 +32,7 @@ public class ReportsActivity extends AppCompatActivity {
 
     @Inject
     ViewModelProvider.Factory mViewModelFactory;
+    private CompositeDisposable mCompositeDisposable = new CompositeDisposable();
 
     @Override
     protected void onCreate(@Nullable Bundle savedInstanceState) {
@@ -76,9 +78,25 @@ public class ReportsActivity extends AppCompatActivity {
     }
 
     @Override
+    protected void onDestroy() {
+        mCompositeDisposable.dispose();
+        super.onDestroy();
+    }
+
+    @Override
     public boolean onOptionsItemSelected(MenuItem item) {
         if (item.getItemId() == android.R.id.home) {
             onBackPressed();
+            return true;
+        }
+        if (item.getItemId() == R.id.menu_report_settings) {
+            getSupportFragmentManager()
+                    .beginTransaction()
+                    .setTransition(FragmentTransaction.TRANSIT_EXIT_MASK)
+                    .replace(R.id.fragment_container, ReportSettingsFragment.newInstance())
+                    .setTransition(FragmentTransaction.TRANSIT_ENTER_MASK)
+                    .addToBackStack("reportSettings")
+                    .commit();
             return true;
         }
         return super.onOptionsItemSelected(item);
