@@ -16,20 +16,13 @@ import android.support.v4.app.FragmentTransaction;
 import android.support.v4.app.TaskStackBuilder;
 import android.support.v7.app.AppCompatActivity;
 import android.util.DisplayMetrics;
-import android.view.Gravity;
 import android.view.Menu;
 import android.view.MenuItem;
-import android.view.ViewGroup;
-import android.widget.LinearLayout;
 import android.widget.Toast;
 
 import com.anjlab.android.iab.v3.BillingProcessor;
 import com.anjlab.android.iab.v3.Constants;
 import com.anjlab.android.iab.v3.TransactionDetails;
-import com.google.android.gms.ads.AdRequest;
-import com.google.android.gms.ads.AdSize;
-import com.google.android.gms.ads.AdView;
-import com.google.android.gms.ads.MobileAds;
 
 import java.util.List;
 import java.util.Locale;
@@ -136,7 +129,7 @@ public class MainActivity extends AppCompatActivity
         SharedPreferences preferences = PreferenceManager.getDefaultSharedPreferences(getApplicationContext());
         if (preferences.contains(PreferencesHelper.PRO_VERSION_AVAILABILITY)) {
             if (!preferences.getBoolean(PreferencesHelper.PRO_VERSION_AVAILABILITY, false)) {
-                addAdvertisementBlock();
+//                addAdvertisementBlock();
             }
         } else if (BillingProcessor.isIabServiceAvailable(this)) {
             billingProcessor = new BillingProcessor(this,
@@ -177,10 +170,10 @@ public class MainActivity extends AppCompatActivity
                                             .apply();
                                 }
                                 if (!preferences.getBoolean(PreferencesHelper.PRO_VERSION_AVAILABILITY, false)) {
-                                    addAdvertisementBlock();
+//                                    addAdvertisementBlock();
                                 }
                             } else {
-                                addAdvertisementBlock();
+//                                addAdvertisementBlock();
                             }
                             billingProcessor.release();
                             billingProcessor = null;
@@ -189,31 +182,10 @@ public class MainActivity extends AppCompatActivity
         }
     }
 
-    private AdView adView;
-
-    private void addAdvertisementBlock() {
-        MobileAds.initialize(this, BuildConfig.AdModAppId);
-
-        adView = new AdView(this);
-        adView.setAdSize(AdSize.BANNER);
-        adView.setAdUnitId(BuildConfig.AdMobMainPageBlockId);
-
-        LinearLayout layout = findViewById(R.id.container);
-        LinearLayout.LayoutParams layoutParams = new LinearLayout.LayoutParams(ViewGroup.LayoutParams.WRAP_CONTENT, ViewGroup.LayoutParams.WRAP_CONTENT);
-        layoutParams.gravity = Gravity.CENTER;
-        layout.addView(adView, 0, layoutParams);
-
-        AdRequest adRequest = new AdRequest.Builder().build();
-        adView.loadAd(adRequest);
-    }
-
     @Override
     protected void onDestroy() {
         stopService(new Intent(this, TransactionsWatcherService.class));
         stopService(new Intent(this, TransactionsSynchronizationService.class));
-        if (adView != null) {
-            adView.destroy();
-        }
         if (billingProcessor != null) {
             billingProcessor.release();
         }
