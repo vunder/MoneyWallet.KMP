@@ -14,7 +14,7 @@ import javax.inject.Inject;
 import ru.alexeystarchikov.moneywallet.Dao.MoneyWalletDatabase;
 import ru.alexeystarchikov.moneywallet.Models.DateTypeConverter;
 import ru.alexeystarchikov.moneywallet.Reports.Models.ChartItem;
-import ru.alexeystarchikov.moneywallet.Reports.Models.ReportPresenter;
+import ru.alexeystarchikov.moneywallet.Reports.Models.ReportSettings;
 import ru.alexeystarchikov.moneywallet.helpers.SQLQueryHelper;
 
 public class NetWorthViewModel extends CustomReportViewModel {
@@ -101,4 +101,14 @@ public class NetWorthViewModel extends CustomReportViewModel {
         }
         mData.postValue(items);
     }
+
+    @Override
+    public ReportSettings[] GetReportSettings() {
+        return new ReportSettings[] {
+                ReportSettings.Dates, ReportSettings.DatePeriod, ReportSettings.Accounts, ReportSettings.Receivers,
+                ReportSettings.Categories, ReportSettings.Projects, ReportSettings.TransactionConfirmStatus,
+                ReportSettings.ReportCurrency
+        };
+    }
+
 }

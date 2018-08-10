@@ -13,6 +13,7 @@ import javax.inject.Inject;
 import ru.alexeystarchikov.moneywallet.Dao.MoneyWalletDatabase;
 import ru.alexeystarchikov.moneywallet.Reports.Models.ChartItem;
 import ru.alexeystarchikov.moneywallet.Reports.Models.ReportPresenter;
+import ru.alexeystarchikov.moneywallet.Reports.Models.ReportSettings;
 
 public class CustomReportViewModel extends ViewModel {
 
@@ -105,6 +106,11 @@ public class CustomReportViewModel extends ViewModel {
 
     boolean applyConfirmationFilter(StringBuilder query) {
         return false;
+    }
+
+    //Settings
+    public ReportSettings[] GetReportSettings() {
+        return null;
     }
 
 }

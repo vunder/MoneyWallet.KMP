@@ -3,7 +3,7 @@ package ru.alexeystarchikov.moneywallet.Reports.ViewModels;
 import javax.inject.Inject;
 
 import ru.alexeystarchikov.moneywallet.Dao.MoneyWalletDatabase;
-import ru.alexeystarchikov.moneywallet.Reports.Models.ReportPresenter;
+import ru.alexeystarchikov.moneywallet.Reports.Models.ReportSettings;
 
 public class DynamicsInCategoriesViewModel extends CustomReportViewModel {
 
@@ -11,4 +11,15 @@ public class DynamicsInCategoriesViewModel extends CustomReportViewModel {
     public DynamicsInCategoriesViewModel(MoneyWalletDatabase database) {
         super(database);
     }
+
+    @Override
+    public ReportSettings[] GetReportSettings() {
+        return new ReportSettings[] {
+                ReportSettings.SeveralCategories, ReportSettings.IncludeSubcategories,
+                ReportSettings.Dates, ReportSettings.DatePeriod, ReportSettings.Accounts,
+                ReportSettings.Receivers, ReportSettings.Projects,
+                ReportSettings.TransactionConfirmStatus, ReportSettings.ReportCurrency
+        };
+    }
+
 }
