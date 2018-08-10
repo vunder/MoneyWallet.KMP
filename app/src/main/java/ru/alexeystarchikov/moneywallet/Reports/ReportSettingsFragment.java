@@ -6,18 +6,23 @@ import android.os.Bundle;
 import android.support.annotation.NonNull;
 import android.support.annotation.Nullable;
 import android.support.v4.app.Fragment;
+import android.support.v7.app.ActionBar;
+import android.support.v7.widget.LinearLayoutManager;
+import android.support.v7.widget.RecyclerView;
 import android.view.LayoutInflater;
 import android.view.View;
 import android.view.ViewGroup;
 
 import javax.inject.Inject;
 
+import butterknife.BindView;
 import butterknife.ButterKnife;
 import butterknife.Unbinder;
 import ru.alexeystarchikov.moneywallet.Dagger.App;
 import ru.alexeystarchikov.moneywallet.Dao.MoneyWalletDatabase;
 import ru.alexeystarchikov.moneywallet.R;
 import ru.alexeystarchikov.moneywallet.Reports.Models.ReportPresenter;
+import ru.alexeystarchikov.moneywallet.Reports.Models.ReportSettings;
 import ru.alexeystarchikov.moneywallet.Reports.ViewModels.CustomReportViewModel;
 import ru.alexeystarchikov.moneywallet.Reports.ViewModels.ReportsViewModel;
 
@@ -39,7 +44,6 @@ public class ReportSettingsFragment extends Fragment {
     @Inject
     MoneyWalletDatabase mDatabase;
     private CustomReportViewModel mViewModel;
-    private Unbinder mUnbinder;
 
     @Override
     public void onCreate(@Nullable Bundle savedInstanceState) {
@@ -48,19 +52,27 @@ public class ReportSettingsFragment extends Fragment {
         if (getActivity() != null) {
             ((App) getActivity().getApplication()).getAppComponent().inject(this);
         }
-        ReportsViewModel reportsViewModel = ViewModelProviders.of(getActivity(), mViewModelFactory).get(ReportsViewModel.class);
+        ReportsViewModel reportsViewModel = ViewModelProviders.of(getActivity(), mViewModelFactory)
+                .get(ReportsViewModel.class);
         ReportPresenter presenter = reportsViewModel.getSelectedReport().getValue();
         if (presenter != null) {
-            mViewModel = (CustomReportViewModel) ViewModelProviders.of(getActivity(), mViewModelFactory).get(presenter.ReportType);
+            mViewModel = (CustomReportViewModel) ViewModelProviders.of(getActivity(), mViewModelFactory)
+                    .get(presenter.ReportType);
         }
     }
 
+    private Unbinder mUnbinder;
+    @BindView(R.id.report_settings_recycler_view)
+    RecyclerView mRecyclerView;
+
     @Nullable
     @Override
-    public View onCreateView(@NonNull LayoutInflater inflater, @Nullable ViewGroup container, @Nullable Bundle savedInstanceState) {
+    public View onCreateView(@NonNull LayoutInflater inflater, @Nullable ViewGroup container,
+            @Nullable Bundle savedInstanceState) {
         View view = inflater.inflate(R.layout.fragment_report_settings, container, false);
 
         mUnbinder = ButterKnife.bind(this, view);
+        updateUI();
 
         return view;
     }
@@ -71,4 +83,52 @@ public class ReportSettingsFragment extends Fragment {
 
         super.onDestroyView();
     }
+
+    private void updateUI() {
+        ReportSettingsAdapter adapter = new ReportSettingsAdapter(mViewModel.GetReportSettings());
+        mRecyclerView.setLayoutManager(new LinearLayoutManager(getContext()));
+        mRecyclerView.setAdapter(adapter);
+    }
+
+    private class ReportSettingsHolder extends RecyclerView.ViewHolder {
+
+        private ReportSettingsHolder(LayoutInflater inflater, ViewGroup parent) {
+            super(inflater.inflate(R.layout.list_item_report, parent, false));
+
+            // mName = itemView.findViewById(R.id.report_name);
+            // mDescription = itemView.findViewById(R.id.report_description);
+            // itemView.setOnClickListener(this);
+        }
+    }
+
+    private class ReportSettingsAdapter extends RecyclerView.Adapter<RecyclerView.ViewHolder> {
+        private ReportSettings[] mItems;
+
+        private ReportSettingsAdapter(ReportSettings[] items) {
+            mItems = items;
+        }
+
+        @Override
+        public int getItemCount() {
+            return mItems.length;
+        }
+
+        @Override
+        public int getItemViewType(int position) {
+            return mItems[position].getInt();
+        }
+
+        @Override
+        public void onBindViewHolder(@NonNull RecyclerView.ViewHolder holder, int position) {
+
+        }
+
+        @NonNull
+        @Override
+        public RecyclerView.ViewHolder onCreateViewHolder(@NonNull ViewGroup parent, int viewType) {
+            LayoutInflater layoutInflater = LayoutInflater.from(getContext());
+            return new ReportSettingsHolder(layoutInflater, parent);
+        }
+    }
+
 }
