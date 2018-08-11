@@ -102,7 +102,7 @@ public class ReportViewFragment extends Fragment {
 //                float barSpace = 0.02f; // x2 dataset
 //                float barWidth = 0.45f; // x2 dataset
                 // (0.02 + 0.45) * 2 + 0.06 = 1.00 -> interval per "group"
-                LineDataSet lineDataSet = new LineDataSet(entries, "Report title");
+                LineDataSet lineDataSet = new LineDataSet(entries, mViewModel.reportTitle().getValue());
                 lineDataSet.setColor(Color.rgb(107, 212, 224));
                 LineData lineData = new LineData(lineDataSet);
                 //barData.setBarWidth(barWidth); // set the width of each bar
@@ -124,6 +124,7 @@ public class ReportViewFragment extends Fragment {
             }
         });
         mViewModel.refresh();
+        chart.getLegend().setEnabled(false);
 
         return view;
     }
