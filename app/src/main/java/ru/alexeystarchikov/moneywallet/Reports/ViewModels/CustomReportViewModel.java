@@ -27,7 +27,7 @@ public class CustomReportViewModel extends ViewModel {
         mDatabase = database;
     }
 
-    void setPresenter(ReportPresenter presenter) {
+    public void setPresenter(ReportPresenter presenter) {
         mReportTitle.postValue(presenter.Name);
     }
 

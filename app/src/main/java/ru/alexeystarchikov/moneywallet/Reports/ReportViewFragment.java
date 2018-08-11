@@ -66,6 +66,7 @@ public class ReportViewFragment extends Fragment {
         ReportPresenter presenter = reportsViewModel.getSelectedReport().getValue();
         if (presenter != null) {
             mViewModel = (CustomReportViewModel) ViewModelProviders.of(getActivity(), mViewModelFactory).get(presenter.ReportType);
+            mViewModel.setPresenter(presenter);
         }
     }
 
