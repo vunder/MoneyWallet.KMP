@@ -68,9 +68,8 @@ public class ReportsActivity extends AppCompatActivity {
             if (presenter != null) {
                 getSupportFragmentManager()
                         .beginTransaction()
-                        .setTransition(FragmentTransaction.TRANSIT_EXIT_MASK)
+                        .setTransition(FragmentTransaction.TRANSIT_FRAGMENT_OPEN)
                         .replace(R.id.fragment_container, ReportViewFragment.newInstance())
-                        .setTransition(FragmentTransaction.TRANSIT_ENTER_MASK)
                         .addToBackStack(presenter.ReportType.getSimpleName() + "." + presenter.ConfigName)
                         .commit();
             }
@@ -92,9 +91,8 @@ public class ReportsActivity extends AppCompatActivity {
         if (item.getItemId() == R.id.menu_report_settings) {
             getSupportFragmentManager()
                     .beginTransaction()
-                    .setTransition(FragmentTransaction.TRANSIT_EXIT_MASK)
+                    .setTransition(FragmentTransaction.TRANSIT_FRAGMENT_OPEN)
                     .replace(R.id.fragment_container, ReportSettingsFragment.newInstance())
-                    .setTransition(FragmentTransaction.TRANSIT_ENTER_MASK)
                     .addToBackStack("reportSettings")
                     .commit();
             return true;
