@@ -13,9 +13,9 @@ public enum ReportSettings {
     ExpenseCategories,
     TransactionConfirmStatus,
     ReportCurrency,
-    DatePeriod,
+    ReportFrequency,
     AtLeastOneReceiver,
-    SplitCategories,
+    ExpandCategories,
     SeveralCategories,
     IncludeSubcategories;
 

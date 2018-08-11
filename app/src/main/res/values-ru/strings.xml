@@ -372,5 +372,25 @@
 	<string name="report_daily_expenses_description">График расходов за выбранный период</string>
 	<string name="report_receivers">Отчет по Получателям</string>
 	<string name="report_receivers_description">Суммарные доходы и расходы по получателям</string>
+	<!-- Report settings -->
+	<string name="report_settings_dates">Диапазон дат</string>
+	<string name="report_settings_accounts">Счета</string>
+	<string name="report_settings_single_account">Счет</string>
+	<string name="report_settings_categories">Категории</string>
+	<string name="report_settings_projects">Проекты</string>
+	<string name="report_settings_receivers">Получатели</string>
+	<string name="report_settings_at_least_one_project">Проекты</string>
+	<string name="report_settings_income_categories">Доходные категории</string>
+	<string name="report_settings_expense_categories">Расходные категории</string>
+	<string name="report_settings_transaction_confirmation_status">Статус платежа</string>
+	<string name="report_settings_report_currency">Валюта</string>
+	<string name="report_settings_report_frequency">Период отчетности</string>
+	<string name="report_settings_report_frequency_day">День</string>
+	<string name="report_settings_report_frequency_week">Неделя</string>
+	<string name="report_settings_report_frequency_month">Месяц</string>
+	<string name="report_settings_at_least_one_receiver">Получатели</string>
+	<string name="report_settings_expand_categories">Раскрывать подкатегории</string>
+	<string name="report_settings_several_categories">Категории</string>
+	<string name="report_settings_include_subcategories">Учитывать подкатегории</string>
 
 </resources>

@@ -15,7 +15,7 @@ public class ExpenseCategoriesViewModel extends CustomReportViewModel {
     @Override
     public ReportSettings[] GetReportSettings() {
         return new ReportSettings[] {
-                ReportSettings.ExpenseCategories, ReportSettings.SplitCategories,
+                ReportSettings.ExpenseCategories, ReportSettings.ReportFrequency,
                 ReportSettings.Dates, ReportSettings.Accounts, ReportSettings.Receivers,
                 ReportSettings.Projects, ReportSettings.TransactionConfirmStatus,
                 ReportSettings.ReportCurrency

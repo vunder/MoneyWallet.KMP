@@ -371,5 +371,25 @@
     <string name="report_daily_expenses_description">Expenses report for selected period</string>
     <string name="report_receivers">Receivers Report</string>
     <string name="report_receivers_description">Total incomes and expenses by each receiver</string>
+    <!-- Report settings -->
+    <string name="report_settings_dates">Date range</string>
+    <string name="report_settings_accounts">Accounts</string>
+    <string name="report_settings_single_account">Account</string>
+    <string name="report_settings_categories">Categories</string>
+    <string name="report_settings_projects">Projects</string>
+    <string name="report_settings_receivers">Receivers</string>
+    <string name="report_settings_at_least_one_project">Projects</string>
+    <string name="report_settings_income_categories">Income categories</string>
+    <string name="report_settings_expense_categories">Expense categories</string>
+    <string name="report_settings_transaction_confirmation_status">Transaction status</string>
+    <string name="report_settings_report_currency">Currency</string>
+    <string name="report_settings_report_frequency">Report frequency</string>
+    <string name="report_settings_report_frequency_day">Day</string>
+    <string name="report_settings_report_frequency_week">Week</string>
+    <string name="report_settings_report_frequency_month">Month</string>
+    <string name="report_settings_at_least_one_receiver">Receivers</string>
+    <string name="report_settings_expand_categories">Expand subcategories</string>
+    <string name="report_settings_several_categories">Categories</string>
+    <string name="report_settings_include_subcategories">Include subcategories</string>
 
 </resources>

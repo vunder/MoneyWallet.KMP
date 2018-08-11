@@ -105,9 +105,9 @@ public class NetWorthViewModel extends CustomReportViewModel {
     @Override
     public ReportSettings[] GetReportSettings() {
         return new ReportSettings[] {
-                ReportSettings.Dates, ReportSettings.DatePeriod, ReportSettings.Accounts, ReportSettings.Receivers,
-                ReportSettings.Categories, ReportSettings.Projects, ReportSettings.TransactionConfirmStatus,
-                ReportSettings.ReportCurrency
+                ReportSettings.Dates, ReportSettings.ReportFrequency, ReportSettings.Accounts,
+                ReportSettings.Receivers, ReportSettings.Categories, ReportSettings.Projects,
+                ReportSettings.TransactionConfirmStatus, ReportSettings.ReportCurrency
         };
     }
 

@@ -11,6 +11,7 @@ import android.support.v7.widget.RecyclerView;
 import android.view.LayoutInflater;
 import android.view.View;
 import android.view.ViewGroup;
+import android.widget.TextView;
 
 import javax.inject.Inject;
 
@@ -91,12 +92,68 @@ public class ReportSettingsFragment extends Fragment {
 
     private class ReportSettingsHolder extends RecyclerView.ViewHolder {
 
-        private ReportSettingsHolder(LayoutInflater inflater, ViewGroup parent) {
-            super(inflater.inflate(R.layout.list_item_report, parent, false));
+        private TextView mTitle;
+        private TextView mValue;
 
-            // mName = itemView.findViewById(R.id.report_name);
-            // mDescription = itemView.findViewById(R.id.report_description);
-            // itemView.setOnClickListener(this);
+        private ReportSettingsHolder(LayoutInflater inflater, ViewGroup parent) {
+            super(inflater.inflate(R.layout.list_item_report_settings, parent, false));
+
+            mTitle = itemView.findViewById(R.id.settings_title);
+            mValue = itemView.findViewById(R.id.settings_value);
+        }
+
+        private void bind(ReportSettings reportSettings) {
+            switch (reportSettings) {
+                case Dates:
+                    mTitle.setText(R.string.report_settings_dates);
+                    break;
+                case Accounts:
+                    mTitle.setText(R.string.report_settings_accounts);
+                    break;
+                case SingleAccount:
+                    mTitle.setText(R.string.report_settings_single_account);
+                    break;
+                case Categories:
+                    mTitle.setText(R.string.report_settings_categories);
+                    break;
+                case Projects:
+                    mTitle.setText(R.string.report_settings_projects);
+                    break;
+                case Receivers:
+                    mTitle.setText(R.string.report_settings_receivers);
+                    break;
+                case AtLeastOneProject:
+                    mTitle.setText(R.string.report_settings_at_least_one_project);
+                    break;
+                case IncomeCategories:
+                    mTitle.setText(R.string.report_settings_income_categories);
+                    break;
+                case ExpenseCategories:
+                    mTitle.setText(R.string.report_settings_expense_categories);
+                    break;
+                case TransactionConfirmStatus:
+                    mTitle.setText(R.string.report_settings_transaction_confirmation_status);
+                    break;
+                case ReportCurrency:
+                    mTitle.setText(R.string.report_settings_report_currency);
+                    break;
+                case ReportFrequency:
+                    mTitle.setText(R.string.report_settings_report_frequency);
+                    break;
+                case AtLeastOneReceiver:
+                    mTitle.setText(R.string.report_settings_at_least_one_receiver);
+                    break;
+                case ExpandCategories:
+                    mTitle.setText(R.string.report_settings_expand_categories);
+                    break;
+                case SeveralCategories:
+                    mTitle.setText(R.string.report_settings_several_categories);
+                    break;
+                case IncludeSubcategories:
+                    mTitle.setText(R.string.report_settings_include_subcategories);
+                    break;
+            }
+            mValue.setText(reportSettings.toString());
         }
     }
 
@@ -119,7 +176,7 @@ public class ReportSettingsFragment extends Fragment {
 
         @Override
         public void onBindViewHolder(@NonNull RecyclerView.ViewHolder holder, int position) {
-
+            ((ReportSettingsHolder) holder).bind(mItems[position]);
         }
 
         @NonNull

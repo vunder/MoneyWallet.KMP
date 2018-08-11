@@ -15,7 +15,7 @@ public class IncomeCategoriesViewModel extends CustomReportViewModel {
     @Override
     public ReportSettings[] GetReportSettings() {
         return new ReportSettings[] {
-                ReportSettings.IncomeCategories, ReportSettings.SplitCategories,
+                ReportSettings.IncomeCategories, ReportSettings.ExpandCategories,
                 ReportSettings.Dates, ReportSettings.Accounts, ReportSettings.Receivers,
                 ReportSettings.Projects, ReportSettings.TransactionConfirmStatus,
                 ReportSettings.ReportCurrency

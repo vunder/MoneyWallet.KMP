@@ -16,7 +16,7 @@ public class DynamicsInCategoriesViewModel extends CustomReportViewModel {
     public ReportSettings[] GetReportSettings() {
         return new ReportSettings[] {
                 ReportSettings.SeveralCategories, ReportSettings.IncludeSubcategories,
-                ReportSettings.Dates, ReportSettings.DatePeriod, ReportSettings.Accounts,
+                ReportSettings.Dates, ReportSettings.ReportFrequency, ReportSettings.Accounts,
                 ReportSettings.Receivers, ReportSettings.Projects,
                 ReportSettings.TransactionConfirmStatus, ReportSettings.ReportCurrency
         };
