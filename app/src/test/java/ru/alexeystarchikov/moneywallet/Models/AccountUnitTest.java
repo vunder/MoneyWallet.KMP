@@ -4,10 +4,6 @@ import org.junit.Test;
 
 import static org.junit.Assert.assertEquals;
 
-/**
- * Created by alexe on 06.10.2017.
- */
-
 public class AccountUnitTest {
 
     @Test

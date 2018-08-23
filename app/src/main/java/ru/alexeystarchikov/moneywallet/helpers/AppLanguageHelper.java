@@ -5,10 +5,6 @@ import android.preference.PreferenceManager;
 
 import java.util.Locale;
 
-/**
- * Created by alexe on 11.11.2017.
- */
-
 public class AppLanguageHelper {
 
     public static void changeLanguage(Context context) {
