@@ -1,9 +1,13 @@
 package ru.alexeystarchikov.moneywallet.Reports.ViewModels;
 
 import android.annotation.SuppressLint;
+import android.app.Activity;
+import android.arch.lifecycle.AndroidViewModel;
 import android.arch.lifecycle.LiveData;
 import android.arch.lifecycle.MutableLiveData;
 import android.arch.lifecycle.ViewModel;
+import android.content.Context;
+import android.content.SharedPreferences;
 import android.os.AsyncTask;
 
 import java.util.List;
@@ -14,6 +18,7 @@ import ru.alexeystarchikov.moneywallet.Dao.MoneyWalletDatabase;
 import ru.alexeystarchikov.moneywallet.Reports.Models.ChartItem;
 import ru.alexeystarchikov.moneywallet.Reports.Models.ReportPresenter;
 import ru.alexeystarchikov.moneywallet.Reports.Models.ReportSettings;
+import ru.alexeystarchikov.moneywallet.Reports.ReportConfiguration;
 
 public class CustomReportViewModel extends ViewModel {
 
@@ -21,14 +26,16 @@ public class CustomReportViewModel extends ViewModel {
     MutableLiveData<List<ChartItem>> mData = new MutableLiveData<>();
     private MutableLiveData<String> mReportTitle = new MutableLiveData<>();
     MutableLiveData<Integer> mProgress = new MutableLiveData<>();
+    private ReportConfiguration mConfiguration;
 
     @Inject
     public CustomReportViewModel(MoneyWalletDatabase database) {
         mDatabase = database;
     }
 
-    public void setPresenter(ReportPresenter presenter) {
+    public void setPresenter(ReportPresenter presenter, Activity activity) {
         mReportTitle.postValue(presenter.Name);
+        mConfiguration = new ReportConfiguration(activity.getPreferences(Context.MODE_PRIVATE));
     }
 
     public LiveData<List<ChartItem>> getData() {
