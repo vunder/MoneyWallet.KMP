@@ -2,14 +2,11 @@ package ru.alexeystarchikov.moneywallet.Reports.ViewModels;
 
 import android.annotation.SuppressLint;
 import android.app.Activity;
-import android.arch.lifecycle.AndroidViewModel;
 import android.arch.lifecycle.LiveData;
 import android.arch.lifecycle.MutableLiveData;
 import android.arch.lifecycle.ViewModel;
 import android.content.Context;
-import android.content.SharedPreferences;
 import android.os.AsyncTask;
-import android.text.TextUtils;
 
 import java.util.List;
 
