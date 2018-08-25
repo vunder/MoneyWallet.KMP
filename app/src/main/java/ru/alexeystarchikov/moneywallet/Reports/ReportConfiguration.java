@@ -6,7 +6,9 @@ import java.text.ParseException;
 import java.text.SimpleDateFormat;
 import java.util.Date;
 import java.util.Locale;
+import java.util.Set;
 
+import ru.alexeystarchikov.moneywallet.Reports.Models.ConfirmStatus;
 import ru.alexeystarchikov.moneywallet.Reports.Models.ReportDateRange;
 
 public class ReportConfiguration {
@@ -40,7 +42,66 @@ public class ReportConfiguration {
         }
     }
 
+    public int getCurrencyId() {
+        return mPreferences.getInt(CurrencyIdName, -1);
+    }
+
+    private int[] getArray(String name) {
+        Set<String> set = mPreferences.getStringSet(name, null);
+        if (set != null && !set.isEmpty()) {
+            int[] accounts = new int[set.size()];
+            int index = 0;
+            for (String string : set) {
+                accounts[index++] = Integer.parseInt(string);
+            }
+            return accounts;
+        }
+        return null;
+    }
+
+    public int[] getAccounts() {
+        return getArray(AccountsName);
+    }
+
+    public int[] getReceivers() {
+        return getArray(ReceiversName);
+    }
+
+    public boolean considerEmptyReceiver() {
+        return mPreferences.getBoolean(IncludeEmptyReceiverName, true);
+    }
+
+    public int[] getCategories() {
+        return getArray(CategoriesName);
+    }
+
+    public boolean considerEmptyCategory() {
+        return mPreferences.getBoolean(IncludeEmptyCategoryName, true);
+    }
+
+    public int[] getProjects() {
+        return getArray(ProjectsName);
+    }
+
+    public boolean considerEmptyProject() {
+        return mPreferences.getBoolean(IncludeEmptyProjectName, true);
+    }
+
+    public ConfirmStatus confirmation() {
+        return ConfirmStatus.values()[mPreferences.getInt(ConfirmStatusName, 0)];
+    }
+
     public static final String DateRangeName = "DateRangeType";
     public static final String DateRangeStartName = "DateRangeStart";
     public static final String DateRangeEndName = "DateRangeEnd";
+    public static final String CurrencyIdName = "CurrencyID";
+    public static final String AccountsName = "Accounts";
+    public static final String ReceiversName = "Receivers";
+    public static final String CategoriesName = "Categories";
+    public static final String ProjectsName = "Projects";
+    public static final String IncludeEmptyReceiverName = "IncludeEmptyReceiver";
+    public static final String IncludeEmptyCategoryName = "IncludeEmptyCategory";
+    public static final String IncludeEmptyProjectName = "IncludeEmptyProject";
+    public static final String ConfirmStatusName = "TransactionConfirmStatus";
+
 }

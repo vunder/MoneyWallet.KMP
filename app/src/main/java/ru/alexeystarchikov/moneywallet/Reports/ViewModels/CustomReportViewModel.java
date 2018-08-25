@@ -9,6 +9,7 @@ import android.arch.lifecycle.ViewModel;
 import android.content.Context;
 import android.content.SharedPreferences;
 import android.os.AsyncTask;
+import android.text.TextUtils;
 
 import java.util.List;
 
@@ -16,6 +17,7 @@ import javax.inject.Inject;
 
 import ru.alexeystarchikov.moneywallet.Dao.MoneyWalletDatabase;
 import ru.alexeystarchikov.moneywallet.Reports.Models.ChartItem;
+import ru.alexeystarchikov.moneywallet.Reports.Models.ConfirmStatus;
 import ru.alexeystarchikov.moneywallet.Reports.Models.ReportPresenter;
 import ru.alexeystarchikov.moneywallet.Reports.Models.ReportSettings;
 import ru.alexeystarchikov.moneywallet.Reports.ReportConfiguration;
@@ -87,32 +89,84 @@ public class CustomReportViewModel extends ViewModel {
     }
 
     //Filters
-    boolean applyAccountsFilter(StringBuilder query) {
-        return false;
+    void applyAccountsFilter(StringBuilder query) {
+        int[] accounts = mConfiguration.getAccounts();
+        if (accounts != null && accounts.length > 0) {
+            query.append("AND (\"Transaction\".AccountAccountID IN (");
+            for (int i = 0; i < accounts.length - 1; ++i) {
+                query.append(accounts[i]).append(", ");
+            }
+            query.append(accounts[accounts.length - 1]).append("))").append("\n");
+        }
     }
 
-    boolean applyReceiversFilter(StringBuilder query) {
-        return false;
+    void applyReceiversFilter(StringBuilder query) {
+        applyListCondition(
+                query,
+                mConfiguration.getReceivers(),
+                mConfiguration.considerEmptyReceiver(),
+                "\"Transaction\".ReceiverReceiverID"
+        );
     }
 
-    boolean applyCategoriesFilter(StringBuilder query) {
-        return applyCategoriesFilter(query, "\"Transaction\".CategoryCategoryID");
+    void applyCategoriesFilter(StringBuilder query) {
+        applyCategoriesFilter(query, "\"Transaction\".CategoryCategoryID");
     }
 
-    boolean applyCategoriesFilter(StringBuilder query, String field) {
-        return false;
+    void applyCategoriesFilter(StringBuilder query, String field) {
+        applyListCondition(
+                query,
+                mConfiguration.getCategories(),
+                mConfiguration.considerEmptyCategory(),
+                field
+        );
     }
 
-    boolean applyProjectsFilter(StringBuilder query) {
-        return applyProjectsFilter(query, "\"Transaction\".ProjectProjectID");
+    void applyProjectsFilter(StringBuilder query) {
+        applyProjectsFilter(query, "\"Transaction\".ProjectProjectID");
     }
 
-    boolean applyProjectsFilter(StringBuilder query, String field) {
-        return false;
+    void applyProjectsFilter(StringBuilder query, String field) {
+        applyListCondition(
+                query,
+                mConfiguration.getProjects(),
+                mConfiguration.considerEmptyProject(),
+                field
+        );
     }
 
-    boolean applyConfirmationFilter(StringBuilder query) {
-        return false;
+    private void applyListCondition(StringBuilder query, int[] ids, boolean includeEmpty, String field) {
+        query.append(" AND (");
+        if (ids != null && ids.length > 0) {
+            query.append("(").append(field).append(" IN (");
+            for (int i = 0; i < ids.length - 1; ++i) {
+                query.append(ids[i]).append(", ");
+            }
+            query.append(ids[ids.length - 1]).append("))");
+            if (includeEmpty) {
+                query.append(" OR (").append(field).append(" IS NULL)");
+            }
+        } else {
+            if (includeEmpty) {
+                query.append("(").append(field).append(" IS NULL)");
+            } else {
+                query.append("(NOT ").append(field).append(" IS NULL)");
+            }
+        }
+        query.append(")\n");
+    }
+
+    void applyConfirmationFilter(StringBuilder query) {
+        ConfirmStatus status = mConfiguration.confirmation();
+        if (status != ConfirmStatus.AnyTransaction) {
+            query.append(" AND (\"Transaction\".IsConfirmed=");
+            if (status == ConfirmStatus.ConfirmedTransactions) {
+                query.append("1");
+            } else {
+                query.append("0");
+            }
+            query.append(")");
+        }
     }
 
     //Settings
