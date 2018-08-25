@@ -1,17 +1,27 @@
 package ru.alexeystarchikov.moneywallet.Reports;
 
 import android.content.SharedPreferences;
+import android.text.format.DateUtils;
 
 import org.junit.Before;
 import org.junit.Test;
 import org.mockito.ArgumentMatchers;
 import org.mockito.Mockito;
 
+import java.text.DateFormat;
+import java.text.SimpleDateFormat;
+import java.util.Calendar;
+import java.util.Date;
+import java.util.Locale;
+
 import ru.alexeystarchikov.moneywallet.Reports.Models.ReportDateRange;
 
+import static org.junit.Assert.assertEquals;
 import static org.junit.Assert.assertFalse;
 import static org.junit.Assert.assertTrue;
+import static org.mockito.ArgumentMatchers.anyBoolean;
 import static org.mockito.ArgumentMatchers.anyInt;
+import static org.mockito.ArgumentMatchers.anyString;
 
 public class ReportConfigurationUnitTest {
 
@@ -43,6 +53,24 @@ public class ReportConfigurationUnitTest {
         Mockito.when(mPreferences.getInt(ArgumentMatchers.eq(ReportConfiguration.DateRangeName), anyInt()))
                 .thenReturn(ReportDateRange.Custom.ordinal());
         assertFalse("for Custom should returns False", mConfiguration.isAllTheTime());
+    }
+
+    @Test
+    public void getDateRange_Custom() {
+        Mockito.when(mPreferences.getInt(ArgumentMatchers.contains(ReportConfiguration.DateRangeName), anyInt()))
+                .thenReturn(ReportDateRange.Custom.ordinal());
+        Mockito.when(mPreferences.getString(ArgumentMatchers.eq(ReportConfiguration.DateRangeStartName), anyString()))
+                .thenReturn("23/04/2017");
+        Mockito.when(mPreferences.getString(ArgumentMatchers.eq(ReportConfiguration.DateRangeEndName), anyString()))
+                .thenReturn("16/02/2018");
+        Date[] dates = new Date[2];
+        mConfiguration.getDateRange(dates);
+        Calendar calendar = Calendar.getInstance(Locale.getDefault());
+        calendar.set(2017, 3, 23);
+        DateFormat dateFormat = DateFormat.getDateInstance(DateFormat.DEFAULT);
+        assertEquals("Start date is incorrect", dateFormat.format(calendar.getTime()), dateFormat.format(dates[0]));
+        calendar.set(2018, 1, 16);
+        assertEquals("End date is incorrect", dateFormat.format(calendar.getTime()), dateFormat.format(dates[1]));
     }
 
 }

@@ -660,10 +660,10 @@ public class ScheduledTransactionListFragment extends Fragment {
         private String getTitle(ScheduledTransaction transaction) {
             Calendar calendar = Calendar.getInstance(Locale.getDefault());
             calendar.set(Calendar.AM_PM, Calendar.AM);
-            calendar.set(Calendar.HOUR, 0);
-            calendar.set(Calendar.MINUTE, 0);
-            calendar.set(Calendar.SECOND, 0);
-            calendar.set(Calendar.MILLISECOND, 0);
+            calendar.set(Calendar.HOUR_OF_DAY, calendar.getActualMinimum(Calendar.HOUR_OF_DAY));
+            calendar.set(Calendar.MINUTE, calendar.getActualMinimum(Calendar.MINUTE));
+            calendar.set(Calendar.SECOND, calendar.getActualMinimum(Calendar.SECOND));
+            calendar.set(Calendar.MILLISECOND, calendar.getActualMinimum(Calendar.MILLISECOND));
             Date now = calendar.getTime();
             int dof = calendar.get(Calendar.DAY_OF_WEEK);
             int fdof = calendar.getActualMinimum(Calendar.DAY_OF_WEEK);
