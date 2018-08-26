@@ -5,6 +5,7 @@ import android.arch.persistence.room.Dao;
 import android.arch.persistence.room.Delete;
 import android.arch.persistence.room.Insert;
 import android.arch.persistence.room.Query;
+import android.arch.persistence.room.TypeConverters;
 import android.arch.persistence.room.Update;
 
 import java.util.Date;
@@ -297,10 +298,12 @@ public abstract class TransactionDao {
     @Query("SELECT count(*) > 0 FROM \"Transaction\"")
     public abstract boolean hasTransaction();
 
-    @Query("SELECT min(Date) FROM \"Transaction\"")
+    @Query("SELECT min(Date) FROM \"Transaction\" LIMIT 1")
+    @TypeConverters({ DateTypeConverter.class })
     public abstract Date getMinDate();
 
-    @Query("SELECT max(Date) FROM \"Transaction\"")
+    @Query("SELECT max(Date) FROM \"Transaction\" LIMIT 1")
+    @TypeConverters({ DateTypeConverter.class })
     public abstract Date getMaxDate();
 
 }
