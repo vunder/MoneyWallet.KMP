@@ -31,7 +31,7 @@ public class ReportsViewModel extends AndroidViewModel {
                 new ReportPresenter(
                         NetWorthViewModel.class,
                         getApplication().getResources().getString(R.string.report_net_worth),
-                        getApplication().getResources().getString(R.string.report_net_worth_description))
+                        getApplication().getResources().getString(R.string.report_net_worth_description)),
 //                new ReportPresenter(
 //                        AccountBalanceViewModel.class,
 //                        getApplication().getResources().getString(R.string.report_account_balance),
@@ -56,10 +56,10 @@ public class ReportsViewModel extends AndroidViewModel {
 //                        DynamicsInCategoriesViewModel.class,
 //                        getApplication().getResources().getString(R.string.report_dynamics_in_categories),
 //                        getApplication().getResources().getString(R.string.report_dynamics_in_categories_description)),
-//                new ReportPresenter(
-//                        DailyExpensesViewModels.class,
-//                        getApplication().getResources().getString(R.string.report_daily_expenses),
-//                        getApplication().getResources().getString(R.string.report_daily_expenses_description)),
+                new ReportPresenter(
+                        DailyExpensesViewModels.class,
+                        getApplication().getResources().getString(R.string.report_daily_expenses),
+                        getApplication().getResources().getString(R.string.report_daily_expenses_description))
 //                new ReportPresenter(
 //                        ReceiversViewModel.class,
 //                        getApplication().getResources().getString(R.string.report_receivers),

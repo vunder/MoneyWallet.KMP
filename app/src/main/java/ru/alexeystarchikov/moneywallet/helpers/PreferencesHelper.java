@@ -25,6 +25,7 @@ import javax.xml.parsers.DocumentBuilderFactory;
 import ru.alexeystarchikov.moneywallet.Dao.MoneyWalletDatabase;
 import ru.alexeystarchikov.moneywallet.Models.Option;
 import ru.alexeystarchikov.moneywallet.R;
+import ru.alexeystarchikov.moneywallet.Reports.ViewModels.DailyExpensesViewModels;
 import ru.alexeystarchikov.moneywallet.Reports.ViewModels.NetWorthViewModel;
 import ru.alexeystarchikov.moneywallet.Utils;
 
@@ -142,6 +143,7 @@ public final class PreferencesHelper {
                                             case "MoneyWallet.Reports.ViewModel.AccountBalanceViewModel":
                                                 break;
                                             case "MoneyWallet.Reports.ViewModel.DailyExpensesViewModel":
+                                                className = DailyExpensesViewModels.class.getName();
                                                 break;
                                             case "MoneyWallet.Reports.ViewModel.DynamicsInCategoriesViewModel":
                                                 break;
