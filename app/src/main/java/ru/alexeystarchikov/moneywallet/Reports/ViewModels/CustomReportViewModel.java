@@ -18,6 +18,7 @@ import ru.alexeystarchikov.moneywallet.Reports.Models.ConfirmStatus;
 import ru.alexeystarchikov.moneywallet.Reports.Models.ReportPresenter;
 import ru.alexeystarchikov.moneywallet.Reports.Models.ReportSettings;
 import ru.alexeystarchikov.moneywallet.Reports.ReportConfiguration;
+import ru.alexeystarchikov.moneywallet.Utils;
 
 public class CustomReportViewModel extends ViewModel {
 
@@ -25,7 +26,7 @@ public class CustomReportViewModel extends ViewModel {
     MutableLiveData<List<ChartItem>> mData = new MutableLiveData<>();
     private MutableLiveData<String> mReportTitle = new MutableLiveData<>();
     MutableLiveData<Integer> mProgress = new MutableLiveData<>();
-    protected ReportConfiguration mConfiguration;
+    ReportConfiguration mConfiguration;
 
     @Inject
     public CustomReportViewModel(MoneyWalletDatabase database) {
@@ -34,7 +35,17 @@ public class CustomReportViewModel extends ViewModel {
 
     public void setPresenter(ReportPresenter presenter, Activity activity) {
         mReportTitle.postValue(presenter.Name);
-        mConfiguration = new ReportConfiguration(activity.getPreferences(Context.MODE_PRIVATE));
+        mConfiguration = new ReportConfiguration(
+                activity.getSharedPreferences(
+                        String.format(
+                                "Report_%s_%s",
+                                this.getClass().getSimpleName(),
+                                (Utils.isEmpty(presenter.ConfigName)
+                                        ? "Default"
+                                        : presenter.ConfigName)
+                        ),
+                        Context.MODE_PRIVATE)
+        );
     }
 
     public LiveData<List<ChartItem>> getData() {
@@ -148,11 +159,11 @@ public class CustomReportViewModel extends ViewModel {
                 query.append(" OR (").append(field).append(" IS NULL)");
             }
         } else {
-            if (includeEmpty) {
-                query.append("(").append(field).append(" IS NULL)");
-            } else {
+//            if (includeEmpty) {
+//                query.append("(").append(field).append(" IS NULL)");
+//            } else {
                 query.append("(NOT ").append(field).append(" IS NULL)");
-            }
+//            }
         }
         query.append(")\n");
         return true;
