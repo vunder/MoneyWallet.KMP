@@ -106,12 +106,12 @@ public class CustomReportViewModel extends ViewModel {
         );
     }
 
-    void applyCategoriesFilter(StringBuilder query) {
-        applyCategoriesFilter(query, "\"Transaction\".CategoryCategoryID");
+    boolean applyCategoriesFilter(StringBuilder query) {
+        return applyCategoriesFilter(query, "\"Transaction\".CategoryCategoryID");
     }
 
-    void applyCategoriesFilter(StringBuilder query, String field) {
-        applyListCondition(
+    boolean applyCategoriesFilter(StringBuilder query, String field) {
+        return applyListCondition(
                 query,
                 mConfiguration.getCategories(),
                 mConfiguration.considerEmptyCategory(),
@@ -119,12 +119,12 @@ public class CustomReportViewModel extends ViewModel {
         );
     }
 
-    void applyProjectsFilter(StringBuilder query) {
-        applyProjectsFilter(query, "\"Transaction\".ProjectProjectID");
+    boolean applyProjectsFilter(StringBuilder query) {
+        return applyProjectsFilter(query, "\"Transaction\".ProjectProjectID");
     }
 
-    void applyProjectsFilter(StringBuilder query, String field) {
-        applyListCondition(
+    boolean applyProjectsFilter(StringBuilder query, String field) {
+        return applyListCondition(
                 query,
                 mConfiguration.getProjects(),
                 mConfiguration.considerEmptyProject(),
@@ -132,7 +132,11 @@ public class CustomReportViewModel extends ViewModel {
         );
     }
 
-    private void applyListCondition(StringBuilder query, int[] ids, boolean includeEmpty, String field) {
+    private boolean applyListCondition(StringBuilder query, int[] ids, boolean includeEmpty, String field) {
+        if (includeEmpty && (ids == null || ids.length == 0))
+        {
+            return false;
+        }
         query.append(" AND (");
         if (ids != null && ids.length > 0) {
             query.append("(").append(field).append(" IN (");
@@ -151,6 +155,7 @@ public class CustomReportViewModel extends ViewModel {
             }
         }
         query.append(")\n");
+        return true;
     }
 
     void applyConfirmationFilter(StringBuilder query) {
