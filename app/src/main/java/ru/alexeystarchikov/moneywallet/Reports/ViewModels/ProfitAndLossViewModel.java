@@ -8,7 +8,7 @@ import ru.alexeystarchikov.moneywallet.Reports.Models.ReportSettings;
 public class ProfitAndLossViewModel extends CustomReportViewModel {
 
     @Inject
-    public ProfitAndLossViewModel(MoneyWalletDatabase database) {
+    ProfitAndLossViewModel(MoneyWalletDatabase database) {
         super(database);
     }
 

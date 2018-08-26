@@ -8,7 +8,7 @@ import ru.alexeystarchikov.moneywallet.Reports.Models.ReportSettings;
 public class IncomeCategoriesViewModel extends CustomReportViewModel {
 
     @Inject
-    public IncomeCategoriesViewModel(MoneyWalletDatabase database) {
+    IncomeCategoriesViewModel(MoneyWalletDatabase database) {
         super(database);
     }
 

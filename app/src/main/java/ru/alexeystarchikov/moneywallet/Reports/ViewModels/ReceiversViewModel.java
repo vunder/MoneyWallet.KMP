@@ -8,7 +8,7 @@ import ru.alexeystarchikov.moneywallet.Reports.Models.ReportSettings;
 public class ReceiversViewModel extends CustomReportViewModel {
 
     @Inject
-    public ReceiversViewModel(MoneyWalletDatabase database) {
+    ReceiversViewModel(MoneyWalletDatabase database) {
         super(database);
     }
 

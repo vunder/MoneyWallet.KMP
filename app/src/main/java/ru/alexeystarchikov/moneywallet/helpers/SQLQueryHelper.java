@@ -17,6 +17,12 @@ public class SQLQueryHelper {
         return getCurrencyRateStatementForCurrencyInternal(currencyId, date, "Rate");
     }
 
+    public static String getCurrencyRateStatementForCurrency(
+            String currencyId /*= "?"*/)
+    {
+        return getCurrencyRateStatementForCurrencyInternal(currencyId, "'now'", "Rate");
+    }
+
 //    public static String getCurrencyRateDateStatementForCurrency(
 //            String currencyId /*= "?"*/,
 //            String date /*= "'now'"*/)

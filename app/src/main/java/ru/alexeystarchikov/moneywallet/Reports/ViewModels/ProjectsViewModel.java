@@ -8,7 +8,7 @@ import ru.alexeystarchikov.moneywallet.Reports.Models.ReportSettings;
 public class ProjectsViewModel extends CustomReportViewModel {
 
     @Inject
-    public ProjectsViewModel(MoneyWalletDatabase database) {
+    ProjectsViewModel(MoneyWalletDatabase database) {
         super(database);
     }
 

@@ -12,27 +12,35 @@ import java.util.Locale;
 import javax.inject.Inject;
 
 import ru.alexeystarchikov.moneywallet.Dao.MoneyWalletDatabase;
+import ru.alexeystarchikov.moneywallet.Models.Currency;
 import ru.alexeystarchikov.moneywallet.Models.DateTypeConverter;
 import ru.alexeystarchikov.moneywallet.Reports.Models.ChartItem;
 import ru.alexeystarchikov.moneywallet.Reports.Models.ReportFrequency;
 import ru.alexeystarchikov.moneywallet.Reports.Models.ReportSettings;
 import ru.alexeystarchikov.moneywallet.helpers.SQLQueryHelper;
 
-import static ru.alexeystarchikov.moneywallet.Reports.Models.ReportFrequency.*;
-
 public class NetWorthViewModel extends CustomReportViewModel {
 
     @Inject
-    public NetWorthViewModel(MoneyWalletDatabase database) {
+    NetWorthViewModel(MoneyWalletDatabase database) {
         super(database);
     }
 
     @Override
     void updateInternal() {
+        //Date range
         Date[] dates = new Date[2];
         if (!mConfiguration.isAllTheTime()) {
             mConfiguration.getDateRange(dates);
         }
+        //Currency
+        int currencyId = mConfiguration.getCurrencyId();
+        Currency currency = currencyId > -1
+                ? mDatabase.getCurrencyDao().get(currencyId)
+                : mDatabase.getCurrencyDao().getMainCurrency();
+        //Report period (frequency)
+        ReportFrequency frequency = mConfiguration.reportFrequency();
+
         StringBuilder conditions = new StringBuilder();
         applyAccountsFilter(conditions);
         applyReceiversFilter(conditions);
@@ -45,32 +53,47 @@ public class NetWorthViewModel extends CustomReportViewModel {
         if (hasCategories || hasProjects) {
             transactionsConditions.append("AND ((SELECT count(*) FROM Split WHERE ParentTransactionTransactionID=TransactionID)=0)").append("\n");
         }
-        String currencyStatement = SQLQueryHelper.getCurrencyRateStatement();
+        String currencyStatement = currency.isMain()
+                ? SQLQueryHelper.getCurrencyRateStatement()
+                : String.format(
+                        "(%s) / (%s)",
+                        SQLQueryHelper.getCurrencyRateStatement(),
+                        SQLQueryHelper.getCurrencyRateStatementForCurrency(Integer.toString(currency.getId())));
 
-        String sqlSplits = "SELECT total(\"Transaction\".Amount * " +
-                "(" + SQLQueryHelper.getCurrencyRateStatement() + "))" +
-                " FROM \"Transaction\"" +
-                " JOIN Account ON Account.AccountID=\"Transaction\".AccountAccountID" +
-                " WHERE";
         //Getting initial value
-        Cursor cursor = mDatabase.getOpenHelper().getReadableDatabase().query(String.format(
-                "SELECT total(\"Transaction\".Amount * (%s)) FROM \"Transaction\" JOIN Account ON Account.AccountID=\"Transaction\".AccountAccountID WHERE (Date<?) %s",
-                currencyStatement,
-                transactionsConditions), new Object[] { DateTypeConverter.toString(dates[0]) });
+        Cursor cursor = mDatabase.getOpenHelper().getReadableDatabase().query(
+                String.format(
+                        "SELECT total(\"Transaction\".Amount * (%s)) FROM \"Transaction\" JOIN Account ON Account.AccountID=\"Transaction\".AccountAccountID WHERE (Date<?) %s",
+                        currencyStatement,
+                        transactionsConditions),
+                new Object[] { DateTypeConverter.toString(dates[0]) });
         BigDecimal sum = BigDecimal.ZERO;
         if (cursor.moveToNext()) {
             sum = BigDecimal.valueOf(cursor.getDouble(0));
         }
-        cursor = mDatabase.getOpenHelper().getReadableDatabase().query(sqlSplits + " Date<?", new Object[] { DateTypeConverter.toString(dates[0]) });
-        if (cursor.moveToNext()) {
-            sum = sum.add(BigDecimal.valueOf(cursor.getDouble(0)));
+
+        if (hasCategories || hasProjects) {
+            applyAccountsFilter(splitsConditions);
+            applyReceiversFilter(splitsConditions);
+            applyCategoriesFilter(splitsConditions);
+            applyProjectsFilter(splitsConditions);
+            applyConfirmationFilter(splitsConditions);
+            cursor = mDatabase.getOpenHelper().getReadableDatabase().query(
+                    String.format(
+                            "SELECT total(Split.Amount * (%s)) FROM Split JOIN \"Transaction\" ON \"Transaction\".TransactionID=Split.ParentTransactionTransactionID JOIN Account ON Account.AccountID=\"Transaction\".AccountAccountID WHERE (Date<?) %s",
+                            currencyStatement,
+                            splitsConditions),
+                    new Object[] { DateTypeConverter.toString(dates[0]) });
+            if (cursor.moveToNext()) {
+                sum = sum.add(BigDecimal.valueOf(cursor.getDouble(0)));
+            }
         }
         List<ChartItem> items = new ArrayList<>();
         double total = dates[1].getTime() - dates[0].getTime();
         Calendar calendar = Calendar.getInstance(Locale.getDefault());
         calendar.setTime(dates[0]);
         while (dates[0].compareTo(dates[1]) < 0) {
-            switch (mConfiguration.reportFrequency()) {
+            switch (frequency) {
                 case Day:
                     calendar.add(Calendar.DATE, 1);
                     break;
@@ -86,17 +109,26 @@ public class NetWorthViewModel extends CustomReportViewModel {
             }
             Date date = calendar.getTime();
             //Transactions
-            cursor = mDatabase.getOpenHelper().getReadableDatabase().query(String.format(
-                    "SELECT total(\"Transaction\".Amount * (%s)) FROM \"Transaction\" JOIN Account ON Account.AccountID=\"Transaction\".AccountAccountID WHERE (Date>=?) AND (Date<?) %s",
-                    currencyStatement,
-                    transactionsConditions), new Object[] { DateTypeConverter.toString(dates[0]), DateTypeConverter.toString(date) });
+            cursor = mDatabase.getOpenHelper().getReadableDatabase().query(
+                    String.format(
+                            "SELECT total(\"Transaction\".Amount * (%s)) FROM \"Transaction\" JOIN Account ON Account.AccountID=\"Transaction\".AccountAccountID WHERE (Date>=?) AND (Date<?) %s",
+                            currencyStatement,
+                            transactionsConditions),
+                    new Object[] { DateTypeConverter.toString(dates[0]), DateTypeConverter.toString(date) });
             if (cursor.moveToNext()) {
                 sum = sum.add(BigDecimal.valueOf(cursor.getDouble(0)));
             }
             //Splits
-            cursor = mDatabase.getOpenHelper().getReadableDatabase().query(sqlSplits + " Date>=? AND Date<?", new Object[] { DateTypeConverter.toString(dates[0]), DateTypeConverter.toString(date) });
-            if (cursor.moveToNext()) {
-                sum = sum.add(BigDecimal.valueOf(cursor.getDouble(0)));
+            if (hasCategories || hasProjects) {
+                cursor = mDatabase.getOpenHelper().getReadableDatabase().query(
+                        String.format(
+                                "SELECT total(Split.Amount * (%s)) FROM Split JOIN \"Transaction\" ON \"Transaction\".TransactionID=Split.ParentTransactionTransactionID JOIN Account ON Account.AccountID=\"Transaction\".AccountAccountID WHERE (Date<?) %s",
+                                currencyStatement,
+                                splitsConditions),
+                        new Object[]{DateTypeConverter.toString(dates[0]), DateTypeConverter.toString(date)});
+                if (cursor.moveToNext()) {
+                    sum = sum.add(BigDecimal.valueOf(cursor.getDouble(0)));
+                }
             }
             //Creating chart item
             if (sum.compareTo(BigDecimal.ZERO) != 0) {
