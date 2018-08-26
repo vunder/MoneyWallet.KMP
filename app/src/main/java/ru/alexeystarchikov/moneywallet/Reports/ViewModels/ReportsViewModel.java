@@ -4,10 +4,14 @@ import android.app.Application;
 import android.arch.lifecycle.AndroidViewModel;
 import android.arch.lifecycle.LiveData;
 import android.arch.lifecycle.MutableLiveData;
+import android.arch.lifecycle.ViewModel;
+import android.content.Context;
+import android.content.SharedPreferences;
 import android.support.annotation.NonNull;
 
 import java.util.Arrays;
 import java.util.List;
+import java.util.Locale;
 
 import javax.inject.Inject;
 
@@ -23,7 +27,7 @@ public class ReportsViewModel extends AndroidViewModel {
     ReportsViewModel(@NonNull Application application) {
         super(application);
 
-        mReports.postValue(Arrays.asList(
+        List<ReportPresenter> presenters = Arrays.asList(
                 new ReportPresenter(
                         NetWorthViewModel.class,
                         getApplication().getResources().getString(R.string.report_net_worth),
@@ -60,7 +64,22 @@ public class ReportsViewModel extends AndroidViewModel {
 //                        ReceiversViewModel.class,
 //                        getApplication().getResources().getString(R.string.report_receivers),
 //                        getApplication().getResources().getString(R.string.report_receivers_description))
-        ));
+        );
+        SharedPreferences preferences = application.getSharedPreferences("CustomReports", Context.MODE_PRIVATE);
+        for (int i = 0; i < preferences.getInt("Count", 0); ++i) {
+            try {
+                //noinspection unchecked
+                presenters.add(new ReportPresenter(
+                        Class.forName(preferences.getString(String.format(Locale.getDefault(), "Class%d", i), "")).asSubclass(ViewModel.class),
+                        preferences.getString(String.format(Locale.getDefault(), "Name%d", i), ""),
+                        preferences.getString(String.format(Locale.getDefault(), "Description%d", i), ""),
+                        preferences.getString(String.format(Locale.getDefault(), "ConfigName%d", i), "")
+                ));
+            } catch (ClassNotFoundException e) {
+                e.printStackTrace();
+            }
+        }
+        mReports.postValue(presenters);
     }
 
     public LiveData<List<ReportPresenter>> getReports() {

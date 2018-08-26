@@ -15,4 +15,12 @@ public class ReportPresenter {
         Description = description;
     }
 
+    public ReportPresenter(Class<? extends ViewModel> type, String name, String description,
+                           String configName) {
+        ReportType = type;
+        Name = name;
+        Description = description;
+        ConfigName = configName;
+    }
+
 }

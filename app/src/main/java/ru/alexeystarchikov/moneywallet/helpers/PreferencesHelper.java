@@ -8,12 +8,25 @@ import android.preference.PreferenceManager;
 import android.provider.Settings;
 import android.text.TextUtils;
 
+import org.w3c.dom.Document;
+import org.w3c.dom.Element;
+import org.w3c.dom.Node;
+import org.w3c.dom.NodeList;
+import org.xml.sax.InputSource;
+
+import java.io.StringReader;
 import java.util.ArrayList;
 import java.util.List;
+import java.util.Locale;
+
+import javax.xml.parsers.DocumentBuilder;
+import javax.xml.parsers.DocumentBuilderFactory;
 
 import ru.alexeystarchikov.moneywallet.Dao.MoneyWalletDatabase;
 import ru.alexeystarchikov.moneywallet.Models.Option;
 import ru.alexeystarchikov.moneywallet.R;
+import ru.alexeystarchikov.moneywallet.Reports.ViewModels.NetWorthViewModel;
+import ru.alexeystarchikov.moneywallet.Utils;
 
 public final class PreferencesHelper {
 
@@ -91,6 +104,80 @@ public final class PreferencesHelper {
                     break;
                 case APPLICATION_PREFIX + "defaultlocationusage":
                     editor.putBoolean("default_location_usage", Boolean.parseBoolean(option.getValue()));
+                    break;
+                case "customreports":
+                    DocumentBuilderFactory factory = DocumentBuilderFactory.newInstance();
+                    try
+                    {
+                        DocumentBuilder builder = factory.newDocumentBuilder();
+                        Document dom = builder.parse(new InputSource(new StringReader(option.getValue())));
+                        Element root = dom.getDocumentElement();
+                        NodeList parentNodes = root.getChildNodes();
+                        SharedPreferences prefs = activity.getSharedPreferences("CustomReports", Context.MODE_PRIVATE);
+                        SharedPreferences.Editor prefsEditor = prefs.edit();
+                        prefsEditor.clear();
+                        int index = 0;
+                        for (int i = 0; i < parentNodes.getLength(); ++i ) {
+                            Node parentNode = parentNodes.item(i);
+                            NodeList reportInfoNodes = parentNode.getChildNodes();
+                            String configName = "";
+                            String name = "";
+                            String description = "";
+                            String className = "";
+                            for (int j = 0; j < reportInfoNodes.getLength(); ++j) {
+                                Node childNode = reportInfoNodes.item(j);
+                                String value = childNode.getNodeValue();
+                                switch (childNode.getNodeName()) {
+                                    case "ConfigName":
+                                        configName = value;
+                                        break;
+                                    case "Description":
+                                        description = value;
+                                        break;
+                                    case "Name":
+                                        name = value;
+                                        break;
+                                    case "ReportType":
+                                        switch (value) {
+                                            case "MoneyWallet.Reports.ViewModel.AccountBalanceViewModel":
+                                                break;
+                                            case "MoneyWallet.Reports.ViewModel.DailyExpensesViewModel":
+                                                break;
+                                            case "MoneyWallet.Reports.ViewModel.DynamicsInCategoriesViewModel":
+                                                break;
+                                            case "MoneyWallet.Reports.ViewModel.ExpenseCategoriesViewModel":
+                                                break;
+                                            case "MoneyWallet.Reports.ViewModel.IncomeCategoriesViewModel":
+                                                break;
+                                            case "MoneyWallet.Reports.ViewModel.NetWorthViewModel":
+                                                className = NetWorthViewModel.class.getName();
+                                                break;
+                                            case "MoneyWallet.Reports.ViewModel.ProfitAndLossViewModel":
+                                                break;
+                                            case "MoneyWallet.Reports.ViewModel.ProjectsViewModel":
+                                                break;
+                                            case "MoneyWallet.Reports.ViewModel.ReceiversViewModel":
+                                                break;
+                                        }
+                                        break;
+                                }
+                                if (!Utils.isEmpty(name) && !Utils.isEmpty(configName)
+                                        && !Utils.isEmpty(description) && !Utils.isEmpty(className)) {
+                                    prefsEditor.putString(String.format(Locale.getDefault(), "ConfigName%d", index), value);
+                                    prefsEditor.putString(String.format(Locale.getDefault(), "Description%d", index), value);
+                                    prefsEditor.putString(String.format(Locale.getDefault(), "Name%d", index), value);
+                                    prefsEditor.putString(String.format(Locale.getDefault(), "Class%d", index), value);
+                                    ++index;
+                                }
+                            }
+                        }
+                        if (index > 0) {
+                            prefsEditor.putInt("Count", index);
+                        }
+                        prefsEditor.apply();
+                    } catch (Exception e) {
+                        e.printStackTrace();
+                    }
                     break;
             }
         }
