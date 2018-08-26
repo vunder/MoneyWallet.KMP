@@ -162,11 +162,13 @@ public final class PreferencesHelper {
                                         break;
                                 }
                                 if (!Utils.isEmpty(name) && !Utils.isEmpty(configName)
-                                        && !Utils.isEmpty(description) && !Utils.isEmpty(className)) {
-                                    prefsEditor.putString(String.format(Locale.getDefault(), "ConfigName%d", index), value);
-                                    prefsEditor.putString(String.format(Locale.getDefault(), "Description%d", index), value);
-                                    prefsEditor.putString(String.format(Locale.getDefault(), "Name%d", index), value);
-                                    prefsEditor.putString(String.format(Locale.getDefault(), "Class%d", index), value);
+                                        && !Utils.isEmpty(className)) {
+                                    prefsEditor.putString(String.format(Locale.getDefault(), "ConfigName%d", index), configName);
+                                    if (!Utils.isEmpty(description)) {
+                                        prefsEditor.putString(String.format(Locale.getDefault(), "Description%d", index), description);
+                                    }
+                                    prefsEditor.putString(String.format(Locale.getDefault(), "Name%d", index), name);
+                                    prefsEditor.putString(String.format(Locale.getDefault(), "Class%d", index), className);
                                     ++index;
                                 }
                             }

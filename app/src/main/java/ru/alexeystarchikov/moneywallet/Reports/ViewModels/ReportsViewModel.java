@@ -70,10 +70,10 @@ public class ReportsViewModel extends AndroidViewModel {
             try {
                 //noinspection unchecked
                 presenters.add(new ReportPresenter(
-                        Class.forName(preferences.getString(String.format(Locale.getDefault(), "Class%d", i), "")).asSubclass(ViewModel.class),
-                        preferences.getString(String.format(Locale.getDefault(), "Name%d", i), ""),
-                        preferences.getString(String.format(Locale.getDefault(), "Description%d", i), ""),
-                        preferences.getString(String.format(Locale.getDefault(), "ConfigName%d", i), "")
+                        Class.forName(preferences.getString(String.format(Locale.getDefault(), "Class%d", i), null)).asSubclass(ViewModel.class),
+                        preferences.getString(String.format(Locale.getDefault(), "Name%d", i), null),
+                        preferences.getString(String.format(Locale.getDefault(), "Description%d", i), null),
+                        preferences.getString(String.format(Locale.getDefault(), "ConfigName%d", i), null)
                 ));
             } catch (ClassNotFoundException e) {
                 e.printStackTrace();
