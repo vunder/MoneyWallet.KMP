@@ -20,15 +20,19 @@ public class ReportConfiguration {
 
     private SharedPreferences mPreferences;
 
+    public ReportDateRange getDateRange(ReportDateRange defaultRange) {
+        return ReportDateRange.values()[mPreferences.getInt(DateRangeName, defaultRange.ordinal())];
+    }
+
     public ReportDateRange getDateRange() {
         return ReportDateRange.values()[mPreferences.getInt(DateRangeName, ReportDateRange.Months3.ordinal())];
     }
 
     public boolean isAllTheTime() {
-        return  getDateRange() == ReportDateRange.AllTheTime;
+        return getDateRange() == ReportDateRange.AllTheTime;
     }
 
-    public void getDateRange(Date[] dates) {
+    public void getDateRange(Date[] dates, ReportDateRange defaultRange) {
         ReportDateRange range = getDateRange();
         if (range == ReportDateRange.Custom) {
             SimpleDateFormat sdf = new SimpleDateFormat("dd/MM/yyyy", Locale.getDefault());
@@ -39,7 +43,7 @@ public class ReportConfiguration {
                 e.printStackTrace();
             }
         } else {
-            getDateRange().getDates(dates);
+            getDateRange(defaultRange).getDates(dates);
         }
     }
 

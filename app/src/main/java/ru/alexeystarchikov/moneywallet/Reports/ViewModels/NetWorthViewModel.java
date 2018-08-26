@@ -15,6 +15,7 @@ import ru.alexeystarchikov.moneywallet.Dao.MoneyWalletDatabase;
 import ru.alexeystarchikov.moneywallet.Models.Currency;
 import ru.alexeystarchikov.moneywallet.Models.DateTypeConverter;
 import ru.alexeystarchikov.moneywallet.Reports.Models.ChartItem;
+import ru.alexeystarchikov.moneywallet.Reports.Models.ReportDateRange;
 import ru.alexeystarchikov.moneywallet.Reports.Models.ReportFrequency;
 import ru.alexeystarchikov.moneywallet.Reports.Models.ReportSettings;
 import ru.alexeystarchikov.moneywallet.helpers.SQLQueryHelper;
@@ -31,7 +32,7 @@ public class NetWorthViewModel extends CustomReportViewModel {
         //Date range
         Date[] dates = new Date[2];
         if (!mConfiguration.isAllTheTime()) {
-            mConfiguration.getDateRange(dates);
+            mConfiguration.getDateRange(dates, ReportDateRange.Year);
         }
         //Currency
         int currencyId = mConfiguration.getCurrencyId();
