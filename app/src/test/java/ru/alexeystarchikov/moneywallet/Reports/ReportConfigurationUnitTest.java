@@ -64,7 +64,7 @@ public class ReportConfigurationUnitTest {
         Mockito.when(mPreferences.getString(ArgumentMatchers.eq(ReportConfiguration.DateRangeEndName), anyString()))
                 .thenReturn("16/02/2018");
         Date[] dates = new Date[2];
-        mConfiguration.getDateRange(dates);
+        mConfiguration.getDateRange(dates, ReportDateRange.Months3);
         Calendar calendar = Calendar.getInstance(Locale.getDefault());
         calendar.set(2017, 3, 23);
         DateFormat dateFormat = DateFormat.getDateInstance(DateFormat.DEFAULT);
