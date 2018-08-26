@@ -126,7 +126,7 @@ public final class PreferencesHelper {
                             String className = "";
                             for (int j = 0; j < reportInfoNodes.getLength(); ++j) {
                                 Node childNode = reportInfoNodes.item(j);
-                                String value = childNode.getNodeValue();
+                                String value = childNode.getTextContent();
                                 switch (childNode.getNodeName()) {
                                     case "ConfigName":
                                         configName = value;
