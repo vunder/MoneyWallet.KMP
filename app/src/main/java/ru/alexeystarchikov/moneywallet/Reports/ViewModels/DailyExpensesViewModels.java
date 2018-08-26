@@ -1,15 +1,131 @@
 package ru.alexeystarchikov.moneywallet.Reports.ViewModels;
 
+import android.database.Cursor;
+
+import java.math.BigDecimal;
+import java.util.ArrayList;
+import java.util.Calendar;
+import java.util.Date;
+import java.util.List;
+import java.util.Locale;
+
 import javax.inject.Inject;
 
 import ru.alexeystarchikov.moneywallet.Dao.MoneyWalletDatabase;
+import ru.alexeystarchikov.moneywallet.Models.Currency;
+import ru.alexeystarchikov.moneywallet.Models.DateTypeConverter;
+import ru.alexeystarchikov.moneywallet.Reports.Models.ChartItem;
+import ru.alexeystarchikov.moneywallet.Reports.Models.ReportDateRange;
+import ru.alexeystarchikov.moneywallet.Reports.Models.ReportFrequency;
 import ru.alexeystarchikov.moneywallet.Reports.Models.ReportSettings;
+import ru.alexeystarchikov.moneywallet.Utils;
+import ru.alexeystarchikov.moneywallet.helpers.SQLQueryHelper;
 
 public class DailyExpensesViewModels extends CustomReportViewModel {
 
     @Inject
     DailyExpensesViewModels(MoneyWalletDatabase database) {
         super(database);
+    }
+
+    @Override
+    void updateInternal() {
+        //Date range
+        Date[] dates = new Date[2];
+        if (!mConfiguration.isAllTheTime()) {
+            mConfiguration.getDateRange(dates, ReportDateRange.Year);
+        } else {
+            getAllDateRange(dates);
+        }
+        //Currency
+        int currencyId = mConfiguration.getCurrencyId();
+        Currency currency = currencyId > -1
+                ? mDatabase.getCurrencyDao().get(currencyId)
+                : mDatabase.getCurrencyDao().getMainCurrency();
+        //Report period (frequency)
+        ReportFrequency frequency = mConfiguration.reportFrequency();
+
+        StringBuilder transactionsConditions = new StringBuilder("(\"Transaction\".Date>=?) AND (\"Transaction\".Date<?) AND (\"Transaction\".OtherTransactionTransactionID IS NULL) AND (\"Transaction\".Amount<0)");
+        applyAccountsFilter(transactionsConditions);
+        applyReceiversFilter(transactionsConditions);
+        applyCategoriesFilter(transactionsConditions);
+        applyProjectsFilter(transactionsConditions);
+        applyConfirmationFilter(transactionsConditions);
+
+        StringBuilder splitsConditions = new StringBuilder("(\"Transaction\".Date>=?) AND (\"Transaction\".Date<?) AND (\"Transaction\".OtherTransactionTransactionID IS NULL) AND (Split.Amount<0)");
+        transactionsConditions.append("AND ((SELECT count(*) FROM Split WHERE ParentTransactionTransactionID=TransactionID)=0)");
+        applyAccountsFilter(splitsConditions);
+        applyReceiversFilter(splitsConditions);
+        applyCategoriesFilter(splitsConditions);
+        applyProjectsFilter(splitsConditions);
+        applyConfirmationFilter(splitsConditions);
+
+        String currencyStatement = currency.isMain()
+                ? SQLQueryHelper.getCurrencyRateStatement()
+                : String.format(
+                "(%s) / (%s)",
+                SQLQueryHelper.getCurrencyRateStatement(),
+                SQLQueryHelper.getCurrencyRateStatementForCurrency(Integer.toString(currency.getId())));
+
+        String transactionsQuery = String.format("SELECT total(\"Transaction\".Amount * (%s)) FROM \"Transaction\" JOIN Account ON Account.AccountID=\"Transaction\".AccountAccountID WHERE %s", currencyStatement, transactionsConditions);
+        String splitsQuery = String.format("SELECT total(Split.Amount * (%s)) FROM Split JOIN \"Transaction\" ON \"Transaction\".TransactionID=Split.ParentTransactionTransactionID JOIN Account ON Account.AccountID=\"Transaction\".AccountAccountID WHERE %s", currencyStatement, splitsConditions);
+
+        List<ChartItem> items = new ArrayList<>();
+        double total = dates[1].getTime() - dates[0].getTime();
+        Calendar calendar = Calendar.getInstance(Locale.getDefault());
+        calendar.setTime(dates[0]);
+        while (dates[0].compareTo(dates[1]) < 0) {
+            switch (frequency) {
+                case Day:
+                    calendar.add(Calendar.DATE, 1);
+                    break;
+                case Week:
+                    calendar.add(Calendar.DATE, 7);
+                    break;
+                case Month:
+                    calendar.add(Calendar.MONTH, 1);
+                    break;
+                case Year:
+                    calendar.add(Calendar.YEAR, 1);
+                    break;
+            }
+            Date date = calendar.getTime();
+            //Transactions
+            Cursor cursor = mDatabase.getOpenHelper().getReadableDatabase().query(
+                    transactionsQuery,
+                    new Object[] { DateTypeConverter.toString(dates[0]), DateTypeConverter.toString(date) });
+            BigDecimal sum = BigDecimal.ZERO;
+            if (cursor.moveToNext()) {
+                sum = sum.add(BigDecimal.valueOf(cursor.getDouble(0)));
+            }
+            //Splits
+            if (!Utils.isEmpty(splitsQuery)) {
+                cursor = mDatabase.getOpenHelper().getReadableDatabase().query(
+                        splitsQuery,
+                        new Object[]{DateTypeConverter.toString(dates[0]), DateTypeConverter.toString(date)});
+                if (cursor.moveToNext()) {
+                    sum = sum.add(BigDecimal.valueOf(cursor.getDouble(0)));
+                }
+            }
+            //Creating chart item
+            if (sum.compareTo(BigDecimal.ZERO) != 0) {
+                ChartItem item = new ChartItem();
+                item.Date = dates[0];
+                item.Value = sum;
+                items.add(item);
+
+                int index = items.size() - 3;
+                if (index > 0 && items.get(index).Value.compareTo(items.get(index + 1).Value) == 0
+                        && items.get(index + 1).Value.compareTo(items.get(index + 2).Value) == 0) {
+                    items.remove(index);
+                }
+            }
+
+            mProgress.postValue(100 - (int)((dates[1].getTime() - date.getTime()) / total * 100));
+
+            dates[0] = date;
+        }
+        mData.postValue(items);
     }
 
     @Override

@@ -33,6 +33,8 @@ public class NetWorthViewModel extends CustomReportViewModel {
         Date[] dates = new Date[2];
         if (!mConfiguration.isAllTheTime()) {
             mConfiguration.getDateRange(dates, ReportDateRange.Year);
+        } else {
+            getAllDateRange(dates);
         }
         //Currency
         int currencyId = mConfiguration.getCurrencyId();

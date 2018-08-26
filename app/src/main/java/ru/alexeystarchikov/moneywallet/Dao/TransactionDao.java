@@ -294,4 +294,13 @@ public abstract class TransactionDao {
         return queryReviewExpenseTransactionsWithFilter(startDate, endDate, '%' + filter + '%');
     }
 
+    @Query("SELECT count(*) > 0 FROM \"Transaction\"")
+    public abstract boolean hasTransaction();
+
+    @Query("SELECT min(Date) FROM \"Transaction\"")
+    public abstract Date getMinDate();
+
+    @Query("SELECT max(Date) FROM \"Transaction\"")
+    public abstract Date getMaxDate();
+
 }

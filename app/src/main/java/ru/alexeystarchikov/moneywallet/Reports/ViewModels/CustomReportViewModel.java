@@ -8,6 +8,7 @@ import android.arch.lifecycle.ViewModel;
 import android.content.Context;
 import android.os.AsyncTask;
 
+import java.util.Date;
 import java.util.List;
 
 import javax.inject.Inject;
@@ -180,6 +181,11 @@ public class CustomReportViewModel extends ViewModel {
             }
             query.append(")");
         }
+    }
+
+    void getAllDateRange(Date[] dates) {
+        dates[0] = mDatabase.getTransactionDao().getMinDate();
+        dates[1] = mDatabase.getTransactionDao().getMinDate();
     }
 
     //Settings
