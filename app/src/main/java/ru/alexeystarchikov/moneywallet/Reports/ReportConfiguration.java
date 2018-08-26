@@ -10,6 +10,7 @@ import java.util.Set;
 
 import ru.alexeystarchikov.moneywallet.Reports.Models.ConfirmStatus;
 import ru.alexeystarchikov.moneywallet.Reports.Models.ReportDateRange;
+import ru.alexeystarchikov.moneywallet.Reports.Models.ReportFrequency;
 
 public class ReportConfiguration {
 
@@ -91,6 +92,10 @@ public class ReportConfiguration {
         return ConfirmStatus.values()[mPreferences.getInt(ConfirmStatusName, 0)];
     }
 
+    public ReportFrequency reportFrequency() {
+        return ReportFrequency.values()[mPreferences.getInt(ReportFrequencyName, 2)];
+    }
+
     public static final String DateRangeName = "DateRangeType";
     public static final String DateRangeStartName = "DateRangeStart";
     public static final String DateRangeEndName = "DateRangeEnd";
@@ -103,5 +108,6 @@ public class ReportConfiguration {
     public static final String IncludeEmptyCategoryName = "IncludeEmptyCategory";
     public static final String IncludeEmptyProjectName = "IncludeEmptyProject";
     public static final String ConfirmStatusName = "TransactionConfirmStatus";
+    public static final String ReportFrequencyName = "DatePeriod";
 
 }

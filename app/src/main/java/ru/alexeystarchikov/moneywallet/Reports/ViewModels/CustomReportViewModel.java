@@ -25,7 +25,7 @@ public class CustomReportViewModel extends ViewModel {
     MutableLiveData<List<ChartItem>> mData = new MutableLiveData<>();
     private MutableLiveData<String> mReportTitle = new MutableLiveData<>();
     MutableLiveData<Integer> mProgress = new MutableLiveData<>();
-    private ReportConfiguration mConfiguration;
+    protected ReportConfiguration mConfiguration;
 
     @Inject
     public CustomReportViewModel(MoneyWalletDatabase database) {

@@ -14,8 +14,11 @@ import javax.inject.Inject;
 import ru.alexeystarchikov.moneywallet.Dao.MoneyWalletDatabase;
 import ru.alexeystarchikov.moneywallet.Models.DateTypeConverter;
 import ru.alexeystarchikov.moneywallet.Reports.Models.ChartItem;
+import ru.alexeystarchikov.moneywallet.Reports.Models.ReportFrequency;
 import ru.alexeystarchikov.moneywallet.Reports.Models.ReportSettings;
 import ru.alexeystarchikov.moneywallet.helpers.SQLQueryHelper;
+
+import static ru.alexeystarchikov.moneywallet.Reports.Models.ReportFrequency.*;
 
 public class NetWorthViewModel extends CustomReportViewModel {
 
@@ -26,11 +29,10 @@ public class NetWorthViewModel extends CustomReportViewModel {
 
     @Override
     void updateInternal() {
-        Calendar calendar = Calendar.getInstance(Locale.getDefault());
-        Date endDate = calendar.getTime();
-        calendar.add(Calendar.MONTH, -6);
-        Date startDate = calendar.getTime();
-
+        Date[] dates = new Date[2];
+        if (!mConfiguration.isAllTheTime()) {
+            mConfiguration.getDateRange(dates);
+        }
         StringBuilder conditions = new StringBuilder();
         applyAccountsFilter(conditions);
         applyReceiversFilter(conditions);
@@ -54,37 +56,52 @@ public class NetWorthViewModel extends CustomReportViewModel {
         Cursor cursor = mDatabase.getOpenHelper().getReadableDatabase().query(String.format(
                 "SELECT total(\"Transaction\".Amount * (%s)) FROM \"Transaction\" JOIN Account ON Account.AccountID=\"Transaction\".AccountAccountID WHERE (Date<?) %s",
                 currencyStatement,
-                transactionsConditions), new Object[] { DateTypeConverter.toString(startDate) });
+                transactionsConditions), new Object[] { DateTypeConverter.toString(dates[0]) });
         BigDecimal sum = BigDecimal.ZERO;
         if (cursor.moveToNext()) {
             sum = BigDecimal.valueOf(cursor.getDouble(0));
         }
-        cursor = mDatabase.getOpenHelper().getReadableDatabase().query(sqlSplits + " Date<?", new Object[] { DateTypeConverter.toString(startDate) });
+        cursor = mDatabase.getOpenHelper().getReadableDatabase().query(sqlSplits + " Date<?", new Object[] { DateTypeConverter.toString(dates[0]) });
         if (cursor.moveToNext()) {
             sum = sum.add(BigDecimal.valueOf(cursor.getDouble(0)));
         }
         List<ChartItem> items = new ArrayList<>();
-        double total = endDate.getTime() - startDate.getTime();
-        while (startDate.compareTo(endDate) < 0) {
-            calendar.add(Calendar.MONTH, 1);
+        double total = dates[1].getTime() - dates[0].getTime();
+        Calendar calendar = Calendar.getInstance(Locale.getDefault());
+        calendar.setTime(dates[0]);
+        while (dates[0].compareTo(dates[1]) < 0) {
+            switch (mConfiguration.reportFrequency()) {
+                case Day:
+                    calendar.add(Calendar.DATE, 1);
+                    break;
+                case Week:
+                    calendar.add(Calendar.DATE, 7);
+                    break;
+                case Month:
+                    calendar.add(Calendar.MONTH, 1);
+                    break;
+                case Year:
+                    calendar.add(Calendar.YEAR, 1);
+                    break;
+            }
             Date date = calendar.getTime();
             //Transactions
             cursor = mDatabase.getOpenHelper().getReadableDatabase().query(String.format(
                     "SELECT total(\"Transaction\".Amount * (%s)) FROM \"Transaction\" JOIN Account ON Account.AccountID=\"Transaction\".AccountAccountID WHERE (Date>=?) AND (Date<?) %s",
                     currencyStatement,
-                    transactionsConditions), new Object[] { DateTypeConverter.toString(startDate), DateTypeConverter.toString(date) });
+                    transactionsConditions), new Object[] { DateTypeConverter.toString(dates[0]), DateTypeConverter.toString(date) });
             if (cursor.moveToNext()) {
                 sum = sum.add(BigDecimal.valueOf(cursor.getDouble(0)));
             }
             //Splits
-            cursor = mDatabase.getOpenHelper().getReadableDatabase().query(sqlSplits + " Date>=? AND Date<?", new Object[] { DateTypeConverter.toString(startDate), DateTypeConverter.toString(date) });
+            cursor = mDatabase.getOpenHelper().getReadableDatabase().query(sqlSplits + " Date>=? AND Date<?", new Object[] { DateTypeConverter.toString(dates[0]), DateTypeConverter.toString(date) });
             if (cursor.moveToNext()) {
                 sum = sum.add(BigDecimal.valueOf(cursor.getDouble(0)));
             }
             //Creating chart item
             if (sum.compareTo(BigDecimal.ZERO) != 0) {
                 ChartItem item = new ChartItem();
-                item.Date = startDate;
+                item.Date = dates[0];
                 item.Value = sum;
                 items.add(item);
 
@@ -95,9 +112,9 @@ public class NetWorthViewModel extends CustomReportViewModel {
                 }
             }
 
-            mProgress.postValue(100 - (int)((endDate.getTime() - date.getTime()) / total * 100));
+            mProgress.postValue(100 - (int)((dates[1].getTime() - date.getTime()) / total * 100));
 
-            startDate = date;
+            dates[0] = date;
         }
         mData.postValue(items);
     }
