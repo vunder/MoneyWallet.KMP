@@ -111,7 +111,7 @@ public class DailyExpensesViewModels extends CustomReportViewModel {
             if (sum.compareTo(BigDecimal.ZERO) != 0) {
                 ChartItem item = new ChartItem();
                 item.Date = dates[0];
-                item.Value = sum;
+                item.Value = sum.abs();
                 items.add(item);
 
                 int index = items.size() - 3;
