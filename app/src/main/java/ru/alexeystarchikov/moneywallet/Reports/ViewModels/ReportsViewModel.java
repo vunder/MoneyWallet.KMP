@@ -32,10 +32,10 @@ public class ReportsViewModel extends AndroidViewModel {
                         NetWorthViewModel.class,
                         getApplication().getResources().getString(R.string.report_net_worth),
                         getApplication().getResources().getString(R.string.report_net_worth_description)),
-//                new ReportPresenter(
-//                        AccountBalanceViewModel.class,
-//                        getApplication().getResources().getString(R.string.report_account_balance),
-//                        getApplication().getResources().getString(R.string.report_account_balance_description)),
+                new ReportPresenter(
+                        AccountBalanceViewModel.class,
+                        getApplication().getResources().getString(R.string.report_account_balance),
+                        getApplication().getResources().getString(R.string.report_account_balance_description)),
 //                new ReportPresenter(
 //                        ProfitAndLossViewModel.class,
 //                        getApplication().getResources().getString(R.string.report_profit_and_loss),

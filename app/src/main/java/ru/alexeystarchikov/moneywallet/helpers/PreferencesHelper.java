@@ -25,8 +25,15 @@ import javax.xml.parsers.DocumentBuilderFactory;
 import ru.alexeystarchikov.moneywallet.Dao.MoneyWalletDatabase;
 import ru.alexeystarchikov.moneywallet.Models.Option;
 import ru.alexeystarchikov.moneywallet.R;
+import ru.alexeystarchikov.moneywallet.Reports.ViewModels.AccountBalanceViewModel;
 import ru.alexeystarchikov.moneywallet.Reports.ViewModels.DailyExpensesViewModels;
+import ru.alexeystarchikov.moneywallet.Reports.ViewModels.DynamicsInCategoriesViewModel;
+import ru.alexeystarchikov.moneywallet.Reports.ViewModels.ExpenseCategoriesViewModel;
+import ru.alexeystarchikov.moneywallet.Reports.ViewModels.IncomeCategoriesViewModel;
 import ru.alexeystarchikov.moneywallet.Reports.ViewModels.NetWorthViewModel;
+import ru.alexeystarchikov.moneywallet.Reports.ViewModels.ProfitAndLossViewModel;
+import ru.alexeystarchikov.moneywallet.Reports.ViewModels.ProjectsViewModel;
+import ru.alexeystarchikov.moneywallet.Reports.ViewModels.ReceiversViewModel;
 import ru.alexeystarchikov.moneywallet.Utils;
 
 public final class PreferencesHelper {
@@ -141,24 +148,31 @@ public final class PreferencesHelper {
                                     case "ReportType":
                                         switch (value) {
                                             case "MoneyWallet.Reports.ViewModel.AccountBalanceViewModel":
+                                                className = AccountBalanceViewModel.class.getName();
                                                 break;
                                             case "MoneyWallet.Reports.ViewModel.DailyExpensesViewModel":
                                                 className = DailyExpensesViewModels.class.getName();
                                                 break;
                                             case "MoneyWallet.Reports.ViewModel.DynamicsInCategoriesViewModel":
+                                                className = DynamicsInCategoriesViewModel.class.getName();
                                                 break;
                                             case "MoneyWallet.Reports.ViewModel.ExpenseCategoriesViewModel":
+                                                className = ExpenseCategoriesViewModel.class.getName();
                                                 break;
                                             case "MoneyWallet.Reports.ViewModel.IncomeCategoriesViewModel":
+                                                className = IncomeCategoriesViewModel.class.getName();
                                                 break;
                                             case "MoneyWallet.Reports.ViewModel.NetWorthViewModel":
                                                 className = NetWorthViewModel.class.getName();
                                                 break;
                                             case "MoneyWallet.Reports.ViewModel.ProfitAndLossViewModel":
+                                                className = ProfitAndLossViewModel.class.getName();
                                                 break;
                                             case "MoneyWallet.Reports.ViewModel.ProjectsViewModel":
+                                                className = ProjectsViewModel.class.getName();
                                                 break;
                                             case "MoneyWallet.Reports.ViewModel.ReceiversViewModel":
+                                                className = ReceiversViewModel.class.getName();
                                                 break;
                                         }
                                         break;
