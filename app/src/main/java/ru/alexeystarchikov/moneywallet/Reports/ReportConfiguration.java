@@ -100,6 +100,10 @@ public class ReportConfiguration {
         return ReportFrequency.values()[mPreferences.getInt(ReportFrequencyName, 2)];
     }
 
+    public int accountId() {
+        return mPreferences.getInt(AccountIdName, 0);
+    }
+
     public static final String DateRangeName = "DateRangeType";
     public static final String DateRangeStartName = "DateRangeStart";
     public static final String DateRangeEndName = "DateRangeEnd";
@@ -113,5 +117,6 @@ public class ReportConfiguration {
     public static final String IncludeEmptyProjectName = "IncludeEmptyProject";
     public static final String ConfirmStatusName = "TransactionConfirmStatus";
     public static final String ReportFrequencyName = "DatePeriod";
+    public static final String AccountIdName = "AccountID";
 
 }

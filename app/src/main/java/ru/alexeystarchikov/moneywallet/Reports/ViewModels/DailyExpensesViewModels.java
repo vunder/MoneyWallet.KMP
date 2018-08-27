@@ -30,6 +30,9 @@ public class DailyExpensesViewModels extends CustomReportViewModel {
 
     @Override
     void updateInternal() {
+        if (!mDatabase.getTransactionDao().hasTransaction())
+            return;
+
         //Date range
         Date[] dates = new Date[2];
         if (!mConfiguration.isAllTheTime()) {

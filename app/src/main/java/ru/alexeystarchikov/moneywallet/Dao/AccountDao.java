@@ -62,4 +62,7 @@ public interface AccountDao {
     @Query("SELECT ConsiderBalance FROM Account WHERE AccountID=:accountId")
     boolean isConsidered(int accountId);
 
+    @Query("SELECT * FROM Account LIMIT 1")
+    Account first();
+
 }
