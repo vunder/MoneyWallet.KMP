@@ -9,6 +9,7 @@ import android.content.Context;
 import android.content.SharedPreferences;
 import android.support.annotation.NonNull;
 
+import java.util.ArrayList;
 import java.util.Arrays;
 import java.util.List;
 import java.util.Locale;
@@ -27,7 +28,7 @@ public class ReportsViewModel extends AndroidViewModel {
     ReportsViewModel(@NonNull Application application) {
         super(application);
 
-        List<ReportPresenter> presenters = Arrays.asList(
+        List<ReportPresenter> standardPresenters = Arrays.asList(
                 new ReportPresenter(
                         NetWorthViewModel.class,
                         getApplication().getResources().getString(R.string.report_net_worth),
@@ -66,11 +67,12 @@ public class ReportsViewModel extends AndroidViewModel {
 //                        getApplication().getResources().getString(R.string.report_receivers_description))
         );
         SharedPreferences preferences = application.getSharedPreferences("CustomReports", Context.MODE_PRIVATE);
+        List<ReportPresenter> customPresenters = new ArrayList<>();
         for (int i = 0; i < preferences.getInt("Count", 0); ++i) {
             try {
                 //noinspection unchecked
-                presenters.add(new ReportPresenter(
-                        Class.forName(preferences.getString(String.format(Locale.getDefault(), "Class%d", i), null)).asSubclass(ViewModel.class),
+                customPresenters.add(new ReportPresenter(
+                        Class.forName(preferences.getString(String.format(Locale.getDefault(), "Class%d", i), "")).asSubclass(ViewModel.class),
                         preferences.getString(String.format(Locale.getDefault(), "Name%d", i), null),
                         preferences.getString(String.format(Locale.getDefault(), "Description%d", i), null),
                         preferences.getString(String.format(Locale.getDefault(), "ConfigName%d", i), null)
@@ -79,6 +81,9 @@ public class ReportsViewModel extends AndroidViewModel {
                 e.printStackTrace();
             }
         }
+        List<ReportPresenter> presenters = new ArrayList<>();
+        presenters.addAll(standardPresenters);
+        presenters.addAll(customPresenters);
         mReports.postValue(presenters);
     }
 
