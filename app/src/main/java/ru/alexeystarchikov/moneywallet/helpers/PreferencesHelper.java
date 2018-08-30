@@ -16,8 +16,10 @@ import org.xml.sax.InputSource;
 
 import java.io.StringReader;
 import java.util.ArrayList;
+import java.util.HashSet;
 import java.util.List;
 import java.util.Locale;
+import java.util.Set;
 
 import javax.xml.parsers.DocumentBuilder;
 import javax.xml.parsers.DocumentBuilderFactory;
@@ -25,6 +27,8 @@ import javax.xml.parsers.DocumentBuilderFactory;
 import ru.alexeystarchikov.moneywallet.Dao.MoneyWalletDatabase;
 import ru.alexeystarchikov.moneywallet.Models.Option;
 import ru.alexeystarchikov.moneywallet.R;
+import ru.alexeystarchikov.moneywallet.Reports.Models.ReportDateRange;
+import ru.alexeystarchikov.moneywallet.Reports.Models.ReportFrequency;
 import ru.alexeystarchikov.moneywallet.Reports.ViewModels.AccountBalanceViewModel;
 import ru.alexeystarchikov.moneywallet.Reports.ViewModels.DailyExpensesViewModels;
 import ru.alexeystarchikov.moneywallet.Reports.ViewModels.DynamicsInCategoriesViewModel;
@@ -115,6 +119,7 @@ public final class PreferencesHelper {
                     break;
                 case "customreports":
                     DocumentBuilderFactory factory = DocumentBuilderFactory.newInstance();
+                    List<String> configs = new ArrayList<>();
                     try
                     {
                         DocumentBuilder builder = factory.newDocumentBuilder();
@@ -185,6 +190,7 @@ public final class PreferencesHelper {
                                     }
                                     prefsEditor.putString(String.format(Locale.getDefault(), "Name%d", index), name);
                                     prefsEditor.putString(String.format(Locale.getDefault(), "Class%d", index), className);
+                                    configs.add(configName);
                                     ++index;
                                 }
                             }
@@ -195,6 +201,69 @@ public final class PreferencesHelper {
                         prefsEditor.apply();
                     } catch (Exception e) {
                         e.printStackTrace();
+                    }
+                    if (!configs.isEmpty()) {
+                        for (String config: configs) {
+                            for (Option opt: options) {
+                                if (opt.getName().startsWith("container_report_") && opt.getName().endsWith(config)) {
+                                    SharedPreferences prefs = activity.getSharedPreferences(config, Context.MODE_PRIVATE);
+                                    SharedPreferences.Editor prefsEditor = prefs.edit();
+                                    prefsEditor.clear();
+                                    try {
+                                        DocumentBuilder builder = factory.newDocumentBuilder();
+                                        Document dom = builder.parse(new InputSource(new StringReader(opt.getValue())));
+                                        Element root = dom.getDocumentElement();
+                                        NodeList parentNodes = root.getChildNodes();
+                                        for (int i = 0; i < parentNodes.getLength(); ++i) {
+                                            Node containerNode = parentNodes.item(i);
+                                            String name = null, value = null;
+                                            NodeList containerItems = containerNode.getChildNodes();
+                                            for (int j = 0; j < containerItems.getLength(); ++j) {
+                                                Node node = containerItems.item(j);
+                                                if (node.getNodeName().equals("Name")) {
+                                                    name = node.getTextContent();
+                                                } else if (node.getNodeName().equals("Value")) {
+                                                    value = node.getTextContent();
+                                                }
+                                            }
+                                            if (!Utils.isEmpty(name) && !Utils.isEmpty(value)) {
+                                                Document valueDom = builder.parse(new InputSource(new StringReader(value)));
+                                                Element valueRoot = valueDom.getDocumentElement();
+                                                switch (name) {
+                                                    case "DateRangeType":
+                                                        prefsEditor.putInt(name, ReportDateRange.valueOf(valueRoot.getTextContent()).ordinal());
+                                                        break;
+                                                    case "DateRangeStart":
+                                                    case "DateRangeEnd":
+                                                        prefsEditor.putString(name, valueRoot.getTextContent().replaceAll("Z$", "+0000"));
+                                                        break;
+                                                    case "Accounts":
+                                                    case "Categories":
+                                                    case "Projects":
+                                                        Set<String> set = new HashSet<>();
+                                                        NodeList nodeList = valueRoot.getChildNodes();
+                                                        for (int k = 0; k < nodeList.getLength(); ++k) {
+                                                            set.add(nodeList.item(k).getTextContent());
+                                                        }
+                                                        prefsEditor.putStringSet(name, set);
+                                                        break;
+                                                    case "CurrencyID":
+                                                        prefsEditor.putInt(name, Integer.parseInt(valueRoot.getTextContent()));
+                                                        break;
+                                                    case "DatePeriod":
+                                                        prefsEditor.putInt(name, ReportFrequency.valueOf(valueRoot.getTextContent()).ordinal());
+                                                        break;
+                                                }
+                                            }
+                                        }
+                                    } catch (Exception e) {
+                                        e.printStackTrace();
+                                    }
+                                    prefsEditor.apply();
+                                    break;
+                                }
+                            }
+                        }
                     }
                     break;
             }
