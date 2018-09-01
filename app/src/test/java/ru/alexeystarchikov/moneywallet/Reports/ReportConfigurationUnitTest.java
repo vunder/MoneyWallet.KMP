@@ -60,9 +60,9 @@ public class ReportConfigurationUnitTest {
         Mockito.when(mPreferences.getInt(ArgumentMatchers.contains(ReportConfiguration.DateRangeName), anyInt()))
                 .thenReturn(ReportDateRange.Custom.ordinal());
         Mockito.when(mPreferences.getString(ArgumentMatchers.eq(ReportConfiguration.DateRangeStartName), anyString()))
-                .thenReturn("23/04/2017");
+                .thenReturn("2017-04-23T00:00:00");
         Mockito.when(mPreferences.getString(ArgumentMatchers.eq(ReportConfiguration.DateRangeEndName), anyString()))
-                .thenReturn("16/02/2018");
+                .thenReturn("2018-02-16T23:59:59.999");
         Date[] dates = new Date[2];
         mConfiguration.getDateRange(dates, ReportDateRange.Months3);
         Calendar calendar = Calendar.getInstance(Locale.getDefault());

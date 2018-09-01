@@ -35,16 +35,24 @@ public class ReportConfiguration {
     public void getDateRange(Date[] dates, ReportDateRange defaultRange) {
         ReportDateRange range = getDateRange();
         if (range == ReportDateRange.Custom) {
-            SimpleDateFormat sdf = new SimpleDateFormat("dd/MM/yyyy", Locale.getDefault());
             try {
-                dates[0] = sdf.parse(mPreferences.getString(DateRangeStartName, ""));
-                dates[1] = sdf.parse(mPreferences.getString(DateRangeEndName, ""));
+                dates[0] = parseDate(mPreferences.getString(DateRangeStartName, ""));
+                dates[1] = parseDate(mPreferences.getString(DateRangeEndName, ""));
             } catch (ParseException e) {
                 e.printStackTrace();
             }
         } else {
             getDateRange(defaultRange).getDates(dates);
         }
+    }
+
+    private Date parseDate(String dateValue) throws ParseException {
+        String shortPattern = "yyyy-MM-dd'T'HH:mm:ss";
+        String fullPattern = "yyyy-MM-dd'T'HH:mm:ss.SSS";
+        if (dateValue.length() + 2 == shortPattern.length()) {
+            return new SimpleDateFormat(shortPattern, Locale.getDefault()).parse(dateValue);
+        }
+        return new SimpleDateFormat(fullPattern, Locale.getDefault()).parse(dateValue);
     }
 
     public int getCurrencyId() {
