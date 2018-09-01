@@ -122,8 +122,7 @@ public final class PreferencesHelper {
                 case "customreports":
                     DocumentBuilderFactory factory = DocumentBuilderFactory.newInstance();
                     HashMap<String, String> configs = new HashMap<>();
-                    try
-                    {
+                    try {
                         DocumentBuilder builder = factory.newDocumentBuilder();
                         Document dom = builder.parse(new InputSource(new StringReader(option.getValue())));
                         Element root = dom.getDocumentElement();
@@ -132,7 +131,7 @@ public final class PreferencesHelper {
                         SharedPreferences.Editor prefsEditor = prefs.edit();
                         prefsEditor.clear();
                         int index = 0;
-                        for (int i = 0; i < parentNodes.getLength(); ++i ) {
+                        for (int i = 0; i < parentNodes.getLength(); ++i) {
                             Node parentNode = parentNodes.item(i);
                             NodeList reportInfoNodes = parentNode.getChildNodes();
                             String configName = "";
@@ -205,8 +204,8 @@ public final class PreferencesHelper {
                         e.printStackTrace();
                     }
                     if (!configs.isEmpty()) {
-                        for (String config: configs.keySet()) {
-                            for (Option opt: options) {
+                        for (String config : configs.keySet()) {
+                            for (Option opt : options) {
                                 if (opt.getName().startsWith("container_report_") && opt.getName().endsWith(config)) {
                                     SharedPreferences prefs = activity.getSharedPreferences(
                                             String.format(
@@ -250,7 +249,12 @@ public final class PreferencesHelper {
                                                         Set<String> set = new HashSet<>();
                                                         NodeList nodeList = valueRoot.getChildNodes();
                                                         for (int k = 0; k < nodeList.getLength(); ++k) {
-                                                            set.add(nodeList.item(k).getTextContent());
+                                                            String content = nodeList.item(k).getTextContent();
+                                                            try {
+                                                                int v = Integer.parseInt(content);
+                                                                set.add(Integer.toString(v));
+                                                            } catch (NumberFormatException ignored) {
+                                                            }
                                                         }
                                                         prefsEditor.putStringSet(name, set);
                                                         break;
