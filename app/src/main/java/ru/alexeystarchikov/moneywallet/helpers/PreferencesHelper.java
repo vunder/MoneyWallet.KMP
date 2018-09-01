@@ -248,10 +248,14 @@ public final class PreferencesHelper {
                                                         prefsEditor.putStringSet(name, set);
                                                         break;
                                                     case "CurrencyID":
+                                                    case "AccountID":
                                                         prefsEditor.putInt(name, Integer.parseInt(valueRoot.getTextContent()));
                                                         break;
                                                     case "DatePeriod":
                                                         prefsEditor.putInt(name, ReportFrequency.valueOf(valueRoot.getTextContent()).ordinal());
+                                                        break;
+                                                    case "IncludeSubcategories":
+                                                        prefsEditor.putBoolean(name, Boolean.parseBoolean(valueRoot.getTextContent()));
                                                         break;
                                                 }
                                             }
