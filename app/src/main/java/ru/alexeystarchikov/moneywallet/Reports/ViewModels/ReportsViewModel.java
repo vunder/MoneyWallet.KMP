@@ -72,7 +72,7 @@ public class ReportsViewModel extends AndroidViewModel {
             try {
                 //noinspection unchecked
                 customPresenters.add(new ReportPresenter(
-                        Class.forName(preferences.getString(String.format(Locale.getDefault(), "Class%d", i), "")).asSubclass(ViewModel.class),
+                        Class.forName(preferences.getString(String.format(Locale.getDefault(), "Class%d", i), "")).asSubclass(CustomReportViewModel.class),
                         preferences.getString(String.format(Locale.getDefault(), "Name%d", i), null),
                         preferences.getString(String.format(Locale.getDefault(), "Description%d", i), null),
                         preferences.getString(String.format(Locale.getDefault(), "ConfigName%d", i), null)

@@ -56,7 +56,7 @@ public class ReportSettingsFragment extends Fragment {
                 .get(ReportsViewModel.class);
         ReportPresenter presenter = reportsViewModel.getSelectedReport().getValue();
         if (presenter != null) {
-            mViewModel = (CustomReportViewModel) ViewModelProviders.of(getActivity(), mViewModelFactory)
+            mViewModel = ViewModelProviders.of(getActivity(), mViewModelFactory)
                     .get(presenter.ReportType);
         }
     }
