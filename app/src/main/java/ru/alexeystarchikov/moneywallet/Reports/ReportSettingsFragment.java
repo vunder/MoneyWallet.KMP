@@ -8,10 +8,16 @@ import android.support.annotation.Nullable;
 import android.support.v4.app.Fragment;
 import android.support.v7.widget.LinearLayoutManager;
 import android.support.v7.widget.RecyclerView;
+import android.text.TextUtils;
 import android.view.LayoutInflater;
 import android.view.View;
 import android.view.ViewGroup;
 import android.widget.TextView;
+
+import java.text.DateFormat;
+import java.util.ArrayList;
+import java.util.Date;
+import java.util.List;
 
 import javax.inject.Inject;
 
@@ -20,6 +26,8 @@ import butterknife.ButterKnife;
 import butterknife.Unbinder;
 import ru.alexeystarchikov.moneywallet.Dagger.App;
 import ru.alexeystarchikov.moneywallet.Dao.MoneyWalletDatabase;
+import ru.alexeystarchikov.moneywallet.Models.Account;
+import ru.alexeystarchikov.moneywallet.Models.Currency;
 import ru.alexeystarchikov.moneywallet.R;
 import ru.alexeystarchikov.moneywallet.Reports.Models.ReportPresenter;
 import ru.alexeystarchikov.moneywallet.Reports.Models.ReportSettings;
@@ -103,57 +111,177 @@ public class ReportSettingsFragment extends Fragment {
         }
 
         private void bind(ReportSettings reportSettings) {
+            ReportConfiguration configuration = mViewModel.getConfiguration();
             switch (reportSettings) {
                 case Dates:
                     mTitle.setText(R.string.report_settings_dates);
+                    Date[] dates = new Date[2];
+                    configuration.getDateRange(dates, configuration.getDateRange());
+                    DateFormat dateFormat = DateFormat.getDateInstance(DateFormat.DEFAULT);
+                    mValue.setText(String.format("%s - %s", dateFormat.format(dates[0]), dateFormat.format(dates[1])));
                     break;
                 case Accounts:
                     mTitle.setText(R.string.report_settings_accounts);
+                    int[] accounts = configuration.getAccounts();
+                    if (accounts == null || accounts.length == 0) {
+                        mValue.setText(R.string.report_settings_accounts_all_accounts);
+                    } else {
+                        String[] accountNames = new String[Math.min(accounts.length, 3)];
+                        for (int i = 0; i < accountNames.length; ++i) {
+                            accountNames[i] = mDatabase.getAccountDao().get(accounts[i]).getName();
+                        }
+                        String value = TextUtils.join(",", accountNames);
+                        if (accounts.length > 3) {
+                            value += ", ...";
+                        }
+                        mValue.setText(value);
+                    }
                     break;
                 case SingleAccount:
                     mTitle.setText(R.string.report_settings_single_account);
+                    int accountId = configuration.accountId();
+                    Account account = accountId > 0 ?
+                            mDatabase.getAccountDao().get(accountId) :
+                            mDatabase.getAccountDao().first();
+                    mValue.setText(account.getName());
                     break;
                 case Categories:
                     mTitle.setText(R.string.report_settings_categories);
+                    int[] categories = configuration.getCategories();
+                    boolean includeEmpty = configuration.considerEmptyCategory();
+                    if (categories == null || categories.length == 0) {
+                        if (includeEmpty) {
+                            mValue.setText(R.string.report_settings_categories_any_category);
+                        } else {
+                            mValue.setText(R.string.report_settings_categories_all_not_empty_category);
+                        }
+                    } else {
+                        List<String> categoryNames = new ArrayList<>();
+                        if (includeEmpty) {
+                            categoryNames.add(getString(R.string.report_settings_categories_empty_category));
+                        }
+                        for (int i = 0; i < 2 - (includeEmpty ? 1 : 0); ++i) {
+                            categoryNames.add(mDatabase.getCategoryDao().get(categories[i]).getName());
+                        }
+                        String value = TextUtils.join(",", categoryNames);
+                        if (categories.length > (includeEmpty ? 2 : 3)) {
+                            value += ", ...";
+                        }
+                        mValue.setText(value);
+                    }
                     break;
                 case Projects:
                     mTitle.setText(R.string.report_settings_projects);
+                    int[] projects = configuration.getProjects();
+                    includeEmpty = configuration.considerEmptyProject();
+                    if (projects == null || projects.length == 0) {
+                        if (includeEmpty) {
+                            mValue.setText(R.string.report_settings_projects_any_project);
+                        } else {
+                            mValue.setText(R.string.report_settings_projects_all_not_empty_project);
+                        }
+                    } else {
+                        List<String> projectNames = new ArrayList<>();
+                        if (includeEmpty) {
+                            projectNames.add(getString(R.string.report_settings_projects_empty_project));
+                        }
+                        for (int i = 0; i < 2 - (includeEmpty ? 1 : 0); ++i) {
+                            projectNames.add(mDatabase.getProjectDao().get(projects[i]).getName());
+                        }
+                        String value = TextUtils.join(",", projectNames);
+                        if (projects.length > (includeEmpty ? 2 : 3)) {
+                            value += ", ...";
+                        }
+                        mValue.setText(value);
+                    }
                     break;
                 case Receivers:
                     mTitle.setText(R.string.report_settings_receivers);
+                    int[] receivers = configuration.getReceivers();
+                    includeEmpty = configuration.considerEmptyReceiver();
+                    if (receivers == null || receivers.length == 0) {
+                        if (includeEmpty) {
+                            mValue.setText(R.string.report_settings_receivers_any_receiver);
+                        } else {
+                            mValue.setText(R.string.report_settings_receivers_all_not_empty_receiver);
+                        }
+                    } else {
+                        List<String> receiverNames = new ArrayList<>();
+                        if (includeEmpty) {
+                            receiverNames.add(getString(R.string.report_settings_receivers_empty_receiver));
+                        }
+                        for (int i = 0; i < 2 - (includeEmpty ? 1 : 0); ++i) {
+                            receiverNames.add(mDatabase.getReceiverDao().get(receivers[i]).getName());
+                        }
+                        String value = TextUtils.join(",", receiverNames);
+                        if (receivers.length > (includeEmpty ? 2 : 3)) {
+                            value += ", ...";
+                        }
+                        mValue.setText(value);
+                    }
                     break;
                 case AtLeastOneProject:
                     mTitle.setText(R.string.report_settings_at_least_one_project);
+                    mValue.setText(reportSettings.toString());
                     break;
                 case IncomeCategories:
                     mTitle.setText(R.string.report_settings_income_categories);
+                    mValue.setText(reportSettings.toString());
                     break;
                 case ExpenseCategories:
                     mTitle.setText(R.string.report_settings_expense_categories);
+                    mValue.setText(reportSettings.toString());
                     break;
                 case TransactionConfirmStatus:
                     mTitle.setText(R.string.report_settings_transaction_confirmation_status);
+                    mValue.setText(reportSettings.toString());
                     break;
                 case ReportCurrency:
                     mTitle.setText(R.string.report_settings_report_currency);
+                    int currencyId = configuration.getCurrencyId();
+                    if (currencyId <= 0) {
+                        mValue.setText(R.string.currency_maincurrency);
+                    } else {
+                        Currency currency = mDatabase.getCurrencyDao().get(currencyId);
+                        mValue.setText(String.format("%s, %s", currency.getName(), currency.getSuffix()));
+                    }
                     break;
                 case ReportFrequency:
                     mTitle.setText(R.string.report_settings_report_frequency);
+                    switch (mViewModel.getConfiguration().reportFrequency()) {
+                        case Day:
+                            mValue.setText(R.string.report_settings_report_frequency_day);
+                            break;
+                        case Week:
+                            mValue.setText(R.string.report_settings_report_frequency_week);
+                            break;
+                        case Month:
+                            mValue.setText(R.string.report_settings_report_frequency_month);
+                            break;
+                        case Year:
+                            mValue.setText(R.string.report_settings_report_frequency_year);
+                            break;
+                    }
                     break;
                 case AtLeastOneReceiver:
                     mTitle.setText(R.string.report_settings_at_least_one_receiver);
+                    mValue.setText(reportSettings.toString());
                     break;
                 case ExpandCategories:
                     mTitle.setText(R.string.report_settings_expand_categories);
+                    mValue.setText(reportSettings.toString());
                     break;
                 case SeveralCategories:
                     mTitle.setText(R.string.report_settings_several_categories);
+                    mValue.setText(reportSettings.toString());
                     break;
                 case IncludeSubcategories:
                     mTitle.setText(R.string.report_settings_include_subcategories);
+                    mValue.setText(mViewModel.getConfiguration().includeSubcategories() ?
+                            R.string.report_settings_include_subcategories_true :
+                            R.string.report_settings_include_subcategories_false);
                     break;
             }
-            mValue.setText(reportSettings.toString());
         }
     }
 

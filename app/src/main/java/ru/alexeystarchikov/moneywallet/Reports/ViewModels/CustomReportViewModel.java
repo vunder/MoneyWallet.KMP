@@ -202,8 +202,8 @@ public class CustomReportViewModel extends ViewModel {
                 : mDatabase.getCurrencyDao().getMainCurrency();
     }
 
-    public ReportFrequency reportFrequency() {
-        return mConfiguration.reportFrequency();
+    public ReportConfiguration getConfiguration() {
+        return mConfiguration;
     }
 
 }
