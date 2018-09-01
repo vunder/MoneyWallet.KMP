@@ -16,6 +16,7 @@ import org.xml.sax.InputSource;
 
 import java.io.StringReader;
 import java.util.ArrayList;
+import java.util.HashMap;
 import java.util.HashSet;
 import java.util.List;
 import java.util.Locale;
@@ -120,7 +121,7 @@ public final class PreferencesHelper {
                     break;
                 case "customreports":
                     DocumentBuilderFactory factory = DocumentBuilderFactory.newInstance();
-                    List<String> configs = new ArrayList<>();
+                    HashMap<String, String> configs = new HashMap<>();
                     try
                     {
                         DocumentBuilder builder = factory.newDocumentBuilder();
@@ -191,7 +192,7 @@ public final class PreferencesHelper {
                                     }
                                     prefsEditor.putString(String.format(Locale.getDefault(), "Name%d", index), name);
                                     prefsEditor.putString(String.format(Locale.getDefault(), "Class%d", index), className);
-                                    configs.add(configName);
+                                    configs.put(configName, className);
                                     ++index;
                                 }
                             }
@@ -204,10 +205,15 @@ public final class PreferencesHelper {
                         e.printStackTrace();
                     }
                     if (!configs.isEmpty()) {
-                        for (String config: configs) {
+                        for (String config: configs.keySet()) {
                             for (Option opt: options) {
                                 if (opt.getName().startsWith("container_report_") && opt.getName().endsWith(config)) {
-                                    SharedPreferences prefs = activity.getSharedPreferences(config, Context.MODE_PRIVATE);
+                                    SharedPreferences prefs = activity.getSharedPreferences(
+                                            String.format(
+                                                    "Report_%s_%s",
+                                                    configs.get(config),
+                                                    config),
+                                            Context.MODE_PRIVATE);
                                     SharedPreferences.Editor prefsEditor = prefs.edit();
                                     prefsEditor.clear();
                                     try {

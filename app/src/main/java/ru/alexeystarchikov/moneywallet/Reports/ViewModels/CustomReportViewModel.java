@@ -42,7 +42,7 @@ public class CustomReportViewModel extends ViewModel {
                 activity.getSharedPreferences(
                         String.format(
                                 "Report_%s_%s",
-                                this.getClass().getSimpleName(),
+                                this.getClass().getName(),
                                 (Utils.isEmpty(presenter.ConfigName)
                                         ? "Default"
                                         : presenter.ConfigName)
