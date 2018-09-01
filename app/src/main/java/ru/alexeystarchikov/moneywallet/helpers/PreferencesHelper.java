@@ -27,6 +27,7 @@ import javax.xml.parsers.DocumentBuilderFactory;
 import ru.alexeystarchikov.moneywallet.Dao.MoneyWalletDatabase;
 import ru.alexeystarchikov.moneywallet.Models.Option;
 import ru.alexeystarchikov.moneywallet.R;
+import ru.alexeystarchikov.moneywallet.Reports.Models.ConfirmStatus;
 import ru.alexeystarchikov.moneywallet.Reports.Models.ReportDateRange;
 import ru.alexeystarchikov.moneywallet.Reports.Models.ReportFrequency;
 import ru.alexeystarchikov.moneywallet.Reports.ViewModels.AccountBalanceViewModel;
@@ -255,7 +256,15 @@ public final class PreferencesHelper {
                                                         prefsEditor.putInt(name, ReportFrequency.valueOf(valueRoot.getTextContent()).ordinal());
                                                         break;
                                                     case "IncludeSubcategories":
+                                                    case "SplitCategories":
+                                                    case "SplitProjects":
+                                                    case "IncludeEmptyReceiver":
+                                                    case "IncludeEmptyCategory":
+                                                    case "IncludeEmptyProject":
                                                         prefsEditor.putBoolean(name, Boolean.parseBoolean(valueRoot.getTextContent()));
+                                                        break;
+                                                    case "TransactionConfirmStatus":
+                                                        prefsEditor.putInt(name, ConfirmStatus.valueOf(valueRoot.getTextContent()).ordinal());
                                                         break;
                                                 }
                                             }

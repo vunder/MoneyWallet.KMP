@@ -104,6 +104,18 @@ public class ReportConfiguration {
         return mPreferences.getInt(AccountIdName, 0);
     }
 
+    public boolean includeSubcategories() {
+        return mPreferences.getBoolean(IncludeSubcategoriesName, false);
+    }
+
+    public boolean splitCategories() {
+        return mPreferences.getBoolean(SplitCategoriesName, false);
+    }
+
+    public boolean splitProjects() {
+        return mPreferences.getBoolean(SplitProjectsName, false);
+    }
+
     public static final String DateRangeName = "DateRangeType";
     public static final String DateRangeStartName = "DateRangeStart";
     public static final String DateRangeEndName = "DateRangeEnd";
@@ -118,5 +130,8 @@ public class ReportConfiguration {
     public static final String ConfirmStatusName = "TransactionConfirmStatus";
     public static final String ReportFrequencyName = "DatePeriod";
     public static final String AccountIdName = "AccountID";
+    public static final String IncludeSubcategoriesName = "IncludeSubcategories";
+    public static final String SplitCategoriesName = "SplitCategories";
+    public static final String SplitProjectsName = "SplitProjects";
 
 }
