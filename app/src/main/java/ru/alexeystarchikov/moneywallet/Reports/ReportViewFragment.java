@@ -115,6 +115,8 @@ public class ReportViewFragment extends Fragment {
         }
         final DateFormat finalDateFormat = dateFormat;
         chart.getXAxis().setValueFormatter((value, axis) -> finalDateFormat.format(value));
+        chart.getLegend().setEnabled(false);
+        chart.getDescription().setEnabled(false);
 
         mViewModel.getData().observe(this, list -> {
             chart.clear();
@@ -150,7 +152,6 @@ public class ReportViewFragment extends Fragment {
             }
         });
         mViewModel.refresh();
-        chart.getLegend().setEnabled(false);
 
         return view;
     }
