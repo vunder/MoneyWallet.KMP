@@ -120,174 +120,7 @@ public final class PreferencesHelper {
                     editor.putBoolean("default_location_usage", Boolean.parseBoolean(option.getValue()));
                     break;
                 case "customreports":
-                    DocumentBuilderFactory factory = DocumentBuilderFactory.newInstance();
-                    HashMap<String, String> configs = new HashMap<>();
-                    try {
-                        DocumentBuilder builder = factory.newDocumentBuilder();
-                        Document dom = builder.parse(new InputSource(new StringReader(option.getValue())));
-                        Element root = dom.getDocumentElement();
-                        NodeList parentNodes = root.getChildNodes();
-                        SharedPreferences prefs = activity.getSharedPreferences("CustomReports", Context.MODE_PRIVATE);
-                        SharedPreferences.Editor prefsEditor = prefs.edit();
-                        prefsEditor.clear();
-                        int index = 0;
-                        for (int i = 0; i < parentNodes.getLength(); ++i) {
-                            Node parentNode = parentNodes.item(i);
-                            NodeList reportInfoNodes = parentNode.getChildNodes();
-                            String configName = "";
-                            String name = "";
-                            String description = "";
-                            String className = "";
-                            for (int j = 0; j < reportInfoNodes.getLength(); ++j) {
-                                Node childNode = reportInfoNodes.item(j);
-                                String value = childNode.getTextContent();
-                                switch (childNode.getNodeName()) {
-                                    case "ConfigName":
-                                        configName = value;
-                                        break;
-                                    case "Description":
-                                        description = value;
-                                        break;
-                                    case "Name":
-                                        name = value;
-                                        break;
-                                    case "ReportType":
-                                        switch (value) {
-                                            case "MoneyWallet.Reports.ViewModel.AccountBalanceViewModel":
-                                                className = AccountBalanceViewModel.class.getName();
-                                                break;
-                                            case "MoneyWallet.Reports.ViewModel.DailyExpensesViewModel":
-                                                className = DailyExpensesViewModels.class.getName();
-                                                break;
-                                            case "MoneyWallet.Reports.ViewModel.DynamicsInCategoriesViewModel":
-                                                className = DynamicsInCategoriesViewModel.class.getName();
-                                                break;
-                                            case "MoneyWallet.Reports.ViewModel.ExpenseCategoriesViewModel":
-                                                className = ExpenseCategoriesViewModel.class.getName();
-                                                break;
-                                            case "MoneyWallet.Reports.ViewModel.IncomeCategoriesViewModel":
-                                                className = IncomeCategoriesViewModel.class.getName();
-                                                break;
-                                            case "MoneyWallet.Reports.ViewModel.NetWorthViewModel":
-                                                className = NetWorthViewModel.class.getName();
-                                                break;
-                                            case "MoneyWallet.Reports.ViewModel.ProfitAndLossViewModel":
-                                                className = ProfitAndLossViewModel.class.getName();
-                                                break;
-                                            case "MoneyWallet.Reports.ViewModel.ProjectsViewModel":
-                                                className = ProjectsViewModel.class.getName();
-                                                break;
-                                            case "MoneyWallet.Reports.ViewModel.ReceiversViewModel":
-                                                className = ReceiversViewModel.class.getName();
-                                                break;
-                                        }
-                                        break;
-                                }
-                                if (!Utils.isEmpty(name) && !Utils.isEmpty(configName)
-                                        && !Utils.isEmpty(className)) {
-                                    prefsEditor.putString(String.format(Locale.getDefault(), "ConfigName%d", index), configName);
-                                    if (!Utils.isEmpty(description)) {
-                                        prefsEditor.putString(String.format(Locale.getDefault(), "Description%d", index), description);
-                                    }
-                                    prefsEditor.putString(String.format(Locale.getDefault(), "Name%d", index), name);
-                                    prefsEditor.putString(String.format(Locale.getDefault(), "Class%d", index), className);
-                                    configs.put(configName, className);
-                                    ++index;
-                                }
-                            }
-                        }
-                        if (index > 0) {
-                            prefsEditor.putInt("Count", index);
-                        }
-                        prefsEditor.apply();
-                    } catch (Exception e) {
-                        e.printStackTrace();
-                    }
-                    if (!configs.isEmpty()) {
-                        for (String config : configs.keySet()) {
-                            for (Option opt : options) {
-                                if (opt.getName().startsWith("container_report_") && opt.getName().endsWith(config)) {
-                                    SharedPreferences prefs = activity.getSharedPreferences(
-                                            String.format(
-                                                    "Report_%s_%s",
-                                                    configs.get(config),
-                                                    config),
-                                            Context.MODE_PRIVATE);
-                                    SharedPreferences.Editor prefsEditor = prefs.edit();
-                                    prefsEditor.clear();
-                                    try {
-                                        DocumentBuilder builder = factory.newDocumentBuilder();
-                                        Document dom = builder.parse(new InputSource(new StringReader(opt.getValue())));
-                                        Element root = dom.getDocumentElement();
-                                        NodeList parentNodes = root.getChildNodes();
-                                        for (int i = 0; i < parentNodes.getLength(); ++i) {
-                                            Node containerNode = parentNodes.item(i);
-                                            String name = null, value = null;
-                                            NodeList containerItems = containerNode.getChildNodes();
-                                            for (int j = 0; j < containerItems.getLength(); ++j) {
-                                                Node node = containerItems.item(j);
-                                                if (node.getNodeName().equals("Name")) {
-                                                    name = node.getTextContent();
-                                                } else if (node.getNodeName().equals("Value")) {
-                                                    value = node.getTextContent();
-                                                }
-                                            }
-                                            if (!Utils.isEmpty(name) && !Utils.isEmpty(value)) {
-                                                Document valueDom = builder.parse(new InputSource(new StringReader(value)));
-                                                Element valueRoot = valueDom.getDocumentElement();
-                                                switch (name) {
-                                                    case "DateRangeType":
-                                                        prefsEditor.putInt(name, ReportDateRange.valueOf(valueRoot.getTextContent()).ordinal());
-                                                        break;
-                                                    case "DateRangeStart":
-                                                    case "DateRangeEnd":
-                                                        prefsEditor.putString(name, valueRoot.getTextContent().replaceAll("Z$", "+0000"));
-                                                        break;
-                                                    case "Accounts":
-                                                    case "Categories":
-                                                    case "Projects":
-                                                        Set<String> set = new HashSet<>();
-                                                        NodeList nodeList = valueRoot.getChildNodes();
-                                                        for (int k = 0; k < nodeList.getLength(); ++k) {
-                                                            String content = nodeList.item(k).getTextContent();
-                                                            try {
-                                                                int v = Integer.parseInt(content);
-                                                                set.add(Integer.toString(v));
-                                                            } catch (NumberFormatException ignored) {
-                                                            }
-                                                        }
-                                                        prefsEditor.putStringSet(name, set);
-                                                        break;
-                                                    case "CurrencyID":
-                                                    case "AccountID":
-                                                        prefsEditor.putInt(name, Integer.parseInt(valueRoot.getTextContent()));
-                                                        break;
-                                                    case "DatePeriod":
-                                                        prefsEditor.putInt(name, ReportFrequency.valueOf(valueRoot.getTextContent()).ordinal());
-                                                        break;
-                                                    case "IncludeSubcategories":
-                                                    case "SplitCategories":
-                                                    case "SplitProjects":
-                                                    case "IncludeEmptyReceiver":
-                                                    case "IncludeEmptyCategory":
-                                                    case "IncludeEmptyProject":
-                                                        prefsEditor.putBoolean(name, Boolean.parseBoolean(valueRoot.getTextContent()));
-                                                        break;
-                                                    case "TransactionConfirmStatus":
-                                                        prefsEditor.putInt(name, ConfirmStatus.valueOf(valueRoot.getTextContent()).ordinal());
-                                                        break;
-                                                }
-                                            }
-                                        }
-                                    } catch (Exception e) {
-                                        e.printStackTrace();
-                                    }
-                                    prefsEditor.apply();
-                                    break;
-                                }
-                            }
-                        }
-                    }
+                    processCustomReports(activity, option.getValue(), options);
                     break;
             }
         }
@@ -308,6 +141,182 @@ public final class PreferencesHelper {
                 .remove("review_total_balance_val")
                 .remove("review_total_balance_scale")
                 .remove("review_last_update_date");
+        editor.apply();
+    }
+
+    private static void processCustomReports(Activity activity, String xmlString, List<Option> options) {
+        DocumentBuilderFactory factory = DocumentBuilderFactory.newInstance();
+        HashMap<String, String> configs = new HashMap<>();
+        try {
+            DocumentBuilder builder = factory.newDocumentBuilder();
+            Document dom = builder.parse(new InputSource(new StringReader(xmlString)));
+            Element root = dom.getDocumentElement();
+            NodeList parentNodes = root.getChildNodes();
+            SharedPreferences prefs = activity.getSharedPreferences("CustomReports", Context.MODE_PRIVATE);
+            SharedPreferences.Editor prefsEditor = prefs.edit();
+            prefsEditor.clear();
+            int index = 0;
+            for (int i = 0; i < parentNodes.getLength(); ++i) {
+                Node parentNode = parentNodes.item(i);
+                NodeList reportInfoNodes = parentNode.getChildNodes();
+                String configName = "";
+                String name = "";
+                String description = "";
+                String className = "";
+                for (int j = 0; j < reportInfoNodes.getLength(); ++j) {
+                    Node childNode = reportInfoNodes.item(j);
+                    String value = childNode.getTextContent();
+                    switch (childNode.getNodeName()) {
+                        case "ConfigName":
+                            configName = value;
+                            break;
+                        case "Description":
+                            description = value;
+                            break;
+                        case "Name":
+                            name = value;
+                            break;
+                        case "ReportType":
+                            switch (value) {
+                                case "MoneyWallet.Reports.ViewModel.AccountBalanceViewModel":
+                                    className = AccountBalanceViewModel.class.getName();
+                                    break;
+                                case "MoneyWallet.Reports.ViewModel.DailyExpensesViewModel":
+                                    className = DailyExpensesViewModels.class.getName();
+                                    break;
+                                case "MoneyWallet.Reports.ViewModel.DynamicsInCategoriesViewModel":
+                                    className = DynamicsInCategoriesViewModel.class.getName();
+                                    break;
+                                case "MoneyWallet.Reports.ViewModel.ExpenseCategoriesViewModel":
+                                    className = ExpenseCategoriesViewModel.class.getName();
+                                    break;
+                                case "MoneyWallet.Reports.ViewModel.IncomeCategoriesViewModel":
+                                    className = IncomeCategoriesViewModel.class.getName();
+                                    break;
+                                case "MoneyWallet.Reports.ViewModel.NetWorthViewModel":
+                                    className = NetWorthViewModel.class.getName();
+                                    break;
+                                case "MoneyWallet.Reports.ViewModel.ProfitAndLossViewModel":
+                                    className = ProfitAndLossViewModel.class.getName();
+                                    break;
+                                case "MoneyWallet.Reports.ViewModel.ProjectsViewModel":
+                                    className = ProjectsViewModel.class.getName();
+                                    break;
+                                case "MoneyWallet.Reports.ViewModel.ReceiversViewModel":
+                                    className = ReceiversViewModel.class.getName();
+                                    break;
+                            }
+                            break;
+                    }
+                    if (!Utils.isEmpty(name) && !Utils.isEmpty(configName)
+                            && !Utils.isEmpty(className)) {
+                        prefsEditor.putString(String.format(Locale.getDefault(), "ConfigName%d", index), configName);
+                        if (!Utils.isEmpty(description)) {
+                            prefsEditor.putString(String.format(Locale.getDefault(), "Description%d", index), description);
+                        }
+                        prefsEditor.putString(String.format(Locale.getDefault(), "Name%d", index), name);
+                        prefsEditor.putString(String.format(Locale.getDefault(), "Class%d", index), className);
+                        configs.put(configName, className);
+                        ++index;
+                    }
+                }
+            }
+            if (index > 0) {
+                prefsEditor.putInt("Count", index);
+            }
+            prefsEditor.apply();
+        } catch (Exception e) {
+            e.printStackTrace();
+        }
+        if (!configs.isEmpty()) {
+            for (String config : configs.keySet()) {
+                for (Option opt : options) {
+                    if (opt.getName().startsWith("container_report_") && opt.getName().endsWith(config)) {
+                        SharedPreferences prefs = activity.getSharedPreferences(
+                                String.format(
+                                        "Report_%s_%s",
+                                        configs.get(config),
+                                        config),
+                                Context.MODE_PRIVATE);
+                        processReportConfiguration(prefs, opt.getValue());
+                        break;
+                    }
+                }
+            }
+        }
+    }
+
+    private static void processReportConfiguration(SharedPreferences preferences, String preferencesXmlString) {
+        SharedPreferences.Editor editor = preferences.edit();
+        editor.clear();
+        DocumentBuilderFactory factory = DocumentBuilderFactory.newInstance();
+        try {
+            DocumentBuilder builder = factory.newDocumentBuilder();
+            Document dom = builder.parse(new InputSource(new StringReader(preferencesXmlString)));
+            Element root = dom.getDocumentElement();
+            NodeList parentNodes = root.getChildNodes();
+            for (int i = 0; i < parentNodes.getLength(); ++i) {
+                Node containerNode = parentNodes.item(i);
+                String name = null, value = null;
+                NodeList containerItems = containerNode.getChildNodes();
+                for (int j = 0; j < containerItems.getLength(); ++j) {
+                    Node node = containerItems.item(j);
+                    if (node.getNodeName().equals("Name")) {
+                        name = node.getTextContent();
+                    } else if (node.getNodeName().equals("Value")) {
+                        value = node.getTextContent();
+                    }
+                }
+                if (!Utils.isEmpty(name) && !Utils.isEmpty(value)) {
+                    Document valueDom = builder.parse(new InputSource(new StringReader(value)));
+                    Element valueRoot = valueDom.getDocumentElement();
+                    switch (name) {
+                        case "DateRangeType":
+                            editor.putInt(name, ReportDateRange.valueOf(valueRoot.getTextContent()).ordinal());
+                            break;
+                        case "DateRangeStart":
+                        case "DateRangeEnd":
+                            editor.putString(name, valueRoot.getTextContent().replaceAll("Z$", "+0000"));
+                            break;
+                        case "Accounts":
+                        case "Categories":
+                        case "Projects":
+                            Set<String> set = new HashSet<>();
+                            NodeList nodeList = valueRoot.getChildNodes();
+                            for (int k = 0; k < nodeList.getLength(); ++k) {
+                                String content = nodeList.item(k).getTextContent();
+                                try {
+                                    int v = Integer.parseInt(content);
+                                    set.add(Integer.toString(v));
+                                } catch (NumberFormatException ignored) {
+                                }
+                            }
+                            editor.putStringSet(name, set);
+                            break;
+                        case "CurrencyID":
+                        case "AccountID":
+                            editor.putInt(name, Integer.parseInt(valueRoot.getTextContent()));
+                            break;
+                        case "DatePeriod":
+                            editor.putInt(name, ReportFrequency.valueOf(valueRoot.getTextContent()).ordinal());
+                            break;
+                        case "IncludeSubcategories":
+                        case "SplitCategories":
+                        case "SplitProjects":
+                        case "IncludeEmptyReceiver":
+                        case "IncludeEmptyCategory":
+                        case "IncludeEmptyProject":
+                            editor.putBoolean(name, Boolean.parseBoolean(valueRoot.getTextContent()));
+                            break;
+                        case "TransactionConfirmStatus":
+                            editor.putInt(name, ConfirmStatus.valueOf(valueRoot.getTextContent()).ordinal());
+                            break;
+                    }
+                }
+            }
+        } catch (Exception e) {
+            e.printStackTrace();
+        }
         editor.apply();
     }
 
