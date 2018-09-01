@@ -20,8 +20,12 @@ import com.github.mikephil.charting.data.Entry;
 import com.github.mikephil.charting.data.LineData;
 import com.github.mikephil.charting.data.LineDataSet;
 
+import java.math.BigDecimal;
+import java.text.DateFormat;
+import java.text.SimpleDateFormat;
 import java.util.ArrayList;
 import java.util.List;
+import java.util.Locale;
 
 import javax.inject.Inject;
 
@@ -30,6 +34,7 @@ import butterknife.ButterKnife;
 import butterknife.Unbinder;
 import ru.alexeystarchikov.moneywallet.Dagger.App;
 import ru.alexeystarchikov.moneywallet.Dao.MoneyWalletDatabase;
+import ru.alexeystarchikov.moneywallet.Models.Currency;
 import ru.alexeystarchikov.moneywallet.R;
 import ru.alexeystarchikov.moneywallet.Reports.Models.ChartItem;
 import ru.alexeystarchikov.moneywallet.Reports.Models.ReportPresenter;
@@ -90,6 +95,27 @@ public class ReportViewFragment extends Fragment {
                 }
             }
         });
+
+        chart.getAxisRight().setEnabled(false);
+        Currency currency = mViewModel.reportCurrency();
+        chart.getAxisLeft().setValueFormatter((value, axis) -> currency.amountToText(BigDecimal.valueOf(value)));
+
+        DateFormat dateFormat = null;
+        switch (mViewModel.reportFrequency()) {
+            case Day:
+            case Week:
+                dateFormat = DateFormat.getDateInstance(DateFormat.SHORT);
+                break;
+            case Month:
+                dateFormat = new SimpleDateFormat("MMM yy", Locale.getDefault());
+                break;
+            case Year:
+                dateFormat = new SimpleDateFormat("yyyy", Locale.getDefault());
+                break;
+        }
+        final DateFormat finalDateFormat = dateFormat;
+        chart.getXAxis().setValueFormatter((value, axis) -> finalDateFormat.format(value));
+
         mViewModel.getData().observe(this, list -> {
             chart.clear();
             if (list != null && !list.isEmpty()) {

@@ -14,8 +14,10 @@ import java.util.List;
 import javax.inject.Inject;
 
 import ru.alexeystarchikov.moneywallet.Dao.MoneyWalletDatabase;
+import ru.alexeystarchikov.moneywallet.Models.Currency;
 import ru.alexeystarchikov.moneywallet.Reports.Models.ChartItem;
 import ru.alexeystarchikov.moneywallet.Reports.Models.ConfirmStatus;
+import ru.alexeystarchikov.moneywallet.Reports.Models.ReportFrequency;
 import ru.alexeystarchikov.moneywallet.Reports.Models.ReportPresenter;
 import ru.alexeystarchikov.moneywallet.Reports.Models.ReportSettings;
 import ru.alexeystarchikov.moneywallet.Reports.ReportConfiguration;
@@ -191,6 +193,17 @@ public class CustomReportViewModel extends ViewModel {
     //Settings
     public ReportSettings[] GetReportSettings() {
         return null;
+    }
+
+    public Currency reportCurrency() {
+        int currencyId = mConfiguration.getCurrencyId();
+        return (currencyId > 0)
+                ? mDatabase.getCurrencyDao().get(currencyId)
+                : mDatabase.getCurrencyDao().getMainCurrency();
+    }
+
+    public ReportFrequency reportFrequency() {
+        return mConfiguration.reportFrequency();
     }
 
 }
