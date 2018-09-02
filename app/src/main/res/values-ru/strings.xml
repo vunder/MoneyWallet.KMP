@@ -381,6 +381,8 @@
 	<string name="report_settings_categories_any_category">Любая категория</string>
 	<string name="report_settings_categories_all_not_empty_category">Любая категория, но не пустая</string>
 	<string name="report_settings_categories_empty_category">Пустая категория</string>
+    <string name="report_settings_categories_all_income_categories">Все доходные категории</string>
+    <string name="report_settings_categories_all_expense_categories">All expense categories</string>
 	<string name="report_settings_projects">Проекты</string>
 	<string name="report_settings_projects_any_project">Любой проект</string>
 	<string name="report_settings_projects_all_not_empty_project">Any project but not empty</string>
@@ -393,6 +395,9 @@
 	<string name="report_settings_income_categories">Доходные категории</string>
 	<string name="report_settings_expense_categories">Расходные категории</string>
 	<string name="report_settings_transaction_confirmation_status">Статус платежа</string>
+    <string name="report_settings_transaction_confirmation_status_any_transaction">Любой платеж</string>
+    <string name="report_settings_transaction_confirmation_status_confirmed_transactions">Согласованные платежи</string>
+    <string name="report_settings_transaction_confirmation_status_not_confirmed_transactions">Несогласованные платежи</string>
 	<string name="report_settings_report_currency">Валюта</string>
 	<string name="report_settings_report_frequency">Период отчетности</string>
 	<string name="report_settings_report_frequency_day">День</string>
@@ -401,6 +406,8 @@
 	<string name="report_settings_report_frequency_year">Год</string>
 	<string name="report_settings_at_least_one_receiver">Получатели</string>
 	<string name="report_settings_expand_categories">Раскрывать подкатегории</string>
+    <string name="report_settings_expand_categories_false">Отображать только родительские элементы</string>
+    <string name="report_settings_expand_categories_true">Отображать дерево категорий</string>
 	<string name="report_settings_several_categories">Категории</string>
 	<string name="report_settings_include_subcategories">Учитывать подкатегории</string>
 	<string name="report_settings_include_subcategories_false">Отображать только родительские элементы</string>

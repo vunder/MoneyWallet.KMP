@@ -380,6 +380,8 @@
     <string name="report_settings_categories_any_category">Any category</string>
     <string name="report_settings_categories_all_not_empty_category">Any category but not empty</string>
     <string name="report_settings_categories_empty_category">Empty category</string>
+    <string name="report_settings_categories_all_income_categories"></string>
+    <string name="report_settings_categories_all_expense_categories">All expense categories</string>
     <string name="report_settings_projects">Projects</string>
     <string name="report_settings_projects_any_project">Any project</string>
     <string name="report_settings_projects_all_not_empty_project">Any project but not empty</string>
@@ -392,6 +394,9 @@
     <string name="report_settings_income_categories">Income categories</string>
     <string name="report_settings_expense_categories">Expense categories</string>
     <string name="report_settings_transaction_confirmation_status">Transaction status</string>
+    <string name="report_settings_transaction_confirmation_status_any_transaction">Any transaction</string>
+    <string name="report_settings_transaction_confirmation_status_confirmed_transactions">Confirmed transactions</string>
+    <string name="report_settings_transaction_confirmation_status_not_confirmed_transactions">Not confirmed transactions</string>
     <string name="report_settings_report_currency">Currency</string>
     <string name="report_settings_report_frequency">Report frequency</string>
     <string name="report_settings_report_frequency_day">Day</string>
@@ -400,6 +405,8 @@
     <string name="report_settings_report_frequency_year">Year</string>
     <string name="report_settings_at_least_one_receiver">Receivers</string>
     <string name="report_settings_expand_categories">Expand subcategories</string>
+    <string name="report_settings_expand_categories_false">Show only root categories</string>
+    <string name="report_settings_expand_categories_true">Show tree of subcategories</string>
     <string name="report_settings_several_categories">Categories</string>
     <string name="report_settings_include_subcategories">Include subcategories</string>
     <string name="report_settings_include_subcategories_false">Show only root categories</string>
