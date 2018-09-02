@@ -1,5 +1,6 @@
 package ru.alexeystarchikov.moneywallet.Reports;
 
+import android.app.AlertDialog;
 import android.arch.lifecycle.ViewModelProvider;
 import android.arch.lifecycle.ViewModelProviders;
 import android.os.Bundle;
@@ -31,6 +32,7 @@ import ru.alexeystarchikov.moneywallet.Models.Account;
 import ru.alexeystarchikov.moneywallet.Models.Currency;
 import ru.alexeystarchikov.moneywallet.R;
 import ru.alexeystarchikov.moneywallet.Reports.Models.ReportDateRange;
+import ru.alexeystarchikov.moneywallet.Reports.Models.ReportFrequency;
 import ru.alexeystarchikov.moneywallet.Reports.Models.ReportPresenter;
 import ru.alexeystarchikov.moneywallet.Reports.Models.ReportSettings;
 import ru.alexeystarchikov.moneywallet.Reports.ViewModels.CustomReportViewModel;
@@ -100,8 +102,10 @@ public class ReportSettingsFragment extends Fragment {
         mRecyclerView.setAdapter(adapter);
     }
 
-    private class ReportSettingsHolder extends RecyclerView.ViewHolder {
+    private class ReportSettingsHolder extends RecyclerView.ViewHolder
+            implements View.OnClickListener {
 
+        private ReportSettings mReportSettings;
         private TextView mTitle;
         private TextView mValue;
 
@@ -110,11 +114,13 @@ public class ReportSettingsFragment extends Fragment {
 
             mTitle = itemView.findViewById(R.id.settings_title);
             mValue = itemView.findViewById(R.id.settings_value);
+            itemView.setOnClickListener(this);
         }
 
         private void bind(ReportSettings reportSettings) {
+            mReportSettings = reportSettings;
             ReportConfiguration configuration = mViewModel.getConfiguration();
-            switch (reportSettings) {
+            switch (mReportSettings) {
                 case Dates:
                     mTitle.setText(R.string.report_settings_dates);
                     ReportDateRange dateRange = mViewModel.getDateRange();
@@ -329,7 +335,7 @@ public class ReportSettingsFragment extends Fragment {
                     break;
                 case ReportFrequency:
                     mTitle.setText(R.string.report_settings_report_frequency);
-                    switch (configuration.reportFrequency()) {
+                    switch (mViewModel.getFrequency()) {
                         case Day:
                             mValue.setText(R.string.report_settings_report_frequency_day);
                             break;
@@ -393,6 +399,52 @@ public class ReportSettingsFragment extends Fragment {
                     mValue.setText(mViewModel.getConfiguration().includeSubcategories() ?
                             R.string.report_settings_include_subcategories_true :
                             R.string.report_settings_include_subcategories_false);
+                    break;
+            }
+        }
+
+        @Override
+        public void onClick(View view) {
+            ReportConfiguration configuration = mViewModel.getConfiguration();
+            switch (mReportSettings) {
+                case Dates:
+                case Accounts:
+                case SingleAccount:
+                case Categories:
+                case Projects:
+                case Receivers:
+                case AtLeastOneProject:
+                case IncomeCategories:
+                case ExpenseCategories:
+                case TransactionConfirmStatus:
+                case ReportCurrency:
+                    break;
+                case ReportFrequency:
+                    CharSequence[] items = new CharSequence[4];
+                    items[0] = getString(R.string.report_settings_report_frequency_day);
+                    items[1] = getString(R.string.report_settings_report_frequency_week);
+                    items[2] = getString(R.string.report_settings_report_frequency_month);
+                    items[3] = getString(R.string.report_settings_report_frequency_year);
+                    //Arrays.asList().toArray(new CharSequence[4]);
+                    new AlertDialog.Builder(getActivity())
+                            .setTitle(mTitle.getText())
+                            .setSingleChoiceItems(items, mViewModel.getFrequency().ordinal(), (dialogInterface, what) -> {
+                                configuration.setReportFrequency(ReportFrequency.values()[what]);
+                                dialogInterface.dismiss();
+                                ReportSettings[] settings = mViewModel.GetReportSettings();
+                                for (int i = 0; i < settings.length; ++i) {
+                                    if (settings[i] == ReportSettings.ReportFrequency) {
+                                        mRecyclerView.getAdapter().notifyItemChanged(i);
+                                        break;
+                                    }
+                                }
+                            })
+                            .show();
+                    break;
+                case AtLeastOneReceiver:
+                case ExpandCategories:
+                case SeveralCategories:
+                case IncludeSubcategories:
                     break;
             }
         }

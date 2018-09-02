@@ -53,8 +53,6 @@ public class AccountBalanceViewModel extends CustomReportViewModel {
         Currency currency = currencyId > -1
                 ? mDatabase.getCurrencyDao().get(currencyId)
                 : mDatabase.getCurrencyDao().getMainCurrency();
-        //Report period (frequency)
-        ReportFrequency frequency = mConfiguration.reportFrequency();
 
         StringBuilder transactionsConditions = new StringBuilder();
         StringBuilder splitsConditions = new StringBuilder();
@@ -107,7 +105,7 @@ public class AccountBalanceViewModel extends CustomReportViewModel {
         Calendar calendar = Calendar.getInstance(Locale.getDefault());
         calendar.setTime(dates[0]);
         while (dates[0].compareTo(dates[1]) < 0) {
-            switch (frequency) {
+            switch (getFrequency()) {
                 case Day:
                     calendar.add(Calendar.DATE, 1);
                     break;

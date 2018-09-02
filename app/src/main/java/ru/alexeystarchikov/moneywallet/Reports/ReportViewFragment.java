@@ -101,7 +101,7 @@ public class ReportViewFragment extends Fragment {
         chart.getAxisLeft().setValueFormatter((value, axis) -> currency.amountToText(BigDecimal.valueOf(value)));
 
         DateFormat dateFormat = null;
-        switch (mViewModel.getConfiguration().reportFrequency()) {
+        switch (mViewModel.getFrequency()) {
             case Day:
             case Week:
                 dateFormat = DateFormat.getDateInstance(DateFormat.SHORT);

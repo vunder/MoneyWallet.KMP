@@ -111,8 +111,12 @@ public class ReportConfiguration {
         return ConfirmStatus.values()[mPreferences.getInt(ConfirmStatusName, 0)];
     }
 
-    public ReportFrequency reportFrequency() {
-        return ReportFrequency.values()[mPreferences.getInt(ReportFrequencyName, ReportFrequency.Month.ordinal())];
+    public ReportFrequency reportFrequency(ReportFrequency defaultFrequency) {
+        return ReportFrequency.values()[mPreferences.getInt(ReportFrequencyName, defaultFrequency.ordinal())];
+    }
+
+    public void setReportFrequency(ReportFrequency reportFrequency) {
+        mPreferences.edit().putInt(ReportFrequencyName, reportFrequency.ordinal()).apply();
     }
 
     public int accountId() {
