@@ -17,10 +17,8 @@ import org.xml.sax.InputSource;
 import java.io.StringReader;
 import java.util.ArrayList;
 import java.util.HashMap;
-import java.util.HashSet;
 import java.util.List;
 import java.util.Locale;
-import java.util.Set;
 
 import javax.xml.parsers.DocumentBuilder;
 import javax.xml.parsers.DocumentBuilderFactory;
@@ -281,7 +279,7 @@ public final class PreferencesHelper {
                         case "Accounts":
                         case "Categories":
                         case "Projects":
-                            Set<String> set = new HashSet<>();
+                            List<String> set = new ArrayList<>();
                             NodeList nodeList = valueRoot.getChildNodes();
                             for (int k = 0; k < nodeList.getLength(); ++k) {
                                 String content = nodeList.item(k).getTextContent();
@@ -291,7 +289,7 @@ public final class PreferencesHelper {
                                 } catch (NumberFormatException ignored) {
                                 }
                             }
-                            editor.putStringSet(name, set);
+                            editor.putString(name, TextUtils.join(",", set));
                             break;
                         case "CurrencyID":
                         case "AccountID":

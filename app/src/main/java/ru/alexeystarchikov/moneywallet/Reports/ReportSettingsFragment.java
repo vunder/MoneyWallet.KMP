@@ -16,6 +16,7 @@ import android.widget.TextView;
 
 import java.text.DateFormat;
 import java.util.ArrayList;
+import java.util.Arrays;
 import java.util.Date;
 import java.util.List;
 
@@ -29,6 +30,7 @@ import ru.alexeystarchikov.moneywallet.Dao.MoneyWalletDatabase;
 import ru.alexeystarchikov.moneywallet.Models.Account;
 import ru.alexeystarchikov.moneywallet.Models.Currency;
 import ru.alexeystarchikov.moneywallet.R;
+import ru.alexeystarchikov.moneywallet.Reports.Models.ReportDateRange;
 import ru.alexeystarchikov.moneywallet.Reports.Models.ReportPresenter;
 import ru.alexeystarchikov.moneywallet.Reports.Models.ReportSettings;
 import ru.alexeystarchikov.moneywallet.Reports.ViewModels.CustomReportViewModel;
@@ -115,10 +117,33 @@ public class ReportSettingsFragment extends Fragment {
             switch (reportSettings) {
                 case Dates:
                     mTitle.setText(R.string.report_settings_dates);
-                    Date[] dates = new Date[2];
-                    configuration.getDateRange(dates, configuration.getDateRange());
-                    DateFormat dateFormat = DateFormat.getDateInstance(DateFormat.DEFAULT);
-                    mValue.setText(String.format("%s - %s", dateFormat.format(dates[0]), dateFormat.format(dates[1])));
+                    ReportDateRange dateRange = mViewModel.getDateRange();
+                    switch (dateRange) {
+                        case Months1:
+                            mValue.setText(R.string.report_settings_dates_month1);
+                            break;
+                        case PrevMonth:
+                            mValue.setText(R.string.report_settings_dates_prev_month);
+                            break;
+                        case Months3:
+                            mValue.setText(R.string.report_settings_dates_months3);
+                            break;
+                        case HalfYear:
+                            mValue.setText(R.string.report_settings_dates_half_year);
+                            break;
+                        case Year:
+                            mValue.setText(R.string.report_settings_dates_year);
+                            break;
+                        case AllTheTime:
+                            mValue.setText(R.string.report_settings_dates_all_the_time);
+                            break;
+                        default:
+                            Date[] dates = new Date[2];
+                            configuration.getDateRange(dates, dateRange);
+                            DateFormat dateFormat = DateFormat.getDateInstance(DateFormat.DEFAULT);
+                            mValue.setText(String.format("%s - %s", dateFormat.format(dates[0]), dateFormat.format(dates[1])));
+                            break;
+                    }
                     break;
                 case Accounts:
                     mTitle.setText(R.string.report_settings_accounts);
@@ -126,6 +151,7 @@ public class ReportSettingsFragment extends Fragment {
                     if (accounts == null || accounts.length == 0) {
                         mValue.setText(R.string.report_settings_accounts_all_accounts);
                     } else {
+                        Arrays.sort(accounts);
                         String[] accountNames = new String[Math.min(accounts.length, 3)];
                         for (int i = 0; i < accountNames.length; ++i) {
                             accountNames[i] = mDatabase.getAccountDao().get(accounts[i]).getName();
@@ -160,7 +186,8 @@ public class ReportSettingsFragment extends Fragment {
                         if (includeEmpty) {
                             categoryNames.add(getString(R.string.report_settings_categories_empty_category));
                         }
-                        for (int i = 0; i < 2 - (includeEmpty ? 1 : 0); ++i) {
+                        Arrays.sort(categories);
+                        for (int i = 0; i < 3 - (includeEmpty ? 1 : 0); ++i) {
                             categoryNames.add(mDatabase.getCategoryDao().get(categories[i]).getName());
                         }
                         String value = TextUtils.join(",", categoryNames);
@@ -185,7 +212,8 @@ public class ReportSettingsFragment extends Fragment {
                         if (includeEmpty) {
                             projectNames.add(getString(R.string.report_settings_projects_empty_project));
                         }
-                        for (int i = 0; i < 2 - (includeEmpty ? 1 : 0); ++i) {
+                        Arrays.sort(projects);
+                        for (int i = 0; i < 3 - (includeEmpty ? 1 : 0); ++i) {
                             projectNames.add(mDatabase.getProjectDao().get(projects[i]).getName());
                         }
                         String value = TextUtils.join(",", projectNames);
@@ -210,7 +238,8 @@ public class ReportSettingsFragment extends Fragment {
                         if (includeEmpty) {
                             receiverNames.add(getString(R.string.report_settings_receivers_empty_receiver));
                         }
-                        for (int i = 0; i < 2 - (includeEmpty ? 1 : 0); ++i) {
+                        Arrays.sort(receivers);
+                        for (int i = 0; i < 3 - (includeEmpty ? 1 : 0); ++i) {
                             receiverNames.add(mDatabase.getReceiverDao().get(receivers[i]).getName());
                         }
                         String value = TextUtils.join(",", receiverNames);
@@ -226,6 +255,7 @@ public class ReportSettingsFragment extends Fragment {
                     if (projects == null || projects.length == 0) {
                         mValue.setText("???");
                     } else {
+                        Arrays.sort(projects);
                         String[] projectNames = new String[Math.min(projects.length, 3)];
                         for (int i = 0; i < projectNames.length; ++i) {
                             projectNames[i] = mDatabase.getProjectDao().get(projects[i]).getName();
@@ -243,6 +273,7 @@ public class ReportSettingsFragment extends Fragment {
                     if (categories == null || categories.length == 0) {
                         mValue.setText(R.string.report_settings_categories_all_income_categories);
                     } else {
+                        Arrays.sort(categories);
                         String[] categoryNames = new String[Math.min(categories.length, 3)];
                         for (int i = 0; i < categoryNames.length; ++i) {
                             categoryNames[i] = mDatabase.getCategoryDao().get(categories[i]).getName();
@@ -260,6 +291,7 @@ public class ReportSettingsFragment extends Fragment {
                     if (categories == null || categories.length == 0) {
                         mValue.setText(R.string.report_settings_categories_all_expense_categories);
                     } else {
+                        Arrays.sort(categories);
                         String[] categoryNames = new String[Math.min(categories.length, 3)];
                         for (int i = 0; i < categoryNames.length; ++i) {
                             categoryNames[i] = mDatabase.getCategoryDao().get(categories[i]).getName();
@@ -318,6 +350,7 @@ public class ReportSettingsFragment extends Fragment {
                     if (receivers == null || receivers.length == 0) {
                         mValue.setText(R.string.report_settings_receivers_all_not_empty_receiver);
                     } else {
+                        Arrays.sort(receivers);
                         String[] receiverNames = new String[Math.min(receivers.length, 3)];
                         for (int i = 0; i < receiverNames.length; ++i) {
                             receiverNames[i] = mDatabase.getReceiverDao().get(receivers[i]).getName();
@@ -343,6 +376,7 @@ public class ReportSettingsFragment extends Fragment {
                     if (categories == null || categories.length == 0) {
                         mValue.setText("???");
                     } else {
+                        Arrays.sort(categories);
                         String[] categoryNames = new String[Math.min(categories.length, 3)];
                         for (int i = 0; i < categoryNames.length; ++i) {
                             categoryNames[i] = mDatabase.getCategoryDao().get(categories[i]).getName();

@@ -374,6 +374,13 @@
 	<string name="report_receivers_description">Суммарные доходы и расходы по получателям</string>
 	<!-- Report settings -->
 	<string name="report_settings_dates">Диапазон дат</string>
+	<string name="report_settings_dates_month1">Этот месяц</string>
+	<string name="report_settings_dates_prev_month">Прошлый месяц</string>
+	<string name="report_settings_dates_months3">За 3 месяца</string>
+	<string name="report_settings_dates_half_year">За полгода</string>
+	<string name="report_settings_dates_year">Год</string>
+	<string name="report_settings_dates_custom">Пользовательские</string>
+	<string name="report_settings_dates_all_the_time">За все время</string>
 	<string name="report_settings_accounts">Счета</string>
 	<string name="report_settings_accounts_all_accounts">Все счета</string>
 	<string name="report_settings_single_account">Счет</string>

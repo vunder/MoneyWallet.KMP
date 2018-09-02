@@ -35,8 +35,8 @@ public class AccountBalanceViewModel extends CustomReportViewModel {
 
         //Date range
         Date[] dates = new Date[2];
-        if (!mConfiguration.isAllTheTime()) {
-            mConfiguration.getDateRange(dates, ReportDateRange.Year);
+        if (!mConfiguration.isAllTheTime(this.getDateRange())) {
+            mConfiguration.getDateRange(dates, this.getDateRange());
         } else {
             getAllDateRange(dates);
         }
@@ -176,4 +176,8 @@ public class AccountBalanceViewModel extends CustomReportViewModel {
         };
     }
 
+    @Override
+    public ReportDateRange getDefaultDateRange() {
+        return ReportDateRange.Year;
+    }
 }

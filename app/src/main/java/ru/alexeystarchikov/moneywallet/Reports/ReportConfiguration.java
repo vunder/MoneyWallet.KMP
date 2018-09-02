@@ -6,11 +6,11 @@ import java.text.ParseException;
 import java.text.SimpleDateFormat;
 import java.util.Date;
 import java.util.Locale;
-import java.util.Set;
 
 import ru.alexeystarchikov.moneywallet.Reports.Models.ConfirmStatus;
 import ru.alexeystarchikov.moneywallet.Reports.Models.ReportDateRange;
 import ru.alexeystarchikov.moneywallet.Reports.Models.ReportFrequency;
+import ru.alexeystarchikov.moneywallet.Utils;
 
 public class ReportConfiguration {
 
@@ -20,20 +20,24 @@ public class ReportConfiguration {
 
     private SharedPreferences mPreferences;
 
-    private ReportDateRange getDateRange(ReportDateRange defaultRange) {
+    public ReportDateRange getDateRange(ReportDateRange defaultRange) {
         return ReportDateRange.values()[mPreferences.getInt(DateRangeName, defaultRange.ordinal())];
     }
 
-    public ReportDateRange getDateRange() {
-        return ReportDateRange.values()[mPreferences.getInt(DateRangeName, ReportDateRange.Months3.ordinal())];
-    }
+//    public ReportDateRange getDateRange() {
+//        return getDateRange(ReportDateRange.Months3);
+//    }
+//
+//    public boolean isAllTheTime() {
+//        return getDateRange() == ReportDateRange.AllTheTime;
+//    }
 
-    public boolean isAllTheTime() {
-        return getDateRange() == ReportDateRange.AllTheTime;
+    public boolean isAllTheTime(ReportDateRange defaultRange) {
+        return getDateRange(defaultRange) == ReportDateRange.AllTheTime;
     }
 
     public void getDateRange(Date[] dates, ReportDateRange defaultRange) {
-        ReportDateRange range = getDateRange();
+        ReportDateRange range = getDateRange(defaultRange);
         if (range == ReportDateRange.Custom) {
             try {
                 dates[0] = parseDate(mPreferences.getString(DateRangeStartName, ""));
@@ -60,14 +64,17 @@ public class ReportConfiguration {
     }
 
     private int[] getArray(String name) {
-        Set<String> set = mPreferences.getStringSet(name, null);
-        if (set != null && !set.isEmpty()) {
-            int[] accounts = new int[set.size()];
-            int index = 0;
-            for (String string : set) {
-                accounts[index++] = Integer.parseInt(string);
+        String value = mPreferences.getString(name, "");
+        if (!Utils.isEmpty(value)) {
+            String[] set = value.split(",");
+            if (set.length > 0) {
+                int[] accounts = new int[set.length];
+                int index = 0;
+                for (String string : set) {
+                    accounts[index++] = Integer.parseInt(string);
+                }
+                return accounts;
             }
-            return accounts;
         }
         return null;
     }
@@ -105,7 +112,7 @@ public class ReportConfiguration {
     }
 
     public ReportFrequency reportFrequency() {
-        return ReportFrequency.values()[mPreferences.getInt(ReportFrequencyName, 2)];
+        return ReportFrequency.values()[mPreferences.getInt(ReportFrequencyName, ReportFrequency.Month.ordinal())];
     }
 
     public int accountId() {

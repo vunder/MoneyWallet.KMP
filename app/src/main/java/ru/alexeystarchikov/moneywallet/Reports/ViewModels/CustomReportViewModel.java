@@ -17,6 +17,7 @@ import ru.alexeystarchikov.moneywallet.Dao.MoneyWalletDatabase;
 import ru.alexeystarchikov.moneywallet.Models.Currency;
 import ru.alexeystarchikov.moneywallet.Reports.Models.ChartItem;
 import ru.alexeystarchikov.moneywallet.Reports.Models.ConfirmStatus;
+import ru.alexeystarchikov.moneywallet.Reports.Models.ReportDateRange;
 import ru.alexeystarchikov.moneywallet.Reports.Models.ReportFrequency;
 import ru.alexeystarchikov.moneywallet.Reports.Models.ReportPresenter;
 import ru.alexeystarchikov.moneywallet.Reports.Models.ReportSettings;
@@ -205,5 +206,21 @@ public class CustomReportViewModel extends ViewModel {
     public ReportConfiguration getConfiguration() {
         return mConfiguration;
     }
+
+    ReportDateRange getDefaultDateRange() {
+        return ReportDateRange.Months3;
+    }
+
+    public ReportDateRange getDateRange() {
+        return mConfiguration.getDateRange(getDefaultDateRange());
+    }
+
+//    ReportFrequency getDefaultFrequency() {
+//        return ReportFrequency.Month;
+//    }
+//
+//    public ReportDateRange getFrequency() {
+//        return mConfiguration.reportFrequency(getDefaultFrequency());
+//    }
 
 }

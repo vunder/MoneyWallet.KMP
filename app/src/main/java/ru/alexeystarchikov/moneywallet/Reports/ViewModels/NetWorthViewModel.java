@@ -34,8 +34,8 @@ public class NetWorthViewModel extends CustomReportViewModel {
 
         //Date range
         Date[] dates = new Date[2];
-        if (!mConfiguration.isAllTheTime()) {
-            mConfiguration.getDateRange(dates, ReportDateRange.Year);
+        if (!mConfiguration.isAllTheTime(this.getDateRange())) {
+            mConfiguration.getDateRange(dates, this.getDateRange());
         } else {
             getAllDateRange(dates);
         }
@@ -164,6 +164,11 @@ public class NetWorthViewModel extends CustomReportViewModel {
                 ReportSettings.Receivers, ReportSettings.Categories, ReportSettings.Projects,
                 ReportSettings.TransactionConfirmStatus, ReportSettings.ReportCurrency
         };
+    }
+
+    @Override
+    public ReportDateRange getDefaultDateRange() {
+        return ReportDateRange.Year;
     }
 
 }
