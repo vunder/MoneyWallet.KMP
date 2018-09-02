@@ -56,7 +56,7 @@ public class ReportConfigurationGetDateRangeUnitTest {
         assertEquals(
                 String.format("for %d should be %s", mInput, mExpected.toString()),
                 mExpected,
-                mConfiguration.getDateRange());
+                mConfiguration.getDateRange(mExpected));
     }
 
 }

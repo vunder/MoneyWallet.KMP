@@ -1,7 +1,6 @@
 package ru.alexeystarchikov.moneywallet.Reports;
 
 import android.content.SharedPreferences;
-import android.text.format.DateUtils;
 
 import org.junit.Before;
 import org.junit.Test;
@@ -9,7 +8,6 @@ import org.mockito.ArgumentMatchers;
 import org.mockito.Mockito;
 
 import java.text.DateFormat;
-import java.text.SimpleDateFormat;
 import java.util.Calendar;
 import java.util.Date;
 import java.util.Locale;
@@ -19,7 +17,6 @@ import ru.alexeystarchikov.moneywallet.Reports.Models.ReportDateRange;
 import static org.junit.Assert.assertEquals;
 import static org.junit.Assert.assertFalse;
 import static org.junit.Assert.assertTrue;
-import static org.mockito.ArgumentMatchers.anyBoolean;
 import static org.mockito.ArgumentMatchers.anyInt;
 import static org.mockito.ArgumentMatchers.anyString;
 
@@ -38,21 +35,21 @@ public class ReportConfigurationUnitTest {
     public void isAllTheTime_true() {
         Mockito.when(mPreferences.getInt(ArgumentMatchers.contains(ReportConfiguration.DateRangeName), anyInt()))
                 .thenReturn(ReportDateRange.AllTheTime.ordinal());
-        assertTrue("for AllTheTime should returns True", mConfiguration.isAllTheTime());
+        assertTrue("for AllTheTime should returns True", mConfiguration.isAllTheTime(ReportDateRange.AllTheTime));
     }
 
     @Test
     public void isAllTheTime_Months3_false() {
         Mockito.when(mPreferences.getInt(ArgumentMatchers.eq(ReportConfiguration.DateRangeName), anyInt()))
                 .thenReturn(ReportDateRange.Months3.ordinal());
-        assertFalse("for Months3 should returns False", mConfiguration.isAllTheTime());
+        assertFalse("for Months3 should returns False", mConfiguration.isAllTheTime(ReportDateRange.Months3));
     }
 
     @Test
     public void isAllTheTime_Custom_false() {
         Mockito.when(mPreferences.getInt(ArgumentMatchers.eq(ReportConfiguration.DateRangeName), anyInt()))
                 .thenReturn(ReportDateRange.Custom.ordinal());
-        assertFalse("for Custom should returns False", mConfiguration.isAllTheTime());
+        assertFalse("for Custom should returns False", mConfiguration.isAllTheTime(ReportDateRange.Custom));
     }
 
     @Test
