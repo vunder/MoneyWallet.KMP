@@ -115,6 +115,10 @@ public class ReportConfiguration {
         return ConfirmStatus.values()[mPreferences.getInt(ConfirmStatusName, 0)];
     }
 
+    public void setConfirmStatus(ConfirmStatus value) {
+        mPreferences.edit().putInt(ConfirmStatusName, value.ordinal()).apply();
+    }
+
     public ReportFrequency reportFrequency(ReportFrequency defaultFrequency) {
         return ReportFrequency.values()[mPreferences.getInt(ReportFrequencyName, defaultFrequency.ordinal())];
     }

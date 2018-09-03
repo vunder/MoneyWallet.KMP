@@ -31,6 +31,7 @@ import ru.alexeystarchikov.moneywallet.Dao.MoneyWalletDatabase;
 import ru.alexeystarchikov.moneywallet.Models.Account;
 import ru.alexeystarchikov.moneywallet.Models.Currency;
 import ru.alexeystarchikov.moneywallet.R;
+import ru.alexeystarchikov.moneywallet.Reports.Models.ConfirmStatus;
 import ru.alexeystarchikov.moneywallet.Reports.Models.ReportDateRange;
 import ru.alexeystarchikov.moneywallet.Reports.Models.ReportFrequency;
 import ru.alexeystarchikov.moneywallet.Reports.Models.ReportPresenter;
@@ -418,7 +419,22 @@ public class ReportSettingsFragment extends Fragment {
                 case AtLeastOneProject:
                 case IncomeCategories:
                 case ExpenseCategories:
+                    break;
                 case TransactionConfirmStatus:
+                    CharSequence[] items = new CharSequence[3];
+                    items[0] = getString(R.string.report_settings_transaction_confirmation_status_any_transaction);
+                    items[1] = getString(R.string.report_settings_transaction_confirmation_status_confirmed_transactions);
+                    items[2] = getString(R.string.report_settings_transaction_confirmation_status_not_confirmed_transactions);
+                    //Arrays.asList().toArray(new CharSequence[4]);
+                    new AlertDialog.Builder(getActivity())
+                            .setTitle(mTitle.getText())
+                            .setSingleChoiceItems(items, configuration.confirmation().ordinal(), (dialogInterface, what) -> {
+                                configuration.setConfirmStatus(ConfirmStatus.values()[what]);
+                                dialogInterface.dismiss();
+                                refresh();
+                            })
+                            .show();
+                    break;
                 case ReportCurrency:
                     List<Currency> currencies = mDatabase.getCurrencyDao().getAll();
                     String[] titles = new String[currencies.size()];
@@ -441,7 +457,7 @@ public class ReportSettingsFragment extends Fragment {
                             .show();
                     break;
                 case ReportFrequency:
-                    CharSequence[] items = new CharSequence[4];
+                    items = new CharSequence[4];
                     items[0] = getString(R.string.report_settings_report_frequency_day);
                     items[1] = getString(R.string.report_settings_report_frequency_week);
                     items[2] = getString(R.string.report_settings_report_frequency_month);
