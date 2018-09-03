@@ -63,6 +63,10 @@ public class ReportConfiguration {
         return mPreferences.getInt(CurrencyIdName, -1);
     }
 
+    public void setCurrencyId(int value) {
+        mPreferences.edit().putInt(CurrencyIdName, value).apply();
+    }
+
     private int[] getArray(String name) {
         String value = mPreferences.getString(name, "");
         if (!Utils.isEmpty(value)) {

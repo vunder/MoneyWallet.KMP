@@ -326,7 +326,7 @@ public class ReportSettingsFragment extends Fragment {
                 case ReportCurrency:
                     mTitle.setText(R.string.report_settings_report_currency);
                     int currencyId = configuration.getCurrencyId();
-                    if (currencyId <= 0) {
+                    if (currencyId <= 0 || currencyId == mDatabase.getCurrencyDao().getMainCurrency().getId()) {
                         mValue.setText(R.string.currency_maincurrency);
                     } else {
                         Currency currency = mDatabase.getCurrencyDao().get(currencyId);
@@ -408,7 +408,9 @@ public class ReportSettingsFragment extends Fragment {
             ReportConfiguration configuration = mViewModel.getConfiguration();
             switch (mReportSettings) {
                 case Dates:
+                    break;
                 case Accounts:
+                    break;
                 case SingleAccount:
                 case Categories:
                 case Projects:
@@ -418,6 +420,25 @@ public class ReportSettingsFragment extends Fragment {
                 case ExpenseCategories:
                 case TransactionConfirmStatus:
                 case ReportCurrency:
+                    List<Currency> currencies = mDatabase.getCurrencyDao().getAll();
+                    String[] titles = new String[currencies.size()];
+                    int index = -1;
+                    int currentId = configuration.getCurrencyId();
+                    for (int i = 0; i < currencies.size(); ++i) {
+                        titles[i] = String.format("%s, %s", currencies.get(i).getName(), currencies.get(i).getSuffix());
+                        if (currencies.get(i).getId() == currentId) {
+                            index = i;
+                        }
+                    }
+                    new AlertDialog.Builder(getActivity())
+                            .setTitle(mTitle.getText())
+                            .setSingleChoiceItems(titles, index, (dialogInterface, what) -> {
+                                Currency selectedCurrency = currencies.get(what);
+                                configuration.setCurrencyId(selectedCurrency.getId());
+                                dialogInterface.dismiss();
+                                refresh();
+                            })
+                            .show();
                     break;
                 case ReportFrequency:
                     CharSequence[] items = new CharSequence[4];
@@ -431,13 +452,7 @@ public class ReportSettingsFragment extends Fragment {
                             .setSingleChoiceItems(items, mViewModel.getFrequency().ordinal(), (dialogInterface, what) -> {
                                 configuration.setReportFrequency(ReportFrequency.values()[what]);
                                 dialogInterface.dismiss();
-                                ReportSettings[] settings = mViewModel.GetReportSettings();
-                                for (int i = 0; i < settings.length; ++i) {
-                                    if (settings[i] == ReportSettings.ReportFrequency) {
-                                        mRecyclerView.getAdapter().notifyItemChanged(i);
-                                        break;
-                                    }
-                                }
+                                refresh();
                             })
                             .show();
                     break;
@@ -446,6 +461,16 @@ public class ReportSettingsFragment extends Fragment {
                 case SeveralCategories:
                 case IncludeSubcategories:
                     break;
+            }
+        }
+
+        private void refresh() {
+            ReportSettings[] settings = mViewModel.GetReportSettings();
+            for (int i = 0; i < settings.length; ++i) {
+                if (settings[i] == mReportSettings) {
+                    mRecyclerView.getAdapter().notifyItemChanged(i);
+                    break;
+                }
             }
         }
     }
