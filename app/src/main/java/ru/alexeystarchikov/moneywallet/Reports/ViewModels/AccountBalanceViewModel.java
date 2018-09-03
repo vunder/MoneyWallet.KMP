@@ -41,7 +41,7 @@ public class AccountBalanceViewModel extends CustomReportViewModel {
             getAllDateRange(dates);
         }
         //Account
-        int accountId = mConfiguration.accountId();
+        int accountId = mConfiguration.getAccountId();
         if (accountId <= 0) {
             Account account = mDatabase.getAccountDao().first();
             if (account == null)

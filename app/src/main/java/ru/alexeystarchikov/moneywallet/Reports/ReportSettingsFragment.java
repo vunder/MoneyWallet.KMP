@@ -172,7 +172,7 @@ public class ReportSettingsFragment extends Fragment {
                     break;
                 case SingleAccount:
                     mTitle.setText(R.string.report_settings_single_account);
-                    int accountId = configuration.accountId();
+                    int accountId = configuration.getAccountId();
                     Account account = accountId > 0 ?
                             mDatabase.getAccountDao().get(accountId) :
                             mDatabase.getAccountDao().first();
@@ -409,10 +409,29 @@ public class ReportSettingsFragment extends Fragment {
             ReportConfiguration configuration = mViewModel.getConfiguration();
             switch (mReportSettings) {
                 case Dates:
-                    break;
                 case Accounts:
                     break;
                 case SingleAccount:
+                    List<Account> accounts = mDatabase.getAccountDao().all();
+                    String[] titles = new String[accounts.size()];
+                    int index = -1;
+                    int accountId = configuration.getAccountId();
+                    for (int i = 0; i < accounts.size(); ++i) {
+                        titles[i] = accounts.get(i).getName();
+                        if (accounts.get(i).getId() == accountId) {
+                            index = i;
+                        }
+                    }
+                    new AlertDialog.Builder(getActivity())
+                            .setTitle(mTitle.getText())
+                            .setSingleChoiceItems(titles, index, (dialogInterface, what) -> {
+                                Account selectedAccount = accounts.get(what);
+                                configuration.setAccountId(selectedAccount.getId());
+                                dialogInterface.dismiss();
+                                refresh();
+                            })
+                            .show();
+                    break;
                 case Categories:
                 case Projects:
                 case Receivers:
@@ -437,8 +456,8 @@ public class ReportSettingsFragment extends Fragment {
                     break;
                 case ReportCurrency:
                     List<Currency> currencies = mDatabase.getCurrencyDao().getAll();
-                    String[] titles = new String[currencies.size()];
-                    int index = -1;
+                    titles = new String[currencies.size()];
+                    index = -1;
                     int currentId = configuration.getCurrencyId();
                     for (int i = 0; i < currencies.size(); ++i) {
                         titles[i] = String.format("%s, %s", currencies.get(i).getName(), currencies.get(i).getSuffix());

@@ -127,8 +127,12 @@ public class ReportConfiguration {
         mPreferences.edit().putInt(ReportFrequencyName, reportFrequency.ordinal()).apply();
     }
 
-    public int accountId() {
+    public int getAccountId() {
         return mPreferences.getInt(AccountIdName, 0);
+    }
+
+    public void setAccountId(int value) {
+        mPreferences.edit().putInt(AccountIdName, value).apply();
     }
 
     public boolean includeSubcategories() {
