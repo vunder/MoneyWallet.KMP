@@ -493,8 +493,34 @@ public class ReportSettingsFragment extends Fragment {
                     break;
                 case AtLeastOneReceiver:
                 case ExpandCategories:
+                    items = new CharSequence[2];
+                    items[0] = getString(R.string.report_settings_expand_categories_false);
+                    items[1] = getString(R.string.report_settings_expand_categories_true);
+                    //Arrays.asList().toArray(new CharSequence[4]);
+                    new AlertDialog.Builder(getActivity())
+                            .setTitle(mTitle.getText())
+                            .setSingleChoiceItems(items, configuration.splitCategories() ? 1 : 0, (dialogInterface, what) -> {
+                                configuration.setSplitCategories(what == 1);
+                                dialogInterface.dismiss();
+                                refresh();
+                            })
+                            .show();
+                    break;
                 case SeveralCategories:
+                    break;
                 case IncludeSubcategories:
+                    items = new CharSequence[2];
+                    items[0] = getString(R.string.report_settings_include_subcategories_false);
+                    items[1] = getString(R.string.report_settings_include_subcategories_true);
+                    //Arrays.asList().toArray(new CharSequence[4]);
+                    new AlertDialog.Builder(getActivity())
+                            .setTitle(mTitle.getText())
+                            .setSingleChoiceItems(items, configuration.includeSubcategories() ? 1 : 0, (dialogInterface, what) -> {
+                                configuration.setIncludeSubcategories(what == 1);
+                                dialogInterface.dismiss();
+                                refresh();
+                            })
+                            .show();
                     break;
             }
         }

@@ -139,8 +139,16 @@ public class ReportConfiguration {
         return mPreferences.getBoolean(IncludeSubcategoriesName, false);
     }
 
+    public void setIncludeSubcategories(boolean value) {
+        mPreferences.edit().putBoolean(IncludeSubcategoriesName, value).apply();
+    }
+
     public boolean splitCategories() {
         return mPreferences.getBoolean(SplitCategoriesName, false);
+    }
+
+    public void setSplitCategories(boolean value) {
+        mPreferences.edit().putBoolean(SplitCategoriesName, value).apply();
     }
 
     public boolean splitProjects() {
