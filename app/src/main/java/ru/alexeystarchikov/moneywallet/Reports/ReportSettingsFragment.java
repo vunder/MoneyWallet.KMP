@@ -10,6 +10,7 @@ import android.support.v4.app.Fragment;
 import android.support.v7.widget.LinearLayoutManager;
 import android.support.v7.widget.RecyclerView;
 import android.text.TextUtils;
+import android.util.Log;
 import android.view.LayoutInflater;
 import android.view.View;
 import android.view.ViewGroup;
@@ -409,11 +410,39 @@ public class ReportSettingsFragment extends Fragment {
             ReportConfiguration configuration = mViewModel.getConfiguration();
             switch (mReportSettings) {
                 case Dates:
+                    break;
                 case Accounts:
+                    List<Account> accounts = mDatabase.getAccountDao().all();
+                    boolean[] checked = new boolean[accounts.size()];
+                    String[] titles = new String[accounts.size()];
+                    int[] ids = configuration.getAccounts();
+                    List<Integer> accountIds = new ArrayList<>();
+                    for (int i = 0; i < accounts.size(); ++i) {
+                        titles[i] = accounts.get(i).getName();
+                    }
+                    if (ids != null) {
+                        for (int id : ids) {
+                            accountIds.add(id);
+                        }
+                    }
+                    for (int i = 0; i < accounts.size(); ++i) {
+                        checked[i] = accountIds.isEmpty() || accountIds.contains(accounts.get(i).getId());
+                    }
+                    new AlertDialog.Builder(getActivity())
+                            .setTitle(mTitle.getText())
+                            .setMultiChoiceItems(titles, checked, (dialogInterface, idx, state) -> {
+                                Log.d("SELECT", "index=" + idx + " state=" + state);
+                                checked[idx] = state;
+//                                Account selectedAccount = accounts.get(what);
+//                                configuration.setAccountId(selectedAccount.getId());
+//                                dialogInterface.dismiss();
+//                                refresh();
+                            })
+                            .show();
                     break;
                 case SingleAccount:
-                    List<Account> accounts = mDatabase.getAccountDao().all();
-                    String[] titles = new String[accounts.size()];
+                    accounts = mDatabase.getAccountDao().all();
+                    titles = new String[accounts.size()];
                     int index = -1;
                     int accountId = configuration.getAccountId();
                     for (int i = 0; i < accounts.size(); ++i) {
@@ -461,7 +490,7 @@ public class ReportSettingsFragment extends Fragment {
                     int currentId = configuration.getCurrencyId();
                     for (int i = 0; i < currencies.size(); ++i) {
                         titles[i] = String.format("%s, %s", currencies.get(i).getName(), currencies.get(i).getSuffix());
-                        if (currencies.get(i).getId() == currentId) {
+                        if (currencies.get(i).getId() == currentId || (currentId == -1 && currencies.get(i).isMain())) {
                             index = i;
                         }
                     }
