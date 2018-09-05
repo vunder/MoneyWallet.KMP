@@ -445,7 +445,7 @@ public class ReportSettingsFragment extends Fragment {
                     titles = new String[accounts.size()];
                     int index = 0;
                     int accountId = configuration.getAccountId();
-                    if (accountId == 0) {
+                    if (accountId <= 0) {
                         accountId = mDatabase.getAccountDao().first().getId();
                     }
                     for (int i = 0; i < accounts.size(); ++i) {
