@@ -443,8 +443,11 @@ public class ReportSettingsFragment extends Fragment {
                 case SingleAccount:
                     accounts = mDatabase.getAccountDao().all();
                     titles = new String[accounts.size()];
-                    int index = -1;
+                    int index = 0;
                     int accountId = configuration.getAccountId();
+                    if (accountId == 0) {
+                        accountId = mDatabase.getAccountDao().first().getId();
+                    }
                     for (int i = 0; i < accounts.size(); ++i) {
                         titles[i] = accounts.get(i).getName();
                         if (accounts.get(i).getId() == accountId) {
