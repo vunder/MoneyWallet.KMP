@@ -118,6 +118,10 @@ public class ReportConfiguration {
         return getArray(CategoriesName);
     }
 
+    public void setCategories(int[] value) {
+        setArray(CategoriesName, value);
+    }
+
     public boolean considerEmptyCategory() {
         return mPreferences.getBoolean(IncludeEmptyCategoryName, true);
     }
