@@ -509,7 +509,7 @@ public class ReportSettingsFragment extends Fragment {
 //                                List<Integer> localItems = new ArrayList<>();
 //                                boolean all = true;
 //                                for (int j = 0; j < categories.size(); ++j) {
-//                                    if (checked[j]) {
+//                                    if (checked[j + 1]) {
 //                                        localItems.add(categories.get(j).getId());
 //                                    } else {
 //                                        all = false;
