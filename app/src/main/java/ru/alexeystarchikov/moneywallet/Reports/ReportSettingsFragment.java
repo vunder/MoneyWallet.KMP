@@ -31,6 +31,7 @@ import ru.alexeystarchikov.moneywallet.Dao.MoneyWalletDatabase;
 import ru.alexeystarchikov.moneywallet.Models.Account;
 import ru.alexeystarchikov.moneywallet.Models.Category;
 import ru.alexeystarchikov.moneywallet.Models.Currency;
+import ru.alexeystarchikov.moneywallet.Models.Project;
 import ru.alexeystarchikov.moneywallet.R;
 import ru.alexeystarchikov.moneywallet.Reports.Models.ConfirmStatus;
 import ru.alexeystarchikov.moneywallet.Reports.Models.ReportDateRange;
@@ -530,6 +531,55 @@ public class ReportSettingsFragment extends Fragment {
                             .show();
                     break;
                 case Projects:
+                    List<Project> projects = mDatabase.getProjectDao().all();
+                    checked = new boolean[projects.size() + 1];
+                    titles = new String[projects.size() + 1];
+                    ids = configuration.getProjects();
+                    includeEmpty = configuration.considerEmptyProject();
+                    List<Integer> projectIds = new ArrayList<>();
+                    titles[0] = getString(R.string.report_settings_projects_include_empty_project);
+                    for (int i = 0; i < projects.size(); ++i) {
+                        titles[i + 1] = projects.get(i).getFullName();
+                    }
+                    if (includeEmpty) {
+                        projectIds.add(null);
+                    }
+                    if (ids != null) {
+                        for (int id : ids) {
+                            projectIds.add(id);
+                        }
+                    }
+                    for (int i = 0; i < projects.size(); ++i) {
+                        checked[i] = projectIds.isEmpty() || projectIds.contains(projects.get(i).getId());
+                    }
+                    new AlertDialog.Builder(getActivity())
+                            .setTitle(mTitle.getText())
+                            .setMultiChoiceItems(titles, checked, (dialogInterface, idx, state) -> checked[idx] = state)
+                            .setNegativeButton(R.string.dialog_cancel, null)
+                            .setPositiveButton(R.string.dialog_ok, ((dialogInterface, i) -> {
+                                List<Integer> localItems = new ArrayList<>();
+                                boolean all = true;
+                                for (int j = 0; j < projects.size(); ++j) {
+                                    if (checked[j + 1]) {
+                                        localItems.add(projects.get(j).getId());
+                                    } else {
+                                        all = false;
+                                    }
+                                }
+                                int[] newIds = null;
+                                if (!all) {
+                                    newIds = new int[localItems.size()];
+                                    for (int j = 0; j < localItems.size(); ++j) {
+                                        newIds[j] = localItems.get(j);
+                                    }
+                                }
+                                configuration.setProjects(newIds);
+                                configuration.setConsiderEmptyProject(checked[0]);
+                                dialogInterface.dismiss();
+                                refresh();
+                            }))
+                            .show();
+                    break;
                 case Receivers:
                 case AtLeastOneProject:
                     break;

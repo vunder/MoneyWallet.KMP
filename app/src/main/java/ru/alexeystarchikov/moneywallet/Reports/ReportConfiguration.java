@@ -134,8 +134,16 @@ public class ReportConfiguration {
         return getArray(ProjectsName);
     }
 
+    public void setProjects(int[] value) {
+        setArray(ProjectsName, value);
+    }
+
     public boolean considerEmptyProject() {
         return mPreferences.getBoolean(IncludeEmptyProjectName, true);
+    }
+
+    public void setConsiderEmptyProject(boolean value) {
+        mPreferences.edit().putBoolean(IncludeEmptyProjectName, value).apply();
     }
 
     public ConfirmStatus confirmation() {
