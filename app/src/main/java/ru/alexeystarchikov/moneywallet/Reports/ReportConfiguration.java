@@ -62,6 +62,14 @@ public class ReportConfiguration {
         return new SimpleDateFormat(fullPattern, Locale.getDefault()).parse(dateValue);
     }
 
+    public void setDateRange(ReportDateRange value, ReportDateRange defaultValue) {
+        if (value == defaultValue) {
+            mPreferences.edit().remove(DateRangeName).apply();
+        } else {
+            mPreferences.edit().putInt(DateRangeName, value.ordinal()).apply();
+        }
+    }
+
     public int getCurrencyId() {
         return mPreferences.getInt(CurrencyIdName, -1);
     }

@@ -34,6 +34,7 @@ import ru.alexeystarchikov.moneywallet.Models.Currency;
 import ru.alexeystarchikov.moneywallet.Models.Project;
 import ru.alexeystarchikov.moneywallet.Models.Receiver;
 import ru.alexeystarchikov.moneywallet.R;
+import ru.alexeystarchikov.moneywallet.Reports.Dialogs.ReportDateRangeDialogFragment;
 import ru.alexeystarchikov.moneywallet.Reports.Models.ConfirmStatus;
 import ru.alexeystarchikov.moneywallet.Reports.Models.ReportDateRange;
 import ru.alexeystarchikov.moneywallet.Reports.Models.ReportFrequency;
@@ -412,6 +413,10 @@ public class ReportSettingsFragment extends Fragment {
             ReportConfiguration configuration = mViewModel.getConfiguration();
             switch (mReportSettings) {
                 case Dates:
+                    ReportDateRangeDialogFragment dialog = new ReportDateRangeDialogFragment();
+                    if (getActivity() != null) {
+                        dialog.show(getActivity().getSupportFragmentManager(), "ReportDateRangeEditDialog");
+                    }
                     break;
                 case Accounts:
                     List<Account> accounts = mDatabase.getAccountDao().all();

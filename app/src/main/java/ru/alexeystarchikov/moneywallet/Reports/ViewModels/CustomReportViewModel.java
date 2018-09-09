@@ -215,6 +215,10 @@ public class CustomReportViewModel extends ViewModel {
         return mConfiguration.getDateRange(getDefaultDateRange());
     }
 
+    public void setDateRange(ReportDateRange value) {
+        mConfiguration.setDateRange(value, getDefaultDateRange());
+    }
+
     ReportFrequency getDefaultFrequency() {
         return ReportFrequency.Month;
     }

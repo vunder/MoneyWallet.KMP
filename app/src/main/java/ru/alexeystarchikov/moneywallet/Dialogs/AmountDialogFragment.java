@@ -66,7 +66,7 @@ public class AmountDialogFragment extends DialogFragment {
         return newInstance(amount, currency, isNegative, NegativeSignUsage.DontCare);
     }
 
-        public static AmountDialogFragment newInstance(@NotNull BigDecimal amount,
+    public static AmountDialogFragment newInstance(@NotNull BigDecimal amount,
                                                    @NotNull Currency currency,
                                                    boolean isNegative,
                                                    NegativeSignUsage usage) {
