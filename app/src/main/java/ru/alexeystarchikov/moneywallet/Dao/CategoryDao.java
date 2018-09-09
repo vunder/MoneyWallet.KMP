@@ -32,10 +32,10 @@ public interface CategoryDao {
     @Query("SELECT * FROM Category ORDER BY IsIncome DESC, FullName")
     List<Category> all();
 
-    @Query("SELECT * FROM Category WHERE IsIncome=1 ORDER BY IsIncome DESC, FullName")
+    @Query("SELECT * FROM Category WHERE IsIncome=1 ORDER BY FullName")
     List<Category> allIncome();
 
-    @Query("SELECT * FROM Category WHERE IsIncome=0 ORDER BY IsIncome DESC, FullName")
+    @Query("SELECT * FROM Category WHERE IsIncome=0 ORDER BY FullName")
     List<Category> allExpense();
 
     @Query("SELECT * FROM Category ORDER BY IsIncome DESC, FullName")
