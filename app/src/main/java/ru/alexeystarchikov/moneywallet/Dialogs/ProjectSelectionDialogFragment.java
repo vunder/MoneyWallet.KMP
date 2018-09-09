@@ -214,13 +214,14 @@ public class ProjectSelectionDialogFragment extends DialogFragment {
         }
 
         @Override
-        public void onBindViewHolder(ProjectSelectionDialogFragment.ProjectHolder holder, int position) {
+        public void onBindViewHolder(@NonNull ProjectSelectionDialogFragment.ProjectHolder holder, int position) {
             Project project = mProjects.get(position);
             holder.bind(project);
         }
 
+        @NonNull
         @Override
-        public ProjectSelectionDialogFragment.ProjectHolder onCreateViewHolder(ViewGroup parent, int viewType) {
+        public ProjectSelectionDialogFragment.ProjectHolder onCreateViewHolder(@NonNull ViewGroup parent, int viewType) {
             LayoutInflater layoutInflater = LayoutInflater.from(getContext());
             return new ProjectSelectionDialogFragment.ProjectHolder(layoutInflater, parent);
         }

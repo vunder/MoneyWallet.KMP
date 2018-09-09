@@ -198,13 +198,14 @@ public class ReceiverSelectionDialogFragment extends DialogFragment {
         }
 
         @Override
-        public void onBindViewHolder(ReceiverSelectionDialogFragment.ReceiverHolder holder, int position) {
+        public void onBindViewHolder(@NonNull ReceiverSelectionDialogFragment.ReceiverHolder holder, int position) {
             Receiver receiver = mReceivers.get(position);
             holder.bind(receiver);
         }
 
+        @NonNull
         @Override
-        public ReceiverSelectionDialogFragment.ReceiverHolder onCreateViewHolder(ViewGroup parent, int viewType) {
+        public ReceiverSelectionDialogFragment.ReceiverHolder onCreateViewHolder(@NonNull ViewGroup parent, int viewType) {
             LayoutInflater layoutInflater = LayoutInflater.from(getContext());
             return new ReceiverSelectionDialogFragment.ReceiverHolder(layoutInflater, parent);
         }

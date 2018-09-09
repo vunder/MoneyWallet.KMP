@@ -18,8 +18,6 @@ import android.view.ViewGroup;
 import android.widget.CheckBox;
 import android.widget.TextView;
 
-import org.reactivestreams.Subscription;
-
 import java.util.ArrayList;
 import java.util.List;
 import java.util.concurrent.TimeUnit;
@@ -241,7 +239,7 @@ public class BudgetReceiverSelectionDialogFragment extends DialogFragment {
         }
 
         @Override
-        public void onBindViewHolder(ReceiverHolder holder, int position) {
+        public void onBindViewHolder(@NonNull ReceiverHolder holder, int position) {
             Receiver receiver = mReceivers.get(position);
             holder.bind(
                     receiver,
@@ -265,14 +263,15 @@ public class BudgetReceiverSelectionDialogFragment extends DialogFragment {
         }
 
         @Override
-        public void onViewRecycled(ReceiverHolder holder) {
+        public void onViewRecycled(@NonNull ReceiverHolder holder) {
             holder.itemView.setOnClickListener(null);
             holder.unbind();
             super.onViewRecycled(holder);
         }
 
+        @NonNull
         @Override
-        public ReceiverHolder onCreateViewHolder(ViewGroup parent, int viewType) {
+        public ReceiverHolder onCreateViewHolder(@NonNull ViewGroup parent, int viewType) {
             LayoutInflater layoutInflater = LayoutInflater.from(getContext());
             return new ReceiverHolder(layoutInflater, parent);
         }

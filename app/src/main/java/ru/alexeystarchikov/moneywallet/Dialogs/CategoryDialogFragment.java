@@ -28,6 +28,7 @@ import butterknife.BindView;
 import butterknife.ButterKnife;
 import butterknife.Unbinder;
 import io.reactivex.Maybe;
+import io.reactivex.disposables.CompositeDisposable;
 import ru.alexeystarchikov.moneywallet.Dagger.App;
 import ru.alexeystarchikov.moneywallet.Dao.MoneyWalletDatabase;
 import ru.alexeystarchikov.moneywallet.Models.Category;
@@ -89,6 +90,7 @@ public class CategoryDialogFragment extends DialogFragment {
     @BindView(R.id.category_parent_category)
     Spinner mCategoriesSpinner;
     private Unbinder mUnbinder;
+    private CompositeDisposable mCompositeDisposable = new CompositeDisposable();
 
     @Override
     public void onCreate(@Nullable Bundle savedInstanceState) {
@@ -142,8 +144,16 @@ public class CategoryDialogFragment extends DialogFragment {
         super.onDestroyView();
     }
 
+    @Override
+    public void onDestroy() {
+        mCompositeDisposable.dispose();
+        super.onDestroy();
+    }
+
     private void setupDialog() {
-        RxTextView.textChanges(mNameInput).subscribe(text -> mNameInput.setError(null));
+        mCompositeDisposable.add(
+                RxTextView.textChanges(mNameInput).subscribe(text -> mNameInput.setError(null))
+        );
         mCategoriesSpinner.setEnabled(false);
         mIncomeRadioButton.setOnCheckedChangeListener((compoundButton, checked) -> {
             if (checked) {

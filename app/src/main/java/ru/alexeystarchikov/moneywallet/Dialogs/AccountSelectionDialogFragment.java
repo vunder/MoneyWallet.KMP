@@ -289,7 +289,7 @@ public class AccountSelectionDialogFragment extends DialogFragment {
         }
 
         @Override
-        public void onBindViewHolder(AccountSelectionDialogFragment.AccountHolder holder, int position) {
+        public void onBindViewHolder(@NonNull AccountSelectionDialogFragment.AccountHolder holder, int position) {
             Account account = mAccounts.get(position);
             Currency currency = mCurrencies.get(account.getCurrencyId());
             if (currency == null) {
@@ -301,8 +301,9 @@ public class AccountSelectionDialogFragment extends DialogFragment {
             holder.bind(account, currency);
         }
 
+        @NonNull
         @Override
-        public AccountSelectionDialogFragment.AccountHolder onCreateViewHolder(ViewGroup parent, int viewType) {
+        public AccountSelectionDialogFragment.AccountHolder onCreateViewHolder(@NonNull ViewGroup parent, int viewType) {
             LayoutInflater layoutInflater = LayoutInflater.from(getContext());
             return new AccountSelectionDialogFragment.AccountHolder(layoutInflater, parent);
         }

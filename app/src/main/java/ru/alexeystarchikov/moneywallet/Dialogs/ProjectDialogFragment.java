@@ -8,7 +8,6 @@ import android.support.annotation.Nullable;
 import android.support.design.widget.TextInputEditText;
 import android.support.v4.app.DialogFragment;
 import android.support.v4.app.FragmentManager;
-import android.text.TextUtils;
 import android.view.LayoutInflater;
 import android.view.View;
 
@@ -20,6 +19,7 @@ import butterknife.BindView;
 import butterknife.ButterKnife;
 import butterknife.Unbinder;
 import io.reactivex.Maybe;
+import io.reactivex.disposables.CompositeDisposable;
 import ru.alexeystarchikov.moneywallet.Dagger.App;
 import ru.alexeystarchikov.moneywallet.Dao.MoneyWalletDatabase;
 import ru.alexeystarchikov.moneywallet.Models.Project;
@@ -74,6 +74,7 @@ public class ProjectDialogFragment extends DialogFragment {
     @BindView(R.id.project_description)
     TextInputEditText mDescriptionInput;
     private Unbinder mUnbinder;
+    private CompositeDisposable mCompositeDisposable = new CompositeDisposable();
 
     @Override
     public void onCreate(@Nullable Bundle savedInstanceState) {
@@ -127,8 +128,16 @@ public class ProjectDialogFragment extends DialogFragment {
         super.onDestroyView();
     }
 
+    @Override
+    public void onDestroy() {
+        mCompositeDisposable.dispose();
+        super.onDestroy();
+    }
+
     private void setupDialog() {
-        RxTextView.textChanges(mNameInput).subscribe(text -> mNameInput.setError(null));
+        mCompositeDisposable.add(
+            RxTextView.textChanges(mNameInput).subscribe(text -> mNameInput.setError(null))
+        );
     }
 
     @Nullable

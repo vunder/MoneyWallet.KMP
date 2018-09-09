@@ -26,6 +26,7 @@ import java.util.regex.Pattern;
 import javax.inject.Inject;
 
 import io.reactivex.android.schedulers.AndroidSchedulers;
+import io.reactivex.disposables.CompositeDisposable;
 import io.reactivex.schedulers.Schedulers;
 import ru.alexeystarchikov.moneywallet.Dagger.App;
 import ru.alexeystarchikov.moneywallet.Dao.MoneyWalletDatabase;
@@ -59,6 +60,7 @@ public class BudgetProjectSelectionDialogFragment extends DialogFragment {
     private BudgetProjectSelectionDialogListener mSelectionDialogListener;
     private ProjectAdapter mAdapter;
     private List<Project> mProjects;
+    private CompositeDisposable mCompositeDisposable = new CompositeDisposable();
     @Inject
     MoneyWalletDatabase mDatabase;
 
@@ -111,6 +113,12 @@ public class BudgetProjectSelectionDialogFragment extends DialogFragment {
                 .create();
     }
 
+    @Override
+    public void onDestroy() {
+        mCompositeDisposable.dispose();
+        super.onDestroy();
+    }
+
     private void setupDialog(View dialogView, Bundle bundle) {
         RecyclerView recyclerView = dialogView.findViewById(R.id.recycler_view);
         recyclerView.setLayoutManager(new LinearLayoutManager(getContext()));
@@ -138,12 +146,14 @@ public class BudgetProjectSelectionDialogFragment extends DialogFragment {
                 });
 
         SearchView searchView = dialogView.findViewById(R.id.search_view);
-        RxSearchView.queryTextChangeEvents(searchView)
-                .debounce(SEARCH_DELAY, TimeUnit.MILLISECONDS)
-                .distinctUntilChanged()
-                .subscribeOn(Schedulers.io())
-                .observeOn(AndroidSchedulers.mainThread())
-                .subscribe(this::queryProjects);
+        mCompositeDisposable.add(
+                RxSearchView.queryTextChangeEvents(searchView)
+                    .debounce(SEARCH_DELAY, TimeUnit.MILLISECONDS)
+                    .distinctUntilChanged()
+                    .subscribeOn(Schedulers.io())
+                    .observeOn(AndroidSchedulers.mainThread())
+                    .subscribe(this::queryProjects)
+        );
     }
 
     private void queryProjects(String searchText) {
@@ -249,14 +259,15 @@ public class BudgetProjectSelectionDialogFragment extends DialogFragment {
         }
 
         @Override
-        public void onViewRecycled(ProjectHolder holder) {
+        public void onViewRecycled(@NonNull ProjectHolder holder) {
             holder.itemView.setOnClickListener(null);
             holder.unbind();
             super.onViewRecycled(holder);
         }
 
+        @NonNull
         @Override
-        public ProjectHolder onCreateViewHolder(ViewGroup parent, int viewType) {
+        public ProjectHolder onCreateViewHolder(@NonNull ViewGroup parent, int viewType) {
             LayoutInflater layoutInflater = LayoutInflater.from(getContext());
             return new ProjectHolder(layoutInflater, parent);
         }
