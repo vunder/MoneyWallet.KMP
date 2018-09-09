@@ -110,8 +110,16 @@ public class ReportConfiguration {
         return getArray(ReceiversName);
     }
 
+    public void setReceivers(int[] value) {
+        setArray(ReceiversName, value);
+    }
+
     public boolean considerEmptyReceiver() {
         return mPreferences.getBoolean(IncludeEmptyReceiverName, true);
+    }
+
+    public void setConsiderEmptyReceiver(boolean value) {
+        mPreferences.edit().putBoolean(IncludeEmptyReceiverName, value).apply();
     }
 
     public int[] getCategories() {

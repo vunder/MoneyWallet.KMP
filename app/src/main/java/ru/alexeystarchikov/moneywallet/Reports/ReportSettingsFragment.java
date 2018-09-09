@@ -32,6 +32,7 @@ import ru.alexeystarchikov.moneywallet.Models.Account;
 import ru.alexeystarchikov.moneywallet.Models.Category;
 import ru.alexeystarchikov.moneywallet.Models.Currency;
 import ru.alexeystarchikov.moneywallet.Models.Project;
+import ru.alexeystarchikov.moneywallet.Models.Receiver;
 import ru.alexeystarchikov.moneywallet.R;
 import ru.alexeystarchikov.moneywallet.Reports.Models.ConfirmStatus;
 import ru.alexeystarchikov.moneywallet.Reports.Models.ReportDateRange;
@@ -581,6 +582,55 @@ public class ReportSettingsFragment extends Fragment {
                             .show();
                     break;
                 case Receivers:
+                    List<Receiver> receivers = mDatabase.getReceiverDao().all();
+                    checked = new boolean[receivers.size() + 1];
+                    titles = new String[receivers.size() + 1];
+                    ids = configuration.getReceivers();
+                    includeEmpty = configuration.considerEmptyReceiver();
+                    List<Integer> receiverIds = new ArrayList<>();
+                    titles[0] = getString(R.string.report_settings_receivers_include_empty_receiver);
+                    for (int i = 0; i < receivers.size(); ++i) {
+                        titles[i + 1] = receivers.get(i).getName();
+                    }
+                    if (includeEmpty) {
+                        receiverIds.add(null);
+                    }
+                    if (ids != null) {
+                        for (int id : ids) {
+                            receiverIds.add(id);
+                        }
+                    }
+                    for (int i = 0; i < receivers.size(); ++i) {
+                        checked[i] = receiverIds.isEmpty() || receiverIds.contains(receivers.get(i).getId());
+                    }
+                    new AlertDialog.Builder(getActivity())
+                            .setTitle(mTitle.getText())
+                            .setMultiChoiceItems(titles, checked, (dialogInterface, idx, state) -> checked[idx] = state)
+                            .setNegativeButton(R.string.dialog_cancel, null)
+                            .setPositiveButton(R.string.dialog_ok, ((dialogInterface, i) -> {
+                                List<Integer> localItems = new ArrayList<>();
+                                boolean all = true;
+                                for (int j = 0; j < receivers.size(); ++j) {
+                                    if (checked[j + 1]) {
+                                        localItems.add(receivers.get(j).getId());
+                                    } else {
+                                        all = false;
+                                    }
+                                }
+                                int[] newIds = null;
+                                if (!all) {
+                                    newIds = new int[localItems.size()];
+                                    for (int j = 0; j < localItems.size(); ++j) {
+                                        newIds[j] = localItems.get(j);
+                                    }
+                                }
+                                configuration.setReceivers(newIds);
+                                configuration.setConsiderEmptyReceiver(checked[0]);
+                                dialogInterface.dismiss();
+                                refresh();
+                            }))
+                            .show();
+                    break;
                 case AtLeastOneProject:
                     break;
                 case IncomeCategories:
