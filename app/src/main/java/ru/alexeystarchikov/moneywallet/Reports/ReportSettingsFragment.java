@@ -506,25 +506,26 @@ public class ReportSettingsFragment extends Fragment {
                             .setMultiChoiceItems(titles, checked, (dialogInterface, idx, state) -> checked[idx] = state)
                             .setNegativeButton(R.string.dialog_cancel, null)
                             .setPositiveButton(R.string.dialog_ok, ((dialogInterface, i) -> {
-//                                List<Integer> localItems = new ArrayList<>();
-//                                boolean all = true;
-//                                for (int j = 0; j < categories.size(); ++j) {
-//                                    if (checked[j + 1]) {
-//                                        localItems.add(categories.get(j).getId());
-//                                    } else {
-//                                        all = false;
-//                                    }
-//                                }
-//                                int[] newIds = null;
-//                                if (!all) {
-//                                    newIds = new int[localItems.size()];
-//                                    for (int j = 0; j < localItems.size(); ++j) {
-//                                        newIds[j] = localItems.get(j);
-//                                    }
-//                                }
-//                                configuration.setCategories(newIds);
-//                                dialogInterface.dismiss();
-//                                refresh();
+                                List<Integer> localItems = new ArrayList<>();
+                                boolean all = true;
+                                for (int j = 0; j < categories.size(); ++j) {
+                                    if (checked[j + 1]) {
+                                        localItems.add(categories.get(j).getId());
+                                    } else {
+                                        all = false;
+                                    }
+                                }
+                                int[] newIds = null;
+                                if (!all) {
+                                    newIds = new int[localItems.size()];
+                                    for (int j = 0; j < localItems.size(); ++j) {
+                                        newIds[j] = localItems.get(j);
+                                    }
+                                }
+                                configuration.setCategories(newIds);
+                                configuration.setConsiderEmptyCategory(checked[0]);
+                                dialogInterface.dismiss();
+                                refresh();
                             }))
                             .show();
                     break;

@@ -126,6 +126,10 @@ public class ReportConfiguration {
         return mPreferences.getBoolean(IncludeEmptyCategoryName, true);
     }
 
+    public void setConsiderEmptyCategory(boolean value) {
+        mPreferences.edit().putBoolean(IncludeEmptyCategoryName, value).apply();
+    }
+
     public int[] getProjects() {
         return getArray(ProjectsName);
     }
