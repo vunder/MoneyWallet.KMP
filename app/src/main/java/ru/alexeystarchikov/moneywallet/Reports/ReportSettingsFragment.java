@@ -497,16 +497,17 @@ public class ReportSettingsFragment extends Fragment {
                     for (int i = 0; i < categories.size(); ++i) {
                         titles[i + 1] = categories.get(i).getFullName();
                     }
-                    if (includeEmpty) {
-                        categoryIds.add(null);
-                    }
                     if (ids != null) {
                         for (int id : ids) {
                             categoryIds.add(id);
                         }
                     }
+                    checked[0] = includeEmpty;
                     for (int i = 0; i < categories.size(); ++i) {
-                        checked[i] = categoryIds.isEmpty() || categoryIds.contains(categories.get(i).getId());
+                        checked[i + 1] = categoryIds.isEmpty() || categoryIds.contains(categories.get(i).getId());
+                    }
+                    if (includeEmpty) {
+                        categoryIds.add(null);
                     }
                     new AlertDialog.Builder(getActivity())
                             .setTitle(mTitle.getText())
@@ -547,16 +548,17 @@ public class ReportSettingsFragment extends Fragment {
                     for (int i = 0; i < projects.size(); ++i) {
                         titles[i + 1] = projects.get(i).getFullName();
                     }
-                    if (includeEmpty) {
-                        projectIds.add(null);
-                    }
                     if (ids != null) {
                         for (int id : ids) {
                             projectIds.add(id);
                         }
                     }
+                    checked[0] = includeEmpty;
                     for (int i = 0; i < projects.size(); ++i) {
-                        checked[i] = projectIds.isEmpty() || projectIds.contains(projects.get(i).getId());
+                        checked[i + 1] = projectIds.isEmpty() || projectIds.contains(projects.get(i).getId());
+                    }
+                    if (includeEmpty) {
+                        projectIds.add(null);
                     }
                     new AlertDialog.Builder(getActivity())
                             .setTitle(mTitle.getText())
@@ -597,16 +599,17 @@ public class ReportSettingsFragment extends Fragment {
                     for (int i = 0; i < receivers.size(); ++i) {
                         titles[i + 1] = receivers.get(i).getName();
                     }
-                    if (includeEmpty) {
-                        receiverIds.add(null);
-                    }
                     if (ids != null) {
                         for (int id : ids) {
                             receiverIds.add(id);
                         }
                     }
+                    checked[0] = includeEmpty;
                     for (int i = 0; i < receivers.size(); ++i) {
-                        checked[i] = receiverIds.isEmpty() || receiverIds.contains(receivers.get(i).getId());
+                        checked[i + 1] = receiverIds.isEmpty() || receiverIds.contains(receivers.get(i).getId());
+                    }
+                    if (includeEmpty) {
+                        receiverIds.add(null);
                     }
                     new AlertDialog.Builder(getActivity())
                             .setTitle(mTitle.getText())
