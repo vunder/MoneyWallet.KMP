@@ -164,7 +164,7 @@ public class ReportSettingsFragment extends Fragment {
                         for (int i = 0; i < accountNames.length; ++i) {
                             accountNames[i] = mDatabase.getAccountDao().get(accounts[i]).getName();
                         }
-                        String value = TextUtils.join(",", accountNames);
+                        String value = TextUtils.join(", ", accountNames);
                         if (accounts.length > 3) {
                             value += ", ...";
                         }
@@ -198,7 +198,7 @@ public class ReportSettingsFragment extends Fragment {
                         for (int i = 0; i < 3 - (includeEmpty ? 1 : 0); ++i) {
                             categoryNames.add(mDatabase.getCategoryDao().get(categories[i]).getName());
                         }
-                        String value = TextUtils.join(",", categoryNames);
+                        String value = TextUtils.join(", ", categoryNames);
                         if (categories.length > (includeEmpty ? 2 : 3)) {
                             value += ", ...";
                         }
@@ -224,7 +224,7 @@ public class ReportSettingsFragment extends Fragment {
                         for (int i = 0; i < 3 - (includeEmpty ? 1 : 0); ++i) {
                             projectNames.add(mDatabase.getProjectDao().get(projects[i]).getName());
                         }
-                        String value = TextUtils.join(",", projectNames);
+                        String value = TextUtils.join(", ", projectNames);
                         if (projects.length > (includeEmpty ? 2 : 3)) {
                             value += ", ...";
                         }
@@ -250,7 +250,7 @@ public class ReportSettingsFragment extends Fragment {
                         for (int i = 0; i < 3 - (includeEmpty ? 1 : 0); ++i) {
                             receiverNames.add(mDatabase.getReceiverDao().get(receivers[i]).getName());
                         }
-                        String value = TextUtils.join(",", receiverNames);
+                        String value = TextUtils.join(", ", receiverNames);
                         if (receivers.length > (includeEmpty ? 2 : 3)) {
                             value += ", ...";
                         }
@@ -268,7 +268,7 @@ public class ReportSettingsFragment extends Fragment {
                         for (int i = 0; i < projectNames.length; ++i) {
                             projectNames[i] = mDatabase.getProjectDao().get(projects[i]).getName();
                         }
-                        String value = TextUtils.join(",", projectNames);
+                        String value = TextUtils.join(", ", projectNames);
                         if (projects.length > 3) {
                             value += ", ...";
                         }
@@ -286,7 +286,7 @@ public class ReportSettingsFragment extends Fragment {
                         for (int i = 0; i < categoryNames.length; ++i) {
                             categoryNames[i] = mDatabase.getCategoryDao().get(categories[i]).getName();
                         }
-                        String value = TextUtils.join(",", categoryNames);
+                        String value = TextUtils.join(", ", categoryNames);
                         if (categories.length > 3) {
                             value += ", ...";
                         }
@@ -304,7 +304,7 @@ public class ReportSettingsFragment extends Fragment {
                         for (int i = 0; i < categoryNames.length; ++i) {
                             categoryNames[i] = mDatabase.getCategoryDao().get(categories[i]).getName();
                         }
-                        String value = TextUtils.join(",", categoryNames);
+                        String value = TextUtils.join(", ", categoryNames);
                         if (categories.length > 3) {
                             value += ", ...";
                         }
@@ -363,7 +363,7 @@ public class ReportSettingsFragment extends Fragment {
                         for (int i = 0; i < receiverNames.length; ++i) {
                             receiverNames[i] = mDatabase.getReceiverDao().get(receivers[i]).getName();
                         }
-                        String value = TextUtils.join(",", receiverNames);
+                        String value = TextUtils.join(", ", receiverNames);
                         if (receivers.length > 3) {
                             value += ", ...";
                         }
@@ -389,7 +389,7 @@ public class ReportSettingsFragment extends Fragment {
                         for (int i = 0; i < categoryNames.length; ++i) {
                             categoryNames[i] = mDatabase.getCategoryDao().get(categories[i]).getName();
                         }
-                        String value = TextUtils.join(",", categoryNames);
+                        String value = TextUtils.join(", ", categoryNames);
                         if (categories.length > 3) {
                             value += ", ...";
                         }
@@ -433,11 +433,29 @@ public class ReportSettingsFragment extends Fragment {
                             .setMultiChoiceItems(titles, checked, (dialogInterface, idx, state) -> {
                                 Log.d("SELECT", "index=" + idx + " state=" + state);
                                 checked[idx] = state;
-//                                Account selectedAccount = accounts.get(what);
-//                                configuration.setAccountId(selectedAccount.getId());
-//                                dialogInterface.dismiss();
-//                                refresh();
                             })
+                            .setNegativeButton(R.string.dialog_cancel, null)
+                            .setPositiveButton(R.string.dialog_ok, ((dialogInterface, i) -> {
+                                List<Integer> items = new ArrayList<>();
+                                boolean all = true;
+                                for (int j = 0; j < accounts.size(); ++j) {
+                                    if (checked[j]) {
+                                        items.add(accounts.get(j).getId());
+                                    } else {
+                                        all = false;
+                                    }
+                                }
+                                int[] newIds = null;
+                                if (!all) {
+                                    newIds = new int[items.size()];
+                                    for (int j = 0; j < items.size(); ++j) {
+                                        newIds[j] = items.get(j);
+                                    }
+                                }
+                                configuration.setAccounts(newIds);
+                                dialogInterface.dismiss();
+                                refresh();
+                            }))
                             .show();
                     break;
                 case SingleAccount:

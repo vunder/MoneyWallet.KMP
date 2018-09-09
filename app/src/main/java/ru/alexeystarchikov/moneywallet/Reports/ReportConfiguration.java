@@ -1,10 +1,13 @@
 package ru.alexeystarchikov.moneywallet.Reports;
 
 import android.content.SharedPreferences;
+import android.text.TextUtils;
 
 import java.text.ParseException;
 import java.text.SimpleDateFormat;
+import java.util.ArrayList;
 import java.util.Date;
+import java.util.List;
 import java.util.Locale;
 
 import ru.alexeystarchikov.moneywallet.Reports.Models.ConfirmStatus;
@@ -83,8 +86,24 @@ public class ReportConfiguration {
         return null;
     }
 
+    private void setArray(String name, int[] value) {
+        if (value == null || value.length == 0) {
+            mPreferences.edit().remove(name).apply();
+        } else {
+            List<String> items = new ArrayList<>();
+            for (int val : value) {
+                items.add(Integer.toString(val));
+            }
+            mPreferences.edit().putString(name, TextUtils.join(",", items)).apply();
+        }
+    }
+
     public int[] getAccounts() {
         return getArray(AccountsName);
+    }
+
+    public void setAccounts(int[] value) {
+        setArray(AccountsName, value);
     }
 
     public int[] getReceivers() {
