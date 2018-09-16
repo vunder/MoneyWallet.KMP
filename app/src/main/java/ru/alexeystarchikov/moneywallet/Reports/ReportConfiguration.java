@@ -64,11 +64,16 @@ public class ReportConfiguration {
     }
 
     public void setDateRange(ReportDateRange value, ReportDateRange defaultValue) {
+        SharedPreferences.Editor editor = mPreferences.edit();
         if (value == defaultValue) {
-            mPreferences.edit().remove(DateRangeName).apply();
+            editor.remove(DateRangeName);
         } else {
-            mPreferences.edit().putInt(DateRangeName, value.ordinal()).apply();
+            editor.putInt(DateRangeName, value.ordinal());
         }
+        if (value != ReportDateRange.Custom) {
+            editor.remove(DateRangeStartName).remove(DateRangeEndName);
+        }
+        editor.apply();
     }
 
     public void setDates(Date[] value) {
