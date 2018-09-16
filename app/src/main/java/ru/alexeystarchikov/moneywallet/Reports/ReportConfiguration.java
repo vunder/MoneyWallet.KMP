@@ -53,12 +53,13 @@ public class ReportConfiguration {
         }
     }
 
+    private final String shortPattern = "yyyy-MM-dd'T'HH:mm:ss";
+
     private Date parseDate(String dateValue) throws ParseException {
-        String shortPattern = "yyyy-MM-dd'T'HH:mm:ss";
-        String fullPattern = "yyyy-MM-dd'T'HH:mm:ss.SSS";
         if (dateValue.length() + 2 == shortPattern.length()) {
             return new SimpleDateFormat(shortPattern, Locale.getDefault()).parse(dateValue);
         }
+        String fullPattern = "yyyy-MM-dd'T'HH:mm:ss.SSS";
         return new SimpleDateFormat(fullPattern, Locale.getDefault()).parse(dateValue);
     }
 
@@ -68,6 +69,19 @@ public class ReportConfiguration {
         } else {
             mPreferences.edit().putInt(DateRangeName, value.ordinal()).apply();
         }
+    }
+
+    public void setDates(Date[] value) {
+        mPreferences.edit()
+                .putString(
+                        DateRangeStartName,
+                        new SimpleDateFormat(shortPattern, Locale.getDefault()).format(value[0])
+                )
+                .putString(
+                        DateRangeEndName,
+                        new SimpleDateFormat(shortPattern, Locale.getDefault()).format(value[1])
+                )
+                .apply();
     }
 
     public int getCurrencyId() {
@@ -202,9 +216,9 @@ public class ReportConfiguration {
         mPreferences.edit().putBoolean(SplitCategoriesName, value).apply();
     }
 
-    public boolean splitProjects() {
-        return mPreferences.getBoolean(SplitProjectsName, false);
-    }
+//    public boolean splitProjects() {
+//        return mPreferences.getBoolean(SplitProjectsName, false);
+//    }
 
     public static final String DateRangeName = "DateRangeType";
     public static final String DateRangeStartName = "DateRangeStart";
@@ -222,6 +236,6 @@ public class ReportConfiguration {
     private static final String AccountIdName = "AccountID";
     private static final String IncludeSubcategoriesName = "IncludeSubcategories";
     private static final String SplitCategoriesName = "SplitCategories";
-    private static final String SplitProjectsName = "SplitProjects";
+//    private static final String SplitProjectsName = "SplitProjects";
 
 }

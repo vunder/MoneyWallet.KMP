@@ -2,6 +2,8 @@ package ru.alexeystarchikov.moneywallet;
 
 import android.support.annotation.Nullable;
 
+import java.util.Calendar;
+
 public class Utils {
 
     /**
@@ -11,6 +13,14 @@ public class Utils {
      */
     public static boolean isEmpty(@Nullable CharSequence str) {
         return str == null || str.length() == 0;
+    }
+
+    public static void resetTime(Calendar calendar) {
+        calendar.set(Calendar.AM_PM, Calendar.AM);
+        calendar.set(Calendar.HOUR_OF_DAY, calendar.getActualMinimum(Calendar.HOUR_OF_DAY));
+        calendar.set(Calendar.MINUTE, calendar.getActualMinimum(Calendar.MINUTE));
+        calendar.set(Calendar.SECOND, calendar.getActualMinimum(Calendar.SECOND));
+        calendar.set(Calendar.MILLISECOND, calendar.getActualMinimum(Calendar.MILLISECOND));
     }
 
 }

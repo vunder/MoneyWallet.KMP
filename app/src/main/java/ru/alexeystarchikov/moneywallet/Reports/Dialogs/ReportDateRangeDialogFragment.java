@@ -2,14 +2,17 @@ package ru.alexeystarchikov.moneywallet.Reports.Dialogs;
 
 import android.annotation.SuppressLint;
 import android.app.AlertDialog;
+import android.app.DatePickerDialog;
 import android.app.Dialog;
 import android.arch.lifecycle.ViewModelProvider;
 import android.arch.lifecycle.ViewModelProviders;
+import android.graphics.drawable.Drawable;
 import android.os.Bundle;
 import android.support.annotation.NonNull;
 import android.support.annotation.Nullable;
 import android.support.v4.app.DialogFragment;
 import android.view.LayoutInflater;
+import android.view.MotionEvent;
 import android.view.View;
 import android.widget.AdapterView;
 import android.widget.ArrayAdapter;
@@ -17,7 +20,9 @@ import android.widget.Spinner;
 import android.widget.TextView;
 
 import java.text.DateFormat;
+import java.util.Calendar;
 import java.util.Date;
+import java.util.Locale;
 
 import javax.inject.Inject;
 
@@ -27,6 +32,7 @@ import ru.alexeystarchikov.moneywallet.Reports.Models.ReportDateRange;
 import ru.alexeystarchikov.moneywallet.Reports.Models.ReportPresenter;
 import ru.alexeystarchikov.moneywallet.Reports.ViewModels.CustomReportViewModel;
 import ru.alexeystarchikov.moneywallet.Reports.ViewModels.ReportsViewModel;
+import ru.alexeystarchikov.moneywallet.Utils;
 
 public class ReportDateRangeDialogFragment extends DialogFragment {
 
@@ -34,7 +40,7 @@ public class ReportDateRangeDialogFragment extends DialogFragment {
     ViewModelProvider.Factory mViewModelFactory;
     private CustomReportViewModel mViewModel;
     private ReportDateRange mDateRange;
-    private ReportDateRange mLastDateRange;
+    private Date[] mDates = new Date[2];
 
     @Override
     public void onCreate(@Nullable Bundle savedInstanceState) {
@@ -59,7 +65,7 @@ public class ReportDateRangeDialogFragment extends DialogFragment {
         @SuppressLint("InflateParams") View view = LayoutInflater.from(getContext()).inflate(R.layout.dialog_reports_date_range, null, false);
 
         mDateRange = mViewModel.getDateRange();
-        mLastDateRange = mDateRange;
+        mViewModel.getDates(mDates);
 
         setupDialog(view, savedInstanceState);
 
@@ -67,6 +73,9 @@ public class ReportDateRangeDialogFragment extends DialogFragment {
                 .setTitle(R.string.report_settings_dates)
                 .setPositiveButton(R.string.dialog_ok, (dialogInterface, which) -> {
                     mViewModel.setDateRange(mDateRange);
+                    if (mDateRange == ReportDateRange.Custom) {
+                        mViewModel.getConfiguration().setDates(mDates);
+                    }
                     dialogInterface.dismiss();
                 })
                 .setNegativeButton(R.string.dialog_cancel, (dialogInterface, which) -> dialogInterface.dismiss())
@@ -92,9 +101,6 @@ public class ReportDateRangeDialogFragment extends DialogFragment {
                 @Override
                 public void onItemSelected(AdapterView<?> adapterView, View view, int position, long id) {
                     mDateRange = ReportDateRange.values()[position];
-                    if (mDateRange != ReportDateRange.Custom) {
-                        mLastDateRange = mDateRange;
-                    }
                     updateDateInputs(dialogView);
                 }
 
@@ -104,21 +110,110 @@ public class ReportDateRangeDialogFragment extends DialogFragment {
                 }
             });
 
+            setupDateInput(dialogView);
             updateDateInputs(dialogView);
         }
     }
 
+    @SuppressLint("ClickableViewAccessibility")
+    private void setupDateInput(View dialogView) {
+        if (getContext() != null) {
+            TextView startDate = dialogView.findViewById(R.id.date_range_start);
+            startDate.setClickable(true);
+            View.OnClickListener dateListener = v -> {
+                Calendar calendar = Calendar.getInstance();
+                calendar.setTime(mDates[0]);
+                DatePickerDialog datePickerDialog = new DatePickerDialog(getContext(),
+                        (datePicker, year, month, dayOfMonth) -> {
+                            Calendar calendar1 = Calendar.getInstance();
+                            Utils.resetTime(calendar1);
+                            calendar1.set(Calendar.YEAR, year);
+                            calendar1.set(Calendar.MONTH, month);
+                            calendar1.set(Calendar.DAY_OF_MONTH, dayOfMonth);
+
+                            startDate.setText(DateFormat.getDateInstance().format(calendar1.getTime()));
+                            mDates[0] = calendar1.getTime();
+                        },
+                        calendar.get(Calendar.YEAR), calendar.get(Calendar.MONTH), calendar.get(Calendar.DAY_OF_MONTH)
+                );
+                datePickerDialog.show();
+            };
+            startDate.setOnClickListener(dateListener);
+            startDate.setOnTouchListener((v, motionEvent) -> {
+                final int DRAWABLE_LEFT = 0;
+//                final int DRAWABLE_TOP = 1;
+//                final int DRAWABLE_RIGHT = 2;
+//                final int DRAWABLE_BOTTOM = 3;
+
+                final Drawable[] drawables = startDate.getCompoundDrawables();
+                if (drawables.length > 0 && motionEvent.getAction() == MotionEvent.ACTION_UP) {
+                    if (motionEvent.getX() <= drawables[DRAWABLE_LEFT].getBounds().width()) {
+                        dateListener.onClick(startDate);
+                        return true;
+                    }
+                }
+                return false;
+            });
+
+            TextView endDate = dialogView.findViewById(R.id.date_range_end);
+            endDate.setClickable(true);
+            View.OnClickListener endDateListener = v -> {
+                Calendar calendar = Calendar.getInstance();
+                calendar.setTime(mDates[1]);
+                DatePickerDialog datePickerDialog = new DatePickerDialog(getContext(),
+                        (datePicker, year, month, dayOfMonth) -> {
+                            Calendar calendar1 = Calendar.getInstance();
+                            Utils.resetTime(calendar1);
+                            calendar1.set(Calendar.YEAR, year);
+                            calendar1.set(Calendar.MONTH, month);
+                            calendar1.set(Calendar.DAY_OF_MONTH, dayOfMonth);
+
+                            endDate.setText(DateFormat.getDateInstance().format(calendar1.getTime()));
+                            calendar.add(Calendar.DATE, 1);
+                            calendar.add(Calendar.MILLISECOND, -1);
+                            mDates[1] = calendar1.getTime();
+                        },
+                        calendar.get(Calendar.YEAR), calendar.get(Calendar.MONTH), calendar.get(Calendar.DAY_OF_MONTH)
+                );
+                datePickerDialog.show();
+            };
+            endDate.setOnClickListener(endDateListener);
+            endDate.setOnTouchListener((v, motionEvent) -> {
+                final int DRAWABLE_LEFT = 0;
+//                final int DRAWABLE_TOP = 1;
+//                final int DRAWABLE_RIGHT = 2;
+//                final int DRAWABLE_BOTTOM = 3;
+
+                final Drawable[] drawables = endDate.getCompoundDrawables();
+                if (drawables.length > 0 && motionEvent.getAction() == MotionEvent.ACTION_UP) {
+                    if (motionEvent.getX() <= drawables[DRAWABLE_LEFT].getBounds().width()) {
+                        endDateListener.onClick(endDate);
+                        return true;
+                    }
+                }
+                return false;
+            });
+        }
+    }
+
     private void updateDateInputs(View dialogView) {
-        Date[] dates = new Date[2];
-        mViewModel.getConfiguration().getDateRange(dates, mLastDateRange);
+        boolean visible = mDateRange == ReportDateRange.Custom;
 
         TextView startDate = dialogView.findViewById(R.id.date_range_start);
-        startDate.setVisibility(mDateRange != ReportDateRange.Custom ? View.GONE : View.VISIBLE);
-        startDate.setText(DateFormat.getDateInstance().format(dates[0]));
+        startDate.setVisibility(visible ? View.VISIBLE : View.GONE);
+        if (visible) {
+            startDate.setText(DateFormat.getDateInstance().format(mDates[0]));
+        }
 
         TextView endDate = dialogView.findViewById(R.id.date_range_end);
-        endDate.setVisibility(mDateRange != ReportDateRange.Custom ? View.GONE : View.VISIBLE);
-        endDate.setText(DateFormat.getDateInstance().format(dates[1]));
+        endDate.setVisibility(visible ? View.VISIBLE : View.GONE);
+        if (visible) {
+            Calendar calendar = Calendar.getInstance(Locale.getDefault());
+            calendar.setTime(mDates[1]);
+            Utils.resetTime(calendar);
+            calendar.add(Calendar.DATE, 1);
+            endDate.setText(DateFormat.getDateInstance().format(calendar.getTime()));
+        }
     }
 
 }
