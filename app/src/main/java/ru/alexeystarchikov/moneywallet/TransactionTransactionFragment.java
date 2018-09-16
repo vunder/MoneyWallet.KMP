@@ -20,7 +20,6 @@ import android.support.v7.app.AlertDialog;
 import android.support.v7.widget.AppCompatAutoCompleteTextView;
 import android.text.Editable;
 import android.text.TextWatcher;
-import android.util.Log;
 import android.view.LayoutInflater;
 import android.view.MotionEvent;
 import android.view.View;
@@ -393,9 +392,9 @@ public class TransactionTransactionFragment extends TransactionFragmentBase
             mDateTextView.setOnClickListener(dateListener);
             mDateTextView.setOnTouchListener((v, motionEvent) -> {
                 final int DRAWABLE_LEFT = 0;
-                final int DRAWABLE_TOP = 1;
-                final int DRAWABLE_RIGHT = 2;
-                final int DRAWABLE_BOTTOM = 3;
+//                final int DRAWABLE_TOP = 1;
+//                final int DRAWABLE_RIGHT = 2;
+//                final int DRAWABLE_BOTTOM = 3;
 
                 final Drawable[] drawables = mDateTextView.getCompoundDrawables();
                 if(drawables.length > 0 && motionEvent.getAction() == MotionEvent.ACTION_UP) {
@@ -432,9 +431,9 @@ public class TransactionTransactionFragment extends TransactionFragmentBase
             mTimeTextView.setOnClickListener(timeListener);
             mTimeTextView.setOnTouchListener((v, motionEvent) -> {
                 final int DRAWABLE_LEFT = 0;
-                final int DRAWABLE_TOP = 1;
-                final int DRAWABLE_RIGHT = 2;
-                final int DRAWABLE_BOTTOM = 3;
+//                final int DRAWABLE_TOP = 1;
+//                final int DRAWABLE_RIGHT = 2;
+//                final int DRAWABLE_BOTTOM = 3;
 
                 final Drawable[] drawables = mTimeTextView.getCompoundDrawables();
                 if(drawables.length > 0 && motionEvent.getAction() == MotionEvent.ACTION_UP) {
