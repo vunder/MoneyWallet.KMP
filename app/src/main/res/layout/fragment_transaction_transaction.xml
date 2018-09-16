@@ -16,7 +16,10 @@
             android:layout_height="wrap_content"
             tools:text="24.11.2017"
             app:layout_constraintStart_toStartOf="parent"
-            app:layout_constraintTop_toTopOf="parent"/>
+            app:layout_constraintTop_toTopOf="parent"
+            style="@style/Widget.AppCompat.EditText"
+            android:drawableStart="@drawable/ic_date_range_black_24dp"
+            android:drawablePadding="2dp"/>
 
         <TextView
             android:id="@+id/transaction_edit_time"
@@ -24,7 +27,10 @@
             android:layout_height="wrap_content"
             tools:text="18:25"
             app:layout_constraintEnd_toEndOf="parent"
-            app:layout_constraintTop_toTopOf="parent"/>
+            app:layout_constraintTop_toTopOf="parent"
+            style="@style/Widget.AppCompat.EditText"
+            android:drawableStart="@drawable/ic_access_time_black_24dp"
+            android:drawablePadding="2dp"/>
 
         <TextView
             android:id="@+id/transaction_edit_amount_header"

@@ -9,6 +9,7 @@ import android.content.DialogInterface;
 import android.content.SharedPreferences;
 import android.content.pm.PackageManager;
 import android.database.Cursor;
+import android.graphics.drawable.Drawable;
 import android.os.Bundle;
 import android.preference.PreferenceManager;
 import android.provider.ContactsContract;
@@ -19,6 +20,7 @@ import android.support.v7.app.AlertDialog;
 import android.support.v7.widget.AppCompatAutoCompleteTextView;
 import android.text.Editable;
 import android.text.TextWatcher;
+import android.util.Log;
 import android.view.LayoutInflater;
 import android.view.MotionEvent;
 import android.view.View;
@@ -369,7 +371,7 @@ public class TransactionTransactionFragment extends TransactionFragmentBase
             mDateTextView = view.findViewById(R.id.transaction_edit_date);
             mDateTextView.setText(DateFormat.getDateInstance().format(mTransaction.getDate()));
             mDateTextView.setClickable(true);
-            mDateTextView.setOnClickListener(v -> {
+            View.OnClickListener dateListener = v -> {
                 Calendar calendar = Calendar.getInstance();
                 calendar.setTime(mTransaction.getDate());
                 DatePickerDialog datePickerDialog = new DatePickerDialog(getContext(),
@@ -387,12 +389,28 @@ public class TransactionTransactionFragment extends TransactionFragmentBase
                         calendar.get(Calendar.YEAR), calendar.get(Calendar.MONTH), calendar.get(Calendar.DAY_OF_MONTH)
                 );
                 datePickerDialog.show();
+            };
+            mDateTextView.setOnClickListener(dateListener);
+            mDateTextView.setOnTouchListener((v, motionEvent) -> {
+                final int DRAWABLE_LEFT = 0;
+                final int DRAWABLE_TOP = 1;
+                final int DRAWABLE_RIGHT = 2;
+                final int DRAWABLE_BOTTOM = 3;
+
+                final Drawable[] drawables = mDateTextView.getCompoundDrawables();
+                if(drawables.length > 0 && motionEvent.getAction() == MotionEvent.ACTION_UP) {
+                    if(motionEvent.getX() <= drawables[DRAWABLE_LEFT].getBounds().width()) {
+                        dateListener.onClick(mDateTextView);
+                        return true;
+                    }
+                }
+                return false;
             });
 
             mTimeTextView = view.findViewById(R.id.transaction_edit_time);
             mTimeTextView.setText(DateFormat.getTimeInstance(DateFormat.MEDIUM).format(mTransaction.getDate()));
             mTimeTextView.setClickable(true);
-            mTimeTextView.setOnClickListener(v -> {
+            View.OnClickListener timeListener = v -> {
                 Calendar calendar = Calendar.getInstance();
                 calendar.setTime(mTransaction.getDate());
                 TimePickerDialog timePickerDialog = new TimePickerDialog(getContext(),
@@ -410,6 +428,22 @@ public class TransactionTransactionFragment extends TransactionFragmentBase
                         android.text.format.DateFormat.is24HourFormat(getContext())
                 );
                 timePickerDialog.show();
+            };
+            mTimeTextView.setOnClickListener(timeListener);
+            mTimeTextView.setOnTouchListener((v, motionEvent) -> {
+                final int DRAWABLE_LEFT = 0;
+                final int DRAWABLE_TOP = 1;
+                final int DRAWABLE_RIGHT = 2;
+                final int DRAWABLE_BOTTOM = 3;
+
+                final Drawable[] drawables = mTimeTextView.getCompoundDrawables();
+                if(drawables.length > 0 && motionEvent.getAction() == MotionEvent.ACTION_UP) {
+                    if(motionEvent.getX() <= drawables[DRAWABLE_LEFT].getBounds().width()) {
+                        timeListener.onClick(mTimeTextView);
+                        return true;
+                    }
+                }
+                return false;
             });
 
             mAmountButton = view.findViewById(R.id.transaction_edit_amount);
