@@ -36,11 +36,20 @@ import ru.alexeystarchikov.moneywallet.Utils;
 
 public class ReportDateRangeDialogFragment extends DialogFragment {
 
+    public interface OnApply {
+        void apply();
+    }
+
     @Inject
     ViewModelProvider.Factory mViewModelFactory;
     private CustomReportViewModel mViewModel;
     private ReportDateRange mDateRange;
     private Date[] mDates = new Date[2];
+    private OnApply mOnApply;
+
+    public void setOnApply(OnApply listener) {
+        mOnApply = listener;
+    }
 
     @Override
     public void onCreate(@Nullable Bundle savedInstanceState) {
@@ -77,6 +86,9 @@ public class ReportDateRangeDialogFragment extends DialogFragment {
                         mViewModel.getConfiguration().setDates(mDates);
                     }
                     dialogInterface.dismiss();
+                    if (mOnApply != null) {
+                        mOnApply.apply();
+                    }
                 })
                 .setNegativeButton(R.string.dialog_cancel, (dialogInterface, which) -> dialogInterface.dismiss())
                 .setView(view)

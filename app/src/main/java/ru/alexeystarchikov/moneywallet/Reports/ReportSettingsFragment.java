@@ -413,8 +413,9 @@ public class ReportSettingsFragment extends Fragment {
             ReportConfiguration configuration = mViewModel.getConfiguration();
             switch (mReportSettings) {
                 case Dates:
-                    ReportDateRangeDialogFragment dialog = new ReportDateRangeDialogFragment();
                     if (getActivity() != null) {
+                        ReportDateRangeDialogFragment dialog = new ReportDateRangeDialogFragment();
+                        dialog.setOnApply(this::refresh);
                         dialog.show(getActivity().getSupportFragmentManager(), "ReportDateRangeEditDialog");
                     }
                     break;
