@@ -53,13 +53,13 @@ public class ReportConfiguration {
         }
     }
 
-    private final String shortPattern = "yyyy-MM-dd'T'HH:mm:ss";
+    private final String fullPattern = "yyyy-MM-dd'T'HH:mm:ss.SSS";
 
     private Date parseDate(String dateValue) throws ParseException {
+        String shortPattern = "yyyy-MM-dd'T'HH:mm:ss";
         if (dateValue.length() + 2 == shortPattern.length()) {
             return new SimpleDateFormat(shortPattern, Locale.getDefault()).parse(dateValue);
         }
-        String fullPattern = "yyyy-MM-dd'T'HH:mm:ss.SSS";
         return new SimpleDateFormat(fullPattern, Locale.getDefault()).parse(dateValue);
     }
 
@@ -75,11 +75,11 @@ public class ReportConfiguration {
         mPreferences.edit()
                 .putString(
                         DateRangeStartName,
-                        new SimpleDateFormat(shortPattern, Locale.getDefault()).format(value[0])
+                        new SimpleDateFormat(fullPattern, Locale.getDefault()).format(value[0])
                 )
                 .putString(
                         DateRangeEndName,
-                        new SimpleDateFormat(shortPattern, Locale.getDefault()).format(value[1])
+                        new SimpleDateFormat(fullPattern, Locale.getDefault()).format(value[1])
                 )
                 .apply();
     }
