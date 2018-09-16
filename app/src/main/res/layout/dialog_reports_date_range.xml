@@ -1,25 +1,43 @@
 <?xml version="1.0" encoding="utf-8"?>
 <android.support.constraint.ConstraintLayout xmlns:android="http://schemas.android.com/apk/res/android"
                                              xmlns:app="http://schemas.android.com/apk/res-auto"
+                                             xmlns:tools="http://schemas.android.com/tools"
                                              android:layout_width="match_parent"
                                              android:layout_height="wrap_content">
-
-    <TextView
-        android:id="@+id/date_range_type_title"
-        android:layout_width="0dp"
-        android:layout_height="wrap_content"
-        android:text="@string/report_settings_dates"
-        app:layout_constraintEnd_toEndOf="parent"
-        app:layout_constraintStart_toStartOf="parent"
-        app:layout_constraintTop_toTopOf="parent"/>
 
     <Spinner
         android:id="@+id/date_range_type"
         android:layout_width="0dp"
         android:layout_height="wrap_content"
-        android:layout_marginTop="8dp"
+        android:layout_marginTop="@dimen/fragment_padding"
         app:layout_constraintEnd_toEndOf="parent"
         app:layout_constraintStart_toStartOf="parent"
-        app:layout_constraintTop_toBottomOf="@id/date_range_type_title"/>
+        app:layout_constraintTop_toTopOf="parent"/>
+
+    <TextView
+        android:id="@+id/date_range_start"
+        android:layout_width="wrap_content"
+        android:layout_height="wrap_content"
+        android:layout_marginStart="@dimen/activity_horizontal_margin"
+        android:layout_marginEnd="@dimen/activity_horizontal_margin"
+        tools:text="24.11.2017"
+        app:layout_constraintStart_toStartOf="parent"
+        app:layout_constraintTop_toBottomOf="@id/date_range_type"
+        style="@style/Widget.AppCompat.EditText"
+        android:drawableStart="@drawable/ic_date_range_black_24dp"
+        android:drawablePadding="2dp"/>
+
+    <TextView
+        android:id="@+id/date_range_end"
+        android:layout_width="wrap_content"
+        android:layout_height="wrap_content"
+        android:layout_marginStart="@dimen/activity_horizontal_margin"
+        android:layout_marginEnd="@dimen/activity_horizontal_margin"
+        tools:text="25.11.2017"
+        app:layout_constraintEnd_toEndOf="parent"
+        app:layout_constraintTop_toBottomOf="@id/date_range_type"
+        style="@style/Widget.AppCompat.EditText"
+        android:drawableStart="@drawable/ic_date_range_black_24dp"
+        android:drawablePadding="2dp"/>
 
 </android.support.constraint.ConstraintLayout>

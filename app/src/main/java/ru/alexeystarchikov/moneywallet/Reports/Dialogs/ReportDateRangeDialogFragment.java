@@ -14,6 +14,10 @@ import android.view.View;
 import android.widget.AdapterView;
 import android.widget.ArrayAdapter;
 import android.widget.Spinner;
+import android.widget.TextView;
+
+import java.text.DateFormat;
+import java.util.Date;
 
 import javax.inject.Inject;
 
@@ -30,6 +34,7 @@ public class ReportDateRangeDialogFragment extends DialogFragment {
     ViewModelProvider.Factory mViewModelFactory;
     private CustomReportViewModel mViewModel;
     private ReportDateRange mDateRange;
+    private ReportDateRange mLastDateRange;
 
     @Override
     public void onCreate(@Nullable Bundle savedInstanceState) {
@@ -54,10 +59,12 @@ public class ReportDateRangeDialogFragment extends DialogFragment {
         @SuppressLint("InflateParams") View view = LayoutInflater.from(getContext()).inflate(R.layout.dialog_reports_date_range, null, false);
 
         mDateRange = mViewModel.getDateRange();
+        mLastDateRange = mDateRange;
 
         setupDialog(view, savedInstanceState);
 
         return new AlertDialog.Builder(getContext())
+                .setTitle(R.string.report_settings_dates)
                 .setPositiveButton(R.string.dialog_ok, (dialogInterface, which) -> {
                     mViewModel.setDateRange(mDateRange);
                     dialogInterface.dismiss();
@@ -85,6 +92,10 @@ public class ReportDateRangeDialogFragment extends DialogFragment {
                 @Override
                 public void onItemSelected(AdapterView<?> adapterView, View view, int position, long id) {
                     mDateRange = ReportDateRange.values()[position];
+                    if (mDateRange != ReportDateRange.Custom) {
+                        mLastDateRange = mDateRange;
+                    }
+                    updateDateInputs(dialogView);
                 }
 
                 @Override
@@ -92,7 +103,22 @@ public class ReportDateRangeDialogFragment extends DialogFragment {
 
                 }
             });
+
+            updateDateInputs(dialogView);
         }
+    }
+
+    private void updateDateInputs(View dialogView) {
+        Date[] dates = new Date[2];
+        mViewModel.getConfiguration().getDateRange(dates, mLastDateRange);
+
+        TextView startDate = dialogView.findViewById(R.id.date_range_start);
+        startDate.setVisibility(mDateRange != ReportDateRange.Custom ? View.GONE : View.VISIBLE);
+        startDate.setText(DateFormat.getDateInstance().format(dates[0]));
+
+        TextView endDate = dialogView.findViewById(R.id.date_range_end);
+        endDate.setVisibility(mDateRange != ReportDateRange.Custom ? View.GONE : View.VISIBLE);
+        endDate.setText(DateFormat.getDateInstance().format(dates[1]));
     }
 
 }
