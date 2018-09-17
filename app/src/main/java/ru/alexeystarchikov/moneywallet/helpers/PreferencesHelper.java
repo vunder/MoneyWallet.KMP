@@ -69,8 +69,15 @@ public final class PreferencesHelper {
     private static final String APPLICATION_PREFIX = "application.";
 
     public static void restoreValues(Activity activity, List<Option> options) {
+        //Removing custom reports
+        activity.getSharedPreferences("CustomReports", Context.MODE_PRIVATE)
+                .edit()
+                .clear()
+                .apply();
+
         SharedPreferences preferences = PreferenceManager.getDefaultSharedPreferences(activity.getApplicationContext());
         SharedPreferences.Editor editor = preferences.edit();
+//        editor.clear();
         for (Option option : options) {
             switch (option.getName().toLowerCase()) {
                 case APPLICATION_PREFIX + "theme":
