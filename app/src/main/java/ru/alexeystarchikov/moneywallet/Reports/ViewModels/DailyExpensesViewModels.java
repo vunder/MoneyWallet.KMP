@@ -122,7 +122,9 @@ public class DailyExpensesViewModels extends CustomReportViewModel {
                 }
             }
 
-            mProgress.postValue(100 - (int)((dates[1].getTime() - date.getTime()) / total * 100));
+            if (total > 0) {
+                mProgress.postValue(100 - (int) ((dates[1].getTime() - date.getTime()) / total * 100));
+            }
 
             dates[0] = date;
         }
