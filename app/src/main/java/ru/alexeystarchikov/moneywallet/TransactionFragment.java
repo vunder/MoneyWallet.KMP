@@ -115,7 +115,7 @@ public class TransactionFragment extends Fragment {
             }
             mScheduleMode = getArguments().getBoolean(ARG_SCHEDULE_FLAG, false);
         }
-        if (mTransactionId > 0 && !mScheduleMode) {
+        if (mTransactionId > 0 && !mScheduleMode && !mDuplicate) {
             mTransactionLocation = mDatabase.getTransactionDao().getLocation(mTransactionId);
             if (mTransactionLocation != null && mDuplicate) {
                 mTransactionLocation.setId(0);
@@ -153,7 +153,7 @@ public class TransactionFragment extends Fragment {
     public void onResume() {
         super.onResume();
 
-        if (!mScheduleMode && mTransactionId == 0 && useLocationByDefault) {
+        if (!mScheduleMode && (mTransactionId == 0 || mDuplicate) && useLocationByDefault) {
             lookupForLocation();
         }
     }
