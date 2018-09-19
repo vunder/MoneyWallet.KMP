@@ -636,13 +636,13 @@ public class TransactionTransactionFragment extends TransactionFragmentBase
                     .subscribe(v -> AccountSelectionDialogFragment.select(getFragmentManager(), mTransaction.getAccountId())
                             .subscribe(account ->
                             {
+                                mTransaction.setAccountId(account.getId());
+                                updateCurrency();
                                 if (mTransaction.getAccountId() != account.getId()) {
                                     mNumberEditText.setText("");
                                 }
                                 mAccountButton.setText(account.getName());
                                 mAccountBalanceTextView.setText(mCurrency.amountToText(account.getBalance()));
-                                mTransaction.setAccountId(account.getId());
-                                updateCurrency();
                                 //updating last used account
                                 SharedPreferences preferences = PreferenceManager.getDefaultSharedPreferences(getContext().getApplicationContext());
                                 preferences.edit().putInt(PreferencesHelper.LAST_USED_ACCOUNT_ID, account.getId()).apply();
