@@ -41,7 +41,7 @@ public class SplitEditDialogFragment extends DialogFragment {
     public static SplitEditDialogFragment newInstance(Split split, int currencyId) {
         SplitEditDialogFragment fragment = new SplitEditDialogFragment();
         Bundle args = new Bundle();
-        args.putBoolean(ARG_NEW_SPLIT, split != null && split.getId() > 0);
+        args.putBoolean(ARG_NEW_SPLIT, split == null);
         if (split != null) {
             if (split.getId() > 0) {
                 args.putInt(ARG_SPLIT_ID, split.getId());
