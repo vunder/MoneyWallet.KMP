@@ -110,7 +110,7 @@ public class ProjectSelectionDialogFragment extends DialogFragment {
                         mAdapter.setItems(list);
                         if (list != null) {
                             int projectId = 0;
-                            if (getArguments() != null) {
+                            if (getArguments() != null && getArguments().containsKey(ARG_PROJECT_ID)) {
                                 projectId = getArguments().getInt(ARG_PROJECT_ID, 0);
                             } else if (preferences.contains("last_used_project_id")) {
                                 projectId = preferences.getInt("last_used_project_id", 0);
