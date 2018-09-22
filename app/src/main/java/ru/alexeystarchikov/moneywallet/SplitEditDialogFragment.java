@@ -112,7 +112,7 @@ public class SplitEditDialogFragment extends DialogFragment {
         boolean isNewSplit = getArguments() != null &&
                 getArguments().containsKey(ARG_NEW_SPLIT) &&
                 getArguments().getBoolean(ARG_NEW_SPLIT);
-        setupDialog(view, savedInstanceState != null ? savedInstanceState : getArguments());
+        setupDialog(view, savedInstanceState != null ? savedInstanceState : getArguments(), savedInstanceState == null);
 
         return new AlertDialog.Builder(getContext())
                 .setTitle(isNewSplit ? R.string.new_split_title : R.string.edit_split_title)
@@ -161,7 +161,7 @@ public class SplitEditDialogFragment extends DialogFragment {
     private Button mAmountButton;
     private TextInputEditText mMemoEditText;
 
-    private void setupDialog(View dialogView, Bundle bundle) {
+    private void setupDialog(View dialogView, Bundle bundle, boolean initial) {
         if (bundle.containsKey(ARG_SPLIT_ID)) {
             mSplit = mDatabase.getTransactionDao().getSplit(bundle.getInt(ARG_SPLIT_ID));
         } else {
@@ -180,7 +180,7 @@ public class SplitEditDialogFragment extends DialogFragment {
         if (bundle.containsKey(ARG_MEMO)) {
             mSplit.setMemo(bundle.getString(ARG_MEMO));
         }
-        mHasChanged = bundle.containsKey(FIELD_HAS_CHANGED) && bundle.getBoolean(FIELD_HAS_CHANGED);
+        mHasChanged = bundle.getBoolean(FIELD_HAS_CHANGED, false) || (initial && bundle.containsKey(ARG_AMOUNT));
 
         mCategoryButton = dialogView.findViewById(R.id.split_edit_category);
         if (mSplit.getCategoryId() != null) {
