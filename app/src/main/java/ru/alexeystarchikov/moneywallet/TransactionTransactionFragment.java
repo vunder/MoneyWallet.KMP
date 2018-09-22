@@ -181,8 +181,9 @@ public class TransactionTransactionFragment extends TransactionFragmentBase
             mTransactionId = getArguments().getInt(TransactionFragment.ARG_TRANSACTION_ID, 0);
             mScheduleMode = getArguments().getBoolean(TransactionFragment.ARG_SCHEDULE_FLAG, false);
         }
+        boolean duplicate = getArguments().getBoolean(TransactionFragment.ARG_DUPLICATE, false);
         if (mTransactionId > 0) {
-            mEditMode = true;
+            mEditMode = !duplicate;
             if (!mScheduleMode) {
                 mTransaction = mDatabase.getTransactionDao().get(mTransactionId);
                 mHasSplits = mDatabase.getTransactionDao().hasSplits(mTransactionId);
@@ -209,7 +210,7 @@ public class TransactionTransactionFragment extends TransactionFragmentBase
                     mOtherAccountId = mDatabase.getScheduledTransactionDao().get(scheduledTransaction.getOtherTransactionId()).getAccountId();
                 }
             }
-            if (getArguments().getBoolean(TransactionFragment.ARG_DUPLICATE, false) && savedInstanceState == null) {
+            if (duplicate && savedInstanceState == null) {
                 mTransaction.setDate(Calendar.getInstance().getTime());
                 mTransaction.setNumber(null);
                 mTransaction.setId(0);
