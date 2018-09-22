@@ -7,8 +7,6 @@ import android.preference.PreferenceManager;
 import android.support.annotation.NonNull;
 import android.support.design.widget.TextInputEditText;
 import android.support.v4.app.DialogFragment;
-import android.text.Editable;
-import android.text.TextWatcher;
 import android.view.LayoutInflater;
 import android.view.View;
 import android.widget.Button;
@@ -17,6 +15,7 @@ import java.math.BigDecimal;
 
 import javax.inject.Inject;
 
+import io.reactivex.disposables.CompositeDisposable;
 import ru.alexeystarchikov.moneywallet.Dagger.App;
 import ru.alexeystarchikov.moneywallet.Dao.MoneyWalletDatabase;
 import ru.alexeystarchikov.moneywallet.Dialogs.AmountDialogFragment;
@@ -26,6 +25,7 @@ import ru.alexeystarchikov.moneywallet.Models.Account;
 import ru.alexeystarchikov.moneywallet.Models.Category;
 import ru.alexeystarchikov.moneywallet.Models.Currency;
 import ru.alexeystarchikov.moneywallet.Models.Split;
+import ru.alexeystarchikov.moneywallet.RxExtentions.RxTextView;
 
 public class SplitEditDialogFragment extends DialogFragment {
 
@@ -86,6 +86,7 @@ public class SplitEditDialogFragment extends DialogFragment {
     private boolean mHasChanged;
     private Split mSplit;
     private Currency mCurrency;
+    private CompositeDisposable mDisposable = new CompositeDisposable();
     @Inject
     MoneyWalletDatabase mDatabase;
 
@@ -147,6 +148,12 @@ public class SplitEditDialogFragment extends DialogFragment {
         }
         outState.putBoolean(FIELD_HAS_CHANGED, mHasChanged);
         outState.putInt(ARG_CURRENCY_ID, mCurrency.getId());
+    }
+
+    @Override
+    public void onDestroy() {
+        super.onDestroy();
+        mDisposable.dispose();
     }
 
     private Button mCategoryButton;
@@ -269,23 +276,10 @@ public class SplitEditDialogFragment extends DialogFragment {
 
         mMemoEditText = dialogView.findViewById(R.id.split_edit_memo);
         mMemoEditText.setText(mSplit.getMemo());
-        mMemoEditText.addTextChangedListener(new TextWatcher() {
-            @Override
-            public void beforeTextChanged(CharSequence charSequence, int i, int i1, int i2) {
-
-            }
-
-            @Override
-            public void onTextChanged(CharSequence charSequence, int i, int i1, int i2) {
-                mSplit.setMemo(mMemoEditText.getText().toString());
-                mHasChanged = true;
-            }
-
-            @Override
-            public void afterTextChanged(Editable editable) {
-
-            }
-        });
+        mDisposable.add(RxTextView.textChanges(mMemoEditText).subscribe(text -> {
+            mSplit.setMemo(mMemoEditText.getText().toString());
+            mHasChanged = true;
+        }));
     }
 
     private void updateAmount() {

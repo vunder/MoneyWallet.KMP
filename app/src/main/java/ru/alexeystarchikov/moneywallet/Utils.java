@@ -15,6 +15,13 @@ public class Utils {
         return str == null || str.length() == 0;
     }
 
+    public static boolean testChanged(@Nullable CharSequence str1, @Nullable CharSequence str2) {
+        return str1 != null && str2 != null &&
+                ((isEmpty(str1) && !isEmpty(str2)) ||
+                (!isEmpty(str1) && isEmpty(str2)) ||
+                !str1.equals(str2));
+    }
+
     public static void resetTime(Calendar calendar) {
         calendar.set(Calendar.AM_PM, Calendar.AM);
         calendar.set(Calendar.HOUR_OF_DAY, calendar.getActualMinimum(Calendar.HOUR_OF_DAY));

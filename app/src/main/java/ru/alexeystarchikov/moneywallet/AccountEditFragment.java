@@ -7,8 +7,6 @@ import android.support.design.widget.TextInputLayout;
 import android.support.v4.app.Fragment;
 import android.support.v7.app.ActionBar;
 import android.support.v7.app.AppCompatActivity;
-import android.text.Editable;
-import android.text.TextWatcher;
 import android.view.LayoutInflater;
 import android.view.MenuItem;
 import android.view.View;
@@ -25,6 +23,7 @@ import java.util.List;
 
 import javax.inject.Inject;
 
+import io.reactivex.disposables.CompositeDisposable;
 import ru.alexeystarchikov.moneywallet.Dagger.App;
 import ru.alexeystarchikov.moneywallet.Dao.MoneyWalletDatabase;
 import ru.alexeystarchikov.moneywallet.Dialogs.AmountDialogFragment;
@@ -32,12 +31,8 @@ import ru.alexeystarchikov.moneywallet.Models.Account;
 import ru.alexeystarchikov.moneywallet.Models.AccountType;
 import ru.alexeystarchikov.moneywallet.Models.Currency;
 import ru.alexeystarchikov.moneywallet.Models.Transaction;
+import ru.alexeystarchikov.moneywallet.RxExtentions.RxTextView;
 
-/**
- * A simple {@link Fragment} subclass.
- * Use the {@link AccountEditFragment#newInstance} factory method to
- * create an instance of this fragment.
- */
 public class AccountEditFragment extends Fragment {
 
     private static final String ARG_ACCOUNT_ID = "ACCOUNT_ID";
@@ -54,6 +49,7 @@ public class AccountEditFragment extends Fragment {
     private Account mAccount;
     private Currency mCurrency;
     private BigDecimal mInitialBalance = BigDecimal.ZERO;
+    private CompositeDisposable mDisposable = new CompositeDisposable();
     @Inject
     MoneyWalletDatabase mDatabase;
 
@@ -121,6 +117,12 @@ public class AccountEditFragment extends Fragment {
                 }
             }
         }
+    }
+
+    @Override
+    public void onDestroy() {
+        super.onDestroy();
+        mDisposable.dispose();
     }
 
     @Override
@@ -195,25 +197,12 @@ public class AccountEditFragment extends Fragment {
 
         mNameInputEdit = view.findViewById(R.id.account_edit_name);
         mNameInputEdit.setText(mAccount.getName());
-        mNameInputEdit.addTextChangedListener(new TextWatcher() {
-            @Override
-            public void beforeTextChanged(CharSequence charSequence, int i, int i1, int i2) {
-
+        mDisposable.add(RxTextView.textChanges(mNameInputEdit).subscribe(text -> {
+            mAccount.setName(mNameInputEdit.getText().toString());
+            if (!Utils.isEmpty(mAccount.getName())) {
+                ((TextInputLayout)view.findViewById(R.id.account_edit_name_layout)).setError(null);
             }
-
-            @Override
-            public void onTextChanged(CharSequence charSequence, int i, int i1, int i2) {
-                mAccount.setName(mNameInputEdit.getText().toString());
-                if (!Utils.isEmpty(mAccount.getName())) {
-                    ((TextInputLayout)view.findViewById(R.id.account_edit_name_layout)).setError(null);
-                }
-            }
-
-            @Override
-            public void afterTextChanged(Editable editable) {
-
-            }
-        });
+        }));
 
         if (getContext() != null) {
             Spinner currencySpinner = view.findViewById(R.id.account_edit_currency);
@@ -295,22 +284,7 @@ public class AccountEditFragment extends Fragment {
 
         mDescriptionEditText = view.findViewById(R.id.account_edit_description);
         mDescriptionEditText.setText(mAccount.getDescription());
-        mDescriptionEditText.addTextChangedListener(new TextWatcher() {
-            @Override
-            public void beforeTextChanged(CharSequence charSequence, int i, int i1, int i2) {
-
-            }
-
-            @Override
-            public void onTextChanged(CharSequence charSequence, int i, int i1, int i2) {
-                mAccount.setDescription(mDescriptionEditText.getText().toString());
-            }
-
-            @Override
-            public void afterTextChanged(Editable editable) {
-
-            }
-        });
+        mDisposable.add(RxTextView.textChanges(mDescriptionEditText).subscribe(text -> mAccount.setDescription(mDescriptionEditText.getText().toString())));
 
         view.findViewById(R.id.account_edit_save).setOnClickListener(v -> {
             TextInputLayout til = view.findViewById(R.id.account_edit_name_layout);

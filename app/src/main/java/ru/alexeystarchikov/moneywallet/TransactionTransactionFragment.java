@@ -352,7 +352,7 @@ public class TransactionTransactionFragment extends TransactionFragmentBase
     private TextInputEditText mNumberEditText;
     private AppCompatAutoCompleteTextView mContactTextView;
     private ArrayAdapter<String> mContactAdapter;
-    private Disposable mDisposable;
+    private CompositeDisposable mDisposable = new CompositeDisposable();
 
     @SuppressLint("ClickableViewAccessibility")
     @Override
@@ -633,7 +633,7 @@ public class TransactionTransactionFragment extends TransactionFragmentBase
             mAccountButton.setText(accountModel.getName());
             mAccountBalanceTextView = view.findViewById(R.id.transaction_edit_account_header_balance);
             mAccountBalanceTextView.setText(mCurrency.amountToText(accountModel.getBalance()));
-            mDisposable = RxView.clickEvents(mAccountButton)
+            mDisposable.add(RxView.clickEvents(mAccountButton)
                     .subscribe(v -> AccountSelectionDialogFragment.select(getFragmentManager(), mTransaction.getAccountId())
                             .subscribe(account ->
                             {
@@ -650,7 +650,7 @@ public class TransactionTransactionFragment extends TransactionFragmentBase
                                 mAccountChanged = true;
                                 raiseAccountChanged(account);
                                 raiseChanged();
-                            }));
+                            })));
 
             CheckBox confirmationCheckBox = view.findViewById(R.id.transaction_edit_confirmation);
             confirmationCheckBox.setChecked(mTransaction.isConfirmed());
@@ -672,23 +672,12 @@ public class TransactionTransactionFragment extends TransactionFragmentBase
             mMemoEditText = view.findViewById(R.id.transaction_edit_memo);
             String memo = mTransaction.getMemo() != null ? mTransaction.getMemo().trim().replace("\r", "\r\n").replace("\r\n\n", "\r\n") : "";
             mMemoEditText.setText(memo);
-            mMemoEditText.addTextChangedListener(new TextWatcher() {
-                @Override
-                public void beforeTextChanged(CharSequence charSequence, int i, int i1, int i2) {
-
-                }
-
-                @Override
-                public void onTextChanged(CharSequence charSequence, int i, int i1, int i2) {
-                    mTransaction.setMemo(mMemoEditText.getText().toString());
+            mDisposable.add(RxTextView.textChanges(mMemoEditText).distinctUntilChanged().subscribe(text -> {
+                if (Utils.testChanged(mTransaction.getMemo(), text)) {
+                    mTransaction.setMemo(text);
                     raiseChanged();
                 }
-
-                @Override
-                public void afterTextChanged(Editable editable) {
-
-                }
-            });
+            }));
 
             mProjectButton = view.findViewById(R.id.transaction_edit_project);
             if (mTransaction.getProjectId() != null) {
@@ -733,23 +722,12 @@ public class TransactionTransactionFragment extends TransactionFragmentBase
 
             mNumberEditText = view.findViewById(R.id.transaction_edit_number);
             mNumberEditText.setText(mTransaction.getNumber());
-            mNumberEditText.addTextChangedListener(new TextWatcher() {
-                @Override
-                public void beforeTextChanged(CharSequence charSequence, int i, int i1, int i2) {
-
-                }
-
-                @Override
-                public void onTextChanged(CharSequence charSequence, int i, int i1, int i2) {
-                    mTransaction.setNumber(mNumberEditText.getText().toString());
+            mDisposable.add(RxTextView.textChanges(mNumberEditText).distinctUntilChanged().subscribe(text -> {
+                if (Utils.testChanged(mTransaction.getNumber(), text)) {
+                    mTransaction.setNumber(text);
                     raiseChanged();
                 }
-
-                @Override
-                public void afterTextChanged(Editable editable) {
-
-                }
-            });
+            }));
             mNumberEditText.setOnTouchListener((v, event) -> {
                 //final int DRAWABLE_LEFT = 0;
                 //final int DRAWABLE_TOP = 1;
@@ -774,23 +752,12 @@ public class TransactionTransactionFragment extends TransactionFragmentBase
 
             mContactTextView = view.findViewById(R.id.transaction_edit_contact);
             mContactTextView.setText(mTransaction.getContact());
-            mContactTextView.addTextChangedListener(new TextWatcher() {
-                @Override
-                public void beforeTextChanged(CharSequence charSequence, int i, int i1, int i2) {
-
-                }
-
-                @Override
-                public void onTextChanged(CharSequence charSequence, int i, int i1, int i2) {
-                    mTransaction.setContact(mContactTextView.getText().toString());
+            mDisposable.add(RxTextView.textChanges(mContactTextView).distinctUntilChanged().subscribe(text -> {
+                if (Utils.testChanged(mTransaction.getContact(), text)) {
+                    mTransaction.setContact(text);
                     raiseChanged();
                 }
-
-                @Override
-                public void afterTextChanged(Editable editable) {
-
-                }
-            });
+            }));
             if (mContactAdapter != null) {
                 mContactTextView.setAdapter(mContactAdapter);
             }
@@ -989,7 +956,7 @@ public class TransactionTransactionFragment extends TransactionFragmentBase
                             .create();
 
                     AtomicBoolean ignore = new AtomicBoolean(false);
-                    compositeDisposable.add(RxTextView.textChanges(rateEdit).filter(text -> !ignore.get()).subscribe(text -> {
+                    compositeDisposable.add(RxTextView.textChanges(rateEdit).distinctUntilChanged().filter(text -> !ignore.get()).subscribe(text -> {
                         try {
                             double rate = Double.parseDouble(text);
                             String f = "%." + Math.max(otherCurrency.getDigits(), 1) * 2 + "f";
@@ -1003,7 +970,7 @@ public class TransactionTransactionFragment extends TransactionFragmentBase
                             ignore.set(false);
                         }
                     }));
-                    compositeDisposable.add(RxTextView.textChanges(amountEdit).filter(text -> !ignore.get()).subscribe(text -> {
+                    compositeDisposable.add(RxTextView.textChanges(amountEdit).distinctUntilChanged().filter(text -> !ignore.get()).subscribe(text -> {
                         try {
                             double amount = Double.parseDouble(text);
                             mOtherAmount = BigDecimal.valueOf(amount);
