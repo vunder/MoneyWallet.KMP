@@ -96,61 +96,61 @@ public class ReportViewFragment extends Fragment {
             }
         });
 
-        chart.getAxisRight().setEnabled(false);
-        Currency currency = mViewModel.reportCurrency();
-        chart.getAxisLeft().setValueFormatter((value, axis) -> currency.amountToText(BigDecimal.valueOf(value)));
-
-        DateFormat dateFormat = null;
-        switch (mViewModel.getFrequency()) {
-            case Day:
-            case Week:
-                dateFormat = DateFormat.getDateInstance(DateFormat.SHORT);
-                break;
-            case Month:
-                dateFormat = new SimpleDateFormat("MMM yy", Locale.getDefault());
-                break;
-            case Year:
-                dateFormat = new SimpleDateFormat("yyyy", Locale.getDefault());
-                break;
-        }
-        final DateFormat finalDateFormat = dateFormat;
-        chart.getXAxis().setValueFormatter((value, axis) -> finalDateFormat.format(value));
-        chart.getLegend().setEnabled(false);
-        chart.getDescription().setEnabled(false);
-
-        mViewModel.getData().observe(this, list -> {
-            chart.clear();
-            if (list != null && !list.isEmpty()) {
-                List<Entry> entries = new ArrayList<>();
-                for (ChartItem item : list) {
-                    entries.add(new Entry(item.Date.getTime(), item.Value.floatValue()));
-                }
-
-//                float groupSpace = 0.06f;
-//                float barSpace = 0.02f; // x2 dataset
-//                float barWidth = 0.45f; // x2 dataset
-                // (0.02 + 0.45) * 2 + 0.06 = 1.00 -> interval per "group"
-                LineDataSet lineDataSet = new LineDataSet(entries, mViewModel.reportTitle().getValue());
-                lineDataSet.setColor(Color.rgb(107, 212, 224));
-                LineData lineData = new LineData(lineDataSet);
-                //barData.setBarWidth(barWidth); // set the width of each bar
-                chart.setData(lineData);
-//                if (list.size() > 0) {
-//                    chart.groupBars(list.get(0).Date.getTime(), groupSpace, barSpace); // perform the "explicit" grouping
-//                    chart.getXAxis().setAxisMinimum(list.get(0).Date.getTime());
-//                    chart.getXAxis().setAxisMaximum(list.get(list.size() - 1).Date.getTime() + 1);
+//        chart.getAxisRight().setEnabled(false);
+//        Currency currency = mViewModel.reportCurrency();
+//        chart.getAxisLeft().setValueFormatter((value, axis) -> currency.amountToText(BigDecimal.valueOf(value)));
+//
+//        DateFormat dateFormat = null;
+//        switch (mViewModel.getFrequency()) {
+//            case Day:
+//            case Week:
+//                dateFormat = DateFormat.getDateInstance(DateFormat.SHORT);
+//                break;
+//            case Month:
+//                dateFormat = new SimpleDateFormat("MMM yy", Locale.getDefault());
+//                break;
+//            case Year:
+//                dateFormat = new SimpleDateFormat("yyyy", Locale.getDefault());
+//                break;
+//        }
+//        final DateFormat finalDateFormat = dateFormat;
+//        chart.getXAxis().setValueFormatter((value, axis) -> finalDateFormat.format(value));
+//        chart.getLegend().setEnabled(false);
+//        chart.getDescription().setEnabled(false);
+//
+//        mViewModel.getData().observe(this, list -> {
+//            chart.clear();
+//            if (list != null && !list.isEmpty()) {
+//                List<Entry> entries = new ArrayList<>();
+//                for (ChartItem item : list) {
+//                    entries.add(new Entry(item.Date.getTime(), item.Value.floatValue()));
 //                }
-            }
-            chart.invalidate();
-        });
-        mViewModel.progress().observe(this, progress -> {
-            if (progress != null && progress > 0) {
-                progressBar.setVisibility(View.VISIBLE);
-                progressBar.setProgress(progress);
-            } else {
-                progressBar.setVisibility(View.INVISIBLE);
-            }
-        });
+//
+////                float groupSpace = 0.06f;
+////                float barSpace = 0.02f; // x2 dataset
+////                float barWidth = 0.45f; // x2 dataset
+//                // (0.02 + 0.45) * 2 + 0.06 = 1.00 -> interval per "group"
+//                LineDataSet lineDataSet = new LineDataSet(entries, mViewModel.reportTitle().getValue());
+//                lineDataSet.setColor(Color.rgb(107, 212, 224));
+//                LineData lineData = new LineData(lineDataSet);
+//                //barData.setBarWidth(barWidth); // set the width of each bar
+//                chart.setData(lineData);
+////                if (list.size() > 0) {
+////                    chart.groupBars(list.get(0).Date.getTime(), groupSpace, barSpace); // perform the "explicit" grouping
+////                    chart.getXAxis().setAxisMinimum(list.get(0).Date.getTime());
+////                    chart.getXAxis().setAxisMaximum(list.get(list.size() - 1).Date.getTime() + 1);
+////                }
+//            }
+//            chart.invalidate();
+//        });
+//        mViewModel.progress().observe(this, progress -> {
+//            if (progress != null && progress > 0) {
+//                progressBar.setVisibility(View.VISIBLE);
+//                progressBar.setProgress(progress);
+//            } else {
+//                progressBar.setVisibility(View.INVISIBLE);
+//            }
+//        });
         mViewModel.refresh();
 
         return view;
