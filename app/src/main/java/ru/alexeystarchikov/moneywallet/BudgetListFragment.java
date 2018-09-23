@@ -119,8 +119,7 @@ public class BudgetListFragment extends Fragment {
                                     budget.getEndDate()
                             );
                             Date date = budget.getLastUpdate();
-                            if (date != null && (date.compareTo(budgetTypeHelper.getDateStart()) < 0 ||
-                                    date.compareTo(budgetTypeHelper.getDateEnd()) > 0)) {
+                            if (date != null && date.compareTo(budgetTypeHelper.getDateStart()) < 0) {
                                 budget.setBalance(BudgetBalanceHelper.getBudgetBalance(budget.getId(), mDatabase));
                                 budget.setLastUpdate(Calendar.getInstance(Locale.getDefault()).getTime());
                                 mDatabase.getBudgetDao().update(budget);
