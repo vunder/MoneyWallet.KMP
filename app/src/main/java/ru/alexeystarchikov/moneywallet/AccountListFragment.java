@@ -13,6 +13,7 @@ import android.preference.PreferenceManager;
 import android.support.annotation.NonNull;
 import android.support.design.widget.FloatingActionButton;
 import android.support.v4.app.Fragment;
+import android.support.v4.app.FragmentManager;
 import android.support.v7.widget.LinearLayoutManager;
 import android.support.v7.widget.RecyclerView;
 import android.support.v7.widget.helper.ItemTouchHelper;
@@ -211,24 +212,33 @@ public class AccountListFragment extends Fragment {
                     view.findViewById(R.id.button_add).setVisibility(View.GONE);
                     FloatingActionButton button = view.findViewById(R.id.account_list_reorder_apply);
                     button.setVisibility(View.VISIBLE);
-                    button.setOnClickListener(v -> {
-                        String[] ids = new String[mAdapter.mAccounts.size()];
-                        for (int i = 0; i < mAdapter.mAccounts.size(); ++i) {
-                            ids[i] = String.format(Locale.getDefault(), "%d", mAdapter.mAccounts.get(i).getId());
-                        }
-                        SharedPreferences preferences = PreferenceManager.getDefaultSharedPreferences(getContext());
-                        preferences.edit().putString("accounts_order", TextUtils.join(",", ids)).apply();
-
-                        mAdapter.setReorderMode(false);
-                        item.setEnabled(true);
-                        button.setOnClickListener(null);
-                        button.setVisibility(View.GONE);
-                        view.findViewById(R.id.button_add).setVisibility(View.VISIBLE);
-                    });
+                    button.setOnClickListener(v -> reorderAccount(true));
                 }
                 return true;
         }
         return super.onOptionsItemSelected(item);
+    }
+
+    private void reorderAccount(boolean apply) {
+        if (getView() != null) {
+            MenuItem item = this.mOptionsMenu.findItem(R.id.menu_account_list_reorder);
+            FloatingActionButton button = getView().findViewById(R.id.account_list_reorder_apply);
+
+            if (apply) {
+                String[] ids = new String[mAdapter.mAccounts.size()];
+                for (int i = 0; i < mAdapter.mAccounts.size(); ++i) {
+                    ids[i] = String.format(Locale.getDefault(), "%d", mAdapter.mAccounts.get(i).getId());
+                }
+                SharedPreferences preferences = PreferenceManager.getDefaultSharedPreferences(getContext());
+                preferences.edit().putString("accounts_order", TextUtils.join(",", ids)).apply();
+            }
+
+            mAdapter.setReorderMode(false);
+            item.setEnabled(true);
+            button.setOnClickListener(null);
+            button.setVisibility(View.GONE);
+            getView().findViewById(R.id.button_add).setVisibility(View.VISIBLE);
+        }
     }
 
     @Override
@@ -289,6 +299,18 @@ public class AccountListFragment extends Fragment {
         }
         return super.onContextItemSelected(item);
     }
+
+//    @Override
+//    public void onBackStackChanged() {
+//        if (getView() != null) {
+//            FloatingActionButton button = getView().findViewById(R.id.account_list_reorder_apply);
+//            if (button.getVisibility() == View.VISIBLE) {
+//                reorderAccount(false);
+//                return false;
+//            }
+//        }
+//        return true;
+//    }
 
     private class AccountHolder extends RecyclerView.ViewHolder
             implements View.OnClickListener, View.OnCreateContextMenuListener {
