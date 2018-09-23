@@ -12,6 +12,8 @@ import android.view.View;
 import android.view.ViewGroup;
 import android.widget.TextView;
 
+import com.leinardi.android.speeddial.SpeedDialView;
+
 import java.math.BigDecimal;
 import java.text.SimpleDateFormat;
 import java.util.Calendar;
@@ -273,9 +275,34 @@ public class ReviewFragment extends Fragment
                 new SimpleDateFormat("MMM yyyy", Locale.getDefault()).format(calendar.getTime())
         );
 
-        view.findViewById(R.id.button_review_add_transaction).setOnClickListener(v -> {
-            Intent transactionIntent = TransactionActivity.newIntent(getContext());
-            startActivity(transactionIntent);
+        SpeedDialView speedDialView = view.findViewById(R.id.button_review_add_transaction);
+        speedDialView.inflate(R.menu.menu_review_add_action);
+//        speedDialView.setOnChangeListener(new SpeedDialView.OnChangeListener() {
+//            @Override
+//            public boolean onMainActionSelected() {
+//                //Creating regular transaction on click
+//                Intent transactionIntent = TransactionActivity.newIntent(getContext());
+//                startActivity(transactionIntent);
+//                return false;
+//            }
+//
+//            @Override
+//            public void onToggleChanged(boolean isOpen) {
+//
+//            }
+//        });
+        speedDialView.setOnActionSelectedListener(actionItem -> {
+            switch (actionItem.getId()) {
+                case R.id.add_transaction:
+                    Intent transactionIntent = TransactionActivity.newIntent(getContext());
+                    startActivity(transactionIntent);
+                    break;
+                case R.id.add_scheduled_transaction:
+                    Intent scheduledTransactionIntent = TransactionActivity.newScheduledIntent(getContext(), 0);
+                    startActivity(scheduledTransactionIntent);
+                    break;
+            }
+            return false;
         });
 
         view.findViewById(R.id.review_incomes_day).setOnClickListener(v -> {
