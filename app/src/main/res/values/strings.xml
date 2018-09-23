@@ -50,6 +50,7 @@
     <string name="account_balance_caption">Balance:</string>
     <string name="account_confirmed_balance_caption">Confirmed balance:</string>
     <!-- Budgets -->
+    <string name="budget_create_title">Create budget</string>
     <string name="budget_add">Add</string>
     <string name="budget_edit">Edit</string>
     <string name="budget_delete">Delete</string>

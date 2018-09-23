@@ -18,6 +18,8 @@ import android.widget.ProgressBar;
 import android.widget.TextView;
 import android.widget.Toast;
 
+import com.leinardi.android.speeddial.SpeedDialView;
+
 import java.math.BigDecimal;
 import java.math.MathContext;
 import java.text.SimpleDateFormat;
@@ -81,6 +83,26 @@ public class BudgetListFragment extends Fragment {
 
         updateUI();
 
+        SpeedDialView speedDialView = view.findViewById(R.id.button_add);
+        speedDialView.inflate(R.menu.menu_budgets_add_action);
+        speedDialView.setOnActionSelectedListener(actionItem -> {
+            switch (actionItem.getId()) {
+                case R.id.add_budget:
+                    Intent budgetIntent = BudgetActivity.newIntent(getContext(), 0);
+                    startActivity(budgetIntent);
+                    break;
+                case R.id.add_transaction:
+                    Intent transactionIntent = TransactionActivity.newIntent(getContext());
+                    startActivity(transactionIntent);
+                    break;
+                case R.id.add_scheduled_transaction:
+                    Intent scheduledTransactionIntent = TransactionActivity.newScheduledIntent(getContext(), 0);
+                    startActivity(scheduledTransactionIntent);
+                    break;
+            }
+            return false;
+        });
+
         return view;
     }
 
@@ -98,10 +120,11 @@ public class BudgetListFragment extends Fragment {
                             );
                             Date date = budget.getLastUpdate();
                             if (date != null && (date.compareTo(budgetTypeHelper.getDateStart()) < 0 ||
-                                    date.compareTo(budgetTypeHelper.getDateEnd()) >= 0)) {
+                                    date.compareTo(budgetTypeHelper.getDateEnd()) > 0)) {
                                 budget.setBalance(BudgetBalanceHelper.getBudgetBalance(budget.getId(), mDatabase));
                                 budget.setLastUpdate(Calendar.getInstance(Locale.getDefault()).getTime());
                                 mDatabase.getBudgetDao().update(budget);
+                                return;
                             }
                         }
                         mAdapter.setData(budgets);
