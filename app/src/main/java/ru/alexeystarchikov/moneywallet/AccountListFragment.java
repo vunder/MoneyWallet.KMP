@@ -29,6 +29,8 @@ import android.view.ViewGroup;
 import android.widget.ImageView;
 import android.widget.TextView;
 
+import com.leinardi.android.speeddial.SpeedDialView;
+
 import java.math.BigDecimal;
 import java.util.ArrayList;
 import java.util.Arrays;
@@ -104,6 +106,26 @@ public class AccountListFragment extends Fragment {
         mAdapter.setTouchHelper(touchHelper);
         accountRecyclerView.setAdapter(mAdapter);
         touchHelper.attachToRecyclerView(accountRecyclerView);
+
+        SpeedDialView speedDialView = view.findViewById(R.id.button_add);
+        speedDialView.inflate(R.menu.menu_accounts_add_action);
+        speedDialView.setOnActionSelectedListener(actionItem -> {
+            switch (actionItem.getId()) {
+                case R.id.add_account:
+                    Intent accountEditIntent = AccountEditActivity.newIntent(getContext());
+                    startActivity(accountEditIntent);
+                    break;
+                case R.id.add_transaction:
+                    Intent transactionIntent = TransactionActivity.newIntent(getContext());
+                    startActivity(transactionIntent);
+                    break;
+                case R.id.add_scheduled_transaction:
+                    Intent scheduledTransactionIntent = TransactionActivity.newScheduledIntent(getContext(), 0);
+                    startActivity(scheduledTransactionIntent);
+                    break;
+            }
+            return false;
+        });
 
         return view;
     }
@@ -186,6 +208,7 @@ public class AccountListFragment extends Fragment {
                 if (view != null) {
                     mAdapter.setReorderMode(true);
                     item.setEnabled(false);
+                    view.findViewById(R.id.button_add).setVisibility(View.GONE);
                     FloatingActionButton button = view.findViewById(R.id.account_list_reorder_apply);
                     button.setVisibility(View.VISIBLE);
                     button.setOnClickListener(v -> {
@@ -200,6 +223,7 @@ public class AccountListFragment extends Fragment {
                         item.setEnabled(true);
                         button.setOnClickListener(null);
                         button.setVisibility(View.GONE);
+                        view.findViewById(R.id.button_add).setVisibility(View.VISIBLE);
                     });
                 }
                 return true;

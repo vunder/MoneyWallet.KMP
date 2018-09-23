@@ -11,13 +11,21 @@
 
     </android.support.v7.widget.RecyclerView>
 
+    <com.leinardi.android.speeddial.SpeedDialView
+        android:id="@+id/button_add"
+        android:layout_width="wrap_content"
+        android:layout_height="wrap_content"
+        android:layout_margin="@dimen/activity_horizontal_margin"
+        android:layout_gravity="bottom|end"
+        app:sdMainFabClosedSrc="@drawable/ic_add_white_24dp"/>
+
     <android.support.design.widget.FloatingActionButton
         android:id="@+id/account_list_reorder_apply"
         android:layout_height="wrap_content"
         android:layout_width="wrap_content"
         android:layout_margin="@dimen/activity_horizontal_margin"
         android:layout_gravity="end|bottom"
-        app:srcCompat="@drawable/ic_check_white_24dp"
+        app:srcCompat="@drawable/ic_add_white_24dp"
         android:visibility="gone"/>
 
 </FrameLayout>
