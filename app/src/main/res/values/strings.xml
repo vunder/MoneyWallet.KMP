@@ -102,6 +102,7 @@
     <string name="db_category4_sub2_phone">Phone</string>
     <string name="db_category4_sub3_electricity">Electricity</string>
     <string name="db_category4_sub4_rent">Rent</string>
+    <string name="schedule_transaction_create_title">Create schedule</string>
     <string name="schedule_group_expired">Expired</string>
     <string name="schedule_group_week">This week</string>
     <string name="schedule_group_month">This month</string>

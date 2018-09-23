@@ -114,6 +114,7 @@
     <string name="prefs_database_restore_choose_file">Выберите файл для восстановления базы данных</string>
 	<string name="prefs_database_restore_install_file_manager">Для работы приложения необходимо установить файловый менеджер</string>
     <string name="title_schedule">План</string>
+	<string name="schedule_transaction_create_title">Создать план</string>
 	<string name="schedule_group_expired">Просрочены</string>
 	<string name="schedule_group_week">Эта неделя</string>
 	<string name="schedule_group_month">Этот месяц</string>

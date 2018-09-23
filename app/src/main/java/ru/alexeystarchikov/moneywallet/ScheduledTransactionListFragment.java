@@ -21,6 +21,7 @@ import android.widget.TextView;
 import com.brandongogetap.stickyheaders.StickyLayoutManager;
 import com.brandongogetap.stickyheaders.exposed.StickyHeader;
 import com.brandongogetap.stickyheaders.exposed.StickyHeaderHandler;
+import com.leinardi.android.speeddial.SpeedDialView;
 
 import java.math.BigDecimal;
 import java.text.SimpleDateFormat;
@@ -97,6 +98,22 @@ public class ScheduledTransactionListFragment extends Fragment {
         // Inflate the layout for this fragment
         View view = inflater.inflate(R.layout.fragment_scheduled_transactions, container, false);
         mScheduledTransactionRecyclerView = view.findViewById(R.id.scheduled_transaction_recycler_view);
+
+        SpeedDialView speedDialView = view.findViewById(R.id.button_add);
+        speedDialView.inflate(R.menu.menu_scheduled_transaction_add_action);
+        speedDialView.setOnActionSelectedListener(actionItem -> {
+            switch (actionItem.getId()) {
+                case R.id.add_scheduled_transaction:
+                    Intent scheduledTransactionIntent = TransactionActivity.newScheduledIntent(getContext(), 0);
+                    startActivity(scheduledTransactionIntent);
+                    break;
+                case R.id.add_transaction:
+                    Intent transactionIntent = TransactionActivity.newIntent(getContext());
+                    startActivity(transactionIntent);
+                    break;
+            }
+            return false;
+        });
 
         updateUI();
 

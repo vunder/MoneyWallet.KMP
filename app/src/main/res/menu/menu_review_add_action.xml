@@ -9,7 +9,7 @@
     <item
         android:id="@+id/add_scheduled_transaction"
         android:icon="@drawable/ic_schedule_white_24dp"
-        android:title="@string/title_schedule"
+        android:title="@string/schedule_transaction_create_title"
         />
 
 </menu>
