@@ -1,6 +1,5 @@
 package ru.alexeystarchikov.moneywallet;
 
-
 import android.annotation.SuppressLint;
 import android.app.AlertDialog;
 import android.content.Intent;
@@ -13,7 +12,6 @@ import android.preference.PreferenceManager;
 import android.support.annotation.NonNull;
 import android.support.design.widget.FloatingActionButton;
 import android.support.v4.app.Fragment;
-import android.support.v4.app.FragmentManager;
 import android.support.v7.widget.LinearLayoutManager;
 import android.support.v7.widget.RecyclerView;
 import android.support.v7.widget.helper.ItemTouchHelper;
@@ -51,13 +49,12 @@ import ru.alexeystarchikov.moneywallet.helpers.PreferencesHelper;
 
 import static android.support.v4.content.ContextCompat.getColor;
 
-
 /**
  * A simple {@link Fragment} subclass.
  * Use the {@link AccountListFragment#newInstance} factory method to
  * create an instance of this fragment.
  */
-public class AccountListFragment extends Fragment {
+public class AccountListFragment extends Fragment implements OnBackPressed {
 
     private static final String TAG = AccountListFragment.class.getName();
 
@@ -300,17 +297,17 @@ public class AccountListFragment extends Fragment {
         return super.onContextItemSelected(item);
     }
 
-//    @Override
-//    public void onBackStackChanged() {
-//        if (getView() != null) {
-//            FloatingActionButton button = getView().findViewById(R.id.account_list_reorder_apply);
-//            if (button.getVisibility() == View.VISIBLE) {
-//                reorderAccount(false);
-//                return false;
-//            }
-//        }
-//        return true;
-//    }
+    @Override
+    public boolean onBackPressed() {
+        if (getView() != null) {
+            FloatingActionButton button = getView().findViewById(R.id.account_list_reorder_apply);
+            if (button.getVisibility() == View.VISIBLE) {
+                reorderAccount(false);
+                return false;
+            }
+        }
+        return true;
+    }
 
     private class AccountHolder extends RecyclerView.ViewHolder
             implements View.OnClickListener, View.OnCreateContextMenuListener {

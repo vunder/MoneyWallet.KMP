@@ -16,6 +16,7 @@ import android.support.v4.app.FragmentTransaction;
 import android.support.v4.app.TaskStackBuilder;
 import android.support.v7.app.AppCompatActivity;
 import android.util.DisplayMetrics;
+import android.view.KeyEvent;
 import android.view.Menu;
 import android.view.MenuItem;
 import android.widget.Toast;
@@ -293,4 +294,16 @@ public class MainActivity extends AppCompatActivity
         }
     }
 
+    @Override
+    public boolean onKeyDown(int keyCode, KeyEvent event) {
+        if (keyCode == KeyEvent.KEYCODE_BACK) {
+            FragmentManager fm = getSupportFragmentManager();
+            OnBackPressed fragment = (OnBackPressed) fm.findFragmentById(R.id.fragment_container_main);
+            if (fragment != null) {
+                if (!fragment.onBackPressed())
+                    return true;
+            }
+        }
+        return super.onKeyDown(keyCode, event);
+    }
 }
