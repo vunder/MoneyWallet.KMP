@@ -56,8 +56,12 @@ public class ReportConfigurationUnitTest {
     public void getDateRange_Custom() {
         Mockito.when(mPreferences.getInt(ArgumentMatchers.contains(ReportConfiguration.DateRangeName), anyInt()))
                 .thenReturn(ReportDateRange.Custom.ordinal());
+        Mockito.when(mPreferences.contains(ArgumentMatchers.eq(ReportConfiguration.DateRangeStartName)))
+                .thenReturn(true);
         Mockito.when(mPreferences.getString(ArgumentMatchers.eq(ReportConfiguration.DateRangeStartName), anyString()))
                 .thenReturn("2017-04-23T00:00:00");
+        Mockito.when(mPreferences.contains(ArgumentMatchers.eq(ReportConfiguration.DateRangeEndName)))
+                .thenReturn(true);
         Mockito.when(mPreferences.getString(ArgumentMatchers.eq(ReportConfiguration.DateRangeEndName), anyString()))
                 .thenReturn("2018-02-16T23:59:59.999");
         Date[] dates = new Date[2];
