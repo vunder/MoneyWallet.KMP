@@ -19,6 +19,7 @@ import ru.alexeystarchikov.moneywallet.Reports.Models.ChartItem;
 import ru.alexeystarchikov.moneywallet.Reports.Models.ReportDateRange;
 import ru.alexeystarchikov.moneywallet.Reports.Models.ReportFrequency;
 import ru.alexeystarchikov.moneywallet.Reports.Models.ReportSettings;
+import ru.alexeystarchikov.moneywallet.Reports.ReportConfiguration;
 import ru.alexeystarchikov.moneywallet.Utils;
 import ru.alexeystarchikov.moneywallet.helpers.SQLQueryHelper;
 
@@ -39,6 +40,8 @@ public class DailyExpensesViewModels extends CustomReportViewModel {
         //Date range
         Date[] dates = new Date[2];
         Log.d(TAG, "mConfiguration.isAllTheTime(this.getDateRange()[" + this.getDateRange() + "])=" + mConfiguration.isAllTheTime(this.getDateRange()));
+        Log.d(TAG, "mPreferences[DateRangeStartName]=" + this.getConfiguration().getPreferences().getString(ReportConfiguration.DateRangeStartName, ""));
+        Log.d(TAG, "mPreferences[DateRangeEndName]=" + this.getConfiguration().getPreferences().getString(ReportConfiguration.DateRangeEndName, ""));
         if (!mConfiguration.isAllTheTime(this.getDateRange())) {
             mConfiguration.getDateRange(dates, this.getDateRange());
             Log.d(TAG, "mConfiguration.getDateRange(dates, this.getDateRange())=[" + dates[0] + "," + dates[1] + "]");
