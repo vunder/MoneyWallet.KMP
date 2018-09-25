@@ -41,7 +41,7 @@ public class ReportConfiguration {
 
     public void getDateRange(Date[] dates, ReportDateRange defaultRange) {
         ReportDateRange range = getDateRange(defaultRange);
-        if (range == ReportDateRange.Custom) {
+        if (range == ReportDateRange.Custom && mPreferences.contains(DateRangeStartName) && mPreferences.contains(DateRangeEndName)) {
             try {
                 dates[0] = parseDate(mPreferences.getString(DateRangeStartName, ""));
                 dates[1] = parseDate(mPreferences.getString(DateRangeEndName, ""));
