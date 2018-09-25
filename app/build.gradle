@@ -14,10 +14,10 @@ def getFullVersion = { ->
 
 def getVersionCode = { ->
     try {
-//        def branchName = "git branch".execute().text.trim().substring(2);
-//        println 'branchName: ' + branchName
-//        def process = "git rev-list " + branchName + " --count".execute()
-        def process = "git rev-list master --count".execute()
+        def branchName = "git rev-parse --abbrev-ref HEAD".execute().text.trim().substring(2);
+        println 'branchName: ' + branchName
+        def process = "git rev-list " + branchName + " --count".execute()
+//        def process = "git rev-list master --count".execute()
         def codeText = process.text.trim()
         println 'codeText: ' + codeText
         def code = Integer.parseInt(codeText)
