@@ -24,7 +24,7 @@ import ru.alexeystarchikov.moneywallet.helpers.SQLQueryHelper;
 
 public class DailyExpensesViewModels extends CustomReportViewModel {
 
-    String TAG = DailyExpensesViewModels.class.getSimpleName();
+    private String TAG = DailyExpensesViewModels.class.getSimpleName();
 
     @Inject
     DailyExpensesViewModels(MoneyWalletDatabase database) {
