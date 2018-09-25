@@ -47,7 +47,7 @@ public class DailyExpensesViewModels extends CustomReportViewModel {
             Log.d(TAG, "mConfiguration.getDateRange(dates, this.getDateRange())=[" + dates[0] + "," + dates[1] + "]");
         } else {
             getAllDateRange(dates);
-            Log.d(TAG, "getAllDateRange(dates)=[" + dates[0] + "," + dates[1] + "]");
+            Log.d(TAG, "getAllDateRange(dates)=[" + dates[0] + "," + dates[1] + "] ");
         }
         //Currency
         int currencyId = mConfiguration.getCurrencyId();
