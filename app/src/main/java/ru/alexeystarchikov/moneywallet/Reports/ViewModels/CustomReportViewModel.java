@@ -188,7 +188,7 @@ public class CustomReportViewModel extends ViewModel {
 
     void getAllDateRange(Date[] dates) {
         dates[0] = mDatabase.getTransactionDao().getMinDate();
-        dates[1] = mDatabase.getTransactionDao().getMinDate();
+        dates[1] = mDatabase.getTransactionDao().getMaxDate();
     }
 
     //Settings
