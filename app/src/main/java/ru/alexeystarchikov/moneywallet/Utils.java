@@ -15,11 +15,12 @@ public class Utils {
         return str == null || str.length() == 0;
     }
 
-    public static boolean testChanged(@Nullable CharSequence str1, @Nullable CharSequence str2) {
-        return str1 != null && str2 != null &&
-                ((isEmpty(str1) && !isEmpty(str2)) ||
-                (!isEmpty(str1) && isEmpty(str2)) ||
-                !str1.equals(str2));
+    public static boolean textChanged(@Nullable CharSequence str1, @Nullable CharSequence str2) {
+        boolean empty1 = isEmpty(str1);
+        boolean empty2 = isEmpty(str2);
+        return (empty1 && !empty2) ||
+                (!empty1 && empty2) ||
+                (!empty1 && !empty2 && !str1.equals(str2));
     }
 
     public static void resetTime(Calendar calendar) {

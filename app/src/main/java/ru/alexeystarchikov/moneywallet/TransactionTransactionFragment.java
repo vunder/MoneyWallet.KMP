@@ -673,7 +673,7 @@ public class TransactionTransactionFragment extends TransactionFragmentBase
             String memo = mTransaction.getMemo() != null ? mTransaction.getMemo().trim().replace("\r", "\r\n").replace("\r\n\n", "\r\n") : "";
             mMemoEditText.setText(memo);
             mDisposable.add(RxTextView.textChanges(mMemoEditText).distinctUntilChanged().subscribe(text -> {
-                if (Utils.testChanged(mTransaction.getMemo(), text)) {
+                if (Utils.textChanged(mTransaction.getMemo(), text)) {
                     mTransaction.setMemo(text);
                     raiseChanged();
                 }
@@ -723,7 +723,7 @@ public class TransactionTransactionFragment extends TransactionFragmentBase
             mNumberEditText = view.findViewById(R.id.transaction_edit_number);
             mNumberEditText.setText(mTransaction.getNumber());
             mDisposable.add(RxTextView.textChanges(mNumberEditText).distinctUntilChanged().subscribe(text -> {
-                if (Utils.testChanged(mTransaction.getNumber(), text)) {
+                if (Utils.textChanged(mTransaction.getNumber(), text)) {
                     mTransaction.setNumber(text);
                     raiseChanged();
                 }
@@ -753,7 +753,7 @@ public class TransactionTransactionFragment extends TransactionFragmentBase
             mContactTextView = view.findViewById(R.id.transaction_edit_contact);
             mContactTextView.setText(mTransaction.getContact());
             mDisposable.add(RxTextView.textChanges(mContactTextView).distinctUntilChanged().subscribe(text -> {
-                if (Utils.testChanged(mTransaction.getContact(), text)) {
+                if (Utils.textChanged(mTransaction.getContact(), text)) {
                     mTransaction.setContact(text);
                     raiseChanged();
                 }
