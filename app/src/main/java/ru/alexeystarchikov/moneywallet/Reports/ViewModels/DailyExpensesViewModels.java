@@ -1,6 +1,7 @@
 package ru.alexeystarchikov.moneywallet.Reports.ViewModels;
 
 import android.database.Cursor;
+import android.util.Log;
 
 import java.math.BigDecimal;
 import java.util.ArrayList;
@@ -23,6 +24,8 @@ import ru.alexeystarchikov.moneywallet.helpers.SQLQueryHelper;
 
 public class DailyExpensesViewModels extends CustomReportViewModel {
 
+    String TAG = DailyExpensesViewModels.class.getSimpleName();
+
     @Inject
     DailyExpensesViewModels(MoneyWalletDatabase database) {
         super(database);
@@ -35,10 +38,13 @@ public class DailyExpensesViewModels extends CustomReportViewModel {
 
         //Date range
         Date[] dates = new Date[2];
+        Log.d(TAG, "mConfiguration.isAllTheTime(this.getDateRange()[" + this.getDateRange() + "])=" + mConfiguration.isAllTheTime(this.getDateRange()));
         if (!mConfiguration.isAllTheTime(this.getDateRange())) {
             mConfiguration.getDateRange(dates, this.getDateRange());
+            Log.d(TAG, "mConfiguration.getDateRange(dates, this.getDateRange())=[" + dates[0] + "," + dates[1] + "]");
         } else {
             getAllDateRange(dates);
+            Log.d(TAG, "getAllDateRange(dates)=[" + dates[0] + "," + dates[1] + "]");
         }
         //Currency
         int currencyId = mConfiguration.getCurrencyId();
