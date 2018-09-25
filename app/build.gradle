@@ -13,11 +13,14 @@ def getFullVersion = { ->
 }
 
 def getVersionCode = { ->
+    return 927
     try {
-        def branchName = "git rev-parse --abbrev-ref HEAD".execute().text.trim().substring(2);
-        println 'branchName: ' + branchName
-        def process = "git rev-list " + branchName + " --count".execute()
-//        def process = "git rev-list master --count".execute()
+//        def branchName = "git rev-parse --abbrev-ref HEAD".execute().text.trim()
+//        println 'branchName: ' + branchName
+//        println "git rev-list " + branchName + " --count"
+//        def process = ("git rev-list " + branchName + " --count").execute()
+        def process = "git rev-list master --count".execute()
+//        def process = "git rev-list --all --count".execute()
         def codeText = process.text.trim()
         println 'codeText: ' + codeText
         def code = Integer.parseInt(codeText)
