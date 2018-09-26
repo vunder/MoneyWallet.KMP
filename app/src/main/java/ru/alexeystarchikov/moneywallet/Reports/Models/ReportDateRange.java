@@ -4,6 +4,8 @@ import java.util.Calendar;
 import java.util.Date;
 import java.util.Locale;
 
+import ru.alexeystarchikov.moneywallet.Utils;
+
 public enum ReportDateRange {
     Months1,
     PrevMonth,
@@ -51,10 +53,7 @@ public enum ReportDateRange {
             calendar.add(Calendar.MONTH, -11);
         }
         calendar.set(Calendar.DAY_OF_MONTH, 1);
-        calendar.set(Calendar.HOUR_OF_DAY, calendar.getActualMinimum(Calendar.HOUR_OF_DAY));
-        calendar.set(Calendar.MINUTE, calendar.getActualMinimum(Calendar.MINUTE));
-        calendar.set(Calendar.SECOND, calendar.getActualMinimum(Calendar.SECOND));
-        calendar.set(Calendar.MILLISECOND, calendar.getActualMinimum(Calendar.MILLISECOND));
+        Utils.resetTime(calendar);
         dates[0] = calendar.getTime();
     }
 }

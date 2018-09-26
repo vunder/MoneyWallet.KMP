@@ -24,7 +24,12 @@ public class ReportConfiguration {
     private SharedPreferences mPreferences;
 
     public ReportDateRange getDateRange(ReportDateRange defaultRange) {
-        return ReportDateRange.values()[mPreferences.getInt(DateRangeName, defaultRange.ordinal())];
+        ReportDateRange range = ReportDateRange.values()[mPreferences.getInt(DateRangeName, defaultRange.ordinal())];
+        if (range == ReportDateRange.Custom &&
+                (!mPreferences.contains(DateRangeStartName) || !mPreferences.contains(DateRangeEndName))) {
+            return defaultRange;
+        }
+        return range;
     }
 
 //    public ReportDateRange getDateRange() {

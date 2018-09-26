@@ -39,6 +39,9 @@ public class DailyExpensesViewModels extends CustomReportViewModel {
         //Date range
         Date[] dates = new Date[2];
         Log.d(TAG, "mConfiguration.isAllTheTime(this.getDateRange()[" + this.getDateRange() + "])=" + mConfiguration.isAllTheTime(this.getDateRange()));
+        if (this.getConfiguration().getPreferences().contains(ReportConfiguration.DateRangeName)) {
+            Log.d(TAG, "mPreferences[DateRangeName]=" + ReportDateRange.values()[this.getConfiguration().getPreferences().getInt(ReportConfiguration.DateRangeName, 0)]);
+        }
         Log.d(TAG, "mPreferences[DateRangeStartName]=" + this.getConfiguration().getPreferences().getString(ReportConfiguration.DateRangeStartName, ""));
         Log.d(TAG, "mPreferences[DateRangeEndName]=" + this.getConfiguration().getPreferences().getString(ReportConfiguration.DateRangeEndName, ""));
         if (!mConfiguration.isAllTheTime(this.getDateRange())) {
