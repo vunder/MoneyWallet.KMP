@@ -10,9 +10,8 @@ import android.preference.PreferenceFragment;
 import android.preference.PreferenceManager;
 import android.preference.PreferenceScreen;
 import android.preference.SwitchPreference;
-import android.support.annotation.NonNull;
-import android.support.annotation.Nullable;
-import android.support.v7.app.AlertDialog;
+import androidx.annotation.NonNull;
+import androidx.annotation.Nullable;
 import android.util.Log;
 import android.view.MenuItem;
 import android.widget.Toast;
@@ -34,6 +33,7 @@ import java.util.Locale;
 
 import javax.inject.Inject;
 
+import androidx.appcompat.app.AlertDialog;
 import io.reactivex.disposables.Disposable;
 import ru.alexeystarchikov.moneywallet.AppAboutActivity;
 import ru.alexeystarchikov.moneywallet.AppCompatPreferenceActivity;

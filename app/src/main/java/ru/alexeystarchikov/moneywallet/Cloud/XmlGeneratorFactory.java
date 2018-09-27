@@ -1,6 +1,6 @@
 package ru.alexeystarchikov.moneywallet.Cloud;
 
-import android.support.annotation.Nullable;
+import androidx.annotation.Nullable;
 
 import org.w3c.dom.Document;
 import org.w3c.dom.Element;

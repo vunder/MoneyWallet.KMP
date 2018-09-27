@@ -1,7 +1,7 @@
 package ru.alexeystarchikov.moneywallet.Dagger.Modules;
 
 import android.app.Application;
-import android.support.annotation.NonNull;
+import androidx.annotation.NonNull;
 
 import javax.inject.Singleton;
 

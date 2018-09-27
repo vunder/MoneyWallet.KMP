@@ -7,14 +7,8 @@ import android.content.res.Resources;
 import android.os.Build;
 import android.os.Bundle;
 import android.preference.PreferenceManager;
-import android.support.annotation.NonNull;
-import android.support.annotation.Nullable;
-import android.support.design.widget.BottomNavigationView;
-import android.support.v4.app.Fragment;
-import android.support.v4.app.FragmentManager;
-import android.support.v4.app.FragmentTransaction;
-import android.support.v4.app.TaskStackBuilder;
-import android.support.v7.app.AppCompatActivity;
+import androidx.annotation.NonNull;
+import androidx.annotation.Nullable;
 import android.util.DisplayMetrics;
 import android.view.KeyEvent;
 import android.view.Menu;
@@ -24,12 +18,18 @@ import android.widget.Toast;
 import com.anjlab.android.iab.v3.BillingProcessor;
 import com.anjlab.android.iab.v3.Constants;
 import com.anjlab.android.iab.v3.TransactionDetails;
+import com.google.android.material.bottomnavigation.BottomNavigationView;
 
 import java.util.List;
 import java.util.Locale;
 
 import javax.inject.Inject;
 
+import androidx.appcompat.app.AppCompatActivity;
+import androidx.core.app.TaskStackBuilder;
+import androidx.fragment.app.Fragment;
+import androidx.fragment.app.FragmentManager;
+import androidx.fragment.app.FragmentTransaction;
 import ru.alexeystarchikov.moneywallet.Dagger.App;
 import ru.alexeystarchikov.moneywallet.Dao.MoneyWalletDatabase;
 import ru.alexeystarchikov.moneywallet.Preferences.SettingsActivity;
@@ -55,33 +55,29 @@ public class MainActivity extends AppCompatActivity
             case R.id.main_navigation_review:
                 getSupportFragmentManager()
                         .beginTransaction()
-                        .setTransition(FragmentTransaction.TRANSIT_EXIT_MASK)
+                        .setTransition(FragmentTransaction.TRANSIT_FRAGMENT_FADE)
                         .replace(R.id.fragment_container_main, ReviewFragment.newInstance())
-                        .setTransition(FragmentTransaction.TRANSIT_ENTER_MASK)
                         .commit();
                 return true;
             case R.id.main_navigation_accounts:
                 getSupportFragmentManager()
                         .beginTransaction()
-                        .setTransition(FragmentTransaction.TRANSIT_EXIT_MASK)
+                        .setTransition(FragmentTransaction.TRANSIT_FRAGMENT_FADE)
                         .replace(R.id.fragment_container_main, AccountListFragment.newInstance())
-                        .setTransition(FragmentTransaction.TRANSIT_ENTER_MASK)
                         .commit();
                 return true;
             case R.id.main_navigation_budgets:
                 getSupportFragmentManager()
                         .beginTransaction()
-                        .setTransition(FragmentTransaction.TRANSIT_EXIT_MASK)
+                        .setTransition(FragmentTransaction.TRANSIT_FRAGMENT_FADE)
                         .replace(R.id.fragment_container_main, BudgetListFragment.newInstance())
-                        .setTransition(FragmentTransaction.TRANSIT_ENTER_MASK)
                         .commit();
                 return true;
             case R.id.main_navigation_schedule:
                 getSupportFragmentManager()
                         .beginTransaction()
-                        .setTransition(FragmentTransaction.TRANSIT_EXIT_MASK)
+                        .setTransition(FragmentTransaction.TRANSIT_FRAGMENT_FADE)
                         .replace(R.id.fragment_container_main, ScheduledTransactionListFragment.newInstance())
-                        .setTransition(FragmentTransaction.TRANSIT_ENTER_MASK)
                         .commit();
                 return true;
         }

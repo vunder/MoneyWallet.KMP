@@ -2,10 +2,7 @@ package ru.alexeystarchikov.moneywallet;
 
 import android.content.Intent;
 import android.os.Bundle;
-import android.support.annotation.NonNull;
-import android.support.v4.app.Fragment;
-import android.support.v7.widget.LinearLayoutManager;
-import android.support.v7.widget.RecyclerView;
+import androidx.annotation.NonNull;
 import android.util.Log;
 import android.view.ContextMenu;
 import android.view.LayoutInflater;
@@ -30,6 +27,9 @@ import java.util.Locale;
 
 import javax.inject.Inject;
 
+import androidx.fragment.app.Fragment;
+import androidx.recyclerview.widget.LinearLayoutManager;
+import androidx.recyclerview.widget.RecyclerView;
 import ru.alexeystarchikov.moneywallet.Dagger.App;
 import ru.alexeystarchikov.moneywallet.Dao.MoneyWalletDatabase;
 import ru.alexeystarchikov.moneywallet.Models.Budget;
@@ -38,11 +38,6 @@ import ru.alexeystarchikov.moneywallet.Models.Currency;
 import ru.alexeystarchikov.moneywallet.helpers.BudgetBalanceHelper;
 import ru.alexeystarchikov.moneywallet.helpers.BudgetTypeHelper;
 
-/**
- * A simple {@link Fragment} subclass.
- * Use the {@link BudgetListFragment#newInstance} factory method to
- * create an instance of this fragment.
- */
 public class BudgetListFragment extends Fragment {
 
     private static final String TAG = BudgetListFragment.class.getName();

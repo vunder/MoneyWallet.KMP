@@ -2,10 +2,12 @@ package ru.alexeystarchikov.moneywallet;
 
 import android.content.Context;
 import android.content.res.TypedArray;
-import android.support.design.widget.AppBarLayout;
-import android.support.design.widget.CoordinatorLayout;
 import android.util.AttributeSet;
 import android.view.View;
+
+import com.google.android.material.appbar.AppBarLayout;
+
+import androidx.coordinatorlayout.widget.CoordinatorLayout;
 
 public class CollapsingImageBehavior extends CoordinatorLayout.Behavior<View> {
 
