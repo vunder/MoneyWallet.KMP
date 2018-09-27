@@ -1,11 +1,6 @@
 package ru.alexeystarchikov.moneywallet;
 
 import android.os.Bundle;
-import android.support.annotation.NonNull;
-import android.support.design.widget.TextInputEditText;
-import android.support.v4.app.Fragment;
-import android.support.v7.app.ActionBar;
-import android.support.v7.app.AppCompatActivity;
 import android.text.InputFilter;
 import android.view.LayoutInflater;
 import android.view.MenuItem;
@@ -15,11 +10,17 @@ import android.widget.ArrayAdapter;
 import android.widget.Spinner;
 import android.widget.Switch;
 
+import com.google.android.material.textfield.TextInputEditText;
+
 import java.util.Calendar;
 import java.util.Locale;
 
 import javax.inject.Inject;
 
+import androidx.annotation.NonNull;
+import androidx.appcompat.app.ActionBar;
+import androidx.appcompat.app.AppCompatActivity;
+import androidx.fragment.app.Fragment;
 import butterknife.BindView;
 import butterknife.ButterKnife;
 import butterknife.OnCheckedChanged;
@@ -50,7 +51,7 @@ public class CurrencyFragment extends Fragment {
      * Use this factory method to create a new instance of
      * this fragment using the provided parameters.
      *
-     * @param currencyId currency database identity number.
+     * @param currencyId currency mDatabase identity number.
      * @return A new instance of fragment CurrencyFragment.
      */
     // TODO: Rename and change types and number of parameters
@@ -65,7 +66,7 @@ public class CurrencyFragment extends Fragment {
 
     private Currency currency;
     @Inject
-    MoneyWalletDatabase database;
+    MoneyWalletDatabase mDatabase;
 
     @Override
     public void onCreate(Bundle savedInstanceState) {
@@ -81,7 +82,7 @@ public class CurrencyFragment extends Fragment {
         }
 
         currency = currencyId > 0 ?
-                database.getCurrencyDao().get(currencyId) :
+                mDatabase.getCurrencyDao().get(currencyId) :
                 new Currency();
 
         getActivity().setTitle(currency.getId() > 0 ?
@@ -134,7 +135,7 @@ public class CurrencyFragment extends Fragment {
 
         double currentRate = 1;
         if (currency.getId() > 0) {
-            CurrencyRate model = database.getCurrencyDao().getRate(currency.getId());
+            CurrencyRate model = mDatabase.getCurrencyDao().getRate(currency.getId());
             currentRate = model != null ? model.getRate() : 1;
         }
         String format = "%." + Math.max(currency.getDigits(), 1) * 2 + "f";
@@ -249,16 +250,16 @@ public class CurrencyFragment extends Fragment {
 		if (currency.getId() <= 0) {
 			//Creating new currency
 
-			currency.setId((int) database.getCurrencyDao().add(currency));
-			database.getCurrencyDao().add(
+			currency.setId((int) mDatabase.getCurrencyDao().add(currency));
+			mDatabase.getCurrencyDao().add(
 					new CurrencyRate(Calendar.getInstance(Locale.getDefault()).getTime(), rate, currency)
 			);
 		} else {
-			database.getCurrencyDao().update(currency);
-			CurrencyRate model = database.getCurrencyDao().getRate(currency.getId());
+			mDatabase.getCurrencyDao().update(currency);
+			CurrencyRate model = mDatabase.getCurrencyDao().getRate(currency.getId());
 			double actualRate = model != null ? model.getRate() : 0;
 			if (Math.abs(rate - actualRate) > 1e-6) {
-				database.getCurrencyDao().add(
+				mDatabase.getCurrencyDao().add(
 						new CurrencyRate(Calendar.getInstance(Locale.getDefault()).getTime(), rate, currency)
 				);
 			}
