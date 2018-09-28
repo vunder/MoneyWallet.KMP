@@ -298,9 +298,10 @@ public class MainActivity extends AppCompatActivity
     public boolean onKeyDown(int keyCode, KeyEvent event) {
         if (keyCode == KeyEvent.KEYCODE_BACK) {
             FragmentManager fm = getSupportFragmentManager();
-            OnBackPressed fragment = (OnBackPressed) fm.findFragmentById(R.id.fragment_container_main);
-            if (fragment != null) {
-                if (!fragment.onBackPressed())
+
+            Fragment fragment = fm.findFragmentById(R.id.fragment_container_main);
+            if (fragment instanceof OnBackPressed) {
+                if (!((OnBackPressed)fragment).onBackPressed())
                     return true;
             }
         }
