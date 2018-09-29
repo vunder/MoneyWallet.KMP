@@ -30,7 +30,7 @@ public class PermissionsHelper {
 //            permissions.add(Manifest.permission.READ_CONTACTS);
             if (permissions.size() > 0) {
                 preferences.edit().putBoolean("asked_for_location_permissions", true).apply();
-                ActivityCompat.requestPermissions(activity, permissions.toArray(new String[permissions.size()]), 0);
+                ActivityCompat.requestPermissions(activity, permissions.toArray(new String[0]), 0);
             }
         }
     }
