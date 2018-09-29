@@ -130,6 +130,18 @@ public final class PreferencesHelper {
             }
         }
         //Removing review data
+        resetReview(editor);
+        editor.apply();
+    }
+
+    public static void resetReview(Activity activity) {
+        SharedPreferences preferences = PreferenceManager.getDefaultSharedPreferences(activity.getApplicationContext());
+        SharedPreferences.Editor editor = preferences.edit();
+        resetReview(editor);
+        editor.apply();
+    }
+
+    public static void resetReview(SharedPreferences.Editor editor) {
         editor
                 .remove("review_day_income_val")
                 .remove("review_day_income_scale")
@@ -146,7 +158,6 @@ public final class PreferencesHelper {
                 .remove("review_total_balance_val")
                 .remove("review_total_balance_scale")
                 .remove("review_last_update_date");
-        editor.apply();
     }
 
     private static void processCustomReports(Activity activity, String xmlString, List<Option> options) {

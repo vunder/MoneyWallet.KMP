@@ -260,28 +260,7 @@ public class AccountListFragment extends Fragment implements OnBackPressed {
                                 mDatabase.getAccountDao().update(otherAccount);
                             }
                             //Clearing "Review" data
-                            SharedPreferences preferences = PreferenceManager.getDefaultSharedPreferences(getContext());
-                            preferences.edit()
-                                    .remove("review_day_income_val")
-                                    .remove("review_day_income_scale")
-                                    .remove("review_day_expense_val")
-                                    .remove("review_day_expense_scale")
-
-                                    .remove("review_week_income_val")
-                                    .remove("review_week_income_scale")
-                                    .remove("review_week_expense_val")
-                                    .remove("review_week_expense_scale")
-
-                                    .remove("review_month_income_val")
-                                    .remove("review_month_income_scale")
-                                    .remove("review_month_expense_val")
-                                    .remove("review_month_expense_scale")
-
-                                    .remove("review_total_balance_val")
-                                    .remove("review_total_balance_scale")
-                                    .remove("review_last_update_date")
-
-                                    .apply();
+                            PreferencesHelper.resetReview(getActivity());
                         })
                         .setNegativeButton(R.string.dialog_cancel, null)
                         .setCancelable(true)

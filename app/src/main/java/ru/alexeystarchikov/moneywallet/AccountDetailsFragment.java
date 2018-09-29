@@ -61,6 +61,7 @@ import ru.alexeystarchikov.moneywallet.Services.Notifications.Models.Transaction
 import ru.alexeystarchikov.moneywallet.Services.Notifications.NotificationService;
 import ru.alexeystarchikov.moneywallet.helpers.DateTimeHelper;
 import ru.alexeystarchikov.moneywallet.helpers.MemoTemplatesHelper;
+import ru.alexeystarchikov.moneywallet.helpers.PreferencesHelper;
 
 import static androidx.core.content.ContextCompat.getColor;
 import static ru.alexeystarchikov.moneywallet.Settings.SEARCH_DELAY;
@@ -298,28 +299,7 @@ public class AccountDetailsFragment extends Fragment {
                                     mDatabase.getAccountDao().update(otherAccount);
                                 }
                                 //Clearing "Review" data
-                                SharedPreferences preferences = PreferenceManager.getDefaultSharedPreferences(getContext());
-                                preferences.edit()
-                                        .remove("review_day_income_val")
-                                        .remove("review_day_income_scale")
-                                        .remove("review_day_expense_val")
-                                        .remove("review_day_expense_scale")
-
-                                        .remove("review_week_income_val")
-                                        .remove("review_week_income_scale")
-                                        .remove("review_week_expense_val")
-                                        .remove("review_week_expense_scale")
-
-                                        .remove("review_month_income_val")
-                                        .remove("review_month_income_scale")
-                                        .remove("review_month_expense_val")
-                                        .remove("review_month_expense_scale")
-
-                                        .remove("review_total_balance_val")
-                                        .remove("review_total_balance_scale")
-                                        .remove("review_last_update_date")
-
-                                        .apply();
+                                PreferencesHelper.resetReview(getActivity());
                                 getActivity().onBackPressed();
                             })
                             .setNegativeButton(R.string.dialog_cancel, null)

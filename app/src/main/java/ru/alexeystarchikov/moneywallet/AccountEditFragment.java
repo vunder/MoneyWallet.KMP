@@ -24,6 +24,8 @@ import javax.inject.Inject;
 import androidx.appcompat.app.ActionBar;
 import androidx.appcompat.app.AppCompatActivity;
 import androidx.fragment.app.Fragment;
+import androidx.lifecycle.ViewModelProvider;
+import androidx.lifecycle.ViewModelProviders;
 import io.reactivex.disposables.CompositeDisposable;
 import ru.alexeystarchikov.moneywallet.Dagger.App;
 import ru.alexeystarchikov.moneywallet.Dao.MoneyWalletDatabase;
@@ -33,6 +35,9 @@ import ru.alexeystarchikov.moneywallet.Models.AccountType;
 import ru.alexeystarchikov.moneywallet.Models.Currency;
 import ru.alexeystarchikov.moneywallet.Models.Transaction;
 import ru.alexeystarchikov.moneywallet.RxExtentions.RxTextView;
+import ru.alexeystarchikov.moneywallet.ViewModels.AccountEditViewModel;
+import ru.alexeystarchikov.moneywallet.ViewModels.AmountViewModel;
+import ru.alexeystarchikov.moneywallet.helpers.PreferencesHelper;
 
 public class AccountEditFragment extends Fragment {
 
@@ -53,6 +58,9 @@ public class AccountEditFragment extends Fragment {
     private CompositeDisposable mDisposable = new CompositeDisposable();
     @Inject
     MoneyWalletDatabase mDatabase;
+    @Inject
+    ViewModelProvider.Factory mViewModelFactory;
+    private AccountEditViewModel mViewModel;
 
     public AccountEditFragment() {
         // Required empty public constructor
@@ -73,6 +81,7 @@ public class AccountEditFragment extends Fragment {
         if (getActivity() != null) {
             ((App) getActivity().getApplication()).getAppComponent().inject(this);
         }
+        mViewModel = ViewModelProviders.of(this, mViewModelFactory).get(AccountEditViewModel.class);
 
         if (getArguments() != null) {
             mAccountId = getArguments().getInt(ARG_ACCOUNT_ID);
@@ -298,6 +307,9 @@ public class AccountEditFragment extends Fragment {
 
             //Saving account
             if (mAccountId > 0) {
+                if (mDatabase.getAccountDao().get(mAccountId).isConsiderBalance() != mAccount.isConsiderBalance()) {
+                    PreferencesHelper.resetReview(getActivity());
+                }
                 mDatabase.getAccountDao().update(mAccount);
             } else {
                 int accountId = (int)mDatabase.getAccountDao().add(mAccount);
