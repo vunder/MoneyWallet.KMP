@@ -10,10 +10,6 @@ import android.support.v4.app.ActivityCompat;
 import java.util.ArrayList;
 import java.util.List;
 
-/**
- * Created by alexe on 19.11.2017.
- */
-
 public class PermissionsHelper {
 
     public static void requestPermissions(Activity activity) {
