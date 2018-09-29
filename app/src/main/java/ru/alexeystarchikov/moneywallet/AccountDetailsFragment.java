@@ -391,8 +391,10 @@ public class AccountDetailsFragment extends Fragment {
         private TextView mCategoryTextView;
         private TextView mProjectTextView;
         private TextView mMemoTextView;
+        private ImageView mTypeIcon;
         private ImageView mLocationIcon;
         private ImageView mImagesIcon;
+        private ImageView mConfirmIcon;
 
         TransactionHolder(LayoutInflater inflater, ViewGroup parent) {
             super(inflater.inflate(R.layout.list_item_transaction, parent, false));
@@ -409,8 +411,10 @@ public class AccountDetailsFragment extends Fragment {
             mCategoryTextView = itemView.findViewById(R.id.transaction_category);
             mProjectTextView = itemView.findViewById(R.id.transaction_project);
             mMemoTextView = itemView.findViewById(R.id.transaction_memo);
+            mTypeIcon = itemView.findViewById(R.id.transaction_icon_type);
             mLocationIcon = itemView.findViewById(R.id.transaction_icon_location);
             mImagesIcon = itemView.findViewById(R.id.transaction_icon_images);
+            mConfirmIcon = itemView.findViewById(R.id.transaction_icon_confirm);
         }
 
         public void bind(Transaction transaction,
@@ -424,8 +428,13 @@ public class AccountDetailsFragment extends Fragment {
                          boolean hasImages) {
             mTransaction = transaction;
 
+            mTypeIcon.setImageResource(
+                    transaction.getAmount().compareTo(BigDecimal.ZERO) > 0 ?
+                            R.drawable.ic_arrow_income_24dp :
+                            R.drawable.ic_arrow_expense_24dp);
             mLocationIcon.setVisibility(hasLocation ? View.VISIBLE : View.GONE);
             mImagesIcon.setVisibility(hasImages ? View.VISIBLE : View.GONE);
+            mConfirmIcon.setVisibility(transaction.isConfirmed() ? View.VISIBLE : View.GONE);
             int year = DateTimeHelper.getYear(mTransaction.getDate());
             if (year != DateTimeHelper.getYear()) {
                 mYearTextView.setText(String.format(Locale.getDefault(), "%d", year));//Integer.toString(year));
@@ -528,6 +537,7 @@ public class AccountDetailsFragment extends Fragment {
         private TextView mMemoTextView;
         private ImageView mLocationIcon;
         private ImageView mImagesIcon;
+        private ImageView mConfirmIcon;
 
         TransferHolder(LayoutInflater inflater, ViewGroup parent) {
             super(inflater.inflate(R.layout.list_item_transaction_transfer, parent, false));
@@ -546,6 +556,7 @@ public class AccountDetailsFragment extends Fragment {
             mMemoTextView = itemView.findViewById(R.id.transfer_memo);
             mLocationIcon = itemView.findViewById(R.id.transfer_icon_location);
             mImagesIcon = itemView.findViewById(R.id.transfer_icon_images);
+            mConfirmIcon = itemView.findViewById(R.id.transfer_icon_сonfirm);
         }
 
         public void bind(Transaction transaction,
@@ -562,6 +573,7 @@ public class AccountDetailsFragment extends Fragment {
 
             mLocationIcon.setVisibility(hasLocation ? View.VISIBLE : View.GONE);
             mImagesIcon.setVisibility(hasImages ? View.VISIBLE : View.GONE);
+            mConfirmIcon.setVisibility(transaction.isConfirmed() ? View.VISIBLE : View.GONE);
             int year = DateTimeHelper.getYear(mTransaction.getDate());
             if (year != DateTimeHelper.getYear()) {
                 mYearTextView.setText(String.format(Locale.getDefault(), "%d", year));//Integer.toString(year));
