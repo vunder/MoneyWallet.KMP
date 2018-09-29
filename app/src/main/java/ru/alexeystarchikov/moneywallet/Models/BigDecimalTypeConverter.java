@@ -1,7 +1,7 @@
 package ru.alexeystarchikov.moneywallet.Models;
 
-import android.arch.persistence.room.TypeConverter;
-import android.support.annotation.Nullable;
+import androidx.room.TypeConverter;
+import androidx.annotation.Nullable;
 
 import java.math.BigDecimal;
 

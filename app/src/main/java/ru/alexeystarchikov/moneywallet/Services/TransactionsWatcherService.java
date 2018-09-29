@@ -11,8 +11,7 @@ import android.database.Cursor;
 import android.os.Build;
 import android.os.IBinder;
 import android.preference.PreferenceManager;
-import android.support.annotation.Nullable;
-import android.support.v4.app.NotificationCompat;
+import androidx.annotation.Nullable;
 
 import java.math.BigDecimal;
 import java.util.Calendar;
@@ -21,6 +20,7 @@ import java.util.Locale;
 
 import javax.inject.Inject;
 
+import androidx.core.app.NotificationCompat;
 import io.reactivex.disposables.Disposable;
 import io.reactivex.schedulers.Schedulers;
 import ru.alexeystarchikov.moneywallet.Dagger.App;

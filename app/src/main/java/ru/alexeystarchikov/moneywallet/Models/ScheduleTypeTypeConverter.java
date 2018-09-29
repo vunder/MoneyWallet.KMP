@@ -1,6 +1,6 @@
 package ru.alexeystarchikov.moneywallet.Models;
 
-import android.arch.persistence.room.TypeConverter;
+import androidx.room.TypeConverter;
 
 /**
  * Created by alexe on 25.09.2017.

@@ -1,12 +1,8 @@
 package ru.alexeystarchikov.moneywallet.Models;
 
-import android.arch.persistence.room.ColumnInfo;
-import android.arch.persistence.room.Entity;
-import android.arch.persistence.room.PrimaryKey;
-
-/**
- * Created by alexe on 03.09.2017.
- */
+import androidx.room.ColumnInfo;
+import androidx.room.Entity;
+import androidx.room.PrimaryKey;
 
 @Entity(tableName = "AccountsGroup")
 public class AccountsGroup {

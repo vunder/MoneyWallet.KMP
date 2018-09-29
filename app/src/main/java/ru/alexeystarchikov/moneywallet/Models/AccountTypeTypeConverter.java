@@ -1,6 +1,6 @@
 package ru.alexeystarchikov.moneywallet.Models;
 
-import android.arch.persistence.room.TypeConverter;
+import androidx.room.TypeConverter;
 
 public class AccountTypeTypeConverter {
 

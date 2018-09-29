@@ -1,11 +1,11 @@
 package ru.alexeystarchikov.moneywallet;
 
 import android.os.Bundle;
-import android.support.annotation.Nullable;
-import android.support.v4.app.Fragment;
+import androidx.annotation.Nullable;
 
 import javax.inject.Inject;
 
+import androidx.fragment.app.Fragment;
 import ru.alexeystarchikov.moneywallet.Dagger.App;
 import ru.alexeystarchikov.moneywallet.Dao.MoneyWalletDatabase;
 

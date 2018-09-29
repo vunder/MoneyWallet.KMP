@@ -1,6 +1,6 @@
 package ru.alexeystarchikov.moneywallet.Dagger;
 
-import android.arch.lifecycle.ViewModel;
+import androidx.lifecycle.ViewModel;
 
 import java.lang.annotation.Documented;
 import java.lang.annotation.ElementType;

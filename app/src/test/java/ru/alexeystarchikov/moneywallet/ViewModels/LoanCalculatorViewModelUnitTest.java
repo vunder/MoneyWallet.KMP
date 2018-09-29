@@ -1,6 +1,6 @@
 package ru.alexeystarchikov.moneywallet.ViewModels;
 
-import android.arch.core.executor.testing.InstantTaskExecutorRule;
+import androidx.arch.core.executor.testing.InstantTaskExecutorRule;
 
 import junit.framework.Assert;
 

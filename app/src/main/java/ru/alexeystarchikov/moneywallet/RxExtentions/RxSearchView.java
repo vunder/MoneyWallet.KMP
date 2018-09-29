@@ -1,6 +1,6 @@
 package ru.alexeystarchikov.moneywallet.RxExtentions;
 
-import android.support.v7.widget.SearchView;
+import androidx.appcompat.widget.SearchView;
 
 import io.reactivex.Observable;
 

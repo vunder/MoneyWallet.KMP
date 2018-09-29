@@ -1,12 +1,12 @@
 package ru.alexeystarchikov.moneywallet.Dao;
 
-import android.arch.paging.DataSource;
-import android.arch.persistence.room.Dao;
-import android.arch.persistence.room.Delete;
-import android.arch.persistence.room.Insert;
-import android.arch.persistence.room.Query;
-import android.arch.persistence.room.TypeConverters;
-import android.arch.persistence.room.Update;
+import androidx.paging.DataSource;
+import androidx.room.Dao;
+import androidx.room.Delete;
+import androidx.room.Insert;
+import androidx.room.Query;
+import androidx.room.TypeConverters;
+import androidx.room.Update;
 
 import java.util.Date;
 import java.util.List;
@@ -42,7 +42,7 @@ public abstract class TransactionDao {
     @Update
     public abstract void update(Split split);
 
-    @android.arch.persistence.room.Transaction
+    @androidx.room.Transaction
     public void removeTransaction(Transaction transaction) {
         if (transaction.getOtherTransactionId() != null) {
             Transaction otherTransaction = get(transaction.getOtherTransactionId());
