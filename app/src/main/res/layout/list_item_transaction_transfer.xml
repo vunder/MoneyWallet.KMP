@@ -20,9 +20,9 @@
 
         <ImageView
             android:id="@+id/transfer_icon_location"
-            android:layout_width="10dp"
-            android:layout_height="10dp"
-            android:layout_marginBottom="4dp"
+            android:layout_width="9dp"
+            android:layout_height="9dp"
+            android:layout_marginBottom="6dp"
             app:layout_constraintBottom_toBottomOf="parent"
             app:srcCompat="@drawable/ic_my_location_black_24dp" />
 
@@ -41,7 +41,7 @@
             android:layout_marginBottom="7dp"
             app:layout_constraintBottom_toBottomOf="parent"
             app:layout_constraintEnd_toEndOf="parent"
-            app:srcCompat="@drawable/ic_check_black_24dp" />
+            app:srcCompat="@drawable/ic_confirmed_black_24dp" />
 
         <ImageView
             android:id="@+id/transfer_icon_type"
