@@ -612,36 +612,38 @@ public class AccountDetailsFragment extends Fragment {
                                 accounts.get(mOtherTransaction.getAccountId())
                         )
                 );
-            } else if (db.getTransactionDao().getTransactionAccountType(mOtherTransaction.getAccountId())
-                    == AccountType.Loan) {
-                if (mTransaction.getAmount().compareTo(BigDecimal.ZERO) > 0) {
-                    mSourceTextView.setText(
-                            getString(R.string.transfer_from_account_to_debt_positive)
+            } else if (mOtherTransaction != null) {
+                if (db.getTransactionDao().getTransactionAccountType(mOtherTransaction.getAccountId())
+                        == AccountType.Loan) {
+                    if (mTransaction.getAmount().compareTo(BigDecimal.ZERO) > 0) {
+                        mSourceTextView.setText(
+                                getString(R.string.transfer_from_account_to_debt_positive)
+                        );
+                    } else {
+                        mSourceTextView.setText(
+                                getString(R.string.transfer_from_account_to_debt_negative)
+                        );
+                    }
+                    mDestTextView.setText(
+                            String.format(
+                                    "[%s]",
+                                    accounts.get(mOtherTransaction.getAccountId())
+                            )
                     );
                 } else {
+                    mDestTextView.setText(
+                            String.format(
+                                    getString(R.string.transfer_dest),
+                                    accounts.get(mTransaction.getAmount().compareTo(BigDecimal.ZERO) < 0 ? mOtherTransaction.getAccountId() : mTransaction.getAccountId())
+                            )
+                    );
                     mSourceTextView.setText(
-                            getString(R.string.transfer_from_account_to_debt_negative)
+                            String.format(
+                                    getString(R.string.transfer_source),
+                                    accounts.get(mTransaction.getAmount().compareTo(BigDecimal.ZERO) < 0 ? mTransaction.getAccountId() : mOtherTransaction.getAccountId())
+                            )
                     );
                 }
-                mDestTextView.setText(
-                        String.format(
-                                "[%s]",
-                                accounts.get(mOtherTransaction.getAccountId())
-                        )
-                );
-            } else {
-                mDestTextView.setText(
-                        String.format(
-                                getString(R.string.transfer_dest),
-                                accounts.get(mTransaction.getAmount().compareTo(BigDecimal.ZERO) < 0 ? mOtherTransaction.getAccountId() : mTransaction.getAccountId())
-                        )
-                );
-                mSourceTextView.setText(
-                        String.format(
-                                getString(R.string.transfer_source),
-                                accounts.get(mTransaction.getAmount().compareTo(BigDecimal.ZERO) < 0 ? mTransaction.getAccountId() : mOtherTransaction.getAccountId())
-                        )
-                );
             }
             if (mTransaction.getProjectId() != null) {
                 mProjectTextView.setText(projects.get(mTransaction.getProjectId()));
@@ -855,7 +857,7 @@ public class AccountDetailsFragment extends Fragment {
             if (transaction.getProjectId() != null) {
                 processProject(transaction.getProjectId(), mDatabase);
             }
-            if (otherTransaction == null) {
+            if (holder instanceof TransactionHolder) {
                 ((TransactionHolder) holder).bind(transaction, getBalance(mDatabase, position), mCurrencies,
                         mReceivers, mCategories, mProjects, hasSplits, hasLocation, hasImages);
             } else {

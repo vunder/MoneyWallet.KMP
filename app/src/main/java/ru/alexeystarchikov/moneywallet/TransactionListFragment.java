@@ -491,37 +491,40 @@ public class TransactionListFragment extends Fragment {
                                 accounts.get(mOtherTransaction.getAccountId())
                         )
                 );
-            } else if (db.getTransactionDao().getTransactionAccountType(mOtherTransaction.getAccountId())
-                    == AccountType.Loan) {
-                if (mTransaction.getAmount().compareTo(BigDecimal.ZERO) > 0) {
-                    mSourceTextView.setText(
-                            getString(R.string.transfer_from_account_to_debt_positive)
+            } else if (mOtherTransaction != null) {
+                if (db.getTransactionDao().getTransactionAccountType(mOtherTransaction.getAccountId())
+                        == AccountType.Loan) {
+                    if (mTransaction.getAmount().compareTo(BigDecimal.ZERO) > 0) {
+                        mSourceTextView.setText(
+                                getString(R.string.transfer_from_account_to_debt_positive)
+                        );
+                    } else {
+                        mSourceTextView.setText(
+                                getString(R.string.transfer_from_account_to_debt_negative)
+                        );
+                    }
+                    mDestTextView.setText(
+                            String.format(
+                                    "[%s]",
+                                    accounts.get(mOtherTransaction.getAccountId())
+                            )
                     );
                 } else {
+                    mDestTextView.setText(
+                            String.format(
+                                    getString(mTransaction.getAmount().compareTo(BigDecimal.ZERO) < 0 ? R.string.transfer_source : R.string.transfer_dest),
+                                    accounts.get(mTransaction.getAccountId())
+                            )
+                    );
                     mSourceTextView.setText(
-                            getString(R.string.transfer_from_account_to_debt_negative)
+                            String.format(
+                                    getString(mTransaction.getAmount().compareTo(BigDecimal.ZERO) < 0 ? R.string.transfer_dest : R.string.transfer_source),
+                                    accounts.get(mOtherTransaction.getAccountId())
+                            )
                     );
                 }
-                mDestTextView.setText(
-                        String.format(
-                                "[%s]",
-                                accounts.get(mOtherTransaction.getAccountId())
-                        )
-                );
-            } else {
-                mDestTextView.setText(
-                        String.format(
-                                getString(mTransaction.getAmount().compareTo(BigDecimal.ZERO) < 0 ? R.string.transfer_source : R.string.transfer_dest),
-                                accounts.get(mTransaction.getAccountId())
-                        )
-                );
-                mSourceTextView.setText(
-                        String.format(
-                                getString(mTransaction.getAmount().compareTo(BigDecimal.ZERO) < 0 ? R.string.transfer_dest : R.string.transfer_source),
-                                accounts.get(mOtherTransaction.getAccountId())
-                        )
-                );
             }
+
             if (mTransaction.getProjectId() != null) {
                 mProjectTextView.setText(projects.get(mTransaction.getProjectId()));
                 mProjectTextView.setVisibility(View.VISIBLE);
@@ -663,10 +666,12 @@ public class TransactionListFragment extends Fragment {
             processAccount(transaction.getAccountId(), mDatabase);
             if (transaction.getOtherTransactionId() != null) {
                 otherTransaction = mTransactionsDao.get(transaction.getOtherTransactionId());
-                processCurrencyForAccount(otherTransaction.getAccountId(), mDatabase);
-                processAccount(otherTransaction.getAccountId(), mDatabase);
-                if (otherTransaction.getProjectId() != null) {
-                    processProject(otherTransaction.getProjectId(), mDatabase);
+                if (otherTransaction != null) {
+                    processCurrencyForAccount(otherTransaction.getAccountId(), mDatabase);
+                    processAccount(otherTransaction.getAccountId(), mDatabase);
+                    if (otherTransaction.getProjectId() != null) {
+                        processProject(otherTransaction.getProjectId(), mDatabase);
+                    }
                 }
             } else {
                 if (transaction.getReceiverId() != null) {
@@ -681,7 +686,7 @@ public class TransactionListFragment extends Fragment {
             if (transaction.getProjectId() != null) {
                 processProject(transaction.getProjectId(), mDatabase);
             }
-            if (otherTransaction == null) {
+            if (holder instanceof TransactionHolder) {
                 ((TransactionHolder) holder).bind(transaction, mCurrencies, mAccounts, mReceivers, mCategories,
                         mProjects, hasSplits, hasLocation, hasImages);
             } else {
