@@ -151,21 +151,19 @@ public class AccountSelectionDialogFragment extends DialogFragment {
             mDisposable = RxSearchView.queryTextChangeEvents(searchView)
                     .debounce(SEARCH_DELAY, TimeUnit.MILLISECONDS)
                     .distinctUntilChanged()
-                    .switchMap(searchText -> Observable.<List<Account>>create(source -> {
-                        Boolean showClosedAccounts = preferences.getBoolean("show_closed_accounts", true);
-                        source.onNext(mDatabase.getAccountDao().getAllx(searchText, showClosedAccounts));
-                        source.onComplete();
-//                        mDatabase
-//                                .getAccountDao()
-//                                .getAll(searchText, showClosedAccounts)
-//                                .observe(this, accounts -> {
-//                                    source.onNext(accounts);
-//                                    source.onComplete();
-//                                });
-                    }))
                     .subscribeOn(Schedulers.io())
                     .observeOn(AndroidSchedulers.mainThread())
-                    .subscribe(list -> {
+                    .subscribe(this::queryAccounts);
+        }
+    }
+
+    private void queryAccounts(String searchText) {
+        if (getContext() != null) {
+            SharedPreferences preferences = PreferenceManager.getDefaultSharedPreferences(getContext().getApplicationContext());
+            mDatabase
+                    .getAccountDao()
+                    .getAll(searchText)
+                    .observe(this, list -> {
                         List<String> itemsList = Arrays.asList(preferences.getString("accounts_order", "").split(","));
                         if (itemsList.size() > 0) {
                             Collections.sort(list, (account, t1) -> {

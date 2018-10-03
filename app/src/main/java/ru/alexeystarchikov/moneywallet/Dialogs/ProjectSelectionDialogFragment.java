@@ -129,20 +129,9 @@ public class ProjectSelectionDialogFragment extends DialogFragment {
             mDisposable = RxSearchView.queryTextChangeEvents(searchView)
                     .debounce(SEARCH_DELAY, TimeUnit.MILLISECONDS)
                     .distinctUntilChanged()
-                    .switchMap(searchText -> Observable.<List<Project>>create(source -> {
-                        source.onNext(mDatabase.getProjectDao().getAllx(searchText));
-                        source.onComplete();
-//                            mDatabase
-//                                    .getProjectDao()
-//                                    .getAll(searchText)
-//                                    .observe(this, projects -> {
-//                                        source.onNext(projects);
-//                                        source.onComplete();
-//                                    });
-                    }))
                     .subscribeOn(Schedulers.io())
                     .observeOn(AndroidSchedulers.mainThread())
-                    .subscribe(projects -> mAdapter.setItems(projects));
+                    .subscribe(this::queryProjects);
             if (preferences.getBoolean("activate_project_search", false)) {
                 searchView.setIconified(false);
             }
@@ -158,6 +147,13 @@ public class ProjectSelectionDialogFragment extends DialogFragment {
             });
             return true;
         });
+    }
+
+    private void queryProjects(String searchText) {
+        mDatabase
+                .getProjectDao()
+                .getAll(searchText)
+                .observe(this, list -> mAdapter.setItems(list));
     }
 
     @Override
