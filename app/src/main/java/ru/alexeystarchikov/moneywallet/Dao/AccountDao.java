@@ -32,6 +32,9 @@ public interface AccountDao {
     @Query("SELECT * FROM Account WHERE (Name LIKE '%' || :query || '%') AND (IsOpen OR IsOpen!=:showClosedAccounts) ORDER BY Name")
     LiveData<List<Account>> getAll(String query, boolean showClosedAccounts);
 
+    @Query("SELECT * FROM Account WHERE (Name LIKE '%' || :query || '%') AND (IsOpen OR IsOpen!=:showClosedAccounts) ORDER BY Name")
+    List<Account> getAllx(String query, boolean showClosedAccounts);
+
     @Query("SELECT * FROM Account WHERE IsOpen OR IsOpen!=:showClosedAccounts")
     LiveData<List<Account>> getAll(boolean showClosedAccounts);
 

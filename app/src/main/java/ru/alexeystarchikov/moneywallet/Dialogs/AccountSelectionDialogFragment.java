@@ -153,13 +153,15 @@ public class AccountSelectionDialogFragment extends DialogFragment {
                     .distinctUntilChanged()
                     .switchMap(searchText -> Observable.<List<Account>>create(source -> {
                         Boolean showClosedAccounts = preferences.getBoolean("show_closed_accounts", true);
-                        mDatabase
-                                .getAccountDao()
-                                .getAll(searchText, showClosedAccounts)
-                                .observe(this, accounts -> {
-                                    source.onNext(accounts);
-                                    source.onComplete();
-                                });
+                        source.onNext(mDatabase.getAccountDao().getAllx(searchText, showClosedAccounts));
+                        source.onComplete();
+//                        mDatabase
+//                                .getAccountDao()
+//                                .getAll(searchText, showClosedAccounts)
+//                                .observe(this, accounts -> {
+//                                    source.onNext(accounts);
+//                                    source.onComplete();
+//                                });
                     }))
                     .subscribeOn(Schedulers.io())
                     .observeOn(AndroidSchedulers.mainThread())

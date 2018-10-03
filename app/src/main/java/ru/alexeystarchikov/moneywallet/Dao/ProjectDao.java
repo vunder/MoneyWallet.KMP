@@ -25,6 +25,9 @@ public interface ProjectDao {
     LiveData<List<Project>> getAll();
 
     @Query("SELECT * FROM Project WHERE FullName LIKE '%' || :query || '%' ORDER BY FullName")
+    List<Project> getAllx(String query);
+
+    @Query("SELECT * FROM Project WHERE FullName LIKE '%' || :query || '%' ORDER BY FullName")
     LiveData<List<Project>> getAll(String query);
 
     @Query("SELECT * FROM Project WHERE ParentProjectProjectID IS NULL AND Name LIKE '%' || :name || '%'")
