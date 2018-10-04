@@ -962,7 +962,7 @@ public class TransactionTransactionFragment extends TransactionFragmentBase
                             double rate = Double.parseDouble(text);
                             String f = "%." + Math.max(otherCurrency.getDigits(), 1) * 2 + "f";
                             ignore.set(true);
-                            mOtherAmount = mTransaction.getAmount().multiply(BigDecimal.valueOf(rate), MathContext.DECIMAL128);
+                            mOtherAmount = mTransaction.getAmount().divide(BigDecimal.valueOf(rate), MathContext.DECIMAL128);
                             amountEdit.setText(String.format(Locale.getDefault(), f, mOtherAmount.abs().doubleValue() / rate));
                             dialog.getButton(DialogInterface.BUTTON_POSITIVE).setEnabled(true);
                         } catch (NumberFormatException | ArithmeticException ignored) {
