@@ -10,6 +10,7 @@ import androidx.lifecycle.LiveData;
 import androidx.paging.LivePagedListBuilder;
 import androidx.paging.PagedList;
 import android.content.Intent;
+import android.graphics.drawable.Drawable;
 import android.os.Bundle;
 import androidx.annotation.NonNull;
 import androidx.annotation.Nullable;
@@ -164,19 +165,37 @@ public class TransactionListFragment extends Fragment {
                 menu.setOnMenuItemClickListener (new PopupMenu.OnMenuItemClickListener ()
                 {
                     @Override
-                    public boolean onMenuItemClick (MenuItem item)
+                    public boolean onMenuItemClick (MenuItem popupMenuItem)
                     {
-                        item.setChecked(true);
-//                        int id = item.getItemId();
-//                        switch (id)
-//                        {
-//                            case R.id.item_settings: Log.i (Tag, "settings"); break;
-//                            case R.id.item_about: Log.i (Tag, "about"); break;
-//                        }
+                        popupMenuItem.setChecked(true);
+                        switch (popupMenuItem.getItemId()) {
+                            case R.id.menu_filter_none:
+                                item.setIcon(R.drawable.ic_filter_none);
+                                break;
+                            case R.id.menu_filter_not_confirmed:
+                                item.setIcon(R.drawable.ic_filter_not_confirmed);
+                                break;
+                            case R.id.menu_filter_confirmed:
+                                item.setIcon(R.drawable.ic_filter_confirmed);
+                                break;
+                            case R.id.menu_filter_no_transfers:
+                                item.setIcon(R.drawable.ic_filter_no_transfers);
+                                break;
+                        }
                         return true;
                     }
                 });
                 menu.inflate(R.menu.menu_filter_transactions);
+                Drawable.ConstantState state = item.getIcon().getConstantState();
+                if (state.equals(getResources().getDrawable(R.drawable.ic_filter_none).getConstantState())) {
+                    menu.getMenu().findItem(R.id.menu_filter_none).setChecked(true);
+                } else if (state.equals(getResources().getDrawable(R.drawable.ic_filter_not_confirmed).getConstantState())) {
+                    menu.getMenu().findItem(R.id.menu_filter_not_confirmed).setChecked(true);
+                } else if (state.equals(getResources().getDrawable(R.drawable.ic_filter_confirmed).getConstantState())) {
+                    menu.getMenu().findItem(R.id.menu_filter_confirmed).setChecked(true);
+                } else if (state.equals(getResources().getDrawable(R.drawable.ic_filter_no_transfers).getConstantState())) {
+                    menu.getMenu().findItem(R.id.menu_filter_no_transfers).setChecked(true);
+                }
                 menu.show();
                 return true;
         }

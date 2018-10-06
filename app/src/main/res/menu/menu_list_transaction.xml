@@ -4,7 +4,7 @@
 
     <item
         android:id="@+id/list_transaction_menu_filter"
-        android:icon="@drawable/ic_attach_file_black_24dp"
+        android:icon="@drawable/ic_filter_none"
         android:title="@string/search"
         app:showAsAction="ifRoom"/>
     <item

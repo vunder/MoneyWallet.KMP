@@ -5,17 +5,21 @@
         android:checkableBehavior="single">
         <item
             android:id="@+id/menu_filter_none"
-            android:title="none"
+            android:title="@string/filter_none"
+            android:icon="@drawable/ic_filter_none"
             android:checked="true"/>
         <item
             android:id="@+id/menu_filter_not_confirmed"
-            android:title="not confirmed"/>
+            android:title="@string/filter_not_confirmed"
+            android:icon="@drawable/ic_filter_not_confirmed"/>
         <item
             android:id="@+id/menu_filter_confirmed"
-            android:title="confirmed"/>
+            android:title="@string/filter_confirmed"
+            android:icon="@drawable/ic_filter_confirmed"/>
         <item
             android:id="@+id/menu_filter_no_transfers"
-            android:title="no transfers"/>
+            android:title="@string/filter_no_transfers"
+            android:icon="@drawable/ic_filter_no_transfers"/>
     </group>
 
 </menu>
