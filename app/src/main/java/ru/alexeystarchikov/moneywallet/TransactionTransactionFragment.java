@@ -14,8 +14,6 @@ import android.os.Bundle;
 import android.preference.PreferenceManager;
 import android.provider.ContactsContract;
 import androidx.annotation.NonNull;
-import android.text.Editable;
-import android.text.TextWatcher;
 import android.view.LayoutInflater;
 import android.view.MotionEvent;
 import android.view.View;
@@ -636,7 +634,7 @@ public class TransactionTransactionFragment extends TransactionFragmentBase
             mAccountBalanceTextView = view.findViewById(R.id.transaction_edit_account_header_balance);
             mAccountBalanceTextView.setText(mCurrency.amountToText(accountModel.getBalance()));
             mDisposable.add(RxView.clickEvents(mAccountButton)
-                    .subscribe(v -> AccountSelectionDialogFragment.select(getFragmentManager(), mTransaction.getAccountId())
+                    .subscribe(v -> mDisposable.add(AccountSelectionDialogFragment.select(getFragmentManager(), mTransaction.getAccountId())
                             .subscribe(account ->
                             {
                                 mTransaction.setAccountId(account.getId());
@@ -652,7 +650,7 @@ public class TransactionTransactionFragment extends TransactionFragmentBase
                                 mAccountChanged = true;
                                 raiseAccountChanged(account);
                                 raiseChanged();
-                            })));
+                            }))));
 
             CheckBox confirmationCheckBox = view.findViewById(R.id.transaction_edit_confirmation);
             confirmationCheckBox.setChecked(mTransaction.isConfirmed());

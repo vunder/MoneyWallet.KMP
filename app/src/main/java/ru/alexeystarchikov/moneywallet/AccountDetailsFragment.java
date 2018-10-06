@@ -10,11 +10,9 @@ import androidx.lifecycle.LiveData;
 import androidx.paging.LivePagedListBuilder;
 import androidx.paging.PagedList;
 import android.content.Intent;
-import android.content.SharedPreferences;
 import android.graphics.Bitmap;
 import android.graphics.BitmapFactory;
 import android.os.Bundle;
-import android.preference.PreferenceManager;
 import androidx.annotation.NonNull;
 import android.util.Log;
 import android.view.ContextMenu;
@@ -365,8 +363,19 @@ public class AccountDetailsFragment extends Fragment {
                             .setNegativeButton(R.string.dialog_no, null)
                             .show();
                     return true;
-//                case R.id.transaction_item_menu_confirm:
-//                    return true;
+                case R.id.transaction_item_menu_confirm:
+                    transaction.setConfirmed(true);
+                    TransactionDao transactionDao = mDatabase.getTransactionDao();
+                    transactionDao.update(transaction);
+                    if (transaction.getOtherTransactionId() != null) {
+                        Transaction otherTransaction = transactionDao.get(transaction.getOtherTransactionId());
+                        if (otherTransaction != null) {
+                            otherTransaction.setConfirmed(true);
+                            transactionDao.update(otherTransaction);
+                        }
+                    }
+                    mAdapter.notifyDataSetChanged();
+                    return true;
                 case R.id.transaction_item_menu_duplicate:
                     transactionIntent = TransactionActivity.newIntent(getContext(), transaction.getId(), true);
                     startActivity(transactionIntent);
@@ -515,7 +524,10 @@ public class AccountDetailsFragment extends Fragment {
             if (getActivity() != null) {
                 MenuInflater inflater = getActivity().getMenuInflater();
                 inflater.inflate(R.menu.context_menu_transaction_item, contextMenu);
-//                contextMenu.findItem(R.id.transaction_item_menu_confirm).setVisible(!mTransaction.isConfirmed());
+                MenuItem confirmMenuItem = contextMenu.findItem(R.id.transaction_item_menu_confirm);
+                if (confirmMenuItem != null) {
+                    confirmMenuItem.setVisible(!mTransaction.isConfirmed());
+                }
             }
         }
 
@@ -676,7 +688,10 @@ public class AccountDetailsFragment extends Fragment {
             if (getActivity() != null) {
                 MenuInflater inflater = getActivity().getMenuInflater();
                 inflater.inflate(R.menu.context_menu_transaction_item, contextMenu);
-//                contextMenu.findItem(R.id.transaction_item_menu_confirm).setVisible(!mTransaction.isConfirmed());
+                MenuItem confirmMenuItem = contextMenu.findItem(R.id.transaction_item_menu_confirm);
+                if (confirmMenuItem != null) {
+                    confirmMenuItem.setVisible(!mTransaction.isConfirmed());
+                }
             }
         }
 
