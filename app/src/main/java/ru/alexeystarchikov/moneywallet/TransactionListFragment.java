@@ -159,7 +159,9 @@ public class TransactionListFragment extends Fragment {
                 }
                 return true;
             case R.id.list_transaction_menu_filter:
-                PopupMenu menu = new PopupMenu (getContext(), getView().findViewById(R.id.list_transaction_menu_filter));
+                View view = getView();
+                View menuView = view.findViewById(R.id.list_transaction_menu_filter);
+                PopupMenu menu = new PopupMenu (getActivity(), menuView);
                 menu.setOnMenuItemClickListener (new PopupMenu.OnMenuItemClickListener ()
                 {
                     @Override
