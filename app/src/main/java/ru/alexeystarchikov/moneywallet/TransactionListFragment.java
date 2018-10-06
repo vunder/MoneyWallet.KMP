@@ -159,14 +159,14 @@ public class TransactionListFragment extends Fragment {
                 }
                 return true;
             case R.id.list_transaction_menu_filter:
-                View view = getView();
-                View menuView = view.findViewById(R.id.list_transaction_menu_filter);
+                View menuView = getActivity().findViewById(R.id.list_transaction_menu_filter);
                 PopupMenu menu = new PopupMenu (getActivity(), menuView);
                 menu.setOnMenuItemClickListener (new PopupMenu.OnMenuItemClickListener ()
                 {
                     @Override
                     public boolean onMenuItemClick (MenuItem item)
                     {
+                        item.setChecked(true);
 //                        int id = item.getItemId();
 //                        switch (id)
 //                        {
@@ -176,7 +176,7 @@ public class TransactionListFragment extends Fragment {
                         return true;
                     }
                 });
-                menu.inflate (R.menu.menu_filter_transactions);
+                menu.inflate(R.menu.menu_filter_transactions);
                 menu.show();
                 return true;
         }

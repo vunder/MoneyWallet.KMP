@@ -1,17 +1,21 @@
 <?xml version="1.0" encoding="utf-8"?>
 <menu xmlns:android="http://schemas.android.com/apk/res/android">
 
-    <item
-        android:id="@+id/menu_filter_none"
-        android:title="none"/>
-    <item
-        android:id="@+id/menu_filter_not_confirmed"
-        android:title="not confirmed"/>
-    <item
-        android:id="@+id/menu_filter_confirmed"
-        android:title="confirmed"/>
-    <item
-        android:id="@+id/menu_filter_no_transfers"
-        android:title="no transfers"/>
+    <group android:id="@+id/group"
+        android:checkableBehavior="single">
+        <item
+            android:id="@+id/menu_filter_none"
+            android:title="none"
+            android:checked="true"/>
+        <item
+            android:id="@+id/menu_filter_not_confirmed"
+            android:title="not confirmed"/>
+        <item
+            android:id="@+id/menu_filter_confirmed"
+            android:title="confirmed"/>
+        <item
+            android:id="@+id/menu_filter_no_transfers"
+            android:title="no transfers"/>
+    </group>
 
 </menu>
