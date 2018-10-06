@@ -3,6 +3,7 @@ package ru.alexeystarchikov.moneywallet;
 import android.app.AlertDialog;
 
 import androidx.appcompat.app.ActionBar;
+import androidx.appcompat.widget.PopupMenu;
 import androidx.appcompat.widget.SearchView;
 import androidx.fragment.app.Fragment;
 import androidx.lifecycle.LiveData;
@@ -151,11 +152,31 @@ public class TransactionListFragment extends Fragment {
 
     @Override
     public boolean onOptionsItemSelected(MenuItem item) {
-        if (item.getItemId() == android.R.id.home) {
-            if (getActivity() != null) {
-                getActivity().onBackPressed();
-            }
-            return true;
+        switch (item.getItemId()) {
+            case android.R.id.home:
+                if (getActivity() != null) {
+                    getActivity().onBackPressed();
+                }
+                return true;
+            case R.id.list_transaction_menu_filter:
+                PopupMenu menu = new PopupMenu (getContext(), getView().findViewById(R.id.list_transaction_menu_filter));
+                menu.setOnMenuItemClickListener (new PopupMenu.OnMenuItemClickListener ()
+                {
+                    @Override
+                    public boolean onMenuItemClick (MenuItem item)
+                    {
+//                        int id = item.getItemId();
+//                        switch (id)
+//                        {
+//                            case R.id.item_settings: Log.i (Tag, "settings"); break;
+//                            case R.id.item_about: Log.i (Tag, "about"); break;
+//                        }
+                        return true;
+                    }
+                });
+                menu.inflate (R.menu.menu_filter_transactions);
+                menu.show();
+                return true;
         }
         return super.onOptionsItemSelected(item);
     }
