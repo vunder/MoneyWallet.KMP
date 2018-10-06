@@ -215,6 +215,7 @@ public class TransactionTransactionFragment extends TransactionFragmentBase
                 mTransaction.setDate(Calendar.getInstance().getTime());
                 mTransaction.setNumber(null);
                 mTransaction.setId(0);
+                mTransaction.setConfirmed(false);
                 mTransactionId = 0;
             }
         } else {
@@ -641,7 +642,7 @@ public class TransactionTransactionFragment extends TransactionFragmentBase
                                 mTransaction.setAccountId(account.getId());
                                 updateCurrency();
                                 if (mTransaction.getAccountId() != account.getId()) {
-                                    mNumberEditText.setText("");
+                                    mNumberEditText.setText(null);
                                 }
                                 mAccountButton.setText(account.getName());
                                 mAccountBalanceTextView.setText(mCurrency.amountToText(account.getBalance()));
