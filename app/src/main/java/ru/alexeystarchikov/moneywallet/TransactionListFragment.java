@@ -3,14 +3,12 @@ package ru.alexeystarchikov.moneywallet;
 import android.app.AlertDialog;
 
 import androidx.appcompat.app.ActionBar;
-import androidx.appcompat.widget.PopupMenu;
 import androidx.appcompat.widget.SearchView;
 import androidx.fragment.app.Fragment;
 import androidx.lifecycle.LiveData;
 import androidx.paging.LivePagedListBuilder;
 import androidx.paging.PagedList;
 import android.content.Intent;
-import android.graphics.drawable.Drawable;
 import android.os.Bundle;
 import androidx.annotation.NonNull;
 import androidx.annotation.Nullable;
@@ -79,6 +77,7 @@ public class TransactionListFragment extends Fragment {
     private RecyclerView mTransactionRecyclerView;
     private TransactionListFragment.TransactionAdapter mAdapter;
     private CompositeDisposable compositeDisposable = new CompositeDisposable();
+    private Menu mOptionsMenu;
 
     @Override
     public void onCreate(@Nullable Bundle savedInstanceState) {
@@ -159,39 +158,21 @@ public class TransactionListFragment extends Fragment {
                     getActivity().onBackPressed();
                 }
                 return true;
-            case R.id.list_transaction_menu_filter:
-                View menuView = getActivity().findViewById(R.id.list_transaction_menu_filter);
-                PopupMenu menu = new PopupMenu (getActivity(), menuView);
-                menu.setOnMenuItemClickListener (popupMenuItem -> {
-                    popupMenuItem.setChecked(true);
-                    switch (popupMenuItem.getItemId()) {
-                        case R.id.menu_filter_none:
-                            item.setIcon(R.drawable.ic_filter_none);
-                            break;
-                        case R.id.menu_filter_not_confirmed:
-                            item.setIcon(R.drawable.ic_filter_not_confirmed);
-                            break;
-                        case R.id.menu_filter_confirmed:
-                            item.setIcon(R.drawable.ic_filter_confirmed);
-                            break;
-                        case R.id.menu_filter_no_transfers:
-                            item.setIcon(R.drawable.ic_filter_no_transfers);
-                            break;
-                    }
-                    return true;
-                });
-                menu.inflate(R.menu.menu_filter_transactions);
-                Drawable.ConstantState state = item.getIcon().getConstantState();
-                if (state.equals(getResources().getDrawable(R.drawable.ic_filter_none).getConstantState())) {
-                    menu.getMenu().findItem(R.id.menu_filter_none).setChecked(true);
-                } else if (state.equals(getResources().getDrawable(R.drawable.ic_filter_not_confirmed).getConstantState())) {
-                    menu.getMenu().findItem(R.id.menu_filter_not_confirmed).setChecked(true);
-                } else if (state.equals(getResources().getDrawable(R.drawable.ic_filter_confirmed).getConstantState())) {
-                    menu.getMenu().findItem(R.id.menu_filter_confirmed).setChecked(true);
-                } else if (state.equals(getResources().getDrawable(R.drawable.ic_filter_no_transfers).getConstantState())) {
-                    menu.getMenu().findItem(R.id.menu_filter_no_transfers).setChecked(true);
-                }
-                menu.show();
+            case R.id.menu_filter_none:
+                mOptionsMenu.findItem(R.id.list_transaction_menu_filter).setIcon(R.drawable.ic_filter_none_white);
+                item.setChecked(true);
+                return true;
+            case R.id.menu_filter_not_confirmed:
+                mOptionsMenu.findItem(R.id.list_transaction_menu_filter).setIcon(R.drawable.ic_filter_not_confirmed_white);
+                item.setChecked(true);
+                return true;
+            case R.id.menu_filter_confirmed:
+                mOptionsMenu.findItem(R.id.list_transaction_menu_filter).setIcon(R.drawable.ic_filter_confirmed_white);
+                item.setChecked(true);
+                return true;
+            case R.id.menu_filter_no_transfers:
+                mOptionsMenu.findItem(R.id.list_transaction_menu_filter).setIcon(R.drawable.ic_filter_no_transfers_white);
+                item.setChecked(true);
                 return true;
         }
         return super.onOptionsItemSelected(item);
@@ -292,6 +273,7 @@ public class TransactionListFragment extends Fragment {
     @Override
     public void onCreateOptionsMenu(Menu menu, MenuInflater inflater) {
         inflater.inflate(R.menu.menu_list_transaction, menu);
+        mOptionsMenu = menu;
 
         MenuItem menuItem = menu.findItem(R.id.list_transaction_menu_search);
 //        menuItem.setOnActionExpandListener(new MenuItem.OnActionExpandListener() {
