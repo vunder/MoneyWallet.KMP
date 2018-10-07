@@ -162,28 +162,23 @@ public class TransactionListFragment extends Fragment {
             case R.id.list_transaction_menu_filter:
                 View menuView = getActivity().findViewById(R.id.list_transaction_menu_filter);
                 PopupMenu menu = new PopupMenu (getActivity(), menuView);
-                menu.setOnMenuItemClickListener (new PopupMenu.OnMenuItemClickListener ()
-                {
-                    @Override
-                    public boolean onMenuItemClick (MenuItem popupMenuItem)
-                    {
-                        popupMenuItem.setChecked(true);
-                        switch (popupMenuItem.getItemId()) {
-                            case R.id.menu_filter_none:
-                                item.setIcon(R.drawable.ic_filter_none);
-                                break;
-                            case R.id.menu_filter_not_confirmed:
-                                item.setIcon(R.drawable.ic_filter_not_confirmed);
-                                break;
-                            case R.id.menu_filter_confirmed:
-                                item.setIcon(R.drawable.ic_filter_confirmed);
-                                break;
-                            case R.id.menu_filter_no_transfers:
-                                item.setIcon(R.drawable.ic_filter_no_transfers);
-                                break;
-                        }
-                        return true;
+                menu.setOnMenuItemClickListener (popupMenuItem -> {
+                    popupMenuItem.setChecked(true);
+                    switch (popupMenuItem.getItemId()) {
+                        case R.id.menu_filter_none:
+                            item.setIcon(R.drawable.ic_filter_none);
+                            break;
+                        case R.id.menu_filter_not_confirmed:
+                            item.setIcon(R.drawable.ic_filter_not_confirmed);
+                            break;
+                        case R.id.menu_filter_confirmed:
+                            item.setIcon(R.drawable.ic_filter_confirmed);
+                            break;
+                        case R.id.menu_filter_no_transfers:
+                            item.setIcon(R.drawable.ic_filter_no_transfers);
+                            break;
                     }
+                    return true;
                 });
                 menu.inflate(R.menu.menu_filter_transactions);
                 Drawable.ConstantState state = item.getIcon().getConstantState();
