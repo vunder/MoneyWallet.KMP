@@ -211,6 +211,7 @@ public class TransactionListFragment extends Fragment {
                             .show();
                     return true;
                 case R.id.transaction_item_menu_confirm:
+                    TransactionNotification oldTransactionNotification = ModelFactory.toNotification(mDatabase, transaction);
                     transaction.setConfirmed(true);
                     TransactionDao transactionDao = mDatabase.getTransactionDao();
                     transactionDao.update(transaction);
@@ -221,6 +222,8 @@ public class TransactionListFragment extends Fragment {
                             transactionDao.update(otherTransaction);
                         }
                     }
+                    TransactionNotification newTransactionNotification = ModelFactory.toNotification(mDatabase, transaction);
+                    mNotificationService.handle(oldTransactionNotification, newTransactionNotification);
                     mAdapter.notifyDataSetChanged();
                     return true;
                 case R.id.transaction_item_menu_duplicate:
