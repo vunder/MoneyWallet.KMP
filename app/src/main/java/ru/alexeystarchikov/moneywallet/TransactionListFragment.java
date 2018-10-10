@@ -6,6 +6,8 @@ import androidx.appcompat.app.ActionBar;
 import androidx.appcompat.widget.SearchView;
 import androidx.fragment.app.Fragment;
 import androidx.lifecycle.LiveData;
+import androidx.lifecycle.ViewModelProvider;
+import androidx.lifecycle.ViewModelProviders;
 import androidx.paging.LivePagedListBuilder;
 import androidx.paging.PagedList;
 import android.content.Intent;
@@ -46,11 +48,13 @@ import ru.alexeystarchikov.moneywallet.Models.AccountType;
 import ru.alexeystarchikov.moneywallet.Models.Currency;
 import ru.alexeystarchikov.moneywallet.Models.ReviewType;
 import ru.alexeystarchikov.moneywallet.Models.Transaction;
+import ru.alexeystarchikov.moneywallet.Models.TransactionFilterModeEnum;
 import ru.alexeystarchikov.moneywallet.RxExtentions.RxSearchView;
 import ru.alexeystarchikov.moneywallet.RxExtentions.RxView;
 import ru.alexeystarchikov.moneywallet.Services.Notifications.ModelFactory;
 import ru.alexeystarchikov.moneywallet.Services.Notifications.Models.TransactionNotification;
 import ru.alexeystarchikov.moneywallet.Services.Notifications.NotificationService;
+import ru.alexeystarchikov.moneywallet.ViewModels.TransactionsListViewModel;
 import ru.alexeystarchikov.moneywallet.helpers.DateTimeHelper;
 import ru.alexeystarchikov.moneywallet.helpers.MemoTemplatesHelper;
 
@@ -60,6 +64,7 @@ import static ru.alexeystarchikov.moneywallet.Settings.SEARCH_DELAY;
 public class TransactionListFragment extends Fragment {
 
     private static final String ARG_REVIEW_TYPE = TransactionListFragment.class.getName() + ".REVIEW_TYPE";
+//    private static final String FILTER_FIELD = TransactionListFragment.class.getName() + ".FILTER";
 
     public static TransactionListFragment newInstance(ReviewType reviewType) {
         TransactionListFragment fragment = new TransactionListFragment();
@@ -73,6 +78,10 @@ public class TransactionListFragment extends Fragment {
     MoneyWalletDatabase mDatabase;
     @Inject
     NotificationService mNotificationService;
+    @Inject
+    ViewModelProvider.Factory mViewModelFactory;
+    private TransactionsListViewModel mViewModel;
+
     private ReviewType mReviewType;
     private RecyclerView mTransactionRecyclerView;
     private TransactionListFragment.TransactionAdapter mAdapter;
@@ -86,6 +95,7 @@ public class TransactionListFragment extends Fragment {
 
         if (getActivity() != null) {
             ((App) getActivity().getApplication()).getAppComponent().inject(this);
+            mViewModel = ViewModelProviders.of(getActivity(), mViewModelFactory).get(TransactionsListViewModel.class);
         }
 
         if (getArguments() != null) {
@@ -117,13 +127,17 @@ public class TransactionListFragment extends Fragment {
         }
 
 //        if (savedInstanceState != null) {
-//
+//            mViewModel.setFilter(
+//                    TransactionFilterModeEnum.values()[savedInstanceState.getInt(FILTER_FIELD, TransactionFilterModeEnum.None.ordinal())]
+//            );
 //        }
     }
 
     @Override
     public void onSaveInstanceState(@NonNull Bundle outState) {
         super.onSaveInstanceState(outState);
+
+        //outState.putInt(FILTER_FIELD, mFilter.ordinal());
     }
 
     @Nullable
@@ -159,20 +173,16 @@ public class TransactionListFragment extends Fragment {
                 }
                 return true;
             case R.id.menu_filter_none:
-                mOptionsMenu.findItem(R.id.list_transaction_menu_filter).setIcon(R.drawable.ic_filter_none_white);
-                item.setChecked(true);
+                mViewModel.setFilter(TransactionFilterModeEnum.None);
                 return true;
             case R.id.menu_filter_not_confirmed:
-                mOptionsMenu.findItem(R.id.list_transaction_menu_filter).setIcon(R.drawable.ic_filter_not_confirmed_white);
-                item.setChecked(true);
+                mViewModel.setFilter(TransactionFilterModeEnum.NotConfirmedOnly);
                 return true;
             case R.id.menu_filter_confirmed:
-                mOptionsMenu.findItem(R.id.list_transaction_menu_filter).setIcon(R.drawable.ic_filter_confirmed_white);
-                item.setChecked(true);
+                mViewModel.setFilter(TransactionFilterModeEnum.ConfirmedOnly);
                 return true;
             case R.id.menu_filter_no_transfers:
-                mOptionsMenu.findItem(R.id.list_transaction_menu_filter).setIcon(R.drawable.ic_filter_no_transfers_white);
-                item.setChecked(true);
+                mViewModel.setFilter(TransactionFilterModeEnum.ExcludeTransfers);
                 return true;
         }
         return super.onOptionsItemSelected(item);
@@ -295,6 +305,27 @@ public class TransactionListFragment extends Fragment {
                 .subscribeOn(Schedulers.io())
                 .observeOn(AndroidSchedulers.mainThread())
                 .subscribe(this::updateUI));
+
+        mViewModel.filter().observe(this, filter -> {
+            switch (filter) {
+                case None:
+                    mOptionsMenu.findItem(R.id.list_transaction_menu_filter).setIcon(R.drawable.ic_filter_none_white);
+                    mOptionsMenu.findItem(R.id.menu_filter_none).setChecked(true);
+                    break;
+                case NotConfirmedOnly:
+                    mOptionsMenu.findItem(R.id.list_transaction_menu_filter).setIcon(R.drawable.ic_filter_not_confirmed_white);
+                    mOptionsMenu.findItem(R.id.menu_filter_not_confirmed).setChecked(true);
+                    break;
+                case ConfirmedOnly:
+                    mOptionsMenu.findItem(R.id.list_transaction_menu_filter).setIcon(R.drawable.ic_filter_confirmed_white);
+                    mOptionsMenu.findItem(R.id.menu_filter_confirmed).setChecked(true);
+                    break;
+                case ExcludeTransfers:
+                    mOptionsMenu.findItem(R.id.list_transaction_menu_filter).setIcon(R.drawable.ic_filter_no_transfers_white);
+                    mOptionsMenu.findItem(R.id.menu_filter_no_transfers).setChecked(true);
+                    break;
+            }
+        });
     }
 
     private class TransactionHolder extends RecyclerView.ViewHolder
