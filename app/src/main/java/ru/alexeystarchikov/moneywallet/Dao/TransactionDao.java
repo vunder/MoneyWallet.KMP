@@ -160,6 +160,12 @@ public abstract class TransactionDao {
     @Query("SELECT * FROM \"Transaction\" ORDER BY Date DESC")
     abstract DataSource.Factory<Integer, Transaction> queryReviewTransactionsNoFilter();
 
+    @Query("SELECT * FROM \"Transaction\" WHERE IsConfirmed=:state ORDER BY Date DESC")
+    abstract DataSource.Factory<Integer, Transaction> queryReviewTransactionsNoFilter_Confirm(boolean state);
+
+    @Query("SELECT * FROM \"Transaction\" WHERE OtherTransactionTransactionID IS NULL ORDER BY Date DESC")
+    abstract DataSource.Factory<Integer, Transaction> queryReviewTransactionsNoFilter_NoTransfers();
+
     @Query("SELECT \"Transaction\".* FROM \"Transaction\" " +
             "LEFT JOIN Split ON \"Transaction\".TransactionID=Split.ParentTransactionTransactionID " +
             "LEFT JOIN Category ON \"Transaction\".CategoryCategoryID=Category.CategoryID " +
@@ -268,10 +274,12 @@ public abstract class TransactionDao {
                 switch (filterMode) {
                     case None:
                     default:
+                        return queryReviewTransactionsNoFilter();
                     case NotConfirmedOnly:
                     case ConfirmedOnly:
+                        return queryReviewTransactionsNoFilter_Confirm(filterMode == TransactionFilterModeEnum.ConfirmedOnly);
                     case ExcludeTransfers:
-                        return queryReviewTransactionsNoFilter();
+                        return queryReviewTransactionsNoFilter_NoTransfers();
                 }
             }
             switch (filterMode) {
