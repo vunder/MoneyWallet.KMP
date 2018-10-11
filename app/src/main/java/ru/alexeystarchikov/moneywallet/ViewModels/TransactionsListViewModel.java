@@ -11,6 +11,7 @@ public class TransactionsListViewModel extends ViewModel {
 
     @Inject
     TransactionsListViewModel() {
+        mFilterLiveData.setValue(TransactionFilterModeEnum.None);
     }
 
     private TransactionFilterModeEnum mFilter;

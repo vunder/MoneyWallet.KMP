@@ -153,8 +153,6 @@ public class TransactionListFragment extends Fragment {
                     startActivity(transactionIntent);
                 }));
 
-        updateUI("");
-
         return view;
     }
 
@@ -262,10 +260,10 @@ public class TransactionListFragment extends Fragment {
         return super.onContextItemSelected(item);
     }
 
-    private void updateUI(String searchText) {
+    private void updateUI(String searchText, TransactionFilterModeEnum filter) {
         //Getting list of transactions and initializing RecyclerView
         TransactionDao transactionsDao = mDatabase.getTransactionDao();
-        mAdapter = new TransactionAdapter(transactionsDao, searchText);
+        mAdapter = new TransactionAdapter(transactionsDao, searchText, filter);
         mAdapter.transactionsList.observe(this, pagedList ->
         {
             mAdapter.submitList(pagedList);
@@ -304,7 +302,7 @@ public class TransactionListFragment extends Fragment {
                 .distinctUntilChanged()
                 .subscribeOn(Schedulers.io())
                 .observeOn(AndroidSchedulers.mainThread())
-                .subscribe(this::updateUI));
+                .subscribe(text -> updateUI(text, mViewModel.filter().getValue())));
 
         mViewModel.filter().observe(this, filter -> {
             switch (filter) {
@@ -325,6 +323,9 @@ public class TransactionListFragment extends Fragment {
                     mOptionsMenu.findItem(R.id.menu_filter_no_transfers).setChecked(true);
                     break;
             }
+            MenuItem item = mOptionsMenu.findItem(R.id.list_transaction_menu_search);
+            SearchView view = (SearchView)item.getActionView();
+            updateUI(view.getQuery().toString(), filter);
         });
     }
 
@@ -650,7 +651,7 @@ public class TransactionListFragment extends Fragment {
 
         final LiveData<PagedList<Transaction>> transactionsList;
 
-        TransactionAdapter(TransactionDao transactionsDao, String searchText) {
+        TransactionAdapter(TransactionDao transactionsDao, String searchText, TransactionFilterModeEnum filter) {
             super(new DiffUtil.ItemCallback<Transaction>() {
                 @Override
                 public boolean areItemsTheSame(@NonNull Transaction oldUser, @NonNull Transaction newUser) {
@@ -674,7 +675,7 @@ public class TransactionListFragment extends Fragment {
                             .setPageSize(50)
                             .setInitialLoadSizeHint(20)
                             .build();
-            transactionsList = (new LivePagedListBuilder<>(mTransactionsDao.getReviewTransactions(mReviewType, searchText), pagedListConfig))
+            transactionsList = (new LivePagedListBuilder<>(mTransactionsDao.getReviewTransactions(mReviewType, searchText, filter), pagedListConfig))
                     .build();
         }
 

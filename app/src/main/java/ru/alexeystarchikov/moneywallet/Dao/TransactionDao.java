@@ -16,6 +16,7 @@ import ru.alexeystarchikov.moneywallet.Models.DateTypeConverter;
 import ru.alexeystarchikov.moneywallet.Models.ReviewType;
 import ru.alexeystarchikov.moneywallet.Models.Split;
 import ru.alexeystarchikov.moneywallet.Models.Transaction;
+import ru.alexeystarchikov.moneywallet.Models.TransactionFilterModeEnum;
 import ru.alexeystarchikov.moneywallet.Models.TransactionImage;
 import ru.alexeystarchikov.moneywallet.Models.TransactionLocation;
 import ru.alexeystarchikov.moneywallet.Utils;
@@ -261,12 +262,26 @@ public abstract class TransactionDao {
             "ORDER BY Date DESC")
     abstract DataSource.Factory<Integer, Transaction> queryReviewExpenseTransactionsWithFilter(String dateStart, String dateEnd, String filter);
 
-    public DataSource.Factory<Integer, Transaction> getReviewTransactions(ReviewType reviewType, String filter) {
+    public DataSource.Factory<Integer, Transaction> getReviewTransactions(ReviewType reviewType, String filter, TransactionFilterModeEnum filterMode) {
         if (reviewType == ReviewType.Total) {
             if (Utils.isEmpty(filter)) {
-                return queryReviewTransactionsNoFilter();
+                switch (filterMode) {
+                    case None:
+                    default:
+                    case NotConfirmedOnly:
+                    case ConfirmedOnly:
+                    case ExcludeTransfers:
+                        return queryReviewTransactionsNoFilter();
+                }
             }
-            return queryReviewTransactionsWithFilter('%' + filter + '%');
+            switch (filterMode) {
+                case None:
+                default:
+                case NotConfirmedOnly:
+                case ConfirmedOnly:
+                case ExcludeTransfers:
+                    return queryReviewTransactionsWithFilter('%' + filter + '%');
+            }
         }
 
         ReviewHelper reviewHelper = new ReviewHelper();
@@ -286,13 +301,43 @@ public abstract class TransactionDao {
         String endDate = DateTypeConverter.toString(dateEnd);
 
         if (reviewType.isIncome()) {
-            if (Utils.isEmpty(filter))
-                return queryReviewIncomeTransactionsNoFilter(startDate, endDate);
-            return queryReviewIncomeTransactionsWithFilter(startDate, endDate, '%' + filter + '%');
+            if (Utils.isEmpty(filter)) {
+                switch (filterMode) {
+                    case None:
+                    default:
+                    case NotConfirmedOnly:
+                    case ConfirmedOnly:
+                    case ExcludeTransfers:
+                        return queryReviewIncomeTransactionsNoFilter(startDate, endDate);
+                }
+            }
+            switch (filterMode) {
+                case None:
+                default:
+                case NotConfirmedOnly:
+                case ConfirmedOnly:
+                case ExcludeTransfers:
+                    return queryReviewIncomeTransactionsWithFilter(startDate, endDate, '%' + filter + '%');
+            }
         }
-        if (Utils.isEmpty(filter))
-            return queryReviewExpenseTransactionsNoFilter(startDate, endDate);
-        return queryReviewExpenseTransactionsWithFilter(startDate, endDate, '%' + filter + '%');
+        if (Utils.isEmpty(filter)) {
+            switch (filterMode) {
+                case None:
+                default:
+                case NotConfirmedOnly:
+                case ConfirmedOnly:
+                case ExcludeTransfers:
+                    return queryReviewExpenseTransactionsNoFilter(startDate, endDate);
+            }
+        }
+        switch (filterMode) {
+            case None:
+            default:
+            case NotConfirmedOnly:
+            case ConfirmedOnly:
+            case ExcludeTransfers:
+                return queryReviewExpenseTransactionsWithFilter(startDate, endDate, '%' + filter + '%');
+        }
     }
 
     @Query("SELECT count(*) > 0 FROM \"Transaction\"")
