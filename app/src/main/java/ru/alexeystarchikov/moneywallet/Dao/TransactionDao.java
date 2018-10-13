@@ -261,6 +261,12 @@ public abstract class TransactionDao {
     @Query("SELECT * FROM \"Transaction\" WHERE Date>=:dateStart AND Date<:dateEnd AND Amount>0 ORDER BY Date DESC")
     abstract DataSource.Factory<Integer, Transaction> queryReviewIncomeTransactionsNoFilter(String dateStart, String dateEnd);
 
+    @Query("SELECT * FROM \"Transaction\" WHERE Date>=:dateStart AND Date<:dateEnd AND Amount>0 AND IsConfirmed=:state ORDER BY Date DESC")
+    abstract DataSource.Factory<Integer, Transaction> queryReviewIncomeTransactionsNoFilter_Confirm(String dateStart, String dateEnd, boolean state);
+
+    @Query("SELECT * FROM \"Transaction\" WHERE Date>=:dateStart AND Date<:dateEnd AND Amount>0 AND OtherTransactionTransactionID IS NULL ORDER BY Date DESC")
+    abstract DataSource.Factory<Integer, Transaction> queryReviewIncomeTransactionsNoFilter_NoTransfers(String dateStart, String dateEnd);
+
     @Query("SELECT \"Transaction\".* FROM \"Transaction\" " +
             "LEFT JOIN Split ON \"Transaction\".TransactionID=Split.ParentTransactionTransactionID " +
             "LEFT JOIN Category ON \"Transaction\".CategoryCategoryID=Category.CategoryID " +
@@ -296,6 +302,12 @@ public abstract class TransactionDao {
 
     @Query("SELECT * FROM \"Transaction\" WHERE Date>=:dateStart AND Date<:dateEnd AND Amount<=0 ORDER BY Date DESC")
     abstract DataSource.Factory<Integer, Transaction> queryReviewExpenseTransactionsNoFilter(String dateStart, String dateEnd);
+
+    @Query("SELECT * FROM \"Transaction\" WHERE Date>=:dateStart AND Date<:dateEnd AND Amount<=0 AND IsConfirmed=:state ORDER BY Date DESC")
+    abstract DataSource.Factory<Integer, Transaction> queryReviewExpenseTransactionsNoFilter_Confirm(String dateStart, String dateEnd, boolean state);
+
+    @Query("SELECT * FROM \"Transaction\" WHERE Date>=:dateStart AND Date<:dateEnd AND Amount<=0 AND OtherTransactionTransactionID IS NULL ORDER BY Date DESC")
+    abstract DataSource.Factory<Integer, Transaction> queryReviewExpenseTransactionsNoFilter_NoTransfers(String dateStart, String dateEnd);
 
     @Query("SELECT \"Transaction\".* FROM \"Transaction\" " +
             "LEFT JOIN Split ON \"Transaction\".TransactionID=Split.ParentTransactionTransactionID " +
@@ -377,10 +389,12 @@ public abstract class TransactionDao {
                 switch (filterMode) {
                     case None:
                     default:
+                        return queryReviewIncomeTransactionsNoFilter(startDate, endDate);
                     case NotConfirmedOnly:
                     case ConfirmedOnly:
+                        return queryReviewIncomeTransactionsNoFilter_Confirm(startDate, endDate, filterMode == TransactionFilterModeEnum.ConfirmedOnly);
                     case ExcludeTransfers:
-                        return queryReviewIncomeTransactionsNoFilter(startDate, endDate);
+                        return queryReviewIncomeTransactionsNoFilter_NoTransfers(startDate, endDate);
                 }
             }
             switch (filterMode) {
@@ -396,10 +410,12 @@ public abstract class TransactionDao {
             switch (filterMode) {
                 case None:
                 default:
+                    return queryReviewExpenseTransactionsNoFilter(startDate, endDate);
                 case NotConfirmedOnly:
                 case ConfirmedOnly:
+                    return queryReviewExpenseTransactionsNoFilter_Confirm(startDate, endDate, filterMode == TransactionFilterModeEnum.ConfirmedOnly);
                 case ExcludeTransfers:
-                    return queryReviewExpenseTransactionsNoFilter(startDate, endDate);
+                    return queryReviewExpenseTransactionsNoFilter_NoTransfers(startDate, endDate);
             }
         }
         switch (filterMode) {

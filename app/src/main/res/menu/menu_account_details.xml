@@ -2,10 +2,34 @@
 <menu xmlns:android="http://schemas.android.com/apk/res/android"
       xmlns:app="http://schemas.android.com/apk/res-auto">
 
-    <!--<item-->
-        <!--android:title="qwe"-->
-        <!--app:showAsAction="always"-->
-        <!--android:icon="@drawable/ic_repeat_black_24dp"/>-->
+    <item
+        android:id="@+id/list_transaction_menu_filter"
+        android:icon="@drawable/ic_filter_none_white"
+        android:title="@string/filter_none"
+        app:showAsAction="always">
+        <menu>
+            <group
+                android:checkableBehavior="single">
+                <item
+                    android:id="@+id/menu_filter_none"
+                    android:title="@string/filter_none"
+                    android:icon="@drawable/ic_filter_none_black"
+                    android:checked="true"/>
+                <item
+                    android:id="@+id/menu_filter_not_confirmed"
+                    android:title="@string/filter_not_confirmed"
+                    android:icon="@drawable/ic_filter_not_confirmed_black"/>
+                <item
+                    android:id="@+id/menu_filter_confirmed"
+                    android:title="@string/filter_confirmed"
+                    android:icon="@drawable/ic_filter_confirmed_black"/>
+                <item
+                    android:id="@+id/menu_filter_no_transfers"
+                    android:title="@string/filter_no_transfers"
+                    android:icon="@drawable/ic_filter_no_transfers_black"/>
+            </group>
+        </menu>
+    </item>
     <item
         android:id="@+id/account_details_menu_search"
         android:icon="@drawable/ic_search_white_24dp"
