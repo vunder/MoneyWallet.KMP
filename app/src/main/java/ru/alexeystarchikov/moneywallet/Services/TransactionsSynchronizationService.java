@@ -490,6 +490,7 @@ public class TransactionsSynchronizationService extends Service
                                                             Transaction oldOtherTransaction = findTransaction(mDatabase, oldModel.OtherTransaction);
                                                             updateAccountBalance(mDatabase.getAccountDao(), oldOtherTransaction.getAccountId(), oldOtherTransaction.getAmount().negate());
                                                             otherTransaction.setId(oldOtherTransaction.getId());
+                                                            otherTransaction.setOtherTransactionId(oldOtherTransaction.getOtherTransactionId());
                                                             mDatabase.getTransactionDao().update(otherTransaction);
                                                         }
                                                     }
