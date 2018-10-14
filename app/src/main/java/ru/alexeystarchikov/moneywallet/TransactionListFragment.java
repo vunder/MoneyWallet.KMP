@@ -153,6 +153,20 @@ public class TransactionListFragment extends Fragment {
                     startActivity(transactionIntent);
                 }));
 
+        mViewModel.filter().observe(this, filter -> {
+            String query = "";
+            if (mOptionsMenu != null) {
+                MenuItem item = mOptionsMenu.findItem(R.id.list_transaction_menu_search);
+                if (item != null) {
+                    SearchView searchView = (SearchView) item.getActionView();
+                    if (searchView != null) {
+                        query = searchView.getQuery().toString();
+                    }
+                }
+            }
+            updateUI(query, filter);
+        });
+
         return view;
     }
 
@@ -323,9 +337,6 @@ public class TransactionListFragment extends Fragment {
                     mOptionsMenu.findItem(R.id.menu_filter_no_transfers).setChecked(true);
                     break;
             }
-            MenuItem item = mOptionsMenu.findItem(R.id.list_transaction_menu_search);
-            SearchView view = (SearchView)item.getActionView();
-            updateUI(view.getQuery().toString(), filter);
         });
     }
 
