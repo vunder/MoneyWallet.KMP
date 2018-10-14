@@ -16,11 +16,13 @@ import ru.alexeystarchikov.moneywallet.Reports.ViewModels.NetWorthViewModel;
 import ru.alexeystarchikov.moneywallet.Reports.ViewModels.ProfitAndLossViewModel;
 import ru.alexeystarchikov.moneywallet.Reports.ViewModels.ProjectsViewModel;
 import ru.alexeystarchikov.moneywallet.Reports.ViewModels.ReceiversViewModel;
+import ru.alexeystarchikov.moneywallet.ViewModels.AccountDetailsViewModel;
 import ru.alexeystarchikov.moneywallet.ViewModels.AccountEditViewModel;
 import ru.alexeystarchikov.moneywallet.ViewModels.AmountViewModel;
 import ru.alexeystarchikov.moneywallet.ViewModels.BudgetDetailsViewModel;
 import ru.alexeystarchikov.moneywallet.ViewModels.LoanCalculatorViewModel;
 import ru.alexeystarchikov.moneywallet.Reports.ViewModels.ReportsViewModel;
+import ru.alexeystarchikov.moneywallet.ViewModels.TransactionsListViewModel;
 import ru.alexeystarchikov.moneywallet.ViewModels.ViewModelFactory;
 
 @Module
@@ -97,5 +99,15 @@ public abstract class ViewModelModule {
     @IntoMap
     @ViewModelKey(AccountEditViewModel.class)
     abstract ViewModel bindAccountEditViewModel(AccountEditViewModel viewModel);
+
+    @Binds
+    @IntoMap
+    @ViewModelKey(TransactionsListViewModel.class)
+    abstract ViewModel bindTransactionsListViewModel(TransactionsListViewModel viewModel);
+
+    @Binds
+    @IntoMap
+    @ViewModelKey(AccountDetailsViewModel.class)
+    abstract ViewModel bindAccountDetailsViewModel(AccountDetailsViewModel viewModel);
 
 }

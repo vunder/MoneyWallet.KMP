@@ -426,4 +426,10 @@
 	<string name="report_settings_include_subcategories_false">Отображать только родительские элементы</string>
 	<string name="report_settings_include_subcategories_true">Отображать дерево категорий</string>
 
+	<!-- Filtering transactions -->
+	<string name="filter_none">Без фильтра</string>
+	<string name="filter_not_confirmed">Не согласованные</string>
+	<string name="filter_confirmed">Согласованные</string>
+	<string name="filter_no_transfers">Без переводов</string>
+
 </resources>

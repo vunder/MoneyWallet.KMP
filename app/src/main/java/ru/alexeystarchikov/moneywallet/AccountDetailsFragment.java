@@ -7,6 +7,8 @@ import androidx.appcompat.widget.SearchView;
 import androidx.appcompat.widget.Toolbar;
 import androidx.fragment.app.Fragment;
 import androidx.lifecycle.LiveData;
+import androidx.lifecycle.ViewModelProvider;
+import androidx.lifecycle.ViewModelProviders;
 import androidx.paging.LivePagedListBuilder;
 import androidx.paging.PagedList;
 import android.content.Intent;
@@ -53,10 +55,12 @@ import ru.alexeystarchikov.moneywallet.Models.Account;
 import ru.alexeystarchikov.moneywallet.Models.AccountType;
 import ru.alexeystarchikov.moneywallet.Models.Currency;
 import ru.alexeystarchikov.moneywallet.Models.Transaction;
+import ru.alexeystarchikov.moneywallet.Models.TransactionFilterModeEnum;
 import ru.alexeystarchikov.moneywallet.RxExtentions.RxSearchView;
 import ru.alexeystarchikov.moneywallet.Services.Notifications.ModelFactory;
 import ru.alexeystarchikov.moneywallet.Services.Notifications.Models.TransactionNotification;
 import ru.alexeystarchikov.moneywallet.Services.Notifications.NotificationService;
+import ru.alexeystarchikov.moneywallet.ViewModels.AccountDetailsViewModel;
 import ru.alexeystarchikov.moneywallet.helpers.DateTimeHelper;
 import ru.alexeystarchikov.moneywallet.helpers.MemoTemplatesHelper;
 import ru.alexeystarchikov.moneywallet.helpers.PreferencesHelper;
@@ -69,6 +73,7 @@ public class AccountDetailsFragment extends Fragment {
     private static final String TAG = AccountDetailsFragment.class.getName();
 
     private static final String ARG_ACCOUNT_ID = "ACCOUNT_ID";
+//    private static final String FILTER_FIELD = AccountDetailsFragment.class.getName() + ".FILTER";
 
     public static AccountDetailsFragment newInstance(int accountId) {
         AccountDetailsFragment fragment = new AccountDetailsFragment();
@@ -88,10 +93,14 @@ public class AccountDetailsFragment extends Fragment {
     private Currency mCurrency;
     private CompositeDisposable compositeDisposable = new CompositeDisposable();
     private boolean hasSearch;
+    private Menu mOptionsMenu;
     @Inject
     NotificationService mNotificationService;
     @Inject
     MoneyWalletDatabase mDatabase;
+    @Inject
+    ViewModelProvider.Factory mViewModelFactory;
+    private AccountDetailsViewModel mViewModel;
 
     @Override
     public void onCreate(Bundle savedInstanceState) {
@@ -99,6 +108,7 @@ public class AccountDetailsFragment extends Fragment {
 
         if (getActivity() != null) {
             ((App) getActivity().getApplication()).getAppComponent().inject(this);
+            mViewModel = ViewModelProviders.of(getActivity(), mViewModelFactory).get(AccountDetailsViewModel.class);
         }
 
         if (getArguments() != null && getContext() != null && getActivity() != null) {
@@ -111,6 +121,17 @@ public class AccountDetailsFragment extends Fragment {
                     .get(mAccount.getCurrencyId());
             getActivity().setTitle(mAccount.getName());
         }
+
+//        if (savedInstanceState != null) {
+//            mFilter = TransactionFilterModeEnum.values()[savedInstanceState.getInt(FILTER_FIELD, TransactionFilterModeEnum.None.ordinal())];
+//        }
+    }
+
+    @Override
+    public void onSaveInstanceState(@NonNull Bundle outState) {
+        super.onSaveInstanceState(outState);
+
+//        outState.putInt(FILTER_FIELD, mFilter.ordinal());
     }
 
     @Override
@@ -234,15 +255,27 @@ public class AccountDetailsFragment extends Fragment {
                     }
                 });
 
-        updateUI(view, "");
+        mViewModel.filter().observe(this, filter -> {
+            String query = "";
+            if (mOptionsMenu != null) {
+                MenuItem item = mOptionsMenu.findItem(R.id.list_transaction_menu_search);
+                if (item != null) {
+                    SearchView searchView = (SearchView) item.getActionView();
+                    if (searchView != null) {
+                        query = searchView.getQuery().toString();
+                    }
+                }
+            }
+            updateUI(view, query, filter);
+        });
     }
 
 
-    private void updateUI(View view, String searchText) {
+    private void updateUI(View view, String searchText, TransactionFilterModeEnum filter) {
         hasSearch = !Utils.isEmpty(searchText);
         //Getting list of transactions and initializing RecyclerView
         TransactionDao transactionsDao = mDatabase.getTransactionDao();
-        mAdapter = new TransactionAdapter(transactionsDao, searchText);
+        mAdapter = new TransactionAdapter(transactionsDao, searchText, filter);
         mAdapter.transactionsList.observe(this, pagedList ->
         {
             mAdapter.submitList(pagedList);
@@ -258,6 +291,7 @@ public class AccountDetailsFragment extends Fragment {
     @Override
     public void onCreateOptionsMenu(Menu menu, MenuInflater inflater) {
         inflater.inflate(R.menu.menu_account_details, menu);
+        mOptionsMenu = menu;
 
         SearchView searchView = (SearchView)menu.findItem(R.id.account_details_menu_search).getActionView();
         compositeDisposable.add(RxSearchView.queryTextChangeEvents(searchView)
@@ -266,10 +300,31 @@ public class AccountDetailsFragment extends Fragment {
                 .subscribeOn(Schedulers.io())
                 .observeOn(AndroidSchedulers.mainThread())
                 .subscribe(
-                        searchText -> updateUI(getView(), searchText),
+                        searchText -> updateUI(getView(), searchText, mViewModel.filter().getValue()),
                         error -> {},
-                        () -> updateUI(getView(), "")
+                        () -> updateUI(getView(), "", mViewModel.filter().getValue())
                 ));
+
+        mViewModel.filter().observe(this, filter -> {
+            switch (filter) {
+                case None:
+                    mOptionsMenu.findItem(R.id.list_transaction_menu_filter).setIcon(R.drawable.ic_filter_none_white);
+                    mOptionsMenu.findItem(R.id.menu_filter_none).setChecked(true);
+                    break;
+                case NotConfirmedOnly:
+                    mOptionsMenu.findItem(R.id.list_transaction_menu_filter).setIcon(R.drawable.ic_filter_not_confirmed_white);
+                    mOptionsMenu.findItem(R.id.menu_filter_not_confirmed).setChecked(true);
+                    break;
+                case ConfirmedOnly:
+                    mOptionsMenu.findItem(R.id.list_transaction_menu_filter).setIcon(R.drawable.ic_filter_confirmed_white);
+                    mOptionsMenu.findItem(R.id.menu_filter_confirmed).setChecked(true);
+                    break;
+                case ExcludeTransfers:
+                    mOptionsMenu.findItem(R.id.list_transaction_menu_filter).setIcon(R.drawable.ic_filter_no_transfers_white);
+                    mOptionsMenu.findItem(R.id.menu_filter_no_transfers).setChecked(true);
+                    break;
+            }
+        });
     }
 
     @Override
@@ -304,6 +359,18 @@ public class AccountDetailsFragment extends Fragment {
                             .setCancelable(true)
                             .setMessage(String.format(getString(R.string.account_delete_message), mAccount.getName()))
                             .show();
+                    return true;
+                case R.id.menu_filter_none:
+                    mViewModel.setFilter(TransactionFilterModeEnum.None);
+                    return true;
+                case R.id.menu_filter_not_confirmed:
+                    mViewModel.setFilter(TransactionFilterModeEnum.NotConfirmedOnly);
+                    return true;
+                case R.id.menu_filter_confirmed:
+                    mViewModel.setFilter(TransactionFilterModeEnum.ConfirmedOnly);
+                    return true;
+                case R.id.menu_filter_no_transfers:
+                    mViewModel.setFilter(TransactionFilterModeEnum.ExcludeTransfers);
                     return true;
             }
         }
@@ -721,7 +788,7 @@ public class AccountDetailsFragment extends Fragment {
 
         final LiveData<PagedList<Transaction>> transactionsList;
 
-        TransactionAdapter(TransactionDao transactionsDao, String searchText) {
+        TransactionAdapter(TransactionDao transactionsDao, String searchText, TransactionFilterModeEnum filter) {
             super(new DiffUtil.ItemCallback<Transaction>() {
                 @Override
                 public boolean areItemsTheSame(@NonNull Transaction oldUser, @NonNull Transaction newUser) {
@@ -745,7 +812,7 @@ public class AccountDetailsFragment extends Fragment {
                             .setPageSize(50)
                             .setInitialLoadSizeHint(20)
                             .build();
-            transactionsList = (new LivePagedListBuilder<>(mTransactionsDao.getForAccount(mAccount.getId(), searchText), pagedListConfig))
+            transactionsList = (new LivePagedListBuilder<>(mTransactionsDao.getForAccount(mAccount.getId(), searchText, filter), pagedListConfig))
                     .setBoundaryCallback(new PagedList.BoundaryCallback<Transaction>() {
                         @Override
                         public void onZeroItemsLoaded() {

@@ -425,4 +425,10 @@
     <string name="report_settings_include_subcategories_false">Show only root categories</string>
     <string name="report_settings_include_subcategories_true">Show tree of subcategories</string>
 
+    <!-- Filtering transactions -->
+    <string name="filter_none">None</string>
+    <string name="filter_not_confirmed">Not confirmed</string>
+    <string name="filter_confirmed">Confirmed</string>
+    <string name="filter_no_transfers">No transfers</string>
+
 </resources>
