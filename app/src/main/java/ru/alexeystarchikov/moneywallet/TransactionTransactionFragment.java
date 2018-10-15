@@ -447,7 +447,6 @@ public class TransactionTransactionFragment extends TransactionFragmentBase
             });
 
             mAmountButton = view.findViewById(R.id.transaction_edit_amount);
-            updateAmount();
             mAmountButton.setOnClickListener(v -> {
                 Category category = mTransaction.getCategoryId() != null ?
                         mDatabase.getCategoryDao().get(mTransaction.getCategoryId()) :
@@ -540,7 +539,6 @@ public class TransactionTransactionFragment extends TransactionFragmentBase
                                     mNumberEditText.setText("");
                                 }
                                 mAccountButton.setText(account.getName());
-                                mAccountBalanceTextView.setText(mCurrency.amountToText(account.getBalance()));
                                 mTransaction.setAccountId(account.getId());
                                 raiseAccountChanged(account);
                                 updateCurrency();
@@ -643,7 +641,6 @@ public class TransactionTransactionFragment extends TransactionFragmentBase
                                     mNumberEditText.setText(null);
                                 }
                                 mAccountButton.setText(account.getName());
-                                mAccountBalanceTextView.setText(mCurrency.amountToText(account.getBalance()));
                                 //updating last used account
                                 SharedPreferences preferences = PreferenceManager.getDefaultSharedPreferences(getContext().getApplicationContext());
                                 preferences.edit().putInt(PreferencesHelper.LAST_USED_ACCOUNT_ID, account.getId()).apply();
@@ -763,6 +760,8 @@ public class TransactionTransactionFragment extends TransactionFragmentBase
             }
         }
 
+        updateAmount();
+
         return view;
     }
 
@@ -873,6 +872,11 @@ public class TransactionTransactionFragment extends TransactionFragmentBase
     private void updateAmount() {
         if (mAmountButton != null) {
             mAmountButton.setText(mCurrency.amountToText(mTransaction.getAmount()));
+        }
+        if (mAccountBalanceTextView != null) {
+            mAccountBalanceTextView.setText(mCurrency.amountToText(BigDecimal.valueOf(
+                    mDatabase.getAccountDao().getBalance(mTransaction.getAccountId())
+            )));
         }
     }
 
