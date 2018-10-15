@@ -275,6 +275,9 @@ public class AccountDetailsFragment extends Fragment {
         hasSearch = !Utils.isEmpty(searchText);
         //Getting list of transactions and initializing RecyclerView
         TransactionDao transactionsDao = mDatabase.getTransactionDao();
+        if (mAdapter != null && mAdapter.transactionsList != null) {
+            mAdapter.transactionsList.removeObservers(this);
+        }
         mAdapter = new TransactionAdapter(transactionsDao, searchText, filter);
         mAdapter.transactionsList.observe(this, pagedList ->
         {

@@ -280,6 +280,9 @@ public class TransactionListFragment extends Fragment {
     private void updateUI(String searchText, TransactionFilterModeEnum filter) {
         //Getting list of transactions and initializing RecyclerView
         TransactionDao transactionsDao = mDatabase.getTransactionDao();
+        if (mAdapter != null && mAdapter.transactionsList != null) {
+            mAdapter.transactionsList.removeObservers(this);
+        }
         mAdapter = new TransactionAdapter(transactionsDao, searchText, filter);
         mAdapter.transactionsList.observe(this, pagedList ->
         {
