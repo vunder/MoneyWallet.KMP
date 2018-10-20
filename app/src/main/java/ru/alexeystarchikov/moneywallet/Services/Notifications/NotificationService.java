@@ -1,15 +1,15 @@
 package ru.alexeystarchikov.moneywallet.Services.Notifications;
 
 import android.content.Context;
+import android.os.Parcel;
 import android.util.Pair;
 
 import java.io.File;
 import java.io.FileOutputStream;
-import java.util.Calendar;
+import java.io.IOException;
 
 import io.reactivex.Observable;
 import io.reactivex.subjects.PublishSubject;
-import ru.alexeystarchikov.moneywallet.Cloud.XmlGeneratorFactory;
 import ru.alexeystarchikov.moneywallet.Services.Notifications.Models.TransactionNotification;
 
 public class NotificationService {
@@ -38,12 +38,31 @@ public class NotificationService {
         if (mSource.hasObservers()) {
             mSource.onNext(new Pair<>(oldTransaction, newTransaction));
         } else if (mFolder.exists() || mFolder.mkdir()) {
-            byte[] bytes = XmlGeneratorFactory.SerializeTransaction(oldModel, newModel, sender, subscriber);
-            String filename = Long.toString(Calendar.getInstance().getTime().getTime()) + ".xml";
-            File file = new File(mFolder, filename);
-            FileOutputStream outputStream = new FileOutputStream(file);
-            outputStream.write(bytes);
-            outputStream.close();
+            Parcel parcel = Parcel.obtain();
+            try {
+                parcel.writeByte(oldTransaction != null ? (byte)1 : 0);
+                if (oldTransaction != null) {
+                    parcel.writeParcelable(oldTransaction, 0);
+                }
+                parcel.writeByte(newTransaction != null ? (byte)1 : 0);
+                if (newTransaction != null) {
+                    parcel.writeParcelable(newTransaction, 0);
+                }
+                byte[] bytes = parcel.createByteArray();
+                String filename = (mFolder.list().length + 1) + ".dat";
+                File file = new File(mFolder, filename);
+                FileOutputStream outputStream;
+                try {
+                    outputStream = new FileOutputStream(file);
+                    outputStream.write(bytes);
+                    outputStream.close();
+                } catch (IOException e) {
+                    e.printStackTrace();
+                }
+            }
+            finally {
+                parcel.recycle();
+            }
         }
     }
 
