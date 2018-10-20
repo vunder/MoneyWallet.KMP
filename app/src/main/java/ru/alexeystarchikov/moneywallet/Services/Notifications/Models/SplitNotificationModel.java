@@ -16,6 +16,8 @@ public class SplitNotificationModel implements Parcelable {
     public Category Category = null;
     public String Memo;
 
+    public SplitNotificationModel() {}
+
     private SplitNotificationModel(Parcel in) {
         Id = in.readInt();
         Amount = (BigDecimal) in.readSerializable();

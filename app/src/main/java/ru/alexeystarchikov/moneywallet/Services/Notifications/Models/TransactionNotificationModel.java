@@ -32,6 +32,8 @@ public class TransactionNotificationModel implements Parcelable {
     public List<SplitNotificationModel> Splits;
     public List<TransactionImage> Images;
 
+    public TransactionNotificationModel() {}
+
     private TransactionNotificationModel(Parcel in) {
         Id = in.readInt();
         if (in.readByte() == 1) {

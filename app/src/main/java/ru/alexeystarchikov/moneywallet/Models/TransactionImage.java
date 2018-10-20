@@ -20,6 +20,8 @@ public class TransactionImage implements Parcelable {
     @ColumnInfo(name = "Note")
     private String mNote;
 
+    public TransactionImage() {}
+
     public int getId() {
         return mId;
     }

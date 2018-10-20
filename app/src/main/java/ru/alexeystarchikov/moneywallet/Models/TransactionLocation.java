@@ -32,6 +32,8 @@ public class TransactionLocation implements Parcelable {
     @ColumnInfo(name = "Source")
     private LocationSourceEnum mLocationSource;
 
+    public TransactionLocation() {}
+
     public int getId() {
         return mId;
     }

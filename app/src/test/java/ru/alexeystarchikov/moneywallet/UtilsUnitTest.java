@@ -84,12 +84,12 @@ public class UtilsUnitTest {
 
     @Test
     public void valueChanged_null_empty() {
-        assertFalse(Utils.valueChanged(null, BigDecimal.ZERO));
+        assertTrue(Utils.valueChanged(null, BigDecimal.ZERO));
     }
 
     @Test
     public void valueChanged_empty_null() {
-        assertFalse(Utils.valueChanged(BigDecimal.ZERO, null));
+        assertTrue(Utils.valueChanged(BigDecimal.ZERO, null));
     }
 
     @Test

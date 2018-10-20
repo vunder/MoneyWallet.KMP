@@ -9,6 +9,8 @@ public class TransactionNotification implements Parcelable {
     public TransactionNotificationModel OtherTransaction;
     public boolean FromSync;
 
+    public TransactionNotification() {}
+
     private TransactionNotification(Parcel in) {
         Transaction = TransactionNotificationModel.CREATOR.createFromParcel(in);
         if (in.readByte() == 1) {

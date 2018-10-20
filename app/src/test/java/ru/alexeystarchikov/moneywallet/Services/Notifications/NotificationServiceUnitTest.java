@@ -24,7 +24,19 @@ public class NotificationServiceUnitTest {
         service.queue().subscribe(o -> ++count[0]);
         service.handle(null, null);
         service.handle(null, null);
-        Assert.assertEquals(2, count[0]);
+        Assert.assertEquals(3, count[0]);
+    }
+
+    @Test
+    public void shouldRaiseTwoTimes1() {
+        NotificationService service = new NotificationService(null);
+        final int[] count = {0};
+        service.handle(null, null);
+        service.handle(null, null);
+        service.queue().subscribe(o -> ++count[0]);
+        service.handle(null, null);
+        service.handle(null, null);
+        Assert.assertEquals(3, count[0]);
     }
 
 }
