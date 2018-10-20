@@ -1,12 +1,14 @@
 package ru.alexeystarchikov.moneywallet.Models;
 
+import android.os.Parcel;
+import android.os.Parcelable;
+
 import androidx.room.ColumnInfo;
 import androidx.room.Entity;
-import androidx.room.ForeignKey;
 import androidx.room.PrimaryKey;
 
 @Entity(tableName = "TransactionImage")
-public class TransactionImage {
+public class TransactionImage implements Parcelable {
 
     @PrimaryKey(autoGenerate = true)
     @ColumnInfo(name = "TransactionImageID")
@@ -50,4 +52,35 @@ public class TransactionImage {
         mNote = note;
     }
 
+    private TransactionImage(Parcel in) {
+        mId = in.readInt();
+        mTransactionId = in.readInt();
+        in.readByteArray(mImage);
+        mNote = in.readString();
+    }
+
+    public static final Creator<TransactionImage> CREATOR = new Creator<TransactionImage>() {
+        @Override
+        public TransactionImage createFromParcel(Parcel in) {
+            return new TransactionImage(in);
+        }
+
+        @Override
+        public TransactionImage[] newArray(int size) {
+            return new TransactionImage[size];
+        }
+    };
+
+    @Override
+    public int describeContents() {
+        return 0;
+    }
+
+    @Override
+    public void writeToParcel(Parcel parcel, int flags) {
+        parcel.writeInt(mId);
+        parcel.writeInt(mTransactionId);
+        parcel.writeByteArray(mImage);
+        parcel.writeString(mNote);
+    }
 }
