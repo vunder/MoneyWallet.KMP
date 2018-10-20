@@ -5,12 +5,12 @@ import android.os.Parcel;
 import android.util.Pair;
 
 import java.io.File;
+import java.io.FileInputStream;
 import java.io.FileOutputStream;
 import java.io.IOException;
 
 import io.reactivex.Observable;
-import io.reactivex.subjects.BehaviorSubject;
-import io.reactivex.subjects.ReplaySubject;
+import io.reactivex.subjects.PublishSubject;
 import ru.alexeystarchikov.moneywallet.Services.Notifications.Models.TransactionNotification;
 
 public class NotificationService {
@@ -20,10 +20,10 @@ public class NotificationService {
 
     public NotificationService(Context context) {
         mContext = context;
-//        mFolder = new File(mContext.getFilesDir().getPath() + "/Handle");
+        mFolder = new File(mContext.getFilesDir().getPath() + "/Handle");
     }
 
-    private BehaviorSubject<Pair<TransactionNotification, TransactionNotification>> mSource = BehaviorSubject.create();
+    private PublishSubject<Pair<TransactionNotification, TransactionNotification>> mSource = PublishSubject.create();
 
     public void handle(TransactionNotification oldTransaction, TransactionNotification newTransaction) {
         mSource.onNext(new Pair<>(oldTransaction, newTransaction));
@@ -36,39 +36,76 @@ public class NotificationService {
         if (newTransaction != null) {
             newTransaction.FromSync = fromSync;
         }
-//        if (mSource.hasObservers()) {
+        if (mSource.hasObservers()) {
+            checkFiles();
             mSource.onNext(new Pair<>(oldTransaction, newTransaction));
-//        } else if (mFolder.exists() || mFolder.mkdir()) {
-//            Parcel parcel = Parcel.obtain();
-//            try {
-//                parcel.writeByte(oldTransaction != null ? (byte)1 : 0);
-//                if (oldTransaction != null) {
-//                    parcel.writeParcelable(oldTransaction, 0);
-//                }
-//                parcel.writeByte(newTransaction != null ? (byte)1 : 0);
-//                if (newTransaction != null) {
-//                    parcel.writeParcelable(newTransaction, 0);
-//                }
-//                byte[] bytes = parcel.createByteArray();
-//                String filename = (mFolder.list().length + 1) + ".dat";
-//                File file = new File(mFolder, filename);
-//                FileOutputStream outputStream;
-//                try {
-//                    outputStream = new FileOutputStream(file);
-//                    outputStream.write(bytes);
-//                    outputStream.close();
-//                } catch (IOException e) {
-//                    e.printStackTrace();
-//                }
-//            }
-//            finally {
-//                parcel.recycle();
-//            }
-//        }
+        } else if (mFolder.exists() || mFolder.mkdir()) {
+            Parcel parcel = Parcel.obtain();
+            try {
+                parcel.writeByte(oldTransaction != null ? (byte)1 : 0);
+                if (oldTransaction != null) {
+                    parcel.writeParcelable(oldTransaction, 0);
+                }
+                parcel.writeByte(newTransaction != null ? (byte)1 : 0);
+                if (newTransaction != null) {
+                    parcel.writeParcelable(newTransaction, 0);
+                }
+                byte[] bytes = parcel.createByteArray();
+                String filename = (mFolder.list().length + 1) + ".dat";
+                File file = new File(mFolder, filename);
+                FileOutputStream outputStream;
+                try {
+                    outputStream = new FileOutputStream(file);
+                    outputStream.write(bytes);
+                    outputStream.close();
+                } catch (IOException e) {
+                    e.printStackTrace();
+                }
+            }
+            finally {
+                parcel.recycle();
+            }
+        }
     }
 
     public Observable<Pair<TransactionNotification, TransactionNotification>> queue() {
         return mSource;//.subscribeOn(Schedulers.io());
+    }
+
+    private void checkFiles() {
+        if (mFolder.exists() || mFolder.mkdir()) {
+            for (File file : mFolder.listFiles()) {
+                byte[] buffer = null;
+                try {
+                    FileInputStream stream = new FileInputStream(file);
+                    buffer = new byte[(int)file.length()];
+                    if (stream.read(buffer) <= buffer.length) {
+                        buffer = null;
+                    }
+                    stream.close();
+                } catch (IOException e) {
+                    e.printStackTrace();
+                }
+                if (buffer != null) {
+                    Parcel parcel = Parcel.obtain();
+                    try {
+                        parcel.unmarshall(buffer, 0, buffer.length);
+                        TransactionNotification oldTransaction = null;
+                        if (parcel.readByte() == 1) {
+                            oldTransaction = TransactionNotification.CREATOR.createFromParcel(parcel);
+                        }
+                        TransactionNotification newTransaction = null;
+                        if (parcel.readByte() == 1) {
+                            newTransaction = TransactionNotification.CREATOR.createFromParcel(parcel);
+                        }
+                        mSource.onNext(new Pair<>(oldTransaction, newTransaction));
+                    } finally {
+                        parcel.recycle();
+                    }
+                }
+                file.delete();
+            }
+        }
     }
 
 }
