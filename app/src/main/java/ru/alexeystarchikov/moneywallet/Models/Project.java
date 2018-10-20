@@ -1,5 +1,8 @@
 package ru.alexeystarchikov.moneywallet.Models;
 
+import android.os.Parcel;
+import android.os.Parcelable;
+
 import androidx.room.ColumnInfo;
 import androidx.room.Entity;
 import androidx.room.Ignore;
@@ -7,7 +10,7 @@ import androidx.room.PrimaryKey;
 import androidx.annotation.Nullable;
 
 @Entity(tableName = "Project")
-public class Project {
+public class Project implements Parcelable {
 
     @PrimaryKey(autoGenerate = true)
     @ColumnInfo(name = "ProjectID")
@@ -97,4 +100,37 @@ public class Project {
         return mId == other.mId;
     }
 
+    private Project(Parcel in) {
+        mId = in.readInt();
+        mName = in.readString();
+        mFullName = in.readString();
+        mDescription = in.readString();
+        mParentId = (Integer) in.readSerializable();
+    }
+
+    public static final Creator<Project> CREATOR = new Creator<Project>() {
+        @Override
+        public Project createFromParcel(Parcel in) {
+            return new Project(in);
+        }
+
+        @Override
+        public Project[] newArray(int size) {
+            return new Project[size];
+        }
+    };
+
+    @Override
+    public int describeContents() {
+        return 0;
+    }
+
+    @Override
+    public void writeToParcel(Parcel parcel, int flags) {
+        parcel.writeInt(mId);
+        parcel.writeString(mName);
+        parcel.writeString(mFullName);
+        parcel.writeString(mDescription);
+        parcel.writeSerializable(mParentId);
+    }
 }

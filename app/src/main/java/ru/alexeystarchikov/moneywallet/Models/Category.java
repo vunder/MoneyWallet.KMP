@@ -1,5 +1,8 @@
 package ru.alexeystarchikov.moneywallet.Models;
 
+import android.os.Parcel;
+import android.os.Parcelable;
+
 import androidx.room.ColumnInfo;
 import androidx.room.Entity;
 import androidx.room.Ignore;
@@ -7,7 +10,7 @@ import androidx.room.PrimaryKey;
 import androidx.annotation.Nullable;
 
 @Entity(tableName = "Category")
-public class Category {
+public class Category implements Parcelable {
 
     @PrimaryKey(autoGenerate = true)
     @ColumnInfo(name = "CategoryID")
@@ -120,4 +123,39 @@ public class Category {
         return mId == other.mId;
     }
 
+    private Category(Parcel in) {
+        mId = in.readInt();
+        mName = in.readString();
+        mFullName = in.readString();
+        mDescription = in.readString();
+        mIncome = in.readByte() == 1;
+        mParentId = (Integer) in.readSerializable();
+    }
+
+    public static final Creator<Category> CREATOR = new Creator<Category>() {
+        @Override
+        public Category createFromParcel(Parcel in) {
+            return new Category(in);
+        }
+
+        @Override
+        public Category[] newArray(int size) {
+            return new Category[size];
+        }
+    };
+
+    @Override
+    public int describeContents() {
+        return 0;
+    }
+
+    @Override
+    public void writeToParcel(Parcel parcel, int flags) {
+        parcel.writeInt(mId);
+        parcel.writeString(mName);
+        parcel.writeString(mFullName);
+        parcel.writeString(mDescription);
+        parcel.writeByte(mIncome ? (byte)1 : 0);
+        parcel.writeSerializable(mParentId);
+    }
 }

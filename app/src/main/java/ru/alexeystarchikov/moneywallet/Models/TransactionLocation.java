@@ -1,5 +1,8 @@
 package ru.alexeystarchikov.moneywallet.Models;
 
+import android.os.Parcel;
+import android.os.Parcelable;
+
 import androidx.room.ColumnInfo;
 import androidx.room.Entity;
 import androidx.room.PrimaryKey;
@@ -8,7 +11,7 @@ import androidx.annotation.Nullable;
 
 @Entity(tableName = "TransactionLocation")
 @TypeConverters({ LocationSourceEnumTypeConverter.class })
-public class TransactionLocation {
+public class TransactionLocation implements Parcelable {
 
     @PrimaryKey(autoGenerate = true)
     @ColumnInfo(name = "TransactionLocationID")
@@ -103,4 +106,43 @@ public class TransactionLocation {
         mLocationSource = source.mLocationSource;
     }
 
+    private TransactionLocation(Parcel in) {
+        mId = in.readInt();
+        mTransactionId = in.readInt();
+        mLatitude = in.readDouble();
+        mLongitude = in.readDouble();
+        mAltitude = (Double) in.readSerializable();
+        mAccuracy = in.readDouble();
+        mAltitudeAccuracy = in.readDouble();
+        mLocationSource = LocationSourceEnumTypeConverter.toEnum(in.readInt());
+    }
+
+    public static final Creator<TransactionLocation> CREATOR = new Creator<TransactionLocation>() {
+        @Override
+        public TransactionLocation createFromParcel(Parcel in) {
+            return new TransactionLocation(in);
+        }
+
+        @Override
+        public TransactionLocation[] newArray(int size) {
+            return new TransactionLocation[size];
+        }
+    };
+
+    @Override
+    public int describeContents() {
+        return 0;
+    }
+
+    @Override
+    public void writeToParcel(Parcel parcel, int flags) {
+        parcel.writeInt(mId);
+        parcel.writeInt(mTransactionId);
+        parcel.writeDouble(mLatitude);
+        parcel.writeDouble(mLongitude);
+        parcel.writeSerializable(mAltitude);
+        parcel.writeDouble(mAccuracy);
+        parcel.writeDouble(mAltitudeAccuracy);
+        parcel.writeInt(LocationSourceEnumTypeConverter.toInt(mLocationSource));
+    }
 }
