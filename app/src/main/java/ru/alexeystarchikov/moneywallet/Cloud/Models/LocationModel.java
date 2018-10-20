@@ -2,9 +2,7 @@ package ru.alexeystarchikov.moneywallet.Cloud.Models;
 
 import android.os.Parcel;
 import android.os.Parcelable;
-import android.text.TextUtils;
 
-import ru.alexeystarchikov.moneywallet.Dao.MoneyWalletDatabase;
 import ru.alexeystarchikov.moneywallet.Models.LocationSourceEnum;
 import ru.alexeystarchikov.moneywallet.Models.TransactionLocation;
 import ru.alexeystarchikov.moneywallet.Utils;

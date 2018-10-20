@@ -1,12 +1,15 @@
 package ru.alexeystarchikov.moneywallet.Models;
 
+import android.os.Parcel;
+import android.os.Parcelable;
+
 import androidx.room.ColumnInfo;
 import androidx.room.Entity;
 import androidx.room.Ignore;
 import androidx.room.PrimaryKey;
 
 @Entity(tableName = "Receiver")
-public class Receiver {
+public class Receiver implements Parcelable {
 
     @PrimaryKey(autoGenerate = true)
     @ColumnInfo(name = "ReceiverID")
@@ -71,4 +74,33 @@ public class Receiver {
         return mId == other.mId;
     }
 
+    private Receiver(Parcel in) {
+        mId = in.readInt();
+        mName = in.readString();
+        mDescription = in.readString();
+    }
+
+    public static final Creator<Receiver> CREATOR = new Creator<Receiver>() {
+        @Override
+        public Receiver createFromParcel(Parcel in) {
+            return new Receiver(in);
+        }
+
+        @Override
+        public Receiver[] newArray(int size) {
+            return new Receiver[size];
+        }
+    };
+
+    @Override
+    public int describeContents() {
+        return 0;
+    }
+
+    @Override
+    public void writeToParcel(Parcel parcel, int flags) {
+        parcel.writeInt(mId);
+        parcel.writeString(mName);
+        parcel.writeString(mDescription);
+    }
 }

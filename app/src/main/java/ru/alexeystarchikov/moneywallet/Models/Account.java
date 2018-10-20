@@ -1,16 +1,20 @@
 package ru.alexeystarchikov.moneywallet.Models;
 
+import android.os.Parcel;
+import android.os.Parcelable;
+
 import androidx.annotation.Nullable;
 import androidx.room.ColumnInfo;
 import androidx.room.Entity;
 import androidx.room.PrimaryKey;
 import androidx.room.TypeConverters;
+import ru.alexeystarchikov.moneywallet.Utils;
 
 import java.math.BigDecimal;
 
 @Entity(tableName = "Account")
 @TypeConverters({ AccountTypeTypeConverter.class, BigDecimalTypeConverter.class })
-public class Account {
+public class Account implements Parcelable {
 
     @PrimaryKey(autoGenerate = true)
     @ColumnInfo(name = "AccountID")
@@ -18,7 +22,7 @@ public class Account {
     @ColumnInfo(name = "Name")
     private String mName;
     @ColumnInfo(name = "Type")
-    private AccountType mType = AccountType.Cash;
+    private AccountType mType;
     @ColumnInfo(name = "CurrencyCurrencyID")
     private int mCurrencyId;
     @ColumnInfo(name = "Description")
@@ -141,8 +145,56 @@ public class Account {
 
         Account other = (Account) obj;
         return mId == other.mId &&
-                (mName != other.mName || (mName != null && mName.equals(other.mName))) &&
-                (mBalance != other.mBalance || (mBalance != null && mBalance.compareTo(other.mBalance) != 0));
+                !Utils.textChanged(mName, other.mName) &&
+                !Utils.valueChanged(mBalance, other.mBalance);
     }
 
+    private Account(Parcel in) {
+        mId = in.readInt();
+        mName = in.readString();
+        mType = AccountType.fromInt(in.readInt());
+        mCurrencyId = in.readInt();
+        mDescription = in.readString();
+        mOpen = in.readByte() == 1;
+        if (in.readByte() == 1) {
+            in.readByteArray(mImage);
+        }
+        mAdditioanlInfo = in.readString();
+        mBalance = (BigDecimal) in.readSerializable();
+        mConsiderBalance = in.readByte() == 1;
+    }
+
+    public static final Parcelable.Creator<Account> CREATOR = new Parcelable.Creator<Account>() {
+        @Override
+        public Account createFromParcel(Parcel in) {
+            return new Account(in);
+        }
+
+        @Override
+        public Account[] newArray(int size) {
+            return new Account[size];
+        }
+    };
+
+    @Override
+    public int describeContents() {
+        return 0;
+    }
+
+    @Override
+    public void writeToParcel(Parcel parcel, int flags) {
+        parcel.writeInt(mId);
+        parcel.writeString(mName);
+        parcel.writeInt(mType.getInt());
+        parcel.writeInt(mCurrencyId);
+        parcel.writeString(mDescription);
+        parcel.writeByte(mOpen ? (byte)1 : 0);
+        parcel.writeByte(mImage != null && mImage.length > 0 ? (byte)1 : 0);
+        if (mImage != null && mImage.length > 0) {
+            parcel.writeByteArray(mImage);
+        }
+        parcel.writeString(mAdditioanlInfo);
+        parcel.writeSerializable(mBalance);
+        parcel.writeByte(mConsiderBalance ? (byte)1 : 0);
+    }
 }
