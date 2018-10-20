@@ -20,7 +20,9 @@ public class NotificationService {
 
     public NotificationService(Context context) {
         mContext = context;
-        mFolder = new File(mContext.getFilesDir().getPath() + "/Handle");
+        if (mContext != null) {
+            mFolder = new File(mContext.getFilesDir().getPath() + "/Handle");
+        }
     }
 
     private PublishSubject<Pair<TransactionNotification, TransactionNotification>> mSource = PublishSubject.create();
@@ -39,7 +41,7 @@ public class NotificationService {
         if (mSource.hasObservers()) {
             checkFiles();
             mSource.onNext(new Pair<>(oldTransaction, newTransaction));
-        } else if (mFolder.exists() || mFolder.mkdir()) {
+        } else if (mFolder != null && (mFolder.exists() || mFolder.mkdir())) {
             Parcel parcel = Parcel.obtain();
             try {
                 parcel.writeByte(oldTransaction != null ? (byte)1 : 0);
@@ -73,7 +75,7 @@ public class NotificationService {
     }
 
     private void checkFiles() {
-        if (mFolder.exists() || mFolder.mkdir()) {
+        if (mFolder != null && (mFolder.exists() || mFolder.mkdir())) {
             for (File file : mFolder.listFiles()) {
                 byte[] buffer = null;
                 try {
