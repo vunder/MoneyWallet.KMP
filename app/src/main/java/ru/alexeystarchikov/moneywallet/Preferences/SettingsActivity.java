@@ -226,6 +226,7 @@ public class SettingsActivity extends AppCompatPreferenceActivity
             if (preference.getKey() != null) {
                 switch (preference.getKey()) {
                     case "button_database_backup":
+                        PreferencesHelper.backupValues(getActivity(), mDatabase.getOptionDao());
                         InputStream is;
                         ByteArrayOutputStream os;
                         try {

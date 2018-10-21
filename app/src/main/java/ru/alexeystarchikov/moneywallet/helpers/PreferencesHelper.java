@@ -24,6 +24,7 @@ import javax.xml.parsers.DocumentBuilder;
 import javax.xml.parsers.DocumentBuilderFactory;
 
 import ru.alexeystarchikov.moneywallet.Dao.MoneyWalletDatabase;
+import ru.alexeystarchikov.moneywallet.Dao.OptionDao;
 import ru.alexeystarchikov.moneywallet.Models.Option;
 import ru.alexeystarchikov.moneywallet.R;
 import ru.alexeystarchikov.moneywallet.Reports.Models.ConfirmStatus;
@@ -343,6 +344,61 @@ public final class PreferencesHelper {
             preferences.edit().remove(LAST_USED_ACCOUNT_ID).apply();
         }
         return accountId;
+    }
+
+    public static void backupValues(Activity activity, OptionDao dao) {
+        //Accounts order
+        //Reports
+        backupReportSettings(activity, dao);
+    }
+
+    private static void backupReportSettings(Activity activity, OptionDao dao) {
+        SharedPreferences preferences = activity.getSharedPreferences("CustomReports", Context.MODE_PRIVATE);
+        Option reports = dao.find("customreports");
+        if (!preferences.getAll().isEmpty()) {
+            if (reports == null) {
+                reports = new Option();
+                reports.setName("customreports");
+            }
+            //
+            int count = preferences.getInt("Count", 0);
+            for (int i = 0; i < count; ++i) {
+                String className = preferences.getString("Class" + i, "");
+                if (className.equals(AccountBalanceViewModel.class.getName())) {
+                    className = "MoneyWallet.Reports.ViewModel.AccountBalanceViewModel";
+                } else if (className.equals(DailyExpensesViewModels.class.getName())) {
+                    className = "MoneyWallet.Reports.ViewModel.DailyExpensesViewModel";
+                } else if (className.equals(DynamicsInCategoriesViewModel.class.getName())) {
+                    className = "MoneyWallet.Reports.ViewModel.DynamicsInCategoriesViewModel";
+                } else if (className.equals(ExpenseCategoriesViewModel.class.getName())) {
+                    className = "MoneyWallet.Reports.ViewModel.ExpenseCategoriesViewModel";
+                } else if (className.equals(IncomeCategoriesViewModel.class.getName())) {
+                    className = "MoneyWallet.Reports.ViewModel.IncomeCategoriesViewModel";
+                } else if (className.equals(NetWorthViewModel.class.getName())) {
+                    className = "MoneyWallet.Reports.ViewModel.NetWorthViewModel";
+                } else if (className.equals(ProfitAndLossViewModel.class.getName())) {
+                    className = "MoneyWallet.Reports.ViewModel.ProfitAndLossViewModel";
+                } else if (className.equals(ProjectsViewModel.class.getName())) {
+                    className = "MoneyWallet.Reports.ViewModel.ProjectsViewModel";
+                } else if (className.equals(ReceiversViewModel.class.getName())) {
+                    className = "MoneyWallet.Reports.ViewModel.ReceiversViewModel";
+                } else {
+                    continue;
+                }
+            }
+            //
+            if (count > 0) {
+                if (reports.getId() == 0) {
+                    dao.add(reports);
+                } else {
+                    dao.update(reports);
+                }
+            } else if (reports.getId() > 0) {
+                dao.remove(reports);
+            }
+        } else if (reports != null) {
+            dao.remove(reports);
+        }
     }
 
 }
