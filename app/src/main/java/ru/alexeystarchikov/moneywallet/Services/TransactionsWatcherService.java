@@ -210,8 +210,7 @@ public class TransactionsWatcherService extends Service {
 
     private void processTransactionForBudgets(TransactionNotification notification, boolean negative) {
         if (notification.Transaction.Amount.compareTo(BigDecimal.ZERO) == 0 ||
-                !notification.Transaction.Account.isConsiderBalance() ||
-                (notification.Transaction.Category == null && (notification.Transaction.Splits == null || notification.Transaction.Splits.isEmpty()))) {
+                !notification.Transaction.Account.isConsiderBalance()) {
             return;
         }
 
@@ -240,15 +239,16 @@ public class TransactionsWatcherService extends Service {
                                                 List<Category> categories, List<Account> accounts,
                                                 List<Project> projects, List<Receiver> receivers,
                                                 boolean negative) {
+        boolean hasSplits = transaction.Splits != null && !transaction.Splits.isEmpty();
         if (!accounts.isEmpty() && !accounts.contains(transaction.Account)) {
             return;
         }
 
-        if (transaction.Category == null || !categories.contains(transaction.Category)) {
+        if ((transaction.Category == null || !categories.contains(transaction.Category)) && !hasSplits) {
             return;
         }
 
-        if (!projects.isEmpty() && !projects.contains(transaction.Project) ) {
+        if (!projects.isEmpty() && !projects.contains(transaction.Project) && !hasSplits) {
             return;
         }
 
@@ -264,9 +264,6 @@ public class TransactionsWatcherService extends Service {
                 budgetTypeHelper.getDateEnd().compareTo(budget.getLastUpdate()) <= 0)
         {
             balance = BudgetBalanceHelper.getBudgetBalance(budget.getId(), mDatabase);
-            balance = negative ?
-                    balance.add(transaction.Amount) :
-                    balance.subtract(transaction.Amount);
         }
         Currency currency = mDatabase.getCurrencyDao().get(transaction.Account.getCurrencyId());
         Cursor cursor = mDatabase.query(SQLQueryHelper.getCurrencyRateStatementForCurrency("?", "'now'"), new Object[] { currency.getId() });
@@ -274,7 +271,7 @@ public class TransactionsWatcherService extends Service {
         if (cursor != null && cursor.moveToNext()) {
             rate = BigDecimal.valueOf(cursor.getDouble(0));
         }
-        if (transaction.Splits == null || transaction.Splits.isEmpty()) {
+        if (!hasSplits) {
             balance = negative ? balance.subtract(transaction.Amount.multiply(rate)) : balance.add(transaction.Amount.multiply(rate));
         } else {
             for (SplitNotificationModel split : transaction.Splits) {
