@@ -125,7 +125,7 @@ public final class PreferencesHelper {
                     editor.putBoolean("default_location_usage", Boolean.parseBoolean(option.getValue()));
                     break;
                 case "customreports":
-                    processCustomReports(activity, option.getValue(), options);
+                    restoreCustomReports(activity, option.getValue(), options);
                     break;
             }
         }
@@ -160,7 +160,7 @@ public final class PreferencesHelper {
                 .remove("review_last_update_date");
     }
 
-    private static void processCustomReports(Activity activity, String xmlString, List<Option> options) {
+    private static void restoreCustomReports(Activity activity, String xmlString, List<Option> options) {
         DocumentBuilderFactory factory = DocumentBuilderFactory.newInstance();
         HashMap<String, String> configs = new HashMap<>();
         try {
