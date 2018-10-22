@@ -44,14 +44,14 @@ public class ReportsViewModel extends AndroidViewModel {
 //                        ProjectsViewModel.class,
 //                        getApplication().getResources().getString(R.string.report_projects),
 //                        getApplication().getResources().getString(R.string.report_projects_description)),
-//                new ReportPresenter(
-//                        IncomeCategoriesViewModel.class,
-//                        getApplication().getResources().getString(R.string.report_income_categories),
-//                        getApplication().getResources().getString(R.string.report_income_categories_description)),
-//                new ReportPresenter(
-//                        ExpenseCategoriesViewModel.class,
-//                        getApplication().getResources().getString(R.string.report_expense_categories),
-//                        getApplication().getResources().getString(R.string.report_expense_categories_description)),
+                new ReportPresenter(
+                        IncomeCategoriesViewModel.class,
+                        getApplication().getResources().getString(R.string.report_income_categories),
+                        getApplication().getResources().getString(R.string.report_income_categories_description)),
+                new ReportPresenter(
+                        ExpenseCategoriesViewModel.class,
+                        getApplication().getResources().getString(R.string.report_expense_categories),
+                        getApplication().getResources().getString(R.string.report_expense_categories_description)),
 //                new ReportPresenter(
 //                        DynamicsInCategoriesViewModel.class,
 //                        getApplication().getResources().getString(R.string.report_dynamics_in_categories),
