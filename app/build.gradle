@@ -53,7 +53,7 @@ android {
         multiDexEnabled true
         versionCode getVersionCode()
         versionName getFullVersion()
-        testInstrumentationRunner 'android.support.test.runner.AndroidJUnitRunner'
+        testInstrumentationRunner 'androidx.test.runner.AndroidJUnitRunner'
         vectorDrawables.useSupportLibrary = true
     }
     signingConfigs {
@@ -102,7 +102,7 @@ android {
 dependencies {
     //implementation 'com.android.support:multidex:1.0.1' //for minSdkVersion 20 or lower
     implementation fileTree(include: ['*.jar'], dir: 'libs')
-    androidTestImplementation('com.android.support.test.espresso:espresso-core:2.2.2', {
+    androidTestImplementation('androidx.test.espresso:espresso-core:3.1.0', {
         exclude group: 'com.android.support', module: 'support-annotations'
     })
     implementation 'com.google.android.material:material:1.0.0'

@@ -51,7 +51,7 @@ public class SyncSubscribersPreference extends DialogPreference {
 
     @Override
     public void onClick(DialogInterface dialog, int which) {
-        if (which == DialogInterface.BUTTON_POSITIVE) {
+        if (which == DialogInterface.BUTTON_POSITIVE && mCheckedItems != null) {
             List<String> items = new ArrayList<>();
             for (int i = 0; i < mCheckedItems.size(); ++i) {
                 if (mCheckedItems.valueAt(i)) {
