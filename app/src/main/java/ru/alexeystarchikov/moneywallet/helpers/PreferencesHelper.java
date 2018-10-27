@@ -362,7 +362,8 @@ public final class PreferencesHelper {
             }
             //
             int count = preferences.getInt("Count", 0);
-            StringBuilder builder = new StringBuilder("<?xml version=\"1.0\" encoding=\"utf-16\"?><ArrayOfReportInfo xmlns:i=\"http://www.w3.org/2001/XMLSchema-instance\" xmlns=\"http://schemas.datacontract.org/2004/07/MoneyWallet.Reports.Model\">");
+            StringBuilder builder = new StringBuilder("<?xml version=\"1.0\" encoding=\"utf-16\"?>" +
+                    "<ArrayOfReportInfo xmlns:i=\"http://www.w3.org/2001/XMLSchema-instance\" xmlns=\"http://schemas.datacontract.org/2004/07/MoneyWallet.Reports.Model\">");
             for (int i = 0; i < count; ++i) {
                 String reportType = preferences.getString("Class" + i, "");
                 if (reportType.equals(AccountBalanceViewModel.class.getName())) {
@@ -409,6 +410,10 @@ public final class PreferencesHelper {
                         .append(reportType)
                         .append("</ReportType>")
                         .append("</ReportInfo>");
+                //Записываем параметры конкретного отчета
+                StringBuilder configBuilder = new StringBuilder("<?xml version=\"1.0\" encoding=\"utf-16\"?>\n" +
+                        "<ArrayOfContainerValue xmlns:xsi=\"http://www.w3.org/2001/XMLSchema-instance\" xmlns:xsd=\"http://www.w3.org/2001/XMLSchema\">");
+                configBuilder.append("</ArrayOfContainerValue>");
             }
             builder.append("</ArrayOfReportInfo>");
             //
