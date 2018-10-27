@@ -362,32 +362,58 @@ public final class PreferencesHelper {
             }
             //
             int count = preferences.getInt("Count", 0);
+            StringBuilder builder = new StringBuilder("<?xml version=\"1.0\" encoding=\"utf-16\"?><ArrayOfReportInfo xmlns:i=\"http://www.w3.org/2001/XMLSchema-instance\" xmlns=\"http://schemas.datacontract.org/2004/07/MoneyWallet.Reports.Model\">");
             for (int i = 0; i < count; ++i) {
-                String className = preferences.getString("Class" + i, "");
-                if (className.equals(AccountBalanceViewModel.class.getName())) {
-                    className = "MoneyWallet.Reports.ViewModel.AccountBalanceViewModel";
-                } else if (className.equals(DailyExpensesViewModels.class.getName())) {
-                    className = "MoneyWallet.Reports.ViewModel.DailyExpensesViewModel";
-                } else if (className.equals(DynamicsInCategoriesViewModel.class.getName())) {
-                    className = "MoneyWallet.Reports.ViewModel.DynamicsInCategoriesViewModel";
-                } else if (className.equals(ExpenseCategoriesViewModel.class.getName())) {
-                    className = "MoneyWallet.Reports.ViewModel.ExpenseCategoriesViewModel";
-                } else if (className.equals(IncomeCategoriesViewModel.class.getName())) {
-                    className = "MoneyWallet.Reports.ViewModel.IncomeCategoriesViewModel";
-                } else if (className.equals(NetWorthViewModel.class.getName())) {
-                    className = "MoneyWallet.Reports.ViewModel.NetWorthViewModel";
-                } else if (className.equals(ProfitAndLossViewModel.class.getName())) {
-                    className = "MoneyWallet.Reports.ViewModel.ProfitAndLossViewModel";
-                } else if (className.equals(ProjectsViewModel.class.getName())) {
-                    className = "MoneyWallet.Reports.ViewModel.ProjectsViewModel";
-                } else if (className.equals(ReceiversViewModel.class.getName())) {
-                    className = "MoneyWallet.Reports.ViewModel.ReceiversViewModel";
+                String reportType = preferences.getString("Class" + i, "");
+                if (reportType.equals(AccountBalanceViewModel.class.getName())) {
+                    reportType = "MoneyWallet.Reports.ViewModel.AccountBalanceViewModel";
+                } else if (reportType.equals(DailyExpensesViewModels.class.getName())) {
+                    reportType = "MoneyWallet.Reports.ViewModel.DailyExpensesViewModel";
+                } else if (reportType.equals(DynamicsInCategoriesViewModel.class.getName())) {
+                    reportType = "MoneyWallet.Reports.ViewModel.DynamicsInCategoriesViewModel";
+                } else if (reportType.equals(ExpenseCategoriesViewModel.class.getName())) {
+                    reportType = "MoneyWallet.Reports.ViewModel.ExpenseCategoriesViewModel";
+                } else if (reportType.equals(IncomeCategoriesViewModel.class.getName())) {
+                    reportType = "MoneyWallet.Reports.ViewModel.IncomeCategoriesViewModel";
+                } else if (reportType.equals(NetWorthViewModel.class.getName())) {
+                    reportType = "MoneyWallet.Reports.ViewModel.NetWorthViewModel";
+                } else if (reportType.equals(ProfitAndLossViewModel.class.getName())) {
+                    reportType = "MoneyWallet.Reports.ViewModel.ProfitAndLossViewModel";
+                } else if (reportType.equals(ProjectsViewModel.class.getName())) {
+                    reportType = "MoneyWallet.Reports.ViewModel.ProjectsViewModel";
+                } else if (reportType.equals(ReceiversViewModel.class.getName())) {
+                    reportType = "MoneyWallet.Reports.ViewModel.ReceiversViewModel";
                 } else {
                     continue;
                 }
+                String configName = preferences.getString(String.format(Locale.getDefault(), "ConfigName%d", i), "");
+                String description = preferences.getString(String.format(Locale.getDefault(), "Description%d", i), "");
+                String reportName = preferences.getString(String.format(Locale.getDefault(), "Name%d", i), "");
+                builder
+                        .append("<ReportInfo>")
+                        .append("<ConfigName>")
+                        .append(configName)
+                        .append("</ConfigName>");
+                if (!Utils.isEmpty(description)) {
+                    builder
+                            .append("<Description>")
+                            .append(description)
+                            .append("</Description>");
+                }
+                builder
+                        .append("<IsCustomReport>true</IsCustomReport>")
+                        .append("<Name>")
+                        .append(reportName)
+                        .append("</Name>")
+                        .append("<ReportType>")
+                        .append(reportType)
+                        .append("</ReportType>")
+                        .append("</ReportInfo>");
             }
+            builder.append("</ArrayOfReportInfo>");
             //
             if (count > 0) {
+                reports.setValue(builder.toString());
                 if (reports.getId() == 0) {
                     dao.add(reports);
                 } else {
