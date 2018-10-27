@@ -413,7 +413,28 @@ public final class PreferencesHelper {
                 //Записываем параметры конкретного отчета
                 StringBuilder configBuilder = new StringBuilder("<?xml version=\"1.0\" encoding=\"utf-16\"?>\n" +
                         "<ArrayOfContainerValue xmlns:xsi=\"http://www.w3.org/2001/XMLSchema-instance\" xmlns:xsd=\"http://www.w3.org/2001/XMLSchema\">");
+                SharedPreferences customReportPrefs = activity.getSharedPreferences(
+                        String.format(
+                                "Report_%s_%s",
+                                preferences.getString("Class" + i, ""),
+                                configName),
+                        Context.MODE_PRIVATE);
+                backupCustomReportPreferences(customReportPrefs, configBuilder);
                 configBuilder.append("</ArrayOfContainerValue>");
+                //Сохраняем параметры конректного отчета
+                String containerName = String.format("container_report_%s_%s", reportType.toLowerCase(), configName.toLowerCase());
+                Option reportOptions = dao.find(containerName);
+                if (reportOptions == null) {
+                    reportOptions = new Option();
+                    reportOptions.setName(containerName);
+                }
+                reportOptions.setValue(configBuilder.toString());
+                if (reportOptions.getId() == 0) {
+                    dao.add(reportOptions);
+                } else {
+                    dao.update(reportOptions);
+                }
+
             }
             builder.append("</ArrayOfReportInfo>");
             //
@@ -430,6 +451,10 @@ public final class PreferencesHelper {
         } else if (reports != null) {
             dao.remove(reports);
         }
+    }
+
+    private static void backupCustomReportPreferences(SharedPreferences preferences, StringBuilder builder) {
+
     }
 
 }
