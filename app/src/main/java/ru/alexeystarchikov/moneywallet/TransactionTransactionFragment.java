@@ -635,11 +635,11 @@ public class TransactionTransactionFragment extends TransactionFragmentBase
                     .subscribe(v -> mDisposable.add(AccountSelectionDialogFragment.select(getFragmentManager(), mTransaction.getAccountId())
                             .subscribe(account ->
                             {
-                                mTransaction.setAccountId(account.getId());
-                                updateCurrency();
                                 if (mTransaction.getAccountId() != account.getId()) {
                                     mNumberEditText.setText(null);
                                 }
+                                mTransaction.setAccountId(account.getId());
+                                updateCurrency();
                                 mAccountButton.setText(account.getName());
                                 //updating last used account
                                 SharedPreferences preferences = PreferenceManager.getDefaultSharedPreferences(getContext().getApplicationContext());
