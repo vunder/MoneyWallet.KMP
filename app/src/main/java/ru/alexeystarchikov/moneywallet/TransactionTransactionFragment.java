@@ -42,7 +42,6 @@ import androidx.appcompat.widget.AppCompatAutoCompleteTextView;
 import androidx.core.app.ActivityCompat;
 import io.reactivex.Single;
 import io.reactivex.disposables.CompositeDisposable;
-import io.reactivex.disposables.Disposable;
 import ru.alexeystarchikov.moneywallet.Dialogs.AccountSelectionDialogFragment;
 import ru.alexeystarchikov.moneywallet.Dialogs.AmountDialogFragment;
 import ru.alexeystarchikov.moneywallet.Dialogs.CategorySelectionDialogFragment;
@@ -109,7 +108,7 @@ public class TransactionTransactionFragment extends TransactionFragmentBase
     private boolean mHasSplits;
     private boolean mAccountChanged;
 
-    public void setTransactionListener(TransactionListener listener) {
+    void setTransactionListener(TransactionListener listener) {
         mTransactionListener = listener;
     }
 
@@ -176,11 +175,12 @@ public class TransactionTransactionFragment extends TransactionFragmentBase
                     CONTACTS_PERMISSION_REQUEST);
         }
 
+        boolean duplicate = false;
         if (getArguments() != null) {
             mTransactionId = getArguments().getInt(TransactionFragment.ARG_TRANSACTION_ID, 0);
             mScheduleMode = getArguments().getBoolean(TransactionFragment.ARG_SCHEDULE_FLAG, false);
+            duplicate = getArguments().getBoolean(TransactionFragment.ARG_DUPLICATE, false);
         }
-        boolean duplicate = getArguments().getBoolean(TransactionFragment.ARG_DUPLICATE, false);
         if (mTransactionId > 0) {
             mEditMode = !duplicate;
             if (!mScheduleMode) {
@@ -368,8 +368,10 @@ public class TransactionTransactionFragment extends TransactionFragmentBase
         updateCurrency();
 
         if (getContext() != null && getActivity() != null && getFragmentManager() != null) {
+            DateFormat dateFormat = android.text.format.DateFormat.getDateFormat(getActivity().getApplicationContext());
             mDateTextView = view.findViewById(R.id.transaction_edit_date);
-            mDateTextView.setText(DateFormat.getDateInstance().format(mTransaction.getDate()));
+            mDateTextView.setText(dateFormat.format(mTransaction.getDate()));
+//            mDateTextView.setText(DateFormat.getDateInstance().format(mTransaction.getDate()));
             mDateTextView.setClickable(true);
             View.OnClickListener dateListener = v -> {
                 Calendar calendar = Calendar.getInstance();
@@ -382,7 +384,8 @@ public class TransactionTransactionFragment extends TransactionFragmentBase
                             calendar1.set(Calendar.MONTH, month);
                             calendar1.set(Calendar.DAY_OF_MONTH, dayOfMonth);
                             mTransaction.setDate(calendar1.getTime());
-                            mDateTextView.setText(DateFormat.getDateInstance().format(mTransaction.getDate()));
+                            mDateTextView.setText(dateFormat.format(mTransaction.getDate()));
+//                            mDateTextView.setText(DateFormat.getDateInstance().format(mTransaction.getDate()));
                             raiseDateChanged(mTransaction.getDate());
                             raiseChanged();
                         },
@@ -408,7 +411,9 @@ public class TransactionTransactionFragment extends TransactionFragmentBase
             });
 
             mTimeTextView = view.findViewById(R.id.transaction_edit_time);
-            mTimeTextView.setText(DateFormat.getTimeInstance(DateFormat.MEDIUM).format(mTransaction.getDate()));
+            DateFormat timeFormat = android.text.format.DateFormat.getTimeFormat(getActivity().getApplicationContext());
+            mTimeTextView.setText(timeFormat.format(mTransaction.getDate()));
+//            mTimeTextView.setText(DateFormat.getTimeInstance(DateFormat.SHORT).format(mTransaction.getDate()));
             mTimeTextView.setClickable(true);
             View.OnClickListener timeListener = v -> {
                 Calendar calendar = Calendar.getInstance();
@@ -420,7 +425,8 @@ public class TransactionTransactionFragment extends TransactionFragmentBase
                             calendar12.set(Calendar.HOUR_OF_DAY, hourOfDay);
                             calendar12.set(Calendar.MINUTE, minute);
                             mTransaction.setDate(calendar12.getTime());
-                            mTimeTextView.setText(DateFormat.getTimeInstance(DateFormat.MEDIUM).format(mTransaction.getDate()));
+                            mTimeTextView.setText(timeFormat.format(mTransaction.getDate()));
+//                            mTimeTextView.setText(DateFormat.getTimeInstance(DateFormat.SHORT).format(mTransaction.getDate()));
                             raiseDateChanged(mTransaction.getDate());
                             raiseChanged();
                         },
