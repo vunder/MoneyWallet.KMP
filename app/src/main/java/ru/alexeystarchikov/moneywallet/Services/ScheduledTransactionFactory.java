@@ -70,7 +70,7 @@ public class ScheduledTransactionFactory {
             //TODO: Add maxPeriodDate or override workingDaysOnly calculation
         } else if (type == ScheduleType.EverySomeDayOfWeekOfMonth) {
             if (payedCount > 0)
-                nextPayDate.add(Calendar.DATE, 1);
+                nextPayDate.add(Calendar.MONTH, 1);
             nextPayDate.set(Calendar.AM_PM, startCalendar.get(Calendar.AM_PM));
             nextPayDate.set(Calendar.HOUR_OF_DAY, startCalendar.get(Calendar.HOUR_OF_DAY));
             nextPayDate.set(Calendar.MINUTE, startCalendar.get(Calendar.MINUTE));
