@@ -455,13 +455,13 @@ public class ScheduledTransactionFactoryUnitTest {
 
         //Sat
         Date date = ScheduledTransactionFactory.getNextPayDate(ScheduleType.EverySomeDayOfWeekOfMonth, calendar.getTime(), calendar.getTime(), 1, 6 + (4 << 8), false, mLocale);
-        Assert.assertEquals("24.03.2018", sdf.format(date));
+        Assert.assertEquals("31.03.2018", sdf.format(date));
 
         //Thu
         date = ScheduledTransactionFactory.getNextPayDate(ScheduleType.EverySomeDayOfWeekOfMonth, calendar.getTime(), calendar.getTime(), 0, 4  + (4 << 8), false, mLocale);
         Assert.assertEquals("not payed","22.02.2018", sdf.format(date));
         date = ScheduledTransactionFactory.getNextPayDate(ScheduleType.EverySomeDayOfWeekOfMonth, calendar.getTime(), calendar.getTime(), 1, 4 + (4 << 8), false, mLocale);
-        Assert.assertEquals("22.03.2018", sdf.format(date));
+        Assert.assertEquals("29.03.2018", sdf.format(date));
 
         //Tue
         date = ScheduledTransactionFactory.getNextPayDate(ScheduleType.EverySomeDayOfWeekOfMonth, calendar.getTime(), calendar.getTime(), 0, 2  + (4 << 8), false, mLocale);
