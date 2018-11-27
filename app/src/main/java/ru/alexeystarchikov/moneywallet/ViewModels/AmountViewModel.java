@@ -6,6 +6,7 @@ import androidx.lifecycle.ViewModel;
 
 import java.math.BigDecimal;
 import java.math.BigInteger;
+import java.math.MathContext;
 import java.math.RoundingMode;
 
 import javax.inject.Inject;
@@ -150,6 +151,7 @@ public class AmountViewModel extends ViewModel {
             mFraction = mCurrentNumber.scale();
             mHasFraction = mFraction > 0;
             mHistory = new StringBuilder();
+            mStartInput = true;
             raiseCurrentNumber();
             raiseHistory();
         }
@@ -214,7 +216,9 @@ public class AmountViewModel extends ViewModel {
                     if (mCurrentNumber.compareTo(BigDecimal.ZERO) == 0) {
                         return false;
                     }
-                    mAmount = mAmount.divide(mCurrentNumber, RoundingMode.HALF_EVEN);
+
+                    mAmount = mAmount.divide(mCurrentNumber, MathContext.DECIMAL128);
+                    mAmount = mAmount.round(new MathContext(mCurrency.getDigits() + 1, RoundingMode.HALF_EVEN));
                     break;
             }
             mOperation = "";

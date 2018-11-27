@@ -2,8 +2,7 @@ package ru.alexeystarchikov.moneywallet.ViewModels;
 
 import androidx.arch.core.executor.testing.InstantTaskExecutorRule;
 
-import junit.framework.Assert;
-
+import org.junit.Assert;
 import org.junit.Before;
 import org.junit.Rule;
 import org.junit.Test;
@@ -35,7 +34,7 @@ public class AmountViewModelUnitTest {
         viewModel.inputNumber("5");
         viewModel.inputNumber("2");
         viewModel.inputNumber("4");
-        Assert.assertEquals(524d, viewModel.getCurrentNumber().doubleValue());
+        Assert.assertEquals(524d, viewModel.getCurrentNumber().doubleValue(), 0);
     }
 
     @Test
@@ -44,7 +43,7 @@ public class AmountViewModelUnitTest {
         viewModel.inputNumber("2");
         viewModel.inputNumber("4");
         viewModel.separator();
-        Assert.assertEquals(524d, viewModel.getCurrentNumber().doubleValue());
+        Assert.assertEquals(524d, viewModel.getCurrentNumber().doubleValue(), 0);
     }
 
     @Test
@@ -54,7 +53,7 @@ public class AmountViewModelUnitTest {
         viewModel.inputNumber("4");
         viewModel.separator();
         viewModel.inputNumber("1");
-        Assert.assertEquals(524.1, viewModel.getCurrentNumber().doubleValue());
+        Assert.assertEquals(524.1, viewModel.getCurrentNumber().doubleValue(), 0.01);
     }
 
     @Test
@@ -66,7 +65,7 @@ public class AmountViewModelUnitTest {
         viewModel.inputNumber("4");
         viewModel.inputNumber("5");
         viewModel.inputNumber("6");
-        Assert.assertEquals(123.456, viewModel.getCurrentNumber().doubleValue());
+        Assert.assertEquals(123.456, viewModel.getCurrentNumber().doubleValue(), 1e-4);
     }
 
     @Test
@@ -82,7 +81,7 @@ public class AmountViewModelUnitTest {
         viewModel.inputNumber("8");
         viewModel.inputNumber("3");
         viewModel.inputNumber("1");
-        Assert.assertEquals(583839.5831, viewModel.getCurrentNumber().doubleValue());
+        Assert.assertEquals(583839.5831, viewModel.getCurrentNumber().doubleValue(), 1e-5);
     }
 
     @Test
@@ -97,7 +96,7 @@ public class AmountViewModelUnitTest {
         viewModel.back();
         viewModel.back();
         viewModel.back();
-        Assert.assertEquals(123d, viewModel.getCurrentNumber().doubleValue());
+        Assert.assertEquals(123d, viewModel.getCurrentNumber().doubleValue(), 0);
     }
 
     @Test
@@ -113,7 +112,7 @@ public class AmountViewModelUnitTest {
         viewModel.back();
         viewModel.back();
         viewModel.inputNumber("1");
-        Assert.assertEquals(123.1, viewModel.getCurrentNumber().doubleValue());
+        Assert.assertEquals(123.1, viewModel.getCurrentNumber().doubleValue(), 1e-2);
     }
 
     @Test
@@ -129,7 +128,7 @@ public class AmountViewModelUnitTest {
         viewModel.back();
         viewModel.back();
         viewModel.back();
-        Assert.assertEquals(12d, viewModel.getCurrentNumber().doubleValue());
+        Assert.assertEquals(12d, viewModel.getCurrentNumber().doubleValue(), 0);
     }
 
     @Test
@@ -146,7 +145,7 @@ public class AmountViewModelUnitTest {
         viewModel.back();
         viewModel.back();
         viewModel.inputNumber("1");
-        Assert.assertEquals(121d, viewModel.getCurrentNumber().doubleValue());
+        Assert.assertEquals(121d, viewModel.getCurrentNumber().doubleValue(), 0);
     }
 
     @Test
@@ -175,7 +174,7 @@ public class AmountViewModelUnitTest {
         viewModel.separator();
         viewModel.inputNumber("1");
         Assert.assertEquals("101 + ", viewModel.getHistory());
-        Assert.assertEquals(42.1, viewModel.getCurrentNumber().doubleValue());
+        Assert.assertEquals(42.1, viewModel.getCurrentNumber().doubleValue(), 1e-2);
     }
 
     @Test
@@ -190,7 +189,7 @@ public class AmountViewModelUnitTest {
         viewModel.separator();
         viewModel.inputNumber("1");
         viewModel.equals();
-        Assert.assertEquals(143.1, viewModel.getCurrentNumber().doubleValue());
+        Assert.assertEquals(143.1, viewModel.getCurrentNumber().doubleValue(), 1e-2);
         Assert.assertEquals("", viewModel.getHistory());
     }
 
@@ -211,7 +210,7 @@ public class AmountViewModelUnitTest {
         viewModel.separator();
         viewModel.inputNumber("1");
         viewModel.equals();
-        Assert.assertEquals(11.1, viewModel.getCurrentNumber().doubleValue());
+        Assert.assertEquals(11.1, viewModel.getCurrentNumber().doubleValue(), 1e-2);
     }
 
     @Test
@@ -222,7 +221,7 @@ public class AmountViewModelUnitTest {
         viewModel.inputNumber("2");
         Assert.assertEquals("-3 × ", viewModel.getHistory());
         viewModel.equals();
-        Assert.assertEquals(-6d, viewModel.getCurrentNumber().doubleValue());
+        Assert.assertEquals(-6d, viewModel.getCurrentNumber().doubleValue(), 0);
     }
 
     @Test
@@ -234,7 +233,7 @@ public class AmountViewModelUnitTest {
         viewModel.inputNumber("2");
         Assert.assertEquals("10 - 3 × ", viewModel.getHistory());
         viewModel.equals();
-        Assert.assertEquals(14d, viewModel.getCurrentNumber().doubleValue());
+        Assert.assertEquals(14d, viewModel.getCurrentNumber().doubleValue(), 0);
     }
 
     @Test
@@ -246,7 +245,7 @@ public class AmountViewModelUnitTest {
         viewModel.sign();
         viewModel.inputNumber("4");
         viewModel.equals();
-        Assert.assertEquals(-94d, viewModel.getCurrentNumber().doubleValue());
+        Assert.assertEquals(-94d, viewModel.getCurrentNumber().doubleValue(), 0);
     }
 
     @Test
@@ -255,7 +254,7 @@ public class AmountViewModelUnitTest {
         viewModel.devide();
         viewModel.inputNumber("0");
         viewModel.equals();
-        Assert.assertEquals(0d, viewModel.getCurrentNumber().doubleValue());
+        Assert.assertEquals(0d, viewModel.getCurrentNumber().doubleValue(), 0);
     }
 
     @Test
@@ -267,7 +266,7 @@ public class AmountViewModelUnitTest {
         viewModel.sign();
         viewModel.inputNumber("4");
         viewModel.clear();
-        Assert.assertEquals(0d, viewModel.getCurrentNumber().doubleValue());
+        Assert.assertEquals(0d, viewModel.getCurrentNumber().doubleValue(), 0);
         Assert.assertEquals("", viewModel.getHistory());
     }
 
@@ -285,7 +284,7 @@ public class AmountViewModelUnitTest {
         Assert.assertEquals("47.12345 + ", viewModel.getHistory());
         viewModel.inputNumber("1");
         viewModel.equals();
-        Assert.assertEquals(48.12345d, viewModel.getCurrentNumber().doubleValue());
+        Assert.assertEquals(48.12345d, viewModel.getCurrentNumber().doubleValue(), 1e-6);
     }
 
     @Test
@@ -295,7 +294,7 @@ public class AmountViewModelUnitTest {
         viewModel.back();
         viewModel.separator();
         viewModel.inputNumber("3");
-        Assert.assertEquals(144.3d, viewModel.getCurrentNumber().doubleValue());
+        Assert.assertEquals(144.3d, viewModel.getCurrentNumber().doubleValue(), 1e-2);
     }
 
     @Test
@@ -309,7 +308,7 @@ public class AmountViewModelUnitTest {
         Assert.assertEquals("7 + ", viewModel.getHistory());
         viewModel.inputNumber("3");
         viewModel.equals();
-        Assert.assertEquals(10d, viewModel.getCurrentNumber().doubleValue());
+        Assert.assertEquals(10d, viewModel.getCurrentNumber().doubleValue(), 0);
     }
 
     @Test
@@ -326,7 +325,7 @@ public class AmountViewModelUnitTest {
         viewModel.inputNumber("0");
         viewModel.minus();
         Assert.assertEquals("26.0 - ", viewModel.getHistory());
-        Assert.assertEquals(26d, viewModel.getCurrentNumber().doubleValue());
+        Assert.assertEquals(26d, viewModel.getCurrentNumber().doubleValue(), 0);
     }
 
     @Test
@@ -350,7 +349,7 @@ public class AmountViewModelUnitTest {
         viewModel.clear();
         viewModel.equals();
         Assert.assertEquals("", viewModel.getHistory());
-        Assert.assertEquals(0d, viewModel.getCurrentNumber().doubleValue());
+        Assert.assertEquals(0d, viewModel.getCurrentNumber().doubleValue(), 0);
 
     }
 
@@ -370,7 +369,7 @@ public class AmountViewModelUnitTest {
         viewModel.separator();
         viewModel.inputNumber("9");
         viewModel.inputNumber("8");
-        Assert.assertEquals(12.98d, viewModel.getCurrentNumber().doubleValue());
+        Assert.assertEquals(12.98d, viewModel.getCurrentNumber().doubleValue(), 1e-3);
     }
 
     @Test
@@ -386,7 +385,7 @@ public class AmountViewModelUnitTest {
         viewModel.inputNumber("1");
         viewModel.inputNumber("2");
         viewModel.equals();
-        Assert.assertEquals(112d, viewModel.getCurrentNumber().doubleValue());
+        Assert.assertEquals(112d, viewModel.getCurrentNumber().doubleValue(), 0);
     }
 
     @Test
@@ -402,7 +401,34 @@ public class AmountViewModelUnitTest {
         viewModel.inputNumber("1");
         viewModel.inputNumber("2");
         viewModel.equals();
-        Assert.assertEquals(112d, viewModel.getCurrentNumber().doubleValue());
+        Assert.assertEquals(112d, viewModel.getCurrentNumber().doubleValue(), 0);
+    }
+
+    @Test
+    public void shouldResetAfterEqual() {
+        viewModel.inputNumber("1");
+        viewModel.inputNumber("0");
+        viewModel.separator();
+        viewModel.inputNumber("5");
+        viewModel.devide();
+        viewModel.inputNumber("2");
+        viewModel.equals();
+        viewModel.inputNumber("1");
+        Assert.assertEquals(1d, viewModel.getCurrentNumber().doubleValue(), 0);
+    }
+
+    @Test
+    public void shouldRoundAfterDevice() {
+        currency.setDigits(1);
+        viewModel.setup(BigDecimal.ZERO, currency, false, NegativeSignUsage.DontCare);
+
+        viewModel.inputNumber("8");
+        viewModel.separator();
+        viewModel.inputNumber("5");
+        viewModel.devide();
+        viewModel.inputNumber("4");
+        viewModel.equals(); //2.125
+        Assert.assertEquals(2.1d, viewModel.getCurrentNumber().doubleValue(), 1e-2);
     }
 
 }
