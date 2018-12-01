@@ -79,7 +79,7 @@ public class UtilsUnitTest {
 
     @Test
     public void valueChanged_null_null() {
-        assertFalse(Utils.valueChanged(null, null));
+        assertFalse(Utils.valueChanged((BigDecimal)null, (BigDecimal)null));
     }
 
     @Test

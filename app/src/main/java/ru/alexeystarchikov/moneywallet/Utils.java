@@ -37,7 +37,7 @@ public class Utils {
         boolean empty2 = value2 == null;
         return (empty1 && !empty2) ||
                 (!empty1 && empty2) ||
-                (!empty1 && /*!empty2 &&*/ !value1.equals(value2));
+                (!empty1 && /*!empty2 &&*/ value1.compareTo(value2) != 0);
     }
 
     public static void resetTime(Calendar calendar) {
