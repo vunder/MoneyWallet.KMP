@@ -432,4 +432,7 @@
 	<string name="filter_confirmed">Согласованные</string>
 	<string name="filter_no_transfers">Без переводов</string>
 
+	<!-- Catalogs -->
+	<string name="catalogs_activity_title">Справочники</string>
+
 </resources>
