@@ -218,6 +218,10 @@ public class MainActivity extends AppCompatActivity
     @Override
     public boolean onOptionsItemSelected(MenuItem item) {
         switch (item.getItemId()) {
+            case R.id.main_top_menu_catalogs:
+                Intent catalogsIntent = new Intent(this, CatalogsActivity.class);
+                startActivity(catalogsIntent);
+                return true;
             case R.id.main_top_menu_reports:
                 Intent reportsIntent = new Intent(this, ReportsActivity.class);
                 startActivity(reportsIntent);

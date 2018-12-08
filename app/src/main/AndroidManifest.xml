@@ -56,6 +56,7 @@
         <activity android:name=".AppAboutActivity"/>
         <activity android:name=".LoanCalculatorActivity"/>
         <activity android:name=".Reports.ReportsActivity"/>
+        <activity android:name=".CatalogsActivity"/>
 
     </application>
 
