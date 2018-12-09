@@ -5,11 +5,16 @@ import android.view.LayoutInflater;
 import android.view.View;
 import android.view.ViewGroup;
 
+import com.google.android.material.bottomnavigation.BottomNavigationView;
+
 import javax.inject.Inject;
 
 import androidx.annotation.NonNull;
 import androidx.annotation.Nullable;
 import androidx.fragment.app.Fragment;
+import androidx.fragment.app.FragmentActivity;
+import androidx.fragment.app.FragmentManager;
+import androidx.fragment.app.FragmentTransaction;
 import ru.alexeystarchikov.moneywallet.Dagger.App;
 import ru.alexeystarchikov.moneywallet.Dao.MoneyWalletDatabase;
 
@@ -48,9 +53,41 @@ public class CatalogsFragment extends Fragment {
         // Inflate the layout for this fragment
         View view = inflater.inflate(R.layout.fragment_catalogs, container, false);
 
-//        bindView(view);
+        BottomNavigationView navigation = view.findViewById(R.id.catalogs_navigation);
+        navigation.setOnNavigationItemSelectedListener(menuItem -> changeCurrentTab(menuItem.getItemId()));
 
         return view;
+    }
+
+    private boolean changeCurrentTab(int id) {
+        FragmentActivity activity = getActivity();
+        if (activity != null) {
+            FragmentManager fragmentManager = activity.getSupportFragmentManager();
+            switch (id) {
+                case R.id.catalogs_navigation_receivers:
+                    fragmentManager
+                            .beginTransaction()
+                            .setTransition(FragmentTransaction.TRANSIT_FRAGMENT_FADE)
+                            .replace(R.id.fragment_catalogs_container, ReviewFragment.newInstance())
+                            .commit();
+                    return true;
+                case R.id.catalogs_navigation_categories:
+                    fragmentManager
+                            .beginTransaction()
+                            .setTransition(FragmentTransaction.TRANSIT_FRAGMENT_FADE)
+                            .replace(R.id.fragment_catalogs_container, AccountListFragment.newInstance())
+                            .commit();
+                    return true;
+                case R.id.catalogs_navigation_projects:
+                    fragmentManager
+                            .beginTransaction()
+                            .setTransition(FragmentTransaction.TRANSIT_FRAGMENT_FADE)
+                            .replace(R.id.fragment_catalogs_container, BudgetListFragment.newInstance())
+                            .commit();
+                    return true;
+            }
+        }
+        return false;
     }
 
 }
