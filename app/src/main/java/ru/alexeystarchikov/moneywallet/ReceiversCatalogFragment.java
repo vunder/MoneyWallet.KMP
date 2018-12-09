@@ -27,6 +27,7 @@ import butterknife.ButterKnife;
 import butterknife.Unbinder;
 import io.reactivex.disposables.CompositeDisposable;
 import ru.alexeystarchikov.moneywallet.Dagger.App;
+import ru.alexeystarchikov.moneywallet.Dialogs.ReceiverDialogFragment;
 import ru.alexeystarchikov.moneywallet.Models.Receiver;
 import ru.alexeystarchikov.moneywallet.ViewModels.ReceiversViewModel;
 
@@ -105,8 +106,7 @@ public class ReceiversCatalogFragment extends Fragment {
                     Receiver receiver = adapter.mReceivers.get(position);
                     switch (item.getItemId()) {
                         case R.id.receiver_item_menu_edit:
-//                            Intent intent = TransactionActivity.newIntent(getContext(), transaction.getId());
-//                            startActivity(intent);
+                            compositeDisposable.add(ReceiverDialogFragment.edit(getFragmentManager(), receiver.getId()).subscribe(o -> {}));
                             return true;
                         case R.id.receiver_item_menu_delete:
 //                            Intent intent = TransactionActivity.newIntent(getContext(), transaction.getId());
