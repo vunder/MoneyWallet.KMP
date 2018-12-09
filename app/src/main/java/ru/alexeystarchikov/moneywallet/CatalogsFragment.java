@@ -10,10 +10,8 @@ import javax.inject.Inject;
 import androidx.annotation.NonNull;
 import androidx.annotation.Nullable;
 import androidx.fragment.app.Fragment;
-import androidx.lifecycle.ViewModelProviders;
 import ru.alexeystarchikov.moneywallet.Dagger.App;
 import ru.alexeystarchikov.moneywallet.Dao.MoneyWalletDatabase;
-import ru.alexeystarchikov.moneywallet.ViewModels.AccountDetailsViewModel;
 
 public class CatalogsFragment extends Fragment {
 
@@ -44,15 +42,15 @@ public class CatalogsFragment extends Fragment {
 
     @Nullable
     @Override
-    public View onCreateView(@NonNull LayoutInflater inflater, @Nullable ViewGroup container, @Nullable Bundle savedInstanceState) {
+    public View onCreateView(@NonNull LayoutInflater inflater, @Nullable ViewGroup container,
+                             @Nullable Bundle savedInstanceState) {
         setHasOptionsMenu(true);
-        return super.onCreateView(inflater, container, savedInstanceState);
+        // Inflate the layout for this fragment
+        View view = inflater.inflate(R.layout.fragment_catalogs, container, false);
 
-//        // Inflate the layout for this fragment
-//        View view = inflater.inflate(R.layout.fragment_account_details, container, false);
-//
 //        bindView(view);
-//
-//        return view;
+
+        return view;
     }
+
 }
