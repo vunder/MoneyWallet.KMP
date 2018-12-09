@@ -1,0 +1,182 @@
+package ru.alexeystarchikov.moneywallet;
+
+import android.os.Bundle;
+import android.view.LayoutInflater;
+import android.view.View;
+import android.view.ViewGroup;
+import android.widget.TextView;
+
+import java.util.ArrayList;
+import java.util.List;
+
+import javax.inject.Inject;
+
+import androidx.annotation.NonNull;
+import androidx.annotation.Nullable;
+import androidx.fragment.app.Fragment;
+import androidx.lifecycle.ViewModelProvider;
+import androidx.lifecycle.ViewModelProviders;
+import androidx.recyclerview.widget.DiffUtil;
+import androidx.recyclerview.widget.LinearLayoutManager;
+import androidx.recyclerview.widget.RecyclerView;
+import butterknife.BindView;
+import butterknife.ButterKnife;
+import butterknife.Unbinder;
+import io.reactivex.disposables.CompositeDisposable;
+import ru.alexeystarchikov.moneywallet.Dagger.App;
+import ru.alexeystarchikov.moneywallet.Models.Receiver;
+import ru.alexeystarchikov.moneywallet.ViewModels.ReceiversViewModel;
+
+public class ReceiversCatalogFragment extends Fragment {
+
+    public static ReceiversCatalogFragment newInstance() {
+        ReceiversCatalogFragment fragment = new ReceiversCatalogFragment();
+        Bundle args = new Bundle();
+//        args.putInt(ARG_ACCOUNT_ID, accountId);
+        fragment.setArguments(args);
+        return fragment;
+    }
+
+    public ReceiversCatalogFragment() {
+        // Required empty public constructor
+    }
+
+    @Inject
+    ViewModelProvider.Factory mViewModelFactory;
+    private ReceiversViewModel mViewModel;
+    private Unbinder mUnbinder;
+    private CompositeDisposable compositeDisposable = new CompositeDisposable();
+    @BindView(R.id.receiver_recycler_view)
+    private RecyclerView mRecyclerView;
+
+
+    @Override
+    public void onCreate(@Nullable Bundle savedInstanceState) {
+        super.onCreate(savedInstanceState);
+
+        if (getActivity() != null) {
+            ((App) getActivity().getApplication()).getAppComponent().inject(this);
+            mViewModel = ViewModelProviders.of(getActivity(), mViewModelFactory).get(ReceiversViewModel.class);
+        }
+    }
+
+    @Nullable
+    @Override
+    public View onCreateView(@NonNull LayoutInflater inflater, @Nullable ViewGroup container,
+                             @Nullable Bundle savedInstanceState) {
+        // Inflate the layout for this fragment
+        View view = inflater.inflate(R.layout.fragment_catalogs_receivers, container, false);
+
+        mUnbinder = ButterKnife.bind(this, view);
+        mRecyclerView.setLayoutManager(new LinearLayoutManager(getContext()));
+        ReceiversAdapter adapter = new ReceiversAdapter();
+        mRecyclerView.setAdapter(adapter);
+
+        mViewModel.receivers().observe(this, adapter::setItems);
+
+        return view;
+    }
+
+    @Override
+    public void onDestroyView() {
+        if (mUnbinder != null) {
+            mUnbinder.unbind();
+        }
+        super.onDestroyView();
+    }
+
+    @Override
+    public void onDestroy() {
+        compositeDisposable.dispose();
+        super.onDestroy();
+    }
+
+//    @OnClick(R.id.receivers_add_receiver)
+//    void addReceiver() {
+//    }
+
+    private class ReceiverHolder extends RecyclerView.ViewHolder {
+
+        private TextView mNameTextView;
+        Receiver mReceiver;
+
+        ReceiverHolder(LayoutInflater inflater, ViewGroup parent) {
+            super(inflater.inflate(R.layout.list_item_simple_receiver, parent, false));
+
+            mNameTextView = itemView.findViewById(R.id.receiver_name);
+        }
+
+        public void bind(Receiver receiver) {
+            mReceiver = receiver;
+            mNameTextView.setText(mReceiver.getName());
+        }
+    }
+
+    private class ReceiversAdapter extends RecyclerView.Adapter<ReceiverHolder> {
+        private List<Receiver> mReceivers = new ArrayList<>();
+
+        @Override
+        public int getItemCount() {
+            return mReceivers.size();
+        }
+
+        @Override
+        public void onBindViewHolder(@NonNull ReceiverHolder holder, int position) {
+            Receiver receiver = mReceivers.get(position);
+            holder.bind(receiver);
+        }
+
+        @NonNull
+        @Override
+        public ReceiverHolder onCreateViewHolder(@NonNull ViewGroup parent, int viewType) {
+            LayoutInflater layoutInflater = LayoutInflater.from(getContext());
+            return new ReceiverHolder(layoutInflater, parent);
+        }
+
+        void setItems(List<Receiver> receivers) {
+            DiffUtil.DiffResult diffResult = DiffUtil.calculateDiff(new MyDiffCallback(mReceivers, receivers));
+            diffResult.dispatchUpdatesTo(this);
+            mReceivers = receivers;
+        }
+
+        private class MyDiffCallback extends DiffUtil.Callback{
+
+            List<Receiver> mOldTransactions;
+            List<Receiver> mNewTransactions;
+
+            MyDiffCallback(List<Receiver> newPersons, List<Receiver> oldPersons) {
+                this.mNewTransactions = newPersons;
+                this.mOldTransactions = oldPersons;
+            }
+
+            @Override
+            public int getOldListSize() {
+                return mOldTransactions != null ? mOldTransactions.size() : 0;
+            }
+
+            @Override
+            public int getNewListSize() {
+                return mNewTransactions != null ? mNewTransactions.size() : 0;
+            }
+
+            @Override
+            public boolean areItemsTheSame(int oldItemPosition, int newItemPosition) {
+                return mOldTransactions.get(oldItemPosition).getId() == mNewTransactions.get(newItemPosition).getId();
+            }
+
+            @Override
+            public boolean areContentsTheSame(int oldItemPosition, int newItemPosition) {
+                return mOldTransactions.get(oldItemPosition).equals(mNewTransactions.get(newItemPosition));
+            }
+
+            @Nullable
+            @Override
+            public Object getChangePayload(int oldItemPosition, int newItemPosition) {
+                //you can return particular field for changed item.
+                return super.getChangePayload(oldItemPosition, newItemPosition);
+            }
+
+        }
+    }
+
+}

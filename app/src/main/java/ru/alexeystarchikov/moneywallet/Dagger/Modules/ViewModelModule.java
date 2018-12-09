@@ -110,4 +110,8 @@ public abstract class ViewModelModule {
     @ViewModelKey(AccountDetailsViewModel.class)
     abstract ViewModel bindAccountDetailsViewModel(AccountDetailsViewModel viewModel);
 
+    @Binds
+    @IntoMap
+    @ViewModelKey(ru.alexeystarchikov.moneywallet.ViewModels.ReceiversViewModel.class)
+    abstract ViewModel bindReceiversViewModel(ru.alexeystarchikov.moneywallet.ViewModels.ReceiversViewModel viewModel);
 }

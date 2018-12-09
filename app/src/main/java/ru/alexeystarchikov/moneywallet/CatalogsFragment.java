@@ -68,21 +68,21 @@ public class CatalogsFragment extends Fragment {
                     fragmentManager
                             .beginTransaction()
                             .setTransition(FragmentTransaction.TRANSIT_FRAGMENT_FADE)
-                            .replace(R.id.fragment_catalogs_container, ReviewFragment.newInstance())
+                            .replace(R.id.fragment_catalogs_container, ReceiversCatalogFragment.newInstance())
                             .commit();
                     return true;
                 case R.id.catalogs_navigation_categories:
                     fragmentManager
                             .beginTransaction()
                             .setTransition(FragmentTransaction.TRANSIT_FRAGMENT_FADE)
-                            .replace(R.id.fragment_catalogs_container, AccountListFragment.newInstance())
+                            .replace(R.id.fragment_catalogs_container, CategoriesCatalogFragment.newInstance())
                             .commit();
                     return true;
                 case R.id.catalogs_navigation_projects:
                     fragmentManager
                             .beginTransaction()
                             .setTransition(FragmentTransaction.TRANSIT_FRAGMENT_FADE)
-                            .replace(R.id.fragment_catalogs_container, BudgetListFragment.newInstance())
+                            .replace(R.id.fragment_catalogs_container, ProjectsCatalogFragment.newInstance())
                             .commit();
                     return true;
             }
