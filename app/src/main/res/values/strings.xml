@@ -433,5 +433,7 @@
 
     <!-- Catalogs -->
     <string name="catalogs_activity_title">Catalogs</string>
+    <string name="receiver_edit">Edit</string>
+    <string name="receiver_delete">Delete</string>
 
 </resources>

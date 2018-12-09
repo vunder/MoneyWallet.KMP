@@ -1,7 +1,10 @@
 package ru.alexeystarchikov.moneywallet;
 
 import android.os.Bundle;
+import android.view.ContextMenu;
 import android.view.LayoutInflater;
+import android.view.MenuInflater;
+import android.view.MenuItem;
 import android.view.View;
 import android.view.ViewGroup;
 import android.widget.TextView;
@@ -91,11 +94,40 @@ public class ReceiversCatalogFragment extends Fragment {
         super.onDestroy();
     }
 
-//    @OnClick(R.id.receivers_add_receiver)
+    @Override
+    public boolean onContextItemSelected(MenuItem item) {
+        int position;
+        ReceiversAdapter adapter = (ReceiversAdapter) mRecyclerView.getAdapter();
+        if (adapter != null) {
+            try {
+                position = adapter.getPosition();
+                if (position >= 0) {
+                    Receiver receiver = adapter.mReceivers.get(position);
+                    switch (item.getItemId()) {
+                        case R.id.receiver_item_menu_edit:
+//                            Intent intent = TransactionActivity.newIntent(getContext(), transaction.getId());
+//                            startActivity(intent);
+                            return true;
+                        case R.id.receiver_item_menu_delete:
+//                            Intent intent = TransactionActivity.newIntent(getContext(), transaction.getId());
+//                            startActivity(intent);
+                            return true;
+                    }
+                }
+            } catch (Exception e) {
+                e.printStackTrace();
+                return super.onContextItemSelected(item);
+            }
+        }
+        return super.onContextItemSelected(item);
+    }
+
+//   @OnClick(R.id.receivers_add_receiver)
 //    void addReceiver() {
 //    }
 
-    private class ReceiverHolder extends RecyclerView.ViewHolder {
+    private class ReceiverHolder extends RecyclerView.ViewHolder
+            implements View.OnCreateContextMenuListener {
 
         private TextView mNameTextView;
         Receiver mReceiver;
@@ -103,6 +135,7 @@ public class ReceiversCatalogFragment extends Fragment {
         ReceiverHolder(LayoutInflater inflater, ViewGroup parent) {
             super(inflater.inflate(R.layout.list_item_simple_receiver, parent, false));
 
+            itemView.setOnCreateContextMenuListener(this);
             mNameTextView = itemView.findViewById(R.id.receiver_name);
         }
 
@@ -110,11 +143,27 @@ public class ReceiversCatalogFragment extends Fragment {
             mReceiver = receiver;
             mNameTextView.setText(mReceiver.getName());
         }
+
+        @Override
+        public void onCreateContextMenu(ContextMenu contextMenu, View view, ContextMenu.ContextMenuInfo contextMenuInfo) {
+            if (getActivity() != null) {
+                MenuInflater inflater = getActivity().getMenuInflater();
+                inflater.inflate(R.menu.context_menu_receiver_item, contextMenu);
+            }
+        }
     }
 
     private class ReceiversAdapter extends RecyclerView.Adapter<ReceiverHolder> {
         private List<Receiver> mReceivers = new ArrayList<>();
+        private int mPosition;
 
+        public int getPosition() {
+            return mPosition;
+        }
+
+        public void setPosition(int value) {
+            mPosition = value;
+        }
         @Override
         public int getItemCount() {
             return mReceivers.size();
@@ -124,6 +173,16 @@ public class ReceiversCatalogFragment extends Fragment {
         public void onBindViewHolder(@NonNull ReceiverHolder holder, int position) {
             Receiver receiver = mReceivers.get(position);
             holder.bind(receiver);
+            holder.itemView.setOnLongClickListener(v -> {
+                setPosition(position);
+                return false;
+            });
+        }
+
+        @Override
+        public void onViewRecycled(@NonNull ReceiverHolder holder) {
+            holder.itemView.setOnLongClickListener(null);
+            super.onViewRecycled(holder);
         }
 
         @NonNull
@@ -166,7 +225,8 @@ public class ReceiversCatalogFragment extends Fragment {
 
             @Override
             public boolean areContentsTheSame(int oldItemPosition, int newItemPosition) {
-                return mOldTransactions.get(oldItemPosition).equals(mNewTransactions.get(newItemPosition));
+                return mOldTransactions.get(oldItemPosition).getName()
+                        .equals(mNewTransactions.get(newItemPosition).getName());
             }
 
             @Nullable
