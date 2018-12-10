@@ -434,6 +434,9 @@
 
 	<!-- Catalogs -->
 	<string name="catalogs_activity_title">Справочники</string>
+	<string name="catalogs_receivers">Получатели</string>
+	<string name="catalogs_categories">Категории</string>
+	<string name="catalogs_projects">Проекты</string>
 	<string name="receiver_edit">Изменить</string>
 	<string name="receiver_delete">Удалить</string>
 
