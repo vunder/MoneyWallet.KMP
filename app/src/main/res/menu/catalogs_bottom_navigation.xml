@@ -3,17 +3,14 @@
 
     <item
         android:id="@+id/catalogs_navigation_receivers"
-        android:icon="@drawable/ic_dashboard_black_24dp"
         android:title="@string/catalogs_receivers"/>
 
     <item
         android:id="@+id/catalogs_navigation_categories"
-        android:icon="@drawable/ic_view_list_black_24dp"
         android:title="@string/catalogs_categories"/>
 
     <item
         android:id="@+id/catalogs_navigation_projects"
-        android:icon="@drawable/ic_schedule_black_24dp"
         android:title="@string/catalogs_projects"/>
 
 </menu>
