@@ -24,6 +24,7 @@ import androidx.recyclerview.widget.LinearLayoutManager;
 import androidx.recyclerview.widget.RecyclerView;
 import butterknife.BindView;
 import butterknife.ButterKnife;
+import butterknife.OnClick;
 import butterknife.Unbinder;
 import io.reactivex.disposables.CompositeDisposable;
 import ru.alexeystarchikov.moneywallet.Dagger.App;
@@ -106,11 +107,10 @@ public class ReceiversCatalogFragment extends Fragment {
                     Receiver receiver = adapter.mReceivers.get(position);
                     switch (item.getItemId()) {
                         case R.id.receiver_item_menu_edit:
-                            compositeDisposable.add(ReceiverDialogFragment.edit(getFragmentManager(), receiver.getId()).subscribe(o -> {}));
+                            addReceiver();
                             return true;
                         case R.id.receiver_item_menu_delete:
-//                            Intent intent = TransactionActivity.newIntent(getContext(), transaction.getId());
-//                            startActivity(intent);
+                            mViewModel.delete(receiver);
                             return true;
                     }
                 }
@@ -122,9 +122,10 @@ public class ReceiversCatalogFragment extends Fragment {
         return super.onContextItemSelected(item);
     }
 
-//   @OnClick(R.id.receivers_add_receiver)
-//    void addReceiver() {
-//    }
+   @OnClick(R.id.receivers_add_receiver)
+    void addReceiver() {
+       compositeDisposable.add(ReceiverDialogFragment.edit(getFragmentManager(), 0).subscribe(o -> {}));
+    }
 
     private class ReceiverHolder extends RecyclerView.ViewHolder
             implements View.OnCreateContextMenuListener {

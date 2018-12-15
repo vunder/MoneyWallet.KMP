@@ -2,6 +2,7 @@ package ru.alexeystarchikov.moneywallet.Dao;
 
 import androidx.lifecycle.LiveData;
 import androidx.room.Dao;
+import androidx.room.Delete;
 import androidx.room.Insert;
 import androidx.room.Query;
 
@@ -14,6 +15,9 @@ public interface ReceiverDao {
 
     @Insert
     long add(Receiver receiver);
+
+    @Delete
+    void delete(Receiver receiver);
 
     @Query("SELECT * FROM Receiver WHERE ReceiverID=:id")
     Receiver get(int id);
