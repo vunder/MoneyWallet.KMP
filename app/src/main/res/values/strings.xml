@@ -325,6 +325,7 @@
 
     <!-- Category editor -->
     <string name="category_new_category">New category</string>
+    <string name="category_edit_category">Edit category</string>
     <string name="category_name">Name</string>
     <string name="category_description">Description</string>
     <string name="category_name_empty_error">Category name cannot be empty</string>

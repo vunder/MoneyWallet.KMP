@@ -91,6 +91,7 @@ public class CategoryDialogFragment extends DialogFragment {
     Spinner mCategoriesSpinner;
     private Unbinder mUnbinder;
     private CompositeDisposable mCompositeDisposable = new CompositeDisposable();
+    private int mId;
 
     @Override
     public void onCreate(@Nullable Bundle savedInstanceState) {
@@ -108,14 +109,34 @@ public class CategoryDialogFragment extends DialogFragment {
         View view = LayoutInflater.from(getContext()).inflate(R.layout.dialog_category, null, false);
 
         mUnbinder = ButterKnife.bind(this, view);
+
+        if (getArguments() != null) {
+            mId = getArguments().getInt(ARG_CATEGORY_ID, 0);
+        }
+
         setupDialog();
+
+        if (mId > 0) {
+            Category category = mDatabase.getCategoryDao().get(mId);
+            mNameInput.setText(category.getName());
+            mDescriptionInput.setText(category.getDescription());
+            if (category.getParentId() == null) {
+                if (category.isIncome()) {
+                    mIncomeRadioButton.setChecked(true);
+                } else {
+                    mExpenseRadioButton.setChecked(true);
+                }
+            } else {
+                mSubcategoryRadioButton.setChecked(true);
+            }
+        }
 
         AlertDialog dialog = new AlertDialog.Builder(getContext())
                 .setCancelable(false)
                 .setOnCancelListener(dialogInterface -> raiseCategory(null))
                 .setPositiveButton(R.string.dialog_save, null)
                 .setNegativeButton(R.string.dialog_cancel, null)
-                .setTitle(R.string.category_new_category)
+                .setTitle(mId > 0 ? R.string.category_edit_category : R.string.category_new_category)
                 .setView(view)
                 .create();
 
@@ -184,6 +205,10 @@ public class CategoryDialogFragment extends DialogFragment {
                 CategoryAdapter adapter = new CategoryAdapter(getActivity(), R.layout.list_item_simple_category, R.id.category_name, categories);
                 mCategoriesSpinner.setAdapter(adapter);
                 mCategoriesSpinner.setSelected(false);
+                if (mId > 0) {
+                    Category category = mDatabase.getCategoryDao().get(mId);
+                    mCategoriesSpinner.setSelection(categories.indexOf(category));
+                }
             }
         });
     }

@@ -326,6 +326,7 @@
 
 	<!-- Category editor -->
 	<string name="category_new_category">Новая категория</string>
+	<string name="category_edit_category">Изменить категорию</string>
 	<string name="category_name">Наименование</string>
 	<string name="category_description">Описание</string>
 	<string name="category_name_empty_error">Наименование категории не может быть пустым</string>
