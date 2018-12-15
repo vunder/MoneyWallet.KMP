@@ -26,7 +26,7 @@ import androidx.fragment.app.DialogFragment;
 import androidx.recyclerview.widget.LinearLayoutManager;
 import androidx.recyclerview.widget.RecyclerView;
 import io.reactivex.android.schedulers.AndroidSchedulers;
-import io.reactivex.disposables.Disposable;
+import io.reactivex.disposables.CompositeDisposable;
 import io.reactivex.schedulers.Schedulers;
 import ru.alexeystarchikov.moneywallet.Dagger.App;
 import ru.alexeystarchikov.moneywallet.Dao.MoneyWalletDatabase;
@@ -80,7 +80,7 @@ public class ReceiverSelectionDialogFragment extends DialogFragment {
         }
     }
 
-    private Disposable mDisposable;
+    private CompositeDisposable mDisposable = new CompositeDisposable();
 
     @NonNull
     @Override
@@ -102,12 +102,12 @@ public class ReceiverSelectionDialogFragment extends DialogFragment {
         mReceiverRecyclerView.setAdapter(mAdapter);
         queryReceivers("");
         SearchView searchView = dialogView.findViewById(R.id.search_view);
-        mDisposable = RxSearchView.queryTextChangeEvents(searchView)
+        mDisposable.add(RxSearchView.queryTextChangeEvents(searchView)
                 .debounce(SEARCH_DELAY, TimeUnit.MILLISECONDS)
                 .distinctUntilChanged()
                 .subscribeOn(Schedulers.io())
                 .observeOn(AndroidSchedulers.mainThread())
-                .subscribe(this::queryReceivers);
+                .subscribe(this::queryReceivers));
         if (getContext() != null) {
             SharedPreferences preferences = PreferenceManager.getDefaultSharedPreferences(getContext().getApplicationContext());
             if (preferences.getBoolean("activate_receiver_search", false)) {
@@ -118,11 +118,11 @@ public class ReceiverSelectionDialogFragment extends DialogFragment {
         toolbar.inflateMenu(R.menu.menu_receiver_selection);
         MenuItem addMenuItem = toolbar.getMenu().findItem(R.id.receiver_add);
         addMenuItem.setOnMenuItemClickListener(menuItem -> {
-            ReceiverDialogFragment.edit(getFragmentManager(), 0).subscribe(receiver -> {
+            mDisposable.add(ReceiverDialogFragment.edit(getFragmentManager(), 0).subscribe(receiver -> {
                 if (receiver != null) {
                     setSelectedReceiver(receiver);
                 }
-            });
+            }));
             return true;
         });
     }
