@@ -441,5 +441,7 @@
 	<string name="receiver_delete">Удалить</string>
 	<string name="category_edit">Изменить</string>
 	<string name="category_delete">Удалить</string>
+	<string name="project_edit">Изменить</string>
+	<string name="project_delete">Удалить</string>
 
 </resources>
