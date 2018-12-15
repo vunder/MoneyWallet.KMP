@@ -138,7 +138,7 @@ public class CategoriesCatalogFragment extends Fragment {
 
             itemView.setOnCreateContextMenuListener(this);
             mNameTextView = itemView.findViewById(R.id.category_name);
-            mNameTextView = itemView.findViewById(R.id.category_type);
+            mTypeTextView = itemView.findViewById(R.id.category_type);
         }
 
         public void bind(Category category) {
