@@ -2,9 +2,6 @@
 <menu xmlns:android="http://schemas.android.com/apk/res/android">
 
     <item
-        android:id="@+id/main_top_menu_catalogs"
-        android:title="@string/catalogs_activity_title"/>
-    <item
         android:id="@+id/main_top_menu_reports"
         android:title="@string/title_activity_reports"/>
     <item
@@ -13,6 +10,9 @@
     <item
         android:id="@+id/main_top_menu_settings"
         android:title="@string/prefs_activity_title"/>
+    <item
+        android:id="@+id/main_top_menu_catalogs"
+        android:title="@string/catalogs_activity_title"/>
     <item
         android:id="@+id/main_top_menu_loan_calculator"
         android:title="@string/loan_calculator_title"/>

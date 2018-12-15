@@ -433,6 +433,9 @@
 
     <!-- Catalogs -->
     <string name="catalogs_activity_title">Catalogs</string>
+    <string name="catalogs_receivers">Receivers</string>
+    <string name="catalogs_categories">Categories</string>
+    <string name="catalogs_projects">Projects</string>
     <string name="receiver_edit">Edit</string>
     <string name="receiver_delete">Delete</string>
 

@@ -52,7 +52,7 @@ public class ReceiversCatalogFragment extends Fragment {
     private Unbinder mUnbinder;
     private CompositeDisposable compositeDisposable = new CompositeDisposable();
     @BindView(R.id.receiver_recycler_view)
-    private RecyclerView mRecyclerView;
+    RecyclerView mRecyclerView;
 
 
     @Override
