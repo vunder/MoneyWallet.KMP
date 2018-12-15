@@ -6,7 +6,7 @@ import android.view.MenuItem;
 import android.view.View;
 import android.view.ViewGroup;
 
-import com.google.android.material.bottomnavigation.BottomNavigationView;
+import com.google.android.material.tabs.TabLayout;
 
 import javax.inject.Inject;
 
@@ -14,9 +14,9 @@ import androidx.annotation.NonNull;
 import androidx.annotation.Nullable;
 import androidx.appcompat.app.ActionBar;
 import androidx.fragment.app.Fragment;
-import androidx.fragment.app.FragmentActivity;
 import androidx.fragment.app.FragmentManager;
-import androidx.fragment.app.FragmentTransaction;
+import androidx.fragment.app.FragmentStatePagerAdapter;
+import androidx.viewpager.widget.ViewPager;
 import ru.alexeystarchikov.moneywallet.Dagger.App;
 import ru.alexeystarchikov.moneywallet.Dao.MoneyWalletDatabase;
 
@@ -62,17 +62,14 @@ public class CatalogsFragment extends Fragment {
         // Inflate the layout for this fragment
         View view = inflater.inflate(R.layout.fragment_catalogs, container, false);
 
-        BottomNavigationView navigation = view.findViewById(R.id.catalogs_navigation);
-        navigation.setOnNavigationItemSelectedListener(menuItem -> changeCurrentTab(menuItem.getItemId()));
+        ViewPagerAdapter adapter = new ViewPagerAdapter(getActivity().getSupportFragmentManager());
+        ViewPager viewPager = view.findViewById(R.id.viewpager);
+        viewPager.setAdapter(adapter);
+
+        TabLayout tabLayout = view.findViewById(R.id.tabs);
+        tabLayout.setupWithViewPager(viewPager);
 
         return view;
-    }
-
-    @Override
-    public void onViewCreated(@NonNull View view, @Nullable Bundle savedInstanceState) {
-        super.onViewCreated(view, savedInstanceState);
-
-        changeCurrentTab(R.id.catalogs_navigation_receivers);
     }
 
     @Override
@@ -87,35 +84,43 @@ public class CatalogsFragment extends Fragment {
         return super.onOptionsItemSelected(item);
     }
 
-    private boolean changeCurrentTab(int id) {
-        FragmentActivity activity = getActivity();
-        if (activity != null) {
-            FragmentManager fragmentManager = activity.getSupportFragmentManager();
-            switch (id) {
-                case R.id.catalogs_navigation_receivers:
-                    fragmentManager
-                            .beginTransaction()
-                            .setTransition(FragmentTransaction.TRANSIT_FRAGMENT_FADE)
-                            .replace(R.id.fragment_catalogs_container, ReceiversCatalogFragment.newInstance())
-                            .commit();
-                    return true;
-                case R.id.catalogs_navigation_categories:
-                    fragmentManager
-                            .beginTransaction()
-                            .setTransition(FragmentTransaction.TRANSIT_FRAGMENT_FADE)
-                            .replace(R.id.fragment_catalogs_container, CategoriesCatalogFragment.newInstance())
-                            .commit();
-                    return true;
-                case R.id.catalogs_navigation_projects:
-                    fragmentManager
-                            .beginTransaction()
-                            .setTransition(FragmentTransaction.TRANSIT_FRAGMENT_FADE)
-                            .replace(R.id.fragment_catalogs_container, ProjectsCatalogFragment.newInstance())
-                            .commit();
-                    return true;
+    public class ViewPagerAdapter extends FragmentStatePagerAdapter {
+        ViewPagerAdapter(FragmentManager fm) {
+            super(fm);
+        }
+
+        @Override
+        public Fragment getItem(int position) {
+            switch (position) {
+                case 0:
+                    return ReceiversCatalogFragment.newInstance();
+                case 1:
+                    return CategoriesCatalogFragment.newInstance();
+                case 2:
+                    return ProjectsCatalogFragment.newInstance();
+                default:
+                    return null;
             }
         }
-        return false;
+
+        @Override
+        public int getCount() {
+            return 3;
+        }
+
+        @Override
+        public CharSequence getPageTitle(int position) {
+            switch (position) {
+                case 0:
+                    return getString(R.string.catalogs_receivers);
+                case 1:
+                    return getString(R.string.catalogs_categories);
+                case 2:
+                    return getString(R.string.catalogs_projects);
+                default:
+                    return null;
+            }
+        }
     }
 
 }
