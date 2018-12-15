@@ -50,7 +50,7 @@ public class ReceiversCatalogFragment extends Fragment {
     ViewModelProvider.Factory mViewModelFactory;
     private ReceiversViewModel mViewModel;
     private Unbinder mUnbinder;
-    private CompositeDisposable compositeDisposable = new CompositeDisposable();
+    private CompositeDisposable mCompositeDisposable = new CompositeDisposable();
     @BindView(R.id.receiver_recycler_view)
     RecyclerView mRecyclerView;
 
@@ -91,7 +91,7 @@ public class ReceiversCatalogFragment extends Fragment {
 
     @Override
     public void onDestroy() {
-        compositeDisposable.dispose();
+        mCompositeDisposable.dispose();
         super.onDestroy();
     }
 
@@ -123,7 +123,7 @@ public class ReceiversCatalogFragment extends Fragment {
 
    @OnClick(R.id.receivers_add_receiver)
     void addReceiver() {
-       compositeDisposable.add(ReceiverDialogFragment.edit(getFragmentManager(), 0).subscribe(o -> {}));
+       mCompositeDisposable.add(ReceiverDialogFragment.edit(getFragmentManager(), 0).subscribe(o -> {}));
     }
 
     private class ReceiverHolder extends RecyclerView.ViewHolder
