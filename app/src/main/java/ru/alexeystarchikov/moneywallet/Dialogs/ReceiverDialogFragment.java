@@ -74,6 +74,7 @@ public class ReceiverDialogFragment extends DialogFragment {
     @BindView(R.id.receiver_description)
     TextInputEditText mDescriptionInput;
     private Unbinder mUnbinder;
+    private int mId;
 
     @Override
     public void onCreate(@Nullable Bundle savedInstanceState) {
@@ -91,6 +92,15 @@ public class ReceiverDialogFragment extends DialogFragment {
         View view = LayoutInflater.from(getContext()).inflate(R.layout.dialog_receiver, null, false);
 
         mUnbinder = ButterKnife.bind(this, view);
+
+        if (getArguments() != null) {
+            mId = getArguments().getInt(ARG_RECEIVER_ID, 0);
+            if (mId > 0) {
+                Receiver receiver = mDatabase.getReceiverDao().get(mId);
+                mNameInput.setText(receiver.getName());
+                mDescriptionInput.setText(receiver.getDescription());
+            }
+        }
         setupDialog();
 
         AlertDialog dialog = new AlertDialog.Builder(getContext())
@@ -98,7 +108,7 @@ public class ReceiverDialogFragment extends DialogFragment {
                 .setOnCancelListener(dialogInterface -> raiseReceiver(null))
                 .setPositiveButton(R.string.dialog_save, null)
                 .setNegativeButton(R.string.dialog_cancel, null)
-                .setTitle(R.string.receiver_new_receiver)
+                .setTitle(mId > 0 ? R.string.receiver_edit_receiver : R.string.receiver_new_receiver)
                 .setView(view)
                 .create();
 
@@ -150,13 +160,23 @@ public class ReceiverDialogFragment extends DialogFragment {
         }
 
         String name = mNameInput.getText().toString();
-
-        Receiver receiver = new Receiver(name);
         String description = mDescriptionInput.getText().toString();
+
+        Receiver receiver;
+        if (mId > 0) {
+            receiver = mDatabase.getReceiverDao().get(mId);
+        } else {
+            receiver = new Receiver(name);
+        }
+        receiver.setName(name);
         if (!Utils.isEmpty(description)) {
             receiver.setDescription(description);
         }
-        receiver.setId((int) mDatabase.getReceiverDao().add(receiver));
+        if (mId > 0) {
+            mDatabase.getReceiverDao().update(receiver);
+        } else {
+            receiver.setId((int) mDatabase.getReceiverDao().add(receiver));
+        }
         return receiver;
     }
 

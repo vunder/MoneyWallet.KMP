@@ -8,6 +8,7 @@ import androidx.room.Query;
 
 import java.util.List;
 
+import androidx.room.Update;
 import ru.alexeystarchikov.moneywallet.Models.Receiver;
 
 @Dao
@@ -15,6 +16,9 @@ public interface ReceiverDao {
 
     @Insert
     long add(Receiver receiver);
+
+    @Update
+    void update(Receiver receiver);
 
     @Delete
     void delete(Receiver receiver);

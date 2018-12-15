@@ -334,6 +334,7 @@
 
     <!-- Receiver editor -->
     <string name="receiver_new_receiver">New receiver</string>
+    <string name="receiver_edit_receiver">Edit receiver</string>
     <string name="receiver_name">Name</string>
     <string name="receiver_description">Description</string>
     <string name="receiver_name_empty_error">Receiver name cannot be empty</string>
