@@ -119,4 +119,9 @@ public abstract class ViewModelModule {
     @IntoMap
     @ViewModelKey(ru.alexeystarchikov.moneywallet.ViewModels.CategoriesViewModel.class)
     abstract ViewModel bindCategoriesViewModel(ru.alexeystarchikov.moneywallet.ViewModels.CategoriesViewModel viewModel);
+
+    @Binds
+    @IntoMap
+    @ViewModelKey(ru.alexeystarchikov.moneywallet.ViewModels.ProjectsViewModel.class)
+    abstract ViewModel bindProjectsViewModel(ru.alexeystarchikov.moneywallet.ViewModels.ProjectsViewModel viewModel);
 }
