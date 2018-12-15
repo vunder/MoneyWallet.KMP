@@ -136,7 +136,7 @@ public class ProjectsCatalogFragment extends Fragment {
             super(inflater.inflate(R.layout.list_item_simple_project, parent, false));
 
             itemView.setOnCreateContextMenuListener(this);
-            mNameTextView = itemView.findViewById(R.id.category_name);
+            mNameTextView = itemView.findViewById(R.id.project_name);
         }
 
         public void bind(Project project) {

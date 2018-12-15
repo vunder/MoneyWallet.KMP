@@ -130,6 +130,7 @@ public class CategoriesCatalogFragment extends Fragment {
             implements View.OnCreateContextMenuListener {
 
         private TextView mNameTextView;
+        private TextView mTypeTextView;
         Category mCategory;
 
         CategoryHolder(LayoutInflater inflater, ViewGroup parent) {
@@ -137,11 +138,19 @@ public class CategoriesCatalogFragment extends Fragment {
 
             itemView.setOnCreateContextMenuListener(this);
             mNameTextView = itemView.findViewById(R.id.category_name);
+            mNameTextView = itemView.findViewById(R.id.category_type);
         }
 
         public void bind(Category category) {
             mCategory = category;
             mNameTextView.setText(mCategory.getName());
+            mTypeTextView.setText(category.isIncome() ?
+                    R.string.category_type_income_short :
+                    R.string.category_type_expense_short);
+            mTypeTextView.setTextColor(getResources().getColor(category.isIncome() ?
+                    R.color.amountPositive :
+                    R.color.amountNegative
+            ));
         }
 
         @Override
