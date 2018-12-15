@@ -8,6 +8,7 @@ import androidx.room.Query;
 
 import java.util.List;
 
+import androidx.room.Update;
 import ru.alexeystarchikov.moneywallet.Models.Project;
 
 @Dao
@@ -15,6 +16,9 @@ public interface ProjectDao {
 
     @Insert
     long add(Project project);
+
+    @Update
+    void update(Project project);
 
     @Delete
     void delete(Project project);

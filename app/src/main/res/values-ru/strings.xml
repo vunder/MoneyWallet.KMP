@@ -342,6 +342,7 @@
 
     <!-- Project editor -->
     <string name="project_new_project">Новый проект</string>
+    <string name="project_edit_project">Изменить проект</string>
     <string name="project_name">Наименование</string>
     <string name="project_description">Описание</string>
     <string name="project_name_empty_error">Наименование проекта не может быть пустым</string>

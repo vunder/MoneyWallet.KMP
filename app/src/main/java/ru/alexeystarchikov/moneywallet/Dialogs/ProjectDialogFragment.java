@@ -76,6 +76,7 @@ public class ProjectDialogFragment extends DialogFragment {
     TextInputEditText mDescriptionInput;
     private Unbinder mUnbinder;
     private CompositeDisposable mCompositeDisposable = new CompositeDisposable();
+    private int mId;
 
     @Override
     public void onCreate(@Nullable Bundle savedInstanceState) {
@@ -93,6 +94,15 @@ public class ProjectDialogFragment extends DialogFragment {
         View view = LayoutInflater.from(getContext()).inflate(R.layout.dialog_project, null, false);
 
         mUnbinder = ButterKnife.bind(this, view);
+
+        if (getArguments() != null) {
+            mId = getArguments().getInt(ARG_PROJECT_ID, 0);
+            if (mId > 0) {
+                Project project = mDatabase.getProjectDao().get(mId);
+                mNameInput.setText(project.getName());
+                mDescriptionInput.setText(project.getDescription());
+            }
+        }
         setupDialog();
 
         AlertDialog dialog = new AlertDialog.Builder(getContext())
@@ -100,7 +110,7 @@ public class ProjectDialogFragment extends DialogFragment {
                 .setOnCancelListener(dialogInterface -> raiseProject(null))
                 .setPositiveButton(R.string.dialog_save, null)
                 .setNegativeButton(R.string.dialog_cancel, null)
-                .setTitle(R.string.project_new_project)
+                .setTitle(mId > 0 ? R.string.project_edit_project : R.string.project_new_project)
                 .setView(view)
                 .create();
 
@@ -152,13 +162,24 @@ public class ProjectDialogFragment extends DialogFragment {
         }
 
         String name = mNameInput.getText().toString();
-
-        Project project = new Project(name, null);
         String description = mDescriptionInput.getText().toString();
+
+        Project project;
+        if (mId > 0) {
+            project = mDatabase.getProjectDao().get(mId);
+        } else {
+            project = new Project();
+        }
+
+        project.setName(name);
         if (!Utils.isEmpty(description)) {
             project.setDescription(description);
         }
-        project.setId((int) mDatabase.getProjectDao().add(project));
+        if (mId > 0) {
+            mDatabase.getProjectDao().update(project);
+        } else {
+            project.setId((int) mDatabase.getProjectDao().add(project));
+        }
         return project;
     }
 

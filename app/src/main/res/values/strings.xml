@@ -341,6 +341,7 @@
 
     <!-- Project editor -->
     <string name="project_new_project">New project</string>
+    <string name="project_edit_project">Edit project</string>
     <string name="project_name">Name</string>
     <string name="project_description">Description</string>
     <string name="project_name_empty_error">Project name cannot be empty</string>
