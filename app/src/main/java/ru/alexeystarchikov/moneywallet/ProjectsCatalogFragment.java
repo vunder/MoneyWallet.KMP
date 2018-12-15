@@ -69,7 +69,7 @@ public class ProjectsCatalogFragment extends Fragment {
     public View onCreateView(@NonNull LayoutInflater inflater, @Nullable ViewGroup container,
                              @Nullable Bundle savedInstanceState) {
         // Inflate the layout for this fragment
-        View view = inflater.inflate(R.layout.fragment_catalogs_categories, container, false);
+        View view = inflater.inflate(R.layout.fragment_catalogs_projects, container, false);
 
         mUnbinder = ButterKnife.bind(this, view);
         mRecyclerView.setLayoutManager(new LinearLayoutManager(getContext()));
