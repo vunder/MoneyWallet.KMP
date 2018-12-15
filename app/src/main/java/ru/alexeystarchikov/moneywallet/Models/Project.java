@@ -28,6 +28,11 @@ public class Project implements Parcelable {
 
     public Project() {}
 
+    @Ignore
+    public Project(String name) {
+        this(name, null);
+    }
+
 	@Ignore
     public Project(String name, @Nullable Project parent) {
         this.mName = name;

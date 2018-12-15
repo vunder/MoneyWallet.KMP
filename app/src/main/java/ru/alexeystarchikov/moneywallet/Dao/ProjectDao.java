@@ -2,6 +2,7 @@ package ru.alexeystarchikov.moneywallet.Dao;
 
 import androidx.lifecycle.LiveData;
 import androidx.room.Dao;
+import androidx.room.Delete;
 import androidx.room.Insert;
 import androidx.room.Query;
 
@@ -14,6 +15,9 @@ public interface ProjectDao {
 
     @Insert
     long add(Project project);
+
+    @Delete
+    void delete(Project project);
 
     @Query("SELECT * FROM Project WHERE ProjectID=:id")
     Project get(int id);
