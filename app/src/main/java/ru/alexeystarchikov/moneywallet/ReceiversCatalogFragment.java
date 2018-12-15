@@ -54,7 +54,6 @@ public class ReceiversCatalogFragment extends Fragment {
     @BindView(R.id.receiver_recycler_view)
     RecyclerView mRecyclerView;
 
-
     @Override
     public void onCreate(@Nullable Bundle savedInstanceState) {
         super.onCreate(savedInstanceState);

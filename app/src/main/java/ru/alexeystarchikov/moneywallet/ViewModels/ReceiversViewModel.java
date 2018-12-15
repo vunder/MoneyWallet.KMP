@@ -29,6 +29,6 @@ public class ReceiversViewModel extends ViewModel {
     }
 
     public void delete(Receiver receiver) {
-        mDatabase.getReceiverDao().add(receiver);
+        mDatabase.getReceiverDao().delete(receiver);
     }
 }
