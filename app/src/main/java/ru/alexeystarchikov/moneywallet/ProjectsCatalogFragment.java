@@ -106,7 +106,7 @@ public class ProjectsCatalogFragment extends Fragment {
                     Project project = adapter.mProjects.get(position);
                     switch (item.getItemId()) {
                         case R.id.project_item_menu_edit:
-                            addProject();
+                             mCompositeDisposable.add(ProjectDialogFragment.edit(getFragmentManager(), project.getId()).subscribe(o -> {}));
                             return true;
                         case R.id.project_item_menu_delete:
                             mViewModel.delete(project);

@@ -106,7 +106,7 @@ public class CategoriesCatalogFragment extends Fragment {
                     Category category = adapter.mCategories.get(position);
                     switch (item.getItemId()) {
                         case R.id.category_item_menu_edit:
-                            addCategory();
+                            mCompositeDisposable.add(CategoryDialogFragment.edit(getFragmentManager(), category.getId()).subscribe(o -> {}));
                             return true;
                         case R.id.category_item_menu_delete:
                             mViewModel.delete(category);
