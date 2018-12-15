@@ -438,5 +438,7 @@
     <string name="catalogs_projects">Projects</string>
     <string name="receiver_edit">Edit</string>
     <string name="receiver_delete">Delete</string>
+    <string name="category_edit">Edit</string>
+    <string name="category_delete">Delete</string>
 
 </resources>

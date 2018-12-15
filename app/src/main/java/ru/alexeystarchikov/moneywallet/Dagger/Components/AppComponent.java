@@ -10,6 +10,7 @@ import ru.alexeystarchikov.moneywallet.BudgetDetailsFragment;
 import ru.alexeystarchikov.moneywallet.BudgetFragment;
 import ru.alexeystarchikov.moneywallet.BudgetListFragment;
 import ru.alexeystarchikov.moneywallet.CatalogsFragment;
+import ru.alexeystarchikov.moneywallet.CategoriesCatalogFragment;
 import ru.alexeystarchikov.moneywallet.CurrencyFragment;
 import ru.alexeystarchikov.moneywallet.CurrencyListFragment;
 import ru.alexeystarchikov.moneywallet.Dagger.Modules.AppModule;
@@ -87,4 +88,5 @@ public interface AppComponent {
     void inject(ReportDateRangeDialogFragment fragment);
     void inject(CatalogsFragment fragment);
     void inject(ReceiversCatalogFragment fragment);
+    void inject(CategoriesCatalogFragment fragment);
 }

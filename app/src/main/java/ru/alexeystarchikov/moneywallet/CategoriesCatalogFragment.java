@@ -1,8 +1,36 @@
 package ru.alexeystarchikov.moneywallet;
 
 import android.os.Bundle;
+import android.view.ContextMenu;
+import android.view.LayoutInflater;
+import android.view.MenuInflater;
+import android.view.MenuItem;
+import android.view.View;
+import android.view.ViewGroup;
+import android.widget.TextView;
 
+import java.util.ArrayList;
+import java.util.List;
+
+import javax.inject.Inject;
+
+import androidx.annotation.NonNull;
+import androidx.annotation.Nullable;
 import androidx.fragment.app.Fragment;
+import androidx.lifecycle.ViewModelProvider;
+import androidx.lifecycle.ViewModelProviders;
+import androidx.recyclerview.widget.DiffUtil;
+import androidx.recyclerview.widget.LinearLayoutManager;
+import androidx.recyclerview.widget.RecyclerView;
+import butterknife.BindView;
+import butterknife.ButterKnife;
+import butterknife.OnClick;
+import butterknife.Unbinder;
+import io.reactivex.disposables.CompositeDisposable;
+import ru.alexeystarchikov.moneywallet.Dagger.App;
+import ru.alexeystarchikov.moneywallet.Dialogs.CategoryDialogFragment;
+import ru.alexeystarchikov.moneywallet.Models.Category;
+import ru.alexeystarchikov.moneywallet.ViewModels.CategoriesViewModel;
 
 public class CategoriesCatalogFragment extends Fragment {
 
@@ -18,4 +46,196 @@ public class CategoriesCatalogFragment extends Fragment {
         // Required empty public constructor
     }
 
+    @Inject
+    ViewModelProvider.Factory mViewModelFactory;
+    private CategoriesViewModel mViewModel;
+    private Unbinder mUnbinder;
+    private CompositeDisposable mCompositeDisposable = new CompositeDisposable();
+    @BindView(R.id.category_recycler_view)
+    RecyclerView mRecyclerView;
+
+    @Override
+    public void onCreate(@Nullable Bundle savedInstanceState) {
+        super.onCreate(savedInstanceState);
+
+        if (getActivity() != null) {
+            ((App) getActivity().getApplication()).getAppComponent().inject(this);
+            mViewModel = ViewModelProviders.of(getActivity(), mViewModelFactory).get(CategoriesViewModel.class);
+        }
+    }
+
+    @Nullable
+    @Override
+    public View onCreateView(@NonNull LayoutInflater inflater, @Nullable ViewGroup container,
+                             @Nullable Bundle savedInstanceState) {
+        // Inflate the layout for this fragment
+        View view = inflater.inflate(R.layout.fragment_catalogs_categories, container, false);
+
+        mUnbinder = ButterKnife.bind(this, view);
+        mRecyclerView.setLayoutManager(new LinearLayoutManager(getContext()));
+        CategoriesAdapter adapter = new CategoriesAdapter();
+        mRecyclerView.setAdapter(adapter);
+
+        mViewModel.categories().observe(this, adapter::setItems);
+
+        return view;
+    }
+
+    @Override
+    public void onDestroyView() {
+        if (mUnbinder != null) {
+            mUnbinder.unbind();
+        }
+        super.onDestroyView();
+    }
+
+    @Override
+    public void onDestroy() {
+        mCompositeDisposable.dispose();
+        super.onDestroy();
+    }
+
+    @Override
+    public boolean onContextItemSelected(MenuItem item) {
+        int position;
+        CategoriesAdapter adapter = (CategoriesAdapter) mRecyclerView.getAdapter();
+        if (adapter != null) {
+            try {
+                position = adapter.getPosition();
+                if (position >= 0) {
+                    Category category = adapter.mCategories.get(position);
+                    switch (item.getItemId()) {
+                        case R.id.category_item_menu_edit:
+                            addCategory();
+                            return true;
+                        case R.id.category_item_menu_delete:
+                            mViewModel.delete(category);
+                            return true;
+                    }
+                }
+            } catch (Exception e) {
+                e.printStackTrace();
+                return super.onContextItemSelected(item);
+            }
+        }
+        return super.onContextItemSelected(item);
+    }
+
+    @OnClick(R.id.categories_add_category)
+    void addCategory() {
+        mCompositeDisposable.add(CategoryDialogFragment.edit(getFragmentManager(), 0).subscribe(o -> {}));
+    }
+
+    private class CategoryHolder extends RecyclerView.ViewHolder
+            implements View.OnCreateContextMenuListener {
+
+        private TextView mNameTextView;
+        Category mCategory;
+
+        CategoryHolder(LayoutInflater inflater, ViewGroup parent) {
+            super(inflater.inflate(R.layout.list_item_simple_category, parent, false));
+
+            itemView.setOnCreateContextMenuListener(this);
+            mNameTextView = itemView.findViewById(R.id.category_name);
+        }
+
+        public void bind(Category category) {
+            mCategory = category;
+            mNameTextView.setText(mCategory.getName());
+        }
+
+        @Override
+        public void onCreateContextMenu(ContextMenu contextMenu, View view, ContextMenu.ContextMenuInfo contextMenuInfo) {
+            if (getActivity() != null) {
+                MenuInflater inflater = getActivity().getMenuInflater();
+                inflater.inflate(R.menu.context_menu_category_item, contextMenu);
+            }
+        }
+    }
+
+    private class CategoriesAdapter extends RecyclerView.Adapter<CategoryHolder> {
+        private List<Category> mCategories = new ArrayList<>();
+        private int mPosition;
+
+        public int getPosition() {
+            return mPosition;
+        }
+
+        public void setPosition(int value) {
+            mPosition = value;
+        }
+        @Override
+        public int getItemCount() {
+            return mCategories.size();
+        }
+
+        @Override
+        public void onBindViewHolder(@NonNull CategoryHolder holder, int position) {
+            Category category = mCategories.get(position);
+            holder.bind(category);
+            holder.itemView.setOnLongClickListener(v -> {
+                setPosition(position);
+                return false;
+            });
+        }
+
+        @Override
+        public void onViewRecycled(@NonNull CategoryHolder holder) {
+            holder.itemView.setOnLongClickListener(null);
+            super.onViewRecycled(holder);
+        }
+
+        @NonNull
+        @Override
+        public CategoryHolder onCreateViewHolder(@NonNull ViewGroup parent, int viewType) {
+            LayoutInflater layoutInflater = LayoutInflater.from(getContext());
+            return new CategoryHolder(layoutInflater, parent);
+        }
+
+        void setItems(List<Category> categories) {
+            DiffUtil.DiffResult diffResult = DiffUtil.calculateDiff(new MyDiffCallback(mCategories, categories));
+            diffResult.dispatchUpdatesTo(this);
+            mCategories = categories;
+        }
+
+        private class MyDiffCallback extends DiffUtil.Callback{
+
+            List<Category> mOldTransactions;
+            List<Category> mNewTransactions;
+
+            MyDiffCallback(List<Category> newPersons, List<Category> oldPersons) {
+                this.mNewTransactions = newPersons;
+                this.mOldTransactions = oldPersons;
+            }
+
+            @Override
+            public int getOldListSize() {
+                return mOldTransactions != null ? mOldTransactions.size() : 0;
+            }
+
+            @Override
+            public int getNewListSize() {
+                return mNewTransactions != null ? mNewTransactions.size() : 0;
+            }
+
+            @Override
+            public boolean areItemsTheSame(int oldItemPosition, int newItemPosition) {
+                return mOldTransactions.get(oldItemPosition).getId() == mNewTransactions.get(newItemPosition).getId();
+            }
+
+            @Override
+            public boolean areContentsTheSame(int oldItemPosition, int newItemPosition) {
+                return mOldTransactions.get(oldItemPosition).getName()
+                        .equals(mNewTransactions.get(newItemPosition).getName());
+            }
+
+            @Nullable
+            @Override
+            public Object getChangePayload(int oldItemPosition, int newItemPosition) {
+                //you can return particular field for changed item.
+                return super.getChangePayload(oldItemPosition, newItemPosition);
+            }
+
+        }
+    }
 }
