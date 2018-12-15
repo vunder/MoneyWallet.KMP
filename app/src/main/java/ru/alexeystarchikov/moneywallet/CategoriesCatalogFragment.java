@@ -131,7 +131,7 @@ public class CategoriesCatalogFragment extends Fragment {
 
         private TextView mNameTextView;
         private TextView mTypeTextView;
-        Category mCategory;
+        private Category mCategory;
 
         CategoryHolder(LayoutInflater inflater, ViewGroup parent) {
             super(inflater.inflate(R.layout.list_item_simple_category, parent, false));
@@ -143,7 +143,7 @@ public class CategoriesCatalogFragment extends Fragment {
 
         public void bind(Category category) {
             mCategory = category;
-            mNameTextView.setText(mCategory.getName());
+            mNameTextView.setText(mCategory.getFullName());
             mTypeTextView.setText(category.isIncome() ?
                     R.string.category_type_income_short :
                     R.string.category_type_expense_short);
