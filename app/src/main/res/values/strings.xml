@@ -441,6 +441,9 @@
     <string name="catalogs_projects">Projects</string>
     <string name="receiver_edit">Edit</string>
     <string name="receiver_delete">Delete</string>
+    <string name="receiver_delete_title">Deleting receiver</string>
+    <string name="receiver_delete_message">Deleting receiver \"%s\" would reset this receiver at all transactions that contains it.</string>
+    <string name="receiver_delete_button_yes">Delete</string>
     <string name="category_edit">Edit</string>
     <string name="category_delete">Delete</string>
     <string name="project_edit">Edit</string>

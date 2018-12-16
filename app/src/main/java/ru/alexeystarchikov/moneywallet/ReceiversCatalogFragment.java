@@ -16,6 +16,7 @@ import javax.inject.Inject;
 
 import androidx.annotation.NonNull;
 import androidx.annotation.Nullable;
+import androidx.appcompat.app.AlertDialog;
 import androidx.fragment.app.Fragment;
 import androidx.lifecycle.ViewModelProvider;
 import androidx.lifecycle.ViewModelProviders;
@@ -109,7 +110,13 @@ public class ReceiversCatalogFragment extends Fragment {
                             mCompositeDisposable.add(ReceiverDialogFragment.edit(getFragmentManager(), receiver.getId()).subscribe(o -> {}));
                             return true;
                         case R.id.receiver_item_menu_delete:
-                            mViewModel.delete(receiver);
+                            new AlertDialog.Builder(getContext())
+                                    .setTitle(R.string.receiver_delete_title)
+                                    .setPositiveButton(R.string.account_delete_button_yes, (dialogInterface, what) -> mViewModel.delete(receiver))
+                                    .setNegativeButton(R.string.dialog_cancel, null)
+                                    .setCancelable(true)
+                                    .setMessage(String.format(getString(R.string.receiver_delete_message), receiver.getName()))
+                                    .show();
                             return true;
                     }
                 }

@@ -442,6 +442,9 @@
 	<string name="catalogs_projects">Проекты</string>
 	<string name="receiver_edit">Изменить</string>
 	<string name="receiver_delete">Удалить</string>
+	<string name="receiver_delete_title">Удаление получателя</string>
+	<string name="receiver_delete_message">Удаление пролучателя \"%s\" сбросит значение получателя у всех платежей, которые ссылаются на данного получателя.</string>
+	<string name="receiver_delete_button_yes">Удалить</string>
 	<string name="category_edit">Изменить</string>
 	<string name="category_delete">Удалить</string>
 	<string name="project_edit">Изменить</string>

@@ -662,4 +662,7 @@ public abstract class TransactionDao {
     @TypeConverters({ DateTypeConverter.class })
     public abstract Date getMaxDate();
 
+    @Query("UPDATE \"Transaction\" SET ReceiverReceiverID=NULL WHERE ReceiverReceiverID=:receiverId")
+    public abstract void resetReceiver(int receiverId);
+
 }
