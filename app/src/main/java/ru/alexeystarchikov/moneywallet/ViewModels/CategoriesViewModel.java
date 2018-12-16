@@ -1,10 +1,13 @@
 package ru.alexeystarchikov.moneywallet.ViewModels;
 
+import java.util.ArrayList;
+import java.util.Arrays;
 import java.util.List;
 
 import javax.inject.Inject;
 
 import androidx.lifecycle.LiveData;
+import androidx.lifecycle.Transformations;
 import androidx.lifecycle.ViewModel;
 import ru.alexeystarchikov.moneywallet.Dao.MoneyWalletDatabase;
 import ru.alexeystarchikov.moneywallet.Models.Category;
@@ -17,7 +20,38 @@ public class CategoriesViewModel extends ViewModel {
     @Inject
     public CategoriesViewModel(MoneyWalletDatabase database) {
         mDatabase = database;
-        mCategories = mDatabase.getCategoryDao().getAll();
+        mCategories = Transformations.map(mDatabase.getCategoryDao().getAll(), list -> {
+            List<Category> categories = new ArrayList<>(list.size());
+            int i = 0;
+            while (i < list.size()) {
+                Category category = list.get(i);
+                if (category.getParentId() == null) {
+                    list.remove(category);
+                    fillCategories(list, categories, category, 0);
+                } else {
+                    ++i;
+                }
+            }
+            return categories;
+        });
+    }
+
+    private void fillCategories(List<Category> source, List<Category> dest, Category parent, int level) {
+        char[] prefix = new char[4 * level];
+        Arrays.fill(prefix, ' ');
+        Category newCategory = new Category(new String(prefix) + parent.getName(), parent.isIncome());
+        newCategory.setId(parent.getId());
+        dest.add(newCategory);
+        int i = 0;
+        while (i < source.size()) {
+            Category category = source.get(i);
+            if (category.getParentId() == parent.getId()) {
+                source.remove(category);
+                fillCategories(source, dest, category, level + 1);
+            } else {
+                ++i;
+            }
+        }
     }
 
     public LiveData<List<Category>> categories() {
@@ -29,7 +63,6 @@ public class CategoriesViewModel extends ViewModel {
     }
 
     public void delete(Category category) {
-        //Удаляем категорию из базы
         mDatabase.getCategoryDao().delete(category);
     }
 }
