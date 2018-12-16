@@ -143,7 +143,7 @@ public class CategoriesCatalogFragment extends Fragment {
 
         public void bind(Category category) {
             mCategory = category;
-            mNameTextView.setText(mCategory.getFullName());
+            mNameTextView.setText(mCategory.getName());
             mTypeTextView.setText(category.isIncome() ?
                     R.string.category_type_income_short :
                     R.string.category_type_expense_short);

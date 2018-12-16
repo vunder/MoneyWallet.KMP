@@ -1,10 +1,13 @@
 package ru.alexeystarchikov.moneywallet.ViewModels;
 
+import java.util.ArrayList;
+import java.util.Arrays;
 import java.util.List;
 
 import javax.inject.Inject;
 
 import androidx.lifecycle.LiveData;
+import androidx.lifecycle.Transformations;
 import androidx.lifecycle.ViewModel;
 import ru.alexeystarchikov.moneywallet.Dao.MoneyWalletDatabase;
 import ru.alexeystarchikov.moneywallet.Models.Project;
@@ -17,7 +20,38 @@ public class ProjectsViewModel extends ViewModel {
     @Inject
     public ProjectsViewModel(MoneyWalletDatabase database) {
         mDatabase = database;
-        mProjects = mDatabase.getProjectDao().getAll();
+        mProjects = Transformations.map(mDatabase.getProjectDao().getAll(), list -> {
+            List<Project> categories = new ArrayList<>(list.size());
+            int i = 0;
+            while (i < list.size()) {
+                Project project = list.get(i);
+                if (project.getParentId() == null) {
+                    list.remove(project);
+                    fillProjects(list, categories, project, 0);
+                } else {
+                    ++i;
+                }
+            }
+            return categories;
+        });
+    }
+
+    private void fillProjects(List<Project> source, List<Project> dest, Project parent, int level) {
+        char[] prefix = new char[4 * level];
+        Arrays.fill(prefix, ' ');
+        Project newProject = new Project(new String(prefix) + parent.getName());
+        newProject.setId(parent.getId());
+        dest.add(newProject);
+        int i = 0;
+        while (i < source.size()) {
+            Project project = source.get(i);
+            if (project.getParentId() == parent.getId()) {
+                source.remove(project);
+                fillProjects(source, dest, project, level + 1);
+            } else {
+                ++i;
+            }
+        }
     }
 
     public LiveData<List<Project>> projects() {
