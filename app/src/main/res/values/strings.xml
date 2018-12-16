@@ -446,6 +446,9 @@
     <string name="receiver_delete_button_yes">Delete</string>
     <string name="category_edit">Edit</string>
     <string name="category_delete">Delete</string>
+    <string name="category_delete_title">Deleting category</string>
+    <string name="category_delete_message">Deleting category \"%s\" would reset this category at all transactions and splits that contains it.</string>
+    <string name="category_delete_button_yes">Delete</string>
     <string name="project_edit">Edit</string>
     <string name="project_delete">Delete</string>
     <string name="project_delete_title">Deleting project</string>

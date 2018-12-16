@@ -447,6 +447,9 @@
 	<string name="receiver_delete_button_yes">Удалить</string>
 	<string name="category_edit">Изменить</string>
 	<string name="category_delete">Удалить</string>
+	<string name="category_delete_title">Удаление категории</string>
+	<string name="category_delete_message">Удаление категории \"%s\" сбросит категории проекта у всех платежей и сплитов, которые ссылаются на данную категорию.</string>
+	<string name="category_delete_button_yes">Удалить</string>
 	<string name="project_edit">Изменить</string>
 	<string name="project_delete">Удалить</string>
 	<string name="project_delete_title">Удаление проекта</string>

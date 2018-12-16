@@ -16,6 +16,7 @@ import javax.inject.Inject;
 
 import androidx.annotation.NonNull;
 import androidx.annotation.Nullable;
+import androidx.appcompat.app.AlertDialog;
 import androidx.fragment.app.Fragment;
 import androidx.lifecycle.ViewModelProvider;
 import androidx.lifecycle.ViewModelProviders;
@@ -109,7 +110,13 @@ public class CategoriesCatalogFragment extends Fragment {
                             mCompositeDisposable.add(CategoryDialogFragment.edit(getFragmentManager(), category.getId()).subscribe(o -> {}));
                             return true;
                         case R.id.category_item_menu_delete:
-                            mViewModel.delete(category);
+                            new AlertDialog.Builder(getContext())
+                                    .setTitle(R.string.category_delete_title)
+                                    .setPositiveButton(R.string.category_delete_button_yes, (dialogInterface, what) -> mViewModel.delete(category))
+                                    .setNegativeButton(R.string.dialog_cancel, null)
+                                    .setCancelable(true)
+                                    .setMessage(String.format(getString(R.string.category_delete_message), category.getName()))
+                                    .show();
                             return true;
                     }
                 }

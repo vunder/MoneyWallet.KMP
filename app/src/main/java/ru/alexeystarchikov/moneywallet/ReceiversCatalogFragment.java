@@ -112,7 +112,7 @@ public class ReceiversCatalogFragment extends Fragment {
                         case R.id.receiver_item_menu_delete:
                             new AlertDialog.Builder(getContext())
                                     .setTitle(R.string.receiver_delete_title)
-                                    .setPositiveButton(R.string.account_delete_button_yes, (dialogInterface, what) -> mViewModel.delete(receiver))
+                                    .setPositiveButton(R.string.receiver_delete_button_yes, (dialogInterface, what) -> mViewModel.delete(receiver))
                                     .setNegativeButton(R.string.dialog_cancel, null)
                                     .setCancelable(true)
                                     .setMessage(String.format(getString(R.string.receiver_delete_message), receiver.getName()))

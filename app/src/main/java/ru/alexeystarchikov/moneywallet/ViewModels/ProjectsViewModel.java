@@ -29,16 +29,7 @@ public class ProjectsViewModel extends ViewModel {
     }
 
     public void delete(Project project) {
-        if (project.getParentId() == null) {
-            //Если у проекта нет родителя, то проект у платежей будет сброшен
-            mDatabase.getTransactionDao().resetProject(project.getId());
-            mDatabase.getTransactionDao().resetSplitsProject(project.getId());
-        } else {
-            //Если есть родитель, то заменяем проект на родительский
-            mDatabase.getTransactionDao().updateProject(project.getId(), project.getParentId());
-            mDatabase.getTransactionDao().updateSplitsProject(project.getId(), project.getParentId());
-        }
-        //Удаляем получателя из базы
+        //Удаляем проект из базы
         mDatabase.getProjectDao().delete(project);
     }
 }

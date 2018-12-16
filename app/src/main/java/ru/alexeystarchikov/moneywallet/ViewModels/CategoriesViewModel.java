@@ -29,6 +29,7 @@ public class CategoriesViewModel extends ViewModel {
     }
 
     public void delete(Category category) {
+        //Удаляем категорию из базы
         mDatabase.getCategoryDao().delete(category);
     }
 }

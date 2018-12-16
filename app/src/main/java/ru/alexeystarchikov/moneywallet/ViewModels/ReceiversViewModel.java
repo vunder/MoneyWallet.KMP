@@ -29,8 +29,6 @@ public class ReceiversViewModel extends ViewModel {
     }
 
     public void delete(Receiver receiver) {
-        //Сбрасываем получателя у платежей
-        mDatabase.getTransactionDao().resetReceiver(receiver.getId());
         //Удаляем получателя из базы
         mDatabase.getReceiverDao().delete(receiver);
     }

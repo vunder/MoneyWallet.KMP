@@ -16,6 +16,7 @@ import javax.inject.Inject;
 
 import androidx.annotation.NonNull;
 import androidx.annotation.Nullable;
+import androidx.appcompat.app.AlertDialog;
 import androidx.fragment.app.Fragment;
 import androidx.lifecycle.ViewModelProvider;
 import androidx.lifecycle.ViewModelProviders;
@@ -109,7 +110,13 @@ public class ProjectsCatalogFragment extends Fragment {
                              mCompositeDisposable.add(ProjectDialogFragment.edit(getFragmentManager(), project.getId()).subscribe(o -> {}));
                             return true;
                         case R.id.project_item_menu_delete:
-                            mViewModel.delete(project);
+                            new AlertDialog.Builder(getContext())
+                                    .setTitle(R.string.project_delete_title)
+                                    .setPositiveButton(R.string.project_delete_button_yes, (dialogInterface, what) -> mViewModel.delete(project))
+                                    .setNegativeButton(R.string.dialog_cancel, null)
+                                    .setCancelable(true)
+                                    .setMessage(String.format(getString(R.string.project_delete_message), project.getName()))
+                                    .show();
                             return true;
                     }
                 }
