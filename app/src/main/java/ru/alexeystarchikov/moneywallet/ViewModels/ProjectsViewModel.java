@@ -42,6 +42,7 @@ public class ProjectsViewModel extends ViewModel {
         Arrays.fill(prefix, ' ');
         Project newProject = new Project(new String(prefix) + parent.getName());
         newProject.setId(parent.getId());
+        newProject.setParentId(parent.getParentId());
         dest.add(newProject);
         int i = 0;
         while (i < source.size()) {

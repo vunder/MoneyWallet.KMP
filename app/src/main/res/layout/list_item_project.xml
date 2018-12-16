@@ -12,7 +12,7 @@
         android:id="@+id/project_name"
         android:layout_width="0dp"
         android:layout_height="wrap_content"
-        android:textSize="26sp"
+        android:textSize="20sp"
         tools:text="Project1"
         app:layout_constraintLeft_toRightOf="parent"
         app:layout_constraintStart_toStartOf="parent"

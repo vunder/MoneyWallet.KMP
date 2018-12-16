@@ -209,33 +209,33 @@ public class CategoriesCatalogFragment extends Fragment {
 
         private class MyDiffCallback extends DiffUtil.Callback{
 
-            List<Category> mOldTransactions;
-            List<Category> mNewTransactions;
+            List<Category> mOldItems;
+            List<Category> mNewItems;
 
             MyDiffCallback(List<Category> newPersons, List<Category> oldPersons) {
-                this.mNewTransactions = newPersons;
-                this.mOldTransactions = oldPersons;
+                this.mNewItems = newPersons;
+                this.mOldItems = oldPersons;
             }
 
             @Override
             public int getOldListSize() {
-                return mOldTransactions != null ? mOldTransactions.size() : 0;
+                return mOldItems != null ? mOldItems.size() : 0;
             }
 
             @Override
             public int getNewListSize() {
-                return mNewTransactions != null ? mNewTransactions.size() : 0;
+                return mNewItems != null ? mNewItems.size() : 0;
             }
 
             @Override
             public boolean areItemsTheSame(int oldItemPosition, int newItemPosition) {
-                return mOldTransactions.get(oldItemPosition).getId() == mNewTransactions.get(newItemPosition).getId();
+                return mOldItems.get(oldItemPosition).getId() == mNewItems.get(newItemPosition).getId();
             }
 
             @Override
             public boolean areContentsTheSame(int oldItemPosition, int newItemPosition) {
-                return mOldTransactions.get(oldItemPosition).getName()
-                        .equals(mNewTransactions.get(newItemPosition).getName());
+                return mOldItems.get(oldItemPosition).getName()
+                        .equals(mNewItems.get(newItemPosition).getName());
             }
 
             @Nullable

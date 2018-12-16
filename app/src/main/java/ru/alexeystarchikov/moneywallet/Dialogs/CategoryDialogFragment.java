@@ -207,7 +207,12 @@ public class CategoryDialogFragment extends DialogFragment {
                 mCategoriesSpinner.setSelected(false);
                 if (mId > 0) {
                     Category category = mDatabase.getCategoryDao().get(mId);
-                    mCategoriesSpinner.setSelection(categories.indexOf(category));
+                    if (category != null) {
+                        category = mDatabase.getCategoryDao().get(category.getParentId());
+                        if (category != null) {
+                            mCategoriesSpinner.setSelection(categories.indexOf(category));
+                        }
+                    }
                 }
             }
         });
@@ -224,6 +229,7 @@ public class CategoryDialogFragment extends DialogFragment {
         }
 
         String name = mNameInput.getText().toString();
+        String description = mDescriptionInput.getText().toString();
         boolean isIncome;
         Category parentCategory = null;
 
@@ -241,12 +247,28 @@ public class CategoryDialogFragment extends DialogFragment {
             return null;
         }
 
-        Category category = new Category(name, isIncome, parentCategory);
-        String description = mDescriptionInput.getText().toString();
+        Category category;
+
+        if (mId > 0) {
+            category = mDatabase.getCategoryDao().get(mId);
+        } else {
+            category = new Category(name, isIncome, parentCategory);
+        }
+        category.setName(name);
+        if (parentCategory != null) {
+            category.setFullName(parentCategory.getFullName() + ":" + name);
+        } else {
+            category.setFullName(name);
+        }
         if (!Utils.isEmpty(description)) {
             category.setDescription(description);
         }
-        category.setId((int) mDatabase.getCategoryDao().add(category));
+
+        if (mId > 0) {
+            mDatabase.getCategoryDao().update(category);
+        } else {
+            category.setId((int) mDatabase.getCategoryDao().add(category));
+        }
         return category;
     }
 

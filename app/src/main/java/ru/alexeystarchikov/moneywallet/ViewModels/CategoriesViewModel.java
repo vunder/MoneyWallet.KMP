@@ -42,6 +42,7 @@ public class CategoriesViewModel extends ViewModel {
         Arrays.fill(prefix, ' ');
         Category newCategory = new Category(new String(prefix) + parent.getName(), parent.isIncome());
         newCategory.setId(parent.getId());
+        newCategory.setParentId(parent.getParentId());
         dest.add(newCategory);
         int i = 0;
         while (i < source.size()) {
