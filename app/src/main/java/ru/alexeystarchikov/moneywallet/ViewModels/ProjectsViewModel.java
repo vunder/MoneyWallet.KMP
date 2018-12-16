@@ -11,6 +11,7 @@ import androidx.lifecycle.Transformations;
 import androidx.lifecycle.ViewModel;
 import ru.alexeystarchikov.moneywallet.Dao.MoneyWalletDatabase;
 import ru.alexeystarchikov.moneywallet.Models.Project;
+import ru.alexeystarchikov.moneywallet.Utils;
 
 public class ProjectsViewModel extends ViewModel {
 
@@ -45,7 +46,7 @@ public class ProjectsViewModel extends ViewModel {
         int i = 0;
         while (i < source.size()) {
             Project project = source.get(i);
-            if (project.getParentId() == parent.getId()) {
+            if (!Utils.valueChanged(project.getParentId(), parent.getId())) {
                 source.remove(project);
                 fillProjects(source, dest, project, level + 1);
             } else {

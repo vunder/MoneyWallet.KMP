@@ -11,6 +11,7 @@ import androidx.lifecycle.Transformations;
 import androidx.lifecycle.ViewModel;
 import ru.alexeystarchikov.moneywallet.Dao.MoneyWalletDatabase;
 import ru.alexeystarchikov.moneywallet.Models.Category;
+import ru.alexeystarchikov.moneywallet.Utils;
 
 public class CategoriesViewModel extends ViewModel {
 
@@ -45,7 +46,7 @@ public class CategoriesViewModel extends ViewModel {
         int i = 0;
         while (i < source.size()) {
             Category category = source.get(i);
-            if (category.getParentId() == parent.getId()) {
+            if (!Utils.valueChanged(category.getParentId(), parent.getId())) {
                 source.remove(category);
                 fillCategories(source, dest, category, level + 1);
             } else {
