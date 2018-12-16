@@ -449,5 +449,8 @@
 	<string name="category_delete">Удалить</string>
 	<string name="project_edit">Изменить</string>
 	<string name="project_delete">Удалить</string>
+	<string name="project_delete_title">Удаление проекта</string>
+	<string name="project_delete_message">Удаление проекта \"%s\" сбросит значение проекта у всех платежей и сплитов, которые ссылаются на данный проект.</string>
+	<string name="project_delete_button_yes">Удалить</string>
 
 </resources>

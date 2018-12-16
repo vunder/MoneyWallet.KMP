@@ -448,5 +448,8 @@
     <string name="category_delete">Delete</string>
     <string name="project_edit">Edit</string>
     <string name="project_delete">Delete</string>
+    <string name="project_delete_title">Deleting project</string>
+    <string name="project_delete_message">Deleting project \"%s\" would reset this receiver at all transactions and splits that contains it.</string>
+    <string name="project_delete_button_yes">Delete</string>
 
 </resources>

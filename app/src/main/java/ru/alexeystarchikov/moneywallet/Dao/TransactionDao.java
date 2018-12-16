@@ -665,4 +665,16 @@ public abstract class TransactionDao {
     @Query("UPDATE \"Transaction\" SET ReceiverReceiverID=NULL WHERE ReceiverReceiverID=:receiverId")
     public abstract void resetReceiver(int receiverId);
 
+    @Query("UPDATE \"Transaction\" SET ProjectProjectID=NULL WHERE ProjectProjectID=:projectId")
+    public abstract void resetProject(int projectId);
+
+    @Query("UPDATE Split SET ProjectProjectID=NULL WHERE ProjectProjectID=:projectId")
+    public abstract void resetSplitsProject(int projectId);
+
+    @Query("UPDATE \"Transaction\" SET ProjectProjectID=:newProjectId WHERE ProjectProjectID=:projectId")
+    public abstract void updateProject(int projectId, int newProjectId);
+
+    @Query("UPDATE Split SET ProjectProjectID=:newProjectId WHERE ProjectProjectID=:projectId")
+    public abstract void updateSplitsProject(int projectId, int newProjectId);
+
 }
