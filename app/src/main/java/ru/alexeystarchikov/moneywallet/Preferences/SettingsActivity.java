@@ -493,7 +493,9 @@ public class SettingsActivity extends AppCompatPreferenceActivity
                     sharedPreferences.getString("sync_subscribers", "").length() > 0
             );
             if (!initialized) {
-                sharedPreferences.edit().putBoolean("sync_enabled", false).apply();
+                if (sharedPreferences.getBoolean("sync_enabled", false)) {
+                    sharedPreferences.edit().putBoolean("sync_enabled", false).apply();
+                }
                 findPreference("button_cloud_provider").setSummary(R.string.prefs_sync_messages_not_signed_in);
             } else if (sharedPreferences.getString("sync_subscribers", "").length() <= 0) {
                 findPreference("button_cloud_provider").setSummary(R.string.prefs_sync_messages_no_subscribers);
