@@ -172,6 +172,7 @@ public class ProjectDialogFragment extends DialogFragment {
         }
 
         project.setName(name);
+        project.setFullName(name);
         if (!Utils.isEmpty(description)) {
             project.setDescription(description);
         }

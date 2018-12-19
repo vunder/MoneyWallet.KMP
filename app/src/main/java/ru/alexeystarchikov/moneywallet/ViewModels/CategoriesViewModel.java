@@ -1,35 +1,77 @@
 package ru.alexeystarchikov.moneywallet.ViewModels;
 
+import java.util.ArrayList;
+import java.util.Arrays;
 import java.util.List;
 
 import javax.inject.Inject;
 
 import androidx.lifecycle.LiveData;
+import androidx.lifecycle.Transformations;
 import androidx.lifecycle.ViewModel;
 import ru.alexeystarchikov.moneywallet.Dao.MoneyWalletDatabase;
 import ru.alexeystarchikov.moneywallet.Models.Category;
+import ru.alexeystarchikov.moneywallet.Utils;
 
 public class CategoriesViewModel extends ViewModel {
 
     private MoneyWalletDatabase mDatabase;
+    private LiveData<List<Category>> mCategoriesTree;
     private LiveData<List<Category>> mCategories;
 
     @Inject
     public CategoriesViewModel(MoneyWalletDatabase database) {
         mDatabase = database;
         mCategories = mDatabase.getCategoryDao().getAll();
+        mCategoriesTree = Transformations.map(mCategories, list -> {
+            List<Category> categories = new ArrayList<>(list.size());
+            int i = 0;
+            while (i < list.size()) {
+                Category category = list.get(i);
+                if (category.getParentId() == null) {
+                    list.remove(category);
+                    fillCategories(list, categories, category, 0);
+                } else {
+                    ++i;
+                }
+            }
+            return categories;
+        });
+    }
+
+    private void fillCategories(List<Category> source, List<Category> dest, Category parent, int level) {
+        char[] prefix = new char[4 * level];
+        Arrays.fill(prefix, ' ');
+        Category newCategory = new Category(new String(prefix) + parent.getName(), parent.isIncome());
+        newCategory.setId(parent.getId());
+        newCategory.setParentId(parent.getParentId());
+        newCategory.setFullName(parent.getFullName());
+        dest.add(newCategory);
+        int i = 0;
+        while (i < source.size()) {
+            Category category = source.get(i);
+            if (!Utils.valueChanged(category.getParentId(), parent.getId())) {
+                source.remove(category);
+                fillCategories(source, dest, category, level + 1);
+            } else {
+                ++i;
+            }
+        }
+    }
+
+    public LiveData<List<Category>> categoriesTree() {
+        return mCategoriesTree;
     }
 
     public LiveData<List<Category>> categories() {
         return mCategories;
     }
 
-    public void add(String name) {
-        mDatabase.getCategoryDao().add(new Category(name));
-    }
+//    public void add(String name) {
+//        mDatabase.getCategoryDao().add(new Category(name));
+//    }
 
     public void delete(Category category) {
-        //Удаляем категорию из базы
         mDatabase.getCategoryDao().delete(category);
     }
 }

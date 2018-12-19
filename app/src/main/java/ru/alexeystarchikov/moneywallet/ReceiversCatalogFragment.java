@@ -140,7 +140,7 @@ public class ReceiversCatalogFragment extends Fragment {
         Receiver mReceiver;
 
         ReceiverHolder(LayoutInflater inflater, ViewGroup parent) {
-            super(inflater.inflate(R.layout.list_item_simple_receiver, parent, false));
+            super(inflater.inflate(R.layout.list_item_receiver, parent, false));
 
             itemView.setOnCreateContextMenuListener(this);
             mNameTextView = itemView.findViewById(R.id.receiver_name);

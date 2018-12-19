@@ -140,7 +140,7 @@ public class ProjectsCatalogFragment extends Fragment {
         Project mProject;
 
         ProjectHolder(LayoutInflater inflater, ViewGroup parent) {
-            super(inflater.inflate(R.layout.list_item_simple_project, parent, false));
+            super(inflater.inflate(R.layout.list_item_project, parent, false));
 
             itemView.setOnCreateContextMenuListener(this);
             mNameTextView = itemView.findViewById(R.id.project_name);
