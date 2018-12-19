@@ -481,7 +481,7 @@ public class BudgetFragment extends Fragment {
             Budget budget = mDatabase.getBudgetDao().get(mBudget.getId());
             needsUpdate = budget.getType() != mBudget.getType();
             mDatabase.getBudgetDao().update(mBudget);
-            //Checking categories to remove
+            //Checking categoriesTree to remove
             List<Category> budgetCategories = mDatabase.getBudgetDao().getCategories(mBudget.getId());
             for (Category category : budgetCategories) {
                 if (!mBudgetCategories.contains(category)) {
@@ -489,7 +489,7 @@ public class BudgetFragment extends Fragment {
                     needsUpdate = true;
                 }
             }
-            //Checking categories to add
+            //Checking categoriesTree to add
             budgetCategories = mDatabase.getBudgetDao().getCategories(mBudget.getId());
             for (Category category : mBudgetCategories) {
                 if (!budgetCategories.contains(category)) {

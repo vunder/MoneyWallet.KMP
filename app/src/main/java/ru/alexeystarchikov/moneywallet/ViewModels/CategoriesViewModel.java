@@ -16,12 +16,14 @@ import ru.alexeystarchikov.moneywallet.Utils;
 public class CategoriesViewModel extends ViewModel {
 
     private MoneyWalletDatabase mDatabase;
+    private LiveData<List<Category>> mCategoriesTree;
     private LiveData<List<Category>> mCategories;
 
     @Inject
     public CategoriesViewModel(MoneyWalletDatabase database) {
         mDatabase = database;
-        mCategories = Transformations.map(mDatabase.getCategoryDao().getAll(), list -> {
+        mCategories = mDatabase.getCategoryDao().getAll();
+        mCategoriesTree = Transformations.map(mCategories, list -> {
             List<Category> categories = new ArrayList<>(list.size());
             int i = 0;
             while (i < list.size()) {
@@ -56,8 +58,8 @@ public class CategoriesViewModel extends ViewModel {
         }
     }
 
-    public LiveData<List<Category>> categories() {
-        return mCategories;
+    public LiveData<List<Category>> categoriesTree() {
+        return mCategoriesTree;
     }
 
     public void add(String name) {

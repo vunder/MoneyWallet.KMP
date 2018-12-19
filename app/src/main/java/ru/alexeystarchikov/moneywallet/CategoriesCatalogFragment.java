@@ -76,7 +76,7 @@ public class CategoriesCatalogFragment extends Fragment {
         CategoriesAdapter adapter = new CategoriesAdapter();
         mRecyclerView.setAdapter(adapter);
 
-        mViewModel.categories().observe(this, adapter::setItems);
+        mViewModel.categoriesTree().observe(this, adapter::setItems);
 
         return view;
     }
