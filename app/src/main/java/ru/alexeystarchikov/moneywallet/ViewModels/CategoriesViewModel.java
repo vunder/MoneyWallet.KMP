@@ -45,6 +45,7 @@ public class CategoriesViewModel extends ViewModel {
         Category newCategory = new Category(new String(prefix) + parent.getName(), parent.isIncome());
         newCategory.setId(parent.getId());
         newCategory.setParentId(parent.getParentId());
+        newCategory.setFullName(parent.getFullName());
         dest.add(newCategory);
         int i = 0;
         while (i < source.size()) {
@@ -62,9 +63,13 @@ public class CategoriesViewModel extends ViewModel {
         return mCategoriesTree;
     }
 
-    public void add(String name) {
-        mDatabase.getCategoryDao().add(new Category(name));
+    public LiveData<List<Category>> categories() {
+        return mCategories;
     }
+
+//    public void add(String name) {
+//        mDatabase.getCategoryDao().add(new Category(name));
+//    }
 
     public void delete(Category category) {
         mDatabase.getCategoryDao().delete(category);

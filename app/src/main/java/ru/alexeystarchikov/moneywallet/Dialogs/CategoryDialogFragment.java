@@ -24,6 +24,8 @@ import androidx.annotation.NonNull;
 import androidx.annotation.Nullable;
 import androidx.fragment.app.DialogFragment;
 import androidx.fragment.app.FragmentManager;
+import androidx.lifecycle.ViewModelProvider;
+import androidx.lifecycle.ViewModelProviders;
 import butterknife.BindView;
 import butterknife.ButterKnife;
 import butterknife.Unbinder;
@@ -35,6 +37,7 @@ import ru.alexeystarchikov.moneywallet.Models.Category;
 import ru.alexeystarchikov.moneywallet.R;
 import ru.alexeystarchikov.moneywallet.RxExtentions.RxTextView;
 import ru.alexeystarchikov.moneywallet.Utils;
+import ru.alexeystarchikov.moneywallet.ViewModels.CategoriesViewModel;
 
 public class CategoryDialogFragment extends DialogFragment {
 
@@ -76,6 +79,8 @@ public class CategoryDialogFragment extends DialogFragment {
     }
 
     @Inject
+    ViewModelProvider.Factory mViewModelFactory;
+    @Inject
     MoneyWalletDatabase mDatabase;
     @BindView(R.id.category_name)
     TextInputEditText mNameInput;
@@ -92,6 +97,7 @@ public class CategoryDialogFragment extends DialogFragment {
     private Unbinder mUnbinder;
     private CompositeDisposable mCompositeDisposable = new CompositeDisposable();
     private int mId;
+    private CategoriesViewModel mViewModel;
 
     @Override
     public void onCreate(@Nullable Bundle savedInstanceState) {
@@ -99,6 +105,7 @@ public class CategoryDialogFragment extends DialogFragment {
 
         if (getActivity() != null) {
             ((App) getActivity().getApplication()).getAppComponent().inject(this);
+            mViewModel = ViewModelProviders.of(getActivity(), mViewModelFactory).get(CategoriesViewModel.class);
         }
     }
 
@@ -200,7 +207,7 @@ public class CategoryDialogFragment extends DialogFragment {
                 mSubcategoryRadioButton.setError(null);
             }
         });
-        mDatabase.getCategoryDao().getAll().observe(this, categories -> {
+        mViewModel.categoriesTree().observe(this, categories -> {
             if (categories != null && getContext() != null) {
                 CategoryAdapter adapter = new CategoryAdapter(getActivity(), R.layout.list_item_simple_category, R.id.category_name, categories);
                 mCategoriesSpinner.setAdapter(adapter);
@@ -210,6 +217,7 @@ public class CategoryDialogFragment extends DialogFragment {
                     if (category != null) {
                         category = mDatabase.getCategoryDao().get(category.getParentId());
                         if (category != null) {
+                            mCategoriesSpinner.setSelection(categories.indexOf(category));
                             mCategoriesSpinner.setSelection(categories.indexOf(category));
                         }
                     }
@@ -284,15 +292,15 @@ public class CategoryDialogFragment extends DialogFragment {
         @NonNull
         @Override
         public View getView(int position, @Nullable View convertView, @NonNull ViewGroup parent) {
-            return getRowView(position, convertView, parent);
+            return getRowView(position, convertView, parent, true);
         }
 
         @Override
         public View getDropDownView(int position, @Nullable View convertView, @NonNull ViewGroup parent) {
-            return getRowView(position, convertView, parent);
+            return getRowView(position, convertView, parent, false);
         }
 
-        private View getRowView(int position, View convertView, ViewGroup parent) {
+        private View getRowView(int position, View convertView, ViewGroup parent, boolean fullName) {
             Holder holder;
             if (convertView == null) {
                 convertView = mInflater.inflate(R.layout.list_item_simple_category_with_margins, parent, false);
@@ -305,7 +313,11 @@ public class CategoryDialogFragment extends DialogFragment {
             }
             Category category = getItem(position);
             if (category != null) {
-                holder.nameTextView.setText(category.getFullName());
+                if (fullName) {
+                    holder.nameTextView.setText(category.getFullName());
+                } else {
+                    holder.nameTextView.setText(category.getName());
+                }
                 holder.typeTextView.setText(category.isIncome() ?
                         R.string.category_type_income_short :
                         R.string.category_type_expense_short);
