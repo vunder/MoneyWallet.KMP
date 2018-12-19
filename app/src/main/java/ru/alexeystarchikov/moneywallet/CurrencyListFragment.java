@@ -16,6 +16,7 @@ import android.widget.TextView;
 
 import java.text.SimpleDateFormat;
 import java.util.ArrayList;
+import java.util.Calendar;
 import java.util.List;
 import java.util.Locale;
 
@@ -30,13 +31,15 @@ import ru.alexeystarchikov.moneywallet.Dagger.App;
 import ru.alexeystarchikov.moneywallet.Dao.MoneyWalletDatabase;
 import ru.alexeystarchikov.moneywallet.Models.Currency;
 import ru.alexeystarchikov.moneywallet.Models.CurrencyRate;
+import ru.alexeystarchikov.moneywallet.helpers.PreferencesHelper;
 
 public class CurrencyListFragment extends Fragment {
 
     private static final String TAG = CurrencyListFragment.class.getName();
 
     @Inject
-    MoneyWalletDatabase database;
+    MoneyWalletDatabase mDatabase;
+    private CurrencyAdapter mAdapter;
 
     @Override
     public void onCreate(@Nullable Bundle savedInstanceState) {
@@ -46,8 +49,6 @@ public class CurrencyListFragment extends Fragment {
             ((App) getActivity().getApplication()).getAppComponent().inject(this);
         }
     }
-
-    private CurrencyAdapter adapter;
 
     @Nullable
     @Override
@@ -89,13 +90,13 @@ public class CurrencyListFragment extends Fragment {
     public boolean onContextItemSelected(MenuItem item) {
         int position;
         try {
-            position = adapter.getPosition();
+            position = mAdapter.getPosition();
         } catch (Exception e) {
             Log.d(TAG, e.getLocalizedMessage(), e);
             return super.onContextItemSelected(item);
         }
 
-        Currency currency = adapter.currencies.get(position);
+        Currency currency = mAdapter.currencies.get(position);
         if (currency != null) {
             switch (item.getItemId()) {
                 case R.id.currency_item_menu_edit:
@@ -110,8 +111,10 @@ public class CurrencyListFragment extends Fragment {
                                     //.setMessage(String.format(getString(R.string.schedule_delete_message), sdf.format(transaction.getNextPayDate()), currency.amountToText(transaction.getAmount())))
                                     .setNegativeButton(R.string.dialog_no, null)
                                     .setPositiveButton(R.string.currency_delete, (dialogInterface, what) -> {
-                                        database.getCurrencyDao().removeRates(currency.getId());
-                                        database.getCurrencyDao().remove(currency);
+                                        mDatabase.getCurrencyDao().removeRates(currency.getId());
+                                        mDatabase.getCurrencyDao().remove(currency);
+                                        //Clearing "Review" data
+                                        PreferencesHelper.resetReview(getActivity());
                                     })
                                     .show();
                         } else {
@@ -124,6 +127,48 @@ public class CurrencyListFragment extends Fragment {
                     }
                     return true;
                 case R.id.currency_item_menu_set_as_current:
+                    new AlertDialog.Builder(getContext())
+                            .setTitle(R.string.title_activity_currencies)
+                            .setMessage(String.format(getString(R.string.currency_set_as_current_message), currency.getName()))
+                            .setNegativeButton(R.string.dialog_cancel, null)
+                            .setPositiveButton(R.string.dialog_ok, (dialog, which) -> {
+                                Currency mainCurrency = mDatabase.getCurrencyDao().getMainCurrency();
+                                //New rate for old currency
+                                double currencyRate = mDatabase.getCurrencyRateDao().getRateForCurrency(currency.getId());
+
+                                CurrencyRate rate = new CurrencyRate(
+                                        Calendar.getInstance(Locale.getDefault()).getTime(),
+                                        1d / currencyRate,
+                                        mainCurrency);
+                                mDatabase.getCurrencyRateDao().delete(mDatabase.getCurrencyRateDao().getForCurrency(mainCurrency.getId()));
+                                mDatabase.getCurrencyRateDao().add(rate);
+                                //Adding new rates for all other currencies
+                                for (Currency c : mDatabase.getCurrencyDao().getAll()) {
+                                    if (c.getId() != mainCurrency.getId() && c.getId() != currency.getId()) {
+                                        rate = new CurrencyRate(
+                                                Calendar.getInstance(Locale.getDefault()).getTime(),
+                                                mDatabase.getCurrencyRateDao().getRateForCurrency(c.getId()) / currencyRate,
+                                                c);
+                                        mDatabase.getCurrencyRateDao().delete(mDatabase.getCurrencyRateDao().getForCurrency(c.getId()));
+                                        mDatabase.getCurrencyRateDao().add(rate);
+                                    }
+                                }
+                                //New rate for new main currency
+                                rate = new CurrencyRate(
+                                        Calendar.getInstance(Locale.getDefault()).getTime(),
+                                        1d,
+                                        currency
+                                );
+                                mDatabase.getCurrencyRateDao().delete(mDatabase.getCurrencyRateDao().getForCurrency(currency.getId()));
+                                mDatabase.getCurrencyRateDao().add(rate);
+                                mainCurrency.setMain(false);
+                                mDatabase.getCurrencyDao().update(mainCurrency);
+                                currency.setMain(true);
+                                mDatabase.getCurrencyDao().update(currency);
+                                //Clearing "Review" data
+                                PreferencesHelper.resetReview(getActivity());
+                            })
+                            .show();
                     return true;
             }
         }
@@ -131,11 +176,11 @@ public class CurrencyListFragment extends Fragment {
     }
 
     private void updateUI(View view) {
-        adapter = new CurrencyAdapter();
+        mAdapter = new CurrencyAdapter();
         RecyclerView recyclerView = view.findViewById(R.id.currency_recycler_view);
         recyclerView.setLayoutManager(new LinearLayoutManager(getContext()));
-        recyclerView.setAdapter(adapter);
-        database.getCurrencyDao().observeAll().observe(this, currencies -> adapter.setItems(currencies));
+        recyclerView.setAdapter(mAdapter);
+        mDatabase.getCurrencyDao().observeAll().observe(this, currencies -> mAdapter.setItems(currencies));
     }
 
     private class CurrencyHolder extends RecyclerView.ViewHolder
@@ -174,6 +219,9 @@ public class CurrencyListFragment extends Fragment {
                         )
                 );
                 dateTextView.setText(SimpleDateFormat.getDateInstance().format(currencyRate.getDate()));
+            } else {
+                rateTextView.setText(null);
+                dateTextView.setText(null);
             }
         }
 
@@ -182,10 +230,10 @@ public class CurrencyListFragment extends Fragment {
             if (getActivity() != null) {
                 MenuInflater inflater = getActivity().getMenuInflater();
                 inflater.inflate(R.menu.context_menu_currency_item, contextMenu);
-//                MenuItem menuItem = contextMenu.findItem(R.id.currency_item_menu_set_as_current);
-//                if (menuItem != null) {
-//                    menuItem.setVisible(!currency.isMain());
-//                }
+                MenuItem menuItem = contextMenu.findItem(R.id.currency_item_menu_set_as_current);
+                if (menuItem != null) {
+                    menuItem.setVisible(!currency.isMain());
+                }
             }
         }
     }
@@ -205,7 +253,7 @@ public class CurrencyListFragment extends Fragment {
         @Override
         public void onBindViewHolder(@NonNull CurrencyHolder holder, int position) {
             Currency currency = currencies.get(position);
-            CurrencyRate rate = database.getCurrencyDao().getRate(currency.getId());
+            CurrencyRate rate = mDatabase.getCurrencyDao().getRate(currency.getId());
             holder.bind(currency, rate);
             holder.itemView.setOnLongClickListener(v -> {
                 setPosition(position);

@@ -25,6 +25,9 @@ public interface CurrencyRateDao {
     long add(CurrencyRate rate);
 
     @Delete
+    void  delete(List<CurrencyRate> rates);
+
+    @Delete
     void remove(CurrencyRate rate);
 
     @Update
@@ -35,5 +38,8 @@ public interface CurrencyRateDao {
 
     @Query("SELECT * FROM CurrencyRate")
     List<CurrencyRate> getAll();
+
+    @Query("SELECT Rate FROM CurrencyRate WHERE ParentCurrencyCurrencyID=:currencyId ORDER BY Date DESC LIMIT 1")
+    double getRateForCurrency(int currencyId);
 
 }
