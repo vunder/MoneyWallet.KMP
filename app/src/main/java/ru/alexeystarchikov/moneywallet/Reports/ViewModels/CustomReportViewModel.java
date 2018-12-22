@@ -231,4 +231,21 @@ public class CustomReportViewModel extends ViewModel {
         return mConfiguration.reportFrequency(getDefaultFrequency());
     }
 
+    //View settings
+    public boolean hasLineView() {
+        return false;
+    }
+
+    public boolean hasBarView() {
+        return false;
+    }
+
+    public boolean hasPieView() {
+        return false;
+    }
+
+    public boolean hasListView() {
+        return false;
+    }
+
 }

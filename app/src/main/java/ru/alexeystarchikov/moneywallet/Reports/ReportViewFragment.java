@@ -82,7 +82,7 @@ public class ReportViewFragment extends Fragment {
     @Override
     public View onCreateView(@NonNull LayoutInflater inflater, @Nullable ViewGroup container, @Nullable Bundle savedInstanceState) {
         setHasOptionsMenu(true);
-        View view = inflater.inflate(R.layout.fragment_report_line_chart, container, false);
+        View view = inflater.inflate(R.layout.fragment_report_chart, container, false);
         mUnbinder = ButterKnife.bind(this, view);
 
         mViewModel.reportTitle().observe(this, title ->
@@ -95,6 +95,35 @@ public class ReportViewFragment extends Fragment {
             }
         });
 
+        if (mViewModel.hasLineView() && mLineChart != null) {
+            setupLineChart();
+        }
+
+        mViewModel.progress().observe(this, progress -> {
+            if (progress != null && progress > 0) {
+                mProgressBar.setVisibility(View.VISIBLE);
+                mProgressBar.setProgress(progress);
+            } else {
+                mProgressBar.setVisibility(View.INVISIBLE);
+            }
+        });
+        mViewModel.refresh();
+
+        return view;
+    }
+
+    @Override
+    public void onDestroy() {
+        mUnbinder.unbind();
+        super.onDestroy();
+    }
+
+    @Override
+    public void onCreateOptionsMenu(Menu menu, MenuInflater inflater) {
+        inflater.inflate(R.menu.menu_report, menu);
+    }
+
+    private void setupLineChart() {
         mLineChart.getAxisRight().setEnabled(false);
         Currency currency = mViewModel.reportCurrency();
         mLineChart.getAxisLeft().setValueFormatter((value, axis) -> currency.amountToText(BigDecimal.valueOf(value)));
@@ -142,28 +171,6 @@ public class ReportViewFragment extends Fragment {
             }
             mLineChart.invalidate();
         });
-        mViewModel.progress().observe(this, progress -> {
-            if (progress != null && progress > 0) {
-                mProgressBar.setVisibility(View.VISIBLE);
-                mProgressBar.setProgress(progress);
-            } else {
-                mProgressBar.setVisibility(View.INVISIBLE);
-            }
-        });
-        mViewModel.refresh();
-
-        return view;
-    }
-
-    @Override
-    public void onDestroy() {
-        mUnbinder.unbind();
-        super.onDestroy();
-    }
-
-    @Override
-    public void onCreateOptionsMenu(Menu menu, MenuInflater inflater) {
-        inflater.inflate(R.menu.menu_report, menu);
     }
 
 }

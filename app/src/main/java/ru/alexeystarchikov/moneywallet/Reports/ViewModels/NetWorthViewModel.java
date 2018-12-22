@@ -168,4 +168,8 @@ public class NetWorthViewModel extends CustomReportViewModel {
         return ReportDateRange.Year;
     }
 
+    @Override
+    public boolean hasLineView() {
+        return true;
+    }
 }

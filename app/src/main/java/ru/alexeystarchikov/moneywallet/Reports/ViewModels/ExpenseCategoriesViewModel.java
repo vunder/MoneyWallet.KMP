@@ -22,4 +22,8 @@ public class ExpenseCategoriesViewModel extends CustomReportViewModel {
         };
     }
 
+    @Override
+    public boolean hasLineView() {
+        return true;
+    }
 }

@@ -178,4 +178,9 @@ public class AccountBalanceViewModel extends CustomReportViewModel {
     public ReportDateRange getDefaultDateRange() {
         return ReportDateRange.Year;
     }
+
+    @Override
+    public boolean hasLineView() {
+        return true;
+    }
 }

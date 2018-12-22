@@ -22,4 +22,8 @@ public class IncomeCategoriesViewModel extends CustomReportViewModel {
         };
     }
 
+    @Override
+    public boolean hasLineView() {
+        return true;
+    }
 }
