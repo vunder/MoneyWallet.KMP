@@ -69,12 +69,12 @@ public class ReportViewFragment extends Fragment {
 
         if (getActivity() != null) {
             ((App) getActivity().getApplication()).getAppComponent().inject(this);
-        }
-        ReportsViewModel reportsViewModel = ViewModelProviders.of(getActivity(), mViewModelFactory).get(ReportsViewModel.class);
-        ReportPresenter presenter = reportsViewModel.getSelectedReport().getValue();
-        if (presenter != null) {
-            mViewModel = ViewModelProviders.of(getActivity(), mViewModelFactory).get(presenter.ReportType);
-            mViewModel.setPresenter(presenter, getActivity());
+            ReportsViewModel reportsViewModel = ViewModelProviders.of(getActivity(), mViewModelFactory).get(ReportsViewModel.class);
+            ReportPresenter presenter = reportsViewModel.getSelectedReport().getValue();
+            if (presenter != null) {
+                mViewModel = ViewModelProviders.of(getActivity(), mViewModelFactory).get(presenter.ReportType);
+                mViewModel.setPresenter(presenter, getActivity());
+            }
         }
     }
 
