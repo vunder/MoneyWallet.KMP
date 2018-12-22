@@ -59,6 +59,9 @@ public class ReportViewFragment extends Fragment {
     @Inject
     MoneyWalletDatabase mDatabase;
     private CustomReportViewModel mViewModel;
+    private Unbinder mUnbinder;
+    @BindView(R.id.chart)LineChart mChart;
+    @BindView(R.id.progressBar)NumberProgressBar mProgressBar;
 
     @Override
     public void onCreate(@Nullable Bundle savedInstanceState) {
@@ -75,9 +78,6 @@ public class ReportViewFragment extends Fragment {
         }
     }
 
-    private Unbinder mUnbinder;
-    @BindView(R.id.chart)LineChart chart;
-    @BindView(R.id.progressBar)NumberProgressBar progressBar;
 
     @Nullable
     @Override
@@ -96,9 +96,9 @@ public class ReportViewFragment extends Fragment {
             }
         });
 
-        chart.getAxisRight().setEnabled(false);
+        mChart.getAxisRight().setEnabled(false);
         Currency currency = mViewModel.reportCurrency();
-        chart.getAxisLeft().setValueFormatter((value, axis) -> currency.amountToText(BigDecimal.valueOf(value)));
+        mChart.getAxisLeft().setValueFormatter((value, axis) -> currency.amountToText(BigDecimal.valueOf(value)));
 
         DateFormat dateFormat = null;
         switch (mViewModel.getFrequency()) {
@@ -114,12 +114,12 @@ public class ReportViewFragment extends Fragment {
                 break;
         }
         final DateFormat finalDateFormat = dateFormat;
-        chart.getXAxis().setValueFormatter((value, axis) -> finalDateFormat.format(value));
-        chart.getLegend().setEnabled(false);
-        chart.getDescription().setEnabled(false);
+        mChart.getXAxis().setValueFormatter((value, axis) -> finalDateFormat.format(value));
+        mChart.getLegend().setEnabled(false);
+        mChart.getDescription().setEnabled(false);
 
         mViewModel.getData().observe(this, list -> {
-            chart.clear();
+            mChart.clear();
             if (list != null && !list.isEmpty()) {
                 List<Entry> entries = new ArrayList<>();
                 for (ChartItem item : list) {
@@ -134,21 +134,21 @@ public class ReportViewFragment extends Fragment {
                 lineDataSet.setColor(Color.rgb(107, 212, 224));
                 LineData lineData = new LineData(lineDataSet);
                 //barData.setBarWidth(barWidth); // set the width of each bar
-                chart.setData(lineData);
+                mChart.setData(lineData);
 //                if (list.size() > 0) {
-//                    chart.groupBars(list.get(0).Date.getTime(), groupSpace, barSpace); // perform the "explicit" grouping
-//                    chart.getXAxis().setAxisMinimum(list.get(0).Date.getTime());
-//                    chart.getXAxis().setAxisMaximum(list.get(list.size() - 1).Date.getTime() + 1);
+//                    mChart.groupBars(list.get(0).Date.getTime(), groupSpace, barSpace); // perform the "explicit" grouping
+//                    mChart.getXAxis().setAxisMinimum(list.get(0).Date.getTime());
+//                    mChart.getXAxis().setAxisMaximum(list.get(list.size() - 1).Date.getTime() + 1);
 //                }
             }
-            chart.invalidate();
+            mChart.invalidate();
         });
         mViewModel.progress().observe(this, progress -> {
             if (progress != null && progress > 0) {
-                progressBar.setVisibility(View.VISIBLE);
-                progressBar.setProgress(progress);
+                mProgressBar.setVisibility(View.VISIBLE);
+                mProgressBar.setProgress(progress);
             } else {
-                progressBar.setVisibility(View.INVISIBLE);
+                mProgressBar.setVisibility(View.INVISIBLE);
             }
         });
         mViewModel.refresh();
