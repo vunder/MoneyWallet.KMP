@@ -24,6 +24,7 @@ import com.github.mikephil.charting.data.PieEntry;
 import com.github.mikephil.charting.formatter.LargeValueFormatter;
 import com.google.android.material.bottomnavigation.BottomNavigationView;
 
+import java.math.BigDecimal;
 import java.text.DateFormat;
 import java.text.SimpleDateFormat;
 import java.util.ArrayList;
@@ -206,6 +207,7 @@ public class ReportViewFragment extends Fragment {
                 LineDataSet lineDataSet = new LineDataSet(entries, mViewModel.reportTitle().getValue());
                 lineDataSet.setColor(Color.rgb(107, 212, 224));
                 LineData lineData = new LineData(lineDataSet);
+                lineData.setValueFormatter((value, entry, dataSetIndex, viewPortHandler) -> currency.amountToText(BigDecimal.valueOf(value)));
                 //barData.setBarWidth(barWidth); // set the width of each bar
                 mLineChart.setData(lineData);
 //                if (list.size() > 0) {
