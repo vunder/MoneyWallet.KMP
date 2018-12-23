@@ -18,9 +18,12 @@ import com.github.mikephil.charting.charts.PieChart;
 import com.github.mikephil.charting.data.Entry;
 import com.github.mikephil.charting.data.LineData;
 import com.github.mikephil.charting.data.LineDataSet;
+import com.github.mikephil.charting.data.PieData;
+import com.github.mikephil.charting.data.PieDataSet;
+import com.github.mikephil.charting.data.PieEntry;
+import com.github.mikephil.charting.formatter.LargeValueFormatter;
 import com.google.android.material.bottomnavigation.BottomNavigationView;
 
-import java.math.BigDecimal;
 import java.text.DateFormat;
 import java.text.SimpleDateFormat;
 import java.util.ArrayList;
@@ -167,7 +170,8 @@ public class ReportViewFragment extends Fragment {
     private void setupLineChart() {
         mLineChart.getAxisRight().setEnabled(false);
         Currency currency = mViewModel.reportCurrency();
-        mLineChart.getAxisLeft().setValueFormatter((value, axis) -> currency.amountToText(BigDecimal.valueOf(value)));
+//        mLineChart.getAxisLeft().setValueFormatter((value, axis) -> currency.amountToText(BigDecimal.valueOf(value)));
+        mLineChart.getAxisLeft().setValueFormatter(new LargeValueFormatter());
 
         DateFormat dateFormat = null;
         switch (mViewModel.getFrequency()) {
@@ -215,7 +219,25 @@ public class ReportViewFragment extends Fragment {
     }
 
     private void setupPieChart() {
+        Currency currency = mViewModel.reportCurrency();
 
+//        mPieChart.getLegend().setEnabled(false);
+        mPieChart.getDescription().setEnabled(false);
+
+        mViewModel.pieData().observe(this, list -> {
+            mPieChart.clear();
+            if (list != null && !list.isEmpty()) {
+                List<PieEntry> entries = new ArrayList<>();
+                for (ChartItem item : list) {
+                    entries.add(new PieEntry(item.Value.floatValue(), item.Title));
+                }
+
+                PieDataSet set = new PieDataSet(entries, "");
+                PieData data = new PieData(set);
+                mPieChart.setData(data);
+            }
+            mPieChart.invalidate(); // refresh
+        });
     }
 
 }

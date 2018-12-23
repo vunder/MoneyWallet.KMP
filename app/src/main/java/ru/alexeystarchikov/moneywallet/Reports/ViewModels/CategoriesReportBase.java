@@ -94,6 +94,11 @@ public class CategoriesReportBase extends CustomReportViewModel {
                     sum = sum.add(BigDecimal.valueOf(cursor.getDouble(0)));
                 }
             }
+
+            ChartItem item = new ChartItem();
+            item.Title = mDatabase.getCategoryDao().get(categoryIds[i]).getName();
+            item.Value = sum;
+
             mProgress.postValue((int)((double)i / categoryIds.length * 100));
         }
         mLineData.postValue(items);
