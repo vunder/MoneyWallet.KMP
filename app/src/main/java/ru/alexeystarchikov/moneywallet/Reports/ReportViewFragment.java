@@ -14,9 +14,11 @@ import android.view.ViewGroup;
 
 import com.daimajia.numberprogressbar.NumberProgressBar;
 import com.github.mikephil.charting.charts.LineChart;
+import com.github.mikephil.charting.charts.PieChart;
 import com.github.mikephil.charting.data.Entry;
 import com.github.mikephil.charting.data.LineData;
 import com.github.mikephil.charting.data.LineDataSet;
+import com.google.android.material.bottomnavigation.BottomNavigationView;
 
 import java.math.BigDecimal;
 import java.text.DateFormat;
@@ -61,6 +63,7 @@ public class ReportViewFragment extends Fragment {
     private CustomReportViewModel mViewModel;
     private Unbinder mUnbinder;
     @BindView(R.id.line_chart)LineChart mLineChart;
+    @BindView(R.id.pie_chart)PieChart mPieChart;
     @BindView(R.id.progressBar)NumberProgressBar mProgressBar;
 
     @Override
@@ -95,8 +98,41 @@ public class ReportViewFragment extends Fragment {
             }
         });
 
+        int count = 0;
+        if (mViewModel.hasLineView()) {
+            ++count;
+        }
+        if (mViewModel.hasBarView()) {
+            ++count;
+        }
+        if (mViewModel.hasPieView()) {
+            ++count;
+        }
+        if (mViewModel.hasListView()) {
+            ++count;
+        }
+        BottomNavigationView navigation = view.findViewById(R.id.report_selection);
+        if (count <= 1) {
+            navigation.setVisibility(View.GONE);
+        } else {
+            navigation.setOnNavigationItemSelectedListener(menuItem -> {
+                changeCurrentView(menuItem.getItemId());
+                return true;
+            });
+        }
+
+        view.findViewById(R.id.report_view_line).setVisibility(mViewModel.hasLineView() ? View.VISIBLE : View.GONE);
+        view.findViewById(R.id.report_view_bar).setVisibility(mViewModel.hasBarView() ? View.VISIBLE : View.GONE);
+        view.findViewById(R.id.report_view_pie).setVisibility(mViewModel.hasPieView() ? View.VISIBLE : View.GONE);
+        view.findViewById(R.id.report_view_list).setVisibility(mViewModel.hasListView() ? View.VISIBLE : View.GONE);
+        mLineChart.setVisibility(mViewModel.hasLineView() ? View.VISIBLE : View.GONE);
+        mPieChart.setVisibility(mViewModel.hasPieView() ? View.VISIBLE : View.GONE);
+
         if (mViewModel.hasLineView() && mLineChart != null) {
             setupLineChart();
+        }
+        if (mViewModel.hasPieView() && mPieChart != null) {
+            setupPieChart();
         }
 
         mViewModel.progress().observe(this, progress -> {
@@ -121,6 +157,11 @@ public class ReportViewFragment extends Fragment {
     @Override
     public void onCreateOptionsMenu(Menu menu, MenuInflater inflater) {
         inflater.inflate(R.menu.menu_report, menu);
+    }
+
+    private void changeCurrentView(int id) {
+        mLineChart.setVisibility(id == R.id.report_view_line ? View.VISIBLE : View.GONE);
+        mPieChart.setVisibility(id == R.id.report_view_pie ? View.VISIBLE : View.GONE);
     }
 
     private void setupLineChart() {
@@ -171,6 +212,10 @@ public class ReportViewFragment extends Fragment {
             }
             mLineChart.invalidate();
         });
+    }
+
+    private void setupPieChart() {
+
     }
 
 }

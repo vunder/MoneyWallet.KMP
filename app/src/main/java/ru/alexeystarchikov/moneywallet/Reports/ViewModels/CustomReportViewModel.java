@@ -28,6 +28,7 @@ public class CustomReportViewModel extends ViewModel {
 
     protected MoneyWalletDatabase mDatabase;
     MutableLiveData<List<ChartItem>> mLineData = new MutableLiveData<>();
+    protected MutableLiveData<List<ChartItem>> mPieData = new MutableLiveData<>();
     private MutableLiveData<String> mReportTitle = new MutableLiveData<>();
     MutableLiveData<Integer> mProgress = new MutableLiveData<>();
     ReportConfiguration mConfiguration;
@@ -54,6 +55,10 @@ public class CustomReportViewModel extends ViewModel {
 
     public LiveData<List<ChartItem>> lineData() {
         return mLineData;
+    }
+
+    public LiveData<List<ChartItem>> pieData() {
+        return mPieData;
     }
 
     public LiveData<String> reportTitle() {
