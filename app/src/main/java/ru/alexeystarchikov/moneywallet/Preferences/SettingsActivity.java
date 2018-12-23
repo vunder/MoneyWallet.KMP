@@ -10,7 +10,7 @@ import android.preference.PreferenceFragment;
 import android.preference.PreferenceManager;
 import android.preference.PreferenceScreen;
 import android.preference.SwitchPreference;
-import androidx.annotation.NonNull;
+
 import androidx.annotation.Nullable;
 import android.util.Log;
 import android.view.MenuItem;
@@ -34,6 +34,7 @@ import java.util.Locale;
 import javax.inject.Inject;
 
 import androidx.appcompat.app.AlertDialog;
+import io.reactivex.disposables.CompositeDisposable;
 import io.reactivex.disposables.Disposable;
 import ru.alexeystarchikov.moneywallet.AppAboutActivity;
 import ru.alexeystarchikov.moneywallet.AppCompatPreferenceActivity;
@@ -140,8 +141,9 @@ public class SettingsActivity extends AppCompatPreferenceActivity
         }
     }
 
+    @SuppressWarnings("NullableProblems")
     @Override
-    public void onProductPurchased(@NonNull String productId, @Nullable TransactionDetails details) {
+    public void onProductPurchased(String productId, TransactionDetails details) {
         if (productId.equals(PreferencesHelper.PRO_VERSION)) {
             SharedPreferences preferences = PreferenceManager.getDefaultSharedPreferences(getApplicationContext());
             preferences.edit().putBoolean(PreferencesHelper.PRO_VERSION_AVAILABILITY, true).apply();
@@ -334,7 +336,7 @@ public class SettingsActivity extends AppCompatPreferenceActivity
 
         @Inject
         OneDriveClientWrapper mWrapper;
-        private Disposable disposable;
+        private CompositeDisposable mCompositeDisposable = new CompositeDisposable();
 
         @Override
         public void onCreate(@Nullable Bundle savedInstanceState) {
@@ -359,9 +361,8 @@ public class SettingsActivity extends AppCompatPreferenceActivity
 
         @Override
         public void onDestroy() {
-            if (disposable != null && !disposable.isDisposed()) {
-                disposable.dispose();
-                disposable = null;
+            if (!mCompositeDisposable.isDisposed()) {
+                mCompositeDisposable.dispose();
             }
             super.onDestroy();
         }
@@ -469,7 +470,7 @@ public class SettingsActivity extends AppCompatPreferenceActivity
 
             switch (preference.getKey()) {
                 case "button_cloud_provider":
-                    mWrapper.init().subscribe(this::updateUI);
+                    mCompositeDisposable.add(mWrapper.init().subscribe(this::updateUI));
                     return true;
             }
 
@@ -477,32 +478,36 @@ public class SettingsActivity extends AppCompatPreferenceActivity
         }
 
         private void updateAvailability() {
-            if (disposable != null && !disposable.isDisposed()) {
-                disposable.dispose();
-                disposable = null;
+            if (!mCompositeDisposable.isDisposed()) {
+                mCompositeDisposable.dispose();
             }
-            disposable = mWrapper.isInitialized().subscribe(this::updateUI);
+            mCompositeDisposable.add(mWrapper.isInitialized().subscribe(this::updateUI));
         }
 
         private void updateUI(boolean initialized) {
             SharedPreferences sharedPreferences = getPreferenceScreen().getSharedPreferences();
-            findPreference("button_cloud_provider").setEnabled(!initialized);
+            Preference preference = findPreference("button_cloud_provider");
+            preference.setEnabled(!initialized);
             findPreference("sync_category").setEnabled(initialized);
             findPreference("sync_enabled").setEnabled(initialized &&
                     sharedPreferences.getString("sync_device_name", "").length() > 0 &&
                     sharedPreferences.getString("sync_subscribers", "").length() > 0
             );
             if (!initialized) {
+                preference.setTitle(R.string.prefs_sync_cloud_provider);
                 if (sharedPreferences.getBoolean("sync_enabled", false)) {
                     sharedPreferences.edit().putBoolean("sync_enabled", false).apply();
                 }
                 findPreference("button_cloud_provider").setSummary(R.string.prefs_sync_messages_not_signed_in);
-            } else if (sharedPreferences.getString("sync_subscribers", "").length() <= 0) {
-                findPreference("button_cloud_provider").setSummary(R.string.prefs_sync_messages_no_subscribers);
-            } else if (!((SwitchPreference)findPreference("sync_enabled")).isChecked()) {
-                findPreference("button_cloud_provider").setSummary(R.string.prefs_sync_messages_sync_disabled);
-            } else {
-                findPreference("button_cloud_provider").setSummary("");
+            } else{
+                preference.setTitle(getString(R.string.prefs_sync_cloud_provider) + " (OneDrive)");
+                if (sharedPreferences.getString("sync_subscribers", "").length() <= 0) {
+                    findPreference("button_cloud_provider").setSummary(R.string.prefs_sync_messages_no_subscribers);
+                } else if (!((SwitchPreference) findPreference("sync_enabled")).isChecked()) {
+                    findPreference("button_cloud_provider").setSummary(R.string.prefs_sync_messages_sync_disabled);
+                } else {
+                    findPreference("button_cloud_provider").setSummary("");
+                }
             }
         }
 
