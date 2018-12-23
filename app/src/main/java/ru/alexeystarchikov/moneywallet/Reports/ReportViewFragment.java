@@ -146,7 +146,7 @@ public class ReportViewFragment extends Fragment {
         mLineChart.getLegend().setEnabled(false);
         mLineChart.getDescription().setEnabled(false);
 
-        mViewModel.getData().observe(this, list -> {
+        mViewModel.lineData().observe(this, list -> {
             mLineChart.clear();
             if (list != null && !list.isEmpty()) {
                 List<Entry> entries = new ArrayList<>();

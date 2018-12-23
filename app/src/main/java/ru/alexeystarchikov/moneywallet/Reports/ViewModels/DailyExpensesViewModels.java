@@ -127,7 +127,7 @@ public class DailyExpensesViewModels extends CustomReportViewModel {
 
             dates[0] = date;
         }
-        mData.postValue(items);
+        mLineData.postValue(items);
     }
 
     @Override

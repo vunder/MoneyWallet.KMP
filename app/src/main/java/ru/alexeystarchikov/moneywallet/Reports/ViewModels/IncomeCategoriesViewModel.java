@@ -21,9 +21,4 @@ public class IncomeCategoriesViewModel extends CustomReportViewModel {
                 ReportSettings.ReportCurrency
         };
     }
-
-    @Override
-    public boolean hasLineView() {
-        return true;
-    }
 }

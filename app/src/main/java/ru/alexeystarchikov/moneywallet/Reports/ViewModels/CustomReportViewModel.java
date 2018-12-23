@@ -27,7 +27,7 @@ import ru.alexeystarchikov.moneywallet.Utils;
 public class CustomReportViewModel extends ViewModel {
 
     protected MoneyWalletDatabase mDatabase;
-    MutableLiveData<List<ChartItem>> mData = new MutableLiveData<>();
+    MutableLiveData<List<ChartItem>> mLineData = new MutableLiveData<>();
     private MutableLiveData<String> mReportTitle = new MutableLiveData<>();
     MutableLiveData<Integer> mProgress = new MutableLiveData<>();
     ReportConfiguration mConfiguration;
@@ -52,8 +52,8 @@ public class CustomReportViewModel extends ViewModel {
         );
     }
 
-    public LiveData<List<ChartItem>> getData() {
-        return mData;
+    public LiveData<List<ChartItem>> lineData() {
+        return mLineData;
     }
 
     public LiveData<String> reportTitle() {

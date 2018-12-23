@@ -5,7 +5,7 @@ import javax.inject.Inject;
 import ru.alexeystarchikov.moneywallet.Dao.MoneyWalletDatabase;
 import ru.alexeystarchikov.moneywallet.Reports.Models.ReportSettings;
 
-public class ExpenseCategoriesViewModel extends CustomReportViewModel {
+public class ExpenseCategoriesViewModel extends CategoriesReportBase {
 
     @Inject
     ExpenseCategoriesViewModel(MoneyWalletDatabase database) {
@@ -20,10 +20,5 @@ public class ExpenseCategoriesViewModel extends CustomReportViewModel {
                 ReportSettings.Projects, ReportSettings.TransactionConfirmStatus,
                 ReportSettings.ReportCurrency
         };
-    }
-
-    @Override
-    public boolean hasLineView() {
-        return true;
     }
 }
