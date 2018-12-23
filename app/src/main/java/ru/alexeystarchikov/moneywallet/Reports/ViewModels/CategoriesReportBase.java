@@ -4,10 +4,8 @@ import android.database.Cursor;
 
 import java.math.BigDecimal;
 import java.util.ArrayList;
-import java.util.Calendar;
 import java.util.Date;
 import java.util.List;
-import java.util.Locale;
 
 import javax.inject.Inject;
 
@@ -33,6 +31,13 @@ public class CategoriesReportBase extends CustomReportViewModel {
 
         //Categories
         int[] categoryIds = mConfiguration.getCategories();
+        if (categoryIds == null) {
+            List<Category> categories = getDefaultCategories();
+            categoryIds = new int[categories.size()];
+            for (int i = 0; i < categories.size(); ++i) {
+                categoryIds[i] = categories.get(i).getId();
+            }
+        }
         //Date range
         Date[] dates = new Date[2];
         if (!mConfiguration.isAllTheTime(this.getDateRange())) {
@@ -95,17 +100,24 @@ public class CategoriesReportBase extends CustomReportViewModel {
                 }
             }
 
-            ChartItem item = new ChartItem();
-            item.Title = mDatabase.getCategoryDao().get(categoryIds[i]).getName();
-            item.Value = sum;
+            if (sum.compareTo(BigDecimal.ZERO) != 0) {
+                ChartItem item = new ChartItem();
+                item.Title = mDatabase.getCategoryDao().get(categoryIds[i]).getName();
+                item.Value = sum;
+                items.add(item);
+            }
 
             mProgress.postValue((int)((double)i / categoryIds.length * 100));
         }
-        mLineData.postValue(items);
+        mPieData.postValue(items);
     }
 
     @Override
     public boolean hasPieView() {
         return true;
+    }
+
+    protected List<Category> getDefaultCategories() {
+        return null;
     }
 }

@@ -1,8 +1,11 @@
 package ru.alexeystarchikov.moneywallet.Reports.ViewModels;
 
+import java.util.List;
+
 import javax.inject.Inject;
 
 import ru.alexeystarchikov.moneywallet.Dao.MoneyWalletDatabase;
+import ru.alexeystarchikov.moneywallet.Models.Category;
 import ru.alexeystarchikov.moneywallet.Reports.Models.ReportSettings;
 
 public class ExpenseCategoriesViewModel extends CategoriesReportBase {
@@ -20,5 +23,10 @@ public class ExpenseCategoriesViewModel extends CategoriesReportBase {
                 ReportSettings.Projects, ReportSettings.TransactionConfirmStatus,
                 ReportSettings.ReportCurrency
         };
+    }
+
+    @Override
+    protected List<Category> getDefaultCategories() {
+        return mDatabase.getCategoryDao().allExpense();
     }
 }

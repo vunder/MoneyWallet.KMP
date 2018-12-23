@@ -1,11 +1,14 @@
 package ru.alexeystarchikov.moneywallet.Reports.ViewModels;
 
+import java.util.List;
+
 import javax.inject.Inject;
 
 import ru.alexeystarchikov.moneywallet.Dao.MoneyWalletDatabase;
+import ru.alexeystarchikov.moneywallet.Models.Category;
 import ru.alexeystarchikov.moneywallet.Reports.Models.ReportSettings;
 
-public class IncomeCategoriesViewModel extends CustomReportViewModel {
+public class IncomeCategoriesViewModel extends CategoriesReportBase {
 
     @Inject
     IncomeCategoriesViewModel(MoneyWalletDatabase database) {
@@ -20,5 +23,10 @@ public class IncomeCategoriesViewModel extends CustomReportViewModel {
                 ReportSettings.Projects, ReportSettings.TransactionConfirmStatus,
                 ReportSettings.ReportCurrency
         };
+    }
+
+    @Override
+    protected List<Category> getDefaultCategories() {
+        return mDatabase.getCategoryDao().allIncome();
     }
 }

@@ -22,6 +22,7 @@ import com.github.mikephil.charting.data.PieData;
 import com.github.mikephil.charting.data.PieDataSet;
 import com.github.mikephil.charting.data.PieEntry;
 import com.github.mikephil.charting.formatter.LargeValueFormatter;
+import com.github.mikephil.charting.utils.ColorTemplate;
 import com.google.android.material.bottomnavigation.BottomNavigationView;
 
 import java.math.BigDecimal;
@@ -191,6 +192,7 @@ public class ReportViewFragment extends Fragment {
         mLineChart.getXAxis().setValueFormatter((value, axis) -> finalDateFormat.format(value));
         mLineChart.getLegend().setEnabled(false);
         mLineChart.getDescription().setEnabled(false);
+        mLineChart.animateX(500);
 
         mViewModel.lineData().observe(this, list -> {
             mLineChart.clear();
@@ -223,8 +225,8 @@ public class ReportViewFragment extends Fragment {
     private void setupPieChart() {
         Currency currency = mViewModel.reportCurrency();
 
-//        mPieChart.getLegend().setEnabled(false);
         mPieChart.getDescription().setEnabled(false);
+        mPieChart.animateY(500);
 
         mViewModel.pieData().observe(this, list -> {
             mPieChart.clear();
@@ -234,9 +236,11 @@ public class ReportViewFragment extends Fragment {
                     entries.add(new PieEntry(item.Value.floatValue(), item.Title));
                 }
 
-                PieDataSet set = new PieDataSet(entries, "");
-                PieData data = new PieData(set);
-                mPieChart.setData(data);
+                PieDataSet dataSet = new PieDataSet(entries, "");
+                dataSet.setColors(ColorTemplate.COLORFUL_COLORS);
+                PieData pieData = new PieData(dataSet);
+                pieData.setValueFormatter((value, entry, dataSetIndex, viewPortHandler) -> currency.amountToText(BigDecimal.valueOf(value)));
+                mPieChart.setData(pieData);
             }
             mPieChart.invalidate(); // refresh
         });
