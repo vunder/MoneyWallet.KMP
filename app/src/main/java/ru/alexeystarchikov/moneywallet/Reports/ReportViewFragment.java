@@ -2,10 +2,12 @@ package ru.alexeystarchikov.moneywallet.Reports;
 
 import android.graphics.Color;
 import android.os.Bundle;
+
 import androidx.annotation.NonNull;
 import androidx.annotation.Nullable;
 import androidx.appcompat.app.ActionBar;
 import androidx.fragment.app.Fragment;
+
 import android.view.LayoutInflater;
 import android.view.Menu;
 import android.view.MenuInflater;
@@ -67,9 +69,12 @@ public class ReportViewFragment extends Fragment {
     MoneyWalletDatabase mDatabase;
     private CustomReportViewModel mViewModel;
     private Unbinder mUnbinder;
-    @BindView(R.id.line_chart)LineChart mLineChart;
-    @BindView(R.id.pie_chart)PieChart mPieChart;
-    @BindView(R.id.progressBar)NumberProgressBar mProgressBar;
+    @BindView(R.id.line_chart)
+    LineChart mLineChart;
+    @BindView(R.id.pie_chart)
+    PieChart mPieChart;
+    @BindView(R.id.progressBar)
+    NumberProgressBar mProgressBar;
 
     @Override
     public void onCreate(@Nullable Bundle savedInstanceState) {
@@ -217,8 +222,8 @@ public class ReportViewFragment extends Fragment {
 //                    mLineChart.getXAxis().setAxisMinimum(list.get(0).Date.getTime());
 //                    mLineChart.getXAxis().setAxisMaximum(list.get(list.size() - 1).Date.getTime() + 1);
 //                }
+                mLineChart.invalidate();
             }
-            mLineChart.invalidate();
         });
     }
 
@@ -233,16 +238,17 @@ public class ReportViewFragment extends Fragment {
             if (list != null && !list.isEmpty()) {
                 List<PieEntry> entries = new ArrayList<>();
                 for (ChartItem item : list) {
-                    entries.add(new PieEntry(item.Value.floatValue(), item.Title));
+                    entries.add(new PieEntry(item.Value.abs().floatValue(), item.Title));
                 }
 
                 PieDataSet dataSet = new PieDataSet(entries, "");
+                dataSet.setDrawValues(true);
                 dataSet.setColors(ColorTemplate.COLORFUL_COLORS);
                 PieData pieData = new PieData(dataSet);
                 pieData.setValueFormatter((value, entry, dataSetIndex, viewPortHandler) -> currency.amountToText(BigDecimal.valueOf(value)));
                 mPieChart.setData(pieData);
+                mPieChart.invalidate();
             }
-            mPieChart.invalidate(); // refresh
         });
     }
 
