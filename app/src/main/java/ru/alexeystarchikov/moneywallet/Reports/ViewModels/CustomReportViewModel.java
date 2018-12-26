@@ -17,6 +17,7 @@ import ru.alexeystarchikov.moneywallet.Dao.MoneyWalletDatabase;
 import ru.alexeystarchikov.moneywallet.Models.Currency;
 import ru.alexeystarchikov.moneywallet.Reports.Models.ChartItem;
 import ru.alexeystarchikov.moneywallet.Reports.Models.ConfirmStatus;
+import ru.alexeystarchikov.moneywallet.Reports.Models.CategoryChartItem;
 import ru.alexeystarchikov.moneywallet.Reports.Models.ReportDateRange;
 import ru.alexeystarchikov.moneywallet.Reports.Models.ReportFrequency;
 import ru.alexeystarchikov.moneywallet.Reports.Models.ReportPresenter;
@@ -28,7 +29,7 @@ public class CustomReportViewModel extends ViewModel {
 
     protected MoneyWalletDatabase mDatabase;
     MutableLiveData<List<ChartItem>> mLineData = new MutableLiveData<>();
-    protected MutableLiveData<List<ChartItem>> mPieData = new MutableLiveData<>();
+    protected MutableLiveData<List<CategoryChartItem>> mPieData = new MutableLiveData<>();
     private MutableLiveData<String> mReportTitle = new MutableLiveData<>();
     MutableLiveData<Integer> mProgress = new MutableLiveData<>();
     ReportConfiguration mConfiguration;
@@ -57,7 +58,7 @@ public class CustomReportViewModel extends ViewModel {
         return mLineData;
     }
 
-    public LiveData<List<ChartItem>> pieData() {
+    public LiveData<List<CategoryChartItem>> pieData() {
         return mPieData;
     }
 

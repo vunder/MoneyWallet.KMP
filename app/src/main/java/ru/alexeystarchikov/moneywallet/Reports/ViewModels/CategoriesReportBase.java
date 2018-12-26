@@ -13,7 +13,7 @@ import ru.alexeystarchikov.moneywallet.Dao.MoneyWalletDatabase;
 import ru.alexeystarchikov.moneywallet.Models.Category;
 import ru.alexeystarchikov.moneywallet.Models.Currency;
 import ru.alexeystarchikov.moneywallet.Models.DateTypeConverter;
-import ru.alexeystarchikov.moneywallet.Reports.Models.ChartItem;
+import ru.alexeystarchikov.moneywallet.Reports.Models.CategoryChartItem;
 import ru.alexeystarchikov.moneywallet.Utils;
 import ru.alexeystarchikov.moneywallet.helpers.SQLQueryHelper;
 
@@ -31,11 +31,17 @@ public class CategoriesReportBase extends CustomReportViewModel {
 
         //Categories
         int[] categoryIds = mConfiguration.getCategories();
+        List<Category> categories;
         if (categoryIds == null) {
-            List<Category> categories = getDefaultCategories();
+            categories = getDefaultCategories();
             categoryIds = new int[categories.size()];
             for (int i = 0; i < categories.size(); ++i) {
                 categoryIds[i] = categories.get(i).getId();
+            }
+        } else {
+            categories = new ArrayList<>(categoryIds.length);
+            for (int i = 0; i < categoryIds.length; ++i) {
+                categories.set(i, mDatabase.getCategoryDao().get(categoryIds[i]));
             }
         }
         //Date range
@@ -78,7 +84,7 @@ public class CategoriesReportBase extends CustomReportViewModel {
         String transactionsQuery = String.format("SELECT total(\"Transaction\".Amount * (%s)) FROM \"Transaction\" JOIN Account ON Account.AccountID=\"Transaction\".AccountAccountID WHERE %s", currencyStatement, transactionsConditions);
         String splitsQuery = String.format("SELECT total(Split.Amount * (%s)) FROM Split JOIN \"Transaction\" ON \"Transaction\".TransactionID=Split.ParentTransactionTransactionID JOIN Account ON Account.AccountID=\"Transaction\".AccountAccountID WHERE %s", currencyStatement, splitsConditions);
 
-        List<ChartItem> items = new ArrayList<>();
+        List<CategoryChartItem> items = new ArrayList<>();
         double total = categoryIds.length;
         for (int i = 0; i < categoryIds.length; ++i) {
             Category category = mDatabase.getCategoryDao().get(categoryIds[i]);
@@ -101,7 +107,7 @@ public class CategoriesReportBase extends CustomReportViewModel {
             }
 
             if (sum.compareTo(BigDecimal.ZERO) != 0) {
-                ChartItem item = new ChartItem();
+                CategoryChartItem item = new CategoryChartItem();
                 item.Title = mDatabase.getCategoryDao().get(categoryIds[i]).getName();
                 item.Value = sum;
                 items.add(item);
@@ -109,6 +115,15 @@ public class CategoriesReportBase extends CustomReportViewModel {
 
             mProgress.postValue((int)((double)i / categoryIds.length * 100));
         }
+
+        //Summing subcategories
+        for (Category category : categories) {
+            CategoryChartItem item = findItem(category.getId(), items);
+            if (item != null) {
+                item.ValueWithChilds = sumSubcategories(category, item);
+            }
+        }
+
         mPieData.postValue(items);
     }
 
@@ -119,5 +134,24 @@ public class CategoriesReportBase extends CustomReportViewModel {
 
     protected List<Category> getDefaultCategories() {
         return null;
+    }
+
+    private CategoryChartItem findItem(int categoryId, List<CategoryChartItem> items) {
+        for (int i = 0; i < items.size(); ++i) {
+            CategoryChartItem item = items.get(i);
+            if (item.CategoryId == categoryId) {
+                return item;
+            }
+        }
+        return null;
+    }
+
+    private BigDecimal sumSubcategories(Category category, CategoryChartItem item) {
+        BigDecimal result = item.Value;
+        List<Category> children = mDatabase.getCategoryDao().getSubcategories(category.getId());
+        for (Category child : children) {
+            result = result.add(sumSubcategories(child, item));
+        }
+        return result;
     }
 }
