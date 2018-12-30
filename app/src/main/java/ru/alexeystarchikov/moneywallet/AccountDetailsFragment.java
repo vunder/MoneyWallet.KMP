@@ -11,11 +11,14 @@ import androidx.lifecycle.ViewModelProvider;
 import androidx.lifecycle.ViewModelProviders;
 import androidx.paging.LivePagedListBuilder;
 import androidx.paging.PagedList;
+
 import android.content.Intent;
 import android.graphics.Bitmap;
 import android.graphics.BitmapFactory;
 import android.os.Bundle;
+
 import androidx.annotation.NonNull;
+
 import android.util.Log;
 import android.view.ContextMenu;
 import android.view.LayoutInflater;
@@ -160,7 +163,7 @@ public class AccountDetailsFragment extends Fragment {
             Toolbar toolbar = view.findViewById(R.id.account_details_toolbar);
             ((SingleFragmentActivity) getActivity()).setSupportActionBar(toolbar);
 
-            final ActionBar actionBar = ((SingleFragmentActivity)getActivity()).getSupportActionBar();
+            final ActionBar actionBar = ((SingleFragmentActivity) getActivity()).getSupportActionBar();
             if (actionBar != null) {
                 //actionBar.setHomeAsUpIndicator(R.drawable.ic_menu_white_24dp);
                 actionBar.setDisplayHomeAsUpEnabled(true);
@@ -225,7 +228,7 @@ public class AccountDetailsFragment extends Fragment {
                     mAccount = account;
                     mCurrency = mDatabase.getCurrencyDao().getForAccount(mAccount.getId());
 
-                    ((CollapsingToolbarLayout)view.findViewById(R.id.toolbar_layout)).setTitle(account.getName());
+                    ((CollapsingToolbarLayout) view.findViewById(R.id.toolbar_layout)).setTitle(account.getName());
 
                     TextView balanceTextView = view.findViewById(R.id.account_details_balance);
                     balanceTextView.setText(mCurrency.amountToText(account.getBalance()));
@@ -235,13 +238,8 @@ public class AccountDetailsFragment extends Fragment {
                             account.getType() == AccountType.CreditCard ||
                             account.getType() == AccountType.DebitCard) {
                         confirmedBalanceLayout.setVisibility(View.VISIBLE);
-                        confirmedBalanceTextView.setText(
-                                mCurrency.amountToText(
-                                        BigDecimal.valueOf(
-                                                mDatabase.getAccountDao().getConfirmedBalance(account.getId())
-                                        )
-                                )
-                        );
+                        mDatabase.getAccountDao().getConfirmedBalance(account.getId()).removeObservers(this);
+                        mDatabase.getAccountDao().getConfirmedBalance(account.getId()).observe(this, balance -> confirmedBalanceTextView.setText(mCurrency.amountToText(BigDecimal.valueOf(balance))));
                     } else {
                         confirmedBalanceLayout.setVisibility(View.GONE);
                     }
@@ -296,7 +294,7 @@ public class AccountDetailsFragment extends Fragment {
         inflater.inflate(R.menu.menu_account_details, menu);
         mOptionsMenu = menu;
 
-        SearchView searchView = (SearchView)menu.findItem(R.id.account_details_menu_search).getActionView();
+        SearchView searchView = (SearchView) menu.findItem(R.id.account_details_menu_search).getActionView();
         compositeDisposable.add(RxSearchView.queryTextChangeEvents(searchView)
                 .debounce(SEARCH_DELAY, TimeUnit.MILLISECONDS)
                 .distinctUntilChanged()
@@ -304,7 +302,8 @@ public class AccountDetailsFragment extends Fragment {
                 .observeOn(AndroidSchedulers.mainThread())
                 .subscribe(
                         searchText -> updateUI(getView(), searchText, mViewModel.filter().getValue()),
-                        error -> {},
+                        error -> {
+                        },
                         () -> updateUI(getView(), "", mViewModel.filter().getValue())
                 ));
 
