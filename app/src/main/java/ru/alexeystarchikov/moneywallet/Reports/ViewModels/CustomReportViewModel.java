@@ -17,6 +17,7 @@ import ru.alexeystarchikov.moneywallet.Dao.MoneyWalletDatabase;
 import ru.alexeystarchikov.moneywallet.Models.Currency;
 import ru.alexeystarchikov.moneywallet.Reports.Models.ChartItem;
 import ru.alexeystarchikov.moneywallet.Reports.Models.ConfirmStatus;
+import ru.alexeystarchikov.moneywallet.Reports.Models.CategoryChartItem;
 import ru.alexeystarchikov.moneywallet.Reports.Models.ReportDateRange;
 import ru.alexeystarchikov.moneywallet.Reports.Models.ReportFrequency;
 import ru.alexeystarchikov.moneywallet.Reports.Models.ReportPresenter;
@@ -27,7 +28,8 @@ import ru.alexeystarchikov.moneywallet.Utils;
 public class CustomReportViewModel extends ViewModel {
 
     protected MoneyWalletDatabase mDatabase;
-    MutableLiveData<List<ChartItem>> mData = new MutableLiveData<>();
+    MutableLiveData<List<ChartItem>> mLineData = new MutableLiveData<>();
+    protected MutableLiveData<List<CategoryChartItem>> mPieData = new MutableLiveData<>();
     private MutableLiveData<String> mReportTitle = new MutableLiveData<>();
     MutableLiveData<Integer> mProgress = new MutableLiveData<>();
     ReportConfiguration mConfiguration;
@@ -52,8 +54,12 @@ public class CustomReportViewModel extends ViewModel {
         );
     }
 
-    public LiveData<List<ChartItem>> getData() {
-        return mData;
+    public LiveData<List<ChartItem>> lineData() {
+        return mLineData;
+    }
+
+    public LiveData<List<CategoryChartItem>> pieData() {
+        return mPieData;
     }
 
     public LiveData<String> reportTitle() {
@@ -229,6 +235,23 @@ public class CustomReportViewModel extends ViewModel {
 
     public ReportFrequency getFrequency() {
         return mConfiguration.reportFrequency(getDefaultFrequency());
+    }
+
+    //View settings
+    public boolean hasLineView() {
+        return false;
+    }
+
+    public boolean hasBarView() {
+        return false;
+    }
+
+    public boolean hasPieView() {
+        return false;
+    }
+
+    public boolean hasListView() {
+        return false;
     }
 
 }

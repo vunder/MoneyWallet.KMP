@@ -151,7 +151,7 @@ public class NetWorthViewModel extends CustomReportViewModel {
 
             dates[0] = date;
         }
-        mData.postValue(items);
+        mLineData.postValue(items);
     }
 
     @Override
@@ -168,4 +168,8 @@ public class NetWorthViewModel extends CustomReportViewModel {
         return ReportDateRange.Year;
     }
 
+    @Override
+    public boolean hasLineView() {
+        return true;
+    }
 }

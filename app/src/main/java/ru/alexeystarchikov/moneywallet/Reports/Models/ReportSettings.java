@@ -15,7 +15,7 @@ public enum ReportSettings {
     ReportCurrency,
     ReportFrequency,
     AtLeastOneReceiver,
-    ExpandCategories,
+    SplitsCategories,
     SeveralCategories,
     IncludeSubcategories;
 

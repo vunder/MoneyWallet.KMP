@@ -17,7 +17,6 @@ import ru.alexeystarchikov.moneywallet.Models.Currency;
 import ru.alexeystarchikov.moneywallet.Models.DateTypeConverter;
 import ru.alexeystarchikov.moneywallet.Reports.Models.ChartItem;
 import ru.alexeystarchikov.moneywallet.Reports.Models.ReportDateRange;
-import ru.alexeystarchikov.moneywallet.Reports.Models.ReportFrequency;
 import ru.alexeystarchikov.moneywallet.Reports.Models.ReportSettings;
 import ru.alexeystarchikov.moneywallet.helpers.SQLQueryHelper;
 
@@ -162,7 +161,7 @@ public class AccountBalanceViewModel extends CustomReportViewModel {
 
             dates[0] = date;
         }
-        mData.postValue(items);
+        mLineData.postValue(items);
     }
 
     @Override
@@ -177,5 +176,10 @@ public class AccountBalanceViewModel extends CustomReportViewModel {
     @Override
     public ReportDateRange getDefaultDateRange() {
         return ReportDateRange.Year;
+    }
+
+    @Override
+    public boolean hasLineView() {
+        return true;
     }
 }

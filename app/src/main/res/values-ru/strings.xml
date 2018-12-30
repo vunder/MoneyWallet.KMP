@@ -422,13 +422,18 @@
 	<string name="report_settings_report_frequency_month">Месяц</string>
 	<string name="report_settings_report_frequency_year">Год</string>
 	<string name="report_settings_at_least_one_receiver">Получатели</string>
-	<string name="report_settings_expand_categories">Раскрывать подкатегории</string>
-    <string name="report_settings_expand_categories_false">Отображать только родительские элементы</string>
-    <string name="report_settings_expand_categories_true">Отображать дерево категорий</string>
+	<string name="report_settings_split_categories">Раскрывать подкатегории</string>
+    <string name="report_settings_split_categories_false">Отображать только родительские элементы</string>
+    <string name="report_settings_split_categories_true">Отображать дерево категорий</string>
 	<string name="report_settings_several_categories">Категории</string>
 	<string name="report_settings_include_subcategories">Учитывать подкатегории</string>
 	<string name="report_settings_include_subcategories_false">Отображать только родительские элементы</string>
 	<string name="report_settings_include_subcategories_true">Отображать дерево категорий</string>
+	<!-- report view -->
+	<string name="report_view_line">линейный график</string>
+	<string name="report_view_bar">гистограмма</string>
+	<string name="report_view_pie">круговая</string>
+	<string name="report_view_list">список</string>
 
 	<!-- Filtering transactions -->
 	<string name="filter_none">Без фильтра</string>

@@ -51,7 +51,7 @@ public interface AccountDao {
     double getBalance(int accountId);
 
     @Query("SELECT TOTAL(Amount) FROM \"Transaction\" WHERE AccountAccountID=:accountId AND IsConfirmed=1")
-    double getConfirmedBalance(int accountId);
+    LiveData<Double> getConfirmedBalance(int accountId);
 
     @Query("SELECT * FROM Account WHERE Name LIKE '%' || :name || '%' LIMIT 1")
     Account find(String name);

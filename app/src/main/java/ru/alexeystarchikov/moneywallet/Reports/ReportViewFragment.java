@@ -2,10 +2,12 @@ package ru.alexeystarchikov.moneywallet.Reports;
 
 import android.graphics.Color;
 import android.os.Bundle;
+
 import androidx.annotation.NonNull;
 import androidx.annotation.Nullable;
 import androidx.appcompat.app.ActionBar;
 import androidx.fragment.app.Fragment;
+
 import android.view.LayoutInflater;
 import android.view.Menu;
 import android.view.MenuInflater;
@@ -14,9 +16,17 @@ import android.view.ViewGroup;
 
 import com.daimajia.numberprogressbar.NumberProgressBar;
 import com.github.mikephil.charting.charts.LineChart;
+import com.github.mikephil.charting.charts.PieChart;
+import com.github.mikephil.charting.components.Legend;
 import com.github.mikephil.charting.data.Entry;
 import com.github.mikephil.charting.data.LineData;
 import com.github.mikephil.charting.data.LineDataSet;
+import com.github.mikephil.charting.data.PieData;
+import com.github.mikephil.charting.data.PieDataSet;
+import com.github.mikephil.charting.data.PieEntry;
+import com.github.mikephil.charting.formatter.LargeValueFormatter;
+import com.github.mikephil.charting.utils.ColorTemplate;
+import com.google.android.material.bottomnavigation.BottomNavigationView;
 
 import java.math.BigDecimal;
 import java.text.DateFormat;
@@ -59,6 +69,13 @@ public class ReportViewFragment extends Fragment {
     @Inject
     MoneyWalletDatabase mDatabase;
     private CustomReportViewModel mViewModel;
+    private Unbinder mUnbinder;
+    @BindView(R.id.line_chart)
+    LineChart mLineChart;
+    @BindView(R.id.pie_chart)
+    PieChart mPieChart;
+    @BindView(R.id.progressBar)
+    NumberProgressBar mProgressBar;
 
     @Override
     public void onCreate(@Nullable Bundle savedInstanceState) {
@@ -66,18 +83,14 @@ public class ReportViewFragment extends Fragment {
 
         if (getActivity() != null) {
             ((App) getActivity().getApplication()).getAppComponent().inject(this);
-        }
-        ReportsViewModel reportsViewModel = ViewModelProviders.of(getActivity(), mViewModelFactory).get(ReportsViewModel.class);
-        ReportPresenter presenter = reportsViewModel.getSelectedReport().getValue();
-        if (presenter != null) {
-            mViewModel = ViewModelProviders.of(getActivity(), mViewModelFactory).get(presenter.ReportType);
-            mViewModel.setPresenter(presenter, getActivity());
+            ReportsViewModel reportsViewModel = ViewModelProviders.of(getActivity(), mViewModelFactory).get(ReportsViewModel.class);
+            ReportPresenter presenter = reportsViewModel.getSelectedReport().getValue();
+            if (presenter != null) {
+                mViewModel = ViewModelProviders.of(getActivity(), mViewModelFactory).get(presenter.ReportType);
+                mViewModel.setPresenter(presenter, getActivity());
+            }
         }
     }
-
-    private Unbinder mUnbinder;
-    @BindView(R.id.chart)LineChart chart;
-    @BindView(R.id.progressBar)NumberProgressBar progressBar;
 
     @Nullable
     @Override
@@ -96,59 +109,49 @@ public class ReportViewFragment extends Fragment {
             }
         });
 
-        chart.getAxisRight().setEnabled(false);
-        Currency currency = mViewModel.reportCurrency();
-        chart.getAxisLeft().setValueFormatter((value, axis) -> currency.amountToText(BigDecimal.valueOf(value)));
-
-        DateFormat dateFormat = null;
-        switch (mViewModel.getFrequency()) {
-            case Day:
-            case Week:
-                dateFormat = DateFormat.getDateInstance(DateFormat.SHORT);
-                break;
-            case Month:
-                dateFormat = new SimpleDateFormat("MMM yy", Locale.getDefault());
-                break;
-            case Year:
-                dateFormat = new SimpleDateFormat("yyyy", Locale.getDefault());
-                break;
+        int count = 0;
+        if (mViewModel.hasLineView()) {
+            ++count;
         }
-        final DateFormat finalDateFormat = dateFormat;
-        chart.getXAxis().setValueFormatter((value, axis) -> finalDateFormat.format(value));
-        chart.getLegend().setEnabled(false);
-        chart.getDescription().setEnabled(false);
+        if (mViewModel.hasBarView()) {
+            ++count;
+        }
+        if (mViewModel.hasPieView()) {
+            ++count;
+        }
+        if (mViewModel.hasListView()) {
+            ++count;
+        }
+        BottomNavigationView navigation = view.findViewById(R.id.report_selection);
+        if (count <= 1) {
+            navigation.setVisibility(View.GONE);
+        } else {
+            navigation.setOnNavigationItemSelectedListener(menuItem -> {
+                changeCurrentView(menuItem.getItemId());
+                return true;
+            });
+        }
 
-        mViewModel.getData().observe(this, list -> {
-            chart.clear();
-            if (list != null && !list.isEmpty()) {
-                List<Entry> entries = new ArrayList<>();
-                for (ChartItem item : list) {
-                    entries.add(new Entry(item.Date.getTime(), item.Value.floatValue()));
-                }
+        view.findViewById(R.id.report_view_line).setVisibility(mViewModel.hasLineView() ? View.VISIBLE : View.GONE);
+        view.findViewById(R.id.report_view_bar).setVisibility(mViewModel.hasBarView() ? View.VISIBLE : View.GONE);
+        view.findViewById(R.id.report_view_pie).setVisibility(mViewModel.hasPieView() ? View.VISIBLE : View.GONE);
+        view.findViewById(R.id.report_view_list).setVisibility(mViewModel.hasListView() ? View.VISIBLE : View.GONE);
+        mLineChart.setVisibility(mViewModel.hasLineView() ? View.VISIBLE : View.GONE);
+        mPieChart.setVisibility(mViewModel.hasPieView() ? View.VISIBLE : View.GONE);
 
-//                float groupSpace = 0.06f;
-//                float barSpace = 0.02f; // x2 dataset
-//                float barWidth = 0.45f; // x2 dataset
-                // (0.02 + 0.45) * 2 + 0.06 = 1.00 -> interval per "group"
-                LineDataSet lineDataSet = new LineDataSet(entries, mViewModel.reportTitle().getValue());
-                lineDataSet.setColor(Color.rgb(107, 212, 224));
-                LineData lineData = new LineData(lineDataSet);
-                //barData.setBarWidth(barWidth); // set the width of each bar
-                chart.setData(lineData);
-//                if (list.size() > 0) {
-//                    chart.groupBars(list.get(0).Date.getTime(), groupSpace, barSpace); // perform the "explicit" grouping
-//                    chart.getXAxis().setAxisMinimum(list.get(0).Date.getTime());
-//                    chart.getXAxis().setAxisMaximum(list.get(list.size() - 1).Date.getTime() + 1);
-//                }
-            }
-            chart.invalidate();
-        });
+        if (mViewModel.hasLineView() && mLineChart != null) {
+            setupLineChart();
+        }
+        if (mViewModel.hasPieView() && mPieChart != null) {
+            setupPieChart();
+        }
+
         mViewModel.progress().observe(this, progress -> {
             if (progress != null && progress > 0) {
-                progressBar.setVisibility(View.VISIBLE);
-                progressBar.setProgress(progress);
+                mProgressBar.setVisibility(View.VISIBLE);
+                mProgressBar.setProgress(progress);
             } else {
-                progressBar.setVisibility(View.INVISIBLE);
+                mProgressBar.setVisibility(View.INVISIBLE);
             }
         });
         mViewModel.refresh();
@@ -165,6 +168,111 @@ public class ReportViewFragment extends Fragment {
     @Override
     public void onCreateOptionsMenu(Menu menu, MenuInflater inflater) {
         inflater.inflate(R.menu.menu_report, menu);
+    }
+
+    private void changeCurrentView(int id) {
+        mLineChart.setVisibility(id == R.id.report_view_line ? View.VISIBLE : View.GONE);
+        mPieChart.setVisibility(id == R.id.report_view_pie ? View.VISIBLE : View.GONE);
+    }
+
+    private void setupLineChart() {
+        mLineChart.getAxisRight().setEnabled(false);
+        Currency currency = mViewModel.reportCurrency();
+//        mLineChart.getAxisLeft().setValueFormatter((value, axis) -> currency.amountToText(BigDecimal.valueOf(value)));
+        mLineChart.getAxisLeft().setValueFormatter(new LargeValueFormatter());
+
+        DateFormat dateFormat = null;
+        switch (mViewModel.getFrequency()) {
+            case Day:
+            case Week:
+                dateFormat = DateFormat.getDateInstance(DateFormat.SHORT);
+                break;
+            case Month:
+                dateFormat = new SimpleDateFormat("MMM yy", Locale.getDefault());
+                break;
+            case Year:
+                dateFormat = new SimpleDateFormat("yyyy", Locale.getDefault());
+                break;
+        }
+        final DateFormat finalDateFormat = dateFormat;
+        mLineChart.getXAxis().setValueFormatter((value, axis) -> finalDateFormat.format(value));
+        mLineChart.getLegend().setEnabled(false);
+        mLineChart.getDescription().setEnabled(false);
+        mLineChart.animateX(500);
+
+        mViewModel.lineData().observe(this, list -> {
+            mLineChart.clear();
+            if (list != null && !list.isEmpty()) {
+                List<Entry> entries = new ArrayList<>();
+                for (ChartItem item : list) {
+                    entries.add(new Entry(item.Date.getTime(), item.Value.floatValue()));
+                }
+
+//                float groupSpace = 0.06f;
+//                float barSpace = 0.02f; // x2 dataset
+//                float barWidth = 0.45f; // x2 dataset
+                // (0.02 + 0.45) * 2 + 0.06 = 1.00 -> interval per "group"
+                LineDataSet lineDataSet = new LineDataSet(entries, mViewModel.reportTitle().getValue());
+                lineDataSet.setColor(Color.rgb(107, 212, 224));
+                LineData lineData = new LineData(lineDataSet);
+                lineData.setValueFormatter((value, entry, dataSetIndex, viewPortHandler) -> currency.amountToText(BigDecimal.valueOf(value)));
+                //barData.setBarWidth(barWidth); // set the width of each bar
+                mLineChart.setData(lineData);
+//                if (list.size() > 0) {
+//                    mLineChart.groupBars(list.get(0).Date.getTime(), groupSpace, barSpace); // perform the "explicit" grouping
+//                    mLineChart.getXAxis().setAxisMinimum(list.get(0).Date.getTime());
+//                    mLineChart.getXAxis().setAxisMaximum(list.get(list.size() - 1).Date.getTime() + 1);
+//                }
+                mLineChart.invalidate();
+            }
+        });
+    }
+
+    private void setupPieChart() {
+        Currency currency = mViewModel.reportCurrency();
+
+        mPieChart.getDescription().setEnabled(false);
+        mPieChart.animateY(500);
+        mPieChart.setHoleRadius(0);
+        mPieChart.setTransparentCircleRadius(0);
+        mPieChart.setUsePercentValues(false);
+
+        Legend legend = mPieChart.getLegend();
+        legend.setVerticalAlignment(Legend.LegendVerticalAlignment.TOP);
+        legend.setHorizontalAlignment(Legend.LegendHorizontalAlignment.RIGHT);
+        legend.setOrientation(Legend.LegendOrientation.VERTICAL);
+
+        mViewModel.pieData().observe(this, list -> {
+            mPieChart.clear();
+            if (list != null && !list.isEmpty()) {
+                List<PieEntry> entries = new ArrayList<>();
+                for (ChartItem item : list) {
+                    entries.add(new PieEntry(item.Value.abs().floatValue(), item.Title));
+                }
+
+                PieDataSet dataSet = new PieDataSet(entries, "");
+
+                ArrayList<Integer> colors = new ArrayList<>();
+                for (int c : ColorTemplate.COLORFUL_COLORS)
+                    colors.add(c);
+                colors.add(ColorTemplate.getHoloBlue());
+                for (int c : ColorTemplate.JOYFUL_COLORS)
+                    colors.add(c);
+                for (int c : ColorTemplate.PASTEL_COLORS)
+                    colors.add(c);
+                for (int c : ColorTemplate.VORDIPLOM_COLORS)
+                    colors.add(c);
+                for (int c : ColorTemplate.LIBERTY_COLORS)
+                    colors.add(c);
+                dataSet.setColors(colors);
+
+                PieData pieData = new PieData(dataSet);
+                pieData.setValueFormatter((value, entry, dataSetIndex, viewPortHandler) -> currency.amountToText(BigDecimal.valueOf(value)));
+                mPieChart.setData(pieData);
+                mPieChart.highlightValues(null);
+                mPieChart.invalidate();
+            }
+        });
     }
 
 }
