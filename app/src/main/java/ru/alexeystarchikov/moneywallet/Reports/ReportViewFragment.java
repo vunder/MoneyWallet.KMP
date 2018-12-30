@@ -17,6 +17,7 @@ import android.view.ViewGroup;
 import com.daimajia.numberprogressbar.NumberProgressBar;
 import com.github.mikephil.charting.charts.LineChart;
 import com.github.mikephil.charting.charts.PieChart;
+import com.github.mikephil.charting.components.Legend;
 import com.github.mikephil.charting.data.Entry;
 import com.github.mikephil.charting.data.LineData;
 import com.github.mikephil.charting.data.LineDataSet;
@@ -232,6 +233,14 @@ public class ReportViewFragment extends Fragment {
 
         mPieChart.getDescription().setEnabled(false);
         mPieChart.animateY(500);
+        mPieChart.setHoleRadius(0);
+        mPieChart.setTransparentCircleRadius(0);
+        mPieChart.setUsePercentValues(false);
+
+        Legend legend = mPieChart.getLegend();
+        legend.setVerticalAlignment(Legend.LegendVerticalAlignment.TOP);
+        legend.setHorizontalAlignment(Legend.LegendHorizontalAlignment.RIGHT);
+        legend.setOrientation(Legend.LegendOrientation.VERTICAL);
 
         mViewModel.pieData().observe(this, list -> {
             mPieChart.clear();
@@ -242,11 +251,25 @@ public class ReportViewFragment extends Fragment {
                 }
 
                 PieDataSet dataSet = new PieDataSet(entries, "");
-                dataSet.setDrawValues(true);
-                dataSet.setColors(ColorTemplate.COLORFUL_COLORS);
+
+                ArrayList<Integer> colors = new ArrayList<>();
+                for (int c : ColorTemplate.COLORFUL_COLORS)
+                    colors.add(c);
+                colors.add(ColorTemplate.getHoloBlue());
+                for (int c : ColorTemplate.JOYFUL_COLORS)
+                    colors.add(c);
+                for (int c : ColorTemplate.PASTEL_COLORS)
+                    colors.add(c);
+                for (int c : ColorTemplate.VORDIPLOM_COLORS)
+                    colors.add(c);
+                for (int c : ColorTemplate.LIBERTY_COLORS)
+                    colors.add(c);
+                dataSet.setColors(colors);
+
                 PieData pieData = new PieData(dataSet);
                 pieData.setValueFormatter((value, entry, dataSetIndex, viewPortHandler) -> currency.amountToText(BigDecimal.valueOf(value)));
                 mPieChart.setData(pieData);
+                mPieChart.highlightValues(null);
                 mPieChart.invalidate();
             }
         });

@@ -122,7 +122,7 @@ public class CategoriesReportBase extends CustomReportViewModel {
 
             if (sum.compareTo(BigDecimal.ZERO) != 0) {
                 CategoryChartItem item = new CategoryChartItem();
-                item.Title = mDatabase.getCategoryDao().get(categoryIds[i]).getName();
+                item.Title = mDatabase.getCategoryDao().get(categoryIds[i]).getFullName();
                 item.Value = sum;
                 items.add(item);
             }
