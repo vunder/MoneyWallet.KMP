@@ -417,9 +417,9 @@
     <string name="report_settings_report_frequency_month">Month</string>
     <string name="report_settings_report_frequency_year">Year</string>
     <string name="report_settings_at_least_one_receiver">Receivers</string>
-    <string name="report_settings_expand_categories">Expand subcategories</string>
-    <string name="report_settings_expand_categories_false">Show only root categories</string>
-    <string name="report_settings_expand_categories_true">Show tree of subcategories</string>
+    <string name="report_settings_split_categories">Expand subcategories</string>
+    <string name="report_settings_split_categories_false">Show only root categories</string>
+    <string name="report_settings_split_categories_true">Show tree of subcategories</string>
     <string name="report_settings_several_categories">Categories</string>
     <string name="report_settings_include_subcategories">Include subcategories</string>
     <string name="report_settings_include_subcategories_false">Show only root categories</string>

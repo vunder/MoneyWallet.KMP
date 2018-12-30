@@ -5,9 +5,12 @@ import android.app.AlertDialog;
 import androidx.fragment.app.Fragment;
 import androidx.lifecycle.ViewModelProvider;
 import androidx.lifecycle.ViewModelProviders;
+
 import android.os.Bundle;
+
 import androidx.annotation.NonNull;
 import androidx.annotation.Nullable;
+
 import android.text.TextUtils;
 import android.view.LayoutInflater;
 import android.view.View;
@@ -69,13 +72,13 @@ public class ReportSettingsFragment extends Fragment {
 
         if (getActivity() != null) {
             ((App) getActivity().getApplication()).getAppComponent().inject(this);
-        }
-        ReportsViewModel reportsViewModel = ViewModelProviders.of(getActivity(), mViewModelFactory)
-                .get(ReportsViewModel.class);
-        ReportPresenter presenter = reportsViewModel.getSelectedReport().getValue();
-        if (presenter != null) {
-            mViewModel = ViewModelProviders.of(getActivity(), mViewModelFactory)
-                    .get(presenter.ReportType);
+            ReportsViewModel reportsViewModel = ViewModelProviders.of(getActivity(), mViewModelFactory)
+                    .get(ReportsViewModel.class);
+            ReportPresenter presenter = reportsViewModel.getSelectedReport().getValue();
+            if (presenter != null) {
+                mViewModel = ViewModelProviders.of(getActivity(), mViewModelFactory)
+                        .get(presenter.ReportType);
+            }
         }
     }
 
@@ -86,7 +89,7 @@ public class ReportSettingsFragment extends Fragment {
     @Nullable
     @Override
     public View onCreateView(@NonNull LayoutInflater inflater, @Nullable ViewGroup container,
-            @Nullable Bundle savedInstanceState) {
+                             @Nullable Bundle savedInstanceState) {
         View view = inflater.inflate(R.layout.fragment_report_settings, container, false);
 
         mUnbinder = ButterKnife.bind(this, view);
@@ -374,12 +377,12 @@ public class ReportSettingsFragment extends Fragment {
                         mValue.setText(value);
                     }
                     break;
-                case ExpandCategories:
-                    mTitle.setText(R.string.report_settings_expand_categories);
+                case SplitsCategories:
+                    mTitle.setText(R.string.report_settings_split_categories);
                     mValue.setText(
                             configuration.splitCategories() ?
-                            R.string.report_settings_expand_categories_true :
-                            R.string.report_settings_expand_categories_false
+                                    R.string.report_settings_split_categories_true :
+                                    R.string.report_settings_split_categories_false
                     );
                     break;
                 case SeveralCategories:
@@ -784,10 +787,10 @@ public class ReportSettingsFragment extends Fragment {
                             .show();
                     break;
                 case AtLeastOneReceiver:
-                case ExpandCategories:
+                case SplitsCategories:
                     items = new CharSequence[2];
-                    items[0] = getString(R.string.report_settings_expand_categories_false);
-                    items[1] = getString(R.string.report_settings_expand_categories_true);
+                    items[0] = getString(R.string.report_settings_split_categories_false);
+                    items[1] = getString(R.string.report_settings_split_categories_true);
                     //Arrays.asList().toArray(new CharSequence[4]);
                     new AlertDialog.Builder(getActivity())
                             .setTitle(mTitle.getText())

@@ -44,6 +44,22 @@ public class CategoriesReportBase extends CustomReportViewModel {
                 categories.set(i, mDatabase.getCategoryDao().get(categoryIds[i]));
             }
         }
+        boolean splitCategories = mConfiguration.splitCategories();
+        if (!splitCategories) {
+            //Removing subcategories
+            int i = 0;
+            while (i < categories.size()) {
+                if (categories.get(i).getParentId() != null) {
+                    categories.remove(i);
+                } else {
+                    ++i;
+                }
+            }
+            categoryIds = new int[categories.size()];
+            for (i = 0; i < categories.size(); ++i) {
+                categoryIds[i] = categories.get(i).getId();
+            }
+        }
         //Date range
         Date[] dates = new Date[2];
         if (!mConfiguration.isAllTheTime(this.getDateRange())) {
@@ -85,9 +101,7 @@ public class CategoriesReportBase extends CustomReportViewModel {
         String splitsQuery = String.format("SELECT total(Split.Amount * (%s)) FROM Split JOIN \"Transaction\" ON \"Transaction\".TransactionID=Split.ParentTransactionTransactionID JOIN Account ON Account.AccountID=\"Transaction\".AccountAccountID WHERE %s", currencyStatement, splitsConditions);
 
         List<CategoryChartItem> items = new ArrayList<>();
-        double total = categoryIds.length;
         for (int i = 0; i < categoryIds.length; ++i) {
-            Category category = mDatabase.getCategoryDao().get(categoryIds[i]);
             //Transactions
             Cursor cursor = mDatabase.getOpenHelper().getReadableDatabase().query(
                     transactionsQuery,
