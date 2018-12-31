@@ -611,7 +611,7 @@ public final class PreferencesHelper {
                     builder,
                     ReportConfiguration.SplitProjectsName,
                     "&lt;?xml version=\"1.0\" encoding=\"utf-16\"?&gt;" +
-                            "&lt;boolean&gt;" + (cfg.splitCategories() ? "true" : "false") + "&lt;/boolean&gt;",
+                            "&lt;boolean&gt;" + (cfg.splitProjects() ? "true" : "false") + "&lt;/boolean&gt;",
                     "System.Boolean");
         }
     }
