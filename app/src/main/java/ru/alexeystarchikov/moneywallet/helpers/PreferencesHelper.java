@@ -24,11 +24,13 @@ import javax.xml.parsers.DocumentBuilder;
 import javax.xml.parsers.DocumentBuilderFactory;
 
 import ru.alexeystarchikov.moneywallet.Dao.MoneyWalletDatabase;
+import ru.alexeystarchikov.moneywallet.Dao.OptionDao;
 import ru.alexeystarchikov.moneywallet.Models.Option;
 import ru.alexeystarchikov.moneywallet.R;
 import ru.alexeystarchikov.moneywallet.Reports.Models.ConfirmStatus;
 import ru.alexeystarchikov.moneywallet.Reports.Models.ReportDateRange;
 import ru.alexeystarchikov.moneywallet.Reports.Models.ReportFrequency;
+import ru.alexeystarchikov.moneywallet.Reports.ReportConfiguration;
 import ru.alexeystarchikov.moneywallet.Reports.ViewModels.AccountBalanceViewModel;
 import ru.alexeystarchikov.moneywallet.Reports.ViewModels.DailyExpensesViewModels;
 import ru.alexeystarchikov.moneywallet.Reports.ViewModels.DynamicsInCategoriesViewModel;
@@ -39,6 +41,7 @@ import ru.alexeystarchikov.moneywallet.Reports.ViewModels.ProfitAndLossViewModel
 import ru.alexeystarchikov.moneywallet.Reports.ViewModels.ProjectsViewModel;
 import ru.alexeystarchikov.moneywallet.Reports.ViewModels.ReceiversViewModel;
 import ru.alexeystarchikov.moneywallet.Utils;
+
 
 public final class PreferencesHelper {
 
@@ -125,7 +128,7 @@ public final class PreferencesHelper {
                     editor.putBoolean("default_location_usage", Boolean.parseBoolean(option.getValue()));
                     break;
                 case "customreports":
-                    processCustomReports(activity, option.getValue(), options);
+                    restoreCustomReports(activity, option.getValue(), options);
                     break;
             }
         }
@@ -160,7 +163,7 @@ public final class PreferencesHelper {
                 .remove("review_last_update_date");
     }
 
-    private static void processCustomReports(Activity activity, String xmlString, List<Option> options) {
+    private static void restoreCustomReports(Activity activity, String xmlString, List<Option> options) {
         DocumentBuilderFactory factory = DocumentBuilderFactory.newInstance();
         HashMap<String, String> configs = new HashMap<>();
         try {
@@ -287,16 +290,17 @@ public final class PreferencesHelper {
                     Document valueDom = builder.parse(new InputSource(new StringReader(value)));
                     Element valueRoot = valueDom.getDocumentElement();
                     switch (name) {
-                        case "DateRangeType":
+                        case ReportConfiguration.DateRangeName:
                             editor.putInt(name, ReportDateRange.valueOf(valueRoot.getTextContent()).ordinal());
                             break;
-                        case "DateRangeStart":
-                        case "DateRangeEnd":
+                        case ReportConfiguration.DateRangeStartName:
+                        case ReportConfiguration.DateRangeEndName:
                             editor.putString(name, valueRoot.getTextContent().replaceAll("Z$", "+0000"));
                             break;
-                        case "Accounts":
-                        case "Categories":
-                        case "Projects":
+                        case ReportConfiguration.AccountsName:
+                        case ReportConfiguration.CategoriesName:
+                        case ReportConfiguration.ProjectsName:
+                        case ReportConfiguration.ReceiversName:
                             List<String> set = new ArrayList<>();
                             NodeList nodeList = valueRoot.getChildNodes();
                             for (int k = 0; k < nodeList.getLength(); ++k) {
@@ -309,22 +313,22 @@ public final class PreferencesHelper {
                             }
                             editor.putString(name, TextUtils.join(",", set));
                             break;
-                        case "CurrencyID":
-                        case "AccountID":
+                        case ReportConfiguration.CurrencyIdName:
+                        case ReportConfiguration.AccountIdName:
                             editor.putInt(name, Integer.parseInt(valueRoot.getTextContent()));
                             break;
-                        case "DatePeriod":
+                        case ReportConfiguration.ReportFrequencyName:
                             editor.putInt(name, ReportFrequency.valueOf(valueRoot.getTextContent()).ordinal());
                             break;
-                        case "IncludeSubcategories":
-                        case "SplitCategories":
-                        case "SplitProjects":
-                        case "IncludeEmptyReceiver":
-                        case "IncludeEmptyCategory":
-                        case "IncludeEmptyProject":
+                        case ReportConfiguration.IncludeSubcategoriesName:
+                        case ReportConfiguration.SplitCategoriesName:
+                        case ReportConfiguration.SplitProjectsName:
+                        case ReportConfiguration.IncludeEmptyReceiverName:
+                        case ReportConfiguration.IncludeEmptyCategoryName:
+                        case ReportConfiguration.IncludeEmptyProjectName:
                             editor.putBoolean(name, Boolean.parseBoolean(valueRoot.getTextContent()));
                             break;
-                        case "TransactionConfirmStatus":
+                        case ReportConfiguration.ConfirmStatusName:
                             editor.putInt(name, ConfirmStatus.valueOf(valueRoot.getTextContent()).ordinal());
                             break;
                     }
@@ -343,6 +347,298 @@ public final class PreferencesHelper {
             preferences.edit().remove(LAST_USED_ACCOUNT_ID).apply();
         }
         return accountId;
+    }
+
+    public static void backupValues(Activity activity, OptionDao dao) {
+        //Accounts order
+        //Reports
+        backupReportSettings(activity, dao);
+    }
+
+    private static void backupReportSettings(Activity activity, OptionDao dao) {
+        SharedPreferences preferences = activity.getSharedPreferences("CustomReports", Context.MODE_PRIVATE);
+        Option reports = dao.find("customreports");
+        if (!preferences.getAll().isEmpty()) {
+            if (reports == null) {
+                reports = new Option();
+                reports.setName("customreports");
+            }
+            //
+            int count = preferences.getInt("Count", 0);
+            StringBuilder builder = new StringBuilder("<?xml version=\"1.0\" encoding=\"utf-16\"?>" +
+                    "<ArrayOfReportInfo xmlns:i=\"http://www.w3.org/2001/XMLSchema-instance\" xmlns=\"http://schemas.datacontract.org/2004/07/MoneyWallet.Reports.Model\">");
+            for (int i = 0; i < count; ++i) {
+                String reportType = preferences.getString("Class" + i, "");
+                if (reportType.equals(AccountBalanceViewModel.class.getName())) {
+                    reportType = "MoneyWallet.Reports.ViewModel.AccountBalanceViewModel";
+                } else if (reportType.equals(DailyExpensesViewModels.class.getName())) {
+                    reportType = "MoneyWallet.Reports.ViewModel.DailyExpensesViewModel";
+                } else if (reportType.equals(DynamicsInCategoriesViewModel.class.getName())) {
+                    reportType = "MoneyWallet.Reports.ViewModel.DynamicsInCategoriesViewModel";
+                } else if (reportType.equals(ExpenseCategoriesViewModel.class.getName())) {
+                    reportType = "MoneyWallet.Reports.ViewModel.ExpenseCategoriesViewModel";
+                } else if (reportType.equals(IncomeCategoriesViewModel.class.getName())) {
+                    reportType = "MoneyWallet.Reports.ViewModel.IncomeCategoriesViewModel";
+                } else if (reportType.equals(NetWorthViewModel.class.getName())) {
+                    reportType = "MoneyWallet.Reports.ViewModel.NetWorthViewModel";
+                } else if (reportType.equals(ProfitAndLossViewModel.class.getName())) {
+                    reportType = "MoneyWallet.Reports.ViewModel.ProfitAndLossViewModel";
+                } else if (reportType.equals(ProjectsViewModel.class.getName())) {
+                    reportType = "MoneyWallet.Reports.ViewModel.ProjectsViewModel";
+                } else if (reportType.equals(ReceiversViewModel.class.getName())) {
+                    reportType = "MoneyWallet.Reports.ViewModel.ReceiversViewModel";
+                } else {
+                    continue;
+                }
+                String configName = preferences.getString(String.format(Locale.getDefault(), "ConfigName%d", i), "");
+                String description = preferences.getString(String.format(Locale.getDefault(), "Description%d", i), "");
+                String reportName = preferences.getString(String.format(Locale.getDefault(), "Name%d", i), "");
+                builder
+                        .append("<ReportInfo>")
+                        .append("<ConfigName>")
+                        .append(configName)
+                        .append("</ConfigName>");
+                if (!Utils.isEmpty(description)) {
+                    builder
+                            .append("<Description>")
+                            .append(description)
+                            .append("</Description>");
+                }
+                builder
+                        .append("<IsCustomReport>true</IsCustomReport>")
+                        .append("<Name>")
+                        .append(reportName)
+                        .append("</Name>")
+                        .append("<ReportType>")
+                        .append(reportType)
+                        .append("</ReportType>")
+                        .append("</ReportInfo>");
+                //Записываем параметры конкретного отчета
+                StringBuilder configBuilder = new StringBuilder("<?xml version=\"1.0\" encoding=\"utf-16\"?>\n" +
+                        "<ArrayOfContainerValue xmlns:xsi=\"http://www.w3.org/2001/XMLSchema-instance\" xmlns:xsd=\"http://www.w3.org/2001/XMLSchema\">");
+                SharedPreferences customReportPrefs = activity.getSharedPreferences(
+                        String.format(
+                                "Report_%s_%s",
+                                preferences.getString("Class" + i, ""),
+                                configName),
+                        Context.MODE_PRIVATE);
+                backupCustomReportPreferences(customReportPrefs, configBuilder);
+                configBuilder.append("</ArrayOfContainerValue>");
+                //Сохраняем параметры конректного отчета
+                String containerName = String.format("container_report_%s_%s", reportType.toLowerCase(), configName.toLowerCase());
+                Option reportOptions = dao.find(containerName);
+                if (reportOptions == null) {
+                    reportOptions = new Option();
+                    reportOptions.setName(containerName);
+                }
+                reportOptions.setValue(configBuilder.toString());
+                if (reportOptions.getId() == 0) {
+                    dao.add(reportOptions);
+                } else {
+                    dao.update(reportOptions);
+                }
+
+            }
+            builder.append("</ArrayOfReportInfo>");
+            //
+            if (count > 0) {
+                reports.setValue(builder.toString());
+                if (reports.getId() == 0) {
+                    dao.add(reports);
+                } else {
+                    dao.update(reports);
+                }
+            } else if (reports.getId() > 0) {
+                dao.remove(reports);
+            }
+        } else if (reports != null) {
+            dao.remove(reports);
+        }
+    }
+
+    private static void backupCustomReportPreferences(SharedPreferences preferences, StringBuilder builder) {
+        ReportConfiguration cfg = new ReportConfiguration(preferences);
+        if (preferences.contains(ReportConfiguration.DateRangeName))
+        {
+            fillContainer(
+                    builder,
+                    ReportConfiguration.DateRangeName,
+                    "&lt;?xml version=\"1.0\" encoding=\"utf-16\"?&gt;&lt;ReportDateRange&gt;" +
+                            cfg.getDateRange(ReportDateRange.Months3).name() +
+                            "&lt;/ReportDateRange&gt;",
+                    "MoneyWallet.Reports.ReportDateRange");
+        }
+        if (preferences.contains(ReportConfiguration.DateRangeStartName))
+        {
+            fillContainer(
+                    builder,
+                    ReportConfiguration.DateRangeStartName,
+                    "&lt;?xml version=\"1.0\" encoding=\"utf-16\"?&gt;&lt;dateTime&gt;" +
+                            preferences.getString(ReportConfiguration.DateRangeStartName, "") +
+                            "&lt;/dateTime&gt;",
+                    "System.DateTime");
+        }
+        if (preferences.contains(ReportConfiguration.DateRangeEndName))
+        {
+            fillContainer(
+                    builder,
+                    ReportConfiguration.DateRangeEndName,
+                    "&lt;?xml version=\"1.0\" encoding=\"utf-16\"?&gt;&lt;dateTime&gt;" +
+                            preferences.getString(ReportConfiguration.DateRangeEndName, "") +
+                            "&lt;/dateTime&gt;",
+                    "System.DateTime");
+        }
+        if (preferences.contains(ReportConfiguration.AccountsName))
+        {
+            fillContainer(
+                    builder,
+                    ReportConfiguration.AccountsName,
+                    intArray(cfg.getAccounts()),
+                    "System.Int32[]");
+        }
+        if (preferences.contains(ReportConfiguration.CurrencyIdName))
+        {
+            fillContainer(
+                    builder,
+                    ReportConfiguration.CurrencyIdName,
+                    "&lt;?xml version=\"1.0\" encoding=\"utf-16\"?&gt;" +
+                    "&lt;int&gt;" + cfg.getCurrencyId() + "&lt;/int&gt;",
+                    "System.Int32");
+        }
+        if (preferences.contains(ReportConfiguration.ReportFrequencyName))
+        {
+            fillContainer(
+                    builder,
+                    ReportConfiguration.ReportFrequencyName,
+                    "&lt;?xml version=\"1.0\" encoding=\"utf-16\"?&gt;" +
+                            "&lt;DatePeriodType&gt;" +
+                            cfg.reportFrequency(ReportFrequency.Month).name() +
+                            "&lt;/DatePeriodType&gt;",
+                    "System.Int32");
+        }
+        if (preferences.contains(ReportConfiguration.CategoriesName))
+        {
+            fillContainer(
+                    builder,
+                    ReportConfiguration.CategoriesName,
+                    intArray(cfg.getCategories()),
+                    "System.Int32[]");
+        }
+        if (preferences.contains(ReportConfiguration.ReceiversName))
+        {
+            fillContainer(
+                    builder,
+                    ReportConfiguration.ReceiversName,
+                    intArray(cfg.getReceivers()),
+                    "System.Int32[]");
+        }
+        if (preferences.contains(ReportConfiguration.ProjectsName))
+        {
+            fillContainer(
+                    builder,
+                    ReportConfiguration.ProjectsName,
+                    intArray(cfg.getProjects()),
+                    "System.Int32[]");
+        }
+        if (preferences.contains(ReportConfiguration.AccountIdName))
+        {
+            fillContainer(
+                    builder,
+                    ReportConfiguration.AccountIdName,
+                    "&lt;?xml version=\"1.0\" encoding=\"utf-16\"?&gt;" +
+                            "&lt;int&gt;" + cfg.getAccountId() + "&lt;/int&gt;",
+                    "System.Int32");
+        }
+        if (preferences.contains(ReportConfiguration.IncludeEmptyCategoryName))
+        {
+            fillContainer(
+                    builder,
+                    ReportConfiguration.IncludeEmptyCategoryName,
+                    "&lt;?xml version=\"1.0\" encoding=\"utf-16\"?&gt;" +
+                            "&lt;boolean&gt;" + (cfg.considerEmptyCategory() ? "true" : "false") + "&lt;/boolean&gt;",
+                    "System.Boolean");
+        }
+        if (preferences.contains(ReportConfiguration.IncludeEmptyProjectName))
+        {
+            fillContainer(
+                    builder,
+                    ReportConfiguration.IncludeEmptyProjectName,
+                    "&lt;?xml version=\"1.0\" encoding=\"utf-16\"?&gt;" +
+                            "&lt;boolean&gt;" + (cfg.considerEmptyProject() ? "true" : "false") + "&lt;/boolean&gt;",
+                    "System.Boolean");
+        }
+        if (preferences.contains(ReportConfiguration.IncludeEmptyReceiverName))
+        {
+            fillContainer(
+                    builder,
+                    ReportConfiguration.IncludeEmptyReceiverName,
+                    "&lt;?xml version=\"1.0\" encoding=\"utf-16\"?&gt;" +
+                            "&lt;boolean&gt;" + (cfg.considerEmptyReceiver() ? "true" : "false") + "&lt;/boolean&gt;",
+                    "System.Boolean");
+        }
+        if (preferences.contains(ReportConfiguration.ConfirmStatusName))
+        {
+            fillContainer(
+                    builder,
+                    ReportConfiguration.ConfirmStatusName,
+                    "&lt;?xml version=\"1.0\" encoding=\"utf-16\"?&gt;" +
+                            "&lt;TransactionConfirmStatus&gt;" +
+                            cfg.confirmation().name() +
+                            "&lt;/TransactionConfirmStatus&gt;",
+                    "MoneyWallet.Reports.TransactionConfirmStatus");
+        }
+        if (preferences.contains(ReportConfiguration.IncludeSubcategoriesName))
+        {
+            fillContainer(
+                    builder,
+                    ReportConfiguration.IncludeSubcategoriesName,
+                    "&lt;?xml version=\"1.0\" encoding=\"utf-16\"?&gt;" +
+                            "&lt;boolean&gt;" + (cfg.includeSubcategories() ? "true" : "false") + "&lt;/boolean&gt;",
+                    "System.Boolean");
+        }
+        if (preferences.contains(ReportConfiguration.SplitCategoriesName))
+        {
+            fillContainer(
+                    builder,
+                    ReportConfiguration.SplitCategoriesName,
+                    "&lt;?xml version=\"1.0\" encoding=\"utf-16\"?&gt;" +
+                            "&lt;boolean&gt;" + (cfg.splitCategories() ? "true" : "false") + "&lt;/boolean&gt;",
+                    "System.Boolean");
+        }
+        if (preferences.contains(ReportConfiguration.SplitProjectsName))
+        {
+            fillContainer(
+                    builder,
+                    ReportConfiguration.SplitProjectsName,
+                    "&lt;?xml version=\"1.0\" encoding=\"utf-16\"?&gt;" +
+                            "&lt;boolean&gt;" + (cfg.splitProjects() ? "true" : "false") + "&lt;/boolean&gt;",
+                    "System.Boolean");
+        }
+    }
+
+    private static void fillContainer(StringBuilder builder, String name, String value, String type) {
+        builder.append("<ContainerValue>")
+                .append(tagValue("Name", name))
+                .append(tagValue("Value", value))
+                .append(tagValue("ValueType", type))
+                .append("</ContainerValue>");
+    }
+
+    private static String tagValue(String tagName, String value) {
+        return String.format("<%s>%s</%s>", tagName, value, tagName);
+    }
+
+    private static String intArray(int[] values) {
+        StringBuilder sb = new StringBuilder();
+        sb.append("&lt;?xml version=\"1.0\" encoding=\"utf-16\"?&gt;")
+                .append("&lt;ArrayOfInt xmlns:xsi=\"http://www.w3.org/2001/XMLSchema-instance\" xmlns:xsd=\"http://www.w3.org/2001/XMLSchema\"&gt;");
+        for (int id : values) {
+            sb.append("&lt;int&gt;")
+                    .append(id)
+                    .append("&lt;/int&gt;");
+        }
+        sb.append("&lt;/ArrayOfInt&gt;");
+        return sb.toString();
     }
 
 }
