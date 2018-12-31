@@ -60,7 +60,7 @@ public interface CategoryDao {
     @Query("SELECT * FROM Category WHERE ParentCategoryCategoryID=:parentId AND Name LIKE '%' || :name || '%'")
     Category find(String name, int parentId);
 
-    @Query("SELECT * FROM Category WHERE ParentCategoryCategoryID=:categoryId")
+    @Query("SELECT * FROM Category WHERE ParentCategoryCategoryID=:categoryId ORDER BY Name")
     List<Category> getSubcategories(int categoryId);
 
 }

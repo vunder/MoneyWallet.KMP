@@ -4,6 +4,8 @@ import android.database.Cursor;
 
 import java.math.BigDecimal;
 import java.util.ArrayList;
+import java.util.Arrays;
+import java.util.Collections;
 import java.util.Date;
 import java.util.List;
 
@@ -19,8 +21,9 @@ import ru.alexeystarchikov.moneywallet.helpers.SQLQueryHelper;
 
 public class CategoriesReportBase extends CustomReportViewModel {
 
+    //@SuppressWarnings("WeakerAccess")
     @Inject
-    public CategoriesReportBase(MoneyWalletDatabase database) {
+    CategoriesReportBase(MoneyWalletDatabase database) {
         super(database);
     }
 
@@ -121,8 +124,8 @@ public class CategoriesReportBase extends CustomReportViewModel {
             }
 
             if (sum.compareTo(BigDecimal.ZERO) != 0) {
-                CategoryChartItem item = new CategoryChartItem();
-                item.Title = mDatabase.getCategoryDao().get(categoryIds[i]).getFullName();
+                CategoryChartItem item = new CategoryChartItem(categoryIds[i]);
+                item.Title = mDatabase.getCategoryDao().get(categoryIds[i]).getName();
                 item.Value = sum;
                 items.add(item);
             }
@@ -136,6 +139,21 @@ public class CategoriesReportBase extends CustomReportViewModel {
             if (item != null) {
                 item.ValueWithChilds = sumSubcategories(category, item);
             }
+        }
+
+        //Reordering categories as a tree
+        List<Category> newList = new ArrayList<>();
+        for (Category category : categories) {
+            if (category.getParentId() == null) {
+                newList.add(category);
+            }
+        }
+        Collections.sort(newList, (c1, c2) -> c1.getName().compareTo(c2.getName()));
+
+        int[] index = {0};
+        for (Category category : newList)
+        {
+            reorderCategory(category, index, items, 0);
         }
 
         mPieData.postValue(items);
@@ -167,5 +185,22 @@ public class CategoriesReportBase extends CustomReportViewModel {
             result = result.add(sumSubcategories(child, item));
         }
         return result;
+    }
+
+    private void reorderCategory(Category category, int[] index, List<CategoryChartItem> list, int level) {
+        CategoryChartItem item = findItem(category.getId(), list);
+        if (item != null)
+        {
+            list.remove(item);
+            list.add(index[0]++, item);
+            char[] prefix = new char[4 * level];
+            Arrays.fill(prefix, ' ');
+            item.Title = new String(prefix) +  item.Title;
+            List<Category> subCategories = mDatabase.getCategoryDao().getSubcategories(category.getId());
+            for (Category subCategory : subCategories)
+            {
+                reorderCategory(subCategory, index, list, level + 1);
+            }
+        }
     }
 }
