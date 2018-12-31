@@ -496,6 +496,59 @@ public final class PreferencesHelper {
                     intArray(cfg.getAccounts()),
                     "System.Int32[]");
         }
+        if (preferences.contains(ReportConfiguration.CurrencyIdName))
+        {
+            fillContainer(
+                    builder,
+                    ReportConfiguration.CurrencyIdName,
+                    "&lt;?xml version=\"1.0\" encoding=\"utf-16\"?&gt;" +
+                    "&lt;int&gt;" + cfg.getCurrencyId() + "&lt;/int&gt;",
+                    "System.Int32");
+        }
+        if (preferences.contains(ReportConfiguration.ReportFrequencyName))
+        {
+            fillContainer(
+                    builder,
+                    ReportConfiguration.ReportFrequencyName,
+                    "&lt;?xml version=\"1.0\" encoding=\"utf-16\"?&gt;" +
+                            "&lt;DatePeriodType&gt;" +
+                            cfg.reportFrequency(ReportFrequency.Month).name() +
+                            "&lt;/DatePeriodType&gt;",
+                    "System.Int32");
+        }
+        if (preferences.contains(ReportConfiguration.CategoriesName))
+        {
+            fillContainer(
+                    builder,
+                    ReportConfiguration.CategoriesName,
+                    intArray(cfg.getCategories()),
+                    "System.Int32[]");
+        }
+        if (preferences.contains(ReportConfiguration.ReceiversName))
+        {
+            fillContainer(
+                    builder,
+                    ReportConfiguration.ReceiversName,
+                    intArray(cfg.getReceivers()),
+                    "System.Int32[]");
+        }
+        if (preferences.contains(ReportConfiguration.ProjectsName))
+        {
+            fillContainer(
+                    builder,
+                    ReportConfiguration.ProjectsName,
+                    intArray(cfg.getProjects()),
+                    "System.Int32[]");
+        }
+        if (preferences.contains(ReportConfiguration.AccountIdName))
+        {
+            fillContainer(
+                    builder,
+                    ReportConfiguration.AccountIdName,
+                    "&lt;?xml version=\"1.0\" encoding=\"utf-16\"?&gt;" +
+                            "&lt;int&gt;" + cfg.getAccountId() + "&lt;/int&gt;",
+                    "System.Int32");
+        }
     }
 
     private static void fillContainer(StringBuilder builder, String name, String value, String type) {
