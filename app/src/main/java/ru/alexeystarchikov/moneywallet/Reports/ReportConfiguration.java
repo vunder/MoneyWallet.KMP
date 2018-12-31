@@ -237,19 +237,19 @@ public class ReportConfiguration {
     public static final String DateRangeName = "DateRangeType";
     public static final String DateRangeStartName = "DateRangeStart";
     public static final String DateRangeEndName = "DateRangeEnd";
-    private static final String CurrencyIdName = "CurrencyID";
-    private static final String AccountsName = "Accounts";
-    private static final String ReceiversName = "Receivers";
-    private static final String CategoriesName = "Categories";
-    private static final String ProjectsName = "Projects";
-    private static final String IncludeEmptyReceiverName = "IncludeEmptyReceiver";
-    private static final String IncludeEmptyCategoryName = "IncludeEmptyCategory";
-    private static final String IncludeEmptyProjectName = "IncludeEmptyProject";
-    private static final String ConfirmStatusName = "TransactionConfirmStatus";
-    private static final String ReportFrequencyName = "DatePeriod";
-    private static final String AccountIdName = "AccountID";
-    private static final String IncludeSubcategoriesName = "IncludeSubcategories";
-    private static final String SplitCategoriesName = "SplitCategories";
-//    private static final String SplitProjectsName = "SplitProjects";
+    public static final String CurrencyIdName = "CurrencyID";
+    public static final String AccountsName = "Accounts";
+    public static final String ReceiversName = "Receivers";
+    public static final String CategoriesName = "Categories";
+    public static final String ProjectsName = "Projects";
+    public static final String IncludeEmptyReceiverName = "IncludeEmptyReceiver";
+    public static final String IncludeEmptyCategoryName = "IncludeEmptyCategory";
+    public static final String IncludeEmptyProjectName = "IncludeEmptyProject";
+    public static final String ConfirmStatusName = "TransactionConfirmStatus";
+    public static final String ReportFrequencyName = "DatePeriod";
+    public static final String AccountIdName = "AccountID";
+    public static final String IncludeSubcategoriesName = "IncludeSubcategories";
+    public static final String SplitCategoriesName = "SplitCategories";
+    public static final String SplitProjectsName = "SplitProjects";
 
 }
