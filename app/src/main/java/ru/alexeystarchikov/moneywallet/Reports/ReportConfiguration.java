@@ -226,6 +226,14 @@ public class ReportConfiguration {
         mPreferences.edit().putBoolean(SplitCategoriesName, value).apply();
     }
 
+    public boolean splitProjects() {
+        return mPreferences.getBoolean(SplitProjectsName, false);
+    }
+
+    public void setSplitProjects(boolean value) {
+        mPreferences.edit().putBoolean(SplitProjectsName, value).apply();
+    }
+
     public SharedPreferences getPreferences() {
         return mPreferences;
     }

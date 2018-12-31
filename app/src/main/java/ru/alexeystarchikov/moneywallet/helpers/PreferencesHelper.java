@@ -549,22 +549,79 @@ public final class PreferencesHelper {
                             "&lt;int&gt;" + cfg.getAccountId() + "&lt;/int&gt;",
                     "System.Int32");
         }
+        if (preferences.contains(ReportConfiguration.IncludeEmptyCategoryName))
+        {
+            fillContainer(
+                    builder,
+                    ReportConfiguration.IncludeEmptyCategoryName,
+                    "&lt;?xml version=\"1.0\" encoding=\"utf-16\"?&gt;" +
+                            "&lt;boolean&gt;" + (cfg.considerEmptyCategory() ? "true" : "false") + "&lt;/boolean&gt;",
+                    "System.Boolean");
+        }
+        if (preferences.contains(ReportConfiguration.IncludeEmptyProjectName))
+        {
+            fillContainer(
+                    builder,
+                    ReportConfiguration.IncludeEmptyProjectName,
+                    "&lt;?xml version=\"1.0\" encoding=\"utf-16\"?&gt;" +
+                            "&lt;boolean&gt;" + (cfg.considerEmptyProject() ? "true" : "false") + "&lt;/boolean&gt;",
+                    "System.Boolean");
+        }
+        if (preferences.contains(ReportConfiguration.IncludeEmptyReceiverName))
+        {
+            fillContainer(
+                    builder,
+                    ReportConfiguration.IncludeEmptyReceiverName,
+                    "&lt;?xml version=\"1.0\" encoding=\"utf-16\"?&gt;" +
+                            "&lt;boolean&gt;" + (cfg.considerEmptyReceiver() ? "true" : "false") + "&lt;/boolean&gt;",
+                    "System.Boolean");
+        }
+        if (preferences.contains(ReportConfiguration.ConfirmStatusName))
+        {
+            fillContainer(
+                    builder,
+                    ReportConfiguration.ConfirmStatusName,
+                    "&lt;?xml version=\"1.0\" encoding=\"utf-16\"?&gt;" +
+                            "&lt;TransactionConfirmStatus&gt;" +
+                            cfg.confirmation().name() +
+                            "&lt;/TransactionConfirmStatus&gt;",
+                    "MoneyWallet.Reports.TransactionConfirmStatus");
+        }
+        if (preferences.contains(ReportConfiguration.IncludeSubcategoriesName))
+        {
+            fillContainer(
+                    builder,
+                    ReportConfiguration.IncludeSubcategoriesName,
+                    "&lt;?xml version=\"1.0\" encoding=\"utf-16\"?&gt;" +
+                            "&lt;boolean&gt;" + (cfg.includeSubcategories() ? "true" : "false") + "&lt;/boolean&gt;",
+                    "System.Boolean");
+        }
+        if (preferences.contains(ReportConfiguration.SplitCategoriesName))
+        {
+            fillContainer(
+                    builder,
+                    ReportConfiguration.SplitCategoriesName,
+                    "&lt;?xml version=\"1.0\" encoding=\"utf-16\"?&gt;" +
+                            "&lt;boolean&gt;" + (cfg.splitCategories() ? "true" : "false") + "&lt;/boolean&gt;",
+                    "System.Boolean");
+        }
+        if (preferences.contains(ReportConfiguration.SplitProjectsName))
+        {
+            fillContainer(
+                    builder,
+                    ReportConfiguration.SplitProjectsName,
+                    "&lt;?xml version=\"1.0\" encoding=\"utf-16\"?&gt;" +
+                            "&lt;boolean&gt;" + (cfg.splitCategories() ? "true" : "false") + "&lt;/boolean&gt;",
+                    "System.Boolean");
+        }
     }
 
     private static void fillContainer(StringBuilder builder, String name, String value, String type) {
-        builder.append(tagBegin("ContainerValue"))
+        builder.append("<ContainerValue>")
                 .append(tagValue("Name", name))
                 .append(tagValue("Value", value))
                 .append(tagValue("ValueType", type))
-                .append(tagEnd("ContainerValue"));
-    }
-
-    private static String tagBegin(String tagName) {
-        return String.format("<%s>", tagName);
-    }
-
-    private static String tagEnd(String tagName) {
-        return String.format("</%s>", tagName);
+                .append("</ContainerValue>");
     }
 
     private static String tagValue(String tagName, String value) {
