@@ -265,8 +265,10 @@ public class CategoryDialogFragment extends DialogFragment {
         category.setName(name);
         if (parentCategory != null) {
             category.setFullName(parentCategory.getFullName() + ":" + name);
+            category.setParentId(parentCategory.getId());
         } else {
             category.setFullName(name);
+            category.setParentId(null);
         }
         if (!Utils.isEmpty(description)) {
             category.setDescription(description);

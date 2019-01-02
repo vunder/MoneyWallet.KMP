@@ -202,12 +202,13 @@ public class CategoriesCatalogFragment extends Fragment {
         }
 
         void setItems(List<Category> categories) {
-            DiffUtil.DiffResult diffResult = DiffUtil.calculateDiff(new MyDiffCallback(mCategories, categories));
-            diffResult.dispatchUpdatesTo(this);
+//            DiffUtil.DiffResult diffResult = DiffUtil.calculateDiff(new MyDiffCallback(mCategories, categories));
+//            diffResult.dispatchUpdatesTo(this);
             mCategories = categories;
+            notifyDataSetChanged();
         }
 
-        private class MyDiffCallback extends DiffUtil.Callback{
+        private class MyDiffCallback extends DiffUtil.Callback {
 
             List<Category> mOldItems;
             List<Category> mNewItems;
@@ -234,8 +235,8 @@ public class CategoriesCatalogFragment extends Fragment {
 
             @Override
             public boolean areContentsTheSame(int oldItemPosition, int newItemPosition) {
-                return mOldItems.get(oldItemPosition).getName()
-                        .equals(mNewItems.get(newItemPosition).getName());
+                return mOldItems.get(oldItemPosition).getFullName()
+                        .equals(mNewItems.get(newItemPosition).getFullName());
             }
 
             @Nullable
