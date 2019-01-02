@@ -107,7 +107,8 @@ public class ProjectsCatalogFragment extends Fragment {
                     Project project = adapter.mProjects.get(position);
                     switch (item.getItemId()) {
                         case R.id.project_item_menu_edit:
-                             mCompositeDisposable.add(ProjectDialogFragment.edit(getFragmentManager(), project.getId()).subscribe(o -> {}));
+                            mCompositeDisposable.add(ProjectDialogFragment.edit(getFragmentManager(), project.getId()).subscribe(o -> {
+                            }));
                             return true;
                         case R.id.project_item_menu_delete:
                             new AlertDialog.Builder(getContext())
@@ -130,7 +131,8 @@ public class ProjectsCatalogFragment extends Fragment {
 
     @OnClick(R.id.projects_add_project)
     void addProject() {
-        mCompositeDisposable.add(ProjectDialogFragment.edit(getFragmentManager(), 0).subscribe(o -> {}));
+        mCompositeDisposable.add(ProjectDialogFragment.edit(getFragmentManager(), 0).subscribe(o -> {
+        }));
     }
 
     private class ProjectHolder extends RecyclerView.ViewHolder
@@ -171,6 +173,7 @@ public class ProjectsCatalogFragment extends Fragment {
         public void setPosition(int value) {
             mPosition = value;
         }
+
         @Override
         public int getItemCount() {
             return mProjects.size();
@@ -200,12 +203,13 @@ public class ProjectsCatalogFragment extends Fragment {
         }
 
         void setItems(List<Project> categories) {
-            DiffUtil.DiffResult diffResult = DiffUtil.calculateDiff(new MyDiffCallback(mProjects, categories));
-            diffResult.dispatchUpdatesTo(this);
+//            DiffUtil.DiffResult diffResult = DiffUtil.calculateDiff(new MyDiffCallback(mProjects, categories));
+//            diffResult.dispatchUpdatesTo(this);
             mProjects = categories;
+            notifyDataSetChanged();
         }
 
-        private class MyDiffCallback extends DiffUtil.Callback{
+        private class MyDiffCallback extends DiffUtil.Callback {
 
             List<Project> mOldItems;
             List<Project> mNewItems;

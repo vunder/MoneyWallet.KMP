@@ -106,7 +106,8 @@ public class CategoriesCatalogFragment extends Fragment {
                     Category category = adapter.mCategories.get(position);
                     switch (item.getItemId()) {
                         case R.id.category_item_menu_edit:
-                            mCompositeDisposable.add(CategoryDialogFragment.edit(getFragmentManager(), category.getId()).subscribe(o -> {}));
+                            mCompositeDisposable.add(CategoryDialogFragment.edit(getFragmentManager(), category.getId()).subscribe(o -> {
+                            }));
                             return true;
                         case R.id.category_item_menu_delete:
                             mViewModel.delete(category);
@@ -123,7 +124,8 @@ public class CategoriesCatalogFragment extends Fragment {
 
     @OnClick(R.id.categories_add_category)
     void addCategory() {
-        mCompositeDisposable.add(CategoryDialogFragment.edit(getFragmentManager(), 0).subscribe(o -> {}));
+        mCompositeDisposable.add(CategoryDialogFragment.edit(getFragmentManager(), 0).subscribe(o -> {
+        }));
     }
 
     private class CategoryHolder extends RecyclerView.ViewHolder
@@ -173,6 +175,7 @@ public class CategoriesCatalogFragment extends Fragment {
         public void setPosition(int value) {
             mPosition = value;
         }
+
         @Override
         public int getItemCount() {
             return mCategories.size();
