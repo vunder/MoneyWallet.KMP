@@ -173,6 +173,14 @@ public class ProjectDialogFragment extends DialogFragment {
 
         project.setName(name);
         project.setFullName(name);
+//        if (parentProject != null) {
+//            project.setFullName(parentProject.getFullName() + ":" + name);
+//            project.setParentId(parentProject.getId());
+//        } else {
+//            project.setFullName(name);
+//            project.setParentId(null);
+//        }
+
         if (!Utils.isEmpty(description)) {
             project.setDescription(description);
         }

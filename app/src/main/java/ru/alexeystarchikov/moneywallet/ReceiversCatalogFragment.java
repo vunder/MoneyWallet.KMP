@@ -107,7 +107,8 @@ public class ReceiversCatalogFragment extends Fragment {
                     Receiver receiver = adapter.mReceivers.get(position);
                     switch (item.getItemId()) {
                         case R.id.receiver_item_menu_edit:
-                            mCompositeDisposable.add(ReceiverDialogFragment.edit(getFragmentManager(), receiver.getId()).subscribe(o -> {}));
+                            mCompositeDisposable.add(ReceiverDialogFragment.edit(getFragmentManager(), receiver.getId()).subscribe(o -> {
+                            }));
                             return true;
                         case R.id.receiver_item_menu_delete:
                             new AlertDialog.Builder(getContext())
@@ -128,9 +129,10 @@ public class ReceiversCatalogFragment extends Fragment {
         return super.onContextItemSelected(item);
     }
 
-   @OnClick(R.id.receivers_add_receiver)
+    @OnClick(R.id.receivers_add_receiver)
     void addReceiver() {
-       mCompositeDisposable.add(ReceiverDialogFragment.edit(getFragmentManager(), 0).subscribe(o -> {}));
+        mCompositeDisposable.add(ReceiverDialogFragment.edit(getFragmentManager(), 0).subscribe(o -> {
+        }));
     }
 
     private class ReceiverHolder extends RecyclerView.ViewHolder
@@ -171,6 +173,7 @@ public class ReceiversCatalogFragment extends Fragment {
         public void setPosition(int value) {
             mPosition = value;
         }
+
         @Override
         public int getItemCount() {
             return mReceivers.size();
@@ -200,12 +203,13 @@ public class ReceiversCatalogFragment extends Fragment {
         }
 
         void setItems(List<Receiver> receivers) {
-            DiffUtil.DiffResult diffResult = DiffUtil.calculateDiff(new MyDiffCallback(mReceivers, receivers));
-            diffResult.dispatchUpdatesTo(this);
+//            DiffUtil.DiffResult diffResult = DiffUtil.calculateDiff(new MyDiffCallback(mReceivers, receivers));
+//            diffResult.dispatchUpdatesTo(this);
             mReceivers = receivers;
+            notifyDataSetChanged();
         }
 
-        private class MyDiffCallback extends DiffUtil.Callback{
+        private class MyDiffCallback extends DiffUtil.Callback {
 
             List<Receiver> mOldTransactions;
             List<Receiver> mNewTransactions;
