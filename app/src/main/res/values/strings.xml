@@ -45,7 +45,7 @@
     <string name="account_type_creditcard">Credit card</string>
     <string name="account_type_debitcard">Debit card</string>
     <string name="account_type_investments">Investments</string>
-    <string name="account_type_loan">Load</string>
+    <string name="account_type_loan">Loan</string>
     <string name="account_type_other">Other</string>
     <string name="account_status_closed">Account closed</string>
     <string name="account_balance_caption">Balance:</string>
@@ -189,8 +189,8 @@
     <string name="prefs_trn_activate_receiver_search">Activate search when selecting receiver</string>
     <string name="prefs_trn_activate_category_search">Activate search when selecting category</string>
     <string name="prefs_trn_activate_project_search">Activate search when selecting project</string>
-    <string name="prefs_backup">Backup</string>
-    <string name="prefs_backup_description">Backup current database</string>
+    <string name="prefs_backup">Back up</string>
+    <string name="prefs_backup_description">Back up current database</string>
     <string name="prefs_backup_backup_success">Backup successfully completed</string>
     <string name="prefs_restore">Restore</string>
     <string name="prefs_restore_description">Restore database from backup file</string>
@@ -460,5 +460,8 @@
     <string name="project_delete_title">Deleting project</string>
     <string name="project_delete_message">Deleting project \"%s\" would reset this receiver at all transactions and splits that contains it.</string>
     <string name="project_delete_button_yes">Delete</string>
+    <string name="appwidget_text">EXAMPLE</string>
+    <string name="configure">Configure</string>
+    <string name="add_widget">Add widget</string>
 
 </resources>
