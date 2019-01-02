@@ -14,7 +14,7 @@ public class AccountBalanceWidget extends AppWidgetProvider {
     static void updateAppWidget(Context context, AppWidgetManager appWidgetManager,
                                 int appWidgetId) {
 
-        CharSequence widgetText = AccountBalanceWidgetConfigureActivity.loadTitlePref(context, appWidgetId);
+        CharSequence widgetText = "sample";//AccountBalanceWidgetConfigureActivity.loadTitlePref(context, appWidgetId);
         // Construct the RemoteViews object
         RemoteViews views = new RemoteViews(context.getPackageName(), R.layout.account_balance_widget);
         views.setTextViewText(R.id.appwidget_text, widgetText);
@@ -35,7 +35,7 @@ public class AccountBalanceWidget extends AppWidgetProvider {
     public void onDeleted(Context context, int[] appWidgetIds) {
         // When the user deletes the widget, delete the preference associated with it.
         for (int appWidgetId : appWidgetIds) {
-            AccountBalanceWidgetConfigureActivity.deleteTitlePref(context, appWidgetId);
+            AccountBalanceWidgetConfigureActivity.deletePreferences(context, appWidgetId);
         }
     }
 
