@@ -4,6 +4,8 @@ import android.app.Activity;
 import android.app.Application;
 import android.os.Bundle;
 
+import com.akaita.java.rxjava2debug.RxJava2Debug;
+
 import java.lang.ref.WeakReference;
 
 import ru.alexeystarchikov.moneywallet.Dagger.Components.AppComponent;
@@ -49,6 +51,10 @@ public class App extends Application implements Application.ActivityLifecycleCal
 
         //ProcessLifecycleOwner.get().getLifecycle().addObserver(new ApplicationObserver());
         registerActivityLifecycleCallbacks(this);
+
+        // Enable RxJava assembly stack collection, to make RxJava crash reports clear and unique
+        // Make sure this is called AFTER setting up any Crash reporting mechanism as Crashlytics
+        RxJava2Debug.enableRxJava2AssemblyTracking();//new String[]{"com.example.myapp", "com.example.mylibrary"});
     }
 
     @Override
