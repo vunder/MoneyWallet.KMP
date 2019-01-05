@@ -3,7 +3,15 @@ package ru.alexeystarchikov.moneywallet;
 import android.appwidget.AppWidgetManager;
 import android.appwidget.AppWidgetProvider;
 import android.content.Context;
+import android.graphics.Bitmap;
+import android.graphics.BitmapFactory;
 import android.widget.RemoteViews;
+
+import java.math.BigDecimal;
+
+import ru.alexeystarchikov.moneywallet.Dao.MoneyWalletDatabase;
+import ru.alexeystarchikov.moneywallet.Models.Account;
+import ru.alexeystarchikov.moneywallet.Models.Currency;
 
 /**
  * Implementation of App Widget functionality.
@@ -14,13 +22,71 @@ public class AccountBalanceWidget extends AppWidgetProvider {
     static void updateAppWidget(Context context, AppWidgetManager appWidgetManager,
                                 int appWidgetId) {
 
-        CharSequence widgetText = "sample";//AccountBalanceWidgetConfigureActivity.loadTitlePref(context, appWidgetId);
+        int[] accountIds = AccountBalanceWidgetConfigureActivity.loadAccounts(context, appWidgetId);
+        MoneyWalletDatabase db = MoneyWalletDatabase.createInstance(context);
+
         // Construct the RemoteViews object
         RemoteViews views = new RemoteViews(context.getPackageName(), R.layout.account_balance_widget);
-        views.setTextViewText(R.id.appwidget_text, widgetText);
+        if (accountIds.length > 0) {
+            update(views, R.id.account1_image, R.id.account1_name, R.id.account1_balance, accountIds[0], db);
+
+            if (accountIds.length > 1) {
+                update(views, R.id.account2_image, R.id.account2_name, R.id.account2_balance, accountIds[1], db);
+
+                if (accountIds.length > 2) {
+                    update(views, R.id.account3_image, R.id.account3_name, R.id.account3_balance, accountIds[2], db);
+                }
+            }
+        }
 
         // Instruct the widget manager to update the widget
         appWidgetManager.updateAppWidget(appWidgetId, views);
+    }
+
+    private static void update(RemoteViews views, int imageId, int nameId, int balanceId, int accountId, MoneyWalletDatabase db) {
+        Account account = db.getAccountDao().get(accountId);
+        byte[] bytes = account.getImage();
+        if (bytes != null) {
+            Bitmap bmp = BitmapFactory.decodeByteArray(bytes, 0, bytes.length);
+            views.setImageViewBitmap(imageId, bmp);
+        } else {
+            switch (account.getType()) {
+                case BankAccount:
+                    views.setImageViewResource(imageId, R.mipmap.account_type_bankaccount);
+                    break;
+                case Cash:
+                    views.setImageViewResource(imageId, R.mipmap.account_type_cash);
+                    break;
+                case Credit:
+                    views.setImageViewResource(imageId, R.mipmap.account_type_bankload);
+                    break;
+                case CreditCard:
+                    views.setImageViewResource(imageId, R.mipmap.account_type_creditcard);
+                    break;
+                case DebitCard:
+                    views.setImageViewResource(imageId, R.mipmap.account_type_debitcard);
+                    break;
+                case Investments:
+                    views.setImageViewResource(imageId, R.mipmap.account_type_investments);
+                    break;
+                case Loan:
+                    views.setImageViewResource(imageId, R.mipmap.account_type_loan);
+                    break;
+                case Other:
+                    views.setImageViewResource(imageId, R.mipmap.account_type_other);
+                    break;
+                default:
+                    views.setImageViewResource(imageId, android.R.color.transparent);
+                    break;
+            }
+        }
+        views.setTextViewText(nameId, account.getName());
+        Currency currency = db.getCurrencyDao().get(account.getCurrencyId());
+        BigDecimal balance = account.getBalance();
+        if (balance == null) {
+            balance = BigDecimal.valueOf(db.getAccountDao().getBalance(account.getId()));
+        }
+        views.setTextViewText(balanceId, currency.amountToText(balance));
     }
 
     @Override

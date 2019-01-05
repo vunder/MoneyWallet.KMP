@@ -1,21 +1,111 @@
 <RelativeLayout xmlns:android="http://schemas.android.com/apk/res/android"
+    xmlns:tools="http://schemas.android.com/tools"
     android:layout_width="match_parent"
     android:layout_height="match_parent"
-    android:background="#09C"
+    android:background="#FFFFFF"
     android:padding="@dimen/widget_margin">
 
-    <TextView
-        android:id="@+id/appwidget_text"
-        android:layout_width="wrap_content"
+    <RelativeLayout
+        android:id="@+id/account1"
+        android:layout_width="match_parent"
         android:layout_height="wrap_content"
-        android:layout_centerHorizontal="true"
-        android:layout_centerVertical="true"
-        android:layout_margin="8dp"
-        android:background="#09C"
-        android:contentDescription="@string/appwidget_text"
-        android:text="@string/appwidget_text"
-        android:textColor="#ffffff"
-        android:textSize="24sp"
-        android:textStyle="bold|italic" />
+        android:paddingBottom="@dimen/fragment_padding">
+
+        <ImageView
+            android:id="@+id/account1_image"
+            android:layout_width="40dp"
+            android:layout_height="40dp"
+            android:layout_marginStart="0dp"
+            android:layout_marginTop="0dp"/>
+
+        <TextView
+            android:id="@+id/account1_name"
+            android:layout_width="wrap_content"
+            android:layout_height="wrap_content"
+            tools:text="Account name"
+            android:layout_toEndOf="@id/account1_image"
+            android:layout_marginTop="0dp"
+            android:layout_marginStart="8dp"/>
+
+        <TextView
+            android:id="@+id/account1_balance"
+            android:layout_width="wrap_content"
+            android:layout_height="wrap_content"
+            tools:text="$0.00"
+            android:layout_marginTop="0dp"
+            android:layout_marginStart="8dp"
+            android:layout_toEndOf="@id/account1_image"
+            android:layout_below="@id/account1_name"/>
+
+    </RelativeLayout>
+
+    <RelativeLayout
+        android:id="@+id/account2"
+        android:layout_width="match_parent"
+        android:layout_height="wrap_content"
+        android:paddingBottom="@dimen/fragment_padding"
+        android:layout_below="@id/account1">
+
+        <ImageView
+            android:id="@+id/account2_image"
+            android:layout_width="40dp"
+            android:layout_height="40dp"
+            android:layout_marginStart="0dp"
+            android:layout_marginTop="0dp"/>
+
+        <TextView
+            android:id="@+id/account2_name"
+            android:layout_width="wrap_content"
+            android:layout_height="wrap_content"
+            tools:text="Account name"
+            android:layout_toEndOf="@id/account2_image"
+            android:layout_marginTop="0dp"
+            android:layout_marginStart="8dp"/>
+
+        <TextView
+            android:id="@+id/account2_balance"
+            android:layout_width="wrap_content"
+            android:layout_height="wrap_content"
+            tools:text="$0.00"
+            android:layout_marginTop="0dp"
+            android:layout_marginStart="8dp"
+            android:layout_toEndOf="@id/account2_image"
+            android:layout_below="@id/account2_name"/>
+
+    </RelativeLayout>
+
+    <RelativeLayout
+        android:id="@+id/account3"
+        android:layout_width="match_parent"
+        android:layout_height="wrap_content"
+        android:layout_below="@id/account2">
+
+        <ImageView
+            android:id="@+id/account3_image"
+            android:layout_width="40dp"
+            android:layout_height="40dp"
+            android:layout_marginStart="0dp"
+            android:layout_marginTop="0dp"/>
+
+        <TextView
+            android:id="@+id/account3_name"
+            android:layout_width="wrap_content"
+            android:layout_height="wrap_content"
+            tools:text="Account name"
+            android:layout_toEndOf="@id/account3_image"
+            android:layout_marginTop="0dp"
+            android:layout_marginStart="8dp"/>
+
+        <TextView
+            android:id="@+id/account3_balance"
+            android:layout_width="wrap_content"
+            android:layout_height="wrap_content"
+            tools:text="$0.00"
+            android:layout_marginTop="0dp"
+            android:layout_marginStart="8dp"
+            android:layout_toEndOf="@id/account3_image"
+            android:layout_below="@id/account3_name"/>
+
+    </RelativeLayout>
 
 </RelativeLayout>
