@@ -9,7 +9,10 @@
         android:id="@+id/account1"
         android:layout_width="match_parent"
         android:layout_height="wrap_content"
-        android:paddingBottom="@dimen/fragment_padding">
+        android:paddingTop="@dimen/fragment_padding"
+        android:paddingBottom="@dimen/fragment_padding"
+        android:paddingStart="@dimen/fragment_padding"
+        android:paddingEnd="@dimen/fragment_padding">
 
         <ImageView
             android:id="@+id/account1_image"
@@ -23,15 +26,19 @@
             android:layout_width="wrap_content"
             android:layout_height="wrap_content"
             tools:text="Account name"
+            android:textSize="13sp"
             android:layout_toEndOf="@id/account1_image"
             android:layout_marginTop="0dp"
-            android:layout_marginStart="8dp"/>
+            android:layout_marginStart="8dp"
+            android:maxLines="1"
+            android:ellipsize="end"/>
 
         <TextView
             android:id="@+id/account1_balance"
             android:layout_width="wrap_content"
             android:layout_height="wrap_content"
             tools:text="$0.00"
+            android:textSize="12sp"
             android:layout_marginTop="0dp"
             android:layout_marginStart="8dp"
             android:layout_toEndOf="@id/account1_image"
@@ -43,8 +50,10 @@
         android:id="@+id/account2"
         android:layout_width="match_parent"
         android:layout_height="wrap_content"
+        android:layout_below="@id/account1"
         android:paddingBottom="@dimen/fragment_padding"
-        android:layout_below="@id/account1">
+        android:paddingStart="@dimen/fragment_padding"
+        android:paddingEnd="@dimen/fragment_padding">
 
         <ImageView
             android:id="@+id/account2_image"
@@ -58,15 +67,19 @@
             android:layout_width="wrap_content"
             android:layout_height="wrap_content"
             tools:text="Account name"
+            android:textSize="13sp"
             android:layout_toEndOf="@id/account2_image"
             android:layout_marginTop="0dp"
-            android:layout_marginStart="8dp"/>
+            android:layout_marginStart="8dp"
+            android:maxLines="1"
+            android:ellipsize="end"/>
 
         <TextView
             android:id="@+id/account2_balance"
             android:layout_width="wrap_content"
             android:layout_height="wrap_content"
             tools:text="$0.00"
+            android:textSize="12sp"
             android:layout_marginTop="0dp"
             android:layout_marginStart="8dp"
             android:layout_toEndOf="@id/account2_image"
@@ -78,7 +91,10 @@
         android:id="@+id/account3"
         android:layout_width="match_parent"
         android:layout_height="wrap_content"
-        android:layout_below="@id/account2">
+        android:layout_below="@id/account2"
+        android:paddingBottom="@dimen/fragment_padding"
+        android:paddingStart="@dimen/fragment_padding"
+        android:paddingEnd="@dimen/fragment_padding">
 
         <ImageView
             android:id="@+id/account3_image"
@@ -92,15 +108,19 @@
             android:layout_width="wrap_content"
             android:layout_height="wrap_content"
             tools:text="Account name"
+            android:textSize="13sp"
             android:layout_toEndOf="@id/account3_image"
             android:layout_marginTop="0dp"
-            android:layout_marginStart="8dp"/>
+            android:layout_marginStart="8dp"
+            android:maxLines="1"
+            android:ellipsize="end"/>
 
         <TextView
             android:id="@+id/account3_balance"
             android:layout_width="wrap_content"
             android:layout_height="wrap_content"
             tools:text="$0.00"
+            android:textSize="12sp"
             android:layout_marginTop="0dp"
             android:layout_marginStart="8dp"
             android:layout_toEndOf="@id/account3_image"
