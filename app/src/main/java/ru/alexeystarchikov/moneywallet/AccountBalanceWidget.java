@@ -5,6 +5,7 @@ import android.appwidget.AppWidgetProvider;
 import android.content.Context;
 import android.graphics.Bitmap;
 import android.graphics.BitmapFactory;
+import android.view.View;
 import android.widget.RemoteViews;
 
 import java.math.BigDecimal;
@@ -29,14 +30,16 @@ public class AccountBalanceWidget extends AppWidgetProvider {
         RemoteViews views = new RemoteViews(context.getPackageName(), R.layout.account_balance_widget);
         if (accountIds.length > 0) {
             update(views, R.id.account1_image, R.id.account1_name, R.id.account1_balance, accountIds[0], db);
-
-            if (accountIds.length > 1) {
-                update(views, R.id.account2_image, R.id.account2_name, R.id.account2_balance, accountIds[1], db);
-
-                if (accountIds.length > 2) {
-                    update(views, R.id.account3_image, R.id.account3_name, R.id.account3_balance, accountIds[2], db);
-                }
-            }
+        }
+        if (accountIds.length > 1) {
+            update(views, R.id.account2_image, R.id.account2_name, R.id.account2_balance, accountIds[1], db);
+        } else {
+            views.setViewVisibility(R.id.account2, View.GONE);
+        }
+        if (accountIds.length > 2) {
+            update(views, R.id.account3_image, R.id.account3_name, R.id.account3_balance, accountIds[2], db);
+        } else {
+            views.setViewVisibility(R.id.account3, View.GONE);
         }
 
         // Instruct the widget manager to update the widget
