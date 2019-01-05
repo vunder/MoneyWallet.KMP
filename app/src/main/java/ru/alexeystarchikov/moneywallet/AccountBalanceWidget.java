@@ -1,8 +1,10 @@
 package ru.alexeystarchikov.moneywallet;
 
+import android.app.PendingIntent;
 import android.appwidget.AppWidgetManager;
 import android.appwidget.AppWidgetProvider;
 import android.content.Context;
+import android.content.Intent;
 import android.graphics.Bitmap;
 import android.graphics.BitmapFactory;
 import android.view.View;
@@ -28,6 +30,12 @@ public class AccountBalanceWidget extends AppWidgetProvider {
 
         // Construct the RemoteViews object
         RemoteViews views = new RemoteViews(context.getPackageName(), R.layout.account_balance_widget);
+
+        Intent intent = new Intent(context, AccountBalanceWidgetConfigureActivity.class);
+        intent.putExtra(AppWidgetManager.EXTRA_APPWIDGET_ID, appWidgetId);
+        PendingIntent pendingIntent = PendingIntent.getActivity(context, appWidgetId, intent, 0);
+        views.setOnClickPendingIntent(R.id.accounts_widget_configure, pendingIntent);
+
         if (accountIds.length > 0) {
             update(views, R.id.account1_image, R.id.account1_name, R.id.account1_balance, accountIds[0], db);
         }
