@@ -460,8 +460,5 @@
     <string name="project_delete_title">Deleting project</string>
     <string name="project_delete_message">Deleting project \"%s\" would reset this receiver at all transactions and splits that contains it.</string>
     <string name="project_delete_button_yes">Delete</string>
-    <string name="appwidget_text">EXAMPLE</string>
-    <string name="configure">Configure</string>
-    <string name="add_widget">Add widget</string>
 
 </resources>
