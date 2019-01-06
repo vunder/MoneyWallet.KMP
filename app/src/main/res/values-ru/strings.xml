@@ -462,4 +462,7 @@
 	<string name="project_delete_message">Удаление проекта \"%s\" сбросит значение проекта у всех платежей и сплитов, которые ссылаются на данный проект.</string>
 	<string name="project_delete_button_yes">Удалить</string>
 
+	<!-- QRScanner -->
+	<string name="qrcode_scan">Сканировать</string>
+
 </resources>
