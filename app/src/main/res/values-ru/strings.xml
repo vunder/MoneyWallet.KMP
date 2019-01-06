@@ -462,4 +462,8 @@
 	<string name="project_delete_message">Удаление проекта \"%s\" сбросит значение проекта у всех платежей и сплитов, которые ссылаются на данный проект.</string>
 	<string name="project_delete_button_yes">Удалить</string>
 
+	<!-- Accounts widget -->
+	<string name="widget_accounts_not_more_than_tree">Вы не можете выбрать более трех счетов</string>
+	<string name="widget_accounts_not_less_than_one">Необходимо выбрать хотя бы один счет</string>
+
 </resources>

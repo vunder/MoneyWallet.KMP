@@ -18,6 +18,7 @@ import android.widget.CheckBox;
 import android.widget.ImageView;
 import android.widget.ListView;
 import android.widget.TextView;
+import android.widget.Toast;
 
 import java.math.BigDecimal;
 import java.util.ArrayList;
@@ -111,7 +112,7 @@ public class AccountBalanceWidgetConfigureActivity extends AppCompatActivity {
             ViewHolder viewHolder = new ViewHolder();
             if (rowView == null) {
                 LayoutInflater inflater = ((Activity) context).getLayoutInflater();
-                rowView = inflater.inflate(R.layout.list_item_widget_account, null);
+                rowView = inflater.inflate(R.layout.list_item_widget_account, parent, false);
 
                 viewHolder.checkBox = rowView.findViewById(R.id.account_checkbox);
                 viewHolder.icon = rowView.findViewById(R.id.account_image);
@@ -130,6 +131,14 @@ public class AccountBalanceWidgetConfigureActivity extends AppCompatActivity {
                             ? selectedCount + 1
                             : selectedCount - 1;
                     ItemsListAdapter.this.notifyDataSetChanged();
+                } else {
+                    Toast.makeText(
+                            context,
+                            newState
+                                    ? R.string.widget_accounts_not_more_than_tree
+                                    : R.string.widget_accounts_not_less_than_one,
+                            Toast.LENGTH_LONG)
+                            .show();
                 }
             });
 
@@ -185,6 +194,13 @@ public class AccountBalanceWidgetConfigureActivity extends AppCompatActivity {
                             : selectedCount - 1;
                 } else {
                     ((CheckBox)view).setChecked(isChecked(position));
+                    Toast.makeText(
+                            context,
+                            newState
+                                    ? R.string.widget_accounts_not_more_than_tree
+                                    : R.string.widget_accounts_not_less_than_one,
+                            Toast.LENGTH_LONG)
+                            .show();
                 }
             });
 
