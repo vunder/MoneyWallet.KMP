@@ -57,6 +57,8 @@ import ru.alexeystarchikov.moneywallet.Services.Notifications.NotificationServic
 import ru.alexeystarchikov.moneywallet.ViewModels.TransactionsListViewModel;
 import ru.alexeystarchikov.moneywallet.helpers.DateTimeHelper;
 import ru.alexeystarchikov.moneywallet.helpers.MemoTemplatesHelper;
+import ru.alexeystarchikov.moneywallet.helpers.PreferencesHelper;
+import ru.alexeystarchikov.moneywallet.helpers.WidgetHelper;
 
 import static androidx.core.content.ContextCompat.getColor;
 import static ru.alexeystarchikov.moneywallet.Settings.SEARCH_DELAY;
@@ -246,6 +248,9 @@ public class TransactionListFragment extends Fragment {
                                 }
                                 mDatabase.getTransactionDao().removeTransaction(transaction);
                                 mAdapter.notifyDataSetChanged();
+
+                                PreferencesHelper.resetReview(getActivity());
+                                WidgetHelper.updateWidgets(getActivity());
                             })
                             .setNegativeButton(R.string.dialog_no, null)
                             .show();

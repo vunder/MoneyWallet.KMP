@@ -46,6 +46,7 @@ import ru.alexeystarchikov.moneywallet.Dao.MoneyWalletDatabase;
 import ru.alexeystarchikov.moneywallet.Models.Account;
 import ru.alexeystarchikov.moneywallet.Models.Currency;
 import ru.alexeystarchikov.moneywallet.helpers.PreferencesHelper;
+import ru.alexeystarchikov.moneywallet.helpers.WidgetHelper;
 
 import static androidx.core.content.ContextCompat.getColor;
 
@@ -261,6 +262,7 @@ public class AccountListFragment extends Fragment implements OnBackPressed {
                             }
                             //Clearing "Review" data
                             PreferencesHelper.resetReview(getActivity());
+                            WidgetHelper.updateWidgets(getActivity());
                         })
                         .setNegativeButton(R.string.dialog_cancel, null)
                         .setCancelable(true)

@@ -58,6 +58,7 @@ import ru.alexeystarchikov.moneywallet.Models.Transaction;
 import ru.alexeystarchikov.moneywallet.RxExtentions.RxTextView;
 import ru.alexeystarchikov.moneywallet.RxExtentions.RxView;
 import ru.alexeystarchikov.moneywallet.helpers.PreferencesHelper;
+import ru.alexeystarchikov.moneywallet.helpers.WidgetHelper;
 
 
 public class TransactionTransactionFragment extends TransactionFragmentBase
@@ -1092,6 +1093,7 @@ public class TransactionTransactionFragment extends TransactionFragmentBase
                 mDatabase.getTransactionDao().update(mTransaction);
             }
         }
+        WidgetHelper.updateWidgets(getActivity());
     }
 
     private void saveScheduledTransaction() {
