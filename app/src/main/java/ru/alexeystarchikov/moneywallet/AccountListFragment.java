@@ -116,6 +116,10 @@ public class AccountListFragment extends Fragment implements OnBackPressed {
                     Intent scheduledTransactionIntent = TransactionActivity.newScheduledIntent(getContext(), 0);
                     startActivity(scheduledTransactionIntent);
                     break;
+                case R.id.scan_qrcode:
+                    Intent intent = new Intent(getContext(), ScanQRCodeActivity.class);
+                    startActivity(intent);
+                    break;
             }
             return false;
         });

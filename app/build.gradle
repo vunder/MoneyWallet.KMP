@@ -100,7 +100,6 @@ android {
 }
 
 dependencies {
-    //implementation 'com.android.support:multidex:1.0.1' //for minSdkVersion 20 or lower
     implementation fileTree(include: ['*.jar'], dir: 'libs')
     androidTestImplementation('androidx.test.espresso:espresso-core:3.1.0', {
         exclude group: 'com.android.support', module: 'support-annotations'
@@ -157,4 +156,6 @@ dependencies {
 //    releaseImplementation 'com.squareup.leakcanary:leakcanary-android-no-op:1.5.4'
     implementation 'com.daimajia.numberprogressbar:library:1.4@aar'
     implementation 'com.leinardi.android:speed-dial:1.0.2'
+    implementation 'com.google.zxing:core:3.3.3'
+    implementation 'com.google.zxing:android-core:3.3.0'
 }
