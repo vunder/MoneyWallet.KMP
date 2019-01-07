@@ -63,12 +63,19 @@ import ru.alexeystarchikov.moneywallet.helpers.PreferencesHelper;
 public class TransactionTransactionFragment extends TransactionFragmentBase
         implements TransactionUseLocation, TransactionPrepare {
 
-    public static TransactionTransactionFragment newInstance(int transactionId, boolean scheduleMode, boolean duplicate) {
+    public static TransactionTransactionFragment newInstance(int transactionId, boolean scheduleMode,
+                                                             boolean duplicate, Date date, BigDecimal amount) {
         TransactionTransactionFragment fragment = new TransactionTransactionFragment();
         Bundle args = new Bundle();
         args.putInt(TransactionFragment.ARG_TRANSACTION_ID, transactionId);
         args.putBoolean(TransactionFragment.ARG_SCHEDULE_FLAG, scheduleMode);
         args.putBoolean(TransactionFragment.ARG_DUPLICATE, duplicate);
+        if (date != null) {
+            args.putSerializable(TransactionFragment.ARG_DATE, date);
+        }
+        if (amount != null) {
+            args.putSerializable(TransactionFragment.ARG_AMOUNT, amount);
+        }
         fragment.setArguments(args);
         return fragment;
     }
@@ -226,6 +233,16 @@ public class TransactionTransactionFragment extends TransactionFragmentBase
                 mTransaction.setAccountId(mDatabase.getAccountDao().all().get(0).getId());
             }
             mHasSplits = false;
+            if (getArguments() != null) {
+                if (getArguments().containsKey(TransactionFragment.ARG_DATE)) {
+                    mTransaction.setDate((Date) getArguments().getSerializable(TransactionFragment.ARG_DATE));
+                    raiseChanged();
+                }
+                if (getArguments().containsKey(TransactionFragment.ARG_AMOUNT)) {
+                    mTransaction.setAmount((BigDecimal) getArguments().getSerializable(TransactionFragment.ARG_AMOUNT));
+                    raiseChanged();
+                }
+            }
         }
 
         if (savedInstanceState != null) {

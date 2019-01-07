@@ -37,6 +37,7 @@ import ru.alexeystarchikov.moneywallet.Models.BudgetType;
 import ru.alexeystarchikov.moneywallet.Models.Currency;
 import ru.alexeystarchikov.moneywallet.helpers.BudgetBalanceHelper;
 import ru.alexeystarchikov.moneywallet.helpers.BudgetTypeHelper;
+import ru.alexeystarchikov.moneywallet.helpers.ScannerHelper;
 
 public class BudgetListFragment extends Fragment {
 
@@ -95,8 +96,7 @@ public class BudgetListFragment extends Fragment {
                     startActivity(scheduledTransactionIntent);
                     break;
                 case R.id.scan_qrcode:
-                    Intent intent = new Intent(getContext(), ScanQRCodeActivity.class);
-                    startActivity(intent);
+                    ScannerHelper.startScanActivity(this);
                     break;
             }
             return false;
@@ -165,6 +165,12 @@ public class BudgetListFragment extends Fragment {
                 return true;
         }
         return super.onContextItemSelected(item);
+    }
+
+    @Override
+    public void onActivityResult(int requestCode, int resultCode, Intent data) {
+        super.onActivityResult(requestCode, resultCode, data);
+        ScannerHelper.processScanResult(this, requestCode, resultCode, data);
     }
 
     private class BudgetHolder extends RecyclerView.ViewHolder

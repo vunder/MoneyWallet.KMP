@@ -8,9 +8,12 @@ import android.content.Context;
 import android.content.DialogInterface;
 import android.content.pm.PackageManager;
 import android.content.res.Configuration;
+import android.graphics.Bitmap;
+import android.graphics.BitmapFactory;
 import android.graphics.ImageFormat;
 import android.graphics.Matrix;
 import android.graphics.Point;
+import android.graphics.Rect;
 import android.graphics.RectF;
 import android.graphics.SurfaceTexture;
 import android.hardware.camera2.CameraAccessException;
@@ -56,6 +59,7 @@ import androidx.core.app.ActivityCompat;
 import androidx.core.content.ContextCompat;
 import androidx.fragment.app.DialogFragment;
 import androidx.fragment.app.Fragment;
+import ru.alexeystarchikov.moneywallet.helpers.ImageUtils;
 
 
 @TargetApi(Build.VERSION_CODES.LOLLIPOP)
@@ -476,10 +480,40 @@ public class ScanQRCodeFragment extends Fragment
                             if (image == null)
                                 return;
 
-//                            final Image.Plane[] planes = image.getPlanes();
-//                            final int total = planes[0].getRowStride() * mHeight;
-//                            if (mRgbBuffer == null || mRgbBuffer.length < total)
-//                                mRgbBuffer = new int[total];
+                            //converting to JPEG
+//                            byte[] jpegData = ImageUtils.imageToByteArray(image);
+//
+//                            final Bitmap bMap = BitmapFactory.decodeByteArray(jpegData, 0, jpegData.length, null);
+//
+//                            if (bMap != null) {
+//                                String contents = null;
+//
+//                                int[] intArray = new int[bMap.getWidth() * bMap.getHeight()];
+//                                //copy pixel data from the Bitmap into the 'intArray' array
+//                                bMap.getPixels(intArray, 0, bMap.getWidth(), 0, 0, bMap.getWidth(), bMap.getHeight());
+//
+//                                LuminanceSource source = new RGBLuminanceSource(bMap.getWidth(), bMap.getHeight(), intArray);
+//                                BinaryBitmap bitmap = new BinaryBitmap(new HybridBinarizer(source));
+//
+//                                Reader zxigReader = new MultiFormatReader();// use this otherwise ChecksumException
+//                                try {
+//                                    Map<DecodeHintType, Object> hints = new Hashtable<DecodeHintType, Object>(3);
+//                                    Vector<BarcodeFormat> decodeFormats = new Vector<BarcodeFormat>();
+//                                    decodeFormats.add(BarcodeFormat.QR_CODE);
+//                                    hints.put(DecodeHintType.POSSIBLE_FORMATS, decodeFormats);
+//                                    hints.put(DecodeHintType.TRY_HARDER, false);
+//
+//                                    Result result = zxigReader.decode(bitmap, hints);
+//                                    contents = result.getText();
+//                                    Toast.makeText(getContext(), contents, Toast.LENGTH_SHORT).show();
+//                                    //byte[] rawBytes = result.getRawBytes();
+//                                    //BarcodeFormat format = result.getBarcodeFormat();
+//                                    //ResultPoint[] points = result.getResultPoints();
+//                                } catch (NotFoundException | FormatException | ChecksumException e) {
+//                                    e.printStackTrace();
+//                                }
+//                                bMap.recycle();
+//                            }
 
                             image.close();
                         }, mBackgroundHandler);
@@ -561,6 +595,80 @@ public class ScanQRCodeFragment extends Fragment
             ErrorDialog.newInstance(getString(R.string.camera_error))
                     .show(getChildFragmentManager(), FRAGMENT_DIALOG);
         }
+    }
+
+    private ByteBuffer imageToByteBuffer(final Image image)
+    {
+        final Rect crop   = image.getCropRect();
+        final int  width  = crop.width();
+        final int  height = crop.height();
+
+        final Image.Plane[] planes     = image.getPlanes();
+        final byte[]        rowData    = new byte[planes[0].getRowStride()];
+        final int           bufferSize = image.getWidth() * image.getHeight() * ImageFormat.getBitsPerPixel(ImageFormat.YUV_420_888) / 8;
+        final ByteBuffer    output     = ByteBuffer.allocateDirect(bufferSize);
+
+        int channelOffset = 0;
+        int outputStride = 0;
+
+        for (int planeIndex = 0; planeIndex < 3; planeIndex++)
+        {
+            if (planeIndex == 0)
+            {
+                channelOffset = 0;
+                outputStride = 1;
+            }
+            else if (planeIndex == 1)
+            {
+                channelOffset = width * height + 1;
+                outputStride = 2;
+            }
+            else if (planeIndex == 2)
+            {
+                channelOffset = width * height;
+                outputStride = 2;
+            }
+
+            final ByteBuffer buffer      = planes[planeIndex].getBuffer();
+            final int        rowStride   = planes[planeIndex].getRowStride();
+            final int        pixelStride = planes[planeIndex].getPixelStride();
+
+            final int shift         = (planeIndex == 0) ? 0 : 1;
+            final int widthShifted  = width >> shift;
+            final int heightShifted = height >> shift;
+
+            buffer.position(rowStride * (crop.top >> shift) + pixelStride * (crop.left >> shift));
+
+            for (int row = 0; row < heightShifted; row++)
+            {
+                final int length;
+
+                if (pixelStride == 1 && outputStride == 1)
+                {
+                    length = widthShifted;
+                    buffer.get(output.array(), channelOffset, length);
+                    channelOffset += length;
+                }
+                else
+                {
+                    length = (widthShifted - 1) * pixelStride + 1;
+                    buffer.get(rowData, 0, length);
+
+                    for (int col = 0; col < widthShifted; col++)
+                    {
+                        output.array()[channelOffset] = rowData[col * pixelStride];
+                        channelOffset += outputStride;
+                    }
+                }
+
+                if (row < heightShifted - 1)
+                {
+                    buffer.position(buffer.position() + rowStride - length);
+                }
+            }
+        }
+
+        return output;
     }
 
     /**

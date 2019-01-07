@@ -46,6 +46,7 @@ import ru.alexeystarchikov.moneywallet.Dao.MoneyWalletDatabase;
 import ru.alexeystarchikov.moneywallet.Models.Account;
 import ru.alexeystarchikov.moneywallet.Models.Currency;
 import ru.alexeystarchikov.moneywallet.helpers.PreferencesHelper;
+import ru.alexeystarchikov.moneywallet.helpers.ScannerHelper;
 
 import static androidx.core.content.ContextCompat.getColor;
 
@@ -117,8 +118,7 @@ public class AccountListFragment extends Fragment implements OnBackPressed {
                     startActivity(scheduledTransactionIntent);
                     break;
                 case R.id.scan_qrcode:
-                    Intent intent = new Intent(getContext(), ScanQRCodeActivity.class);
-                    startActivity(intent);
+                    ScannerHelper.startScanActivity(this);
                     break;
             }
             return false;
@@ -285,6 +285,12 @@ public class AccountListFragment extends Fragment implements OnBackPressed {
             }
         }
         return true;
+    }
+
+    @Override
+    public void onActivityResult(int requestCode, int resultCode, Intent data) {
+        super.onActivityResult(requestCode, resultCode, data);
+        ScannerHelper.processScanResult(this, requestCode, resultCode, data);
     }
 
     private class AccountHolder extends RecyclerView.ViewHolder

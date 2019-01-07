@@ -57,6 +57,7 @@ import ru.alexeystarchikov.moneywallet.Services.ScheduledTransactionFactory;
 import ru.alexeystarchikov.moneywallet.Services.TransactionFactory;
 import ru.alexeystarchikov.moneywallet.helpers.DateTimeHelper;
 import ru.alexeystarchikov.moneywallet.helpers.MemoTemplatesHelper;
+import ru.alexeystarchikov.moneywallet.helpers.ScannerHelper;
 
 import static androidx.core.content.ContextCompat.getColor;
 
@@ -112,8 +113,7 @@ public class ScheduledTransactionListFragment extends Fragment {
                     startActivity(transactionIntent);
                     break;
                 case R.id.scan_qrcode:
-                    Intent intent = new Intent(getContext(), ScanQRCodeActivity.class);
-                    startActivity(intent);
+                    ScannerHelper.startScanActivity(this);
                     break;
             }
             return false;
@@ -396,6 +396,12 @@ public class ScheduledTransactionListFragment extends Fragment {
                 dao.add(historyScheduledSplit);
             }
         }
+    }
+
+    @Override
+    public void onActivityResult(int requestCode, int resultCode, Intent data) {
+        super.onActivityResult(requestCode, resultCode, data);
+        ScannerHelper.processScanResult(this, requestCode, resultCode, data);
     }
 
     private class ScheduleItem {

@@ -156,6 +156,4 @@ dependencies {
 //    releaseImplementation 'com.squareup.leakcanary:leakcanary-android-no-op:1.5.4'
     implementation 'com.daimajia.numberprogressbar:library:1.4@aar'
     implementation 'com.leinardi.android:speed-dial:1.0.2'
-    implementation 'com.google.zxing:core:3.3.3'
-    implementation 'com.google.zxing:android-core:3.3.0'
 }
