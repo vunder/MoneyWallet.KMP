@@ -69,7 +69,9 @@
         <activity
             android:name=".CatalogsActivity"
             android:label="@string/catalogs_activity_title" />
-        <activity android:name=".ScanQRCodeActivity"></activity>
+        <activity
+            android:name=".ScanQRCodeActivity"
+            android:screenOrientation="portrait"></activity>
     </application>
 
 </manifest>

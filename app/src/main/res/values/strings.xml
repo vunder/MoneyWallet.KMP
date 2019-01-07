@@ -463,5 +463,7 @@
 
     <!-- QRScanner -->
     <string name="qrcode_scan">Scan</string>
+    <string name="request_permission">This app needs camera permission.</string>
+    <string name="camera_error">This device doesn\'t support Camera2 API.</string>
 
 </resources>

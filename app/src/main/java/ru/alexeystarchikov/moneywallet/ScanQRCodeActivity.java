@@ -12,6 +12,13 @@ public class ScanQRCodeActivity extends AppCompatActivity {
         super.onCreate(savedInstanceState);
 
         setContentView(R.layout.activity_scan_qrcode);
-        ButterKnife.bind(this);
+
+        if (null == savedInstanceState) {
+            if (android.os.Build.VERSION.SDK_INT >= android.os.Build.VERSION_CODES.LOLLIPOP) {
+                getSupportFragmentManager().beginTransaction()
+                        .replace(R.id.container, ScanQRCodeFragment.newInstance())
+                        .commit();
+            }
+        }
     }
 }
