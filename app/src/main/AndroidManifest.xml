@@ -8,9 +8,12 @@
     <uses-permission android:name="android.permission.READ_CONTACTS" />
     <uses-permission android:name="com.android.vending.BILLING" />
     <uses-permission android:name="android.permission.FOREGROUND_SERVICE" />
+    <uses-permission android:name="android.permission.CAMERA" />
 
     <uses-feature android:name="android.hardware.location.gps" />
     <uses-feature android:name="android.hardware.location.network" />
+    <uses-feature android:name="android.hardware.camera" />
+    <uses-feature android:name="android.hardware.camera.autofocus" />
 
     <application
         android:name=".Dagger.App"
@@ -66,7 +69,9 @@
         <activity
             android:name=".CatalogsActivity"
             android:label="@string/catalogs_activity_title" />
-
+        <activity
+            android:name=".ScanQRCodeActivity"
+            android:screenOrientation="portrait"></activity>
         <receiver android:name=".AccountBalanceWidget">
             <intent-filter>
                 <action android:name="android.appwidget.action.APPWIDGET_UPDATE" />

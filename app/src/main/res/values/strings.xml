@@ -465,4 +465,9 @@
     <string name="widget_accounts_not_more_than_tree">You cannot select more than three accounts</string>
     <string name="widget_accounts_not_less_than_one">You cannot select less than one account</string>
 
+    <!-- QRScanner -->
+    <string name="qrcode_scan">Scan</string>
+    <string name="request_permission">This app needs camera permission.</string>
+    <string name="camera_error">This device doesn\'t support Camera2 API.</string>
+
 </resources>

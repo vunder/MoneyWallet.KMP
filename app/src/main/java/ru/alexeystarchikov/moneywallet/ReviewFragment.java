@@ -1,11 +1,17 @@
 package ru.alexeystarchikov.moneywallet;
 
+import android.app.Activity;
 import android.content.Intent;
 import android.content.SharedPreferences;
 import android.database.Cursor;
+import android.net.Uri;
 import android.os.Bundle;
 import android.preference.PreferenceManager;
+
 import androidx.annotation.NonNull;
+
+import android.text.TextUtils;
+import android.util.Log;
 import android.view.LayoutInflater;
 import android.view.View;
 import android.view.ViewGroup;
@@ -14,8 +20,11 @@ import android.widget.TextView;
 import com.leinardi.android.speeddial.SpeedDialView;
 
 import java.math.BigDecimal;
+import java.text.ParsePosition;
 import java.text.SimpleDateFormat;
 import java.util.Calendar;
+import java.util.Date;
+import java.util.Hashtable;
 import java.util.Locale;
 import java.util.concurrent.TimeUnit;
 
@@ -33,6 +42,7 @@ import ru.alexeystarchikov.moneywallet.Models.ReviewType;
 import ru.alexeystarchikov.moneywallet.Services.Notifications.NotificationService;
 import ru.alexeystarchikov.moneywallet.helpers.ReviewHelper;
 import ru.alexeystarchikov.moneywallet.helpers.SQLQueryHelper;
+import ru.alexeystarchikov.moneywallet.helpers.ScannerHelper;
 
 public class ReviewFragment extends Fragment
         implements SharedPreferences.OnSharedPreferenceChangeListener {
@@ -61,7 +71,7 @@ public class ReviewFragment extends Fragment
     private BigDecimal mMonthIncome;
     private BigDecimal mMonthExpense;
     private BigDecimal mTotalBalance;
-//    private Disposable mNotificationSubscriber;
+    //    private Disposable mNotificationSubscriber;
     private PublishSubject<String> mPreferencesObservable = PublishSubject.create();
     private Disposable mDisposable;
 
@@ -151,14 +161,14 @@ public class ReviewFragment extends Fragment
                         .append(")) FROM \"Transaction\" JOIN Account ON AccountID=AccountAccountID WHERE (Date>=?) AND (Date<?) AND (ConsiderBalance=1) AND (OtherTransactionTransactionID IS NULL) AND (Amount < 0)");
                 SharedPreferences.Editor editor = preferences.edit();
                 if (calendar.getTime().before(reviewHelper.getDayStart()) || calendar.getTime().after(reviewHelper.getDayEnd())) {
-                    Cursor cursor = mDatabase.query(incomesQuery.toString(), new Object[] { DateTypeConverter.toString(reviewHelper.getDayStart()), DateTypeConverter.toString(reviewHelper.getDayEnd()) });
+                    Cursor cursor = mDatabase.query(incomesQuery.toString(), new Object[]{DateTypeConverter.toString(reviewHelper.getDayStart()), DateTypeConverter.toString(reviewHelper.getDayEnd())});
                     if (cursor != null && cursor.moveToNext()) {
                         mDayIncome = BigDecimal.valueOf(cursor.getDouble(0));
                         editor
                                 .putLong("review_day_income_val", mDayIncome.unscaledValue().longValue())
                                 .putInt("review_day_income_scale", mDayIncome.scale());
                     }
-                    cursor = mDatabase.query(expensesQuery.toString(), new Object[] { DateTypeConverter.toString(reviewHelper.getDayStart()), DateTypeConverter.toString(reviewHelper.getDayEnd()) });
+                    cursor = mDatabase.query(expensesQuery.toString(), new Object[]{DateTypeConverter.toString(reviewHelper.getDayStart()), DateTypeConverter.toString(reviewHelper.getDayEnd())});
                     if (cursor != null && cursor.moveToNext()) {
                         mDayExpense = BigDecimal.valueOf(cursor.getDouble(0));
                         editor
@@ -167,14 +177,14 @@ public class ReviewFragment extends Fragment
                     }
                 }
                 if (calendar.getTime().before(reviewHelper.getWeekStart()) || calendar.getTime().after(reviewHelper.getWeekEnd())) {
-                    Cursor cursor = mDatabase.query(incomesQuery.toString(), new Object[] { DateTypeConverter.toString(reviewHelper.getWeekStart()), DateTypeConverter.toString(reviewHelper.getWeekEnd()) });
+                    Cursor cursor = mDatabase.query(incomesQuery.toString(), new Object[]{DateTypeConverter.toString(reviewHelper.getWeekStart()), DateTypeConverter.toString(reviewHelper.getWeekEnd())});
                     if (cursor != null && cursor.moveToNext()) {
                         mWeekIncome = BigDecimal.valueOf(cursor.getDouble(0));
                         editor
                                 .putLong("review_week_income_val", mWeekIncome.unscaledValue().longValue())
                                 .putInt("review_week_income_scale", mWeekIncome.scale());
                     }
-                    cursor = mDatabase.query(expensesQuery.toString(), new Object[] { DateTypeConverter.toString(reviewHelper.getWeekStart()), DateTypeConverter.toString(reviewHelper.getWeekEnd()) });
+                    cursor = mDatabase.query(expensesQuery.toString(), new Object[]{DateTypeConverter.toString(reviewHelper.getWeekStart()), DateTypeConverter.toString(reviewHelper.getWeekEnd())});
                     if (cursor != null && cursor.moveToNext()) {
                         mWeekExpense = BigDecimal.valueOf(cursor.getDouble(0));
                         editor
@@ -183,14 +193,14 @@ public class ReviewFragment extends Fragment
                     }
                 }
                 if (calendar.getTime().before(reviewHelper.getMonthStart()) || calendar.getTime().after(reviewHelper.getMonthEnd())) {
-                    Cursor cursor = mDatabase.query(incomesQuery.toString(), new Object[] { DateTypeConverter.toString(reviewHelper.getMonthStart()), DateTypeConverter.toString(reviewHelper.getMonthEnd()) });
+                    Cursor cursor = mDatabase.query(incomesQuery.toString(), new Object[]{DateTypeConverter.toString(reviewHelper.getMonthStart()), DateTypeConverter.toString(reviewHelper.getMonthEnd())});
                     if (cursor != null && cursor.moveToNext()) {
                         mMonthIncome = BigDecimal.valueOf(cursor.getDouble(0));
                         editor
                                 .putLong("review_month_income_val", mMonthIncome.unscaledValue().longValue())
                                 .putInt("review_month_income_scale", mMonthIncome.scale());
                     }
-                    cursor = mDatabase.query(expensesQuery.toString(), new Object[] { DateTypeConverter.toString(reviewHelper.getMonthStart()), DateTypeConverter.toString(reviewHelper.getMonthEnd()) });
+                    cursor = mDatabase.query(expensesQuery.toString(), new Object[]{DateTypeConverter.toString(reviewHelper.getMonthStart()), DateTypeConverter.toString(reviewHelper.getMonthEnd())});
                     if (cursor != null && cursor.moveToNext()) {
                         mMonthExpense = BigDecimal.valueOf(cursor.getDouble(0));
                         editor
@@ -300,6 +310,9 @@ public class ReviewFragment extends Fragment
                     Intent scheduledTransactionIntent = TransactionActivity.newScheduledIntent(getContext(), 0);
                     startActivity(scheduledTransactionIntent);
                     break;
+                case R.id.scan_qrcode:
+                    ScannerHelper.startScanActivity(this);
+                    break;
             }
             return false;
         });
@@ -337,7 +350,7 @@ public class ReviewFragment extends Fragment
 
         updateView(view);
 
-        return  view;
+        return view;
     }
 
     @Override
@@ -352,4 +365,9 @@ public class ReviewFragment extends Fragment
         }
     }
 
+    @Override
+    public void onActivityResult(int requestCode, int resultCode, Intent data) {
+        super.onActivityResult(requestCode, resultCode, data);
+        ScannerHelper.processScanResult(this, requestCode, resultCode, data);
+    }
 }

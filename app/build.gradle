@@ -100,7 +100,6 @@ android {
 }
 
 dependencies {
-    //implementation 'com.android.support:multidex:1.0.1' //for minSdkVersion 20 or lower
     implementation fileTree(include: ['*.jar'], dir: 'libs')
     androidTestImplementation('androidx.test.espresso:espresso-core:3.1.0', {
         exclude group: 'com.android.support', module: 'support-annotations'

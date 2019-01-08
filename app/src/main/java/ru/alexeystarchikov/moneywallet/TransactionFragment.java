@@ -54,9 +54,11 @@ import ru.alexeystarchikov.moneywallet.helpers.LocationObserver;
 
 public class TransactionFragment extends Fragment {
 
-    public static final String ARG_TRANSACTION_ID = TransactionFragment.class.getName() + ".TRANSACTION_ID";
-    public static final String ARG_SCHEDULE_FLAG = TransactionFragment.class.getName() + ".SCHEDULE_FLAG";
-    public static final String ARG_DUPLICATE = TransactionFragment.class.getName() + ".DUPLICATE";
+    static final String ARG_TRANSACTION_ID = TransactionFragment.class.getName() + ".TRANSACTION_ID";
+    static final String ARG_SCHEDULE_FLAG = TransactionFragment.class.getName() + ".SCHEDULE_FLAG";
+    static final String ARG_DUPLICATE = TransactionFragment.class.getName() + ".DUPLICATE";
+    static final String ARG_DATE = TransactionFragment.class.getName() + ".DATE";
+    static final String ARG_AMOUNT = TransactionFragment.class.getName() + ".AMOUNT";
 
     public static TransactionFragment newInstance(int transactionId,  boolean isScheduled, boolean duplicate) {
         TransactionFragment fragment = new TransactionFragment();
@@ -64,6 +66,15 @@ public class TransactionFragment extends Fragment {
         args.putInt(ARG_TRANSACTION_ID, transactionId);
         args.putBoolean(ARG_SCHEDULE_FLAG, isScheduled);
         args.putBoolean(ARG_DUPLICATE, duplicate);
+        fragment.setArguments(args);
+        return fragment;
+    }
+
+    public static TransactionFragment newInstance(Date date, BigDecimal amount) {
+        TransactionFragment fragment = new TransactionFragment();
+        Bundle args = new Bundle();
+        args.putSerializable(ARG_DATE, date);
+        args.putSerializable(ARG_AMOUNT, amount);
         fragment.setArguments(args);
         return fragment;
     }
@@ -437,9 +448,11 @@ public class TransactionFragment extends Fragment {
         if (fragments.isEmpty()) {
             if (getArguments() != null) {
                 transactionFragment = TransactionTransactionFragment.newInstance(
-                        getArguments().getInt(ARG_TRANSACTION_ID),
-                        getArguments().getBoolean(ARG_SCHEDULE_FLAG),
-                        getArguments().getBoolean(ARG_DUPLICATE)
+                        getArguments().getInt(ARG_TRANSACTION_ID, 0),
+                        getArguments().getBoolean(ARG_SCHEDULE_FLAG, false),
+                        getArguments().getBoolean(ARG_DUPLICATE, false),
+                        (Date) getArguments().getSerializable(ARG_DATE),
+                        (BigDecimal) getArguments().getSerializable(ARG_AMOUNT)
                 );
                 splitsFragment =
                         TransactionSplitsFragment.newInstance(
