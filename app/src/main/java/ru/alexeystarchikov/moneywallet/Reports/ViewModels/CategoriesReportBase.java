@@ -138,6 +138,7 @@ public class CategoriesReportBase extends CustomReportViewModel {
             CategoryChartItem item = findItem(category.getId(), items);
             if (item != null) {
                 item.ValueWithChilds = sumSubcategories(category, item);
+                item.ValueText = currency.amountToText(item.Value);
             }
         }
 
@@ -157,6 +158,11 @@ public class CategoriesReportBase extends CustomReportViewModel {
         }
 
         mPieData.postValue(items);
+    }
+
+    @Override
+    public boolean hasListView() {
+        return true;
     }
 
     @Override

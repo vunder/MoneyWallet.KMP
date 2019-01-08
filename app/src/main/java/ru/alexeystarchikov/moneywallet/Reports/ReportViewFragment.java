@@ -11,6 +11,7 @@ import androidx.fragment.app.Fragment;
 import android.view.LayoutInflater;
 import android.view.Menu;
 import android.view.MenuInflater;
+import android.view.MenuItem;
 import android.view.View;
 import android.view.ViewGroup;
 import android.widget.TextView;
@@ -138,13 +139,19 @@ public class ReportViewFragment extends Fragment {
             });
         }
 
-        view.findViewById(R.id.report_view_line).setVisibility(mViewModel.hasLineView() ? View.VISIBLE : View.GONE);
-        view.findViewById(R.id.report_view_bar).setVisibility(mViewModel.hasBarView() ? View.VISIBLE : View.GONE);
-        view.findViewById(R.id.report_view_pie).setVisibility(mViewModel.hasPieView() ? View.VISIBLE : View.GONE);
-        view.findViewById(R.id.report_view_list).setVisibility(mViewModel.hasListView() ? View.VISIBLE : View.GONE);
-        mLineChart.setVisibility(mViewModel.hasLineView() ? View.VISIBLE : View.GONE);
-        mPieChart.setVisibility(mViewModel.hasPieView() ? View.VISIBLE : View.GONE);
-        mListView.setVisibility(mViewModel.hasListView() ? View.VISIBLE : View.GONE);
+        Menu menu = navigation.getMenu();
+        menu.findItem(R.id.report_view_line).setVisible(mViewModel.hasLineView());
+        menu.findItem(R.id.report_view_bar).setVisible(mViewModel.hasBarView());
+        menu.findItem(R.id.report_view_pie).setVisible(mViewModel.hasPieView());
+        menu.findItem(R.id.report_view_list).setVisible(mViewModel.hasListView());
+        for (int i = 0; i < menu.size(); ++i) {
+            if (menu.getItem(i).isVisible()) {
+                MenuItem menuItem = menu.getItem(i);
+                menuItem.setChecked(true);
+                changeCurrentView(menuItem.getItemId());
+                break;
+            }
+        }
 
         if (mViewModel.hasLineView() && mLineChart != null) {
             setupLineChart();
@@ -181,6 +188,7 @@ public class ReportViewFragment extends Fragment {
     }
 
     private void changeCurrentView(int id) {
+        mListView.setVisibility(id == R.id.report_view_list ? View.VISIBLE : View.GONE);
         mLineChart.setVisibility(id == R.id.report_view_line ? View.VISIBLE : View.GONE);
         mPieChart.setVisibility(id == R.id.report_view_pie ? View.VISIBLE : View.GONE);
     }
@@ -294,7 +302,11 @@ public class ReportViewFragment extends Fragment {
         mListView.setLayoutManager(new LinearLayoutManager(getContext()));
         ReportListAdapter adapter = new ReportListAdapter();
         mListView.setAdapter(adapter);
-        mViewModel.lineData().observe(this, adapter::setItems);
+        if (mViewModel.hasLineView()) {
+            mViewModel.lineData().observe(this, adapter::setItems);
+        } else if (mViewModel.hasPieView()) {
+            mViewModel.pieData().observe(this, adapter::setItems);
+        }
     }
 
     private class ReportLineHolder extends RecyclerView.ViewHolder {
@@ -315,7 +327,7 @@ public class ReportViewFragment extends Fragment {
     }
 
     private class ReportListAdapter extends RecyclerView.Adapter<ReportLineHolder> {
-        private List<ChartItem> mItems = new ArrayList<>();
+        private List<? extends ChartItem> mItems = new ArrayList<>();
 
         @Override
         public int getItemCount() {
@@ -334,7 +346,7 @@ public class ReportViewFragment extends Fragment {
             return new ReportLineHolder(layoutInflater, viewGroup);
         }
 
-        void setItems(List<ChartItem> items) {
+        void setItems(List<? extends ChartItem> items) {
             DiffUtil.DiffResult diffResult = DiffUtil.calculateDiff(new ChartItemDiffCallback(mItems, items));
             diffResult.dispatchUpdatesTo(this);
             mItems = items;
@@ -343,10 +355,10 @@ public class ReportViewFragment extends Fragment {
 
         private class ChartItemDiffCallback extends DiffUtil.Callback{
 
-            List<ChartItem> mOldItems;
-            List<ChartItem> mNewItems;
+            List<? extends ChartItem> mOldItems;
+            List<? extends ChartItem> mNewItems;
 
-            ChartItemDiffCallback(List<ChartItem> newItems, List<ChartItem> oldItems) {
+            ChartItemDiffCallback(List<? extends ChartItem> newItems, List<? extends ChartItem> oldItems) {
                 this.mNewItems = newItems;
                 this.mOldItems = oldItems;
             }
