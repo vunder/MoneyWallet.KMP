@@ -13,6 +13,7 @@ import android.view.Menu;
 import android.view.MenuInflater;
 import android.view.View;
 import android.view.ViewGroup;
+import android.widget.TextView;
 
 import com.daimajia.numberprogressbar.NumberProgressBar;
 import com.github.mikephil.charting.charts.LineChart;
@@ -39,6 +40,9 @@ import javax.inject.Inject;
 
 import androidx.lifecycle.ViewModelProvider;
 import androidx.lifecycle.ViewModelProviders;
+import androidx.recyclerview.widget.DiffUtil;
+import androidx.recyclerview.widget.LinearLayoutManager;
+import androidx.recyclerview.widget.RecyclerView;
 import butterknife.BindView;
 import butterknife.ButterKnife;
 import butterknife.Unbinder;
@@ -74,6 +78,8 @@ public class ReportViewFragment extends Fragment {
     LineChart mLineChart;
     @BindView(R.id.pie_chart)
     PieChart mPieChart;
+    @BindView(R.id.list_view)
+    RecyclerView mListView;
     @BindView(R.id.progressBar)
     NumberProgressBar mProgressBar;
 
@@ -138,12 +144,16 @@ public class ReportViewFragment extends Fragment {
         view.findViewById(R.id.report_view_list).setVisibility(mViewModel.hasListView() ? View.VISIBLE : View.GONE);
         mLineChart.setVisibility(mViewModel.hasLineView() ? View.VISIBLE : View.GONE);
         mPieChart.setVisibility(mViewModel.hasPieView() ? View.VISIBLE : View.GONE);
+        mListView.setVisibility(mViewModel.hasListView() ? View.VISIBLE : View.GONE);
 
         if (mViewModel.hasLineView() && mLineChart != null) {
             setupLineChart();
         }
         if (mViewModel.hasPieView() && mPieChart != null) {
             setupPieChart();
+        }
+        if (mViewModel.hasListView() && mListView != null) {
+            setupListView();
         }
 
         mViewModel.progress().observe(this, progress -> {
@@ -253,17 +263,22 @@ public class ReportViewFragment extends Fragment {
                 PieDataSet dataSet = new PieDataSet(entries, "");
 
                 ArrayList<Integer> colors = new ArrayList<>();
-                for (int c : ColorTemplate.COLORFUL_COLORS)
+                for (int c : ColorTemplate.COLORFUL_COLORS) {
                     colors.add(c);
+                }
                 colors.add(ColorTemplate.getHoloBlue());
-                for (int c : ColorTemplate.JOYFUL_COLORS)
+                for (int c : ColorTemplate.JOYFUL_COLORS) {
                     colors.add(c);
-                for (int c : ColorTemplate.PASTEL_COLORS)
+                }
+                for (int c : ColorTemplate.PASTEL_COLORS) {
                     colors.add(c);
-                for (int c : ColorTemplate.VORDIPLOM_COLORS)
+                }
+                for (int c : ColorTemplate.VORDIPLOM_COLORS) {
                     colors.add(c);
-                for (int c : ColorTemplate.LIBERTY_COLORS)
+                }
+                for (int c : ColorTemplate.LIBERTY_COLORS) {
                     colors.add(c);
+                }
                 dataSet.setColors(colors);
 
                 PieData pieData = new PieData(dataSet);
@@ -273,6 +288,98 @@ public class ReportViewFragment extends Fragment {
                 mPieChart.invalidate();
             }
         });
+    }
+
+    private void setupListView() {
+        mListView.setLayoutManager(new LinearLayoutManager(getContext()));
+        ReportListAdapter adapter = new ReportListAdapter();
+        mListView.setAdapter(adapter);
+        mViewModel.lineData().observe(this, adapter::setItems);
+    }
+
+    private class ReportLineHolder extends RecyclerView.ViewHolder {
+        private TextView mTitle;
+        private TextView mValue;
+
+        ReportLineHolder(LayoutInflater inflater, ViewGroup parent) {
+            super(inflater.inflate(R.layout.list_item_report_line, parent, false));
+
+            mTitle = itemView.findViewById(R.id.report_line_title);
+            mValue = itemView.findViewById(R.id.report_line_value);
+        }
+
+        public void bind(ChartItem item) {
+            mTitle.setText(item.Title);
+            mValue.setText(item.ValueText);
+        }
+    }
+
+    private class ReportListAdapter extends RecyclerView.Adapter<ReportLineHolder> {
+        private List<ChartItem> mItems = new ArrayList<>();
+
+        @Override
+        public int getItemCount() {
+            return mItems.size();
+        }
+
+        @Override
+        public void onBindViewHolder(@NonNull ReportLineHolder reportLineHolder, int position) {
+            reportLineHolder.bind(mItems.get(position));
+        }
+
+        @NonNull
+        @Override
+        public ReportLineHolder onCreateViewHolder(@NonNull ViewGroup viewGroup, int position) {
+            LayoutInflater layoutInflater = LayoutInflater.from(getContext());
+            return new ReportLineHolder(layoutInflater, viewGroup);
+        }
+
+        void setItems(List<ChartItem> items) {
+            DiffUtil.DiffResult diffResult = DiffUtil.calculateDiff(new ChartItemDiffCallback(mItems, items));
+            diffResult.dispatchUpdatesTo(this);
+            mItems = items;
+            notifyDataSetChanged();
+        }
+
+        private class ChartItemDiffCallback extends DiffUtil.Callback{
+
+            List<ChartItem> mOldItems;
+            List<ChartItem> mNewItems;
+
+            ChartItemDiffCallback(List<ChartItem> newItems, List<ChartItem> oldItems) {
+                this.mNewItems = newItems;
+                this.mOldItems = oldItems;
+            }
+
+            @Override
+            public int getOldListSize() {
+                return mOldItems != null ? mOldItems.size() : 0;
+            }
+
+            @Override
+            public int getNewListSize() {
+                return mNewItems != null ? mNewItems.size() : 0;
+            }
+
+            @Override
+            public boolean areItemsTheSame(int oldItemPosition, int newItemPosition) {
+                return mOldItems.get(oldItemPosition).Date.compateTo(mNewItems.get(newItemPosition).Date) == 0;
+            }
+
+            @Override
+            public boolean areContentsTheSame(int oldItemPosition, int newItemPosition) {
+                return mOldItems.get(oldItemPosition).Title.equals(mNewItems.get(newItemPosition).Title) &&
+                        mOldItems.get(oldItemPosition).Value.compareTo(mNewItems.get(newItemPosition).Value) == 0;
+            }
+
+            @Nullable
+            @Override
+            public Object getChangePayload(int oldItemPosition, int newItemPosition) {
+                //you can return particular field for changed item.
+                return super.getChangePayload(oldItemPosition, newItemPosition);
+            }
+
+        }
     }
 
 }
