@@ -106,7 +106,8 @@ public class CategoriesCatalogFragment extends Fragment {
                     Category category = adapter.mCategories.get(position);
                     switch (item.getItemId()) {
                         case R.id.category_item_menu_edit:
-                            mCompositeDisposable.add(CategoryDialogFragment.edit(getFragmentManager(), category.getId()).subscribe(o -> {}));
+                            mCompositeDisposable.add(CategoryDialogFragment.edit(getFragmentManager(), category.getId()).subscribe(o -> {
+                            }));
                             return true;
                         case R.id.category_item_menu_delete:
                             mViewModel.delete(category);
@@ -123,7 +124,8 @@ public class CategoriesCatalogFragment extends Fragment {
 
     @OnClick(R.id.categories_add_category)
     void addCategory() {
-        mCompositeDisposable.add(CategoryDialogFragment.edit(getFragmentManager(), 0).subscribe(o -> {}));
+        mCompositeDisposable.add(CategoryDialogFragment.edit(getFragmentManager(), 0).subscribe(o -> {
+        }));
     }
 
     private class CategoryHolder extends RecyclerView.ViewHolder
@@ -173,6 +175,7 @@ public class CategoriesCatalogFragment extends Fragment {
         public void setPosition(int value) {
             mPosition = value;
         }
+
         @Override
         public int getItemCount() {
             return mCategories.size();
@@ -202,12 +205,13 @@ public class CategoriesCatalogFragment extends Fragment {
         }
 
         void setItems(List<Category> categories) {
-            DiffUtil.DiffResult diffResult = DiffUtil.calculateDiff(new MyDiffCallback(mCategories, categories));
-            diffResult.dispatchUpdatesTo(this);
+//            DiffUtil.DiffResult diffResult = DiffUtil.calculateDiff(new MyDiffCallback(mCategories, categories));
+//            diffResult.dispatchUpdatesTo(this);
             mCategories = categories;
+            notifyDataSetChanged();
         }
 
-        private class MyDiffCallback extends DiffUtil.Callback{
+        private class MyDiffCallback extends DiffUtil.Callback {
 
             List<Category> mOldItems;
             List<Category> mNewItems;
@@ -234,8 +238,8 @@ public class CategoriesCatalogFragment extends Fragment {
 
             @Override
             public boolean areContentsTheSame(int oldItemPosition, int newItemPosition) {
-                return mOldItems.get(oldItemPosition).getName()
-                        .equals(mNewItems.get(newItemPosition).getName());
+                return mOldItems.get(oldItemPosition).getFullName()
+                        .equals(mNewItems.get(newItemPosition).getFullName());
             }
 
             @Nullable
