@@ -363,7 +363,7 @@ public class ReportViewFragment extends Fragment {
 
             @Override
             public boolean areItemsTheSame(int oldItemPosition, int newItemPosition) {
-                return mOldItems.get(oldItemPosition).Date.compateTo(mNewItems.get(newItemPosition).Date) == 0;
+                return mOldItems.get(oldItemPosition).Date.compareTo(mNewItems.get(newItemPosition).Date) == 0;
             }
 
             @Override
