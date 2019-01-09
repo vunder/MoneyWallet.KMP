@@ -138,6 +138,7 @@ public class CategoriesReportBase extends CustomReportViewModel {
             CategoryChartItem item = findItem(category.getId(), items);
             if (item != null) {
                 item.ValueWithChilds = sumSubcategories(category, item);
+                item.ValueText = currency.amountToText(item.Value);
             }
         }
 
@@ -156,7 +157,12 @@ public class CategoriesReportBase extends CustomReportViewModel {
             reorderCategory(category, index, items, 0);
         }
 
-        mPieData.postValue(items);
+        mData.postValue(items);
+    }
+
+    @Override
+    public boolean hasListView() {
+        return true;
     }
 
     @Override
@@ -171,7 +177,7 @@ public class CategoriesReportBase extends CustomReportViewModel {
     private CategoryChartItem findItem(int categoryId, List<CategoryChartItem> items) {
         for (int i = 0; i < items.size(); ++i) {
             CategoryChartItem item = items.get(i);
-            if (item.CategoryId == categoryId) {
+            if (item.Id == categoryId) {
                 return item;
             }
         }

@@ -5,9 +5,8 @@ import java.math.BigDecimal;
 public class CategoryChartItem extends ChartItem {
 
     public CategoryChartItem(int id) {
-        this.CategoryId = id;
+        this.Id = id;
     }
 
-    public int CategoryId;
     public BigDecimal ValueWithChilds;
 }

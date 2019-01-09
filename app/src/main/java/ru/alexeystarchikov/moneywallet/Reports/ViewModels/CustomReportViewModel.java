@@ -28,8 +28,7 @@ import ru.alexeystarchikov.moneywallet.Utils;
 public class CustomReportViewModel extends ViewModel {
 
     protected MoneyWalletDatabase mDatabase;
-    MutableLiveData<List<ChartItem>> mLineData = new MutableLiveData<>();
-    protected MutableLiveData<List<CategoryChartItem>> mPieData = new MutableLiveData<>();
+    MutableLiveData<List<? extends ChartItem>> mData = new MutableLiveData<>();
     private MutableLiveData<String> mReportTitle = new MutableLiveData<>();
     MutableLiveData<Integer> mProgress = new MutableLiveData<>();
     ReportConfiguration mConfiguration;
@@ -54,12 +53,8 @@ public class CustomReportViewModel extends ViewModel {
         );
     }
 
-    public LiveData<List<ChartItem>> lineData() {
-        return mLineData;
-    }
-
-    public LiveData<List<CategoryChartItem>> pieData() {
-        return mPieData;
+    public LiveData<List<? extends ChartItem>> data() {
+        return mData;
     }
 
     public LiveData<String> reportTitle() {
@@ -131,7 +126,7 @@ public class CustomReportViewModel extends ViewModel {
         return applyCategoriesFilter(query, "\"Transaction\".CategoryCategoryID");
     }
 
-    boolean applyCategoriesFilter(StringBuilder query, String field) {
+    private boolean applyCategoriesFilter(StringBuilder query, String field) {
         return applyListCondition(
                 query,
                 mConfiguration.getCategories(),
@@ -144,7 +139,7 @@ public class CustomReportViewModel extends ViewModel {
         return applyProjectsFilter(query, "\"Transaction\".ProjectProjectID");
     }
 
-    boolean applyProjectsFilter(StringBuilder query, String field) {
+    private boolean applyProjectsFilter(StringBuilder query, String field) {
         return applyListCondition(
                 query,
                 mConfiguration.getProjects(),
@@ -229,7 +224,7 @@ public class CustomReportViewModel extends ViewModel {
         mConfiguration.getDateRange(dates, getDefaultDateRange());
     }
 
-    ReportFrequency getDefaultFrequency() {
+    private ReportFrequency getDefaultFrequency() {
         return ReportFrequency.Month;
     }
 
