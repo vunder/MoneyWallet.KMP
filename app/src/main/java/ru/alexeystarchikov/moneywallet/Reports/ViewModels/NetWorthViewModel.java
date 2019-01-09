@@ -151,7 +151,7 @@ public class NetWorthViewModel extends CustomReportViewModel {
 
             dates[0] = date;
         }
-        mLineData.postValue(items);
+        mData.postValue(items);
     }
 
     @Override

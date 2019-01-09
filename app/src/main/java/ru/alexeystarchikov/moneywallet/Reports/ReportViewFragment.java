@@ -218,7 +218,7 @@ public class ReportViewFragment extends Fragment {
         mLineChart.getDescription().setEnabled(false);
         mLineChart.animateX(500);
 
-        mViewModel.lineData().observe(this, list -> {
+        mViewModel.data().observe(this, list -> {
             mLineChart.clear();
             if (list != null && !list.isEmpty()) {
                 List<Entry> entries = new ArrayList<>();
@@ -260,7 +260,7 @@ public class ReportViewFragment extends Fragment {
         legend.setHorizontalAlignment(Legend.LegendHorizontalAlignment.RIGHT);
         legend.setOrientation(Legend.LegendOrientation.VERTICAL);
 
-        mViewModel.pieData().observe(this, list -> {
+        mViewModel.data().observe(this, list -> {
             mPieChart.clear();
             if (list != null && !list.isEmpty()) {
                 List<PieEntry> entries = new ArrayList<>();
@@ -302,11 +302,7 @@ public class ReportViewFragment extends Fragment {
         mListView.setLayoutManager(new LinearLayoutManager(getContext()));
         ReportListAdapter adapter = new ReportListAdapter();
         mListView.setAdapter(adapter);
-        if (mViewModel.hasLineView()) {
-            mViewModel.lineData().observe(this, adapter::setItems);
-        } else if (mViewModel.hasPieView()) {
-            mViewModel.pieData().observe(this, adapter::setItems);
-        }
+        mViewModel.data().observe(this, adapter::setItems);
     }
 
     private class ReportLineHolder extends RecyclerView.ViewHolder {
@@ -353,7 +349,7 @@ public class ReportViewFragment extends Fragment {
             notifyDataSetChanged();
         }
 
-        private class ChartItemDiffCallback extends DiffUtil.Callback{
+        private class ChartItemDiffCallback extends DiffUtil.Callback {
 
             List<? extends ChartItem> mOldItems;
             List<? extends ChartItem> mNewItems;

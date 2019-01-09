@@ -157,7 +157,7 @@ public class CategoriesReportBase extends CustomReportViewModel {
             reorderCategory(category, index, items, 0);
         }
 
-        mPieData.postValue(items);
+        mData.postValue(items);
     }
 
     @Override
