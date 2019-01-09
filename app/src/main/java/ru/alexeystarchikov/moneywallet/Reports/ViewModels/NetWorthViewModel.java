@@ -3,6 +3,7 @@ package ru.alexeystarchikov.moneywallet.Reports.ViewModels;
 import android.database.Cursor;
 
 import java.math.BigDecimal;
+import java.text.DateFormat;
 import java.text.SimpleDateFormat;
 import java.util.ArrayList;
 import java.util.Calendar;
@@ -96,17 +97,17 @@ public class NetWorthViewModel extends CustomReportViewModel {
         double total = dates[1].getTime() - dates[0].getTime();
         Calendar calendar = Calendar.getInstance(Locale.getDefault());
         calendar.setTime(dates[0]);
-        String dateFormat = "";
+        DateFormat sdf = SimpleDateFormat.getDateInstance(SimpleDateFormat.SHORT, Locale.getDefault());
         switch (getFrequency()) {
             case Day:
             case Week:
-                dateFormat = "d MMMM";
+                sdf = new SimpleDateFormat("d MMMM", Locale.getDefault());
                 break;
             case Month:
-                dateFormat = "MMM yy";
+                sdf = new SimpleDateFormat("MMM yy", Locale.getDefault());
                 break;
             case Year:
-                dateFormat = "yyyy";
+                sdf = new SimpleDateFormat("yyyy", Locale.getDefault());
                 break;
         }
         while (dates[0].compareTo(dates[1]) < 0) {
@@ -153,8 +154,8 @@ public class NetWorthViewModel extends CustomReportViewModel {
                 item.Id = items.size();
                 item.Date = dates[0];
                 item.Value = sum;
-                item.Title = new SimpleDateFormat(dateFormat, Locale.getDefault()).format(item.Date);
-                item.ValueText = currency.amountToText(sum);
+                item.Title = sdf.format(item.Date);
+                item.ValueText = currency.amountToText(item.Value);
                 items.add(item);
 
                 int index = items.size() - 3;
