@@ -136,6 +136,7 @@ public class NetWorthViewModel extends CustomReportViewModel {
             //Creating chart item
             if (sum.compareTo(BigDecimal.ZERO) != 0) {
                 ChartItem item = new ChartItem();
+                item.Id = items.size();
                 item.Date = dates[0];
                 item.Value = sum;
                 items.add(item);

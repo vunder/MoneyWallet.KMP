@@ -1,5 +1,7 @@
 package ru.alexeystarchikov.moneywallet.Reports;
 
+import android.content.Context;
+import android.content.SharedPreferences;
 import android.graphics.Color;
 import android.os.Bundle;
 
@@ -144,9 +146,11 @@ public class ReportViewFragment extends Fragment {
         menu.findItem(R.id.report_view_bar).setVisible(mViewModel.hasBarView());
         menu.findItem(R.id.report_view_pie).setVisible(mViewModel.hasPieView());
         menu.findItem(R.id.report_view_list).setVisible(mViewModel.hasListView());
+        SharedPreferences prefs = getContext().getSharedPreferences("ReportPrefs", Context.MODE_PRIVATE);
+        int id = prefs.getInt("id", 0);
         for (int i = 0; i < menu.size(); ++i) {
-            if (menu.getItem(i).isVisible()) {
-                MenuItem menuItem = menu.getItem(i);
+            MenuItem menuItem = menu.getItem(i);
+            if (menuItem.isVisible() && (menuItem.getItemId() == id || id == 0)) {
                 menuItem.setChecked(true);
                 changeCurrentView(menuItem.getItemId());
                 break;
@@ -188,6 +192,8 @@ public class ReportViewFragment extends Fragment {
     }
 
     private void changeCurrentView(int id) {
+        SharedPreferences prefs = getContext().getSharedPreferences("ReportPrefs", Context.MODE_PRIVATE);
+        prefs.edit().putInt("id", id).apply();
         mListView.setVisibility(id == R.id.report_view_list ? View.VISIBLE : View.GONE);
         mLineChart.setVisibility(id == R.id.report_view_line ? View.VISIBLE : View.GONE);
         mPieChart.setVisibility(id == R.id.report_view_pie ? View.VISIBLE : View.GONE);
@@ -371,7 +377,7 @@ public class ReportViewFragment extends Fragment {
 
             @Override
             public boolean areItemsTheSame(int oldItemPosition, int newItemPosition) {
-                return mOldItems.get(oldItemPosition).Date.compareTo(mNewItems.get(newItemPosition).Date) == 0;
+                return mOldItems.get(oldItemPosition).Id == mNewItems.get(newItemPosition).Id;
             }
 
             @Override

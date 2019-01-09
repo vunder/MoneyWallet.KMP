@@ -177,7 +177,7 @@ public class CategoriesReportBase extends CustomReportViewModel {
     private CategoryChartItem findItem(int categoryId, List<CategoryChartItem> items) {
         for (int i = 0; i < items.size(); ++i) {
             CategoryChartItem item = items.get(i);
-            if (item.CategoryId == categoryId) {
+            if (item.Id == categoryId) {
                 return item;
             }
         }
