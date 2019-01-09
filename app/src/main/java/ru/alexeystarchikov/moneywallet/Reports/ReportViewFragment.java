@@ -60,6 +60,8 @@ import ru.alexeystarchikov.moneywallet.Reports.ViewModels.ReportsViewModel;
 
 public class ReportViewFragment extends Fragment {
 
+    private static final String PrefsName = "ReportPrefs";
+
     public static ReportViewFragment newInstance() {
         ReportViewFragment fragment = new ReportViewFragment();
         Bundle args = new Bundle();
@@ -146,7 +148,7 @@ public class ReportViewFragment extends Fragment {
         menu.findItem(R.id.report_view_bar).setVisible(mViewModel.hasBarView());
         menu.findItem(R.id.report_view_pie).setVisible(mViewModel.hasPieView());
         menu.findItem(R.id.report_view_list).setVisible(mViewModel.hasListView());
-        SharedPreferences prefs = getContext().getSharedPreferences("ReportPrefs", Context.MODE_PRIVATE);
+        SharedPreferences prefs = getContext().getSharedPreferences(PrefsName, Context.MODE_PRIVATE);
         int id = prefs.getInt("id", 0);
         for (int i = 0; i < menu.size(); ++i) {
             MenuItem menuItem = menu.getItem(i);
@@ -182,6 +184,8 @@ public class ReportViewFragment extends Fragment {
 
     @Override
     public void onDestroy() {
+        SharedPreferences prefs = getContext().getSharedPreferences(PrefsName, Context.MODE_PRIVATE);
+        prefs.edit().clear().apply();
         mUnbinder.unbind();
         super.onDestroy();
     }
@@ -192,7 +196,7 @@ public class ReportViewFragment extends Fragment {
     }
 
     private void changeCurrentView(int id) {
-        SharedPreferences prefs = getContext().getSharedPreferences("ReportPrefs", Context.MODE_PRIVATE);
+        SharedPreferences prefs = getContext().getSharedPreferences(PrefsName, Context.MODE_PRIVATE);
         prefs.edit().putInt("id", id).apply();
         mListView.setVisibility(id == R.id.report_view_list ? View.VISIBLE : View.GONE);
         mLineChart.setVisibility(id == R.id.report_view_line ? View.VISIBLE : View.GONE);

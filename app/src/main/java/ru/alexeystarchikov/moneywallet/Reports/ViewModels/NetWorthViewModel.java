@@ -3,6 +3,7 @@ package ru.alexeystarchikov.moneywallet.Reports.ViewModels;
 import android.database.Cursor;
 
 import java.math.BigDecimal;
+import java.text.SimpleDateFormat;
 import java.util.ArrayList;
 import java.util.Calendar;
 import java.util.Date;
@@ -95,6 +96,19 @@ public class NetWorthViewModel extends CustomReportViewModel {
         double total = dates[1].getTime() - dates[0].getTime();
         Calendar calendar = Calendar.getInstance(Locale.getDefault());
         calendar.setTime(dates[0]);
+        String dateFormat = "";
+        switch (getFrequency()) {
+            case Day:
+            case Week:
+                dateFormat = "d MMMM";
+                break;
+            case Month:
+                dateFormat = "MMM yy";
+                break;
+            case Year:
+                dateFormat = "yyyy";
+                break;
+        }
         while (dates[0].compareTo(dates[1]) < 0) {
             switch (getFrequency()) {
                 case Day:
@@ -139,6 +153,8 @@ public class NetWorthViewModel extends CustomReportViewModel {
                 item.Id = items.size();
                 item.Date = dates[0];
                 item.Value = sum;
+                item.Title = new SimpleDateFormat(dateFormat, Locale.getDefault()).format(item.Date);
+                item.ValueText = currency.amountToText(sum);
                 items.add(item);
 
                 int index = items.size() - 3;
@@ -171,6 +187,11 @@ public class NetWorthViewModel extends CustomReportViewModel {
 
     @Override
     public boolean hasLineView() {
+        return true;
+    }
+
+    @Override
+    public boolean hasListView() {
         return true;
     }
 }
