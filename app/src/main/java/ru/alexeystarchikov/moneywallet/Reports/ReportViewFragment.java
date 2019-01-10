@@ -328,7 +328,7 @@ public class ReportViewFragment extends Fragment {
 
         public void bind(ChartItem item) {
             mTitle.setText(item.Title);
-            mValue.setText(item.ValueText);
+            mValue.setText(mViewModel.reportCurrency().amountToText(item.Value));
         }
     }
 
