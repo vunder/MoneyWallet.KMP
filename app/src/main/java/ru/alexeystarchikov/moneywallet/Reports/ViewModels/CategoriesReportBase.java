@@ -48,21 +48,6 @@ public class CategoriesReportBase extends CustomReportViewModel {
             }
         }
         boolean splitCategories = mConfiguration.splitCategories();
-        if (!splitCategories) {
-            //Removing subcategories
-            int i = 0;
-            while (i < categories.size()) {
-                if (categories.get(i).getParentId() != null) {
-                    categories.remove(i);
-                } else {
-                    ++i;
-                }
-            }
-            categoryIds = new int[categories.size()];
-            for (i = 0; i < categories.size(); ++i) {
-                categoryIds[i] = categories.get(i).getId();
-            }
-        }
         //Date range
         Date[] dates = new Date[2];
         if (!mConfiguration.isAllTheTime(this.getDateRange())) {
@@ -142,6 +127,21 @@ public class CategoriesReportBase extends CustomReportViewModel {
             }
         }
 
+        if (!splitCategories) {
+            //Removing subcategories
+            int i = 0;
+            while (i < categories.size()) {
+                if (categories.get(i).getParentId() != null) {
+                    categories.remove(i);
+                } else {
+                    ++i;
+                }
+            }
+            categoryIds = new int[categories.size()];
+            for (i = 0; i < categories.size(); ++i) {
+                categoryIds[i] = categories.get(i).getId();
+            }
+        }
         //Reordering categories as a tree
         List<Category> newList = new ArrayList<>();
         for (Category category : categories) {

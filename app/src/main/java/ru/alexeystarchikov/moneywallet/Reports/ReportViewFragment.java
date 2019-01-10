@@ -54,6 +54,7 @@ import ru.alexeystarchikov.moneywallet.Dao.MoneyWalletDatabase;
 import ru.alexeystarchikov.moneywallet.Models.Currency;
 import ru.alexeystarchikov.moneywallet.R;
 import ru.alexeystarchikov.moneywallet.Reports.Models.ChartItem;
+import ru.alexeystarchikov.moneywallet.Reports.Models.ISecondaryValue;
 import ru.alexeystarchikov.moneywallet.Reports.Models.ReportPresenter;
 import ru.alexeystarchikov.moneywallet.Reports.ViewModels.CustomReportViewModel;
 import ru.alexeystarchikov.moneywallet.Reports.ViewModels.ReportsViewModel;
@@ -318,16 +319,34 @@ public class ReportViewFragment extends Fragment {
     private class ReportLineHolder extends RecyclerView.ViewHolder {
         private TextView mTitle;
         private TextView mValue;
+        private TextView mSecondaryValue;
 
         ReportLineHolder(LayoutInflater inflater, ViewGroup parent) {
             super(inflater.inflate(R.layout.list_item_report_line, parent, false));
 
             mTitle = itemView.findViewById(R.id.report_line_title);
             mValue = itemView.findViewById(R.id.report_line_value);
+            mSecondaryValue = itemView.findViewById(R.id.report_line_value_second);
+            boolean split = mViewModel.getConfiguration().splitCategories();
+            mValue.setVisibility(
+                    split
+                            ? View.VISIBLE
+                            : View.GONE
+            );
+            if (split) {
+                int color = mValue.getCurrentTextColor();
+                int r = Color.red(color);
+                int g = Color.green(color);
+                int b = Color.blue(color);
+                mValue.setTextColor(Color.argb(200, r, g,  b));
+            }
         }
 
         public void bind(ChartItem item) {
             mTitle.setText(item.Title);
+            if (item instanceof ISecondaryValue) {
+                mSecondaryValue.setText(mViewModel.reportCurrency().amountToText(((ISecondaryValue)item).getSecondaryValue()));
+            }
             mValue.setText(mViewModel.reportCurrency().amountToText(item.Value));
         }
     }
