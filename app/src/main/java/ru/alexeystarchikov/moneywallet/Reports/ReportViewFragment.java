@@ -338,14 +338,22 @@ public class ReportViewFragment extends Fragment {
                 int r = Color.red(color);
                 int g = Color.green(color);
                 int b = Color.blue(color);
-                mValue.setTextColor(Color.argb(200, r, g,  b));
+                int a = Color.alpha(color);
+                mValue.setTextColor(Color.argb((int) (a * 0.8), r, g, b));
             }
         }
 
         public void bind(ChartItem item) {
             mTitle.setText(item.Title);
             if (item instanceof ISecondaryValue) {
-                mSecondaryValue.setText(mViewModel.reportCurrency().amountToText(((ISecondaryValue)item).getSecondaryValue()));
+                BigDecimal value = ((ISecondaryValue) item).getSecondaryValue();
+                mValue.setVisibility(
+                        item.Value.compareTo(value) == 0
+                                ? View.GONE
+                                : View.VISIBLE);
+                mSecondaryValue.setText(mViewModel.reportCurrency().amountToText(value));
+            } else {
+                mValue.setVisibility(View.VISIBLE);
             }
             mValue.setText(mViewModel.reportCurrency().amountToText(item.Value));
         }

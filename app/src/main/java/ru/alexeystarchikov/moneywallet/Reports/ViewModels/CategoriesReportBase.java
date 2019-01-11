@@ -16,6 +16,7 @@ import ru.alexeystarchikov.moneywallet.Models.Category;
 import ru.alexeystarchikov.moneywallet.Models.Currency;
 import ru.alexeystarchikov.moneywallet.Models.DateTypeConverter;
 import ru.alexeystarchikov.moneywallet.Reports.Models.CategoryChartItem;
+import ru.alexeystarchikov.moneywallet.Reports.Models.ChartItem;
 import ru.alexeystarchikov.moneywallet.Utils;
 import ru.alexeystarchikov.moneywallet.helpers.SQLQueryHelper;
 
@@ -108,12 +109,12 @@ public class CategoriesReportBase extends CustomReportViewModel {
                 }
             }
 
-            if (sum.compareTo(BigDecimal.ZERO) != 0) {
+//            if (sum.compareTo(BigDecimal.ZERO) != 0) {
                 CategoryChartItem item = new CategoryChartItem(categoryIds[i]);
                 item.Title = mDatabase.getCategoryDao().get(categoryIds[i]).getName();
                 item.Value = sum;
                 items.add(item);
-            }
+//            }
 
             mProgress.postValue((int)((double)i / categoryIds.length * 100));
         }
@@ -122,7 +123,7 @@ public class CategoriesReportBase extends CustomReportViewModel {
         for (Category category : categories) {
             CategoryChartItem item = findItem(category.getId(), items);
             if (item != null) {
-                item.ValueWithChilds = sumSubcategories(category, item);
+                item.ValueWithChilds = sumSubcategories(category, items);
                 item.ValueText = currency.amountToText(item.Value);
             }
         }
@@ -132,6 +133,8 @@ public class CategoriesReportBase extends CustomReportViewModel {
             int i = 0;
             while (i < categories.size()) {
                 if (categories.get(i).getParentId() != null) {
+                    ChartItem item = findItem(categories.get(i).getId(), items);
+                    items.remove(item);
                     categories.remove(i);
                 } else {
                     ++i;
@@ -184,11 +187,15 @@ public class CategoriesReportBase extends CustomReportViewModel {
         return null;
     }
 
-    private BigDecimal sumSubcategories(Category category, CategoryChartItem item) {
-        BigDecimal result = item.Value;
-        List<Category> children = mDatabase.getCategoryDao().getSubcategories(category.getId());
-        for (Category child : children) {
-            result = result.add(sumSubcategories(child, item));
+    private BigDecimal sumSubcategories(Category category, List<CategoryChartItem> items) {
+        BigDecimal result = BigDecimal.ZERO;
+        ChartItem item = findItem(category.getId(), items);
+        if (item != null) {
+            result = item.Value;
+            List<Category> children = mDatabase.getCategoryDao().getSubcategories(category.getId());
+            for (Category child : children) {
+                result = result.add(sumSubcategories(child, items));
+            }
         }
         return result;
     }
