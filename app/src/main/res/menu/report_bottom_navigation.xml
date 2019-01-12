@@ -2,6 +2,11 @@
 <menu xmlns:android="http://schemas.android.com/apk/res/android">
 
     <item
+        android:id="@+id/report_view_list"
+        android:icon="@drawable/ic_view_list_black_24dp"
+        android:title="@string/report_view_list"/>
+
+    <item
         android:id="@+id/report_view_line"
         android:icon="@drawable/ic_show_chart_black_24dp"
         android:title="@string/report_view_line"/>
@@ -15,10 +20,5 @@
         android:id="@+id/report_view_pie"
         android:icon="@drawable/ic_pie_chart_black_24dp"
         android:title="@string/report_view_pie"/>
-
-    <item
-        android:id="@+id/report_view_list"
-        android:icon="@drawable/ic_view_list_black_24dp"
-        android:title="@string/report_view_list"/>
 
 </menu>

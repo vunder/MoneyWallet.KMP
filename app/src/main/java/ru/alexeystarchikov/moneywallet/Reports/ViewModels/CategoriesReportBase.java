@@ -38,14 +38,10 @@ public class CategoriesReportBase extends CustomReportViewModel {
         List<Category> categories;
         if (categoryIds == null) {
             categories = getDefaultCategories();
-            categoryIds = new int[categories.size()];
-            for (int i = 0; i < categories.size(); ++i) {
-                categoryIds[i] = categories.get(i).getId();
-            }
         } else {
-            categories = new ArrayList<>(categoryIds.length);
-            for (int i = 0; i < categoryIds.length; ++i) {
-                categories.set(i, mDatabase.getCategoryDao().get(categoryIds[i]));
+            categories = new ArrayList<>();
+            for (int categoryId : categoryIds) {
+                categories.add(mDatabase.getCategoryDao().get(categoryId));
             }
         }
         boolean splitCategories = mConfiguration.splitCategories();
@@ -90,11 +86,11 @@ public class CategoriesReportBase extends CustomReportViewModel {
         String splitsQuery = String.format("SELECT total(Split.Amount * (%s)) FROM Split JOIN \"Transaction\" ON \"Transaction\".TransactionID=Split.ParentTransactionTransactionID JOIN Account ON Account.AccountID=\"Transaction\".AccountAccountID WHERE %s", currencyStatement, splitsConditions);
 
         List<CategoryChartItem> items = new ArrayList<>();
-        for (int i = 0; i < categoryIds.length; ++i) {
+        for (int i = 0; i < categories.size(); ++i) {
             //Transactions
             Cursor cursor = mDatabase.getOpenHelper().getReadableDatabase().query(
                     transactionsQuery,
-                    new Object[] { categoryIds[i], DateTypeConverter.toString(dates[0]), DateTypeConverter.toString(dates[1]) });
+                    new Object[]{categories.get(i).getId(), DateTypeConverter.toString(dates[0]), DateTypeConverter.toString(dates[1])});
             BigDecimal sum = BigDecimal.ZERO;
             if (cursor.moveToNext()) {
                 sum = sum.add(BigDecimal.valueOf(cursor.getDouble(0)));
@@ -103,46 +99,49 @@ public class CategoriesReportBase extends CustomReportViewModel {
             if (!Utils.isEmpty(splitsQuery)) {
                 cursor = mDatabase.getOpenHelper().getReadableDatabase().query(
                         splitsQuery,
-                        new Object[]{ categoryIds[i], DateTypeConverter.toString(dates[0]), DateTypeConverter.toString(dates[1])});
+                        new Object[]{categories.get(i).getId(), DateTypeConverter.toString(dates[0]), DateTypeConverter.toString(dates[1])});
                 if (cursor.moveToNext()) {
                     sum = sum.add(BigDecimal.valueOf(cursor.getDouble(0)));
                 }
             }
 
-//            if (sum.compareTo(BigDecimal.ZERO) != 0) {
-                CategoryChartItem item = new CategoryChartItem(categoryIds[i]);
-                item.Title = mDatabase.getCategoryDao().get(categoryIds[i]).getName();
-                item.Value = sum;
-                items.add(item);
-//            }
+            CategoryChartItem item = new CategoryChartItem(categories.get(i).getId());
+            item.Title = mDatabase.getCategoryDao().get(categories.get(i).getId()).getName();
+            item.Value = sum;
+            items.add(item);
 
-            mProgress.postValue((int)((double)i / categoryIds.length * 100));
+            mProgress.postValue((int) ((double) i / categories.size() * 100));
         }
 
         //Summing subcategories
-        for (Category category : categories) {
-            CategoryChartItem item = findItem(category.getId(), items);
-            if (item != null) {
-                item.ValueWithChilds = sumSubcategories(category, items);
-                item.ValueText = currency.amountToText(item.Value);
+        for (int i = 0; i < items.size(); ++i) {
+            CategoryChartItem item = items.get(i);
+            item.ValueWithChilds = sumSubcategories(categories.get(i), items, categories);
+            item.ValueText = currency.amountToText(item.Value);
+        }
+
+        //Removing items with zero values
+        int i = 0;
+        while (i < items.size()) {
+            CategoryChartItem item = items.get(i);
+            if (item.Value.compareTo(BigDecimal.ZERO) == 0 && (!splitCategories || item.ValueWithChilds.compareTo(BigDecimal.ZERO) == 0)) {
+                items.remove(i);
+                categories.remove(i);
+            } else {
+                ++i;
             }
         }
 
         if (!splitCategories) {
             //Removing subcategories
-            int i = 0;
+            i = 0;
             while (i < categories.size()) {
                 if (categories.get(i).getParentId() != null) {
-                    ChartItem item = findItem(categories.get(i).getId(), items);
-                    items.remove(item);
+                    items.remove(i);
                     categories.remove(i);
                 } else {
                     ++i;
                 }
-            }
-            categoryIds = new int[categories.size()];
-            for (i = 0; i < categories.size(); ++i) {
-                categoryIds[i] = categories.get(i).getId();
             }
         }
         //Reordering categories as a tree
@@ -155,8 +154,7 @@ public class CategoriesReportBase extends CustomReportViewModel {
         Collections.sort(newList, (c1, c2) -> c1.getName().compareTo(c2.getName()));
 
         int[] index = {0};
-        for (Category category : newList)
-        {
+        for (Category category : newList) {
             reorderCategory(category, index, items, 0);
         }
 
@@ -187,14 +185,15 @@ public class CategoriesReportBase extends CustomReportViewModel {
         return null;
     }
 
-    private BigDecimal sumSubcategories(Category category, List<CategoryChartItem> items) {
+    private BigDecimal sumSubcategories(Category category, List<CategoryChartItem> items, List<Category> categories) {
         BigDecimal result = BigDecimal.ZERO;
         ChartItem item = findItem(category.getId(), items);
         if (item != null) {
             result = item.Value;
-            List<Category> children = mDatabase.getCategoryDao().getSubcategories(category.getId());
-            for (Category child : children) {
-                result = result.add(sumSubcategories(child, items));
+            for (int i = 0; i < items.size(); ++i) {
+                if (!Utils.valueChanged(categories.get(i).getParentId(), category.getId())) {
+                    result = result.add(sumSubcategories(categories.get(i), items, categories));
+                }
             }
         }
         return result;
@@ -202,16 +201,14 @@ public class CategoriesReportBase extends CustomReportViewModel {
 
     private void reorderCategory(Category category, int[] index, List<CategoryChartItem> list, int level) {
         CategoryChartItem item = findItem(category.getId(), list);
-        if (item != null)
-        {
+        if (item != null) {
             list.remove(item);
             list.add(index[0]++, item);
             char[] prefix = new char[4 * level];
             Arrays.fill(prefix, ' ');
-            item.Title = new String(prefix) +  item.Title;
+            item.Title = new String(prefix) + item.Title;
             List<Category> subCategories = mDatabase.getCategoryDao().getSubcategories(category.getId());
-            for (Category subCategory : subCategories)
-            {
+            for (Category subCategory : subCategories) {
                 reorderCategory(subCategory, index, list, level + 1);
             }
         }
