@@ -320,6 +320,7 @@ public class ReportViewFragment extends Fragment {
         private TextView mTitle;
         private TextView mValue;
         private TextView mSecondaryValue;
+        private boolean mSplit;
 
         ReportLineHolder(LayoutInflater inflater, ViewGroup parent) {
             super(inflater.inflate(R.layout.list_item_report_line, parent, false));
@@ -327,33 +328,30 @@ public class ReportViewFragment extends Fragment {
             mTitle = itemView.findViewById(R.id.report_line_title);
             mValue = itemView.findViewById(R.id.report_line_value);
             mSecondaryValue = itemView.findViewById(R.id.report_line_value_second);
-            boolean split = mViewModel.getConfiguration().splitCategories();
-            mValue.setVisibility(
-                    split
+            mSplit = mViewModel.getConfiguration().splitCategories();
+            mSecondaryValue.setVisibility(
+                    mSplit
                             ? View.VISIBLE
                             : View.GONE
             );
-            if (split) {
-                int color = mValue.getCurrentTextColor();
-                int r = Color.red(color);
-                int g = Color.green(color);
-                int b = Color.blue(color);
-                int a = Color.alpha(color);
-                mValue.setTextColor(Color.argb((int) (a * 0.8), r, g, b));
-            }
+            int color = mValue.getCurrentTextColor();
+            int r = Color.red(color);
+            int g = Color.green(color);
+            int b = Color.blue(color);
+            int a = Color.alpha(color);
+            mValue.setTextColor(Color.argb((int) (a * 0.8), r, g, b));
         }
 
         public void bind(ChartItem item) {
             mTitle.setText(item.Title);
-            if (item instanceof ISecondaryValue) {
+            if (mSplit && item instanceof ISecondaryValue) {
                 BigDecimal value = ((ISecondaryValue) item).getSecondaryValue();
-                mValue.setVisibility(
-                        item.Value.compareTo(value) == 0
-                                ? View.GONE
-                                : View.VISIBLE);
-                mSecondaryValue.setText(mViewModel.reportCurrency().amountToText(value));
-            } else {
-                mValue.setVisibility(View.VISIBLE);
+                if (item.Value.compareTo(value) == 0) {
+                    mSecondaryValue.setVisibility(View.GONE);
+                } else {
+                    mSecondaryValue.setVisibility(View.VISIBLE);
+                    mSecondaryValue.setText(mViewModel.reportCurrency().amountToText(value));
+                }
             }
             mValue.setText(mViewModel.reportCurrency().amountToText(item.Value));
         }
