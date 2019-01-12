@@ -7,7 +7,7 @@ import androidx.fragment.app.Fragment;
 
 public class AccountDetailsActivity extends SingleFragmentActivity {
 
-    private static final String EXTRA_ACCOUNT_ID = AccountDetailsActivity.class.getName() + ".ACCOUNT_ID";
+    public static final String EXTRA_ACCOUNT_ID = AccountDetailsActivity.class.getName() + ".ACCOUNT_ID";
 
     public static Intent newIntent(Context packageContext, int currencyId) {
         Intent intent = new Intent(packageContext, AccountDetailsActivity.class);
