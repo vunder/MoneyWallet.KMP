@@ -211,7 +211,7 @@ public class AccountDetailsFragment extends Fragment {
         }
 
         view.findViewById(R.id.account_details_new_transaction).setOnClickListener(v -> {
-            Intent transactionIntent = TransactionActivity.newIntent(getContext());
+            Intent transactionIntent = TransactionActivity.newIntentForAccount(getContext(), mAccount.getId());
             startActivity(transactionIntent);
         });
 

@@ -68,7 +68,7 @@ public class TransactionSplitsFragment extends TransactionFragmentBase {
     private List<Split> mSplitsToRemove = new ArrayList<>();
     private BigDecimal mTransactionAmount = BigDecimal.ZERO;
 
-    public void setTransactionListener(TransactionListener listener) {
+    void setTransactionListener(TransactionListener listener) {
         mTransactionListener = listener;
     }
 
@@ -105,7 +105,7 @@ public class TransactionSplitsFragment extends TransactionFragmentBase {
         mSplitsAdapter.setAccount(accountId);
     }
 
-    public void setTransactionAmount(BigDecimal amount) {
+    void setTransactionAmount(BigDecimal amount) {
         mTransactionAmount = amount;
     }
 
@@ -133,7 +133,11 @@ public class TransactionSplitsFragment extends TransactionFragmentBase {
             }
         } else {
             SharedPreferences preferences = PreferenceManager.getDefaultSharedPreferences(getContext().getApplicationContext());
-            mAccountId = PreferencesHelper.getLastUsedAccountId(preferences, mDatabase);
+            if (getArguments() != null && getArguments().containsKey(TransactionFragment.ARG_ACCOUNT_ID)) {
+                mAccountId = getArguments().getInt(TransactionFragment.ARG_ACCOUNT_ID);
+            } else {
+                mAccountId = PreferencesHelper.getLastUsedAccountId(preferences, mDatabase);
+            }
             if (mAccountId <= 0) {
                 mAccountId = mDatabase.getAccountDao().all().get(0).getId();
             }
@@ -275,7 +279,7 @@ public class TransactionSplitsFragment extends TransactionFragmentBase {
         outState.putSerializable(FIELD_TRANSACTION_AMOUNT, mTransactionAmount);
     }
 
-    public void resetSplits() {
+    void resetSplits() {
         mSplitsToAdd.clear();
         mSplitsToRemove.addAll(mSplitsToEdit);
         mSplitsToEdit.clear();
