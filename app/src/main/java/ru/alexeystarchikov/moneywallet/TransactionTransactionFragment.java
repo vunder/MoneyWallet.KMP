@@ -65,7 +65,8 @@ public class TransactionTransactionFragment extends TransactionFragmentBase
         implements TransactionUseLocation, TransactionPrepare {
 
     public static TransactionTransactionFragment newInstance(int transactionId, boolean scheduleMode,
-                                                             boolean duplicate, Date date, BigDecimal amount) {
+                                                             boolean duplicate, Date date, BigDecimal amount,
+                                                             Integer accountId) {
         TransactionTransactionFragment fragment = new TransactionTransactionFragment();
         Bundle args = new Bundle();
         args.putInt(TransactionFragment.ARG_TRANSACTION_ID, transactionId);
@@ -76,6 +77,9 @@ public class TransactionTransactionFragment extends TransactionFragmentBase
         }
         if (amount != null) {
             args.putSerializable(TransactionFragment.ARG_AMOUNT, amount);
+        }
+        if (accountId != null) {
+            args.putInt(TransactionFragment.ARG_ACCOUNT_ID, accountId);
         }
         fragment.setArguments(args);
         return fragment;
@@ -227,7 +231,12 @@ public class TransactionTransactionFragment extends TransactionFragmentBase
         } else {
             mTransaction = new Transaction();
             mOtherAccountId = null;
-            int accountId = PreferencesHelper.getLastUsedAccountId(preferences, mDatabase);
+            int accountId;
+            if (getArguments().containsKey(TransactionFragment.ARG_ACCOUNT_ID)) {
+                accountId = getArguments().getInt(TransactionFragment.ARG_ACCOUNT_ID);
+            } else {
+                accountId = PreferencesHelper.getLastUsedAccountId(preferences, mDatabase);
+            }
             if (accountId > 0) {
                 mTransaction.setAccountId(mDatabase.getAccountDao().get(accountId).getId());
             } else {

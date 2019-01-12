@@ -17,6 +17,7 @@ public class TransactionActivity extends SingleFragmentActivity {
     private static final String EXTRA_DUPLICATE = TransactionActivity.class.getName() + ".DUPLICATE";
     private static final String EXTRA_DATE = TransactionActivity.class.getName() + ".DATE";
     private static final String EXTRA_AMOUNT = TransactionActivity.class.getName() + ".AMOUNT";
+    private static final String EXTRA_ACCOUNT_ID = TransactionActivity.class.getName() + ".ACCOUNT_ID";
 
     public static Intent newIntent(Context packageContext) {
         return newIntent(packageContext, 0);
@@ -24,6 +25,12 @@ public class TransactionActivity extends SingleFragmentActivity {
 
     public static Intent newIntent(Context packageContext, int transactionId) {
         return newIntent(packageContext, transactionId, false);
+    }
+
+    public static Intent newIntentForAccount(Context packageContext, int accountId) {
+        Intent intent = newIntent(packageContext);
+        intent.putExtra(EXTRA_ACCOUNT_ID, accountId);
+        return intent;
     }
 
     public static Intent newIntent(Context packageContext, int transactionId, boolean duplicate) {
@@ -56,6 +63,7 @@ public class TransactionActivity extends SingleFragmentActivity {
         int transactionId = 0;
         boolean isSchedule = false;
         boolean isDuplicate = false;
+        Integer accountId = null;
         if (getIntent() != null && getIntent().getExtras() != null) {
             if (getIntent().getExtras().containsKey(EXTRA_DATE) &&
                     getIntent().getExtras().containsKey(EXTRA_AMOUNT)) {
@@ -68,13 +76,17 @@ public class TransactionActivity extends SingleFragmentActivity {
                         getIntent().getExtras().getInt(EXTRA_SCHEDULED_TRANSACTION_ID);
                 isSchedule = getIntent().getExtras().containsKey(EXTRA_SCHEDULED_TRANSACTION_ID);
                 isDuplicate = getIntent().getExtras().getBoolean(EXTRA_DUPLICATE, false);
+                if (getIntent().getExtras().containsKey(EXTRA_ACCOUNT_ID)) {
+                    accountId = getIntent().getExtras().getInt(EXTRA_ACCOUNT_ID);
+                }
             }
         }
 
         return TransactionFragment.newInstance(
                 transactionId,
                 isSchedule,
-                isDuplicate
+                isDuplicate,
+                accountId
         );
     }
 

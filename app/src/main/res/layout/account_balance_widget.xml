@@ -6,13 +6,6 @@
     android:background="#FFFFFF">
     <!--android:padding="@dimen/widget_margin">-->
 
-    <ImageView
-        android:id="@+id/accounts_widget_configure"
-        android:layout_width="wrap_content"
-        android:layout_height="wrap_content"
-        android:layout_alignParentEnd="true"
-        android:src="@drawable/ic_settings_black_24dp"/>
-
     <RelativeLayout
         android:id="@+id/account1"
         android:layout_width="match_parent"
@@ -135,5 +128,12 @@
             android:layout_below="@id/account3_name"/>
 
     </RelativeLayout>
+
+    <ImageView
+        android:id="@+id/accounts_widget_configure"
+        android:layout_width="wrap_content"
+        android:layout_height="wrap_content"
+        android:layout_alignParentEnd="true"
+        android:src="@drawable/ic_settings_black_24dp"/>
 
 </RelativeLayout>
