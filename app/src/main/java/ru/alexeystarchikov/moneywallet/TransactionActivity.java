@@ -17,6 +17,7 @@ public class TransactionActivity extends SingleFragmentActivity {
     private static final String EXTRA_DUPLICATE = TransactionActivity.class.getName() + ".DUPLICATE";
     private static final String EXTRA_DATE = TransactionActivity.class.getName() + ".DATE";
     private static final String EXTRA_AMOUNT = TransactionActivity.class.getName() + ".AMOUNT";
+    private static final String EXTRA_RECEIPT_INFO = TransactionActivity.class.getName() + ".RECEIPT_INFO";
 
     public static Intent newIntent(Context packageContext) {
         return newIntent(packageContext, 0);
@@ -33,10 +34,11 @@ public class TransactionActivity extends SingleFragmentActivity {
         return intent;
     }
 
-    public static Intent newIntent(Context packageContext, Date date, BigDecimal amount) {
+    public static Intent newIntent(Context packageContext, Date date, BigDecimal amount, String receiptInfo) {
         Intent intent = newIntent(packageContext, 0);
         intent.putExtra(EXTRA_DATE, date);
         intent.putExtra(EXTRA_AMOUNT, amount);
+        intent.putExtra(EXTRA_RECEIPT_INFO, receiptInfo);
         return intent;
     }
 
@@ -61,7 +63,8 @@ public class TransactionActivity extends SingleFragmentActivity {
                     getIntent().getExtras().containsKey(EXTRA_AMOUNT)) {
                 return TransactionFragment.newInstance(
                         (Date) getIntent().getExtras().getSerializable(EXTRA_DATE),
-                        (BigDecimal) getIntent().getExtras().getSerializable(EXTRA_AMOUNT));
+                        (BigDecimal) getIntent().getExtras().getSerializable(EXTRA_AMOUNT),
+                        getIntent().getExtras().getString(EXTRA_RECEIPT_INFO, null));
             } else {
                 transactionId = getIntent().getExtras().containsKey(EXTRA_TRANSACTION_ID) ?
                         getIntent().getExtras().getInt(EXTRA_TRANSACTION_ID) :

@@ -22,6 +22,7 @@ import android.view.View;
 import android.view.ViewGroup;
 
 import com.google.android.material.tabs.TabLayout;
+import com.google.gson.annotations.Until;
 
 import java.math.BigDecimal;
 import java.util.ArrayList;
@@ -59,6 +60,7 @@ public class TransactionFragment extends Fragment {
     static final String ARG_DUPLICATE = TransactionFragment.class.getName() + ".DUPLICATE";
     static final String ARG_DATE = TransactionFragment.class.getName() + ".DATE";
     static final String ARG_AMOUNT = TransactionFragment.class.getName() + ".AMOUNT";
+    static final String ARG_RECEIPT_INFO = TransactionFragment.class.getName() + ".RECEIPT_INFO";
 
     public static TransactionFragment newInstance(int transactionId,  boolean isScheduled, boolean duplicate) {
         TransactionFragment fragment = new TransactionFragment();
@@ -70,11 +72,14 @@ public class TransactionFragment extends Fragment {
         return fragment;
     }
 
-    public static TransactionFragment newInstance(Date date, BigDecimal amount) {
+    public static TransactionFragment newInstance(Date date, BigDecimal amount, String receiptInfo) {
         TransactionFragment fragment = new TransactionFragment();
         Bundle args = new Bundle();
         args.putSerializable(ARG_DATE, date);
         args.putSerializable(ARG_AMOUNT, amount);
+        if (!Utils.isEmpty(receiptInfo)) {
+            args.putString(ARG_RECEIPT_INFO, receiptInfo);
+        }
         fragment.setArguments(args);
         return fragment;
     }

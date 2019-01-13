@@ -39,7 +39,7 @@ public class ScannerHelper {
             if (format.toUpperCase().compareTo("QR_CODE") == 0) {
                 String contents = data.getStringExtra("SCAN_RESULT");
                 ReceiptInfo info = parseReceipt(contents);
-                Intent transactionIntent = TransactionActivity.newIntent(fragment.getContext(), info.date, BigDecimal.valueOf(info.amount));
+                Intent transactionIntent = TransactionActivity.newIntent(fragment.getContext(), info.date, BigDecimal.valueOf(info.amount), contents);
                 fragment.startActivity(transactionIntent);
             }
         }

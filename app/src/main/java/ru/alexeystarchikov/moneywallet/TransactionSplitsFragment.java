@@ -68,7 +68,7 @@ public class TransactionSplitsFragment extends TransactionFragmentBase {
     private List<Split> mSplitsToRemove = new ArrayList<>();
     private BigDecimal mTransactionAmount = BigDecimal.ZERO;
 
-    public void setTransactionListener(TransactionListener listener) {
+    void setTransactionListener(TransactionListener listener) {
         mTransactionListener = listener;
     }
 
@@ -105,7 +105,7 @@ public class TransactionSplitsFragment extends TransactionFragmentBase {
         mSplitsAdapter.setAccount(accountId);
     }
 
-    public void setTransactionAmount(BigDecimal amount) {
+    void setTransactionAmount(BigDecimal amount) {
         mTransactionAmount = amount;
     }
 
@@ -275,7 +275,7 @@ public class TransactionSplitsFragment extends TransactionFragmentBase {
         outState.putSerializable(FIELD_TRANSACTION_AMOUNT, mTransactionAmount);
     }
 
-    public void resetSplits() {
+    void resetSplits() {
         mSplitsToAdd.clear();
         mSplitsToRemove.addAll(mSplitsToEdit);
         mSplitsToEdit.clear();
