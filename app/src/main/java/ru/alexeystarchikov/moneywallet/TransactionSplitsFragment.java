@@ -153,7 +153,9 @@ public class TransactionSplitsFragment extends TransactionFragmentBase {
                         svc.login()
                                 .flatMap(s -> s ? svc.getReceipt(info.fn, info.fd, info.fpd) : Single.never())
                                 .subscribe(receipt -> {
-
+                                    for (ReceiptInfoService.ReceiptItem ri : receipt.items) {
+                                        Log.d("ReceiptItem", "ri" + ri);
+                                    }
                                 })
                 );
             }

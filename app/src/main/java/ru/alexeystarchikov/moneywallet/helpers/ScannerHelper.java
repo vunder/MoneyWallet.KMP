@@ -37,7 +37,7 @@ public class ScannerHelper {
         if (requestCode == 0 && resultCode == Activity.RESULT_OK) {
             String format = data.getStringExtra("SCAN_RESULT_FORMAT");
             if (format.toUpperCase().compareTo("QR_CODE") == 0) {
-                String contents = data.getStringExtra("SCAN_RESULT");
+                String contents = data.getStringExtra("SCAN_RESULT").trim().replace("\u0000", "");
                 ReceiptInfo info = parseReceipt(contents);
                 Intent transactionIntent = TransactionActivity.newIntent(fragment.getContext(), info.date, BigDecimal.valueOf(info.amount), contents);
                 fragment.startActivity(transactionIntent);
