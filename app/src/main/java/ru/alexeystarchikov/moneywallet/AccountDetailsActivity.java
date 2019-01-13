@@ -2,15 +2,14 @@ package ru.alexeystarchikov.moneywallet;
 
 import android.content.Context;
 import android.content.Intent;
-import android.os.Build;
 import android.os.Bundle;
 
 import androidx.annotation.Nullable;
 import androidx.fragment.app.Fragment;
-import ru.alexeystarchikov.moneywallet.Services.TransactionsSynchronizationService;
-import ru.alexeystarchikov.moneywallet.Services.TransactionsWatcherService;
+import androidx.lifecycle.LifecycleObserver;
+import ru.alexeystarchikov.moneywallet.helpers.ServicesHelper;
 
-public class AccountDetailsActivity extends SingleFragmentActivity {
+public class AccountDetailsActivity extends SingleFragmentActivity implements LifecycleObserver {
 
     public static final String EXTRA_ACCOUNT_ID = AccountDetailsActivity.class.getName() + ".ACCOUNT_ID";
     public static final String START_SERVICE = AccountDetailsActivity.class.getName() + ".START_SERVICE";
@@ -22,13 +21,7 @@ public class AccountDetailsActivity extends SingleFragmentActivity {
         Bundle bundle = getIntent().getExtras();
         if (bundle != null && bundle.getBoolean(START_SERVICE, false)) {
             //Start services
-            if (Build.VERSION.SDK_INT < Build.VERSION_CODES.O) {
-                startService(new Intent(this, TransactionsWatcherService.class));
-                startService(new Intent(this, TransactionsSynchronizationService.class));
-            } else {
-                startForegroundService(new Intent(this, TransactionsWatcherService.class));
-                startForegroundService(new Intent(this, TransactionsSynchronizationService.class));
-            }
+            ServicesHelper.startServices(this);
         }
     }
 
@@ -37,8 +30,7 @@ public class AccountDetailsActivity extends SingleFragmentActivity {
         Bundle bundle = getIntent().getExtras();
         if (bundle != null && bundle.getBoolean(START_SERVICE, false) && isTaskRoot()) {
             //Stop services
-            stopService(new Intent(this, TransactionsWatcherService.class));
-            stopService(new Intent(this, TransactionsSynchronizationService.class));
+            ServicesHelper.stopServices(this);
         }
         super.onDestroy();
     }
