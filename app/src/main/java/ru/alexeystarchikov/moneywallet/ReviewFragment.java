@@ -40,6 +40,8 @@ import ru.alexeystarchikov.moneywallet.Models.Currency;
 import ru.alexeystarchikov.moneywallet.Models.DateTypeConverter;
 import ru.alexeystarchikov.moneywallet.Models.ReviewType;
 import ru.alexeystarchikov.moneywallet.Services.Notifications.NotificationService;
+import ru.alexeystarchikov.moneywallet.Services.ReceiptInfoService;
+import ru.alexeystarchikov.moneywallet.helpers.ReceiptInfo;
 import ru.alexeystarchikov.moneywallet.helpers.ReviewHelper;
 import ru.alexeystarchikov.moneywallet.helpers.SQLQueryHelper;
 import ru.alexeystarchikov.moneywallet.helpers.ScannerHelper;

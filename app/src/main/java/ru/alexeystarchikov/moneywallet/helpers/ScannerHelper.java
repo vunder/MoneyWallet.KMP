@@ -12,6 +12,7 @@ import java.text.SimpleDateFormat;
 import java.util.Calendar;
 import java.util.Date;
 import java.util.Locale;
+import java.util.StringTokenizer;
 
 import androidx.fragment.app.Fragment;
 import ru.alexeystarchikov.moneywallet.TransactionActivity;
@@ -37,24 +38,39 @@ public class ScannerHelper {
             String format = data.getStringExtra("SCAN_RESULT_FORMAT");
             if (format.toUpperCase().compareTo("QR_CODE") == 0) {
                 String contents = data.getStringExtra("SCAN_RESULT");
-                String[] items = TextUtils.split(contents, "&");
-                Date date = Calendar.getInstance(Locale.getDefault()).getTime();
-                BigDecimal amount = BigDecimal.ZERO;
-                for (String item : items) {
-                    String[] pair = TextUtils.split(item, "=");
-                    if (pair.length > 1) {
-                        if (pair[0].toLowerCase().compareTo("t") == 0) {
-                            String pattern = "yyyyMMdd'T'HHmm";
-                            date = new SimpleDateFormat(pattern, Locale.getDefault()).parse(pair[1], new ParsePosition(0));
-                        } else if (pair[0].toLowerCase().compareTo("s") == 0) {
-                            amount = BigDecimal.valueOf(Double.parseDouble(pair[1]));
-                        }
-                    }
-                }
-
-                Intent transactionIntent = TransactionActivity.newIntent(fragment.getContext(), date, amount);
+                ReceiptInfo info = parseReceipt(contents);
+                Intent transactionIntent = TransactionActivity.newIntent(fragment.getContext(), info.date, BigDecimal.valueOf(info.amount));
                 fragment.startActivity(transactionIntent);
             }
         }
+    }
+
+    public static ReceiptInfo parseReceipt(String info) {
+        StringTokenizer tokens = new StringTokenizer(info, "&");
+        ReceiptInfo result = new ReceiptInfo();
+        result.date = Calendar.getInstance(Locale.getDefault()).getTime();
+        result.amount = 0;
+        while (tokens.hasMoreTokens()) {
+            StringTokenizer tokenPairs = new StringTokenizer(tokens.nextToken(), "=");
+            if (tokenPairs.hasMoreTokens()) {
+                String name = tokenPairs.nextToken();
+                String value = tokenPairs.nextToken();
+                if (name.toLowerCase().compareTo("t") == 0) {
+                    String pattern = "yyyyMMdd'T'HHmm";
+                    result.date = new SimpleDateFormat(pattern, Locale.getDefault()).parse(value, new ParsePosition(0));
+                } else if (name.toLowerCase().compareTo("s") == 0) {
+                    result.amount = Double.parseDouble(value);
+                } else if (name.toLowerCase().compareTo("fn") == 0) {
+                    result.fn = value;
+                } else if (name.toLowerCase().compareTo("i") == 0) {
+                    result.fd = value;
+                } else if (name.toLowerCase().compareTo("fp") == 0) {
+                    result.fpd = value;
+                } else if (name.toLowerCase().compareTo("n") == 0) {
+                    result.type = Integer.parseInt(value);
+                }
+            }
+        }
+        return result;
     }
 }
