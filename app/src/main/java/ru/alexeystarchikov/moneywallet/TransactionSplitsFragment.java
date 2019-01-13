@@ -3,8 +3,10 @@ package ru.alexeystarchikov.moneywallet;
 import android.content.SharedPreferences;
 import android.os.Bundle;
 import android.preference.PreferenceManager;
+
 import androidx.annotation.NonNull;
 import androidx.annotation.Nullable;
+
 import android.util.Log;
 import android.view.ContextMenu;
 import android.view.LayoutInflater;
@@ -24,12 +26,17 @@ import java.util.List;
 
 import androidx.recyclerview.widget.LinearLayoutManager;
 import androidx.recyclerview.widget.RecyclerView;
+import io.reactivex.Single;
+import io.reactivex.disposables.CompositeDisposable;
 import ru.alexeystarchikov.moneywallet.Dao.ScheduledTransactionDao;
 import ru.alexeystarchikov.moneywallet.Dao.TransactionDao;
 import ru.alexeystarchikov.moneywallet.Models.Currency;
 import ru.alexeystarchikov.moneywallet.Models.ScheduledSplit;
 import ru.alexeystarchikov.moneywallet.Models.Split;
+import ru.alexeystarchikov.moneywallet.Services.ReceiptInfoService;
 import ru.alexeystarchikov.moneywallet.helpers.PreferencesHelper;
+import ru.alexeystarchikov.moneywallet.helpers.ReceiptInfo;
+import ru.alexeystarchikov.moneywallet.helpers.ScannerHelper;
 
 
 public class TransactionSplitsFragment extends TransactionFragmentBase {
@@ -54,6 +61,7 @@ public class TransactionSplitsFragment extends TransactionFragmentBase {
 
     public interface TransactionListener {
         void onHasSplits(boolean hasSplits);
+
         void onChanged();
     }
 
@@ -67,6 +75,7 @@ public class TransactionSplitsFragment extends TransactionFragmentBase {
     private List<Split> mSplitsToEdit = new ArrayList<>();
     private List<Split> mSplitsToRemove = new ArrayList<>();
     private BigDecimal mTransactionAmount = BigDecimal.ZERO;
+    private CompositeDisposable mCompositeDisposable = new CompositeDisposable();
 
     void setTransactionListener(TransactionListener listener) {
         mTransactionListener = listener;
@@ -137,6 +146,17 @@ public class TransactionSplitsFragment extends TransactionFragmentBase {
             if (mAccountId <= 0) {
                 mAccountId = mDatabase.getAccountDao().all().get(0).getId();
             }
+            if (getArguments() != null && getArguments().containsKey(TransactionFragment.ARG_RECEIPT_INFO) && savedInstanceState == null) {
+                ReceiptInfoService svc = new ReceiptInfoService();
+                ReceiptInfo info = ScannerHelper.parseReceipt(getArguments().getString(TransactionFragment.ARG_RECEIPT_INFO));
+                mCompositeDisposable.add(
+                        svc.login()
+                                .flatMap(s -> s ? svc.getReceipt(info.fn, info.fd, info.fpd) : Single.never())
+                                .subscribe(receipt -> {
+
+                                })
+                );
+            }
         }
         if (savedInstanceState != null) {
             for (int i = 0; i < savedInstanceState.getInt(FIELD_SPLITS_TO_ADD, 0); ++i) {
@@ -157,6 +177,12 @@ public class TransactionSplitsFragment extends TransactionFragmentBase {
                 }
             }
         }
+    }
+
+    @Override
+    public void onDestroy() {
+        mCompositeDisposable.dispose();
+        super.onDestroy();
     }
 
     @Override
@@ -393,7 +419,7 @@ public class TransactionSplitsFragment extends TransactionFragmentBase {
             case R.id.split_item_menu_delete:
                 if (split.getId() == 0) {
                     //Deleting added split
-                    for (int i = 0; i < mSplitsToAdd.size(); ++ i) {
+                    for (int i = 0; i < mSplitsToAdd.size(); ++i) {
                         Split s = mSplitsToAdd.get(i);
                         if ((s.getCategoryId() != null && split.getCategoryId() != null && s.getCategoryId().equals(split.getCategoryId())) &&
                                 (s.getProjectId() != null && split.getProjectId() != null && s.getProjectId().equals(split.getProjectId())) &&
@@ -405,7 +431,7 @@ public class TransactionSplitsFragment extends TransactionFragmentBase {
                     }
                 } else {
                     //Deleting existing split. Trying to find it in "edit-list"
-                    for (int i = 0; i < mSplitsToEdit.size(); ++ i) {
+                    for (int i = 0; i < mSplitsToEdit.size(); ++i) {
                         if (mSplitsToEdit.get(i).getId() == split.getId()) {
                             mSplitsToEdit.remove(i);
                             break;
