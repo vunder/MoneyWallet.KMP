@@ -181,6 +181,7 @@ public class MainActivity extends AppCompatActivity
 
     @Override
     protected void onDestroy() {
+        //Stop services
         stopService(new Intent(this, TransactionsWatcherService.class));
         stopService(new Intent(this, TransactionsSynchronizationService.class));
         if (billingProcessor != null) {

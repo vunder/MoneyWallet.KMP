@@ -59,14 +59,18 @@ public class TransactionFragment extends Fragment {
     static final String ARG_DUPLICATE = TransactionFragment.class.getName() + ".DUPLICATE";
     static final String ARG_DATE = TransactionFragment.class.getName() + ".DATE";
     static final String ARG_AMOUNT = TransactionFragment.class.getName() + ".AMOUNT";
+    static final String ARG_ACCOUNT_ID = TransactionFragment.class.getName() + ".ACCOUNT_ID";
     static final String ARG_RECEIPT_INFO = TransactionFragment.class.getName() + ".RECEIPT_INFO";
 
-    public static TransactionFragment newInstance(int transactionId,  boolean isScheduled, boolean duplicate) {
+    public static TransactionFragment newInstance(int transactionId,  boolean isScheduled, boolean duplicate, Integer accountId) {
         TransactionFragment fragment = new TransactionFragment();
         Bundle args = new Bundle();
         args.putInt(ARG_TRANSACTION_ID, transactionId);
         args.putBoolean(ARG_SCHEDULE_FLAG, isScheduled);
         args.putBoolean(ARG_DUPLICATE, duplicate);
+        if (accountId != null) {
+            args.putInt(ARG_ACCOUNT_ID, accountId);
+        }
         fragment.setArguments(args);
         return fragment;
     }
@@ -456,7 +460,8 @@ public class TransactionFragment extends Fragment {
                         getArguments().getBoolean(ARG_SCHEDULE_FLAG, false),
                         getArguments().getBoolean(ARG_DUPLICATE, false),
                         (Date) getArguments().getSerializable(ARG_DATE),
-                        (BigDecimal) getArguments().getSerializable(ARG_AMOUNT)
+                        (BigDecimal) getArguments().getSerializable(ARG_AMOUNT),
+                        getArguments().containsKey(ARG_ACCOUNT_ID) ? getArguments().getInt(ARG_ACCOUNT_ID) : null
                 );
                 splitsFragment =
                         TransactionSplitsFragment.newInstance(

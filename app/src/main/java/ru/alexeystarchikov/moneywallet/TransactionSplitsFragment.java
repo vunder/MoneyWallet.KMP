@@ -148,9 +148,16 @@ public class TransactionSplitsFragment extends TransactionFragmentBase {
             }
         } else {
             SharedPreferences preferences = PreferenceManager.getDefaultSharedPreferences(getContext().getApplicationContext());
-            mAccountId = PreferencesHelper.getLastUsedAccountId(preferences, mDatabase);
+            if (getArguments() != null && getArguments().containsKey(TransactionFragment.ARG_ACCOUNT_ID) && savedInstanceState == null) {
+                mAccountId = getArguments().getInt(TransactionFragment.ARG_ACCOUNT_ID);
+            } else {
+                mAccountId = PreferencesHelper.getLastUsedAccountId(preferences, mDatabase);
+            }
             if (mAccountId <= 0) {
                 mAccountId = mDatabase.getAccountDao().all().get(0).getId();
+            }
+            if (getArguments() != null && getArguments().containsKey(TransactionFragment.ARG_AMOUNT) && savedInstanceState == null) {
+                mTransactionAmount = (BigDecimal) getArguments().getSerializable(TransactionFragment.ARG_AMOUNT);
             }
             if (getArguments() != null && getArguments().containsKey(TransactionFragment.ARG_RECEIPT_INFO) && savedInstanceState == null) {
                 ReceiptInfoService svc = new ReceiptInfoService();
