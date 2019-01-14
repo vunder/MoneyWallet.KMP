@@ -18,9 +18,6 @@ import ru.alexeystarchikov.moneywallet.R;
 import static junit.framework.Assert.assertEquals;
 import static org.mockito.Mockito.when;
 
-/**
- * Created by alexe on 29.10.2017.
- */
 
 @RunWith(MockitoJUnitRunner.class)
 public class MemoTemplatesHelperUnitTest {
