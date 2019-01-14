@@ -241,6 +241,7 @@ public class TransactionTransactionFragment extends TransactionFragmentBase
                 }
                 if (getArguments().containsKey(TransactionFragment.ARG_AMOUNT)) {
                     mTransaction.setAmount((BigDecimal) getArguments().getSerializable(TransactionFragment.ARG_AMOUNT));
+                    raiseAmountChanged(mTransaction.getAmount());
                     raiseChanged();
                 }
             }

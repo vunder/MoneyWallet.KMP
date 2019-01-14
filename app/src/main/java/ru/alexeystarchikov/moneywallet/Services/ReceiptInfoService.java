@@ -27,18 +27,28 @@ public class ReceiptInfoService {
     }
 
     public class Receipt {
-        public Date date;
-        public int totalSum;
-        public int cashTotalSum;
-        public int ecashTotalSum;
-        public List<ReceiptItem> items;
+        public Date dateTime;
+        public String user;
+        public double totalSum;
+        public double cashTotalSum;
+        public double ecashTotalSum;
+        public int taxationType;
+        public ReceiptItem[] items;
     }
 
     public class ReceiptItem {
         public String name;
-        public int sum;
-        public int quantity;
-        public int price;
+        public double sum;
+        public double quantity;
+        public double price;
+    }
+
+    public class RootObject {
+        public Document document;
+    }
+
+    public class Document {
+        public Receipt receipt;
     }
 
     public interface FNSApi {
@@ -51,11 +61,11 @@ public class ReceiptInfoService {
 
         @GET("/v1/inns/*/kkts/*/fss/{fn}/tickets/{fd}?sendToEmail=no")
         @Headers({"Authorization: Basic Kzc5MDUyNzY4MzEwOjY1ODI3MA==", "Device-Id: ", "Device-OS: "})
-        Call<Receipt> getReceipt(@Path("fn") String fn, @Path("fd") String fd, @Query("fiscalSign") String fpd);
+        Call<RootObject> getReceipt(@Path("fn") String fn, @Path("fd") String fd, @Query("fiscalSign") String fpd);
     }
 
     private static final String BASE_URL = "https://proverkacheka.nalog.ru:9999/";
-    private static final String DATE_FORMAT = "yyyy-MM-dd'T'HH:mm";
+    private static final String DATE_FORMAT = "yyyy-MM-dd'T'HH:mm:00";
 
     private FNSApi mApi;
 
@@ -108,14 +118,27 @@ public class ReceiptInfoService {
     public Single<Receipt> getReceipt(String fn, String fd, String fpd) {
         return Single.create(s -> {
             mApi.getReceipt(fn, fd, fpd)
-                    .enqueue(new Callback<Receipt>() {
+                    .enqueue(new Callback<RootObject>() {
                         @Override
-                        public void onResponse(Call<Receipt> call, Response<Receipt> response) {
-                            s.onSuccess(response.body());
+                        public void onResponse(Call<RootObject> call, Response<RootObject> response) {
+                            if (response.body() != null) {
+                                Receipt receipt = response.body().document.receipt;
+                                int sign = receipt.taxationType == 1 ? -1 : 1;
+                                receipt.totalSum /= 100d * sign;
+                                receipt.cashTotalSum /= 100d * sign;
+                                receipt.ecashTotalSum /= 100d * sign;
+                                for (ReceiptItem item : receipt.items) {
+                                    item.price /= 100d * sign;
+                                    item.sum /= 100d * sign;
+                                }
+                                s.onSuccess(receipt);
+                            } else {
+                                s.onSuccess(null);
+                            }
                         }
 
                         @Override
-                        public void onFailure(Call<Receipt> call, Throwable t) {
+                        public void onFailure(Call<RootObject> call, Throwable t) {
                             s.onError(t);
                         }
                     });

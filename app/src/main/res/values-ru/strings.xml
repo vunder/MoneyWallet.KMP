@@ -466,9 +466,15 @@
 	<string name="widget_accounts_not_more_than_tree">Вы не можете выбрать более трех счетов</string>
 	<string name="widget_accounts_not_less_than_one">Необходимо выбрать хотя бы один счет</string>
 
-	<!-- QRScanner -->
+	<!-- QR Scanner -->
 	<string name="qrcode_scan">Сканировать</string>
     <string name="request_permission">Приложению требуется камера для работы</string>
     <string name="camera_error">Ваше устройство не поддерживает Camera2 API.</string>
+
+	<!-- Receipt info -->
+	<string name="receipt_no_data_title">Данные чека отсутствуют</string>
+	<string name="receipt_no_data_message">Чек подтвержден, но информация по нему не получена\nНа обработку чека может потребоваться несколько дней</string>
+	<string name="receipt_error_title">Ошибка получения данных чека</string>
+	<string name="receipt_error_message">Ошибка получения данных чека</string>
 
 </resources>
