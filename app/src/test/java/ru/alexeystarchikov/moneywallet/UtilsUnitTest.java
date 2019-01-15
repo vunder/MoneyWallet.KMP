@@ -28,56 +28,6 @@ public class UtilsUnitTest {
     }
 
     @Test
-    public void textChanged_null_null() {
-        assertFalse(Utils.textChanged(null, null));
-    }
-
-    @Test
-    public void textChanged_null_empty() {
-        assertFalse(Utils.textChanged(null, ""));
-    }
-
-    @Test
-    public void textChanged_empty_null() {
-        assertFalse(Utils.textChanged("", null));
-    }
-
-    @Test
-    public void textChanged_empty_empty() {
-        assertFalse(Utils.textChanged("", ""));
-    }
-
-    @Test
-    public void textChanged_null_text() {
-        assertTrue(Utils.textChanged(null, "1"));
-    }
-
-    @Test
-    public void textChanged_empty_text() {
-        assertTrue(Utils.textChanged("", "1"));
-    }
-
-    @Test
-    public void textChanged_text_null() {
-        assertTrue(Utils.textChanged("1", null));
-    }
-
-    @Test
-    public void textChanged_text_empty() {
-        assertTrue(Utils.textChanged("1", ""));
-    }
-
-    @Test
-    public void textChanged_text_text() {
-        assertFalse(Utils.textChanged("1", "1"));
-    }
-
-    @Test
-    public void textChanged_text_anotherText() {
-        assertTrue(Utils.textChanged("1", "2"));
-    }
-
-    @Test
     public void valueChanged_null_null() {
         assertFalse(Utils.valueChanged((BigDecimal)null, (BigDecimal)null));
     }
