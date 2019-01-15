@@ -7,6 +7,21 @@ import static org.junit.Assert.assertTrue;
 
 public class StringUtilsUnitTest {
     @Test
+    public void isEmpty_null() {
+        assertTrue(StringUtils.isEmpty(null));
+    }
+
+    @Test
+    public void isEmpty_empty() {
+        assertTrue(StringUtils.isEmpty(""));
+    }
+
+    @Test
+    public void isEmpty_test() {
+        assertFalse(StringUtils.isEmpty("123"));
+    }
+
+    @Test
     public void textChanged_null_null() {
         assertFalse(StringUtils.textChanged(null, null));
     }
