@@ -28,6 +28,7 @@ import java.util.Locale;
 import javax.inject.Inject;
 
 import ru.alexeystarchikov.moneywallet.Dagger.App;
+import ru.alexeystarchikov.moneywallet.DateTimeUtils;
 import ru.alexeystarchikov.moneywallet.R;
 import ru.alexeystarchikov.moneywallet.Reports.Models.ReportDateRange;
 import ru.alexeystarchikov.moneywallet.Reports.Models.ReportPresenter;
@@ -139,7 +140,7 @@ public class ReportDateRangeDialogFragment extends DialogFragment {
                 DatePickerDialog datePickerDialog = new DatePickerDialog(getContext(),
                         (datePicker, year, month, dayOfMonth) -> {
                             Calendar calendar1 = Calendar.getInstance();
-                            Utils.resetTime(calendar1);
+                            DateTimeUtils.resetTime(calendar1);
                             calendar1.set(Calendar.YEAR, year);
                             calendar1.set(Calendar.MONTH, month);
                             calendar1.set(Calendar.DAY_OF_MONTH, dayOfMonth);
@@ -176,7 +177,7 @@ public class ReportDateRangeDialogFragment extends DialogFragment {
                 DatePickerDialog datePickerDialog = new DatePickerDialog(getContext(),
                         (datePicker, year, month, dayOfMonth) -> {
                             Calendar calendar1 = Calendar.getInstance();
-                            Utils.resetTime(calendar1);
+                            DateTimeUtils.resetTime(calendar1);
                             calendar1.set(Calendar.YEAR, year);
                             calendar1.set(Calendar.MONTH, month);
                             calendar1.set(Calendar.DAY_OF_MONTH, dayOfMonth);
@@ -223,7 +224,7 @@ public class ReportDateRangeDialogFragment extends DialogFragment {
         if (visible) {
             Calendar calendar = Calendar.getInstance(Locale.getDefault());
             calendar.setTime(mDates[1]);
-            Utils.resetTime(calendar);
+            DateTimeUtils.resetTime(calendar);
             calendar.add(Calendar.DATE, 1);
             endDate.setText(DateFormat.getDateInstance().format(calendar.getTime()));
         }
