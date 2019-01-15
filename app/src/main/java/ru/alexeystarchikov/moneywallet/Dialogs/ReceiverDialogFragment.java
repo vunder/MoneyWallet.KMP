@@ -26,7 +26,7 @@ import ru.alexeystarchikov.moneywallet.Dao.MoneyWalletDatabase;
 import ru.alexeystarchikov.moneywallet.Models.Receiver;
 import ru.alexeystarchikov.moneywallet.R;
 import ru.alexeystarchikov.moneywallet.RxExtentions.RxTextView;
-import ru.alexeystarchikov.moneywallet.Utils;
+import ru.alexeystarchikov.moneywallet.StringUtils;
 
 public class ReceiverDialogFragment extends DialogFragment {
 
@@ -152,7 +152,7 @@ public class ReceiverDialogFragment extends DialogFragment {
     @Nullable
     @Contract(pure = true)
     private Receiver saveReceiver() {
-        if (Utils.isEmpty(mNameInput.getText().toString())) {
+        if (StringUtils.isEmpty(mNameInput.getText().toString())) {
             mNameInput.setError(getString(R.string.receiver_name_empty_error));
             return null;
         } else {
@@ -169,7 +169,7 @@ public class ReceiverDialogFragment extends DialogFragment {
             receiver = new Receiver(name);
         }
         receiver.setName(name);
-        if (!Utils.isEmpty(description)) {
+        if (!StringUtils.isEmpty(description)) {
             receiver.setDescription(description);
         }
         if (mId > 0) {

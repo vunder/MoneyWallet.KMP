@@ -5,7 +5,7 @@ import android.os.Parcelable;
 
 import ru.alexeystarchikov.moneywallet.Models.LocationSourceEnum;
 import ru.alexeystarchikov.moneywallet.Models.TransactionLocation;
-import ru.alexeystarchikov.moneywallet.Utils;
+import ru.alexeystarchikov.moneywallet.StringUtils;
 
 public class LocationModel implements Parcelable {
     public String ID;
@@ -37,7 +37,7 @@ public class LocationModel implements Parcelable {
         location.setLatitude(Double.parseDouble(model.Latitude));
         location.setLongitude(Double.parseDouble(model.Longitude));
         location.setAccuracy(Double.parseDouble(model.Accuracy));
-        if (!Utils.isEmpty(model.Altitude)) {
+        if (!StringUtils.isEmpty(model.Altitude)) {
             location.setAltitude(Double.parseDouble(model.Altitude));
         }
         location.setAltitudeAccuracy(Double.parseDouble(model.AltitudeAccuracy));

@@ -80,7 +80,7 @@ public class TransactionFragment extends Fragment {
         Bundle args = new Bundle();
         args.putSerializable(ARG_DATE, date);
         args.putSerializable(ARG_AMOUNT, amount);
-        if (!Utils.isEmpty(receiptInfo)) {
+        if (!StringUtils.isEmpty(receiptInfo)) {
             args.putString(ARG_RECEIPT_INFO, receiptInfo);
         }
         fragment.setArguments(args);

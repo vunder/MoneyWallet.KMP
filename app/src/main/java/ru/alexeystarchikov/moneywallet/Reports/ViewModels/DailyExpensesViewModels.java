@@ -19,7 +19,7 @@ import ru.alexeystarchikov.moneywallet.Models.DateTypeConverter;
 import ru.alexeystarchikov.moneywallet.Reports.Models.ChartItem;
 import ru.alexeystarchikov.moneywallet.Reports.Models.ReportDateRange;
 import ru.alexeystarchikov.moneywallet.Reports.Models.ReportSettings;
-import ru.alexeystarchikov.moneywallet.Utils;
+import ru.alexeystarchikov.moneywallet.StringUtils;
 import ru.alexeystarchikov.moneywallet.helpers.SQLQueryHelper;
 
 public class DailyExpensesViewModels extends CustomReportViewModel {
@@ -114,7 +114,7 @@ public class DailyExpensesViewModels extends CustomReportViewModel {
                 sum = sum.add(BigDecimal.valueOf(cursor.getDouble(0)));
             }
             //Splits
-            if (!Utils.isEmpty(splitsQuery)) {
+            if (!StringUtils.isEmpty(splitsQuery)) {
                 cursor = mDatabase.getOpenHelper().getReadableDatabase().query(
                         splitsQuery,
                         new Object[]{DateTypeConverter.toString(dates[0]), DateTypeConverter.toString(date)});

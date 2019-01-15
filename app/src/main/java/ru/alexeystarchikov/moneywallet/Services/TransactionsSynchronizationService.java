@@ -67,6 +67,7 @@ import ru.alexeystarchikov.moneywallet.Models.TransactionLocation;
 import ru.alexeystarchikov.moneywallet.Services.Notifications.ModelFactory;
 import ru.alexeystarchikov.moneywallet.Services.Notifications.Models.TransactionNotification;
 import ru.alexeystarchikov.moneywallet.Services.Notifications.NotificationService;
+import ru.alexeystarchikov.moneywallet.StringUtils;
 import ru.alexeystarchikov.moneywallet.Utils;
 
 public class TransactionsSynchronizationService extends Service
@@ -322,7 +323,7 @@ public class TransactionsSynchronizationService extends Service
             compositeDisposable.add(mWrapper.init().subscribe(
                     initialized -> {
                         String deviceName = PreferenceManager.getDefaultSharedPreferences(this).getString("sync_device_name", "");
-                        if (!Utils.isEmpty(deviceName) && initialized) {
+                        if (!StringUtils.isEmpty(deviceName) && initialized) {
                             File folder = new File(this.getFilesDir().getPath() + "/SyncReceive");
                             if (!folder.exists()) {
                                 if (!folder.mkdir()) {
@@ -388,7 +389,7 @@ public class TransactionsSynchronizationService extends Service
                                             updateAccountBalance(mDatabase.getAccountDao(), oldTransaction.getAccountId(), oldTransaction.getAmount().negate());
                                             oldTransaction.setDate(DateTypeConverter.toDate(newModel.Date));
                                             oldTransaction.setAccountId(mDatabase.getAccountDao().find(newModel.Account).getId());
-                                            if (!Utils.isEmpty(newModel.Receiver)) {
+                                            if (!StringUtils.isEmpty(newModel.Receiver)) {
                                                 Receiver receiver = mDatabase.getReceiverDao().find(newModel.Receiver);
                                                 if (receiver == null) {
                                                     receiver = new Receiver();
@@ -405,7 +406,7 @@ public class TransactionsSynchronizationService extends Service
                                             oldTransaction.setNumber(newModel.Number);
                                             oldTransaction.setConfirmed(newModel.IsConfirmed);
                                             oldTransaction.setContact(newModel.Contact);
-                                            if (!Utils.isEmpty(newModel.Project)) {
+                                            if (!StringUtils.isEmpty(newModel.Project)) {
                                                 Project project;
                                                 String[] parts = newModel.Project.split(":");
                                                 project = mDatabase.getProjectDao().findFullname(newModel.Project);
@@ -441,7 +442,7 @@ public class TransactionsSynchronizationService extends Service
                                             } else {
                                                 oldTransaction.setProjectId(null);
                                             }
-                                            if (!Utils.isEmpty(newModel.Category)) {
+                                            if (!StringUtils.isEmpty(newModel.Category)) {
                                                 String[] parts = newModel.Category.split(":");
                                                 Integer parentId = null;
                                                 Category category;
@@ -529,7 +530,7 @@ public class TransactionsSynchronizationService extends Service
                                                         if (ps.getAmount().compareTo(oldSplits.get(i).getAmount()) == 0 &&
                                                                 !Utils.valueChanged(ps.getCategoryId(), oldSplits.get(i).getCategoryId()) &&
                                                                 !Utils.valueChanged(ps.getProjectId(), oldSplits.get(i).getProjectId()) &&
-                                                                !Utils.textChanged(ps.getMemo(), oldSplits.get(i).getMemo())) {
+                                                                !StringUtils.textChanged(ps.getMemo(), oldSplits.get(i).getMemo())) {
                                                             currentSplit = ps;
                                                             break;
                                                         }

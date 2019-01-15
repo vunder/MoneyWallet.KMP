@@ -17,13 +17,12 @@ import ru.alexeystarchikov.moneywallet.Dao.MoneyWalletDatabase;
 import ru.alexeystarchikov.moneywallet.Models.Currency;
 import ru.alexeystarchikov.moneywallet.Reports.Models.ChartItem;
 import ru.alexeystarchikov.moneywallet.Reports.Models.ConfirmStatus;
-import ru.alexeystarchikov.moneywallet.Reports.Models.CategoryChartItem;
 import ru.alexeystarchikov.moneywallet.Reports.Models.ReportDateRange;
 import ru.alexeystarchikov.moneywallet.Reports.Models.ReportFrequency;
 import ru.alexeystarchikov.moneywallet.Reports.Models.ReportPresenter;
 import ru.alexeystarchikov.moneywallet.Reports.Models.ReportSettings;
 import ru.alexeystarchikov.moneywallet.Reports.ReportConfiguration;
-import ru.alexeystarchikov.moneywallet.Utils;
+import ru.alexeystarchikov.moneywallet.StringUtils;
 
 public class CustomReportViewModel extends ViewModel {
 
@@ -45,7 +44,7 @@ public class CustomReportViewModel extends ViewModel {
                         String.format(
                                 "Report_%s_%s",
                                 this.getClass().getName(),
-                                (Utils.isEmpty(presenter.ConfigName)
+                                (StringUtils.isEmpty(presenter.ConfigName)
                                         ? "Default"
                                         : presenter.ConfigName)
                         ),

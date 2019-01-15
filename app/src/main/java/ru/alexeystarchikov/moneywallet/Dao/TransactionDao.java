@@ -19,7 +19,7 @@ import ru.alexeystarchikov.moneywallet.Models.Transaction;
 import ru.alexeystarchikov.moneywallet.Models.TransactionFilterModeEnum;
 import ru.alexeystarchikov.moneywallet.Models.TransactionImage;
 import ru.alexeystarchikov.moneywallet.Models.TransactionLocation;
-import ru.alexeystarchikov.moneywallet.Utils;
+import ru.alexeystarchikov.moneywallet.StringUtils;
 import ru.alexeystarchikov.moneywallet.helpers.ReviewHelper;
 
 @Dao
@@ -176,7 +176,7 @@ public abstract class TransactionDao {
     abstract DataSource.Factory<Integer, Transaction> getForAccountWithFilter_NoTransfers(int accountId, String filter);
 
     public DataSource.Factory<Integer, Transaction> getForAccount(int accountId, String filter, TransactionFilterModeEnum filterMode) {
-        if (Utils.isEmpty(filter)) {
+        if (StringUtils.isEmpty(filter)) {
             switch (filterMode) {
                 case None:
                 default:
@@ -563,7 +563,7 @@ public abstract class TransactionDao {
 
     public DataSource.Factory<Integer, Transaction> getReviewTransactions(ReviewType reviewType, String filter, TransactionFilterModeEnum filterMode) {
         if (reviewType == ReviewType.Total) {
-            if (Utils.isEmpty(filter)) {
+            if (StringUtils.isEmpty(filter)) {
                 switch (filterMode) {
                     case None:
                     default:
@@ -604,7 +604,7 @@ public abstract class TransactionDao {
         String endDate = DateTypeConverter.toString(dateEnd);
 
         if (reviewType.isIncome()) {
-            if (Utils.isEmpty(filter)) {
+            if (StringUtils.isEmpty(filter)) {
                 switch (filterMode) {
                     case None:
                     default:
@@ -627,7 +627,7 @@ public abstract class TransactionDao {
                     return queryReviewIncomeTransactionsWithFilter_NoTransfers(startDate, endDate, '%' + filter + '%');
             }
         }
-        if (Utils.isEmpty(filter)) {
+        if (StringUtils.isEmpty(filter)) {
             switch (filterMode) {
                 case None:
                 default:

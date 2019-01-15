@@ -13,8 +13,7 @@ import javax.inject.Inject;
 
 import ru.alexeystarchikov.moneywallet.Models.Currency;
 import ru.alexeystarchikov.moneywallet.Models.NegativeSignUsage;
-import ru.alexeystarchikov.moneywallet.Utils;
-
+import ru.alexeystarchikov.moneywallet.StringUtils;
 
 public class AmountViewModel extends ViewModel {
 
@@ -93,7 +92,7 @@ public class AmountViewModel extends ViewModel {
         if (!mHasFraction) {
             mStartInput = false;
             mHasFraction = true;
-            if (!Utils.isEmpty(mOperation) && mStartInput) {
+            if (!StringUtils.isEmpty(mOperation) && mStartInput) {
                 mCurrentNumber = BigDecimal.ZERO;
                 if (mHistory.length() > 0) {
                     mIsNegative = false;
@@ -105,7 +104,7 @@ public class AmountViewModel extends ViewModel {
 
     //"Backspace" operation
     public void back() {
-        if ((!mStartInput || Utils.isEmpty(mOperation)) && mDigits > 0) {
+        if ((!mStartInput || StringUtils.isEmpty(mOperation)) && mDigits > 0) {
             mStartInput = false;
             --mDigits;
             if (mHasFraction) {
@@ -185,7 +184,7 @@ public class AmountViewModel extends ViewModel {
         } else {
             mAmount = mCurrentNumber;
         }
-        if (!Utils.isEmpty(mOperation)) {
+        if (!StringUtils.isEmpty(mOperation)) {
             //Already pressed some operation. Just replacing it
             mHistory.delete(mHistory.length() - 3, mHistory.length());
         } else {
@@ -201,7 +200,7 @@ public class AmountViewModel extends ViewModel {
     }
 
     private boolean calculate() {
-        if (!Utils.isEmpty(mOperation)) {
+        if (!StringUtils.isEmpty(mOperation)) {
             switch (mOperation) {
                 case "+":
                     mAmount = mAmount.add(mCurrentNumber);

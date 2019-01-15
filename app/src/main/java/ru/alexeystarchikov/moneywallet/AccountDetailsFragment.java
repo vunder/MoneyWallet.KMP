@@ -270,7 +270,7 @@ public class AccountDetailsFragment extends Fragment {
 
 
     private void updateUI(View view, String searchText, TransactionFilterModeEnum filter) {
-        hasSearch = !Utils.isEmpty(searchText);
+        hasSearch = !StringUtils.isEmpty(searchText);
         //Getting list of transactions and initializing RecyclerView
         TransactionDao transactionsDao = mDatabase.getTransactionDao();
         if (mAdapter != null && mAdapter.transactionsList != null) {

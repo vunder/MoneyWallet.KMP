@@ -53,7 +53,7 @@ public class AccountBalanceWidgetConfigureActivity extends AppCompatActivity {
             Checked = checked;
         }
 
-        public boolean isChecked() {
+        boolean isChecked() {
             return Checked;
         }
     }
@@ -222,7 +222,7 @@ public class AccountBalanceWidgetConfigureActivity extends AppCompatActivity {
     static int[] loadAccounts(Context context, int appWidgetId) {
         SharedPreferences prefs = context.getSharedPreferences(PREFS_NAME, Context.MODE_PRIVATE);
         String value = prefs.getString(PREF_PREFIX_KEY + appWidgetId, "");
-        if (!Utils.isEmpty(value)) {
+        if (!StringUtils.isEmpty(value)) {
             String[] values = value.split(",");
             int[] ids = new int[values.length];
             for (int i = 0; i < values.length; ++i) {

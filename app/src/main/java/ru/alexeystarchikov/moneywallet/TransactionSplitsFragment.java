@@ -52,7 +52,7 @@ public class TransactionSplitsFragment extends TransactionFragmentBase {
         args.putInt(TransactionFragment.ARG_TRANSACTION_ID, transactionId);
         args.putBoolean(TransactionFragment.ARG_SCHEDULE_FLAG, scheduleMode);
         args.putBoolean(TransactionFragment.ARG_DUPLICATE, duplicate);
-        if (!Utils.isEmpty(receiptInfo)) {
+        if (!StringUtils.isEmpty(receiptInfo)) {
             args.putString(TransactionFragment.ARG_RECEIPT_INFO, receiptInfo);
         }
         fragment.setArguments(args);

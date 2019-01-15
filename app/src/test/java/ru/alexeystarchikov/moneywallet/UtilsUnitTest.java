@@ -14,17 +14,17 @@ public class UtilsUnitTest {
 
     @Test
     public void isEmpty_null() {
-        assertTrue(Utils.isEmpty(null));
+        assertTrue(StringUtils.isEmpty(null));
     }
 
     @Test
     public void isEmpty_empty() {
-        assertTrue(Utils.isEmpty(""));
+        assertTrue(StringUtils.isEmpty(""));
     }
 
     @Test
     public void isEmpty_test() {
-        assertFalse(Utils.isEmpty("123"));
+        assertFalse(StringUtils.isEmpty("123"));
     }
 
     @Test

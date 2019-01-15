@@ -11,11 +11,7 @@ import java.text.NumberFormat;
 import java.util.ArrayList;
 import java.util.List;
 
-import androidx.room.ColumnInfo;
-import androidx.room.Entity;
-import androidx.room.Ignore;
-import androidx.room.PrimaryKey;
-import ru.alexeystarchikov.moneywallet.Utils;
+import ru.alexeystarchikov.moneywallet.StringUtils;
 
 @Entity(tableName = "Currency")
 public final class Currency {
@@ -139,9 +135,9 @@ public final class Currency {
     }
 
     public boolean isValid() {
-        return !Utils.isEmpty(mName) &&
-                !Utils.isEmpty(mISOCode) &&
-                !Utils.isEmpty(mSuffix);
+        return !StringUtils.isEmpty(mName) &&
+                !StringUtils.isEmpty(mISOCode) &&
+                !StringUtils.isEmpty(mSuffix);
     }
 
     public static final class CurrencyBuilder {
