@@ -5,7 +5,7 @@ import androidx.annotation.Nullable;
 import java.math.BigDecimal;
 import java.util.Calendar;
 
-public class Utils {
+public class IntegerUtils {
 
     public static boolean valueChanged(@Nullable Integer value1, @Nullable Integer value2) {
         boolean empty1 = value1 == null;

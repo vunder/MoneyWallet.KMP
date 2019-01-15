@@ -5,7 +5,6 @@ import java.util.Date;
 import java.util.Locale;
 
 import ru.alexeystarchikov.moneywallet.DateTimeUtils;
-import ru.alexeystarchikov.moneywallet.Utils;
 
 public enum ReportDateRange {
     Months1,

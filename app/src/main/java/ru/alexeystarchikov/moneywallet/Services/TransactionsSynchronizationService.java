@@ -68,7 +68,7 @@ import ru.alexeystarchikov.moneywallet.Services.Notifications.ModelFactory;
 import ru.alexeystarchikov.moneywallet.Services.Notifications.Models.TransactionNotification;
 import ru.alexeystarchikov.moneywallet.Services.Notifications.NotificationService;
 import ru.alexeystarchikov.moneywallet.StringUtils;
-import ru.alexeystarchikov.moneywallet.Utils;
+import ru.alexeystarchikov.moneywallet.IntegerUtils;
 
 public class TransactionsSynchronizationService extends Service
         implements SharedPreferences.OnSharedPreferenceChangeListener {
@@ -528,8 +528,8 @@ public class TransactionsSynchronizationService extends Service
                                                         Split ps = presentSplits.get(j);
 
                                                         if (ps.getAmount().compareTo(oldSplits.get(i).getAmount()) == 0 &&
-                                                                !Utils.valueChanged(ps.getCategoryId(), oldSplits.get(i).getCategoryId()) &&
-                                                                !Utils.valueChanged(ps.getProjectId(), oldSplits.get(i).getProjectId()) &&
+                                                                !IntegerUtils.valueChanged(ps.getCategoryId(), oldSplits.get(i).getCategoryId()) &&
+                                                                !IntegerUtils.valueChanged(ps.getProjectId(), oldSplits.get(i).getProjectId()) &&
                                                                 !StringUtils.textChanged(ps.getMemo(), oldSplits.get(i).getMemo())) {
                                                             currentSplit = ps;
                                                             break;

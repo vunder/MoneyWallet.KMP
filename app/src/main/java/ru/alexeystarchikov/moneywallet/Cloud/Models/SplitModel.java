@@ -11,7 +11,6 @@ import ru.alexeystarchikov.moneywallet.Models.Project;
 import ru.alexeystarchikov.moneywallet.Models.Split;
 import ru.alexeystarchikov.moneywallet.Services.Notifications.Models.SplitNotificationModel;
 import ru.alexeystarchikov.moneywallet.StringUtils;
-import ru.alexeystarchikov.moneywallet.Utils;
 
 public class SplitModel implements Parcelable {
     public String ID;

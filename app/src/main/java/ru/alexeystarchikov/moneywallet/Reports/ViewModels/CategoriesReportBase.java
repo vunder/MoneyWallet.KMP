@@ -18,7 +18,7 @@ import ru.alexeystarchikov.moneywallet.Models.DateTypeConverter;
 import ru.alexeystarchikov.moneywallet.Reports.Models.CategoryChartItem;
 import ru.alexeystarchikov.moneywallet.Reports.Models.ChartItem;
 import ru.alexeystarchikov.moneywallet.StringUtils;
-import ru.alexeystarchikov.moneywallet.Utils;
+import ru.alexeystarchikov.moneywallet.IntegerUtils;
 import ru.alexeystarchikov.moneywallet.helpers.SQLQueryHelper;
 
 public class CategoriesReportBase extends CustomReportViewModel {
@@ -192,7 +192,7 @@ public class CategoriesReportBase extends CustomReportViewModel {
         if (item != null) {
             result = item.Value;
             for (int i = 0; i < items.size(); ++i) {
-                if (!Utils.valueChanged(categories.get(i).getParentId(), category.getId())) {
+                if (!IntegerUtils.valueChanged(categories.get(i).getParentId(), category.getId())) {
                     result = result.add(sumSubcategories(categories.get(i), items, categories));
                 }
             }

@@ -34,7 +34,6 @@ import ru.alexeystarchikov.moneywallet.Reports.Models.ReportDateRange;
 import ru.alexeystarchikov.moneywallet.Reports.Models.ReportPresenter;
 import ru.alexeystarchikov.moneywallet.Reports.ViewModels.CustomReportViewModel;
 import ru.alexeystarchikov.moneywallet.Reports.ViewModels.ReportsViewModel;
-import ru.alexeystarchikov.moneywallet.Utils;
 
 public class ReportDateRangeDialogFragment extends DialogFragment {
 
@@ -59,14 +58,14 @@ public class ReportDateRangeDialogFragment extends DialogFragment {
 
         if (getActivity() != null) {
             ((App) getActivity().getApplication()).getAppComponent().inject(this);
-        }
 
-        ReportsViewModel reportsViewModel = ViewModelProviders.of(getActivity(), mViewModelFactory)
-                .get(ReportsViewModel.class);
-        ReportPresenter presenter = reportsViewModel.getSelectedReport().getValue();
-        if (presenter != null) {
-            mViewModel = ViewModelProviders.of(getActivity(), mViewModelFactory)
-                    .get(presenter.ReportType);
+            ReportsViewModel reportsViewModel = ViewModelProviders.of(getActivity(), mViewModelFactory)
+                    .get(ReportsViewModel.class);
+            ReportPresenter presenter = reportsViewModel.getSelectedReport().getValue();
+            if (presenter != null) {
+                mViewModel = ViewModelProviders.of(getActivity(), mViewModelFactory)
+                        .get(presenter.ReportType);
+            }
         }
     }
 

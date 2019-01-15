@@ -5,7 +5,6 @@ import java.util.Date;
 import java.util.Locale;
 
 import ru.alexeystarchikov.moneywallet.DateTimeUtils;
-import ru.alexeystarchikov.moneywallet.Utils;
 
 public class ReviewHelper {
 
@@ -16,7 +15,7 @@ public class ReviewHelper {
     private Date mMonthStart;
     private Date mMonthEnd;
 
-    public ReviewHelper(Locale locale, Date date) {
+    ReviewHelper(Locale locale, Date date) {
         calculateDates(locale, date);
     }
 

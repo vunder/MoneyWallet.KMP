@@ -10,7 +10,7 @@ import static org.junit.Assert.assertTrue;
 public class BigDecimalUtilsUnitTest {
     @Test
     public void valueChanged_null_null() {
-        assertFalse(BigDecimalUtils.valueChanged((BigDecimal)null, (BigDecimal)null));
+        assertFalse(BigDecimalUtils.valueChanged(null, null));
     }
 
     @Test
