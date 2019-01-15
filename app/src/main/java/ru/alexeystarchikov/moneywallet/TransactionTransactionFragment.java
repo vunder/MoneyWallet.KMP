@@ -240,7 +240,16 @@ public class TransactionTransactionFragment extends TransactionFragmentBase
             if (accountId > 0) {
                 mTransaction.setAccountId(mDatabase.getAccountDao().get(accountId).getId());
             } else {
-                mTransaction.setAccountId(mDatabase.getAccountDao().all().get(0).getId());
+                List<Account> accounts = mDatabase.getAccountDao().all();
+                if (!accounts.isEmpty()) {
+                    mTransaction.setAccountId(accounts.get(0).getId());
+                } else {
+                    new AlertDialog.Builder(getContext())
+                            .setTitle(R.string.transaction_editor_no_accounts_title)
+                            .setMessage(R.string.transaction_editor_no_accounts_message)
+                            .setNeutralButton(R.string.dialog_ok, ((dialog, which) -> getActivity().onBackPressed()))
+                            .show();
+                }
             }
             mHasSplits = false;
             if (getArguments() != null) {
