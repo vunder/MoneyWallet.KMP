@@ -4,7 +4,6 @@ import android.content.Intent;
 import android.content.SharedPreferences;
 import android.content.res.Configuration;
 import android.content.res.Resources;
-import android.os.Build;
 import android.os.Bundle;
 import android.preference.PreferenceManager;
 import androidx.annotation.NonNull;
@@ -34,12 +33,11 @@ import ru.alexeystarchikov.moneywallet.Dagger.App;
 import ru.alexeystarchikov.moneywallet.Dao.MoneyWalletDatabase;
 import ru.alexeystarchikov.moneywallet.Preferences.SettingsActivity;
 import ru.alexeystarchikov.moneywallet.Reports.ReportsActivity;
-import ru.alexeystarchikov.moneywallet.Services.TransactionsSynchronizationService;
-import ru.alexeystarchikov.moneywallet.Services.TransactionsWatcherService;
 import ru.alexeystarchikov.moneywallet.helpers.AppLanguageHelper;
 import ru.alexeystarchikov.moneywallet.helpers.AppThemeHelper;
 import ru.alexeystarchikov.moneywallet.helpers.PermissionsHelper;
 import ru.alexeystarchikov.moneywallet.helpers.PreferencesHelper;
+import ru.alexeystarchikov.moneywallet.helpers.ServicesHelper;
 
 public class MainActivity extends AppCompatActivity
         implements SharedPreferences.OnSharedPreferenceChangeListener {
@@ -91,13 +89,7 @@ public class MainActivity extends AppCompatActivity
         ((App) getApplication()).getAppComponent().inject(this);
 
         //Start services
-        if (Build.VERSION.SDK_INT < Build.VERSION_CODES.O) {
-            startService(new Intent(this, TransactionsWatcherService.class));
-            startService(new Intent(this, TransactionsSynchronizationService.class));
-        } else {
-            startForegroundService(new Intent(this, TransactionsWatcherService.class));
-            startForegroundService(new Intent(this, TransactionsSynchronizationService.class));
-        }
+        ServicesHelper.startServices(this);
 
         PreferencesHelper.fillDefaultValues(getApplicationContext());
         AppThemeHelper.changeTheme(this);
@@ -182,8 +174,7 @@ public class MainActivity extends AppCompatActivity
     @Override
     protected void onDestroy() {
         //Stop services
-        stopService(new Intent(this, TransactionsWatcherService.class));
-        stopService(new Intent(this, TransactionsSynchronizationService.class));
+        ServicesHelper.stopServices(this);
         if (billingProcessor != null) {
             billingProcessor.release();
         }
