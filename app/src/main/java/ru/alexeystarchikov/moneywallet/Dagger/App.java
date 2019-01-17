@@ -2,14 +2,9 @@ package ru.alexeystarchikov.moneywallet.Dagger;
 
 import android.app.Activity;
 import android.app.Application;
-import android.content.Context;
 import android.os.Bundle;
 
 import com.akaita.java.rxjava2debug.RxJava2Debug;
-
-import org.acra.ACRA;
-import org.acra.BuildConfig;
-import org.acra.annotation.AcraCore;
 
 import java.lang.ref.WeakReference;
 
@@ -19,7 +14,6 @@ import ru.alexeystarchikov.moneywallet.Dagger.Modules.AppModule;
 import ru.alexeystarchikov.moneywallet.Dagger.Modules.DatabaseModule;
 import ru.alexeystarchikov.moneywallet.Dagger.Modules.InternalInfrastructureModule;
 
-@AcraCore(buildConfigClass = BuildConfig.class)
 public class App extends Application implements Application.ActivityLifecycleCallbacks {
 
     private AppComponent mAppComponent;
@@ -67,14 +61,6 @@ public class App extends Application implements Application.ActivityLifecycleCal
     public void onTerminate() {
         unregisterActivityLifecycleCallbacks(this);
         super.onTerminate();
-    }
-
-    @Override
-    protected void attachBaseContext(Context base) {
-        super.attachBaseContext(base);
-
-        // The following line triggers the initialization of ACRA
-        ACRA.init(this);
     }
 
     public Activity getActivity() {
