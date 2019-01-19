@@ -57,7 +57,7 @@ public class ReceiptInfoService {
         Call<UserInfo> login();
 
         @GET("/v1/ofds/*/inns/*/fss/{fn}/operations/{receiptType}/tickets/{fd}")
-        Call<Void> checkReceipt(@Path("fn") String fn, @Path("fd") String fd, @Path("receiptType") int receiptType, @Query("fiscalSign") String fpd, @Query("date") String date, @Query("sum") String amount);
+        Call<Void> checkReceipt(@Path("fn") String fn, @Path("fd") String fd, @Path("receiptType") int receiptType, @Query("fiscalSign") String fpd, @Query(value = "date", encoded = true) String date, @Query("sum") String amount);
 
         @GET("/v1/inns/*/kkts/*/fss/{fn}/tickets/{fd}?sendToEmail=no")
         @Headers({"Authorization: Basic Kzc5MDUyNzY4MzEwOjY1ODI3MA==", "Device-Id: ", "Device-OS: "})
@@ -65,7 +65,7 @@ public class ReceiptInfoService {
     }
 
     private static final String BASE_URL = "https://proverkacheka.nalog.ru:9999/";
-    private static final String DATE_FORMAT = "yyyy-MM-dd'T'HH:mm:00";
+    private static final String DATE_FORMAT = "yyyy-MM-dd'T'HH:mm";
 
     private FNSApi mApi;
 

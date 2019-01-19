@@ -29,4 +29,25 @@ public class ScannerHelperUnitTest {
         assertEquals("Wrong date", calendar.getTime(), info.date);
         assertEquals("Wrong amount", 851.12d, info.amount, 1e-4);
     }
+    @Test
+
+    public void parseReceipt_with00() {
+        String text = "t=20190119T145900&s=450.00&fn=9284000100027396&i=65647&fp=3012867971&n=1";
+        ReceiptInfo info = ScannerHelper.parseReceipt(text);
+        assertEquals("Wrong fn", "9284000100027396", info.fn);
+        assertEquals("Wrong fd", "65647", info.fd);
+        assertEquals("Wrong fpd", "3012867971", info.fpd);
+        assertEquals("Wrong type", 1, info.type);
+
+        Calendar calendar = Calendar.getInstance(new Locale("ru", "ru"));
+        calendar.set(2019, 0, 19);
+        calendar.set(Calendar.AM_PM, Calendar.AM);
+        calendar.set(Calendar.HOUR_OF_DAY, 14);
+        calendar.set(Calendar.MINUTE, 59);
+        calendar.set(Calendar.SECOND, 0);
+        calendar.set(Calendar.MILLISECOND, 0);
+
+        assertEquals("Wrong date", calendar.getTime(), info.date);
+        assertEquals("Wrong amount", 450d, info.amount, 1e-4);
+    }
 }

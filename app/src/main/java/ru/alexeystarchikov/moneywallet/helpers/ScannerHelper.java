@@ -7,6 +7,7 @@ import android.text.TextUtils;
 import android.util.Log;
 
 import java.math.BigDecimal;
+import java.text.ParseException;
 import java.text.ParsePosition;
 import java.text.SimpleDateFormat;
 import java.util.Calendar;
@@ -58,8 +59,15 @@ public class ScannerHelper {
                 String name = tokenPairs.nextToken();
                 String value = tokenPairs.nextToken();
                 if (name.toLowerCase().compareTo("t") == 0) {
+                    if (value.endsWith("00")) {
+                        value = value.substring(0, value.length() - 2);
+                    }
                     String pattern = "yyyyMMdd'T'HHmm";
-                    result.date = new SimpleDateFormat(pattern, Locale.getDefault()).parse(value, new ParsePosition(0));
+                    try {
+                        result.date = new SimpleDateFormat(pattern, Locale.getDefault()).parse(value);
+                    } catch (ParseException e) {
+                        result.date = new SimpleDateFormat(pattern, Locale.getDefault()).parse(value, new ParsePosition(0));
+                    }
                 } else if (name.toLowerCase().compareTo("s") == 0) {
                     result.amount = Double.parseDouble(value);
                 } else if (name.toLowerCase().compareTo("fn") == 0) {
