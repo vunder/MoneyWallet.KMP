@@ -63,11 +63,7 @@ public class ScannerHelper {
                         value = value.substring(0, value.length() - 2);
                     }
                     String pattern = "yyyyMMdd'T'HHmm";
-                    try {
-                        result.date = new SimpleDateFormat(pattern, Locale.getDefault()).parse(value);
-                    } catch (ParseException e) {
-                        result.date = new SimpleDateFormat(pattern, Locale.getDefault()).parse(value, new ParsePosition(0));
-                    }
+                    result.date = new SimpleDateFormat(pattern, Locale.getDefault()).parse(value, new ParsePosition(0));
                 } else if (name.toLowerCase().compareTo("s") == 0) {
                     result.amount = Double.parseDouble(value);
                 } else if (name.toLowerCase().compareTo("fn") == 0) {
