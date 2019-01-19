@@ -6,6 +6,10 @@ import android.os.Bundle;
 
 import com.akaita.java.rxjava2debug.RxJava2Debug;
 
+import com.microsoft.appcenter.AppCenter;
+import com.microsoft.appcenter.analytics.Analytics;
+import com.microsoft.appcenter.crashes.Crashes;
+
 import java.lang.ref.WeakReference;
 
 import ru.alexeystarchikov.moneywallet.Dagger.Components.AppComponent;
@@ -35,6 +39,9 @@ public class App extends Application implements Application.ActivityLifecycleCal
     @Override
     public void onCreate() {
         super.onCreate();
+
+        AppCenter.start(this, "2f338ae2-973c-4e38-bde6-e260a397cf2f",
+                Analytics.class, Crashes.class);
 
 //        if (LeakCanary.isInAnalyzerProcess(this)) {
 //            // This process is dedicated to LeakCanary for heap analysis.
