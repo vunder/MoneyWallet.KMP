@@ -57,6 +57,7 @@ import ru.alexeystarchikov.moneywallet.Services.ScheduledTransactionFactory;
 import ru.alexeystarchikov.moneywallet.Services.TransactionFactory;
 import ru.alexeystarchikov.moneywallet.helpers.DateTimeHelper;
 import ru.alexeystarchikov.moneywallet.helpers.MemoTemplatesHelper;
+import ru.alexeystarchikov.moneywallet.helpers.ScannerHelper;
 
 import static androidx.core.content.ContextCompat.getColor;
 
@@ -110,6 +111,9 @@ public class ScheduledTransactionListFragment extends Fragment {
                 case R.id.add_transaction:
                     Intent transactionIntent = TransactionActivity.newIntent(getContext());
                     startActivity(transactionIntent);
+                    break;
+                case R.id.scan_qrcode:
+                    ScannerHelper.startScanActivity(this);
                     break;
             }
             return false;
@@ -394,6 +398,12 @@ public class ScheduledTransactionListFragment extends Fragment {
         }
     }
 
+    @Override
+    public void onActivityResult(int requestCode, int resultCode, Intent data) {
+        super.onActivityResult(requestCode, resultCode, data);
+        ScannerHelper.processScanResult(this, requestCode, resultCode, data);
+    }
+
     private class ScheduleItem {
         public ScheduledTransaction Transaction;
         boolean IsHeader;
@@ -676,7 +686,7 @@ public class ScheduledTransactionListFragment extends Fragment {
 
         private String getTitle(ScheduledTransaction transaction) {
             Calendar calendar = Calendar.getInstance(Locale.getDefault());
-            Utils.resetTime(calendar);
+            DateTimeUtils.resetTime(calendar);
             Date now = calendar.getTime();
             int dof = calendar.get(Calendar.DAY_OF_WEEK);
             int fdof = calendar.getActualMinimum(Calendar.DAY_OF_WEEK);
@@ -691,7 +701,7 @@ public class ScheduledTransactionListFragment extends Fragment {
             calendar.add(Calendar.DATE, -shift);
             calendar.add(Calendar.MONTH, 1);
             Calendar monthCalendar = Calendar.getInstance();
-            Utils.resetTime(calendar);
+            DateTimeUtils.resetTime(calendar);
             monthCalendar.set(Calendar.YEAR, calendar.get(Calendar.YEAR));
             monthCalendar.set(Calendar.MONTH, calendar.get(Calendar.MONTH));
             monthCalendar.set(Calendar.DAY_OF_MONTH, 1);

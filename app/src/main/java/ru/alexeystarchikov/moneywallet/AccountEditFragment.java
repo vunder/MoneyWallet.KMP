@@ -36,7 +36,6 @@ import ru.alexeystarchikov.moneywallet.Models.Currency;
 import ru.alexeystarchikov.moneywallet.Models.Transaction;
 import ru.alexeystarchikov.moneywallet.RxExtentions.RxTextView;
 import ru.alexeystarchikov.moneywallet.ViewModels.AccountEditViewModel;
-import ru.alexeystarchikov.moneywallet.ViewModels.AmountViewModel;
 import ru.alexeystarchikov.moneywallet.helpers.PreferencesHelper;
 
 public class AccountEditFragment extends Fragment {
@@ -209,7 +208,7 @@ public class AccountEditFragment extends Fragment {
         mNameInputEdit.setText(mAccount.getName());
         mDisposable.add(RxTextView.textChanges(mNameInputEdit).subscribe(text -> {
             mAccount.setName(mNameInputEdit.getText().toString());
-            if (!Utils.isEmpty(mAccount.getName())) {
+            if (!StringUtils.isEmpty(mAccount.getName())) {
                 ((TextInputLayout)view.findViewById(R.id.account_edit_name_layout)).setError(null);
             }
         }));
@@ -298,7 +297,7 @@ public class AccountEditFragment extends Fragment {
 
         view.findViewById(R.id.account_edit_save).setOnClickListener(v -> {
             TextInputLayout til = view.findViewById(R.id.account_edit_name_layout);
-            if (mAccount.getName() == null || Utils.isEmpty(mAccount.getName())) {
+            if (mAccount.getName() == null || StringUtils.isEmpty(mAccount.getName())) {
                 til.setError(getString(R.string.account_edit_name_empty_error));
                 return;
             } else {

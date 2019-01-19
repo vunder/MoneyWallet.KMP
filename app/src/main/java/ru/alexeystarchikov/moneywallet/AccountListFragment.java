@@ -46,6 +46,8 @@ import ru.alexeystarchikov.moneywallet.Dao.MoneyWalletDatabase;
 import ru.alexeystarchikov.moneywallet.Models.Account;
 import ru.alexeystarchikov.moneywallet.Models.Currency;
 import ru.alexeystarchikov.moneywallet.helpers.PreferencesHelper;
+import ru.alexeystarchikov.moneywallet.helpers.ScannerHelper;
+import ru.alexeystarchikov.moneywallet.helpers.WidgetHelper;
 
 import static androidx.core.content.ContextCompat.getColor;
 
@@ -115,6 +117,9 @@ public class AccountListFragment extends Fragment implements OnBackPressed {
                 case R.id.add_scheduled_transaction:
                     Intent scheduledTransactionIntent = TransactionActivity.newScheduledIntent(getContext(), 0);
                     startActivity(scheduledTransactionIntent);
+                    break;
+                case R.id.scan_qrcode:
+                    ScannerHelper.startScanActivity(this);
                     break;
             }
             return false;
@@ -261,6 +266,7 @@ public class AccountListFragment extends Fragment implements OnBackPressed {
                             }
                             //Clearing "Review" data
                             PreferencesHelper.resetReview(getActivity());
+                            WidgetHelper.updateWidgets(getActivity());
                         })
                         .setNegativeButton(R.string.dialog_cancel, null)
                         .setCancelable(true)
@@ -281,6 +287,12 @@ public class AccountListFragment extends Fragment implements OnBackPressed {
             }
         }
         return true;
+    }
+
+    @Override
+    public void onActivityResult(int requestCode, int resultCode, Intent data) {
+        super.onActivityResult(requestCode, resultCode, data);
+        ScannerHelper.processScanResult(this, requestCode, resultCode, data);
     }
 
     private class AccountHolder extends RecyclerView.ViewHolder

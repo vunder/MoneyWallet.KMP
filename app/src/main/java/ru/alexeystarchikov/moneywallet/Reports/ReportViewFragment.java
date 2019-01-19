@@ -1,5 +1,7 @@
 package ru.alexeystarchikov.moneywallet.Reports;
 
+import android.content.Context;
+import android.content.SharedPreferences;
 import android.graphics.Color;
 import android.os.Bundle;
 
@@ -11,8 +13,10 @@ import androidx.fragment.app.Fragment;
 import android.view.LayoutInflater;
 import android.view.Menu;
 import android.view.MenuInflater;
+import android.view.MenuItem;
 import android.view.View;
 import android.view.ViewGroup;
+import android.widget.TextView;
 
 import com.daimajia.numberprogressbar.NumberProgressBar;
 import com.github.mikephil.charting.charts.LineChart;
@@ -39,6 +43,9 @@ import javax.inject.Inject;
 
 import androidx.lifecycle.ViewModelProvider;
 import androidx.lifecycle.ViewModelProviders;
+import androidx.recyclerview.widget.DiffUtil;
+import androidx.recyclerview.widget.LinearLayoutManager;
+import androidx.recyclerview.widget.RecyclerView;
 import butterknife.BindView;
 import butterknife.ButterKnife;
 import butterknife.Unbinder;
@@ -47,11 +54,14 @@ import ru.alexeystarchikov.moneywallet.Dao.MoneyWalletDatabase;
 import ru.alexeystarchikov.moneywallet.Models.Currency;
 import ru.alexeystarchikov.moneywallet.R;
 import ru.alexeystarchikov.moneywallet.Reports.Models.ChartItem;
+import ru.alexeystarchikov.moneywallet.Reports.Models.ISecondaryValue;
 import ru.alexeystarchikov.moneywallet.Reports.Models.ReportPresenter;
 import ru.alexeystarchikov.moneywallet.Reports.ViewModels.CustomReportViewModel;
 import ru.alexeystarchikov.moneywallet.Reports.ViewModels.ReportsViewModel;
 
 public class ReportViewFragment extends Fragment {
+
+    private static final String PrefsName = "ReportPrefs";
 
     public static ReportViewFragment newInstance() {
         ReportViewFragment fragment = new ReportViewFragment();
@@ -74,6 +84,8 @@ public class ReportViewFragment extends Fragment {
     LineChart mLineChart;
     @BindView(R.id.pie_chart)
     PieChart mPieChart;
+    @BindView(R.id.list_view)
+    RecyclerView mListView;
     @BindView(R.id.progressBar)
     NumberProgressBar mProgressBar;
 
@@ -132,18 +144,30 @@ public class ReportViewFragment extends Fragment {
             });
         }
 
-        view.findViewById(R.id.report_view_line).setVisibility(mViewModel.hasLineView() ? View.VISIBLE : View.GONE);
-        view.findViewById(R.id.report_view_bar).setVisibility(mViewModel.hasBarView() ? View.VISIBLE : View.GONE);
-        view.findViewById(R.id.report_view_pie).setVisibility(mViewModel.hasPieView() ? View.VISIBLE : View.GONE);
-        view.findViewById(R.id.report_view_list).setVisibility(mViewModel.hasListView() ? View.VISIBLE : View.GONE);
-        mLineChart.setVisibility(mViewModel.hasLineView() ? View.VISIBLE : View.GONE);
-        mPieChart.setVisibility(mViewModel.hasPieView() ? View.VISIBLE : View.GONE);
+        Menu menu = navigation.getMenu();
+        menu.findItem(R.id.report_view_line).setVisible(mViewModel.hasLineView());
+        menu.findItem(R.id.report_view_bar).setVisible(mViewModel.hasBarView());
+        menu.findItem(R.id.report_view_pie).setVisible(mViewModel.hasPieView());
+        menu.findItem(R.id.report_view_list).setVisible(mViewModel.hasListView());
+        SharedPreferences prefs = getContext().getSharedPreferences(PrefsName, Context.MODE_PRIVATE);
+        int id = prefs.getInt("id", 0);
+        for (int i = 0; i < menu.size(); ++i) {
+            MenuItem menuItem = menu.getItem(i);
+            if (menuItem.isVisible() && (menuItem.getItemId() == id || id == 0)) {
+                menuItem.setChecked(true);
+                changeCurrentView(menuItem.getItemId());
+                break;
+            }
+        }
 
         if (mViewModel.hasLineView() && mLineChart != null) {
             setupLineChart();
         }
         if (mViewModel.hasPieView() && mPieChart != null) {
             setupPieChart();
+        }
+        if (mViewModel.hasListView() && mListView != null) {
+            setupListView();
         }
 
         mViewModel.progress().observe(this, progress -> {
@@ -161,6 +185,8 @@ public class ReportViewFragment extends Fragment {
 
     @Override
     public void onDestroy() {
+        SharedPreferences prefs = getContext().getSharedPreferences(PrefsName, Context.MODE_PRIVATE);
+        prefs.edit().clear().apply();
         mUnbinder.unbind();
         super.onDestroy();
     }
@@ -171,6 +197,9 @@ public class ReportViewFragment extends Fragment {
     }
 
     private void changeCurrentView(int id) {
+        SharedPreferences prefs = getContext().getSharedPreferences(PrefsName, Context.MODE_PRIVATE);
+        prefs.edit().putInt("id", id).apply();
+        mListView.setVisibility(id == R.id.report_view_list ? View.VISIBLE : View.GONE);
         mLineChart.setVisibility(id == R.id.report_view_line ? View.VISIBLE : View.GONE);
         mPieChart.setVisibility(id == R.id.report_view_pie ? View.VISIBLE : View.GONE);
     }
@@ -200,7 +229,7 @@ public class ReportViewFragment extends Fragment {
         mLineChart.getDescription().setEnabled(false);
         mLineChart.animateX(500);
 
-        mViewModel.lineData().observe(this, list -> {
+        mViewModel.data().observe(this, list -> {
             mLineChart.clear();
             if (list != null && !list.isEmpty()) {
                 List<Entry> entries = new ArrayList<>();
@@ -242,7 +271,7 @@ public class ReportViewFragment extends Fragment {
         legend.setHorizontalAlignment(Legend.LegendHorizontalAlignment.RIGHT);
         legend.setOrientation(Legend.LegendOrientation.VERTICAL);
 
-        mViewModel.pieData().observe(this, list -> {
+        mViewModel.data().observe(this, list -> {
             mPieChart.clear();
             if (list != null && !list.isEmpty()) {
                 List<PieEntry> entries = new ArrayList<>();
@@ -253,17 +282,22 @@ public class ReportViewFragment extends Fragment {
                 PieDataSet dataSet = new PieDataSet(entries, "");
 
                 ArrayList<Integer> colors = new ArrayList<>();
-                for (int c : ColorTemplate.COLORFUL_COLORS)
+                for (int c : ColorTemplate.COLORFUL_COLORS) {
                     colors.add(c);
+                }
                 colors.add(ColorTemplate.getHoloBlue());
-                for (int c : ColorTemplate.JOYFUL_COLORS)
+                for (int c : ColorTemplate.JOYFUL_COLORS) {
                     colors.add(c);
-                for (int c : ColorTemplate.PASTEL_COLORS)
+                }
+                for (int c : ColorTemplate.PASTEL_COLORS) {
                     colors.add(c);
-                for (int c : ColorTemplate.VORDIPLOM_COLORS)
+                }
+                for (int c : ColorTemplate.VORDIPLOM_COLORS) {
                     colors.add(c);
-                for (int c : ColorTemplate.LIBERTY_COLORS)
+                }
+                for (int c : ColorTemplate.LIBERTY_COLORS) {
                     colors.add(c);
+                }
                 dataSet.setColors(colors);
 
                 PieData pieData = new PieData(dataSet);
@@ -273,6 +307,122 @@ public class ReportViewFragment extends Fragment {
                 mPieChart.invalidate();
             }
         });
+    }
+
+    private void setupListView() {
+        mListView.setLayoutManager(new LinearLayoutManager(getContext()));
+        ReportListAdapter adapter = new ReportListAdapter();
+        mListView.setAdapter(adapter);
+        mViewModel.data().observe(this, adapter::setItems);
+    }
+
+    private class ReportLineHolder extends RecyclerView.ViewHolder {
+        private TextView mTitle;
+        private TextView mValue;
+        private TextView mSecondaryValue;
+        private boolean mSplit;
+
+        ReportLineHolder(LayoutInflater inflater, ViewGroup parent) {
+            super(inflater.inflate(R.layout.list_item_report_line, parent, false));
+
+            mTitle = itemView.findViewById(R.id.report_line_title);
+            mValue = itemView.findViewById(R.id.report_line_value);
+            mSecondaryValue = itemView.findViewById(R.id.report_line_value_second);
+            mSplit = mViewModel.getConfiguration().splitCategories();
+            mSecondaryValue.setVisibility(
+                    mSplit
+                            ? View.VISIBLE
+                            : View.GONE
+            );
+            int color = mValue.getCurrentTextColor();
+            int r = Color.red(color);
+            int g = Color.green(color);
+            int b = Color.blue(color);
+            int a = Color.alpha(color);
+            mValue.setTextColor(Color.argb((int) (a * 0.8), r, g, b));
+        }
+
+        public void bind(ChartItem item) {
+            mTitle.setText(item.Title);
+            if (mSplit && item instanceof ISecondaryValue) {
+                BigDecimal value = ((ISecondaryValue) item).getSecondaryValue();
+                if (item.Value.compareTo(value) == 0) {
+                    mSecondaryValue.setVisibility(View.GONE);
+                } else {
+                    mSecondaryValue.setVisibility(View.VISIBLE);
+                    mSecondaryValue.setText(mViewModel.reportCurrency().amountToText(value));
+                }
+            }
+            mValue.setText(mViewModel.reportCurrency().amountToText(item.Value));
+        }
+    }
+
+    private class ReportListAdapter extends RecyclerView.Adapter<ReportLineHolder> {
+        private List<? extends ChartItem> mItems = new ArrayList<>();
+
+        @Override
+        public int getItemCount() {
+            return mItems.size();
+        }
+
+        @Override
+        public void onBindViewHolder(@NonNull ReportLineHolder reportLineHolder, int position) {
+            reportLineHolder.bind(mItems.get(position));
+        }
+
+        @NonNull
+        @Override
+        public ReportLineHolder onCreateViewHolder(@NonNull ViewGroup viewGroup, int position) {
+            LayoutInflater layoutInflater = LayoutInflater.from(getContext());
+            return new ReportLineHolder(layoutInflater, viewGroup);
+        }
+
+        void setItems(List<? extends ChartItem> items) {
+            DiffUtil.DiffResult diffResult = DiffUtil.calculateDiff(new ChartItemDiffCallback(mItems, items));
+            diffResult.dispatchUpdatesTo(this);
+            mItems = items;
+            notifyDataSetChanged();
+        }
+
+        private class ChartItemDiffCallback extends DiffUtil.Callback {
+
+            List<? extends ChartItem> mOldItems;
+            List<? extends ChartItem> mNewItems;
+
+            ChartItemDiffCallback(List<? extends ChartItem> newItems, List<? extends ChartItem> oldItems) {
+                this.mNewItems = newItems;
+                this.mOldItems = oldItems;
+            }
+
+            @Override
+            public int getOldListSize() {
+                return mOldItems != null ? mOldItems.size() : 0;
+            }
+
+            @Override
+            public int getNewListSize() {
+                return mNewItems != null ? mNewItems.size() : 0;
+            }
+
+            @Override
+            public boolean areItemsTheSame(int oldItemPosition, int newItemPosition) {
+                return mOldItems.get(oldItemPosition).Id == mNewItems.get(newItemPosition).Id;
+            }
+
+            @Override
+            public boolean areContentsTheSame(int oldItemPosition, int newItemPosition) {
+                return mOldItems.get(oldItemPosition).Title.equals(mNewItems.get(newItemPosition).Title) &&
+                        mOldItems.get(oldItemPosition).Value.compareTo(mNewItems.get(newItemPosition).Value) == 0;
+            }
+
+            @Nullable
+            @Override
+            public Object getChangePayload(int oldItemPosition, int newItemPosition) {
+                //you can return particular field for changed item.
+                return super.getChangePayload(oldItemPosition, newItemPosition);
+            }
+
+        }
     }
 
 }

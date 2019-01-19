@@ -2,12 +2,16 @@ package ru.alexeystarchikov.moneywallet.Reports.Models;
 
 import java.math.BigDecimal;
 
-public class CategoryChartItem extends ChartItem {
+public class CategoryChartItem extends ChartItem implements ISecondaryValue {
 
     public CategoryChartItem(int id) {
-        this.CategoryId = id;
+        this.Id = id;
     }
 
-    public int CategoryId;
     public BigDecimal ValueWithChilds;
+
+    @Override
+    public BigDecimal getSecondaryValue() {
+        return ValueWithChilds;
+    }
 }

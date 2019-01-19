@@ -4,7 +4,7 @@ import java.util.Calendar;
 import java.util.Date;
 import java.util.Locale;
 
-import ru.alexeystarchikov.moneywallet.Utils;
+import ru.alexeystarchikov.moneywallet.DateTimeUtils;
 
 public class ReviewHelper {
 
@@ -15,7 +15,7 @@ public class ReviewHelper {
     private Date mMonthStart;
     private Date mMonthEnd;
 
-    public ReviewHelper(Locale locale, Date date) {
+    ReviewHelper(Locale locale, Date date) {
         calculateDates(locale, date);
     }
 
@@ -26,14 +26,14 @@ public class ReviewHelper {
     private void calculateDates(Locale locale, Date date) {
         Calendar calendar = Calendar.getInstance(locale);
         calendar.setTime(date);
-        Utils.resetTime(calendar);
+        DateTimeUtils.resetTime(calendar);
         mDayStart = calendar.getTime();
         calendar.add(Calendar.DATE, 1);
         mDayEnd = calendar.getTime();
 
         calendar = Calendar.getInstance(locale);
         calendar.setTime(date);
-        Utils.resetTime(calendar);
+        DateTimeUtils.resetTime(calendar);
         int dow = calendar.get(Calendar.DAY_OF_WEEK);
         if (dow == 1)
             dow = 8;
@@ -47,7 +47,7 @@ public class ReviewHelper {
 
         calendar = Calendar.getInstance(locale);
         calendar.setTime(date);
-        Utils.resetTime(calendar);
+        DateTimeUtils.resetTime(calendar);
         calendar.set(Calendar.DAY_OF_MONTH, 1);
         mMonthStart = calendar.getTime();
         calendar.set(Calendar.DAY_OF_MONTH, calendar.getActualMaximum(Calendar.DAY_OF_MONTH));

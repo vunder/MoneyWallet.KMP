@@ -13,7 +13,7 @@ import java.util.Locale;
 import ru.alexeystarchikov.moneywallet.Reports.Models.ConfirmStatus;
 import ru.alexeystarchikov.moneywallet.Reports.Models.ReportDateRange;
 import ru.alexeystarchikov.moneywallet.Reports.Models.ReportFrequency;
-import ru.alexeystarchikov.moneywallet.Utils;
+import ru.alexeystarchikov.moneywallet.StringUtils;
 
 public class ReportConfiguration {
 
@@ -104,7 +104,7 @@ public class ReportConfiguration {
 
     private int[] getArray(String name) {
         String value = mPreferences.getString(name, "");
-        if (!Utils.isEmpty(value)) {
+        if (!StringUtils.isEmpty(value)) {
             String[] set = value.split(",");
             if (set.length > 0) {
                 int[] accounts = new int[set.length];

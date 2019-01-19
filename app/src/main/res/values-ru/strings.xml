@@ -162,6 +162,8 @@
 	<string name="transaction_editor_has_changed">В платеже есть изменения</string>
 	<string name="transaction_editor_cancel_changes">Закрыв редактор, все сделанные изменения будут потеряны</string>
 	<string name="transaction_editor_confirm_cancel">Закрыть редактор</string>
+	<string name="transaction_editor_no_accounts_title">Нет счетов</string>
+	<string name="transaction_editor_no_accounts_message">В приложении нет счетов. Необходимо создать хотя бы один, чтобы добавлять платежи</string>
 
 	<string name="dialog_ok">OK</string>
 	<string name="dialog_cancel">Отмена</string>
@@ -461,5 +463,20 @@
 	<string name="project_delete_title">Удаление проекта</string>
 	<string name="project_delete_message">Удаление проекта \"%s\" сбросит значение проекта у всех платежей и сплитов, которые ссылаются на данный проект.</string>
 	<string name="project_delete_button_yes">Удалить</string>
+
+	<!-- Accounts widget -->
+	<string name="widget_accounts_not_more_than_tree">Вы не можете выбрать более трех счетов</string>
+	<string name="widget_accounts_not_less_than_one">Необходимо выбрать хотя бы один счет</string>
+
+	<!-- QR Scanner -->
+	<string name="qrcode_scan">Сканировать</string>
+    <string name="request_permission">Приложению требуется камера для работы</string>
+    <string name="camera_error">Ваше устройство не поддерживает Camera2 API.</string>
+
+	<!-- Receipt info -->
+	<string name="receipt_no_data_title">Данные чека отсутствуют</string>
+	<string name="receipt_no_data_message">Чек подтвержден, но информация по нему не получена\nНа обработку чека может потребоваться несколько дней</string>
+	<string name="receipt_error_title">Ошибка получения данных чека</string>
+	<string name="receipt_error_message">Ошибка получения данных чека</string>
 
 </resources>

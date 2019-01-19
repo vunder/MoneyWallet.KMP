@@ -40,8 +40,7 @@ import ru.alexeystarchikov.moneywallet.Reports.ViewModels.NetWorthViewModel;
 import ru.alexeystarchikov.moneywallet.Reports.ViewModels.ProfitAndLossViewModel;
 import ru.alexeystarchikov.moneywallet.Reports.ViewModels.ProjectsViewModel;
 import ru.alexeystarchikov.moneywallet.Reports.ViewModels.ReceiversViewModel;
-import ru.alexeystarchikov.moneywallet.Utils;
-
+import ru.alexeystarchikov.moneywallet.StringUtils;
 
 public final class PreferencesHelper {
 
@@ -227,10 +226,10 @@ public final class PreferencesHelper {
                             }
                             break;
                     }
-                    if (!Utils.isEmpty(name) && !Utils.isEmpty(configName)
-                            && !Utils.isEmpty(className)) {
+                    if (!StringUtils.isEmpty(name) && !StringUtils.isEmpty(configName)
+                            && !StringUtils.isEmpty(className)) {
                         prefsEditor.putString(String.format(Locale.getDefault(), "ConfigName%d", index), configName);
-                        if (!Utils.isEmpty(description)) {
+                        if (!StringUtils.isEmpty(description)) {
                             prefsEditor.putString(String.format(Locale.getDefault(), "Description%d", index), description);
                         }
                         prefsEditor.putString(String.format(Locale.getDefault(), "Name%d", index), name);
@@ -286,7 +285,7 @@ public final class PreferencesHelper {
                         value = node.getTextContent();
                     }
                 }
-                if (!Utils.isEmpty(name) && !Utils.isEmpty(value)) {
+                if (!StringUtils.isEmpty(name) && !StringUtils.isEmpty(value)) {
                     Document valueDom = builder.parse(new InputSource(new StringReader(value)));
                     Element valueRoot = valueDom.getDocumentElement();
                     switch (name) {
@@ -398,7 +397,7 @@ public final class PreferencesHelper {
                         .append("<ConfigName>")
                         .append(configName)
                         .append("</ConfigName>");
-                if (!Utils.isEmpty(description)) {
+                if (!StringUtils.isEmpty(description)) {
                     builder
                             .append("<Description>")
                             .append(description)

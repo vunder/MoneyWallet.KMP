@@ -3,6 +3,7 @@ package ru.alexeystarchikov.moneywallet.Dagger.Components;
 import javax.inject.Singleton;
 
 import dagger.Component;
+import ru.alexeystarchikov.moneywallet.AccountBalanceWidgetConfigureActivity;
 import ru.alexeystarchikov.moneywallet.AccountDetailsFragment;
 import ru.alexeystarchikov.moneywallet.AccountEditFragment;
 import ru.alexeystarchikov.moneywallet.AccountListFragment;
@@ -91,4 +92,5 @@ public interface AppComponent {
     void inject(ReceiversCatalogFragment fragment);
     void inject(CategoriesCatalogFragment fragment);
     void inject(ProjectsCatalogFragment fragment);
+    void inject(AccountBalanceWidgetConfigureActivity activity);
 }

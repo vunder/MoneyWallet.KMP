@@ -11,7 +11,7 @@ import androidx.lifecycle.Transformations;
 import androidx.lifecycle.ViewModel;
 import ru.alexeystarchikov.moneywallet.Dao.MoneyWalletDatabase;
 import ru.alexeystarchikov.moneywallet.Models.Project;
-import ru.alexeystarchikov.moneywallet.Utils;
+import ru.alexeystarchikov.moneywallet.IntegerUtils;
 
 public class ProjectsViewModel extends ViewModel {
 
@@ -19,7 +19,7 @@ public class ProjectsViewModel extends ViewModel {
     private LiveData<List<Project>> mProjects;
 
     @Inject
-    public ProjectsViewModel(MoneyWalletDatabase database) {
+    ProjectsViewModel(MoneyWalletDatabase database) {
         mDatabase = database;
         mProjects = Transformations.map(mDatabase.getProjectDao().getAll(), list -> {
             List<Project> categories = new ArrayList<>(list.size());
@@ -47,7 +47,7 @@ public class ProjectsViewModel extends ViewModel {
         int i = 0;
         while (i < source.size()) {
             Project project = source.get(i);
-            if (!Utils.valueChanged(project.getParentId(), parent.getId())) {
+            if (!IntegerUtils.valueChanged(project.getParentId(), parent.getId())) {
                 source.remove(project);
                 fillProjects(source, dest, project, level + 1);
             } else {

@@ -28,12 +28,12 @@ import java.util.Locale;
 import javax.inject.Inject;
 
 import ru.alexeystarchikov.moneywallet.Dagger.App;
+import ru.alexeystarchikov.moneywallet.DateTimeUtils;
 import ru.alexeystarchikov.moneywallet.R;
 import ru.alexeystarchikov.moneywallet.Reports.Models.ReportDateRange;
 import ru.alexeystarchikov.moneywallet.Reports.Models.ReportPresenter;
 import ru.alexeystarchikov.moneywallet.Reports.ViewModels.CustomReportViewModel;
 import ru.alexeystarchikov.moneywallet.Reports.ViewModels.ReportsViewModel;
-import ru.alexeystarchikov.moneywallet.Utils;
 
 public class ReportDateRangeDialogFragment extends DialogFragment {
 
@@ -58,14 +58,14 @@ public class ReportDateRangeDialogFragment extends DialogFragment {
 
         if (getActivity() != null) {
             ((App) getActivity().getApplication()).getAppComponent().inject(this);
-        }
 
-        ReportsViewModel reportsViewModel = ViewModelProviders.of(getActivity(), mViewModelFactory)
-                .get(ReportsViewModel.class);
-        ReportPresenter presenter = reportsViewModel.getSelectedReport().getValue();
-        if (presenter != null) {
-            mViewModel = ViewModelProviders.of(getActivity(), mViewModelFactory)
-                    .get(presenter.ReportType);
+            ReportsViewModel reportsViewModel = ViewModelProviders.of(getActivity(), mViewModelFactory)
+                    .get(ReportsViewModel.class);
+            ReportPresenter presenter = reportsViewModel.getSelectedReport().getValue();
+            if (presenter != null) {
+                mViewModel = ViewModelProviders.of(getActivity(), mViewModelFactory)
+                        .get(presenter.ReportType);
+            }
         }
     }
 
@@ -139,7 +139,7 @@ public class ReportDateRangeDialogFragment extends DialogFragment {
                 DatePickerDialog datePickerDialog = new DatePickerDialog(getContext(),
                         (datePicker, year, month, dayOfMonth) -> {
                             Calendar calendar1 = Calendar.getInstance();
-                            Utils.resetTime(calendar1);
+                            DateTimeUtils.resetTime(calendar1);
                             calendar1.set(Calendar.YEAR, year);
                             calendar1.set(Calendar.MONTH, month);
                             calendar1.set(Calendar.DAY_OF_MONTH, dayOfMonth);
@@ -176,7 +176,7 @@ public class ReportDateRangeDialogFragment extends DialogFragment {
                 DatePickerDialog datePickerDialog = new DatePickerDialog(getContext(),
                         (datePicker, year, month, dayOfMonth) -> {
                             Calendar calendar1 = Calendar.getInstance();
-                            Utils.resetTime(calendar1);
+                            DateTimeUtils.resetTime(calendar1);
                             calendar1.set(Calendar.YEAR, year);
                             calendar1.set(Calendar.MONTH, month);
                             calendar1.set(Calendar.DAY_OF_MONTH, dayOfMonth);
@@ -223,7 +223,7 @@ public class ReportDateRangeDialogFragment extends DialogFragment {
         if (visible) {
             Calendar calendar = Calendar.getInstance(Locale.getDefault());
             calendar.setTime(mDates[1]);
-            Utils.resetTime(calendar);
+            DateTimeUtils.resetTime(calendar);
             calendar.add(Calendar.DATE, 1);
             endDate.setText(DateFormat.getDateInstance().format(calendar.getTime()));
         }

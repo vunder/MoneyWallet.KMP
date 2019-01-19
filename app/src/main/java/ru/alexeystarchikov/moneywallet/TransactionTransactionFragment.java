@@ -58,17 +58,28 @@ import ru.alexeystarchikov.moneywallet.Models.Transaction;
 import ru.alexeystarchikov.moneywallet.RxExtentions.RxTextView;
 import ru.alexeystarchikov.moneywallet.RxExtentions.RxView;
 import ru.alexeystarchikov.moneywallet.helpers.PreferencesHelper;
-
+import ru.alexeystarchikov.moneywallet.helpers.WidgetHelper;
 
 public class TransactionTransactionFragment extends TransactionFragmentBase
         implements TransactionUseLocation, TransactionPrepare {
 
-    public static TransactionTransactionFragment newInstance(int transactionId, boolean scheduleMode, boolean duplicate) {
+    public static TransactionTransactionFragment newInstance(int transactionId, boolean scheduleMode,
+                                                             boolean duplicate, Date date, BigDecimal amount,
+                                                             Integer accountId) {
         TransactionTransactionFragment fragment = new TransactionTransactionFragment();
         Bundle args = new Bundle();
         args.putInt(TransactionFragment.ARG_TRANSACTION_ID, transactionId);
         args.putBoolean(TransactionFragment.ARG_SCHEDULE_FLAG, scheduleMode);
         args.putBoolean(TransactionFragment.ARG_DUPLICATE, duplicate);
+        if (date != null) {
+            args.putSerializable(TransactionFragment.ARG_DATE, date);
+        }
+        if (amount != null) {
+            args.putSerializable(TransactionFragment.ARG_AMOUNT, amount);
+        }
+        if (accountId != null) {
+            args.putInt(TransactionFragment.ARG_ACCOUNT_ID, accountId);
+        }
         fragment.setArguments(args);
         return fragment;
     }
@@ -219,13 +230,38 @@ public class TransactionTransactionFragment extends TransactionFragmentBase
         } else {
             mTransaction = new Transaction();
             mOtherAccountId = null;
-            int accountId = PreferencesHelper.getLastUsedAccountId(preferences, mDatabase);
+            int accountId;
+            if (getArguments().containsKey(TransactionFragment.ARG_ACCOUNT_ID)) {
+                accountId = getArguments().getInt(TransactionFragment.ARG_ACCOUNT_ID);
+            } else {
+                accountId = PreferencesHelper.getLastUsedAccountId(preferences, mDatabase);
+            }
             if (accountId > 0) {
                 mTransaction.setAccountId(mDatabase.getAccountDao().get(accountId).getId());
             } else {
-                mTransaction.setAccountId(mDatabase.getAccountDao().all().get(0).getId());
+                List<Account> accounts = mDatabase.getAccountDao().all();
+                if (!accounts.isEmpty()) {
+                    mTransaction.setAccountId(accounts.get(0).getId());
+                } else {
+                    new AlertDialog.Builder(getContext())
+                            .setTitle(R.string.transaction_editor_no_accounts_title)
+                            .setMessage(R.string.transaction_editor_no_accounts_message)
+                            .setNeutralButton(R.string.dialog_ok, ((dialog, which) -> getActivity().onBackPressed()))
+                            .show();
+                }
             }
             mHasSplits = false;
+            if (getArguments() != null) {
+                if (getArguments().containsKey(TransactionFragment.ARG_DATE)) {
+                    mTransaction.setDate((Date) getArguments().getSerializable(TransactionFragment.ARG_DATE));
+                    raiseChanged();
+                }
+                if (getArguments().containsKey(TransactionFragment.ARG_AMOUNT)) {
+                    mTransaction.setAmount((BigDecimal) getArguments().getSerializable(TransactionFragment.ARG_AMOUNT));
+                    raiseAmountChanged(mTransaction.getAmount());
+                    raiseChanged();
+                }
+            }
         }
 
         if (savedInstanceState != null) {
@@ -558,7 +594,7 @@ public class TransactionTransactionFragment extends TransactionFragmentBase
                                 raiseChanged();
                             }
 
-                            boolean interrupt = mTransaction.getCategoryId() != null || mOtherAccountId != null || mTransaction.getProjectId() != null || (mTransaction.getContact() != null && !Utils.isEmpty(mTransaction.getContact())) || (mTransaction.getMemo() != null && !Utils.isEmpty(mTransaction.getMemo()));
+                            boolean interrupt = mTransaction.getCategoryId() != null || mOtherAccountId != null || mTransaction.getProjectId() != null || (mTransaction.getContact() != null && !StringUtils.isEmpty(mTransaction.getContact())) || (mTransaction.getMemo() != null && !StringUtils.isEmpty(mTransaction.getMemo()));
                             if (!interrupt) {
                                 if (!mHasSplits) {
                                     //Category
@@ -600,14 +636,14 @@ public class TransactionTransactionFragment extends TransactionFragmentBase
                                     }
                                 }
                                 //Memo
-                                if (transaction.getMemo() != null && !Utils.isEmpty(transaction.getMemo())) {
+                                if (transaction.getMemo() != null && !StringUtils.isEmpty(transaction.getMemo())) {
                                     String memo = transaction.getMemo().trim().replace("\r", "\r\n").replace("\r\n\n", "\r\n");
                                     mMemoEditText.setText(memo);
                                     mTransaction.setMemo(memo);
                                     raiseChanged();
                                 }
                                 //Contact
-                                if (transaction.getContact() != null && !Utils.isEmpty(transaction.getContact())) {
+                                if (transaction.getContact() != null && !StringUtils.isEmpty(transaction.getContact())) {
                                     mContactTextView.setText(transaction.getContact());
                                     mTransaction.setContact(transaction.getContact());
                                     raiseChanged();
@@ -676,7 +712,7 @@ public class TransactionTransactionFragment extends TransactionFragmentBase
             String memo = mTransaction.getMemo() != null ? mTransaction.getMemo().trim().replace("\r", "\r\n").replace("\r\n\n", "\r\n") : "";
             mMemoEditText.setText(memo);
             mDisposable.add(RxTextView.textChanges(mMemoEditText).distinctUntilChanged().subscribe(text -> {
-                if (Utils.textChanged(mTransaction.getMemo(), text)) {
+                if (StringUtils.textChanged(mTransaction.getMemo(), text)) {
                     mTransaction.setMemo(text);
                     raiseChanged();
                 }
@@ -726,7 +762,7 @@ public class TransactionTransactionFragment extends TransactionFragmentBase
             mNumberEditText = view.findViewById(R.id.transaction_edit_number);
             mNumberEditText.setText(mTransaction.getNumber());
             mDisposable.add(RxTextView.textChanges(mNumberEditText).distinctUntilChanged().subscribe(text -> {
-                if (Utils.textChanged(mTransaction.getNumber(), text)) {
+                if (StringUtils.textChanged(mTransaction.getNumber(), text)) {
                     mTransaction.setNumber(text);
                     raiseChanged();
                 }
@@ -742,7 +778,7 @@ public class TransactionTransactionFragment extends TransactionFragmentBase
                         // your action here
                         String numberText = mDatabase.getTransactionDao().getLatestNumber(mTransaction.getAccountId());
                         int number = 1;
-                        if (numberText != null && !Utils.isEmpty(numberText)) {
+                        if (numberText != null && !StringUtils.isEmpty(numberText)) {
                             number = Integer.parseInt(numberText) + 1;
                         }
                         mNumberEditText.setText(String.format(Locale.getDefault(), "%d", number));
@@ -756,7 +792,7 @@ public class TransactionTransactionFragment extends TransactionFragmentBase
             mContactTextView = view.findViewById(R.id.transaction_edit_contact);
             mContactTextView.setText(mTransaction.getContact());
             mDisposable.add(RxTextView.textChanges(mContactTextView).distinctUntilChanged().subscribe(text -> {
-                if (Utils.textChanged(mTransaction.getContact(), text)) {
+                if (StringUtils.textChanged(mTransaction.getContact(), text)) {
                     mTransaction.setContact(text);
                     raiseChanged();
                 }
@@ -1092,6 +1128,7 @@ public class TransactionTransactionFragment extends TransactionFragmentBase
                 mDatabase.getTransactionDao().update(mTransaction);
             }
         }
+        WidgetHelper.updateWidgets(getActivity());
     }
 
     private void saveScheduledTransaction() {

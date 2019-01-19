@@ -479,9 +479,6 @@ public class SettingsActivity extends AppCompatPreferenceActivity
         }
 
         private void updateAvailability() {
-            if (!mCompositeDisposable.isDisposed()) {
-                mCompositeDisposable.dispose();
-            }
             mCompositeDisposable.add(mWrapper.isInitialized().subscribe(this::updateUI));
         }
 

@@ -3,6 +3,8 @@ package ru.alexeystarchikov.moneywallet.Reports.ViewModels;
 import android.database.Cursor;
 
 import java.math.BigDecimal;
+import java.text.DateFormat;
+import java.text.SimpleDateFormat;
 import java.util.ArrayList;
 import java.util.Calendar;
 import java.util.Date;
@@ -17,7 +19,7 @@ import ru.alexeystarchikov.moneywallet.Models.DateTypeConverter;
 import ru.alexeystarchikov.moneywallet.Reports.Models.ChartItem;
 import ru.alexeystarchikov.moneywallet.Reports.Models.ReportDateRange;
 import ru.alexeystarchikov.moneywallet.Reports.Models.ReportSettings;
-import ru.alexeystarchikov.moneywallet.Utils;
+import ru.alexeystarchikov.moneywallet.StringUtils;
 import ru.alexeystarchikov.moneywallet.helpers.SQLQueryHelper;
 
 public class DailyExpensesViewModels extends CustomReportViewModel {
@@ -74,6 +76,19 @@ public class DailyExpensesViewModels extends CustomReportViewModel {
         double total = dates[1].getTime() - dates[0].getTime();
         Calendar calendar = Calendar.getInstance(Locale.getDefault());
         calendar.setTime(dates[0]);
+        DateFormat sdf = SimpleDateFormat.getDateInstance(SimpleDateFormat.SHORT, Locale.getDefault());
+        switch (getFrequency()) {
+            case Day:
+            case Week:
+                sdf = new SimpleDateFormat("d MMMM", Locale.getDefault());
+                break;
+            case Month:
+                sdf = new SimpleDateFormat("MMM yy", Locale.getDefault());
+                break;
+            case Year:
+                sdf = new SimpleDateFormat("yyyy", Locale.getDefault());
+                break;
+        }
         while (dates[0].compareTo(dates[1]) < 0) {
             switch (getFrequency()) {
                 case Day:
@@ -99,7 +114,7 @@ public class DailyExpensesViewModels extends CustomReportViewModel {
                 sum = sum.add(BigDecimal.valueOf(cursor.getDouble(0)));
             }
             //Splits
-            if (!Utils.isEmpty(splitsQuery)) {
+            if (!StringUtils.isEmpty(splitsQuery)) {
                 cursor = mDatabase.getOpenHelper().getReadableDatabase().query(
                         splitsQuery,
                         new Object[]{DateTypeConverter.toString(dates[0]), DateTypeConverter.toString(date)});
@@ -112,6 +127,8 @@ public class DailyExpensesViewModels extends CustomReportViewModel {
                 ChartItem item = new ChartItem();
                 item.Date = dates[0];
                 item.Value = sum.abs();
+                item.Title = sdf.format(item.Date);
+                item.ValueText = currency.amountToText(item.Value);
                 items.add(item);
 
                 int index = items.size() - 3;
@@ -127,7 +144,7 @@ public class DailyExpensesViewModels extends CustomReportViewModel {
 
             dates[0] = date;
         }
-        mLineData.postValue(items);
+        mData.postValue(items);
     }
 
     @Override
@@ -146,6 +163,11 @@ public class DailyExpensesViewModels extends CustomReportViewModel {
 
     @Override
     public boolean hasLineView() {
+        return true;
+    }
+
+    @Override
+    public boolean hasListView() {
         return true;
     }
 }

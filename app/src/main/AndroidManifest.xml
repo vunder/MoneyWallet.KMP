@@ -1,16 +1,19 @@
 <?xml version="1.0" encoding="utf-8"?>
 <manifest xmlns:android="http://schemas.android.com/apk/res/android"
-          package="ru.alexeystarchikov.moneywallet">
+    package="ru.alexeystarchikov.moneywallet">
 
-    <uses-permission android:name="android.permission.ACCESS_FINE_LOCATION"/>
-    <uses-permission android:name="android.permission.ACCESS_COARSE_LOCATION"/>
-    <uses-permission android:name="android.permission.INTERNET"/>
-    <uses-permission android:name="android.permission.READ_CONTACTS"/>
-    <uses-permission android:name="com.android.vending.BILLING"/>
-    <uses-permission android:name="android.permission.FOREGROUND_SERVICE"/>
+    <uses-permission android:name="android.permission.ACCESS_FINE_LOCATION" />
+    <uses-permission android:name="android.permission.ACCESS_COARSE_LOCATION" />
+    <uses-permission android:name="android.permission.INTERNET" />
+    <uses-permission android:name="android.permission.READ_CONTACTS" />
+    <uses-permission android:name="com.android.vending.BILLING" />
+    <uses-permission android:name="android.permission.FOREGROUND_SERVICE" />
+    <uses-permission android:name="android.permission.CAMERA" />
 
-    <uses-feature android:name="android.hardware.location.gps"/>
-    <uses-feature android:name="android.hardware.location.network"/>
+    <uses-feature android:name="android.hardware.location.gps" />
+    <uses-feature android:name="android.hardware.location.network" />
+    <uses-feature android:name="android.hardware.camera" />
+    <uses-feature android:name="android.hardware.camera.autofocus" />
 
     <application
         android:name=".Dagger.App"
@@ -22,46 +25,70 @@
         android:theme="@style/AppTheme">
         <meta-data
             android:name="com.google.android.geo.API_KEY"
-            android:value="@string/maps_api_key"/>
+            android:value="@string/maps_api_key" />
 
         <activity
             android:name=".MainActivity"
             android:label="@string/app_name">
             <intent-filter>
-                <action android:name="android.intent.action.MAIN"/>
+                <action android:name="android.intent.action.MAIN" />
 
-                <category android:name="android.intent.category.LAUNCHER"/>
+                <category android:name="android.intent.category.LAUNCHER" />
             </intent-filter>
         </activity>
-        <activity android:name=".TransactionListActivity"/>
+        <activity android:name=".TransactionListActivity" />
         <activity
             android:name=".CurrencyListActivity"
-            android:label="@string/title_activity_currencies"/>
-        <activity android:name=".CurrencyActivity"/>
+            android:label="@string/title_activity_currencies" />
+        <activity android:name=".CurrencyActivity" />
         <activity
             android:name=".AccountDetailsActivity"
-            android:theme="@style/AppTheme.NoActionBar"/>
+            android:theme="@style/AppTheme.NoActionBar" />
         <activity
             android:name=".Preferences.SettingsActivity"
-            android:label="@string/prefs_activity_title"/>
-        <activity android:name=".TransactionActivity"
-                  android:theme="@style/AppTheme.NoActionBar"/>
-        <activity android:name=".AccountEditActivity"/>
-        <activity android:name=".BudgetActivity"/>
-        <activity android:name=".BudgetDetailsActivity"/>
-        <service android:name=".Services.TransactionsWatcherService"
-                 android:exported="false"/>
-        <service android:name=".Services.TransactionsSynchronizationService"
-                 android:exported="false"/>
-        <activity android:name=".AppAboutActivity"/>
+            android:label="@string/prefs_activity_title" />
+        <activity
+            android:name=".TransactionActivity"
+            android:theme="@style/AppTheme.NoActionBar" />
+        <activity android:name=".AccountEditActivity" />
+        <activity android:name=".BudgetActivity" />
+        <activity android:name=".BudgetDetailsActivity" />
+
+        <service
+            android:name=".Services.TransactionsWatcherService"
+            android:exported="false" />
+        <service
+            android:name=".Services.TransactionsSynchronizationService"
+            android:exported="false" />
+
+        <activity android:name=".AppAboutActivity" />
         <activity
             android:name=".LoanCalculatorActivity"
-            android:label="@string/loan_calculator_title"/>
-        <activity android:name=".Reports.ReportsActivity"/>
+            android:label="@string/loan_calculator_title" />
+        <activity android:name=".Reports.ReportsActivity" />
         <activity
             android:name=".CatalogsActivity"
-            android:label="@string/catalogs_activity_title"/>
+            android:label="@string/catalogs_activity_title" />
+        <activity
+            android:name=".ScanQRCodeActivity"
+            android:screenOrientation="portrait"></activity>
+        <receiver android:name=".AccountBalanceWidget">
+            <intent-filter>
+                <action android:name="android.appwidget.action.APPWIDGET_UPDATE" />
+            </intent-filter>
 
+            <meta-data
+                android:name="android.appwidget.provider"
+                android:resource="@xml/account_balance_widget_info" />
+        </receiver>
+
+        <activity android:name=".AccountBalanceWidgetConfigureActivity">
+            <intent-filter>
+                <action android:name="android.appwidget.action.APPWIDGET_CONFIGURE" />
+            </intent-filter>
+        </activity>
+
+        <uses-library android:name="org.apache.http.legacy" android:required="false"/>
     </application>
 
 </manifest>

@@ -278,7 +278,7 @@ public class SplitEditDialogFragment extends DialogFragment {
         mMemoEditText = dialogView.findViewById(R.id.split_edit_memo);
         mMemoEditText.setText(mSplit.getMemo());
         mDisposable.add(RxTextView.textChanges(mMemoEditText).distinctUntilChanged().subscribe(text -> {
-            if (Utils.textChanged(mMemoEditText.getText(), text)) {
+            if (StringUtils.textChanged(mMemoEditText.getText(), text)) {
                 mSplit.setMemo(text);
                 mHasChanged = true;
             }

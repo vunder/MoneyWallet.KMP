@@ -8,7 +8,8 @@ import androidx.room.ColumnInfo;
 import androidx.room.Entity;
 import androidx.room.PrimaryKey;
 import androidx.room.TypeConverters;
-import ru.alexeystarchikov.moneywallet.Utils;
+import ru.alexeystarchikov.moneywallet.BigDecimalUtils;
+import ru.alexeystarchikov.moneywallet.StringUtils;
 
 import java.math.BigDecimal;
 
@@ -145,8 +146,8 @@ public class Account implements Parcelable {
 
         Account other = (Account) obj;
         return mId == other.mId &&
-                !Utils.textChanged(mName, other.mName) &&
-                !Utils.valueChanged(mBalance, other.mBalance);
+                !StringUtils.textChanged(mName, other.mName) &&
+                !BigDecimalUtils.valueChanged(mBalance, other.mBalance);
     }
 
     private Account(Parcel in) {

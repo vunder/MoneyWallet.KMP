@@ -222,13 +222,13 @@ public class CurrencyFragment extends Fragment {
 
     @OnClick(R.id.floatingActionButton)
     void saveCurrency() {
-		nameEdit.setError(Utils.isEmpty(currency.getName()) ?
+		nameEdit.setError(StringUtils.isEmpty(currency.getName()) ?
 				getString(R.string.currency_save_error_empty_name) :
 				null);
-		isoCodeEdit.setError(Utils.isEmpty(currency.getISOCode()) ?
+		isoCodeEdit.setError(StringUtils.isEmpty(currency.getISOCode()) ?
 				getString(R.string.currency_save_error_empty_iso_code) :
 				null);
-		suffixEdit.setError(Utils.isEmpty(currency.getSuffix()) ?
+		suffixEdit.setError(StringUtils.isEmpty(currency.getSuffix()) ?
 				getString(R.string.currency_save_error_empty_suffix) :
 				null);
 		if (!currency.isValid())

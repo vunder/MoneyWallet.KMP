@@ -28,7 +28,7 @@ import ru.alexeystarchikov.moneywallet.Dagger.App;
 import ru.alexeystarchikov.moneywallet.R;
 import ru.alexeystarchikov.moneywallet.Reports.Models.ReportPresenter;
 import ru.alexeystarchikov.moneywallet.Reports.ViewModels.ReportsViewModel;
-import ru.alexeystarchikov.moneywallet.Utils;
+import ru.alexeystarchikov.moneywallet.StringUtils;
 
 public class ReportsListFragment extends Fragment {
 
@@ -178,7 +178,7 @@ public class ReportsListFragment extends Fragment {
             mItems.clear();
             //Adding custom reports
             for (ReportPresenter presenter : reports) {
-                if (!Utils.isEmpty(presenter.ConfigName)) {
+                if (!StringUtils.isEmpty(presenter.ConfigName)) {
                     mItems.add(new ReportItem(presenter));
                 }
             }
@@ -190,7 +190,7 @@ public class ReportsListFragment extends Fragment {
             mItems.add(new ReportGroup(false));
             //Adding standard reports
             for (ReportPresenter presenter : reports) {
-                if (Utils.isEmpty(presenter.ConfigName)) {
+                if (StringUtils.isEmpty(presenter.ConfigName)) {
                     mItems.add(new ReportItem(presenter));
                 }
             }

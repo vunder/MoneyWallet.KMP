@@ -72,7 +72,7 @@ android {
             resValue 'string', "maps_api_key", GOOGLE_MAPS_API_KEY
             resValue 'string', "full_version", getFullVersion()
             resValue 'string', "short_version", getVersionTag()
-            resValue 'string', "app_copyright", "Copyright © 2018"
+            resValue 'string', "app_copyright", "Copyright © 2018-2019"
         }
         debug {
         }
@@ -100,7 +100,6 @@ android {
 }
 
 dependencies {
-    //implementation 'com.android.support:multidex:1.0.1' //for minSdkVersion 20 or lower
     implementation fileTree(include: ['*.jar'], dir: 'libs')
     androidTestImplementation('androidx.test.espresso:espresso-core:3.1.0', {
         exclude group: 'com.android.support', module: 'support-annotations'
@@ -120,12 +119,11 @@ dependencies {
     implementation 'androidx.appcompat:appcompat:1.0.2'
     implementation 'com.google.dagger:dagger-android:2.15'
     implementation 'com.google.dagger:dagger-android-support:2.14.1'
-    // if you use the support libraries
     annotationProcessor 'com.google.dagger:dagger-android-processor:2.16'
     annotationProcessor 'com.google.dagger:dagger-compiler:2.14.1'
     implementation 'org.jetbrains:annotations-java5:15.0'
     implementation 'androidx.room:room-rxjava2:2.1.0-alpha03'
-    implementation 'io.reactivex.rxjava2:rxjava:2.1.10'
+    implementation 'io.reactivex.rxjava2:rxjava:2.2.1'
     implementation 'io.reactivex.rxjava2:rxandroid:2.0.2'
     implementation 'de.hdodenhof:circleimageview:2.2.0'
     implementation 'com.brandongogetap:stickyheaders:0.5.1'
@@ -141,16 +139,13 @@ dependencies {
     implementation 'com.google.code.gson:gson:2.8.2'
     implementation 'com.microsoft.services.msa:msa-auth:0.8.6'
     implementation 'io.apptik.widget:multiselectspinner:1.0.12'
-//    implementation 'com.jakewharton:butterknife:8.8.1'
-//    annotationProcessor 'com.jakewharton:butterknife-compiler:8.8.1'
-    implementation 'com.jakewharton:butterknife:9.0.0-SNAPSHOT'
-    annotationProcessor 'com.jakewharton:butterknife-compiler:9.0.0-SNAPSHOT'
+    implementation 'com.jakewharton:butterknife:10.0.0'
+    annotationProcessor 'com.jakewharton:butterknife-compiler:10.0.0'
     implementation 'com.anjlab.android.iab.v3:library:1.0.44'
     implementation 'com.squareup.retrofit2:retrofit:2.4.0'
     implementation 'com.squareup.retrofit2:converter-simplexml:2.3.0'
     implementation 'com.squareup.retrofit2:adapter-rxjava2:2.4.0'
-    implementation 'com.squareup.okhttp3:okhttp:3.10.0'
-    implementation 'com.squareup.okhttp3:logging-interceptor:3.6.0'
+    implementation 'com.squareup.retrofit2:converter-gson:2.4.0'
     implementation 'com.github.PhilJay:MPAndroidChart:v3.0.3'
     testImplementation 'androidx.arch.core:core-testing:2.0.0'
 //    debugImplementation 'com.squareup.leakcanary:leakcanary-android:1.5.4'

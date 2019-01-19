@@ -2,14 +2,10 @@ package ru.alexeystarchikov.moneywallet.Cloud.Models;
 
 import android.os.Parcel;
 import android.os.Parcelable;
-import android.text.TextUtils;
 
 import java.math.BigDecimal;
-import java.text.ParsePosition;
-import java.text.SimpleDateFormat;
 import java.util.ArrayList;
 import java.util.List;
-import java.util.Locale;
 
 import ru.alexeystarchikov.moneywallet.Dao.MoneyWalletDatabase;
 import ru.alexeystarchikov.moneywallet.Models.Category;
@@ -20,7 +16,7 @@ import ru.alexeystarchikov.moneywallet.Models.Transaction;
 import ru.alexeystarchikov.moneywallet.Services.Notifications.Models.SplitNotificationModel;
 import ru.alexeystarchikov.moneywallet.Services.Notifications.Models.TransactionNotification;
 import ru.alexeystarchikov.moneywallet.Services.Notifications.Models.TransactionNotificationModel;
-import ru.alexeystarchikov.moneywallet.Utils;
+import ru.alexeystarchikov.moneywallet.StringUtils;
 
 public class TransactionModel implements Parcelable {
     public String ID;
@@ -63,14 +59,14 @@ public class TransactionModel implements Parcelable {
         if (transactionNotification.Project != null) {
             model.Project = transactionNotification.Project.getFullName();
         }
-        if (transactionNotification.Memo != null && !Utils.isEmpty(transactionNotification.Memo.trim())) {
+        if (transactionNotification.Memo != null && !StringUtils.isEmpty(transactionNotification.Memo.trim())) {
             model.Memo = transactionNotification.Memo;
         }
-        if (transactionNotification.Number != null && !Utils.isEmpty(transactionNotification.Number.trim())) {
+        if (transactionNotification.Number != null && !StringUtils.isEmpty(transactionNotification.Number.trim())) {
             model.Number = transactionNotification.Number;
         }
         model.IsConfirmed = transactionNotification.Confirmed;
-        if (transactionNotification.Contact != null && !Utils.isEmpty(transactionNotification.Contact.trim())) {
+        if (transactionNotification.Contact != null && !StringUtils.isEmpty(transactionNotification.Contact.trim())) {
             model.Contact = transactionNotification.Contact;
         }
 
@@ -95,17 +91,17 @@ public class TransactionModel implements Parcelable {
         Transaction transaction = new Transaction();
         transaction.setAccountId(account.getId());
         transaction.setDate(DateTypeConverter.toDate(model.Date));
-        if (!Utils.isEmpty(model.Receiver)) {
+        if (!StringUtils.isEmpty(model.Receiver)) {
             ru.alexeystarchikov.moneywallet.Models.Receiver receiver = db.getReceiverDao().find(model.Receiver);
             if (receiver == null) {
                 receiver = new Receiver();
                 receiver.setName(model.Receiver);
-                receiver.setId((int)db.getReceiverDao().add(receiver));
+                receiver.setId((int) db.getReceiverDao().add(receiver));
             }
             transaction.setReceiverId(receiver.getId());
         }
         transaction.setAmount(BigDecimal.valueOf(Double.parseDouble(model.Amount)));
-        if (!Utils.isEmpty(model.Category)) {
+        if (!StringUtils.isEmpty(model.Category)) {
             String[] parts = model.Category.split(":");
             Integer parentId = null;
             ru.alexeystarchikov.moneywallet.Models.Category category;
@@ -122,16 +118,14 @@ public class TransactionModel implements Parcelable {
                         name.append(":").append(parts[i]);
                     }
                     category.setFullName(name.toString());
-                    parentId = (int)db.getCategoryDao().add(category);
-                }
-                else
-                {
+                    parentId = (int) db.getCategoryDao().add(category);
+                } else {
                     parentId = category.getId();
                 }
             }
             transaction.setCategoryId(parentId);
         }
-        if (!Utils.isEmpty(model.Project)) {
+        if (!StringUtils.isEmpty(model.Project)) {
             String[] parts = model.Project.split(":");
             Project project = db.getProjectDao().findFullname(model.Project);
             if (project == null) {
@@ -165,14 +159,14 @@ public class TransactionModel implements Parcelable {
 //            }
             transaction.setProjectId(parentId);
         }
-        if (!Utils.isEmpty(model.Memo)) {
+        if (!StringUtils.isEmpty(model.Memo)) {
             transaction.setMemo(model.Memo);
         }
-        if (!Utils.isEmpty(model.Number)) {
+        if (!StringUtils.isEmpty(model.Number)) {
             transaction.setNumber(model.Number);
         }
         transaction.setConfirmed(model.IsConfirmed);
-        if (!Utils.isEmpty(model.Contact)) {
+        if (!StringUtils.isEmpty(model.Contact)) {
             transaction.setContact(model.Contact);
         }
         if (model.Splits != null && model.Splits.size() > 0) {
@@ -281,35 +275,35 @@ public class TransactionModel implements Parcelable {
         parcel.writeString(Account);
         parcel.writeString(Date);
         if (Receiver != null && Receiver.length() > 0) {
-            parcel.writeByte((byte)1);
+            parcel.writeByte((byte) 1);
             parcel.writeString(Receiver);
         } else {
-            parcel.writeByte((byte)0);
+            parcel.writeByte((byte) 0);
         }
         parcel.writeString(Amount);
         if (Category != null && Category.length() > 0) {
-            parcel.writeByte((byte)1);
+            parcel.writeByte((byte) 1);
             parcel.writeString(Category);
         } else {
-            parcel.writeByte((byte)0);
+            parcel.writeByte((byte) 0);
         }
         if (Project != null && Project.length() > 0) {
-            parcel.writeByte((byte)1);
+            parcel.writeByte((byte) 1);
             parcel.writeString(Project);
         } else {
-            parcel.writeByte((byte)0);
+            parcel.writeByte((byte) 0);
         }
         if (Memo != null && Memo.length() > 0) {
-            parcel.writeByte((byte)1);
+            parcel.writeByte((byte) 1);
             parcel.writeString(Memo);
         } else {
-            parcel.writeByte((byte)0);
+            parcel.writeByte((byte) 0);
         }
         if (Number != null && Number.length() > 0) {
-            parcel.writeByte((byte)1);
+            parcel.writeByte((byte) 1);
             parcel.writeString(Number);
         } else {
-            parcel.writeByte((byte)0);
+            parcel.writeByte((byte) 0);
         }
         if (IsConfirmed) {
             parcel.writeByte((byte) 1);
@@ -317,10 +311,10 @@ public class TransactionModel implements Parcelable {
             parcel.writeByte((byte) 0);
         }
         if (Contact != null && Contact.length() > 0) {
-            parcel.writeByte((byte)1);
+            parcel.writeByte((byte) 1);
             parcel.writeString(Contact);
         } else {
-            parcel.writeByte((byte)0);
+            parcel.writeByte((byte) 0);
         }
         if (Position != null) {
             parcel.writeByte((byte) 1);

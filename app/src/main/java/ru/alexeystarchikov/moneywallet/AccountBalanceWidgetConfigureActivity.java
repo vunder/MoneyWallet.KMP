@@ -1,0 +1,339 @@
+package ru.alexeystarchikov.moneywallet;
+
+import android.app.Activity;
+import android.appwidget.AppWidgetManager;
+import android.content.Context;
+import android.content.Intent;
+import android.content.SharedPreferences;
+import android.graphics.Bitmap;
+import android.graphics.BitmapFactory;
+import android.os.Bundle;
+import android.text.TextUtils;
+import android.view.LayoutInflater;
+import android.view.Menu;
+import android.view.View;
+import android.view.ViewGroup;
+import android.widget.BaseAdapter;
+import android.widget.CheckBox;
+import android.widget.ImageView;
+import android.widget.ListView;
+import android.widget.TextView;
+import android.widget.Toast;
+
+import java.math.BigDecimal;
+import java.util.ArrayList;
+import java.util.Arrays;
+import java.util.List;
+
+import javax.inject.Inject;
+
+import androidx.appcompat.app.AppCompatActivity;
+import butterknife.BindView;
+import butterknife.ButterKnife;
+import ru.alexeystarchikov.moneywallet.Dagger.App;
+import ru.alexeystarchikov.moneywallet.Dao.MoneyWalletDatabase;
+import ru.alexeystarchikov.moneywallet.Models.Account;
+import ru.alexeystarchikov.moneywallet.Models.Currency;
+
+/**
+ * The configuration screen for the {@link AccountBalanceWidget AccountBalanceWidget} AppWidget.
+ */
+public class AccountBalanceWidgetConfigureActivity extends AppCompatActivity {
+
+    public class Item {
+        private Account Account;
+        boolean Checked;
+        String Name;
+        String Balance;
+
+        Item(Account account, String balance, boolean checked) {
+            Account = account;
+            Name = account.getName();
+            Balance = balance;
+            Checked = checked;
+        }
+
+        boolean isChecked() {
+            return Checked;
+        }
+    }
+
+    static class ViewHolder {
+        CheckBox checkBox;
+        ImageView icon;
+        TextView text;
+        TextView balance;
+    }
+
+    public class ItemsListAdapter extends BaseAdapter {
+
+        private Context context;
+        private List<Item> list;
+        private int selectedCount = 0;
+
+        ItemsListAdapter(Context c, List<Item> l) {
+            context = c;
+            list = l;
+            for (Item item : list) {
+                if (item.Checked) {
+                    ++selectedCount;
+                }
+            }
+        }
+
+        @Override
+        public int getCount() {
+            return list.size();
+        }
+
+        @Override
+        public Object getItem(int position) {
+            return list.get(position);
+        }
+
+        public Item get(int position) {
+            return list.get(position);
+        }
+
+        @Override
+        public long getItemId(int position) {
+            return position;
+        }
+
+        boolean isChecked(int position) {
+            return list.get(position).Checked;
+        }
+
+        @Override
+        public View getView(final int position, View convertView, ViewGroup parent) {
+            View rowView = convertView;
+
+            // reuse views
+            ViewHolder viewHolder = new ViewHolder();
+            if (rowView == null) {
+                LayoutInflater inflater = ((Activity) context).getLayoutInflater();
+                rowView = inflater.inflate(R.layout.list_item_widget_account, parent, false);
+
+                viewHolder.checkBox = rowView.findViewById(R.id.account_checkbox);
+                viewHolder.icon = rowView.findViewById(R.id.account_image);
+                viewHolder.text = rowView.findViewById(R.id.account_name);
+                viewHolder.balance = rowView.findViewById(R.id.account_balance);
+                rowView.setTag(viewHolder);
+            } else {
+                viewHolder = (ViewHolder) rowView.getTag();
+            }
+
+            rowView.setOnClickListener(v -> {
+                boolean newState = !isChecked(position);
+                if ((newState && selectedCount < 3) || (!newState && selectedCount > 1)) {
+                    list.get(position).Checked = newState;
+                    selectedCount = newState
+                            ? selectedCount + 1
+                            : selectedCount - 1;
+                    ItemsListAdapter.this.notifyDataSetChanged();
+                } else {
+                    Toast.makeText(
+                            context,
+                            newState
+                                    ? R.string.widget_accounts_not_more_than_tree
+                                    : R.string.widget_accounts_not_less_than_one,
+                            Toast.LENGTH_LONG)
+                            .show();
+                }
+            });
+
+            if (list.get(position).Account.getImage() != null) {
+                Bitmap bmp = BitmapFactory.decodeByteArray(list.get(position).Account.getImage(), 0, list.get(position).Account.getImage().length);
+                viewHolder.icon.setImageBitmap(bmp);
+            } else {
+                switch (list.get(position).Account.getType()) {
+                    case BankAccount:
+                        viewHolder.icon.setImageResource(R.mipmap.account_type_bankaccount);
+                        break;
+                    case Cash:
+                        viewHolder.icon.setImageResource(R.mipmap.account_type_cash);
+                        break;
+                    case Credit:
+                        viewHolder.icon.setImageResource(R.mipmap.account_type_bankload);
+                        break;
+                    case CreditCard:
+                        viewHolder.icon.setImageResource(R.mipmap.account_type_creditcard);
+                        break;
+                    case DebitCard:
+                        viewHolder.icon.setImageResource(R.mipmap.account_type_debitcard);
+                        break;
+                    case Investments:
+                        viewHolder.icon.setImageResource(R.mipmap.account_type_investments);
+                        break;
+                    case Loan:
+                        viewHolder.icon.setImageResource(R.mipmap.account_type_loan);
+                        break;
+                    case Other:
+                        viewHolder.icon.setImageResource(R.mipmap.account_type_other);
+                        break;
+                    default:
+                        viewHolder.icon.setImageResource(android.R.color.transparent);
+                        break;
+                }
+            }
+            viewHolder.checkBox.setChecked(list.get(position).isChecked());
+
+            final String itemStr = list.get(position).Name;
+            viewHolder.text.setText(itemStr);
+            final String itemStr1 = list.get(position).Balance;
+            viewHolder.balance.setText(itemStr1);
+
+            viewHolder.checkBox.setTag(position);
+
+            viewHolder.checkBox.setOnClickListener(view -> {
+                boolean newState = !isChecked(position);
+                if ((newState && selectedCount < 3) || (!newState && selectedCount > 1)) {
+                    list.get(position).Checked = newState;
+                    selectedCount = newState
+                            ? selectedCount + 1
+                            : selectedCount - 1;
+                } else {
+                    ((CheckBox)view).setChecked(isChecked(position));
+                    Toast.makeText(
+                            context,
+                            newState
+                                    ? R.string.widget_accounts_not_more_than_tree
+                                    : R.string.widget_accounts_not_less_than_one,
+                            Toast.LENGTH_LONG)
+                            .show();
+                }
+            });
+
+            viewHolder.checkBox.setChecked(isChecked(position));
+
+            return rowView;
+        }
+    }
+
+    private static final String PREFS_NAME = "ru.alexeystarchikov.moneywallet.AccountBalanceWidget";
+    private static final String PREF_PREFIX_KEY = "accounts_";
+    private int mAppWidgetId = AppWidgetManager.INVALID_APPWIDGET_ID;
+    private List<Account> mAccounts;
+
+//    public AccountBalanceWidgetConfigureActivity() {
+//        super();
+//    }
+
+    static int[] loadAccounts(Context context, int appWidgetId) {
+        SharedPreferences prefs = context.getSharedPreferences(PREFS_NAME, Context.MODE_PRIVATE);
+        String value = prefs.getString(PREF_PREFIX_KEY + appWidgetId, "");
+        if (!StringUtils.isEmpty(value)) {
+            String[] values = value.split(",");
+            int[] ids = new int[values.length];
+            for (int i = 0; i < values.length; ++i) {
+                ids[i] = Integer.parseInt(values[i]);
+            }
+            return ids;
+        }
+        return new int[]{};
+    }
+
+    static void saveAccounts(Context context, int appWidgetId, List<Integer> ids) {
+        String[] values = new String[ids.size()];
+        for (int i = 0; i < ids.size(); ++i) {
+            values[i] = Integer.toString(ids.get(i));
+        }
+        context.getSharedPreferences(PREFS_NAME, Context.MODE_PRIVATE)
+                .edit()
+                .putString(PREF_PREFIX_KEY + appWidgetId, TextUtils.join(",", values))
+                .apply();
+    }
+
+    static void deletePreferences(Context context, int appWidgetId) {
+        context.getSharedPreferences(PREFS_NAME, Context.MODE_PRIVATE)
+                .edit()
+                .remove(PREF_PREFIX_KEY + appWidgetId)
+                .apply();
+    }
+
+    @Inject
+    MoneyWalletDatabase mDatabase;
+    @BindView(R.id.appwidget_list)
+    ListView mListView;
+    private ItemsListAdapter myItemsListAdapter;
+
+    @Override
+    public void onCreate(Bundle icicle) {
+        super.onCreate(icicle);
+
+        ((App) getApplication()).getAppComponent().inject(this);
+
+        // Set the result to CANCELED.  This will cause the widget host to cancel
+        // out of the widget placement if the user presses the back button.
+        setResult(RESULT_CANCELED);
+
+        setContentView(R.layout.account_balance_widget_configure);
+        ButterKnife.bind(this);
+
+        // Find the widget id from the intent.
+        Intent intent = getIntent();
+        Bundle extras = intent.getExtras();
+        if (extras != null) {
+            mAppWidgetId = extras.getInt(
+                    AppWidgetManager.EXTRA_APPWIDGET_ID, AppWidgetManager.INVALID_APPWIDGET_ID);
+        }
+
+        // If this activity was started with an intent without an app widget ID, finish with an error.
+        if (mAppWidgetId == AppWidgetManager.INVALID_APPWIDGET_ID) {
+            finish();
+            return;
+        }
+
+        updateView();
+    }
+
+    private void updateView() {
+        mDatabase.getAccountDao().getAll().observe(this, list -> {
+            mAccounts = list;
+            List<Item> items = new ArrayList<>();
+            int[] ids = loadAccounts(this, mAppWidgetId);
+            Arrays.sort(ids);
+            int count = 0;
+            for (Account account : mAccounts) {
+                BigDecimal balance = account.getBalance();
+                if (balance == null) {
+                    balance = BigDecimal.valueOf(mDatabase.getAccountDao().getBalance(account.getId()));
+                }
+                Currency currency = mDatabase.getCurrencyDao().get(account.getCurrencyId());
+                int index = Arrays.binarySearch(ids, account.getId());
+                items.add(new Item(account, currency.amountToText(balance), index >= 0 || (ids.length <= 0 && count++ < 3)));
+            }
+            myItemsListAdapter = new ItemsListAdapter(this, items);
+            mListView.setAdapter(myItemsListAdapter);
+        });
+    }
+
+    @Override
+    public boolean onCreateOptionsMenu(Menu menu) {
+        getMenuInflater().inflate(R.menu.menu_account_balance_widget, menu);
+        menu.findItem(R.id.save).setOnMenuItemClickListener(menuItem -> {
+            final Context context = AccountBalanceWidgetConfigureActivity.this;
+
+            List<Integer> ids = new ArrayList<>();
+            for (int i = 0; i < myItemsListAdapter.getCount(); ++i) {
+                if (myItemsListAdapter.get(i).Checked) {
+                    ids.add(myItemsListAdapter.get(i).Account.getId());
+                }
+            }
+            saveAccounts(this, mAppWidgetId, ids);
+
+            // It is the responsibility of the configuration activity to update the app widget
+            AppWidgetManager appWidgetManager = AppWidgetManager.getInstance(context);
+            AccountBalanceWidget.updateAppWidget(context, appWidgetManager, mAppWidgetId);
+
+            // Make sure we pass back the original appWidgetId
+            Intent resultValue = new Intent();
+            resultValue.putExtra(AppWidgetManager.EXTRA_APPWIDGET_ID, mAppWidgetId);
+            setResult(RESULT_OK, resultValue);
+            finish();
+
+            return true;
+        });
+        return super.onCreateOptionsMenu(menu);
+    }
+}

@@ -4,8 +4,8 @@ import java.util.Calendar;
 import java.util.Date;
 import java.util.Locale;
 
+import ru.alexeystarchikov.moneywallet.DateTimeUtils;
 import ru.alexeystarchikov.moneywallet.Models.BudgetType;
-import ru.alexeystarchikov.moneywallet.Utils;
 
 public class BudgetTypeHelper {
 
@@ -85,7 +85,7 @@ public class BudgetTypeHelper {
         mDateEnd = mDateStart;
         Calendar calendar = Calendar.getInstance(mLocale);
         calendar.setTime(date);
-        Utils.resetTime(calendar);
+        DateTimeUtils.resetTime(calendar);
         if (mBudgetType == BudgetType.Weekly) {
             mStart = Math.min(7, Math.max(1, mStart));
             mEnd = Math.min(7, Math.max(1, mEnd));
@@ -125,7 +125,7 @@ public class BudgetTypeHelper {
 
                 calendar = Calendar.getInstance(mLocale);
                 calendar.setTime(date);
-                Utils.resetTime(calendar);
+                DateTimeUtils.resetTime(calendar);
                 day = Math.min(daysInMonth, Math.max(1, mStart));
                 calendar.set(Calendar.DAY_OF_MONTH, day);
                 mDateStart = calendar.getTime();
@@ -164,7 +164,7 @@ public class BudgetTypeHelper {
                 mDateStart = calendar.getTime();
             } else {
                 calendar.setTime(date);
-                Utils.resetTime(calendar);
+                DateTimeUtils.resetTime(calendar);
                 if (calendar.get(Calendar.MONTH) > (mEnd - 1)) {
                     calendar.set(calendar.get(Calendar.YEAR), mStart - 1, 1);
                     mDateStart = calendar.getTime();

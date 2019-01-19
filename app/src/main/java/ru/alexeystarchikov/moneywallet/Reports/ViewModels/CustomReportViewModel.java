@@ -17,19 +17,17 @@ import ru.alexeystarchikov.moneywallet.Dao.MoneyWalletDatabase;
 import ru.alexeystarchikov.moneywallet.Models.Currency;
 import ru.alexeystarchikov.moneywallet.Reports.Models.ChartItem;
 import ru.alexeystarchikov.moneywallet.Reports.Models.ConfirmStatus;
-import ru.alexeystarchikov.moneywallet.Reports.Models.CategoryChartItem;
 import ru.alexeystarchikov.moneywallet.Reports.Models.ReportDateRange;
 import ru.alexeystarchikov.moneywallet.Reports.Models.ReportFrequency;
 import ru.alexeystarchikov.moneywallet.Reports.Models.ReportPresenter;
 import ru.alexeystarchikov.moneywallet.Reports.Models.ReportSettings;
 import ru.alexeystarchikov.moneywallet.Reports.ReportConfiguration;
-import ru.alexeystarchikov.moneywallet.Utils;
+import ru.alexeystarchikov.moneywallet.StringUtils;
 
 public class CustomReportViewModel extends ViewModel {
 
     protected MoneyWalletDatabase mDatabase;
-    MutableLiveData<List<ChartItem>> mLineData = new MutableLiveData<>();
-    protected MutableLiveData<List<CategoryChartItem>> mPieData = new MutableLiveData<>();
+    MutableLiveData<List<? extends ChartItem>> mData = new MutableLiveData<>();
     private MutableLiveData<String> mReportTitle = new MutableLiveData<>();
     MutableLiveData<Integer> mProgress = new MutableLiveData<>();
     ReportConfiguration mConfiguration;
@@ -46,7 +44,7 @@ public class CustomReportViewModel extends ViewModel {
                         String.format(
                                 "Report_%s_%s",
                                 this.getClass().getName(),
-                                (Utils.isEmpty(presenter.ConfigName)
+                                (StringUtils.isEmpty(presenter.ConfigName)
                                         ? "Default"
                                         : presenter.ConfigName)
                         ),
@@ -54,12 +52,8 @@ public class CustomReportViewModel extends ViewModel {
         );
     }
 
-    public LiveData<List<ChartItem>> lineData() {
-        return mLineData;
-    }
-
-    public LiveData<List<CategoryChartItem>> pieData() {
-        return mPieData;
+    public LiveData<List<? extends ChartItem>> data() {
+        return mData;
     }
 
     public LiveData<String> reportTitle() {
@@ -131,7 +125,7 @@ public class CustomReportViewModel extends ViewModel {
         return applyCategoriesFilter(query, "\"Transaction\".CategoryCategoryID");
     }
 
-    boolean applyCategoriesFilter(StringBuilder query, String field) {
+    private boolean applyCategoriesFilter(StringBuilder query, String field) {
         return applyListCondition(
                 query,
                 mConfiguration.getCategories(),
@@ -144,7 +138,7 @@ public class CustomReportViewModel extends ViewModel {
         return applyProjectsFilter(query, "\"Transaction\".ProjectProjectID");
     }
 
-    boolean applyProjectsFilter(StringBuilder query, String field) {
+    private boolean applyProjectsFilter(StringBuilder query, String field) {
         return applyListCondition(
                 query,
                 mConfiguration.getProjects(),
@@ -229,7 +223,7 @@ public class CustomReportViewModel extends ViewModel {
         mConfiguration.getDateRange(dates, getDefaultDateRange());
     }
 
-    ReportFrequency getDefaultFrequency() {
+    private ReportFrequency getDefaultFrequency() {
         return ReportFrequency.Month;
     }
 

@@ -54,16 +54,35 @@ import ru.alexeystarchikov.moneywallet.helpers.LocationObserver;
 
 public class TransactionFragment extends Fragment {
 
-    public static final String ARG_TRANSACTION_ID = TransactionFragment.class.getName() + ".TRANSACTION_ID";
-    public static final String ARG_SCHEDULE_FLAG = TransactionFragment.class.getName() + ".SCHEDULE_FLAG";
-    public static final String ARG_DUPLICATE = TransactionFragment.class.getName() + ".DUPLICATE";
+    static final String ARG_TRANSACTION_ID = TransactionFragment.class.getName() + ".TRANSACTION_ID";
+    static final String ARG_SCHEDULE_FLAG = TransactionFragment.class.getName() + ".SCHEDULE_FLAG";
+    static final String ARG_DUPLICATE = TransactionFragment.class.getName() + ".DUPLICATE";
+    static final String ARG_DATE = TransactionFragment.class.getName() + ".DATE";
+    static final String ARG_AMOUNT = TransactionFragment.class.getName() + ".AMOUNT";
+    static final String ARG_ACCOUNT_ID = TransactionFragment.class.getName() + ".ACCOUNT_ID";
+    static final String ARG_RECEIPT_INFO = TransactionFragment.class.getName() + ".RECEIPT_INFO";
 
-    public static TransactionFragment newInstance(int transactionId,  boolean isScheduled, boolean duplicate) {
+    public static TransactionFragment newInstance(int transactionId,  boolean isScheduled, boolean duplicate, Integer accountId) {
         TransactionFragment fragment = new TransactionFragment();
         Bundle args = new Bundle();
         args.putInt(ARG_TRANSACTION_ID, transactionId);
         args.putBoolean(ARG_SCHEDULE_FLAG, isScheduled);
         args.putBoolean(ARG_DUPLICATE, duplicate);
+        if (accountId != null) {
+            args.putInt(ARG_ACCOUNT_ID, accountId);
+        }
+        fragment.setArguments(args);
+        return fragment;
+    }
+
+    public static TransactionFragment newInstance(Date date, BigDecimal amount, String receiptInfo) {
+        TransactionFragment fragment = new TransactionFragment();
+        Bundle args = new Bundle();
+        args.putSerializable(ARG_DATE, date);
+        args.putSerializable(ARG_AMOUNT, amount);
+        if (!StringUtils.isEmpty(receiptInfo)) {
+            args.putString(ARG_RECEIPT_INFO, receiptInfo);
+        }
         fragment.setArguments(args);
         return fragment;
     }
@@ -437,15 +456,19 @@ public class TransactionFragment extends Fragment {
         if (fragments.isEmpty()) {
             if (getArguments() != null) {
                 transactionFragment = TransactionTransactionFragment.newInstance(
-                        getArguments().getInt(ARG_TRANSACTION_ID),
-                        getArguments().getBoolean(ARG_SCHEDULE_FLAG),
-                        getArguments().getBoolean(ARG_DUPLICATE)
+                        getArguments().getInt(ARG_TRANSACTION_ID, 0),
+                        getArguments().getBoolean(ARG_SCHEDULE_FLAG, false),
+                        getArguments().getBoolean(ARG_DUPLICATE, false),
+                        (Date) getArguments().getSerializable(ARG_DATE),
+                        (BigDecimal) getArguments().getSerializable(ARG_AMOUNT),
+                        getArguments().containsKey(ARG_ACCOUNT_ID) ? getArguments().getInt(ARG_ACCOUNT_ID) : null
                 );
                 splitsFragment =
                         TransactionSplitsFragment.newInstance(
                                 getArguments().getInt(ARG_TRANSACTION_ID),
                                 getArguments().getBoolean(ARG_SCHEDULE_FLAG),
-                                getArguments().getBoolean(ARG_DUPLICATE)
+                                getArguments().getBoolean(ARG_DUPLICATE),
+                                getArguments().getString(ARG_RECEIPT_INFO, null)
                         );
                 if (mScheduleMode) {
                     recurringFragment =
