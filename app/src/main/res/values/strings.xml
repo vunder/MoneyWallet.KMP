@@ -260,6 +260,14 @@
     <string name="account_delete_title">Deleting account</string>
     <string name="account_delete_message">Deleting account \"%s\" will lead to delete all transactions that depend on this account.</string>
     <string name="account_delete_button_yes">Delete</string>
+    
+    <!-- Account details -->
+    <string name="account_details_match_balance">Match balance</string>
+    <string name="account_details_match_balance_description">To match account\'s balance you will need to input required balance value (default value is equals to current balance). After that application will create new transaction with amount equals to difference between current value and inputted.</string>
+    <string name="account_details_matching_balance">Matching account balance</string>
+    <string name="account_details_matching_balance_create_transaction">Would you like to create transaction with amount %s to match "%s" account balance to value %s?</string>
+    <string name="account_details_matching_balance_nothing_to_match">Nothing to match!
+Inputed value %s is equals to "%s" account balance %s</string>
 
     <string name="recurring_text">recurring</string>
     <string name="recurring_create_new">Schedule</string>
