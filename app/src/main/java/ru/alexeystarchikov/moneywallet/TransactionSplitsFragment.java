@@ -33,6 +33,7 @@ import io.reactivex.disposables.CompositeDisposable;
 import io.reactivex.schedulers.Schedulers;
 import ru.alexeystarchikov.moneywallet.Dao.ScheduledTransactionDao;
 import ru.alexeystarchikov.moneywallet.Dao.TransactionDao;
+import ru.alexeystarchikov.moneywallet.Models.Account;
 import ru.alexeystarchikov.moneywallet.Models.Currency;
 import ru.alexeystarchikov.moneywallet.Models.ScheduledSplit;
 import ru.alexeystarchikov.moneywallet.Models.Split;
@@ -154,7 +155,10 @@ public class TransactionSplitsFragment extends TransactionFragmentBase {
                 mAccountId = PreferencesHelper.getLastUsedAccountId(preferences, mDatabase);
             }
             if (mAccountId <= 0) {
-                mAccountId = mDatabase.getAccountDao().all().get(0).getId();
+                List<Account> accounts = mDatabase.getAccountDao().all();
+                if (!accounts.isEmpty()) {
+                    mAccountId = accounts.get(0).getId();
+                }
             }
             if (getArguments() != null && getArguments().containsKey(TransactionFragment.ARG_AMOUNT) && savedInstanceState == null) {
                 mTransactionAmount = (BigDecimal) getArguments().getSerializable(TransactionFragment.ARG_AMOUNT);
