@@ -37,6 +37,10 @@
         app:showAsAction="ifRoom|collapseActionView"
         app:actionViewClass="androidx.appcompat.widget.SearchView"/>
     <item
+        android:id="@+id/account_details_match_balance"
+        android:title="@string/account_details_match_balance"
+        app:showAsAction="never"/>
+    <item
         android:id="@+id/account_details_menu_edit"
         android:title="@string/budget_edit"
         app:showAsAction="never"/>

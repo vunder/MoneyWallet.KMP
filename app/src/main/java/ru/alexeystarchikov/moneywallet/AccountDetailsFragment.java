@@ -34,8 +34,11 @@ import android.widget.TextView;
 import com.google.android.material.appbar.CollapsingToolbarLayout;
 
 import java.math.BigDecimal;
+import java.math.MathContext;
+import java.math.RoundingMode;
 import java.text.SimpleDateFormat;
 import java.util.ArrayList;
+import java.util.Calendar;
 import java.util.Dictionary;
 import java.util.Hashtable;
 import java.util.List;
@@ -54,6 +57,7 @@ import io.reactivex.schedulers.Schedulers;
 import ru.alexeystarchikov.moneywallet.Dagger.App;
 import ru.alexeystarchikov.moneywallet.Dao.MoneyWalletDatabase;
 import ru.alexeystarchikov.moneywallet.Dao.TransactionDao;
+import ru.alexeystarchikov.moneywallet.Dialogs.AmountDialogFragment;
 import ru.alexeystarchikov.moneywallet.Models.Account;
 import ru.alexeystarchikov.moneywallet.Models.AccountType;
 import ru.alexeystarchikov.moneywallet.Models.Currency;
@@ -67,6 +71,7 @@ import ru.alexeystarchikov.moneywallet.ViewModels.AccountDetailsViewModel;
 import ru.alexeystarchikov.moneywallet.helpers.DateTimeHelper;
 import ru.alexeystarchikov.moneywallet.helpers.MemoTemplatesHelper;
 import ru.alexeystarchikov.moneywallet.helpers.PreferencesHelper;
+import ru.alexeystarchikov.moneywallet.helpers.WidgetHelper;
 
 import static androidx.core.content.ContextCompat.getColor;
 import static ru.alexeystarchikov.moneywallet.Settings.SEARCH_DELAY;
@@ -337,6 +342,67 @@ public class AccountDetailsFragment extends Fragment {
                     if (getActivity() != null) {
                         getActivity().onBackPressed();
                     }
+                    return true;
+                case R.id.account_details_match_balance:
+                    new AlertDialog.Builder(getContext())
+                            .setTitle(R.string.account_details_match_balance)
+                            .setMessage(R.string.account_details_match_balance_description)
+                            .setCancelable(false)
+                            .setPositiveButton(R.string.account_details_match_balance, (dialog, which) -> {
+                                //Ask for amount
+                                BigDecimal amount = mAccount.getBalance()
+                                        .scaleByPowerOfTen(mCurrency.getDigits());
+                                amount = amount
+                                        .round(new MathContext(Integer.toString(amount.abs().intValue()).length(), RoundingMode.HALF_EVEN))
+                                        .scaleByPowerOfTen(-mCurrency.getDigits());
+                                AmountDialogFragment amountDialog = AmountDialogFragment.newInstance(amount, mCurrency, amount.compareTo(BigDecimal.ZERO) < 0);
+                                amountDialog.setAmountDialogListener(balance -> {
+                                    BigDecimal difference = balance.subtract(mAccount.getBalance());
+                                    BigDecimal diff = difference
+                                            .scaleByPowerOfTen(mCurrency.getDigits())
+                                            .abs();
+                                    if (diff.compareTo(BigDecimal.ONE) > 0) {
+                                        new AlertDialog.Builder(getContext())
+                                                .setTitle(R.string.account_details_matching_balance)
+                                                .setMessage(String.format(getString(R.string.account_details_matching_balance_create_transaction), mCurrency.amountToText(difference), mAccount.getName(), mCurrency.amountToText(balance)))
+                                                .setNegativeButton(R.string.dialog_no, (dialog1, which1) -> {
+                                                })
+                                                .setPositiveButton(R.string.dialog_yes, (dialog1, which1) -> {
+                                                    mAccount.setBalance(mAccount.getBalance().add(difference));
+                                                    mDatabase.getAccountDao().update(mAccount);
+
+                                                    Transaction transaction = new Transaction();
+                                                    transaction.setAmount(difference);
+                                                    transaction.setAccountId(mAccount.getId());
+                                                    transaction.setConfirmed(true);
+                                                    transaction.setDate(Calendar.getInstance(Locale.getDefault()).getTime());
+                                                    transaction.setMemo(getString(R.string.account_details_matching_balance));
+                                                    mDatabase.getTransactionDao().add(transaction);
+
+                                                    WidgetHelper.updateWidgets(getActivity());
+
+                                                    TransactionNotification newTransactionNotification = ModelFactory.toNotification(mDatabase, transaction);
+                                                    mNotificationService.handle(null, newTransactionNotification);
+                                                })
+                                                .setCancelable(false)
+                                                .show();
+                                    } else {
+                                        new AlertDialog.Builder(getContext())
+                                                .setTitle(R.string.account_details_matching_balance)
+                                                .setMessage(String.format(getString(R.string.account_details_matching_balance_nothing_to_match), mCurrency.amountToText(balance), mAccount.getName(), mCurrency.amountToText(mAccount.getBalance())))
+                                                .setNeutralButton(R.string.dialog_no, (dialog1, which1) -> {
+                                                })
+                                                .setCancelable(false)
+                                                .show();
+                                    }
+                                });
+                                if (getActivity() != null) {
+                                    amountDialog.show(getActivity().getSupportFragmentManager(), "InitialBalanceEditDialog");
+                                }
+                            })
+                            .setNegativeButton(R.string.dialog_no, (dialog, which) -> {
+                            })
+                            .show();
                     return true;
                 case R.id.account_details_menu_edit:
                     Intent accountEditIntent = AccountEditActivity.newIntent(getContext(), mAccount.getId());
