@@ -140,7 +140,7 @@ public class NetWorthViewModel extends CustomReportViewModel {
             if (hasCategories || hasProjects) {
                 cursor = mDatabase.getOpenHelper().getReadableDatabase().query(
                         String.format(
-                                "SELECT total(Split.Amount * (%s)) FROM Split JOIN \"Transaction\" ON \"Transaction\".TransactionID=Split.ParentTransactionTransactionID JOIN Account ON Account.AccountID=\"Transaction\".AccountAccountID WHERE (Date<?) %s",
+                                "SELECT total(Split.Amount * (%s)) FROM Split JOIN \"Transaction\" ON \"Transaction\".TransactionID=Split.ParentTransactionTransactionID JOIN Account ON Account.AccountID=\"Transaction\".AccountAccountID WHERE (Date>=?) AND (Date<?) %s",
                                 currencyStatement,
                                 splitsConditions),
                         new Object[]{DateTypeConverter.toString(dates[0]), DateTypeConverter.toString(date)});
