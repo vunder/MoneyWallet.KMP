@@ -350,7 +350,13 @@ public class AccountDetailsFragment extends Fragment {
                             .setCancelable(false)
                             .setPositiveButton(R.string.account_details_match_balance, (dialog, which) -> {
                                 //Ask for amount
-                                BigDecimal amount = mAccount.getBalance()
+                                BigDecimal amount = mAccount.getBalance();
+                                if (amount == null) {
+                                    amount = BigDecimal.valueOf(
+                                            mDatabase.getAccountDao().getBalance(mAccount.getId())
+                                    );
+                                }
+                                amount = amount
                                         .scaleByPowerOfTen(mCurrency.getDigits());
                                 amount = amount
                                         .round(new MathContext(Integer.toString(amount.abs().intValue()).length(), RoundingMode.HALF_EVEN))
