@@ -178,6 +178,12 @@ public class TransactionSplitsFragment extends TransactionFragmentBase {
                                     if (present) {
                                         return svc.getReceipt(info.fn, info.fd, info.fpd);
                                     }
+                                    new AlertDialog.Builder(getContext())
+                                            .setTitle(R.string.receipt_not_found_title)
+                                            .setMessage(R.string.receipt_not_found_message)
+                                            .setNeutralButton(R.string.dialog_ok, (dialogInterface, which) -> {
+                                            })
+                                            .show();
                                     return Single.never();
                                 })
                                 .subscribeOn(Schedulers.io())
