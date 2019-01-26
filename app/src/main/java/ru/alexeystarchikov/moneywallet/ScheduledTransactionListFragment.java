@@ -844,10 +844,6 @@ public class ScheduledTransactionListFragment extends Fragment {
                     ((ScheduledTransferHolder) holder).bind(transaction, otherTransaction,
                             mCurrencies, mAccounts, mProjects);
                 }
-                holder.itemView.setOnLongClickListener(v -> {
-                    setPosition(position);
-                    return false;
-                });
             }
         }
 
@@ -855,14 +851,29 @@ public class ScheduledTransactionListFragment extends Fragment {
         @Override
         public RecyclerView.ViewHolder onCreateViewHolder(@NonNull ViewGroup parent, int viewType) {
             LayoutInflater layoutInflater = LayoutInflater.from(getContext());
+            RecyclerView.ViewHolder viewHolder;
             switch (viewType) {
                 case 0:
-                    return new ScheduledTransactionListFragment.ScheduledTransactionGroupHolder(layoutInflater, parent);
+                    viewHolder = new ScheduledTransactionListFragment.ScheduledTransactionGroupHolder(layoutInflater, parent);
+                    break;
                 case 2:
-                    return new ScheduledTransactionListFragment.ScheduledTransferHolder(layoutInflater, parent);
+                    viewHolder = new ScheduledTransactionListFragment.ScheduledTransferHolder(layoutInflater, parent);
+                    break;
                 default:
-                    return new ScheduledTransactionListFragment.ScheduledTransactionHolder(layoutInflater, parent);
+                    viewHolder = new ScheduledTransactionListFragment.ScheduledTransactionHolder(layoutInflater, parent);
+                    break;
             }
+            viewHolder.itemView.setOnLongClickListener(v -> {
+                setPosition(viewHolder.getAdapterPosition());
+                return false;
+            });
+            return viewHolder;
+        }
+
+        @Override
+        public void onViewRecycled(@NonNull RecyclerView.ViewHolder holder) {
+            holder.itemView.setOnLongClickListener(null);
+            super.onViewRecycled(holder);
         }
 
         @Override

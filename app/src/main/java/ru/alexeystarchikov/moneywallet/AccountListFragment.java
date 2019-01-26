@@ -459,10 +459,6 @@ public class AccountListFragment extends Fragment implements OnBackPressed {
                 mCurrencies.put(account.getCurrencyId(), currency);
             }
             holder.bind(account, currency, reorder);
-            holder.itemView.setOnLongClickListener(v -> {
-                setPosition(position);
-                return false;
-            });
             holder.reorderImageView.setOnLongClickListener(v -> true);
             holder.reorderImageView.setOnTouchListener((view, motionEvent) -> {
                 if (motionEvent.getActionMasked() == MotionEvent.ACTION_DOWN) {
@@ -476,7 +472,18 @@ public class AccountListFragment extends Fragment implements OnBackPressed {
         @Override
         public AccountHolder onCreateViewHolder(@NonNull ViewGroup parent, int viewType) {
             LayoutInflater layoutInflater = LayoutInflater.from(getContext());
-            return new AccountHolder(layoutInflater, parent);
+            AccountHolder viewHolder = new AccountHolder(layoutInflater, parent);
+            viewHolder.itemView.setOnLongClickListener(v -> {
+                setPosition(viewHolder.getAdapterPosition());
+                return false;
+            });
+            return viewHolder;
+        }
+
+        @Override
+        public void onViewRecycled(@NonNull AccountHolder holder) {
+            holder.itemView.setOnLongClickListener(null);
+            super.onViewRecycled(holder);
         }
 
         void setItems(List<Account> accounts) {

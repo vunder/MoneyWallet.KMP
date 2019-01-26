@@ -783,19 +783,29 @@ public class TransactionListFragment extends Fragment {
                 ((TransferHolder) holder).bind(transaction, otherTransaction, mDatabase, mCurrencies, mAccounts,
                         mProjects, hasLocation, hasImages);
             }
-            holder.itemView.setOnLongClickListener(v -> {
-                setPosition(position);
-                return false;
-            });
         }
 
         @NonNull
         @Override
         public RecyclerView.ViewHolder onCreateViewHolder(@NonNull ViewGroup parent, int viewType) {
             LayoutInflater layoutInflater = LayoutInflater.from(getContext());
-            if (viewType == 1)
-                return new TransferHolder(layoutInflater, parent);
-            return new TransactionHolder(layoutInflater, parent);
+            RecyclerView.ViewHolder viewHolder;
+            if (viewType == 1) {
+                viewHolder = new TransferHolder(layoutInflater, parent);
+            } else {
+                viewHolder = new TransactionHolder(layoutInflater, parent);
+            }
+            viewHolder.itemView.setOnLongClickListener(v -> {
+                setPosition(viewHolder.getAdapterPosition());
+                return false;
+            });
+            return viewHolder;
+        }
+
+        @Override
+        public void onViewRecycled(@NonNull RecyclerView.ViewHolder holder) {
+            holder.itemView.setOnLongClickListener(null);
+            super.onViewRecycled(holder);
         }
 
         @Override
