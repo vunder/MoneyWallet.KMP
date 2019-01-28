@@ -972,7 +972,7 @@ public class AccountDetailsFragment extends Fragment {
             } else {
                 if (position >= mBalanceList.size()) {
                     Transaction transaction = getItem(position - 1);
-                    if (transaction != null) {
+                    if (transaction != null && position > 1 && position <= mBalanceList.size()) {
                         mBalanceList.add(mBalanceList.get(position - 1).subtract(transaction.getAmount()));
                     } else {
                         mBalanceList.add(BigDecimal.ZERO);
