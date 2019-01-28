@@ -456,6 +456,9 @@ public class AccountListFragment extends Fragment implements OnBackPressed {
             Currency currency = mCurrencies.get(account.getCurrencyId());
             if (currency == null) {
                 currency = mDatabase.getCurrencyDao().get(account.getCurrencyId());
+                if (currency == null) {
+                    currency = mDatabase.getCurrencyDao().getMainCurrency();
+                }
                 mCurrencies.put(account.getCurrencyId(), currency);
             }
             holder.bind(account, currency, reorder);
