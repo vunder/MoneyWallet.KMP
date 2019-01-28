@@ -198,7 +198,12 @@ public class TransactionTransactionFragment extends TransactionFragmentBase
                 mTransaction = mDatabase.getTransactionDao().get(mTransactionId);
                 mHasSplits = mDatabase.getTransactionDao().hasSplits(mTransactionId);
                 if (mTransaction.getOtherTransactionId() != null) {
-                    mOtherAccountId = mDatabase.getTransactionDao().get(mTransaction.getOtherTransactionId()).getAccountId();
+                    Transaction otherTransaction = mDatabase.getTransactionDao().get(mTransaction.getOtherTransactionId());
+                    if (otherTransaction != null) {
+                        mOtherAccountId = otherTransaction.getAccountId();
+                    } else {
+                        mOtherAccountId = mDatabase.getAccountDao().all().get(0).getId();
+                    }
                 }
             } else {
                 ScheduledTransaction scheduledTransaction = mDatabase.getScheduledTransactionDao().get(mTransactionId);
