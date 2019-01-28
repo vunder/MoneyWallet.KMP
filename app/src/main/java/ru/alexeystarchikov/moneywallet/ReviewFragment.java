@@ -235,6 +235,9 @@ public class ReviewFragment extends Fragment
 
     private void updateView(View view) {
         if (view != null) {
+            if (mCurrency == null) {
+                mCurrency = mDatabase.getCurrencyDao().getMainCurrency();
+            }
             TextView dayIncomeTextView = view.findViewById(R.id.review_incomes_day);
             dayIncomeTextView.setText(mCurrency.amountToText(mDayIncome));
 
