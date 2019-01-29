@@ -1,5 +1,6 @@
 package ru.alexeystarchikov.moneywallet.Models;
 
+import androidx.annotation.Nullable;
 import androidx.room.ColumnInfo;
 import androidx.room.Entity;
 import androidx.room.Ignore;
@@ -14,14 +15,15 @@ public class BudgetProject {
     @ColumnInfo(name = "ParentBudgetBudgetID")
     private int mBudgetId;
     @ColumnInfo(name = "ProjectProjectID")
-    private int mProjectId;
+    @Nullable
+    private Integer mProjectId;
 
     public BudgetProject() {
 
     }
 
 	@Ignore
-    public BudgetProject(int projectId, int budgetId) {
+    public BudgetProject(@Nullable Integer projectId, int budgetId) {
         mProjectId = projectId;
         mBudgetId = budgetId;
     }
@@ -42,11 +44,12 @@ public class BudgetProject {
         mBudgetId = budgetId;
     }
 
-    public int getProjectId() {
+    @Nullable
+    public Integer getProjectId() {
         return mProjectId;
     }
 
-    public void setProjectId(int projectId) {
+    public void setProjectId(@Nullable Integer projectId) {
         mProjectId = projectId;
     }
 
