@@ -171,6 +171,8 @@ public class ScheduledTransactionListFragment extends Fragment {
             return super.onContextItemSelected(item);
         }
         ScheduledTransaction transaction = mAdapter.mItems.get(position).Transaction;
+        if (transaction == null)
+            return false;
         Currency currency = mDatabase.getCurrencyDao().getForAccount(transaction.getAccountId());
         SimpleDateFormat sdf = new SimpleDateFormat("dd.MM", Locale.getDefault());
         switch (item.getItemId()) {
@@ -185,7 +187,7 @@ public class ScheduledTransactionListFragment extends Fragment {
                             .setMessage(String.format(getString(R.string.schedule_execute_message), sdf.format(transaction.getNextPayDate()), currency.amountToText(transaction.getAmount())))
                             .setNegativeButton(R.string.dialog_no, null)
                             .setPositiveButton(R.string.schedule_execute, (dialogInterface, what) -> {
-                                //Skipping item
+                                //Executing item
                                 List<ScheduledSplit> scheduledSplits = mDatabase.getScheduledTransactionDao().getSplits(transaction.getId());
                                 ScheduledTransaction otherTransaction = transaction.getOtherTransactionId() != null ?
                                         mDatabase.getScheduledTransactionDao().get(transaction.getOtherTransactionId()) :
@@ -871,9 +873,8 @@ public class ScheduledTransactionListFragment extends Fragment {
         }
 
         @Override
-        public void onViewRecycled(@NonNull RecyclerView.ViewHolder holder) {
-            holder.itemView.setOnLongClickListener(null);
-            super.onViewRecycled(holder);
+        public void onDetachedFromRecyclerView(@NonNull RecyclerView recyclerView) {
+            super.onDetachedFromRecyclerView(recyclerView);
         }
 
         @Override

@@ -1043,12 +1043,6 @@ public class AccountDetailsFragment extends Fragment {
         }
 
         @Override
-        public void onViewRecycled(@NonNull RecyclerView.ViewHolder holder) {
-            holder.itemView.setOnLongClickListener(null);
-            super.onViewRecycled(holder);
-        }
-
-        @Override
         public int getItemViewType(int position) {
             Transaction transaction = getItem(position);
             if (transaction != null && transaction.getOtherTransactionId() != null) {

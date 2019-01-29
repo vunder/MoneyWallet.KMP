@@ -189,12 +189,6 @@ public class ReceiversCatalogFragment extends Fragment {
             });
         }
 
-        @Override
-        public void onViewRecycled(@NonNull ReceiverHolder holder) {
-            holder.itemView.setOnLongClickListener(null);
-            super.onViewRecycled(holder);
-        }
-
         @NonNull
         @Override
         public ReceiverHolder onCreateViewHolder(@NonNull ViewGroup parent, int viewType) {

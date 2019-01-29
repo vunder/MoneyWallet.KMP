@@ -483,12 +483,6 @@ public class AccountListFragment extends Fragment implements OnBackPressed {
             return viewHolder;
         }
 
-        @Override
-        public void onViewRecycled(@NonNull AccountHolder holder) {
-            holder.itemView.setOnLongClickListener(null);
-            super.onViewRecycled(holder);
-        }
-
         void setItems(List<Account> accounts) {
 //            DiffUtil.DiffResult diffResult = DiffUtil.calculateDiff(new MyDiffCallback(mAccounts, accounts));
 //            diffResult.dispatchUpdatesTo(this);

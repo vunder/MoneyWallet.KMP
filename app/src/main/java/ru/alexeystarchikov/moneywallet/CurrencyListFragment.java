@@ -269,12 +269,6 @@ public class CurrencyListFragment extends Fragment {
             return viewHolder;
         }
 
-        @Override
-        public void onViewRecycled(@NonNull CurrencyHolder holder) {
-            holder.itemView.setOnLongClickListener(null);
-            super.onViewRecycled(holder);
-        }
-
         public int getPosition() {
             return position;
         }

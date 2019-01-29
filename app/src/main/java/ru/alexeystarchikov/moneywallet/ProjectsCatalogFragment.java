@@ -189,12 +189,6 @@ public class ProjectsCatalogFragment extends Fragment {
             });
         }
 
-        @Override
-        public void onViewRecycled(@NonNull ProjectHolder holder) {
-            holder.itemView.setOnLongClickListener(null);
-            super.onViewRecycled(holder);
-        }
-
         @NonNull
         @Override
         public ProjectHolder onCreateViewHolder(@NonNull ViewGroup parent, int viewType) {
