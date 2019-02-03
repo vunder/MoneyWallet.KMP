@@ -34,6 +34,7 @@ import ru.alexeystarchikov.moneywallet.Preferences.SettingsActivity;
 import ru.alexeystarchikov.moneywallet.Preferences.SyncSubscribersPreference;
 import ru.alexeystarchikov.moneywallet.ProjectsCatalogFragment;
 import ru.alexeystarchikov.moneywallet.ReceiversCatalogFragment;
+import ru.alexeystarchikov.moneywallet.Reports.Dialogs.ProjectsSelectionDialogFragment;
 import ru.alexeystarchikov.moneywallet.Reports.Dialogs.ReportDateRangeDialogFragment;
 import ru.alexeystarchikov.moneywallet.Reports.ReportSettingsFragment;
 import ru.alexeystarchikov.moneywallet.Reports.ReportViewFragment;
@@ -93,4 +94,5 @@ public interface AppComponent {
     void inject(CategoriesCatalogFragment fragment);
     void inject(ProjectsCatalogFragment fragment);
     void inject(AccountBalanceWidgetConfigureActivity activity);
+    void inject(ProjectsSelectionDialogFragment fragment);
 }
