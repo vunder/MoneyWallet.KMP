@@ -101,6 +101,7 @@ public class AccountDetailsFragment extends Fragment {
     private Currency mCurrency;
     private CompositeDisposable compositeDisposable = new CompositeDisposable();
     private boolean hasSearch;
+    private boolean hasFilter;
     private Menu mOptionsMenu;
     @Inject
     NotificationService mNotificationService;
@@ -276,6 +277,7 @@ public class AccountDetailsFragment extends Fragment {
 
     private void updateUI(View view, String searchText, TransactionFilterModeEnum filter) {
         hasSearch = !StringUtils.isEmpty(searchText);
+        hasFilter = filter != TransactionFilterModeEnum.None;
         //Getting list of transactions and initializing RecyclerView
         TransactionDao transactionsDao = mDatabase.getTransactionDao();
         if (mAdapter != null && mAdapter.transactionsList != null) {
@@ -964,7 +966,7 @@ public class AccountDetailsFragment extends Fragment {
         private List<BigDecimal> mBalanceList = new ArrayList<>();
 
         private BigDecimal getBalance(MoneyWalletDatabase db, int position) {
-            if (hasSearch)
+            if (hasSearch || hasFilter)
                 return null;
             if (position == 0) {
                 double balance = db.getAccountDao().getBalance(mAccount.getId());
@@ -972,7 +974,7 @@ public class AccountDetailsFragment extends Fragment {
             } else {
                 if (position >= mBalanceList.size()) {
                     Transaction transaction = getItem(position - 1);
-                    if (transaction != null && position > 1 && position <= mBalanceList.size()) {
+                    if (transaction != null && position <= mBalanceList.size()) {
                         mBalanceList.add(mBalanceList.get(position - 1).subtract(transaction.getAmount()));
                     } else {
                         mBalanceList.add(BigDecimal.ZERO);
