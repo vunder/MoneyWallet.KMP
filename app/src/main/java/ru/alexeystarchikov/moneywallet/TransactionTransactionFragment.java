@@ -1013,7 +1013,7 @@ public class TransactionTransactionFragment extends TransactionFragmentBase
                             String f = "%." + Math.max(otherCurrency.getDigits(), 1) * 2 + "f";
                             ignore.set(true);
                             mOtherAmount = mTransaction.getAmount().multiply(BigDecimal.valueOf(rate), MathContext.DECIMAL128);
-                            amountEdit.setText(String.format(Locale.getDefault(), f, mOtherAmount.abs().doubleValue() / rate));
+                            amountEdit.setText(String.format(Locale.getDefault(), f, mOtherAmount.abs().doubleValue()));
                             dialog.getButton(DialogInterface.BUTTON_POSITIVE).setEnabled(true);
                         } catch (NumberFormatException | ArithmeticException ignored) {
                             dialog.getButton(DialogInterface.BUTTON_POSITIVE).setEnabled(false);
