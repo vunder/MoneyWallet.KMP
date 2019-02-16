@@ -1013,7 +1013,7 @@ public class TransactionTransactionFragment extends TransactionFragmentBase
                             String f = "%." + Math.max(otherCurrency.getDigits(), 1) * 2 + "f";
                             ignore.set(true);
                             mOtherAmount = mTransaction.getAmount().multiply(BigDecimal.valueOf(rate), MathContext.DECIMAL128);
-                            amountEdit.setText(String.format(Locale.getDefault(), f, mOtherAmount.abs().doubleValue() / rate));
+                            amountEdit.setText(String.format(Locale.getDefault(), f, mOtherAmount.abs().doubleValue()));
                             dialog.getButton(DialogInterface.BUTTON_POSITIVE).setEnabled(true);
                         } catch (NumberFormatException | ArithmeticException ignored) {
                             dialog.getButton(DialogInterface.BUTTON_POSITIVE).setEnabled(false);
@@ -1092,14 +1092,10 @@ public class TransactionTransactionFragment extends TransactionFragmentBase
         }
         account.setBalance(account.getBalance().add(mTransaction.getAmount()));
         mDatabase.getAccountDao().update(account);
-        if (otherAccount != null) {
-            otherAccount.setBalance(otherAccount.getBalance().add(mTransaction.getAmount().negate()));
-            mDatabase.getAccountDao().update(otherAccount);
-        }
 
         Transaction otherTransaction = null;
         if (otherAccount != null) {
-            otherTransaction = mTransaction.getId() > 0 ?
+            otherTransaction = mTransaction.getId() > 0 && mTransaction.getOtherTransactionId() != null ?
                     mDatabase.getTransactionDao().get(mTransaction.getOtherTransactionId()) :
                     new Transaction();
             otherTransaction.setReceiverId(null);
@@ -1116,6 +1112,9 @@ public class TransactionTransactionFragment extends TransactionFragmentBase
             otherTransaction.setConfirmed(mTransaction.isConfirmed());
             otherTransaction.setMemo(mTransaction.getMemo());
             otherTransaction.setContact(mTransaction.getContact());
+
+            otherAccount.setBalance(otherAccount.getBalance().add(otherTransaction.getAmount()));
+            mDatabase.getAccountDao().update(otherAccount);
         }
         if (mTransaction.getId() > 0) {
             mDatabase.getTransactionDao().update(mTransaction);
