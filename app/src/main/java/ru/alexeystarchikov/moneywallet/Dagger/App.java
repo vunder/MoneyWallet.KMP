@@ -17,6 +17,7 @@ import ru.alexeystarchikov.moneywallet.Dagger.Components.DaggerAppComponent;
 import ru.alexeystarchikov.moneywallet.Dagger.Modules.AppModule;
 import ru.alexeystarchikov.moneywallet.Dagger.Modules.DatabaseModule;
 import ru.alexeystarchikov.moneywallet.Dagger.Modules.InternalInfrastructureModule;
+import ru.alexeystarchikov.moneywallet.Services.TransactionsSynchronizationService;
 import ru.alexeystarchikov.moneywallet.Services.TransactionsWatcherService;
 
 public class App extends Application implements Application.ActivityLifecycleCallbacks {
@@ -24,6 +25,7 @@ public class App extends Application implements Application.ActivityLifecycleCal
     private AppComponent mAppComponent;
     private WeakReference<Activity> mActivity;
     private TransactionsWatcherService mTransactionsWatcherService;
+    private TransactionsSynchronizationService mTransactionsSynchronizationService;
 
 //    class ApplicationObserver implements LifecycleObserver {
 //
@@ -66,10 +68,12 @@ public class App extends Application implements Application.ActivityLifecycleCal
         RxJava2Debug.enableRxJava2AssemblyTracking();//new String[]{"com.example.myapp", "com.example.mylibrary"});
 
         mTransactionsWatcherService = new TransactionsWatcherService(this);
+        mTransactionsSynchronizationService = new TransactionsSynchronizationService(this);
     }
 
     @Override
     public void onTerminate() {
+        mTransactionsSynchronizationService.destroy();
         mTransactionsWatcherService.destroy();
         unregisterActivityLifecycleCallbacks(this);
         super.onTerminate();

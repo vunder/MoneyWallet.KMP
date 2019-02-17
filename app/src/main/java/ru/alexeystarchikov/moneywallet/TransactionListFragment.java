@@ -56,7 +56,6 @@ import ru.alexeystarchikov.moneywallet.RxExtentions.RxView;
 import ru.alexeystarchikov.moneywallet.Services.Notifications.ModelFactory;
 import ru.alexeystarchikov.moneywallet.Services.Notifications.Models.TransactionNotification;
 import ru.alexeystarchikov.moneywallet.Services.Notifications.Models.TransactionNotificationPair;
-import ru.alexeystarchikov.moneywallet.Services.Notifications.NotificationService;
 import ru.alexeystarchikov.moneywallet.ViewModels.TransactionsListViewModel;
 import ru.alexeystarchikov.moneywallet.helpers.DateTimeHelper;
 import ru.alexeystarchikov.moneywallet.helpers.MemoTemplatesHelper;
@@ -81,8 +80,6 @@ public class TransactionListFragment extends Fragment {
 
     @Inject
     MoneyWalletDatabase mDatabase;
-    @Inject
-    NotificationService mNotificationService;
     @Inject
     ViewModelProvider.Factory mViewModelFactory;
     private TransactionsListViewModel mViewModel;
@@ -240,7 +237,6 @@ public class TransactionListFragment extends Fragment {
                             {
                                 TransactionNotification oldTransactionNotification = ModelFactory.toNotification(mDatabase, transaction);
                                 EventBus.getDefault().post(new TransactionNotificationPair(oldTransactionNotification, null));
-                                //mNotificationService.handle(oldTransactionNotification, null);
                                 Account account = mDatabase.getAccountDao().get(transaction.getAccountId());
                                 account.setBalance(account.getBalance().subtract(transaction.getAmount()));
                                 mDatabase.getAccountDao().update(account);
@@ -253,7 +249,9 @@ public class TransactionListFragment extends Fragment {
                                 mDatabase.getTransactionDao().removeTransaction(transaction);
                                 mAdapter.notifyDataSetChanged();
 
-                                PreferencesHelper.resetReview(getActivity());
+                                if (getActivity() != null) {
+                                    PreferencesHelper.resetReview(getActivity());
+                                }
                                 WidgetHelper.updateWidgets(getActivity());
                             })
                             .setNegativeButton(R.string.dialog_no, null)
@@ -273,7 +271,6 @@ public class TransactionListFragment extends Fragment {
                     }
                     TransactionNotification newTransactionNotification = ModelFactory.toNotification(mDatabase, transaction);
                     EventBus.getDefault().post(new TransactionNotificationPair(oldTransactionNotification, newTransactionNotification));
-                    //mNotificationService.handle(oldTransactionNotification, newTransactionNotification);
                     mAdapter.notifyDataSetChanged();
                     return true;
                 case R.id.transaction_item_menu_duplicate:

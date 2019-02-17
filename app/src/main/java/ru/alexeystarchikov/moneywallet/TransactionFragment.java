@@ -52,7 +52,6 @@ import ru.alexeystarchikov.moneywallet.Services.HistoryScheduledTransactionFacto
 import ru.alexeystarchikov.moneywallet.Services.Notifications.ModelFactory;
 import ru.alexeystarchikov.moneywallet.Services.Notifications.Models.TransactionNotification;
 import ru.alexeystarchikov.moneywallet.Services.Notifications.Models.TransactionNotificationPair;
-import ru.alexeystarchikov.moneywallet.Services.Notifications.NotificationService;
 import ru.alexeystarchikov.moneywallet.helpers.LocationObserver;
 
 public class TransactionFragment extends Fragment {
@@ -94,8 +93,6 @@ public class TransactionFragment extends Fragment {
 
     }
 
-    @Inject
-    NotificationService mNotificationService;
     @Inject
     MoneyWalletDatabase mDatabase;
 
@@ -412,7 +409,6 @@ public class TransactionFragment extends Fragment {
 
             TransactionNotification newTransactionNotification = ModelFactory.toNotification(mDatabase, transaction);
             EventBus.getDefault().post(new TransactionNotificationPair(oldTransactionNotification, newTransactionNotification));
-            //mNotificationService.handle(oldTransactionNotification, newTransactionNotification);
         } else {
             ScheduledTransaction scheduledTransaction = mDatabase.getScheduledTransactionDao().get(transactionId);
             boolean hasHistory = mDatabase.getHistoryScheduledTransactionDao().hasHistory(transactionId);

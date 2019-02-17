@@ -69,7 +69,6 @@ import ru.alexeystarchikov.moneywallet.RxExtentions.RxSearchView;
 import ru.alexeystarchikov.moneywallet.Services.Notifications.ModelFactory;
 import ru.alexeystarchikov.moneywallet.Services.Notifications.Models.TransactionNotification;
 import ru.alexeystarchikov.moneywallet.Services.Notifications.Models.TransactionNotificationPair;
-import ru.alexeystarchikov.moneywallet.Services.Notifications.NotificationService;
 import ru.alexeystarchikov.moneywallet.ViewModels.AccountDetailsViewModel;
 import ru.alexeystarchikov.moneywallet.helpers.DateTimeHelper;
 import ru.alexeystarchikov.moneywallet.helpers.MemoTemplatesHelper;
@@ -106,8 +105,6 @@ public class AccountDetailsFragment extends Fragment {
     private boolean hasSearch;
     private boolean hasFilter;
     private Menu mOptionsMenu;
-    @Inject
-    NotificationService mNotificationService;
     @Inject
     MoneyWalletDatabase mDatabase;
     @Inject
@@ -394,7 +391,6 @@ public class AccountDetailsFragment extends Fragment {
 
                                                     TransactionNotification newTransactionNotification = ModelFactory.toNotification(mDatabase, transaction);
                                                     EventBus.getDefault().post(new TransactionNotificationPair(null, newTransactionNotification));
-                                                    //mNotificationService.handle(null, newTransactionNotification);
                                                 })
                                                 .setCancelable(false)
                                                 .show();
@@ -495,7 +491,6 @@ public class AccountDetailsFragment extends Fragment {
                             {
                                 TransactionNotification oldTransactionNotification = ModelFactory.toNotification(mDatabase, transaction);
                                 EventBus.getDefault().post(new TransactionNotificationPair(oldTransactionNotification, null));
-                                //mNotificationService.handle(oldTransactionNotification, null);
                                 Account account = mDatabase.getAccountDao().get(transaction.getAccountId());
                                 account.setBalance(account.getBalance().subtract(transaction.getAmount()));
                                 mDatabase.getAccountDao().update(account);
@@ -525,7 +520,6 @@ public class AccountDetailsFragment extends Fragment {
                     }
                     TransactionNotification newTransactionNotification = ModelFactory.toNotification(mDatabase, transaction);
                     EventBus.getDefault().post(new TransactionNotificationPair(oldTransactionNotification, newTransactionNotification));
-                    //mNotificationService.handle(oldTransactionNotification, newTransactionNotification);
                     mAdapter.notifyDataSetChanged();
                     return true;
                 case R.id.transaction_item_menu_duplicate:

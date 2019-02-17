@@ -109,7 +109,6 @@ public class AccountBalanceWidget extends AppWidgetProvider {
             Intent intent = new Intent(context, AccountDetailsActivity.class);
             Bundle bundle = new Bundle();
             bundle.putInt(AccountDetailsActivity.EXTRA_ACCOUNT_ID, accountId);
-            bundle.putBoolean(AccountDetailsActivity.START_SERVICE, true);
             intent.putExtras(bundle);
             intent.setData(Uri.parse(intent.toUri(Intent.URI_INTENT_SCHEME)));
             PendingIntent pendingIntent = PendingIntent.getActivity(context, 0, intent, 0);

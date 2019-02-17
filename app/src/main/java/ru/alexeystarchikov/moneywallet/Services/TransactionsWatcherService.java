@@ -27,7 +27,6 @@ import ru.alexeystarchikov.moneywallet.Services.Notifications.Models.SplitNotifi
 import ru.alexeystarchikov.moneywallet.Services.Notifications.Models.TransactionNotification;
 import ru.alexeystarchikov.moneywallet.Services.Notifications.Models.TransactionNotificationModel;
 import ru.alexeystarchikov.moneywallet.Services.Notifications.Models.TransactionNotificationPair;
-import ru.alexeystarchikov.moneywallet.Services.Notifications.NotificationService;
 import ru.alexeystarchikov.moneywallet.helpers.BudgetBalanceHelper;
 import ru.alexeystarchikov.moneywallet.helpers.BudgetTypeHelper;
 import ru.alexeystarchikov.moneywallet.helpers.ReviewHelper;
@@ -35,8 +34,6 @@ import ru.alexeystarchikov.moneywallet.helpers.SQLQueryHelper;
 
 public class TransactionsWatcherService {
 
-    @Inject
-    NotificationService mNotificationService;
     @Inject
     MoneyWalletDatabase mDatabase;
     private App mApp;

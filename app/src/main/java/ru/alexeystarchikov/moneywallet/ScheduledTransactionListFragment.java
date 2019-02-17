@@ -55,7 +55,6 @@ import ru.alexeystarchikov.moneywallet.Services.HistoryScheduledTransactionFacto
 import ru.alexeystarchikov.moneywallet.Services.Notifications.ModelFactory;
 import ru.alexeystarchikov.moneywallet.Services.Notifications.Models.TransactionNotification;
 import ru.alexeystarchikov.moneywallet.Services.Notifications.Models.TransactionNotificationPair;
-import ru.alexeystarchikov.moneywallet.Services.Notifications.NotificationService;
 import ru.alexeystarchikov.moneywallet.Services.ScheduledTransactionFactory;
 import ru.alexeystarchikov.moneywallet.Services.TransactionFactory;
 import ru.alexeystarchikov.moneywallet.helpers.DateTimeHelper;
@@ -79,8 +78,6 @@ public class ScheduledTransactionListFragment extends Fragment {
     private ScheduledTransactionListFragment.ScheduledTransactionAdapter mAdapter;
     @Inject
     MoneyWalletDatabase mDatabase;
-    @Inject
-    NotificationService mNotificationService;
 
     public ScheduledTransactionListFragment() {
         // Required empty public constructor
@@ -330,7 +327,6 @@ public class ScheduledTransactionListFragment extends Fragment {
 
         TransactionNotification transactionNotification = ModelFactory.toNotification(mDatabase, transaction);
         EventBus.getDefault().post(new TransactionNotificationPair(null, transactionNotification));
-        //mNotificationService.handle(null, transactionNotification);
 
         //Skipping schedule
         skipScheduledTransaction(model, otherModel);
