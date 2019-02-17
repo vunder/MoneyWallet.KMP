@@ -66,9 +66,6 @@ public class App extends Application implements Application.ActivityLifecycleCal
         // Enable RxJava assembly stack collection, to make RxJava crash reports clear and unique
         // Make sure this is called AFTER setting up any Crash reporting mechanism as Crashlytics
         RxJava2Debug.enableRxJava2AssemblyTracking();//new String[]{"com.example.myapp", "com.example.mylibrary"});
-
-        mTransactionsWatcherService = new TransactionsWatcherService(this);
-        mTransactionsSynchronizationService = new TransactionsSynchronizationService(this);
     }
 
     @Override
@@ -95,6 +92,12 @@ public class App extends Application implements Application.ActivityLifecycleCal
     @Override
     public void onActivityStarted(Activity activity) {
         mActivity = new WeakReference<>(activity);
+        if (mTransactionsWatcherService == null) {
+            mTransactionsWatcherService = new TransactionsWatcherService(this);
+        }
+        if (mTransactionsSynchronizationService == null) {
+            mTransactionsSynchronizationService = new TransactionsSynchronizationService(this);
+        }
     }
 
     @Override

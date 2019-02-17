@@ -83,6 +83,9 @@ public class TransactionsSynchronizationService
         PreferenceManager.getDefaultSharedPreferences(mApp.getApplicationContext())
                 .registerOnSharedPreferenceChangeListener(this);
         EventBus.getDefault().register(this);
+
+        querySend();
+        queryReceive();
     }
 
     public void destroy() {
