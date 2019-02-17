@@ -27,19 +27,6 @@ public class App extends Application implements Application.ActivityLifecycleCal
     private TransactionsWatcherService mTransactionsWatcherService;
     private TransactionsSynchronizationService mTransactionsSynchronizationService;
 
-//    class ApplicationObserver implements LifecycleObserver {
-//
-//        @OnLifecycleEvent(Lifecycle.Event.ON_START)
-//        void onForeground() {
-//            // App goes to foreground
-//        }
-//
-//        @OnLifecycleEvent(Lifecycle.Event.ON_STOP)
-//        void onBackground() {
-//            // App goes to background
-//        }
-//    }
-
     @Override
     public void onCreate() {
         super.onCreate();
