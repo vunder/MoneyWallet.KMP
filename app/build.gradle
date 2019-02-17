@@ -165,6 +165,8 @@ dependencies {
     implementation 'com.leinardi.android:speed-dial:1.0.2'
     implementation 'com.akaita.java:rxjava2-debug:1.4.0'
 
+    implementation 'org.greenrobot:eventbus:3.1.1'
+
     //AppCenter
     implementation 'com.microsoft.appcenter:appcenter-analytics:1.11.2'
     implementation 'com.microsoft.appcenter:appcenter-crashes:1.11.2'

@@ -33,6 +33,8 @@ import android.widget.TextView;
 
 import com.google.android.material.appbar.CollapsingToolbarLayout;
 
+import org.greenrobot.eventbus.EventBus;
+
 import java.math.BigDecimal;
 import java.math.MathContext;
 import java.math.RoundingMode;
@@ -66,6 +68,7 @@ import ru.alexeystarchikov.moneywallet.Models.TransactionFilterModeEnum;
 import ru.alexeystarchikov.moneywallet.RxExtentions.RxSearchView;
 import ru.alexeystarchikov.moneywallet.Services.Notifications.ModelFactory;
 import ru.alexeystarchikov.moneywallet.Services.Notifications.Models.TransactionNotification;
+import ru.alexeystarchikov.moneywallet.Services.Notifications.Models.TransactionNotificationPair;
 import ru.alexeystarchikov.moneywallet.Services.Notifications.NotificationService;
 import ru.alexeystarchikov.moneywallet.ViewModels.AccountDetailsViewModel;
 import ru.alexeystarchikov.moneywallet.helpers.DateTimeHelper;
@@ -390,7 +393,8 @@ public class AccountDetailsFragment extends Fragment {
                                                     WidgetHelper.updateWidgets(getActivity());
 
                                                     TransactionNotification newTransactionNotification = ModelFactory.toNotification(mDatabase, transaction);
-                                                    mNotificationService.handle(null, newTransactionNotification);
+                                                    EventBus.getDefault().post(new TransactionNotificationPair(null, newTransactionNotification));
+                                                    //mNotificationService.handle(null, newTransactionNotification);
                                                 })
                                                 .setCancelable(false)
                                                 .show();
@@ -490,7 +494,8 @@ public class AccountDetailsFragment extends Fragment {
                             .setPositiveButton(R.string.dialog_yes, (d, w) ->
                             {
                                 TransactionNotification oldTransactionNotification = ModelFactory.toNotification(mDatabase, transaction);
-                                mNotificationService.handle(oldTransactionNotification, null);
+                                EventBus.getDefault().post(new TransactionNotificationPair(oldTransactionNotification, null));
+                                //mNotificationService.handle(oldTransactionNotification, null);
                                 Account account = mDatabase.getAccountDao().get(transaction.getAccountId());
                                 account.setBalance(account.getBalance().subtract(transaction.getAmount()));
                                 mDatabase.getAccountDao().update(account);
@@ -519,7 +524,8 @@ public class AccountDetailsFragment extends Fragment {
                         }
                     }
                     TransactionNotification newTransactionNotification = ModelFactory.toNotification(mDatabase, transaction);
-                    mNotificationService.handle(oldTransactionNotification, newTransactionNotification);
+                    EventBus.getDefault().post(new TransactionNotificationPair(oldTransactionNotification, newTransactionNotification));
+                    //mNotificationService.handle(oldTransactionNotification, newTransactionNotification);
                     mAdapter.notifyDataSetChanged();
                     return true;
                 case R.id.transaction_item_menu_duplicate:

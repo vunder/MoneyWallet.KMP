@@ -17,11 +17,13 @@ import ru.alexeystarchikov.moneywallet.Dagger.Components.DaggerAppComponent;
 import ru.alexeystarchikov.moneywallet.Dagger.Modules.AppModule;
 import ru.alexeystarchikov.moneywallet.Dagger.Modules.DatabaseModule;
 import ru.alexeystarchikov.moneywallet.Dagger.Modules.InternalInfrastructureModule;
+import ru.alexeystarchikov.moneywallet.Services.TransactionsWatcherService;
 
 public class App extends Application implements Application.ActivityLifecycleCallbacks {
 
     private AppComponent mAppComponent;
     private WeakReference<Activity> mActivity;
+    private TransactionsWatcherService mTransactionsWatcherService;
 
 //    class ApplicationObserver implements LifecycleObserver {
 //
@@ -62,10 +64,13 @@ public class App extends Application implements Application.ActivityLifecycleCal
         // Enable RxJava assembly stack collection, to make RxJava crash reports clear and unique
         // Make sure this is called AFTER setting up any Crash reporting mechanism as Crashlytics
         RxJava2Debug.enableRxJava2AssemblyTracking();//new String[]{"com.example.myapp", "com.example.mylibrary"});
+
+        mTransactionsWatcherService = new TransactionsWatcherService(this);
     }
 
     @Override
     public void onTerminate() {
+        mTransactionsWatcherService.destroy();
         unregisterActivityLifecycleCallbacks(this);
         super.onTerminate();
     }

@@ -4,6 +4,8 @@ import android.content.Context;
 import android.os.Parcel;
 import android.util.Pair;
 
+import org.greenrobot.eventbus.EventBus;
+
 import java.io.File;
 import java.io.FileInputStream;
 import java.io.FileOutputStream;
@@ -12,6 +14,7 @@ import java.io.IOException;
 import io.reactivex.Observable;
 import io.reactivex.subjects.PublishSubject;
 import ru.alexeystarchikov.moneywallet.Services.Notifications.Models.TransactionNotification;
+import ru.alexeystarchikov.moneywallet.Services.Notifications.Models.TransactionNotificationPair;
 
 public class NotificationService {
 
@@ -28,6 +31,7 @@ public class NotificationService {
     private PublishSubject<Pair<TransactionNotification, TransactionNotification>> mSource = PublishSubject.create();
 
     public void handle(TransactionNotification oldTransaction, TransactionNotification newTransaction) {
+        EventBus.getDefault().post(new TransactionNotificationPair(oldTransaction, newTransaction));
         mSource.onNext(new Pair<>(oldTransaction, newTransaction));
     }
 
@@ -40,6 +44,7 @@ public class NotificationService {
         }
         if (mSource.hasObservers()) {
             checkFiles();
+            EventBus.getDefault().post(new TransactionNotificationPair(oldTransaction, newTransaction));
             mSource.onNext(new Pair<>(oldTransaction, newTransaction));
         } else if (mFolder != null && (mFolder.exists() || mFolder.mkdir())) {
             Parcel parcel = Parcel.obtain();
@@ -100,6 +105,7 @@ public class NotificationService {
                         if (parcel.readByte() == 1) {
                             newTransaction = TransactionNotification.CREATOR.createFromParcel(parcel);
                         }
+                        EventBus.getDefault().post(new TransactionNotificationPair(oldTransaction, newTransaction));
                         mSource.onNext(new Pair<>(oldTransaction, newTransaction));
                     } finally {
                         parcel.recycle();

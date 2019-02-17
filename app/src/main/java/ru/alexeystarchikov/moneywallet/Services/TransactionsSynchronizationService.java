@@ -13,6 +13,7 @@ import android.preference.PreferenceManager;
 import androidx.annotation.Nullable;
 import android.util.Log;
 
+import org.greenrobot.eventbus.EventBus;
 import org.jetbrains.annotations.NotNull;
 import org.w3c.dom.Document;
 import org.w3c.dom.Element;
@@ -66,6 +67,7 @@ import ru.alexeystarchikov.moneywallet.Models.Transaction;
 import ru.alexeystarchikov.moneywallet.Models.TransactionLocation;
 import ru.alexeystarchikov.moneywallet.Services.Notifications.ModelFactory;
 import ru.alexeystarchikov.moneywallet.Services.Notifications.Models.TransactionNotification;
+import ru.alexeystarchikov.moneywallet.Services.Notifications.Models.TransactionNotificationPair;
 import ru.alexeystarchikov.moneywallet.Services.Notifications.NotificationService;
 import ru.alexeystarchikov.moneywallet.StringUtils;
 import ru.alexeystarchikov.moneywallet.IntegerUtils;
@@ -370,7 +372,8 @@ public class TransactionsSynchronizationService extends Service
                                             }
 
                                             TransactionNotification transactionNotification = ModelFactory.toNotification(mDatabase, transaction);
-                                            mNotificationService.handle(null, transactionNotification, true);
+                                            EventBus.getDefault().post(new TransactionNotificationPair(null, transactionNotification, true));
+                                            //mNotificationService.handle(null, transactionNotification, true);
                                         }
 
                                         @Override
@@ -580,7 +583,8 @@ public class TransactionsSynchronizationService extends Service
                                                 mDatabase.getTransactionDao().add(newLocation);
                                             }
                                             TransactionNotification newTransactionNotification = ModelFactory.toNotification(mDatabase, oldTransaction);
-                                            mNotificationService.handle(oldTransactionNotification, newTransactionNotification, true);
+                                            EventBus.getDefault().post(new TransactionNotificationPair(oldTransactionNotification, newTransactionNotification, true));
+                                            //mNotificationService.handle(oldTransactionNotification, newTransactionNotification, true);
                                         }
 
                                         @Override
@@ -616,7 +620,8 @@ public class TransactionsSynchronizationService extends Service
                                                 }
                                             }
                                             mDatabase.getTransactionDao().removeTransaction(transaction);
-                                            mNotificationService.handle(transactionNotification, null, true);
+                                            EventBus.getDefault().post(new TransactionNotificationPair(transactionNotification, null, true));
+                                            //mNotificationService.handle(transactionNotification, null, true);
                                         }
                                     }),
                                     exception -> {

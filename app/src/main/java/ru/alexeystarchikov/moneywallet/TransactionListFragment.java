@@ -24,6 +24,8 @@ import android.view.ViewGroup;
 import android.widget.ImageView;
 import android.widget.TextView;
 
+import org.greenrobot.eventbus.EventBus;
+
 import java.math.BigDecimal;
 import java.text.SimpleDateFormat;
 import java.util.Dictionary;
@@ -53,6 +55,7 @@ import ru.alexeystarchikov.moneywallet.RxExtentions.RxSearchView;
 import ru.alexeystarchikov.moneywallet.RxExtentions.RxView;
 import ru.alexeystarchikov.moneywallet.Services.Notifications.ModelFactory;
 import ru.alexeystarchikov.moneywallet.Services.Notifications.Models.TransactionNotification;
+import ru.alexeystarchikov.moneywallet.Services.Notifications.Models.TransactionNotificationPair;
 import ru.alexeystarchikov.moneywallet.Services.Notifications.NotificationService;
 import ru.alexeystarchikov.moneywallet.ViewModels.TransactionsListViewModel;
 import ru.alexeystarchikov.moneywallet.helpers.DateTimeHelper;
@@ -236,7 +239,8 @@ public class TransactionListFragment extends Fragment {
                             .setPositiveButton(R.string.dialog_yes, (d, w) ->
                             {
                                 TransactionNotification oldTransactionNotification = ModelFactory.toNotification(mDatabase, transaction);
-                                mNotificationService.handle(oldTransactionNotification, null);
+                                EventBus.getDefault().post(new TransactionNotificationPair(oldTransactionNotification, null));
+                                //mNotificationService.handle(oldTransactionNotification, null);
                                 Account account = mDatabase.getAccountDao().get(transaction.getAccountId());
                                 account.setBalance(account.getBalance().subtract(transaction.getAmount()));
                                 mDatabase.getAccountDao().update(account);
@@ -268,7 +272,8 @@ public class TransactionListFragment extends Fragment {
                         }
                     }
                     TransactionNotification newTransactionNotification = ModelFactory.toNotification(mDatabase, transaction);
-                    mNotificationService.handle(oldTransactionNotification, newTransactionNotification);
+                    EventBus.getDefault().post(new TransactionNotificationPair(oldTransactionNotification, newTransactionNotification));
+                    //mNotificationService.handle(oldTransactionNotification, newTransactionNotification);
                     mAdapter.notifyDataSetChanged();
                     return true;
                 case R.id.transaction_item_menu_duplicate:
