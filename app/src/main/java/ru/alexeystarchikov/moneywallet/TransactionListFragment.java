@@ -1,5 +1,6 @@
 package ru.alexeystarchikov.moneywallet;
 
+import android.app.Activity;
 import android.app.AlertDialog;
 
 import androidx.appcompat.app.ActionBar;
@@ -23,6 +24,8 @@ import android.view.View;
 import android.view.ViewGroup;
 import android.widget.ImageView;
 import android.widget.TextView;
+
+import com.google.android.material.floatingactionbutton.FloatingActionButton;
 
 import java.math.BigDecimal;
 import java.text.SimpleDateFormat;
@@ -149,6 +152,21 @@ public class TransactionListFragment extends Fragment {
         View view = inflater.inflate(R.layout.fragment_transaction_list, container, false);
         mTransactionRecyclerView = view.findViewById(R.id.transaction_recycler_view);
         mTransactionRecyclerView.setLayoutManager(new LinearLayoutManager(getContext()));
+        FloatingActionButton fab = view.findViewById(R.id.transactions_add_transaction);
+        mTransactionRecyclerView.addOnScrollListener(new RecyclerView.OnScrollListener() {
+            @Override
+            public void onScrollStateChanged(@NonNull RecyclerView recyclerView, int newState) {
+                if (newState == RecyclerView.SCROLL_STATE_IDLE)
+                    fab.show();
+                super.onScrollStateChanged(recyclerView, newState);
+            }
+
+            @Override
+            public void onScrolled(@NonNull RecyclerView recyclerView, int dx, int dy) {
+                if (dy > 0 || dy < 0 && fab.isShown())
+                    fab.hide();
+            }
+        });
         compositeDisposable.add(RxView.clickEvents(view.findViewById(R.id.transactions_add_transaction))
                 .subscribe(o -> {
                     Intent transactionIntent = TransactionActivity.newIntent(getContext());
@@ -249,8 +267,11 @@ public class TransactionListFragment extends Fragment {
                                 mDatabase.getTransactionDao().removeTransaction(transaction);
                                 mAdapter.notifyDataSetChanged();
 
-                                PreferencesHelper.resetReview(getActivity());
-                                WidgetHelper.updateWidgets(getActivity());
+                                Activity activity = getActivity();
+                                if (activity != null) {
+                                    PreferencesHelper.resetReview(activity);
+                                    WidgetHelper.updateWidgets(activity);
+                                }
                             })
                             .setNegativeButton(R.string.dialog_no, null)
                             .show();
