@@ -988,13 +988,18 @@ public class TransactionTransactionFragment extends TransactionFragmentBase
                     textView.setText(String.format(format, mTransaction.getAmount().abs().doubleValue()));
 
                     CompositeDisposable compositeDisposable = new CompositeDisposable();
-                    mOtherAmount = mTransaction.getAmount().divide(BigDecimal.valueOf(mDatabase.getCurrencyDao().getRate(otherCurrency.getId()).getRate()), MathContext.DECIMAL128);
 
                     TextInputEditText rateEdit = view.findViewById(R.id.dest_amount_source_currency);
                     TextInputEditText amountEdit = view.findViewById(R.id.dest_amount_dest_currency);
                     format = "%." + Math.max(mCurrency.getDigits(), 1) * 2 + "f";
-                    rateEdit.setText(String.format(Locale.getDefault(), format, mDatabase.getCurrencyDao().getRate(otherCurrency.getId()).getRate()));
+                    double conversionRate = mDatabase.getCurrencyDao().getRate(otherCurrency.getId()).getRate();
+                    if (!mCurrency.isMain()) {
+                        conversionRate = conversionRate / mDatabase.getCurrencyDao().getRate(mCurrency.getId()).getRate();
+                    }
+                    rateEdit.setText(String.format(Locale.getDefault(), format, conversionRate));
                     format = "%." + Math.max(otherCurrency.getDigits(), 1) * 2 + "f";
+
+                    mOtherAmount = mTransaction.getAmount().divide(BigDecimal.valueOf(conversionRate), MathContext.DECIMAL128);
                     amountEdit.setText(String.format(Locale.getDefault(), format, mOtherAmount.abs().doubleValue()));
 
                     AlertDialog dialog = new AlertDialog.Builder(getContext())
