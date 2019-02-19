@@ -20,6 +20,8 @@ import com.brandongogetap.stickyheaders.exposed.StickyHeader;
 import com.brandongogetap.stickyheaders.exposed.StickyHeaderHandler;
 import com.leinardi.android.speeddial.SpeedDialView;
 
+import org.greenrobot.eventbus.EventBus;
+
 import java.math.BigDecimal;
 import java.text.SimpleDateFormat;
 import java.util.ArrayList;
@@ -52,7 +54,7 @@ import ru.alexeystarchikov.moneywallet.Models.Transaction;
 import ru.alexeystarchikov.moneywallet.Services.HistoryScheduledTransactionFactory;
 import ru.alexeystarchikov.moneywallet.Services.Notifications.ModelFactory;
 import ru.alexeystarchikov.moneywallet.Services.Notifications.Models.TransactionNotification;
-import ru.alexeystarchikov.moneywallet.Services.Notifications.NotificationService;
+import ru.alexeystarchikov.moneywallet.Services.Notifications.Models.TransactionNotificationPair;
 import ru.alexeystarchikov.moneywallet.Services.ScheduledTransactionFactory;
 import ru.alexeystarchikov.moneywallet.Services.TransactionFactory;
 import ru.alexeystarchikov.moneywallet.helpers.DateTimeHelper;
@@ -76,8 +78,6 @@ public class ScheduledTransactionListFragment extends Fragment {
     private ScheduledTransactionListFragment.ScheduledTransactionAdapter mAdapter;
     @Inject
     MoneyWalletDatabase mDatabase;
-    @Inject
-    NotificationService mNotificationService;
 
     public ScheduledTransactionListFragment() {
         // Required empty public constructor
@@ -326,7 +326,7 @@ public class ScheduledTransactionListFragment extends Fragment {
         }
 
         TransactionNotification transactionNotification = ModelFactory.toNotification(mDatabase, transaction);
-        mNotificationService.handle(null, transactionNotification);
+        EventBus.getDefault().post(new TransactionNotificationPair(null, transactionNotification));
 
         //Skipping schedule
         skipScheduledTransaction(model, otherModel);
