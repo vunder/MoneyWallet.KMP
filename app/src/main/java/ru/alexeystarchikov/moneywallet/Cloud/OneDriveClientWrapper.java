@@ -5,8 +5,10 @@ import android.content.Context;
 import android.content.SharedPreferences;
 import android.net.ConnectivityManager;
 import android.net.NetworkInfo;
+import android.os.AsyncTask;
 import android.preference.PreferenceManager;
 import android.util.Log;
+import android.util.Pair;
 
 import com.onedrive.sdk.authentication.AuthorizationInterceptor;
 import com.onedrive.sdk.authentication.IAccountInfo;
@@ -37,6 +39,8 @@ import java.io.InputStream;
 
 import io.reactivex.Completable;
 import io.reactivex.Observable;
+import io.reactivex.ObservableEmitter;
+import io.reactivex.ObservableOnSubscribe;
 import io.reactivex.Single;
 import io.reactivex.android.schedulers.AndroidSchedulers;
 import io.reactivex.schedulers.Schedulers;
@@ -594,6 +598,38 @@ public class OneDriveClientWrapper {
         });
     }
 
+    private class ReadStreamTask extends AsyncTask<Pair<InputStream, ObservableEmitter<Object>>, Integer, Void> {
+
+        private String mSubscriber;
+        private String mItemId;
+
+        public ReadStreamTask(String subscriber, String itemId) {
+            mSubscriber = subscriber;
+            mItemId = itemId;
+        }
+
+        @Override
+        protected Void doInBackground(Pair<InputStream, ObservableEmitter<Object>>... pairs) {
+            Log("ReadStreamTask (" + mSubscriber + ") : " + mItemId);
+            ByteArrayOutputStream buffer = new ByteArrayOutputStream();
+            int nRead;
+            byte[] data = new byte[16384];
+            try {
+                while ((nRead = pairs[0].first.read(data, 0, data.length)) != -1) {
+                    buffer.write(data, 0, nRead);
+                }
+                buffer.flush();
+                Log("ReadStreamTask (" + mSubscriber + ") done");
+                pairs[0].second.onNext(new Pair<>(mItemId, buffer.toByteArray()));
+                pairs[0].second.onComplete();
+            } catch (IOException e) {
+                Log("ReadStreamTask (" + mSubscriber + ") catch error");
+                pairs[0].second.onError(e);
+            }
+            return null;
+        }
+    }
+
     public Observable<byte[]> getTransactions(String subscriber) {
         Log("getTransactions (" + subscriber + ")");
         return Observable.create(o -> {
@@ -661,45 +697,61 @@ public class OneDriveClientWrapper {
                         .getItems(((Item)itemId).id)
                         .getContent()
                         .buildRequest()
-                        .get(new ICallback<InputStream>(mApp.getActivity()) {
+                        .get(new ICallback<InputStream>() {
                             @Override
                             public void success(InputStream inputStream) {
-                                Log("getTransactions (" + subscriber + ") -> Observable.create -> concatMap -> success");
-                                ByteArrayOutputStream buffer = new ByteArrayOutputStream();
-                                int nRead;
-                                byte[] data = new byte[16384];
-                                try {
-                                    while ((nRead = inputStream.read(data, 0, data.length)) != -1) {
-                                        buffer.write(data, 0, nRead);
-                                    }
-                                    buffer.flush();
-                                    Log("getTransactions (" + subscriber + ") -> Observable.create -> concatMap -> success -> delete item");
-                                    mClient.getDrive().getItems(((Item)itemId).id).buildRequest().delete(new ICallback<Void>() {
-                                        @Override
-                                        public void success(Void aVoid) {
-                                            Log("getTransactions (" + subscriber + ") -> Observable.create -> concatMap -> success -> delete item -> success");
-                                            o.onNext(buffer.toByteArray());
-                                            o.onComplete();
-                                        }
-
-                                        @Override
-                                        public void failure(ClientException ex) {
-                                            Log("getTransactions (" + subscriber + ") -> Observable.create -> concatMap -> success -> delete item -> failure");
-                                            o.onError(ex);
-                                        }
-                                    });
-                                } catch (IOException e) {
-                                    Log("getTransactions (" + subscriber + ") -> Observable.create -> concatMap -> success -> catch error");
-                                    o.onError(e);
-                                }
+                                Log("getTransactions (" + subscriber + ") -> Observable.create -> concatMap (get stream) -> success with " + ((Item) itemId).name);
+                                o.onNext(new Pair<>(((Item) itemId).id, inputStream));
+                                o.onComplete();
                             }
 
                             @Override
                             public void failure(ClientException ex) {
-                                Log("getTransactions (" + subscriber + ") -> Observable.create -> concatMap -> failure");
+                                Log("getTransactions (" + subscriber + ") -> Observable.create -> concatMap (get stream) -> failure");
                                 o.onError(ex);
                             }
-                        })).observeOn(Schedulers.io()).cast(byte[].class));
+                        })))
+                .concatMap(pair -> Observable.create(o -> {
+                    String itemId = ((Pair<String, InputStream>)pair).first;
+                    InputStream inputStream = ((Pair<String, InputStream>)pair).second;
+                    Log("getTransactions (" + subscriber + ") -> Observable.create -> concatMap (read stream)");
+                    new ReadStreamTask(subscriber, itemId).execute(new Pair<>(inputStream, o));
+//                    ByteArrayOutputStream buffer = new ByteArrayOutputStream();
+//                    int nRead;
+//                    byte[] data = new byte[16384];
+//                    try {
+//                        while ((nRead = inputStream.read(data, 0, data.length)) != -1) {
+//                            buffer.write(data, 0, nRead);
+//                        }
+//                        buffer.flush();
+//                        Log("getTransactions (" + subscriber + ") -> Observable.create -> concatMap (read stream) done");
+//                        o.onNext(new Pair<>(itemId, buffer.toByteArray()));
+//                        o.onComplete();
+//                    } catch (IOException e) {
+//                        Log("getTransactions (" + subscriber + ") -> Observable.create -> concatMap (read stream) -> catch error");
+//                        o.onError(e);
+//                    }
+                }))
+                .concatMap(pair -> Observable.create(o -> {
+                    String itemId = ((Pair<String, byte[]>)pair).first;
+                    byte[] bytes = ((Pair<String, byte[]>)pair).second;
+                    Log("getTransactions (" + subscriber + ") -> Observable.create -> concatMap (delete item)");
+                    mClient.getDrive().getItems(itemId).buildRequest().delete(new ICallback<Void>() {
+                        @Override
+                        public void success(Void aVoid) {
+                            Log("getTransactions (" + subscriber + ") -> Observable.create -> concatMap (delete item) -> success");
+                            o.onNext(bytes);
+                            o.onComplete();
+                        }
+
+                        @Override
+                        public void failure(ClientException ex) {
+                            Log("getTransactions (" + subscriber + ") -> Observable.create -> concatMap (delete item) -> failure");
+                            o.onError(ex);
+                        }
+                    });
+                }))
+                .subscribeOn(Schedulers.io()).observeOn(Schedulers.io()).cast(byte[].class);
     }
 
     public boolean isNetworkEnabled() {
