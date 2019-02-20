@@ -84,8 +84,14 @@ public class TransactionsSynchronizationService
                 .registerOnSharedPreferenceChangeListener(this);
         EventBus.getDefault().register(this);
 
-        querySend();
-        queryReceive();
+        mCompositeDisposable.add(Single.create(s -> s.onSuccess(0))
+                .observeOn(Schedulers.io())
+                .delay(1, TimeUnit.MILLISECONDS)
+                .subscribe(o -> querySend()));
+        mCompositeDisposable.add(Single.create(s -> s.onSuccess(0))
+                .observeOn(Schedulers.io())
+                .delay(1, TimeUnit.MILLISECONDS)
+                .subscribe(o -> queryReceive()));
     }
 
     public void destroy() {
@@ -276,7 +282,8 @@ public class TransactionsSynchronizationService
     private void receiveCache() {
         if (mWrapper.isSyncEnabled() && mWrapper.isNetworkEnabled() && !mReceiving) {
             mReceiving = true;
-            mCompositeDisposable.add(mWrapper.init().subscribe(
+            Log.d(OneDriveClientWrapper.class.getSimpleName(), "Thread " + Thread.currentThread().getName() + ": receiveCache");
+            mCompositeDisposable.add(mWrapper.init().subscribeOn(Schedulers.io()).observeOn(Schedulers.io()).subscribe(
                     initialized -> {
                         String deviceName = PreferenceManager.getDefaultSharedPreferences(mApp.getApplicationContext()).getString("sync_device_name", "");
                         if (!StringUtils.isEmpty(deviceName) && initialized) {
@@ -288,7 +295,7 @@ public class TransactionsSynchronizationService
                                     queryReceive();
                                 }
                             }
-                            mCompositeDisposable.add(mWrapper.getTransactions(deviceName).subscribe(
+                            mCompositeDisposable.add(mWrapper.getTransactions(deviceName).subscribeOn(Schedulers.io()).observeOn(Schedulers.io()).subscribe(
                                     bytes -> receiveTransaction(bytes, new SynchronizationInterface() {
                                         @Override
                                         public void onAddTransaction(TransactionModel model) {
