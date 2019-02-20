@@ -241,11 +241,17 @@ public class SettingsActivity extends AppCompatPreferenceActivity
                                 disposable.dispose();
                                 disposable = null;
                             }
+                            Toast toast = Toast.makeText(getActivity(), "Upload progress: 0%", Toast.LENGTH_SHORT);
                             disposable = mWrapper
                                     .sendBackup(os.toByteArray(), new SimpleDateFormat("yyyy-MM-dd-HH-mm-ss", locale).format(Calendar.getInstance(locale).getTime()) + ".sqlite")
                                     .subscribe(
-                                            o -> Log.d("Upload progress", o.toString()),
+                                            o -> {
+                                                Log.d("Upload progress", o.toString());
+                                                toast.setText(String.format(Locale.getDefault(), "Upload progress: %d", o));
+                                                toast.show();
+                                            },
                                             error -> {
+                                                toast.cancel();
                                                 os.close();
                                                 Toast.makeText(getActivity(),
                                                         "Upload error\n" + error.getMessage(),
@@ -253,6 +259,7 @@ public class SettingsActivity extends AppCompatPreferenceActivity
                                                 ).show();
                                             },
                                             () -> {
+                                                toast.cancel();
                                                 os.close();
                                                 disposable.dispose();
                                                 disposable = null;

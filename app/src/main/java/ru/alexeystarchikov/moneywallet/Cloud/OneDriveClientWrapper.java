@@ -40,7 +40,6 @@ import java.io.InputStream;
 import io.reactivex.Completable;
 import io.reactivex.Observable;
 import io.reactivex.ObservableEmitter;
-import io.reactivex.ObservableOnSubscribe;
 import io.reactivex.Single;
 import io.reactivex.android.schedulers.AndroidSchedulers;
 import io.reactivex.schedulers.Schedulers;
@@ -60,7 +59,7 @@ public class OneDriveClientWrapper {
     private static final String FIELD_DEVICE_NAME = OneDriveClientWrapper.class.getName() + ".DeviceName";
     private static final String FIELD_REGISTERED = OneDriveClientWrapper.class.getName() + ".Registered";
 
-    private void Log(String message) {
+    private static void Log(String message) {
         Log.d(OneDriveClientWrapper.class.getSimpleName(), "Thread " + Thread.currentThread().getName() + ": " + message);
     }
 
@@ -598,18 +597,19 @@ public class OneDriveClientWrapper {
         });
     }
 
-    private class ReadStreamTask extends AsyncTask<Pair<InputStream, ObservableEmitter<Object>>, Integer, Void> {
+    private static class ReadStreamTask extends AsyncTask<Pair<InputStream, ObservableEmitter<Object>>, Integer, Void> {
 
         private String mSubscriber;
         private String mItemId;
 
-        public ReadStreamTask(String subscriber, String itemId) {
+        ReadStreamTask(String subscriber, String itemId) {
             mSubscriber = subscriber;
             mItemId = itemId;
         }
 
+        @SafeVarargs
         @Override
-        protected Void doInBackground(Pair<InputStream, ObservableEmitter<Object>>... pairs) {
+        protected final Void doInBackground(Pair<InputStream, ObservableEmitter<Object>>... pairs) {
             Log("ReadStreamTask (" + mSubscriber + ") : " + mItemId);
             ByteArrayOutputStream buffer = new ByteArrayOutputStream();
             int nRead;
