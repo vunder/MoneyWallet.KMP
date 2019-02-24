@@ -16,9 +16,12 @@ import javax.inject.Inject;
 import androidx.annotation.NonNull;
 import androidx.annotation.Nullable;
 import androidx.fragment.app.DialogFragment;
+import androidx.fragment.app.FragmentManager;
 import androidx.lifecycle.ViewModelProvider;
 import androidx.lifecycle.ViewModelProviders;
 import androidx.recyclerview.widget.RecyclerView;
+import io.reactivex.Observable;
+import io.reactivex.Single;
 import ru.alexeystarchikov.moneywallet.Dagger.App;
 import ru.alexeystarchikov.moneywallet.Models.Project;
 import ru.alexeystarchikov.moneywallet.R;
@@ -27,6 +30,22 @@ import ru.alexeystarchikov.moneywallet.Reports.ViewModels.CustomReportViewModel;
 import ru.alexeystarchikov.moneywallet.Reports.ViewModels.ReportsViewModel;
 
 public class ProjectsSelectionDialogFragment extends DialogFragment {
+
+    private static final String ARG_PROJECT_IDS = ProjectsSelectionDialogFragment.class.getName() + ".PROJECTS";
+    private static final String ARG_HAS_EMPTY_PROJECT = ProjectsSelectionDialogFragment.class.getName() + ".HAS_EMPTY_PROJECT";
+
+    public static Single<Project[]> select(FragmentManager fragmentManager, boolean hasEmptyProject, ArrayList<Integer> projectIds) {
+        return Single.create(s -> {
+            ProjectsSelectionDialogFragment dialog = new ProjectsSelectionDialogFragment();
+            Bundle args = new Bundle();
+            args.putBoolean(ARG_HAS_EMPTY_PROJECT, hasEmptyProject);
+            if (projectIds != null && !projectIds.isEmpty()) {
+                args.putIntegerArrayList(ARG_PROJECT_IDS, projectIds);
+            }
+            dialog.setArguments(args);
+            dialog.show(fragmentManager, "ReportProjectsEditDialog");
+        });
+    }
 
     @Inject
     ViewModelProvider.Factory mViewModelFactory;
