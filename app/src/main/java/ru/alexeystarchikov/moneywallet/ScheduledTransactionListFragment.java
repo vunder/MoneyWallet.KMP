@@ -98,9 +98,24 @@ public class ScheduledTransactionListFragment extends Fragment {
         setHasOptionsMenu(true);
         // Inflate the layout for this fragment
         View view = inflater.inflate(R.layout.fragment_scheduled_transactions, container, false);
-        mScheduledTransactionRecyclerView = view.findViewById(R.id.scheduled_transaction_recycler_view);
 
         SpeedDialView speedDialView = view.findViewById(R.id.button_add);
+        mScheduledTransactionRecyclerView = view.findViewById(R.id.scheduled_transaction_recycler_view);
+        mScheduledTransactionRecyclerView.addOnScrollListener(new RecyclerView.OnScrollListener() {
+            @Override
+            public void onScrollStateChanged(@NonNull RecyclerView recyclerView, int newState) {
+                if (newState == RecyclerView.SCROLL_STATE_IDLE)
+                    speedDialView.show();
+                super.onScrollStateChanged(recyclerView, newState);
+            }
+
+            @Override
+            public void onScrolled(@NonNull RecyclerView recyclerView, int dx, int dy) {
+                if (dy > 0 || dy < 0 && speedDialView.isShown())
+                    speedDialView.hide();
+            }
+        });
+
         speedDialView.inflate(R.menu.menu_scheduled_transaction_add_action);
         speedDialView.setOnActionSelectedListener(actionItem -> {
             switch (actionItem.getId()) {
