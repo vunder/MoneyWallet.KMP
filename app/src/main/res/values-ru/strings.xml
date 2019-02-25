@@ -204,6 +204,10 @@
 	<string name="prefs_sync_messages_not_signed_in">Вход не выполнен</string>
 	<string name="prefs_sync_messages_no_subscribers">Нет подписчиков</string>
 	<string name="prefs_sync_messages_sync_disabled">Синхронизация выключена</string>
+	<!-- Scanning receipts settings -->
+	<string name="prefs_trn_scan_receipt_category">Сканирование чеков</string>
+	<string name="prefs_trn_fill_in_split">Заполнять сплиты</string>
+	<string name="prefs_trn_fill_in_split_description">Заполнять сплиты данными из чека</string>
 
 	<string-array name="prefs_app_theme_names">
 		<item>По-умолчанию</item>

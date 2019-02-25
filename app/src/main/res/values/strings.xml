@@ -203,6 +203,10 @@
     <string name="prefs_sync_messages_not_signed_in">Not signed in</string>
     <string name="prefs_sync_messages_no_subscribers">No subscribers</string>
     <string name="prefs_sync_messages_sync_disabled">Sync disabled</string>
+    <!-- Scanning receipts settings -->
+    <string name="prefs_trn_scan_receipt_category">Scanning receipts</string>
+    <string name="prefs_trn_fill_in_split">Fill in split</string>
+    <string name="prefs_trn_fill_in_split_description">Fill in split from receipt details</string>
 
     <string-array name="prefs_app_theme_names">
         <item>Default</item>
