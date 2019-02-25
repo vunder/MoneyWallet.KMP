@@ -15,14 +15,16 @@ import javax.inject.Inject;
 
 import androidx.annotation.NonNull;
 import androidx.annotation.Nullable;
+import androidx.appcompat.widget.SearchView;
 import androidx.fragment.app.DialogFragment;
 import androidx.fragment.app.FragmentManager;
 import androidx.lifecycle.ViewModelProvider;
 import androidx.lifecycle.ViewModelProviders;
+import androidx.recyclerview.widget.LinearLayoutManager;
 import androidx.recyclerview.widget.RecyclerView;
-import io.reactivex.Observable;
-import io.reactivex.Single;
+import io.reactivex.Maybe;
 import ru.alexeystarchikov.moneywallet.Dagger.App;
+import ru.alexeystarchikov.moneywallet.Dao.MoneyWalletDatabase;
 import ru.alexeystarchikov.moneywallet.Models.Project;
 import ru.alexeystarchikov.moneywallet.R;
 import ru.alexeystarchikov.moneywallet.Reports.Models.ReportPresenter;
@@ -31,22 +33,26 @@ import ru.alexeystarchikov.moneywallet.Reports.ViewModels.ReportsViewModel;
 
 public class ProjectsSelectionDialogFragment extends DialogFragment {
 
-    private static final String ARG_PROJECT_IDS = ProjectsSelectionDialogFragment.class.getName() + ".PROJECTS";
-    private static final String ARG_HAS_EMPTY_PROJECT = ProjectsSelectionDialogFragment.class.getName() + ".HAS_EMPTY_PROJECT";
-
-    public static Single<Project[]> select(FragmentManager fragmentManager, boolean hasEmptyProject, ArrayList<Integer> projectIds) {
-        return Single.create(s -> {
+    public static Maybe select(FragmentManager fragmentManager) {
+        return Maybe.create(s -> {
             ProjectsSelectionDialogFragment dialog = new ProjectsSelectionDialogFragment();
             Bundle args = new Bundle();
-            args.putBoolean(ARG_HAS_EMPTY_PROJECT, hasEmptyProject);
-            if (projectIds != null && !projectIds.isEmpty()) {
-                args.putIntegerArrayList(ARG_PROJECT_IDS, projectIds);
-            }
+//            args.putBoolean(ARG_HAS_EMPTY_PROJECT, hasEmptyProject);
+//            if (projectIds != null && !projectIds.isEmpty()) {
+//                args.putIntegerArrayList(ARG_PROJECT_IDS, projectIds);
+//            }
             dialog.setArguments(args);
+            dialog.mOkListener = v -> s.onSuccess(new Object());
+            dialog.mCancelListener = v -> s.onComplete();
             dialog.show(fragmentManager, "ReportProjectsEditDialog");
         });
     }
 
+    private View.OnClickListener mOkListener;
+    private View.OnClickListener mCancelListener;
+
+    @Inject
+    MoneyWalletDatabase mDatabase;
     @Inject
     ViewModelProvider.Factory mViewModelFactory;
     private CustomReportViewModel mViewModel;
@@ -72,14 +78,48 @@ public class ProjectsSelectionDialogFragment extends DialogFragment {
         View view = LayoutInflater.from(getContext()).inflate(R.layout.dialog_project_selection, null);
         setupDialog(view);
 
-        return new AlertDialog.Builder(getContext())
+        AlertDialog.Builder builder = new AlertDialog.Builder(getContext())
                 .setCancelable(true)
                 .setView(view)
-                .create();
+                .setTitle(R.string.report_settings_projects)
+                .setNegativeButton(R.string.dialog_cancel, (di, what) -> mCancelListener.onClick(null))
+                .setPositiveButton(R.string.dialog_ok, (di, what) -> mOkListener.onClick(null));
+
+        Bundle args = getArguments();
+        if (args != null) {
+//            if (args.containsKey(ARG_TITLE)) {
+//                builder.setTitle(args.getString(ARG_TITLE));
+//            }
+        }
+
+        return builder.create();
     }
 
     private void setupDialog(View view) {
+        RecyclerView recyclerView = view.findViewById(R.id.recycler_view);
+        recyclerView.setLayoutManager(new LinearLayoutManager(getContext()));
+        ProjectAdapter adapter = new ProjectAdapter();
+        recyclerView.setAdapter(adapter);
+        mDatabase.getProjectDao()
+                .hasItems()
+                .observe(this, has -> {
+                    if (has) {
+                        mDatabase.getProjectDao()
+                                .getAll()
+                                .observe(this, list -> {
+                                    if (list != null) {
+                                        list.add(0, null);
+                                        adapter.setItems(list);
+                                    }
+                                });
+                    } else {
+                        List<Project> list = new ArrayList<>();
+                        list.add(null);
+                        adapter.setItems(list);
+                    }
+                });
 
+        SearchView searchView = view.findViewById(R.id.search_view);
     }
 
     private class ProjectHolder extends RecyclerView.ViewHolder
@@ -97,7 +137,9 @@ public class ProjectsSelectionDialogFragment extends DialogFragment {
 
         public void bind(Project project) {
             mProject = project;
-            mNameTextView.setText(mProject.getFullName());
+            mNameTextView.setText(mProject != null
+                    ? mProject.getFullName()
+                    : getString(R.string.report_settings_projects_include_empty_project));
         }
 
         @Override

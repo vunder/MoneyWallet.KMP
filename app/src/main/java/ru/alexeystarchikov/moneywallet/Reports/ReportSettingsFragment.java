@@ -30,6 +30,7 @@ import androidx.recyclerview.widget.RecyclerView;
 import butterknife.BindView;
 import butterknife.ButterKnife;
 import butterknife.Unbinder;
+import io.reactivex.disposables.CompositeDisposable;
 import ru.alexeystarchikov.moneywallet.Dagger.App;
 import ru.alexeystarchikov.moneywallet.Dao.MoneyWalletDatabase;
 import ru.alexeystarchikov.moneywallet.Models.Account;
@@ -38,6 +39,7 @@ import ru.alexeystarchikov.moneywallet.Models.Currency;
 import ru.alexeystarchikov.moneywallet.Models.Project;
 import ru.alexeystarchikov.moneywallet.Models.Receiver;
 import ru.alexeystarchikov.moneywallet.R;
+import ru.alexeystarchikov.moneywallet.Reports.Dialogs.ProjectsSelectionDialogFragment;
 import ru.alexeystarchikov.moneywallet.Reports.Dialogs.ReportDateRangeDialogFragment;
 import ru.alexeystarchikov.moneywallet.Reports.Models.ConfirmStatus;
 import ru.alexeystarchikov.moneywallet.Reports.Models.ReportDateRange;
@@ -65,6 +67,7 @@ public class ReportSettingsFragment extends Fragment {
     @Inject
     MoneyWalletDatabase mDatabase;
     private CustomReportViewModel mViewModel;
+    private CompositeDisposable mCompositeDisposable = new CompositeDisposable();
 
     @Override
     public void onCreate(@Nullable Bundle savedInstanceState) {
@@ -101,6 +104,7 @@ public class ReportSettingsFragment extends Fragment {
     @Override
     public void onDestroyView() {
         mUnbinder.unbind();
+        mCompositeDisposable.dispose();
 
         super.onDestroyView();
     }
@@ -554,7 +558,7 @@ public class ReportSettingsFragment extends Fragment {
                     titles = new String[projects.size() + 1];
                     ids = configuration.getProjects();
                     includeEmpty = configuration.considerEmptyProject();
-                    List<Integer> projectIds = new ArrayList<>();
+                    ArrayList<Integer> projectIds = new ArrayList<>();
                     titles[0] = getString(R.string.report_settings_projects_include_empty_project);
                     for (int i = 0; i < projects.size(); ++i) {
                         titles[i + 1] = projects.get(i).getFullName();
@@ -571,33 +575,40 @@ public class ReportSettingsFragment extends Fragment {
                     if (includeEmpty) {
                         projectIds.add(null);
                     }
-                    new AlertDialog.Builder(getActivity())
-                            .setTitle(mTitle.getText())
-                            .setMultiChoiceItems(titles, checked, (dialogInterface, idx, state) -> checked[idx] = state)
-                            .setNegativeButton(R.string.dialog_cancel, null)
-                            .setPositiveButton(R.string.dialog_ok, ((dialogInterface, i) -> {
-                                List<Integer> localItems = new ArrayList<>();
-                                boolean all = true;
-                                for (int j = 0; j < projects.size(); ++j) {
-                                    if (checked[j + 1]) {
-                                        localItems.add(projects.get(j).getId());
-                                    } else {
-                                        all = false;
-                                    }
-                                }
-                                int[] newIds = null;
-                                if (!all) {
-                                    newIds = new int[localItems.size()];
-                                    for (int j = 0; j < localItems.size(); ++j) {
-                                        newIds[j] = localItems.get(j);
-                                    }
-                                }
-                                configuration.setProjects(newIds);
-                                configuration.setConsiderEmptyProject(checked[0]);
-                                dialogInterface.dismiss();
-                                refresh();
-                            }))
-                            .show();
+
+                    if (getActivity() != null) {
+                        mCompositeDisposable.add(ProjectsSelectionDialogFragment.select(
+                                getActivity().getSupportFragmentManager())
+                                .subscribe());
+                    }
+
+//                    new AlertDialog.Builder(getActivity())
+//                            .setTitle(mTitle.getText())
+//                            .setMultiChoiceItems(titles, checked, (dialogInterface, idx, state) -> checked[idx] = state)
+//                            .setNegativeButton(R.string.dialog_cancel, null)
+//                            .setPositiveButton(R.string.dialog_ok, ((dialogInterface, i) -> {
+//                                List<Integer> localItems = new ArrayList<>();
+//                                boolean all = true;
+//                                for (int j = 0; j < projects.size(); ++j) {
+//                                    if (checked[j + 1]) {
+//                                        localItems.add(projects.get(j).getId());
+//                                    } else {
+//                                        all = false;
+//                                    }
+//                                }
+//                                int[] newIds = null;
+//                                if (!all) {
+//                                    newIds = new int[localItems.size()];
+//                                    for (int j = 0; j < localItems.size(); ++j) {
+//                                        newIds[j] = localItems.get(j);
+//                                    }
+//                                }
+//                                configuration.setProjects(newIds);
+//                                configuration.setConsiderEmptyProject(checked[0]);
+//                                dialogInterface.dismiss();
+//                                refresh();
+//                            }))
+//                            .show();
                     break;
                 case Receivers:
                     List<Receiver> receivers = mDatabase.getReceiverDao().all();
@@ -871,7 +882,7 @@ public class ReportSettingsFragment extends Fragment {
         private void refresh() {
             ReportSettings[] settings = mViewModel.GetReportSettings();
             for (int i = 0; i < settings.length; ++i) {
-                if (settings[i] == mReportSettings) {
+                if (settings[i] == mReportSettings && mRecyclerView.getAdapter() != null) {
                     mRecyclerView.getAdapter().notifyItemChanged(i);
                     break;
                 }
