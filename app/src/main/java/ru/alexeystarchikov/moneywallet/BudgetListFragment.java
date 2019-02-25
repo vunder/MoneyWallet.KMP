@@ -273,12 +273,6 @@ public class BudgetListFragment extends Fragment {
             });
         }
 
-        @Override
-        public void onViewRecycled(@NonNull BudgetHolder holder) {
-            holder.itemView.setOnLongClickListener(null);
-            super.onViewRecycled(holder);
-        }
-
         @NonNull
         @Override
         public BudgetListFragment.BudgetHolder onCreateViewHolder(@NonNull ViewGroup parent, int viewType) {

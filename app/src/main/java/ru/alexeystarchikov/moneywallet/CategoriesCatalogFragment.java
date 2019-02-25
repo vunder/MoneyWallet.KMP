@@ -191,12 +191,6 @@ public class CategoriesCatalogFragment extends Fragment {
             });
         }
 
-        @Override
-        public void onViewRecycled(@NonNull CategoryHolder holder) {
-            holder.itemView.setOnLongClickListener(null);
-            super.onViewRecycled(holder);
-        }
-
         @NonNull
         @Override
         public CategoryHolder onCreateViewHolder(@NonNull ViewGroup parent, int viewType) {

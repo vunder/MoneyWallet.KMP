@@ -358,12 +358,6 @@ public class BudgetDetailsFragment extends Fragment {
             });
         }
 
-        @Override
-        public void onViewRecycled(@NonNull TransactionHolder holder) {
-            holder.itemView.setOnLongClickListener(null);
-            super.onViewRecycled(holder);
-        }
-
         @NonNull
         @Override
         public TransactionHolder onCreateViewHolder(@NonNull ViewGroup parent, int viewType) {

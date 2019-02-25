@@ -202,11 +202,13 @@ public class ReportSettingsFragment extends Fragment {
                             categoryNames.add(getString(R.string.report_settings_categories_empty_category));
                         }
                         Arrays.sort(categories);
-                        for (int i = 0; i < 3 - (includeEmpty ? 1 : 0); ++i) {
+                        int max = 3 - (includeEmpty ? 1 : 0);
+                        max = Math.min(max, categories.length);
+                        for (int i = 0; i < max; ++i) {
                             categoryNames.add(mDatabase.getCategoryDao().get(categories[i]).getName());
                         }
                         String value = TextUtils.join(", ", categoryNames);
-                        if (categories.length > (includeEmpty ? 2 : 3)) {
+                        if (categories.length > Math.min((includeEmpty ? 2 : 3), categories.length)) {
                             value += ", ...";
                         }
                         mValue.setText(value);
@@ -228,11 +230,13 @@ public class ReportSettingsFragment extends Fragment {
                             projectNames.add(getString(R.string.report_settings_projects_empty_project));
                         }
                         Arrays.sort(projects);
-                        for (int i = 0; i < 3 - (includeEmpty ? 1 : 0); ++i) {
+                        int max = 3 - (includeEmpty ? 1 : 0);
+                        max = Math.min(max, projects.length);
+                        for (int i = 0; i < max; ++i) {
                             projectNames.add(mDatabase.getProjectDao().get(projects[i]).getName());
                         }
                         String value = TextUtils.join(", ", projectNames);
-                        if (projects.length > (includeEmpty ? 2 : 3)) {
+                        if (projects.length > Math.min((includeEmpty ? 2 : 3), projects.length)) {
                             value += ", ...";
                         }
                         mValue.setText(value);
@@ -254,11 +258,13 @@ public class ReportSettingsFragment extends Fragment {
                             receiverNames.add(getString(R.string.report_settings_receivers_empty_receiver));
                         }
                         Arrays.sort(receivers);
-                        for (int i = 0; i < 3 - (includeEmpty ? 1 : 0); ++i) {
+                        int max = 3 - (includeEmpty ? 1 : 0);
+                        max = Math.min(max, receivers.length);
+                        for (int i = 0; i < 3 - max; ++i) {
                             receiverNames.add(mDatabase.getReceiverDao().get(receivers[i]).getName());
                         }
                         String value = TextUtils.join(", ", receiverNames);
-                        if (receivers.length > (includeEmpty ? 2 : 3)) {
+                        if (receivers.length > Math.min((includeEmpty ? 2 : 3), receivers.length)) {
                             value += ", ...";
                         }
                         mValue.setText(value);

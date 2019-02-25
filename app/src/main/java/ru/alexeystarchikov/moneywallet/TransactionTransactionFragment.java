@@ -198,7 +198,12 @@ public class TransactionTransactionFragment extends TransactionFragmentBase
                 mTransaction = mDatabase.getTransactionDao().get(mTransactionId);
                 mHasSplits = mDatabase.getTransactionDao().hasSplits(mTransactionId);
                 if (mTransaction.getOtherTransactionId() != null) {
-                    mOtherAccountId = mDatabase.getTransactionDao().get(mTransaction.getOtherTransactionId()).getAccountId();
+                    Transaction otherTransaction = mDatabase.getTransactionDao().get(mTransaction.getOtherTransactionId());
+                    if (otherTransaction != null) {
+                        mOtherAccountId = otherTransaction.getAccountId();
+                    } else {
+                        mOtherAccountId = mDatabase.getAccountDao().all().get(0).getId();
+                    }
                 }
             } else {
                 ScheduledTransaction scheduledTransaction = mDatabase.getScheduledTransactionDao().get(mTransactionId);
@@ -983,13 +988,18 @@ public class TransactionTransactionFragment extends TransactionFragmentBase
                     textView.setText(String.format(format, mTransaction.getAmount().abs().doubleValue()));
 
                     CompositeDisposable compositeDisposable = new CompositeDisposable();
-                    mOtherAmount = mTransaction.getAmount().divide(BigDecimal.valueOf(mDatabase.getCurrencyDao().getRate(otherCurrency.getId()).getRate()), MathContext.DECIMAL128);
 
                     TextInputEditText rateEdit = view.findViewById(R.id.dest_amount_source_currency);
                     TextInputEditText amountEdit = view.findViewById(R.id.dest_amount_dest_currency);
                     format = "%." + Math.max(mCurrency.getDigits(), 1) * 2 + "f";
-                    rateEdit.setText(String.format(Locale.getDefault(), format, mDatabase.getCurrencyDao().getRate(otherCurrency.getId()).getRate()));
+                    double conversionRate = mDatabase.getCurrencyDao().getRate(otherCurrency.getId()).getRate();
+                    if (!mCurrency.isMain()) {
+                        conversionRate = conversionRate / mDatabase.getCurrencyDao().getRate(mCurrency.getId()).getRate();
+                    }
+                    rateEdit.setText(String.format(Locale.getDefault(), format, conversionRate));
                     format = "%." + Math.max(otherCurrency.getDigits(), 1) * 2 + "f";
+
+                    mOtherAmount = mTransaction.getAmount().divide(BigDecimal.valueOf(conversionRate), MathContext.DECIMAL128);
                     amountEdit.setText(String.format(Locale.getDefault(), format, mOtherAmount.abs().doubleValue()));
 
                     AlertDialog dialog = new AlertDialog.Builder(getContext())
@@ -1008,7 +1018,7 @@ public class TransactionTransactionFragment extends TransactionFragmentBase
                             String f = "%." + Math.max(otherCurrency.getDigits(), 1) * 2 + "f";
                             ignore.set(true);
                             mOtherAmount = mTransaction.getAmount().multiply(BigDecimal.valueOf(rate), MathContext.DECIMAL128);
-                            amountEdit.setText(String.format(Locale.getDefault(), f, mOtherAmount.abs().doubleValue() / rate));
+                            amountEdit.setText(String.format(Locale.getDefault(), f, mOtherAmount.abs().doubleValue()));
                             dialog.getButton(DialogInterface.BUTTON_POSITIVE).setEnabled(true);
                         } catch (NumberFormatException | ArithmeticException ignored) {
                             dialog.getButton(DialogInterface.BUTTON_POSITIVE).setEnabled(false);
@@ -1087,14 +1097,10 @@ public class TransactionTransactionFragment extends TransactionFragmentBase
         }
         account.setBalance(account.getBalance().add(mTransaction.getAmount()));
         mDatabase.getAccountDao().update(account);
-        if (otherAccount != null) {
-            otherAccount.setBalance(otherAccount.getBalance().add(mTransaction.getAmount().negate()));
-            mDatabase.getAccountDao().update(otherAccount);
-        }
 
         Transaction otherTransaction = null;
         if (otherAccount != null) {
-            otherTransaction = mTransaction.getId() > 0 ?
+            otherTransaction = mTransaction.getId() > 0 && mTransaction.getOtherTransactionId() != null ?
                     mDatabase.getTransactionDao().get(mTransaction.getOtherTransactionId()) :
                     new Transaction();
             otherTransaction.setReceiverId(null);
@@ -1111,6 +1117,9 @@ public class TransactionTransactionFragment extends TransactionFragmentBase
             otherTransaction.setConfirmed(mTransaction.isConfirmed());
             otherTransaction.setMemo(mTransaction.getMemo());
             otherTransaction.setContact(mTransaction.getContact());
+
+            otherAccount.setBalance(otherAccount.getBalance().add(otherTransaction.getAmount()));
+            mDatabase.getAccountDao().update(otherAccount);
         }
         if (mTransaction.getId() > 0) {
             mDatabase.getTransactionDao().update(mTransaction);

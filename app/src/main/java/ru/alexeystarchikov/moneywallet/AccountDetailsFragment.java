@@ -32,6 +32,9 @@ import android.widget.LinearLayout;
 import android.widget.TextView;
 
 import com.google.android.material.appbar.CollapsingToolbarLayout;
+import com.google.android.material.floatingactionbutton.FloatingActionButton;
+
+import org.greenrobot.eventbus.EventBus;
 
 import java.math.BigDecimal;
 import java.math.MathContext;
@@ -66,7 +69,7 @@ import ru.alexeystarchikov.moneywallet.Models.TransactionFilterModeEnum;
 import ru.alexeystarchikov.moneywallet.RxExtentions.RxSearchView;
 import ru.alexeystarchikov.moneywallet.Services.Notifications.ModelFactory;
 import ru.alexeystarchikov.moneywallet.Services.Notifications.Models.TransactionNotification;
-import ru.alexeystarchikov.moneywallet.Services.Notifications.NotificationService;
+import ru.alexeystarchikov.moneywallet.Services.Notifications.Models.TransactionNotificationPair;
 import ru.alexeystarchikov.moneywallet.ViewModels.AccountDetailsViewModel;
 import ru.alexeystarchikov.moneywallet.helpers.DateTimeHelper;
 import ru.alexeystarchikov.moneywallet.helpers.MemoTemplatesHelper;
@@ -101,9 +104,8 @@ public class AccountDetailsFragment extends Fragment {
     private Currency mCurrency;
     private CompositeDisposable compositeDisposable = new CompositeDisposable();
     private boolean hasSearch;
+    private boolean hasFilter;
     private Menu mOptionsMenu;
-    @Inject
-    NotificationService mNotificationService;
     @Inject
     MoneyWalletDatabase mDatabase;
     @Inject
@@ -177,6 +179,22 @@ public class AccountDetailsFragment extends Fragment {
 
         mTransactionRecyclerView = view.findViewById(R.id.account_details_transaction_recycler_view);
         mTransactionRecyclerView.setLayoutManager(new LinearLayoutManager(getContext()));
+
+        FloatingActionButton fab = view.findViewById(R.id.account_details_new_transaction);
+        mTransactionRecyclerView.addOnScrollListener(new RecyclerView.OnScrollListener() {
+            @Override
+            public void onScrollStateChanged(@NonNull RecyclerView recyclerView, int newState) {
+                if (newState == RecyclerView.SCROLL_STATE_IDLE)
+                    fab.show();
+                super.onScrollStateChanged(recyclerView, newState);
+            }
+
+            @Override
+            public void onScrolled(@NonNull RecyclerView recyclerView, int dx, int dy) {
+                if (dy > 0 || dy < 0 && fab.isShown())
+                    fab.hide();
+            }
+        });
 
         ImageView imageView = view.findViewById(R.id.account_details_image);
         if (mAccount.hasImage() && mAccount.getImage() != null) {
@@ -276,6 +294,7 @@ public class AccountDetailsFragment extends Fragment {
 
     private void updateUI(View view, String searchText, TransactionFilterModeEnum filter) {
         hasSearch = !StringUtils.isEmpty(searchText);
+        hasFilter = filter != TransactionFilterModeEnum.None;
         //Getting list of transactions and initializing RecyclerView
         TransactionDao transactionsDao = mDatabase.getTransactionDao();
         if (mAdapter != null && mAdapter.transactionsList != null) {
@@ -388,7 +407,7 @@ public class AccountDetailsFragment extends Fragment {
                                                     WidgetHelper.updateWidgets(getActivity());
 
                                                     TransactionNotification newTransactionNotification = ModelFactory.toNotification(mDatabase, transaction);
-                                                    mNotificationService.handle(null, newTransactionNotification);
+                                                    EventBus.getDefault().post(new TransactionNotificationPair(null, newTransactionNotification));
                                                 })
                                                 .setCancelable(false)
                                                 .show();
@@ -488,7 +507,7 @@ public class AccountDetailsFragment extends Fragment {
                             .setPositiveButton(R.string.dialog_yes, (d, w) ->
                             {
                                 TransactionNotification oldTransactionNotification = ModelFactory.toNotification(mDatabase, transaction);
-                                mNotificationService.handle(oldTransactionNotification, null);
+                                EventBus.getDefault().post(new TransactionNotificationPair(oldTransactionNotification, null));
                                 Account account = mDatabase.getAccountDao().get(transaction.getAccountId());
                                 account.setBalance(account.getBalance().subtract(transaction.getAmount()));
                                 mDatabase.getAccountDao().update(account);
@@ -517,7 +536,7 @@ public class AccountDetailsFragment extends Fragment {
                         }
                     }
                     TransactionNotification newTransactionNotification = ModelFactory.toNotification(mDatabase, transaction);
-                    mNotificationService.handle(oldTransactionNotification, newTransactionNotification);
+                    EventBus.getDefault().post(new TransactionNotificationPair(oldTransactionNotification, newTransactionNotification));
                     mAdapter.notifyDataSetChanged();
                     return true;
                 case R.id.transaction_item_menu_duplicate:
@@ -964,7 +983,7 @@ public class AccountDetailsFragment extends Fragment {
         private List<BigDecimal> mBalanceList = new ArrayList<>();
 
         private BigDecimal getBalance(MoneyWalletDatabase db, int position) {
-            if (hasSearch)
+            if (hasSearch || hasFilter)
                 return null;
             if (position == 0) {
                 double balance = db.getAccountDao().getBalance(mAccount.getId());
@@ -972,7 +991,7 @@ public class AccountDetailsFragment extends Fragment {
             } else {
                 if (position >= mBalanceList.size()) {
                     Transaction transaction = getItem(position - 1);
-                    if (transaction != null) {
+                    if (transaction != null && position <= mBalanceList.size()) {
                         mBalanceList.add(mBalanceList.get(position - 1).subtract(transaction.getAmount()));
                     } else {
                         mBalanceList.add(BigDecimal.ZERO);
@@ -1023,19 +1042,23 @@ public class AccountDetailsFragment extends Fragment {
                 ((TransferHolder) holder).bind(transaction, otherTransaction, getBalance(mDatabase, position),
                         mDatabase, mCurrencies, mAccounts, mProjects, hasLocation, hasImages);
             }
-            holder.itemView.setOnLongClickListener(v -> {
-                setPosition(position);
-                return false;
-            });
         }
 
         @NonNull
         @Override
         public RecyclerView.ViewHolder onCreateViewHolder(@NonNull ViewGroup parent, int viewType) {
             LayoutInflater layoutInflater = LayoutInflater.from(getContext());
-            if (viewType == 1)
-                return new TransferHolder(layoutInflater, parent);
-            return new TransactionHolder(layoutInflater, parent);
+            RecyclerView.ViewHolder viewHolder;
+            if (viewType == 1) {
+                viewHolder = new TransferHolder(layoutInflater, parent);
+            } else {
+                viewHolder = new TransactionHolder(layoutInflater, parent);
+            }
+            viewHolder.itemView.setOnLongClickListener(v -> {
+                setPosition(viewHolder.getAdapterPosition());
+                return false;
+            });
+            return viewHolder;
         }
 
         @Override

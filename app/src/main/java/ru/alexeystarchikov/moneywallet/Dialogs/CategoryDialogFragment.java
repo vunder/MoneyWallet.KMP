@@ -214,7 +214,7 @@ public class CategoryDialogFragment extends DialogFragment {
                 mCategoriesSpinner.setSelected(false);
                 if (mId > 0) {
                     Category category = mDatabase.getCategoryDao().get(mId);
-                    if (category != null) {
+                    if (category != null && category.getParentId() != null) {
                         category = mDatabase.getCategoryDao().get(category.getParentId());
                         if (category != null) {
                             mCategoriesSpinner.setSelection(categories.indexOf(category));

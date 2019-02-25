@@ -255,18 +255,20 @@ public class CurrencyListFragment extends Fragment {
             Currency currency = currencies.get(position);
             CurrencyRate rate = mDatabase.getCurrencyDao().getRate(currency.getId());
             holder.bind(currency, rate);
-            holder.itemView.setOnLongClickListener(v -> {
-                setPosition(position);
-                return false;
-            });
         }
 
         @NonNull
         @Override
         public CurrencyHolder onCreateViewHolder(@NonNull ViewGroup parent, int viewType) {
             LayoutInflater layoutInflater = LayoutInflater.from(getContext());
-            return new CurrencyHolder(layoutInflater, parent);
+            CurrencyHolder viewHolder = new CurrencyHolder(layoutInflater, parent);
+            viewHolder.itemView.setOnLongClickListener(v -> {
+                setPosition(position);
+                return false;
+            });
+            return viewHolder;
         }
+
         public int getPosition() {
             return position;
         }

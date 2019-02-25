@@ -9,17 +9,9 @@ import dagger.Module;
 import dagger.Provides;
 import ru.alexeystarchikov.moneywallet.Cloud.OneDriveClientWrapper;
 import ru.alexeystarchikov.moneywallet.Dagger.App;
-import ru.alexeystarchikov.moneywallet.Services.Notifications.NotificationService;
 
 @Module
 public class InternalInfrastructureModule {
-
-    @Provides
-    @NonNull
-    @Singleton
-    public NotificationService provideNotificationService(Application application) {
-        return new NotificationService(application);
-    }
 
     @Provides
     @NonNull

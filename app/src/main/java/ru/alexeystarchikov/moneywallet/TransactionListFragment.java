@@ -1,5 +1,6 @@
 package ru.alexeystarchikov.moneywallet;
 
+import android.app.Activity;
 import android.app.AlertDialog;
 
 import androidx.appcompat.app.ActionBar;
@@ -23,6 +24,10 @@ import android.view.View;
 import android.view.ViewGroup;
 import android.widget.ImageView;
 import android.widget.TextView;
+
+import com.google.android.material.floatingactionbutton.FloatingActionButton;
+
+import org.greenrobot.eventbus.EventBus;
 
 import java.math.BigDecimal;
 import java.text.SimpleDateFormat;
@@ -53,7 +58,7 @@ import ru.alexeystarchikov.moneywallet.RxExtentions.RxSearchView;
 import ru.alexeystarchikov.moneywallet.RxExtentions.RxView;
 import ru.alexeystarchikov.moneywallet.Services.Notifications.ModelFactory;
 import ru.alexeystarchikov.moneywallet.Services.Notifications.Models.TransactionNotification;
-import ru.alexeystarchikov.moneywallet.Services.Notifications.NotificationService;
+import ru.alexeystarchikov.moneywallet.Services.Notifications.Models.TransactionNotificationPair;
 import ru.alexeystarchikov.moneywallet.ViewModels.TransactionsListViewModel;
 import ru.alexeystarchikov.moneywallet.helpers.DateTimeHelper;
 import ru.alexeystarchikov.moneywallet.helpers.MemoTemplatesHelper;
@@ -78,8 +83,6 @@ public class TransactionListFragment extends Fragment {
 
     @Inject
     MoneyWalletDatabase mDatabase;
-    @Inject
-    NotificationService mNotificationService;
     @Inject
     ViewModelProvider.Factory mViewModelFactory;
     private TransactionsListViewModel mViewModel;
@@ -149,6 +152,21 @@ public class TransactionListFragment extends Fragment {
         View view = inflater.inflate(R.layout.fragment_transaction_list, container, false);
         mTransactionRecyclerView = view.findViewById(R.id.transaction_recycler_view);
         mTransactionRecyclerView.setLayoutManager(new LinearLayoutManager(getContext()));
+        FloatingActionButton fab = view.findViewById(R.id.transactions_add_transaction);
+        mTransactionRecyclerView.addOnScrollListener(new RecyclerView.OnScrollListener() {
+            @Override
+            public void onScrollStateChanged(@NonNull RecyclerView recyclerView, int newState) {
+                if (newState == RecyclerView.SCROLL_STATE_IDLE)
+                    fab.show();
+                super.onScrollStateChanged(recyclerView, newState);
+            }
+
+            @Override
+            public void onScrolled(@NonNull RecyclerView recyclerView, int dx, int dy) {
+                if (dy > 0 || dy < 0 && fab.isShown())
+                    fab.hide();
+            }
+        });
         compositeDisposable.add(RxView.clickEvents(view.findViewById(R.id.transactions_add_transaction))
                 .subscribe(o -> {
                     Intent transactionIntent = TransactionActivity.newIntent(getContext());
@@ -236,7 +254,7 @@ public class TransactionListFragment extends Fragment {
                             .setPositiveButton(R.string.dialog_yes, (d, w) ->
                             {
                                 TransactionNotification oldTransactionNotification = ModelFactory.toNotification(mDatabase, transaction);
-                                mNotificationService.handle(oldTransactionNotification, null);
+                                EventBus.getDefault().post(new TransactionNotificationPair(oldTransactionNotification, null));
                                 Account account = mDatabase.getAccountDao().get(transaction.getAccountId());
                                 account.setBalance(account.getBalance().subtract(transaction.getAmount()));
                                 mDatabase.getAccountDao().update(account);
@@ -249,8 +267,11 @@ public class TransactionListFragment extends Fragment {
                                 mDatabase.getTransactionDao().removeTransaction(transaction);
                                 mAdapter.notifyDataSetChanged();
 
-                                PreferencesHelper.resetReview(getActivity());
-                                WidgetHelper.updateWidgets(getActivity());
+                                Activity activity = getActivity();
+                                if (activity != null) {
+                                    PreferencesHelper.resetReview(activity);
+                                    WidgetHelper.updateWidgets(activity);
+                                }
                             })
                             .setNegativeButton(R.string.dialog_no, null)
                             .show();
@@ -268,7 +289,7 @@ public class TransactionListFragment extends Fragment {
                         }
                     }
                     TransactionNotification newTransactionNotification = ModelFactory.toNotification(mDatabase, transaction);
-                    mNotificationService.handle(oldTransactionNotification, newTransactionNotification);
+                    EventBus.getDefault().post(new TransactionNotificationPair(oldTransactionNotification, newTransactionNotification));
                     mAdapter.notifyDataSetChanged();
                     return true;
                 case R.id.transaction_item_menu_duplicate:
@@ -783,19 +804,23 @@ public class TransactionListFragment extends Fragment {
                 ((TransferHolder) holder).bind(transaction, otherTransaction, mDatabase, mCurrencies, mAccounts,
                         mProjects, hasLocation, hasImages);
             }
-            holder.itemView.setOnLongClickListener(v -> {
-                setPosition(position);
-                return false;
-            });
         }
 
         @NonNull
         @Override
         public RecyclerView.ViewHolder onCreateViewHolder(@NonNull ViewGroup parent, int viewType) {
             LayoutInflater layoutInflater = LayoutInflater.from(getContext());
-            if (viewType == 1)
-                return new TransferHolder(layoutInflater, parent);
-            return new TransactionHolder(layoutInflater, parent);
+            RecyclerView.ViewHolder viewHolder;
+            if (viewType == 1) {
+                viewHolder = new TransferHolder(layoutInflater, parent);
+            } else {
+                viewHolder = new TransactionHolder(layoutInflater, parent);
+            }
+            viewHolder.itemView.setOnLongClickListener(v -> {
+                setPosition(viewHolder.getAdapterPosition());
+                return false;
+            });
+            return viewHolder;
         }
 
         @Override

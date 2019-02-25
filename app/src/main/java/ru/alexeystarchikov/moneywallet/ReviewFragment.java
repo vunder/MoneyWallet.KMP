@@ -32,7 +32,6 @@ import ru.alexeystarchikov.moneywallet.Dao.MoneyWalletDatabase;
 import ru.alexeystarchikov.moneywallet.Models.Currency;
 import ru.alexeystarchikov.moneywallet.Models.DateTypeConverter;
 import ru.alexeystarchikov.moneywallet.Models.ReviewType;
-import ru.alexeystarchikov.moneywallet.Services.Notifications.NotificationService;
 import ru.alexeystarchikov.moneywallet.helpers.ReviewHelper;
 import ru.alexeystarchikov.moneywallet.helpers.SQLQueryHelper;
 import ru.alexeystarchikov.moneywallet.helpers.ScannerHelper;
@@ -51,8 +50,6 @@ public class ReviewFragment extends Fragment
         // Required empty public constructor
     }
 
-    @Inject
-    NotificationService mNotificationService;
     @Inject
     MoneyWalletDatabase mDatabase;
 
@@ -235,6 +232,9 @@ public class ReviewFragment extends Fragment
 
     private void updateView(View view) {
         if (view != null) {
+            if (mCurrency == null) {
+                mCurrency = mDatabase.getCurrencyDao().getMainCurrency();
+            }
             TextView dayIncomeTextView = view.findViewById(R.id.review_incomes_day);
             dayIncomeTextView.setText(mCurrency.amountToText(mDayIncome));
 

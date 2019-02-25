@@ -1,17 +1,11 @@
 package ru.alexeystarchikov.moneywallet.Services;
 
-import android.app.Notification;
-import android.app.NotificationChannel;
-import android.app.NotificationManager;
-import android.app.Service;
-import android.content.Context;
-import android.content.Intent;
 import android.content.SharedPreferences;
 import android.database.Cursor;
-import android.os.Build;
-import android.os.IBinder;
 import android.preference.PreferenceManager;
-import androidx.annotation.Nullable;
+
+import org.greenrobot.eventbus.EventBus;
+import org.greenrobot.eventbus.Subscribe;
 
 import java.math.BigDecimal;
 import java.util.Calendar;
@@ -20,9 +14,6 @@ import java.util.Locale;
 
 import javax.inject.Inject;
 
-import androidx.core.app.NotificationCompat;
-import io.reactivex.disposables.Disposable;
-import io.reactivex.schedulers.Schedulers;
 import ru.alexeystarchikov.moneywallet.Dagger.App;
 import ru.alexeystarchikov.moneywallet.Dao.MoneyWalletDatabase;
 import ru.alexeystarchikov.moneywallet.Models.Account;
@@ -35,79 +26,38 @@ import ru.alexeystarchikov.moneywallet.Models.Receiver;
 import ru.alexeystarchikov.moneywallet.Services.Notifications.Models.SplitNotificationModel;
 import ru.alexeystarchikov.moneywallet.Services.Notifications.Models.TransactionNotification;
 import ru.alexeystarchikov.moneywallet.Services.Notifications.Models.TransactionNotificationModel;
-import ru.alexeystarchikov.moneywallet.Services.Notifications.NotificationService;
+import ru.alexeystarchikov.moneywallet.Services.Notifications.Models.TransactionNotificationPair;
 import ru.alexeystarchikov.moneywallet.helpers.BudgetBalanceHelper;
 import ru.alexeystarchikov.moneywallet.helpers.BudgetTypeHelper;
 import ru.alexeystarchikov.moneywallet.helpers.ReviewHelper;
 import ru.alexeystarchikov.moneywallet.helpers.SQLQueryHelper;
 
-public class TransactionsWatcherService extends Service {
+public class TransactionsWatcherService {
 
-    @Inject
-    NotificationService mNotificationService;
     @Inject
     MoneyWalletDatabase mDatabase;
-    private Disposable mNotificationsSubscriber;
+    private App mApp;
 
-    @Override
-    public void onCreate() {
-        super.onCreate();
+    public TransactionsWatcherService(App app) {
+        mApp = app;
+        app.getAppComponent().inject(this);
+        EventBus.getDefault().register(this);
+    }
 
-        ((App) getApplication()).getAppComponent().inject(this);
+    public void destroy() {
+        EventBus.getDefault().unregister(this);
+    }
 
-        if (Build.VERSION.SDK_INT >= Build.VERSION_CODES.O) {
-            String CHANNEL_ID = "my_channel_01";
-            NotificationChannel channel = new NotificationChannel(CHANNEL_ID,
-                    "Channel human readable title",
-                    NotificationManager.IMPORTANCE_DEFAULT);
-
-            NotificationManager notificationManager = (NotificationManager) getSystemService(Context.NOTIFICATION_SERVICE);
-
-            if (notificationManager != null) {
-                notificationManager.createNotificationChannel(channel);
-
-                Notification notification = new NotificationCompat.Builder(this, CHANNEL_ID)
-                        .setContentTitle("")
-                        .setContentText("").build();
-
-                startForeground(1, notification);
-            } else {
-                stopSelf();
-            }
+    @Subscribe
+    public void onTransactionNotification(TransactionNotificationPair pair) {
+        if (pair.first != null) {
+            processTransactionForReview(pair.first, true);
+            processTransactionForBudgets(pair.first, true);
         }
-    }
-
-    @Nullable
-    @Override
-    public IBinder onBind(Intent intent) {
-        return null;
-    }
-
-    @Override
-    public int onStartCommand(Intent intent, int flags, int startId) {
-
-        mNotificationsSubscriber = mNotificationService.queue()
-                .observeOn(Schedulers.io())
-                .subscribe(pair -> {
-                    if (pair.first != null) {
-                        processTransactionForReview(pair.first, true);
-                        processTransactionForBudgets(pair.first, true);
-                    }
-                    if (pair.second != null) {
-                        processTransactionForReview(pair.second, false);
-                        processTransactionForBudgets(pair.second, false);
-                    }
-                });
-
-        return START_STICKY;
-    }
-
-    @Override
-    public void onDestroy() {
-        if (mNotificationsSubscriber != null && !mNotificationsSubscriber.isDisposed()) {
-            mNotificationsSubscriber.dispose();
+        if (pair.second != null) {
+            processTransactionForReview(pair.second, false);
+            processTransactionForBudgets(pair.second, false);
         }
-        super.onDestroy();
     }
 
     private void processTransactionForReview(TransactionNotification transactionNotification, boolean negative) {
@@ -144,7 +94,7 @@ public class TransactionsWatcherService extends Service {
         }
         boolean positiveAmount = amount.compareTo(BigDecimal.ZERO) > 0;
 
-        SharedPreferences preferences = PreferenceManager.getDefaultSharedPreferences(getApplicationContext());
+        SharedPreferences preferences = PreferenceManager.getDefaultSharedPreferences(mApp.getApplicationContext());
 
         ReviewHelper reviewHelper = new ReviewHelper();
 

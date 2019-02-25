@@ -23,6 +23,8 @@ import android.view.ViewGroup;
 
 import com.google.android.material.tabs.TabLayout;
 
+import org.greenrobot.eventbus.EventBus;
+
 import java.math.BigDecimal;
 import java.util.ArrayList;
 import java.util.Date;
@@ -49,7 +51,7 @@ import ru.alexeystarchikov.moneywallet.Models.TransactionLocation;
 import ru.alexeystarchikov.moneywallet.Services.HistoryScheduledTransactionFactory;
 import ru.alexeystarchikov.moneywallet.Services.Notifications.ModelFactory;
 import ru.alexeystarchikov.moneywallet.Services.Notifications.Models.TransactionNotification;
-import ru.alexeystarchikov.moneywallet.Services.Notifications.NotificationService;
+import ru.alexeystarchikov.moneywallet.Services.Notifications.Models.TransactionNotificationPair;
 import ru.alexeystarchikov.moneywallet.helpers.LocationObserver;
 
 public class TransactionFragment extends Fragment {
@@ -91,8 +93,6 @@ public class TransactionFragment extends Fragment {
 
     }
 
-    @Inject
-    NotificationService mNotificationService;
     @Inject
     MoneyWalletDatabase mDatabase;
 
@@ -408,7 +408,7 @@ public class TransactionFragment extends Fragment {
             }
 
             TransactionNotification newTransactionNotification = ModelFactory.toNotification(mDatabase, transaction);
-            mNotificationService.handle(oldTransactionNotification, newTransactionNotification);
+            EventBus.getDefault().post(new TransactionNotificationPair(oldTransactionNotification, newTransactionNotification));
         } else {
             ScheduledTransaction scheduledTransaction = mDatabase.getScheduledTransactionDao().get(transactionId);
             boolean hasHistory = mDatabase.getHistoryScheduledTransactionDao().hasHistory(transactionId);

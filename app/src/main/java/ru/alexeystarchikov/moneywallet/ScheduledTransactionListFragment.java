@@ -20,6 +20,8 @@ import com.brandongogetap.stickyheaders.exposed.StickyHeader;
 import com.brandongogetap.stickyheaders.exposed.StickyHeaderHandler;
 import com.leinardi.android.speeddial.SpeedDialView;
 
+import org.greenrobot.eventbus.EventBus;
+
 import java.math.BigDecimal;
 import java.text.SimpleDateFormat;
 import java.util.ArrayList;
@@ -52,7 +54,7 @@ import ru.alexeystarchikov.moneywallet.Models.Transaction;
 import ru.alexeystarchikov.moneywallet.Services.HistoryScheduledTransactionFactory;
 import ru.alexeystarchikov.moneywallet.Services.Notifications.ModelFactory;
 import ru.alexeystarchikov.moneywallet.Services.Notifications.Models.TransactionNotification;
-import ru.alexeystarchikov.moneywallet.Services.Notifications.NotificationService;
+import ru.alexeystarchikov.moneywallet.Services.Notifications.Models.TransactionNotificationPair;
 import ru.alexeystarchikov.moneywallet.Services.ScheduledTransactionFactory;
 import ru.alexeystarchikov.moneywallet.Services.TransactionFactory;
 import ru.alexeystarchikov.moneywallet.helpers.DateTimeHelper;
@@ -76,8 +78,6 @@ public class ScheduledTransactionListFragment extends Fragment {
     private ScheduledTransactionListFragment.ScheduledTransactionAdapter mAdapter;
     @Inject
     MoneyWalletDatabase mDatabase;
-    @Inject
-    NotificationService mNotificationService;
 
     public ScheduledTransactionListFragment() {
         // Required empty public constructor
@@ -98,9 +98,24 @@ public class ScheduledTransactionListFragment extends Fragment {
         setHasOptionsMenu(true);
         // Inflate the layout for this fragment
         View view = inflater.inflate(R.layout.fragment_scheduled_transactions, container, false);
-        mScheduledTransactionRecyclerView = view.findViewById(R.id.scheduled_transaction_recycler_view);
 
         SpeedDialView speedDialView = view.findViewById(R.id.button_add);
+        mScheduledTransactionRecyclerView = view.findViewById(R.id.scheduled_transaction_recycler_view);
+        mScheduledTransactionRecyclerView.addOnScrollListener(new RecyclerView.OnScrollListener() {
+            @Override
+            public void onScrollStateChanged(@NonNull RecyclerView recyclerView, int newState) {
+                if (newState == RecyclerView.SCROLL_STATE_IDLE)
+                    speedDialView.show();
+                super.onScrollStateChanged(recyclerView, newState);
+            }
+
+            @Override
+            public void onScrolled(@NonNull RecyclerView recyclerView, int dx, int dy) {
+                if (dy > 0 || dy < 0 && speedDialView.isShown())
+                    speedDialView.hide();
+            }
+        });
+
         speedDialView.inflate(R.menu.menu_scheduled_transaction_add_action);
         speedDialView.setOnActionSelectedListener(actionItem -> {
             switch (actionItem.getId()) {
@@ -171,6 +186,8 @@ public class ScheduledTransactionListFragment extends Fragment {
             return super.onContextItemSelected(item);
         }
         ScheduledTransaction transaction = mAdapter.mItems.get(position).Transaction;
+        if (transaction == null)
+            return false;
         Currency currency = mDatabase.getCurrencyDao().getForAccount(transaction.getAccountId());
         SimpleDateFormat sdf = new SimpleDateFormat("dd.MM", Locale.getDefault());
         switch (item.getItemId()) {
@@ -185,7 +202,7 @@ public class ScheduledTransactionListFragment extends Fragment {
                             .setMessage(String.format(getString(R.string.schedule_execute_message), sdf.format(transaction.getNextPayDate()), currency.amountToText(transaction.getAmount())))
                             .setNegativeButton(R.string.dialog_no, null)
                             .setPositiveButton(R.string.schedule_execute, (dialogInterface, what) -> {
-                                //Skipping item
+                                //Executing item
                                 List<ScheduledSplit> scheduledSplits = mDatabase.getScheduledTransactionDao().getSplits(transaction.getId());
                                 ScheduledTransaction otherTransaction = transaction.getOtherTransactionId() != null ?
                                         mDatabase.getScheduledTransactionDao().get(transaction.getOtherTransactionId()) :
@@ -324,7 +341,7 @@ public class ScheduledTransactionListFragment extends Fragment {
         }
 
         TransactionNotification transactionNotification = ModelFactory.toNotification(mDatabase, transaction);
-        mNotificationService.handle(null, transactionNotification);
+        EventBus.getDefault().post(new TransactionNotificationPair(null, transactionNotification));
 
         //Skipping schedule
         skipScheduledTransaction(model, otherModel);
@@ -844,10 +861,6 @@ public class ScheduledTransactionListFragment extends Fragment {
                     ((ScheduledTransferHolder) holder).bind(transaction, otherTransaction,
                             mCurrencies, mAccounts, mProjects);
                 }
-                holder.itemView.setOnLongClickListener(v -> {
-                    setPosition(position);
-                    return false;
-                });
             }
         }
 
@@ -855,14 +868,28 @@ public class ScheduledTransactionListFragment extends Fragment {
         @Override
         public RecyclerView.ViewHolder onCreateViewHolder(@NonNull ViewGroup parent, int viewType) {
             LayoutInflater layoutInflater = LayoutInflater.from(getContext());
+            RecyclerView.ViewHolder viewHolder;
             switch (viewType) {
                 case 0:
-                    return new ScheduledTransactionListFragment.ScheduledTransactionGroupHolder(layoutInflater, parent);
+                    viewHolder = new ScheduledTransactionListFragment.ScheduledTransactionGroupHolder(layoutInflater, parent);
+                    break;
                 case 2:
-                    return new ScheduledTransactionListFragment.ScheduledTransferHolder(layoutInflater, parent);
+                    viewHolder = new ScheduledTransactionListFragment.ScheduledTransferHolder(layoutInflater, parent);
+                    break;
                 default:
-                    return new ScheduledTransactionListFragment.ScheduledTransactionHolder(layoutInflater, parent);
+                    viewHolder = new ScheduledTransactionListFragment.ScheduledTransactionHolder(layoutInflater, parent);
+                    break;
             }
+            viewHolder.itemView.setOnLongClickListener(v -> {
+                setPosition(viewHolder.getAdapterPosition());
+                return false;
+            });
+            return viewHolder;
+        }
+
+        @Override
+        public void onDetachedFromRecyclerView(@NonNull RecyclerView recyclerView) {
+            super.onDetachedFromRecyclerView(recyclerView);
         }
 
         @Override

@@ -1,18 +1,11 @@
 package ru.alexeystarchikov.moneywallet.Services;
 
-import android.app.Notification;
-import android.app.NotificationChannel;
-import android.app.NotificationManager;
-import android.app.Service;
-import android.content.Context;
-import android.content.Intent;
 import android.content.SharedPreferences;
-import android.os.Build;
-import android.os.IBinder;
 import android.preference.PreferenceManager;
-import androidx.annotation.Nullable;
 import android.util.Log;
 
+import org.greenrobot.eventbus.EventBus;
+import org.greenrobot.eventbus.Subscribe;
 import org.jetbrains.annotations.NotNull;
 import org.w3c.dom.Document;
 import org.w3c.dom.Element;
@@ -43,7 +36,6 @@ import javax.xml.transform.TransformerFactory;
 import javax.xml.transform.stream.StreamResult;
 import javax.xml.transform.stream.StreamSource;
 
-import androidx.core.app.NotificationCompat;
 import io.reactivex.Observable;
 import io.reactivex.Single;
 import io.reactivex.disposables.CompositeDisposable;
@@ -66,92 +58,62 @@ import ru.alexeystarchikov.moneywallet.Models.Transaction;
 import ru.alexeystarchikov.moneywallet.Models.TransactionLocation;
 import ru.alexeystarchikov.moneywallet.Services.Notifications.ModelFactory;
 import ru.alexeystarchikov.moneywallet.Services.Notifications.Models.TransactionNotification;
-import ru.alexeystarchikov.moneywallet.Services.Notifications.NotificationService;
+import ru.alexeystarchikov.moneywallet.Services.Notifications.Models.TransactionNotificationPair;
 import ru.alexeystarchikov.moneywallet.StringUtils;
 import ru.alexeystarchikov.moneywallet.IntegerUtils;
 
-public class TransactionsSynchronizationService extends Service
+
+public class TransactionsSynchronizationService
         implements SharedPreferences.OnSharedPreferenceChangeListener {
 
-    @Inject
-    NotificationService mNotificationService;
     @Inject
     MoneyWalletDatabase mDatabase;
     @Inject
     OneDriveClientWrapper mWrapper;
-    private CompositeDisposable compositeDisposable = new CompositeDisposable();
+    private App mApp;
+    private CompositeDisposable mCompositeDisposable = new CompositeDisposable();
     private Calendar mCalendarForSend;
     private Calendar mCalendarForReceive;
     private boolean mSending = false;
     private boolean mReceiving = false;
 
-    @Override
-    public void onCreate() {
-        super.onCreate();
-
-        ((App) getApplication()).getAppComponent().inject(this);
-
-        PreferenceManager.getDefaultSharedPreferences(getApplicationContext())
+    public TransactionsSynchronizationService(App app) {
+        mApp = app;
+        app.getAppComponent().inject(this);
+        PreferenceManager.getDefaultSharedPreferences(mApp.getApplicationContext())
                 .registerOnSharedPreferenceChangeListener(this);
+        EventBus.getDefault().register(this);
 
-        if (Build.VERSION.SDK_INT >= Build.VERSION_CODES.O) {
-            String CHANNEL_ID = "my_channel_01";
-            NotificationChannel channel = new NotificationChannel(CHANNEL_ID,
-                    "Channel human readable title",
-                    NotificationManager.IMPORTANCE_DEFAULT);
-
-            NotificationManager notificationManager = (NotificationManager) getSystemService(Context.NOTIFICATION_SERVICE);
-
-            if (notificationManager != null) {
-                notificationManager.createNotificationChannel(channel);
-
-                Notification notification = new NotificationCompat.Builder(this, CHANNEL_ID)
-                        .setContentTitle("")
-                        .setContentText("").build();
-
-                startForeground(1, notification);
-            } else {
-                stopSelf();
-            }
-        }
-    }
-
-    @Nullable
-    @Override
-    public IBinder onBind(Intent intent) {
-        return null;
-    }
-
-    @Override
-    public int onStartCommand(Intent intent, int flags, int startId) {
-
-        compositeDisposable.add(mNotificationService.queue()
+        mCompositeDisposable.add(Single.create(s -> s.onSuccess(0))
                 .observeOn(Schedulers.io())
-                .subscribe(pair -> {
-                    if ((pair.first != null && pair.first.FromSync) || (pair.second != null && pair.second.FromSync))
-                        return;
-
-                    TransactionModel oldTransaction = pair.first != null ?
-                            TransactionModel.toTransactionModel(pair.first) :
-                            null;
-                    TransactionModel newTransaction = pair.second != null ?
-                            TransactionModel.toTransactionModel(pair.second) :
-                            null;
-                    saveToCache(oldTransaction, newTransaction);
-                    sendCache();
-                }));
-        querySend();
-        queryReceive();
-
-        return START_STICKY;
+                .delay(1, TimeUnit.MILLISECONDS)
+                .subscribe(o -> querySend()));
+        mCompositeDisposable.add(Single.create(s -> s.onSuccess(0))
+                .observeOn(Schedulers.io())
+                .delay(1, TimeUnit.MILLISECONDS)
+                .subscribe(o -> queryReceive()));
     }
 
-    @Override
-    public void onDestroy() {
-        if (compositeDisposable != null && !compositeDisposable.isDisposed()) {
-            compositeDisposable.dispose();
+    public void destroy() {
+        EventBus.getDefault().unregister(this);
+        if (mCompositeDisposable != null && !mCompositeDisposable.isDisposed()) {
+            mCompositeDisposable.dispose();
         }
-        super.onDestroy();
+    }
+
+    @Subscribe
+    public void onTransactionNotification(TransactionNotificationPair pair) {
+        if ((pair.first != null && pair.first.FromSync) || (pair.second != null && pair.second.FromSync))
+            return;
+
+        TransactionModel oldTransaction = pair.first != null ?
+                TransactionModel.toTransactionModel(pair.first) :
+                null;
+        TransactionModel newTransaction = pair.second != null ?
+                TransactionModel.toTransactionModel(pair.second) :
+                null;
+        saveToCache(oldTransaction, newTransaction);
+        sendCache();
     }
 
     private void querySend() {
@@ -166,7 +128,7 @@ public class TransactionsSynchronizationService extends Service
             if (calendar.compareTo(mCalendarForSend) > 0) {
                 sendCache();
             } else {
-                compositeDisposable.add(Single.create(s -> s.onSuccess(0))
+                mCompositeDisposable.add(Single.create(s -> s.onSuccess(0))
                         .observeOn(Schedulers.io())
                         .delay(30000, TimeUnit.MILLISECONDS)
                         .subscribe(o -> querySend()));
@@ -187,7 +149,7 @@ public class TransactionsSynchronizationService extends Service
             if (calendar.compareTo(mCalendarForReceive) > 0) {
                 receiveCache();
             } else {
-                compositeDisposable.add(Single.create(s -> s.onSuccess(0))
+                mCompositeDisposable.add(Single.create(s -> s.onSuccess(0))
                         .observeOn(Schedulers.io())
                         .delay(30000, TimeUnit.MILLISECONDS)
                         .subscribe(o -> queryReceive()));
@@ -198,7 +160,7 @@ public class TransactionsSynchronizationService extends Service
 
     private List<String> getSubscribers() {
         List<String> list = new ArrayList<>();
-        String value = PreferenceManager.getDefaultSharedPreferences(this)
+        String value = PreferenceManager.getDefaultSharedPreferences(mApp.getApplicationContext())
                 .getString("sync_subscribers", "");
         Collections.addAll(list, value.split(Pattern.quote(",")));
         return list;
@@ -206,7 +168,7 @@ public class TransactionsSynchronizationService extends Service
 
     private void saveToCache(TransactionModel oldModel, TransactionModel newModel) {
         if (mWrapper.isSyncEnabled()) {
-            SharedPreferences preferences = PreferenceManager.getDefaultSharedPreferences(this);
+            SharedPreferences preferences = PreferenceManager.getDefaultSharedPreferences(mApp.getApplicationContext());
             String sender = preferences.getString("sync_device_name", "");
             for (String subscriber : getSubscribers()) {
                 try {
@@ -216,7 +178,7 @@ public class TransactionsSynchronizationService extends Service
 
                     if (mWrapper.isSyncEnabled()) {
                         String filename = Long.toString(Calendar.getInstance().getTime().getTime()) + "_" + sender + "_" + subscriber + ".xml";
-                        File folder = new File(this.getFilesDir().getPath() + "/SyncSend");
+                        File folder = new File(mApp.getFilesDir().getPath() + "/SyncSend");
                         if (!folder.exists()) {
                             if (!folder.mkdir())
                                 break;
@@ -235,11 +197,11 @@ public class TransactionsSynchronizationService extends Service
 
     private void sendCache() {
         if (mWrapper.isSyncEnabled() && mWrapper.isNetworkEnabled() && !mSending) {
-            File folder = new File(this.getFilesDir().getPath() + "/SyncSend");
+            File folder = new File(mApp.getFilesDir().getPath() + "/SyncSend");
             if (folder.exists() && !mSending) {
                 mSending = true;
                 File[] files = folder.listFiles();
-                compositeDisposable.add(Observable.fromArray(files)
+                mCompositeDisposable.add(Observable.fromArray(files)
                         .<File>concatMap(file -> {
                             FileInputStream inputStream = new FileInputStream(file);
                             Transformer transformer = TransformerFactory.newInstance().newTransformer();
@@ -305,7 +267,7 @@ public class TransactionsSynchronizationService extends Service
                 querySend();
                 queryReceive();
             } else {
-                File folder = new File(this.getFilesDir().getPath() + "/SyncSend");
+                File folder = new File(mApp.getFilesDir().getPath() + "/SyncSend");
                 if (folder.exists()) {
                     for (File file : folder.listFiles()) {
                         if (!file.delete()) {
@@ -320,11 +282,12 @@ public class TransactionsSynchronizationService extends Service
     private void receiveCache() {
         if (mWrapper.isSyncEnabled() && mWrapper.isNetworkEnabled() && !mReceiving) {
             mReceiving = true;
-            compositeDisposable.add(mWrapper.init().subscribe(
+            Log.d(OneDriveClientWrapper.class.getSimpleName(), "Thread " + Thread.currentThread().getName() + ": receiveCache");
+            mCompositeDisposable.add(mWrapper.init().subscribeOn(Schedulers.io()).observeOn(Schedulers.io()).subscribe(
                     initialized -> {
-                        String deviceName = PreferenceManager.getDefaultSharedPreferences(this).getString("sync_device_name", "");
+                        String deviceName = PreferenceManager.getDefaultSharedPreferences(mApp.getApplicationContext()).getString("sync_device_name", "");
                         if (!StringUtils.isEmpty(deviceName) && initialized) {
-                            File folder = new File(this.getFilesDir().getPath() + "/SyncReceive");
+                            File folder = new File(mApp.getFilesDir().getPath() + "/SyncReceive");
                             if (!folder.exists()) {
                                 if (!folder.mkdir()) {
                                     mReceiving = false;
@@ -332,7 +295,7 @@ public class TransactionsSynchronizationService extends Service
                                     queryReceive();
                                 }
                             }
-                            compositeDisposable.add(mWrapper.getTransactions(deviceName).subscribe(
+                            mCompositeDisposable.add(mWrapper.getTransactions(deviceName).subscribeOn(Schedulers.io()).observeOn(Schedulers.io()).subscribe(
                                     bytes -> receiveTransaction(bytes, new SynchronizationInterface() {
                                         @Override
                                         public void onAddTransaction(TransactionModel model) {
@@ -370,7 +333,7 @@ public class TransactionsSynchronizationService extends Service
                                             }
 
                                             TransactionNotification transactionNotification = ModelFactory.toNotification(mDatabase, transaction);
-                                            mNotificationService.handle(null, transactionNotification, true);
+                                            EventBus.getDefault().post(new TransactionNotificationPair(null, transactionNotification, true));
                                         }
 
                                         @Override
@@ -580,7 +543,7 @@ public class TransactionsSynchronizationService extends Service
                                                 mDatabase.getTransactionDao().add(newLocation);
                                             }
                                             TransactionNotification newTransactionNotification = ModelFactory.toNotification(mDatabase, oldTransaction);
-                                            mNotificationService.handle(oldTransactionNotification, newTransactionNotification, true);
+                                            EventBus.getDefault().post(new TransactionNotificationPair(oldTransactionNotification, newTransactionNotification, true));
                                         }
 
                                         @Override
@@ -616,7 +579,7 @@ public class TransactionsSynchronizationService extends Service
                                                 }
                                             }
                                             mDatabase.getTransactionDao().removeTransaction(transaction);
-                                            mNotificationService.handle(transactionNotification, null, true);
+                                            EventBus.getDefault().post(new TransactionNotificationPair(transactionNotification, null, true));
                                         }
                                     }),
                                     exception -> {
@@ -654,7 +617,7 @@ public class TransactionsSynchronizationService extends Service
         void onRemoveTransaction(TransactionModel model);
     }
 
-    public void receiveTransaction(@NotNull byte[] data, @NotNull SynchronizationInterface sync) {
+    private void receiveTransaction(@NotNull byte[] data, @NotNull SynchronizationInterface sync) {
         DocumentBuilderFactory factory = DocumentBuilderFactory.newInstance();
         try
         {
@@ -683,7 +646,7 @@ public class TransactionsSynchronizationService extends Service
                         break;
                 }
             }
-            if (dest.equals(PreferenceManager.getDefaultSharedPreferences(this).getString("sync_device_name", "")) &&
+            if (dest.equals(PreferenceManager.getDefaultSharedPreferences(mApp.getApplicationContext()).getString("sync_device_name", "")) &&
                     getSubscribers().contains(sender)) {
                 TransactionModel newModel = parseModel(root);
                 switch (operation) {
