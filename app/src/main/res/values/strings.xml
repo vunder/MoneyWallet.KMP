@@ -203,6 +203,10 @@
     <string name="prefs_sync_messages_not_signed_in">Not signed in</string>
     <string name="prefs_sync_messages_no_subscribers">No subscribers</string>
     <string name="prefs_sync_messages_sync_disabled">Sync disabled</string>
+    <!-- Scanning receipts settings -->
+    <string name="prefs_trn_scan_receipt_category">Scanning receipts</string>
+    <string name="prefs_trn_fill_in_split">Fill in split</string>
+    <string name="prefs_trn_fill_in_split_description">Fill in split from receipt details</string>
 
     <string-array name="prefs_app_theme_names">
         <item>Default</item>
@@ -481,6 +485,8 @@ Inputed value %s is equals to "%s" account balance %s</string>
     <string name="camera_error">This device doesn\'t support Camera2 API.</string>
 
     <!-- Receipt info -->
+    <string name="receipt_not_found_title">Receipt not found</string>
+    <string name="receipt_not_found_message">There no receipt with sunc data</string>
     <string name="receipt_no_data_title">No receipt data</string>
     <string name="receipt_no_data_message">Receipt confirmed however information was not found\nIt takes up to three days to process new receipt</string>
     <string name="receipt_error_title">Error getting receipt details</string>

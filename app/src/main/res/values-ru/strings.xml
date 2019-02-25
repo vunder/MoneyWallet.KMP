@@ -204,6 +204,10 @@
 	<string name="prefs_sync_messages_not_signed_in">Вход не выполнен</string>
 	<string name="prefs_sync_messages_no_subscribers">Нет подписчиков</string>
 	<string name="prefs_sync_messages_sync_disabled">Синхронизация выключена</string>
+	<!-- Scanning receipts settings -->
+	<string name="prefs_trn_scan_receipt_category">Сканирование чеков</string>
+	<string name="prefs_trn_fill_in_split">Заполнять сплиты</string>
+	<string name="prefs_trn_fill_in_split_description">Заполнять сплиты данными из чека</string>
 
 	<string-array name="prefs_app_theme_names">
 		<item>По-умолчанию</item>
@@ -482,6 +486,8 @@
     <string name="camera_error">Ваше устройство не поддерживает Camera2 API.</string>
 
 	<!-- Receipt info -->
+	<string name="receipt_not_found_title">Чек не найден</string>
+	<string name="receipt_not_found_message">Указанный чек не найден</string>
 	<string name="receipt_no_data_title">Данные чека отсутствуют</string>
 	<string name="receipt_no_data_message">Чек подтвержден, но информация по нему не получена\nНа обработку чека может потребоваться несколько дней</string>
 	<string name="receipt_error_title">Ошибка получения данных чека</string>
