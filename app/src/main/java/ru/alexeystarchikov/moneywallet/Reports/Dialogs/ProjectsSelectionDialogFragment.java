@@ -3,6 +3,7 @@ package ru.alexeystarchikov.moneywallet.Reports.Dialogs;
 import android.app.AlertDialog;
 import android.app.Dialog;
 import android.os.Bundle;
+import android.util.Log;
 import android.view.LayoutInflater;
 import android.view.MotionEvent;
 import android.view.View;
@@ -46,14 +47,9 @@ public class ProjectsSelectionDialogFragment extends DialogFragment {
         return Maybe.create(s -> {
             ProjectsSelectionDialogFragment dialog = new ProjectsSelectionDialogFragment();
             Bundle args = new Bundle();
-//            args.putBoolean(ARG_HAS_EMPTY_PROJECT, hasEmptyProject);
-//            if (projectIds != null && !projectIds.isEmpty()) {
-//                args.putIntegerArrayList(ARG_PROJECT_IDS, projectIds);
-//            }
             dialog.setArguments(args);
             dialog.mOkListener = v -> {
-                int[] ids = new int[dialog.mTracker.getSelection().size() - 1];
-                int i = 0;
+                ArrayList<Integer> ids = new ArrayList<>();
 
                 Iterator<Long> iterator = dialog.mTracker.getSelection().iterator();
                 boolean hasNull = false;
@@ -62,16 +58,28 @@ public class ProjectsSelectionDialogFragment extends DialogFragment {
                     if (pos == 0) {
                         hasNull = true;
                     } else {
-                        ids[i++] = dialog.mItems.get((int) pos).getId();
+                        ids.add(dialog.mItems.get((int) pos).getId());
                     }
                 }
-                dialog.mViewModel.getConfiguration().setProjects(ids);
+                if (ids.size() != (dialog.mItems.size() - 1)) {
+                    //Selected some projects
+                    int[] ids_array = new int[ids.size()];
+                    for (int i = 0; i < ids.size(); ++i) {
+                        ids_array[i] = ids.get(i);
+                    }
+                    dialog.mViewModel.getConfiguration().setProjects(ids_array);
+                } else {
+                    //Selected all projects
+                    dialog.mViewModel.getConfiguration().setProjects(null);
+                }
+
                 dialog.mViewModel.getConfiguration().setConsiderEmptyProject(hasNull);
                 s.onSuccess(new Object());
             };
             dialog.mCancelListener = v -> s.onComplete();
             dialog.mNoneSelected = none -> {
-                Button button = ((AlertDialog)dialog.getDialog()).getButton(AlertDialog.BUTTON_POSITIVE);
+                Log.d("mNoneSelected", "count=" + dialog.mTracker.getSelection().size());
+                Button button = ((AlertDialog) dialog.getDialog()).getButton(AlertDialog.BUTTON_POSITIVE);
                 button.setEnabled(!none);
             };
             dialog.show(fragmentManager, "ReportProjectsEditDialog");
@@ -123,13 +131,6 @@ public class ProjectsSelectionDialogFragment extends DialogFragment {
                 .setNegativeButton(R.string.dialog_cancel, (di, what) -> mCancelListener.onClick(null))
                 .setPositiveButton(R.string.dialog_ok, (di, what) -> mOkListener.onClick(null));
 
-        Bundle args = getArguments();
-        if (args != null) {
-//            if (args.containsKey(ARG_TITLE)) {
-//                builder.setTitle(args.getString(ARG_TITLE));
-//            }
-        }
-
         return builder.create();
     }
 
@@ -173,7 +174,7 @@ public class ProjectsSelectionDialogFragment extends DialogFragment {
                                                 }
                                             }
                                         } else {
-                                            for (long i = 1; i < list.size(); ++ i) {
+                                            for (long i = 1; i < list.size(); ++i) {
                                                 mTracker.select(i);
                                             }
                                         }
