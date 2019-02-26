@@ -36,7 +36,6 @@ import ru.alexeystarchikov.moneywallet.Dao.MoneyWalletDatabase;
 import ru.alexeystarchikov.moneywallet.Models.Account;
 import ru.alexeystarchikov.moneywallet.Models.Category;
 import ru.alexeystarchikov.moneywallet.Models.Currency;
-import ru.alexeystarchikov.moneywallet.Models.Project;
 import ru.alexeystarchikov.moneywallet.Models.Receiver;
 import ru.alexeystarchikov.moneywallet.R;
 import ru.alexeystarchikov.moneywallet.Reports.Dialogs.ProjectsSelectionDialogFragment;
@@ -553,29 +552,6 @@ public class ReportSettingsFragment extends Fragment {
                             .show();
                     break;
                 case Projects:
-                    List<Project> projects = mDatabase.getProjectDao().all();
-                    checked = new boolean[projects.size() + 1];
-                    titles = new String[projects.size() + 1];
-                    ids = configuration.getProjects();
-                    includeEmpty = configuration.considerEmptyProject();
-                    ArrayList<Integer> projectIds = new ArrayList<>();
-                    titles[0] = getString(R.string.report_settings_projects_include_empty_project);
-                    for (int i = 0; i < projects.size(); ++i) {
-                        titles[i + 1] = projects.get(i).getFullName();
-                    }
-                    if (ids != null) {
-                        for (int id : ids) {
-                            projectIds.add(id);
-                        }
-                    }
-                    checked[0] = includeEmpty;
-                    for (int i = 0; i < projects.size(); ++i) {
-                        checked[i + 1] = projectIds.isEmpty() || projectIds.contains(projects.get(i).getId());
-                    }
-                    if (includeEmpty) {
-                        projectIds.add(null);
-                    }
-
                     if (getActivity() != null) {
                         mCompositeDisposable.add(ProjectsSelectionDialogFragment.select(
                                 getActivity().getSupportFragmentManager())

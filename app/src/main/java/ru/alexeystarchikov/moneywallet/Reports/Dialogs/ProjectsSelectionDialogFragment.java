@@ -9,6 +9,7 @@ import android.view.MotionEvent;
 import android.view.View;
 import android.view.ViewGroup;
 import android.widget.Button;
+import android.widget.CheckBox;
 import android.widget.TextView;
 
 import java.util.ArrayList;
@@ -43,7 +44,7 @@ import ru.alexeystarchikov.moneywallet.Reports.ViewModels.ReportsViewModel;
 
 public class ProjectsSelectionDialogFragment extends DialogFragment {
 
-    public static Maybe select(FragmentManager fragmentManager) {
+    public static Maybe<Object> select(FragmentManager fragmentManager) {
         return Maybe.create(s -> {
             ProjectsSelectionDialogFragment dialog = new ProjectsSelectionDialogFragment();
             Bundle args = new Bundle();
@@ -241,13 +242,15 @@ public class ProjectsSelectionDialogFragment extends DialogFragment {
     private class ProjectHolder extends RecyclerView.ViewHolder
             implements View.OnClickListener {
 
+        private CheckBox mCheckBox;
         private TextView mNameTextView;
-        Project mProject;
+        private Project mProject;
 
         ProjectHolder(LayoutInflater inflater, ViewGroup parent) {
-            super(inflater.inflate(R.layout.list_item_simple_project, parent, false));
+            super(inflater.inflate(R.layout.list_item_report_project, parent, false));
 
             itemView.setOnClickListener(this);
+            mCheckBox = itemView.findViewById(R.id.checkBox);
             mNameTextView = itemView.findViewById(R.id.project_name);
         }
 
@@ -256,7 +259,7 @@ public class ProjectsSelectionDialogFragment extends DialogFragment {
             mNameTextView.setText(mProject != null
                     ? mProject.getFullName()
                     : getString(R.string.report_settings_projects_include_empty_project));
-            itemView.setActivated(isActivated);
+            mCheckBox.setChecked(isActivated);
         }
 
         @Override
