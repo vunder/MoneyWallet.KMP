@@ -4,11 +4,13 @@ import android.app.AlertDialog;
 import android.app.Dialog;
 import android.os.Bundle;
 import android.view.LayoutInflater;
+import android.view.MotionEvent;
 import android.view.View;
 import android.view.ViewGroup;
 import android.widget.TextView;
 
 import java.util.ArrayList;
+import java.util.Arrays;
 import java.util.List;
 
 import javax.inject.Inject;
@@ -20,6 +22,12 @@ import androidx.fragment.app.DialogFragment;
 import androidx.fragment.app.FragmentManager;
 import androidx.lifecycle.ViewModelProvider;
 import androidx.lifecycle.ViewModelProviders;
+import androidx.recyclerview.selection.ItemDetailsLookup;
+import androidx.recyclerview.selection.ItemKeyProvider;
+import androidx.recyclerview.selection.SelectionPredicates;
+import androidx.recyclerview.selection.SelectionTracker;
+import androidx.recyclerview.selection.StableIdKeyProvider;
+import androidx.recyclerview.selection.StorageStrategy;
 import androidx.recyclerview.widget.LinearLayoutManager;
 import androidx.recyclerview.widget.RecyclerView;
 import io.reactivex.Maybe;
@@ -56,6 +64,7 @@ public class ProjectsSelectionDialogFragment extends DialogFragment {
     @Inject
     ViewModelProvider.Factory mViewModelFactory;
     private CustomReportViewModel mViewModel;
+    private SelectionTracker<Long> mTracker;
 
     @Override
     public void onCreate(@Nullable Bundle savedInstanceState) {
@@ -110,6 +119,38 @@ public class ProjectsSelectionDialogFragment extends DialogFragment {
                                     if (list != null) {
                                         list.add(0, null);
                                         adapter.setItems(list);
+
+                                        mTracker = new SelectionTracker.Builder<>(
+                                                "mySelection",
+                                                recyclerView,
+                                                new StableIdKeyProvider(recyclerView),
+                                                new ProjectDetailsLookup(recyclerView),
+                                                StorageStrategy.createLongStorage())
+                                                .withSelectionPredicate(SelectionPredicates.createSelectAnything())
+                                                .build();
+                                        int[] ids = mViewModel.getConfiguration().getProjects();
+                                        if (ids != null) {
+                                            for (Project project : list) {
+                                                if (project != null) {
+                                                    int i = 0;
+                                                    while (i < ids.length) {
+                                                        if (project.getId() == ids[i]) {
+                                                            mTracker.select((long) list.indexOf(project));
+                                                            break;
+                                                        }
+                                                        ++i;
+                                                    }
+                                                }
+                                            }
+                                        } else {
+                                            for (long i = 1; i <= list.size(); ++ i) {
+                                                mTracker.select(i);
+                                            }
+                                        }
+                                        if (mViewModel.getConfiguration().considerEmptyProject()) {
+                                            mTracker.select((long) 0);
+                                        }
+                                        adapter.setTracker(mTracker);
                                     }
                                 });
                     } else {
@@ -120,6 +161,43 @@ public class ProjectsSelectionDialogFragment extends DialogFragment {
                 });
 
         SearchView searchView = view.findViewById(R.id.search_view);
+    }
+
+    private class ProjectKeyProvider extends ItemKeyProvider<Long> {
+
+        private List<Project> mItems;
+
+        ProjectKeyProvider(List<Project> items) {
+            super(1);
+            mItems = items;
+        }
+
+        @Nullable
+        @Override
+        public Long getKey(int position) {
+            Project project = mItems.get(position);
+            if (project != null) {
+                return (long) project.getId();
+            }
+            return (long) 0;
+        }
+
+        @Override
+        public int getPosition(@NonNull Long key) {
+            if (key == 0) {
+                return mItems.indexOf(null);
+            }
+            int i = 0;
+            while (i < mItems.size()) {
+                Project item = mItems.get(i);
+                if (item != null && item.getId() == key) {
+                    return i;
+                } else {
+                    ++i;
+                }
+            }
+            return -1;
+        }
     }
 
     private class ProjectHolder extends RecyclerView.ViewHolder
@@ -135,11 +213,12 @@ public class ProjectsSelectionDialogFragment extends DialogFragment {
             mNameTextView = itemView.findViewById(R.id.project_name);
         }
 
-        public void bind(Project project) {
+        public void bind(Project project, boolean isActivated) {
             mProject = project;
             mNameTextView.setText(mProject != null
                     ? mProject.getFullName()
                     : getString(R.string.report_settings_projects_include_empty_project));
+            itemView.setActivated(isActivated);
         }
 
         @Override
@@ -147,13 +226,51 @@ public class ProjectsSelectionDialogFragment extends DialogFragment {
 //            setSelectedProject(mProject);
         }
 
+        ItemDetailsLookup.ItemDetails<Long> getItemDetails() {
+            return new ItemDetailsLookup.ItemDetails<Long>() {
+                @Override
+                public int getPosition() {
+                    return getAdapterPosition();
+                }
+
+                @Override
+                public Long getSelectionKey() {
+                    return (long) getAdapterPosition();
+                }
+            };
+        }
+
+    }
+
+    private class ProjectDetailsLookup extends ItemDetailsLookup<Long> {
+        private RecyclerView mRecyclerView;
+
+        ProjectDetailsLookup(RecyclerView recyclerView) {
+            mRecyclerView = recyclerView;
+        }
+
+        @Nullable
+        @Override
+        public ItemDetails<Long> getItemDetails(@NonNull MotionEvent e) {
+            View view = mRecyclerView.findChildViewUnder(e.getX(), e.getY());
+            if (view != null) {
+                return ((ProjectHolder) mRecyclerView.getChildViewHolder(view)).getItemDetails();
+            }
+            return null;
+        }
     }
 
     private class ProjectAdapter extends RecyclerView.Adapter<ProjectHolder> {
 
         private List<Project> mProjects = new ArrayList<>();
+        private SelectionTracker<Long> mTracker;
 
         ProjectAdapter() {
+            setHasStableIds(true);
+        }
+
+        void setTracker(SelectionTracker<Long> tracker) {
+            mTracker = tracker;
         }
 
         @Override
@@ -164,7 +281,10 @@ public class ProjectsSelectionDialogFragment extends DialogFragment {
         @Override
         public void onBindViewHolder(@NonNull ProjectHolder holder, int position) {
             Project project = mProjects.get(position);
-            holder.bind(project);
+
+            if (mTracker != null) {
+                holder.bind(project, mTracker.isSelected((long) position));
+            }
         }
 
         @NonNull
@@ -178,6 +298,15 @@ public class ProjectsSelectionDialogFragment extends DialogFragment {
             mProjects.clear();
             mProjects.addAll(projects);
             notifyDataSetChanged();
+        }
+
+        @Override
+        public long getItemId(int position) {
+            return position;
+//            Project project = mProjects.get(position);
+//            return project != null
+//                    ? project.getId()
+//                    : 0;
         }
     }
 
