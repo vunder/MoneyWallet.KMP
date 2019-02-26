@@ -182,7 +182,7 @@ public class ReportConfiguration {
         return mPreferences.getBoolean(IncludeEmptyProjectName, true);
     }
 
-    void setConsiderEmptyProject(Boolean value) {
+    public void setConsiderEmptyProject(Boolean value) {
         SharedPreferences.Editor editor = mPreferences.edit();
         if (value != null) {
             editor.putBoolean(IncludeEmptyProjectName, value);

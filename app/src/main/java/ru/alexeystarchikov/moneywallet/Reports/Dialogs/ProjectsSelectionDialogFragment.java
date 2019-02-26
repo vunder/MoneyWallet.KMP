@@ -7,10 +7,11 @@ import android.view.LayoutInflater;
 import android.view.MotionEvent;
 import android.view.View;
 import android.view.ViewGroup;
+import android.widget.Button;
 import android.widget.TextView;
 
 import java.util.ArrayList;
-import java.util.Arrays;
+import java.util.Iterator;
 import java.util.List;
 
 import javax.inject.Inject;
@@ -50,11 +51,38 @@ public class ProjectsSelectionDialogFragment extends DialogFragment {
 //                args.putIntegerArrayList(ARG_PROJECT_IDS, projectIds);
 //            }
             dialog.setArguments(args);
-            dialog.mOkListener = v -> s.onSuccess(new Object());
+            dialog.mOkListener = v -> {
+                int[] ids = new int[dialog.mTracker.getSelection().size() - 1];
+                int i = 0;
+
+                Iterator<Long> iterator = dialog.mTracker.getSelection().iterator();
+                boolean hasNull = false;
+                while (iterator.hasNext()) {
+                    long pos = iterator.next();
+                    if (pos == 0) {
+                        hasNull = true;
+                    } else {
+                        ids[i++] = dialog.mItems.get((int) pos).getId();
+                    }
+                }
+                dialog.mViewModel.getConfiguration().setProjects(ids);
+                dialog.mViewModel.getConfiguration().setConsiderEmptyProject(hasNull);
+                s.onSuccess(new Object());
+            };
             dialog.mCancelListener = v -> s.onComplete();
+            dialog.mNoneSelected = none -> {
+                Button button = ((AlertDialog)dialog.getDialog()).getButton(AlertDialog.BUTTON_POSITIVE);
+                button.setEnabled(!none);
+            };
             dialog.show(fragmentManager, "ReportProjectsEditDialog");
         });
     }
+
+    private interface NoneSelected {
+        void noneSelected(boolean none);
+    }
+
+    private NoneSelected mNoneSelected;
 
     private View.OnClickListener mOkListener;
     private View.OnClickListener mCancelListener;
@@ -65,6 +93,7 @@ public class ProjectsSelectionDialogFragment extends DialogFragment {
     ViewModelProvider.Factory mViewModelFactory;
     private CustomReportViewModel mViewModel;
     private SelectionTracker<Long> mTracker;
+    private List<Project> mItems;
 
     @Override
     public void onCreate(@Nullable Bundle savedInstanceState) {
@@ -118,6 +147,7 @@ public class ProjectsSelectionDialogFragment extends DialogFragment {
                                 .observe(this, list -> {
                                     if (list != null) {
                                         list.add(0, null);
+                                        mItems = list;
                                         adapter.setItems(list);
 
                                         mTracker = new SelectionTracker.Builder<>(
@@ -143,13 +173,20 @@ public class ProjectsSelectionDialogFragment extends DialogFragment {
                                                 }
                                             }
                                         } else {
-                                            for (long i = 1; i <= list.size(); ++ i) {
+                                            for (long i = 1; i < list.size(); ++ i) {
                                                 mTracker.select(i);
                                             }
                                         }
                                         if (mViewModel.getConfiguration().considerEmptyProject()) {
                                             mTracker.select((long) 0);
                                         }
+                                        mTracker.addObserver(new SelectionTracker.SelectionObserver() {
+                                            @Override
+                                            public void onSelectionChanged() {
+                                                super.onSelectionChanged();
+                                                mNoneSelected.noneSelected(!mTracker.hasSelection());
+                                            }
+                                        });
                                         adapter.setTracker(mTracker);
                                     }
                                 });
