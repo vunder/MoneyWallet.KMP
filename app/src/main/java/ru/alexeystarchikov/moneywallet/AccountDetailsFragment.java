@@ -255,6 +255,7 @@ public class AccountDetailsFragment extends Fragment {
 
                     TextView balanceTextView = view.findViewById(R.id.account_details_balance);
                     balanceTextView.setText(mCurrency.amountToText(account.getBalance()));
+                    balanceTextView.setVisibility(View.VISIBLE);
                     TextView confirmedBalanceTextView = view.findViewById(R.id.account_details_confirmed_balance);
                     LinearLayout confirmedBalanceLayout = view.findViewById(R.id.account_details_confirmed_balance_layout);
                     if (account.getType() == AccountType.BankAccount ||
@@ -266,6 +267,20 @@ public class AccountDetailsFragment extends Fragment {
                     } else {
                         confirmedBalanceLayout.setVisibility(View.GONE);
                     }
+
+                    TextView balanceCaption = view.findViewById(R.id.account_details_balance_caption);
+                    if (account.getType() == AccountType.Loan) {
+                        balanceTextView.setText(mCurrency.amountToText(account.getBalance().abs()));
+                        if (account.getBalance().compareTo(BigDecimal.ZERO) > 0) {
+                            balanceCaption.setText(R.string.account_loan_owes_you);
+                        } else if (account.getBalance().compareTo(BigDecimal.ZERO) < 0) {
+                            balanceCaption.setText(R.string.account_loan_you_owe);
+                        } else {
+                            balanceCaption.setText(R.string.dialog_ok);
+                            balanceTextView.setVisibility(View.GONE);
+                        }
+                    }
+
 
                     TextView memoTextView = view.findViewById(R.id.account_details_memo);
                     if (account.getDescription() != null && account.getDescription().trim().length() > 0) {
@@ -290,7 +305,6 @@ public class AccountDetailsFragment extends Fragment {
             updateUI(view, query, filter);
         });
     }
-
 
     private void updateUI(View view, String searchText, TransactionFilterModeEnum filter) {
         hasSearch = !StringUtils.isEmpty(searchText);
@@ -781,12 +795,14 @@ public class AccountDetailsFragment extends Fragment {
                             getString(R.string.transfer_from_debt_to_account_negative)
                     );
                 }
-                mDestTextView.setText(
-                        String.format(
-                                "[%s]",
-                                accounts.get(mOtherTransaction.getAccountId())
-                        )
-                );
+                if (mOtherTransaction != null) {
+                    mDestTextView.setText(
+                            String.format(
+                                    "[%s]",
+                                    accounts.get(mOtherTransaction.getAccountId())
+                            )
+                    );
+                }
             } else if (mOtherTransaction != null) {
                 if (db.getTransactionDao().getTransactionAccountType(mOtherTransaction.getAccountId())
                         == AccountType.Loan) {
