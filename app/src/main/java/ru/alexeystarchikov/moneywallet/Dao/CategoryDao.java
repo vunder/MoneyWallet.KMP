@@ -49,7 +49,10 @@ public interface CategoryDao {
     LiveData<List<Category>> getAll(String query);
 
     @Query("SELECT count() > 0 FROM Category")
-    boolean hasItems();
+    LiveData<Boolean> hasItems();
+
+    @Query("SELECT count() > 0 FROM Category")
+    boolean hasAny();
 
     @Query("SELECT * FROM Category WHERE CategoryID=:id")
     Category get(int id);

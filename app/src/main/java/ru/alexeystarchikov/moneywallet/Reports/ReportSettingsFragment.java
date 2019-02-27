@@ -37,6 +37,7 @@ import ru.alexeystarchikov.moneywallet.Models.Account;
 import ru.alexeystarchikov.moneywallet.Models.Category;
 import ru.alexeystarchikov.moneywallet.Models.Currency;
 import ru.alexeystarchikov.moneywallet.R;
+import ru.alexeystarchikov.moneywallet.Reports.Dialogs.CategoriesSelectionDialogFragment;
 import ru.alexeystarchikov.moneywallet.Reports.Dialogs.ProjectsSelectionDialogFragment;
 import ru.alexeystarchikov.moneywallet.Reports.Dialogs.ReceiversSelectionDialogFragment;
 import ru.alexeystarchikov.moneywallet.Reports.Dialogs.ReportDateRangeDialogFragment;
@@ -495,55 +496,11 @@ public class ReportSettingsFragment extends Fragment {
                             .show();
                     break;
                 case Categories:
-                    List<Category> categories = mDatabase.getCategoryDao().all();
-                    checked = new boolean[categories.size() + 1];
-                    titles = new String[categories.size() + 1];
-                    ids = configuration.getCategories();
-                    boolean includeEmpty = configuration.considerEmptyCategory();
-                    List<Integer> categoryIds = new ArrayList<>();
-                    titles[0] = getString(R.string.report_settings_categories_include_empty_category);
-                    for (int i = 0; i < categories.size(); ++i) {
-                        titles[i + 1] = categories.get(i).getFullName();
+                    if (getActivity() != null) {
+                        mCompositeDisposable.add(CategoriesSelectionDialogFragment.select(
+                                getActivity().getSupportFragmentManager())
+                                .subscribe(x -> refresh()));
                     }
-                    if (ids != null) {
-                        for (int id : ids) {
-                            categoryIds.add(id);
-                        }
-                    }
-                    checked[0] = includeEmpty;
-                    for (int i = 0; i < categories.size(); ++i) {
-                        checked[i + 1] = categoryIds.isEmpty() || categoryIds.contains(categories.get(i).getId());
-                    }
-                    if (includeEmpty) {
-                        categoryIds.add(null);
-                    }
-                    new AlertDialog.Builder(getActivity())
-                            .setTitle(mTitle.getText())
-                            .setMultiChoiceItems(titles, checked, (dialogInterface, idx, state) -> checked[idx] = state)
-                            .setNegativeButton(R.string.dialog_cancel, null)
-                            .setPositiveButton(R.string.dialog_ok, ((dialogInterface, i) -> {
-                                List<Integer> localItems = new ArrayList<>();
-                                boolean all = true;
-                                for (int j = 0; j < categories.size(); ++j) {
-                                    if (checked[j + 1]) {
-                                        localItems.add(categories.get(j).getId());
-                                    } else {
-                                        all = false;
-                                    }
-                                }
-                                int[] newIds = null;
-                                if (!all) {
-                                    newIds = new int[localItems.size()];
-                                    for (int j = 0; j < localItems.size(); ++j) {
-                                        newIds[j] = localItems.get(j);
-                                    }
-                                }
-                                configuration.setCategories(newIds);
-                                configuration.setConsiderEmptyCategory(checked[0]);
-                                dialogInterface.dismiss();
-                                refresh();
-                            }))
-                            .show();
                     break;
                 case Projects:
                     if (getActivity() != null) {
@@ -562,11 +519,11 @@ public class ReportSettingsFragment extends Fragment {
                 case AtLeastOneProject:
                     break;
                 case IncomeCategories:
-                    categories = mDatabase.getCategoryDao().allIncome();
+                    List<Category> categories = mDatabase.getCategoryDao().allIncome();
                     checked = new boolean[categories.size()];
                     titles = new String[categories.size()];
                     ids = configuration.getCategories();
-                    categoryIds = new ArrayList<>();
+                    List<Integer> categoryIds = new ArrayList<>();
                     for (int i = 0; i < categories.size(); ++i) {
                         titles[i] = categories.get(i).getFullName();
                     }
