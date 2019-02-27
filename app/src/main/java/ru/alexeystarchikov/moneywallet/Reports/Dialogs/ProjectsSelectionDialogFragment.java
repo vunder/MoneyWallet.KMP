@@ -104,7 +104,7 @@ public class ProjectsSelectionDialogFragment extends DialogFragment {
     @NonNull
     @Override
     public Dialog onCreateDialog(@Nullable Bundle savedInstanceState) {
-        View view = LayoutInflater.from(getContext()).inflate(R.layout.dialog_project_selection, null);
+        View view = LayoutInflater.from(getContext()).inflate(R.layout.dialog_report_project_selection, null);
         mUnbinder = ButterKnife.bind(this, view);
         setupDialog(view);
 
