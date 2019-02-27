@@ -32,7 +32,7 @@ stages:
 #  script:
 #    - ./gradlew -Pci --console=plain :app:lintRelease -PbuildDir=lint
 
-assembleDebug:
+assembleRelease:
   stage: build
   script:
     - ./gradlew assembleRelease
@@ -40,7 +40,7 @@ assembleDebug:
     paths:
     - app/build/outputs/
 
-debugTests:
+releaseTests:
   stage: test
   script:
     - ./gradlew -Pci --console=plain :app:testRelease

@@ -37,7 +37,6 @@ import ru.alexeystarchikov.moneywallet.helpers.AppLanguageHelper;
 import ru.alexeystarchikov.moneywallet.helpers.AppThemeHelper;
 import ru.alexeystarchikov.moneywallet.helpers.PermissionsHelper;
 import ru.alexeystarchikov.moneywallet.helpers.PreferencesHelper;
-import ru.alexeystarchikov.moneywallet.helpers.ServicesHelper;
 
 public class MainActivity extends AppCompatActivity
         implements SharedPreferences.OnSharedPreferenceChangeListener {
@@ -87,9 +86,6 @@ public class MainActivity extends AppCompatActivity
         super.onCreate(savedInstanceState);
 
         ((App) getApplication()).getAppComponent().inject(this);
-
-        //Start services
-        ServicesHelper.startServices(this);
 
         PreferencesHelper.fillDefaultValues(getApplicationContext());
         AppThemeHelper.changeTheme(this);
@@ -173,8 +169,6 @@ public class MainActivity extends AppCompatActivity
 
     @Override
     protected void onDestroy() {
-        //Stop services
-        ServicesHelper.stopServices(this);
         if (billingProcessor != null) {
             billingProcessor.release();
         }

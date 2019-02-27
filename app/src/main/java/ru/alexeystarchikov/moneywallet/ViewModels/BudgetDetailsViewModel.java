@@ -72,12 +72,14 @@ public class BudgetDetailsViewModel extends AndroidViewModel {
             mSpendObservable.postValue(mCurrency.amountToText(budget.getBalance().abs()));
             mLeftObservable.postValue(mCurrency.amountToText(amount.abs()));
             mProgressObservable.postValue(
-                    budget.getBalance()
+                    budget.getLimit().compareTo(BigDecimal.ZERO) != 0
+                        ? budget.getBalance()
                             .divide(budget.getLimit(), MathContext.DECIMAL128)
                             .multiply(BigDecimal.valueOf(100))
                             .abs()
                             .intValue()
-            );
+                        : 0
+                    );
         }
     }
 

@@ -48,6 +48,14 @@
 
     </PreferenceCategory>
 
+    <PreferenceCategory android:title="@string/prefs_trn_scan_receipt_category">
+        <SwitchPreference
+            android:title="@string/prefs_trn_fill_in_split"
+            android:summary="@string/prefs_trn_fill_in_split_description"
+            android:key="scan_fill_split"
+            android:defaultValue="true"/>
+    </PreferenceCategory>
+
     <!--<PreferenceScreen-->
         <!--android:title="quick input"/>-->
 

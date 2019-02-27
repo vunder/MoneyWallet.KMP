@@ -132,7 +132,7 @@ public class BudgetFragment extends Fragment {
                 ids = savedInstanceState.getString(FIELD_PROJECTS, "").split(Pattern.quote(","));
                 mBudgetProjects.clear();
                 for (String stringId : ids) {
-                    mBudgetProjects.add(!stringId.equals("null") ? mDatabase.getProjectDao().get(Integer.parseInt(stringId)) : null);
+                    mBudgetProjects.add(!stringId.equals("null") && !StringUtils.isEmpty(stringId) ? mDatabase.getProjectDao().get(Integer.parseInt(stringId)) : null);
                 }
                 //Accounts
                 ids = savedInstanceState.getString(FIELD_ACCOUNTS, "").split(Pattern.quote(","));

@@ -17,24 +17,15 @@ import ru.alexeystarchikov.moneywallet.Dagger.Components.DaggerAppComponent;
 import ru.alexeystarchikov.moneywallet.Dagger.Modules.AppModule;
 import ru.alexeystarchikov.moneywallet.Dagger.Modules.DatabaseModule;
 import ru.alexeystarchikov.moneywallet.Dagger.Modules.InternalInfrastructureModule;
+import ru.alexeystarchikov.moneywallet.Services.TransactionsSynchronizationService;
+import ru.alexeystarchikov.moneywallet.Services.TransactionsWatcherService;
 
 public class App extends Application implements Application.ActivityLifecycleCallbacks {
 
     private AppComponent mAppComponent;
     private WeakReference<Activity> mActivity;
-
-//    class ApplicationObserver implements LifecycleObserver {
-//
-//        @OnLifecycleEvent(Lifecycle.Event.ON_START)
-//        void onForeground() {
-//            // App goes to foreground
-//        }
-//
-//        @OnLifecycleEvent(Lifecycle.Event.ON_STOP)
-//        void onBackground() {
-//            // App goes to background
-//        }
-//    }
+    private TransactionsWatcherService mTransactionsWatcherService;
+    private TransactionsSynchronizationService mTransactionsSynchronizationService;
 
     @Override
     public void onCreate() {
@@ -66,6 +57,8 @@ public class App extends Application implements Application.ActivityLifecycleCal
 
     @Override
     public void onTerminate() {
+        mTransactionsSynchronizationService.destroy();
+        mTransactionsWatcherService.destroy();
         unregisterActivityLifecycleCallbacks(this);
         super.onTerminate();
     }
@@ -86,6 +79,12 @@ public class App extends Application implements Application.ActivityLifecycleCal
     @Override
     public void onActivityStarted(Activity activity) {
         mActivity = new WeakReference<>(activity);
+        if (mTransactionsWatcherService == null) {
+            mTransactionsWatcherService = new TransactionsWatcherService(this);
+        }
+        if (mTransactionsSynchronizationService == null) {
+            mTransactionsSynchronizationService = new TransactionsSynchronizationService(this);
+        }
     }
 
     @Override

@@ -1,5 +1,7 @@
 package ru.alexeystarchikov.moneywallet.Services;
 
+import android.util.Log;
+
 import com.google.gson.Gson;
 import com.google.gson.GsonBuilder;
 
@@ -18,8 +20,11 @@ import retrofit2.http.GET;
 import retrofit2.http.Headers;
 import retrofit2.http.Path;
 import retrofit2.http.Query;
+import ru.alexeystarchikov.moneywallet.StringUtils;
 
 public class ReceiptInfoService {
+
+    private static final String TAG = ReceiptInfoService.class.getSimpleName();
 
     public class UserInfo {
         public String email;
@@ -117,6 +122,7 @@ public class ReceiptInfoService {
 
     public Single<Receipt> getReceipt(String fn, String fd, String fpd) {
         return Single.create(s -> {
+            Log.d(TAG, "sending getReceipt request");
             mApi.getReceipt(fn, fd, fpd)
                     .enqueue(new Callback<RootObject>() {
                         @Override
@@ -142,6 +148,6 @@ public class ReceiptInfoService {
                             s.onError(t);
                         }
                     });
-        });
+        }).retry(3).cast(Receipt.class);
     }
 }
