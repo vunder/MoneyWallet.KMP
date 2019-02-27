@@ -155,7 +155,7 @@ public class ReportConfiguration {
         return mPreferences.getBoolean(IncludeEmptyReceiverName, true);
     }
 
-    void setConsiderEmptyReceiver(boolean value) {
+    public void setConsiderEmptyReceiver(boolean value) {
         mPreferences.edit().putBoolean(IncludeEmptyReceiverName, value).apply();
     }
 
@@ -171,7 +171,7 @@ public class ReportConfiguration {
         return mPreferences.getBoolean(IncludeEmptyCategoryName, true);
     }
 
-    void setConsiderEmptyCategory(boolean value) {
+    public void setConsiderEmptyCategory(boolean value) {
         mPreferences.edit().putBoolean(IncludeEmptyCategoryName, value).apply();
     }
 

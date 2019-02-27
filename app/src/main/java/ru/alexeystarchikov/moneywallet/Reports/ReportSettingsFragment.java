@@ -36,9 +36,9 @@ import ru.alexeystarchikov.moneywallet.Dao.MoneyWalletDatabase;
 import ru.alexeystarchikov.moneywallet.Models.Account;
 import ru.alexeystarchikov.moneywallet.Models.Category;
 import ru.alexeystarchikov.moneywallet.Models.Currency;
-import ru.alexeystarchikov.moneywallet.Models.Receiver;
 import ru.alexeystarchikov.moneywallet.R;
 import ru.alexeystarchikov.moneywallet.Reports.Dialogs.ProjectsSelectionDialogFragment;
+import ru.alexeystarchikov.moneywallet.Reports.Dialogs.ReceiversSelectionDialogFragment;
 import ru.alexeystarchikov.moneywallet.Reports.Dialogs.ReportDateRangeDialogFragment;
 import ru.alexeystarchikov.moneywallet.Reports.Models.ConfirmStatus;
 import ru.alexeystarchikov.moneywallet.Reports.Models.ReportDateRange;
@@ -205,12 +205,10 @@ public class ReportSettingsFragment extends Fragment {
                             categoryNames.add(getString(R.string.report_settings_categories_empty_category));
                         }
                         Arrays.sort(categories);
-                        int max = 3 - (includeEmpty ? 1 : 0);
-                        max = Math.min(max, categories.length);
-                        for (int i = 0; i < max; ++i) {
-                            categoryNames.add(mDatabase.getCategoryDao().get(categories[i]).getName());
+                        for (int id : categories) {
+                            categoryNames.add(mDatabase.getCategoryDao().get(id).getName());
                         }
-                        String value = TextUtils.join(", ", categoryNames);
+                        String value = TextUtils.join(", ", categoryNames.subList(0, Math.min(2, categoryNames.size() - (!includeEmpty ? 1 : 0))));
                         if (categories.length > Math.min((includeEmpty ? 2 : 3), categories.length)) {
                             value += ", ...";
                         }
@@ -233,12 +231,10 @@ public class ReportSettingsFragment extends Fragment {
                             projectNames.add(getString(R.string.report_settings_projects_empty_project));
                         }
                         Arrays.sort(projects);
-                        int max = 3 - (includeEmpty ? 1 : 0);
-                        max = Math.min(max, projects.length);
-                        for (int i = 0; i < max; ++i) {
-                            projectNames.add(mDatabase.getProjectDao().get(projects[i]).getName());
+                        for (int id : projects) {
+                            projectNames.add(mDatabase.getProjectDao().get(id).getName());
                         }
-                        String value = TextUtils.join(", ", projectNames);
+                        String value = TextUtils.join(", ", projectNames.subList(0, Math.min(2, projectNames.size() - (!includeEmpty ? 1 : 0))));
                         if (projects.length > Math.min((includeEmpty ? 2 : 3), projects.length)) {
                             value += ", ...";
                         }
@@ -261,12 +257,10 @@ public class ReportSettingsFragment extends Fragment {
                             receiverNames.add(getString(R.string.report_settings_receivers_empty_receiver));
                         }
                         Arrays.sort(receivers);
-                        int max = 3 - (includeEmpty ? 1 : 0);
-                        max = Math.min(max, receivers.length);
-                        for (int i = 0; i < 3 - max; ++i) {
-                            receiverNames.add(mDatabase.getReceiverDao().get(receivers[i]).getName());
+                        for (int id : receivers) {
+                            receiverNames.add(mDatabase.getReceiverDao().get(id).getName());
                         }
-                        String value = TextUtils.join(", ", receiverNames);
+                        String value = TextUtils.join(", ", receiverNames.subList(0, Math.min(2, receiverNames.size() - (!includeEmpty ? 1 : 0))));
                         if (receivers.length > Math.min((includeEmpty ? 2 : 3), receivers.length)) {
                             value += ", ...";
                         }
@@ -559,55 +553,11 @@ public class ReportSettingsFragment extends Fragment {
                     }
                     break;
                 case Receivers:
-                    List<Receiver> receivers = mDatabase.getReceiverDao().all();
-                    checked = new boolean[receivers.size() + 1];
-                    titles = new String[receivers.size() + 1];
-                    ids = configuration.getReceivers();
-                    includeEmpty = configuration.considerEmptyReceiver();
-                    List<Integer> receiverIds = new ArrayList<>();
-                    titles[0] = getString(R.string.report_settings_receivers_include_empty_receiver);
-                    for (int i = 0; i < receivers.size(); ++i) {
-                        titles[i + 1] = receivers.get(i).getName();
+                    if (getActivity() != null) {
+                        mCompositeDisposable.add(ReceiversSelectionDialogFragment.select(
+                                getActivity().getSupportFragmentManager())
+                                .subscribe(x -> refresh()));
                     }
-                    if (ids != null) {
-                        for (int id : ids) {
-                            receiverIds.add(id);
-                        }
-                    }
-                    checked[0] = includeEmpty;
-                    for (int i = 0; i < receivers.size(); ++i) {
-                        checked[i + 1] = receiverIds.isEmpty() || receiverIds.contains(receivers.get(i).getId());
-                    }
-                    if (includeEmpty) {
-                        receiverIds.add(null);
-                    }
-                    new AlertDialog.Builder(getActivity())
-                            .setTitle(mTitle.getText())
-                            .setMultiChoiceItems(titles, checked, (dialogInterface, idx, state) -> checked[idx] = state)
-                            .setNegativeButton(R.string.dialog_cancel, null)
-                            .setPositiveButton(R.string.dialog_ok, ((dialogInterface, i) -> {
-                                List<Integer> localItems = new ArrayList<>();
-                                boolean all = true;
-                                for (int j = 0; j < receivers.size(); ++j) {
-                                    if (checked[j + 1]) {
-                                        localItems.add(receivers.get(j).getId());
-                                    } else {
-                                        all = false;
-                                    }
-                                }
-                                int[] newIds = null;
-                                if (!all) {
-                                    newIds = new int[localItems.size()];
-                                    for (int j = 0; j < localItems.size(); ++j) {
-                                        newIds[j] = localItems.get(j);
-                                    }
-                                }
-                                configuration.setReceivers(newIds);
-                                configuration.setConsiderEmptyReceiver(checked[0]);
-                                dialogInterface.dismiss();
-                                refresh();
-                            }))
-                            .show();
                     break;
                 case AtLeastOneProject:
                     break;

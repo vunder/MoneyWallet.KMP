@@ -29,6 +29,9 @@ public interface ReceiverDao {
     @Query("SELECT * FROM Receiver ORDER BY Name")
     List<Receiver> all();
 
+    @Query("SELECT count(*) > 0 FROM Receiver")
+    LiveData<Boolean> hasItems();
+
     @Query("SELECT * FROM Receiver ORDER BY Name")
     LiveData<List<Receiver>> getAll();
 
