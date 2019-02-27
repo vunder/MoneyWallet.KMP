@@ -9,7 +9,6 @@ import android.graphics.BitmapFactory;
 import android.graphics.Canvas;
 import android.os.Bundle;
 import android.preference.PreferenceManager;
-import androidx.annotation.NonNull;
 import android.text.TextUtils;
 import android.util.Log;
 import android.view.ContextMenu;
@@ -37,6 +36,7 @@ import java.util.Locale;
 
 import javax.inject.Inject;
 
+import androidx.annotation.NonNull;
 import androidx.fragment.app.Fragment;
 import androidx.recyclerview.widget.ItemTouchHelper;
 import androidx.recyclerview.widget.LinearLayoutManager;
@@ -44,6 +44,7 @@ import androidx.recyclerview.widget.RecyclerView;
 import ru.alexeystarchikov.moneywallet.Dagger.App;
 import ru.alexeystarchikov.moneywallet.Dao.MoneyWalletDatabase;
 import ru.alexeystarchikov.moneywallet.Models.Account;
+import ru.alexeystarchikov.moneywallet.Models.AccountType;
 import ru.alexeystarchikov.moneywallet.Models.Currency;
 import ru.alexeystarchikov.moneywallet.helpers.PreferencesHelper;
 import ru.alexeystarchikov.moneywallet.helpers.ScannerHelper;
@@ -302,10 +303,10 @@ public class AccountListFragment extends Fragment implements OnBackPressed {
         private TextView mNameTextView;
         private TextView mTypeTextView;
         private TextView mStatusTextView;
-        private TextView mBalanceTextView;
-        private Account mAccount;
-        private Currency mCurrency;
-        private ImageView reorderImageView;
+        TextView mBalanceTextView;
+        Account mAccount;
+        Currency mCurrency;
+        private ImageView mReorderImageView;
 
         AccountHolder(LayoutInflater inflater, ViewGroup parent) {
             super(inflater.inflate(R.layout.list_item_account, parent, false));
@@ -317,7 +318,7 @@ public class AccountListFragment extends Fragment implements OnBackPressed {
             mTypeTextView = itemView.findViewById(R.id.account_type);
             mStatusTextView = itemView.findViewById(R.id.account_closed);
             mBalanceTextView = itemView.findViewById(R.id.account_balance);
-            reorderImageView = itemView.findViewById(R.id.account_reorder);
+            mReorderImageView = itemView.findViewById(R.id.account_reorder);
         }
 
         public void bind(Account account, Currency currency, boolean reorder) {
@@ -398,7 +399,7 @@ public class AccountListFragment extends Fragment implements OnBackPressed {
                     mBalanceTextView.setTextColor(getColor(getContext(), R.color.accountPositiveBalance));
                 }
             }
-            reorderImageView.setVisibility(reorder ? View.VISIBLE : View.GONE);
+            mReorderImageView.setVisibility(reorder ? View.VISIBLE : View.GONE);
         }
 
         @Override
@@ -422,6 +423,33 @@ public class AccountListFragment extends Fragment implements OnBackPressed {
             }
         }
 
+    }
+
+    private class LoanAccountHolder extends AccountHolder {
+
+        private TextView mBalanceCaption;
+
+        LoanAccountHolder(LayoutInflater inflater, ViewGroup parent) {
+            super(inflater, parent);
+
+            mBalanceCaption = itemView.findViewById(R.id.account_balance_caption);
+        }
+
+        @Override
+        public void bind(Account account, Currency currency, boolean reorder) {
+            super.bind(account, currency, reorder);
+
+            mBalanceTextView.setText(mCurrency.amountToText(mAccount.getBalance().abs()));
+            mBalanceTextView.setVisibility(View.VISIBLE);
+            if (mAccount.getBalance().compareTo(BigDecimal.ZERO) > 0) {
+                mBalanceCaption.setText(R.string.account_loan_owes_you);
+            } else if (mAccount.getBalance().compareTo(BigDecimal.ZERO) < 0) {
+                mBalanceCaption.setText(R.string.account_loan_you_owe);
+            } else {
+                mBalanceCaption.setText(R.string.dialog_ok);
+                mBalanceTextView.setVisibility(View.GONE);
+            }
+        }
     }
 
     private class AccountAdapter extends RecyclerView.Adapter<AccountHolder> implements AccountTouchHelper.ActionCompletionContract {
@@ -462,8 +490,8 @@ public class AccountListFragment extends Fragment implements OnBackPressed {
                 mCurrencies.put(account.getCurrencyId(), currency);
             }
             holder.bind(account, currency, reorder);
-            holder.reorderImageView.setOnLongClickListener(v -> true);
-            holder.reorderImageView.setOnTouchListener((view, motionEvent) -> {
+            holder.mReorderImageView.setOnLongClickListener(v -> true);
+            holder.mReorderImageView.setOnTouchListener((view, motionEvent) -> {
                 if (motionEvent.getActionMasked() == MotionEvent.ACTION_DOWN) {
                     touchHelper.startDrag(holder);
                 }
@@ -475,12 +503,25 @@ public class AccountListFragment extends Fragment implements OnBackPressed {
         @Override
         public AccountHolder onCreateViewHolder(@NonNull ViewGroup parent, int viewType) {
             LayoutInflater layoutInflater = LayoutInflater.from(getContext());
-            AccountHolder viewHolder = new AccountHolder(layoutInflater, parent);
+            AccountHolder viewHolder;
+            switch (AccountType.fromInt(viewType)) {
+                case Loan:
+                    viewHolder = new LoanAccountHolder(layoutInflater, parent);
+                    break;
+                default:
+                    viewHolder = new AccountHolder(layoutInflater, parent);
+                    break;
+            }
             viewHolder.itemView.setOnLongClickListener(v -> {
                 setPosition(viewHolder.getAdapterPosition());
                 return false;
             });
             return viewHolder;
+        }
+
+        @Override
+        public int getItemViewType(int position) {
+            return mAccounts.get(position).getType().getInt();
         }
 
         void setItems(List<Account> accounts) {
@@ -604,6 +645,7 @@ public class AccountListFragment extends Fragment implements OnBackPressed {
 
         public interface ActionCompletionContract {
             void onViewMoved(int oldPosition, int newPosition);
+
             void onViewSwiped(int position);
         }
 

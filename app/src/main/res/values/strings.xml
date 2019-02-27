@@ -50,6 +50,8 @@
     <string name="account_status_closed">Account closed</string>
     <string name="account_balance_caption">Balance:</string>
     <string name="account_confirmed_balance_caption">Confirmed balance:</string>
+    <string name="account_loan_you_owe">You owe:</string>
+    <string name="account_loan_owes_you">Owes you:</string>
     <!-- Budgets -->
     <string name="budget_create_title">Create budget</string>
     <string name="budget_edit_title">Edit budget</string>
