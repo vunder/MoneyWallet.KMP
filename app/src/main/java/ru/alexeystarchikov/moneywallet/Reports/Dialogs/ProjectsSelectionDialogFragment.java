@@ -5,8 +5,6 @@ import android.app.Dialog;
 import android.os.Bundle;
 import android.util.Log;
 import android.view.LayoutInflater;
-import android.view.Menu;
-import android.view.MenuInflater;
 import android.view.MotionEvent;
 import android.view.View;
 import android.view.ViewGroup;
@@ -15,7 +13,6 @@ import android.widget.CheckBox;
 import android.widget.TextView;
 
 import java.util.ArrayList;
-import java.util.Iterator;
 import java.util.List;
 
 import javax.inject.Inject;
@@ -33,6 +30,10 @@ import androidx.recyclerview.selection.StableIdKeyProvider;
 import androidx.recyclerview.selection.StorageStrategy;
 import androidx.recyclerview.widget.LinearLayoutManager;
 import androidx.recyclerview.widget.RecyclerView;
+import butterknife.ButterKnife;
+import butterknife.OnCheckedChanged;
+import butterknife.OnClick;
+import butterknife.Unbinder;
 import io.reactivex.Maybe;
 import io.reactivex.disposables.CompositeDisposable;
 import ru.alexeystarchikov.moneywallet.Dagger.App;
@@ -51,31 +52,7 @@ public class ProjectsSelectionDialogFragment extends DialogFragment {
             Bundle args = new Bundle();
             dialog.setArguments(args);
             dialog.mOkListener = v -> {
-                ArrayList<Integer> ids = new ArrayList<>();
-
-                Iterator<Long> iterator = dialog.mTracker.getSelection().iterator();
-                boolean hasNull = false;
-                while (iterator.hasNext()) {
-                    long pos = iterator.next();
-                    if (pos == 0) {
-                        hasNull = true;
-                    } else {
-                        ids.add(dialog.mItems.get((int) pos).getId());
-                    }
-                }
-                if (ids.size() != (dialog.mItems.size() - 1)) {
-                    //Selected some projects
-                    int[] ids_array = new int[ids.size()];
-                    for (int i = 0; i < ids.size(); ++i) {
-                        ids_array[i] = ids.get(i);
-                    }
-                    dialog.mViewModel.getConfiguration().setProjects(ids_array);
-                } else {
-                    //Selected all projects
-                    dialog.mViewModel.getConfiguration().setProjects(null);
-                }
-
-                dialog.mViewModel.getConfiguration().setConsiderEmptyProject(hasNull);
+                dialog.saveState();
                 s.onSuccess(new Object());
             };
             dialog.mCancelListener = v -> s.onComplete();
@@ -102,9 +79,11 @@ public class ProjectsSelectionDialogFragment extends DialogFragment {
     @Inject
     ViewModelProvider.Factory mViewModelFactory;
     private CustomReportViewModel mViewModel;
+    private boolean mIncludeEmptyProject;
     private SelectionTracker<Long> mTracker;
     private List<Project> mItems;
     private CompositeDisposable mCompositeDisposable = new CompositeDisposable();
+    private Unbinder mUnbinder;
 
     @Override
     public void onCreate(@Nullable Bundle savedInstanceState) {
@@ -117,6 +96,7 @@ public class ProjectsSelectionDialogFragment extends DialogFragment {
             if (presenter != null) {
                 mViewModel = ViewModelProviders.of(getActivity(), mViewModelFactory).get(presenter.ReportType);
                 mViewModel.setPresenter(presenter, getActivity());
+                mIncludeEmptyProject = mViewModel.getConfiguration().considerEmptyProject();
             }
         }
     }
@@ -125,6 +105,7 @@ public class ProjectsSelectionDialogFragment extends DialogFragment {
     @Override
     public Dialog onCreateDialog(@Nullable Bundle savedInstanceState) {
         View view = LayoutInflater.from(getContext()).inflate(R.layout.dialog_project_selection, null);
+        mUnbinder = ButterKnife.bind(this, view);
         setupDialog(view);
 
         AlertDialog.Builder builder = new AlertDialog.Builder(getContext())
@@ -138,12 +119,40 @@ public class ProjectsSelectionDialogFragment extends DialogFragment {
     }
 
     @Override
-    public void onDestroy() {
+    public void onDestroyView() {
+        mUnbinder.unbind();
         mCompositeDisposable.dispose();
-        super.onDestroy();
+        super.onDestroyView();
+    }
+
+    @OnCheckedChanged(R.id.includeEmptyProject)
+    void includeEmptyProjectChecked(boolean checked) {
+        mIncludeEmptyProject = checked;
+        raiseNoneSelected();
+    }
+
+    @OnClick({R.id.checkAll, R.id.uncheckAll})
+    void checkUncheckAll(Button button) {
+        if (button.getId() == R.id.uncheckAll) {
+            mTracker.clearSelection();
+        } else if (button.getId() == R.id.checkAll) {
+            for (int i = 0; i < mItems.size(); ++i) {
+                mTracker.select((long) i);
+            }
+        }
+        raiseNoneSelected();
+    }
+
+    private void raiseNoneSelected() {
+        if (mNoneSelected != null && mTracker != null) {
+            mNoneSelected.noneSelected(!mIncludeEmptyProject && !mTracker.hasSelection());
+        }
     }
 
     private void setupDialog(View view) {
+        CheckBox checkBox = view.findViewById(R.id.includeEmptyProject);
+        checkBox.setChecked(mIncludeEmptyProject);
+
         RecyclerView recyclerView = view.findViewById(R.id.recycler_view);
         recyclerView.setLayoutManager(new LinearLayoutManager(getContext()));
         ProjectAdapter adapter = new ProjectAdapter();
@@ -156,7 +165,6 @@ public class ProjectsSelectionDialogFragment extends DialogFragment {
                                 .getAll()
                                 .observe(this, list -> {
                                     if (list != null) {
-                                        list.add(0, null);
                                         mItems = list;
                                         adapter.setItems(list);
 
@@ -183,18 +191,14 @@ public class ProjectsSelectionDialogFragment extends DialogFragment {
                                                 }
                                             }
                                         } else {
-                                            for (long i = 1; i < list.size(); ++i) {
+                                            for (long i = 0; i < list.size(); ++i) {
                                                 mTracker.select(i);
                                             }
-                                        }
-                                        if (mViewModel.getConfiguration().considerEmptyProject()) {
-                                            mTracker.select((long) 0);
                                         }
                                         mTracker.addObserver(new SelectionTracker.SelectionObserver() {
                                             @Override
                                             public void onSelectionChanged() {
-                                                super.onSelectionChanged();
-                                                mNoneSelected.noneSelected(!mTracker.hasSelection());
+                                                raiseNoneSelected();
                                             }
                                         });
                                         adapter.setTracker(mTracker);
@@ -202,7 +206,6 @@ public class ProjectsSelectionDialogFragment extends DialogFragment {
                                 });
                     } else {
                         List<Project> list = new ArrayList<>();
-                        list.add(null);
                         adapter.setItems(list);
                     }
                 });
@@ -216,10 +219,25 @@ public class ProjectsSelectionDialogFragment extends DialogFragment {
 //                .subscribe());
     }
 
-    @Override
-    public void onCreateOptionsMenu(Menu menu, MenuInflater inflater) {
-        //super.onCreateOptionsMenu(menu, inflater);
-        inflater.inflate(R.menu.menu_report_project_select, menu);
+    private void saveState() {
+        ArrayList<Integer> ids = new ArrayList<>();
+
+        for (long pos : mTracker.getSelection()) {
+            ids.add(mItems.get((int) pos).getId());
+        }
+        if (ids.size() != mItems.size()) {
+            //Selected some projects
+            int[] ids_array = new int[ids.size()];
+            for (int i = 0; i < ids.size(); ++i) {
+                ids_array[i] = ids.get(i);
+            }
+            mViewModel.getConfiguration().setProjects(ids_array);
+        } else {
+            //Selected all projects
+            mViewModel.getConfiguration().setProjects(null);
+        }
+
+        mViewModel.getConfiguration().setConsiderEmptyProject(mIncludeEmptyProject);
     }
 
     //    private class ProjectKeyProvider extends ItemKeyProvider<Long> {
@@ -234,22 +252,15 @@ public class ProjectsSelectionDialogFragment extends DialogFragment {
 //        @Nullable
 //        @Override
 //        public Long getKey(int position) {
-//            Project project = mItems.get(position);
-//            if (project != null) {
-//                return (long) project.getId();
-//            }
-//            return (long) 0;
+//            return mItems.get(position).getId();
 //        }
 //
 //        @Override
 //        public int getPosition(@NonNull Long key) {
-//            if (key == 0) {
-//                return mItems.indexOf(null);
-//            }
 //            int i = 0;
 //            while (i < mItems.size()) {
 //                Project item = mItems.get(i);
-//                if (item != null && item.getId() == key) {
+//                if (item.getId() == key) {
 //                    return i;
 //                } else {
 //                    ++i;
@@ -259,8 +270,7 @@ public class ProjectsSelectionDialogFragment extends DialogFragment {
 //        }
 //    }
 
-    private class ProjectHolder extends RecyclerView.ViewHolder
-            implements View.OnClickListener {
+    private class ProjectHolder extends RecyclerView.ViewHolder {
 
         private CheckBox mCheckBox;
         private TextView mNameTextView;
@@ -269,22 +279,14 @@ public class ProjectsSelectionDialogFragment extends DialogFragment {
         ProjectHolder(LayoutInflater inflater, ViewGroup parent) {
             super(inflater.inflate(R.layout.list_item_report_project, parent, false));
 
-            itemView.setOnClickListener(this);
             mCheckBox = itemView.findViewById(R.id.checkBox);
             mNameTextView = itemView.findViewById(R.id.project_name);
         }
 
         public void bind(Project project, boolean isActivated) {
             mProject = project;
-            mNameTextView.setText(mProject != null
-                    ? mProject.getFullName()
-                    : getString(R.string.report_settings_projects_include_empty_project));
+            mNameTextView.setText(mProject.getFullName());
             mCheckBox.setChecked(isActivated);
-        }
-
-        @Override
-        public void onClick(View view) {
-//            setSelectedProject(mProject);
         }
 
         ItemDetailsLookup.ItemDetails<Long> getItemDetails() {
