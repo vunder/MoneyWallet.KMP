@@ -3,7 +3,6 @@ package ru.alexeystarchikov.moneywallet;
 import android.app.Activity;
 import android.content.Intent;
 import android.os.Bundle;
-import androidx.annotation.NonNull;
 import android.util.Log;
 import android.view.ContextMenu;
 import android.view.LayoutInflater;
@@ -34,6 +33,7 @@ import java.util.Locale;
 
 import javax.inject.Inject;
 
+import androidx.annotation.NonNull;
 import androidx.appcompat.app.AlertDialog;
 import androidx.fragment.app.Fragment;
 import androidx.recyclerview.widget.RecyclerView;
@@ -44,6 +44,7 @@ import ru.alexeystarchikov.moneywallet.Dao.ScheduledTransactionDao;
 import ru.alexeystarchikov.moneywallet.Dialogs.SchedulePostponeDialogFragment;
 import ru.alexeystarchikov.moneywallet.Models.Account;
 import ru.alexeystarchikov.moneywallet.Models.Currency;
+import ru.alexeystarchikov.moneywallet.Models.CurrencyRate;
 import ru.alexeystarchikov.moneywallet.Models.HistoryScheduledSplit;
 import ru.alexeystarchikov.moneywallet.Models.HistoryScheduledTransaction;
 import ru.alexeystarchikov.moneywallet.Models.ScheduleEditHistory;
@@ -709,8 +710,7 @@ public class ScheduledTransactionListFragment extends Fragment {
             int fdof = calendar.getActualMinimum(Calendar.DAY_OF_WEEK);
             int shift = 7 + (fdof - dof);
             shift += 1;//!!! because of weeks numbers
-            while (shift > 7)
-            {
+            while (shift > 7) {
                 shift -= 7;
             }
             calendar.add(Calendar.DATE, shift);
@@ -765,7 +765,9 @@ public class ScheduledTransactionListFragment extends Fragment {
                     if (item.IsHeader) {
                         header = item;
                     } else if (header != null) {
-                        ((ScheduleHeader) header).Amount = ((ScheduleHeader) header).Amount.add(item.Transaction.getAmount());
+                        Currency currency = mDatabase.getCurrencyDao().getForAccount(item.Transaction.getAccountId());
+                        CurrencyRate rate = mDatabase.getCurrencyDao().getRate(currency.getId());
+                        ((ScheduleHeader) header).Amount = ((ScheduleHeader) header).Amount.add(item.Transaction.getAmount().multiply(BigDecimal.valueOf(rate.getRate())));
                     }
                 }
             }
@@ -830,14 +832,14 @@ public class ScheduledTransactionListFragment extends Fragment {
         public void onBindViewHolder(@NonNull RecyclerView.ViewHolder holder, int position) {
             if (mItems.get(position).IsHeader) {
                 ScheduleItem item = mItems.get(position);
-                ((ScheduledTransactionGroupHolder)holder).bind((ScheduleHeader)item, mMainCurrency);
+                ((ScheduledTransactionGroupHolder) holder).bind((ScheduleHeader) item, mMainCurrency);
             } else if (getContext() != null) {
                 ScheduledTransaction transaction = mItems.get(position).Transaction;
                 processCurrencyForAccount(transaction.getAccountId());
                 processAccount(transaction.getAccountId());
                 ScheduledTransaction otherTransaction = null;
                 if (transaction.getOtherTransactionId() != null) {
-                    otherTransaction = ((ScheduledTransferItem)mItems.get(position)).OtherTransaction;
+                    otherTransaction = ((ScheduledTransferItem) mItems.get(position)).OtherTransaction;
                     processCurrencyForAccount(otherTransaction.getAccountId());
                     processAccount(otherTransaction.getAccountId());
                     if (otherTransaction.getProjectId() != null) {
