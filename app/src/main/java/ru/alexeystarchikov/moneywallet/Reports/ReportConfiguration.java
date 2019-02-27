@@ -103,14 +103,19 @@ public class ReportConfiguration {
     }
 
     private int[] getArray(String name) {
-        String value = mPreferences.getString(name, "");
-        if (!StringUtils.isEmpty(value)) {
-            String[] set = value.split(",");
-            if (set.length > 0) {
+        if (mPreferences.contains(name)) {
+            String value = mPreferences.getString(name, "");
+            if (value != null) {// !StringUtils.isEmpty(value)) {
+                if (value.isEmpty()) {
+                    return new int[0];
+                }
+                String[] set = value.split(",");
                 int[] accounts = new int[set.length];
-                int index = 0;
-                for (String string : set) {
-                    accounts[index++] = Integer.parseInt(string);
+                if (set.length > 0) {
+                    int index = 0;
+                    for (String string : set) {
+                        accounts[index++] = Integer.parseInt(string);
+                    }
                 }
                 return accounts;
             }
@@ -119,7 +124,7 @@ public class ReportConfiguration {
     }
 
     private void setArray(String name, int[] value) {
-        if (value == null || value.length == 0) {
+        if (value == null) {// || value.length == 0) {
             mPreferences.edit().remove(name).apply();
         } else {
             List<String> items = new ArrayList<>();
@@ -182,8 +187,14 @@ public class ReportConfiguration {
         return mPreferences.getBoolean(IncludeEmptyProjectName, true);
     }
 
-    void setConsiderEmptyProject(boolean value) {
-        mPreferences.edit().putBoolean(IncludeEmptyProjectName, value).apply();
+    public void setConsiderEmptyProject(Boolean value) {
+        SharedPreferences.Editor editor = mPreferences.edit();
+        if (value != null) {
+            editor.putBoolean(IncludeEmptyProjectName, value);
+        } else {
+            editor.remove(IncludeEmptyProjectName);
+        }
+        editor.apply();
     }
 
     public ConfirmStatus confirmation() {

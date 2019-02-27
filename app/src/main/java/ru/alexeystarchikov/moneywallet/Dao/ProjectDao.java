@@ -32,6 +32,9 @@ public interface ProjectDao {
     @Query("SELECT * FROM Project ORDER BY FullName")
     LiveData<List<Project>> getAll();
 
+    @Query("SELECT count(*) > 0 FROM Project")
+    LiveData<Boolean> hasItems();
+
     @Query("SELECT * FROM Project WHERE FullName LIKE '%' || :query || '%' ORDER BY FullName")
     LiveData<List<Project>> getAll(String query);
 

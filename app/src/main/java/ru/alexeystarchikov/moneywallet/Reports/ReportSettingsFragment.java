@@ -30,14 +30,15 @@ import androidx.recyclerview.widget.RecyclerView;
 import butterknife.BindView;
 import butterknife.ButterKnife;
 import butterknife.Unbinder;
+import io.reactivex.disposables.CompositeDisposable;
 import ru.alexeystarchikov.moneywallet.Dagger.App;
 import ru.alexeystarchikov.moneywallet.Dao.MoneyWalletDatabase;
 import ru.alexeystarchikov.moneywallet.Models.Account;
 import ru.alexeystarchikov.moneywallet.Models.Category;
 import ru.alexeystarchikov.moneywallet.Models.Currency;
-import ru.alexeystarchikov.moneywallet.Models.Project;
 import ru.alexeystarchikov.moneywallet.Models.Receiver;
 import ru.alexeystarchikov.moneywallet.R;
+import ru.alexeystarchikov.moneywallet.Reports.Dialogs.ProjectsSelectionDialogFragment;
 import ru.alexeystarchikov.moneywallet.Reports.Dialogs.ReportDateRangeDialogFragment;
 import ru.alexeystarchikov.moneywallet.Reports.Models.ConfirmStatus;
 import ru.alexeystarchikov.moneywallet.Reports.Models.ReportDateRange;
@@ -65,6 +66,7 @@ public class ReportSettingsFragment extends Fragment {
     @Inject
     MoneyWalletDatabase mDatabase;
     private CustomReportViewModel mViewModel;
+    private CompositeDisposable mCompositeDisposable = new CompositeDisposable();
 
     @Override
     public void onCreate(@Nullable Bundle savedInstanceState) {
@@ -101,6 +103,7 @@ public class ReportSettingsFragment extends Fragment {
     @Override
     public void onDestroyView() {
         mUnbinder.unbind();
+        mCompositeDisposable.dispose();
 
         super.onDestroyView();
     }
@@ -163,7 +166,7 @@ public class ReportSettingsFragment extends Fragment {
                 case Accounts:
                     mTitle.setText(R.string.report_settings_accounts);
                     int[] accounts = configuration.getAccounts();
-                    if (accounts == null || accounts.length == 0) {
+                    if (accounts == null) {
                         mValue.setText(R.string.report_settings_accounts_all_accounts);
                     } else {
                         Arrays.sort(accounts);
@@ -190,7 +193,7 @@ public class ReportSettingsFragment extends Fragment {
                     mTitle.setText(R.string.report_settings_categories);
                     int[] categories = configuration.getCategories();
                     boolean includeEmpty = configuration.considerEmptyCategory();
-                    if (categories == null || categories.length == 0) {
+                    if (categories == null) {
                         if (includeEmpty) {
                             mValue.setText(R.string.report_settings_categories_any_category);
                         } else {
@@ -218,7 +221,7 @@ public class ReportSettingsFragment extends Fragment {
                     mTitle.setText(R.string.report_settings_projects);
                     int[] projects = configuration.getProjects();
                     includeEmpty = configuration.considerEmptyProject();
-                    if (projects == null || projects.length == 0) {
+                    if (projects == null) {
                         if (includeEmpty) {
                             mValue.setText(R.string.report_settings_projects_any_project);
                         } else {
@@ -246,7 +249,7 @@ public class ReportSettingsFragment extends Fragment {
                     mTitle.setText(R.string.report_settings_receivers);
                     int[] receivers = configuration.getReceivers();
                     includeEmpty = configuration.considerEmptyReceiver();
-                    if (receivers == null || receivers.length == 0) {
+                    if (receivers == null) {
                         if (includeEmpty) {
                             mValue.setText(R.string.report_settings_receivers_any_receiver);
                         } else {
@@ -273,7 +276,7 @@ public class ReportSettingsFragment extends Fragment {
                 case AtLeastOneProject:
                     mTitle.setText(R.string.report_settings_at_least_one_project);
                     projects = configuration.getCategories();
-                    if (projects == null || projects.length == 0) {
+                    if (projects == null) {
                         mValue.setText("???");
                     } else {
                         Arrays.sort(projects);
@@ -291,7 +294,7 @@ public class ReportSettingsFragment extends Fragment {
                 case IncomeCategories:
                     mTitle.setText(R.string.report_settings_income_categories);
                     categories = configuration.getCategories();
-                    if (categories == null || categories.length == 0) {
+                    if (categories == null) {
                         mValue.setText(R.string.report_settings_categories_all_income_categories);
                     } else {
                         Arrays.sort(categories);
@@ -309,7 +312,7 @@ public class ReportSettingsFragment extends Fragment {
                 case ExpenseCategories:
                     mTitle.setText(R.string.report_settings_expense_categories);
                     categories = configuration.getCategories();
-                    if (categories == null || categories.length == 0) {
+                    if (categories == null) {
                         mValue.setText(R.string.report_settings_categories_all_expense_categories);
                     } else {
                         Arrays.sort(categories);
@@ -368,7 +371,7 @@ public class ReportSettingsFragment extends Fragment {
                 case AtLeastOneReceiver:
                     mTitle.setText(R.string.report_settings_at_least_one_receiver);
                     receivers = configuration.getReceivers();
-                    if (receivers == null || receivers.length == 0) {
+                    if (receivers == null) {
                         mValue.setText(R.string.report_settings_receivers_all_not_empty_receiver);
                     } else {
                         Arrays.sort(receivers);
@@ -394,7 +397,7 @@ public class ReportSettingsFragment extends Fragment {
                 case SeveralCategories:
                     mTitle.setText(R.string.report_settings_several_categories);
                     categories = configuration.getCategories();
-                    if (categories == null || categories.length == 0) {
+                    if (categories == null) {
                         mValue.setText("???");
                     } else {
                         Arrays.sort(categories);
@@ -549,55 +552,11 @@ public class ReportSettingsFragment extends Fragment {
                             .show();
                     break;
                 case Projects:
-                    List<Project> projects = mDatabase.getProjectDao().all();
-                    checked = new boolean[projects.size() + 1];
-                    titles = new String[projects.size() + 1];
-                    ids = configuration.getProjects();
-                    includeEmpty = configuration.considerEmptyProject();
-                    List<Integer> projectIds = new ArrayList<>();
-                    titles[0] = getString(R.string.report_settings_projects_include_empty_project);
-                    for (int i = 0; i < projects.size(); ++i) {
-                        titles[i + 1] = projects.get(i).getFullName();
+                    if (getActivity() != null) {
+                        mCompositeDisposable.add(ProjectsSelectionDialogFragment.select(
+                                getActivity().getSupportFragmentManager())
+                                .subscribe(x -> refresh()));
                     }
-                    if (ids != null) {
-                        for (int id : ids) {
-                            projectIds.add(id);
-                        }
-                    }
-                    checked[0] = includeEmpty;
-                    for (int i = 0; i < projects.size(); ++i) {
-                        checked[i + 1] = projectIds.isEmpty() || projectIds.contains(projects.get(i).getId());
-                    }
-                    if (includeEmpty) {
-                        projectIds.add(null);
-                    }
-                    new AlertDialog.Builder(getActivity())
-                            .setTitle(mTitle.getText())
-                            .setMultiChoiceItems(titles, checked, (dialogInterface, idx, state) -> checked[idx] = state)
-                            .setNegativeButton(R.string.dialog_cancel, null)
-                            .setPositiveButton(R.string.dialog_ok, ((dialogInterface, i) -> {
-                                List<Integer> localItems = new ArrayList<>();
-                                boolean all = true;
-                                for (int j = 0; j < projects.size(); ++j) {
-                                    if (checked[j + 1]) {
-                                        localItems.add(projects.get(j).getId());
-                                    } else {
-                                        all = false;
-                                    }
-                                }
-                                int[] newIds = null;
-                                if (!all) {
-                                    newIds = new int[localItems.size()];
-                                    for (int j = 0; j < localItems.size(); ++j) {
-                                        newIds[j] = localItems.get(j);
-                                    }
-                                }
-                                configuration.setProjects(newIds);
-                                configuration.setConsiderEmptyProject(checked[0]);
-                                dialogInterface.dismiss();
-                                refresh();
-                            }))
-                            .show();
                     break;
                 case Receivers:
                     List<Receiver> receivers = mDatabase.getReceiverDao().all();
@@ -871,7 +830,7 @@ public class ReportSettingsFragment extends Fragment {
         private void refresh() {
             ReportSettings[] settings = mViewModel.GetReportSettings();
             for (int i = 0; i < settings.length; ++i) {
-                if (settings[i] == mReportSettings) {
+                if (settings[i] == mReportSettings && mRecyclerView.getAdapter() != null) {
                     mRecyclerView.getAdapter().notifyItemChanged(i);
                     break;
                 }

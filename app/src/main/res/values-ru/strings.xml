@@ -443,6 +443,8 @@
 	<string name="report_settings_include_subcategories">Учитывать подкатегории</string>
 	<string name="report_settings_include_subcategories_false">Отображать только родительские элементы</string>
 	<string name="report_settings_include_subcategories_true">Отображать дерево категорий</string>
+	<string name="report_settings_check_all">Выбрать все</string>
+	<string name="report_settings_uncheck_all">Снять все</string>
 	<!-- report view -->
 	<string name="report_view_line">линейный график</string>
 	<string name="report_view_bar">гистограмма</string>
