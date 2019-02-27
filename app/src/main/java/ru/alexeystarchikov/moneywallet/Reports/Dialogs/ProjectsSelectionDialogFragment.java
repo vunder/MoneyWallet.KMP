@@ -3,7 +3,6 @@ package ru.alexeystarchikov.moneywallet.Reports.Dialogs;
 import android.app.AlertDialog;
 import android.app.Dialog;
 import android.os.Bundle;
-import android.util.Log;
 import android.view.LayoutInflater;
 import android.view.MotionEvent;
 import android.view.View;
@@ -57,9 +56,12 @@ public class ProjectsSelectionDialogFragment extends DialogFragment {
             };
             dialog.mCancelListener = v -> s.onComplete();
             dialog.mNoneSelected = none -> {
-                Log.d("mNoneSelected", "count=" + dialog.mTracker.getSelection().size());
-                Button button = ((AlertDialog) dialog.getDialog()).getButton(AlertDialog.BUTTON_POSITIVE);
-                button.setEnabled(!none);
+                if (dialog.getDialog() != null) {
+                    Button button = ((AlertDialog) dialog.getDialog()).getButton(AlertDialog.BUTTON_POSITIVE);
+                    if (button != null) {
+                        button.setEnabled(!none);
+                    }
+                }
             };
             dialog.show(fragmentManager, "ReportProjectsEditDialog");
         });
@@ -133,19 +135,21 @@ public class ProjectsSelectionDialogFragment extends DialogFragment {
 
     @OnClick({R.id.checkAll, R.id.uncheckAll})
     void checkUncheckAll(Button button) {
-        if (button.getId() == R.id.uncheckAll) {
-            mTracker.clearSelection();
-        } else if (button.getId() == R.id.checkAll) {
-            for (int i = 0; i < mItems.size(); ++i) {
-                mTracker.select((long) i);
+        if (mTracker != null) {
+            if (button.getId() == R.id.uncheckAll) {
+                mTracker.clearSelection();
+            } else if (button.getId() == R.id.checkAll) {
+                for (int i = 0; i < mItems.size(); ++i) {
+                    mTracker.select((long) i);
+                }
             }
         }
         raiseNoneSelected();
     }
 
     private void raiseNoneSelected() {
-        if (mNoneSelected != null && mTracker != null) {
-            mNoneSelected.noneSelected(!mIncludeEmptyProject && !mTracker.hasSelection());
+        if (mNoneSelected != null) {
+            mNoneSelected.noneSelected(!mIncludeEmptyProject && (mTracker == null || !mTracker.hasSelection()));
         }
     }
 
@@ -207,6 +211,7 @@ public class ProjectsSelectionDialogFragment extends DialogFragment {
                     } else {
                         List<Project> list = new ArrayList<>();
                         adapter.setItems(list);
+                        raiseNoneSelected();
                     }
                 });
 
@@ -220,21 +225,23 @@ public class ProjectsSelectionDialogFragment extends DialogFragment {
     }
 
     private void saveState() {
-        ArrayList<Integer> ids = new ArrayList<>();
+        if (mTracker != null) {
+            ArrayList<Integer> ids = new ArrayList<>();
 
-        for (long pos : mTracker.getSelection()) {
-            ids.add(mItems.get((int) pos).getId());
-        }
-        if (ids.size() != mItems.size()) {
-            //Selected some projects
-            int[] ids_array = new int[ids.size()];
-            for (int i = 0; i < ids.size(); ++i) {
-                ids_array[i] = ids.get(i);
+            for (long pos : mTracker.getSelection()) {
+                ids.add(mItems.get((int) pos).getId());
             }
-            mViewModel.getConfiguration().setProjects(ids_array);
-        } else {
-            //Selected all projects
-            mViewModel.getConfiguration().setProjects(null);
+            if (ids.size() != mItems.size()) {
+                //Selected some projects
+                int[] ids_array = new int[ids.size()];
+                for (int i = 0; i < ids.size(); ++i) {
+                    ids_array[i] = ids.get(i);
+                }
+                mViewModel.getConfiguration().setProjects(ids_array);
+            } else {
+                //Selected all projects
+                mViewModel.getConfiguration().setProjects(null);
+            }
         }
 
         mViewModel.getConfiguration().setConsiderEmptyProject(mIncludeEmptyProject);
