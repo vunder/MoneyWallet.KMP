@@ -402,7 +402,7 @@ public abstract class MoneyWalletDatabase extends RoomDatabase {
             }
         }
         CategoryDao categories = instance.getCategoryDao();
-        if (!categories.hasItems()) {
+        if (!categories.hasAny()) {
             List<Category> categoryList = new ArrayList<>();
             categoryList.add(new Category(context.getString(R.string.db_category1_salary), true));
             categoryList.add(new Category(context.getString(R.string.db_category2_automobile), false));

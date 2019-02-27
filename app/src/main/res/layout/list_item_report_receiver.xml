@@ -27,6 +27,6 @@
         app:layout_constraintLeft_toRightOf="parent"
         app:layout_constraintStart_toEndOf="@+id/checkBox"
         app:layout_constraintTop_toTopOf="@+id/checkBox"
-        tools:text="Project1:Project2" />
+        tools:text="Receiver1" />
 
 </androidx.constraintlayout.widget.ConstraintLayout>
