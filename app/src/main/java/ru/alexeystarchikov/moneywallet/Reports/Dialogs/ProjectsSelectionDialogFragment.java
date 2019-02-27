@@ -5,6 +5,8 @@ import android.app.Dialog;
 import android.os.Bundle;
 import android.util.Log;
 import android.view.LayoutInflater;
+import android.view.Menu;
+import android.view.MenuInflater;
 import android.view.MotionEvent;
 import android.view.View;
 import android.view.ViewGroup;
@@ -20,13 +22,11 @@ import javax.inject.Inject;
 
 import androidx.annotation.NonNull;
 import androidx.annotation.Nullable;
-import androidx.appcompat.widget.SearchView;
 import androidx.fragment.app.DialogFragment;
 import androidx.fragment.app.FragmentManager;
 import androidx.lifecycle.ViewModelProvider;
 import androidx.lifecycle.ViewModelProviders;
 import androidx.recyclerview.selection.ItemDetailsLookup;
-import androidx.recyclerview.selection.ItemKeyProvider;
 import androidx.recyclerview.selection.SelectionPredicates;
 import androidx.recyclerview.selection.SelectionTracker;
 import androidx.recyclerview.selection.StableIdKeyProvider;
@@ -34,6 +34,7 @@ import androidx.recyclerview.selection.StorageStrategy;
 import androidx.recyclerview.widget.LinearLayoutManager;
 import androidx.recyclerview.widget.RecyclerView;
 import io.reactivex.Maybe;
+import io.reactivex.disposables.CompositeDisposable;
 import ru.alexeystarchikov.moneywallet.Dagger.App;
 import ru.alexeystarchikov.moneywallet.Dao.MoneyWalletDatabase;
 import ru.alexeystarchikov.moneywallet.Models.Project;
@@ -103,6 +104,7 @@ public class ProjectsSelectionDialogFragment extends DialogFragment {
     private CustomReportViewModel mViewModel;
     private SelectionTracker<Long> mTracker;
     private List<Project> mItems;
+    private CompositeDisposable mCompositeDisposable = new CompositeDisposable();
 
     @Override
     public void onCreate(@Nullable Bundle savedInstanceState) {
@@ -133,6 +135,12 @@ public class ProjectsSelectionDialogFragment extends DialogFragment {
                 .setPositiveButton(R.string.dialog_ok, (di, what) -> mOkListener.onClick(null));
 
         return builder.create();
+    }
+
+    @Override
+    public void onDestroy() {
+        mCompositeDisposable.dispose();
+        super.onDestroy();
     }
 
     private void setupDialog(View view) {
@@ -199,45 +207,57 @@ public class ProjectsSelectionDialogFragment extends DialogFragment {
                     }
                 });
 
-        SearchView searchView = view.findViewById(R.id.search_view);
+//        SearchView searchView = view.findViewById(R.id.search_view);
+//        mCompositeDisposable.add(RxSearchView.queryTextChangeEvents(searchView)
+//                .debounce(Settings.SEARCH_DELAY, TimeUnit.MILLISECONDS)
+//                .distinctUntilChanged()
+//                .subscribeOn(Schedulers.io())
+//                .observeOn(AndroidSchedulers.mainThread())
+//                .subscribe());
     }
 
-    private class ProjectKeyProvider extends ItemKeyProvider<Long> {
-
-        private List<Project> mItems;
-
-        ProjectKeyProvider(List<Project> items) {
-            super(1);
-            mItems = items;
-        }
-
-        @Nullable
-        @Override
-        public Long getKey(int position) {
-            Project project = mItems.get(position);
-            if (project != null) {
-                return (long) project.getId();
-            }
-            return (long) 0;
-        }
-
-        @Override
-        public int getPosition(@NonNull Long key) {
-            if (key == 0) {
-                return mItems.indexOf(null);
-            }
-            int i = 0;
-            while (i < mItems.size()) {
-                Project item = mItems.get(i);
-                if (item != null && item.getId() == key) {
-                    return i;
-                } else {
-                    ++i;
-                }
-            }
-            return -1;
-        }
+    @Override
+    public void onCreateOptionsMenu(Menu menu, MenuInflater inflater) {
+        //super.onCreateOptionsMenu(menu, inflater);
+        inflater.inflate(R.menu.menu_report_project_select, menu);
     }
+
+    //    private class ProjectKeyProvider extends ItemKeyProvider<Long> {
+//
+//        private List<Project> mItems;
+//
+//        ProjectKeyProvider(List<Project> items) {
+//            super(1);
+//            mItems = items;
+//        }
+//
+//        @Nullable
+//        @Override
+//        public Long getKey(int position) {
+//            Project project = mItems.get(position);
+//            if (project != null) {
+//                return (long) project.getId();
+//            }
+//            return (long) 0;
+//        }
+//
+//        @Override
+//        public int getPosition(@NonNull Long key) {
+//            if (key == 0) {
+//                return mItems.indexOf(null);
+//            }
+//            int i = 0;
+//            while (i < mItems.size()) {
+//                Project item = mItems.get(i);
+//                if (item != null && item.getId() == key) {
+//                    return i;
+//                } else {
+//                    ++i;
+//                }
+//            }
+//            return -1;
+//        }
+//    }
 
     private class ProjectHolder extends RecyclerView.ViewHolder
             implements View.OnClickListener {
@@ -277,6 +297,16 @@ public class ProjectsSelectionDialogFragment extends DialogFragment {
                 @Override
                 public Long getSelectionKey() {
                     return (long) getAdapterPosition();
+                }
+
+                @Override
+                public boolean inSelectionHotspot(@NonNull MotionEvent e) {
+                    return true;
+                }
+
+                @Override
+                public boolean inDragRegion(@NonNull MotionEvent e) {
+                    return false;
                 }
             };
         }
