@@ -34,6 +34,8 @@ import ru.alexeystarchikov.moneywallet.Dagger.App;
 import ru.alexeystarchikov.moneywallet.Dao.MoneyWalletDatabase;
 import ru.alexeystarchikov.moneywallet.Models.Account;
 import ru.alexeystarchikov.moneywallet.Models.Currency;
+import ru.alexeystarchikov.moneywallet.helpers.AppLanguageHelper;
+import ru.alexeystarchikov.moneywallet.helpers.AppThemeHelper;
 
 /**
  * The configuration screen for the {@link AccountBalanceWidget AccountBalanceWidget} AppWidget.
@@ -142,8 +144,9 @@ public class AccountBalanceWidgetConfigureActivity extends AppCompatActivity {
                 }
             });
 
-            if (list.get(position).Account.getImage() != null) {
-                Bitmap bmp = BitmapFactory.decodeByteArray(list.get(position).Account.getImage(), 0, list.get(position).Account.getImage().length);
+            Account account = list.get(position).Account;
+            if (account.getImage() != null) {
+                Bitmap bmp = BitmapFactory.decodeByteArray(list.get(position).Account.getImage(), 0, account.getImage().length);
                 viewHolder.icon.setImageBitmap(bmp);
             } else {
                 switch (list.get(position).Account.getType()) {
@@ -262,6 +265,9 @@ public class AccountBalanceWidgetConfigureActivity extends AppCompatActivity {
         super.onCreate(icicle);
 
         ((App) getApplication()).getAppComponent().inject(this);
+
+        AppThemeHelper.changeTheme(this);
+        AppLanguageHelper.changeLanguage(this);
 
         // Set the result to CANCELED.  This will cause the widget host to cancel
         // out of the widget placement if the user presses the back button.

@@ -49,6 +49,7 @@ public final class PreferencesHelper {
     public static final String MEDIUM_DONATION = "medium_donation";
     public static final String BIG_DONATION = "big_donation";
     public static final String PRO_VERSION_AVAILABILITY = "has_pro_version";
+    public static final String APP_THEME = "app_theme";
 
     public static final String LAST_USED_ACCOUNT_ID = "last_used_account_id";
     public static final String FILL_SPLIT_FROM_RECEIPT = "scan_fill_split";
@@ -84,7 +85,7 @@ public final class PreferencesHelper {
         for (Option option : options) {
             switch (option.getName().toLowerCase()) {
                 case APPLICATION_PREFIX + "theme":
-                    editor.putString("app_theme", option.getValue());
+                    editor.putString(APP_THEME, option.getValue());
                     break;
                 case APPLICATION_PREFIX + "language":
                     if (option.getValue() != null && option.getValue().length() > 0) {
