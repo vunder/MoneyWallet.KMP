@@ -38,9 +38,12 @@ public class ReviewHelper {
         if (dow == 1)
             dow = 8;
         int fdow = calendar.getFirstDayOfWeek();
-        if (fdow == 1)
+        if (fdow == 1) {
             fdow = 8;
-        calendar.add(Calendar.DATE, -dow + fdow);
+            calendar.add(Calendar.DATE, dow - fdow - 1);
+        } else {
+            calendar.add(Calendar.DATE, -dow + fdow);
+        }
         mWeekStart = calendar.getTime();
         calendar.add(Calendar.DATE, 7);
         mWeekEnd = calendar.getTime();
