@@ -28,4 +28,15 @@ public class ReviewHelperUnitTest {
         assertEquals("Wrong week end", "12/03/2018", sdf.format(helper.getWeekEnd()));
     }
 
+    @Test
+    public void rangeWeeklyBudget_en_US() {
+        mLocale = new Locale("en", "us");
+        Calendar calendar = Calendar.getInstance(mLocale);
+        calendar.set(2019, 1, 21);
+        ReviewHelper helper = new ReviewHelper(mLocale, calendar.getTime());
+        SimpleDateFormat sdf = new SimpleDateFormat("dd/MM/yyyy");
+        assertEquals("Wrong week start", "17/02/2019", sdf.format(helper.getWeekStart()));
+        assertEquals("Wrong week end", "24/02/2019", sdf.format(helper.getWeekEnd()));
+    }
+
 }

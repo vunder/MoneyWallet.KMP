@@ -1,5 +1,6 @@
 package ru.alexeystarchikov.moneywallet;
 
+import android.animation.ValueAnimator;
 import android.content.Intent;
 import android.content.SharedPreferences;
 import android.database.Cursor;
@@ -54,14 +55,20 @@ public class ReviewFragment extends Fragment
     MoneyWalletDatabase mDatabase;
 
     private Currency mCurrency;
-    private BigDecimal mDayIncome;
-    private BigDecimal mDayExpense;
-    private BigDecimal mWeekIncome;
-    private BigDecimal mWeekExpense;
-    private BigDecimal mMonthIncome;
-    private BigDecimal mMonthExpense;
-    private BigDecimal mTotalBalance;
-    //    private Disposable mNotificationSubscriber;
+    private BigDecimal mDayIncome = BigDecimal.ZERO;
+    private BigDecimal mDayIncomeOld = BigDecimal.ZERO;
+    private BigDecimal mDayExpense = BigDecimal.ZERO;
+    private BigDecimal mDayExpenseOld = BigDecimal.ZERO;
+    private BigDecimal mWeekIncome = BigDecimal.ZERO;
+    private BigDecimal mWeekIncomeOld = BigDecimal.ZERO;
+    private BigDecimal mWeekExpense = BigDecimal.ZERO;
+    private BigDecimal mWeekExpenseOld = BigDecimal.ZERO;
+    private BigDecimal mMonthIncome = BigDecimal.ZERO;
+    private BigDecimal mMonthIncomeOld = BigDecimal.ZERO;
+    private BigDecimal mMonthExpense = BigDecimal.ZERO;
+    private BigDecimal mMonthExpenseOld = BigDecimal.ZERO;
+    private BigDecimal mTotalBalance = BigDecimal.ZERO;
+    private BigDecimal mTotalBalanceOld = BigDecimal.ZERO;
     private PublishSubject<String> mPreferencesObservable = PublishSubject.create();
     private Disposable mDisposable;
 
@@ -74,6 +81,14 @@ public class ReviewFragment extends Fragment
         }
 
         updateValues();
+        //Reassigning values to avoid animation at startup
+        mDayIncomeOld = mDayIncome;
+        mDayExpenseOld = mDayExpense;
+        mWeekIncomeOld = mWeekIncome;
+        mWeekExpenseOld = mWeekExpense;
+        mMonthIncomeOld = mMonthIncome;
+        mMonthExpenseOld = mMonthExpense;
+        mTotalBalanceOld = mTotalBalance;
 
         if (getContext() != null) {
             PreferenceManager.getDefaultSharedPreferences(getContext().getApplicationContext())
@@ -100,27 +115,6 @@ public class ReviewFragment extends Fragment
     public void onDestroy() {
         super.onDestroy();
         mDisposable.dispose();
-    }
-
-    //private final LifecycleProvider<Lifecycle.Event> provider = AndroidLifecycle.createLifecycleProvider(this);
-
-    @Override
-    public void onResume() {
-        super.onResume();
-//        mNotificationSubscriber = mNotificationService.queue()
-//                .observeOn(AndroidSchedulers.mainThread())
-//                .subscribe(pair -> {
-//                    readValues();
-//                    updateView(getView());
-//                });
-    }
-
-    @Override
-    public void onPause() {
-//        if (mNotificationSubscriber != null && !mNotificationSubscriber.isDisposed()) {
-//            mNotificationSubscriber.dispose();
-//        }
-        super.onPause();
     }
 
     private void updateValues() {
@@ -153,6 +147,7 @@ public class ReviewFragment extends Fragment
                 if (calendar.getTime().before(reviewHelper.getDayStart()) || calendar.getTime().after(reviewHelper.getDayEnd())) {
                     Cursor cursor = mDatabase.query(incomesQuery.toString(), new Object[]{DateTypeConverter.toString(reviewHelper.getDayStart()), DateTypeConverter.toString(reviewHelper.getDayEnd())});
                     if (cursor != null && cursor.moveToNext()) {
+                        mDayIncomeOld = mDayIncome;
                         mDayIncome = BigDecimal.valueOf(cursor.getDouble(0));
                         editor
                                 .putLong("review_day_income_val", mDayIncome.unscaledValue().longValue())
@@ -160,6 +155,7 @@ public class ReviewFragment extends Fragment
                     }
                     cursor = mDatabase.query(expensesQuery.toString(), new Object[]{DateTypeConverter.toString(reviewHelper.getDayStart()), DateTypeConverter.toString(reviewHelper.getDayEnd())});
                     if (cursor != null && cursor.moveToNext()) {
+                        mDayExpenseOld = mDayExpense;
                         mDayExpense = BigDecimal.valueOf(cursor.getDouble(0));
                         editor
                                 .putLong("review_day_expense_val", mDayExpense.unscaledValue().longValue())
@@ -169,6 +165,7 @@ public class ReviewFragment extends Fragment
                 if (calendar.getTime().before(reviewHelper.getWeekStart()) || calendar.getTime().after(reviewHelper.getWeekEnd())) {
                     Cursor cursor = mDatabase.query(incomesQuery.toString(), new Object[]{DateTypeConverter.toString(reviewHelper.getWeekStart()), DateTypeConverter.toString(reviewHelper.getWeekEnd())});
                     if (cursor != null && cursor.moveToNext()) {
+                        mWeekIncomeOld = mWeekIncome;
                         mWeekIncome = BigDecimal.valueOf(cursor.getDouble(0));
                         editor
                                 .putLong("review_week_income_val", mWeekIncome.unscaledValue().longValue())
@@ -176,6 +173,7 @@ public class ReviewFragment extends Fragment
                     }
                     cursor = mDatabase.query(expensesQuery.toString(), new Object[]{DateTypeConverter.toString(reviewHelper.getWeekStart()), DateTypeConverter.toString(reviewHelper.getWeekEnd())});
                     if (cursor != null && cursor.moveToNext()) {
+                        mWeekExpenseOld = mWeekExpense;
                         mWeekExpense = BigDecimal.valueOf(cursor.getDouble(0));
                         editor
                                 .putLong("review_week_expense_val", mWeekExpense.unscaledValue().longValue())
@@ -185,6 +183,7 @@ public class ReviewFragment extends Fragment
                 if (calendar.getTime().before(reviewHelper.getMonthStart()) || calendar.getTime().after(reviewHelper.getMonthEnd())) {
                     Cursor cursor = mDatabase.query(incomesQuery.toString(), new Object[]{DateTypeConverter.toString(reviewHelper.getMonthStart()), DateTypeConverter.toString(reviewHelper.getMonthEnd())});
                     if (cursor != null && cursor.moveToNext()) {
+                        mMonthIncomeOld = mMonthIncome;
                         mMonthIncome = BigDecimal.valueOf(cursor.getDouble(0));
                         editor
                                 .putLong("review_month_income_val", mMonthIncome.unscaledValue().longValue())
@@ -192,6 +191,7 @@ public class ReviewFragment extends Fragment
                     }
                     cursor = mDatabase.query(expensesQuery.toString(), new Object[]{DateTypeConverter.toString(reviewHelper.getMonthStart()), DateTypeConverter.toString(reviewHelper.getMonthEnd())});
                     if (cursor != null && cursor.moveToNext()) {
+                        mMonthExpenseOld = mMonthExpense;
                         mMonthExpense = BigDecimal.valueOf(cursor.getDouble(0));
                         editor
                                 .putLong("review_month_expense_val", mMonthExpense.unscaledValue().longValue())
@@ -208,6 +208,7 @@ public class ReviewFragment extends Fragment
                         "GROUP BY AccountAccountID)";
                 Cursor cursor = mDatabase.query(totalBalanceQuery, null);
                 if (cursor != null && cursor.moveToNext()) {
+                    mTotalBalanceOld = mTotalBalance;
                     mTotalBalance = BigDecimal.valueOf(cursor.getDouble(0));
                     editor
                             .putLong("review_total_balance_val", mTotalBalance.unscaledValue().longValue())
@@ -221,12 +222,19 @@ public class ReviewFragment extends Fragment
     }
 
     private void readValues(SharedPreferences preferences) {
+        mDayIncomeOld = mDayIncome;
         mDayIncome = BigDecimal.valueOf(preferences.getLong("review_day_income_val", 0), preferences.getInt("review_day_income_scale", 0));
+        mDayExpenseOld = mDayExpense;
         mDayExpense = BigDecimal.valueOf(preferences.getLong("review_day_expense_val", 0), preferences.getInt("review_day_expense_scale", 0));
+        mWeekIncomeOld = mWeekIncome;
         mWeekIncome = BigDecimal.valueOf(preferences.getLong("review_week_income_val", 0), preferences.getInt("review_week_income_scale", 0));
+        mWeekExpenseOld = mWeekExpense;
         mWeekExpense = BigDecimal.valueOf(preferences.getLong("review_week_expense_val", 0), preferences.getInt("review_week_expense_scale", 0));
+        mMonthIncomeOld = mMonthIncome;
         mMonthIncome = BigDecimal.valueOf(preferences.getLong("review_month_income_val", 0), preferences.getInt("review_month_income_scale", 0));
+        mMonthExpenseOld = mMonthExpense;
         mMonthExpense = BigDecimal.valueOf(preferences.getLong("review_month_expense_val", 0), preferences.getInt("review_month_expense_scale", 0));
+        mTotalBalanceOld = mTotalBalance;
         mTotalBalance = BigDecimal.valueOf(preferences.getLong("review_total_balance_val", 0), preferences.getInt("review_total_balance_scale", 0));
     }
 
@@ -236,25 +244,67 @@ public class ReviewFragment extends Fragment
                 mCurrency = mDatabase.getCurrencyDao().getMainCurrency();
             }
             TextView dayIncomeTextView = view.findViewById(R.id.review_incomes_day);
-            dayIncomeTextView.setText(mCurrency.amountToText(mDayIncome));
+            ValueAnimator dayIncomeValueAnimator = ValueAnimator.ofFloat(mDayIncomeOld.floatValue(), mDayIncome.floatValue());
+            dayIncomeValueAnimator.setDuration(500);
+            dayIncomeValueAnimator.addUpdateListener(valueAnimator1 -> {
+                float f = (float) valueAnimator1.getAnimatedValue();
+                dayIncomeTextView.setText(mCurrency.amountToText(BigDecimal.valueOf(f)));
+            });
+            dayIncomeValueAnimator.start();
 
             TextView dayExpenseTextView = view.findViewById(R.id.review_expenses_day);
-            dayExpenseTextView.setText(mCurrency.amountToText(mDayExpense));
+            ValueAnimator datExpenseValueAnimator = ValueAnimator.ofFloat(mDayExpenseOld.floatValue(), mDayExpense.floatValue());
+            datExpenseValueAnimator.setDuration(500);
+            datExpenseValueAnimator.addUpdateListener(valueAnimator1 -> {
+                float f = (float) valueAnimator1.getAnimatedValue();
+                dayExpenseTextView.setText(mCurrency.amountToText(BigDecimal.valueOf(f)));
+            });
+            datExpenseValueAnimator.start();
 
             TextView weekIncomeTextView = view.findViewById(R.id.review_incomes_week);
-            weekIncomeTextView.setText(mCurrency.amountToText(mWeekIncome));
+            ValueAnimator weekIncomeValueAnimator = ValueAnimator.ofFloat(mWeekIncomeOld.floatValue(), mWeekIncome.floatValue());
+            weekIncomeValueAnimator.setDuration(500);
+            weekIncomeValueAnimator.addUpdateListener(valueAnimator1 -> {
+                float f = (float) valueAnimator1.getAnimatedValue();
+                weekIncomeTextView.setText(mCurrency.amountToText(BigDecimal.valueOf(f)));
+            });
+            weekIncomeValueAnimator.start();
 
             TextView weekExpenseTextView = view.findViewById(R.id.review_expenses_week);
-            weekExpenseTextView.setText(mCurrency.amountToText(mWeekExpense));
+            ValueAnimator weekExpenseValueAnimator = ValueAnimator.ofFloat(mWeekExpenseOld.floatValue(), mWeekExpense.floatValue());
+            weekExpenseValueAnimator.setDuration(500);
+            weekExpenseValueAnimator.addUpdateListener(valueAnimator1 -> {
+                float f = (float) valueAnimator1.getAnimatedValue();
+                weekExpenseTextView.setText(mCurrency.amountToText(BigDecimal.valueOf(f)));
+            });
+            weekExpenseValueAnimator.start();
 
             TextView monthIncomeTextView = view.findViewById(R.id.review_incomes_month);
-            monthIncomeTextView.setText(mCurrency.amountToText(mMonthIncome));
+            ValueAnimator monthIncomeValueAnimator = ValueAnimator.ofFloat(mMonthIncomeOld.floatValue(), mMonthIncome.floatValue());
+            monthIncomeValueAnimator.setDuration(500);
+            monthIncomeValueAnimator.addUpdateListener(valueAnimator1 -> {
+                float f = (float) valueAnimator1.getAnimatedValue();
+                monthIncomeTextView.setText(mCurrency.amountToText(BigDecimal.valueOf(f)));
+            });
+            monthIncomeValueAnimator.start();
 
             TextView monthExpenseTextView = view.findViewById(R.id.review_expenses_month);
-            monthExpenseTextView.setText(mCurrency.amountToText(mMonthExpense));
+            ValueAnimator monthExpenseValueAnimator = ValueAnimator.ofFloat(mMonthExpenseOld.floatValue(), mMonthExpense.floatValue());
+            monthExpenseValueAnimator.setDuration(500);
+            monthExpenseValueAnimator.addUpdateListener(valueAnimator1 -> {
+                float f = (float) valueAnimator1.getAnimatedValue();
+                monthExpenseTextView.setText(mCurrency.amountToText(BigDecimal.valueOf(f)));
+            });
+            monthExpenseValueAnimator.start();
 
             TextView totalBalanceTextView = view.findViewById(R.id.review_total_balance);
-            totalBalanceTextView.setText(mCurrency.amountToText(mTotalBalance));
+            ValueAnimator totalBalanceValueAnimator = ValueAnimator.ofFloat(mTotalBalanceOld.floatValue(), mTotalBalance.floatValue());
+            totalBalanceValueAnimator.setDuration(500);
+            totalBalanceValueAnimator.addUpdateListener(valueAnimator1 -> {
+                float f = (float) valueAnimator1.getAnimatedValue();
+                totalBalanceTextView.setText(mCurrency.amountToText(BigDecimal.valueOf(f)));
+            });
+            totalBalanceValueAnimator.start();
         }
     }
 
