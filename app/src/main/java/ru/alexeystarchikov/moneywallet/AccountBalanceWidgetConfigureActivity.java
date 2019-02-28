@@ -366,7 +366,10 @@ public class AccountBalanceWidgetConfigureActivity extends AppCompatActivity
 
         menu.findItem(R.id.color).setOnMenuItemClickListener(menuItem -> {
             int color = loadBackgroundColor(this, mAppWidgetId);
-            ColorPickerDialog.newBuilder().setColor(color).show(this);
+            ColorPickerDialog.newBuilder()
+                    .setShowAlphaSlider(true)
+                    .setColor(color)
+                    .show(this);
 
             return true;
         });
