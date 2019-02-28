@@ -7,6 +7,7 @@ import android.content.Intent;
 import android.content.SharedPreferences;
 import android.graphics.Bitmap;
 import android.graphics.BitmapFactory;
+import android.graphics.Color;
 import android.os.Bundle;
 import android.text.TextUtils;
 import android.view.LayoutInflater;
@@ -19,6 +20,9 @@ import android.widget.ImageView;
 import android.widget.ListView;
 import android.widget.TextView;
 import android.widget.Toast;
+
+import com.jaredrummler.android.colorpicker.ColorPickerDialog;
+import com.jaredrummler.android.colorpicker.ColorPickerDialogListener;
 
 import java.math.BigDecimal;
 import java.util.ArrayList;
@@ -40,7 +44,8 @@ import ru.alexeystarchikov.moneywallet.helpers.AppThemeHelper;
 /**
  * The configuration screen for the {@link AccountBalanceWidget AccountBalanceWidget} AppWidget.
  */
-public class AccountBalanceWidgetConfigureActivity extends AppCompatActivity {
+public class AccountBalanceWidgetConfigureActivity extends AppCompatActivity
+        implements ColorPickerDialogListener {
 
     public class Item {
         private Account Account;
@@ -196,7 +201,7 @@ public class AccountBalanceWidgetConfigureActivity extends AppCompatActivity {
                             ? selectedCount + 1
                             : selectedCount - 1;
                 } else {
-                    ((CheckBox)view).setChecked(isChecked(position));
+                    ((CheckBox) view).setChecked(isChecked(position));
                     Toast.makeText(
                             context,
                             newState
@@ -215,6 +220,7 @@ public class AccountBalanceWidgetConfigureActivity extends AppCompatActivity {
 
     private static final String PREFS_NAME = "ru.alexeystarchikov.moneywallet.AccountBalanceWidget";
     private static final String PREF_PREFIX_KEY = "accounts_";
+    private static final String COLOR_KEY = "_color";
     private int mAppWidgetId = AppWidgetManager.INVALID_APPWIDGET_ID;
     private List<Account> mAccounts;
 
@@ -236,6 +242,11 @@ public class AccountBalanceWidgetConfigureActivity extends AppCompatActivity {
         return new int[]{};
     }
 
+    static int loadBackgroundColor(Context context, int appWidgetId) {
+        SharedPreferences prefs = context.getSharedPreferences(PREFS_NAME, Context.MODE_PRIVATE);
+        return prefs.getInt(PREF_PREFIX_KEY + appWidgetId + COLOR_KEY, Color.WHITE);
+    }
+
     static void saveAccounts(Context context, int appWidgetId, List<Integer> ids) {
         String[] values = new String[ids.size()];
         for (int i = 0; i < ids.size(); ++i) {
@@ -247,10 +258,18 @@ public class AccountBalanceWidgetConfigureActivity extends AppCompatActivity {
                 .apply();
     }
 
+    static void saveBackgroundColor(Context context, int appWidgetId, int color) {
+        context.getSharedPreferences(PREFS_NAME, Context.MODE_PRIVATE)
+                .edit()
+                .putInt(PREF_PREFIX_KEY + appWidgetId + COLOR_KEY, color)
+                .apply();
+    }
+
     static void deletePreferences(Context context, int appWidgetId) {
         context.getSharedPreferences(PREFS_NAME, Context.MODE_PRIVATE)
                 .edit()
                 .remove(PREF_PREFIX_KEY + appWidgetId)
+                .remove(PREF_PREFIX_KEY + appWidgetId + COLOR_KEY)
                 .apply();
     }
 
@@ -274,6 +293,7 @@ public class AccountBalanceWidgetConfigureActivity extends AppCompatActivity {
         setResult(RESULT_CANCELED);
 
         setContentView(R.layout.account_balance_widget_configure);
+        setTitle(R.string.widget_accounts_title);
         ButterKnife.bind(this);
 
         // Find the widget id from the intent.
@@ -312,11 +332,14 @@ public class AccountBalanceWidgetConfigureActivity extends AppCompatActivity {
             myItemsListAdapter = new ItemsListAdapter(this, items);
             mListView.setAdapter(myItemsListAdapter);
         });
+        int color = loadBackgroundColor(this, mAppWidgetId);
+        findViewById(R.id.appwidget_list).setBackgroundColor(color);
     }
 
     @Override
     public boolean onCreateOptionsMenu(Menu menu) {
         getMenuInflater().inflate(R.menu.menu_account_balance_widget, menu);
+
         menu.findItem(R.id.save).setOnMenuItemClickListener(menuItem -> {
             final Context context = AccountBalanceWidgetConfigureActivity.this;
 
@@ -340,6 +363,24 @@ public class AccountBalanceWidgetConfigureActivity extends AppCompatActivity {
 
             return true;
         });
+
+        menu.findItem(R.id.color).setOnMenuItemClickListener(menuItem -> {
+            int color = loadBackgroundColor(this, mAppWidgetId);
+            ColorPickerDialog.newBuilder().setColor(color).show(this);
+
+            return true;
+        });
         return super.onCreateOptionsMenu(menu);
+    }
+
+    @Override
+    public void onColorSelected(int dialogId, int color) {
+        findViewById(R.id.appwidget_list).setBackgroundColor(color);
+        saveBackgroundColor(this, mAppWidgetId, color);
+    }
+
+    @Override
+    public void onDialogDismissed(int dialogId) {
+
     }
 }
