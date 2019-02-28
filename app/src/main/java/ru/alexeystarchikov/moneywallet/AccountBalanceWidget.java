@@ -30,8 +30,12 @@ public class AccountBalanceWidget extends AppWidgetProvider {
         int[] accountIds = AccountBalanceWidgetConfigureActivity.loadAccounts(context, appWidgetId);
         MoneyWalletDatabase db = MoneyWalletDatabase.createInstance(context);
 
-        // Construct the RemoteViews object
+        //Construct the RemoteViews object
         RemoteViews views = new RemoteViews(context.getPackageName(), R.layout.account_balance_widget);
+
+        //Setting background color
+        int color = AccountBalanceWidgetConfigureActivity.loadBackgroundColor(context, appWidgetId);
+        views.setInt(R.id.layout, "setBackgroundColor", color);
 
         Intent intent = new Intent(context, AccountBalanceWidgetConfigureActivity.class);
         intent.putExtra(AppWidgetManager.EXTRA_APPWIDGET_ID, appWidgetId);
