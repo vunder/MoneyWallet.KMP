@@ -313,6 +313,7 @@ public class SettingsActivity extends AppCompatPreferenceActivity
                                 mRestoreDisposable = null;
                             }
                             Toast toast = Toast.makeText(getActivity(), "Restore progress: 0%", Toast.LENGTH_SHORT);
+                            mDatabase.getOpenHelper().close();
                             mRestoreDisposable = Observable.fromCallable(() -> getActivity().getContentResolver().openInputStream(uri))
                                     .flatMap(is -> Observable.create(s -> {
                                         OutputStream os = new FileOutputStream(getActivity().getDatabasePath("moneywallet.sqlite"));
@@ -341,9 +342,9 @@ public class SettingsActivity extends AppCompatPreferenceActivity
                                         s.onComplete();
                                     }))
                                     .subscribeOn(Schedulers.io())
-                                    .observeOn(AndroidSchedulers.mainThread())
                                     .map(f -> (int) ((float) f * 100))
                                     .distinctUntilChanged()
+                                    .observeOn(AndroidSchedulers.mainThread())
                                     .subscribe(
                                             o -> {
                                                 Log.d("Restore progress", o.toString());
@@ -358,6 +359,9 @@ public class SettingsActivity extends AppCompatPreferenceActivity
                                                 ).show();
                                             },
                                             () -> {
+                                                PreferencesHelper.restoreValues(getActivity(),
+                                                        mDatabase.getOptionDao().getAll()
+                                                );
                                                 toast.cancel();
                                                 mRestoreDisposable.dispose();
                                                 mRestoreDisposable = null;
