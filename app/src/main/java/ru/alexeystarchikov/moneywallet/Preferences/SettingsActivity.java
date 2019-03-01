@@ -10,8 +10,6 @@ import android.preference.PreferenceFragment;
 import android.preference.PreferenceManager;
 import android.preference.PreferenceScreen;
 import android.preference.SwitchPreference;
-
-import androidx.annotation.Nullable;
 import android.util.Log;
 import android.view.MenuItem;
 import android.widget.Toast;
@@ -23,7 +21,6 @@ import com.anjlab.android.iab.v3.TransactionDetails;
 import java.io.ByteArrayOutputStream;
 import java.io.FileInputStream;
 import java.io.FileOutputStream;
-import java.io.IOException;
 import java.io.InputStream;
 import java.io.OutputStream;
 import java.text.SimpleDateFormat;
@@ -33,9 +30,13 @@ import java.util.Locale;
 
 import javax.inject.Inject;
 
+import androidx.annotation.Nullable;
 import androidx.appcompat.app.AlertDialog;
+import io.reactivex.Observable;
+import io.reactivex.android.schedulers.AndroidSchedulers;
 import io.reactivex.disposables.CompositeDisposable;
 import io.reactivex.disposables.Disposable;
+import io.reactivex.schedulers.Schedulers;
 import ru.alexeystarchikov.moneywallet.AppAboutActivity;
 import ru.alexeystarchikov.moneywallet.AppCompatPreferenceActivity;
 import ru.alexeystarchikov.moneywallet.BuildConfig;
@@ -199,7 +200,8 @@ public class SettingsActivity extends AppCompatPreferenceActivity
         MoneyWalletDatabase mDatabase;
         @Inject
         OneDriveClientWrapper mWrapper;
-        private Disposable disposable;
+        private Disposable mBackupDisposable;
+        private Disposable mRestoreDisposable;
 
         @Override
         public void onCreate(@Nullable Bundle savedInstanceState) {
@@ -214,9 +216,13 @@ public class SettingsActivity extends AppCompatPreferenceActivity
 
         @Override
         public void onDestroy() {
-            if (disposable != null && !disposable.isDisposed()) {
-                disposable.dispose();
-                disposable = null;
+            if (mBackupDisposable != null && !mBackupDisposable.isDisposed()) {
+                mBackupDisposable.dispose();
+                mBackupDisposable = null;
+            }
+            if (mRestoreDisposable != null && !mRestoreDisposable.isDisposed()) {
+                mRestoreDisposable.dispose();
+                mRestoreDisposable = null;
             }
             super.onDestroy();
         }
@@ -237,12 +243,12 @@ public class SettingsActivity extends AppCompatPreferenceActivity
                             Encryption.encrypt(is, os);
                             is.close();
                             Locale locale = Locale.getDefault();
-                            if (disposable != null && !disposable.isDisposed()) {
-                                disposable.dispose();
-                                disposable = null;
+                            if (mBackupDisposable != null && !mBackupDisposable.isDisposed()) {
+                                mBackupDisposable.dispose();
+                                mBackupDisposable = null;
                             }
                             Toast toast = Toast.makeText(getActivity(), "Upload progress: 0%", Toast.LENGTH_SHORT);
-                            disposable = mWrapper
+                            mBackupDisposable = mWrapper
                                     .sendBackup(os.toByteArray(), new SimpleDateFormat("yyyy-MM-dd-HH-mm-ss", locale).format(Calendar.getInstance(locale).getTime()) + ".sqlite")
                                     .subscribe(
                                             o -> {
@@ -261,8 +267,8 @@ public class SettingsActivity extends AppCompatPreferenceActivity
                                             () -> {
                                                 toast.cancel();
                                                 os.close();
-                                                disposable.dispose();
-                                                disposable = null;
+                                                mBackupDisposable.dispose();
+                                                mBackupDisposable = null;
                                                 Toast.makeText(getActivity(),
                                                         R.string.prefs_backup_backup_success,
                                                         Toast.LENGTH_SHORT
@@ -302,48 +308,65 @@ public class SettingsActivity extends AppCompatPreferenceActivity
                         // Get the Uri of the selected file
                         Uri uri = data.getData();
                         if (uri != null) {
-                            InputStream is = null;
-                            OutputStream os = null;
-                            try {
-                                mDatabase.getOpenHelper().close();
-                                is = getActivity().getContentResolver().openInputStream(uri);
-                                os = new FileOutputStream(getActivity().getDatabasePath("moneywallet.sqlite"));
-                                byte[] header = new byte[15];
-                                is.read(header, 0, header.length);
-                                is.skip(-15);
-                                if (!new String(header).equals("SQLite format 3")) {
-                                    //No SQLite header - decrypting
-                                    Encryption.decrypt(is, os);
-                                } else {
-                                    //SQLite header - coping file "as is"
-                                    byte[] buffer = new byte[4 * 1024]; // or other buffer size
-                                    int read;
-                                    while ((read = is.read(buffer)) != -1) {
-                                        os.write(buffer, 0, read);
-                                    }
-                                    os.flush();
-                                }
-                                PreferencesHelper.restoreValues(getActivity(),
-                                        mDatabase.getOptionDao().getAll()
-                                );
-                            } catch (Exception e) {
-                                e.printStackTrace();
-                            } finally {
-                                try {
-                                    if (is != null) {
-                                        is.close();
-                                    }
-                                } catch (IOException e) {
-                                    e.printStackTrace();
-                                }
-                                try {
-                                    if (os != null) {
-                                        os.close();
-                                    }
-                                } catch (IOException e) {
-                                    e.printStackTrace();
-                                }
+                            if (mRestoreDisposable != null && !mRestoreDisposable.isDisposed()) {
+                                mRestoreDisposable.dispose();
+                                mRestoreDisposable = null;
                             }
+                            Toast toast = Toast.makeText(getActivity(), "Restore progress: 0%", Toast.LENGTH_SHORT);
+                            mRestoreDisposable = Observable.fromCallable(() -> getActivity().getContentResolver().openInputStream(uri))
+                                    .flatMap(is -> Observable.create(s -> {
+                                        OutputStream os = new FileOutputStream(getActivity().getDatabasePath("moneywallet.sqlite"));
+                                        byte[] header = new byte[15];
+                                        long offset = is.read(header, 0, header.length);
+                                        is.skip(-offset);
+                                        if (!new String(header).equals("SQLite format 3")) {
+                                            //No SQLite header - decrypting
+                                            Encryption.decrypt(is, os, s::onNext);
+                                        } else {
+                                            //SQLite header - coping file "as is"
+                                            byte[] buffer = new byte[4 * 1024]; // or other buffer size
+                                            int read;
+                                            int written = 0;
+                                            float lenght = is.available();
+                                            while ((read = is.read(buffer)) != -1) {
+                                                s.onNext(written / lenght);
+                                                os.write(buffer, 0, read);
+                                                written += read;
+                                            }
+                                            s.onNext(1f);
+                                            os.flush();
+                                        }
+                                        os.close();
+                                        is.close();
+                                        s.onComplete();
+                                    }))
+                                    .subscribeOn(Schedulers.io())
+                                    .observeOn(AndroidSchedulers.mainThread())
+                                    .map(f -> (int) ((float) f * 100))
+                                    .distinctUntilChanged()
+                                    .subscribe(
+                                            o -> {
+                                                Log.d("Restore progress", o.toString());
+                                                toast.setText(String.format(Locale.getDefault(), "Restore progress: %d", (int) o));
+                                                toast.show();
+                                            },
+                                            error -> {
+                                                toast.cancel();
+                                                Toast.makeText(getActivity(),
+                                                        "Restore error\n" + error.getMessage(),
+                                                        Toast.LENGTH_SHORT
+                                                ).show();
+                                            },
+                                            () -> {
+                                                toast.cancel();
+                                                mRestoreDisposable.dispose();
+                                                mRestoreDisposable = null;
+                                                Toast.makeText(getActivity(),
+                                                        R.string.prefs_restore_restore_success,
+                                                        Toast.LENGTH_SHORT
+                                                ).show();
+                                            }
+                                    );
                         }
                     }
                     break;
@@ -368,7 +391,7 @@ public class SettingsActivity extends AppCompatPreferenceActivity
 
             addPreferencesFromResource(R.xml.preferences_synchronization);
 
-            EditTextPreference etp = (EditTextPreference)findPreference("sync_device_name");
+            EditTextPreference etp = (EditTextPreference) findPreference("sync_device_name");
 //            if (etp.getText() == null) {
 //                etp.setText(Settings.Secure.getString(getActivity().getContentResolver(),
 //                        Settings.Secure.ANDROID_ID));
@@ -376,7 +399,7 @@ public class SettingsActivity extends AppCompatPreferenceActivity
             etp.setSummary(etp.getText());
 
             SyncSubscribersPreference ssp =
-                    (SyncSubscribersPreference)findPreference("sync_subscribers");
+                    (SyncSubscribersPreference) findPreference("sync_subscribers");
             ssp.setSummary(ssp.getValue());
             ssp.setDeviceName(etp.getText());
         }
@@ -410,7 +433,7 @@ public class SettingsActivity extends AppCompatPreferenceActivity
         public void onSharedPreferenceChanged(SharedPreferences sharedPreferences, String key) {
             final String deviceName = sharedPreferences.getString("sync_device_name", "");
             SyncSubscribersPreference ssp =
-                    (SyncSubscribersPreference)findPreference("sync_subscribers");
+                    (SyncSubscribersPreference) findPreference("sync_subscribers");
             switch (key) {
                 case "sync_enabled":
                     findPreference(key).setEnabled(false);
@@ -426,12 +449,12 @@ public class SettingsActivity extends AppCompatPreferenceActivity
                                     Toast.makeText(
                                             getActivity(),
                                             success
-                                                ? String.format("Registered with device name \"%s\"!", deviceName)
-                                                : "Error while registering device",
+                                                    ? String.format("Registered with device name \"%s\"!", deviceName)
+                                                    : "Error while registering device",
                                             Toast.LENGTH_SHORT
                                     ).show();
                                     if (!success) {
-                                        ((SwitchPreference)findPreference(key)).setChecked(false);
+                                        ((SwitchPreference) findPreference(key)).setChecked(false);
                                         sharedPreferences.edit().putBoolean("sync_enabled", false).apply();
                                     }
                                 });
@@ -447,15 +470,15 @@ public class SettingsActivity extends AppCompatPreferenceActivity
                                     Toast.makeText(
                                             getActivity(),
                                             success
-                                                ? String.format("Unregistered with device name \"%s\"!", deviceName)
-                                                : "Error while unregistering device",
+                                                    ? String.format("Unregistered with device name \"%s\"!", deviceName)
+                                                    : "Error while unregistering device",
                                             Toast.LENGTH_SHORT
                                     ).show();
                                 });
                     }
                     break;
                 case "sync_device_name":
-                    EditTextPreference etp = (EditTextPreference)findPreference(key);
+                    EditTextPreference etp = (EditTextPreference) findPreference(key);
                     etp.setSummary(deviceName);
                     if (sharedPreferences.getBoolean("sync_enabled", false)) {
                         findPreference("sync_enabled").setEnabled(false);
@@ -471,14 +494,14 @@ public class SettingsActivity extends AppCompatPreferenceActivity
                                     ).show();
                                     if (!success) {
                                         sharedPreferences.edit().putBoolean("sync_enabled", false).apply();
-                                        ((SwitchPreference)findPreference(key)).setChecked(false);
+                                        ((SwitchPreference) findPreference(key)).setChecked(false);
                                     }
                                 });
                     }
                     ssp.setDeviceName(deviceName);
                     break;
                 case "sync_subscribers":
-                    ssp = (SyncSubscribersPreference)findPreference(key);
+                    ssp = (SyncSubscribersPreference) findPreference(key);
                     ssp.setSummary(ssp.getValue());
                     break;
             }
@@ -518,7 +541,7 @@ public class SettingsActivity extends AppCompatPreferenceActivity
                     sharedPreferences.edit().putBoolean("sync_enabled", false).apply();
                 }
                 findPreference("button_cloud_provider").setSummary(R.string.prefs_sync_messages_not_signed_in);
-            } else{
+            } else {
                 preference.setTitle(getString(R.string.prefs_sync_cloud_provider) + " (OneDrive)");
                 if (sharedPreferences.getString("sync_subscribers", "").length() <= 0) {
                     findPreference("button_cloud_provider").setSummary(R.string.prefs_sync_messages_no_subscribers);
