@@ -5,6 +5,7 @@ import android.util.Base64;
 import java.io.ByteArrayOutputStream;
 import java.io.InputStream;
 import java.io.OutputStream;
+import java.nio.charset.StandardCharsets;
 
 import javax.crypto.Cipher;
 import javax.crypto.CipherInputStream;
@@ -13,6 +14,10 @@ import javax.crypto.spec.IvParameterSpec;
 import javax.crypto.spec.SecretKeySpec;
 
 public class Encryption {
+
+    public interface Progress {
+        void onProgress(float progress);
+    }
 
     public static final String KEY_DERIVATION_ALGORITHM = "PBKDF2WithHmacSHA1";
 
@@ -39,7 +44,7 @@ public class Encryption {
     }
 
     public static void encrypt(InputStream inputStream, OutputStream outputStream) {
-        Cipher cipher = null;
+        Cipher cipher;
         try {
             SecretKey key = new SecretKeySpec(KEY, "AES");
             cipher = Cipher.getInstance(CIPHER_ALGORITHM);
@@ -74,7 +79,7 @@ public class Encryption {
             Cipher cipher = Cipher.getInstance(CIPHER_ALGORITHM);
             cipher.init(Cipher.DECRYPT_MODE, key, new IvParameterSpec(SALT));
             byte[] utf8DecryptedData = cipher.doFinal(Base64.decode(encryptedText, Base64.DEFAULT));
-            return new String(utf8DecryptedData, "UTF-8");
+            return new String(utf8DecryptedData, StandardCharsets.UTF_8);
         } catch (Exception ex) {
             ex.printStackTrace();
             return "";
@@ -82,6 +87,14 @@ public class Encryption {
     }
 
     public static void decrypt(InputStream inputStream, OutputStream outputStream) {
+        decryptStream(inputStream, outputStream, null);
+    }
+
+    public static void decrypt(InputStream inputStream, OutputStream outputStream, Progress progress) {
+        decryptStream(inputStream, outputStream, progress);
+    }
+
+    private static void decryptStream(InputStream inputStream, OutputStream outputStream, Progress progress) {
         Cipher cipher = null;
         try {
             SecretKey key = new SecretKeySpec(KEY, "AES");
@@ -91,11 +104,20 @@ public class Encryption {
             exception.printStackTrace();
         }
         CipherInputStream cipherInputStream = new CipherInputStream(inputStream, cipher);
-        int length;
+        int read;
         byte[] buffer = new byte[1024];
         try {
-            while ((length = cipherInputStream.read(buffer)) > 0) {
-                outputStream.write(buffer, 0, length);
+            float length = inputStream.available();
+            int written = 0;
+            if (progress != null) {
+                progress.onProgress(0);
+            }
+            while ((read = cipherInputStream.read(buffer)) > 0) {
+                outputStream.write(buffer, 0, read);
+                written += read;
+                if (progress != null) {
+                    progress.onProgress(written / length);
+                }
             }
         } catch (Exception exception) {
             exception.printStackTrace();

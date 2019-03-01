@@ -199,6 +199,7 @@
 	<string name="prefs_backup_backup_success">Архивация завершена успешно</string>
 	<string name="prefs_restore">Восстановить</string>
 	<string name="prefs_restore_description">Восстановить базу данных из файла архива</string>
+	<string name="prefs_restore_restore_success">Восстановление успешно завершено</string>
 	<string name="prefs_sync_cloud_provider">Провайдер</string>
 	<string name="prefs_sync_settings">Синхронизация платежей</string>
 	<string name="prefs_sync_configure">Настройка</string>
