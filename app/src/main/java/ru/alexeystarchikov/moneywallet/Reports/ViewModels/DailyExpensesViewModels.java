@@ -53,9 +53,9 @@ public class DailyExpensesViewModels extends CustomReportViewModel {
         applyCategoriesFilter(transactionsConditions);
         applyProjectsFilter(transactionsConditions);
         applyConfirmationFilter(transactionsConditions);
+        transactionsConditions.append("AND ((SELECT count(*) FROM Split WHERE ParentTransactionTransactionID=TransactionID)=0)");
 
         StringBuilder splitsConditions = new StringBuilder("(\"Transaction\".Date>=?) AND (\"Transaction\".Date<?) AND (\"Transaction\".OtherTransactionTransactionID IS NULL) AND (Split.Amount<0)");
-        transactionsConditions.append("AND ((SELECT count(*) FROM Split WHERE ParentTransactionTransactionID=TransactionID)=0)");
         applyAccountsFilter(splitsConditions);
         applyReceiversFilter(splitsConditions);
         applyCategoriesFilter(splitsConditions);
