@@ -11,14 +11,16 @@ import java.util.List;
 
 import javax.inject.Inject;
 
+import androidx.sqlite.db.SimpleSQLiteQuery;
+import androidx.sqlite.db.SupportSQLiteQuery;
 import ru.alexeystarchikov.moneywallet.Dao.MoneyWalletDatabase;
+import ru.alexeystarchikov.moneywallet.IntegerUtils;
 import ru.alexeystarchikov.moneywallet.Models.Category;
 import ru.alexeystarchikov.moneywallet.Models.Currency;
 import ru.alexeystarchikov.moneywallet.Models.DateTypeConverter;
 import ru.alexeystarchikov.moneywallet.Reports.Models.CategoryChartItem;
 import ru.alexeystarchikov.moneywallet.Reports.Models.ChartItem;
 import ru.alexeystarchikov.moneywallet.StringUtils;
-import ru.alexeystarchikov.moneywallet.IntegerUtils;
 import ru.alexeystarchikov.moneywallet.helpers.SQLQueryHelper;
 
 public class CategoriesReportBase extends CustomReportViewModel {
@@ -213,5 +215,50 @@ public class CategoriesReportBase extends CustomReportViewModel {
                 reorderCategory(subCategory, index, list, level + 1);
             }
         }
+    }
+
+    @Override
+    public SupportSQLiteQuery createTransactionsQuery(ChartItem chartItem) {
+        StringBuilder transactionsConditions = new StringBuilder("(\"Transaction\".CategoryCategoryID=?)");
+        transactionsConditions.append(" AND (\"Transaction\".Date>=?) AND (\"Transaction\".Date<?)");
+        transactionsConditions.append(" AND (\"Transaction\".OtherTransactionTransactionID IS NULL)");
+        applyAccountsFilter(transactionsConditions);
+        applyReceiversFilter(transactionsConditions);
+        applyProjectsFilter(transactionsConditions);
+        applyConfirmationFilter(transactionsConditions);
+        transactionsConditions.append("AND ((SELECT count(*) FROM Split WHERE ParentTransactionTransactionID=TransactionID)=0)");
+
+        StringBuilder splitsConditions = new StringBuilder("(Split.CategoryCategoryID=?)");
+        splitsConditions.append(" AND (\"Transaction\".Date>=?) AND (\"Transaction\".Date<?)");
+        splitsConditions.append(" AND (\"Transaction\".OtherTransactionTransactionID IS NULL)");
+        applyAccountsFilter(splitsConditions);
+        applyReceiversFilter(splitsConditions);
+        applyProjectsFilter(splitsConditions);
+        applyConfirmationFilter(splitsConditions);
+
+        String transactionsQuery = String.format("SELECT \"Transaction\".* FROM \"Transaction\" JOIN Account ON Account.AccountID=\"Transaction\".AccountAccountID WHERE %s", transactionsConditions);
+        String splitsQuery = String.format("SELECT \"Transaction\".* FROM Split JOIN \"Transaction\" ON \"Transaction\".TransactionID=Split.ParentTransactionTransactionID JOIN Account ON Account.AccountID=\"Transaction\".AccountAccountID WHERE %s", splitsConditions);
+
+        //Date range
+        Date[] dates = new Date[2];
+        if (!mConfiguration.isAllTheTime(this.getDateRange())) {
+            mConfiguration.getDateRange(dates, this.getDateRange());
+        } else {
+            getAllDateRange(dates);
+        }
+
+        return new SimpleSQLiteQuery(
+                String.format("SELECT * FROM (%s UNION %s) GROUP BY TransactionID ORDER BY Date DESC",
+                        transactionsQuery,
+                        splitsQuery),
+                new Object[]{
+                        chartItem.Id,
+                        DateTypeConverter.toString(dates[0]),
+                        DateTypeConverter.toString(dates[1]),
+                        chartItem.Id,
+                        DateTypeConverter.toString(dates[0]),
+                        DateTypeConverter.toString(dates[1])
+                }
+        );
     }
 }

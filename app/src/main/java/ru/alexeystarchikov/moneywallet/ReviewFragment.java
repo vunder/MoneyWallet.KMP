@@ -96,7 +96,7 @@ public class ReviewFragment extends Fragment
         }
 
         mDisposable = mPreferencesObservable
-                .debounce(500, TimeUnit.MILLISECONDS)
+                .debounce(1000, TimeUnit.MILLISECONDS)
                 .observeOn(AndroidSchedulers.mainThread())
                 .subscribe(o -> {
                     if (getContext() != null) {

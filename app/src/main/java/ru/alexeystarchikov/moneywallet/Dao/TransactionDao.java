@@ -5,12 +5,14 @@ import androidx.room.Dao;
 import androidx.room.Delete;
 import androidx.room.Insert;
 import androidx.room.Query;
+import androidx.room.RawQuery;
 import androidx.room.TypeConverters;
 import androidx.room.Update;
 
 import java.util.Date;
 import java.util.List;
 
+import androidx.sqlite.db.SupportSQLiteQuery;
 import ru.alexeystarchikov.moneywallet.Models.AccountType;
 import ru.alexeystarchikov.moneywallet.Models.DateTypeConverter;
 import ru.alexeystarchikov.moneywallet.Models.ReviewType;
@@ -661,5 +663,8 @@ public abstract class TransactionDao {
     @Query("SELECT max(Date) FROM \"Transaction\" LIMIT 1")
     @TypeConverters({ DateTypeConverter.class })
     public abstract Date getMaxDate();
+
+    @RawQuery(observedEntities = Transaction.class)
+    public abstract DataSource.Factory<Integer, Transaction> getTransactions(SupportSQLiteQuery query);
 
 }
