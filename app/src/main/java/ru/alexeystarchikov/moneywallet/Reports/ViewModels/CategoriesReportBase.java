@@ -237,7 +237,7 @@ public class CategoriesReportBase extends CustomReportViewModel {
         applyConfirmationFilter(splitsConditions);
 
         String transactionsQuery = String.format("SELECT \"Transaction\".* FROM \"Transaction\" JOIN Account ON Account.AccountID=\"Transaction\".AccountAccountID WHERE %s ORDER BY \"Transaction\".Date DESC", transactionsConditions);
-        String splitsQuery = String.format("SELECT \"Transaction\".* FROM Split JOIN \"Transaction\" ON \"Transaction\".TransactionID=Split.ParentTransactionTransactionID JOIN Account ON Account.AccountID=\"Transaction\".AccountAccountID WHERE %s ORDER BY \"Transaction\".Date DESC", splitsConditions);
+//        String splitsQuery = String.format("SELECT \"Transaction\".* FROM Split JOIN \"Transaction\" ON \"Transaction\".TransactionID=Split.ParentTransactionTransactionID JOIN Account ON Account.AccountID=\"Transaction\".AccountAccountID WHERE %s ORDER BY \"Transaction\".Date DESC", splitsConditions);
 
         //Date range
         Date[] dates = new Date[2];
@@ -247,11 +247,9 @@ public class CategoriesReportBase extends CustomReportViewModel {
             getAllDateRange(dates);
         }
 
-        SupportSQLiteQuery query = new SimpleSQLiteQuery(
+        return new SimpleSQLiteQuery(
                 transactionsQuery,
                 new Object[]{chartItem.Id, DateTypeConverter.toString(dates[0]), DateTypeConverter.toString(dates[1])}
         );
-
-        return query;
     }
 }

@@ -191,7 +191,7 @@ public class DailyExpensesViewModels extends CustomReportViewModel {
         applyConfirmationFilter(splitsConditions);
 
         String transactionsQuery = String.format("SELECT \"Transaction\".* FROM \"Transaction\" JOIN Account ON Account.AccountID=\"Transaction\".AccountAccountID WHERE %s ORDER BY \"Transaction\".Date DESC", transactionsConditions);
-        String splitsQuery = String.format("SELECT \"Transaction\".* FROM Split JOIN \"Transaction\" ON \"Transaction\".TransactionID=Split.ParentTransactionTransactionID JOIN Account ON Account.AccountID=\"Transaction\".AccountAccountID WHERE %s ORDER BY \"Transaction\".Date DESC", splitsConditions);
+//        String splitsQuery = String.format("SELECT \"Transaction\".* FROM Split JOIN \"Transaction\" ON \"Transaction\".TransactionID=Split.ParentTransactionTransactionID JOIN Account ON Account.AccountID=\"Transaction\".AccountAccountID WHERE %s ORDER BY \"Transaction\".Date DESC", splitsConditions);
 
         Calendar calendar = Calendar.getInstance(Locale.getDefault());
         calendar.setTime(chartItem.Date);
@@ -210,11 +210,9 @@ public class DailyExpensesViewModels extends CustomReportViewModel {
                 break;
         }
 
-        SupportSQLiteQuery query = new SimpleSQLiteQuery(
+        return new SimpleSQLiteQuery(
                 transactionsQuery,
                 new Object[] { DateTypeConverter.toString(chartItem.Date), DateTypeConverter.toString(calendar.getTime()) }
         );
-
-        return query;
     }
 }
