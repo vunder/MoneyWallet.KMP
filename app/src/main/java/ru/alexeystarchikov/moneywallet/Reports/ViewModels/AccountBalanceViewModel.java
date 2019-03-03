@@ -209,6 +209,14 @@ public class AccountBalanceViewModel extends CustomReportViewModel {
 
     @Override
     public SupportSQLiteQuery createTransactionsQuery(ChartItem chartItem) {
+        int accountId = mConfiguration.getAccountId();
+        if (accountId <= 0) {
+            Account account = mDatabase.getAccountDao().first();
+            if (account == null)
+                return null;
+            accountId = account.getId();
+        }
+
         StringBuilder transactionsConditions = new StringBuilder();
         StringBuilder splitsConditions = new StringBuilder();
         applyReceiversFilter(transactionsConditions);
@@ -225,6 +233,7 @@ public class AccountBalanceViewModel extends CustomReportViewModel {
         }
 
         Calendar calendar = Calendar.getInstance(Locale.getDefault());
+        calendar.setTime(chartItem.Date);
         switch (getFrequency()) {
             case Day:
                 calendar.add(Calendar.DATE, 1);
@@ -240,14 +249,12 @@ public class AccountBalanceViewModel extends CustomReportViewModel {
                 break;
         }
 
-//                String.format(
-//                        "SELECT \"Transaction\".* FROM \"Transaction\" JOIN Account ON Account.AccountID=\"Transaction\".AccountAccountID WHERE (AccountAccountID=?) AND (Date>=?) AND (Date<?) %s",
-//                        transactionsConditions),
-//                new Object[] { accountId, DateTypeConverter.toString(chartItem.Date) }
+        SupportSQLiteQuery query = new SimpleSQLiteQuery(String.format(
+                        "SELECT \"Transaction\".* FROM \"Transaction\" JOIN Account ON Account.AccountID=\"Transaction\".AccountAccountID WHERE (AccountAccountID=?) AND (Date>=?) AND (Date<?) %s ORDER BY \"Transaction\".Date DESC",
+                        transactionsConditions),
+                new Object[] { accountId, DateTypeConverter.toString(chartItem.Date), DateTypeConverter.toString(calendar.getTime()) }
+        );
 
-        SupportSQLiteQuery query = new SimpleSQLiteQuery("");
-
-
-        return super.createTransactionsQuery(chartItem);
+        return query;
     }
 }

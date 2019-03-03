@@ -40,6 +40,7 @@ public class TransactionAdapter extends PagedListAdapter<Transaction, RecyclerVi
     private Activity mActivity;
     private MoneyWalletDatabase mDatabase;
     private TransactionDao mTransactionsDao;
+    private boolean mHasContextMenu;
     private Dictionary<Integer, Currency> mCurrencies = new Hashtable<>();
     private Dictionary<Integer, String> mAccounts = new Hashtable<>();
     private Dictionary<Integer, String> mReceivers = new Hashtable<>();
@@ -58,7 +59,9 @@ public class TransactionAdapter extends PagedListAdapter<Transaction, RecyclerVi
 
     public final LiveData<PagedList<Transaction>> mTransactionsList;
 
-    public TransactionAdapter(Activity activity, MoneyWalletDatabase database, DataSource.Factory<Integer, Transaction> dataSourceFactory) {
+    public TransactionAdapter(Activity activity, MoneyWalletDatabase database,
+                              DataSource.Factory<Integer, Transaction> dataSourceFactory,
+                              boolean hasContextMenu) {
         super(new DiffUtil.ItemCallback<Transaction>() {
             @Override
             public boolean areItemsTheSame(@NonNull Transaction oldUser, @NonNull Transaction newUser) {
@@ -77,6 +80,8 @@ public class TransactionAdapter extends PagedListAdapter<Transaction, RecyclerVi
         mActivity = activity;
         mDatabase = database;
         mTransactionsDao = database.getTransactionDao();
+        mHasContextMenu = hasContextMenu;
+
         PagedList.Config pagedListConfig =
                 (new PagedList.Config.Builder())
                         .setEnablePlaceholders(true)
@@ -222,8 +227,10 @@ public class TransactionAdapter extends PagedListAdapter<Transaction, RecyclerVi
         TransactionHolder(LayoutInflater inflater, ViewGroup parent) {
             super(inflater.inflate(R.layout.list_item_transaction, parent, false));
 
-            itemView.setOnClickListener(this);
-            itemView.setOnCreateContextMenuListener(this);
+            if (mHasContextMenu) {
+                itemView.setOnClickListener(this);
+                itemView.setOnCreateContextMenuListener(this);
+            }
             //mIconTextView = itemView.findViewById(R.id.transaction_icon);
             mDateTextView = itemView.findViewById(R.id.transaction_date);
             mYearTextView = itemView.findViewById(R.id.transaction_date_year);
@@ -321,18 +328,22 @@ public class TransactionAdapter extends PagedListAdapter<Transaction, RecyclerVi
 
         @Override
         public void onClick(View view) {
-            Intent transactionIntent = TransactionActivity.newIntent(mActivity, mTransaction.getId());
-            mActivity.startActivity(transactionIntent);
+            if (mHasContextMenu) {
+                Intent transactionIntent = TransactionActivity.newIntent(mActivity, mTransaction.getId());
+                mActivity.startActivity(transactionIntent);
+            }
         }
 
         @Override
         public void onCreateContextMenu(ContextMenu contextMenu, View view,
                                         ContextMenu.ContextMenuInfo contextMenuInfo) {
-            MenuInflater inflater = mActivity.getMenuInflater();
-            inflater.inflate(R.menu.context_menu_transaction_item, contextMenu);
-            MenuItem confirmMenuItem = contextMenu.findItem(R.id.transaction_item_menu_confirm);
-            if (confirmMenuItem != null) {
-                confirmMenuItem.setVisible(!mTransaction.isConfirmed());
+            if (mHasContextMenu) {
+                MenuInflater inflater = mActivity.getMenuInflater();
+                inflater.inflate(R.menu.context_menu_transaction_item, contextMenu);
+                MenuItem confirmMenuItem = contextMenu.findItem(R.id.transaction_item_menu_confirm);
+                if (confirmMenuItem != null) {
+                    confirmMenuItem.setVisible(!mTransaction.isConfirmed());
+                }
             }
         }
 
@@ -359,8 +370,10 @@ public class TransactionAdapter extends PagedListAdapter<Transaction, RecyclerVi
         TransferHolder(LayoutInflater inflater, ViewGroup parent) {
             super(inflater.inflate(R.layout.list_item_transaction_transfer, parent, false));
 
-            itemView.setOnClickListener(this);
-            itemView.setOnCreateContextMenuListener(this);
+            if (mHasContextMenu) {
+                itemView.setOnClickListener(this);
+                itemView.setOnCreateContextMenuListener(this);
+            }
             //mIconTextView = itemView.findViewById(R.id.transaction_icon);
             mDateTextView = itemView.findViewById(R.id.transfer_date);
             mYearTextView = itemView.findViewById(R.id.transfer_date_year);
@@ -477,18 +490,22 @@ public class TransactionAdapter extends PagedListAdapter<Transaction, RecyclerVi
 
         @Override
         public void onClick(View view) {
-            Intent transactionIntent = TransactionActivity.newIntent(mActivity, mTransaction.getId());
-            mActivity.startActivity(transactionIntent);
+            if (mHasContextMenu) {
+                Intent transactionIntent = TransactionActivity.newIntent(mActivity, mTransaction.getId());
+                mActivity.startActivity(transactionIntent);
+            }
         }
 
         @Override
         public void onCreateContextMenu(ContextMenu contextMenu, View view,
                                         ContextMenu.ContextMenuInfo contextMenuInfo) {
-            MenuInflater inflater = mActivity.getMenuInflater();
-            inflater.inflate(R.menu.context_menu_transaction_item, contextMenu);
-            MenuItem confirmMenuItem = contextMenu.findItem(R.id.transaction_item_menu_confirm);
-            if (confirmMenuItem != null) {
-                confirmMenuItem.setVisible(!mTransaction.isConfirmed());
+            if (mHasContextMenu) {
+                MenuInflater inflater = mActivity.getMenuInflater();
+                inflater.inflate(R.menu.context_menu_transaction_item, contextMenu);
+                MenuItem confirmMenuItem = contextMenu.findItem(R.id.transaction_item_menu_confirm);
+                if (confirmMenuItem != null) {
+                    confirmMenuItem.setVisible(!mTransaction.isConfirmed());
+                }
             }
         }
 

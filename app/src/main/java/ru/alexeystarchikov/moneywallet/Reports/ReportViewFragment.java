@@ -115,6 +115,8 @@ public class ReportViewFragment extends Fragment implements OnBackPressed {
         View view = inflater.inflate(R.layout.fragment_report_chart, container, false);
         mUnbinder = ButterKnife.bind(this, view);
 
+        mTransactionsView.setLayoutManager(new LinearLayoutManager(getContext()));
+
         mViewModel.reportTitle().observe(this, title ->
         {
             if (getActivity() != null) {
@@ -208,6 +210,7 @@ public class ReportViewFragment extends Fragment implements OnBackPressed {
     public boolean onBackPressed() {
         if (mTransactionsView.getVisibility() == View.VISIBLE) {
             mTransactionsView.setVisibility(View.GONE);
+            mListView.setVisibility(View.VISIBLE);
             return false;
         }
         return true;
@@ -349,13 +352,15 @@ public class ReportViewFragment extends Fragment implements OnBackPressed {
         SupportSQLiteQuery query = mViewModel.createTransactionsQuery(item);
         if (query != null) {
             mTransactionsView.setVisibility(View.VISIBLE);
+            mListView.setVisibility(View.GONE);
             if (mAdapter != null) {
                 mAdapter.mTransactionsList.removeObservers(this);
             }
             mAdapter = new TransactionAdapter(
                     getActivity(),
                     mDatabase,
-                    mDatabase.getTransactionDao().getTransactions(query)
+                    mDatabase.getTransactionDao().getTransactions(query),
+                    false
             );
             mAdapter.mTransactionsList.observe(this, pagedList ->
             {
