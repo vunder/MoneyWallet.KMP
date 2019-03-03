@@ -346,7 +346,7 @@ public class ReportViewFragment extends Fragment implements OnBackPressed {
 
     private void selectChartItem(ChartItem item) {
         mTransactionsView.setVisibility(View.VISIBLE);
-        mViewModel.refreshTransactionFor(item);
+        mDatabase.getTransactionDao().getTransactions(mViewModel.createTransactionsQuery(item));
     }
 
     private class ReportLineHolder extends RecyclerView.ViewHolder implements View.OnClickListener {

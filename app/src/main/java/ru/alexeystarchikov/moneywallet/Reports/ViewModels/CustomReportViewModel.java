@@ -13,6 +13,7 @@ import java.util.List;
 
 import javax.inject.Inject;
 
+import androidx.sqlite.db.SupportSQLiteQuery;
 import ru.alexeystarchikov.moneywallet.Dao.MoneyWalletDatabase;
 import ru.alexeystarchikov.moneywallet.Models.Currency;
 import ru.alexeystarchikov.moneywallet.Reports.Models.ChartItem;
@@ -248,8 +249,7 @@ public class CustomReportViewModel extends ViewModel {
         return false;
     }
 
-    public void refreshTransactionFor(ChartItem chartItem) {
-
+    public SupportSQLiteQuery createTransactionsQuery(ChartItem chartItem) {
+        return null;
     }
-
 }
