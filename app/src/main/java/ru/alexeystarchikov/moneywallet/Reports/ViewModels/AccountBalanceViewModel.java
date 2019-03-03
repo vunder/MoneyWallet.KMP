@@ -13,6 +13,8 @@ import java.util.Locale;
 
 import javax.inject.Inject;
 
+import androidx.sqlite.db.SimpleSQLiteQuery;
+import androidx.sqlite.db.SupportSQLiteQuery;
 import ru.alexeystarchikov.moneywallet.Dao.MoneyWalletDatabase;
 import ru.alexeystarchikov.moneywallet.Models.Account;
 import ru.alexeystarchikov.moneywallet.Models.Currency;
@@ -203,5 +205,49 @@ public class AccountBalanceViewModel extends CustomReportViewModel {
     @Override
     public boolean hasListView() {
         return true;
+    }
+
+    @Override
+    public SupportSQLiteQuery createTransactionsQuery(ChartItem chartItem) {
+        StringBuilder transactionsConditions = new StringBuilder();
+        StringBuilder splitsConditions = new StringBuilder();
+        applyReceiversFilter(transactionsConditions);
+        boolean hasCategories = applyCategoriesFilter(transactionsConditions);
+        boolean hasProjects = applyProjectsFilter(transactionsConditions);
+        applyConfirmationFilter(transactionsConditions);
+
+        if (hasCategories || hasProjects) {
+            transactionsConditions.append("AND ((SELECT count(*) FROM Split WHERE ParentTransactionTransactionID=TransactionID)=0)").append("\n");
+            applyReceiversFilter(splitsConditions);
+            applyCategoriesFilter(splitsConditions);
+            applyProjectsFilter(splitsConditions);
+            applyConfirmationFilter(splitsConditions);
+        }
+
+        Calendar calendar = Calendar.getInstance(Locale.getDefault());
+        switch (getFrequency()) {
+            case Day:
+                calendar.add(Calendar.DATE, 1);
+                break;
+            case Week:
+                calendar.add(Calendar.DATE, 7);
+                break;
+            case Month:
+                calendar.add(Calendar.MONTH, 1);
+                break;
+            case Year:
+                calendar.add(Calendar.YEAR, 1);
+                break;
+        }
+
+//                String.format(
+//                        "SELECT \"Transaction\".* FROM \"Transaction\" JOIN Account ON Account.AccountID=\"Transaction\".AccountAccountID WHERE (AccountAccountID=?) AND (Date>=?) AND (Date<?) %s",
+//                        transactionsConditions),
+//                new Object[] { accountId, DateTypeConverter.toString(chartItem.Date) }
+
+        SupportSQLiteQuery query = new SimpleSQLiteQuery("");
+
+
+        return super.createTransactionsQuery(chartItem);
     }
 }
