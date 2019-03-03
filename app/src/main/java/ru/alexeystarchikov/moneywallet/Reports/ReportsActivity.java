@@ -1,5 +1,12 @@
 package ru.alexeystarchikov.moneywallet.Reports;
 
+import android.content.Intent;
+import android.os.Bundle;
+import android.view.MenuItem;
+
+import javax.inject.Inject;
+
+import androidx.annotation.Nullable;
 import androidx.appcompat.app.ActionBar;
 import androidx.appcompat.app.AppCompatActivity;
 import androidx.fragment.app.Fragment;
@@ -7,16 +14,10 @@ import androidx.fragment.app.FragmentManager;
 import androidx.fragment.app.FragmentTransaction;
 import androidx.lifecycle.ViewModelProvider;
 import androidx.lifecycle.ViewModelProviders;
-import android.content.Intent;
-import android.os.Bundle;
-import androidx.annotation.Nullable;
-import android.view.MenuItem;
-
-import javax.inject.Inject;
-
 import io.reactivex.disposables.CompositeDisposable;
 import ru.alexeystarchikov.moneywallet.Dagger.App;
 import ru.alexeystarchikov.moneywallet.R;
+import ru.alexeystarchikov.moneywallet.Reports.Models.ReportPresenter;
 import ru.alexeystarchikov.moneywallet.Reports.ViewModels.ReportsViewModel;
 import ru.alexeystarchikov.moneywallet.helpers.AppThemeHelper;
 import ru.alexeystarchikov.moneywallet.helpers.PermissionsHelper;
@@ -47,8 +48,32 @@ public class ReportsActivity extends AppCompatActivity {
         AppThemeHelper.changeTheme(this);
         setContentView(R.layout.activity_reports);
 
-        ((App)getApplication()).getAppComponent().inject(this);
+        ((App) getApplication()).getAppComponent().inject(this);
         ReportsViewModel viewModel = ViewModelProviders.of(this, mViewModelFactory).get(ReportsViewModel.class);
+
+        viewModel.getSelectedReport().observe(this, presenter -> {
+            if (presenter != null) {
+                if (findViewById(R.id.fragment_container) != null) {
+                    getSupportFragmentManager()
+                            .beginTransaction()
+                            .setTransition(FragmentTransaction.TRANSIT_FRAGMENT_OPEN)
+                            .replace(R.id.fragment_container, ReportViewFragment.newInstance())
+                            .addToBackStack(presenter.ReportType.getSimpleName() + "." + presenter.ConfigName)
+                            .commit();
+                } else {
+                    getSupportFragmentManager()
+                            .beginTransaction()
+                            .setTransition(FragmentTransaction.TRANSIT_FRAGMENT_OPEN)
+                            .replace(R.id.report_settings_layout, ReportSettingsFragment.newInstance())
+                            .commit();
+                    getSupportFragmentManager()
+                            .beginTransaction()
+                            .setTransition(FragmentTransaction.TRANSIT_FRAGMENT_OPEN)
+                            .replace(R.id.report_chart_layout, ReportViewFragment.newInstance())
+                            .commit();
+                }
+            }
+        });
 
         if (getSupportFragmentManager().getFragments().isEmpty()) {
             getSupportFragmentManager().addOnBackStackChangedListener(() -> {
@@ -58,22 +83,15 @@ public class ReportsActivity extends AppCompatActivity {
                     getSupportActionBar().setTitle(R.string.title_activity_reports);
                 }
             });
-            getSupportFragmentManager()
-                    .beginTransaction()
-                    .add(R.id.fragment_container, ReportsListFragment.newInstance())
-                    .commit();
-        }
-
-        viewModel.getSelectedReport().observe(this, presenter -> {
-            if (presenter != null) {
+            if (findViewById(R.id.fragment_container) != null) {
                 getSupportFragmentManager()
                         .beginTransaction()
-                        .setTransition(FragmentTransaction.TRANSIT_FRAGMENT_OPEN)
-                        .replace(R.id.fragment_container, ReportViewFragment.newInstance())
-                        .addToBackStack(presenter.ReportType.getSimpleName() + "." + presenter.ConfigName)
+                        .add(R.id.fragment_container, ReportsListFragment.newInstance())
                         .commit();
+            } else {
+                viewModel.getReports().observe(this, reports -> viewModel.selectReport(reports.get(0)));
             }
-        });
+        }
     }
 
     @Override
