@@ -52,6 +52,7 @@ import butterknife.Unbinder;
 import ru.alexeystarchikov.moneywallet.Dagger.App;
 import ru.alexeystarchikov.moneywallet.Dao.MoneyWalletDatabase;
 import ru.alexeystarchikov.moneywallet.Models.Currency;
+import ru.alexeystarchikov.moneywallet.OnBackPressed;
 import ru.alexeystarchikov.moneywallet.R;
 import ru.alexeystarchikov.moneywallet.Reports.Models.ChartItem;
 import ru.alexeystarchikov.moneywallet.Reports.Models.ISecondaryValue;
@@ -59,7 +60,7 @@ import ru.alexeystarchikov.moneywallet.Reports.Models.ReportPresenter;
 import ru.alexeystarchikov.moneywallet.Reports.ViewModels.CustomReportViewModel;
 import ru.alexeystarchikov.moneywallet.Reports.ViewModels.ReportsViewModel;
 
-public class ReportViewFragment extends Fragment {
+public class ReportViewFragment extends Fragment implements OnBackPressed {
 
     private static final String PrefsName = "ReportPrefs";
 
@@ -86,6 +87,8 @@ public class ReportViewFragment extends Fragment {
     PieChart mPieChart;
     @BindView(R.id.list_view)
     RecyclerView mListView;
+    @BindView(R.id.list_transactions)
+    RecyclerView mTransactionsView;
     @BindView(R.id.progressBar)
     NumberProgressBar mProgressBar;
 
@@ -200,7 +203,19 @@ public class ReportViewFragment extends Fragment {
         inflater.inflate(R.menu.menu_report, menu);
     }
 
+    @Override
+    public boolean onBackPressed() {
+        if (mTransactionsView.getVisibility() == View.VISIBLE) {
+            mTransactionsView.setVisibility(View.GONE);
+            return false;
+        }
+        return true;
+    }
+
     private void changeCurrentView(int id) {
+        if (isCurrentView(id)) {
+            return;
+        }
         if (getContext() != null) {
             SharedPreferences prefs = getContext().getSharedPreferences(PrefsName, Context.MODE_PRIVATE);
             prefs.edit().putInt("id", id).apply();
@@ -208,6 +223,13 @@ public class ReportViewFragment extends Fragment {
         mListView.setVisibility(id == R.id.report_view_list ? View.VISIBLE : View.GONE);
         mLineChart.setVisibility(id == R.id.report_view_line ? View.VISIBLE : View.GONE);
         mPieChart.setVisibility(id == R.id.report_view_pie ? View.VISIBLE : View.GONE);
+        mTransactionsView.setVisibility(View.GONE);
+    }
+
+    private boolean isCurrentView(int id) {
+        return (id == R.id.report_view_list && mListView.getVisibility() == View.VISIBLE) ||
+                (id == R.id.report_view_line && mLineChart.getVisibility() == View.VISIBLE) ||
+                (id == R.id.report_view_pie && mPieChart.getVisibility() == View.VISIBLE);
     }
 
     private void setupLineChart() {
@@ -322,11 +344,17 @@ public class ReportViewFragment extends Fragment {
         mViewModel.data().observe(this, adapter::setItems);
     }
 
-    private class ReportLineHolder extends RecyclerView.ViewHolder {
+    private void selectChartItem(ChartItem item) {
+        mTransactionsView.setVisibility(View.VISIBLE);
+        mViewModel.refreshTransactionFor(item);
+    }
+
+    private class ReportLineHolder extends RecyclerView.ViewHolder implements View.OnClickListener {
         private TextView mTitle;
         private TextView mValue;
         private TextView mSecondaryValue;
         private boolean mSplit;
+        private ChartItem mChartItem;
 
         ReportLineHolder(LayoutInflater inflater, ViewGroup parent) {
             super(inflater.inflate(R.layout.list_item_report_line, parent, false));
@@ -346,9 +374,11 @@ public class ReportViewFragment extends Fragment {
             int b = Color.blue(color);
             int a = Color.alpha(color);
             mValue.setTextColor(Color.argb((int) (a * 0.8), r, g, b));
+            itemView.setOnClickListener(this);
         }
 
         public void bind(ChartItem item) {
+            mChartItem = item;
             mTitle.setText(item.Title);
             if (mSplit && item instanceof ISecondaryValue) {
                 BigDecimal value = ((ISecondaryValue) item).getSecondaryValue();
@@ -360,6 +390,11 @@ public class ReportViewFragment extends Fragment {
                 }
             }
             mValue.setText(mViewModel.reportCurrency().amountToText(item.Value));
+        }
+
+        @Override
+        public void onClick(View v) {
+            selectChartItem(mChartItem);
         }
     }
 

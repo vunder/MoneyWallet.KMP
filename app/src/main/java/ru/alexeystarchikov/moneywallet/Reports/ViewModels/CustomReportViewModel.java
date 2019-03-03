@@ -248,4 +248,8 @@ public class CustomReportViewModel extends ViewModel {
         return false;
     }
 
+    public void refreshTransactionFor(ChartItem chartItem) {
+
+    }
+
 }

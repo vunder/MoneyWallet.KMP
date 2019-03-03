@@ -2,6 +2,7 @@ package ru.alexeystarchikov.moneywallet.Reports;
 
 import android.content.Intent;
 import android.os.Bundle;
+import android.view.KeyEvent;
 import android.view.MenuItem;
 
 import javax.inject.Inject;
@@ -16,6 +17,7 @@ import androidx.lifecycle.ViewModelProvider;
 import androidx.lifecycle.ViewModelProviders;
 import io.reactivex.disposables.CompositeDisposable;
 import ru.alexeystarchikov.moneywallet.Dagger.App;
+import ru.alexeystarchikov.moneywallet.OnBackPressed;
 import ru.alexeystarchikov.moneywallet.R;
 import ru.alexeystarchikov.moneywallet.Reports.Models.ReportPresenter;
 import ru.alexeystarchikov.moneywallet.Reports.ViewModels.ReportsViewModel;
@@ -103,7 +105,9 @@ public class ReportsActivity extends AppCompatActivity {
     @Override
     public boolean onOptionsItemSelected(MenuItem item) {
         if (item.getItemId() == android.R.id.home) {
-            onBackPressed();
+            if (canGoBack()) {
+                onBackPressed();
+            }
             return true;
         }
         if (item.getItemId() == R.id.menu_report_settings) {
@@ -128,6 +132,26 @@ public class ReportsActivity extends AppCompatActivity {
         if (fragment != null) {
             fragment.onActivityResult(requestCode, resultCode, data);
         }
+    }
+
+    @Override
+    public boolean onKeyDown(int keyCode, KeyEvent event) {
+        if (keyCode == KeyEvent.KEYCODE_BACK) {
+            if (!canGoBack()) {
+                return true;
+            }
+        }
+        return super.onKeyDown(keyCode, event);
+    }
+
+    private boolean canGoBack() {
+        FragmentManager fm = getSupportFragmentManager();
+
+        Fragment fragment = fm.getFragments().get(0);
+        if (fragment instanceof OnBackPressed) {
+            return ((OnBackPressed)fragment).onBackPressed();
+        }
+        return true;
     }
 
 }
