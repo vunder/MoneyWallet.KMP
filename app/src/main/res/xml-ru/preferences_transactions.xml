@@ -1,0 +1,65 @@
+<?xml version="1.0" encoding="utf-8"?>
+<PreferenceScreen xmlns:android="http://schemas.android.com/apk/res/android">
+
+    <PreferenceCategory
+        android:title="@string/prefs_trn_editing_category">
+
+        <!--<Preference-->
+        <!--android:title="date format"/>-->
+
+        <!--<CheckBoxPreference-->
+        <!--android:title="auto fill fields"/>-->
+
+        <SwitchPreference
+            android:title="@string/prefs_trn_auto_correct_amount"
+            android:key="auto_correct_amount"
+            android:summary="@string/prefs_trn_auto_correct_amount_description"
+            android:defaultValue="true"/>
+
+        <SwitchPreference
+            android:summary="@string/prefs_trn_default_location_usage"
+            android:key="default_location_usage"
+            android:defaultValue="true"
+            />
+
+        <!--<CheckBoxPreference-->
+        <!--android:title="edit amount after reconciliation"/>-->
+
+        <!--<CheckBoxPreference-->
+        <!--android:title="number in schedules"/>-->
+
+        <!--<ListPreference-->
+        <!--android:title="font size"/>-->
+
+        <SwitchPreference
+            android:summary="@string/prefs_trn_activate_receiver_search"
+            android:key="activate_receiver_search"
+            android:defaultValue="true"/>
+
+        <SwitchPreference
+            android:summary="@string/prefs_trn_activate_category_search"
+            android:key="activate_category_search"
+            android:defaultValue="true"/>
+
+        <SwitchPreference
+            android:summary="@string/prefs_trn_activate_project_search"
+            android:key="activate_project_search"
+            android:defaultValue="true"/>
+
+    </PreferenceCategory>
+
+    <PreferenceCategory android:title="@string/prefs_trn_scan_receipt_category">
+        <SwitchPreference
+            android:title="@string/prefs_trn_fill_in_split"
+            android:summary="@string/prefs_trn_fill_in_split_description"
+            android:key="scan_fill_split"
+            android:defaultValue="true"/>
+    </PreferenceCategory>
+
+    <!--<PreferenceScreen-->
+    <!--android:title="quick input"/>-->
+
+    <!--<PreferenceScreen-->
+    <!--android:title="quick transactions"/>-->
+
+</PreferenceScreen>
