@@ -110,7 +110,7 @@ public class DailyExpensesViewModels extends CustomReportViewModel {
             //Transactions
             Cursor cursor = mDatabase.getOpenHelper().getReadableDatabase().query(
                     transactionsQuery,
-                    new Object[] { DateTypeConverter.toString(dates[0]), DateTypeConverter.toString(date) });
+                    new Object[]{DateTypeConverter.toString(dates[0]), DateTypeConverter.toString(date)});
             BigDecimal sum = BigDecimal.ZERO;
             if (cursor.moveToNext()) {
                 sum = sum.add(BigDecimal.valueOf(cursor.getDouble(0)));
@@ -151,7 +151,7 @@ public class DailyExpensesViewModels extends CustomReportViewModel {
 
     @Override
     public ReportSettings[] GetReportSettings() {
-        return new ReportSettings[] {
+        return new ReportSettings[]{
                 ReportSettings.Dates, ReportSettings.ReportFrequency, ReportSettings.Accounts,
                 ReportSettings.Receivers, ReportSettings.Categories, ReportSettings.Projects,
                 ReportSettings.TransactionConfirmStatus, ReportSettings.ReportCurrency
@@ -190,8 +190,8 @@ public class DailyExpensesViewModels extends CustomReportViewModel {
         applyProjectsFilter(splitsConditions);
         applyConfirmationFilter(splitsConditions);
 
-        String transactionsQuery = String.format("SELECT \"Transaction\".* FROM \"Transaction\" JOIN Account ON Account.AccountID=\"Transaction\".AccountAccountID WHERE %s ORDER BY \"Transaction\".Date DESC", transactionsConditions);
-//        String splitsQuery = String.format("SELECT \"Transaction\".* FROM Split JOIN \"Transaction\" ON \"Transaction\".TransactionID=Split.ParentTransactionTransactionID JOIN Account ON Account.AccountID=\"Transaction\".AccountAccountID WHERE %s ORDER BY \"Transaction\".Date DESC", splitsConditions);
+        String transactionsQuery = String.format("SELECT \"Transaction\".* FROM \"Transaction\" JOIN Account ON Account.AccountID=\"Transaction\".AccountAccountID WHERE %s", transactionsConditions);
+        String splitsQuery = String.format("SELECT \"Transaction\".* FROM Split JOIN \"Transaction\" ON \"Transaction\".TransactionID=Split.ParentTransactionTransactionID JOIN Account ON Account.AccountID=\"Transaction\".AccountAccountID WHERE %s", splitsConditions);
 
         Calendar calendar = Calendar.getInstance(Locale.getDefault());
         calendar.setTime(chartItem.Date);
@@ -211,8 +211,15 @@ public class DailyExpensesViewModels extends CustomReportViewModel {
         }
 
         return new SimpleSQLiteQuery(
-                transactionsQuery,
-                new Object[] { DateTypeConverter.toString(chartItem.Date), DateTypeConverter.toString(calendar.getTime()) }
+                String.format("SELECT * FROM (%s UNION %s) GROUP BY TransactionID ORDER BY Date DESC",
+                        transactionsQuery,
+                        splitsQuery),
+                new Object[]{
+                        DateTypeConverter.toString(chartItem.Date),
+                        DateTypeConverter.toString(calendar.getTime()),
+                        DateTypeConverter.toString(chartItem.Date),
+                        DateTypeConverter.toString(calendar.getTime())
+                }
         );
     }
 }
