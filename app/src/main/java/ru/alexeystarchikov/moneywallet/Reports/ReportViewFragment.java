@@ -59,6 +59,7 @@ import ru.alexeystarchikov.moneywallet.Reports.Models.ISecondaryValue;
 import ru.alexeystarchikov.moneywallet.Reports.Models.ReportPresenter;
 import ru.alexeystarchikov.moneywallet.Reports.ViewModels.CustomReportViewModel;
 import ru.alexeystarchikov.moneywallet.Reports.ViewModels.ReportsViewModel;
+import ru.alexeystarchikov.moneywallet.TransactionAdapter;
 
 public class ReportViewFragment extends Fragment implements OnBackPressed {
 
@@ -81,6 +82,7 @@ public class ReportViewFragment extends Fragment implements OnBackPressed {
     MoneyWalletDatabase mDatabase;
     private CustomReportViewModel mViewModel;
     private Unbinder mUnbinder;
+    private TransactionAdapter mAdapter;
     @BindView(R.id.line_chart)
     LineChart mLineChart;
     @BindView(R.id.pie_chart)
@@ -346,7 +348,26 @@ public class ReportViewFragment extends Fragment implements OnBackPressed {
 
     private void selectChartItem(ChartItem item) {
         mTransactionsView.setVisibility(View.VISIBLE);
-        mDatabase.getTransactionDao().getTransactions(mViewModel.createTransactionsQuery(item));
+        if (mAdapter != null) {
+            mAdapter.mTransactionsList.removeObservers(this);
+        }
+        mAdapter = new TransactionAdapter(
+                getActivity(),
+                mDatabase,
+                mDatabase.getTransactionDao().getTransactions(mViewModel.createTransactionsQuery(item))
+        );
+        mAdapter.mTransactionsList.observe(this, pagedList ->
+        {
+            mAdapter.submitList(pagedList);
+            //TODO: Add "No transactions" text in case there is no transactions
+//            view.findViewById(R.id.account_details_no_transactions).setVisibility(
+//                    mDatabase.getTransactionDao()
+//                            .getCountForAccount(mAccount.getId()) == 0 ?
+//                            View.VISIBLE :
+//                            View.GONE
+//            );
+        });
+        mTransactionsView.setAdapter(mAdapter);
     }
 
     private class ReportLineHolder extends RecyclerView.ViewHolder implements View.OnClickListener {
