@@ -4,12 +4,6 @@ import android.content.Context;
 import android.content.SharedPreferences;
 import android.graphics.Color;
 import android.os.Bundle;
-
-import androidx.annotation.NonNull;
-import androidx.annotation.Nullable;
-import androidx.appcompat.app.ActionBar;
-import androidx.fragment.app.Fragment;
-
 import android.view.LayoutInflater;
 import android.view.Menu;
 import android.view.MenuInflater;
@@ -41,11 +35,16 @@ import java.util.Locale;
 
 import javax.inject.Inject;
 
+import androidx.annotation.NonNull;
+import androidx.annotation.Nullable;
+import androidx.appcompat.app.ActionBar;
+import androidx.fragment.app.Fragment;
 import androidx.lifecycle.ViewModelProvider;
 import androidx.lifecycle.ViewModelProviders;
 import androidx.recyclerview.widget.DiffUtil;
 import androidx.recyclerview.widget.LinearLayoutManager;
 import androidx.recyclerview.widget.RecyclerView;
+import androidx.sqlite.db.SupportSQLiteQuery;
 import butterknife.BindView;
 import butterknife.ButterKnife;
 import butterknife.Unbinder;
@@ -347,27 +346,30 @@ public class ReportViewFragment extends Fragment implements OnBackPressed {
     }
 
     private void selectChartItem(ChartItem item) {
-        mTransactionsView.setVisibility(View.VISIBLE);
-        if (mAdapter != null) {
-            mAdapter.mTransactionsList.removeObservers(this);
-        }
-        mAdapter = new TransactionAdapter(
-                getActivity(),
-                mDatabase,
-                mDatabase.getTransactionDao().getTransactions(mViewModel.createTransactionsQuery(item))
-        );
-        mAdapter.mTransactionsList.observe(this, pagedList ->
-        {
-            mAdapter.submitList(pagedList);
-            //TODO: Add "No transactions" text in case there is no transactions
+        SupportSQLiteQuery query = mViewModel.createTransactionsQuery(item);
+        if (query != null) {
+            mTransactionsView.setVisibility(View.VISIBLE);
+            if (mAdapter != null) {
+                mAdapter.mTransactionsList.removeObservers(this);
+            }
+            mAdapter = new TransactionAdapter(
+                    getActivity(),
+                    mDatabase,
+                    mDatabase.getTransactionDao().getTransactions(query)
+            );
+            mAdapter.mTransactionsList.observe(this, pagedList ->
+            {
+                mAdapter.submitList(pagedList);
+                //TODO: Add "No transactions" text in case there is no transactions
 //            view.findViewById(R.id.account_details_no_transactions).setVisibility(
 //                    mDatabase.getTransactionDao()
 //                            .getCountForAccount(mAccount.getId()) == 0 ?
 //                            View.VISIBLE :
 //                            View.GONE
 //            );
-        });
-        mTransactionsView.setAdapter(mAdapter);
+            });
+            mTransactionsView.setAdapter(mAdapter);
+        }
     }
 
     private class ReportLineHolder extends RecyclerView.ViewHolder implements View.OnClickListener {
