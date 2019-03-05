@@ -1,5 +1,6 @@
 package ru.alexeystarchikov.moneywallet.Preferences;
 
+import android.app.Activity;
 import android.content.Intent;
 import android.content.SharedPreferences;
 import android.net.Uri;
@@ -316,30 +317,35 @@ public class SettingsActivity extends AppCompatPreferenceActivity
                             mDatabase.getOpenHelper().close();
                             mRestoreDisposable = Observable.fromCallable(() -> getActivity().getContentResolver().openInputStream(uri))
                                     .flatMap(is -> Observable.create(s -> {
-                                        OutputStream os = new FileOutputStream(getActivity().getDatabasePath("moneywallet.sqlite"));
-                                        byte[] header = new byte[15];
-                                        long offset = is.read(header, 0, header.length);
-                                        is.skip(-offset);
-                                        if (!new String(header).equals("SQLite format 3")) {
-                                            //No SQLite header - decrypting
-                                            Encryption.decrypt(is, os, s::onNext);
-                                        } else {
-                                            //SQLite header - coping file "as is"
-                                            byte[] buffer = new byte[4 * 1024]; // or other buffer size
-                                            int read;
-                                            int written = 0;
-                                            float lenght = is.available();
-                                            while ((read = is.read(buffer)) != -1) {
-                                                s.onNext(written / lenght);
-                                                os.write(buffer, 0, read);
-                                                written += read;
+                                        Activity activity = getActivity();
+                                        if (activity != null) {
+                                            OutputStream os = new FileOutputStream(activity.getDatabasePath("moneywallet.sqlite"));
+                                            byte[] header = new byte[15];
+                                            long offset = is.read(header, 0, header.length);
+                                            is.skip(-offset);
+                                            if (!new String(header).equals("SQLite format 3")) {
+                                                //No SQLite header - decrypting
+                                                Encryption.decrypt(is, os, s::onNext);
+                                            } else {
+                                                //SQLite header - coping file "as is"
+                                                byte[] buffer = new byte[4 * 1024]; // or other buffer size
+                                                int read;
+                                                int written = 0;
+                                                float lenght = is.available();
+                                                while ((read = is.read(buffer)) != -1) {
+                                                    s.onNext(written / lenght);
+                                                    os.write(buffer, 0, read);
+                                                    written += read;
+                                                }
+                                                s.onNext(1f);
+                                                os.flush();
                                             }
-                                            s.onNext(1f);
-                                            os.flush();
+                                            os.close();
+                                            is.close();
+                                            s.onComplete();
+                                        } else {
+                                            s.onError(new NullPointerException("Cannot get activity"));
                                         }
-                                        os.close();
-                                        is.close();
-                                        s.onComplete();
                                     }))
                                     .subscribeOn(Schedulers.io())
                                     .map(f -> (int) ((float) f * 100))
