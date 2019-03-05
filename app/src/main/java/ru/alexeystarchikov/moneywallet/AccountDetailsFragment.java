@@ -396,7 +396,13 @@ public class AccountDetailsFragment extends Fragment {
                                         .scaleByPowerOfTen(-mCurrency.getDigits());
                                 AmountDialogFragment amountDialog = AmountDialogFragment.newInstance(amount, mCurrency, amount.compareTo(BigDecimal.ZERO) < 0);
                                 amountDialog.setAmountDialogListener(balance -> {
-                                    BigDecimal difference = balance.subtract(mAccount.getBalance());
+                                    BigDecimal accountBalance = mAccount.getBalance();
+                                    if (accountBalance == null) {
+                                        accountBalance = BigDecimal.valueOf(
+                                                mDatabase.getAccountDao().getBalance(mAccount.getId())
+                                        );
+                                    }
+                                    BigDecimal difference = balance.subtract(accountBalance);
                                     BigDecimal diff = difference
                                             .scaleByPowerOfTen(mCurrency.getDigits())
                                             .abs();
