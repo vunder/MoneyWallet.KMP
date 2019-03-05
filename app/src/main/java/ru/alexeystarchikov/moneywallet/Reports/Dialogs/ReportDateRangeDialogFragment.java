@@ -210,6 +210,10 @@ public class ReportDateRangeDialogFragment extends DialogFragment {
     }
 
     private void updateDateInputs(View dialogView) {
+        if (mDates[0] == null || mDates[1] == null) {
+            return;
+        }
+
         boolean visible = mDateRange == ReportDateRange.Custom;
 
         TextView startDate = dialogView.findViewById(R.id.date_range_start);
