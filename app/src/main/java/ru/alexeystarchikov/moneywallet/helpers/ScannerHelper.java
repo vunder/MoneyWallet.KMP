@@ -12,6 +12,7 @@ import java.util.Locale;
 import java.util.StringTokenizer;
 
 import androidx.fragment.app.Fragment;
+import ru.alexeystarchikov.moneywallet.StringUtils;
 import ru.alexeystarchikov.moneywallet.TransactionActivity;
 
 public class ScannerHelper {
@@ -33,7 +34,7 @@ public class ScannerHelper {
     public static void processScanResult(Fragment fragment, int requestCode, int resultCode, Intent data) {
         if (requestCode == 0 && resultCode == Activity.RESULT_OK) {
             String format = data.getStringExtra("SCAN_RESULT_FORMAT");
-            if (format.toUpperCase().compareTo("QR_CODE") == 0) {
+            if (!StringUtils.isEmpty(format) && format.toUpperCase().compareTo("QR_CODE") == 0) {
                 String contents = data.getStringExtra("SCAN_RESULT").trim().replace("\u0000", "");
                 ReceiptInfo info = parseReceipt(contents);
 
