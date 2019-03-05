@@ -976,7 +976,9 @@ public class AccountDetailsFragment extends Fragment {
             String receiver = mReceivers.get(receiverId);
             if (receiver == null) {
                 receiver = db.getReceiverDao().get(receiverId).getName();
-                mReceivers.put(receiverId, receiver);
+                if (receiver != null) {
+                    mReceivers.put(receiverId, receiver);
+                }
             }
         }
 
@@ -984,7 +986,9 @@ public class AccountDetailsFragment extends Fragment {
             String category = mCategories.get(categoryId);
             if (category == null) {
                 category = db.getCategoryDao().get(categoryId).getFullName();
-                mCategories.put(categoryId, category);
+                if (category != null) {
+                    mCategories.put(categoryId, category);
+                }
             }
         }
 
@@ -992,7 +996,9 @@ public class AccountDetailsFragment extends Fragment {
             String project = mProjects.get(projectId);
             if (project == null) {
                 project = db.getProjectDao().get(projectId).getFullName();
-                mProjects.put(projectId, project);
+                if (project != null) {
+                    mProjects.put(projectId, project);
+                }
             }
         }
 
