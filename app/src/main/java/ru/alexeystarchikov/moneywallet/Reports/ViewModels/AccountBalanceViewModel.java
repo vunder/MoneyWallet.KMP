@@ -93,7 +93,7 @@ public class AccountBalanceViewModel extends CustomReportViewModel {
         if (hasCategories || hasProjects) {
             cursor = mDatabase.getOpenHelper().getReadableDatabase().query(
                     String.format(
-                            "SELECT total(Split.Amount * (%s)) FROM Split JOIN \"Transaction\" ON \"Transaction\".TransactionID=Split.ParentTransactionTransactionID JOIN Account ON Account.AccountID=\"Transaction\".AccountAccountID WHERE (\"Transaction\"AccountAccountID=?) AND (Date<?) %s",
+                            "SELECT total(Split.Amount * (%s)) FROM Split JOIN \"Transaction\" ON \"Transaction\".TransactionID=Split.ParentTransactionTransactionID JOIN Account ON Account.AccountID=\"Transaction\".AccountAccountID WHERE (\"Transaction\".AccountAccountID=?) AND (Date<?) %s",
                             currencyStatement,
                             splitsConditions),
                     new Object[] { accountId, DateTypeConverter.toString(dates[0]) }
