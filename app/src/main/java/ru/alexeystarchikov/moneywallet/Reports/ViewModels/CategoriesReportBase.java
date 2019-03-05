@@ -90,28 +90,31 @@ public class CategoriesReportBase extends CustomReportViewModel {
 
         List<CategoryChartItem> items = new ArrayList<>();
         for (int i = 0; i < categories.size(); ++i) {
-            //Transactions
-            Cursor cursor = mDatabase.getOpenHelper().getReadableDatabase().query(
-                    transactionsQuery,
-                    new Object[]{categories.get(i).getId(), DateTypeConverter.toString(dates[0]), DateTypeConverter.toString(dates[1])});
-            BigDecimal sum = BigDecimal.ZERO;
-            if (cursor.moveToNext()) {
-                sum = sum.add(BigDecimal.valueOf(cursor.getDouble(0)));
-            }
-            //Splits
-            if (!StringUtils.isEmpty(splitsQuery)) {
-                cursor = mDatabase.getOpenHelper().getReadableDatabase().query(
-                        splitsQuery,
-                        new Object[]{categories.get(i).getId(), DateTypeConverter.toString(dates[0]), DateTypeConverter.toString(dates[1])});
+            Category category = categories.get(i);
+            if (category != null) {
+                //Transactions
+                Cursor cursor = mDatabase.getOpenHelper().getReadableDatabase().query(
+                        transactionsQuery,
+                        new Object[]{category.getId(), DateTypeConverter.toString(dates[0]), DateTypeConverter.toString(dates[1])});
+                BigDecimal sum = BigDecimal.ZERO;
                 if (cursor.moveToNext()) {
                     sum = sum.add(BigDecimal.valueOf(cursor.getDouble(0)));
                 }
-            }
+                //Splits
+                if (!StringUtils.isEmpty(splitsQuery)) {
+                    cursor = mDatabase.getOpenHelper().getReadableDatabase().query(
+                            splitsQuery,
+                            new Object[]{category.getId(), DateTypeConverter.toString(dates[0]), DateTypeConverter.toString(dates[1])});
+                    if (cursor.moveToNext()) {
+                        sum = sum.add(BigDecimal.valueOf(cursor.getDouble(0)));
+                    }
+                }
 
-            CategoryChartItem item = new CategoryChartItem(categories.get(i).getId());
-            item.Title = mDatabase.getCategoryDao().get(categories.get(i).getId()).getName();
-            item.Value = sum;
-            items.add(item);
+                CategoryChartItem item = new CategoryChartItem(category.getId());
+                item.Title = mDatabase.getCategoryDao().get(category.getId()).getName();
+                item.Value = sum;
+                items.add(item);
+            }
 
             mProgress.postValue((int) ((double) i / categories.size() * 100));
         }
