@@ -1,6 +1,5 @@
 package ru.alexeystarchikov.moneywallet.Preferences;
 
-import android.app.Activity;
 import android.content.Intent;
 import android.content.SharedPreferences;
 import android.net.Uri;
@@ -22,6 +21,7 @@ import com.anjlab.android.iab.v3.TransactionDetails;
 import java.io.ByteArrayOutputStream;
 import java.io.FileInputStream;
 import java.io.FileOutputStream;
+import java.io.IOException;
 import java.io.InputStream;
 import java.io.OutputStream;
 import java.text.SimpleDateFormat;
@@ -33,11 +33,8 @@ import javax.inject.Inject;
 
 import androidx.annotation.Nullable;
 import androidx.appcompat.app.AlertDialog;
-import io.reactivex.Observable;
-import io.reactivex.android.schedulers.AndroidSchedulers;
 import io.reactivex.disposables.CompositeDisposable;
 import io.reactivex.disposables.Disposable;
-import io.reactivex.schedulers.Schedulers;
 import ru.alexeystarchikov.moneywallet.AppAboutActivity;
 import ru.alexeystarchikov.moneywallet.AppCompatPreferenceActivity;
 import ru.alexeystarchikov.moneywallet.BuildConfig;
@@ -309,74 +306,116 @@ public class SettingsActivity extends AppCompatPreferenceActivity
                         // Get the Uri of the selected file
                         Uri uri = data.getData();
                         if (uri != null) {
-                            if (mRestoreDisposable != null && !mRestoreDisposable.isDisposed()) {
-                                mRestoreDisposable.dispose();
-                                mRestoreDisposable = null;
+//                            if (mRestoreDisposable != null && !mRestoreDisposable.isDisposed()) {
+//                                mRestoreDisposable.dispose();
+//                                mRestoreDisposable = null;
+//                            }
+//                            Toast toast = Toast.makeText(getActivity(), "Restore progress: 0%", Toast.LENGTH_SHORT);
+//                            mDatabase.getOpenHelper().close();
+//                            mRestoreDisposable = Observable.fromCallable(() -> getActivity().getContentResolver().openInputStream(uri))
+//                                    .flatMap(is -> Observable.create(s -> {
+//                                        Activity activity = getActivity();
+//                                        if (activity != null) {
+//                                            OutputStream os = new FileOutputStream(activity.getDatabasePath("moneywallet.sqlite"));
+//                                            byte[] header = new byte[15];
+//                                            long offset = is.read(header, 0, header.length);
+//                                            is.skip(-offset);
+//                                            if (!new String(header).equals("SQLite format 3")) {
+//                                                //No SQLite header - decrypting
+//                                                Encryption.decrypt(is, os, s::onNext);
+//                                            } else {
+//                                                //SQLite header - coping file "as is"
+//                                                byte[] buffer = new byte[4 * 1024]; // or other buffer size
+//                                                int read;
+//                                                int written = 0;
+//                                                float lenght = is.available();
+//                                                while ((read = is.read(buffer)) != -1) {
+//                                                    s.onNext(written / lenght);
+//                                                    os.write(buffer, 0, read);
+//                                                    written += read;
+//                                                }
+//                                                s.onNext(1f);
+//                                                os.flush();
+//                                            }
+//                                            os.close();
+//                                            is.close();
+//                                            s.onComplete();
+//                                        } else {
+//                                            s.onError(new NullPointerException("Cannot get activity"));
+//                                        }
+//                                    }))
+//                                    .subscribeOn(Schedulers.io())
+//                                    .map(f -> (int) ((float) f * 100))
+//                                    .distinctUntilChanged()
+//                                    .observeOn(AndroidSchedulers.mainThread())
+//                                    .subscribe(
+//                                            o -> {
+//                                                Log.d("Restore progress", o.toString());
+//                                                toast.setText(String.format(Locale.getDefault(), "Restore progress: %d", (int) o));
+//                                                toast.show();
+//                                            },
+//                                            error -> {
+//                                                toast.cancel();
+//                                                Toast.makeText(getActivity(),
+//                                                        "Restore error\n" + error.getMessage(),
+//                                                        Toast.LENGTH_SHORT
+//                                                ).show();
+//                                            },
+//                                            () -> {
+//                                                PreferencesHelper.restoreValues(getActivity(),
+//                                                        mDatabase.getOptionDao().getAll()
+//                                                );
+//                                                toast.cancel();
+//                                                mRestoreDisposable.dispose();
+//                                                mRestoreDisposable = null;
+//                                                Toast.makeText(getActivity(),
+//                                                        R.string.prefs_restore_restore_success,
+//                                                        Toast.LENGTH_SHORT
+//                                                ).show();
+//                                            }
+//                                    );
+                            InputStream is = null;
+                            OutputStream os = null;
+                            try {
+                                mDatabase.getOpenHelper().close();
+                                is = getActivity().getContentResolver().openInputStream(uri);
+                                os = new FileOutputStream(getActivity().getDatabasePath("moneywallet.sqlite"));
+                                byte[] header = new byte[15];
+                                is.read(header, 0, header.length);
+                                is.skip(-15);
+                                if (!new String(header).equals("SQLite format 3")) {
+                                    //No SQLite header - decrypting
+                                    Encryption.decrypt(is, os);
+                                } else {
+                                    //SQLite header - coping file "as is"
+                                    byte[] buffer = new byte[4 * 1024]; // or other buffer size
+                                    int read;
+                                    while ((read = is.read(buffer)) != -1) {
+                                        os.write(buffer, 0, read);
+                                    }
+                                    os.flush();
+                                }
+                                PreferencesHelper.restoreValues(getActivity(),
+                                        mDatabase.getOptionDao().getAll()
+                                );
+                            } catch (Exception e) {
+                                e.printStackTrace();
+                            } finally {
+                                try {
+                                    if (is != null) {
+                                        is.close();
+                                    }
+                                } catch (IOException e) {
+                                    e.printStackTrace();
+                                }
+                                try {
+                                    if (os != null) {
+                                        os.close();
+                                    }
+                                } catch (IOException e) {
+                                    e.printStackTrace();
+                                }
                             }
-                            Toast toast = Toast.makeText(getActivity(), "Restore progress: 0%", Toast.LENGTH_SHORT);
-                            mDatabase.getOpenHelper().close();
-                            mRestoreDisposable = Observable.fromCallable(() -> getActivity().getContentResolver().openInputStream(uri))
-                                    .flatMap(is -> Observable.create(s -> {
-                                        Activity activity = getActivity();
-                                        if (activity != null) {
-                                            OutputStream os = new FileOutputStream(activity.getDatabasePath("moneywallet.sqlite"));
-                                            byte[] header = new byte[15];
-                                            long offset = is.read(header, 0, header.length);
-                                            is.skip(-offset);
-                                            if (!new String(header).equals("SQLite format 3")) {
-                                                //No SQLite header - decrypting
-                                                Encryption.decrypt(is, os, s::onNext);
-                                            } else {
-                                                //SQLite header - coping file "as is"
-                                                byte[] buffer = new byte[4 * 1024]; // or other buffer size
-                                                int read;
-                                                int written = 0;
-                                                float lenght = is.available();
-                                                while ((read = is.read(buffer)) != -1) {
-                                                    s.onNext(written / lenght);
-                                                    os.write(buffer, 0, read);
-                                                    written += read;
-                                                }
-                                                s.onNext(1f);
-                                                os.flush();
-                                            }
-                                            os.close();
-                                            is.close();
-                                            s.onComplete();
-                                        } else {
-                                            s.onError(new NullPointerException("Cannot get activity"));
-                                        }
-                                    }))
-                                    .subscribeOn(Schedulers.io())
-                                    .map(f -> (int) ((float) f * 100))
-                                    .distinctUntilChanged()
-                                    .observeOn(AndroidSchedulers.mainThread())
-                                    .subscribe(
-                                            o -> {
-                                                Log.d("Restore progress", o.toString());
-                                                toast.setText(String.format(Locale.getDefault(), "Restore progress: %d", (int) o));
-                                                toast.show();
-                                            },
-                                            error -> {
-                                                toast.cancel();
-                                                Toast.makeText(getActivity(),
-                                                        "Restore error\n" + error.getMessage(),
-                                                        Toast.LENGTH_SHORT
-                                                ).show();
-                                            },
-                                            () -> {
-                                                PreferencesHelper.restoreValues(getActivity(),
-                                                        mDatabase.getOptionDao().getAll()
-                                                );
-                                                toast.cancel();
-                                                mRestoreDisposable.dispose();
-                                                mRestoreDisposable = null;
-                                                Toast.makeText(getActivity(),
-                                                        R.string.prefs_restore_restore_success,
-                                                        Toast.LENGTH_SHORT
-                                                ).show();
-                                            }
-                                    );
                         }
                     }
                     break;
