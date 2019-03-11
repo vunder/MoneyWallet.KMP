@@ -44,7 +44,10 @@ public class CategoriesReportBase extends CustomReportViewModel {
         } else {
             categories = new ArrayList<>();
             for (int categoryId : categoryIds) {
-                categories.add(mDatabase.getCategoryDao().get(categoryId));
+                Category category = mDatabase.getCategoryDao().get(categoryId);
+                if (category != null) {
+                    categories.add(category);
+                }
             }
         }
         boolean splitCategories = mConfiguration.splitCategories();
@@ -193,12 +196,14 @@ public class CategoriesReportBase extends CustomReportViewModel {
 
     private BigDecimal sumSubcategories(Category category, List<CategoryChartItem> items, List<Category> categories) {
         BigDecimal result = BigDecimal.ZERO;
-        ChartItem item = findItem(category.getId(), items);
-        if (item != null) {
-            result = item.Value;
-            for (int i = 0; i < items.size(); ++i) {
-                if (!IntegerUtils.valueChanged(categories.get(i).getParentId(), category.getId())) {
-                    result = result.add(sumSubcategories(categories.get(i), items, categories));
+        if (category != null) {
+            ChartItem item = findItem(category.getId(), items);
+            if (item != null) {
+                result = item.Value;
+                for (int i = 0; i < items.size(); ++i) {
+                    if (!IntegerUtils.valueChanged(categories.get(i).getParentId(), category.getId())) {
+                        result = result.add(sumSubcategories(categories.get(i), items, categories));
+                    }
                 }
             }
         }
