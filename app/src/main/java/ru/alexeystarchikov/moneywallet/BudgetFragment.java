@@ -1,5 +1,6 @@
 package ru.alexeystarchikov.moneywallet;
 
+import android.app.Activity;
 import android.os.Bundle;
 import androidx.annotation.NonNull;
 import androidx.annotation.Nullable;
@@ -97,10 +98,11 @@ public class BudgetFragment extends Fragment {
                 getArguments().getInt(ARG_BUDGET_ID, 0) :
                 0;
 
-        if (budgetId > 0) {
-            getActivity().setTitle(R.string.budget_edit_title);
-        } else {
-            getActivity().setTitle(R.string.budget_create_title);
+        Activity activity = getActivity();
+        if (activity != null) {
+            activity.setTitle(budgetId > 0
+                    ? R.string.budget_edit_title
+                    : R.string.budget_create_title);
         }
 
         if (getContext() != null) {
