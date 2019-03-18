@@ -457,8 +457,10 @@ public class AccountDetailsFragment extends Fragment {
                                 mDatabase.getAccountDao().remove(mAccount);
                                 for (int i = 0; i < ids.size(); ++i) {
                                     Account otherAccount = mDatabase.getAccountDao().get(ids.get(i));
-                                    otherAccount.setBalance(BigDecimal.valueOf(mDatabase.getAccountDao().getBalance(otherAccount.getId())));
-                                    mDatabase.getAccountDao().update(otherAccount);
+                                    if (otherAccount != null) {
+                                        otherAccount.setBalance(BigDecimal.valueOf(mDatabase.getAccountDao().getBalance(otherAccount.getId())));
+                                        mDatabase.getAccountDao().update(otherAccount);
+                                    }
                                 }
                                 //Clearing "Review" data
                                 PreferencesHelper.resetReview(getActivity());
