@@ -243,11 +243,14 @@ public class ReviewFragment extends Fragment
             if (mCurrency == null) {
                 mCurrency = mDatabase.getCurrencyDao().getMainCurrency();
             }
+            if (mCurrency == null) {
+                return;
+            }
             TextView dayIncomeTextView = view.findViewById(R.id.review_incomes_day);
             ValueAnimator dayIncomeValueAnimator = ValueAnimator.ofFloat(mDayIncomeOld.floatValue(), mDayIncome.floatValue());
             dayIncomeValueAnimator.setDuration(500);
-            dayIncomeValueAnimator.addUpdateListener(valueAnimator1 -> {
-                float f = (float) valueAnimator1.getAnimatedValue();
+            dayIncomeValueAnimator.addUpdateListener(valueAnimator -> {
+                float f = (float) valueAnimator.getAnimatedValue();
                 dayIncomeTextView.setText(mCurrency.amountToText(BigDecimal.valueOf(f)));
             });
             dayIncomeValueAnimator.start();
