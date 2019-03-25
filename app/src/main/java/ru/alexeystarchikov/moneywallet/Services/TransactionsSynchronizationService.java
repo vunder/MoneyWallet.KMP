@@ -17,6 +17,7 @@ import java.io.ByteArrayOutputStream;
 import java.io.File;
 import java.io.FileInputStream;
 import java.io.FileOutputStream;
+import java.io.IOException;
 import java.math.BigDecimal;
 import java.util.ArrayList;
 import java.util.Calendar;
@@ -48,6 +49,7 @@ import ru.alexeystarchikov.moneywallet.Cloud.XmlGeneratorFactory;
 import ru.alexeystarchikov.moneywallet.Dagger.App;
 import ru.alexeystarchikov.moneywallet.Dao.AccountDao;
 import ru.alexeystarchikov.moneywallet.Dao.MoneyWalletDatabase;
+import ru.alexeystarchikov.moneywallet.IntegerUtils;
 import ru.alexeystarchikov.moneywallet.Models.Account;
 import ru.alexeystarchikov.moneywallet.Models.Category;
 import ru.alexeystarchikov.moneywallet.Models.DateTypeConverter;
@@ -60,7 +62,6 @@ import ru.alexeystarchikov.moneywallet.Services.Notifications.ModelFactory;
 import ru.alexeystarchikov.moneywallet.Services.Notifications.Models.TransactionNotification;
 import ru.alexeystarchikov.moneywallet.Services.Notifications.Models.TransactionNotificationPair;
 import ru.alexeystarchikov.moneywallet.StringUtils;
-import ru.alexeystarchikov.moneywallet.IntegerUtils;
 
 
 public class TransactionsSynchronizationService
@@ -162,7 +163,9 @@ public class TransactionsSynchronizationService
         List<String> list = new ArrayList<>();
         String value = PreferenceManager.getDefaultSharedPreferences(mApp.getApplicationContext())
                 .getString("sync_subscribers", "");
-        Collections.addAll(list, value.split(Pattern.quote(",")));
+        if (value != null) {
+            Collections.addAll(list, value.split(Pattern.quote(",")));
+        }
         return list;
     }
 
@@ -225,17 +228,18 @@ public class TransactionsSynchronizationService
                                             subscriber,
                                             file.getName(),
                                             bytes
-                                    )
-                                    .subscribe(() -> {
-                                        o.onNext(file);
-                                        o.onComplete();
-                                    })
+                                    ).subscribe(
+                                            () -> {
+                                                o.onNext(file);
+                                                o.onComplete();
+                                                },
+                                            o::onError)
                             );
                         })
                         .subscribe(
                                 file -> {
                                     if (!file.delete()) {
-                                        Log.d("", file.getName());
+                                        throw new IOException("Cannot delete file " + file.getName());
                                     }
                                 },
                                 error -> {
@@ -613,14 +617,15 @@ public class TransactionsSynchronizationService
 
     public interface SynchronizationInterface {
         void onAddTransaction(TransactionModel model);
+
         void onEditTransaction(TransactionModel oldModel, TransactionModel newModel);
+
         void onRemoveTransaction(TransactionModel model);
     }
 
     private void receiveTransaction(@NotNull byte[] data, @NotNull SynchronizationInterface sync) {
         DocumentBuilderFactory factory = DocumentBuilderFactory.newInstance();
-        try
-        {
+        try {
             DocumentBuilder builder = factory.newDocumentBuilder();
             Document dom = builder.parse(new ByteArrayInputStream(data));
             Element root = dom.getDocumentElement();
@@ -629,7 +634,7 @@ public class TransactionsSynchronizationService
             String dest = "";
             Node sourceTransactionNode = null;
             NodeList nodes = root.getChildNodes();
-            for (int i = 0; i < nodes.getLength(); ++i ) {
+            for (int i = 0; i < nodes.getLength(); ++i) {
                 Node node = nodes.item(i);
                 switch (node.getNodeName()) {
                     case "Operation":
