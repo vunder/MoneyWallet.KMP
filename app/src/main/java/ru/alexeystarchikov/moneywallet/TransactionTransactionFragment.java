@@ -13,7 +13,6 @@ import android.graphics.drawable.Drawable;
 import android.os.Bundle;
 import android.preference.PreferenceManager;
 import android.provider.ContactsContract;
-import androidx.annotation.NonNull;
 import android.view.LayoutInflater;
 import android.view.MotionEvent;
 import android.view.View;
@@ -37,6 +36,7 @@ import java.util.List;
 import java.util.Locale;
 import java.util.concurrent.atomic.AtomicBoolean;
 
+import androidx.annotation.NonNull;
 import androidx.appcompat.app.AlertDialog;
 import androidx.appcompat.widget.AppCompatAutoCompleteTextView;
 import androidx.core.app.ActivityCompat;
@@ -101,11 +101,17 @@ public class TransactionTransactionFragment extends TransactionFragmentBase
 
     public interface TransactionListener {
         void onResetSplits();
+
         void onAmountChanged(BigDecimal amount);
+
         void onUseLocation(boolean useLocation);
+
         void onDateChanged(Date date);
+
         void onSetSplits(List<Split> splits);
+
         void onAccountChanged(Account account);
+
         void onChanged();
     }
 
@@ -182,7 +188,7 @@ public class TransactionTransactionFragment extends TransactionFragmentBase
         } else if (!preferences.getBoolean("asked_for_contact_permissions", false)) {
             preferences.edit().putBoolean("asked_for_contact_permissions", true).apply();
             ActivityCompat.requestPermissions(getActivity(),
-                    new String[] { Manifest.permission.READ_CONTACTS },
+                    new String[]{Manifest.permission.READ_CONTACTS},
                     CONTACTS_PERMISSION_REQUEST);
         }
 
@@ -290,10 +296,10 @@ public class TransactionTransactionFragment extends TransactionFragmentBase
                 mTransaction.setProjectId(savedInstanceState.getInt(FIELD_PROJECT_ID));
             }
             if (savedInstanceState.containsKey(FIELD_DATE_TIME)) {
-                mTransaction.setDate((Date)savedInstanceState.getSerializable(FIELD_DATE_TIME));
+                mTransaction.setDate((Date) savedInstanceState.getSerializable(FIELD_DATE_TIME));
             }
             if (savedInstanceState.containsKey(FIELD_AMOUNT)) {
-                mTransaction.setAmount((BigDecimal)savedInstanceState.getSerializable(FIELD_AMOUNT));
+                mTransaction.setAmount((BigDecimal) savedInstanceState.getSerializable(FIELD_AMOUNT));
             }
             if (savedInstanceState.containsKey(FIELD_CONTACT)) {
                 mTransaction.setContact(savedInstanceState.getString(FIELD_CONTACT));
@@ -318,7 +324,7 @@ public class TransactionTransactionFragment extends TransactionFragmentBase
     public void onRequestPermissionsResult(int requestCode, @NonNull String[] permissions, @NonNull int[] grantResults) {
         switch (requestCode) {
             case CONTACTS_PERMISSION_REQUEST:
-                if (grantResults.length > 0 && grantResults[0] == PackageManager.PERMISSION_GRANTED){
+                if (grantResults.length > 0 && grantResults[0] == PackageManager.PERMISSION_GRANTED) {
                     createContactsAdapter();
                 }
                 break;
@@ -442,8 +448,8 @@ public class TransactionTransactionFragment extends TransactionFragmentBase
 //                final int DRAWABLE_BOTTOM = 3;
 
                 final Drawable[] drawables = mDateTextView.getCompoundDrawables();
-                if(drawables.length > 0 && motionEvent.getAction() == MotionEvent.ACTION_UP) {
-                    if(motionEvent.getX() <= drawables[DRAWABLE_LEFT].getBounds().width()) {
+                if (drawables.length > 0 && motionEvent.getAction() == MotionEvent.ACTION_UP) {
+                    if (motionEvent.getX() <= drawables[DRAWABLE_LEFT].getBounds().width()) {
                         dateListener.onClick(mDateTextView);
                         return true;
                     }
@@ -484,8 +490,8 @@ public class TransactionTransactionFragment extends TransactionFragmentBase
 //                final int DRAWABLE_BOTTOM = 3;
 
                 final Drawable[] drawables = mTimeTextView.getCompoundDrawables();
-                if(drawables.length > 0 && motionEvent.getAction() == MotionEvent.ACTION_UP) {
-                    if(motionEvent.getX() <= drawables[DRAWABLE_LEFT].getBounds().width()) {
+                if (drawables.length > 0 && motionEvent.getAction() == MotionEvent.ACTION_UP) {
+                    if (motionEvent.getX() <= drawables[DRAWABLE_LEFT].getBounds().width()) {
                         timeListener.onClick(mTimeTextView);
                         return true;
                     }
@@ -784,7 +790,10 @@ public class TransactionTransactionFragment extends TransactionFragmentBase
                         String numberText = mDatabase.getTransactionDao().getLatestNumber(mTransaction.getAccountId());
                         int number = 1;
                         if (numberText != null && !StringUtils.isEmpty(numberText)) {
-                            number = Integer.parseInt(numberText) + 1;
+                            try {
+                                number = Integer.parseInt(numberText) + 1;
+                            } catch (NumberFormatException ignored) {
+                            }
                         }
                         mNumberEditText.setText(String.format(Locale.getDefault(), "%d", number));
 
@@ -1127,11 +1136,11 @@ public class TransactionTransactionFragment extends TransactionFragmentBase
                 mDatabase.getTransactionDao().update(otherTransaction);
             }
         } else {
-            mTransactionId = (int)mDatabase.getTransactionDao().add(mTransaction);
+            mTransactionId = (int) mDatabase.getTransactionDao().add(mTransaction);
             mTransaction.setId(mTransactionId);
             if (otherTransaction != null) {
                 otherTransaction.setOtherTransactionId(mTransactionId);
-                int otherTransactionId = (int)mDatabase.getTransactionDao().add(otherTransaction);
+                int otherTransactionId = (int) mDatabase.getTransactionDao().add(otherTransaction);
 
                 mTransaction.setOtherTransactionId(otherTransactionId);
                 mDatabase.getTransactionDao().update(mTransaction);
@@ -1177,12 +1186,12 @@ public class TransactionTransactionFragment extends TransactionFragmentBase
                 mDatabase.getScheduledTransactionDao().update(otherScheduledTransaction);
             }
         } else {
-            mTransactionId = (int)mDatabase.getScheduledTransactionDao().add(scheduledTransaction);
+            mTransactionId = (int) mDatabase.getScheduledTransactionDao().add(scheduledTransaction);
             scheduledTransaction.setId(mTransactionId);
             mTransaction.setId(mTransactionId);
             if (otherScheduledTransaction != null) {
                 otherScheduledTransaction.setOtherTransactionId(mTransactionId);
-                int otherTransactionId = (int)mDatabase.getScheduledTransactionDao().add(otherScheduledTransaction);
+                int otherTransactionId = (int) mDatabase.getScheduledTransactionDao().add(otherScheduledTransaction);
 
                 scheduledTransaction.setOtherTransactionId(otherTransactionId);
                 mTransaction.setOtherTransactionId(otherTransactionId);
