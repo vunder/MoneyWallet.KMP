@@ -202,6 +202,9 @@ public class TransactionTransactionFragment extends TransactionFragmentBase
             mEditMode = !duplicate;
             if (!mScheduleMode) {
                 mTransaction = mDatabase.getTransactionDao().get(mTransactionId);
+                if (mTransaction == null && getActivity() != null) {
+                    getActivity().onBackPressed();
+                }
                 mHasSplits = mDatabase.getTransactionDao().hasSplits(mTransactionId);
                 if (mTransaction.getOtherTransactionId() != null) {
                     Transaction otherTransaction = mDatabase.getTransactionDao().get(mTransaction.getOtherTransactionId());
