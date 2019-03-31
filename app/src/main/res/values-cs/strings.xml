@@ -31,10 +31,10 @@
     <string name="currency_save_error_empty_suffix">Currency suffix cannot be empty</string>
     <string name="currency_save_error_parse_rate">Cannot parse rate value %s</string>
     <string name="currency_set_as_current">Nastavit jako hlavní měnu</string>
-    <string name="currency_set_as_current_message">Are you sure to set "%s" as current currency (rates of all currencies will be recalculated)?</string>
+    <string name="currency_set_as_current_message">Opravdu chcete nastavit  "%s" jako aktuální měnu (sazby všech měn budou přepočteny)</string>
     <string name="currency_transfer">Převod měny</string>
     <string name="currency_transfer_source">vyloučit převody</string>
-    <string name="currency_transfer_dest">To currency</string>
+    <string name="currency_transfer_dest">Na měnu</string>
 
     <string name="title_activity_currencies">Měny</string>
     <string name="account_details_no_transactions">no transactions</string>
@@ -86,25 +86,25 @@
     <string name="budget_details_over_earned">Přebytek</string>
     <!-- Default accounts -->
     <string name="db_account_cash">Hotovost</string>
-    <string name="db_account_creditcard">Credit card</string>
-    <string name="db_account_bankaccount">Bank account</string>
-    <string name="db_category1_salary">Salary</string>
-    <string name="db_category1_sub1_basic">Basic</string>
+    <string name="db_account_creditcard">Kreditní karta</string>
+    <string name="db_account_bankaccount">Bankovní účet</string>
+    <string name="db_category1_salary">Výplata</string>
+    <string name="db_category1_sub1_basic">Základ</string>
     <string name="db_category1_sub2_bonus">Bonus</string>
-    <string name="db_category1_sub3_overtime">Overtime</string>
-    <string name="db_category2_automobile">Automobile</string>
-    <string name="db_category2_sub1_gasoline">Gasoline</string>
-    <string name="db_category2_sub2_repair">Repair</string>
-    <string name="db_category2_sub3_service">Service</string>
-    <string name="db_category3_food">Food</string>
-    <string name="db_category3_sub1_products">Products</string>
-    <string name="db_category3_sub2_lunch">Lunch</string>
-    <string name="db_category3_sub3_restaurant">Restaurant</string>
-    <string name="db_category4_bills">Bills</string>
+    <string name="db_category1_sub3_overtime">Přesčas</string>
+    <string name="db_category2_automobile">Automobil</string>
+    <string name="db_category2_sub1_gasoline">Palivo</string>
+    <string name="db_category2_sub2_repair">Oprava</string>
+    <string name="db_category2_sub3_service">Služba</string>
+    <string name="db_category3_food">Jídlo</string>
+    <string name="db_category3_sub1_products">Zboží</string>
+    <string name="db_category3_sub2_lunch">Oběd</string>
+    <string name="db_category3_sub3_restaurant">Restaurace</string>
+    <string name="db_category4_bills">Platby</string>
     <string name="db_category4_sub1_internet">Internet</string>
-    <string name="db_category4_sub2_phone">Phone</string>
-    <string name="db_category4_sub3_electricity">Electricity</string>
-    <string name="db_category4_sub4_rent">Rent</string>
+    <string name="db_category4_sub2_phone">Telefon</string>
+    <string name="db_category4_sub3_electricity">Elektřina</string>
+    <string name="db_category4_sub4_rent">Renta</string>
     <string name="schedule_transaction_create_title">Vytvořit rozpis</string>
     <string name="schedule_group_expired">Prošlé</string>
     <string name="schedule_group_week">Tento týden</string>
@@ -116,19 +116,19 @@
     <string name="transfer_source">from [%s]</string>
     <string name="transfer_dest">to [%s]</string>
 
-    <string name="template_day">DAY</string>
-    <string name="template_month">MONTH</string>
-    <string name="template_year">YEAR</string>
-    <string name="template_date">DATE</string>
-    <string name="template_time">TIME</string>
+    <string name="template_day">DEN</string>
+    <string name="template_month">MĚSÍC</string>
+    <string name="template_year">ROK</string>
+    <string name="template_date">DATUM</string>
+    <string name="template_time">ČAS</string>
 
     <string name="transaction_text">transaction</string>
     <string name="splits_text">splits</string>
-    <string name="has_splits_text">&lt;Split&gt;</string>
+    <string name="has_splits_text">&lt;Rozdělit&gt;</string>
     <string name="EmptyText">&lt;Prázdné&gt;</string>
     <string name="SplitText">&lt;Split&gt;</string>
     <string name="DateText">Datum</string>
-    <string name="TimeText">Time</string>
+    <string name="TimeText">Čas</string>
     <string name="AmountText">Částka</string>
     <string name="CategoryText">Kategorie</string>
     <string name="clear_category">Clear category</string>
@@ -163,14 +163,14 @@
     <string name="dialog_save">Ulož</string>
     <string name="dialog_purchase">Purchase</string>
 
-    <string name="prefs_activity_title">Settings</string>
+    <string name="prefs_activity_title">Nastavení</string>
     <string name="prefs_application">Application</string>
     <string name="prefs_app_description">Application settings</string>
-    <string name="prefs_transactions">Transactions</string>
+    <string name="prefs_transactions">Transakce</string>
     <string name="prefs_transactions_description">Transactions settings</string>
     <string name="prefs_database">Database</string>
     <string name="prefs_database_description">Application\'s database settings</string>
-    <string name="prefs_synchronization">Synchronization</string>
+    <string name="prefs_synchronization">Synchronizace</string>
     <string name="prefs_synchronization_description">Data synchronization settings</string>
     <string name="prefs_database_restore_choose_file">Vybrat soubory k obnovení</string>
     <string name="prefs_database_restore_install_file_manager">Please install a File Manager</string>
@@ -202,7 +202,7 @@
     <string name="prefs_restore_restore_success">Obnova hotova</string>
     <string name="prefs_sync_cloud_provider">Cloud provider</string>
     <string name="prefs_sync_settings">Synchronization settings</string>
-    <string name="prefs_sync_configure">Configure sync</string>
+    <string name="prefs_sync_configure">Konfigurovat synchronizaci</string>
     <string name="prefs_sync_configure_description">Configure synchronization parameters</string>
     <string name="prefs_sync_messages_not_signed_in">Not signed in</string>
     <string name="prefs_sync_messages_no_subscribers">No subscribers</string>
@@ -213,9 +213,9 @@
     <string name="prefs_trn_fill_in_split_description">Fill in split from receipt details</string>
 
     <string-array name="prefs_app_theme_names">
-        <item>Default</item>
-        <item>Light</item>
-        <item>Dark</item>
+        <item>Systém</item>
+        <item>Světlý</item>
+        <item>Tmavý</item>
     </string-array>
 
     <string name="search">Search</string>
@@ -234,12 +234,12 @@
 
     <string name="sync_dialog_device_name">Device name</string>
     <string name="sync_dialog_subscribers">Subscribers</string>
-    <string name="sync_dialog_wifi_only">Use Wi-Fi only</string>
+    <string name="sync_dialog_wifi_only">Použít pouze Wi-Fi</string>
     <string name="sync_dialog_wifi_only_on">Use Wi-Fi connection only to sync data</string>
     <string name="sync_dialog_wifi_only_off">Use any connection to sync data</string>
 
-    <string name="account_list_show_all">Show all accounts</string>
-    <string name="account_list_show_only_open">Show only open accounts</string>
+    <string name="account_list_show_all">Zobrazit všechny účty</string>
+    <string name="account_list_show_only_open">Zobrazit pouze otevřené účty</string>
     <string name="account_list_reorder">Řazení účtů</string>
 
     <string name="account_edit_create_account">Create account</string>
@@ -305,9 +305,9 @@
     <string name="schedule_execute_title">Execute scheduled transaction</string>
     <string name="schedule_execute_message">Scheduled transaction from %s with amount %s</string>
     <string name="schedule_edit_and_execute">Editovat a provést</string>
-    <string name="schedule_skip">Skip</string>
+    <string name="schedule_skip">Přeskočit</string>
     <string name="schedule_skip_title">Skip scheduled transaction</string>
-    <string name="schedule_skip_message">Scheduled transaction from %s with amount %s</string>
+    <string name="schedule_skip_message">Opravdu chcete vynechat plánovanou transakci z %s s částkou %s ?</string>
     <string name="schedule_postpone">Postpone</string>
     <string name="schedule_postpone_title">Postpone scheduled transaction</string>
     <string name="schedule_postpone_1day">1 day</string>
@@ -322,7 +322,7 @@
     <!-- Review -->
     <string name="review_incomes">Příjmy</string>
     <string name="review_expenses">Výdaje</string>
-    <string name="review_total_balance">Total balance</string>
+    <string name="review_total_balance">Celkový zůstatek</string>
     <string name="review_sample_amount">$123.45</string>
     <string name="review_week_text">Week %d</string>
     <string name="review_title_day_incomes">This day incomes</string>
@@ -341,7 +341,7 @@
     <string name="category_name_empty_error">Category name cannot be empty</string>
     <string name="category_type_income">Příjem</string>
     <string name="category_type_expense">Expense</string>
-    <string name="category_type_subcategory">Subcategory of</string>
+    <string name="category_type_subcategory">Subkategorie pro</string>
 
     <!-- Receiver editor -->
     <string name="receiver_new_receiver">New receiver</string>
@@ -395,7 +395,7 @@
     <string name="report_settings_dates_half_year">Půl roku</string>
     <string name="report_settings_dates_year">Rok</string>
     <string name="report_settings_dates_custom">Klientský</string>
-    <string name="report_settings_dates_all_the_time">All the time</string>
+    <string name="report_settings_dates_all_the_time">Veškerý čas</string>
     <string name="report_settings_accounts">Účty</string>
     <string name="report_settings_accounts_all_accounts">Všechny účty</string>
     <string name="report_settings_single_account">Účet</string>
@@ -419,7 +419,7 @@
     <string name="report_settings_at_least_one_project">Projects</string>
     <string name="report_settings_income_categories">Income categories</string>
     <string name="report_settings_expense_categories">Výdajové kategorie</string>
-    <string name="report_settings_transaction_confirmation_status">Transaction status</string>
+    <string name="report_settings_transaction_confirmation_status">Status transakce</string>
     <string name="report_settings_transaction_confirmation_status_any_transaction">Některá transakce</string>
     <string name="report_settings_transaction_confirmation_status_confirmed_transactions">Potvrzená transakce</string>
     <string name="report_settings_transaction_confirmation_status_not_confirmed_transactions">Not confirmed transactions</string>
@@ -430,15 +430,15 @@
     <string name="report_settings_report_frequency_month">Měsíc</string>
     <string name="report_settings_report_frequency_year">Rok</string>
     <string name="report_settings_at_least_one_receiver">Příjemci</string>
-    <string name="report_settings_split_categories">Expand subcategories</string>
-    <string name="report_settings_split_categories_false">Show only root categories</string>
+    <string name="report_settings_split_categories">Rozšířit subkategorie</string>
+    <string name="report_settings_split_categories_false">Ukaž pouze hlavní kategorie</string>
     <string name="report_settings_split_categories_true">Show tree of subcategories</string>
     <string name="report_settings_several_categories">Kategorie</string>
     <string name="report_settings_include_subcategories">Include subcategories</string>
     <string name="report_settings_include_subcategories_false">Show only root categories</string>
     <string name="report_settings_include_subcategories_true">Show tree of subcategories</string>
     <string name="report_settings_check_all">Ověř vše</string>
-    <string name="report_settings_uncheck_all">Uncheck all</string>
+    <string name="report_settings_uncheck_all">Zruš še</string>
     <!-- report view -->
     <string name="report_view_line">čárový diagram</string>
     <string name="report_view_bar">sloupečkový diagram</string>
@@ -479,7 +479,7 @@
     <string name="widget_accounts_not_less_than_one">You cannot select less than one account</string>
 
     <!-- QR Scanner -->
-    <string name="qrcode_scan">Scan</string>
+    <string name="qrcode_scan">Prohlídnout příjem</string>
     <string name="request_permission">This app needs camera permission.</string>
     <string name="camera_error">This device doesn\'t support Camera2 API.</string>
 
