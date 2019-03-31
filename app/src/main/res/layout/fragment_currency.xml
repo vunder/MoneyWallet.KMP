@@ -141,6 +141,7 @@
         app:srcCompat="@drawable/ic_save_white_24dp"
         android:layout_alignParentEnd="true"
         android:layout_alignParentBottom="true"
+        android:contentDescription="@string/currency_create_title"
         />
 
 </RelativeLayout>

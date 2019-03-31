@@ -8,7 +8,8 @@
                                             android:layout_width="match_parent"
                                             android:layout_height="match_parent"
                                             android:layout_marginLeft="8dp"
-                                            android:layout_marginRight="8dp">
+                                            android:layout_marginRight="8dp"
+        android:contentDescription="@string/prefs_transactions">
 
     </androidx.recyclerview.widget.RecyclerView>
 
@@ -18,6 +19,7 @@
         android:layout_width="wrap_content"
         android:layout_margin="@dimen/activity_horizontal_margin"
         android:layout_gravity="end|bottom"
-        app:srcCompat="@drawable/ic_add_white_24dp"/>
+        app:srcCompat="@drawable/ic_add_white_24dp"
+        android:contentDescription="@string/transaction_create_title"/>
 
 </FrameLayout>
