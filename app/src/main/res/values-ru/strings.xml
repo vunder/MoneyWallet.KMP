@@ -36,7 +36,6 @@
 	<string name="account_type_credit">Кредит</string>
 	<string name="account_type_cash">Наличные</string>
 	<string name="account_type_bankaccount">Банковский счет</string>
-	<string name="account_status_closed">Счет закрыт</string>
     <string name="account_balance_caption">Баланс:</string>
     <string name="account_confirmed_balance_caption">Согласованный баланс:</string>
 	<string name="account_loan_you_owe">Вы должны:</string>
@@ -247,14 +246,6 @@
 
 	<string name="account_edit_create_account">Создать счет</string>
 	<string name="account_edit_type">Тип счета</string>
-	<string name="account_edit_type_cash">Наличные</string>
-	<string name="account_edit_type_bank_account">Банковский счет</string>
-	<string name="account_edit_type_debit_card">Дебетовая карта</string>
-	<string name="account_edit_type_credit_card">Кредитная карта</string>
-	<string name="account_edit_type_credit">Кредит</string>
-	<string name="account_edit_type_investments">Инвестиции</string>
-	<string name="account_edit_type_loan">Заем/Одалживание</string>
-	<string name="account_edit_type_other">Другое</string>
 	<string name="account_edit_name">Наименование счета</string>
     <string name="account_edit_currency">Валюта</string>
 	<string name="account_edit_initial_balance">Начальный баланс</string>

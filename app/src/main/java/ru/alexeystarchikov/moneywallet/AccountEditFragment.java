@@ -176,14 +176,14 @@ public class AccountEditFragment extends Fragment {
             view.findViewById(R.id.account_edit_type_title).setVisibility(View.GONE);
         } else if (getContext() != null) {
             ArrayAdapter<String> adapter = new ArrayAdapter<>(getContext(), android.R.layout.simple_list_item_1, new String[] {
-                    getString(R.string.account_edit_type_cash),
-                    getString(R.string.account_edit_type_bank_account),
-                    getString(R.string.account_edit_type_debit_card),
-                    getString(R.string.account_edit_type_credit_card),
-                    getString(R.string.account_edit_type_credit),
-                    getString(R.string.account_edit_type_investments),
-                    getString(R.string.account_edit_type_loan),
-                    getString(R.string.account_edit_type_other)
+                    getString(R.string.account_type_cash),
+                    getString(R.string.account_type_bankaccount),
+                    getString(R.string.account_type_debitcard),
+                    getString(R.string.account_type_creditcard),
+                    getString(R.string.account_type_credit),
+                    getString(R.string.account_type_investments),
+                    getString(R.string.account_type_loan),
+                    getString(R.string.account_type_other)
             });
             typeSpinner.setAdapter(adapter);
             typeSpinner.setSelection(mAccount.getType() == AccountType.Other ? 7 : mAccount.getType().ordinal());

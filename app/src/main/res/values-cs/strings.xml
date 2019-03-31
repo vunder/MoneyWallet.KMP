@@ -1,0 +1,495 @@
+<resources>
+    <string name="app_name">Money Wallet</string>
+    <string name="title_review">Review</string>
+    <string name="title_accounts">Účty</string>
+    <string name="title_budgets">Budgets</string>
+    <string name="title_schedule">Schedule</string>
+    <string name="new_item">New</string>
+    <!-- Currency strings -->
+    <string name="currency_add">Add</string>
+    <string name="currency_edit">Edit</string>
+    <string name="currency_delete">Delete</string>
+    <string name="currency_maincurrency">Main currency</string>
+    <string name="currency_name">Name</string>
+    <string name="currency_iso_code">ISO code</string>
+    <string name="currency_suffix">Suffix</string>
+    <string name="currency_suffix_or_prefix">Suffix or prefix</string>
+    <string name="currency_use_suffix">Suffix</string>
+    <string name="currency_use_prefix">Prefix</string>
+    <string name="currency_digits">Digits</string>
+    <string-array name="currency_digits_values">
+        <item>No digits</item>
+        <item>Two digits</item>
+        <item>Three digits</item>
+    </string-array>
+    <string name="currency_exchange_rate">Exchange rate</string>
+    <string name="currency_create_title">Create currency</string>
+    <string name="currency_edit_title">Edit currency</string>
+    <string name="currency_delete_title">Delete currency \"%s, %s\"</string>
+    <string name="currency_delete_cannot_delete_main">You cannot delete currency that is currently main</string>
+    <string name="currency_save_error_empty_name">Currency name cannot be empty</string>
+    <string name="currency_save_error_empty_iso_code">Currency ISO code cannot be empty</string>
+    <string name="currency_save_error_empty_suffix">Currency suffix cannot be empty</string>
+    <string name="currency_save_error_parse_rate">Cannot parse rate value %s</string>
+    <string name="currency_set_as_current">Set as main currency</string>
+    <string name="currency_set_as_current_message">Are you sure to set "%s" as current currency (rates of all currencies will be recalculated)?</string>
+    <string name="currency_transfer">Currency transfer</string>
+    <string name="currency_transfer_source">From currency</string>
+    <string name="currency_transfer_dest">To currency</string>
+
+    <string name="title_activity_currencies">Currencies</string>
+    <string name="account_details_no_transactions">no transactions</string>
+    <string name="account_type_bankaccount">Bankovní účet</string>
+    <string name="account_type_cash">Hotovost</string>
+    <string name="account_type_credit">Bankovní půjčka</string>
+    <string name="account_type_creditcard">Kreditní karta</string>
+    <string name="account_type_debitcard">Debetní karta</string>
+    <string name="account_type_investments">Investments</string>
+    <string name="account_type_loan">Půjčka</string>
+    <string name="account_type_other">Další</string>
+    <string name="account_balance_caption">Zůstatek:</string>
+    <string name="account_confirmed_balance_caption">Potvrzený zůstatek:</string>
+    <string name="account_loan_you_owe">You owe:</string>
+    <string name="account_loan_owes_you">Owes you:</string>
+    <!-- Budgets -->
+    <string name="budget_create_title">Create budget</string>
+    <string name="budget_edit_title">Edit budget</string>
+    <string name="budget_add">Add</string>
+    <string name="budget_edit">Edit</string>
+    <string name="budget_delete">Delete</string>
+    <string name="budget_name">Name</string>
+    <string name="budget_name_empty">Budget name cannot be empty</string>
+    <string name="budget_type">Budget type</string>
+    <string name="budget_limit">Limit</string>
+    <string name="budget_categories">Categories</string>
+    <string name="budget_more">more</string>
+    <string name="budget_date_range">Date range</string>
+    <string name="budget_projects">Projects</string>
+    <string name="budget_projects_any">Any project</string>
+    <string name="budget_projects_empty">Empty project</string>
+    <string name="budget_accounts">Účty</string>
+    <string name="budget_receivers">Receivers</string>
+    <string name="budget_receivers_any">Any receiver</string>
+    <string name="budget_receivers_empty">Empty receiver</string>
+    <string name="budget_type_weekly">Weekly</string>
+    <string name="budget_type_monthly">Monthly</string>
+    <string name="budget_type_yearly">Yearly</string>
+    <string name="budget_categories_empty_title">No selected categories</string>
+    <string name="budget_categories_empty_message">You should select at least on category for budget</string>
+    <!-- Budget details -->
+    <string name="budget_details_title">Budget \"%s\"</string>
+    <string name="budget_details_period">From %s To %s</string>
+    <string name="budget_details_spend">Spend</string>
+    <string name="budget_details_earned">Earned</string>
+    <string name="budget_details_left">Left</string>
+    <string name="budget_details_not_earned">Deficit</string>
+    <string name="budget_details_spend_overdraft">Overdraft</string>
+    <string name="budget_details_over_earned">Profits</string>
+    <!-- Default accounts -->
+    <string name="db_account_cash">Hotovost</string>
+    <string name="db_account_creditcard">Credit card</string>
+    <string name="db_account_bankaccount">Bank account</string>
+    <string name="db_category1_salary">Salary</string>
+    <string name="db_category1_sub1_basic">Basic</string>
+    <string name="db_category1_sub2_bonus">Bonus</string>
+    <string name="db_category1_sub3_overtime">Overtime</string>
+    <string name="db_category2_automobile">Automobile</string>
+    <string name="db_category2_sub1_gasoline">Gasoline</string>
+    <string name="db_category2_sub2_repair">Repair</string>
+    <string name="db_category2_sub3_service">Service</string>
+    <string name="db_category3_food">Food</string>
+    <string name="db_category3_sub1_products">Products</string>
+    <string name="db_category3_sub2_lunch">Lunch</string>
+    <string name="db_category3_sub3_restaurant">Restaurant</string>
+    <string name="db_category4_bills">Bills</string>
+    <string name="db_category4_sub1_internet">Internet</string>
+    <string name="db_category4_sub2_phone">Phone</string>
+    <string name="db_category4_sub3_electricity">Electricity</string>
+    <string name="db_category4_sub4_rent">Rent</string>
+    <string name="schedule_transaction_create_title">Create schedule</string>
+    <string name="schedule_group_expired">Expired</string>
+    <string name="schedule_group_week">This week</string>
+    <string name="schedule_group_month">This month</string>
+    <string name="schedule_group_later">Later</string>
+    <string name="schedule_transfer_source">from [%s]</string>
+    <string name="schedule_transfer_dest">to [%s]</string>
+
+    <string name="transfer_source">from [%s]</string>
+    <string name="transfer_dest">to [%s]</string>
+
+    <string name="template_day">DAY</string>
+    <string name="template_month">MONTH</string>
+    <string name="template_year">YEAR</string>
+    <string name="template_date">DATE</string>
+    <string name="template_time">TIME</string>
+
+    <string name="transaction_text">transaction</string>
+    <string name="splits_text">splits</string>
+    <string name="has_splits_text">&lt;Split&gt;</string>
+    <string name="EmptyText">&lt;Empty&gt;</string>
+    <string name="SplitText">&lt;Split&gt;</string>
+    <string name="DateText">Date</string>
+    <string name="TimeText">Time</string>
+    <string name="AmountText">Amount</string>
+    <string name="CategoryText">Category</string>
+    <string name="clear_category">Clear category</string>
+    <string name="ReceiverText">Receiver</string>
+    <string name="clear_receiver">Clear receiver</string>
+    <string name="ProjectText">Project</string>
+    <string name="clear_project">Clear project</string>
+    <string name="AccountText">Účet</string>
+    <string name="MemoText">Memo</string>
+    <string name="NumberText">Number</string>
+    <string name="ContactText">Contact</string>
+    <string name="IsConfirmedText">Is confirmed</string>
+    <string name="UseLocationText">Use location</string>
+    <string name="transfer_from_debt_to_account_positive">Debt repayment</string>
+    <string name="transfer_from_debt_to_account_negative">You borrowed</string>
+    <string name="transfer_from_account_to_debt_positive">You lent</string>
+    <string name="transfer_from_account_to_debt_negative">You returned debt</string>
+    <string name="splits_reset_ask">There are several splits in transaction. Sure to reset them?</string>
+    <string name="new_split_title">New split</string>
+    <string name="edit_split_title">Edit split</string>
+    <string name="split_sum_not_matches_transaction">The sum of all splits does not match transaction\'s amount</string>
+    <string name="transaction_editor_has_changed">Transaction has changes</string>
+    <string name="transaction_editor_cancel_changes">By closing editor all made changes would be lost</string>
+    <string name="transaction_editor_confirm_cancel">Close editor</string>
+    <string name="transaction_editor_no_accounts_title">Žádné účty</string>
+    <string name="transaction_editor_no_accounts_message">Application has no accounts. You need to create at least one to create transactions</string>
+
+    <string name="dialog_ok">OK</string>
+    <string name="dialog_cancel">Cancel</string>
+    <string name="dialog_yes">Yes</string>
+    <string name="dialog_no">No</string>
+    <string name="dialog_save">Save</string>
+    <string name="dialog_purchase">Purchase</string>
+
+    <string name="prefs_activity_title">Settings</string>
+    <string name="prefs_application">Application</string>
+    <string name="prefs_app_description">Application settings</string>
+    <string name="prefs_transactions">Transactions</string>
+    <string name="prefs_transactions_description">Transactions settings</string>
+    <string name="prefs_database">Database</string>
+    <string name="prefs_database_description">Application\'s database settings</string>
+    <string name="prefs_synchronization">Synchronization</string>
+    <string name="prefs_synchronization_description">Data synchronization settings</string>
+    <string name="prefs_database_restore_choose_file">Select a File to restore database</string>
+    <string name="prefs_database_restore_install_file_manager">Please install a File Manager</string>
+    <string name="prefs_purchase">Purchase</string>
+    <string name="prefs_purchase_description">Remove advertisement and unlock all features</string>
+    <string name="prefs_purchase_unlock_sync">You can purchase additional product to unlock synchronization</string>
+    <string name="prefs_purchase_unlock_title">This feature is unavailable in free version</string>
+    <string name="prefs_app_theme">Theme</string>
+    <string name="prefs_app_theme_description">Choose applications color theme (%s)</string>
+    <string name="prefs_app_language">Language</string>
+    <string name="prefs_app_language_description">Application\'s language (%s)</string>
+    <string name="prefs_app_app_version">Application\'s version</string>
+    <string name="prefs_app_web_site">http://facebook.com/MoneyWallet.en</string>
+    <string name="prefs_about">o</string>
+    <string name="prefs_about_version">Current version</string>
+    <string name="prefs_about_donations">Donate</string>
+    <string name="prefs_trn_editing_category">Transaction editing</string>
+    <string name="prefs_trn_auto_correct_amount">Auto correct amount</string>
+    <string name="prefs_trn_auto_correct_amount_description">Automatically correct amount value according to transaction category: only positive amount for income categories and only negative amount for expense categories</string>
+    <string name="prefs_trn_default_location_usage">Use location services by default</string>
+    <string name="prefs_trn_activate_receiver_search">Activate search when selecting receiver</string>
+    <string name="prefs_trn_activate_category_search">Activate search when selecting category</string>
+    <string name="prefs_trn_activate_project_search">Activate search when selecting project</string>
+    <string name="prefs_backup">Back up</string>
+    <string name="prefs_backup_description">Back up current database</string>
+    <string name="prefs_backup_backup_success">Backup successfully completed</string>
+    <string name="prefs_restore">Restore</string>
+    <string name="prefs_restore_description">Restore database from backup file</string>
+    <string name="prefs_restore_restore_success">Restore successfully completed</string>
+    <string name="prefs_sync_cloud_provider">Cloud provider</string>
+    <string name="prefs_sync_settings">Synchronization settings</string>
+    <string name="prefs_sync_configure">Configure sync</string>
+    <string name="prefs_sync_configure_description">Configure synchronization parameters</string>
+    <string name="prefs_sync_messages_not_signed_in">Not signed in</string>
+    <string name="prefs_sync_messages_no_subscribers">No subscribers</string>
+    <string name="prefs_sync_messages_sync_disabled">Sync disabled</string>
+    <!-- Scanning receipts settings -->
+    <string name="prefs_trn_scan_receipt_category">Scanning receipts</string>
+    <string name="prefs_trn_fill_in_split">Fill in split</string>
+    <string name="prefs_trn_fill_in_split_description">Fill in split from receipt details</string>
+
+    <string-array name="prefs_app_theme_names">
+        <item>Default</item>
+        <item>Light</item>
+        <item>Dark</item>
+    </string-array>
+
+    <string name="search">Search</string>
+    <string name="category_type_income_short">Inc</string>
+    <string name="category_type_expense_short">Exp</string>
+    <string name="category_transfer">From/To [%s]</string>
+    <string name="transaction_set_location">Location</string>
+
+    <string name="transaction_confirm">Confirm</string>
+    <string name="transaction_duplicate">Duplicate</string>
+    <string name="transaction_schedule">Schedule</string>
+    <string name="transaction_delete_title">Confirm transaction removal</string>
+    <string name="transaction_delete_message">Remove transaction with amount %s made on %s</string>
+    <string name="transaction_create_title">Create transaction</string>
+    <string name="transaction_edit_title">Edit transaction</string>
+
+    <string name="sync_dialog_device_name">Device name</string>
+    <string name="sync_dialog_subscribers">Subscribers</string>
+    <string name="sync_dialog_wifi_only">Use Wi-Fi only</string>
+    <string name="sync_dialog_wifi_only_on">Use Wi-Fi connection only to sync data</string>
+    <string name="sync_dialog_wifi_only_off">Use any connection to sync data</string>
+
+    <string name="account_list_show_all">Show all accounts</string>
+    <string name="account_list_show_only_open">Show only open accounts</string>
+    <string name="account_list_reorder">Reorder</string>
+
+    <string name="account_edit_create_account">Create account</string>
+    <string name="account_edit_type">Account type</string>
+    <string name="account_edit_name">Account name</string>
+    <string name="account_edit_currency">Currency</string>
+    <string name="account_edit_initial_balance">Initial balance</string>
+    <string name="account_edit_state">State</string>
+    <string name="account_edit_state_open">Účet otevřen</string>
+    <string name="account_edit_state_closed">Účet zavřen</string>
+    <string name="account_edit_consider">Consider in budgets and balance</string>
+    <string name="account_edit_description">Description</string>
+    <string name="account_edit_name_empty_error">Account name cannot be empty</string>
+    <string name="account_edit_initial_balance_transaction_memo">Initial balance</string>
+    <string name="account_create_title">Nový účet</string>
+    <string name="account_edit_title">Editace účtu</string>
+
+    <string name="account_delete_title">Deleting account</string>
+    <string name="account_delete_message">Deleting account \"%s\" will lead to delete all transactions that depend on this account.</string>
+    <string name="account_delete_button_yes">Delete</string>
+
+    <!-- Account details -->
+    <string name="account_details_match_balance">Porovnání zůstatku</string>
+    <string name="account_details_match_balance_description">Pro porovnání zůstatků na účtech musíš zadat požadovanou hodnotu zůstatku (nastavená hodnota je rovna současnému zůstatku).\nPoté aplikace vytvoří novou transakci s účtem rovnajícím se rozdílu mezi aktuální a zadanou hodnotou. </string>
+    <string name="account_details_matching_balance">Porovnání  zůstatku účtu</string>
+    <string name="account_details_matching_balance_create_transaction">Chcete vytvořit transakci s částkou %s pro dorovnání "%s" zůstatku účtu na hodnotu %s?</string>
+    <string name="account_details_matching_balance_nothing_to_match">Nic  ke srovnání :\nVložená hodnota %s se rovná  "%s"  zůstatku účtu %s.</string>
+
+    <string name="recurring_text">recurring</string>
+    <string name="recurring_create_new">Schedule</string>
+    <string name="recurring_template">Template</string>
+    <string name="recurring_template_once">Once</string>
+    <string name="recurring_template_every_day">Daily</string>
+    <string name="recurring_template_every_n_days">Every N days</string>
+    <string name="recurring_template_every_day_of_week">Weekly</string>
+    <string name="recurring_template_every_n_weeks">Every N weeks</string>
+    <string name="recurring_template_every_day_of_month">Monthly</string>
+    <string name="recurring_template_every_n_moths">Every N months</string>
+    <string name="recurring_template_every_last_day_of_month">Every last day of month</string>
+    <string name="recurring_template_every_day_of_year">Yearly</string>
+    <string name="recurring_template_every_days_of_week">Every days of week</string>
+    <string name="recurring_template_every_some_day_of_week_of_month">Every day of week in month</string>
+    <string name="recurring_template_every_first_business_day_of_month">Every first business day of month</string>
+    <string name="recurring_template_every_last_business_day_of_month">Every last business day of month</string>
+    <string name="recurring_date">Start date</string>
+    <string name="recurring_period">Repeat period</string>
+    <string name="recurring_days_of_week">Days of week</string>
+    <string name="recurring_day_of_week">Day of week</string>
+    <string name="recurring_week_of_month">Week</string>
+    <string-array name="recurring_week_of_month_names">
+        <item>First</item>
+        <item>Second</item>
+        <item>Third</item>
+        <item>Fourth</item>
+        <item>Last</item>
+    </string-array>
+    <string name="recurring_repeat_count">Repeat count</string>
+    <string name="recurring_business_days_only">Only on business days</string>
+    <string name="recurring_execute_automatically">Execute automatically</string>
+    <string name="recurring_generate_number">Generate number</string>
+
+    <string name="schedule_execute">Execute</string>
+    <string name="schedule_execute_title">Execute scheduled transaction</string>
+    <string name="schedule_execute_message">Scheduled transaction from %s with amount %s</string>
+    <string name="schedule_edit_and_execute">Edit &amp; execute</string>
+    <string name="schedule_skip">Skip</string>
+    <string name="schedule_skip_title">Skip scheduled transaction</string>
+    <string name="schedule_skip_message">Scheduled transaction from %s with amount %s</string>
+    <string name="schedule_postpone">Postpone</string>
+    <string name="schedule_postpone_title">Postpone scheduled transaction</string>
+    <string name="schedule_postpone_1day">1 day</string>
+    <string name="schedule_postpone_3days">3 day</string>
+    <string name="schedule_postpone_week">Week</string>
+    <string name="schedule_postpone_custom">Select date</string>
+    <string name="schedule_postpone_wrong_date_title">Incorrect date</string>
+    <string name="schedule_postpone_wrong_date_message">New value of schedule execution date could not be less or equals to current value</string>
+    <string name="schedule_delete_title">Delete scheduled transaction</string>
+    <string name="schedule_delete_message">Scheduled transaction from %s with amount %s</string>
+
+    <!-- Review -->
+    <string name="review_incomes">Incomes</string>
+    <string name="review_expenses">Expenses</string>
+    <string name="review_total_balance">Total balance</string>
+    <string name="review_sample_amount">$123.45</string>
+    <string name="review_week_text">Week %d</string>
+    <string name="review_title_day_incomes">This day incomes</string>
+    <string name="review_title_day_expenses">This day expenses</string>
+    <string name="review_title_week_incomes">This week incomes</string>
+    <string name="review_title_week_expenses">This week expenses</string>
+    <string name="review_title_month_incomes">This month incomes</string>
+    <string name="review_title_month_expenses">This month expenses</string>
+    <string name="review_title_all_transactions">All transactions</string>
+
+    <!-- Category editor -->
+    <string name="category_new_category">New category</string>
+    <string name="category_edit_category">Edit category</string>
+    <string name="category_name">Name</string>
+    <string name="category_description">Description</string>
+    <string name="category_name_empty_error">Category name cannot be empty</string>
+    <string name="category_type_income">Income</string>
+    <string name="category_type_expense">Expense</string>
+    <string name="category_type_subcategory">Subcategory of</string>
+
+    <!-- Receiver editor -->
+    <string name="receiver_new_receiver">New receiver</string>
+    <string name="receiver_edit_receiver">Edit receiver</string>
+    <string name="receiver_name">Name</string>
+    <string name="receiver_description">Description</string>
+    <string name="receiver_name_empty_error">Receiver name cannot be empty</string>
+
+    <!-- Project editor -->
+    <string name="project_new_project">New project</string>
+    <string name="project_edit_project">Edit project</string>
+    <string name="project_name">Name</string>
+    <string name="project_description">Description</string>
+    <string name="project_name_empty_error">Project name cannot be empty</string>
+
+    <!-- Loan calculator -->
+    <string name="loan_calculator_title">Loan calculator</string>
+    <string name="loan_calculator_amount">Loan amount</string>
+    <string name="loan_calculator_months_count">Months count</string>
+    <string name="loan_calculator_yearly_percent">Yearly percent</string>
+    <string name="loan_calculator_monthly_payment">Payment</string>
+    <string name="loan_calculator_loan_price">Price</string>
+
+    <!-- Reports -->
+    <string name="title_activity_reports">Reports</string>
+    <string name="reports_group_standard">Standard</string>
+    <string name="reports_group_custom">Custom</string>
+    <string name="report_net_worth">Net Worth</string>
+    <string name="report_net_worth_description">Net worth monthly based on account balances</string>
+    <string name="report_account_balance">Zůstatek účtu</string>
+    <string name="report_account_balance_description">Měsíční zůstatek účtu</string>
+    <string name="report_profit_and_loss">Profit &amp; Loss Statement</string>
+    <string name="report_profit_and_loss_description">Incomes, expenses and difference by period</string>
+    <string name="report_projects">Projects Report</string>
+    <string name="report_projects_description">Total incomes and expenses by projects</string>
+    <string name="report_income_categories">Income Category</string>
+    <string name="report_income_categories_description">Income summary based on categories</string>
+    <string name="report_expense_categories">Expense Category</string>
+    <string name="report_expense_categories_description">Expense summary based on categories</string>
+    <string name="report_dynamics_in_categories">Dynamics in categories</string>
+    <string name="report_dynamics_in_categories_description">Compare categories spending’s within selected date range</string>
+    <string name="report_daily_expenses">Daily Expenses</string>
+    <string name="report_daily_expenses_description">Expenses report for selected period</string>
+    <string name="report_receivers">Receivers Report</string>
+    <string name="report_receivers_description">Total incomes and expenses by each receiver</string>
+    <!-- Report settings -->
+    <string name="report_settings_dates">Date range</string>
+    <string name="report_settings_dates_month1">This month</string>
+    <string name="report_settings_dates_prev_month">Previous month</string>
+    <string name="report_settings_dates_months3">Last 3 months</string>
+    <string name="report_settings_dates_half_year">Half year</string>
+    <string name="report_settings_dates_year">Year</string>
+    <string name="report_settings_dates_custom">Custom</string>
+    <string name="report_settings_dates_all_the_time">All the time</string>
+    <string name="report_settings_accounts">Účty</string>
+    <string name="report_settings_accounts_all_accounts">All accounts</string>
+    <string name="report_settings_single_account">Účet</string>
+    <string name="report_settings_categories">Categories</string>
+    <string name="report_settings_categories_any_category">Any category</string>
+    <string name="report_settings_categories_all_not_empty_category">Any category but not empty</string>
+    <string name="report_settings_categories_empty_category">Empty category</string>
+    <string name="report_settings_categories_all_income_categories">All income categories</string>
+    <string name="report_settings_categories_all_expense_categories">All expense categories</string>
+    <string name="report_settings_categories_include_empty_category">Include empty category</string>
+    <string name="report_settings_projects">Projects</string>
+    <string name="report_settings_projects_any_project">Any project</string>
+    <string name="report_settings_projects_all_not_empty_project">Any project but not empty</string>
+    <string name="report_settings_projects_empty_project">Empty project</string>
+    <string name="report_settings_projects_include_empty_project">Include empty project</string>
+    <string name="report_settings_receivers">Receivers</string>
+    <string name="report_settings_receivers_any_receiver">Any receiver</string>
+    <string name="report_settings_receivers_all_not_empty_receiver">Any receiver but not empty</string>
+    <string name="report_settings_receivers_empty_receiver">Empty receiver</string>
+    <string name="report_settings_receivers_include_empty_receiver">Include empty receiver</string>
+    <string name="report_settings_at_least_one_project">Projects</string>
+    <string name="report_settings_income_categories">Income categories</string>
+    <string name="report_settings_expense_categories">Expense categories</string>
+    <string name="report_settings_transaction_confirmation_status">Transaction status</string>
+    <string name="report_settings_transaction_confirmation_status_any_transaction">Any transaction</string>
+    <string name="report_settings_transaction_confirmation_status_confirmed_transactions">Confirmed transactions</string>
+    <string name="report_settings_transaction_confirmation_status_not_confirmed_transactions">Not confirmed transactions</string>
+    <string name="report_settings_report_currency">Currency</string>
+    <string name="report_settings_report_frequency">Report frequency</string>
+    <string name="report_settings_report_frequency_day">Day</string>
+    <string name="report_settings_report_frequency_week">Week</string>
+    <string name="report_settings_report_frequency_month">Month</string>
+    <string name="report_settings_report_frequency_year">Year</string>
+    <string name="report_settings_at_least_one_receiver">Receivers</string>
+    <string name="report_settings_split_categories">Expand subcategories</string>
+    <string name="report_settings_split_categories_false">Show only root categories</string>
+    <string name="report_settings_split_categories_true">Show tree of subcategories</string>
+    <string name="report_settings_several_categories">Categories</string>
+    <string name="report_settings_include_subcategories">Include subcategories</string>
+    <string name="report_settings_include_subcategories_false">Show only root categories</string>
+    <string name="report_settings_include_subcategories_true">Show tree of subcategories</string>
+    <string name="report_settings_check_all">Check all</string>
+    <string name="report_settings_uncheck_all">Uncheck all</string>
+    <!-- report view -->
+    <string name="report_view_line">line graph</string>
+    <string name="report_view_bar">bar graph</string>
+    <string name="report_view_pie">pie graph</string>
+    <string name="report_view_list">view as list</string>
+
+    <!-- Filtering transactions -->
+    <string name="filter_none">None</string>
+    <string name="filter_not_confirmed">Not confirmed</string>
+    <string name="filter_confirmed">Confirmed</string>
+    <string name="filter_no_transfers">No transfers</string>
+
+    <!-- Catalogs -->
+    <string name="catalogs_activity_title">Catalogs</string>
+    <string name="catalogs_receivers">Receivers</string>
+    <string name="catalogs_categories">Categories</string>
+    <string name="catalogs_projects">Projects</string>
+    <string name="receiver_edit">Edit</string>
+    <string name="receiver_delete">Delete</string>
+    <string name="receiver_delete_title">Deleting receiver</string>
+    <string name="receiver_delete_message">Deleting receiver \"%s\" would reset this receiver at all transactions that contains it.</string>
+    <string name="receiver_delete_button_yes">Delete</string>
+    <string name="category_edit">Edit</string>
+    <string name="category_delete">Delete</string>
+    <string name="category_delete_title">Deleting category</string>
+    <string name="category_delete_message">Deleting category \"%s\" would reset this category at all transactions and splits that contains it.</string>
+    <string name="category_delete_button_yes">Delete</string>
+    <string name="project_edit">Edit</string>
+    <string name="project_delete">Delete</string>
+    <string name="project_delete_title">Deleting project</string>
+    <string name="project_delete_message">Deleting project \"%s\" would reset this receiver at all transactions and splits that contains it.</string>
+    <string name="project_delete_button_yes">Delete</string>
+
+    <!-- Accounts widget -->
+    <string name="widget_accounts_title">Accounts widget config</string>
+    <string name="widget_accounts_change_background_color">Change background color</string>
+    <string name="widget_accounts_not_more_than_tree">You cannot select more than three accounts</string>
+    <string name="widget_accounts_not_less_than_one">You cannot select less than one account</string>
+
+    <!-- QR Scanner -->
+    <string name="qrcode_scan">Scan</string>
+    <string name="request_permission">This app needs camera permission.</string>
+    <string name="camera_error">This device doesn\'t support Camera2 API.</string>
+
+    <!-- Receipt info -->
+    <string name="receipt_not_found_title">Receipt not found</string>
+    <string name="receipt_not_found_message">There no receipt with sunc data</string>
+    <string name="receipt_no_data_title">No receipt data</string>
+    <string name="receipt_no_data_message">Receipt confirmed however information was not found\nIt takes up to three days to process new receipt</string>
+    <string name="receipt_error_title">Error getting receipt details</string>
+    <string name="receipt_error_message">Error getting receipt details</string>
+
+</resources>

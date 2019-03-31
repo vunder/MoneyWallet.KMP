@@ -55,7 +55,7 @@
         android:layout_height="wrap_content"
         android:layout_marginStart="8dp"
         android:layout_marginTop="0dp"
-        android:text="@string/account_status_closed"
+        android:text="@string/account_edit_state_closed"
         android:textColor="#FFF56E74"
         android:textStyle="italic"
         android:visibility="gone"
