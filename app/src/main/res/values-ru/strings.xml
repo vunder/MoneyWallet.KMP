@@ -145,8 +145,11 @@
 	<string name="TimeText">Вермя</string>
 	<string name="AmountText">Сумма</string>
 	<string name="CategoryText">Категория</string>
+	<string name="clear_category">Очистить категорию</string>
 	<string name="ReceiverText">Получатель</string>
+	<string name="clear_receiver">Очистить получателя</string>
 	<string name="ProjectText">Проект</string>
+	<string name="clear_project">Сбросить проект</string>
 	<string name="AccountText">Счет</string>
 	<string name="MemoText">Примечание</string>
 	<string name="NumberText">Номер</string>

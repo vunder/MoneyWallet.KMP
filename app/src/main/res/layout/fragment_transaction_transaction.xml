@@ -78,12 +78,13 @@
         <ImageButton
             android:id="@+id/transaction_edit_category_clear"
             android:layout_width="wrap_content"
-            android:layout_height="0dp"
+            android:layout_height="48dp"
             app:layout_constraintEnd_toEndOf="parent"
             app:layout_constraintStart_toEndOf="@id/transaction_edit_category"
             app:layout_constraintTop_toBottomOf="@+id/transaction_edit_category_header"
             app:layout_constraintBottom_toBottomOf="@id/transaction_edit_category"
-            app:srcCompat="@drawable/ic_clear_black_24dp"/>
+            app:srcCompat="@drawable/ic_clear_black_24dp"
+            android:contentDescription="@string/clear_category"/>
 
         <TextView
             android:id="@+id/transaction_edit_receiver_header"
@@ -99,7 +100,7 @@
         <Button
             android:id="@+id/transaction_edit_receiver"
             android:layout_width="0dp"
-            android:layout_height="wrap_content"
+            android:layout_height="48dp"
             android:text="@string/EmptyText"
             android:textAlignment="textStart"
             app:layout_constraintEnd_toStartOf="@id/transaction_edit_receiver_clear"
@@ -109,12 +110,13 @@
         <ImageButton
             android:id="@+id/transaction_edit_receiver_clear"
             android:layout_width="wrap_content"
-            android:layout_height="0dp"
+            android:layout_height="48dp"
             app:layout_constraintEnd_toEndOf="parent"
             app:layout_constraintStart_toEndOf="@id/transaction_edit_receiver"
             app:layout_constraintTop_toBottomOf="@+id/transaction_edit_receiver_header"
             app:layout_constraintBottom_toBottomOf="@id/transaction_edit_receiver"
-            app:srcCompat="@drawable/ic_clear_black_24dp"/>
+            app:srcCompat="@drawable/ic_clear_black_24dp"
+            android:contentDescription="@string/clear_receiver"/>
 
         <TextView
             android:id="@+id/transaction_edit_account_header"
@@ -138,7 +140,7 @@
         <Button
             android:id="@+id/transaction_edit_account"
             android:layout_width="0dp"
-            android:layout_height="wrap_content"
+            android:layout_height="48dp"
             tools:text="&lt;account&gt;"
             android:textAlignment="textStart"
             app:layout_constraintEnd_toEndOf="parent"
@@ -208,12 +210,13 @@
         <ImageButton
             android:id="@+id/transaction_edit_project_clear"
             android:layout_width="wrap_content"
-            android:layout_height="0dp"
+            android:layout_height="48dp"
             app:layout_constraintStart_toEndOf="@id/transaction_edit_project"
             app:layout_constraintEnd_toEndOf="parent"
             app:layout_constraintTop_toBottomOf="@+id/transaction_edit_project_header"
             app:layout_constraintBottom_toBottomOf="@id/transaction_edit_project"
-            app:srcCompat="@drawable/ic_clear_black_24dp"/>
+            app:srcCompat="@drawable/ic_clear_black_24dp"
+            android:contentDescription="@string/clear_project"/>
 
         <com.google.android.material.textfield.TextInputLayout
             android:id="@+id/transaction_edit_layout_number"

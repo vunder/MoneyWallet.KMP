@@ -133,8 +133,11 @@
     <string name="TimeText">Time</string>
     <string name="AmountText">Amount</string>
     <string name="CategoryText">Category</string>
+    <string name="clear_category">Clear category</string>
     <string name="ReceiverText">Receiver</string>
+    <string name="clear_receiver">Clear receiver</string>
     <string name="ProjectText">Project</string>
+    <string name="clear_project">Clear project</string>
     <string name="AccountText">Account</string>
     <string name="MemoText">Memo</string>
     <string name="NumberText">Number</string>
