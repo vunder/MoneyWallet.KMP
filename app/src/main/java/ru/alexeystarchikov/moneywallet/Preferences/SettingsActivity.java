@@ -382,7 +382,8 @@ public class SettingsActivity extends AppCompatPreferenceActivity
                                 os = new FileOutputStream(getActivity().getDatabasePath("moneywallet.sqlite"));
                                 byte[] header = new byte[15];
                                 is.read(header, 0, header.length);
-                                is.skip(-15);
+//                                is.skip(-15);
+                                is = getActivity().getContentResolver().openInputStream(uri);
                                 if (!new String(header).equals("SQLite format 3")) {
                                     //No SQLite header - decrypting
                                     Encryption.decrypt(is, os);
