@@ -200,28 +200,28 @@ public class AccountDetailsFragment extends Fragment {
         } else {
             switch (mAccount.getType()) {
                 case BankAccount:
-                    imageView.setImageResource(R.mipmap.account_type_bankaccount);
+                    imageView.setImageResource(R.drawable.account_type_bankaccount);
                     break;
                 case Cash:
-                    imageView.setImageResource(R.mipmap.account_type_cash);
+                    imageView.setImageResource(R.drawable.account_type_cash);
                     break;
                 case Credit:
-                    imageView.setImageResource(R.mipmap.account_type_bankload);
+                    imageView.setImageResource(R.drawable.account_type_bankload);
                     break;
                 case CreditCard:
-                    imageView.setImageResource(R.mipmap.account_type_creditcard);
+                    imageView.setImageResource(R.drawable.account_type_creditcard);
                     break;
                 case DebitCard:
-                    imageView.setImageResource(R.mipmap.account_type_debitcard);
+                    imageView.setImageResource(R.drawable.account_type_debitcard);
                     break;
                 case Investments:
-                    imageView.setImageResource(R.mipmap.account_type_investments);
+                    imageView.setImageResource(R.drawable.account_type_investments);
                     break;
                 case Loan:
-                    imageView.setImageResource(R.mipmap.account_type_loan);
+                    imageView.setImageResource(R.drawable.account_type_loan);
                     break;
                 case Other:
-                    imageView.setImageResource(R.mipmap.account_type_other);
+                    imageView.setImageResource(R.drawable.account_type_other);
                     break;
                 default:
                     imageView.setImageResource(android.R.color.transparent);

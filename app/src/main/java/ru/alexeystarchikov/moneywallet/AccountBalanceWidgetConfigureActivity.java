@@ -156,28 +156,28 @@ public class AccountBalanceWidgetConfigureActivity extends AppCompatActivity
             } else {
                 switch (list.get(position).Account.getType()) {
                     case BankAccount:
-                        viewHolder.icon.setImageResource(R.mipmap.account_type_bankaccount);
+                        viewHolder.icon.setImageResource(R.drawable.account_type_bankaccount);
                         break;
                     case Cash:
-                        viewHolder.icon.setImageResource(R.mipmap.account_type_cash);
+                        viewHolder.icon.setImageResource(R.drawable.account_type_cash);
                         break;
                     case Credit:
-                        viewHolder.icon.setImageResource(R.mipmap.account_type_bankload);
+                        viewHolder.icon.setImageResource(R.drawable.account_type_bankload);
                         break;
                     case CreditCard:
-                        viewHolder.icon.setImageResource(R.mipmap.account_type_creditcard);
+                        viewHolder.icon.setImageResource(R.drawable.account_type_creditcard);
                         break;
                     case DebitCard:
-                        viewHolder.icon.setImageResource(R.mipmap.account_type_debitcard);
+                        viewHolder.icon.setImageResource(R.drawable.account_type_debitcard);
                         break;
                     case Investments:
-                        viewHolder.icon.setImageResource(R.mipmap.account_type_investments);
+                        viewHolder.icon.setImageResource(R.drawable.account_type_investments);
                         break;
                     case Loan:
-                        viewHolder.icon.setImageResource(R.mipmap.account_type_loan);
+                        viewHolder.icon.setImageResource(R.drawable.account_type_loan);
                         break;
                     case Other:
-                        viewHolder.icon.setImageResource(R.mipmap.account_type_other);
+                        viewHolder.icon.setImageResource(R.drawable.account_type_other);
                         break;
                     default:
                         viewHolder.icon.setImageResource(android.R.color.transparent);

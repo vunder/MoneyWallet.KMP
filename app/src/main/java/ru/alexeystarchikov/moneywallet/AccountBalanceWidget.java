@@ -74,28 +74,28 @@ public class AccountBalanceWidget extends AppWidgetProvider {
             } else {
                 switch (account.getType()) {
                     case BankAccount:
-                        views.setImageViewResource(imageId, R.mipmap.account_type_bankaccount);
+                        views.setImageViewResource(imageId, R.drawable.account_type_bankaccount);
                         break;
                     case Cash:
-                        views.setImageViewResource(imageId, R.mipmap.account_type_cash);
+                        views.setImageViewResource(imageId, R.drawable.account_type_cash);
                         break;
                     case Credit:
-                        views.setImageViewResource(imageId, R.mipmap.account_type_bankload);
+                        views.setImageViewResource(imageId, R.drawable.account_type_bankload);
                         break;
                     case CreditCard:
-                        views.setImageViewResource(imageId, R.mipmap.account_type_creditcard);
+                        views.setImageViewResource(imageId, R.drawable.account_type_creditcard);
                         break;
                     case DebitCard:
-                        views.setImageViewResource(imageId, R.mipmap.account_type_debitcard);
+                        views.setImageViewResource(imageId, R.drawable.account_type_debitcard);
                         break;
                     case Investments:
-                        views.setImageViewResource(imageId, R.mipmap.account_type_investments);
+                        views.setImageViewResource(imageId, R.drawable.account_type_investments);
                         break;
                     case Loan:
-                        views.setImageViewResource(imageId, R.mipmap.account_type_loan);
+                        views.setImageViewResource(imageId, R.drawable.account_type_loan);
                         break;
                     case Other:
-                        views.setImageViewResource(imageId, R.mipmap.account_type_other);
+                        views.setImageViewResource(imageId, R.drawable.account_type_other);
                         break;
                     default:
                         views.setImageViewResource(imageId, android.R.color.transparent);

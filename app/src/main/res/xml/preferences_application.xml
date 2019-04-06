@@ -11,13 +11,13 @@
             <!--android:title="protect quick input"/>-->
     <!--</PreferenceScreen>-->
 
-    <!--<ListPreference-->
-        <!--android:title="@string/prefs_app_theme"-->
-        <!--android:summary="@string/prefs_app_theme_description"-->
-        <!--android:entries="@array/prefs_app_theme_names"-->
-        <!--android:entryValues="@array/prefs_app_theme_values"-->
-        <!--android:key="app_theme"-->
-        <!--android:defaultValue="Default"/>-->
+    <ListPreference
+        android:title="@string/prefs_app_theme"
+        android:summary="@string/prefs_app_theme_description"
+        android:entries="@array/prefs_app_theme_names"
+        android:entryValues="@array/prefs_app_theme_values"
+        android:key="app_theme"
+        android:defaultValue="Default"/>
 
     <!--<PreferenceScreen-->
         <!--android:title="location">-->
