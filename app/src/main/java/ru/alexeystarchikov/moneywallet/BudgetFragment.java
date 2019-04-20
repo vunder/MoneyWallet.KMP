@@ -2,8 +2,6 @@ package ru.alexeystarchikov.moneywallet;
 
 import android.app.Activity;
 import android.os.Bundle;
-import androidx.annotation.NonNull;
-import androidx.annotation.Nullable;
 import android.text.TextUtils;
 import android.view.LayoutInflater;
 import android.view.MenuItem;
@@ -14,6 +12,11 @@ import android.widget.ArrayAdapter;
 import android.widget.Button;
 import android.widget.Spinner;
 import android.widget.Toast;
+
+import androidx.annotation.NonNull;
+import androidx.annotation.Nullable;
+import androidx.appcompat.app.AppCompatActivity;
+import androidx.fragment.app.Fragment;
 
 import com.google.android.material.textfield.TextInputEditText;
 
@@ -28,8 +31,6 @@ import java.util.regex.Pattern;
 
 import javax.inject.Inject;
 
-import androidx.appcompat.app.AppCompatActivity;
-import androidx.fragment.app.Fragment;
 import io.apptik.widget.multiselectspinner.MultiSelectSpinner;
 import io.reactivex.android.schedulers.AndroidSchedulers;
 import io.reactivex.disposables.Disposable;
@@ -122,7 +123,7 @@ public class BudgetFragment extends Fragment {
         if (savedInstanceState != null) {
             mBudget.setName(savedInstanceState.getString(FIELD_NAME));
             mBudget.setType(BudgetTypeTypeConverter.toEnum(savedInstanceState.getInt(FIELD_TYPE)));
-            mBudget.setLimit((BigDecimal)savedInstanceState.getSerializable(FIELD_LIMIT));
+            mBudget.setLimit((BigDecimal) savedInstanceState.getSerializable(FIELD_LIMIT));
             if (getContext() != null) {
                 //Categories
                 String[] ids = savedInstanceState.getString(FIELD_CATEGORIES, "").split(Pattern.quote(","));
@@ -345,7 +346,7 @@ public class BudgetFragment extends Fragment {
         //Projects
         ids = new String[mBudgetProjects.size()];
         for (int i = 0; i < mBudgetProjects.size(); ++i) {
-            ids[i] = mBudgetProjects != null && mBudgetProjects.get(i) != null
+            ids[i] = mBudgetProjects.get(i) != null
                     ? Integer.toString(mBudgetProjects.get(i).getId())
                     : "null";
         }
@@ -366,18 +367,17 @@ public class BudgetFragment extends Fragment {
 
     @Override
     public boolean onOptionsItemSelected(MenuItem item) {
-        switch (item.getItemId()) {
-            case android.R.id.home:
-                if (getActivity() != null) {
-                    getActivity().onBackPressed();
-                }
-                return true;
+        if (item.getItemId() == android.R.id.home) {
+            if (getActivity() != null) {
+                getActivity().onBackPressed();
+            }
+            return true;
         }
         return super.onOptionsItemSelected(item);
     }
 
     private void updateLimitText(View view) {
-        ((Button)view.findViewById(R.id.budget_limit)).setText(mCurrency.amountToText(mBudget.getLimit()));
+        ((Button) view.findViewById(R.id.budget_limit)).setText(mCurrency.amountToText(mBudget.getLimit()));
     }
 
     private void updateProjects(View view) {
@@ -543,9 +543,7 @@ public class BudgetFragment extends Fragment {
             List<Receiver> budgetReceivers = mDatabase.getBudgetDao().getReceivers(mBudget.getId());
             for (Receiver receiver : budgetReceivers) {
                 if (!mBudgetReceivers.contains(receiver)) {
-                    if (receiver != null) {
-                        mDatabase.getBudgetDao().removeReceiver(mBudget.getId(), receiver.getId());
-                    }
+                    mDatabase.getBudgetDao().removeReceiver(mBudget.getId(), receiver.getId());
                     needsUpdate = true;
                 }
             }
