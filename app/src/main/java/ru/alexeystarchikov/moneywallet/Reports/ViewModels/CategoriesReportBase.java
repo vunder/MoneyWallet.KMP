@@ -227,7 +227,20 @@ public class CategoriesReportBase extends CustomReportViewModel {
 
     @Override
     public SupportSQLiteQuery createTransactionsQuery(ChartItem chartItem) {
-        StringBuilder transactionsConditions = new StringBuilder("(\"Transaction\".CategoryCategoryID=?)");
+        int[] categories;
+        if (mConfiguration.splitCategories()) {
+            categories = new int[] { chartItem.Id };
+        } else {
+            List<Integer> ids = new ArrayList<>();
+            fillCategories(chartItem.Id, ids);
+            categories = new int[ids.size()];
+            for (int i = 0; i < ids.size(); ++i) {
+                categories[i] = ids.get(i);
+            }
+        }
+        String formatted = Arrays.toString(categories).replace("[", "").replace("]", "");
+
+        StringBuilder transactionsConditions = new StringBuilder(String.format("(\"Transaction\".CategoryCategoryID IN (%s))", formatted));
         transactionsConditions.append(" AND (\"Transaction\".Date>=?) AND (\"Transaction\".Date<?)");
         transactionsConditions.append(" AND (\"Transaction\".OtherTransactionTransactionID IS NULL)");
         applyAccountsFilter(transactionsConditions);
@@ -236,7 +249,7 @@ public class CategoriesReportBase extends CustomReportViewModel {
         applyConfirmationFilter(transactionsConditions);
         transactionsConditions.append("AND ((SELECT count(*) FROM Split WHERE ParentTransactionTransactionID=TransactionID)=0)");
 
-        StringBuilder splitsConditions = new StringBuilder("(Split.CategoryCategoryID=?)");
+        StringBuilder splitsConditions = new StringBuilder(String.format("(Split.CategoryCategoryID IN (%s))", formatted));
         splitsConditions.append(" AND (\"Transaction\".Date>=?) AND (\"Transaction\".Date<?)");
         splitsConditions.append(" AND (\"Transaction\".OtherTransactionTransactionID IS NULL)");
         applyAccountsFilter(splitsConditions);
@@ -260,13 +273,19 @@ public class CategoriesReportBase extends CustomReportViewModel {
                         transactionsQuery,
                         splitsQuery),
                 new Object[]{
-                        chartItem.Id,
                         DateTypeConverter.toString(dates[0]),
                         DateTypeConverter.toString(dates[1]),
-                        chartItem.Id,
                         DateTypeConverter.toString(dates[0]),
                         DateTypeConverter.toString(dates[1])
                 }
         );
+    }
+
+    private void fillCategories(int parentId, List<Integer> ids) {
+        ids.add(parentId);
+        List<Category> categories = mDatabase.getCategoryDao().getSubcategories(parentId);
+        for (Category category : categories) {
+            fillCategories(category.getId(), ids);
+        }
     }
 }
