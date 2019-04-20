@@ -554,7 +554,6 @@ public class TransactionTransactionFragment extends TransactionFragmentBase
                             .setMessage(R.string.splits_reset_ask)
                             .setPositiveButton(R.string.dialog_yes, (d, w) -> {
                                 mTransaction.setCategoryId(null);
-                                mTransaction.setOtherTransactionId(null);
                                 raiseResetSplits();
                                 raiseChanged();
                             })
@@ -565,6 +564,7 @@ public class TransactionTransactionFragment extends TransactionFragmentBase
                     mCategoryButton.setText(R.string.EmptyText);
                     mTransaction.setCategoryId(null);
                 }
+                mTransaction.setOtherTransactionId(null);
                 mOtherAccountId = null;
             });
 
@@ -1148,9 +1148,8 @@ public class TransactionTransactionFragment extends TransactionFragmentBase
                 mDatabase.getTransactionDao().update(otherTransaction);
             } else {
                 //Created new other transaction, making link
-                int otherTransactionId = (int) mDatabase.getTransactionDao().add(otherTransaction);
-                otherTransaction.setId(otherTransactionId);
                 otherTransaction.setOtherTransactionId(mTransactionId);
+                int otherTransactionId = (int) mDatabase.getTransactionDao().add(otherTransaction);
 
                 mTransaction.setOtherTransactionId(otherTransactionId);
                 mDatabase.getTransactionDao().update(mTransaction);
