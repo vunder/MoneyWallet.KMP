@@ -1173,38 +1173,68 @@ public class TransactionTransactionFragment extends TransactionFragmentBase
         scheduledTransaction.setNumber(mTransaction.getNumber());
         scheduledTransaction.setMemo(mTransaction.getMemo());
         scheduledTransaction.setContact(mTransaction.getContact());
+        if (mOtherAccountId == null) {
+            scheduledTransaction.setOtherTransactionId(null);
+        }
+
+        if (scheduledTransaction.getId() > 0) {
+            ScheduledTransaction oldTransaction = mDatabase.getScheduledTransactionDao().get(mTransactionId);
+            if (oldTransaction.getOtherTransactionId() != null) {
+                //Edited transfer - need to update other account balance
+                ScheduledTransaction oldOtherTransaction = mDatabase.getScheduledTransactionDao().get(oldTransaction.getOtherTransactionId());
+                if (scheduledTransaction.getOtherTransactionId() == null) {
+                    //removing transaction when changing transfer to transaction
+                    oldOtherTransaction.setOtherTransactionId(null); //preventing removal of initial transaction
+                    mDatabase.getScheduledTransactionDao().remove(oldOtherTransaction);
+                }
+            }
+        }
+
+
 
         ScheduledTransaction otherScheduledTransaction = null;
-        if (mOtherAccountId != null && mTransaction.getOtherTransactionId() != null) {
-            otherScheduledTransaction = mTransactionId > 0 ?
-                    mDatabase.getScheduledTransactionDao().get(mTransaction.getOtherTransactionId()) :
-                    new ScheduledTransaction();
+        if (mOtherAccountId != null) {
+            otherScheduledTransaction = mTransaction.getOtherTransactionId() != null
+                    ? mDatabase.getScheduledTransactionDao().get(mTransaction.getOtherTransactionId())
+                    : new ScheduledTransaction();
             otherScheduledTransaction.setType(ScheduleType.None);
             otherScheduledTransaction.setReceiverId(null);
             otherScheduledTransaction.setDate(mTransaction.getDate());
             otherScheduledTransaction.setAccountId(mOtherAccountId);
-            otherScheduledTransaction.setAmount(mTransaction.getAmount().negate());
+            Account otherAccount = mDatabase.getAccountDao().get(mOtherAccountId);
+            if (otherAccount != null) {
+                if (otherAccount.getCurrencyId() != mCurrency.getId()) {
+                    mOtherAmount = mOtherAmount.abs().multiply(BigDecimal.valueOf(mTransaction.getAmount().negate().signum()));
+                    otherScheduledTransaction.setAmount(mOtherAmount);
+                } else {
+                    otherScheduledTransaction.setAmount(mTransaction.getAmount().negate());
+                }
+            }
             otherScheduledTransaction.setCategoryId(null);
             otherScheduledTransaction.setProjectId(mTransaction.getProjectId());
             otherScheduledTransaction.setConfirmed(mTransaction.isConfirmed());
             otherScheduledTransaction.setMemo(mTransaction.getMemo());
             otherScheduledTransaction.setContact(mTransaction.getContact());
         }
+        //Saving transaction
         if (mTransactionId > 0) {
             mDatabase.getScheduledTransactionDao().update(scheduledTransaction);
-            if (otherScheduledTransaction != null) {
-                mDatabase.getScheduledTransactionDao().update(otherScheduledTransaction);
-            }
         } else {
             mTransactionId = (int) mDatabase.getScheduledTransactionDao().add(scheduledTransaction);
             scheduledTransaction.setId(mTransactionId);
             mTransaction.setId(mTransactionId);
-            if (otherScheduledTransaction != null) {
+        }
+        //Saving other transaction
+        if (otherScheduledTransaction != null) {
+            if (otherScheduledTransaction.getId() > 0) {
+                mDatabase.getScheduledTransactionDao().update(otherScheduledTransaction);
+            } else {
+                //Created new other transaction, making link
                 otherScheduledTransaction.setOtherTransactionId(mTransactionId);
                 int otherTransactionId = (int) mDatabase.getScheduledTransactionDao().add(otherScheduledTransaction);
 
-                scheduledTransaction.setOtherTransactionId(otherTransactionId);
                 mTransaction.setOtherTransactionId(otherTransactionId);
+                scheduledTransaction.setOtherTransactionId(otherTransactionId);
                 mDatabase.getScheduledTransactionDao().update(scheduledTransaction);
             }
         }
