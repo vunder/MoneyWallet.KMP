@@ -13,7 +13,6 @@ import android.graphics.drawable.Drawable;
 import android.os.Bundle;
 import android.preference.PreferenceManager;
 import android.provider.ContactsContract;
-import androidx.annotation.NonNull;
 import android.view.LayoutInflater;
 import android.view.MotionEvent;
 import android.view.View;
@@ -37,6 +36,7 @@ import java.util.List;
 import java.util.Locale;
 import java.util.concurrent.atomic.AtomicBoolean;
 
+import androidx.annotation.NonNull;
 import androidx.appcompat.app.AlertDialog;
 import androidx.appcompat.widget.AppCompatAutoCompleteTextView;
 import androidx.core.app.ActivityCompat;
@@ -101,11 +101,17 @@ public class TransactionTransactionFragment extends TransactionFragmentBase
 
     public interface TransactionListener {
         void onResetSplits();
+
         void onAmountChanged(BigDecimal amount);
+
         void onUseLocation(boolean useLocation);
+
         void onDateChanged(Date date);
+
         void onSetSplits(List<Split> splits);
+
         void onAccountChanged(Account account);
+
         void onChanged();
     }
 
@@ -182,7 +188,7 @@ public class TransactionTransactionFragment extends TransactionFragmentBase
         } else if (!preferences.getBoolean("asked_for_contact_permissions", false)) {
             preferences.edit().putBoolean("asked_for_contact_permissions", true).apply();
             ActivityCompat.requestPermissions(getActivity(),
-                    new String[] { Manifest.permission.READ_CONTACTS },
+                    new String[]{Manifest.permission.READ_CONTACTS},
                     CONTACTS_PERMISSION_REQUEST);
         }
 
@@ -196,6 +202,9 @@ public class TransactionTransactionFragment extends TransactionFragmentBase
             mEditMode = !duplicate;
             if (!mScheduleMode) {
                 mTransaction = mDatabase.getTransactionDao().get(mTransactionId);
+                if (mTransaction == null && getActivity() != null) {
+                    getActivity().onBackPressed();
+                }
                 mHasSplits = mDatabase.getTransactionDao().hasSplits(mTransactionId);
                 if (mTransaction.getOtherTransactionId() != null) {
                     Transaction otherTransaction = mDatabase.getTransactionDao().get(mTransaction.getOtherTransactionId());
@@ -290,10 +299,10 @@ public class TransactionTransactionFragment extends TransactionFragmentBase
                 mTransaction.setProjectId(savedInstanceState.getInt(FIELD_PROJECT_ID));
             }
             if (savedInstanceState.containsKey(FIELD_DATE_TIME)) {
-                mTransaction.setDate((Date)savedInstanceState.getSerializable(FIELD_DATE_TIME));
+                mTransaction.setDate((Date) savedInstanceState.getSerializable(FIELD_DATE_TIME));
             }
             if (savedInstanceState.containsKey(FIELD_AMOUNT)) {
-                mTransaction.setAmount((BigDecimal)savedInstanceState.getSerializable(FIELD_AMOUNT));
+                mTransaction.setAmount((BigDecimal) savedInstanceState.getSerializable(FIELD_AMOUNT));
             }
             if (savedInstanceState.containsKey(FIELD_CONTACT)) {
                 mTransaction.setContact(savedInstanceState.getString(FIELD_CONTACT));
@@ -316,15 +325,12 @@ public class TransactionTransactionFragment extends TransactionFragmentBase
 
     @Override
     public void onRequestPermissionsResult(int requestCode, @NonNull String[] permissions, @NonNull int[] grantResults) {
-        switch (requestCode) {
-            case CONTACTS_PERMISSION_REQUEST:
-                if (grantResults.length > 0 && grantResults[0] == PackageManager.PERMISSION_GRANTED){
-                    createContactsAdapter();
-                }
-                break;
-            default:
-                super.onRequestPermissionsResult(requestCode, permissions, grantResults);
-                break;
+        if (requestCode == CONTACTS_PERMISSION_REQUEST) {
+            if (grantResults.length > 0 && grantResults[0] == PackageManager.PERMISSION_GRANTED) {
+                createContactsAdapter();
+            }
+        } else {
+            super.onRequestPermissionsResult(requestCode, permissions, grantResults);
         }
     }
 
@@ -442,8 +448,8 @@ public class TransactionTransactionFragment extends TransactionFragmentBase
 //                final int DRAWABLE_BOTTOM = 3;
 
                 final Drawable[] drawables = mDateTextView.getCompoundDrawables();
-                if(drawables.length > 0 && motionEvent.getAction() == MotionEvent.ACTION_UP) {
-                    if(motionEvent.getX() <= drawables[DRAWABLE_LEFT].getBounds().width()) {
+                if (drawables.length > 0 && motionEvent.getAction() == MotionEvent.ACTION_UP) {
+                    if (motionEvent.getX() <= drawables[DRAWABLE_LEFT].getBounds().width()) {
                         dateListener.onClick(mDateTextView);
                         return true;
                     }
@@ -484,8 +490,8 @@ public class TransactionTransactionFragment extends TransactionFragmentBase
 //                final int DRAWABLE_BOTTOM = 3;
 
                 final Drawable[] drawables = mTimeTextView.getCompoundDrawables();
-                if(drawables.length > 0 && motionEvent.getAction() == MotionEvent.ACTION_UP) {
-                    if(motionEvent.getX() <= drawables[DRAWABLE_LEFT].getBounds().width()) {
+                if (drawables.length > 0 && motionEvent.getAction() == MotionEvent.ACTION_UP) {
+                    if (motionEvent.getX() <= drawables[DRAWABLE_LEFT].getBounds().width()) {
                         timeListener.onClick(mTimeTextView);
                         return true;
                     }
@@ -558,6 +564,7 @@ public class TransactionTransactionFragment extends TransactionFragmentBase
                     mCategoryButton.setText(R.string.EmptyText);
                     mTransaction.setCategoryId(null);
                 }
+                mTransaction.setOtherTransactionId(null);
                 mOtherAccountId = null;
             });
 
@@ -784,7 +791,10 @@ public class TransactionTransactionFragment extends TransactionFragmentBase
                         String numberText = mDatabase.getTransactionDao().getLatestNumber(mTransaction.getAccountId());
                         int number = 1;
                         if (numberText != null && !StringUtils.isEmpty(numberText)) {
-                            number = Integer.parseInt(numberText) + 1;
+                            try {
+                                number = Integer.parseInt(numberText) + 1;
+                            } catch (NumberFormatException ignored) {
+                            }
                         }
                         mNumberEditText.setText(String.format(Locale.getDefault(), "%d", number));
 
@@ -831,6 +841,7 @@ public class TransactionTransactionFragment extends TransactionFragmentBase
                 public void onCategorySelected(Category category) {
                     mCategoryButton.setText(category.getFullName());
                     mTransaction.setCategoryId(category.getId());
+                    mTransaction.setOtherTransactionId(null);
                     mOtherAccountId = null;
                     SharedPreferences preferences = PreferenceManager.getDefaultSharedPreferences(getContext());
                     if (preferences.getBoolean("auto_correct_amount", true)) {
@@ -1054,14 +1065,16 @@ public class TransactionTransactionFragment extends TransactionFragmentBase
     private void saveTransaction() {
         //updating balance
         Account account = mDatabase.getAccountDao().get(mTransaction.getAccountId());
-        if (account.getBalance() == null) {
+        if (account != null) {
             account.setBalance(BigDecimal.valueOf(mDatabase.getAccountDao().getBalance(account.getId())));
             mDatabase.getAccountDao().update(account);
+        } else {
+            return;
         }
-        Account otherAccount = mOtherAccountId != null ?
-                mDatabase.getAccountDao().get(mOtherAccountId) :
-                null;
-        if (otherAccount != null && otherAccount.getBalance() == null) {
+        Account otherAccount = mOtherAccountId != null
+                ? mDatabase.getAccountDao().get(mOtherAccountId)
+                : null;
+        if (otherAccount != null) {
             otherAccount.setBalance(BigDecimal.valueOf(mDatabase.getAccountDao().getBalance(otherAccount.getId())));
             mDatabase.getAccountDao().update(otherAccount);
         }
@@ -1079,18 +1092,18 @@ public class TransactionTransactionFragment extends TransactionFragmentBase
                 //The same account
                 account.setBalance(account.getBalance().subtract(oldTransaction.getAmount()));
             }
-            if (oldTransaction.getOtherTransactionId() != null && otherAccount != null) {
+            if (oldTransaction.getOtherTransactionId() != null) {
+                //Edited transfer - need to update other account balance
                 Transaction oldOtherTransaction = mDatabase.getTransactionDao().get(oldTransaction.getOtherTransactionId());
-                Account oldOtherAccount = otherAccount.getId() != oldOtherTransaction.getAccountId() ?
-                        mDatabase.getAccountDao().get(oldOtherTransaction.getAccountId()) :
-                        otherAccount;
-                if (oldOtherAccount.getBalance() == null) {
-                    oldOtherAccount.setBalance(BigDecimal.valueOf(mDatabase.getAccountDao().getBalance(oldOtherAccount.getId())));
+                Account oldOtherAccount = mDatabase.getAccountDao().get(oldOtherTransaction.getAccountId());
+                if (oldOtherAccount != null) {
+                    BigDecimal oldOtherBalance = BigDecimal.valueOf(mDatabase.getAccountDao().getBalance(oldOtherAccount.getId()));
+                    oldOtherAccount.setBalance(oldOtherBalance.subtract(oldOtherTransaction.getAmount()));
+                    mDatabase.getAccountDao().update(oldOtherAccount);
                 }
-                oldOtherAccount.setBalance(oldOtherAccount.getBalance().subtract(oldOtherTransaction.getAmount()));
-                mDatabase.getAccountDao().update(oldOtherAccount);
                 if (mTransaction.getOtherTransactionId() == null) {
                     //removing transaction when changing transfer to transaction
+                    oldOtherTransaction.setOtherTransactionId(null); //preventing removal of initial transaction
                     mDatabase.getTransactionDao().removeTransaction(oldOtherTransaction);
                 }
             }
@@ -1121,22 +1134,28 @@ public class TransactionTransactionFragment extends TransactionFragmentBase
             otherAccount.setBalance(otherAccount.getBalance().add(otherTransaction.getAmount()));
             mDatabase.getAccountDao().update(otherAccount);
         }
+        //Saving transaction
         if (mTransaction.getId() > 0) {
             mDatabase.getTransactionDao().update(mTransaction);
-            if (otherTransaction != null) {
-                mDatabase.getTransactionDao().update(otherTransaction);
-            }
         } else {
-            mTransactionId = (int)mDatabase.getTransactionDao().add(mTransaction);
+            mTransactionId = (int) mDatabase.getTransactionDao().add(mTransaction);
             mTransaction.setId(mTransactionId);
-            if (otherTransaction != null) {
+            mDatabase.getTransactionDao().update(mTransaction);
+        }
+        //Saving other transaction
+        if (otherTransaction != null) {
+            if (otherTransaction.getId() > 0) {
+                mDatabase.getTransactionDao().update(otherTransaction);
+            } else {
+                //Created new other transaction, making link
                 otherTransaction.setOtherTransactionId(mTransactionId);
-                int otherTransactionId = (int)mDatabase.getTransactionDao().add(otherTransaction);
+                int otherTransactionId = (int) mDatabase.getTransactionDao().add(otherTransaction);
 
                 mTransaction.setOtherTransactionId(otherTransactionId);
                 mDatabase.getTransactionDao().update(mTransaction);
             }
         }
+
         WidgetHelper.updateWidgets(getActivity());
     }
 
@@ -1154,38 +1173,68 @@ public class TransactionTransactionFragment extends TransactionFragmentBase
         scheduledTransaction.setNumber(mTransaction.getNumber());
         scheduledTransaction.setMemo(mTransaction.getMemo());
         scheduledTransaction.setContact(mTransaction.getContact());
+        if (mOtherAccountId == null) {
+            scheduledTransaction.setOtherTransactionId(null);
+        }
+
+        if (scheduledTransaction.getId() > 0) {
+            ScheduledTransaction oldTransaction = mDatabase.getScheduledTransactionDao().get(mTransactionId);
+            if (oldTransaction.getOtherTransactionId() != null) {
+                //Edited transfer - need to update other account balance
+                ScheduledTransaction oldOtherTransaction = mDatabase.getScheduledTransactionDao().get(oldTransaction.getOtherTransactionId());
+                if (scheduledTransaction.getOtherTransactionId() == null) {
+                    //removing transaction when changing transfer to transaction
+                    oldOtherTransaction.setOtherTransactionId(null); //preventing removal of initial transaction
+                    mDatabase.getScheduledTransactionDao().remove(oldOtherTransaction);
+                }
+            }
+        }
+
+
 
         ScheduledTransaction otherScheduledTransaction = null;
-        if (mOtherAccountId != null && mTransaction.getOtherTransactionId() != null) {
-            otherScheduledTransaction = mTransactionId > 0 ?
-                    mDatabase.getScheduledTransactionDao().get(mTransaction.getOtherTransactionId()) :
-                    new ScheduledTransaction();
+        if (mOtherAccountId != null) {
+            otherScheduledTransaction = mTransaction.getOtherTransactionId() != null
+                    ? mDatabase.getScheduledTransactionDao().get(mTransaction.getOtherTransactionId())
+                    : new ScheduledTransaction();
             otherScheduledTransaction.setType(ScheduleType.None);
             otherScheduledTransaction.setReceiverId(null);
             otherScheduledTransaction.setDate(mTransaction.getDate());
             otherScheduledTransaction.setAccountId(mOtherAccountId);
-            otherScheduledTransaction.setAmount(mTransaction.getAmount().negate());
+            Account otherAccount = mDatabase.getAccountDao().get(mOtherAccountId);
+            if (otherAccount != null) {
+                if (otherAccount.getCurrencyId() != mCurrency.getId()) {
+                    mOtherAmount = mOtherAmount.abs().multiply(BigDecimal.valueOf(mTransaction.getAmount().negate().signum()));
+                    otherScheduledTransaction.setAmount(mOtherAmount);
+                } else {
+                    otherScheduledTransaction.setAmount(mTransaction.getAmount().negate());
+                }
+            }
             otherScheduledTransaction.setCategoryId(null);
             otherScheduledTransaction.setProjectId(mTransaction.getProjectId());
             otherScheduledTransaction.setConfirmed(mTransaction.isConfirmed());
             otherScheduledTransaction.setMemo(mTransaction.getMemo());
             otherScheduledTransaction.setContact(mTransaction.getContact());
         }
+        //Saving transaction
         if (mTransactionId > 0) {
             mDatabase.getScheduledTransactionDao().update(scheduledTransaction);
-            if (otherScheduledTransaction != null) {
-                mDatabase.getScheduledTransactionDao().update(otherScheduledTransaction);
-            }
         } else {
-            mTransactionId = (int)mDatabase.getScheduledTransactionDao().add(scheduledTransaction);
+            mTransactionId = (int) mDatabase.getScheduledTransactionDao().add(scheduledTransaction);
             scheduledTransaction.setId(mTransactionId);
             mTransaction.setId(mTransactionId);
-            if (otherScheduledTransaction != null) {
+        }
+        //Saving other transaction
+        if (otherScheduledTransaction != null) {
+            if (otherScheduledTransaction.getId() > 0) {
+                mDatabase.getScheduledTransactionDao().update(otherScheduledTransaction);
+            } else {
+                //Created new other transaction, making link
                 otherScheduledTransaction.setOtherTransactionId(mTransactionId);
-                int otherTransactionId = (int)mDatabase.getScheduledTransactionDao().add(otherScheduledTransaction);
+                int otherTransactionId = (int) mDatabase.getScheduledTransactionDao().add(otherScheduledTransaction);
 
-                scheduledTransaction.setOtherTransactionId(otherTransactionId);
                 mTransaction.setOtherTransactionId(otherTransactionId);
+                scheduledTransaction.setOtherTransactionId(otherTransactionId);
                 mDatabase.getScheduledTransactionDao().update(scheduledTransaction);
             }
         }

@@ -64,7 +64,7 @@
                     android:id="@+id/currency_suffix"
                     android:layout_width="match_parent"
                     android:layout_height="wrap_content"
-                    android:hint="@string/currency_suffix"
+                    android:hint="@string/currency_use_suffix"
                     android:inputType="text"
                     android:maxLines="1"/>
             </com.google.android.material.textfield.TextInputLayout>
@@ -141,6 +141,7 @@
         app:srcCompat="@drawable/ic_save_white_24dp"
         android:layout_alignParentEnd="true"
         android:layout_alignParentBottom="true"
+        android:contentDescription="@string/currency_create_title"
         />
 
 </RelativeLayout>

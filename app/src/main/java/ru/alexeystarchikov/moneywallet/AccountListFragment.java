@@ -1,6 +1,7 @@
 package ru.alexeystarchikov.moneywallet;
 
 import android.annotation.SuppressLint;
+import android.app.Activity;
 import android.app.AlertDialog;
 import android.content.Intent;
 import android.content.SharedPreferences;
@@ -134,25 +135,28 @@ public class AccountListFragment extends Fragment implements OnBackPressed {
             return;
 
         SharedPreferences preferences = PreferenceManager.getDefaultSharedPreferences(getContext().getApplicationContext());
-        Boolean showClosedAccounts = preferences.getBoolean("show_closed_accounts", true);
+        boolean showClosedAccounts = preferences.getBoolean("show_closed_accounts", true);
         mDatabase
                 .getAccountDao()
                 .getAll(showClosedAccounts)
                 .observe(this, list -> {
                     if (list != null) {
                         //List<String> items = Arrays.asList(preferences.getString("accounts_order", "").split(","));
-                        List<String> itemsList = Arrays.asList(preferences.getString("accounts_order", "").split(","));
-                        if (itemsList.size() > 0) {
-                            Collections.sort(list, (account, t1) -> {
-                                String id1 = Integer.toString(account.getId());
-                                String id2 = Integer.toString(t1.getId());
-                                int i1 = itemsList.indexOf(id1);
-                                int i2 = itemsList.indexOf(id2);
-                                if (i1 < 0 || i2 < 0)
-                                    //Accounts that are not in the list goes to the end of the list
-                                    return 1;
-                                return i1 - i2;
-                            });
+                        final String order_value = preferences.getString("accounts_order", "");
+                        if (!StringUtils.isEmpty(order_value)) {
+                            List<String> itemsList = Arrays.asList(order_value.split(","));
+                            if (itemsList.size() > 0) {
+                                Collections.sort(list, (account, t1) -> {
+                                    String id1 = Integer.toString(account.getId());
+                                    String id2 = Integer.toString(t1.getId());
+                                    int i1 = itemsList.indexOf(id1);
+                                    int i2 = itemsList.indexOf(id2);
+                                    if (i1 < 0 || i2 < 0)
+                                        //Accounts that are not in the list goes to the end of the list
+                                        return 1;
+                                    return i1 - i2;
+                                });
+                            }
                         }
                         mAdapter.setItems(list);
                     }
@@ -168,7 +172,7 @@ public class AccountListFragment extends Fragment implements OnBackPressed {
 
         if (getContext() != null) {
             SharedPreferences preferences = PreferenceManager.getDefaultSharedPreferences(getContext().getApplicationContext());
-            Boolean showClosedAccounts = preferences.getBoolean("show_closed_accounts", true);
+            boolean showClosedAccounts = preferences.getBoolean("show_closed_accounts", true);
             menu.findItem(R.id.menu_account_list_show_all).setVisible(!showClosedAccounts);
             menu.findItem(R.id.menu_account_list_show_only_open).setVisible(showClosedAccounts);
         }
@@ -266,8 +270,11 @@ public class AccountListFragment extends Fragment implements OnBackPressed {
                                 mDatabase.getAccountDao().update(otherAccount);
                             }
                             //Clearing "Review" data
-                            PreferencesHelper.resetReview(getActivity());
-                            WidgetHelper.updateWidgets(getActivity());
+                            Activity activity = getActivity();
+                            if (activity != null) {
+                                PreferencesHelper.resetReview(activity);
+                                WidgetHelper.updateWidgets(activity);
+                            }
                         })
                         .setNegativeButton(R.string.dialog_cancel, null)
                         .setCancelable(true)
@@ -331,28 +338,28 @@ public class AccountListFragment extends Fragment implements OnBackPressed {
             } else {
                 switch (mAccount.getType()) {
                     case BankAccount:
-                        mImageView.setImageResource(R.mipmap.account_type_bankaccount);
+                        mImageView.setImageResource(R.drawable.account_type_bankaccount);
                         break;
                     case Cash:
-                        mImageView.setImageResource(R.mipmap.account_type_cash);
+                        mImageView.setImageResource(R.drawable.account_type_cash);
                         break;
                     case Credit:
-                        mImageView.setImageResource(R.mipmap.account_type_bankload);
+                        mImageView.setImageResource(R.drawable.account_type_bankload);
                         break;
                     case CreditCard:
-                        mImageView.setImageResource(R.mipmap.account_type_creditcard);
+                        mImageView.setImageResource(R.drawable.account_type_creditcard);
                         break;
                     case DebitCard:
-                        mImageView.setImageResource(R.mipmap.account_type_debitcard);
+                        mImageView.setImageResource(R.drawable.account_type_debitcard);
                         break;
                     case Investments:
-                        mImageView.setImageResource(R.mipmap.account_type_investments);
+                        mImageView.setImageResource(R.drawable.account_type_investments);
                         break;
                     case Loan:
-                        mImageView.setImageResource(R.mipmap.account_type_loan);
+                        mImageView.setImageResource(R.drawable.account_type_loan);
                         break;
                     case Other:
-                        mImageView.setImageResource(R.mipmap.account_type_other);
+                        mImageView.setImageResource(R.drawable.account_type_other);
                         break;
                     default:
                         mImageView.setImageResource(android.R.color.transparent);
@@ -606,20 +613,23 @@ public class AccountListFragment extends Fragment implements OnBackPressed {
         }
 
         @Override
-        public int getMovementFlags(RecyclerView recyclerView, RecyclerView.ViewHolder viewHolder) {
+        public int getMovementFlags(@NonNull RecyclerView recyclerView,
+                                    @NonNull RecyclerView.ViewHolder viewHolder) {
             int dragFlags = ItemTouchHelper.UP | ItemTouchHelper.DOWN;
             int swipeFlags = 0;//ItemTouchHelper.LEFT | ItemTouchHelper.RIGHT;
             return makeMovementFlags(dragFlags, swipeFlags);
         }
 
         @Override
-        public boolean onMove(RecyclerView recyclerView, RecyclerView.ViewHolder viewHolder, RecyclerView.ViewHolder target) {
+        public boolean onMove(@NonNull RecyclerView recyclerView,
+                              @NonNull RecyclerView.ViewHolder viewHolder,
+                              @NonNull RecyclerView.ViewHolder target) {
             contract.onViewMoved(viewHolder.getAdapterPosition(), target.getAdapterPosition());
             return true;
         }
 
         @Override
-        public void onSwiped(RecyclerView.ViewHolder viewHolder, int direction) {
+        public void onSwiped(@NonNull RecyclerView.ViewHolder viewHolder, int direction) {
             contract.onViewSwiped(viewHolder.getAdapterPosition());
         }
 
@@ -629,9 +639,9 @@ public class AccountListFragment extends Fragment implements OnBackPressed {
         }
 
         @Override
-        public void onChildDraw(Canvas c,
-                                RecyclerView recyclerView,
-                                RecyclerView.ViewHolder viewHolder,
+        public void onChildDraw(@NonNull Canvas canvas,
+                                @NonNull RecyclerView recyclerView,
+                                @NonNull RecyclerView.ViewHolder viewHolder,
                                 float dX,
                                 float dY,
                                 int actionState,
@@ -640,7 +650,7 @@ public class AccountListFragment extends Fragment implements OnBackPressed {
                 float alpha = 1 - (Math.abs(dX) / recyclerView.getWidth());
                 viewHolder.itemView.setAlpha(alpha);
             }
-            super.onChildDraw(c, recyclerView, viewHolder, dX, dY, actionState, isCurrentlyActive);
+            super.onChildDraw(canvas, recyclerView, viewHolder, dX, dY, actionState, isCurrentlyActive);
         }
 
         public interface ActionCompletionContract {

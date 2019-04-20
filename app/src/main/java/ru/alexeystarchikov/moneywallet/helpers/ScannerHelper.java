@@ -55,6 +55,9 @@ public class ScannerHelper {
             if (tokenPairs.hasMoreTokens()) {
                 String name = tokenPairs.nextToken();
                 String value = tokenPairs.nextToken();
+                if (name == null) {
+                    continue;
+                }
                 if (name.toLowerCase().compareTo("t") == 0) {
                     if (value.endsWith("00")) {
                         value = value.substring(0, value.length() - 2);

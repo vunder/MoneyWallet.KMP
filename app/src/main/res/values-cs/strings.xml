@@ -1,0 +1,494 @@
+<resources>
+    <string name="app_name">Money Wallet</string>
+    <string name="title_review">Revize</string>
+    <string name="title_accounts">Účty</string>
+    <string name="title_budgets">Rozpočty</string>
+    <string name="title_schedule">Rozpis</string>
+    <string name="new_item">New</string>
+    <!-- Currency strings -->
+    <string name="currency_add">Nová měna</string>
+    <string name="currency_edit">Editovat</string>
+    <string name="currency_delete">Delete</string>
+    <string name="currency_maincurrency">Hlavní měna</string>
+    <string name="currency_name">Název měny</string>
+    <string name="currency_iso_code">ISO kód</string>
+    <string name="currency_suffix_or_prefix">Přípona nebo předpona</string>
+    <string name="currency_use_suffix">Přípona</string>
+    <string name="currency_use_prefix">Předpona</string>
+    <string name="currency_digits">Číslice</string>
+    <string-array name="currency_digits_values">
+        <item>ne</item>
+        <item>2 číslice</item>
+        <item>3 číslice</item>
+    </string-array>
+    <string name="currency_exchange_rate">Exchange rate</string>
+    <string name="currency_create_title">Create currency</string>
+    <string name="currency_edit_title">Editace měny</string>
+    <string name="currency_delete_title">Delete currency \"%s, %s\"</string>
+    <string name="currency_delete_cannot_delete_main">Nelze smazat aktuální měnu !</string>
+    <string name="currency_save_error_empty_name">Currency name cannot be empty</string>
+    <string name="currency_save_error_empty_iso_code">Currency ISO code cannot be empty</string>
+    <string name="currency_save_error_empty_suffix">Currency suffix cannot be empty</string>
+    <string name="currency_save_error_parse_rate">Cannot parse rate value %s</string>
+    <string name="currency_set_as_current">Nastavit jako hlavní měnu</string>
+    <string name="currency_set_as_current_message">Opravdu chcete nastavit  "%s" jako aktuální měnu (sazby všech měn budou přepočteny)</string>
+    <string name="currency_transfer">Převod měny</string>
+    <string name="currency_transfer_source">vyloučit převody</string>
+    <string name="currency_transfer_dest">Na měnu</string>
+
+    <string name="title_activity_currencies">Měny</string>
+    <string name="account_details_no_transactions">no transactions</string>
+    <string name="account_type_bankaccount">Bankovní účet</string>
+    <string name="account_type_cash">Hotovost</string>
+    <string name="account_type_credit">Bankovní půjčka</string>
+    <string name="account_type_creditcard">Kreditní karta</string>
+    <string name="account_type_debitcard">Debetní karta</string>
+    <string name="account_type_investments">Investments</string>
+    <string name="account_type_loan">Půjčka</string>
+    <string name="account_type_other">Další</string>
+    <string name="account_balance_caption">Zůstatek:</string>
+    <string name="account_confirmed_balance_caption">Potvrzený zůstatek:</string>
+    <string name="account_loan_you_owe">Dlužím:</string>
+    <string name="account_loan_owes_you">Dostanu zpět:</string>
+    <!-- Budgets -->
+    <string name="budget_create_title">Create budget</string>
+    <string name="budget_edit_title">Editovat a provést</string>
+    <string name="budget_add">Add</string>
+    <string name="budget_edit">Edit</string>
+    <string name="budget_delete">Delete</string>
+    <string name="budget_name">Jméno</string>
+    <string name="budget_name_empty">Budget name cannot be empty</string>
+    <string name="budget_type">Druh rozpočtu</string>
+    <string name="budget_limit">Limit</string>
+    <string name="budget_categories">Kategorie</string>
+    <string name="budget_more">more</string>
+    <string name="budget_date_range">Rozsah doby</string>
+    <string name="budget_projects">Projects</string>
+    <string name="budget_projects_any">Any project</string>
+    <string name="budget_projects_empty">Žádná aktuální transakce</string>
+    <string name="budget_accounts">Účty</string>
+    <string name="budget_receivers">Příjemci</string>
+    <string name="budget_receivers_any">Any receiver</string>
+    <string name="budget_receivers_empty">Prázdný příjemce</string>
+    <string name="budget_type_weekly">Týdenní rozpočet</string>
+    <string name="budget_type_monthly">Měsíční rozpočet</string>
+    <string name="budget_type_yearly">Roční rozpočet</string>
+    <string name="budget_categories_empty_title">No selected categories</string>
+    <string name="budget_categories_empty_message">You should select at least on category for budget</string>
+    <!-- Budget details -->
+    <string name="budget_details_title">Rozpočet \"%s\"</string>
+    <string name="budget_details_period">From %s To %s</string>
+    <string name="budget_details_spend">Vyčerpáno</string>
+    <string name="budget_details_earned">Vyděláno</string>
+    <string name="budget_details_left">Zbývá</string>
+    <string name="budget_details_not_earned">Schodek</string>
+    <string name="budget_details_spend_overdraft">Přečerpáno</string>
+    <string name="budget_details_over_earned">Přebytek</string>
+    <!-- Default accounts -->
+    <string name="db_account_cash">Hotovost</string>
+    <string name="db_account_creditcard">Kreditní karta</string>
+    <string name="db_account_bankaccount">Bankovní účet</string>
+    <string name="db_category1_salary">Výplata</string>
+    <string name="db_category1_sub1_basic">Základ</string>
+    <string name="db_category1_sub2_bonus">Bonus</string>
+    <string name="db_category1_sub3_overtime">Přesčas</string>
+    <string name="db_category2_automobile">Automobil</string>
+    <string name="db_category2_sub1_gasoline">Palivo</string>
+    <string name="db_category2_sub2_repair">Oprava</string>
+    <string name="db_category2_sub3_service">Služba</string>
+    <string name="db_category3_food">Jídlo</string>
+    <string name="db_category3_sub1_products">Zboží</string>
+    <string name="db_category3_sub2_lunch">Oběd</string>
+    <string name="db_category3_sub3_restaurant">Restaurace</string>
+    <string name="db_category4_bills">Platby</string>
+    <string name="db_category4_sub1_internet">Internet</string>
+    <string name="db_category4_sub2_phone">Telefon</string>
+    <string name="db_category4_sub3_electricity">Elektřina</string>
+    <string name="db_category4_sub4_rent">Renta</string>
+    <string name="schedule_transaction_create_title">Vytvořit rozpis</string>
+    <string name="schedule_group_expired">Prošlé</string>
+    <string name="schedule_group_week">Tento týden</string>
+    <string name="schedule_group_month">Tento měsíc</string>
+    <string name="schedule_group_later">Později</string>
+    <string name="schedule_transfer_source">from [%s]</string>
+    <string name="schedule_transfer_dest">to [%s]</string>
+
+    <string name="transfer_source">from [%s]</string>
+    <string name="transfer_dest">to [%s]</string>
+
+    <string name="template_day">DEN</string>
+    <string name="template_month">MĚSÍC</string>
+    <string name="template_year">ROK</string>
+    <string name="template_date">DATUM</string>
+    <string name="template_time">ČAS</string>
+
+    <string name="transaction_text">transaction</string>
+    <string name="splits_text">splits</string>
+    <string name="has_splits_text">&lt;Rozdělit&gt;</string>
+    <string name="EmptyText">&lt;Prázdné&gt;</string>
+    <string name="SplitText">&lt;Split&gt;</string>
+    <string name="DateText">Datum</string>
+    <string name="TimeText">Čas</string>
+    <string name="AmountText">Částka</string>
+    <string name="CategoryText">Kategorie</string>
+    <string name="clear_category">Clear category</string>
+    <string name="ReceiverText">Receiver</string>
+    <string name="clear_receiver">Clear receiver</string>
+    <string name="ProjectText">Project</string>
+    <string name="clear_project">Clear project</string>
+    <string name="AccountText">Účet</string>
+    <string name="MemoText">Poznámka</string>
+    <string name="NumberText">Číslo</string>
+    <string name="ContactText">Kontakt</string>
+    <string name="IsConfirmedText">Je potvrzeno</string>
+    <string name="UseLocationText">Use location</string>
+    <string name="transfer_from_debt_to_account_positive">Debt repayment</string>
+    <string name="transfer_from_debt_to_account_negative">You borrowed</string>
+    <string name="transfer_from_account_to_debt_positive">You lent</string>
+    <string name="transfer_from_account_to_debt_negative">You returned debt</string>
+    <string name="splits_reset_ask">Je několik rozdělení v transakci. Resetovat je?</string>
+    <string name="new_split_title">Nové rozdělení</string>
+    <string name="edit_split_title">Editace příjemce</string>
+    <string name="split_sum_not_matches_transaction">The sum of all splits does not match transaction\'s amount</string>
+    <string name="transaction_editor_has_changed">Transaction has changes</string>
+    <string name="transaction_editor_cancel_changes">By closing editor all made changes would be lost</string>
+    <string name="transaction_editor_confirm_cancel">Close editor</string>
+    <string name="transaction_editor_no_accounts_title">Žádné účty</string>
+    <string name="transaction_editor_no_accounts_message">Application has no accounts. You need to create at least one to create transactions</string>
+
+    <string name="dialog_ok">OK</string>
+    <string name="dialog_cancel">Cancel</string>
+    <string name="dialog_yes">Yes</string>
+    <string name="dialog_no">No</string>
+    <string name="dialog_save">Ulož</string>
+    <string name="dialog_purchase">Purchase</string>
+
+    <string name="prefs_activity_title">Nastavení</string>
+    <string name="prefs_application">Application</string>
+    <string name="prefs_app_description">Application settings</string>
+    <string name="prefs_transactions">Transakce</string>
+    <string name="prefs_transactions_description">Transactions settings</string>
+    <string name="prefs_database">Database</string>
+    <string name="prefs_database_description">Application\'s database settings</string>
+    <string name="prefs_synchronization">Synchronizace</string>
+    <string name="prefs_synchronization_description">Data synchronization settings</string>
+    <string name="prefs_database_restore_choose_file">Vybrat soubory k obnovení</string>
+    <string name="prefs_database_restore_install_file_manager">Please install a File Manager</string>
+    <string name="prefs_purchase">Purchase</string>
+    <string name="prefs_purchase_description">Remove advertisement and unlock all features</string>
+    <string name="prefs_purchase_unlock_sync">You can purchase additional product to unlock synchronization</string>
+    <string name="prefs_purchase_unlock_title">Tato možnost není dostupná ve free verzi</string>
+    <string name="prefs_app_theme">Motiv aplikace</string>
+    <string name="prefs_app_theme_description">Choose applications color theme (%s)</string>
+    <string name="prefs_app_language">Language</string>
+    <string name="prefs_app_language_description">Application\'s language (%s)</string>
+    <string name="prefs_app_app_version">Application\'s version</string>
+    <string name="prefs_app_web_site">http://facebook.com/MoneyWallet.en</string>
+    <string name="prefs_about">o</string>
+    <string name="prefs_about_version">Current version</string>
+    <string name="prefs_about_donations">Podpořte vývojáře !</string>
+    <string name="prefs_trn_editing_category">Transaction editing</string>
+    <string name="prefs_trn_auto_correct_amount">Auto korekce částky</string>
+    <string name="prefs_trn_auto_correct_amount_description">Autom.korekce částky vzhledem k transakční kategorii: Pouze plusová částka pro příjmy  a pouze záporná částka pro výdaje</string>
+    <string name="prefs_trn_default_location_usage">Use location services by default</string>
+    <string name="prefs_trn_activate_receiver_search">Activate search when selecting receiver</string>
+    <string name="prefs_trn_activate_category_search">Activate search when selecting category</string>
+    <string name="prefs_trn_activate_project_search">Activate search when selecting project</string>
+    <string name="prefs_backup">Zálohovat data</string>
+    <string name="prefs_backup_description">Vytvoření aktuální zálohy databáze</string>
+    <string name="prefs_backup_backup_success">Záloha dokončena</string>
+    <string name="prefs_restore">Obnova</string>
+    <string name="prefs_restore_description">Obnovit databázi z existující zálohy</string>
+    <string name="prefs_restore_restore_success">Obnova hotova</string>
+    <string name="prefs_sync_cloud_provider">Cloud provider</string>
+    <string name="prefs_sync_settings">Synchronization settings</string>
+    <string name="prefs_sync_configure">Konfigurovat synchronizaci</string>
+    <string name="prefs_sync_configure_description">Configure synchronization parameters</string>
+    <string name="prefs_sync_messages_not_signed_in">Not signed in</string>
+    <string name="prefs_sync_messages_no_subscribers">No subscribers</string>
+    <string name="prefs_sync_messages_sync_disabled">Sync disabled</string>
+    <!-- Scanning receipts settings -->
+    <string name="prefs_trn_scan_receipt_category">Scanning receipts</string>
+    <string name="prefs_trn_fill_in_split">Fill in split</string>
+    <string name="prefs_trn_fill_in_split_description">Fill in split from receipt details</string>
+
+    <string-array name="prefs_app_theme_names">
+        <item>Systém</item>
+        <item>Světlý</item>
+        <item>Tmavý</item>
+    </string-array>
+
+    <string name="search">Search</string>
+    <string name="category_type_income_short">Příjem</string>
+    <string name="category_type_expense_short">Výdaje</string>
+    <string name="category_transfer">vyloučit převody [%s]</string>
+    <string name="transaction_set_location">Location</string>
+
+    <string name="transaction_confirm">Potvrdit</string>
+    <string name="transaction_duplicate">Duplikovat</string>
+    <string name="transaction_schedule">Schedule</string>
+    <string name="transaction_delete_title">Confirm transaction removal</string>
+    <string name="transaction_delete_message">Remove transaction with amount %s made on %s</string>
+    <string name="transaction_create_title">Create transaction</string>
+    <string name="transaction_edit_title">Edit transaction</string>
+
+    <string name="sync_dialog_device_name">Device name</string>
+    <string name="sync_dialog_subscribers">Subscribers</string>
+    <string name="sync_dialog_wifi_only">Použít pouze Wi-Fi</string>
+    <string name="sync_dialog_wifi_only_on">Use Wi-Fi connection only to sync data</string>
+    <string name="sync_dialog_wifi_only_off">Use any connection to sync data</string>
+
+    <string name="account_list_show_all">Zobrazit všechny účty</string>
+    <string name="account_list_show_only_open">Zobrazit pouze otevřené účty</string>
+    <string name="account_list_reorder">Řazení účtů</string>
+
+    <string name="account_edit_create_account">Create account</string>
+    <string name="account_edit_type">Typ účtu</string>
+    <string name="account_edit_name">Account name</string>
+    <string name="account_edit_currency">Měna</string>
+    <string name="account_edit_initial_balance">Initial balance</string>
+    <string name="account_edit_state">State</string>
+    <string name="account_edit_state_open">Účet otevřen</string>
+    <string name="account_edit_state_closed">Účet zavřen</string>
+    <string name="account_edit_consider">Vyváženost rozpočtu a zůstatku</string>
+    <string name="account_edit_description">Popis</string>
+    <string name="account_edit_name_empty_error">Account name cannot be empty</string>
+    <string name="account_edit_initial_balance_transaction_memo">Initial balance</string>
+    <string name="account_create_title">Nový účet</string>
+    <string name="account_edit_title">Editace účtu</string>
+
+    <string name="account_delete_title">Deleting account</string>
+    <string name="account_delete_message">Upozornění! Smazání \"%s\" účtu povede ke smazání všech transakcí na tomto účtu.</string>
+    <string name="account_delete_button_yes">Delete</string>
+
+    <!-- Account details -->
+    <string name="account_details_match_balance">Porovnání zůstatku</string>
+    <string name="account_details_match_balance_description">Pro porovnání zůstatků na účtech musíš zadat požadovanou hodnotu zůstatku (nastavená hodnota je rovna současnému zůstatku).\nPoté aplikace vytvoří novou transakci s účtem rovnajícím se rozdílu mezi aktuální a zadanou hodnotou. </string>
+    <string name="account_details_matching_balance">Porovnání  zůstatku účtu</string>
+    <string name="account_details_matching_balance_create_transaction">Chcete vytvořit transakci s částkou %s pro dorovnání "%s" zůstatku účtu na hodnotu %s?</string>
+    <string name="account_details_matching_balance_nothing_to_match">Nic  ke srovnání :\nVložená hodnota %s se rovná  "%s"  zůstatku účtu %s.</string>
+
+    <string name="recurring_text">návrat</string>
+    <string name="recurring_create_new">Schedule</string>
+    <string name="recurring_template">Šablona</string>
+    <string name="recurring_template_once">Jednou</string>
+    <string name="recurring_template_every_day">Daily</string>
+    <string name="recurring_template_every_n_days">Every N days</string>
+    <string name="recurring_template_every_day_of_week">Weekly</string>
+    <string name="recurring_template_every_n_weeks">Every N weeks</string>
+    <string name="recurring_template_every_day_of_month">Monthly</string>
+    <string name="recurring_template_every_n_moths">Every N months</string>
+    <string name="recurring_template_every_last_day_of_month">Every last day of month</string>
+    <string name="recurring_template_every_day_of_year">Yearly</string>
+    <string name="recurring_template_every_days_of_week">Every days of week</string>
+    <string name="recurring_template_every_some_day_of_week_of_month">Every day of week in month</string>
+    <string name="recurring_template_every_first_business_day_of_month">Every first business day of month</string>
+    <string name="recurring_template_every_last_business_day_of_month">Every last business day of month</string>
+    <string name="recurring_date">Start date</string>
+    <string name="recurring_period">Perioda opakování</string>
+    <string name="recurring_days_of_week">Dny v týdnu</string>
+    <string name="recurring_day_of_week">Day of week</string>
+    <string name="recurring_week_of_month">Week</string>
+    <string-array name="recurring_week_of_month_names">
+        <item>První</item>
+        <item>Druhý</item>
+        <item>Třetí</item>
+        <item>Čtvrtý</item>
+        <item>Poslední</item>
+    </string-array>
+    <string name="recurring_repeat_count">Opakovaný součet</string>
+    <string name="recurring_business_days_only">Pouze v pracovní dny</string>
+    <string name="recurring_execute_automatically">Automatické provedení</string>
+    <string name="recurring_generate_number">Generate number</string>
+
+    <string name="schedule_execute">Execute</string>
+    <string name="schedule_execute_title">Execute scheduled transaction</string>
+    <string name="schedule_execute_message">Scheduled transaction from %s with amount %s</string>
+    <string name="schedule_edit_and_execute">Editovat a provést</string>
+    <string name="schedule_skip">Přeskočit</string>
+    <string name="schedule_skip_title">Skip scheduled transaction</string>
+    <string name="schedule_skip_message">Opravdu chcete vynechat plánovanou transakci z %s s částkou %s ?</string>
+    <string name="schedule_postpone">Postpone</string>
+    <string name="schedule_postpone_title">Postpone scheduled transaction</string>
+    <string name="schedule_postpone_1day">1 day</string>
+    <string name="schedule_postpone_3days">3 day</string>
+    <string name="schedule_postpone_week">Week</string>
+    <string name="schedule_postpone_custom">Select date</string>
+    <string name="schedule_postpone_wrong_date_title">Chybné datum</string>
+    <string name="schedule_postpone_wrong_date_message">New value of schedule execution date could not be less or equals to current value</string>
+    <string name="schedule_delete_title">Delete scheduled transaction</string>
+    <string name="schedule_delete_message">Scheduled transaction from %s with amount %s</string>
+
+    <!-- Review -->
+    <string name="review_incomes">Příjmy</string>
+    <string name="review_expenses">Výdaje</string>
+    <string name="review_total_balance">Celkový zůstatek</string>
+    <string name="review_sample_amount">$123.45</string>
+    <string name="review_week_text">Week %d</string>
+    <string name="review_title_day_incomes">This day incomes</string>
+    <string name="review_title_day_expenses">This day expenses</string>
+    <string name="review_title_week_incomes">This week incomes</string>
+    <string name="review_title_week_expenses">This week expenses</string>
+    <string name="review_title_month_incomes">This month incomes</string>
+    <string name="review_title_month_expenses">This month expenses</string>
+    <string name="review_title_all_transactions">All transactions</string>
+
+    <!-- Category editor -->
+    <string name="category_new_category">New category</string>
+    <string name="category_edit_category">Editace kategorie</string>
+    <string name="category_name">Jméno</string>
+    <string name="category_description">Popis</string>
+    <string name="category_name_empty_error">Category name cannot be empty</string>
+    <string name="category_type_income">Příjem</string>
+    <string name="category_type_expense">Expense</string>
+    <string name="category_type_subcategory">Subkategorie pro</string>
+
+    <!-- Receiver editor -->
+    <string name="receiver_new_receiver">New receiver</string>
+    <string name="receiver_edit_receiver">Editace příjemce</string>
+    <string name="receiver_name">Jméno</string>
+    <string name="receiver_description">Popis</string>
+    <string name="receiver_name_empty_error">Receiver name cannot be empty</string>
+
+    <!-- Project editor -->
+    <string name="project_new_project">New project</string>
+    <string name="project_edit_project">Editace měny</string>
+    <string name="project_name">Jméno</string>
+    <string name="project_description">Popis</string>
+    <string name="project_name_empty_error">Project name cannot be empty</string>
+
+    <!-- Loan calculator -->
+    <string name="loan_calculator_title">Kalkulátor půjčky</string>
+    <string name="loan_calculator_amount">Půjčená částka</string>
+    <string name="loan_calculator_months_count">Počet měsíců</string>
+    <string name="loan_calculator_yearly_percent">RPSN</string>
+    <string name="loan_calculator_monthly_payment">Payment</string>
+    <string name="loan_calculator_loan_price">Úroky</string>
+
+    <!-- Reports -->
+    <string name="title_activity_reports">Reports</string>
+    <string name="reports_group_standard">Standard</string>
+    <string name="reports_group_custom">Custom</string>
+    <string name="report_net_worth">Síťová hodnota</string>
+    <string name="report_net_worth_description">Net worth monthly based on account balances</string>
+    <string name="report_account_balance">Zůstatek účtu</string>
+    <string name="report_account_balance_description">Měsíční zůstatek účtu</string>
+    <string name="report_profit_and_loss">Přehled zisků a ztrát</string>
+    <string name="report_profit_and_loss_description">Příjmy, výdaje a rozdíly dle období</string>
+    <string name="report_projects">Hlášení o projektech</string>
+    <string name="report_projects_description">Souhrn příjmů a výdajů dle projektů</string>
+    <string name="report_income_categories">Příjmové kategorie</string>
+    <string name="report_income_categories_description">Income summary based on categories</string>
+    <string name="report_expense_categories">Výdajové kategorie</string>
+    <string name="report_expense_categories_description">Souhrn výdajů po kategoriích</string>
+    <string name="report_dynamics_in_categories">Dynamics in categories</string>
+    <string name="report_dynamics_in_categories_description">Compare categories spending’s within selected date range</string>
+    <string name="report_daily_expenses">Denní výdaje</string>
+    <string name="report_daily_expenses_description">Hlášení o výdajích pro vybrané období</string>
+    <string name="report_receivers">Přijatá hlášení</string>
+    <string name="report_receivers_description">Total incomes and expenses by each receiver</string>
+    <!-- Report settings -->
+    <string name="report_settings_dates">Rozsah dní</string>
+    <string name="report_settings_dates_month1">Tento měsíc</string>
+    <string name="report_settings_dates_prev_month">Minulý měsíc</string>
+    <string name="report_settings_dates_months3">Poslední 3 měsíce</string>
+    <string name="report_settings_dates_half_year">Půl roku</string>
+    <string name="report_settings_dates_year">Rok</string>
+    <string name="report_settings_dates_custom">Klientský</string>
+    <string name="report_settings_dates_all_the_time">Veškerý čas</string>
+    <string name="report_settings_accounts">Účty</string>
+    <string name="report_settings_accounts_all_accounts">Všechny účty</string>
+    <string name="report_settings_single_account">Účet</string>
+    <string name="report_settings_categories">Kategorie</string>
+    <string name="report_settings_categories_any_category">Některá kategorie</string>
+    <string name="report_settings_categories_all_not_empty_category">Některá kategorie, ale ne prázdná</string>
+    <string name="report_settings_categories_empty_category">Prázdná kategorie</string>
+    <string name="report_settings_categories_all_income_categories">Všechny přímové kategorie</string>
+    <string name="report_settings_categories_all_expense_categories">Všechny výdajové kategorie</string>
+    <string name="report_settings_categories_include_empty_category">Včetně prázdné kategorie</string>
+    <string name="report_settings_projects">Projects</string>
+    <string name="report_settings_projects_any_project">Některý projekt</string>
+    <string name="report_settings_projects_all_not_empty_project">Některý projekt, ale ne prázdný</string>
+    <string name="report_settings_projects_empty_project">Žádná aktuální transakce</string>
+    <string name="report_settings_projects_include_empty_project">Včetně prázdného projektu</string>
+    <string name="report_settings_receivers">Příjemci</string>
+    <string name="report_settings_receivers_any_receiver">Některý příjemce</string>
+    <string name="report_settings_receivers_all_not_empty_receiver">Některý příjemce, ale ne prázdný</string>
+    <string name="report_settings_receivers_empty_receiver">Prázdný příjemce</string>
+    <string name="report_settings_receivers_include_empty_receiver">Včetně prázdného příjemce</string>
+    <string name="report_settings_at_least_one_project">Projects</string>
+    <string name="report_settings_income_categories">Income categories</string>
+    <string name="report_settings_expense_categories">Výdajové kategorie</string>
+    <string name="report_settings_transaction_confirmation_status">Status transakce</string>
+    <string name="report_settings_transaction_confirmation_status_any_transaction">Některá transakce</string>
+    <string name="report_settings_transaction_confirmation_status_confirmed_transactions">Potvrzená transakce</string>
+    <string name="report_settings_transaction_confirmation_status_not_confirmed_transactions">Not confirmed transactions</string>
+    <string name="report_settings_report_currency">Měna</string>
+    <string name="report_settings_report_frequency">Report frequency</string>
+    <string name="report_settings_report_frequency_day">Den</string>
+    <string name="report_settings_report_frequency_week">Týden</string>
+    <string name="report_settings_report_frequency_month">Měsíc</string>
+    <string name="report_settings_report_frequency_year">Rok</string>
+    <string name="report_settings_at_least_one_receiver">Příjemci</string>
+    <string name="report_settings_split_categories">Rozšířit subkategorie</string>
+    <string name="report_settings_split_categories_false">Ukaž pouze hlavní kategorie</string>
+    <string name="report_settings_split_categories_true">Show tree of subcategories</string>
+    <string name="report_settings_several_categories">Kategorie</string>
+    <string name="report_settings_include_subcategories">Include subcategories</string>
+    <string name="report_settings_include_subcategories_false">Show only root categories</string>
+    <string name="report_settings_include_subcategories_true">Show tree of subcategories</string>
+    <string name="report_settings_check_all">Ověř vše</string>
+    <string name="report_settings_uncheck_all">Zruš še</string>
+    <!-- report view -->
+    <string name="report_view_line">čárový diagram</string>
+    <string name="report_view_bar">sloupečkový diagram</string>
+    <string name="report_view_pie">kruhový diagram</string>
+    <string name="report_view_list">přehled jako seznam</string>
+
+    <!-- Filtering transactions -->
+    <string name="filter_none">None</string>
+    <string name="filter_not_confirmed">Not confirmed</string>
+    <string name="filter_confirmed">Confirmed</string>
+    <string name="filter_no_transfers">Žádná aktuální transakce</string>
+
+    <!-- Catalogs -->
+    <string name="catalogs_activity_title">Katalog</string>
+    <string name="catalogs_receivers">Příjemci</string>
+    <string name="catalogs_categories">Kategorie</string>
+    <string name="catalogs_projects">Projects</string>
+    <string name="receiver_edit">Editovat</string>
+    <string name="receiver_delete">Delete</string>
+    <string name="receiver_delete_title">Deleting receiver</string>
+    <string name="receiver_delete_message">Deleting receiver \"%s\" would reset this receiver at all transactions that contains it.</string>
+    <string name="receiver_delete_button_yes">Delete</string>
+    <string name="category_edit">Editovat</string>
+    <string name="category_delete">Delete</string>
+    <string name="category_delete_title">Deleting category</string>
+    <string name="category_delete_message">Deleting category \"%s\" would reset this category at all transactions and splits that contains it.</string>
+    <string name="category_delete_button_yes">Delete</string>
+    <string name="project_edit">Editovat</string>
+    <string name="project_delete">Delete</string>
+    <string name="project_delete_title">Deleting project</string>
+    <string name="project_delete_message">Deleting project \"%s\" would reset this receiver at all transactions and splits that contains it.</string>
+    <string name="project_delete_button_yes">Delete</string>
+
+    <!-- Accounts widget -->
+    <string name="widget_accounts_title">Accounts widget config</string>
+    <string name="widget_accounts_change_background_color">Change background color</string>
+    <string name="widget_accounts_not_more_than_tree">You cannot select more than three accounts</string>
+    <string name="widget_accounts_not_less_than_one">You cannot select less than one account</string>
+
+    <!-- QR Scanner -->
+    <string name="qrcode_scan">Prohlídnout příjem</string>
+    <string name="request_permission">This app needs camera permission.</string>
+    <string name="camera_error">This device doesn\'t support Camera2 API.</string>
+
+    <!-- Receipt info -->
+    <string name="receipt_not_found_title">Receipt not found</string>
+    <string name="receipt_not_found_message">There no receipt with sunc data</string>
+    <string name="receipt_no_data_title">No receipt data</string>
+    <string name="receipt_no_data_message">Receipt confirmed however information was not found\nIt takes up to three days to process new receipt</string>
+    <string name="receipt_error_title">Error getting receipt details</string>
+    <string name="receipt_error_message">Error getting receipt details</string>
+
+</resources>

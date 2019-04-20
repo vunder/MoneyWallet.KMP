@@ -105,6 +105,9 @@ public class ReportViewFragment extends Fragment implements OnBackPressed {
                 mViewModel = ViewModelProviders.of(getActivity(), mViewModelFactory).get(presenter.ReportType);
                 mViewModel.setPresenter(presenter, getActivity());
             }
+            if (mViewModel == null) {
+                getActivity().onBackPressed();
+            }
         }
     }
 
