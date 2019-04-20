@@ -485,10 +485,10 @@ public class TransactionSplitsFragment extends TransactionFragmentBase {
                     //Deleting added split
                     for (int i = 0; i < mSplitsToAdd.size(); ++i) {
                         Split s = mSplitsToAdd.get(i);
-                        if ((s.getCategoryId() != null && split.getCategoryId() != null && s.getCategoryId().equals(split.getCategoryId())) &&
-                                (s.getProjectId() != null && split.getProjectId() != null && s.getProjectId().equals(split.getProjectId())) &&
+                        if (!IntegerUtils.valueChanged(s.getCategoryId(), split.getCategoryId()) &&
+                                !IntegerUtils.valueChanged(s.getProjectId(), split.getProjectId()) &&
                                 mSplitsToAdd.get(i).getAmount().compareTo(split.getAmount()) == 0 &&
-                                (s.getMemo() != null && split.getMemo() != null && s.getMemo().equals(split.getMemo()))) {
+                                !StringUtils.textChanged(s.getMemo(), split.getMemo())) {
                             mSplitsToAdd.remove(i);
                             break;
                         }
