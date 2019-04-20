@@ -1,8 +1,6 @@
 package ru.alexeystarchikov.moneywallet;
 
 import android.os.Bundle;
-import androidx.annotation.NonNull;
-import androidx.annotation.Nullable;
 import android.text.TextUtils;
 import android.view.LayoutInflater;
 import android.view.MenuItem;
@@ -13,6 +11,11 @@ import android.widget.ArrayAdapter;
 import android.widget.Button;
 import android.widget.Spinner;
 import android.widget.Toast;
+
+import androidx.annotation.NonNull;
+import androidx.annotation.Nullable;
+import androidx.appcompat.app.AppCompatActivity;
+import androidx.fragment.app.Fragment;
 
 import com.google.android.material.textfield.TextInputEditText;
 
@@ -27,8 +30,6 @@ import java.util.regex.Pattern;
 
 import javax.inject.Inject;
 
-import androidx.appcompat.app.AppCompatActivity;
-import androidx.fragment.app.Fragment;
 import io.apptik.widget.multiselectspinner.MultiSelectSpinner;
 import io.reactivex.android.schedulers.AndroidSchedulers;
 import io.reactivex.disposables.Disposable;
@@ -89,18 +90,19 @@ public class BudgetFragment extends Fragment {
     public void onCreate(@Nullable Bundle savedInstanceState) {
         super.onCreate(savedInstanceState);
 
+        int budgetId = 0;
         if (getActivity() != null) {
             ((App) getActivity().getApplication()).getAppComponent().inject(this);
-        }
 
-        int budgetId = getArguments() != null ?
-                getArguments().getInt(ARG_BUDGET_ID, 0) :
-                0;
+            budgetId = getArguments() != null ?
+                    getArguments().getInt(ARG_BUDGET_ID, 0) :
+                    0;
 
-        if (budgetId > 0) {
-            getActivity().setTitle(R.string.budget_edit_title);
-        } else {
-            getActivity().setTitle(R.string.budget_create_title);
+            if (budgetId > 0) {
+                getActivity().setTitle(R.string.budget_edit_title);
+            } else {
+                getActivity().setTitle(R.string.budget_create_title);
+            }
         }
 
         if (getContext() != null) {
@@ -120,7 +122,7 @@ public class BudgetFragment extends Fragment {
         if (savedInstanceState != null) {
             mBudget.setName(savedInstanceState.getString(FIELD_NAME));
             mBudget.setType(BudgetTypeTypeConverter.toEnum(savedInstanceState.getInt(FIELD_TYPE)));
-            mBudget.setLimit((BigDecimal)savedInstanceState.getSerializable(FIELD_LIMIT));
+            mBudget.setLimit((BigDecimal) savedInstanceState.getSerializable(FIELD_LIMIT));
             if (getContext() != null) {
                 //Categories
                 String[] ids = savedInstanceState.getString(FIELD_CATEGORIES, "").split(Pattern.quote(","));
@@ -343,7 +345,7 @@ public class BudgetFragment extends Fragment {
         //Projects
         ids = new String[mBudgetProjects.size()];
         for (int i = 0; i < mBudgetProjects.size(); ++i) {
-            ids[i] = mBudgetProjects != null ? Integer.toString(mBudgetProjects.get(i).getId()) : "null";
+            ids[i] = mBudgetProjects.get(i) != null ? Integer.toString(mBudgetProjects.get(i).getId()) : "null";
         }
         outState.putString(FIELD_PROJECTS, TextUtils.join(",", ids));
         //Accounts
@@ -362,18 +364,17 @@ public class BudgetFragment extends Fragment {
 
     @Override
     public boolean onOptionsItemSelected(MenuItem item) {
-        switch (item.getItemId()) {
-            case android.R.id.home:
-                if (getActivity() != null) {
-                    getActivity().onBackPressed();
-                }
-                return true;
+        if (item.getItemId() == android.R.id.home) {
+            if (getActivity() != null) {
+                getActivity().onBackPressed();
+            }
+            return true;
         }
         return super.onOptionsItemSelected(item);
     }
 
     private void updateLimitText(View view) {
-        ((Button)view.findViewById(R.id.budget_limit)).setText(mCurrency.amountToText(mBudget.getLimit()));
+        ((Button) view.findViewById(R.id.budget_limit)).setText(mCurrency.amountToText(mBudget.getLimit()));
     }
 
     private void updateProjects(View view) {
