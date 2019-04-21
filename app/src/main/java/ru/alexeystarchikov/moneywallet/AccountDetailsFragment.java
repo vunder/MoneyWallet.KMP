@@ -1002,6 +1002,7 @@ public class AccountDetailsFragment extends Fragment {
                             mBalanceList.add(0, new BalanceItem(transaction.getId(), balance, transaction.getAmount()));
                         } else if (balanceItem.Amount.compareTo(transaction.getAmount()) != 0) {
                             //Updating balances
+                            updateAmount();
                         }
                     } else {
                         mBalanceList.add(0, new BalanceItem(transaction.getId(), balance, transaction.getAmount()));
@@ -1080,6 +1081,10 @@ public class AccountDetailsFragment extends Fragment {
                     break;
                 }
             }
+        }
+
+        void updateAmount() {
+
         }
 
         public int getPosition() {
