@@ -968,26 +968,23 @@ public class AccountDetailsFragment extends Fragment {
         }
 
         private class BalanceItem {
-            public int Id;
+            int Id;
+            BigDecimal Balance;
+            BigDecimal Amount;
 
-            BalanceItem(int id, double balance) {
-                this(id, BigDecimal.valueOf(balance));
+            BalanceItem() {
+                this(0, BigDecimal.ZERO, BigDecimal.ZERO);
             }
 
-            BigDecimal Balance;
+            BalanceItem(int id, double balance, BigDecimal amount) {
+                this(id, BigDecimal.valueOf(balance), amount);
+            }
 
-            BalanceItem(int id, BigDecimal balance) {
+            BalanceItem(int id, BigDecimal balance, BigDecimal amount) {
                 this.Id = id;
                 this.Balance = balance;
+                this.Amount = amount;
             }
-
-            BalanceItem(BigDecimal balance) {
-                this(0, balance);
-            }
-
-//            BalanceItem(double balance) {
-//                this(0, BigDecimal.valueOf(balance));
-//            }
         }
 
         private BigDecimal getBalance(MoneyWalletDatabase db, int position) {
@@ -1000,14 +997,17 @@ public class AccountDetailsFragment extends Fragment {
                 if (transaction != null) {
                     double balance = db.getAccountDao().getBalance(mAccount.getId());
                     if (mBalanceList.size() > 0) {
-                        if (mBalanceList.get(0).Id != transaction.getId()) {
-                            mBalanceList.add(0, new BalanceItem(transaction.getId(), balance));
+                        BalanceItem balanceItem = mBalanceList.get(0);
+                        if (balanceItem.Id != transaction.getId()) {
+                            mBalanceList.add(0, new BalanceItem(transaction.getId(), balance, transaction.getAmount()));
+                        } else if (balanceItem.Amount.compareTo(transaction.getAmount()) != 0) {
+                            //Updating balances
                         }
                     } else {
-                        mBalanceList.add(0, new BalanceItem(transaction.getId(), balance));
+                        mBalanceList.add(0, new BalanceItem(transaction.getId(), balance, transaction.getAmount()));
                     }
                 } else {
-                    mBalanceList.add(0, new BalanceItem(BigDecimal.ZERO));
+                    mBalanceList.add(0, new BalanceItem());
                 }
             } else if (position == (getItemCount() - 1)) {
                 insertToBottom(position);
@@ -1025,7 +1025,8 @@ public class AccountDetailsFragment extends Fragment {
                                     position,
                                     new BalanceItem(
                                             transaction.getId(),
-                                            balanceItem.Balance));
+                                            balanceItem.Balance,
+                                            transaction.getAmount()));
                             //Updating balance for the rest of items, including just added one
                             for (int i = position; i >= 0; --i) {
                                 balanceItem = mBalanceList.get(i);
@@ -1059,9 +1060,10 @@ public class AccountDetailsFragment extends Fragment {
                     mBalanceList.add(
                             new BalanceItem(
                                     transaction.getId(),
-                                    balanceItemPrev.Balance.subtract(transactionPrev.getAmount()).round(mMathContext)));
+                                    balanceItemPrev.Balance.subtract(transactionPrev.getAmount()).round(mMathContext),
+                                    transaction.getAmount()));
                 } else {
-                    mBalanceList.add(new BalanceItem(BigDecimal.ZERO));
+                    mBalanceList.add(new BalanceItem());
                 }
             }
         }
