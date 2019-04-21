@@ -19,6 +19,7 @@ import android.widget.LinearLayout;
 import android.widget.TextView;
 
 import androidx.annotation.NonNull;
+import androidx.annotation.Nullable;
 import androidx.appcompat.app.ActionBar;
 import androidx.appcompat.widget.SearchView;
 import androidx.appcompat.widget.Toolbar;
@@ -538,7 +539,10 @@ public class AccountDetailsFragment extends Fragment {
                                 }
                                 mDatabase.getTransactionDao().removeTransaction(transaction);
                                 new Handler().postDelayed(
-                                        () -> mAdapter.itemDeleted(transaction),
+                                        () -> {
+                                            mAdapter.itemDeleted(transaction);
+                                            mAdapter.notifyItemRangeChanged(0, position + 1);
+                                        },
                                         100);
                             })
                             .setNegativeButton(R.string.dialog_no, null)
@@ -895,6 +899,7 @@ public class AccountDetailsFragment extends Fragment {
         private int mPosition;
         private List<BalanceItem> mBalanceList = new ArrayList<>();
         private MathContext mMathContext = new MathContext(mCurrency.getDigits());
+        private boolean mNewList = false;
 
         TransactionAdapter(TransactionDao transactionsDao, String searchText, TransactionFilterModeEnum filter) {
             super(new DiffUtil.ItemCallback<Transaction>() {
@@ -956,6 +961,12 @@ public class AccountDetailsFragment extends Fragment {
                     .build();
         }
 
+        @Override
+        public void submitList(@Nullable PagedList<Transaction> pagedList) {
+            mNewList = true;
+            super.submitList(pagedList);
+        }
+
         private class BalanceItem {
             public int Id;
 
@@ -974,18 +985,20 @@ public class AccountDetailsFragment extends Fragment {
                 this(0, balance);
             }
 
-            BalanceItem(double balance) {
-                this(0, BigDecimal.valueOf(balance));
-            }
+//            BalanceItem(double balance) {
+//                this(0, BigDecimal.valueOf(balance));
+//            }
         }
 
         private BigDecimal getBalance(MoneyWalletDatabase db, int position) {
-            if (hasSearch || hasFilter)
+            if (hasSearch || hasFilter) {
+                mNewList = false;
                 return null;
+            }
             if (position == 0) {
-                double balance = db.getAccountDao().getBalance(mAccount.getId());
                 Transaction transaction = getItem(position);
                 if (transaction != null) {
+                    double balance = db.getAccountDao().getBalance(mAccount.getId());
                     if (mBalanceList.size() > 0) {
                         if (mBalanceList.get(0).Id != transaction.getId()) {
                             mBalanceList.add(0, new BalanceItem(transaction.getId(), balance));
@@ -994,21 +1007,19 @@ public class AccountDetailsFragment extends Fragment {
                         mBalanceList.add(0, new BalanceItem(transaction.getId(), balance));
                     }
                 } else {
-                    mBalanceList.add(0, new BalanceItem(balance));
+                    mBalanceList.add(0, new BalanceItem(BigDecimal.ZERO));
                 }
             } else if (position == (getItemCount() - 1)) {
                 insertToBottom(position);
             } else {
                 //In the middle
                 if (position < (getItemCount() - 1)) {
-                    if (position == mBalanceList.size()) {
+                    if (position == mBalanceList.size() && mNewList) {
                         insertToBottom(position);
                     } else {
-                        Transaction transactionNext = getItem(position + 1);
                         Transaction transaction = getItem(position);
                         BalanceItem balanceItem = mBalanceList.get(position);
-                        if (transactionNext != null && transaction != null &&
-                                transaction.getId() != balanceItem.Id) {
+                        if (transaction != null && transaction.getId() != balanceItem.Id) {
                             //Adding new item with the value of the next item (values update following)
                             mBalanceList.add(
                                     position,
@@ -1028,6 +1039,9 @@ public class AccountDetailsFragment extends Fragment {
                         }
                     }
                 }
+            }
+            if (mBalanceList.size() == getItemCount()) {
+                mNewList = false;
             }
             return position < mBalanceList.size()
                     ? mBalanceList.get(position).Balance
