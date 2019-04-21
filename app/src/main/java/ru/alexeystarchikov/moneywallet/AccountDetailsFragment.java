@@ -5,6 +5,7 @@ import android.content.Intent;
 import android.graphics.Bitmap;
 import android.graphics.BitmapFactory;
 import android.os.Bundle;
+import android.os.Handler;
 import android.util.Log;
 import android.view.ContextMenu;
 import android.view.LayoutInflater;
@@ -524,7 +525,6 @@ public class AccountDetailsFragment extends Fragment {
                             .setCancelable(true)
                             .setPositiveButton(R.string.dialog_yes, (d, w) ->
                             {
-                                mAdapter.itemDeleted(transaction);
                                 TransactionNotification oldTransactionNotification = ModelFactory.toNotification(mDatabase, transaction);
                                 EventBus.getDefault().post(new TransactionNotificationPair(oldTransactionNotification, null));
                                 Account account = mDatabase.getAccountDao().get(transaction.getAccountId());
@@ -537,7 +537,9 @@ public class AccountDetailsFragment extends Fragment {
                                     mDatabase.getAccountDao().update(account);
                                 }
                                 mDatabase.getTransactionDao().removeTransaction(transaction);
-                                mAdapter.notifyDataSetChanged();
+                                new Handler().postDelayed(
+                                        () -> mAdapter.itemDeleted(transaction),
+                                        100);
                             })
                             .setNegativeButton(R.string.dialog_no, null)
                             .show();
@@ -556,7 +558,7 @@ public class AccountDetailsFragment extends Fragment {
                     }
                     TransactionNotification newTransactionNotification = ModelFactory.toNotification(mDatabase, transaction);
                     EventBus.getDefault().post(new TransactionNotificationPair(oldTransactionNotification, newTransactionNotification));
-                    mAdapter.notifyDataSetChanged();
+                    mAdapter.notifyItemChanged(position);
                     return true;
                 case R.id.transaction_item_menu_duplicate:
                     transactionIntent = TransactionActivity.newIntent(getContext(), transaction.getId(), true);
@@ -928,13 +930,13 @@ public class AccountDetailsFragment extends Fragment {
 
                         @Override
                         public void onItemAtFrontLoaded(@NonNull Transaction itemAtFront) {
-                            if (mBalanceList.size() > 0) {
-                                BalanceItem item = mBalanceList.get(0);
-                                if (item.Id != itemAtFront.getId()) {
-                                    BigDecimal amount = item.Balance.add(itemAtFront.getAmount().round(mMathContext));
-                                    mBalanceList.add(0, new BalanceItem(itemAtFront.getId(), amount));
-                                }
-                            }
+//                            if (mBalanceList.size() > 0) {
+//                                BalanceItem item = mBalanceList.get(0);
+//                                if (item.Id != itemAtFront.getId()) {
+//                                    BigDecimal amount = item.Balance.add(itemAtFront.getAmount().round(mMathContext));
+//                                    mBalanceList.add(0, new BalanceItem(itemAtFront.getId(), amount));
+//                                }
+//                            }
                             super.onItemAtFrontLoaded(itemAtFront);
                         }
 
@@ -1020,9 +1022,9 @@ public class AccountDetailsFragment extends Fragment {
                                         .add(transaction.getAmount())
                                         .round(mMathContext);
                             }
-                            notifyItemRangeChanged(0, position + 1);
-                        } else {
-                            mBalanceList.add(new BalanceItem(BigDecimal.ZERO));
+                            new Handler().postDelayed(
+                                    () -> notifyItemRangeChanged(0, position + 1),
+                                    100);
                         }
                     }
                 }
