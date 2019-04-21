@@ -892,6 +892,7 @@ public class AccountDetailsFragment extends Fragment {
         private Dictionary<Integer, String> mProjects = new Hashtable<>();
         private int mPosition;
         private List<BalanceItem> mBalanceList = new ArrayList<>();
+        private MathContext mMathContext = new MathContext(mCurrency.getDigits());
 
         TransactionAdapter(TransactionDao transactionsDao, String searchText, TransactionFilterModeEnum filter) {
             super(new DiffUtil.ItemCallback<Transaction>() {
@@ -930,7 +931,7 @@ public class AccountDetailsFragment extends Fragment {
                             if (mBalanceList.size() > 0) {
                                 BalanceItem item = mBalanceList.get(0);
                                 if (item.Id != itemAtFront.getId()) {
-                                    BigDecimal amount = item.Balance.add(itemAtFront.getAmount().round(new MathContext(mCurrency.getDigits())));
+                                    BigDecimal amount = item.Balance.add(itemAtFront.getAmount().round(mMathContext));
                                     mBalanceList.add(0, new BalanceItem(itemAtFront.getId(), amount));
                                 }
                             }
@@ -993,22 +994,60 @@ public class AccountDetailsFragment extends Fragment {
                 } else {
                     mBalanceList.add(0, new BalanceItem(balance));
                 }
+            } else if (position == (getItemCount() - 1)) {
+                insertToBottom(position);
             } else {
-                if (position >= mBalanceList.size()) {
-                    Transaction transaction = getItem(position - 1);
-                    if (transaction != null && position <= mBalanceList.size()) {
-                        mBalanceList.add(
-                                new BalanceItem(
-                                        transaction.getId(),
-                                        mBalanceList.get(position - 1).Balance.subtract(transaction.getAmount())));
+                //In the middle
+                if (position < (getItemCount() - 1)) {
+                    if (position == mBalanceList.size()) {
+                        insertToBottom(position);
                     } else {
-                        mBalanceList.add(new BalanceItem(BigDecimal.ZERO));
+                        Transaction transactionNext = getItem(position + 1);
+                        Transaction transaction = getItem(position);
+                        BalanceItem balanceItem = mBalanceList.get(position);
+                        if (transactionNext != null && transaction != null &&
+                                transaction.getId() != balanceItem.Id) {
+                            //Adding new item with the value of the next item (values update following)
+                            mBalanceList.add(
+                                    position,
+                                    new BalanceItem(
+                                            transaction.getId(),
+                                            balanceItem.Balance));
+                            //Updating balance for the rest of items, including just added one
+                            for (int i = position; i >= 0; --i) {
+                                balanceItem = mBalanceList.get(i);
+                                balanceItem.Balance = balanceItem.Balance
+                                        .add(transaction.getAmount())
+                                        .round(mMathContext);
+                            }
+                            notifyItemRangeChanged(0, position + 1);
+                        } else {
+                            mBalanceList.add(new BalanceItem(BigDecimal.ZERO));
+                        }
                     }
                 }
             }
             return position < mBalanceList.size()
                     ? mBalanceList.get(position).Balance
                     : BigDecimal.ZERO;
+        }
+
+        private void insertToBottom(int position) {
+            if (position >= mBalanceList.size()) {
+                Transaction transactionPrev = getItem(position - 1);
+                Transaction transaction = getItem(position);
+                BalanceItem balanceItemPrev = mBalanceList.get(position - 1);
+                if (transactionPrev != null && transaction != null &&
+                        transaction.getId() != balanceItemPrev.Id &&
+                        position <= mBalanceList.size()) {
+                    mBalanceList.add(
+                            new BalanceItem(
+                                    transaction.getId(),
+                                    balanceItemPrev.Balance.subtract(transactionPrev.getAmount()).round(mMathContext)));
+                } else {
+                    mBalanceList.add(new BalanceItem(BigDecimal.ZERO));
+                }
+            }
         }
 
         void itemDeleted(Transaction transaction) {
@@ -1018,7 +1057,7 @@ public class AccountDetailsFragment extends Fragment {
                     mBalanceList.remove(i);
                     for (int j = i - 1; j >= 0; --j) {
                         item = mBalanceList.get(j);
-                        item.Balance = item.Balance.subtract(transaction.getAmount()).round(new MathContext(mCurrency.getDigits()));
+                        item.Balance = item.Balance.subtract(transaction.getAmount()).round(mMathContext);
                     }
                     break;
                 }
