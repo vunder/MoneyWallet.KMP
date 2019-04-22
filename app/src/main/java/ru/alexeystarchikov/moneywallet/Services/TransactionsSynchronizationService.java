@@ -103,7 +103,6 @@ public class TransactionsSynchronizationService
     }
 
     public void restart() {
-        Log.w(this.getClass().getSimpleName(), "restart()");
         mCompositeDisposable.clear();
 
         mCompositeDisposable.add(Single.create(s -> s.onSuccess(0))
