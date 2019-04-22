@@ -78,12 +78,15 @@ public class App extends Application implements Application.ActivityLifecycleCal
 
     @Override
     public void onActivityStarted(Activity activity) {
+        boolean restart = mActivity != null && mActivity.get() == null;
         mActivity = new WeakReference<>(activity);
         if (mTransactionsWatcherService == null) {
             mTransactionsWatcherService = new TransactionsWatcherService(this);
         }
         if (mTransactionsSynchronizationService == null) {
             mTransactionsSynchronizationService = new TransactionsSynchronizationService(this);
+        } else if (restart) {
+            mTransactionsSynchronizationService.restart();
         }
     }
 
@@ -99,7 +102,9 @@ public class App extends Application implements Application.ActivityLifecycleCal
 
     @Override
     public void onActivityStopped(Activity activity) {
-
+        if (mActivity.get() == activity) {
+            mActivity.clear();
+        }
     }
 
     @Override

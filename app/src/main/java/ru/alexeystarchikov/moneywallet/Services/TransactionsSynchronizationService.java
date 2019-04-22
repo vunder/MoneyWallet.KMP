@@ -102,6 +102,20 @@ public class TransactionsSynchronizationService
         }
     }
 
+    public void restart() {
+        Log.w(this.getClass().getSimpleName(), "restart()");
+        mCompositeDisposable.clear();
+
+        mCompositeDisposable.add(Single.create(s -> s.onSuccess(0))
+                .observeOn(Schedulers.io())
+                .delay(1, TimeUnit.MILLISECONDS)
+                .subscribe(o -> querySend()));
+        mCompositeDisposable.add(Single.create(s -> s.onSuccess(0))
+                .observeOn(Schedulers.io())
+                .delay(1, TimeUnit.MILLISECONDS)
+                .subscribe(o -> queryReceive()));
+    }
+
     @Subscribe
     public void onTransactionNotification(TransactionNotificationPair pair) {
         if ((pair.first != null && pair.first.FromSync) || (pair.second != null && pair.second.FromSync))
@@ -232,7 +246,7 @@ public class TransactionsSynchronizationService
                                             () -> {
                                                 o.onNext(file);
                                                 o.onComplete();
-                                                },
+                                            },
                                             o::onError)
                             );
                         })
