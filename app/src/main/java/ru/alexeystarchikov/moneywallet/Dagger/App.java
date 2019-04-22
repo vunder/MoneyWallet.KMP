@@ -109,6 +109,8 @@ public class App extends Application implements Application.ActivityLifecycleCal
 
     @Override
     public void onActivityDestroyed(Activity activity) {
-        mActivity.clear();
+        if (activity.isTaskRoot()) {
+            mActivity.clear();
+        }
     }
 }
