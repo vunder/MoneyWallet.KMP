@@ -1102,14 +1102,13 @@ public class AccountDetailsFragment extends Fragment {
         private void updateAmount(int position, BigDecimal newAmount) {
             //After editing amount updating balance of all transaction above the current
             BigDecimal difference = newAmount.subtract(mBalanceList.get(position).Amount);
-            mBalanceList.get(position).Amount = newAmount;
-            for (int i = position - 1; i >= 0 ; --i) {
+            for (int i = position; i >= 0 ; --i) {
                 BalanceItem balanceItem = mBalanceList.get(i);
                 balanceItem.Amount = balanceItem.Amount
                         .add(difference)
                         .round(mMathContext);
                 balanceItem.Balance = balanceItem.Balance
-                        .subtract(difference)
+                        .add(difference)
                         .round(mMathContext);
             }
             new Handler().postDelayed(
