@@ -1013,24 +1013,29 @@ public class AccountDetailsFragment extends Fragment {
                     } else {
                         Transaction transaction = getItem(position);
                         BalanceItem balanceItem = mBalanceList.get(position);
-                        if (transaction != null && transaction.getId() != balanceItem.Id) {
-                            //Adding new item with the value of the next item (values update following)
-                            mBalanceList.add(
-                                    position,
-                                    new BalanceItem(
-                                            transaction.getId(),
-                                            balanceItem.Balance,
-                                            transaction.getAmount()));
-                            //Updating balance for the rest of items, including just added one
-                            for (int i = position; i >= 0; --i) {
-                                balanceItem = mBalanceList.get(i);
-                                balanceItem.Balance = balanceItem.Balance
-                                        .add(transaction.getAmount())
-                                        .round(mMathContext);
+                        if (transaction != null) {
+                            if (transaction.getId() != balanceItem.Id) {
+                                //Adding new item with the value of the next item (values update following)
+                                mBalanceList.add(
+                                        position,
+                                        new BalanceItem(
+                                                transaction.getId(),
+                                                balanceItem.Balance,
+                                                transaction.getAmount()));
+                                //Updating balance for the rest of items, including just added one
+                                for (int i = position; i >= 0; --i) {
+                                    balanceItem = mBalanceList.get(i);
+                                    balanceItem.Balance = balanceItem.Balance
+                                            .add(transaction.getAmount())
+                                            .round(mMathContext);
+                                }
+                                new Handler().postDelayed(
+                                        () -> notifyItemRangeChanged(0, position + 1),
+                                        100);
+                            } else if (balanceItem.Amount.compareTo(transaction.getAmount()) != 0) {
+                                //Updating balances
+                                updateAmount(position, transaction.getAmount());
                             }
-                            new Handler().postDelayed(
-                                    () -> notifyItemRangeChanged(0, position + 1),
-                                    100);
                         }
                     }
                 }
