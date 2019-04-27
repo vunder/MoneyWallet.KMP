@@ -38,6 +38,9 @@ public class ScannerHelper {
                 String contents = data.getStringExtra("SCAN_RESULT").trim().replace("\u0000", "");
                 ReceiptInfo info = parseReceipt(contents);
 
+                if (info == null) {
+                    return;
+                }
                 int sign = info.type == 1 ? -1 : 1;
                 Intent transactionIntent = TransactionActivity.newIntent(fragment.getContext(), info.date, BigDecimal.valueOf(info.amount * sign), contents);
                 fragment.startActivity(transactionIntent);
@@ -54,6 +57,9 @@ public class ScannerHelper {
             StringTokenizer tokenPairs = new StringTokenizer(tokens.nextToken(), "=");
             if (tokenPairs.hasMoreTokens()) {
                 String name = tokenPairs.nextToken();
+                if (!tokenPairs.hasMoreElements()) {
+                    return null;
+                }
                 String value = tokenPairs.nextToken();
                 if (name == null) {
                     continue;

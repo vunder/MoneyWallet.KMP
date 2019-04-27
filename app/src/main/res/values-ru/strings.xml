@@ -258,6 +258,7 @@
     <string name="account_edit_initial_balance_transaction_memo">Начальный баланса</string>
 	<string name="account_create_title">Создать счет</string>
 	<string name="account_edit_title">Изменить счет</string>
+	<string name="account_edit_pick_image">Источник изображения</string>
 
 	<string name="account_delete_title">Удаление счета</string>
 	<string name="account_delete_message">Вместе со счетом \"%s\" будут удалены все платежи, принадлежащие данному счету.</string>
