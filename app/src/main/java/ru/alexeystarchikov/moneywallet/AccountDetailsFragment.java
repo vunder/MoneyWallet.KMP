@@ -19,7 +19,6 @@ import android.widget.LinearLayout;
 import android.widget.TextView;
 
 import androidx.annotation.NonNull;
-import androidx.annotation.Nullable;
 import androidx.appcompat.app.ActionBar;
 import androidx.appcompat.widget.SearchView;
 import androidx.appcompat.widget.Toolbar;
@@ -899,7 +898,7 @@ public class AccountDetailsFragment extends Fragment {
         private int mPosition;
         private List<BalanceItem> mBalanceList = new ArrayList<>();
         private MathContext mMathContext = new MathContext(mCurrency.getDigits());
-        private boolean mNewList = false;
+        private boolean mNewList = true;
 
         TransactionAdapter(TransactionDao transactionsDao, String searchText, TransactionFilterModeEnum filter) {
             super(new DiffUtil.ItemCallback<Transaction>() {
@@ -917,7 +916,6 @@ public class AccountDetailsFragment extends Fragment {
                 }
             });
 
-            mNewList = true;
             mTransactionsDao = transactionsDao;
             PagedList.Config pagedListConfig =
                     (new PagedList.Config.Builder())
