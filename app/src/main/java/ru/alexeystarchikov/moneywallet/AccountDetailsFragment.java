@@ -997,7 +997,7 @@ public class AccountDetailsFragment extends Fragment {
                             mBalanceList.add(0, new BalanceItem(transaction.getId(), balance, transaction.getAmount()));
                         } else if (balanceItem.Amount.compareTo(transaction.getAmount()) != 0) {
                             //Updating balances
-                            updateAmount();
+                            updateAmount(position, transaction.getAmount());
                         }
                     } else {
                         mBalanceList.add(0, new BalanceItem(transaction.getId(), balance, transaction.getAmount()));
@@ -1096,8 +1096,22 @@ public class AccountDetailsFragment extends Fragment {
             }
         }
 
-        void updateAmount() {
-
+        private void updateAmount(int position, BigDecimal newAmount) {
+            //After editing amount updating balance of all transaction above the current
+            BigDecimal difference = newAmount.subtract(mBalanceList.get(position).Amount);
+            mBalanceList.get(position).Amount = newAmount;
+            for (int i = position - 1; i >= 0 ; --i) {
+                BalanceItem balanceItem = mBalanceList.get(i);
+                balanceItem.Amount = balanceItem.Amount
+                        .add(difference)
+                        .round(mMathContext);
+                balanceItem.Balance = balanceItem.Balance
+                        .subtract(difference)
+                        .round(mMathContext);
+            }
+            new Handler().postDelayed(
+                    () -> notifyItemRangeChanged(0, position),
+                    100);
         }
 
         public int getPosition() {
