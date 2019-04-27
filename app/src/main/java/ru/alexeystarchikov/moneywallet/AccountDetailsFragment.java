@@ -1082,6 +1082,15 @@ public class AccountDetailsFragment extends Fragment {
                 } else {
                     mBalanceList.add(new BalanceItem());
                 }
+            } else {
+                Transaction transaction = getItem(position);
+                if (transaction != null) {
+                    BalanceItem balanceItem = mBalanceList.get(position);
+                    if (balanceItem.Id == transaction.getId() &&
+                            balanceItem.Amount.compareTo(transaction.getAmount()) != 0) {
+                        updateAmount(position, transaction.getAmount());
+                    }
+                }
             }
         }
 
@@ -1101,10 +1110,11 @@ public class AccountDetailsFragment extends Fragment {
 
         private void updateAmount(int position, BigDecimal newAmount) {
             //After editing amount updating balance of all transaction above the current
-            mBalanceList.get(position).Amount = newAmount;
-            BigDecimal difference = newAmount.subtract(mBalanceList.get(position).Amount);
+            BalanceItem balanceItem = mBalanceList.get(position);
+            BigDecimal difference = newAmount.subtract(balanceItem.Amount);
+            balanceItem.Amount = newAmount;
             for (int i = position; i >= 0 ; --i) {
-                BalanceItem balanceItem = mBalanceList.get(i);
+                balanceItem = mBalanceList.get(i);
                 balanceItem.Balance = balanceItem.Balance
                         .add(difference)
                         .round(mMathContext);
