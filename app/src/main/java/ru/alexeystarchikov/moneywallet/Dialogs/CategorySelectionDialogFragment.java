@@ -139,7 +139,7 @@ public class CategorySelectionDialogFragment extends DialogFragment {
                                     }
                                 }
                             }
-                            Boolean showClosedAccounts = preferences.getBoolean("show_closed_accounts", true);
+                            boolean showClosedAccounts = preferences.getBoolean("show_closed_accounts", true);
                             if (bundle.getBoolean(ARG_SHOW_ACCOUNTS, false)) {
                                 int finalCategoryId = categoryId;
                                 mDatabase
@@ -221,7 +221,7 @@ public class CategorySelectionDialogFragment extends DialogFragment {
                         mAdapter.setCategories(categories);
                         if (getArguments() != null && getArguments().getBoolean(ARG_SHOW_ACCOUNTS, false)) {
                             SharedPreferences preferences = PreferenceManager.getDefaultSharedPreferences(getContext().getApplicationContext());
-                            Boolean showClosedAccounts = preferences.getBoolean("show_closed_accounts", true);
+                            boolean showClosedAccounts = preferences.getBoolean("show_closed_accounts", true);
                             mDatabase
                                     .getAccountDao()
                                     .getAll(searchText, showClosedAccounts)
