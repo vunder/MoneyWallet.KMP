@@ -6,6 +6,10 @@ import android.content.Context;
 import android.content.Intent;
 import android.content.pm.PackageManager;
 import android.content.pm.ResolveInfo;
+import android.database.Cursor;
+import android.graphics.Bitmap;
+import android.graphics.BitmapFactory;
+import android.net.Uri;
 import android.os.Bundle;
 
 import androidx.annotation.NonNull;
@@ -19,6 +23,7 @@ import android.view.ViewGroup;
 import android.widget.AdapterView;
 import android.widget.ArrayAdapter;
 import android.widget.Button;
+import android.widget.ImageView;
 import android.widget.Spinner;
 import android.widget.Switch;
 import android.widget.TextView;
@@ -28,6 +33,7 @@ import com.google.android.material.textfield.TextInputLayout;
 
 import java.math.BigDecimal;
 import java.util.ArrayList;
+import java.util.Arrays;
 import java.util.List;
 
 import javax.inject.Inject;
@@ -39,6 +45,7 @@ import androidx.fragment.app.Fragment;
 import androidx.lifecycle.ViewModelProvider;
 import androidx.lifecycle.ViewModelProviders;
 
+import butterknife.BindView;
 import butterknife.ButterKnife;
 import butterknife.OnClick;
 import butterknife.Unbinder;
@@ -198,7 +205,10 @@ public class AccountEditFragment extends Fragment {
         }
     }
 
-    private static final int CAMERA_PERMISSION_REQUEST = 1;
+    private static final int PERMISSIONS_REQUEST = 1;
+    private static final int IMAGE_REQUEST = 2;
+    @BindView(R.id.image)
+    ImageView mImageView;
 
     @OnClick(R.id.some_button)
     void selectImage() {
@@ -207,10 +217,10 @@ public class AccountEditFragment extends Fragment {
             return;
         }
 
-        boolean hasCamera = ActivityCompat.checkSelfPermission(activity, Manifest.permission.CAMERA)
-                == PackageManager.PERMISSION_GRANTED;
+        boolean hasCamera = ActivityCompat.checkSelfPermission(activity, Manifest.permission.CAMERA) == PackageManager.PERMISSION_GRANTED &&
+                ActivityCompat.checkSelfPermission(activity, Manifest.permission.READ_EXTERNAL_STORAGE) == PackageManager.PERMISSION_GRANTED;
         if (!hasCamera) {
-            requestPermissions(new String[]{Manifest.permission.CAMERA}, CAMERA_PERMISSION_REQUEST);
+            requestPermissions(new String[]{Manifest.permission.CAMERA, Manifest.permission.READ_EXTERNAL_STORAGE}, PERMISSIONS_REQUEST);
         } else {
             List<Intent> intentList = new ArrayList<>();
 
@@ -228,14 +238,18 @@ public class AccountEditFragment extends Fragment {
                     Intent.EXTRA_INITIAL_INTENTS,
                     intentList.toArray(new Parcelable[]{}));
 
-            startActivityForResult(chooserIntent, 1);
+            startActivityForResult(chooserIntent, IMAGE_REQUEST);
         }
     }
 
     @Override
     public void onRequestPermissionsResult(int requestCode, @NonNull String[] permissions, @NonNull int[] grantResults) {
-        if (requestCode == CAMERA_PERMISSION_REQUEST) {
-            if (grantResults.length > 0 && grantResults[0] == PackageManager.PERMISSION_GRANTED) {
+        if (requestCode == PERMISSIONS_REQUEST) {
+            boolean granted = true;
+            for (int res : grantResults) {
+                granted = granted && res == PackageManager.PERMISSION_GRANTED;
+            }
+            if (grantResults.length > 0 && granted) {
                 selectImage();
             }
         } else {
@@ -245,6 +259,31 @@ public class AccountEditFragment extends Fragment {
 
     @Override
     public void onActivityResult(int requestCode, int resultCode, Intent data) {
+        if (/*requestCode == IMAGE_REQUEST && */resultCode == Activity.RESULT_OK) {
+            Bundle extras = data.getExtras();
+            if (extras != null && extras.containsKey("data")) {
+                Bitmap selectedImage = (Bitmap) data.getExtras().get("data");
+                mImageView.setImageBitmap(selectedImage);
+            } else if (getContext() != null) {
+                Uri uri = data.getData();
+                if (uri != null) {
+                    String[] filePathColumn = {MediaStore.Images.Media.DATA};
+                    Cursor cursor = getContext().getContentResolver().query(uri,
+                            filePathColumn, null, null, null);
+                    if (cursor != null) {
+                        cursor.moveToFirst();
+
+                        int columnIndex = cursor.getColumnIndex(filePathColumn[0]);
+                        String picturePath = cursor.getString(columnIndex);
+                        Bitmap bitmap = BitmapFactory.decodeFile(picturePath);
+                        if (bitmap != null) {
+                            mImageView.setImageBitmap(bitmap);
+                        }
+                        cursor.close();
+                    }
+                }
+            }
+        }
         super.onActivityResult(requestCode, resultCode, data);
     }
 
