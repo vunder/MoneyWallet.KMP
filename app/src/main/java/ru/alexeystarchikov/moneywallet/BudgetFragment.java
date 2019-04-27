@@ -480,6 +480,14 @@ public class BudgetFragment extends Fragment {
                 BudgetAccount budgetAccount = new BudgetAccount(account.getId(), mBudget.getId());
                 mDatabase.getBudgetDao().add(budgetAccount);
             }
+            for (Project project : mBudgetProjects) {
+                BudgetProject budgetProject = new BudgetProject(project.getId(), mBudget.getId());
+                mDatabase.getBudgetDao().add(budgetProject);
+            }
+            for (Receiver receiver : mBudgetReceivers) {
+                BudgetReceiver budgetReceiver = new BudgetReceiver(receiver.getId(), mBudget.getId());
+                mDatabase.getBudgetDao().add(budgetReceiver);
+            }
             needsUpdate = true;
         } else {
             Budget budget = mDatabase.getBudgetDao().get(mBudget.getId());
