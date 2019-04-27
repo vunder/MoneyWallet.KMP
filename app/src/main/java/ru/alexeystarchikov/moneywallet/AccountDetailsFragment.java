@@ -1111,9 +1111,11 @@ public class AccountDetailsFragment extends Fragment {
                         .add(difference)
                         .round(mMathContext);
             }
-            new Handler().postDelayed(
-                    () -> notifyItemRangeChanged(0, position),
-                    100);
+            if (position > 0) {
+                new Handler().postDelayed(
+                        () -> notifyItemRangeChanged(0, position),
+                        100);
+            }
         }
 
         public int getPosition() {
