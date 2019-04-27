@@ -582,6 +582,7 @@ public class TransactionTransactionFragment extends TransactionFragmentBase
                 fragment.setOnReceiverSelectionDialogListener(receiver -> {
                     mReceiverButton.setText(receiver.getName());
                     Integer id = mTransaction.getReceiverId();
+                    raiseChanged();
                     mTransaction.setReceiverId(receiver.getId());
                     if (id == null && mTransactionId == 0 && !mScheduleMode) {
                         Transaction transaction = mDatabase.getTransactionDao().getLatestTransactionForReceiver(receiver.getId());
