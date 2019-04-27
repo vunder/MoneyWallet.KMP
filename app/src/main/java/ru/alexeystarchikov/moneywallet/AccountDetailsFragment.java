@@ -917,6 +917,7 @@ public class AccountDetailsFragment extends Fragment {
                 }
             });
 
+            mNewList = true;
             mTransactionsDao = transactionsDao;
             PagedList.Config pagedListConfig =
                     (new PagedList.Config.Builder())
@@ -959,12 +960,6 @@ public class AccountDetailsFragment extends Fragment {
                         }
                     })
                     .build();
-        }
-
-        @Override
-        public void submitList(@Nullable PagedList<Transaction> pagedList) {
-            mNewList = true;
-            super.submitList(pagedList);
         }
 
         private class BalanceItem {
@@ -1058,11 +1053,29 @@ public class AccountDetailsFragment extends Fragment {
                 if (transactionPrev != null && transaction != null &&
                         transaction.getId() != balanceItemPrev.Id &&
                         position <= mBalanceList.size()) {
-                    mBalanceList.add(
-                            new BalanceItem(
-                                    transaction.getId(),
-                                    balanceItemPrev.Balance.subtract(transactionPrev.getAmount()).round(mMathContext),
-                                    transaction.getAmount()));
+                    if (mNewList) {
+                        mBalanceList.add(
+                                new BalanceItem(
+                                        transaction.getId(),
+                                        balanceItemPrev.Balance.subtract(transactionPrev.getAmount()).round(mMathContext),
+                                        transaction.getAmount()));
+                    } else {
+                        //Inserting new item to the bottom and updating all previous balance
+                        mBalanceList.add(
+                                new BalanceItem(
+                                        transaction.getId(),
+                                        transaction.getAmount().round(mMathContext),
+                                        transaction.getAmount()));
+                        for (int i = position - 1; i >= 0; --i) {
+                            BalanceItem balanceItem = mBalanceList.get(i);
+                            balanceItem.Balance = balanceItem.Balance
+                                    .add(transaction.getAmount())
+                                    .round(mMathContext);
+                        }
+                        new Handler().postDelayed(
+                                () -> notifyItemRangeChanged(0, position + 1),
+                                100);
+                    }
                 } else {
                     mBalanceList.add(new BalanceItem());
                 }
