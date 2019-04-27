@@ -5,6 +5,7 @@ import android.content.Intent;
 import android.graphics.Bitmap;
 import android.graphics.BitmapFactory;
 import android.os.Bundle;
+import android.os.Handler;
 import android.util.Log;
 import android.view.ContextMenu;
 import android.view.LayoutInflater;
@@ -16,6 +17,21 @@ import android.view.ViewGroup;
 import android.widget.ImageView;
 import android.widget.LinearLayout;
 import android.widget.TextView;
+
+import androidx.annotation.NonNull;
+import androidx.appcompat.app.ActionBar;
+import androidx.appcompat.widget.SearchView;
+import androidx.appcompat.widget.Toolbar;
+import androidx.fragment.app.Fragment;
+import androidx.lifecycle.LiveData;
+import androidx.lifecycle.ViewModelProvider;
+import androidx.lifecycle.ViewModelProviders;
+import androidx.paging.LivePagedListBuilder;
+import androidx.paging.PagedList;
+import androidx.paging.PagedListAdapter;
+import androidx.recyclerview.widget.DiffUtil;
+import androidx.recyclerview.widget.LinearLayoutManager;
+import androidx.recyclerview.widget.RecyclerView;
 
 import com.google.android.material.appbar.CollapsingToolbarLayout;
 import com.google.android.material.floatingactionbutton.FloatingActionButton;
@@ -36,20 +52,6 @@ import java.util.concurrent.TimeUnit;
 
 import javax.inject.Inject;
 
-import androidx.annotation.NonNull;
-import androidx.appcompat.app.ActionBar;
-import androidx.appcompat.widget.SearchView;
-import androidx.appcompat.widget.Toolbar;
-import androidx.fragment.app.Fragment;
-import androidx.lifecycle.LiveData;
-import androidx.lifecycle.ViewModelProvider;
-import androidx.lifecycle.ViewModelProviders;
-import androidx.paging.LivePagedListBuilder;
-import androidx.paging.PagedList;
-import androidx.paging.PagedListAdapter;
-import androidx.recyclerview.widget.DiffUtil;
-import androidx.recyclerview.widget.LinearLayoutManager;
-import androidx.recyclerview.widget.RecyclerView;
 import io.reactivex.android.schedulers.AndroidSchedulers;
 import io.reactivex.disposables.CompositeDisposable;
 import io.reactivex.schedulers.Schedulers;
@@ -80,20 +82,11 @@ public class AccountDetailsFragment extends Fragment {
     private static final String TAG = AccountDetailsFragment.class.getName();
 
     private static final String ARG_ACCOUNT_ID = "ACCOUNT_ID";
-//    private static final String FILTER_FIELD = AccountDetailsFragment.class.getName() + ".FILTER";
-
-    public static AccountDetailsFragment newInstance(int accountId) {
-        AccountDetailsFragment fragment = new AccountDetailsFragment();
-        Bundle args = new Bundle();
-        args.putInt(ARG_ACCOUNT_ID, accountId);
-        fragment.setArguments(args);
-        return fragment;
-    }
-
-    public AccountDetailsFragment() {
-        // Required empty public constructor
-    }
-
+    //    private static final String FILTER_FIELD = AccountDetailsFragment.class.getName() + ".FILTER";
+    @Inject
+    MoneyWalletDatabase mDatabase;
+    @Inject
+    ViewModelProvider.Factory mViewModelFactory;
     private RecyclerView mTransactionRecyclerView;
     private TransactionAdapter mAdapter;
     private Account mAccount;
@@ -102,11 +95,19 @@ public class AccountDetailsFragment extends Fragment {
     private boolean hasSearch;
     private boolean hasFilter;
     private Menu mOptionsMenu;
-    @Inject
-    MoneyWalletDatabase mDatabase;
-    @Inject
-    ViewModelProvider.Factory mViewModelFactory;
     private AccountDetailsViewModel mViewModel;
+
+    public AccountDetailsFragment() {
+        // Required empty public constructor
+    }
+
+    public static AccountDetailsFragment newInstance(int accountId) {
+        AccountDetailsFragment fragment = new AccountDetailsFragment();
+        Bundle args = new Bundle();
+        args.putInt(ARG_ACCOUNT_ID, accountId);
+        fragment.setArguments(args);
+        return fragment;
+    }
 
     @Override
     public void onCreate(Bundle savedInstanceState) {
@@ -536,7 +537,12 @@ public class AccountDetailsFragment extends Fragment {
                                     mDatabase.getAccountDao().update(account);
                                 }
                                 mDatabase.getTransactionDao().removeTransaction(transaction);
-                                mAdapter.notifyDataSetChanged();
+                                new Handler().postDelayed(
+                                        () -> {
+                                            mAdapter.itemDeleted(transaction);
+                                            mAdapter.notifyItemRangeChanged(0, position + 1);
+                                        },
+                                        100);
                             })
                             .setNegativeButton(R.string.dialog_no, null)
                             .show();
@@ -555,7 +561,7 @@ public class AccountDetailsFragment extends Fragment {
                     }
                     TransactionNotification newTransactionNotification = ModelFactory.toNotification(mDatabase, transaction);
                     EventBus.getDefault().post(new TransactionNotificationPair(oldTransactionNotification, newTransactionNotification));
-                    mAdapter.notifyDataSetChanged();
+                    mAdapter.notifyItemChanged(position);
                     return true;
                 case R.id.transaction_item_menu_duplicate:
                     transactionIntent = TransactionActivity.newIntent(getContext(), transaction.getId(), true);
@@ -882,24 +888,17 @@ public class AccountDetailsFragment extends Fragment {
 
     private class TransactionAdapter extends PagedListAdapter<Transaction, RecyclerView.ViewHolder> {
 
+        final LiveData<PagedList<Transaction>> transactionsList;
         private TransactionDao mTransactionsDao;
         private Dictionary<Integer, Currency> mCurrencies = new Hashtable<>();
         private Dictionary<Integer, String> mAccounts = new Hashtable<>();
         private Dictionary<Integer, String> mReceivers = new Hashtable<>();
         private Dictionary<Integer, String> mCategories = new Hashtable<>();
         private Dictionary<Integer, String> mProjects = new Hashtable<>();
-
         private int mPosition;
-
-        public int getPosition() {
-            return mPosition;
-        }
-
-        public void setPosition(int value) {
-            mPosition = value;
-        }
-
-        final LiveData<PagedList<Transaction>> transactionsList;
+        private List<BalanceItem> mBalanceList = new ArrayList<>();
+        private MathContext mMathContext = new MathContext(mCurrency.getDigits());
+        private boolean mNewList = true;
 
         TransactionAdapter(TransactionDao transactionsDao, String searchText, TransactionFilterModeEnum filter) {
             super(new DiffUtil.ItemCallback<Transaction>() {
@@ -935,11 +934,13 @@ public class AccountDetailsFragment extends Fragment {
 
                         @Override
                         public void onItemAtFrontLoaded(@NonNull Transaction itemAtFront) {
-                            if (mBalanceList.size() > 1) {
-                                BigDecimal amount = mBalanceList.get(0);
-                                amount = amount.add(itemAtFront.getAmount());
-                                mBalanceList.add(0, amount);
-                            }
+//                            if (mBalanceList.size() > 0) {
+//                                BalanceItem item = mBalanceList.get(0);
+//                                if (item.Id != itemAtFront.getId()) {
+//                                    BigDecimal amount = item.Balance.add(itemAtFront.getAmount().round(mMathContext));
+//                                    mBalanceList.add(0, new BalanceItem(itemAtFront.getId(), amount));
+//                                }
+//                            }
                             super.onItemAtFrontLoaded(itemAtFront);
                         }
 
@@ -957,6 +958,180 @@ public class AccountDetailsFragment extends Fragment {
                         }
                     })
                     .build();
+        }
+
+        private class BalanceItem {
+            int Id;
+            BigDecimal Balance;
+            BigDecimal Amount;
+
+            BalanceItem() {
+                this(0, BigDecimal.ZERO, BigDecimal.ZERO);
+            }
+
+            BalanceItem(int id, double balance, BigDecimal amount) {
+                this(id, BigDecimal.valueOf(balance), amount);
+            }
+
+            BalanceItem(int id, BigDecimal balance, BigDecimal amount) {
+                this.Id = id;
+                this.Balance = balance;
+                this.Amount = amount;
+            }
+        }
+
+        private BigDecimal getBalance(MoneyWalletDatabase db, int position) {
+            if (hasSearch || hasFilter) {
+                mNewList = false;
+                return null;
+            }
+            if (position == 0) {
+                Transaction transaction = getItem(position);
+                if (transaction != null) {
+                    double balance = db.getAccountDao().getBalance(mAccount.getId());
+                    if (mBalanceList.size() > 0) {
+                        BalanceItem balanceItem = mBalanceList.get(0);
+                        if (balanceItem.Id != transaction.getId()) {
+                            mBalanceList.add(0, new BalanceItem(transaction.getId(), balance, transaction.getAmount()));
+                        } else if (balanceItem.Amount.compareTo(transaction.getAmount()) != 0) {
+                            //Updating balances
+                            updateAmount(position, transaction.getAmount());
+                        }
+                    } else {
+                        mBalanceList.add(0, new BalanceItem(transaction.getId(), balance, transaction.getAmount()));
+                    }
+                } else {
+                    mBalanceList.add(0, new BalanceItem());
+                }
+            } else if (position == (getItemCount() - 1)) {
+                insertToBottom(position);
+            } else {
+                //In the middle
+                if (position < (getItemCount() - 1)) {
+                    if (position == mBalanceList.size() && mNewList) {
+                        insertToBottom(position);
+                    } else {
+                        Transaction transaction = getItem(position);
+                        BalanceItem balanceItem = mBalanceList.get(position);
+                        if (transaction != null) {
+                            if (transaction.getId() != balanceItem.Id) {
+                                //Adding new item with the value of the next item (values update following)
+                                mBalanceList.add(
+                                        position,
+                                        new BalanceItem(
+                                                transaction.getId(),
+                                                balanceItem.Balance,
+                                                transaction.getAmount()));
+                                //Updating balance for the rest of items, including just added one
+                                for (int i = position; i >= 0; --i) {
+                                    balanceItem = mBalanceList.get(i);
+                                    balanceItem.Balance = balanceItem.Balance
+                                            .add(transaction.getAmount())
+                                            .round(mMathContext);
+                                }
+                                new Handler().postDelayed(
+                                        () -> notifyItemRangeChanged(0, position + 1),
+                                        100);
+                            } else if (balanceItem.Amount.compareTo(transaction.getAmount()) != 0) {
+                                //Updating balances
+                                updateAmount(position, transaction.getAmount());
+                            }
+                        }
+                    }
+                }
+            }
+            if (mBalanceList.size() == getItemCount()) {
+                mNewList = false;
+            }
+            return position < mBalanceList.size()
+                    ? mBalanceList.get(position).Balance
+                    : BigDecimal.ZERO;
+        }
+
+        private void insertToBottom(int position) {
+            if (position >= mBalanceList.size()) {
+                Transaction transactionPrev = getItem(position - 1);
+                Transaction transaction = getItem(position);
+                BalanceItem balanceItemPrev = mBalanceList.get(position - 1);
+                if (transactionPrev != null && transaction != null &&
+                        transaction.getId() != balanceItemPrev.Id &&
+                        position <= mBalanceList.size()) {
+                    if (mNewList) {
+                        mBalanceList.add(
+                                new BalanceItem(
+                                        transaction.getId(),
+                                        balanceItemPrev.Balance.subtract(transactionPrev.getAmount()).round(mMathContext),
+                                        transaction.getAmount()));
+                    } else {
+                        //Inserting new item to the bottom and updating all previous balance
+                        mBalanceList.add(
+                                new BalanceItem(
+                                        transaction.getId(),
+                                        transaction.getAmount().round(mMathContext),
+                                        transaction.getAmount()));
+                        for (int i = position - 1; i >= 0; --i) {
+                            BalanceItem balanceItem = mBalanceList.get(i);
+                            balanceItem.Balance = balanceItem.Balance
+                                    .add(transaction.getAmount())
+                                    .round(mMathContext);
+                        }
+                        new Handler().postDelayed(
+                                () -> notifyItemRangeChanged(0, position + 1),
+                                100);
+                    }
+                } else {
+                    mBalanceList.add(new BalanceItem());
+                }
+            } else {
+                Transaction transaction = getItem(position);
+                if (transaction != null) {
+                    BalanceItem balanceItem = mBalanceList.get(position);
+                    if (balanceItem.Id == transaction.getId() &&
+                            balanceItem.Amount.compareTo(transaction.getAmount()) != 0) {
+                        updateAmount(position, transaction.getAmount());
+                    }
+                }
+            }
+        }
+
+        void itemDeleted(Transaction transaction) {
+            for (int i = 0; i < mBalanceList.size(); ++i) {
+                BalanceItem item = mBalanceList.get(i);
+                if (item.Id == transaction.getId()) {
+                    mBalanceList.remove(i);
+                    for (int j = i - 1; j >= 0; --j) {
+                        item = mBalanceList.get(j);
+                        item.Balance = item.Balance.subtract(transaction.getAmount()).round(mMathContext);
+                    }
+                    break;
+                }
+            }
+        }
+
+        private void updateAmount(int position, BigDecimal newAmount) {
+            //After editing amount updating balance of all transaction above the current
+            BalanceItem balanceItem = mBalanceList.get(position);
+            BigDecimal difference = newAmount.subtract(balanceItem.Amount);
+            balanceItem.Amount = newAmount;
+            for (int i = position; i >= 0 ; --i) {
+                balanceItem = mBalanceList.get(i);
+                balanceItem.Balance = balanceItem.Balance
+                        .add(difference)
+                        .round(mMathContext);
+            }
+            if (position > 0) {
+                new Handler().postDelayed(
+                        () -> notifyItemRangeChanged(0, position),
+                        100);
+            }
+        }
+
+        public int getPosition() {
+            return mPosition;
+        }
+
+        public void setPosition(int value) {
+            mPosition = value;
         }
 
         private void processCurrencyForAccount(int accountId, MoneyWalletDatabase db) {
@@ -1004,29 +1179,6 @@ public class AccountDetailsFragment extends Fragment {
                     mProjects.put(projectId, project);
                 }
             }
-        }
-
-        private List<BigDecimal> mBalanceList = new ArrayList<>();
-
-        private BigDecimal getBalance(MoneyWalletDatabase db, int position) {
-            if (hasSearch || hasFilter)
-                return null;
-            if (position == 0) {
-                double balance = db.getAccountDao().getBalance(mAccount.getId());
-                mBalanceList.add(BigDecimal.valueOf(balance));
-            } else {
-                if (position >= mBalanceList.size()) {
-                    Transaction transaction = getItem(position - 1);
-                    if (transaction != null && position <= mBalanceList.size()) {
-                        mBalanceList.add(mBalanceList.get(position - 1).subtract(transaction.getAmount()));
-                    } else {
-                        mBalanceList.add(BigDecimal.ZERO);
-                    }
-                }
-            }
-            return position < mBalanceList.size()
-                    ? mBalanceList.get(position)
-                    : BigDecimal.ZERO;
         }
 
         @Override
