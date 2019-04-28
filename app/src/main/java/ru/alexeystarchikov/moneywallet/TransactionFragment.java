@@ -63,8 +63,9 @@ public class TransactionFragment extends Fragment {
     static final String ARG_AMOUNT = TransactionFragment.class.getName() + ".AMOUNT";
     static final String ARG_ACCOUNT_ID = TransactionFragment.class.getName() + ".ACCOUNT_ID";
     static final String ARG_RECEIPT_INFO = TransactionFragment.class.getName() + ".RECEIPT_INFO";
+    static final String ARG_EDIT_AND_EXECUTE = TransactionFragment.class.getName() + ".EDIT_AND_EXECUTE";
 
-    public static TransactionFragment newInstance(int transactionId,  boolean isScheduled, boolean duplicate, Integer accountId) {
+    public static TransactionFragment newInstance(int transactionId,  boolean isScheduled, boolean duplicate, Integer accountId, boolean execute) {
         TransactionFragment fragment = new TransactionFragment();
         Bundle args = new Bundle();
         args.putInt(ARG_TRANSACTION_ID, transactionId);
@@ -73,6 +74,7 @@ public class TransactionFragment extends Fragment {
         if (accountId != null) {
             args.putInt(ARG_ACCOUNT_ID, accountId);
         }
+        args.putBoolean(ARG_EDIT_AND_EXECUTE, execute);
         fragment.setArguments(args);
         return fragment;
     }
@@ -104,10 +106,12 @@ public class TransactionFragment extends Fragment {
     private static final String FIELD_TRANSACTION_LOCATION_LON = "TRANSACTION_LOCATION_LON";
     private static final String FIELD_USE_LOCATION = "USE_LOCATION_BY_DEFAULT";
     private static final String FIELD_HAS_CHANGED = "HAS_CHANGED";
+    private static final String FIELD_EDIT_AND_EXECUTE = "EDIT_AND_EXECUTE";
 
     private int mTransactionId;
     private boolean mDuplicate;
     private boolean mScheduleMode;
+    private boolean mEditAndExecute = false;
     private TransactionLocation mTransactionLocation;
     private Location mPosition;
     private LocationObserver mLocationObserver;
@@ -128,14 +132,16 @@ public class TransactionFragment extends Fragment {
         if (getArguments() != null) {
             mTransactionId = getArguments().getInt(ARG_TRANSACTION_ID, 0);
             mDuplicate = getArguments().getBoolean(ARG_DUPLICATE, false);
-            if (mTransactionId > 0 && !mDuplicate) {
+            mScheduleMode = getArguments().getBoolean(ARG_SCHEDULE_FLAG, false);
+            mEditAndExecute = getArguments().getBoolean(ARG_EDIT_AND_EXECUTE, false);
+
+            if (mTransactionId > 0 && !mDuplicate && !mEditAndExecute) {
                 getActivity().setTitle(R.string.transaction_edit_title);
             } else {
                 getActivity().setTitle(R.string.transaction_create_title);
             }
-            mScheduleMode = getArguments().getBoolean(ARG_SCHEDULE_FLAG, false);
         }
-        if (mTransactionId > 0 && !mScheduleMode && !mDuplicate) {
+        if (mTransactionId > 0 && (!mScheduleMode || mEditAndExecute) && !mDuplicate) {
             mTransactionLocation = mDatabase.getTransactionDao().getLocation(mTransactionId);
             if (mTransactionLocation != null && mDuplicate) {
                 mTransactionLocation.setId(0);
@@ -153,6 +159,9 @@ public class TransactionFragment extends Fragment {
             }
             if (savedInstanceState.containsKey(FIELD_SCHEDULE_MODE)) {
                 mScheduleMode = savedInstanceState.getBoolean(FIELD_SCHEDULE_MODE);
+            }
+            if (savedInstanceState.containsKey(FIELD_EDIT_AND_EXECUTE)) {
+                mEditAndExecute = savedInstanceState.getBoolean(FIELD_EDIT_AND_EXECUTE);
             }
             if (savedInstanceState.containsKey(FIELD_POSITION)) {
                 mPosition = savedInstanceState.getParcelable(FIELD_POSITION);
@@ -215,6 +224,9 @@ public class TransactionFragment extends Fragment {
         }
         outState.putBoolean(FIELD_DUPLICATE, mDuplicate);
         outState.putBoolean(FIELD_SCHEDULE_MODE, mScheduleMode);
+        if (mEditAndExecute) {
+            outState.putBoolean(FIELD_EDIT_AND_EXECUTE, true);
+        }
         if (mPosition != null) {
             outState.putParcelable(FIELD_POSITION, mPosition);
         }
@@ -474,9 +486,10 @@ public class TransactionFragment extends Fragment {
                                 getArguments().getInt(ARG_TRANSACTION_ID),
                                 getArguments().getBoolean(ARG_SCHEDULE_FLAG),
                                 getArguments().getBoolean(ARG_DUPLICATE),
-                                getArguments().getString(ARG_RECEIPT_INFO, null)
+                                getArguments().getString(ARG_RECEIPT_INFO, null),
+                                getArguments().getBoolean(ARG_EDIT_AND_EXECUTE, false)
                         );
-                if (mScheduleMode) {
+                if (mScheduleMode && !mEditAndExecute) {
                     recurringFragment =
                             TransactionRecurringFragment.newInstance(getArguments().getInt(ARG_TRANSACTION_ID));
                 }
@@ -484,7 +497,7 @@ public class TransactionFragment extends Fragment {
         } else {
             transactionFragment = (TransactionTransactionFragment)fragments.get(0);
             splitsFragment = (TransactionSplitsFragment)fragments.get(1);
-            if (mScheduleMode && fragments.size() > 2) {
+            if (mScheduleMode && !mEditAndExecute && fragments.size() > 2) {
                 recurringFragment = (TransactionRecurringFragment) fragments.get(2);
             }
         }
@@ -569,7 +582,7 @@ public class TransactionFragment extends Fragment {
                     getString(R.string.splits_text)
             );
         }
-        if (mScheduleMode && recurringFragment != null) {
+        if (mScheduleMode && !mEditAndExecute && recurringFragment != null) {
             adapter.addFragment(
                     recurringFragment,
                     getString(R.string.recurring_text)

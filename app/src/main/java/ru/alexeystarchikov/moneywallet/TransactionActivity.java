@@ -2,6 +2,7 @@ package ru.alexeystarchikov.moneywallet;
 
 import android.content.Context;
 import android.content.Intent;
+import android.os.Bundle;
 import android.view.KeyEvent;
 
 import java.math.BigDecimal;
@@ -74,22 +75,24 @@ public class TransactionActivity extends SingleFragmentActivity {
         boolean isSchedule = false;
         boolean isDuplicate = false;
         Integer accountId = null;
+        boolean isExecute = false;
         if (getIntent() != null && getIntent().getExtras() != null) {
-            if (getIntent().getExtras().containsKey(EXTRA_DATE) &&
-                    getIntent().getExtras().containsKey(EXTRA_AMOUNT)) {
+            Bundle extras = getIntent().getExtras();
+            if (extras.containsKey(EXTRA_DATE) && extras.containsKey(EXTRA_AMOUNT)) {
                 return TransactionFragment.newInstance(
-                        (Date) getIntent().getExtras().getSerializable(EXTRA_DATE),
-                        (BigDecimal) getIntent().getExtras().getSerializable(EXTRA_AMOUNT),
-                        getIntent().getExtras().getString(EXTRA_RECEIPT_INFO, null));
+                        (Date) extras.getSerializable(EXTRA_DATE),
+                        (BigDecimal) extras.getSerializable(EXTRA_AMOUNT),
+                        extras.getString(EXTRA_RECEIPT_INFO, null));
             } else {
-                transactionId = getIntent().getExtras().containsKey(EXTRA_TRANSACTION_ID) ?
-                        getIntent().getExtras().getInt(EXTRA_TRANSACTION_ID) :
-                        getIntent().getExtras().getInt(EXTRA_SCHEDULED_TRANSACTION_ID);
-                isSchedule = getIntent().getExtras().containsKey(EXTRA_SCHEDULED_TRANSACTION_ID);
-                isDuplicate = getIntent().getExtras().getBoolean(EXTRA_DUPLICATE, false);
-                if (getIntent().getExtras().containsKey(EXTRA_ACCOUNT_ID)) {
-                    accountId = getIntent().getExtras().getInt(EXTRA_ACCOUNT_ID);
+                transactionId = extras.containsKey(EXTRA_TRANSACTION_ID) ?
+                        extras.getInt(EXTRA_TRANSACTION_ID) :
+                        extras.getInt(EXTRA_SCHEDULED_TRANSACTION_ID);
+                isSchedule = extras.containsKey(EXTRA_SCHEDULED_TRANSACTION_ID);
+                isDuplicate = extras.getBoolean(EXTRA_DUPLICATE, false);
+                if (extras.containsKey(EXTRA_ACCOUNT_ID)) {
+                    accountId = extras.getInt(EXTRA_ACCOUNT_ID);
                 }
+                isExecute = extras.getBoolean(EXTRA_EDIT_AND_EXECUTE, false);
             }
         }
 
@@ -97,7 +100,8 @@ public class TransactionActivity extends SingleFragmentActivity {
                 transactionId,
                 isSchedule,
                 isDuplicate,
-                accountId
+                accountId,
+                isExecute
         );
     }
 
