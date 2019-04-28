@@ -15,6 +15,7 @@ public class TransactionActivity extends SingleFragmentActivity {
     private static final String EXTRA_TRANSACTION_ID = TransactionActivity.class.getName() + ".TRANSACTION_ID";
     private static final String EXTRA_SCHEDULED_TRANSACTION_ID = TransactionActivity.class.getName() + ".SCHEDULED_TRANSACTION_ID";
     private static final String EXTRA_DUPLICATE = TransactionActivity.class.getName() + ".DUPLICATE";
+    private static final String EXTRA_EDIT_AND_EXECUTE = TransactionActivity.class.getName() + ".EDIT_AND_EXECUTE";
     private static final String EXTRA_DATE = TransactionActivity.class.getName() + ".DATE";
     private static final String EXTRA_AMOUNT = TransactionActivity.class.getName() + ".AMOUNT";
     private static final String EXTRA_ACCOUNT_ID = TransactionActivity.class.getName() + ".ACCOUNT_ID";
@@ -57,6 +58,13 @@ public class TransactionActivity extends SingleFragmentActivity {
         Intent intent = new Intent(packageContext, TransactionActivity.class);
         intent.putExtra(EXTRA_SCHEDULED_TRANSACTION_ID, scheduledTransactionId);
         intent.putExtra(EXTRA_DUPLICATE, duplicate);
+        return intent;
+    }
+
+    public static Intent newScheduleExecuteIntent(Context packageContext, int scheduledTransactionId) {
+        Intent intent = new Intent(packageContext, TransactionActivity.class);
+        intent.putExtra(EXTRA_SCHEDULED_TRANSACTION_ID, scheduledTransactionId);
+        intent.putExtra(EXTRA_EDIT_AND_EXECUTE, true);
         return intent;
     }
 
