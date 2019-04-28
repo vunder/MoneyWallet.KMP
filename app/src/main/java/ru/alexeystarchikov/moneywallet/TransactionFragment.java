@@ -52,6 +52,7 @@ import ru.alexeystarchikov.moneywallet.Services.HistoryScheduledTransactionFacto
 import ru.alexeystarchikov.moneywallet.Services.Notifications.ModelFactory;
 import ru.alexeystarchikov.moneywallet.Services.Notifications.Models.TransactionNotification;
 import ru.alexeystarchikov.moneywallet.Services.Notifications.Models.TransactionNotificationPair;
+import ru.alexeystarchikov.moneywallet.Services.ScheduledTransactionFactory;
 import ru.alexeystarchikov.moneywallet.helpers.LocationObserver;
 
 public class TransactionFragment extends Fragment {
@@ -352,7 +353,7 @@ public class TransactionFragment extends Fragment {
         if (getContext() == null || getActivity() == null || mViewPager == null || mViewPager.getAdapter() == null)
             return;
 
-        Transaction oldTransaction = mTransactionId > 0 && !mDuplicate ?
+        Transaction oldTransaction = mTransactionId > 0 && !mDuplicate && !mEditAndExecute ?
                 mDatabase.getTransactionDao().get(mTransactionId) :
                 null;
         TransactionNotification oldTransactionNotification = ModelFactory.toNotification(mDatabase, oldTransaction);
@@ -368,7 +369,7 @@ public class TransactionFragment extends Fragment {
             }
         }
 
-        if (!mScheduleMode) {
+        if (!mScheduleMode || mEditAndExecute) {
             Transaction transaction = mDatabase.getTransactionDao().get(transactionId);
             //updating location
             if (mTransactionLocation != null) {
@@ -427,37 +428,63 @@ public class TransactionFragment extends Fragment {
 
             TransactionNotification newTransactionNotification = ModelFactory.toNotification(mDatabase, transaction);
             EventBus.getDefault().post(new TransactionNotificationPair(oldTransactionNotification, newTransactionNotification));
-        } else {
-            ScheduledTransaction scheduledTransaction = mDatabase.getScheduledTransactionDao().get(transactionId);
-            boolean hasHistory = mDatabase.getHistoryScheduledTransactionDao().hasHistory(transactionId);
-            HistoryScheduledTransaction historyScheduledTransaction =
-                    HistoryScheduledTransactionFactory.fromScheduledTransaction(
-                            scheduledTransaction,
-                            !hasHistory ?
-                                    ScheduleEditHistory.Create :
-                                    ScheduleEditHistory.Edit
-                    );
-            int id = (int)mDatabase.getHistoryScheduledTransactionDao().add(historyScheduledTransaction);
-            historyScheduledTransaction.setId(id);
-            if (scheduledTransaction.getOtherTransactionId() != null) {
-                ScheduledTransaction otherScheduledTransaction = mDatabase.getScheduledTransactionDao().get(scheduledTransaction.getOtherTransactionId());
-                HistoryScheduledTransaction otherHistoryScheduledTransaction =
+        }
+        if (mScheduleMode) {
+            int id = mEditAndExecute
+                    ? mTransactionId
+                    : transactionId;
+            ScheduledTransaction scheduledTransaction = mDatabase.getScheduledTransactionDao().get(id);
+
+            if (mEditAndExecute) {
+                ScheduledTransaction otherScheduledTransaction = scheduledTransaction.getOtherTransactionId() != null
+                        ? mDatabase.getScheduledTransactionDao().get(scheduledTransaction.getOtherTransactionId())
+                        : null;
+                ScheduledTransactionListFragment.skipScheduledTransaction(mDatabase, scheduledTransaction, otherScheduledTransaction);
+                //Updating history
+                List<ScheduledSplit> scheduledSplits = new ArrayList<>();
+                for (Split split : mDatabase.getTransactionDao().getSplits(transactionId)) {
+                    ScheduledSplit scheduledSplit = new ScheduledSplit();
+                    scheduledSplit.setAmount(split.getAmount());
+                    scheduledSplit.setCategoryId(split.getCategoryId());
+                    scheduledSplit.setProjectId(split.getProjectId());
+                    scheduledSplit.setMemo(split.getMemo());
+                    scheduledSplit.setTransactionId(mTransactionId);
+                }
+                ScheduledTransactionListFragment.updateScheduledHistory(mDatabase, scheduledTransaction, otherScheduledTransaction, scheduledSplits, ScheduleEditHistory.Execute);
+                if (ScheduledTransactionFactory.isNothingToExecute(scheduledTransaction)) {
+                    ScheduledTransactionListFragment.updateScheduledHistory(mDatabase, scheduledTransaction, otherScheduledTransaction, scheduledSplits, ScheduleEditHistory.NothingToExecute);
+                }
+            } else {
+                boolean hasHistory = mDatabase.getHistoryScheduledTransactionDao().hasHistory(id);
+                HistoryScheduledTransaction historyScheduledTransaction =
                         HistoryScheduledTransactionFactory.fromScheduledTransaction(
-                                otherScheduledTransaction,
-                                hasHistory ?
+                                scheduledTransaction,
+                                !hasHistory ?
                                         ScheduleEditHistory.Create :
                                         ScheduleEditHistory.Edit
                         );
-                otherHistoryScheduledTransaction.setOtherId(historyScheduledTransaction.getId());
-                otherHistoryScheduledTransaction.setId((int)mDatabase.getHistoryScheduledTransactionDao().add(otherHistoryScheduledTransaction));
-                historyScheduledTransaction.setOtherId(otherHistoryScheduledTransaction.getId());
-                mDatabase.getHistoryScheduledTransactionDao().update(historyScheduledTransaction);
-            } else {
-                List<ScheduledSplit> scheduledSplits = mDatabase.getScheduledTransactionDao().getSplits(transactionId);
-                for (ScheduledSplit scheduledSplit : scheduledSplits) {
-                    HistoryScheduledSplit historyScheduledSplit = HistoryScheduledTransactionFactory.fromScheduledSplit(scheduledSplit);
-                    historyScheduledSplit.setParentId(historyScheduledTransaction.getId());
-                    mDatabase.getHistoryScheduledTransactionDao().add(historyScheduledSplit);
+                int historyId = (int) mDatabase.getHistoryScheduledTransactionDao().add(historyScheduledTransaction);
+                historyScheduledTransaction.setId(historyId);
+                if (scheduledTransaction.getOtherTransactionId() != null) {
+                    ScheduledTransaction otherScheduledTransaction = mDatabase.getScheduledTransactionDao().get(scheduledTransaction.getOtherTransactionId());
+                    HistoryScheduledTransaction otherHistoryScheduledTransaction =
+                            HistoryScheduledTransactionFactory.fromScheduledTransaction(
+                                    otherScheduledTransaction,
+                                    hasHistory ?
+                                            ScheduleEditHistory.Create :
+                                            ScheduleEditHistory.Edit
+                            );
+                    otherHistoryScheduledTransaction.setOtherId(historyScheduledTransaction.getId());
+                    otherHistoryScheduledTransaction.setId((int) mDatabase.getHistoryScheduledTransactionDao().add(otherHistoryScheduledTransaction));
+                    historyScheduledTransaction.setOtherId(otherHistoryScheduledTransaction.getId());
+                    mDatabase.getHistoryScheduledTransactionDao().update(historyScheduledTransaction);
+                } else {
+                    List<ScheduledSplit> scheduledSplits = mDatabase.getScheduledTransactionDao().getSplits(id);
+                    for (ScheduledSplit scheduledSplit : scheduledSplits) {
+                        HistoryScheduledSplit historyScheduledSplit = HistoryScheduledTransactionFactory.fromScheduledSplit(scheduledSplit);
+                        historyScheduledSplit.setParentId(historyScheduledTransaction.getId());
+                        mDatabase.getHistoryScheduledTransactionDao().add(historyScheduledSplit);
+                    }
                 }
             }
         }

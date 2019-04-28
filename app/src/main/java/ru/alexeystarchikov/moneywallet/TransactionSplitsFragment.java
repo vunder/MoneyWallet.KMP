@@ -404,7 +404,7 @@ public class TransactionSplitsFragment extends TransactionFragmentBase {
         if (getContext() == null)
             return transactionId;
 
-        if (!mScheduleMode) {
+        if (!mScheduleMode || mEditAndExecute) {
             TransactionDao dao = mDatabase.getTransactionDao();
             //adding splits
             for (int i = 0; i < mSplitsToAdd.size(); ++i) {

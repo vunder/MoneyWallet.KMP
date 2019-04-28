@@ -11,6 +11,7 @@ import java.util.regex.Matcher;
 import java.util.regex.Pattern;
 
 import ru.alexeystarchikov.moneywallet.R;
+import ru.alexeystarchikov.moneywallet.StringUtils;
 
 public class MemoTemplatesHelper {
 
@@ -24,6 +25,10 @@ public class MemoTemplatesHelper {
     }
 
     public static String processTemplates(Context content, String input, Date date) {
+        if (StringUtils.isEmpty(input)) {
+            return null;
+        }
+        
         String result = input;
         result = Pattern
                 .compile(String.format("\\{(DATE|%s)\\}", content.getString(R.string.template_date)), Pattern.CASE_INSENSITIVE)

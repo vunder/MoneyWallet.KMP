@@ -210,9 +210,9 @@ public class ScheduledTransactionListFragment extends Fragment {
                                         null;
                                 executeScheduledTransaction(getActivity(), transaction, otherTransaction);
                                 //Updating history
-                                updateScheduledHistory(transaction, otherTransaction, scheduledSplits, ScheduleEditHistory.Execute);
+                                updateScheduledHistory(mDatabase, transaction, otherTransaction, scheduledSplits, ScheduleEditHistory.Execute);
                                 if (ScheduledTransactionFactory.isNothingToExecute(transaction)) {
-                                    updateScheduledHistory(transaction, otherTransaction, scheduledSplits, ScheduleEditHistory.NothingToExecute);
+                                    updateScheduledHistory(mDatabase, transaction, otherTransaction, scheduledSplits, ScheduleEditHistory.NothingToExecute);
                                 }
                                 //Updating UI
                                 mAdapter.setItems(mDatabase.getScheduledTransactionDao().getSchedule());
@@ -238,11 +238,11 @@ public class ScheduledTransactionListFragment extends Fragment {
                                 ScheduledTransaction otherTransaction = transaction.getOtherTransactionId() != null ?
                                         mDatabase.getScheduledTransactionDao().get(transaction.getOtherTransactionId()) :
                                         null;
-                                skipScheduledTransaction(transaction, otherTransaction);
+                                skipScheduledTransaction(mDatabase, transaction, otherTransaction);
                                 //Updating history
-                                updateScheduledHistory(transaction, otherTransaction, scheduledSplits, ScheduleEditHistory.Skip);
+                                updateScheduledHistory(mDatabase, transaction, otherTransaction, scheduledSplits, ScheduleEditHistory.Skip);
                                 if (ScheduledTransactionFactory.isNothingToExecute(transaction)) {
-                                    updateScheduledHistory(transaction, otherTransaction, scheduledSplits, ScheduleEditHistory.NothingToExecute);
+                                    updateScheduledHistory(mDatabase, transaction, otherTransaction, scheduledSplits, ScheduleEditHistory.NothingToExecute);
                                 }
                                 //Updating UI
                                 mAdapter.setItems(mDatabase.getScheduledTransactionDao().getSchedule());
@@ -269,7 +269,7 @@ public class ScheduledTransactionListFragment extends Fragment {
                                     null;
                             postponeScheduledTransaction(transaction, otherTransaction, date);
                             //Updating history
-                            updateScheduledHistory(transaction, otherTransaction, scheduledSplits, ScheduleEditHistory.Postpone);
+                            updateScheduledHistory(mDatabase, transaction, otherTransaction, scheduledSplits, ScheduleEditHistory.Postpone);
                             //Updating UI
                             mAdapter.setItems(mDatabase.getScheduledTransactionDao().getSchedule());
                             mAdapter.notifyDataSetChanged();
@@ -290,9 +290,9 @@ public class ScheduledTransactionListFragment extends Fragment {
                                 ScheduledTransaction otherTransaction = transaction.getOtherTransactionId() != null ?
                                         mDatabase.getScheduledTransactionDao().get(transaction.getOtherTransactionId()) :
                                         null;
-                                deleteScheduledTransaction(transaction, otherTransaction);
+                                deleteScheduledTransaction(mDatabase, transaction, otherTransaction);
                                 //Updating history
-                                updateScheduledHistory(transaction, otherTransaction, scheduledSplits, ScheduleEditHistory.Delete);
+                                updateScheduledHistory(mDatabase, transaction, otherTransaction, scheduledSplits, ScheduleEditHistory.Delete);
                                 //Updating UI
                                 mAdapter.setItems(mDatabase.getScheduledTransactionDao().getSchedule());
                                 mAdapter.notifyDataSetChanged();
@@ -346,20 +346,20 @@ public class ScheduledTransactionListFragment extends Fragment {
         EventBus.getDefault().post(new TransactionNotificationPair(null, transactionNotification));
 
         //Skipping schedule
-        skipScheduledTransaction(model, otherModel);
+        skipScheduledTransaction(mDatabase, model, otherModel);
     }
 
-    private void skipScheduledTransaction(ScheduledTransaction model, ScheduledTransaction otherModel) {
+    static void skipScheduledTransaction(MoneyWalletDatabase database, ScheduledTransaction model, ScheduledTransaction otherModel) {
         model.setPayedCount(model.getPayedCount() + 1);
         if (otherModel != null) {
             otherModel.setPayedCount(model.getPayedCount());
         }
         if (ScheduledTransactionFactory.isNothingToExecute(model)) {
             //Nothing to execute more - delete schedule
-            deleteScheduledTransaction(model, otherModel);
+            deleteScheduledTransaction(database, model, otherModel);
         } else {
             //Setting new execution date
-            HistoryScheduledTransaction historyItem = mDatabase.getHistoryScheduledTransactionDao()
+            HistoryScheduledTransaction historyItem = database.getHistoryScheduledTransactionDao()
                     .getLastHistory(model.getId());
             Date nextPayDate;
             if (historyItem != null) {
@@ -368,10 +368,10 @@ public class ScheduledTransactionListFragment extends Fragment {
                 nextPayDate = ScheduledTransactionFactory.getNextPayDate(model);
             }
             model.setNextPayDate(nextPayDate);
-            mDatabase.getScheduledTransactionDao().update(model);
+            database.getScheduledTransactionDao().update(model);
             if (otherModel != null) {
                 otherModel.setNextPayDate(model.getNextPayDate());
-                mDatabase.getScheduledTransactionDao().update(otherModel);
+                database.getScheduledTransactionDao().update(otherModel);
             }
         }
     }
@@ -387,8 +387,8 @@ public class ScheduledTransactionListFragment extends Fragment {
         }
     }
 
-    private void deleteScheduledTransaction(ScheduledTransaction model, ScheduledTransaction otherModel) {
-        ScheduledTransactionDao dao = mDatabase.getScheduledTransactionDao();
+    private static void deleteScheduledTransaction(MoneyWalletDatabase database, ScheduledTransaction model, ScheduledTransaction otherModel) {
+        ScheduledTransactionDao dao = database.getScheduledTransactionDao();
         dao.removeSplits(model.getId());
         if (otherModel != null) {
             dao.remove(otherModel);
@@ -396,9 +396,12 @@ public class ScheduledTransactionListFragment extends Fragment {
         dao.remove(model);
     }
 
-    private void updateScheduledHistory(ScheduledTransaction model, ScheduledTransaction otherModel,
-                                        List<ScheduledSplit> scheduledSplits, ScheduleEditHistory editMode) {
-        HistoryScheduledTransactionDao dao = mDatabase.getHistoryScheduledTransactionDao();
+    static void updateScheduledHistory(MoneyWalletDatabase database,
+                                       ScheduledTransaction model,
+                                       ScheduledTransaction otherModel,
+                                       List<ScheduledSplit> scheduledSplits,
+                                       ScheduleEditHistory editMode) {
+        HistoryScheduledTransactionDao dao = database.getHistoryScheduledTransactionDao();
         HistoryScheduledTransaction historyScheduledTransaction = HistoryScheduledTransactionFactory.fromScheduledTransaction(model, editMode);
         historyScheduledTransaction.setId((int) dao.add(historyScheduledTransaction));
         if (otherModel != null) {
