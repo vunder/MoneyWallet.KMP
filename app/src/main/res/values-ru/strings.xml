@@ -263,7 +263,7 @@
 
 	<string name="account_delete_title">Удаление счета</string>
 	<string name="account_delete_message">Вместе со счетом \"%s\" будут удалены все платежи, принадлежащие данному счету.</string>
-	<string name="account_delete_button_yes">Delete</string>
+	<string name="account_delete_button_yes">Удалить</string>
 
 	<!-- Account details -->
 	<string name="account_details_match_balance">Сверить баланс</string>

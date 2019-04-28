@@ -259,9 +259,9 @@
     <string name="account_edit_pick_image">Vyberte zdroj obrazu</string>
     <string name="account_edit_clear_image">Jasný obraz</string>
 
-    <string name="account_delete_title">Deleting account</string>
+    <string name="account_delete_title">Smazání účtu</string>
     <string name="account_delete_message">Upozornění! Smazání \"%s\" účtu povede ke smazání všech transakcí na tomto účtu.</string>
-    <string name="account_delete_button_yes">Delete</string>
+    <string name="account_delete_button_yes">Smazat</string>
 
     <!-- Account details -->
     <string name="account_details_match_balance">Porovnání zůstatku</string>
