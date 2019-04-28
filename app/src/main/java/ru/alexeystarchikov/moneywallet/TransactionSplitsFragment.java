@@ -47,7 +47,9 @@ public class TransactionSplitsFragment extends TransactionFragmentBase {
 
     private static final String TAG = TransactionSplitsFragment.class.getName();
 
-    public static TransactionSplitsFragment newInstance(int transactionId, boolean scheduleMode, boolean duplicate, String receiptInfo) {
+    public static TransactionSplitsFragment newInstance(int transactionId, boolean scheduleMode,
+                                                        boolean duplicate, String receiptInfo,
+                                                        boolean execute) {
         TransactionSplitsFragment fragment = new TransactionSplitsFragment();
         Bundle args = new Bundle();
         args.putInt(TransactionFragment.ARG_TRANSACTION_ID, transactionId);
@@ -56,6 +58,7 @@ public class TransactionSplitsFragment extends TransactionFragmentBase {
         if (!StringUtils.isEmpty(receiptInfo)) {
             args.putString(TransactionFragment.ARG_RECEIPT_INFO, receiptInfo);
         }
+        args.putBoolean(TransactionFragment.ARG_EDIT_AND_EXECUTE, execute);
         fragment.setArguments(args);
         return fragment;
     }
@@ -74,6 +77,7 @@ public class TransactionSplitsFragment extends TransactionFragmentBase {
 
     private int mTransactionId;
     private boolean mScheduleMode;
+    private boolean mEditAndExecute;
     private boolean mDuplicate;
     private int mAccountId;
     private TransactionListener mTransactionListener;
@@ -137,6 +141,7 @@ public class TransactionSplitsFragment extends TransactionFragmentBase {
                 mTransactionId = getArguments().getInt(TransactionFragment.ARG_TRANSACTION_ID);
             }
             mScheduleMode = getArguments().getBoolean(TransactionFragment.ARG_SCHEDULE_FLAG, false);
+            mEditAndExecute = getArguments().getBoolean(TransactionFragment.ARG_EDIT_AND_EXECUTE, false);
             mDuplicate = getArguments().getBoolean(TransactionFragment.ARG_DUPLICATE, false);
         }
         if (mTransactionId > 0) {
@@ -279,14 +284,18 @@ public class TransactionSplitsFragment extends TransactionFragmentBase {
                     List<ScheduledSplit> scheduledSplits = mDatabase.getScheduledTransactionDao().getSplits(mTransactionId);
                     for (ScheduledSplit scheduledSplit : scheduledSplits) {
                         Split split = new Split();
-                        split.setId(scheduledSplit.getId());
+                        if (!mEditAndExecute) {
+                            split.setId(scheduledSplit.getId());
+                            split.setTransactionId(scheduledSplit.getTransactionId());
+                        }
                         split.setAmount(scheduledSplit.getAmount());
                         split.setCategoryId(scheduledSplit.getCategoryId());
                         split.setProjectId(scheduledSplit.getProjectId());
                         split.setMemo(scheduledSplit.getMemo());
-                        split.setTransactionId(scheduledSplit.getTransactionId());
                         splits.add(split);
-                        mSplitsToAdd.add(split);
+                        if (mEditAndExecute) {
+                            mSplitsToAdd.add(split);
+                        }
                     }
                 }
             }
