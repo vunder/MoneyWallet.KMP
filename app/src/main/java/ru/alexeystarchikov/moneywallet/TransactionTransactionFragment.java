@@ -727,7 +727,7 @@ public class TransactionTransactionFragment extends TransactionFragmentBase
             });
 
             mUseLocationSwitch = view.findViewById(R.id.transaction_edit_use_location);
-            mUseLocationSwitch.setVisibility(mScheduleMode || mTransactionId > 0 ? View.GONE : View.VISIBLE);
+            mUseLocationSwitch.setVisibility((mScheduleMode || mTransactionId > 0) && !mEditAndExecute ? View.GONE : View.VISIBLE);
             if (savedInstanceState != null && savedInstanceState.containsKey(FIELD_USE_LOCATION)) {
                 mUseLocationSwitch.setChecked(savedInstanceState.getBoolean(FIELD_USE_LOCATION));
             }
@@ -985,6 +985,9 @@ public class TransactionTransactionFragment extends TransactionFragmentBase
 
     @Override
     public boolean useLocation() {
+        if (mEditAndExecute) {
+            return mUseLocationSwitch.isChecked();
+        }
         return !mScheduleMode && (mUseLocationSwitch.isChecked() || mEditMode);
     }
 

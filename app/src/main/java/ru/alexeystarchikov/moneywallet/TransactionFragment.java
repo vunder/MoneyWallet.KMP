@@ -142,7 +142,7 @@ public class TransactionFragment extends Fragment {
                 getActivity().setTitle(R.string.transaction_create_title);
             }
         }
-        if (mTransactionId > 0 && (!mScheduleMode || mEditAndExecute) && !mDuplicate) {
+        if (mTransactionId > 0 && !mScheduleMode && !mDuplicate) {
             mTransactionLocation = mDatabase.getTransactionDao().getLocation(mTransactionId);
             if (mTransactionLocation != null && mDuplicate) {
                 mTransactionLocation.setId(0);
@@ -183,7 +183,7 @@ public class TransactionFragment extends Fragment {
     public void onResume() {
         super.onResume();
 
-        if (!mScheduleMode && (mTransactionId == 0 || mDuplicate) && useLocationByDefault) {
+        if (((!mScheduleMode && (mTransactionId == 0 || mDuplicate)) || mEditAndExecute) && useLocationByDefault) {
             lookupForLocation();
         }
     }
@@ -242,7 +242,7 @@ public class TransactionFragment extends Fragment {
     @Override
     public void onCreateOptionsMenu(Menu menu, MenuInflater inflater) {
         inflater.inflate(R.menu.menu_transaction, menu);
-        menu.findItem(R.id.menu_transaction_location).setVisible(!mScheduleMode && useLocationByDefault);
+        menu.findItem(R.id.menu_transaction_location).setVisible((!mScheduleMode || mEditAndExecute) && useLocationByDefault);
         mOptionsMenu = menu;
     }
 
@@ -359,7 +359,7 @@ public class TransactionFragment extends Fragment {
         TransactionNotification oldTransactionNotification = ModelFactory.toNotification(mDatabase, oldTransaction);
 
         int transactionId = 0;
-        boolean useLocation = !mScheduleMode;
+        boolean useLocation = !mScheduleMode || mEditAndExecute;
         for (Fragment fragment : ((ViewPagerAdapter) mViewPager.getAdapter()).getFragments()) {
             transactionId = ((TransactionFragmentBase) fragment).saveTransaction(transactionId);
             if (transactionId < 0)
