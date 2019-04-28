@@ -36,8 +36,10 @@ import ru.alexeystarchikov.moneywallet.Dao.TransactionDao;
 import ru.alexeystarchikov.moneywallet.Models.Account;
 import ru.alexeystarchikov.moneywallet.Models.Currency;
 import ru.alexeystarchikov.moneywallet.Models.ScheduledSplit;
+import ru.alexeystarchikov.moneywallet.Models.ScheduledTransaction;
 import ru.alexeystarchikov.moneywallet.Models.Split;
 import ru.alexeystarchikov.moneywallet.Services.ReceiptInfoService;
+import ru.alexeystarchikov.moneywallet.helpers.MemoTemplatesHelper;
 import ru.alexeystarchikov.moneywallet.helpers.PreferencesHelper;
 import ru.alexeystarchikov.moneywallet.helpers.ReceiptInfo;
 import ru.alexeystarchikov.moneywallet.helpers.ScannerHelper;
@@ -284,6 +286,7 @@ public class TransactionSplitsFragment extends TransactionFragmentBase {
                     }
                 } else {
                     List<ScheduledSplit> scheduledSplits = mDatabase.getScheduledTransactionDao().getSplits(mTransactionId);
+                    ScheduledTransaction scheduledTransaction = mDatabase.getScheduledTransactionDao().get(mTransactionId);
                     for (ScheduledSplit scheduledSplit : scheduledSplits) {
                         Split split = new Split();
                         if (!mEditAndExecute) {
@@ -293,7 +296,7 @@ public class TransactionSplitsFragment extends TransactionFragmentBase {
                         split.setAmount(scheduledSplit.getAmount());
                         split.setCategoryId(scheduledSplit.getCategoryId());
                         split.setProjectId(scheduledSplit.getProjectId());
-                        split.setMemo(scheduledSplit.getMemo());
+                        split.setMemo(MemoTemplatesHelper.processTemplates(getContext(), scheduledSplit.getMemo(), scheduledTransaction.getNextPayDate()));
                         splits.add(split);
                         if (mEditAndExecute) {
                             mSplitsToAdd.add(split);

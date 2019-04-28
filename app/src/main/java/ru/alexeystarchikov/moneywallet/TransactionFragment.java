@@ -473,25 +473,27 @@ public class TransactionFragment extends Fragment {
         List<Fragment> fragments = this.getChildFragmentManager().getFragments();
         if (fragments.isEmpty()) {
             if (getArguments() != null) {
+                Bundle arguments = getArguments();
                 transactionFragment = TransactionTransactionFragment.newInstance(
-                        getArguments().getInt(ARG_TRANSACTION_ID, 0),
-                        getArguments().getBoolean(ARG_SCHEDULE_FLAG, false),
-                        getArguments().getBoolean(ARG_DUPLICATE, false),
-                        (Date) getArguments().getSerializable(ARG_DATE),
-                        (BigDecimal) getArguments().getSerializable(ARG_AMOUNT),
-                        getArguments().containsKey(ARG_ACCOUNT_ID) ? getArguments().getInt(ARG_ACCOUNT_ID) : null
+                        arguments.getInt(ARG_TRANSACTION_ID, 0),
+                        arguments.getBoolean(ARG_SCHEDULE_FLAG, false),
+                        arguments.getBoolean(ARG_DUPLICATE, false),
+                        (Date) arguments.getSerializable(ARG_DATE),
+                        (BigDecimal) arguments.getSerializable(ARG_AMOUNT),
+                        arguments.containsKey(ARG_ACCOUNT_ID) ? arguments.getInt(ARG_ACCOUNT_ID) : null,
+                        arguments.getBoolean(ARG_EDIT_AND_EXECUTE, false)
                 );
                 splitsFragment =
                         TransactionSplitsFragment.newInstance(
-                                getArguments().getInt(ARG_TRANSACTION_ID),
-                                getArguments().getBoolean(ARG_SCHEDULE_FLAG),
-                                getArguments().getBoolean(ARG_DUPLICATE),
-                                getArguments().getString(ARG_RECEIPT_INFO, null),
-                                getArguments().getBoolean(ARG_EDIT_AND_EXECUTE, false)
+                                arguments.getInt(ARG_TRANSACTION_ID),
+                                arguments.getBoolean(ARG_SCHEDULE_FLAG),
+                                arguments.getBoolean(ARG_DUPLICATE),
+                                arguments.getString(ARG_RECEIPT_INFO, null),
+                                arguments.getBoolean(ARG_EDIT_AND_EXECUTE, false)
                         );
                 if (mScheduleMode && !mEditAndExecute) {
                     recurringFragment =
-                            TransactionRecurringFragment.newInstance(getArguments().getInt(ARG_TRANSACTION_ID));
+                            TransactionRecurringFragment.newInstance(arguments.getInt(ARG_TRANSACTION_ID));
                 }
             }
         } else {
