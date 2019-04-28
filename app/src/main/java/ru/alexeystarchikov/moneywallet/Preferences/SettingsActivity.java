@@ -164,10 +164,9 @@ public class SettingsActivity extends AppCompatPreferenceActivity
 
     @Override
     public boolean onOptionsItemSelected(MenuItem item) {
-        switch (item.getItemId()) {
-            case android.R.id.home:
-                onBackPressed();
-                return true;
+        if (item.getItemId() == android.R.id.home) {
+            onBackPressed();
+            return true;
         }
         return super.onOptionsItemSelected(item);
     }
@@ -300,12 +299,11 @@ public class SettingsActivity extends AppCompatPreferenceActivity
 
         @Override
         public void onActivityResult(int requestCode, int resultCode, Intent data) {
-            switch (requestCode) {
-                case FILE_SELECT_CODE:
-                    if (resultCode == RESULT_OK) {
-                        // Get the Uri of the selected file
-                        Uri uri = data.getData();
-                        if (uri != null) {
+            if (requestCode == FILE_SELECT_CODE) {
+                if (resultCode == RESULT_OK) {
+                    // Get the Uri of the selected file
+                    Uri uri = data.getData();
+                    if (uri != null) {
 //                            if (mRestoreDisposable != null && !mRestoreDisposable.isDisposed()) {
 //                                mRestoreDisposable.dispose();
 //                                mRestoreDisposable = null;
@@ -374,52 +372,51 @@ public class SettingsActivity extends AppCompatPreferenceActivity
 //                                                ).show();
 //                                            }
 //                                    );
-                            InputStream is = null;
-                            OutputStream os = null;
-                            try {
-                                mDatabase.getOpenHelper().close();
-                                is = getActivity().getContentResolver().openInputStream(uri);
-                                os = new FileOutputStream(getActivity().getDatabasePath("moneywallet.sqlite"));
-                                byte[] header = new byte[15];
-                                is.read(header, 0, header.length);
+                        InputStream is = null;
+                        OutputStream os = null;
+                        try {
+                            mDatabase.getOpenHelper().close();
+                            is = getActivity().getContentResolver().openInputStream(uri);
+                            os = new FileOutputStream(getActivity().getDatabasePath("moneywallet.sqlite"));
+                            byte[] header = new byte[15];
+                            is.read(header, 0, header.length);
 //                                is.skip(-15);
-                                is = getActivity().getContentResolver().openInputStream(uri);
-                                if (!new String(header).equals("SQLite format 3")) {
-                                    //No SQLite header - decrypting
-                                    Encryption.decrypt(is, os);
-                                } else {
-                                    //SQLite header - coping file "as is"
-                                    byte[] buffer = new byte[4 * 1024]; // or other buffer size
-                                    int read;
-                                    while ((read = is.read(buffer)) != -1) {
-                                        os.write(buffer, 0, read);
-                                    }
-                                    os.flush();
+                            is = getActivity().getContentResolver().openInputStream(uri);
+                            if (!new String(header).equals("SQLite format 3")) {
+                                //No SQLite header - decrypting
+                                Encryption.decrypt(is, os);
+                            } else {
+                                //SQLite header - coping file "as is"
+                                byte[] buffer = new byte[4 * 1024]; // or other buffer size
+                                int read;
+                                while ((read = is.read(buffer)) != -1) {
+                                    os.write(buffer, 0, read);
                                 }
-                                PreferencesHelper.restoreValues(getActivity(),
-                                        mDatabase.getOptionDao().getAll()
-                                );
-                            } catch (Exception e) {
+                                os.flush();
+                            }
+                            PreferencesHelper.restoreValues(getActivity(),
+                                    mDatabase.getOptionDao().getAll()
+                            );
+                        } catch (Exception e) {
+                            e.printStackTrace();
+                        } finally {
+                            try {
+                                if (is != null) {
+                                    is.close();
+                                }
+                            } catch (IOException e) {
                                 e.printStackTrace();
-                            } finally {
-                                try {
-                                    if (is != null) {
-                                        is.close();
-                                    }
-                                } catch (IOException e) {
-                                    e.printStackTrace();
+                            }
+                            try {
+                                if (os != null) {
+                                    os.close();
                                 }
-                                try {
-                                    if (os != null) {
-                                        os.close();
-                                    }
-                                } catch (IOException e) {
-                                    e.printStackTrace();
-                                }
+                            } catch (IOException e) {
+                                e.printStackTrace();
                             }
                         }
                     }
-                    break;
+                }
             }
             super.onActivityResult(requestCode, resultCode, data);
         }
@@ -563,10 +560,9 @@ public class SettingsActivity extends AppCompatPreferenceActivity
             if (preference.getKey() == null)
                 return false;
 
-            switch (preference.getKey()) {
-                case "button_cloud_provider":
-                    mCompositeDisposable.add(mWrapper.init().subscribe(this::updateUI));
-                    return true;
+            if ("button_cloud_provider".equals(preference.getKey())) {
+                mCompositeDisposable.add(mWrapper.init().subscribe(this::updateUI));
+                return true;
             }
 
             return false;
