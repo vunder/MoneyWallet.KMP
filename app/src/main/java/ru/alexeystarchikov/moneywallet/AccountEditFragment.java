@@ -1,7 +1,22 @@
 package ru.alexeystarchikov.moneywallet;
 
+import android.Manifest;
+import android.app.Activity;
+import android.content.Context;
+import android.content.Intent;
+import android.content.pm.PackageManager;
+import android.content.pm.ResolveInfo;
+import android.database.Cursor;
+import android.graphics.Bitmap;
+import android.graphics.BitmapFactory;
+import android.graphics.Matrix;
+import android.net.Uri;
 import android.os.Bundle;
+
 import androidx.annotation.NonNull;
+
+import android.os.Parcelable;
+import android.provider.MediaStore;
 import android.view.LayoutInflater;
 import android.view.MenuItem;
 import android.view.View;
@@ -9,6 +24,8 @@ import android.view.ViewGroup;
 import android.widget.AdapterView;
 import android.widget.ArrayAdapter;
 import android.widget.Button;
+import android.widget.ImageButton;
+import android.widget.ImageView;
 import android.widget.Spinner;
 import android.widget.Switch;
 import android.widget.TextView;
@@ -16,16 +33,25 @@ import android.widget.TextView;
 import com.google.android.material.textfield.TextInputEditText;
 import com.google.android.material.textfield.TextInputLayout;
 
+import java.io.ByteArrayOutputStream;
+import java.io.IOException;
 import java.math.BigDecimal;
+import java.util.ArrayList;
 import java.util.List;
 
 import javax.inject.Inject;
 
 import androidx.appcompat.app.ActionBar;
 import androidx.appcompat.app.AppCompatActivity;
+import androidx.core.app.ActivityCompat;
 import androidx.fragment.app.Fragment;
 import androidx.lifecycle.ViewModelProvider;
 import androidx.lifecycle.ViewModelProviders;
+
+import butterknife.BindView;
+import butterknife.ButterKnife;
+import butterknife.OnClick;
+import butterknife.Unbinder;
 import io.reactivex.disposables.CompositeDisposable;
 import ru.alexeystarchikov.moneywallet.Dagger.App;
 import ru.alexeystarchikov.moneywallet.Dao.MoneyWalletDatabase;
@@ -129,6 +155,13 @@ public class AccountEditFragment extends Fragment {
     }
 
     @Override
+    public void onDestroyView() {
+        mUnbinder.unbind();
+
+        super.onDestroyView();
+    }
+
+    @Override
     public void onDestroy() {
         super.onDestroy();
         mDisposable.dispose();
@@ -165,17 +198,174 @@ public class AccountEditFragment extends Fragment {
         return view;
     }
 
+    private void addIntentsToList(Context context, List<Intent> list, Intent intent) {
+        List<ResolveInfo> resInfo = context.getPackageManager().queryIntentActivities(intent, 0);
+        for (ResolveInfo resolveInfo : resInfo) {
+            String packageName = resolveInfo.activityInfo.packageName;
+            Intent targetedIntent = new Intent(intent);
+            targetedIntent.setPackage(packageName);
+            list.add(targetedIntent);
+        }
+    }
+
+    private static final int PERMISSIONS_REQUEST = 1;
+    private static final int IMAGE_REQUEST = 2;
+    @BindView(R.id.image)
+    ImageView mImageView;
+    @BindView(R.id.clear_image_button)
+    ImageButton mClearImageButton;
+
+    @OnClick(R.id.image)
+    void selectImage() {
+        Activity activity = getActivity();
+        if (activity == null) {
+            return;
+        }
+
+        boolean hasCamera = ActivityCompat.checkSelfPermission(activity, Manifest.permission.CAMERA) == PackageManager.PERMISSION_GRANTED &&
+                ActivityCompat.checkSelfPermission(activity, Manifest.permission.READ_EXTERNAL_STORAGE) == PackageManager.PERMISSION_GRANTED;
+        if (!hasCamera) {
+            requestPermissions(new String[]{Manifest.permission.CAMERA, Manifest.permission.READ_EXTERNAL_STORAGE}, PERMISSIONS_REQUEST);
+        } else {
+            List<Intent> intentList = new ArrayList<>();
+
+            Intent pickIntent = new Intent(Intent.ACTION_PICK,
+                    android.provider.MediaStore.Images.Media.EXTERNAL_CONTENT_URI);
+            Intent takePhotoIntent = new Intent(MediaStore.ACTION_IMAGE_CAPTURE);
+
+            addIntentsToList(activity, intentList, pickIntent);
+            addIntentsToList(activity, intentList, takePhotoIntent);
+
+            Intent chooserIntent = Intent.createChooser(
+                    intentList.remove(intentList.size() - 1),
+                    getString(R.string.account_edit_pick_image));
+
+            chooserIntent.putExtra(
+                    Intent.EXTRA_INITIAL_INTENTS,
+                    intentList.toArray(new Parcelable[]{}));
+
+            startActivityForResult(chooserIntent, IMAGE_REQUEST);
+        }
+    }
+
+    @OnClick(R.id.clear_image_button)
+    void clearImage() {
+        mAccount.setImage(null);
+        updateAccountDefaultImage();
+    }
+
+    @Override
+    public void onRequestPermissionsResult(int requestCode, @NonNull String[] permissions, @NonNull int[] grantResults) {
+        if (requestCode == PERMISSIONS_REQUEST) {
+            boolean granted = true;
+            for (int res : grantResults) {
+                granted = granted && res == PackageManager.PERMISSION_GRANTED;
+            }
+            if (grantResults.length > 0 && granted) {
+                selectImage();
+            }
+        } else {
+            super.onRequestPermissionsResult(requestCode, permissions, grantResults);
+        }
+    }
+
+    @Override
+    public void onActivityResult(int requestCode, int resultCode, Intent data) {
+        if (/*requestCode == IMAGE_REQUEST && */resultCode == Activity.RESULT_OK) {
+            Bundle extras = data.getExtras();
+            if (extras != null && extras.containsKey("data")) {
+                Bitmap selectedImage = (Bitmap) data.getExtras().get("data");
+                if (selectedImage != null) {
+                    setAccountBitmap(selectedImage);
+                }
+            } else if (getContext() != null) {
+                Uri uri = data.getData();
+                if (uri != null) {
+                    String[] filePathColumn = {MediaStore.Images.Media.DATA};
+                    Cursor cursor = getContext().getContentResolver().query(uri,
+                            filePathColumn, null, null, null);
+                    if (cursor != null) {
+                        cursor.moveToFirst();
+
+                        int columnIndex = cursor.getColumnIndex(filePathColumn[0]);
+                        String picturePath = cursor.getString(columnIndex);
+                        Bitmap bitmap = BitmapFactory.decodeFile(picturePath);
+                        if (bitmap != null) {
+                            setAccountBitmap(bitmap);
+                            bitmap.recycle();
+                        }
+                        cursor.close();
+                    }
+                }
+            }
+        }
+        super.onActivityResult(requestCode, resultCode, data);
+    }
+
+    private Bitmap getResizedBitmap(Bitmap bm, int newWidth, int newHeight) {
+        int width = bm.getWidth();
+        int height = bm.getHeight();
+        float scaleWidth = ((float) newWidth) / width;
+        float scaleHeight = ((float) newHeight) / height;
+        // CREATE A MATRIX FOR THE MANIPULATION
+        Matrix matrix = new Matrix();
+        // RESIZE THE BIT MAP
+        matrix.postScale(scaleWidth, scaleHeight);
+
+        // "RECREATE" THE NEW BITMAP
+        return Bitmap.createBitmap(
+                bm, 0, 0, width, height, matrix, false);
+    }
+
+    private final static int IMAGE_MAX_SIZE = 400;
+
+    private void setAccountBitmap(Bitmap bitmap) {
+        if (bitmap.getWidth() > IMAGE_MAX_SIZE || bitmap.getHeight() > IMAGE_MAX_SIZE) {
+            int width, height;
+            if (bitmap.getWidth() > bitmap.getHeight()) {
+                width = IMAGE_MAX_SIZE;
+                height = bitmap.getHeight() * IMAGE_MAX_SIZE / bitmap.getWidth();
+            } else {
+                height = IMAGE_MAX_SIZE;
+                width = bitmap.getWidth() * IMAGE_MAX_SIZE / bitmap.getHeight();
+            }
+            Bitmap resizedBitmap = getResizedBitmap(bitmap, width, height);
+            bitmap.recycle();
+            bitmap = resizedBitmap;
+        }
+        mImageView.setImageBitmap(bitmap);
+        ByteArrayOutputStream stream = new ByteArrayOutputStream();
+        bitmap.compress(Bitmap.CompressFormat.PNG, 100, stream);
+        mAccount.setImage(stream.toByteArray());
+        try {
+            stream.close();
+        } catch (IOException e) {
+            e.printStackTrace();
+        }
+        updateAccountDefaultImage();
+    }
+
     private TextInputEditText mNameInputEdit;
     private Button mAmountButton;
     private TextInputEditText mDescriptionEditText;
+    private Unbinder mUnbinder;
 
     private void bindView(View view) {
+        mUnbinder = ButterKnife.bind(this, view);
+
+        if (mAccount.getImage() != null) {
+            Bitmap bitmap = BitmapFactory.decodeByteArray(mAccount.getImage(), 0, mAccount.getImage().length);
+            mImageView.setImageBitmap(bitmap);
+        }
+
+        updateAccountDefaultImage();
+
         Spinner typeSpinner = view.findViewById(R.id.account_edit_type);
         if (mAccountId > 0) {
             typeSpinner.setVisibility(View.GONE);
             view.findViewById(R.id.account_edit_type_title).setVisibility(View.GONE);
         } else if (getContext() != null) {
-            ArrayAdapter<String> adapter = new ArrayAdapter<>(getContext(), android.R.layout.simple_list_item_1, new String[] {
+            ArrayAdapter<String> adapter = new ArrayAdapter<>(getContext(), android.R.layout.simple_list_item_1, new String[]{
                     getString(R.string.account_type_cash),
                     getString(R.string.account_type_bankaccount),
                     getString(R.string.account_type_debitcard),
@@ -195,6 +385,7 @@ public class AccountEditFragment extends Fragment {
                     } else {
                         mAccount.setType(AccountType.Other);
                     }
+                    updateAccountDefaultImage();
                 }
 
                 @Override
@@ -207,9 +398,11 @@ public class AccountEditFragment extends Fragment {
         mNameInputEdit = view.findViewById(R.id.account_edit_name);
         mNameInputEdit.setText(mAccount.getName());
         mDisposable.add(RxTextView.textChanges(mNameInputEdit).subscribe(text -> {
-            mAccount.setName(mNameInputEdit.getText().toString());
+            mAccount.setName(mNameInputEdit.getText() != null
+                    ? mNameInputEdit.getText().toString()
+                    : "");
             if (!StringUtils.isEmpty(mAccount.getName())) {
-                ((TextInputLayout)view.findViewById(R.id.account_edit_name_layout)).setError(null);
+                ((TextInputLayout) view.findViewById(R.id.account_edit_name_layout)).setError(null);
             }
         }));
 
@@ -293,7 +486,7 @@ public class AccountEditFragment extends Fragment {
 
         mDescriptionEditText = view.findViewById(R.id.account_edit_description);
         mDescriptionEditText.setText(mAccount.getDescription());
-        mDisposable.add(RxTextView.textChanges(mDescriptionEditText).subscribe(text -> mAccount.setDescription(mDescriptionEditText.getText().toString())));
+        mDisposable.add(RxTextView.textChanges(mDescriptionEditText).subscribe(text -> mAccount.setDescription(mDescriptionEditText.getText() != null ? mDescriptionEditText.getText().toString() : "")));
 
         view.findViewById(R.id.account_edit_save).setOnClickListener(v -> {
             TextInputLayout til = view.findViewById(R.id.account_edit_name_layout);
@@ -306,12 +499,13 @@ public class AccountEditFragment extends Fragment {
 
             //Saving account
             if (mAccountId > 0) {
-                if (mDatabase.getAccountDao().get(mAccountId).isConsiderBalance() != mAccount.isConsiderBalance()) {
+                if (mDatabase.getAccountDao().get(mAccountId).isConsiderBalance() != mAccount.isConsiderBalance() &&
+                        getActivity() != null) {
                     PreferencesHelper.resetReview(getActivity());
                 }
                 mDatabase.getAccountDao().update(mAccount);
             } else {
-                int accountId = (int)mDatabase.getAccountDao().add(mAccount);
+                int accountId = (int) mDatabase.getAccountDao().add(mAccount);
                 mAccount.setId(accountId);
                 if (mInitialBalance.compareTo(BigDecimal.ZERO) != 0) {
                     Transaction transaction = new Transaction();
@@ -326,6 +520,44 @@ public class AccountEditFragment extends Fragment {
                 getActivity().onBackPressed();
             }
         });
+    }
+
+    private void updateAccountDefaultImage() {
+        if (mAccount.getImage() != null) {
+            mClearImageButton.setVisibility(View.VISIBLE);
+            return;
+        }
+        mClearImageButton.setVisibility(View.GONE);
+
+        switch (mAccount.getType()) {
+            case BankAccount:
+                mImageView.setImageResource(R.drawable.account_type_bankaccount);
+                break;
+            case Cash:
+                mImageView.setImageResource(R.drawable.account_type_cash);
+                break;
+            case Credit:
+                mImageView.setImageResource(R.drawable.account_type_bankload);
+                break;
+            case CreditCard:
+                mImageView.setImageResource(R.drawable.account_type_creditcard);
+                break;
+            case DebitCard:
+                mImageView.setImageResource(R.drawable.account_type_debitcard);
+                break;
+            case Investments:
+                mImageView.setImageResource(R.drawable.account_type_investments);
+                break;
+            case Loan:
+                mImageView.setImageResource(R.drawable.account_type_loan);
+                break;
+            case Other:
+                mImageView.setImageResource(R.drawable.account_type_other);
+                break;
+            default:
+                mImageView.setImageResource(android.R.color.transparent);
+                break;
+        }
     }
 
     @Override

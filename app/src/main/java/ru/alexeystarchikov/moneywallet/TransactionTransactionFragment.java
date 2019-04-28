@@ -40,6 +40,7 @@ import androidx.annotation.NonNull;
 import androidx.appcompat.app.AlertDialog;
 import androidx.appcompat.widget.AppCompatAutoCompleteTextView;
 import androidx.core.app.ActivityCompat;
+
 import io.reactivex.Single;
 import io.reactivex.disposables.CompositeDisposable;
 import ru.alexeystarchikov.moneywallet.Dialogs.AccountSelectionDialogFragment;
@@ -187,9 +188,7 @@ public class TransactionTransactionFragment extends TransactionFragmentBase
             createContactsAdapter();
         } else if (!preferences.getBoolean("asked_for_contact_permissions", false)) {
             preferences.edit().putBoolean("asked_for_contact_permissions", true).apply();
-            ActivityCompat.requestPermissions(getActivity(),
-                    new String[]{Manifest.permission.READ_CONTACTS},
-                    CONTACTS_PERMISSION_REQUEST);
+            requestPermissions(new String[]{Manifest.permission.READ_CONTACTS}, CONTACTS_PERMISSION_REQUEST);
         }
 
         boolean duplicate = false;
@@ -1190,7 +1189,6 @@ public class TransactionTransactionFragment extends TransactionFragmentBase
                 }
             }
         }
-
 
 
         ScheduledTransaction otherScheduledTransaction = null;
