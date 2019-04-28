@@ -58,6 +58,7 @@ import ru.alexeystarchikov.moneywallet.Models.Split;
 import ru.alexeystarchikov.moneywallet.Models.Transaction;
 import ru.alexeystarchikov.moneywallet.RxExtentions.RxTextView;
 import ru.alexeystarchikov.moneywallet.RxExtentions.RxView;
+import ru.alexeystarchikov.moneywallet.helpers.MemoTemplatesHelper;
 import ru.alexeystarchikov.moneywallet.helpers.PreferencesHelper;
 import ru.alexeystarchikov.moneywallet.helpers.WidgetHelper;
 
@@ -66,7 +67,8 @@ public class TransactionTransactionFragment extends TransactionFragmentBase
 
     public static TransactionTransactionFragment newInstance(int transactionId, boolean scheduleMode,
                                                              boolean duplicate, Date date, BigDecimal amount,
-                                                             Integer accountId) {
+                                                             Integer accountId,
+                                                             boolean execute) {
         TransactionTransactionFragment fragment = new TransactionTransactionFragment();
         Bundle args = new Bundle();
         args.putInt(TransactionFragment.ARG_TRANSACTION_ID, transactionId);
@@ -81,6 +83,7 @@ public class TransactionTransactionFragment extends TransactionFragmentBase
         if (accountId != null) {
             args.putInt(TransactionFragment.ARG_ACCOUNT_ID, accountId);
         }
+        args.putBoolean(TransactionFragment.ARG_EDIT_AND_EXECUTE, execute);
         fragment.setArguments(args);
         return fragment;
     }
@@ -120,6 +123,7 @@ public class TransactionTransactionFragment extends TransactionFragmentBase
     private int mTransactionId;
     private boolean mEditMode;
     private boolean mScheduleMode;
+    private boolean mEditAndExecute;
     private Transaction mTransaction;
     private Integer mOtherAccountId;
     private BigDecimal mOtherAmount = BigDecimal.ZERO;
@@ -193,9 +197,11 @@ public class TransactionTransactionFragment extends TransactionFragmentBase
 
         boolean duplicate = false;
         if (getArguments() != null) {
-            mTransactionId = getArguments().getInt(TransactionFragment.ARG_TRANSACTION_ID, 0);
-            mScheduleMode = getArguments().getBoolean(TransactionFragment.ARG_SCHEDULE_FLAG, false);
-            duplicate = getArguments().getBoolean(TransactionFragment.ARG_DUPLICATE, false);
+            Bundle arguments = getArguments();
+            mTransactionId = arguments.getInt(TransactionFragment.ARG_TRANSACTION_ID, 0);
+            mScheduleMode = arguments.getBoolean(TransactionFragment.ARG_SCHEDULE_FLAG, false);
+            duplicate = arguments.getBoolean(TransactionFragment.ARG_DUPLICATE, false);
+            mEditAndExecute = arguments.getBoolean(TransactionFragment.ARG_EDIT_AND_EXECUTE, false);
         }
         if (mTransactionId > 0) {
             mEditMode = !duplicate;
@@ -216,16 +222,24 @@ public class TransactionTransactionFragment extends TransactionFragmentBase
             } else {
                 ScheduledTransaction scheduledTransaction = mDatabase.getScheduledTransactionDao().get(mTransactionId);
                 mTransaction = new Transaction();
-                mTransaction.setId(mTransactionId);
+                if (!mEditAndExecute) {
+                    mTransaction.setId(mTransactionId);
+                }
                 mTransaction.setReceiverId(scheduledTransaction.getReceiverId());
-                mTransaction.setDate(scheduledTransaction.getDate());
+                mTransaction.setDate(mEditAndExecute
+                        ? Calendar.getInstance().getTime()
+                        : scheduledTransaction.getDate());
                 mTransaction.setAccountId(scheduledTransaction.getAccountId());
                 mTransaction.setAmount(scheduledTransaction.getAmount());
                 mTransaction.setCategoryId(scheduledTransaction.getCategoryId());
                 mTransaction.setProjectId(scheduledTransaction.getProjectId());
                 mTransaction.setConfirmed(scheduledTransaction.isConfirmed());
-                mTransaction.setNumber(scheduledTransaction.getNumber());
-                mTransaction.setMemo(scheduledTransaction.getMemo());
+                if (scheduledTransaction.isGenerateNumber()) {
+                    mTransaction.setNumber(String.format(Locale.getDefault(), "%d", getNextNumber()));
+                }
+                mTransaction.setMemo(mEditAndExecute
+                        ? MemoTemplatesHelper.processTemplates(getContext(), scheduledTransaction.getMemo(), mTransaction.getDate())
+                        : scheduledTransaction.getMemo());
                 mTransaction.setContact(scheduledTransaction.getContact());
                 mTransaction.setOtherTransactionId(scheduledTransaction.getOtherTransactionId());
                 mHasSplits = mDatabase.getScheduledTransactionDao().hasSplits(mTransactionId);
@@ -788,15 +802,7 @@ public class TransactionTransactionFragment extends TransactionFragmentBase
                 if (event.getAction() == MotionEvent.ACTION_UP) {
                     if (event.getRawX() >= (mNumberEditText.getRight() - mNumberEditText.getCompoundDrawables()[DRAWABLE_RIGHT].getBounds().width())) {
                         // your action here
-                        String numberText = mDatabase.getTransactionDao().getLatestNumber(mTransaction.getAccountId());
-                        int number = 1;
-                        if (numberText != null && !StringUtils.isEmpty(numberText)) {
-                            try {
-                                number = Integer.parseInt(numberText) + 1;
-                            } catch (NumberFormatException ignored) {
-                            }
-                        }
-                        mNumberEditText.setText(String.format(Locale.getDefault(), "%d", number));
+                        mNumberEditText.setText(String.format(Locale.getDefault(), "%d", getNextNumber()));
 
                         return true;
                     }
@@ -826,6 +832,18 @@ public class TransactionTransactionFragment extends TransactionFragmentBase
     public void onDestroy() {
         super.onDestroy();
         mDisposable.dispose();
+    }
+
+    private int getNextNumber() {
+        String numberText = mDatabase.getTransactionDao().getLatestNumber(mTransaction.getAccountId());
+        int number = 1;
+        if (numberText != null && !StringUtils.isEmpty(numberText)) {
+            try {
+                number = Integer.parseInt(numberText) + 1;
+            } catch (NumberFormatException ignored) {
+            }
+        }
+        return number;
     }
 
     private void selectCategory() {
@@ -955,7 +973,7 @@ public class TransactionTransactionFragment extends TransactionFragmentBase
     @Override
     public int saveTransaction(int transactionId) {
         if (getContext() != null) {
-            if (!mScheduleMode) {
+            if (!mScheduleMode || mEditAndExecute) {
                 saveTransaction();
             } else {
                 saveScheduledTransaction();
