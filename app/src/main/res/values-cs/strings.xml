@@ -257,6 +257,7 @@
     <string name="account_create_title">Nový účet</string>
     <string name="account_edit_title">Editace účtu</string>
     <string name="account_edit_pick_image">Vyberte zdroj obrazu</string>
+    <string name="account_edit_clear_image">Jasný obraz</string>
 
     <string name="account_delete_title">Deleting account</string>
     <string name="account_delete_message">Upozornění! Smazání \"%s\" účtu povede ke smazání všech transakcí na tomto účtu.</string>
