@@ -173,58 +173,60 @@ public class TransactionSplitsFragment extends TransactionFragmentBase {
                     savedInstanceState == null) {
                 ReceiptInfoService svc = new ReceiptInfoService();
                 ReceiptInfo info = ScannerHelper.parseReceipt(getArguments().getString(TransactionFragment.ARG_RECEIPT_INFO));
-                mCompositeDisposable.add(
-                        svc.login()
-                                .flatMap(logged -> {
-                                    if (logged) {
-                                        return svc.checkReceipt(info.fn, info.fd, info.fpd, info.type, info.date, info.amount);
-                                    }
-                                    return Single.never();
-                                })
-                                .flatMap(present -> {
-                                    if (present) {
-                                        return svc.getReceipt(info.fn, info.fd, info.fpd);
-                                    }
-                                    new AlertDialog.Builder(getContext())
-                                            .setTitle(R.string.receipt_not_found_title)
-                                            .setMessage(R.string.receipt_not_found_message)
-                                            .setNeutralButton(R.string.dialog_ok, (dialogInterface, which) -> {
-                                            })
-                                            .show();
-                                    return Single.never();
-                                })
-                                .subscribeOn(Schedulers.io())
-                                .observeOn(AndroidSchedulers.mainThread())
-                                .subscribe(receipt -> {
-                                            if (receipt != null) {
-                                                if (preferences.getBoolean(PreferencesHelper.FILL_SPLIT_FROM_RECEIPT, true)) {
-                                                    List<Split> splits = new ArrayList<>();
-                                                    for (ReceiptInfoService.ReceiptItem item : receipt.items) {
-                                                        Split split = new Split();
-                                                        split.setAmount(BigDecimal.valueOf(item.sum));
-                                                        split.setMemo(item.price + " x " + item.quantity + "\r\n" + item.name);
-                                                        splits.add(split);
-                                                        mSplitsToAdd.add(split);
-                                                    }
-                                                    mSplitsAdapter.setSplits(splits);
-                                                    raiseHasSplits(splits.size() > 0);
-                                                }
-                                            } else {
-                                                new AlertDialog.Builder(getContext())
-                                                        .setTitle(R.string.receipt_no_data_title)
-                                                        .setMessage(R.string.receipt_no_data_message)
-                                                        .setNeutralButton(R.string.dialog_ok, (dialogInterface, which) -> {
-                                                        })
-                                                        .show();
-                                            }
-                                        },
-                                        error -> new AlertDialog.Builder(getContext())
-                                                .setTitle(R.string.receipt_error_title)
-                                                .setMessage(R.string.receipt_error_message)
+                if (info != null) {
+                    mCompositeDisposable.add(
+                            svc.login()
+                                    .flatMap(logged -> {
+                                        if (logged) {
+                                            return svc.checkReceipt(info.fn, info.fd, info.fpd, info.type, info.date, info.amount);
+                                        }
+                                        return Single.never();
+                                    })
+                                    .flatMap(present -> {
+                                        if (present) {
+                                            return svc.getReceipt(info.fn, info.fd, info.fpd);
+                                        }
+                                        new AlertDialog.Builder(getContext())
+                                                .setTitle(R.string.receipt_not_found_title)
+                                                .setMessage(R.string.receipt_not_found_message)
                                                 .setNeutralButton(R.string.dialog_ok, (dialogInterface, which) -> {
                                                 })
-                                                .show())
-                );
+                                                .show();
+                                        return Single.never();
+                                    })
+                                    .subscribeOn(Schedulers.io())
+                                    .observeOn(AndroidSchedulers.mainThread())
+                                    .subscribe(receipt -> {
+                                                if (receipt != null) {
+                                                    if (preferences.getBoolean(PreferencesHelper.FILL_SPLIT_FROM_RECEIPT, true)) {
+                                                        List<Split> splits = new ArrayList<>();
+                                                        for (ReceiptInfoService.ReceiptItem item : receipt.items) {
+                                                            Split split = new Split();
+                                                            split.setAmount(BigDecimal.valueOf(item.sum));
+                                                            split.setMemo(item.price + " x " + item.quantity + "\r\n" + item.name);
+                                                            splits.add(split);
+                                                            mSplitsToAdd.add(split);
+                                                        }
+                                                        mSplitsAdapter.setSplits(splits);
+                                                        raiseHasSplits(splits.size() > 0);
+                                                    }
+                                                } else {
+                                                    new AlertDialog.Builder(getContext())
+                                                            .setTitle(R.string.receipt_no_data_title)
+                                                            .setMessage(R.string.receipt_no_data_message)
+                                                            .setNeutralButton(R.string.dialog_ok, (dialogInterface, which) -> {
+                                                            })
+                                                            .show();
+                                                }
+                                            },
+                                            error -> new AlertDialog.Builder(getContext())
+                                                    .setTitle(R.string.receipt_error_title)
+                                                    .setMessage(R.string.receipt_error_message)
+                                                    .setNeutralButton(R.string.dialog_ok, (dialogInterface, which) -> {
+                                                    })
+                                                    .show())
+                    );
+                }
             }
         }
         if (savedInstanceState != null) {
