@@ -32,7 +32,7 @@ public class CurrencyTransferDialogFragment extends DialogFragment {
     private final static String ARG_DEST_CURRENCY = CurrencyTransferDialogFragment.class.getSimpleName() + ".DEST_CURRENCY";
     private final static String ARG_DEST_AMOUNT = CurrencyTransferDialogFragment.class.getSimpleName() + ".DEST_AMOUNT";
 
-    static Maybe<BigDecimal> transfer(FragmentManager fragmentManager, BigDecimal amount,
+    public static Maybe<BigDecimal> transfer(FragmentManager fragmentManager, BigDecimal amount,
                                       int sourceCurrencyId, int destCurrencyId) {
         return Maybe.create(source -> {
             CurrencyTransferDialogFragment fragment = new CurrencyTransferDialogFragment();
@@ -46,7 +46,7 @@ public class CurrencyTransferDialogFragment extends DialogFragment {
                 if (result != null) {
                     source.onSuccess(result);
                 } else {
-                    source.onComplete();
+                    source.onError(new Exception());
                 }
             });
         });
@@ -112,11 +112,6 @@ public class CurrencyTransferDialogFragment extends DialogFragment {
         outState.putSerializable(ARG_DEST_CURRENCY, mDestCurrency.getId());
         outState.putSerializable(ARG_DEST_AMOUNT, mDestAmount);
         super.onSaveInstanceState(outState);
-    }
-
-    @Override
-    public void onConfigurationChanged(Configuration newConfig) {
-        super.onConfigurationChanged(newConfig);
     }
 
     @NonNull
