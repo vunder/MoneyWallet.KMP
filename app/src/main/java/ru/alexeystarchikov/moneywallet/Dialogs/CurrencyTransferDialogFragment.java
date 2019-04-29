@@ -2,26 +2,30 @@ package ru.alexeystarchikov.moneywallet.Dialogs;
 
 import android.app.AlertDialog;
 import android.app.Dialog;
-import android.content.res.Configuration;
 import android.os.Bundle;
 import android.view.LayoutInflater;
 import android.view.View;
+import android.widget.TextView;
 
 import androidx.annotation.NonNull;
 import androidx.annotation.Nullable;
 import androidx.fragment.app.DialogFragment;
 import androidx.fragment.app.FragmentManager;
+import androidx.lifecycle.ViewModelProvider;
+import androidx.lifecycle.ViewModelProviders;
 
 import java.math.BigDecimal;
 
 import javax.inject.Inject;
 
+import butterknife.BindView;
 import butterknife.ButterKnife;
 import butterknife.Unbinder;
 import io.reactivex.Maybe;
 import io.reactivex.disposables.CompositeDisposable;
 import ru.alexeystarchikov.moneywallet.Dagger.App;
 import ru.alexeystarchikov.moneywallet.Dao.MoneyWalletDatabase;
+import ru.alexeystarchikov.moneywallet.Dialogs.ViewModels.CurrencyConvertViewModel;
 import ru.alexeystarchikov.moneywallet.Models.Currency;
 import ru.alexeystarchikov.moneywallet.R;
 
@@ -33,7 +37,7 @@ public class CurrencyTransferDialogFragment extends DialogFragment {
     private final static String ARG_DEST_AMOUNT = CurrencyTransferDialogFragment.class.getSimpleName() + ".DEST_AMOUNT";
 
     public static Maybe<BigDecimal> transfer(FragmentManager fragmentManager, BigDecimal amount,
-                                      int sourceCurrencyId, int destCurrencyId) {
+                                             int sourceCurrencyId, int destCurrencyId) {
         return Maybe.create(source -> {
             CurrencyTransferDialogFragment fragment = new CurrencyTransferDialogFragment();
             Bundle args = new Bundle();
@@ -70,12 +74,13 @@ public class CurrencyTransferDialogFragment extends DialogFragment {
 
     @Inject
     MoneyWalletDatabase mDatabase;
+    @Inject
+    ViewModelProvider.Factory mViewModelFactory;
+    private CurrencyConvertViewModel mViewModel;
     private Unbinder mUnbinder;
     private CompositeDisposable mCompositeDisposable = new CompositeDisposable();
     private BigDecimal mSourceAmount;
     private BigDecimal mDestAmount;
-    private Currency mSourceCurrency;
-    private Currency mDestCurrency;
 
     @Override
     public void onCreate(@Nullable Bundle savedInstanceState) {
@@ -84,33 +89,20 @@ public class CurrencyTransferDialogFragment extends DialogFragment {
         if (getActivity() != null) {
             ((App) getActivity().getApplication()).getAppComponent().inject(this);
         }
+        mViewModel = ViewModelProviders.of(this, mViewModelFactory).get(CurrencyConvertViewModel.class);
 
-        int sourceId = 0;
-        int destId = 0;
-        if (savedInstanceState != null) {
-            mSourceAmount = (BigDecimal) savedInstanceState.getSerializable(ARG_AMOUNT);
-            mDestAmount = (BigDecimal) savedInstanceState.getSerializable(ARG_DEST_AMOUNT);
-            sourceId = savedInstanceState.getInt(ARG_SOURCE_CURRENCY);
-            destId = savedInstanceState.getInt(ARG_DEST_CURRENCY);
-        } else if (getArguments() != null) {
+        if (savedInstanceState == null && getArguments() != null) {
             Bundle arguments = getArguments();
-            mSourceAmount = (BigDecimal) arguments.getSerializable(ARG_AMOUNT);
-            mDestAmount = BigDecimal.ZERO;
-            sourceId = arguments.getInt(ARG_SOURCE_CURRENCY);
-            destId = arguments.getInt(ARG_DEST_CURRENCY);
-        } else {
-            raiseAmount(null);
+            mViewModel.init(
+                    (BigDecimal) arguments.getSerializable(ARG_AMOUNT),
+                    null,
+                    arguments.getInt(ARG_SOURCE_CURRENCY),
+                    arguments.getInt(ARG_DEST_CURRENCY));
         }
-        mSourceCurrency = mDatabase.getCurrencyDao().get(sourceId);
-        mDestCurrency = mDatabase.getCurrencyDao().get(destId);
     }
 
     @Override
     public void onSaveInstanceState(@NonNull Bundle outState) {
-        outState.putSerializable(ARG_AMOUNT, mSourceAmount);
-        outState.putSerializable(ARG_SOURCE_CURRENCY, mSourceCurrency.getId());
-        outState.putSerializable(ARG_DEST_CURRENCY, mDestCurrency.getId());
-        outState.putSerializable(ARG_DEST_AMOUNT, mDestAmount);
         super.onSaveInstanceState(outState);
     }
 
@@ -119,6 +111,7 @@ public class CurrencyTransferDialogFragment extends DialogFragment {
     public Dialog onCreateDialog(@Nullable Bundle savedInstanceState) {
         View view = LayoutInflater.from(getContext()).inflate(R.layout.dialog_currency_transfer, null, false);
         mUnbinder = ButterKnife.bind(this, view);
+        setupView(view);
 
         AlertDialog dialog = new AlertDialog.Builder(getContext())
                 .setTitle(R.string.currency_transfer)
@@ -143,5 +136,38 @@ public class CurrencyTransferDialogFragment extends DialogFragment {
     public void onDestroy() {
         mCompositeDisposable.dispose();
         super.onDestroy();
+    }
+
+    @BindView(R.id.currency_from)
+    TextView mFromTextView;
+    @BindView(R.id.currency_dest)
+    TextView mToTextView;
+    @BindView(R.id.dest_currency_one)
+    TextView mOneTextView;
+    @BindView(R.id.dest_amount_source_currency)
+    TextView mRateTextView;
+    @BindView(R.id.source_currency_many)
+    TextView mRateCodeTextView;
+    @BindView(R.id.source_amount_source_currency)
+    TextView mSecondValueTextView;
+    @BindView(R.id.source_currency_one)
+    TextView mSecondCodeTextView;
+    @BindView(R.id.dest_amount_dest_currency)
+    TextView mSecondDestValueTextView;
+    @BindView(R.id.dest_currency_many)
+    TextView mSecondDestCodeTextView;
+
+    private void setupView(View view) {
+        mViewModel.sourceCurrencyTitle().observe(this, x -> mFromTextView.setText(x));
+        mViewModel.destCurrencyTitle().observe(this, x -> mToTextView.setText(x));
+
+        mViewModel.currencyCode().observe(this, x -> mOneTextView.setText(x));
+        mViewModel.rateText().observe(this, x -> mRateTextView.setText(x));
+        mViewModel.rateCode().observe(this, x -> mRateCodeTextView.setText(x));
+
+        mViewModel.sourceAmountText().observe(this, x -> mSecondValueTextView.setText(x));
+        mViewModel.sourceCode().observe(this, x -> mSecondCodeTextView.setText(x));
+        mViewModel.destAmountText().observe(this, x -> mSecondDestValueTextView.setText(x));
+        mViewModel.destCode().observe(this, x -> mSecondDestCodeTextView.setText(x));
     }
 }
