@@ -22,27 +22,25 @@ public class CurrencyConvertViewModel extends ViewModel {
     public void init(BigDecimal sourceAmount, int sourceCurrencyId, int destCurrencyId) {
         mSourceAmount = sourceAmount;
         mDestAmount = sourceAmount;
-        mSourceId = sourceCurrencyId;
-        mDestId = destCurrencyId;
 
         CurrencyDao dao = mDatabase.getCurrencyDao();
-        mSourceCurrency = dao.get(mSourceId);
-        mDestCurrency = dao.get(mDestId);
-        mSourceCurrencyTitle.postValue(mSourceCurrency.getName() + ", " + mSourceCurrency.getSuffix());
+        Currency sourceCurrency = dao.get(sourceCurrencyId);
+        mDestCurrency = dao.get(destCurrencyId);
+        mSourceCurrencyTitle.postValue(sourceCurrency.getName() + ", " + sourceCurrency.getSuffix());
         mDestCurrencyTitle.postValue(mDestCurrency.getName() + ", " + mDestCurrency.getSuffix());
         mSourceAmountText.postValue(mSourceAmount.abs().toString());
-        mSourceCode.postValue(mSourceCurrency.getISOCode());
+        mSourceCode.postValue(sourceCurrency.getISOCode());
         mDestCode.postValue(mDestCurrency.getISOCode());
         double r1 = dao.getRate(sourceCurrencyId).getRate();
         double r2 = dao.getRate(destCurrencyId).getRate();
-        MathContext rateMathContext = new MathContext(2 * (!mSourceCurrency.isMain() ? mSourceCurrency.getDigits() : mDestCurrency.getDigits()));
-        if (mSourceCurrency.isMain() || mDestCurrency.isMain()) {
-            mCurrencyCode.postValue(!mSourceCurrency.isMain() ? mSourceCurrency.getISOCode() : mDestCurrency.getISOCode());
-            mExchangeCode.postValue(!mSourceCurrency.isMain() ? mDestCurrency.getISOCode() : mSourceCurrency.getISOCode());
-            mExchangeRate = BigDecimal.valueOf(!mSourceCurrency.isMain() ? r1 : r2).round(rateMathContext);
-            mRevertRate = mSourceCurrency.isMain();
+        MathContext rateMathContext = new MathContext(2 * (!sourceCurrency.isMain() ? sourceCurrency.getDigits() : mDestCurrency.getDigits()));
+        if (sourceCurrency.isMain() || mDestCurrency.isMain()) {
+            mCurrencyCode.postValue(!sourceCurrency.isMain() ? sourceCurrency.getISOCode() : mDestCurrency.getISOCode());
+            mExchangeCode.postValue(!sourceCurrency.isMain() ? mDestCurrency.getISOCode() : sourceCurrency.getISOCode());
+            mExchangeRate = BigDecimal.valueOf(!sourceCurrency.isMain() ? r1 : r2).round(rateMathContext);
+            mRevertRate = sourceCurrency.isMain();
         } else {
-            mCurrencyCode.postValue(mSourceCurrency.getISOCode());
+            mCurrencyCode.postValue(sourceCurrency.getISOCode());
             mExchangeCode.postValue(mDestCurrency.getISOCode());
             mExchangeRate = BigDecimal.valueOf(r1 / r2).round(rateMathContext);
             mRevertRate = false;
@@ -61,9 +59,9 @@ public class CurrencyConvertViewModel extends ViewModel {
     private BigDecimal mDestAmount;
     private BigDecimal mExchangeRate;
     private boolean mRevertRate;
-    private int mSourceId;
-    private int mDestId;
-    private Currency mSourceCurrency;
+//    private int mSourceId;
+//    private int mDestId;
+//    private Currency mSourceCurrency;
     private Currency mDestCurrency;
 
     //Bref info
