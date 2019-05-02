@@ -29,7 +29,6 @@ import ru.alexeystarchikov.moneywallet.Dao.MoneyWalletDatabase;
 import ru.alexeystarchikov.moneywallet.Dialogs.ViewModels.CurrencyConvertViewModel;
 import ru.alexeystarchikov.moneywallet.R;
 import ru.alexeystarchikov.moneywallet.RxExtentions.RxTextView;
-import ru.alexeystarchikov.moneywallet.StringUtils;
 
 import static ru.alexeystarchikov.moneywallet.Settings.SEARCH_DELAY;
 
