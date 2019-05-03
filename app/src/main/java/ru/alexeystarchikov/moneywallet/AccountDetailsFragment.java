@@ -897,10 +897,10 @@ public class AccountDetailsFragment extends Fragment {
         private Dictionary<Integer, String> mProjects = new Hashtable<>();
         private int mPosition;
         private List<BalanceItem> mBalanceList = new ArrayList<>();
-        private MathContext mMathContext = new MathContext(mCurrency.getDigits());
         private boolean mNewList = true;
 
-        TransactionAdapter(TransactionDao transactionsDao, String searchText, TransactionFilterModeEnum filter) {
+        TransactionAdapter(TransactionDao transactionsDao, String searchText,
+                           TransactionFilterModeEnum filter) {
             super(new DiffUtil.ItemCallback<Transaction>() {
                 @Override
                 public boolean areItemsTheSame(@NonNull Transaction oldUser, @NonNull Transaction newUser) {
@@ -937,7 +937,7 @@ public class AccountDetailsFragment extends Fragment {
 //                            if (mBalanceList.size() > 0) {
 //                                BalanceItem item = mBalanceList.get(0);
 //                                if (item.Id != itemAtFront.getId()) {
-//                                    BigDecimal amount = item.Balance.add(itemAtFront.getAmount().round(mMathContext));
+//                                    BigDecimal amount = item.Balance.add(itemAtFront.getAmount());
 //                                    mBalanceList.add(0, new BalanceItem(itemAtFront.getId(), amount));
 //                                }
 //                            }
@@ -1026,8 +1026,7 @@ public class AccountDetailsFragment extends Fragment {
                                 for (int i = position; i >= 0; --i) {
                                     balanceItem = mBalanceList.get(i);
                                     balanceItem.Balance = balanceItem.Balance
-                                            .add(transaction.getAmount())
-                                            .round(mMathContext);
+                                            .add(transaction.getAmount());
                                 }
                                 new Handler().postDelayed(
                                         () -> notifyItemRangeChanged(0, position + 1),
@@ -1060,20 +1059,19 @@ public class AccountDetailsFragment extends Fragment {
                         mBalanceList.add(
                                 new BalanceItem(
                                         transaction.getId(),
-                                        balanceItemPrev.Balance.subtract(transactionPrev.getAmount()).round(mMathContext),
+                                        balanceItemPrev.Balance.subtract(transactionPrev.getAmount()),
                                         transaction.getAmount()));
                     } else {
                         //Inserting new item to the bottom and updating all previous balance
                         mBalanceList.add(
                                 new BalanceItem(
                                         transaction.getId(),
-                                        transaction.getAmount().round(mMathContext),
+                                        transaction.getAmount(),
                                         transaction.getAmount()));
                         for (int i = position - 1; i >= 0; --i) {
                             BalanceItem balanceItem = mBalanceList.get(i);
                             balanceItem.Balance = balanceItem.Balance
-                                    .add(transaction.getAmount())
-                                    .round(mMathContext);
+                                    .add(transaction.getAmount());
                         }
                         new Handler().postDelayed(
                                 () -> notifyItemRangeChanged(0, position + 1),
@@ -1101,7 +1099,7 @@ public class AccountDetailsFragment extends Fragment {
                     mBalanceList.remove(i);
                     for (int j = i - 1; j >= 0; --j) {
                         item = mBalanceList.get(j);
-                        item.Balance = item.Balance.subtract(transaction.getAmount()).round(mMathContext);
+                        item.Balance = item.Balance.subtract(transaction.getAmount());
                     }
                     break;
                 }
@@ -1116,8 +1114,7 @@ public class AccountDetailsFragment extends Fragment {
             for (int i = position; i >= 0 ; --i) {
                 balanceItem = mBalanceList.get(i);
                 balanceItem.Balance = balanceItem.Balance
-                        .add(difference)
-                        .round(mMathContext);
+                        .add(difference);
             }
             if (position > 0) {
                 new Handler().postDelayed(
