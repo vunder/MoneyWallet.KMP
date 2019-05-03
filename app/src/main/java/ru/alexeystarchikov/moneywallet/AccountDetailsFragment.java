@@ -1246,7 +1246,5 @@ public class AccountDetailsFragment extends Fragment {
             }
             return 0;
         }
-
     }
-
 }
