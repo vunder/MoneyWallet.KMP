@@ -45,7 +45,7 @@ public class MemoTemplatesHelper {
                 content.getString(R.string.template_year)
         );
         Matcher matcher = Pattern.compile(template, Pattern.CASE_INSENSITIVE).matcher(result);
-        while (matcher.find() && matcher.groupCount() > 0) {
+        while (matcher.find() && matcher.groupCount() > 2) {
             String replacement = "";
             int shift = 0;
             if (matcher.group(3).length() > 0) {

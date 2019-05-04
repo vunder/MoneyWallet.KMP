@@ -250,8 +250,10 @@ public class ReviewFragment extends Fragment
             ValueAnimator dayIncomeValueAnimator = ValueAnimator.ofFloat(mDayIncomeOld.floatValue(), mDayIncome.floatValue());
             dayIncomeValueAnimator.setDuration(500);
             dayIncomeValueAnimator.addUpdateListener(valueAnimator -> {
-                float f = (float) valueAnimator.getAnimatedValue();
-                dayIncomeTextView.setText(mCurrency.amountToText(BigDecimal.valueOf(f)));
+                if (mCurrency != null) {
+                    float f = (float) valueAnimator.getAnimatedValue();
+                    dayIncomeTextView.setText(mCurrency.amountToText(BigDecimal.valueOf(f)));
+                }
             });
             dayIncomeValueAnimator.start();
 
@@ -259,8 +261,10 @@ public class ReviewFragment extends Fragment
             ValueAnimator datExpenseValueAnimator = ValueAnimator.ofFloat(mDayExpenseOld.floatValue(), mDayExpense.floatValue());
             datExpenseValueAnimator.setDuration(500);
             datExpenseValueAnimator.addUpdateListener(valueAnimator1 -> {
-                float f = (float) valueAnimator1.getAnimatedValue();
-                dayExpenseTextView.setText(mCurrency.amountToText(BigDecimal.valueOf(f)));
+                if (mCurrency != null) {
+                    float f = (float) valueAnimator1.getAnimatedValue();
+                    dayExpenseTextView.setText(mCurrency.amountToText(BigDecimal.valueOf(f)));
+                }
             });
             datExpenseValueAnimator.start();
 
@@ -268,8 +272,10 @@ public class ReviewFragment extends Fragment
             ValueAnimator weekIncomeValueAnimator = ValueAnimator.ofFloat(mWeekIncomeOld.floatValue(), mWeekIncome.floatValue());
             weekIncomeValueAnimator.setDuration(500);
             weekIncomeValueAnimator.addUpdateListener(valueAnimator1 -> {
-                float f = (float) valueAnimator1.getAnimatedValue();
-                weekIncomeTextView.setText(mCurrency.amountToText(BigDecimal.valueOf(f)));
+                if (mCurrency != null) {
+                    float f = (float) valueAnimator1.getAnimatedValue();
+                    weekIncomeTextView.setText(mCurrency.amountToText(BigDecimal.valueOf(f)));
+                }
             });
             weekIncomeValueAnimator.start();
 
@@ -277,8 +283,10 @@ public class ReviewFragment extends Fragment
             ValueAnimator weekExpenseValueAnimator = ValueAnimator.ofFloat(mWeekExpenseOld.floatValue(), mWeekExpense.floatValue());
             weekExpenseValueAnimator.setDuration(500);
             weekExpenseValueAnimator.addUpdateListener(valueAnimator1 -> {
-                float f = (float) valueAnimator1.getAnimatedValue();
-                weekExpenseTextView.setText(mCurrency.amountToText(BigDecimal.valueOf(f)));
+                if (mCurrency != null) {
+                    float f = (float) valueAnimator1.getAnimatedValue();
+                    weekExpenseTextView.setText(mCurrency.amountToText(BigDecimal.valueOf(f)));
+                }
             });
             weekExpenseValueAnimator.start();
 
@@ -286,8 +294,10 @@ public class ReviewFragment extends Fragment
             ValueAnimator monthIncomeValueAnimator = ValueAnimator.ofFloat(mMonthIncomeOld.floatValue(), mMonthIncome.floatValue());
             monthIncomeValueAnimator.setDuration(500);
             monthIncomeValueAnimator.addUpdateListener(valueAnimator1 -> {
-                float f = (float) valueAnimator1.getAnimatedValue();
-                monthIncomeTextView.setText(mCurrency.amountToText(BigDecimal.valueOf(f)));
+                if (mCurrency != null) {
+                    float f = (float) valueAnimator1.getAnimatedValue();
+                    monthIncomeTextView.setText(mCurrency.amountToText(BigDecimal.valueOf(f)));
+                }
             });
             monthIncomeValueAnimator.start();
 
@@ -295,8 +305,10 @@ public class ReviewFragment extends Fragment
             ValueAnimator monthExpenseValueAnimator = ValueAnimator.ofFloat(mMonthExpenseOld.floatValue(), mMonthExpense.floatValue());
             monthExpenseValueAnimator.setDuration(500);
             monthExpenseValueAnimator.addUpdateListener(valueAnimator1 -> {
-                float f = (float) valueAnimator1.getAnimatedValue();
-                monthExpenseTextView.setText(mCurrency.amountToText(BigDecimal.valueOf(f)));
+                if (mCurrency != null) {
+                    float f = (float) valueAnimator1.getAnimatedValue();
+                    monthExpenseTextView.setText(mCurrency.amountToText(BigDecimal.valueOf(f)));
+                }
             });
             monthExpenseValueAnimator.start();
 
@@ -304,8 +316,10 @@ public class ReviewFragment extends Fragment
             ValueAnimator totalBalanceValueAnimator = ValueAnimator.ofFloat(mTotalBalanceOld.floatValue(), mTotalBalance.floatValue());
             totalBalanceValueAnimator.setDuration(500);
             totalBalanceValueAnimator.addUpdateListener(valueAnimator1 -> {
-                float f = (float) valueAnimator1.getAnimatedValue();
-                totalBalanceTextView.setText(mCurrency.amountToText(BigDecimal.valueOf(f)));
+                if (mCurrency != null) {
+                    float f = (float) valueAnimator1.getAnimatedValue();
+                    totalBalanceTextView.setText(mCurrency.amountToText(BigDecimal.valueOf(f)));
+                }
             });
             totalBalanceValueAnimator.start();
         }

@@ -82,16 +82,18 @@ public class ReportConfiguration {
     }
 
     public void setDates(Date[] value) {
-        mPreferences.edit()
-                .putString(
-                        DateRangeStartName,
-                        new SimpleDateFormat(fullPattern, Locale.getDefault()).format(value[0])
-                )
-                .putString(
-                        DateRangeEndName,
-                        new SimpleDateFormat(fullPattern, Locale.getDefault()).format(value[1])
-                )
-                .apply();
+        if (value.length == 2 && value[0] != null && value[1] != null) {
+            mPreferences.edit()
+                    .putString(
+                            DateRangeStartName,
+                            new SimpleDateFormat(fullPattern, Locale.getDefault()).format(value[0])
+                    )
+                    .putString(
+                            DateRangeEndName,
+                            new SimpleDateFormat(fullPattern, Locale.getDefault()).format(value[1])
+                    )
+                    .apply();
+        }
     }
 
     public int getCurrencyId() {

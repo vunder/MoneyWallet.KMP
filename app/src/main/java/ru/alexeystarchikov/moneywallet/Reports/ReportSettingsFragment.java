@@ -110,9 +110,11 @@ public class ReportSettingsFragment extends Fragment {
     }
 
     private void updateUI() {
-        ReportSettingsAdapter adapter = new ReportSettingsAdapter(mViewModel.GetReportSettings());
-        mRecyclerView.setLayoutManager(new LinearLayoutManager(getContext()));
-        mRecyclerView.setAdapter(adapter);
+        if (mViewModel != null) {
+            ReportSettingsAdapter adapter = new ReportSettingsAdapter(mViewModel.GetReportSettings());
+            mRecyclerView.setLayoutManager(new LinearLayoutManager(getContext()));
+            mRecyclerView.setAdapter(adapter);
+        }
     }
 
     private class ReportSettingsHolder extends RecyclerView.ViewHolder

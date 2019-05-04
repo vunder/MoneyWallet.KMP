@@ -13,6 +13,10 @@ public class HistoryScheduledTransactionFactory {
 
     public static HistoryScheduledTransaction fromScheduledTransaction(ScheduledTransaction scheduledTransaction,
                                                                        ScheduleEditHistory editMode) {
+        if (scheduledTransaction == null) {
+            return null;
+        }
+
         HistoryScheduledTransaction item = new HistoryScheduledTransaction();
 
         item.setEditMode(editMode);

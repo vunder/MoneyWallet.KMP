@@ -30,6 +30,10 @@ public class ModelFactory {
     }
 
     private static TransactionNotificationModel toNotificationModel(Transaction transaction, MoneyWalletDatabase db) {
+        if (transaction == null) {
+            return null;
+        }
+
         TransactionNotificationModel model = new TransactionNotificationModel();
         model.Id = transaction.getId();
         if (transaction.getReceiverId() != null) {

@@ -78,8 +78,20 @@ public interface BudgetDao {
     @Query("DELETE FROM BudgetProject WHERE ParentBudgetBudgetID=:budgetId AND ProjectProjectID=:projectId")
     void removeProject(int budgetId, int projectId);
 
+    @Query("DELETE FROM BudgetProject WHERE ParentBudgetBudgetID=:budgetId AND ProjectProjectID IS NULL")
+    void removeEmptyProject(int budgetId);
+
+    @Query("INSERT INTO BudgetProject (ParentBudgetBudgetID, ProjectProjectID) VALUES (:budgetId, NULL)")
+    void addEmptyProject(int budgetId);
+
     @Query("DELETE FROM BudgetReceiver WHERE ParentBudgetBudgetID=:budgetId AND ReceiverReceiverID=:receiverId")
     void removeReceiver(int budgetId, int receiverId);
+
+    @Query("DELETE FROM BudgetReceiver WHERE ParentBudgetBudgetID=:budgetId AND ReceiverReceiverID= IS NULL")
+    void removeEmptyReceiver(int budgetId);
+
+    @Query("INSERT INTO BudgetReceiver (ParentBudgetBudgetID, ReceiverReceiverID) VALUES (:budgetId, NULL)")
+    void addEmptyReceiver(int budgetId);
 
     @Query("SELECT \"Transaction\".* FROM \"Transaction\" JOIN Account ON (\"Transaction\".AccountAccountID=Account.AccountID) WHERE (\"Transaction\".Date>=:startDate) AND (\"Transaction\".Date<:endDate) AND (Account.ConsiderBalance=1) AND (\"Transaction\".CategoryCategoryID IN (SELECT CategoryCategoryID FROM BudgetCategory WHERE ParentBudgetBudgetID=:budgetId)) UNION SELECT \"Transaction\".* FROM \"Transaction\" JOIN Split ON Split.ParentTransactionTransactionID=\"Transaction\".TransactionID JOIN Account ON (\"Transaction\".AccountAccountID=Account.AccountID) WHERE (\"Transaction\".Date>=:startDate) AND (\"Transaction\".Date<:endDate) AND (Account.ConsiderBalance=1) AND (Split.CategoryCategoryID IN (SELECT CategoryCategoryID FROM BudgetCategory WHERE ParentBudgetBudgetID=:budgetId))")
     LiveData<List<Transaction>> getBudgetTransactions(int budgetId, String startDate, String endDate);

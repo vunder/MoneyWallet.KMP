@@ -118,6 +118,10 @@ public class ReportViewFragment extends Fragment implements OnBackPressed {
         View view = inflater.inflate(R.layout.fragment_report_chart, container, false);
         mUnbinder = ButterKnife.bind(this, view);
 
+        if (mViewModel == null) {
+            return view;
+        }
+
         mTransactionsView.setLayoutManager(new LinearLayoutManager(getContext()));
 
         mViewModel.reportTitle().observe(this, title ->

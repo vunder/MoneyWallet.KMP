@@ -83,13 +83,17 @@ public class LoanCalculatorOptionsFragment extends Fragment {
         viewModel.payment().observe(this, payment -> {
             if (payment != null) {
                 Currency currency = database.getCurrencyDao().getMainCurrency();
-                paymentText.setText(currency.amountToText(BigDecimal.valueOf(payment)));
+                if (currency != null) {
+                    paymentText.setText(currency.amountToText(BigDecimal.valueOf(payment)));
+                }
             }
         });
         viewModel.price().observe(this, price -> {
             if (price != null) {
                 Currency currency = database.getCurrencyDao().getMainCurrency();
-                priceText.setText(currency.amountToText(BigDecimal.valueOf(price)));
+                if (currency != null) {
+                    priceText.setText(currency.amountToText(BigDecimal.valueOf(price)));
+                }
             }
         });
 

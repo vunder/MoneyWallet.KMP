@@ -114,7 +114,7 @@ public class LocationSelectionDialogFragment extends DialogFragment {
             if (mLatitude != null && mLongitude != null) {
                 mMarker = mMap.addMarker(new MarkerOptions().position(new LatLng(mLatitude, mLongitude)));
                 mMap.moveCamera(CameraUpdateFactory.newLatLngZoom(new LatLng(mLatitude, mLongitude), ZOOM_LEVEL));
-            } else {
+            } else if (getContext() != null) {
                 mLocationObserver = new LocationObserver(getContext(), null);
                 mLocationObserver.observe(this, mLocationObserverOwner);
             }
@@ -140,7 +140,7 @@ public class LocationSelectionDialogFragment extends DialogFragment {
     };
 
     @Override
-    public void onSaveInstanceState(Bundle outState) {
+    public void onSaveInstanceState(@NonNull Bundle outState) {
         super.onSaveInstanceState(outState);
 
         if (mLatitude != null && mLongitude != null) {

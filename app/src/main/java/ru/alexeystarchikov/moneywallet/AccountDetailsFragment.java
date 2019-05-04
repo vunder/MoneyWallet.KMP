@@ -123,6 +123,9 @@ public class AccountDetailsFragment extends Fragment {
             mAccount = mDatabase
                     .getAccountDao()
                     .get(accountId);
+            if (mAccount == null) {
+                mAccount = mDatabase.getAccountDao().first();
+            }
             mCurrency = mDatabase
                     .getCurrencyDao()
                     .get(mAccount.getCurrencyId());
