@@ -38,13 +38,11 @@ public class CurrencyConvertViewModel extends ViewModel {
             mCurrencyCode.postValue(!sourceCurrency.isMain() ? sourceCurrency.getISOCode() : mDestCurrency.getISOCode());
             mExchangeCode.postValue(!sourceCurrency.isMain() ? mDestCurrency.getISOCode() : sourceCurrency.getISOCode());
             mExchangeRate = BigDecimal.valueOf(!sourceCurrency.isMain() ? r1 : r2);
-            //!TODO: Round exchange rate
             mRevertRate = sourceCurrency.isMain();
         } else {
             mCurrencyCode.postValue(sourceCurrency.getISOCode());
             mExchangeCode.postValue(mDestCurrency.getISOCode());
             mExchangeRate = BigDecimal.valueOf(r1 / r2);
-            //!TODO: Round exchange rate
             mRevertRate = false;
         }
         mExchangeRate = round(mExchangeRate, digits);
