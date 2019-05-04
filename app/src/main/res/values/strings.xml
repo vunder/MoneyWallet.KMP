@@ -36,6 +36,7 @@
     <string name="currency_transfer">Currency transfer</string>
     <string name="currency_transfer_source">From currency</string>
     <string name="currency_transfer_dest">To currency</string>
+    <string name="currency_refresh_rates">Refresh rates</string>
 
     <string name="title_activity_currencies">Currencies</string>
     <string name="account_details_no_transactions">no transactions</string>

@@ -34,11 +34,6 @@ import ru.alexeystarchikov.moneywallet.Dao.MoneyWalletDatabase;
 import ru.alexeystarchikov.moneywallet.Models.Currency;
 import ru.alexeystarchikov.moneywallet.Models.CurrencyRate;
 
-/**
- * A simple {@link Fragment} subclass.
- * Use the {@link CurrencyFragment#newInstance} factory method to
- * create an instance of this fragment.
- */
 public class CurrencyFragment extends Fragment {
 
     private static final String ARG_CURRENCY_ID = "CURRENCY_ID";
@@ -47,14 +42,6 @@ public class CurrencyFragment extends Fragment {
         // Required empty public constructor
     }
 
-    /**
-     * Use this factory method to create a new instance of
-     * this fragment using the provided parameters.
-     *
-     * @param currencyId currency mDatabase identity number.
-     * @return A new instance of fragment CurrencyFragment.
-     */
-    // TODO: Rename and change types and number of parameters
     public static CurrencyFragment newInstance(int currencyId) {
         Bundle args = new Bundle();
         args.putInt(ARG_CURRENCY_ID, currencyId);
@@ -88,6 +75,13 @@ public class CurrencyFragment extends Fragment {
         getActivity().setTitle(currency.getId() > 0 ?
                 R.string.currency_edit_title :
                 R.string.currency_create_title);
+
+//        new CurrencyListService().currenciesList().subscribe(x -> {
+//            Log.d("CurrencyFragment", "res=" + x.size());
+//        });
+//        new CurrencyListService().getRate("USD", "RUB").subscribe(x -> {
+//            Log.d("CurrencyFragment", "rate=" + x);
+//        });
     }
 
     private Unbinder unbinder;

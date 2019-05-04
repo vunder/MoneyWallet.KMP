@@ -17,6 +17,7 @@ import java.util.List;
 import java.util.Locale;
 import java.util.Map;
 
+import io.reactivex.Observable;
 import io.reactivex.Single;
 import io.reactivex.schedulers.Schedulers;
 import retrofit2.Retrofit;
@@ -115,6 +116,11 @@ public class CurrencyListService {
 
     public Single<RateInfo> getRate(String code, String mainCode) {
         return service.currencyRate(code + "_" + mainCode);
+    }
+
+    public Observable<RateInfo> getRates(String[] codes, String mainCode) {
+        return Observable.fromArray(codes)
+                .flatMap(code -> service.currencyRate(code + "_" + mainCode).toObservable());
     }
 
 }

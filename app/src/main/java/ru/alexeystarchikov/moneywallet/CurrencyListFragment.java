@@ -8,6 +8,7 @@ import androidx.annotation.Nullable;
 import android.util.Log;
 import android.view.ContextMenu;
 import android.view.LayoutInflater;
+import android.view.Menu;
 import android.view.MenuInflater;
 import android.view.MenuItem;
 import android.view.View;
@@ -27,10 +28,15 @@ import androidx.appcompat.app.AppCompatActivity;
 import androidx.fragment.app.Fragment;
 import androidx.recyclerview.widget.LinearLayoutManager;
 import androidx.recyclerview.widget.RecyclerView;
+
+import io.reactivex.Observable;
+import io.reactivex.android.schedulers.AndroidSchedulers;
+import io.reactivex.observers.DisposableObserver;
 import ru.alexeystarchikov.moneywallet.Dagger.App;
 import ru.alexeystarchikov.moneywallet.Dao.MoneyWalletDatabase;
 import ru.alexeystarchikov.moneywallet.Models.Currency;
 import ru.alexeystarchikov.moneywallet.Models.CurrencyRate;
+import ru.alexeystarchikov.moneywallet.Services.CurrencyListService;
 import ru.alexeystarchikov.moneywallet.helpers.PreferencesHelper;
 
 public class CurrencyListFragment extends Fragment {
@@ -74,13 +80,75 @@ public class CurrencyListFragment extends Fragment {
     }
 
     @Override
+    public void onCreateOptionsMenu(Menu menu, MenuInflater inflater) {
+        super.onCreateOptionsMenu(menu, inflater);
+
+        inflater.inflate(R.menu.menu_currency_list, menu);
+    }
+
+    @Override
     public boolean onOptionsItemSelected(MenuItem item) {
-        if (item.getItemId() == android.R.id.home) {
-            Activity activity = getActivity();
-            if (activity != null) {
-                activity.onBackPressed();
-            }
-            return true;
+        if (getContext() == null)
+            return super.onOptionsItemSelected(item);
+
+        switch (item.getItemId()) {
+            case R.id.menu_currencies_refresh_rates:
+                mDatabase.getCurrencyDao().observeAll().observe(this, list -> {
+                    final Currency main = mDatabase.getCurrencyDao().getMainCurrency();
+                    Observable.fromArray(list.toArray(new Currency[]{}))
+                            .filter(x -> !x.isMain())
+                            .map(Currency::getISOCode)
+                            .flatMap(x -> new CurrencyListService().getRate(x, main.getISOCode()).toObservable())
+                            .subscribe(new DisposableObserver<CurrencyListService.RateInfo>() {
+                                @Override
+                                public void onNext(CurrencyListService.RateInfo rateInfo) {
+                                    for (Currency currency : list) {
+                                        if (currency.getISOCode().equals(rateInfo.Code)) {
+                                            mDatabase.getCurrencyRateDao().add(new CurrencyRate(
+                                                    rateInfo.UpdateTime,
+                                                    rateInfo.Rate,
+                                                    currency
+                                            ));
+                                            break;
+                                        }
+                                    }
+                                }
+
+                                @Override
+                                public void onError(Throwable e) {
+
+                                }
+
+                                @Override
+                                public void onComplete() {
+                                    Observable.just(1)
+                                            .subscribeOn(AndroidSchedulers.mainThread())
+                                            .subscribe(new DisposableObserver<Integer>() {
+                                                @Override
+                                                public void onNext(Integer integer) {
+
+                                                }
+
+                                                @Override
+                                                public void onError(Throwable e) {
+
+                                                }
+
+                                                @Override
+                                                public void onComplete() {
+                                                    mAdapter.notifyDataSetChanged();
+                                                }
+                                            });
+                                }
+                            });
+                });
+                return true;
+            case android.R.id.home:
+                Activity activity = getActivity();
+                if (activity != null) {
+                    activity.onBackPressed();
+                }
+                return true;
         }
         return super.onOptionsItemSelected(item);
     }
@@ -175,6 +243,9 @@ public class CurrencyListFragment extends Fragment {
     }
 
     private void updateUI(View view) {
+        if (view == null) {
+            return;
+        }
         mAdapter = new CurrencyAdapter();
         RecyclerView recyclerView = view.findViewById(R.id.currency_recycler_view);
         recyclerView.setLayoutManager(new LinearLayoutManager(getContext()));
