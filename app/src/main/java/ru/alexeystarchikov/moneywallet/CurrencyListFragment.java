@@ -75,13 +75,12 @@ public class CurrencyListFragment extends Fragment {
 
     @Override
     public boolean onOptionsItemSelected(MenuItem item) {
-        switch (item.getItemId()) {
-            case android.R.id.home:
-                Activity activity = getActivity();
-                if (activity != null) {
-                    activity.onBackPressed();
-                }
-                return true;
+        if (item.getItemId() == android.R.id.home) {
+            Activity activity = getActivity();
+            if (activity != null) {
+                activity.onBackPressed();
+            }
+            return true;
         }
         return super.onOptionsItemSelected(item);
     }
@@ -97,7 +96,7 @@ public class CurrencyListFragment extends Fragment {
         }
 
         Currency currency = mAdapter.currencies.get(position);
-        if (currency != null) {
+        if (currency != null && getActivity() != null && getContext() != null) {
             switch (item.getItemId()) {
                 case R.id.currency_item_menu_edit:
                     Intent intent = CurrencyActivity.newIntent(getContext(), currency.getId());
@@ -263,7 +262,7 @@ public class CurrencyListFragment extends Fragment {
             LayoutInflater layoutInflater = LayoutInflater.from(getContext());
             CurrencyHolder viewHolder = new CurrencyHolder(layoutInflater, parent);
             viewHolder.itemView.setOnLongClickListener(v -> {
-                setPosition(position);
+                setPosition(viewHolder.getAdapterPosition());
                 return false;
             });
             return viewHolder;
