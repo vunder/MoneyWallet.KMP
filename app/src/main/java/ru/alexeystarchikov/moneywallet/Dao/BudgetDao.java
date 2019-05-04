@@ -87,7 +87,7 @@ public interface BudgetDao {
     @Query("DELETE FROM BudgetReceiver WHERE ParentBudgetBudgetID=:budgetId AND ReceiverReceiverID=:receiverId")
     void removeReceiver(int budgetId, int receiverId);
 
-    @Query("DELETE FROM BudgetReceiver WHERE ParentBudgetBudgetID=:budgetId AND ReceiverReceiverID= IS NULL")
+    @Query("DELETE FROM BudgetReceiver WHERE ParentBudgetBudgetID=:budgetId AND ReceiverReceiverID IS NULL")
     void removeEmptyReceiver(int budgetId);
 
     @Query("INSERT INTO BudgetReceiver (ParentBudgetBudgetID, ReceiverReceiverID) VALUES (:budgetId, NULL)")
