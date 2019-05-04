@@ -21,14 +21,17 @@ import javax.inject.Inject;
 
 import butterknife.BindView;
 import butterknife.ButterKnife;
+import butterknife.OnClick;
 import butterknife.Unbinder;
 import io.reactivex.Maybe;
 import io.reactivex.disposables.CompositeDisposable;
+import io.reactivex.observers.DisposableSingleObserver;
 import ru.alexeystarchikov.moneywallet.Dagger.App;
 import ru.alexeystarchikov.moneywallet.Dao.MoneyWalletDatabase;
 import ru.alexeystarchikov.moneywallet.Dialogs.ViewModels.CurrencyConvertViewModel;
 import ru.alexeystarchikov.moneywallet.R;
 import ru.alexeystarchikov.moneywallet.RxExtentions.RxTextView;
+import ru.alexeystarchikov.moneywallet.Services.CurrencyListService;
 
 import static ru.alexeystarchikov.moneywallet.Settings.SEARCH_DELAY;
 
@@ -155,6 +158,22 @@ public class CurrencyTransferDialogFragment extends DialogFragment {
     TextView mSecondDestValueTextView;
     @BindView(R.id.dest_currency_many)
     TextView mSecondDestCodeTextView;
+
+    @OnClick(R.id.refresh_button)
+    void refreshRate() {
+        new CurrencyListService().getRate(mViewModel.sourceCode().getValue(), mViewModel.destCode().getValue())
+                .subscribe(new DisposableSingleObserver<CurrencyListService.RateInfo>() {
+                    @Override
+                    public void onSuccess(CurrencyListService.RateInfo rateInfo) {
+                        mViewModel.updateRate(rateInfo);
+                    }
+
+                    @Override
+                    public void onError(Throwable e) {
+
+                    }
+                });
+    }
 
     private void setupView() {
         mViewModel.sourceCurrencyTitle().observe(this, x -> mFromTextView.setText(x));
