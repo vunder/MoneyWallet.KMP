@@ -33,23 +33,26 @@ public class CurrencyConvertViewModel extends ViewModel {
         mDestCode.postValue(mDestCurrency.getISOCode());
         double r1 = dao.getRate(sourceCurrencyId).getRate();
         double r2 = dao.getRate(destCurrencyId).getRate();
-        MathContext rateMathContext = new MathContext(2 * (!sourceCurrency.isMain() ? sourceCurrency.getDigits() : mDestCurrency.getDigits()));
+        int digits = 2 * (!sourceCurrency.isMain() ? sourceCurrency.getDigits() : mDestCurrency.getDigits());
         if (sourceCurrency.isMain() || mDestCurrency.isMain()) {
             mCurrencyCode.postValue(!sourceCurrency.isMain() ? sourceCurrency.getISOCode() : mDestCurrency.getISOCode());
             mExchangeCode.postValue(!sourceCurrency.isMain() ? mDestCurrency.getISOCode() : sourceCurrency.getISOCode());
-            mExchangeRate = BigDecimal.valueOf(!sourceCurrency.isMain() ? r1 : r2).round(rateMathContext);
+            mExchangeRate = BigDecimal.valueOf(!sourceCurrency.isMain() ? r1 : r2);
+            //!TODO: Round exchange rate
             mRevertRate = sourceCurrency.isMain();
         } else {
             mCurrencyCode.postValue(sourceCurrency.getISOCode());
             mExchangeCode.postValue(mDestCurrency.getISOCode());
-            mExchangeRate = BigDecimal.valueOf(r1 / r2).round(rateMathContext);
+            mExchangeRate = BigDecimal.valueOf(r1 / r2);
+            //!TODO: Round exchange rate
             mRevertRate = false;
         }
+        mExchangeRate = round(mExchangeRate, digits);
         mExchangeRateText.postValue(mExchangeRate.toString());
-        MathContext mathContext = new MathContext(mDestCurrency.getDigits());
         mDestAmount = mRevertRate
-                ? mSourceAmount.divide(mExchangeRate, mathContext)
+                ? mSourceAmount.divide(mExchangeRate, MathContext.UNLIMITED)
                 : mSourceAmount.multiply(mExchangeRate);
+        mDestAmount = round(mDestAmount, mDestCurrency.getDigits());
         mDestAmountText.postValue(mDestAmount.abs().toString());
         mDestAmountLiveData.postValue(mDestAmount);
     }
@@ -101,10 +104,10 @@ public class CurrencyConvertViewModel extends ViewModel {
         if (Math.abs(rate - mExchangeRate.doubleValue()) > 1e-6) {
             mExchangeRate = BigDecimal.valueOf(rate);
             mExchangeRateText.postValue(mExchangeRate.toString());
-            MathContext mathContext = new MathContext(mDestCurrency.getDigits());
             mDestAmount = mRevertRate
-                    ? mSourceAmount.divide(mExchangeRate, mathContext)
+                    ? mSourceAmount.divide(mExchangeRate, MathContext.UNLIMITED)
                     : mSourceAmount.multiply(mExchangeRate);
+            mDestAmount = round(mDestAmount, mDestCurrency.getDigits());
             mDestAmountText.postValue(mDestAmount.abs().toString());
             mDestAmountLiveData.postValue(mDestAmount);
         }
@@ -136,10 +139,10 @@ public class CurrencyConvertViewModel extends ViewModel {
             mDestAmountText.postValue(mDestAmount.abs().toString());
             mDestAmountLiveData.postValue(mDestAmount);
 
-            MathContext mathContext = new MathContext(mDestCurrency.getDigits() * 2);
             mExchangeRate = mRevertRate
-                    ? mSourceAmount.divide(mDestAmount, mathContext).abs()
-                    : mDestAmount.divide(mSourceAmount, mathContext).abs();
+                    ? mSourceAmount.divide(mDestAmount, MathContext.UNLIMITED).abs()
+                    : mDestAmount.divide(mSourceAmount, MathContext.UNLIMITED).abs();
+            mExchangeRate = round(mExchangeRate, mDestCurrency.getDigits() * 2);
             mExchangeRateText.postValue(mExchangeRate.toString());
         }
     }
@@ -182,5 +185,10 @@ public class CurrencyConvertViewModel extends ViewModel {
 
     public LiveData<String> destCode() {
         return mDestCode;
+    }
+
+    BigDecimal round(BigDecimal value, int decimalPoints) {
+        long scaled = value.scaleByPowerOfTen(decimalPoints).longValue();
+        return BigDecimal.valueOf(scaled).scaleByPowerOfTen(-decimalPoints).stripTrailingZeros();
     }
 }
