@@ -12,6 +12,7 @@ import javax.inject.Inject;
 import ru.alexeystarchikov.moneywallet.Dao.CurrencyDao;
 import ru.alexeystarchikov.moneywallet.Dao.MoneyWalletDatabase;
 import ru.alexeystarchikov.moneywallet.Models.Currency;
+import ru.alexeystarchikov.moneywallet.Services.CurrencyListService;
 
 public class CurrencyConvertViewModel extends ViewModel {
     @Inject
@@ -48,7 +49,7 @@ public class CurrencyConvertViewModel extends ViewModel {
         mExchangeRate = round(mExchangeRate, digits);
         mExchangeRateText.postValue(mExchangeRate.toString());
         mDestAmount = mRevertRate
-                ? mSourceAmount.divide(mExchangeRate, MathContext.UNLIMITED)
+                ? mSourceAmount.divide(mExchangeRate, MathContext.DECIMAL128)
                 : mSourceAmount.multiply(mExchangeRate);
         mDestAmount = round(mDestAmount, mDestCurrency.getDigits());
         mDestAmountText.postValue(mDestAmount.abs().toString());
@@ -99,11 +100,20 @@ public class CurrencyConvertViewModel extends ViewModel {
             }
         }
 
+        updateRate(rate);
+    }
+
+    public void updateRate(CurrencyListService.RateInfo rateInfo) {
+        updateRate(mRevertRate ? 1d / rateInfo.Rate : rateInfo.Rate);
+    }
+
+    private void updateRate(double rate) {
         if (Math.abs(rate - mExchangeRate.doubleValue()) > 1e-6) {
             mExchangeRate = BigDecimal.valueOf(rate);
+            mExchangeRate = round(mExchangeRate, mDestCurrency.getDigits() * 2);
             mExchangeRateText.postValue(mExchangeRate.toString());
             mDestAmount = mRevertRate
-                    ? mSourceAmount.divide(mExchangeRate, MathContext.UNLIMITED)
+                    ? mSourceAmount.divide(mExchangeRate, MathContext.DECIMAL128)
                     : mSourceAmount.multiply(mExchangeRate);
             mDestAmount = round(mDestAmount, mDestCurrency.getDigits());
             mDestAmountText.postValue(mDestAmount.abs().toString());
@@ -138,8 +148,8 @@ public class CurrencyConvertViewModel extends ViewModel {
             mDestAmountLiveData.postValue(mDestAmount);
 
             mExchangeRate = mRevertRate
-                    ? mSourceAmount.divide(mDestAmount, MathContext.UNLIMITED).abs()
-                    : mDestAmount.divide(mSourceAmount, MathContext.UNLIMITED).abs();
+                    ? mSourceAmount.divide(mDestAmount, MathContext.DECIMAL128).abs()
+                    : mDestAmount.divide(mSourceAmount, MathContext.DECIMAL128).abs();
             mExchangeRate = round(mExchangeRate, mDestCurrency.getDigits() * 2);
             mExchangeRateText.postValue(mExchangeRate.toString());
         }

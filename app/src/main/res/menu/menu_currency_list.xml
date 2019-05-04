@@ -1,0 +1,11 @@
+<?xml version="1.0" encoding="utf-8"?>
+<menu xmlns:android="http://schemas.android.com/apk/res/android"
+    xmlns:app="http://schemas.android.com/apk/res-auto">
+
+    <item
+        android:id="@+id/menu_currencies_refresh_rates"
+        android:icon="@drawable/ic_sync_white_24dp"
+        android:title="@string/currency_refresh_rates"
+        app:showAsAction="always|collapseActionView"/>
+
+</menu>
