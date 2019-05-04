@@ -6,6 +6,7 @@ import android.text.TextUtils;
 import java.text.ParseException;
 import java.text.SimpleDateFormat;
 import java.util.ArrayList;
+import java.util.Calendar;
 import java.util.Date;
 import java.util.List;
 import java.util.Locale;
@@ -61,6 +62,9 @@ public class ReportConfiguration {
     private final String fullPattern = "yyyy-MM-dd'T'HH:mm:ss.SSS";
 
     private Date parseDate(String dateValue) throws ParseException {
+        if (StringUtils.isEmpty(dateValue)) {
+            return Calendar.getInstance(Locale.getDefault()).getTime();
+        }
         String shortPattern = "yyyy-MM-dd'T'HH:mm:ss";
         if (dateValue.length() + 2 == shortPattern.length()) {
             return new SimpleDateFormat(shortPattern, Locale.getDefault()).parse(dateValue);
