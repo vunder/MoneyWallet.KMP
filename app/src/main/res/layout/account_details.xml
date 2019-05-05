@@ -14,8 +14,7 @@
         android:layout_height="240dp"
         android:background="?attr/colorPrimary"
         app:layout_constraintEnd_toEndOf="parent"
-        app:layout_constraintStart_toStartOf="parent"
-        app:popupTheme="@style/AppTheme.PopupOverlay">
+        app:layout_constraintStart_toStartOf="parent">
 
     </androidx.appcompat.widget.Toolbar>
 
@@ -25,7 +24,7 @@
         android:layout_height="110dp"
         android:layout_marginTop="185dp"
         android:src="@drawable/account_type_bankaccount"
-        app:civ_border_color="@android:color/black"
+        app:civ_border_color="@color/primary_text"
         app:civ_border_width="2dp"
         android:elevation="8dp"
         app:layout_constraintEnd_toEndOf="parent"

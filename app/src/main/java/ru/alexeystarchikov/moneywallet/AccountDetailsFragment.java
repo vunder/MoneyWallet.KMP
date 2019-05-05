@@ -176,7 +176,6 @@ public class AccountDetailsFragment extends Fragment {
 
             final ActionBar actionBar = ((SingleFragmentActivity) getActivity()).getSupportActionBar();
             if (actionBar != null) {
-                //actionBar.setHomeAsUpIndicator(R.drawable.ic_menu_white_24dp);
                 actionBar.setDisplayHomeAsUpEnabled(true);
             }
         }
