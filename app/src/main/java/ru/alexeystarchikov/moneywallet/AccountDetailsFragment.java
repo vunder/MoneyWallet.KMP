@@ -1,5 +1,6 @@
 package ru.alexeystarchikov.moneywallet;
 
+import android.app.Activity;
 import android.app.AlertDialog;
 import android.content.Intent;
 import android.graphics.Bitmap;
@@ -15,7 +16,6 @@ import android.view.MenuItem;
 import android.view.View;
 import android.view.ViewGroup;
 import android.widget.ImageView;
-import android.widget.LinearLayout;
 import android.widget.TextView;
 
 import androidx.annotation.NonNull;
@@ -33,7 +33,6 @@ import androidx.recyclerview.widget.DiffUtil;
 import androidx.recyclerview.widget.LinearLayoutManager;
 import androidx.recyclerview.widget.RecyclerView;
 
-import com.google.android.material.appbar.CollapsingToolbarLayout;
 import com.google.android.material.floatingactionbutton.FloatingActionButton;
 
 import org.greenrobot.eventbus.EventBus;
@@ -118,18 +117,22 @@ public class AccountDetailsFragment extends Fragment {
             mViewModel = ViewModelProviders.of(getActivity(), mViewModelFactory).get(AccountDetailsViewModel.class);
         }
 
-        if (getArguments() != null && getContext() != null && getActivity() != null) {
-            int accountId = getArguments().getInt(ARG_ACCOUNT_ID);
-            mAccount = mDatabase
-                    .getAccountDao()
-                    .get(accountId);
-            if (mAccount == null) {
-                mAccount = mDatabase.getAccountDao().first();
+        Activity activity = getActivity();
+        if (activity != null) {
+            activity.setTitle(null);
+
+            if (getArguments() != null) {
+                int accountId = getArguments().getInt(ARG_ACCOUNT_ID);
+                mAccount = mDatabase
+                        .getAccountDao()
+                        .get(accountId);
+                if (mAccount == null) {
+                    mAccount = mDatabase.getAccountDao().first();
+                }
+                mCurrency = mDatabase
+                        .getCurrencyDao()
+                        .get(mAccount.getCurrencyId());
             }
-            mCurrency = mDatabase
-                    .getCurrencyDao()
-                    .get(mAccount.getCurrencyId());
-            getActivity().setTitle(mAccount.getName());
         }
 
 //        if (savedInstanceState != null) {
@@ -149,7 +152,8 @@ public class AccountDetailsFragment extends Fragment {
                              Bundle savedInstanceState) {
         setHasOptionsMenu(true);
         // Inflate the layout for this fragment
-        View view = inflater.inflate(R.layout.fragment_account_details, container, false);
+//        View view = inflater.inflate(R.layout.fragment_account_details, container, false);
+        View view = inflater.inflate(R.layout.account_details, container, false);
 
         bindView(view);
 
@@ -251,44 +255,44 @@ public class AccountDetailsFragment extends Fragment {
                     mAccount = account;
                     mCurrency = mDatabase.getCurrencyDao().getForAccount(mAccount.getId());
 
-                    ((CollapsingToolbarLayout) view.findViewById(R.id.toolbar_layout)).setTitle(account.getName());
-
-                    TextView balanceTextView = view.findViewById(R.id.account_details_balance);
-                    balanceTextView.setText(mCurrency.amountToText(account.getBalance()));
-                    balanceTextView.setVisibility(View.VISIBLE);
-                    TextView confirmedBalanceTextView = view.findViewById(R.id.account_details_confirmed_balance);
-                    LinearLayout confirmedBalanceLayout = view.findViewById(R.id.account_details_confirmed_balance_layout);
-                    if (account.getType() == AccountType.BankAccount ||
-                            account.getType() == AccountType.CreditCard ||
-                            account.getType() == AccountType.DebitCard) {
-                        confirmedBalanceLayout.setVisibility(View.VISIBLE);
-                        mDatabase.getAccountDao().getConfirmedBalance(account.getId()).removeObservers(this);
-                        mDatabase.getAccountDao().getConfirmedBalance(account.getId()).observe(this, balance -> confirmedBalanceTextView.setText(mCurrency.amountToText(BigDecimal.valueOf(balance))));
-                    } else {
-                        confirmedBalanceLayout.setVisibility(View.GONE);
-                    }
-
-                    TextView balanceCaption = view.findViewById(R.id.account_details_balance_caption);
-                    if (account.getType() == AccountType.Loan) {
-                        balanceTextView.setText(mCurrency.amountToText(account.getBalance().abs()));
-                        if (account.getBalance().compareTo(BigDecimal.ZERO) > 0) {
-                            balanceCaption.setText(R.string.account_loan_owes_you);
-                        } else if (account.getBalance().compareTo(BigDecimal.ZERO) < 0) {
-                            balanceCaption.setText(R.string.account_loan_you_owe);
-                        } else {
-                            balanceCaption.setText(R.string.dialog_ok);
-                            balanceTextView.setVisibility(View.GONE);
-                        }
-                    }
-
-
-                    TextView memoTextView = view.findViewById(R.id.account_details_memo);
-                    if (account.getDescription() != null && account.getDescription().trim().length() > 0) {
-                        memoTextView.setVisibility(View.VISIBLE);
-                        memoTextView.setText(account.getDescription().trim());
-                    } else {
-                        memoTextView.setVisibility(View.GONE);
-                    }
+//                    ((CollapsingToolbarLayout) view.findViewById(R.id.toolbar_layout)).setTitle(account.getName());
+//
+//                    TextView balanceTextView = view.findViewById(R.id.account_details_balance);
+//                    balanceTextView.setText(mCurrency.amountToText(account.getBalance()));
+//                    balanceTextView.setVisibility(View.VISIBLE);
+//                    TextView confirmedBalanceTextView = view.findViewById(R.id.account_details_confirmed_balance);
+//                    LinearLayout confirmedBalanceLayout = view.findViewById(R.id.account_details_confirmed_balance_layout);
+//                    if (account.getType() == AccountType.BankAccount ||
+//                            account.getType() == AccountType.CreditCard ||
+//                            account.getType() == AccountType.DebitCard) {
+//                        confirmedBalanceLayout.setVisibility(View.VISIBLE);
+//                        mDatabase.getAccountDao().getConfirmedBalance(account.getId()).removeObservers(this);
+//                        mDatabase.getAccountDao().getConfirmedBalance(account.getId()).observe(this, balance -> confirmedBalanceTextView.setText(mCurrency.amountToText(BigDecimal.valueOf(balance))));
+//                    } else {
+//                        confirmedBalanceLayout.setVisibility(View.GONE);
+//                    }
+//
+//                    TextView balanceCaption = view.findViewById(R.id.account_details_balance_caption);
+//                    if (account.getType() == AccountType.Loan) {
+//                        balanceTextView.setText(mCurrency.amountToText(account.getBalance().abs()));
+//                        if (account.getBalance().compareTo(BigDecimal.ZERO) > 0) {
+//                            balanceCaption.setText(R.string.account_loan_owes_you);
+//                        } else if (account.getBalance().compareTo(BigDecimal.ZERO) < 0) {
+//                            balanceCaption.setText(R.string.account_loan_you_owe);
+//                        } else {
+//                            balanceCaption.setText(R.string.dialog_ok);
+//                            balanceTextView.setVisibility(View.GONE);
+//                        }
+//                    }
+//
+//
+//                    TextView memoTextView = view.findViewById(R.id.account_details_memo);
+//                    if (account.getDescription() != null && account.getDescription().trim().length() > 0) {
+//                        memoTextView.setVisibility(View.VISIBLE);
+//                        memoTextView.setText(account.getDescription().trim());
+//                    } else {
+//                        memoTextView.setVisibility(View.GONE);
+//                    }
                 });
 
         mViewModel.filter().observe(this, filter -> {
@@ -318,8 +322,9 @@ public class AccountDetailsFragment extends Fragment {
         mAdapter.transactionsList.observe(this, pagedList ->
         {
             mAdapter.submitList(pagedList);
+            int count = mDatabase.getTransactionDao().getCountForAccount(mAccount.getId());
             view.findViewById(R.id.account_details_no_transactions).setVisibility(
-                    mDatabase.getTransactionDao().getCountForAccount(mAccount.getId()) == 0 ?
+                    count == 0 ?
                             View.VISIBLE :
                             View.GONE
             );
