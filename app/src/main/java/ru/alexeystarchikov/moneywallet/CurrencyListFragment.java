@@ -32,6 +32,7 @@ import androidx.recyclerview.widget.RecyclerView;
 import io.reactivex.Observable;
 import io.reactivex.android.schedulers.AndroidSchedulers;
 import io.reactivex.observers.DisposableObserver;
+import io.reactivex.observers.DisposableSingleObserver;
 import ru.alexeystarchikov.moneywallet.Dagger.App;
 import ru.alexeystarchikov.moneywallet.Dao.MoneyWalletDatabase;
 import ru.alexeystarchikov.moneywallet.Models.Currency;
@@ -237,6 +238,26 @@ public class CurrencyListFragment extends Fragment {
                             })
                             .show();
                     return true;
+                case R.id.currency_item_menu_refresh_rate:
+                    Currency main = mDatabase.getCurrencyDao().getMainCurrency();
+
+                    new CurrencyListService()
+                            .getRate(currency.getISOCode(), main.getISOCode())
+                            .observeOn(AndroidSchedulers.mainThread())
+                            .subscribe(new DisposableSingleObserver<CurrencyListService.RateInfo>() {
+                                @Override
+                                public void onSuccess(CurrencyListService.RateInfo rateInfo) {
+                                    CurrencyRate rate = new CurrencyRate(rateInfo.UpdateTime, rateInfo.Rate, currency);
+                                    mDatabase.getCurrencyDao().add(rate);
+                                    mAdapter.notifyItemChanged(position);
+                                }
+
+                                @Override
+                                public void onError(Throwable e) {
+
+                                }
+                            });
+                    return true;
             }
         }
         return super.onContextItemSelected(item);
@@ -300,7 +321,12 @@ public class CurrencyListFragment extends Fragment {
             if (getActivity() != null) {
                 MenuInflater inflater = getActivity().getMenuInflater();
                 inflater.inflate(R.menu.context_menu_currency_item, contextMenu);
+
                 MenuItem menuItem = contextMenu.findItem(R.id.currency_item_menu_set_as_current);
+                if (menuItem != null) {
+                    menuItem.setVisible(!currency.isMain());
+                }
+                menuItem = contextMenu.findItem(R.id.currency_item_menu_refresh_rate);
                 if (menuItem != null) {
                     menuItem.setVisible(!currency.isMain());
                 }

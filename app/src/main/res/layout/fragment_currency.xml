@@ -126,7 +126,8 @@
                     android:hint="@string/currency_exchange_rate"
                     android:inputType="numberDecimal"
                     android:maxLines="1"
-                    tools:text="1.0"/>
+                    tools:text="1.0"
+                    android:drawableEnd="@drawable/ic_sync_black_24dp"/>
             </com.google.android.material.textfield.TextInputLayout>
 
         </androidx.constraintlayout.widget.ConstraintLayout>

@@ -106,6 +106,7 @@
     <string name="currency_transfer">Валютный перевод</string>
     <string name="currency_transfer_source">Из валюты</string>
     <string name="currency_transfer_dest">В валюту</string>
+	<string name="currency_refresh_rate">Обновить курс</string>
 	<string name="currency_refresh_rates">Обновить курсы</string>
 
 	<string name="prefs_application">Приложение</string>
