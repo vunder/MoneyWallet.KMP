@@ -462,6 +462,8 @@ public class TransactionTransactionFragment extends TransactionFragmentBase
                     if (motionEvent.getX() <= drawables[DRAWABLE_LEFT].getBounds().width()) {
                         dateListener.onClick(mDateTextView);
                         return true;
+                    } else {
+                        return v.performClick();
                     }
                 }
                 return false;
@@ -504,6 +506,8 @@ public class TransactionTransactionFragment extends TransactionFragmentBase
                     if (motionEvent.getX() <= drawables[DRAWABLE_LEFT].getBounds().width()) {
                         timeListener.onClick(mTimeTextView);
                         return true;
+                    } else {
+                        return v.performClick();
                     }
                 }
                 return false;
