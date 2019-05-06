@@ -1015,7 +1015,9 @@ public class AccountDetailsFragment extends Fragment {
                         insertToBottom(position);
                     } else {
                         Transaction transaction = getItem(position);
-                        BalanceItem balanceItem = mBalanceList.get(position);
+                        BalanceItem balanceItem = position < mBalanceList.size()
+                                ? mBalanceList.get(position)
+                                : mBalanceList.get(mBalanceList.size() - 1);
                         if (transaction != null) {
                             if (transaction.getId() != balanceItem.Id) {
                                 //Adding new item with the value of the next item (values update following)
