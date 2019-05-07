@@ -1014,31 +1014,49 @@ public class AccountDetailsFragment extends Fragment {
                     if (position == mBalanceList.size() && mNewList) {
                         insertToBottom(position);
                     } else {
-                        Transaction transaction = getItem(position);
-                        BalanceItem balanceItem = position < mBalanceList.size()
-                                ? mBalanceList.get(position)
-                                : mBalanceList.get(mBalanceList.size() - 1);
-                        if (transaction != null) {
-                            if (transaction.getId() != balanceItem.Id) {
-                                //Adding new item with the value of the next item (values update following)
-                                mBalanceList.add(
-                                        position,
-                                        new BalanceItem(
-                                                transaction.getId(),
-                                                balanceItem.Balance,
-                                                transaction.getAmount()));
-                                //Updating balance for the rest of items, including just added one
-                                for (int i = position; i >= 0; --i) {
-                                    balanceItem = mBalanceList.get(i);
-                                    balanceItem.Balance = balanceItem.Balance
-                                            .add(transaction.getAmount());
+                        if (position < mBalanceList.size() - 1) {
+                            if (mBalanceList.isEmpty()) {
+                                //Inserting first item with current account balance
+                                Transaction t = getItem(0);
+                                if (t == null) {
+                                    return BigDecimal.ZERO;
                                 }
-                                new Handler().postDelayed(
-                                        () -> notifyItemRangeChanged(0, position + 1),
-                                        100);
-                            } else if (balanceItem.Amount.compareTo(transaction.getAmount()) != 0) {
-                                //Updating balances
-                                updateAmount(position, transaction.getAmount());
+                                double balance = db.getAccountDao().getBalance(mAccount.getId());
+                                mBalanceList.add(0, new BalanceItem(t.getId(), balance, t.getAmount()));
+                            }
+                            for (int i = mBalanceList.size() - 1; i < position; ++i) {
+                                Transaction t = getItem(i + 1);
+                                if (t == null) {
+                                    return BigDecimal.ZERO;
+                                }
+                                BalanceItem b = mBalanceList.get(i);
+                                mBalanceList.add(new BalanceItem(t.getId(), b.Balance.subtract(b.Amount), t.getAmount()));
+                            }
+                        } else {
+                            Transaction transaction = getItem(position);
+                            BalanceItem balanceItem = mBalanceList.get(position);
+                            if (transaction != null) {
+                                if (transaction.getId() != balanceItem.Id) {
+                                    //Adding new item with the value of the next item (values update following)
+                                    mBalanceList.add(
+                                            position,
+                                            new BalanceItem(
+                                                    transaction.getId(),
+                                                    balanceItem.Balance,
+                                                    transaction.getAmount()));
+                                    //Updating balance for the rest of items, including just added one
+                                    for (int i = position; i >= 0; --i) {
+                                        balanceItem = mBalanceList.get(i);
+                                        balanceItem.Balance = balanceItem.Balance
+                                                .add(transaction.getAmount());
+                                    }
+                                    new Handler().postDelayed(
+                                            () -> notifyItemRangeChanged(0, position + 1),
+                                            100);
+                                } else if (balanceItem.Amount.compareTo(transaction.getAmount()) != 0) {
+                                    //Updating balances
+                                    updateAmount(position, transaction.getAmount());
+                                }
                             }
                         }
                     }
@@ -1054,17 +1072,16 @@ public class AccountDetailsFragment extends Fragment {
 
         private void insertToBottom(int position) {
             if (position >= mBalanceList.size()) {
-                Transaction transactionPrev = getItem(position - 1);
                 Transaction transaction = getItem(position);
                 BalanceItem balanceItemPrev = mBalanceList.get(position - 1);
-                if (transactionPrev != null && transaction != null &&
+                if (transaction != null &&
                         transaction.getId() != balanceItemPrev.Id &&
                         position <= mBalanceList.size()) {
                     if (mNewList) {
                         mBalanceList.add(
                                 new BalanceItem(
                                         transaction.getId(),
-                                        balanceItemPrev.Balance.subtract(transactionPrev.getAmount()),
+                                        balanceItemPrev.Balance.subtract(balanceItemPrev.Amount),
                                         transaction.getAmount()));
                     } else {
                         //Inserting new item to the bottom and updating all previous balance
