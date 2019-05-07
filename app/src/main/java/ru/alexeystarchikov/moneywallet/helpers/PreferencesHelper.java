@@ -8,6 +8,8 @@ import android.preference.PreferenceManager;
 import android.provider.Settings;
 import android.text.TextUtils;
 
+import androidx.fragment.app.Fragment;
+
 import org.w3c.dom.Document;
 import org.w3c.dom.Element;
 import org.w3c.dom.Node;
@@ -136,6 +138,13 @@ public final class PreferencesHelper {
         //Removing review data
         resetReview(editor);
         editor.apply();
+    }
+
+    public static void resetReview(Fragment fragment) {
+        Activity activity = fragment.getActivity();
+        if (activity != null) {
+            resetReview(activity);
+        }
     }
 
     public static void resetReview(Activity activity) {
