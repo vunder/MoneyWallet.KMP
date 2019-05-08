@@ -313,13 +313,13 @@ public class AccountDetailsFragment extends Fragment {
                         confirmedBalanceLayout.setVisibility(View.GONE);
                     }
 
-//                    TextView memoTextView = view.findViewById(R.id.account_details_memo);
-//                    if (account.getDescription() != null && account.getDescription().trim().length() > 0) {
-//                        memoTextView.setVisibility(View.VISIBLE);
-//                        memoTextView.setText(account.getDescription().trim());
-//                    } else {
-//                        memoTextView.setVisibility(View.GONE);
-//                    }
+                    TextView memoTextView = view.findViewById(R.id.account_details_memo);
+                    if (account.getDescription() != null && account.getDescription().trim().length() > 0) {
+                        memoTextView.setVisibility(View.VISIBLE);
+                        memoTextView.setText(account.getDescription().trim());
+                    } else {
+                        memoTextView.setVisibility(View.GONE);
+                    }
                 });
 
         mViewModel.filter().observe(this, filter -> {
