@@ -28,7 +28,7 @@
         </Constraint>
 
         <Constraint
-            android:id="@id/account_details_toolbar_account_name"
+            android:id="@id/account_details_name"
             android:layout_width="wrap_content"
             android:layout_height="wrap_content"
             android:layout_marginTop="3dp"
@@ -59,13 +59,19 @@
         </Constraint>
 
         <Constraint
-            android:id="@id/account_details_toolbar_account_name"
+            android:id="@id/account_details_name"
             android:layout_width="wrap_content"
             android:layout_height="wrap_content"
             android:layout_marginTop="3dp"
             android:layout_marginStart="98dp"
             app:layout_constraintStart_toStartOf="parent"
             app:layout_constraintTop_toTopOf="parent">
+
+        </Constraint>
+
+        <Constraint
+            android:id="@id/account_details_confirmed_balance_layout"
+            app:layout_constraintEnd_toStartOf="parent">
 
         </Constraint>
     </ConstraintSet>
