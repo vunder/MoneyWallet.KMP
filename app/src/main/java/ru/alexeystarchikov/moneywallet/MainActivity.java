@@ -138,7 +138,7 @@ public class MainActivity extends AppCompatActivity
                                         .apply();
                             } else if (errorCode != Constants.BILLING_RESPONSE_RESULT_SERVICE_UNAVAILABLE &&
                                     errorCode != Constants.BILLING_RESPONSE_RESULT_DEVELOPER_ERROR) {
-                                Toast.makeText(getBaseContext(), "Purchase error " + errorCode, Toast.LENGTH_LONG).show();
+                                Toast.makeText(((App)getApplication()).getActivity(), "Purchase error " + errorCode, Toast.LENGTH_LONG).show();
                             }
                         }
 
