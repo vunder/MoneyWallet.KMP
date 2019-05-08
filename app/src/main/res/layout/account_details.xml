@@ -22,11 +22,15 @@
         android:id="@+id/account_details_toolbar_account_name"
         android:layout_width="wrap_content"
         android:layout_height="wrap_content"
-        android:layout_marginTop="8dp"
+        android:layout_marginTop="3dp"
         android:layout_marginStart="50dp"
         app:layout_constraintStart_toStartOf="parent"
         app:layout_constraintTop_toTopOf="parent"
-        tools:text="Account name" />
+        tools:text="Account name"
+        android:textColor="@android:color/primary_text_dark"
+        android:textSize="20sp"
+        android:maxLines="1"
+        android:ellipsize="end"/>
 
     <TextView
         android:id="@+id/account_details_toolbar_account_balance"
@@ -34,6 +38,7 @@
         android:layout_height="wrap_content"
         app:layout_constraintStart_toStartOf="@id/account_details_toolbar_account_name"
         app:layout_constraintTop_toBottomOf="@id/account_details_toolbar_account_name"
+        android:textColor="@android:color/primary_text_dark"
         tools:text="$123.45" />
 
     <de.hdodenhof.circleimageview.CircleImageView

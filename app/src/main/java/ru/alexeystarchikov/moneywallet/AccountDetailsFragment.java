@@ -5,10 +5,13 @@ import android.app.AlertDialog;
 import android.content.Intent;
 import android.graphics.Bitmap;
 import android.graphics.BitmapFactory;
+import android.graphics.Point;
 import android.os.Bundle;
 import android.os.Handler;
 import android.util.Log;
+import android.util.TypedValue;
 import android.view.ContextMenu;
+import android.view.Display;
 import android.view.LayoutInflater;
 import android.view.Menu;
 import android.view.MenuInflater;
@@ -180,9 +183,6 @@ public class AccountDetailsFragment extends Fragment {
             }
         }
 
-        TextView accountName = view.findViewById(R.id.account_details_toolbar_account_name);
-        accountName.setText(mAccount.getName());
-
         mTransactionRecyclerView = view.findViewById(R.id.account_details_transaction_recycler_view);
         mTransactionRecyclerView.setLayoutManager(new LinearLayoutManager(getContext()));
 
@@ -202,43 +202,6 @@ public class AccountDetailsFragment extends Fragment {
             }
         });
 
-        ImageView imageView = view.findViewById(R.id.account_details_image);
-        if (mAccount.hasImage() && mAccount.getImage() != null) {
-            Bitmap bmp = BitmapFactory.decodeByteArray(mAccount.getImage(), 0,
-                    mAccount.getImage().length);
-            imageView.setImageBitmap(bmp);
-        } else {
-            switch (mAccount.getType()) {
-                case BankAccount:
-                    imageView.setImageResource(R.drawable.account_type_bankaccount);
-                    break;
-                case Cash:
-                    imageView.setImageResource(R.drawable.account_type_cash);
-                    break;
-                case Credit:
-                    imageView.setImageResource(R.drawable.account_type_bankload);
-                    break;
-                case CreditCard:
-                    imageView.setImageResource(R.drawable.account_type_creditcard);
-                    break;
-                case DebitCard:
-                    imageView.setImageResource(R.drawable.account_type_debitcard);
-                    break;
-                case Investments:
-                    imageView.setImageResource(R.drawable.account_type_investments);
-                    break;
-                case Loan:
-                    imageView.setImageResource(R.drawable.account_type_loan);
-                    break;
-                case Other:
-                    imageView.setImageResource(R.drawable.account_type_other);
-                    break;
-                default:
-                    imageView.setImageResource(android.R.color.transparent);
-                    break;
-            }
-        }
-
         view.findViewById(R.id.account_details_new_transaction).setOnClickListener(v -> {
             Intent transactionIntent = TransactionActivity.newIntentForAccount(getContext(), mAccount.getId());
             startActivity(transactionIntent);
@@ -256,6 +219,55 @@ public class AccountDetailsFragment extends Fragment {
 
                     mAccount = account;
                     mCurrency = mDatabase.getCurrencyDao().getForAccount(mAccount.getId());
+
+                    ImageView imageView = view.findViewById(R.id.account_details_image);
+                    if (mAccount.hasImage() && mAccount.getImage() != null) {
+                        Bitmap bmp = BitmapFactory.decodeByteArray(mAccount.getImage(), 0,
+                                mAccount.getImage().length);
+                        imageView.setImageBitmap(bmp);
+                    } else {
+                        switch (mAccount.getType()) {
+                            case BankAccount:
+                                imageView.setImageResource(R.drawable.account_type_bankaccount);
+                                break;
+                            case Cash:
+                                imageView.setImageResource(R.drawable.account_type_cash);
+                                break;
+                            case Credit:
+                                imageView.setImageResource(R.drawable.account_type_bankload);
+                                break;
+                            case CreditCard:
+                                imageView.setImageResource(R.drawable.account_type_creditcard);
+                                break;
+                            case DebitCard:
+                                imageView.setImageResource(R.drawable.account_type_debitcard);
+                                break;
+                            case Investments:
+                                imageView.setImageResource(R.drawable.account_type_investments);
+                                break;
+                            case Loan:
+                                imageView.setImageResource(R.drawable.account_type_loan);
+                                break;
+                            case Other:
+                                imageView.setImageResource(R.drawable.account_type_other);
+                                break;
+                            default:
+                                imageView.setImageResource(android.R.color.transparent);
+                                break;
+                        }
+                    }
+
+                    TextView accountName = view.findViewById(R.id.account_details_toolbar_account_name);
+                    Display display = getActivity().getWindowManager().getDefaultDisplay();
+                    Point size = new Point();
+                    display.getSize(size);
+                    int px = (int) TypedValue.applyDimension(
+                            TypedValue.COMPLEX_UNIT_DIP,
+                            24 * 4 + 8 * 6 + 24 + 8 + 4 + 44,
+                            getResources().getDisplayMetrics()
+                    );
+                    accountName.setMaxWidth(size.x - px);
+                    accountName.setText(mAccount.getName());
 
                     TextView balanceTextView = view.findViewById(R.id.account_details_toolbar_account_balance);
                     balanceTextView.setText(mCurrency.amountToText(account.getBalance()));
@@ -1119,7 +1131,7 @@ public class AccountDetailsFragment extends Fragment {
             BalanceItem balanceItem = mBalanceList.get(position);
             BigDecimal difference = newAmount.subtract(balanceItem.Amount);
             balanceItem.Amount = newAmount;
-            for (int i = position; i >= 0 ; --i) {
+            for (int i = position; i >= 0; --i) {
                 balanceItem = mBalanceList.get(i);
                 balanceItem.Balance = balanceItem.Balance
                         .add(difference);
