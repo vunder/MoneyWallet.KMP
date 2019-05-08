@@ -180,6 +180,9 @@ public class AccountDetailsFragment extends Fragment {
             }
         }
 
+        TextView accountName = view.findViewById(R.id.account_details_toolbar_account_name);
+        accountName.setText(mAccount.getName());
+
         mTransactionRecyclerView = view.findViewById(R.id.account_details_transaction_recycler_view);
         mTransactionRecyclerView.setLayoutManager(new LinearLayoutManager(getContext()));
 
@@ -254,10 +257,8 @@ public class AccountDetailsFragment extends Fragment {
                     mAccount = account;
                     mCurrency = mDatabase.getCurrencyDao().getForAccount(mAccount.getId());
 
-//                    ((CollapsingToolbarLayout) view.findViewById(R.id.toolbar_layout)).setTitle(account.getName());
-//
-//                    TextView balanceTextView = view.findViewById(R.id.account_details_balance);
-//                    balanceTextView.setText(mCurrency.amountToText(account.getBalance()));
+                    TextView balanceTextView = view.findViewById(R.id.account_details_toolbar_account_balance);
+                    balanceTextView.setText(mCurrency.amountToText(account.getBalance()));
 //                    balanceTextView.setVisibility(View.VISIBLE);
 //                    TextView confirmedBalanceTextView = view.findViewById(R.id.account_details_confirmed_balance);
 //                    LinearLayout confirmedBalanceLayout = view.findViewById(R.id.account_details_confirmed_balance_layout);
