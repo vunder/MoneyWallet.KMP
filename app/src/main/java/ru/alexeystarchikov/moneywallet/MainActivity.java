@@ -6,17 +6,11 @@ import android.content.res.Configuration;
 import android.content.res.Resources;
 import android.os.Bundle;
 import android.preference.PreferenceManager;
-import androidx.annotation.NonNull;
-import androidx.annotation.Nullable;
 import android.util.DisplayMetrics;
 import android.view.KeyEvent;
 import android.view.Menu;
 import android.view.MenuItem;
-import android.widget.Toast;
 
-import com.anjlab.android.iab.v3.BillingProcessor;
-import com.anjlab.android.iab.v3.Constants;
-import com.anjlab.android.iab.v3.TransactionDetails;
 import com.google.android.material.bottomnavigation.BottomNavigationView;
 
 import java.util.List;
@@ -45,7 +39,6 @@ public class MainActivity extends AppCompatActivity
 
     @Inject
     MoneyWalletDatabase mDatabase;
-    private BillingProcessor billingProcessor;
 
     private boolean changeCurrentTab(int id) {
         switch (id) {
@@ -110,69 +103,6 @@ public class MainActivity extends AppCompatActivity
                     .add(R.id.fragment_container_main, ReviewFragment.newInstance())
                     .commit();
         }
-
-        SharedPreferences preferences = PreferenceManager.getDefaultSharedPreferences(getApplicationContext());
-        if (preferences.contains(PreferencesHelper.PRO_VERSION_AVAILABILITY)) {
-            if (!preferences.getBoolean(PreferencesHelper.PRO_VERSION_AVAILABILITY, false)) {
-//                addAdvertisementBlock();
-            }
-        } else if (BillingProcessor.isIabServiceAvailable(this)) {
-            billingProcessor = new BillingProcessor(this,
-                    BuildConfig.GooglePlayLicenseKey,
-                    new BillingProcessor.IBillingHandler() {
-                        @Override
-                        public void onProductPurchased(@NonNull String productId, @Nullable TransactionDetails details) {
-
-                        }
-
-                        @Override
-                        public void onPurchaseHistoryRestored() {
-
-                        }
-
-                        @Override
-                        public void onBillingError(int errorCode, @Nullable Throwable error) {
-                            if (errorCode == Constants.BILLING_RESPONSE_RESULT_ITEM_ALREADY_OWNED) {
-                                preferences.edit()
-                                        .putBoolean(PreferencesHelper.PRO_VERSION_AVAILABILITY, true)
-                                        .apply();
-                            } else if (errorCode != Constants.BILLING_RESPONSE_RESULT_SERVICE_UNAVAILABLE &&
-                                    errorCode != Constants.BILLING_RESPONSE_RESULT_DEVELOPER_ERROR) {
-                                Toast.makeText(((App)getApplication()).getActivity(), "Purchase error " + errorCode, Toast.LENGTH_LONG).show();
-                            }
-                        }
-
-                        @Override
-                        public void onBillingInitialized() {
-                            if (billingProcessor.loadOwnedPurchasesFromGoogle()) {
-                                List<String> products = billingProcessor.listOwnedProducts();
-                                if (products != null) {
-                                    preferences.edit()
-                                            .putBoolean(
-                                                    PreferencesHelper.PRO_VERSION_AVAILABILITY,
-                                                    products.contains(PreferencesHelper.PRO_VERSION)
-                                            )
-                                            .apply();
-                                }
-                                if (!preferences.getBoolean(PreferencesHelper.PRO_VERSION_AVAILABILITY, false)) {
-//                                    addAdvertisementBlock();
-                                }
-                            } else {
-//                                addAdvertisementBlock();
-                            }
-                            billingProcessor.release();
-                            billingProcessor = null;
-                        }
-                    });
-        }
-    }
-
-    @Override
-    protected void onDestroy() {
-        if (billingProcessor != null) {
-            billingProcessor.release();
-        }
-        super.onDestroy();
     }
 
     @Override
@@ -245,7 +175,9 @@ public class MainActivity extends AppCompatActivity
                 DisplayMetrics dm = res.getDisplayMetrics();
                 Configuration conf = res.getConfiguration();
                 String lang = sharedPreferences.getString(key, "Default");
-                conf.locale = !lang.equals("Default") ? new Locale(lang) : Resources.getSystem().getConfiguration().locale;
+                conf.locale = lang == null || !lang.equals("Default")
+                        ? new Locale(lang)
+                        : Resources.getSystem().getConfiguration().locale;
                 res.updateConfiguration(conf, dm);
                 TaskStackBuilder.create(this)
                         .addNextIntent(new Intent(this, MainActivity.class))
@@ -271,13 +203,6 @@ public class MainActivity extends AppCompatActivity
 //                            });
 //            errorDialog.show();
 //        }
-    }
-
-    @Override
-    protected void onActivityResult(int requestCode, int resultCode, Intent data) {
-        if (billingProcessor == null || !billingProcessor.handleActivityResult(requestCode, resultCode, data)) {
-            super.onActivityResult(requestCode, resultCode, data);
-        }
     }
 
     @Override
