@@ -118,6 +118,12 @@ public class AccountDetailsFragment extends Fragment {
         if (getActivity() != null) {
             ((App) getActivity().getApplication()).getAppComponent().inject(this);
             mViewModel = ViewModelProviders.of(getActivity(), mViewModelFactory).get(AccountDetailsViewModel.class);
+            if (getArguments() != null) {
+                int accountId = getArguments().getInt(ARG_ACCOUNT_ID);
+                mViewModel.setAccountId(accountId);
+            } else {
+                getActivity().onBackPressed();
+            }
         }
 
         Activity activity = getActivity();
@@ -270,7 +276,27 @@ public class AccountDetailsFragment extends Fragment {
                     accountName.setText(mAccount.getName());
 
                     TextView balanceTextView = view.findViewById(R.id.account_details_toolbar_account_balance);
-                    balanceTextView.setText(mCurrency.amountToText(account.getBalance()));
+                    BigDecimal balance = mAccount.getBalance();
+                    if (balance == null) {
+                        balance = BigDecimal.valueOf(mDatabase.getAccountDao().getBalance(mAccount.getId()));
+                        mAccount.setBalance(balance);
+                        mDatabase.getAccountDao().update(mAccount);
+                        return;
+                    }
+                    String amountText;
+                    if (account.getType() == AccountType.Loan) {
+                        amountText = mCurrency.amountToText(balance.abs());
+                        if (balance.compareTo(BigDecimal.ZERO) > 0) {
+                            amountText = getString(R.string.account_loan_owes_you) + " " + amountText;
+                        } else if (balance.compareTo(BigDecimal.ZERO) < 0) {
+                            amountText = getString(R.string.account_loan_you_owe) + " " + amountText;
+                        } else {
+                            amountText = getString(R.string.dialog_ok);
+                        }
+                    } else {
+                        amountText = mCurrency.amountToText(balance);
+                    }
+                    balanceTextView.setText(amountText);
 //                    balanceTextView.setVisibility(View.VISIBLE);
 //                    TextView confirmedBalanceTextView = view.findViewById(R.id.account_details_confirmed_balance);
 //                    LinearLayout confirmedBalanceLayout = view.findViewById(R.id.account_details_confirmed_balance_layout);
@@ -284,18 +310,6 @@ public class AccountDetailsFragment extends Fragment {
 //                        confirmedBalanceLayout.setVisibility(View.GONE);
 //                    }
 //
-//                    TextView balanceCaption = view.findViewById(R.id.account_details_balance_caption);
-//                    if (account.getType() == AccountType.Loan) {
-//                        balanceTextView.setText(mCurrency.amountToText(account.getBalance().abs()));
-//                        if (account.getBalance().compareTo(BigDecimal.ZERO) > 0) {
-//                            balanceCaption.setText(R.string.account_loan_owes_you);
-//                        } else if (account.getBalance().compareTo(BigDecimal.ZERO) < 0) {
-//                            balanceCaption.setText(R.string.account_loan_you_owe);
-//                        } else {
-//                            balanceCaption.setText(R.string.dialog_ok);
-//                            balanceTextView.setVisibility(View.GONE);
-//                        }
-//                    }
 //
 //
 //                    TextView memoTextView = view.findViewById(R.id.account_details_memo);

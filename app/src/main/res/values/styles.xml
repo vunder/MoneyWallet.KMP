@@ -15,6 +15,10 @@
         <item name="colorAccent">@color/colorAccent</item>
         <item name="windowActionBar">false</item>
         <item name="windowNoTitle">true</item>
+    </style>
+
+    <style name="AppTheme.NoActionBar1" parent="AppTheme.NoActionBar">
+        <!-- Customize your theme here. -->
         <item name="colorControlNormal">#ffffff</item>
     </style>
 
