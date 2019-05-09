@@ -163,7 +163,7 @@ public class AccountDetailsFragment extends Fragment {
         setHasOptionsMenu(true);
         // Inflate the layout for this fragment
 //        View view = inflater.inflate(R.layout.fragment_account_details, container, false);
-        View view = inflater.inflate(R.layout.account_details, container, false);
+        View view = inflater.inflate(R.layout.fragment_account_details, container, false);
 
         bindView(view);
 
@@ -306,9 +306,10 @@ public class AccountDetailsFragment extends Fragment {
                             account.getType() == AccountType.DebitCard) {
                         confirmedBalanceLayout.setVisibility(View.VISIBLE);
                         mDatabase.getAccountDao().getConfirmedBalance(account.getId()).removeObservers(this);
-                        mDatabase.getAccountDao().getConfirmedBalance(account.getId()).observe(this, confirmedBalance -> {
-                            confirmedBalanceTextView.setText(mCurrency.amountToText(BigDecimal.valueOf(confirmedBalance)));
-                        });
+                        mDatabase.getAccountDao().getConfirmedBalance(account.getId()).observe(
+                                this,
+                                confirmedBalance -> confirmedBalanceTextView.setText(mCurrency.amountToText(BigDecimal.valueOf(confirmedBalance)))
+                        );
                     } else {
                         confirmedBalanceLayout.setVisibility(View.GONE);
                     }
