@@ -45,26 +45,36 @@
         android:id="@+id/account_details_confirmed_balance_layout"
         android:layout_width="wrap_content"
         android:layout_height="wrap_content"
+        android:layout_marginStart="8dp"
+        android:layout_marginTop="8dp"
         android:orientation="horizontal"
         app:layout_constraintStart_toStartOf="parent"
         app:layout_constraintTop_toBottomOf="@id/account_details_balance">
+
         <TextView
             android:layout_width="wrap_content"
             android:layout_height="wrap_content"
-            android:text="@string/account_confirmed_balance_caption"/>
+            android:text="@string/account_confirmed_balance_caption"
+            android:textSize="16sp" />
+
         <TextView
             android:id="@+id/account_confirmed_balance"
             android:layout_width="wrap_content"
             android:layout_height="wrap_content"
-            android:text="@string/review_sample_amount"/>
+            android:text="@string/review_sample_amount"
+            android:textSize="22sp" />
     </LinearLayout>
 
     <TextView
         android:id="@+id/account_details_memo"
         android:layout_width="wrap_content"
         android:layout_height="wrap_content"
-        app:layout_constraintTop_toBottomOf="@id/account_details_confirmed_balance_layout"
-        app:layout_constraintStart_toStartOf="parent"/>
+        android:layout_marginStart="8dp"
+        android:layout_marginTop="8dp"
+        android:textColor="@android:color/secondary_text_dark"
+        android:textSize="16sp"
+        app:layout_constraintStart_toStartOf="parent"
+        app:layout_constraintTop_toBottomOf="@id/account_details_confirmed_balance_layout" />
 
     <de.hdodenhof.circleimageview.CircleImageView
         android:id="@+id/account_details_image"
