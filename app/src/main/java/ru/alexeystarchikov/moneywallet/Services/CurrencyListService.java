@@ -93,7 +93,7 @@ public class CurrencyListService {
 
     private CurrencyService service;
 
-    private static final String API_BASE_URL = "http://free.currencyconverterapi.com/api/v6/";
+    private static final String API_BASE_URL = "https://free.currencyconverterapi.com/api/v6/";
 
     public CurrencyListService() {
         Gson gson = new GsonBuilder()
