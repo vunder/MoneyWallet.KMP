@@ -79,9 +79,12 @@ public class CurrencyListService {
     class RateDeserializer implements JsonDeserializer<RateInfo> {
         @Override
         public RateInfo deserialize(JsonElement json, Type typeOfT, JsonDeserializationContext context) throws JsonParseException {
-            RateInfo rate = new RateInfo();
             JsonObject jsonObject = json.getAsJsonObject().getAsJsonObject("results");
+            if (jsonObject == null || jsonObject.entrySet().isEmpty()) {
+                return null;
+            }
             jsonObject = jsonObject.entrySet().iterator().next().getValue().getAsJsonObject();
+            RateInfo rate = new RateInfo();
             rate.Code = jsonObject.get("fr").getAsString();
             rate.MainCode = jsonObject.get("to").getAsString();
             rate.Rate = jsonObject.get("val").getAsDouble();
@@ -115,7 +118,13 @@ public class CurrencyListService {
     }
 
     public Single<RateInfo> getRate(String code, String mainCode) {
-        return service.currencyRate(code + "_" + mainCode);
+        return service.currencyRate(code + "_" + mainCode)
+                .flatMap(x -> {
+                    if (x == null) {
+                        return Single.never();
+                    }
+                    return Single.error(new RateNotFoundException());
+                });
     }
 
     public Observable<RateInfo> getRates(String[] codes, String mainCode) {

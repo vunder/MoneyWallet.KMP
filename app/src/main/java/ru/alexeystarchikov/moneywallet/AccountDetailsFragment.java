@@ -253,6 +253,9 @@ public class AccountDetailsFragment extends Fragment {
 
                     ((CollapsingToolbarLayout) view.findViewById(R.id.toolbar_layout)).setTitle(account.getName());
 
+                    if (mAccount.getBalance() == null) {
+                        mAccount.setBalance(BigDecimal.valueOf(mDatabase.getAccountDao().getBalance(mAccount.getId())));
+                    }
                     TextView balanceTextView = view.findViewById(R.id.account_details_balance);
                     balanceTextView.setText(mCurrency.amountToText(account.getBalance()));
                     balanceTextView.setVisibility(View.VISIBLE);
@@ -1014,7 +1017,7 @@ public class AccountDetailsFragment extends Fragment {
                     if (position == mBalanceList.size() && mNewList) {
                         insertToBottom(position);
                     } else {
-                        if (position < mBalanceList.size() - 1) {
+                        if (position >= mBalanceList.size()) {
                             if (mBalanceList.isEmpty()) {
                                 //Inserting first item with current account balance
                                 Transaction t = getItem(0);
