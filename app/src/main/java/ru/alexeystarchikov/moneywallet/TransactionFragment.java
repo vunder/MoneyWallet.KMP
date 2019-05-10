@@ -250,7 +250,7 @@ public class TransactionFragment extends Fragment {
     public boolean onOptionsItemSelected(MenuItem item) {
         switch (item.getItemId()) {
             case android.R.id.home:
-                if (getActivity() != null) {
+                if (this.onBackPressed() && getActivity() != null) {
                     getActivity().onBackPressed();
                 }
                 return true;

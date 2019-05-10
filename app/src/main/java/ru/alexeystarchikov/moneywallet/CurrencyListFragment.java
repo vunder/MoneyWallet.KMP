@@ -3,8 +3,10 @@ package ru.alexeystarchikov.moneywallet;
 import android.app.Activity;
 import android.content.Intent;
 import android.os.Bundle;
+
 import androidx.annotation.NonNull;
 import androidx.annotation.Nullable;
+
 import android.util.Log;
 import android.view.ContextMenu;
 import android.view.LayoutInflater;
@@ -31,8 +33,7 @@ import androidx.recyclerview.widget.RecyclerView;
 
 import io.reactivex.Observable;
 import io.reactivex.android.schedulers.AndroidSchedulers;
-import io.reactivex.observers.DisposableObserver;
-import io.reactivex.observers.DisposableSingleObserver;
+import io.reactivex.disposables.CompositeDisposable;
 import ru.alexeystarchikov.moneywallet.Dagger.App;
 import ru.alexeystarchikov.moneywallet.Dao.MoneyWalletDatabase;
 import ru.alexeystarchikov.moneywallet.Models.Currency;
@@ -47,6 +48,7 @@ public class CurrencyListFragment extends Fragment {
     @Inject
     MoneyWalletDatabase mDatabase;
     private CurrencyAdapter mAdapter;
+    private CompositeDisposable mCompositeDisposable = new CompositeDisposable();
 
     @Override
     public void onCreate(@Nullable Bundle savedInstanceState) {
@@ -81,6 +83,12 @@ public class CurrencyListFragment extends Fragment {
     }
 
     @Override
+    public void onDestroy() {
+        mCompositeDisposable.dispose();
+        super.onDestroy();
+    }
+
+    @Override
     public void onCreateOptionsMenu(Menu menu, MenuInflater inflater) {
         super.onCreateOptionsMenu(menu, inflater);
 
@@ -96,52 +104,35 @@ public class CurrencyListFragment extends Fragment {
             case R.id.menu_currencies_refresh_rates:
                 mDatabase.getCurrencyDao().observeAll().observe(this, list -> {
                     final Currency main = mDatabase.getCurrencyDao().getMainCurrency();
-                    Observable.fromArray(list.toArray(new Currency[]{}))
+                    mCompositeDisposable.add(Observable.fromArray(list.toArray(new Currency[]{}))
                             .filter(x -> !x.isMain())
                             .map(Currency::getISOCode)
                             .flatMap(x -> new CurrencyListService().getRate(x, main.getISOCode()).toObservable())
-                            .subscribe(new DisposableObserver<CurrencyListService.RateInfo>() {
-                                @Override
-                                public void onNext(CurrencyListService.RateInfo rateInfo) {
-                                    for (Currency currency : list) {
-                                        if (currency.getISOCode().equals(rateInfo.Code)) {
-                                            mDatabase.getCurrencyRateDao().add(new CurrencyRate(
-                                                    rateInfo.UpdateTime,
-                                                    rateInfo.Rate,
-                                                    currency
-                                            ));
-                                            break;
+                            .subscribe(
+                                    rateInfo -> {
+                                        for (Currency currency : list) {
+                                            if (currency.getISOCode().equals(rateInfo.Code)) {
+                                                mDatabase.getCurrencyRateDao().add(new CurrencyRate(
+                                                        rateInfo.UpdateTime,
+                                                        rateInfo.Rate,
+                                                        currency
+                                                ));
+                                                break;
+                                            }
                                         }
-                                    }
-                                }
-
-                                @Override
-                                public void onError(Throwable e) {
-
-                                }
-
-                                @Override
-                                public void onComplete() {
-                                    Observable.just(1)
+                                    },
+                                    error -> {
+                                    },
+                                    () -> mCompositeDisposable.add(Observable.just(1)
                                             .subscribeOn(AndroidSchedulers.mainThread())
-                                            .subscribe(new DisposableObserver<Integer>() {
-                                                @Override
-                                                public void onNext(Integer integer) {
-
-                                                }
-
-                                                @Override
-                                                public void onError(Throwable e) {
-
-                                                }
-
-                                                @Override
-                                                public void onComplete() {
-                                                    mAdapter.notifyDataSetChanged();
-                                                }
-                                            });
-                                }
-                            });
+                                            .subscribe(
+                                                    (i) -> {
+                                                    },
+                                                    error -> {
+                                                    },
+                                                    () -> mAdapter.notifyDataSetChanged()
+                                            ))
+                            ));
                 });
                 return true;
             case android.R.id.home:
@@ -182,7 +173,7 @@ public class CurrencyListFragment extends Fragment {
                                         mDatabase.getCurrencyDao().removeRates(currency.getId());
                                         mDatabase.getCurrencyDao().remove(currency);
                                         //Clearing "Review" data
-                                        PreferencesHelper.resetReview(getActivity());
+                                        PreferencesHelper.resetReview(this);
                                     })
                                     .show();
                         } else {
@@ -234,29 +225,23 @@ public class CurrencyListFragment extends Fragment {
                                 currency.setMain(true);
                                 mDatabase.getCurrencyDao().update(currency);
                                 //Clearing "Review" data
-                                PreferencesHelper.resetReview(getActivity());
+                                PreferencesHelper.resetReview(this);
                             })
                             .show();
                     return true;
                 case R.id.currency_item_menu_refresh_rate:
                     Currency main = mDatabase.getCurrencyDao().getMainCurrency();
 
-                    new CurrencyListService()
+                    mCompositeDisposable.add(new CurrencyListService()
                             .getRate(currency.getISOCode(), main.getISOCode())
                             .observeOn(AndroidSchedulers.mainThread())
-                            .subscribe(new DisposableSingleObserver<CurrencyListService.RateInfo>() {
-                                @Override
-                                public void onSuccess(CurrencyListService.RateInfo rateInfo) {
-                                    CurrencyRate rate = new CurrencyRate(rateInfo.UpdateTime, rateInfo.Rate, currency);
-                                    mDatabase.getCurrencyDao().add(rate);
-                                    mAdapter.notifyItemChanged(position);
-                                }
-
-                                @Override
-                                public void onError(Throwable e) {
-
-                                }
-                            });
+                            .subscribe(
+                                    rateInfo -> {
+                                        CurrencyRate rate = new CurrencyRate(rateInfo.UpdateTime, rateInfo.Rate, currency);
+                                        mDatabase.getCurrencyDao().add(rate);
+                                        mAdapter.notifyItemChanged(position);
+                                        PreferencesHelper.resetReview(this);
+                                    }));
                     return true;
             }
         }
@@ -337,9 +322,10 @@ public class CurrencyListFragment extends Fragment {
     private class CurrencyAdapter extends RecyclerView.Adapter<CurrencyHolder> {
 
         private List<Currency> currencies = new ArrayList<>();
-        private  int position;
+        private int position;
 
-        CurrencyAdapter() { }
+        CurrencyAdapter() {
+        }
 
         @Override
         public int getItemCount() {
