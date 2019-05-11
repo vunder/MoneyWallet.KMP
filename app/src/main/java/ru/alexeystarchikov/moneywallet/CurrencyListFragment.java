@@ -127,7 +127,7 @@ public class CurrencyListFragment extends Fragment {
                                     error -> {
                                     },
                                     () -> mCompositeDisposable.add(Observable.just(1)
-                                            .subscribeOn(AndroidSchedulers.mainThread())
+                                            .observeOn(AndroidSchedulers.mainThread())
                                             .subscribe(
                                                     (i) -> {
                                                     },

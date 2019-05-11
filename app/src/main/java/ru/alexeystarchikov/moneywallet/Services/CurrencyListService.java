@@ -70,6 +70,7 @@ public class CurrencyListService {
                 if (obj.has("currencySymbol")) {
                     model.Suffix = obj.get("currencySymbol").getAsString();
                 }
+                result.list.add(model);
             }
 
             return result;
