@@ -159,36 +159,40 @@ public class CurrencyListFragment extends Fragment {
         }
 
         Currency currency = mAdapter.currencies.get(position);
-        if (currency != null && getActivity() != null && getContext() != null) {
+        if (currency != null) {
             switch (item.getItemId()) {
                 case R.id.currency_item_menu_edit:
                     Intent intent = CurrencyActivity.newIntent(getContext(), currency.getId());
                     startActivity(intent);
                     return true;
                 case R.id.currency_item_menu_delete:
-                    if (getContext() != null) {
-                        if (!currency.isMain()) {
-                            new AlertDialog.Builder(getContext())
-                                    .setTitle(String.format(getString(R.string.currency_delete_title), currency.getName(), currency.getISOCode()))
-                                    //.setMessage(String.format(getString(R.string.schedule_delete_message), sdf.format(transaction.getNextPayDate()), currency.amountToText(transaction.getAmount())))
-                                    .setNegativeButton(R.string.dialog_no, null)
-                                    .setPositiveButton(R.string.currency_delete, (dialogInterface, what) -> {
-                                        mDatabase.getCurrencyDao().removeRates(currency.getId());
-                                        mDatabase.getCurrencyDao().remove(currency);
-                                        //Clearing "Review" data
-                                        PreferencesHelper.resetReview(this);
-                                    })
-                                    .show();
-                        } else {
-                            new AlertDialog.Builder(getContext())
-                                    .setTitle(String.format(getString(R.string.currency_delete_title), currency.getName(), currency.getISOCode()))
-                                    .setMessage(R.string.currency_delete_cannot_delete_main)
-                                    .setPositiveButton(R.string.dialog_ok, null)
-                                    .show();
-                        }
+                    if (getContext() == null) {
+                        return true;
+                    }
+                    if (!currency.isMain()) {
+                        new AlertDialog.Builder(getContext())
+                                .setTitle(String.format(getString(R.string.currency_delete_title), currency.getName(), currency.getISOCode()))
+                                //.setMessage(String.format(getString(R.string.schedule_delete_message), sdf.format(transaction.getNextPayDate()), currency.amountToText(transaction.getAmount())))
+                                .setNegativeButton(R.string.dialog_no, null)
+                                .setPositiveButton(R.string.currency_delete, (dialogInterface, what) -> {
+                                    mDatabase.getCurrencyDao().removeRates(currency.getId());
+                                    mDatabase.getCurrencyDao().remove(currency);
+                                    //Clearing "Review" data
+                                    PreferencesHelper.resetReview(this);
+                                })
+                                .show();
+                    } else {
+                        new AlertDialog.Builder(getContext())
+                                .setTitle(String.format(getString(R.string.currency_delete_title), currency.getName(), currency.getISOCode()))
+                                .setMessage(R.string.currency_delete_cannot_delete_main)
+                                .setPositiveButton(R.string.dialog_ok, null)
+                                .show();
                     }
                     return true;
                 case R.id.currency_item_menu_set_as_current:
+                    if (getContext() == null) {
+                        return true;
+                    }
                     new AlertDialog.Builder(getContext())
                             .setTitle(R.string.title_activity_currencies)
                             .setMessage(String.format(getString(R.string.currency_set_as_current_message), currency.getName()))
