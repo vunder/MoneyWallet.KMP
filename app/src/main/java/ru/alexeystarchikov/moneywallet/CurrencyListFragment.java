@@ -16,12 +16,14 @@ import android.view.MenuItem;
 import android.view.View;
 import android.view.ViewGroup;
 import android.widget.TextView;
+import android.widget.Toast;
 
 import java.text.SimpleDateFormat;
 import java.util.ArrayList;
 import java.util.Calendar;
 import java.util.List;
 import java.util.Locale;
+import java.util.Objects;
 
 import javax.inject.Inject;
 
@@ -108,6 +110,7 @@ public class CurrencyListFragment extends Fragment {
                             .filter(x -> !x.isMain())
                             .map(Currency::getISOCode)
                             .flatMap(x -> new CurrencyListService().getRate(x, main.getISOCode()).toObservable())
+                            .filter(Objects::nonNull)
                             .subscribe(
                                     rateInfo -> {
                                         for (Currency currency : list) {
@@ -237,10 +240,14 @@ public class CurrencyListFragment extends Fragment {
                             .observeOn(AndroidSchedulers.mainThread())
                             .subscribe(
                                     rateInfo -> {
-                                        CurrencyRate rate = new CurrencyRate(rateInfo.UpdateTime, rateInfo.Rate, currency);
-                                        mDatabase.getCurrencyDao().add(rate);
-                                        mAdapter.notifyItemChanged(position);
-                                        PreferencesHelper.resetReview(this);
+                                        if (rateInfo != null) {
+                                            CurrencyRate rate = new CurrencyRate(rateInfo.UpdateTime, rateInfo.Rate, currency);
+                                            mDatabase.getCurrencyDao().add(rate);
+                                            mAdapter.notifyItemChanged(position);
+                                            PreferencesHelper.resetReview(this);
+                                        } else {
+                                            Toast.makeText(getContext(), "Rate for " + currency.getISOCode() + " not found", Toast.LENGTH_LONG).show();
+                                        }
                                     }));
                     return true;
             }

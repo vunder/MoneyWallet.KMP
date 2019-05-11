@@ -118,13 +118,7 @@ public class CurrencyListService {
     }
 
     public Single<RateInfo> getRate(String code, String mainCode) {
-        return service.currencyRate(code + "_" + mainCode)
-                .flatMap(x -> {
-                    if (x == null) {
-                        return Single.never();
-                    }
-                    return Single.error(new RateNotFoundException());
-                });
+        return service.currencyRate(code + "_" + mainCode);
     }
 
     public Observable<RateInfo> getRates(String[] codes, String mainCode) {

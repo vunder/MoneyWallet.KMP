@@ -11,6 +11,7 @@ import android.view.ViewGroup;
 import android.widget.ArrayAdapter;
 import android.widget.Spinner;
 import android.widget.Switch;
+import android.widget.Toast;
 
 import com.google.android.material.textfield.TextInputEditText;
 import com.google.android.material.textfield.TextInputLayout;
@@ -142,7 +143,7 @@ public class CurrencyFragment extends Fragment {
         }
 
         if (mCurrency.getId() <= 0) {
-            double currentRate = 1;
+            double currentRate;
             CurrencyRate model = mDatabase.getCurrencyDao().getRate(mCurrency.getId());
             currentRate = model != null ? model.getRate() : 1;
             String format = "%." + Math.max(mCurrency.getDigits(), 1) * 2 + "f";
@@ -163,7 +164,13 @@ public class CurrencyFragment extends Fragment {
                                 new CurrencyListService()
                                         .getRate(mCurrency.getISOCode(), main.getISOCode())
                                         .observeOn(AndroidSchedulers.mainThread())
-                                        .subscribe(rateInfo -> rateEdit.setText(String.format(Locale.getDefault(), format, rateInfo.Rate))));
+                                        .subscribe(rateInfo -> {
+                                            if (rateInfo != null ) {
+                                                rateEdit.setText(String.format(Locale.getDefault(), format, rateInfo.Rate));
+                                            } else {
+                                                Toast.makeText(getContext(), "Rate for " + mCurrency.getISOCode() + " not found", Toast.LENGTH_LONG).show();
+                                            }
+                                        }));
                         return true;
                     } else {
                         return v.performClick();
@@ -273,12 +280,15 @@ public class CurrencyFragment extends Fragment {
 
             mCurrency.setId((int) mDatabase.getCurrencyDao().add(mCurrency));
 
+            String rateText = rateEdit.getText() != null
+                    ? rateEdit.getText().toString()
+                    : "";
             double rate;
             try {
-                rate = Math.abs(Double.parseDouble(rateEdit.getText().toString()));
+                rate = Math.abs(Double.parseDouble(rateText));
                 rateEdit.setError(null);
             } catch (NumberFormatException nfe) {
-                rateEdit.setError(String.format(getString(R.string.currency_save_error_parse_rate), rateEdit.getText().toString()));
+                rateEdit.setError(String.format(getString(R.string.currency_save_error_parse_rate), rateText));
                 return;
             }
 
