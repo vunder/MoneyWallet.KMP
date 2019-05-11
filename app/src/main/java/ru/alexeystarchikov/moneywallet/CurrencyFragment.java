@@ -9,6 +9,7 @@ import android.view.MotionEvent;
 import android.view.View;
 import android.view.ViewGroup;
 import android.widget.ArrayAdapter;
+import android.widget.AutoCompleteTextView;
 import android.widget.Spinner;
 import android.widget.Switch;
 import android.widget.Toast;
@@ -94,9 +95,9 @@ public class CurrencyFragment extends Fragment {
     private Unbinder unbinder;
     private CompositeDisposable compositeDisposable = new CompositeDisposable();
     @BindView(R.id.currency_name)
-    TextInputEditText nameEdit;
+    AutoCompleteTextView nameEdit;
     @BindView(R.id.currency_iso_code)
-    TextInputEditText isoCodeEdit;
+    AutoCompleteTextView isoCodeEdit;
     @BindView(R.id.currency_suffix)
     TextInputEditText suffixEdit;
     @BindView(R.id.currency_suffix_or_prefix)
@@ -128,6 +129,13 @@ public class CurrencyFragment extends Fragment {
 
         isoCodeEdit.setText(mCurrency.getISOCode());
         isoCodeEdit.setFilters(new InputFilter[]{new InputFilter.AllCaps()});
+
+        compositeDisposable.add(
+                new CurrencyListService().currenciesList().observeOn(AndroidSchedulers.mainThread()).subscribe(list -> {
+                    nameEdit.setAdapter(new CurrencyAdapter(getActivity(), R.layout.list_item_currency_adapter_name, list, c -> c.Name));
+                    isoCodeEdit.setAdapter(new CurrencyAdapter(getActivity(), R.layout.list_item_currency_adapter_iso_code, list, c -> c.Code));
+                })
+        );
 
         suffixEdit.setText(mCurrency.getSuffix());
 
@@ -165,7 +173,7 @@ public class CurrencyFragment extends Fragment {
                                         .getRate(mCurrency.getISOCode(), main.getISOCode())
                                         .observeOn(AndroidSchedulers.mainThread())
                                         .subscribe(rateInfo -> {
-                                            if (rateInfo != null ) {
+                                            if (rateInfo != null) {
                                                 rateEdit.setText(String.format(Locale.getDefault(), format, rateInfo.Rate));
                                             } else {
                                                 Toast.makeText(getContext(), "Rate for " + mCurrency.getISOCode() + " not found", Toast.LENGTH_LONG).show();

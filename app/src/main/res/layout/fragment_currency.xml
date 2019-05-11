@@ -24,13 +24,15 @@
                 app:layout_constraintStart_toStartOf="parent"
                 app:layout_constraintTop_toTopOf="parent">
 
-                <com.google.android.material.textfield.TextInputEditText
+                <AutoCompleteTextView
                     android:id="@+id/currency_name"
                     android:layout_width="match_parent"
                     android:layout_height="wrap_content"
                     android:hint="@string/currency_name"
                     android:inputType="textCapSentences"
-                    android:maxLines="1"/>
+                    android:maxLines="1"
+                    android:completionThreshold="1"
+                    android:completionHint="@string/currency_name"/>
             </com.google.android.material.textfield.TextInputLayout>
 
             <com.google.android.material.textfield.TextInputLayout
@@ -42,13 +44,15 @@
                 app:layout_constraintStart_toStartOf="parent"
                 app:layout_constraintTop_toBottomOf="@id/currency_name_layout">
 
-                <com.google.android.material.textfield.TextInputEditText
+                <AutoCompleteTextView
                     android:id="@+id/currency_iso_code"
                     android:layout_width="match_parent"
                     android:layout_height="wrap_content"
                     android:hint="@string/currency_iso_code"
                     android:inputType="textCapCharacters"
-                    android:maxLines="1"/>
+                    android:maxLines="1"
+                    android:completionThreshold="1"
+                    android:completionHint="@string/currency_iso_code"/>
             </com.google.android.material.textfield.TextInputLayout>
 
             <com.google.android.material.textfield.TextInputLayout
