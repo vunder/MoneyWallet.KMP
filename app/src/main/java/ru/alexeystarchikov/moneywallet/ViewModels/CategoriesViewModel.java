@@ -9,6 +9,7 @@ import javax.inject.Inject;
 import androidx.lifecycle.LiveData;
 import androidx.lifecycle.Transformations;
 import androidx.lifecycle.ViewModel;
+
 import ru.alexeystarchikov.moneywallet.Dao.MoneyWalletDatabase;
 import ru.alexeystarchikov.moneywallet.Models.Category;
 import ru.alexeystarchikov.moneywallet.IntegerUtils;
@@ -72,6 +73,22 @@ public class CategoriesViewModel extends ViewModel {
 //    }
 
     public void delete(Category category) {
+        category = mDatabase.getCategoryDao().get(category.getId());
+        Category parent = category.getParentId() != null
+                ? mDatabase.getCategoryDao().get(category.getParentId())
+                : null;
+        updateFullNameOnDelete(category, parent);
         mDatabase.getCategoryDao().delete(category);
+    }
+
+    private void updateFullNameOnDelete(Category category, Category parentCategory) {
+        for (Category subCategory : mDatabase.getCategoryDao().getSubcategories(category.getId())) {
+            String prefix = parentCategory != null
+                    ? parentCategory.getFullName() + ":"
+                    : "";
+            subCategory.setFullName(prefix + subCategory.getName());
+            mDatabase.getCategoryDao().update(subCategory);
+            updateFullNameOnDelete(subCategory, subCategory);
+        }
     }
 }
