@@ -126,6 +126,10 @@ public class CategoriesReportBase extends CustomReportViewModel {
         for (int i = 0; i < items.size(); ++i) {
             CategoryChartItem item = items.get(i);
             item.ValueWithChilds = sumSubcategories(categories.get(i), items, categories);
+            if (!splitCategories) {
+                //Only root categories. To view sum with children reassigning value
+                item.Value = item.ValueWithChilds;
+            }
             item.ValueText = currency.amountToText(item.Value);
         }
 

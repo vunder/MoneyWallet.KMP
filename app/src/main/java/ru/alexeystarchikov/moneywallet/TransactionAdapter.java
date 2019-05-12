@@ -40,6 +40,7 @@ public class TransactionAdapter extends PagedListAdapter<Transaction, RecyclerVi
     private Activity mActivity;
     private MoneyWalletDatabase mDatabase;
     private TransactionDao mTransactionsDao;
+    private boolean mCanEditTransactions;
     private boolean mHasContextMenu;
     private Dictionary<Integer, Currency> mCurrencies = new Hashtable<>();
     private Dictionary<Integer, String> mAccounts = new Hashtable<>();
@@ -61,6 +62,7 @@ public class TransactionAdapter extends PagedListAdapter<Transaction, RecyclerVi
 
     public TransactionAdapter(Activity activity, MoneyWalletDatabase database,
                               DataSource.Factory<Integer, Transaction> dataSourceFactory,
+                              boolean canEditTransactions,
                               boolean hasContextMenu) {
         super(new DiffUtil.ItemCallback<Transaction>() {
             @Override
@@ -80,6 +82,7 @@ public class TransactionAdapter extends PagedListAdapter<Transaction, RecyclerVi
         mActivity = activity;
         mDatabase = database;
         mTransactionsDao = database.getTransactionDao();
+        mCanEditTransactions = canEditTransactions;
         mHasContextMenu = hasContextMenu;
 
         PagedList.Config pagedListConfig =
@@ -233,8 +236,10 @@ public class TransactionAdapter extends PagedListAdapter<Transaction, RecyclerVi
         TransactionHolder(LayoutInflater inflater, ViewGroup parent) {
             super(inflater.inflate(R.layout.list_item_transaction, parent, false));
 
-            if (mHasContextMenu) {
+            if (mCanEditTransactions) {
                 itemView.setOnClickListener(this);
+            }
+            if (mHasContextMenu) {
                 itemView.setOnCreateContextMenuListener(this);
             }
             //mIconTextView = itemView.findViewById(R.id.transaction_icon);
@@ -334,7 +339,7 @@ public class TransactionAdapter extends PagedListAdapter<Transaction, RecyclerVi
 
         @Override
         public void onClick(View view) {
-            if (mHasContextMenu) {
+            if (mCanEditTransactions) {
                 Intent transactionIntent = TransactionActivity.newIntent(mActivity, mTransaction.getId());
                 mActivity.startActivity(transactionIntent);
             }
@@ -376,8 +381,10 @@ public class TransactionAdapter extends PagedListAdapter<Transaction, RecyclerVi
         TransferHolder(LayoutInflater inflater, ViewGroup parent) {
             super(inflater.inflate(R.layout.list_item_transaction_transfer, parent, false));
 
-            if (mHasContextMenu) {
+            if (mCanEditTransactions) {
                 itemView.setOnClickListener(this);
+            }
+            if (mHasContextMenu) {
                 itemView.setOnCreateContextMenuListener(this);
             }
             //mIconTextView = itemView.findViewById(R.id.transaction_icon);
@@ -496,7 +503,7 @@ public class TransactionAdapter extends PagedListAdapter<Transaction, RecyclerVi
 
         @Override
         public void onClick(View view) {
-            if (mHasContextMenu) {
+            if (mCanEditTransactions) {
                 Intent transactionIntent = TransactionActivity.newIntent(mActivity, mTransaction.getId());
                 mActivity.startActivity(transactionIntent);
             }
