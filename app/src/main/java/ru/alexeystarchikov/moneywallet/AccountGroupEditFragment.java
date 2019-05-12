@@ -8,8 +8,8 @@ public class AccountGroupEditFragment extends Fragment {
 
     private static final String ARG_ACCOUNT_GROUP_ID = "ACCOUNT_GROUP_ID";
 
-    public static AccountEditFragment newInstance(int accountGroupId) {
-        AccountEditFragment fragment = new AccountEditFragment();
+    public static AccountGroupEditFragment newInstance(int accountGroupId) {
+        AccountGroupEditFragment fragment = new AccountGroupEditFragment();
         Bundle args = new Bundle();
         args.putInt(ARG_ACCOUNT_GROUP_ID, accountGroupId);
         fragment.setArguments(args);
