@@ -265,6 +265,9 @@
     <string name="account_delete_message">Upozornění! Smazání \"%s\" účtu povede ke smazání všech transakcí na tomto účtu.</string>
     <string name="account_delete_button_yes">Smazat</string>
 
+    <!-- Group of acounts -->
+    <string name="account_group_create_title">Create group</string>
+
     <!-- Account details -->
     <string name="account_details_match_balance">Porovnání zůstatku</string>
     <string name="account_details_match_balance_description">Pro porovnání zůstatků na účtech musíš zadat požadovanou hodnotu zůstatku (nastavená hodnota je rovna současnému zůstatku).\nPoté aplikace vytvoří novou transakci s účtem rovnajícím se rozdílu mezi aktuální a zadanou hodnotou. </string>

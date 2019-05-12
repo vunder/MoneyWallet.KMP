@@ -267,6 +267,9 @@
 	<string name="account_delete_message">Вместе со счетом \"%s\" будут удалены все платежи, принадлежащие данному счету.</string>
 	<string name="account_delete_button_yes">Удалить</string>
 
+	<!-- Group of acounts -->
+	<string name="account_group_create_title">Create group</string>
+
 	<!-- Account details -->
 	<string name="account_details_match_balance">Сверить баланс</string>
 	<string name="account_details_match_balance_description">Для сверки баланса счета необходимо будет ввести требуемое значение баланса счета (по-умолчанию значение равно текущему балансу счета). После этого приложение создаст новый платеж с суммой равной разнице между текущим балансом счета и введенным значением.</string>

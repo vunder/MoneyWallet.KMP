@@ -8,6 +8,12 @@
         android:contentDescription="@string/account_create_title"
         />
     <item
+        android:id="@+id/add_account_group"
+        android:icon="@drawable/ic_add_white_24dp"
+        android:title="@string/account_group_create_title"
+        android:contentDescription="@string/account_group_create_title"
+        />
+    <item
         android:id="@+id/add_transaction"
         android:icon="@drawable/ic_add_white_24dp"
         android:title="@string/transaction_create_title"

@@ -112,6 +112,10 @@ public class AccountListFragment extends Fragment implements OnBackPressed {
                     Intent accountEditIntent = AccountEditActivity.newIntent(getContext());
                     startActivity(accountEditIntent);
                     break;
+                case R.id.add_account_group:
+//                    Intent accountGroupEditIntent = AccountGroupEditActivity.newIntent(getContext());
+//                    startActivity(accountGroupEditIntent);
+                    break;
                 case R.id.add_transaction:
                     Intent transactionIntent = TransactionActivity.newIntent(getContext());
                     startActivity(transactionIntent);
