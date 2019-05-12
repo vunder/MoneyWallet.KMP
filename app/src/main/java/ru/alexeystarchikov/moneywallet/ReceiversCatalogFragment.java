@@ -111,13 +111,15 @@ public class ReceiversCatalogFragment extends Fragment {
                             }));
                             return true;
                         case R.id.receiver_item_menu_delete:
-                            new AlertDialog.Builder(getContext())
-                                    .setTitle(R.string.receiver_delete_title)
-                                    .setPositiveButton(R.string.receiver_delete_button_yes, (dialogInterface, what) -> mViewModel.delete(receiver))
-                                    .setNegativeButton(R.string.dialog_cancel, null)
-                                    .setCancelable(true)
-                                    .setMessage(String.format(getString(R.string.receiver_delete_message), receiver.getName()))
-                                    .show();
+                            if (getContext() != null) {
+                                new AlertDialog.Builder(getContext())
+                                        .setTitle(R.string.receiver_delete_title)
+                                        .setMessage(getString(R.string.receiver_delete_message, receiver.getName()))
+                                        .setNegativeButton(R.string.dialog_no, null)
+                                        .setPositiveButton(R.string.receiver_delete_button_yes, (dialogInterface, what) -> mViewModel.delete(receiver))
+                                        .setCancelable(true)
+                                        .show();
+                            }
                             return true;
                     }
                 }

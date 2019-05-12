@@ -111,13 +111,15 @@ public class ProjectsCatalogFragment extends Fragment {
                             }));
                             return true;
                         case R.id.project_item_menu_delete:
-                            new AlertDialog.Builder(getContext())
-                                    .setTitle(R.string.project_delete_title)
-                                    .setPositiveButton(R.string.project_delete_button_yes, (dialogInterface, what) -> mViewModel.delete(project))
-                                    .setNegativeButton(R.string.dialog_cancel, null)
-                                    .setCancelable(true)
-                                    .setMessage(String.format(getString(R.string.project_delete_message), project.getName()))
-                                    .show();
+                            if (getContext() != null) {
+                                new AlertDialog.Builder(getContext())
+                                        .setTitle(R.string.project_delete_title)
+                                        .setMessage(getString(R.string.project_delete_message, project.getName()))
+                                        .setNegativeButton(R.string.dialog_no, null)
+                                        .setPositiveButton(R.string.project_delete_button_yes, (dialogInterface, what) -> mViewModel.delete(project))
+                                        .setCancelable(true)
+                                        .show();
+                            }
                             return true;
                     }
                 }

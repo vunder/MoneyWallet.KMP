@@ -12,6 +12,7 @@ import androidx.lifecycle.ViewModel;
 import ru.alexeystarchikov.moneywallet.Dao.MoneyWalletDatabase;
 import ru.alexeystarchikov.moneywallet.Models.Project;
 import ru.alexeystarchikov.moneywallet.IntegerUtils;
+import ru.alexeystarchikov.moneywallet.StringUtils;
 
 public class ProjectsViewModel extends ViewModel {
 
@@ -62,6 +63,17 @@ public class ProjectsViewModel extends ViewModel {
 
     public void add(String name) {
         mDatabase.getProjectDao().add(new Project(name));
+    }
+
+    public void update(Project project) {
+        Project sourceProject = mDatabase.getProjectDao().get(project.getId());
+        mDatabase.getProjectDao().update(project);
+        if (StringUtils.textChanged(sourceProject.getName(), project.getName())) {
+            Project parentProject = project.getParentId() != null
+                    ? mDatabase.getProjectDao().get(project.getParentId())
+                    : null;
+            updateFullNameOnDelete(project, parentProject);
+        }
     }
 
     public void delete(Project project) {

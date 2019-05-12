@@ -90,6 +90,7 @@ public class CategoriesViewModel extends ViewModel {
                 ? mDatabase.getCategoryDao().get(category.getParentId())
                 : null;
         updateFullNameOnDelete(category, parent);
+        //Удаляем категорию из базы
         mDatabase.getCategoryDao().delete(category);
     }
 
