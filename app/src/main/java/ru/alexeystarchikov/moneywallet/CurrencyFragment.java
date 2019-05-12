@@ -167,8 +167,8 @@ public class CurrencyFragment extends Fragment {
             double currentRate;
             CurrencyRate model = mDatabase.getCurrencyDao().getRate(mCurrency.getId());
             currentRate = model != null ? model.getRate() : 1;
-            String format = "%." + Math.max(mCurrency.getDigits(), 1) * 2 + "f";
-            rateEdit.setText(String.format(Locale.getDefault(), format, currentRate));
+            double multiplier = Math.pow(10, Math.max(mCurrency.getDigits(), 1) * 2);
+            rateEdit.setText(Double.toString(Math.round(currentRate * multiplier) / multiplier));
 
             rateEdit.setOnTouchListener((v, motionEvent) -> {
 //                final int DRAWABLE_LEFT = 0;
@@ -187,7 +187,7 @@ public class CurrencyFragment extends Fragment {
                                         .observeOn(AndroidSchedulers.mainThread())
                                         .subscribe(rateInfo -> {
                                             if (rateInfo != null) {
-                                                rateEdit.setText(String.format(Locale.getDefault(), format, rateInfo.Rate));
+                                                rateEdit.setText(Double.toString(Math.round(rateInfo.Rate * multiplier) / multiplier));
                                             } else {
                                                 Toast.makeText(getContext(), "Rate for " + mCurrency.getISOCode() + " not found", Toast.LENGTH_LONG).show();
                                             }
