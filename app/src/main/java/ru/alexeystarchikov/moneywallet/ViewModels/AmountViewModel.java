@@ -90,9 +90,9 @@ public class AmountViewModel extends ViewModel {
 
     public void separator() {
         if (!mHasFraction) {
-            mStartInput = false;
             mHasFraction = true;
             if (!StringUtils.isEmpty(mOperation) && mStartInput) {
+                mStartInput = false;
                 mCurrentNumber = BigDecimal.ZERO;
                 if (mHistory.length() > 0) {
                     mIsNegative = false;
@@ -238,7 +238,7 @@ public class AmountViewModel extends ViewModel {
         return mHistorySubject;
     }
 
-    public String getHistory() {
+    String getHistory() {
         return mHistory.toString();
     }
 
