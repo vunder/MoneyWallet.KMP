@@ -275,7 +275,7 @@ public class CategoryDialogFragment extends DialogFragment {
         }
 
         if (mId > 0) {
-            mDatabase.getCategoryDao().update(category);
+            mViewModel.update(category);
         } else {
             category.setId((int) mDatabase.getCategoryDao().add(category));
         }
