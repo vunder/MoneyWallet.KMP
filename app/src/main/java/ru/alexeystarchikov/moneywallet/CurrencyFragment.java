@@ -126,6 +126,16 @@ public class CurrencyFragment extends Fragment {
         unbinder = ButterKnife.bind(this, view);
 
         nameEdit.setText(mCurrency.getName());
+        nameEdit.setOnItemClickListener((parent, subview, position, id) -> {
+            Object itemObject = parent.getItemAtPosition(position);
+            if (itemObject instanceof CurrencyListService.CurrencyModel) {
+                CurrencyListService.CurrencyModel model = (CurrencyListService.CurrencyModel) itemObject;
+                nameEdit.setText(model.Name);
+                isoCodeEdit.setText(model.Code);
+                suffixEdit.setText(model.Suffix);
+            }
+        });
+        isoCodeEdit.setOnItemClickListener(nameEdit.getOnItemClickListener());
 
         isoCodeEdit.setText(mCurrency.getISOCode());
         isoCodeEdit.setFilters(new InputFilter[]{new InputFilter.AllCaps()});
