@@ -2,6 +2,10 @@ package ru.alexeystarchikov.moneywallet;
 
 import android.app.Activity;
 import android.content.Context;
+import android.text.Spannable;
+import android.text.SpannableString;
+import android.text.Spanned;
+import android.text.style.ForegroundColorSpan;
 import android.view.LayoutInflater;
 import android.view.View;
 import android.view.ViewGroup;
@@ -23,17 +27,22 @@ public class CurrencyAdapter extends ArrayAdapter<CurrencyListService.CurrencyMo
         String toString(CurrencyListService.CurrencyModel currency);
     }
 
-    private List<CurrencyListService.CurrencyModel> mItems;
+    private List<CurrencyListService.CurrencyModel> mItems, mTempItems, mSuggestions;
     private int mResourceId;
     private ToStringOperation mToStringOperation;
+    private String mTemplate = "";
+    private int mColorSpan;
 
     CurrencyAdapter(@NonNull Context context, int resource,
                     @NonNull List<CurrencyListService.CurrencyModel> objects,
                     @NonNull ToStringOperation toString) {
         super(context, resource, objects);
-        mItems = new ArrayList<>(objects);
+        mItems = objects;
         mResourceId = resource;
         mToStringOperation = toString;
+        mTempItems = new ArrayList<>(mItems);
+        mSuggestions = new ArrayList<>();
+        mColorSpan = context.getColor(R.color.colorAccent);
     }
 
     @NonNull
@@ -43,21 +52,39 @@ public class CurrencyAdapter extends ArrayAdapter<CurrencyListService.CurrencyMo
         if (view == null) {
             LayoutInflater inflater = ((Activity) getContext()).getLayoutInflater();
             view = inflater.inflate(mResourceId, parent, false);
-            CurrencyListService.CurrencyModel currency = mItems.get(position);
+        }
+        CurrencyListService.CurrencyModel currency = getItem(position);
+        if (currency != null) {
             TextView name = view.findViewById(R.id.currency_name);
-            if (name != null) {
-                name.setText(currency.Name);
-            }
+            Spannable span = new SpannableString(currency.Name);
+            highlightSpan(span, currency.Name, mTemplate, mColorSpan);
+            name.setText(span);
+
             TextView isoCode = view.findViewById(R.id.currency_iso_code);
-            if (isoCode != null) {
-                isoCode.setText(currency.Code);
-            }
+            span = new SpannableString(currency.Code);
+            highlightSpan(span, currency.Code, mTemplate, mColorSpan);
+            isoCode.setText(span);
+
             TextView suffix = view.findViewById(R.id.currency_suffix);
-            if (suffix != null) {
-                suffix.setText(currency.Suffix);
-            }
+            suffix.setText(currency.Suffix);
         }
         return view;
+    }
+
+    @Nullable
+    @Override
+    public CurrencyListService.CurrencyModel getItem(int position) {
+        return mItems.get(position);
+    }
+
+    @Override
+    public int getCount() {
+        return mItems.size();
+    }
+
+    @Override
+    public long getItemId(int position) {
+        return position;
     }
 
     @NonNull
@@ -67,8 +94,6 @@ public class CurrencyAdapter extends ArrayAdapter<CurrencyListService.CurrencyMo
     }
 
     private Filter mFilter = new Filter() {
-        List<CurrencyListService.CurrencyModel> mSuggestions = new ArrayList<>();
-
         @Override
         public CharSequence convertResultToString(Object resultValue) {
             return mToStringOperation.toString((CurrencyListService.CurrencyModel) resultValue);
@@ -76,10 +101,11 @@ public class CurrencyAdapter extends ArrayAdapter<CurrencyListService.CurrencyMo
 
         @Override
         protected FilterResults performFiltering(CharSequence constraint) {
+            mTemplate = constraint.toString().toLowerCase();
             if (!StringUtils.isEmpty(constraint)) {
                 String pattern = constraint.toString().toLowerCase();
                 mSuggestions.clear();
-                for (CurrencyListService.CurrencyModel currency : mItems) {
+                for (CurrencyListService.CurrencyModel currency : mTempItems) {
                     if (currency.Name.toLowerCase().contains(pattern) || currency.Code.toLowerCase().contains(pattern)) {
                         mSuggestions.add(currency);
                     }
@@ -97,15 +123,28 @@ public class CurrencyAdapter extends ArrayAdapter<CurrencyListService.CurrencyMo
         protected void publishResults(CharSequence constraint, FilterResults results) {
             ArrayList<CurrencyListService.CurrencyModel> tempValues = (ArrayList<CurrencyListService.CurrencyModel>) results.values;
             if (results.count > 0) {
-                clear();
-                for (CurrencyListService.CurrencyModel currency: tempValues) {
-                    add(currency);
-                }
+                mItems = tempValues;
                 notifyDataSetChanged();
             } else {
                 clear();
-                notifyDataSetChanged();
+                notifyDataSetInvalidated();
             }
         }
     };
+
+    private void highlightSpan(Spannable span, String text, String template, int color) {
+        if (!StringUtils.isEmpty(template)) {
+            int fromIndex = 0;
+            text = text.toLowerCase();
+            template = template.toLowerCase();
+            int start;
+            do {
+                start = text.indexOf(template, fromIndex);
+                if (start >= 0) {
+                    span.setSpan(new ForegroundColorSpan(color), start, Math.min(start + template.length(), text.length()), Spanned.SPAN_EXCLUSIVE_EXCLUSIVE);
+                    fromIndex = start + template.length() + 1;
+                }
+            } while (start >= 0 && fromIndex > 0 && fromIndex < text.length());
+        }
+    }
 }

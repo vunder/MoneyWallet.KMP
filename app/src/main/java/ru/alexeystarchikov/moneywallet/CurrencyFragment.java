@@ -132,9 +132,12 @@ public class CurrencyFragment extends Fragment {
 
         compositeDisposable.add(
                 new CurrencyListService().currenciesList().observeOn(AndroidSchedulers.mainThread()).subscribe(list -> {
-                    nameEdit.setAdapter(new CurrencyAdapter(getActivity(), R.layout.list_item_currency_adapter_name, list, c -> c.Name));
-                    isoCodeEdit.setAdapter(new CurrencyAdapter(getActivity(), R.layout.list_item_currency_adapter_iso_code, list, c -> c.Code));
-                })
+                            nameEdit.setAdapter(new CurrencyAdapter(getActivity(), R.layout.list_item_currency_adapter_name, list, c -> c.Name));
+                            isoCodeEdit.setAdapter(new CurrencyAdapter(getActivity(), R.layout.list_item_currency_adapter_iso_code, list, c -> c.Code));
+                        },
+                        error -> {
+//                            Toast.makeText(getContext(), "Error while getting list of currencies")
+                        })
         );
 
         suffixEdit.setText(mCurrency.getSuffix());
