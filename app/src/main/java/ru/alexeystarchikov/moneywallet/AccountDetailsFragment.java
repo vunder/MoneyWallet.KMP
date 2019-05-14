@@ -1,11 +1,13 @@
 package ru.alexeystarchikov.moneywallet;
 
+import android.animation.Animator;
 import android.app.Activity;
 import android.app.AlertDialog;
 import android.content.Intent;
 import android.graphics.Bitmap;
 import android.graphics.BitmapFactory;
 import android.graphics.Point;
+import android.os.Build;
 import android.os.Bundle;
 import android.os.Handler;
 import android.util.Log;
@@ -27,6 +29,7 @@ import androidx.appcompat.app.ActionBar;
 import androidx.appcompat.widget.SearchView;
 import androidx.appcompat.widget.Toolbar;
 import androidx.fragment.app.Fragment;
+import androidx.interpolator.view.animation.LinearOutSlowInInterpolator;
 import androidx.lifecycle.LiveData;
 import androidx.lifecycle.ViewModelProvider;
 import androidx.lifecycle.ViewModelProviders;
@@ -198,14 +201,14 @@ public class AccountDetailsFragment extends Fragment {
             @Override
             public void onScrollStateChanged(@NonNull RecyclerView recyclerView, int newState) {
                 if (newState == RecyclerView.SCROLL_STATE_IDLE)
-                    fab.show();
+                    showFAB(fab);
                 super.onScrollStateChanged(recyclerView, newState);
             }
 
             @Override
             public void onScrolled(@NonNull RecyclerView recyclerView, int dx, int dy) {
                 if (dy > 0 || dy < 0 && fab.isShown())
-                    fab.hide();
+                    hideFAB(fab);
             }
         });
 
@@ -611,6 +614,82 @@ public class AccountDetailsFragment extends Fragment {
             }
         }
         return super.onContextItemSelected(item);
+    }
+
+    private void showFAB(FloatingActionButton fab) {
+//        fab.setVisibility(View.VISIBLE);
+        if (//ViewCompat.isLaidOut(fab) ||
+                Build.VERSION.SDK_INT < Build.VERSION_CODES.ICE_CREAM_SANDWICH) {
+            fab.show();
+        } else if (fab.getTag() != null) {
+            fab.animate().cancel();//cancel all animations
+            fab.setScaleX(0f);
+            fab.setScaleY(0f);
+            fab.setAlpha(0f);
+            fab.setVisibility(View.VISIBLE);
+            //values from support lib source code
+            fab.animate().setDuration(200).scaleX(1).scaleY(1).alpha(1)
+                    .setInterpolator(new LinearOutSlowInInterpolator())
+                    .setListener(new Animator.AnimatorListener() {
+                        @Override
+                        public void onAnimationStart(Animator animation) {
+
+                        }
+
+                        @Override
+                        public void onAnimationEnd(Animator animation) {
+                            fab.setTag(null);
+                        }
+
+                        @Override
+                        public void onAnimationCancel(Animator animation) {
+
+                        }
+
+                        @Override
+                        public void onAnimationRepeat(Animator animation) {
+
+                        }
+                    });
+        }
+    }
+
+    private void hideFAB(FloatingActionButton fab) {
+//        fab.setVisibility(View.INVISIBLE);
+        if (//ViewCompat.isLaidOut(fab) ||
+                Build.VERSION.SDK_INT < Build.VERSION_CODES.ICE_CREAM_SANDWICH) {
+            fab.hide();
+        } else if (fab.getTag() == null) {
+            fab.setTag(fab);
+            fab.animate().cancel();//cancel all animations
+            fab.setScaleX(1f);
+            fab.setScaleY(1f);
+            fab.setAlpha(1f);
+            //values from support lib source code
+            fab.animate().setDuration(200).scaleX(0).scaleY(0).alpha(0)
+                    .setInterpolator(new LinearOutSlowInInterpolator())
+                    .setListener(new Animator.AnimatorListener() {
+                        @Override
+                        public void onAnimationStart(Animator animation) {
+
+                        }
+
+                        @Override
+                        public void onAnimationEnd(Animator animation) {
+                            fab.setVisibility(View.INVISIBLE);
+                        }
+
+                        @Override
+                        public void onAnimationCancel(Animator animation) {
+
+                        }
+
+                        @Override
+                        public void onAnimationRepeat(Animator animation) {
+
+                        }
+                    });
+        }
     }
 
     private class TransactionHolder extends RecyclerView.ViewHolder
