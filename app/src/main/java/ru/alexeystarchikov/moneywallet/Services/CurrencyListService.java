@@ -25,6 +25,7 @@ import retrofit2.adapter.rxjava2.RxJava2CallAdapterFactory;
 import retrofit2.converter.gson.GsonConverterFactory;
 import retrofit2.http.GET;
 import retrofit2.http.Query;
+import ru.alexeystarchikov.moneywallet.BuildConfig;
 
 public class CurrencyListService {
 
@@ -49,9 +50,9 @@ public class CurrencyListService {
     }
 
     interface CurrencyService {
-        @GET("currencies?apiKey=28d3923e4de9c7d37906")
+        @GET("currencies?apiKey=" + BuildConfig.CurrenciesApiKey)
         Single<CurrenciesList> currenciesList();
-        @GET("convert?apiKey=28d3923e4de9c7d37906")
+        @GET("convert?apiKey=" + BuildConfig.CurrenciesApiKey)
         Single<RateInfo> currencyRate(@Query("q") String codes);
     }
 
