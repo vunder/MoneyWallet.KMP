@@ -23,6 +23,7 @@ import android.view.ViewGroup;
 import android.widget.ImageView;
 import android.widget.TextView;
 
+import com.brandongogetap.stickyheaders.StickyLayoutManager;
 import com.google.android.material.floatingactionbutton.FloatingActionButton;
 import com.leinardi.android.speeddial.SpeedDialView;
 
@@ -63,6 +64,7 @@ public class AccountListFragment extends Fragment implements OnBackPressed {
     }
 
     private AccountAdapter mAdapter;
+    private AccountsGroupsAdapter mGroupsAdapter;
     private Menu mOptionsMenu;
     @Inject
     MoneyWalletDatabase mDatabase;
@@ -94,13 +96,19 @@ public class AccountListFragment extends Fragment implements OnBackPressed {
         // Inflate the layout for this fragment
         View view = inflater.inflate(R.layout.fragment_account_list, container, false);
         RecyclerView accountRecyclerView = view.findViewById(R.id.account_recycler_view);
-        accountRecyclerView.setLayoutManager(new LinearLayoutManager(getContext()));
         mAdapter = new AccountAdapter();
         AccountTouchHelper helper = new AccountTouchHelper(mAdapter);
         ItemTouchHelper touchHelper = new ItemTouchHelper(helper);
         mAdapter.setTouchHelper(touchHelper);
+        accountRecyclerView.setLayoutManager(new LinearLayoutManager(getContext()));
         accountRecyclerView.setAdapter(mAdapter);
         touchHelper.attachToRecyclerView(accountRecyclerView);
+
+        mGroupsAdapter = new AccountsGroupsAdapter(mDatabase, null);
+//        StickyLayoutManager layoutManager = new StickyLayoutManager(getContext(), () -> mGroupsAdapter.getAdapterData());
+//        layoutManager.elevateHeaders(true);
+//        accountRecyclerView.setLayoutManager(layoutManager);
+//        accountRecyclerView.setAdapter(mGroupsAdapter);
 
         SpeedDialView speedDialView = view.findViewById(R.id.button_add);
         speedDialView.inflate(R.menu.menu_accounts_add_action);
@@ -135,6 +143,11 @@ public class AccountListFragment extends Fragment implements OnBackPressed {
     private void updateList() {
         if (getContext() == null)
             return;
+
+        mDatabase.getAccountDao().getGroups().observe(this, list -> {
+            mGroupsAdapter.setItems(list);
+            mGroupsAdapter.notifyDataSetChanged();
+        });
 
         SharedPreferences preferences = PreferenceManager.getDefaultSharedPreferences(getContext().getApplicationContext());
         boolean showClosedAccounts = preferences.getBoolean("show_closed_accounts", true);
