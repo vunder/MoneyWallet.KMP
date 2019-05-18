@@ -76,7 +76,7 @@ public class ScheduledTransactionListFragment extends Fragment {
     }
 
     private RecyclerView mScheduledTransactionRecyclerView;
-    private ScheduledTransactionListFragment.ScheduledTransactionAdapter mAdapter;
+    private ScheduledTransactionAdapter mAdapter;
     @Inject
     MoneyWalletDatabase mDatabase;
 
