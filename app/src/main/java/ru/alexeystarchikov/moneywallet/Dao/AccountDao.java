@@ -10,6 +10,7 @@ import androidx.room.Update;
 import java.util.List;
 
 import ru.alexeystarchikov.moneywallet.Models.Account;
+import ru.alexeystarchikov.moneywallet.Models.AccountsGroup;
 
 @Dao
 public interface AccountDao {
@@ -64,6 +65,9 @@ public interface AccountDao {
 
     @Query("SELECT * FROM Account LIMIT 1")
     Account first();
+
+    @Query("SELECT * FROM AccountsGroup")
+    LiveData<List<AccountsGroup>> getGroups();
 
     @Query("SELECT Account.* FROM AccountGroupPair INNER JOIN Account ON AccountGroupPair.AccountAccountID=Account.AccountID AND AccountGroupPair.ParentGroupAccountsGroupID=:groupId")
     List<Account> getGroupAccounts(int groupId);

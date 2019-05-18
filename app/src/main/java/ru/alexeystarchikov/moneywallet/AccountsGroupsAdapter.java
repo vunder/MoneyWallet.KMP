@@ -45,7 +45,7 @@ public class AccountsGroupsAdapter extends RecyclerView.Adapter<RecyclerView.Vie
         mPosition = value;
     }
 
-    private AccountsGroupsAdapter(MoneyWalletDatabase database, List<AccountsGroup> groups) {
+    AccountsGroupsAdapter(MoneyWalletDatabase database, List<AccountsGroup> groups) {
         mDatabase = database;
         if (groups != null) {
             setItems(groups);
@@ -92,7 +92,7 @@ public class AccountsGroupsAdapter extends RecyclerView.Adapter<RecyclerView.Vie
         return mItems;
     }
 
-    private void setItems(List<AccountsGroup> items) {
+    void setItems(List<AccountsGroup> items) {
         mMainCurrency = mDatabase.getCurrencyDao().getMainCurrency();
         mCurrencies.put(mMainCurrency.getId(), mMainCurrency);
         mItems.clear();
