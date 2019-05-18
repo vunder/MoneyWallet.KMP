@@ -353,7 +353,7 @@ public class BudgetDetailsFragment extends Fragment {
             holder.bind(transaction, mCurrencies, mAccounts, mReceivers, mCategories, mProjects,
                     hasSplits, hasLocation, hasImages);
             holder.itemView.setOnLongClickListener(v -> {
-                setPosition(position);
+                setPosition(holder.getAdapterPosition());
                 return false;
             });
         }

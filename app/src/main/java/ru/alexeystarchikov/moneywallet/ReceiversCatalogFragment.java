@@ -184,7 +184,7 @@ public class ReceiversCatalogFragment extends Fragment {
             Receiver receiver = mReceivers.get(position);
             holder.bind(receiver);
             holder.itemView.setOnLongClickListener(v -> {
-                setPosition(position);
+                setPosition(holder.getAdapterPosition());
                 return false;
             });
         }

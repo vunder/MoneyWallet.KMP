@@ -184,7 +184,7 @@ public class ProjectsCatalogFragment extends Fragment {
             Project project = mProjects.get(position);
             holder.bind(project);
             holder.itemView.setOnLongClickListener(v -> {
-                setPosition(position);
+                setPosition(holder.getAdapterPosition());
                 return false;
             });
         }
