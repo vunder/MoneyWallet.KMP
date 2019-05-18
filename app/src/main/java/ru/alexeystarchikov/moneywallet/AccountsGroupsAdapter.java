@@ -16,33 +16,109 @@ import com.brandongogetap.stickyheaders.exposed.StickyHeader;
 import com.brandongogetap.stickyheaders.exposed.StickyHeaderHandler;
 
 import java.math.BigDecimal;
+import java.util.ArrayList;
+import java.util.Dictionary;
+import java.util.Hashtable;
 import java.util.List;
 
+import ru.alexeystarchikov.moneywallet.Dao.AccountDao;
+import ru.alexeystarchikov.moneywallet.Dao.MoneyWalletDatabase;
 import ru.alexeystarchikov.moneywallet.Models.Account;
+import ru.alexeystarchikov.moneywallet.Models.AccountsGroup;
 import ru.alexeystarchikov.moneywallet.Models.Currency;
+import ru.alexeystarchikov.moneywallet.Models.CurrencyRate;
 
 public class AccountsGroupsAdapter extends RecyclerView.Adapter<RecyclerView.ViewHolder>
         implements StickyHeaderHandler {
 
+    private MoneyWalletDatabase mDatabase;
+    private List<ListItem> mItems = new ArrayList<>();
+    private Dictionary<Integer, Currency> mCurrencies = new Hashtable<>();
+    private Currency mMainCurrency;
+    private int mPosition;
+
+    public int getPosition() {
+        return mPosition;
+    }
+
+    public void setPosition(int value) {
+        mPosition = value;
+    }
+
+    private AccountsGroupsAdapter(MoneyWalletDatabase database, List<AccountsGroup> groups) {
+        mDatabase = database;
+        if (groups != null) {
+            setItems(groups);
+        }
+    }
+
     @NonNull
     @Override
     public RecyclerView.ViewHolder onCreateViewHolder(@NonNull ViewGroup parent, int viewType) {
-        return null;
+        LayoutInflater layoutInflater = LayoutInflater.from(parent.getContext());
+        RecyclerView.ViewHolder viewHolder = viewType == 0
+                ? new GroupHolder(layoutInflater, parent)
+                : new AccountHolder(layoutInflater, parent);
+        viewHolder.itemView.setOnLongClickListener(v -> {
+            setPosition(viewHolder.getAdapterPosition());
+            return false;
+        });
+
+        return viewHolder;
     }
 
     @Override
     public void onBindViewHolder(@NonNull RecyclerView.ViewHolder holder, int position) {
+        if (mItems.get(position).IsHeader) {
+            ((GroupHolder) holder).bind((HeaderItem) mItems.get(position), mMainCurrency);
+        } else {
+            ((AccountHolder) holder).bind((AccountItem) mItems.get(position));
+        }
+    }
 
+    @Override
+    public int getItemViewType(int position) {
+        ListItem item = mItems.get(position);
+        return item.IsHeader ? 0 : 1;
     }
 
     @Override
     public int getItemCount() {
-        return 0;
+        return mItems.size();
     }
 
     @Override
     public List<?> getAdapterData() {
-        return null;
+        return mItems;
+    }
+
+    private void setItems(List<AccountsGroup> items) {
+        mMainCurrency = mDatabase.getCurrencyDao().getMainCurrency();
+        mCurrencies.put(mMainCurrency.getId(), mMainCurrency);
+        mItems.clear();
+        AccountDao dao = mDatabase.getAccountDao();
+        for (AccountsGroup group : items) {
+            HeaderItem item = new HeaderItem(group);
+            mItems.add(item);
+            BigDecimal balance = BigDecimal.ZERO;
+            for (Account account : dao.getGroupAccounts(group.getId())) {
+                Currency currency = mCurrencies.get(account.getCurrencyId());
+                if (currency == null) {
+                    currency = mDatabase.getCurrencyDao().get(account.getCurrencyId());
+                    mCurrencies.put(currency.getId(), currency);
+                }
+                CurrencyRate currencyRate = mDatabase.getCurrencyDao().getRate(currency.getId());
+                double rate = currency.isMain() || currencyRate == null
+                        ? 1d
+                        : currencyRate.getRate();
+                balance = balance.add(account.getBalance() != null
+                        ? account.getBalance().multiply(BigDecimal.valueOf(rate))
+                        : BigDecimal.valueOf(dao.getBalance(account.getId()) * rate)
+                );
+                mItems.add(new AccountItem(account, currency));
+            }
+            item.Amount = balance;
+        }
     }
 
     private class ListItem {
@@ -50,21 +126,23 @@ public class AccountsGroupsAdapter extends RecyclerView.Adapter<RecyclerView.Vie
     }
 
     private class HeaderItem extends ListItem implements StickyHeader {
-        private String GroupTitle;
+        private AccountsGroup Group;
         public BigDecimal Amount;
 
-        private HeaderItem(String title, BigDecimal amount) {
-            GroupTitle = title;
-            Amount = amount;
+        private HeaderItem(AccountsGroup group) {
+            Group = group;
+            Amount = BigDecimal.ZERO;
             IsHeader = true;
         }
     }
 
     private class AccountItem extends ListItem {
         Account Account;
+        Currency Currency;
 
-        private AccountItem(Account account) {
+        private AccountItem(Account account, Currency currency) {
             Account = account;
+            Currency = currency;
         }
     }
 
@@ -82,7 +160,7 @@ public class AccountsGroupsAdapter extends RecyclerView.Adapter<RecyclerView.Vie
 
         public void bind(HeaderItem item, Currency currency) {
             mItem = item;
-            mTitleTextView.setText(mItem.GroupTitle);
+            mTitleTextView.setText(mItem.Group.getName());
             mAmountTextView.setText(currency.amountToText(mItem.Amount));
         }
     }
@@ -108,9 +186,9 @@ public class AccountsGroupsAdapter extends RecyclerView.Adapter<RecyclerView.Vie
             mBalanceTextView = itemView.findViewById(R.id.account_balance);
         }
 
-        public void bind(Account account, Currency currency, Context context) {
-            mAccount = account;
-            mCurrency = currency;
+        public void bind(AccountItem accountItem) {
+            mAccount = accountItem.Account;
+            mCurrency = accountItem.Currency;
             if (mAccount.hasImage() && mAccount.getImage() != null) {
                 Bitmap bmp = BitmapFactory.decodeByteArray(mAccount.getImage(), 0,
                         mAccount.getImage().length);
@@ -179,10 +257,13 @@ public class AccountsGroupsAdapter extends RecyclerView.Adapter<RecyclerView.Vie
                     mTypeTextView.setText(R.string.account_type_other);
             }
             mBalanceTextView.setText(mCurrency.amountToText(mAccount.getBalance()));
-            if (mAccount.getBalance().compareTo(BigDecimal.ZERO) < 0) {
-                mBalanceTextView.setTextColor(context.getColor(R.color.accountNegativeBalance));
-            } else {
-                mBalanceTextView.setTextColor(context.getColor(R.color.accountPositiveBalance));
+            Context context = this.itemView.getContext();
+            if (context != null) {
+                if (mAccount.getBalance().compareTo(BigDecimal.ZERO) < 0) {
+                    mBalanceTextView.setTextColor(context.getColor(R.color.accountNegativeBalance));
+                } else {
+                    mBalanceTextView.setTextColor(context.getColor(R.color.accountPositiveBalance));
+                }
             }
         }
     }

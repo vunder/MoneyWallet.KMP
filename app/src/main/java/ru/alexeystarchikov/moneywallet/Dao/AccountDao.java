@@ -65,4 +65,6 @@ public interface AccountDao {
     @Query("SELECT * FROM Account LIMIT 1")
     Account first();
 
+    @Query("SELECT Account.* FROM AccountGroupPair INNER JOIN Account ON AccountGroupPair.AccountAccountID=Account.AccountID AND AccountGroupPair.ParentGroupAccountsGroupID=:groupId")
+    List<Account> getGroupAccounts(int groupId);
 }
