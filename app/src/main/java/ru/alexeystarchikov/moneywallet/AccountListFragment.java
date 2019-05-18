@@ -51,8 +51,6 @@ import ru.alexeystarchikov.moneywallet.helpers.PreferencesHelper;
 import ru.alexeystarchikov.moneywallet.helpers.ScannerHelper;
 import ru.alexeystarchikov.moneywallet.helpers.WidgetHelper;
 
-import static androidx.core.content.ContextCompat.getColor;
-
 public class AccountListFragment extends Fragment implements OnBackPressed {
 
     private static final String TAG = AccountListFragment.class.getName();
@@ -405,9 +403,9 @@ public class AccountListFragment extends Fragment implements OnBackPressed {
             mBalanceTextView.setText(mCurrency.amountToText(mAccount.getBalance()));
             if (getContext() != null) {
                 if (mAccount.getBalance().compareTo(BigDecimal.ZERO) < 0) {
-                    mBalanceTextView.setTextColor(getColor(getContext(), R.color.accountNegativeBalance));
+                    mBalanceTextView.setTextColor(getContext().getColor(R.color.accountNegativeBalance));
                 } else {
-                    mBalanceTextView.setTextColor(getColor(getContext(), R.color.accountPositiveBalance));
+                    mBalanceTextView.setTextColor(getContext().getColor(R.color.accountPositiveBalance));
                 }
             }
             mReorderImageView.setVisibility(reorder ? View.VISIBLE : View.GONE);
@@ -515,13 +513,10 @@ public class AccountListFragment extends Fragment implements OnBackPressed {
         public AccountHolder onCreateViewHolder(@NonNull ViewGroup parent, int viewType) {
             LayoutInflater layoutInflater = LayoutInflater.from(getContext());
             AccountHolder viewHolder;
-            switch (AccountType.fromInt(viewType)) {
-                case Loan:
-                    viewHolder = new LoanAccountHolder(layoutInflater, parent);
-                    break;
-                default:
-                    viewHolder = new AccountHolder(layoutInflater, parent);
-                    break;
+            if (AccountType.fromInt(viewType) == AccountType.Loan) {
+                viewHolder = new LoanAccountHolder(layoutInflater, parent);
+            } else {
+                viewHolder = new AccountHolder(layoutInflater, parent);
             }
             viewHolder.itemView.setOnLongClickListener(v -> {
                 setPosition(viewHolder.getAdapterPosition());
