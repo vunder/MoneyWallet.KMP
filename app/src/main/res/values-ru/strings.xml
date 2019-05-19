@@ -268,6 +268,8 @@
 	<string name="account_delete_button_yes">Удалить</string>
 
 	<!-- Group of acounts -->
+	<string name="account_group_view_groups">Группы</string>
+	<string name="account_group_view_accounts">Счета</string>
 	<string name="account_group_create_title">Create group</string>
 
 	<!-- Account details -->

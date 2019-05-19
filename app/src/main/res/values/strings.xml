@@ -267,6 +267,8 @@
     <string name="account_delete_button_yes">Delete</string>
 
     <!-- Group of acounts -->
+    <string name="account_group_view_groups">Groups</string>
+    <string name="account_group_view_accounts">Accounts</string>
     <string name="account_group_create_title">Create group</string>
 
     <!-- Account details -->

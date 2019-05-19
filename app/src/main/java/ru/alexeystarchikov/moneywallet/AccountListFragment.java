@@ -8,6 +8,9 @@ import android.content.SharedPreferences;
 import android.graphics.Bitmap;
 import android.graphics.BitmapFactory;
 import android.graphics.Canvas;
+import android.graphics.drawable.Animatable2;
+import android.graphics.drawable.AnimatedVectorDrawable;
+import android.graphics.drawable.Drawable;
 import android.os.Bundle;
 import android.preference.PreferenceManager;
 import android.text.TextUtils;
@@ -202,6 +205,29 @@ public class AccountListFragment extends Fragment implements OnBackPressed {
             case R.id.menu_account_list_add:
                 Intent accountEditIntent = AccountEditActivity.newIntent(getContext());
                 startActivity(accountEditIntent);
+                return true;
+            case R.id.menu_account_view_mode:
+                ((AnimatedVectorDrawable)item.getIcon()).clearAnimationCallbacks();
+                ((AnimatedVectorDrawable)item.getIcon()).start();
+                if (item.getTitle() == getString(R.string.account_group_view_groups)) {
+                    //Switched to groups view
+                    ((AnimatedVectorDrawable)item.getIcon()).registerAnimationCallback(new Animatable2.AnimationCallback() {
+                        @Override
+                        public void onAnimationEnd(Drawable drawable) {
+                            item.setIcon(R.drawable.ic_anim_list_folder);
+                            item.setTitle(R.string.account_group_view_accounts);
+                        }
+                    });
+                } else {
+                    //Switched to accounts view
+                    ((AnimatedVectorDrawable)item.getIcon()).registerAnimationCallback(new Animatable2.AnimationCallback() {
+                        @Override
+                        public void onAnimationEnd(Drawable drawable) {
+                            item.setIcon(R.drawable.ic_anim_folder_list);
+                            item.setTitle(R.string.account_group_view_groups);
+                        }
+                    });
+                }
                 return true;
             case R.id.menu_account_list_show_all:
                 mOptionsMenu.findItem(R.id.menu_account_list_show_all).setVisible(false);

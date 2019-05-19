@@ -6,7 +6,13 @@
         android:id="@+id/menu_account_list_add"
         android:icon="@drawable/ic_add_white_24dp"
         android:title="@string/account_edit_create_account"
-        app:showAsAction="always|collapseActionView"/>
+        app:showAsAction="ifRoom"/>
+
+    <item
+        android:id="@+id/menu_account_view_mode"
+        android:icon="@drawable/ic_anim_folder_list"
+        android:title="@string/account_group_view_groups"
+        app:showAsAction="ifRoom"/>
 
     <item
         android:id="@+id/menu_account_list_show_all"
