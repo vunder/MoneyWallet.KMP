@@ -265,11 +265,16 @@
     <string name="account_delete_message">Upozornění! Smazání \"%s\" účtu povede ke smazání všech transakcí na tomto účtu.</string>
     <string name="account_delete_button_yes">Smazat</string>
 
-    <!-- Group of acounts -->
+    <!-- Group of accounts -->
     <string name="account_group_view_groups">Groups</string>
     <string name="account_group_view_accounts">Accounts</string>
     <string name="account_group_create_title">Create group</string>
     <string name="account_group_edit_title">Edit group</string>
+    <string name="account_group_edit_name">Name</string>
+    <string name="account_group_edit_name_empty_error">Group name cannot be empty</string>
+    <string name="account_group_edit_has_changed">Group has changes</string>
+    <string name="account_group_edit_cancel_changes">By closing editor all made changes would be lost</string>
+    <string name="account_group_edit_confirm_cancel">Close editor</string>
 
     <!-- Account details -->
     <string name="account_details_match_balance">Porovnání zůstatku</string>

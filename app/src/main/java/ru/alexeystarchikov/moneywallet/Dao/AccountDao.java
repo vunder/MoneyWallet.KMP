@@ -69,6 +69,9 @@ public interface AccountDao {
     @Query("SELECT * FROM AccountsGroup")
     LiveData<List<AccountsGroup>> getGroups();
 
+    @Query("SELECT * FROM AccountsGroup WHERE AccountsGroupID=:id")
+    AccountsGroup getGroup(int id);
+
     @Query("SELECT Account.* FROM AccountGroupPair INNER JOIN Account ON AccountGroupPair.AccountAccountID=Account.AccountID AND AccountGroupPair.ParentGroupAccountsGroupID=:groupId")
     List<Account> getGroupAccounts(int groupId);
 }

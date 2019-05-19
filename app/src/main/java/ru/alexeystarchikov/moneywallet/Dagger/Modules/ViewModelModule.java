@@ -129,4 +129,9 @@ public abstract class ViewModelModule {
     @IntoMap
     @ViewModelKey(ru.alexeystarchikov.moneywallet.Dialogs.ViewModels.CurrencyConvertViewModel.class)
     abstract ViewModel bindCurrencyConvertViewModel(ru.alexeystarchikov.moneywallet.Dialogs.ViewModels.CurrencyConvertViewModel viewModel);
+
+    @Binds
+    @IntoMap
+    @ViewModelKey(ru.alexeystarchikov.moneywallet.ViewModels.AccountGroupEditViewModel.class)
+    abstract ViewModel bindAccountGroupEditViewModel(ru.alexeystarchikov.moneywallet.ViewModels.AccountGroupEditViewModel viewModel);
 }

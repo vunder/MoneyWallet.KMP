@@ -2,6 +2,8 @@ package ru.alexeystarchikov.moneywallet;
 
 import android.content.Intent;
 import android.os.Bundle;
+import android.view.KeyEvent;
+
 import androidx.annotation.Nullable;
 
 import androidx.appcompat.app.AppCompatActivity;
@@ -59,5 +61,31 @@ public abstract class SingleFragmentActivity extends AppCompatActivity {
         } else {
             super.onActivityResult(requestCode, resultCode, data);
         }
+    }
+
+    @Override
+    public void onBackPressed() {
+        FragmentManager fm = getSupportFragmentManager();
+        Fragment fragment = fm.findFragmentById(R.id.fragment_container);
+        if (fragment instanceof OnBackPressed) {
+            if (((OnBackPressed)fragment).onBackPressed()) {
+                super.onBackPressed();
+            }
+        } else {
+            super.onBackPressed();
+        }
+    }
+
+    @Override
+    public boolean onKeyDown(int keyCode, KeyEvent event) {
+        if (keyCode == KeyEvent.KEYCODE_BACK) {
+            FragmentManager fm = getSupportFragmentManager();
+            Fragment fragment = fm.findFragmentById(R.id.fragment_container);
+            if (fragment instanceof OnBackPressed) {
+                if (!((OnBackPressed)fragment).onBackPressed())
+                    return true;
+            }
+        }
+        return super.onKeyDown(keyCode, event);
     }
 }

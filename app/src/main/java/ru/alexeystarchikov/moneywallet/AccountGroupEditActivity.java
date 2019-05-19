@@ -26,5 +26,4 @@ public class AccountGroupEditActivity extends SingleFragmentActivity {
                 : 0;
         return AccountGroupEditFragment.newInstance(accountId);
     }
-
 }
