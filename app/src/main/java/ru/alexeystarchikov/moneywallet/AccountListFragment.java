@@ -201,13 +201,18 @@ public class AccountListFragment extends Fragment implements OnBackPressed {
 
         switch (item.getItemId()) {
             case R.id.menu_account_list_add:
-                Intent accountEditIntent = AccountEditActivity.newIntent(getContext());
-                startActivity(accountEditIntent);
+                if (mOptionsMenu.findItem(R.id.menu_account_view_mode).getTitle().toString().equals(getString(R.string.account_group_view_groups))) {
+                    Intent accountEditIntent = AccountEditActivity.newIntent(getContext());
+                    startActivity(accountEditIntent);
+                } else {
+                    Intent accountGroupEditIntent = AccountGroupEditActivity.newIntent(getContext());
+                    startActivity(accountGroupEditIntent);
+                }
                 return true;
             case R.id.menu_account_view_mode:
                 ((AnimatedVectorDrawable)item.getIcon()).clearAnimationCallbacks();
                 ((AnimatedVectorDrawable)item.getIcon()).start();
-                if (item.getTitle() == getString(R.string.account_group_view_groups)) {
+                if (item.getTitle().toString().equals(getString(R.string.account_group_view_groups))) {
                     //Switched to groups view
                     ((AnimatedVectorDrawable)item.getIcon()).registerAnimationCallback(new Animatable2.AnimationCallback() {
                         @Override
@@ -256,6 +261,7 @@ public class AccountListFragment extends Fragment implements OnBackPressed {
                     FloatingActionButton button = view.findViewById(R.id.account_list_reorder_apply);
                     button.setVisibility(View.VISIBLE);
                     button.setOnClickListener(v -> reorderAccount(true));
+                    mOptionsMenu.findItem(R.id.menu_account_view_mode).setEnabled(false);
                 }
                 return true;
         }
@@ -268,17 +274,26 @@ public class AccountListFragment extends Fragment implements OnBackPressed {
         layoutManager.elevateHeaders(true);
         mRecyclerView.setLayoutManager(layoutManager);
         mRecyclerView.setAdapter(mGroupsAdapter);
+        //Options
+        mOptionsMenu.findItem(R.id.menu_account_list_add).setTitle(R.string.account_group_create_title);
+        mOptionsMenu.findItem(R.id.menu_account_list_reorder).setEnabled(false);
+        mOptionsMenu.findItem(R.id.menu_account_list_show_only_open).setEnabled(false);
     }
 
     private void switchToAccounts() {
         //Changing layout and adapter
         mRecyclerView.setLayoutManager(new LinearLayoutManager(getContext()));
         mRecyclerView.setAdapter(mAdapter);
+        //Options
+        mOptionsMenu.findItem(R.id.menu_account_list_add).setTitle(R.string.account_edit_create_account);
+        mOptionsMenu.findItem(R.id.menu_account_list_reorder).setEnabled(true);
+        mOptionsMenu.findItem(R.id.menu_account_list_show_only_open).setEnabled(true);
     }
 
     private void reorderAccount(boolean apply) {
+        mOptionsMenu.findItem(R.id.menu_account_view_mode).setEnabled(true);
         if (getView() != null) {
-            MenuItem item = this.mOptionsMenu.findItem(R.id.menu_account_list_reorder);
+            MenuItem item = mOptionsMenu.findItem(R.id.menu_account_list_reorder);
             FloatingActionButton button = getView().findViewById(R.id.account_list_reorder_apply);
 
             if (apply) {

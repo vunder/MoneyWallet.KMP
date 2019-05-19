@@ -24,7 +24,7 @@ public class AccountEditActivity extends SingleFragmentActivity {
         int accountId = getIntent().getExtras() != null
                 ? getIntent().getExtras().getInt(EXTRA_ACCOUNT_ID)
                 : 0;
-        return AccountGroupEditFragment.newInstance(accountId);
+        return AccountEditFragment.newInstance(accountId);
     }
 
 }

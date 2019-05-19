@@ -14,7 +14,7 @@ public class AccountGroupEditActivity extends SingleFragmentActivity {
     }
 
     public static Intent newIntent(Context packageContext, int accountGroupId) {
-        Intent intent = new Intent(packageContext, AccountEditActivity.class);
+        Intent intent = new Intent(packageContext, AccountGroupEditActivity.class);
         intent.putExtra(EXTRA_ACCOUNT_GROUP_ID, accountGroupId);
         return intent;
     }
