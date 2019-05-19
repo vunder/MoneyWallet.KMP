@@ -270,7 +270,8 @@
 	<!-- Group of acounts -->
 	<string name="account_group_view_groups">Группы</string>
 	<string name="account_group_view_accounts">Счета</string>
-	<string name="account_group_create_title">Create group</string>
+	<string name="account_group_create_title">Создать группу</string>
+	<string name="account_group_edit_title">Изменить группу</string>
 
 	<!-- Account details -->
 	<string name="account_details_match_balance">Сверить баланс</string>
