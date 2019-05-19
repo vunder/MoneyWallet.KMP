@@ -32,6 +32,15 @@ public class AccountGroupEditViewModel extends ViewModel {
     }
 
     public void save() {
+        if (mChanged) {
+            mGroup.setName(mNameData.getValue());
+            if (mGroup.getId() > 0) {
+                long id = mDatabase.getAccountDao().add(mGroup);
+                mGroup.setId((int) id);
+            } else {
+                mDatabase.getAccountDao().update(mGroup);
+            }
+        }
         mChanged = false;
     }
 

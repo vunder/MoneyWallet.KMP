@@ -10,6 +10,7 @@ import androidx.room.Update;
 import java.util.List;
 
 import ru.alexeystarchikov.moneywallet.Models.Account;
+import ru.alexeystarchikov.moneywallet.Models.AccountGroupPair;
 import ru.alexeystarchikov.moneywallet.Models.AccountsGroup;
 
 @Dao
@@ -18,8 +19,17 @@ public interface AccountDao {
     @Insert
     long add(Account account);
 
+    @Insert
+    long add(AccountsGroup group);
+
+    @Insert
+    long add(AccountGroupPair pair);
+
     @Update
     void update(Account account);
+
+    @Update
+    void update(AccountsGroup group);
 
     @Delete
     void remove(Account account);
