@@ -34,6 +34,12 @@ public interface AccountDao {
     @Delete
     void remove(Account account);
 
+    @Delete
+    void remove(AccountsGroup group);
+
+    @Delete
+    void remove(AccountGroupPair pair);
+
     @Query("SELECT * FROM Account ORDER BY Name")
     LiveData<List<Account>> getAll();
 
