@@ -66,6 +66,7 @@ public class AccountListFragment extends Fragment implements OnBackPressed {
         return fragment;
     }
 
+    private RecyclerView mRecyclerView;
     private AccountAdapter mAdapter;
     private AccountsGroupsAdapter mGroupsAdapter;
     private Menu mOptionsMenu;
@@ -98,20 +99,17 @@ public class AccountListFragment extends Fragment implements OnBackPressed {
         setHasOptionsMenu(true);
         // Inflate the layout for this fragment
         View view = inflater.inflate(R.layout.fragment_account_list, container, false);
-        RecyclerView accountRecyclerView = view.findViewById(R.id.account_recycler_view);
+
+        mRecyclerView = view.findViewById(R.id.account_recycler_view);
         mAdapter = new AccountAdapter();
         AccountTouchHelper helper = new AccountTouchHelper(mAdapter);
         ItemTouchHelper touchHelper = new ItemTouchHelper(helper);
         mAdapter.setTouchHelper(touchHelper);
-        accountRecyclerView.setLayoutManager(new LinearLayoutManager(getContext()));
-        accountRecyclerView.setAdapter(mAdapter);
-        touchHelper.attachToRecyclerView(accountRecyclerView);
+        mRecyclerView.setLayoutManager(new LinearLayoutManager(getContext()));
+        mRecyclerView.setAdapter(mAdapter);
+        touchHelper.attachToRecyclerView(mRecyclerView);
 
         mGroupsAdapter = new AccountsGroupsAdapter(mDatabase, null);
-//        StickyLayoutManager layoutManager = new StickyLayoutManager(getContext(), () -> mGroupsAdapter.getAdapterData());
-//        layoutManager.elevateHeaders(true);
-//        accountRecyclerView.setLayoutManager(layoutManager);
-//        accountRecyclerView.setAdapter(mGroupsAdapter);
 
         SpeedDialView speedDialView = view.findViewById(R.id.button_add);
         speedDialView.inflate(R.menu.menu_accounts_add_action);
@@ -216,6 +214,7 @@ public class AccountListFragment extends Fragment implements OnBackPressed {
                         public void onAnimationEnd(Drawable drawable) {
                             item.setIcon(R.drawable.ic_anim_list_folder);
                             item.setTitle(R.string.account_group_view_accounts);
+                            switchToGroups();
                         }
                     });
                 } else {
@@ -225,6 +224,7 @@ public class AccountListFragment extends Fragment implements OnBackPressed {
                         public void onAnimationEnd(Drawable drawable) {
                             item.setIcon(R.drawable.ic_anim_folder_list);
                             item.setTitle(R.string.account_group_view_groups);
+                            switchToAccounts();
                         }
                     });
                 }
@@ -260,6 +260,20 @@ public class AccountListFragment extends Fragment implements OnBackPressed {
                 return true;
         }
         return super.onOptionsItemSelected(item);
+    }
+
+    private void switchToGroups() {
+        //Changing layout and adapter
+        StickyLayoutManager layoutManager = new StickyLayoutManager(getContext(), () -> mGroupsAdapter.getAdapterData());
+        layoutManager.elevateHeaders(true);
+        mRecyclerView.setLayoutManager(layoutManager);
+        mRecyclerView.setAdapter(mGroupsAdapter);
+    }
+
+    private void switchToAccounts() {
+        //Changing layout and adapter
+        mRecyclerView.setLayoutManager(new LinearLayoutManager(getContext()));
+        mRecyclerView.setAdapter(mAdapter);
     }
 
     private void reorderAccount(boolean apply) {
