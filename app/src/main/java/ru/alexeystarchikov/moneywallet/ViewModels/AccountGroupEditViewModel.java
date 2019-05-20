@@ -43,6 +43,7 @@ public class AccountGroupEditViewModel extends ViewModel {
     }
 
     public void addAccount(Account account) {
+        mChanged = true;
         mAccounts.add(account);
         mAccountsData.postValue(mAccounts);
     }
