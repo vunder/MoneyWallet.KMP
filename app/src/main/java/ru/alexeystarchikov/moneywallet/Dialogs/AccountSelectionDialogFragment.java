@@ -45,17 +45,25 @@ import static ru.alexeystarchikov.moneywallet.Settings.SEARCH_DELAY;
 public class AccountSelectionDialogFragment extends DialogFragment {
 
     private static final String ARG_ACCOUNT_ID = AccountSelectionDialogFragment.class.getName() + ".ACCOUNT_ID";
+    private static final String ARG_EXCLUDE = AccountSelectionDialogFragment.class.getName() + ".EXCLUDE";
 
     public static Observable<Account> select(FragmentManager fragmentManager, @Nullable Account selected) {
-        return select(fragmentManager, selected != null ? selected.getId() : 0);
+        return select(fragmentManager, selected != null ? selected.getId() : 0, null);
     }
 
-    public static Observable<Account> select(FragmentManager fragmentManager, int accountId) {
+    public static Observable<Account> select(FragmentManager fragmentManager) {
+        return select(fragmentManager, 0, null);
+    }
+
+    public static Observable<Account> select(FragmentManager fragmentManager, int accountId, List<Integer> exclude) {
         return Observable.create(s -> {
             AccountSelectionDialogFragment fragment = new AccountSelectionDialogFragment();
             Bundle args = new Bundle();
             if (accountId > 0) {
                 args.putInt(ARG_ACCOUNT_ID, accountId);
+            }
+            if (exclude != null && !exclude.isEmpty()) {
+                args.putIntegerArrayList(ARG_EXCLUDE, new ArrayList<>(exclude));
             }
             fragment.setArguments(args);
             fragment.show(fragmentManager, "AccountSelectionDialog");
@@ -78,7 +86,7 @@ public class AccountSelectionDialogFragment extends DialogFragment {
         void onAccountSelected(Account account);
     }
 
-    void setOnAccountSelectionDialogListener(AccountSelectionDialogFragment.AccountSelectionDialogListener listener) {
+    private void setOnAccountSelectionDialogListener(AccountSelectionDialogFragment.AccountSelectionDialogListener listener) {
         mAccountSelectionDialogListener = listener;
     }
 
@@ -122,8 +130,12 @@ public class AccountSelectionDialogFragment extends DialogFragment {
                     .getAll(preferences.getBoolean("show_closed_accounts", true))
                     .observe(this, list -> {
                         if (list != null) {
-                            List<String> itemsList = Arrays.asList(preferences.getString("accounts_order", "").split(","));
-                            if (itemsList.size() > 0) {
+                            String value = preferences.getString("accounts_order", "");
+                            if (value == null) {
+                                value = "";
+                            }
+                            List<String> itemsList = Arrays.asList(value.split(","));
+                            if (!itemsList.isEmpty()) {
                                 Collections.sort(list, (account, t1) -> {
                                     String id1 = Integer.toString(account.getId());
                                     String id2 = Integer.toString(t1.getId());
@@ -134,6 +146,18 @@ public class AccountSelectionDialogFragment extends DialogFragment {
                                         return 1;
                                     return i1 - i2;
                                 });
+                            }
+                            if (getArguments() != null && getArguments().containsKey(ARG_EXCLUDE)) {
+                                List<Account> newList = new ArrayList<>();
+                                List<Integer> exclude = getArguments().getIntegerArrayList(ARG_EXCLUDE);
+                                if (exclude != null) {
+                                    for (Account account : list) {
+                                        if (!exclude.contains(account.getId())) {
+                                            newList.add(account);
+                                        }
+                                    }
+                                    list = newList;
+                                }
                             }
                         }
                         mAdapter.setItems(list);
@@ -164,8 +188,12 @@ public class AccountSelectionDialogFragment extends DialogFragment {
                     .getAccountDao()
                     .getAll(searchText)
                     .observe(this, list -> {
-                        List<String> itemsList = Arrays.asList(preferences.getString("accounts_order", "").split(","));
-                        if (itemsList.size() > 0) {
+                        String value = preferences.getString("accounts_order", "");
+                        if (value == null) {
+                            value = "";
+                        }
+                        List<String> itemsList = Arrays.asList(value.split(","));
+                        if (!itemsList.isEmpty()) {
                             Collections.sort(list, (account, t1) -> {
                                 String id1 = Integer.toString(account.getId());
                                 String id2 = Integer.toString(t1.getId());
