@@ -277,6 +277,7 @@
 	<string name="account_group_edit_has_changed">В группе есть изменения</string>
 	<string name="account_group_edit_cancel_changes">Закрыв редактор, все сделанные изменения будут потеряны</string>
 	<string name="account_group_edit_confirm_cancel">Закрыть редактор</string>
+    <string name="account_group_edit_add_account">Добавить счет</string>
 
 	<!-- Account details -->
 	<string name="account_details_match_balance">Сверить баланс</string>

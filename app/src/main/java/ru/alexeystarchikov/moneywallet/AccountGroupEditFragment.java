@@ -18,6 +18,8 @@ import androidx.lifecycle.ViewModelProviders;
 
 import com.google.android.material.textfield.TextInputEditText;
 
+import java.util.ArrayList;
+import java.util.List;
 import java.util.concurrent.TimeUnit;
 
 import javax.inject.Inject;
@@ -29,6 +31,8 @@ import butterknife.Unbinder;
 import io.reactivex.disposables.CompositeDisposable;
 import ru.alexeystarchikov.moneywallet.Dagger.App;
 import ru.alexeystarchikov.moneywallet.Dao.MoneyWalletDatabase;
+import ru.alexeystarchikov.moneywallet.Dialogs.AccountSelectionDialogFragment;
+import ru.alexeystarchikov.moneywallet.Models.Account;
 import ru.alexeystarchikov.moneywallet.RxExtentions.RxTextView;
 import ru.alexeystarchikov.moneywallet.ViewModels.AccountGroupEditViewModel;
 
@@ -132,6 +136,21 @@ public class AccountGroupEditFragment extends Fragment implements OnBackPressed 
 
     @BindView(R.id.account_group_name)
     TextInputEditText mGroupName;
+
+    @OnClick(R.id.account_group_add_account)
+    void addAccount() {
+        List<Integer> ids = new ArrayList<>();
+        List<Account> accounts = mViewModel.accounts().getValue();
+        if (accounts != null) {
+            for (Account account : accounts) {
+                ids.add(account.getId());
+            }
+        }
+        mDisposable.add(
+                AccountSelectionDialogFragment.select(getFragmentManager(), ids)
+                        .subscribe(account -> mViewModel.addAccount(account))
+        );
+    }
 
     @OnClick(R.id.account_group_save)
     void save_group() {

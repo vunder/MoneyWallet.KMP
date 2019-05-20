@@ -213,6 +213,18 @@ public class AccountSelectionDialogFragment extends DialogFragment {
                                 return i1 - i2;
                             });
                         }
+                        if (getArguments() != null && getArguments().containsKey(ARG_EXCLUDE)) {
+                            List<Account> newList = new ArrayList<>();
+                            List<Integer> exclude = getArguments().getIntegerArrayList(ARG_EXCLUDE);
+                            if (exclude != null) {
+                                for (Account account : list) {
+                                    if (!exclude.contains(account.getId())) {
+                                        newList.add(account);
+                                    }
+                                }
+                                list = newList;
+                            }
+                        }
                         mAdapter.setItems(list);
                     });
         }
