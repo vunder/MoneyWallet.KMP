@@ -51,8 +51,12 @@ public class AccountSelectionDialogFragment extends DialogFragment {
         return select(fragmentManager, selected != null ? selected.getId() : 0, null);
     }
 
-    public static Observable<Account> select(FragmentManager fragmentManager, int selected) {
-        return select(fragmentManager, selected, null);
+    public static Observable<Account> select(FragmentManager fragmentManager, int selectedId) {
+        return select(fragmentManager, selectedId, null);
+    }
+
+    public static Observable<Account> select(FragmentManager fragmentManager, List<Integer> exclude) {
+        return select(fragmentManager, 0, exclude);
     }
 
     public static Observable<Account> select(FragmentManager fragmentManager) {
