@@ -6,6 +6,7 @@ import android.os.Bundle;
 import android.view.LayoutInflater;
 import android.view.View;
 import android.widget.TextView;
+import android.widget.Toast;
 
 import androidx.annotation.NonNull;
 import androidx.annotation.Nullable;
@@ -161,18 +162,14 @@ public class CurrencyTransferDialogFragment extends DialogFragment {
 
     @OnClick(R.id.refresh_button)
     void refreshRate() {
-        new CurrencyListService().getRate(mViewModel.sourceCode().getValue(), mViewModel.destCode().getValue())
-                .subscribe(new DisposableSingleObserver<CurrencyListService.RateInfo>() {
-                    @Override
-                    public void onSuccess(CurrencyListService.RateInfo rateInfo) {
-                        mViewModel.updateRate(rateInfo);
-                    }
-
-                    @Override
-                    public void onError(Throwable e) {
-
-                    }
-                });
+        mCompositeDisposable.add(new CurrencyListService().getRate(mViewModel.sourceCode().getValue(), mViewModel.destCode().getValue())
+                .subscribe(rateInfo -> {
+                        if (rateInfo != null) {
+                            mViewModel.updateRate(rateInfo);
+                        } else {
+                            Toast.makeText(getContext(), "Rate for " + mViewModel.sourceCode().getValue() + " not found", Toast.LENGTH_LONG).show();
+                        }
+                    }));
     }
 
     private void setupView() {

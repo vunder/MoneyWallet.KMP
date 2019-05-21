@@ -1,13 +1,19 @@
 package ru.alexeystarchikov.moneywallet;
 
+import android.animation.Animator;
+import android.app.Activity;
 import android.app.AlertDialog;
 import android.content.Intent;
 import android.graphics.Bitmap;
 import android.graphics.BitmapFactory;
+import android.graphics.Point;
+import android.os.Build;
 import android.os.Bundle;
 import android.os.Handler;
 import android.util.Log;
+import android.util.TypedValue;
 import android.view.ContextMenu;
+import android.view.Display;
 import android.view.LayoutInflater;
 import android.view.Menu;
 import android.view.MenuInflater;
@@ -23,6 +29,7 @@ import androidx.appcompat.app.ActionBar;
 import androidx.appcompat.widget.SearchView;
 import androidx.appcompat.widget.Toolbar;
 import androidx.fragment.app.Fragment;
+import androidx.interpolator.view.animation.LinearOutSlowInInterpolator;
 import androidx.lifecycle.LiveData;
 import androidx.lifecycle.ViewModelProvider;
 import androidx.lifecycle.ViewModelProviders;
@@ -33,7 +40,6 @@ import androidx.recyclerview.widget.DiffUtil;
 import androidx.recyclerview.widget.LinearLayoutManager;
 import androidx.recyclerview.widget.RecyclerView;
 
-import com.google.android.material.appbar.CollapsingToolbarLayout;
 import com.google.android.material.floatingactionbutton.FloatingActionButton;
 
 import org.greenrobot.eventbus.EventBus;
@@ -116,20 +122,30 @@ public class AccountDetailsFragment extends Fragment {
         if (getActivity() != null) {
             ((App) getActivity().getApplication()).getAppComponent().inject(this);
             mViewModel = ViewModelProviders.of(getActivity(), mViewModelFactory).get(AccountDetailsViewModel.class);
+            if (getArguments() != null) {
+                int accountId = getArguments().getInt(ARG_ACCOUNT_ID);
+                mViewModel.setAccountId(accountId);
+            } else {
+                getActivity().onBackPressed();
+            }
         }
 
-        if (getArguments() != null && getContext() != null && getActivity() != null) {
-            int accountId = getArguments().getInt(ARG_ACCOUNT_ID);
-            mAccount = mDatabase
-                    .getAccountDao()
-                    .get(accountId);
-            if (mAccount == null) {
-                mAccount = mDatabase.getAccountDao().first();
+        Activity activity = getActivity();
+        if (activity != null) {
+            activity.setTitle(null);
+
+            if (getArguments() != null) {
+                int accountId = getArguments().getInt(ARG_ACCOUNT_ID);
+                mAccount = mDatabase
+                        .getAccountDao()
+                        .get(accountId);
+                if (mAccount == null) {
+                    mAccount = mDatabase.getAccountDao().first();
+                }
+                mCurrency = mDatabase
+                        .getCurrencyDao()
+                        .get(mAccount.getCurrencyId());
             }
-            mCurrency = mDatabase
-                    .getCurrencyDao()
-                    .get(mAccount.getCurrencyId());
-            getActivity().setTitle(mAccount.getName());
         }
 
 //        if (savedInstanceState != null) {
@@ -149,6 +165,7 @@ public class AccountDetailsFragment extends Fragment {
                              Bundle savedInstanceState) {
         setHasOptionsMenu(true);
         // Inflate the layout for this fragment
+//        View view = inflater.inflate(R.layout.fragment_account_details, container, false);
         View view = inflater.inflate(R.layout.fragment_account_details, container, false);
 
         bindView(view);
@@ -172,7 +189,6 @@ public class AccountDetailsFragment extends Fragment {
 
             final ActionBar actionBar = ((SingleFragmentActivity) getActivity()).getSupportActionBar();
             if (actionBar != null) {
-                //actionBar.setHomeAsUpIndicator(R.drawable.ic_menu_white_24dp);
                 actionBar.setDisplayHomeAsUpEnabled(true);
             }
         }
@@ -185,53 +201,16 @@ public class AccountDetailsFragment extends Fragment {
             @Override
             public void onScrollStateChanged(@NonNull RecyclerView recyclerView, int newState) {
                 if (newState == RecyclerView.SCROLL_STATE_IDLE)
-                    fab.show();
+                    showFAB(fab);
                 super.onScrollStateChanged(recyclerView, newState);
             }
 
             @Override
             public void onScrolled(@NonNull RecyclerView recyclerView, int dx, int dy) {
                 if (dy > 0 || dy < 0 && fab.isShown())
-                    fab.hide();
+                    hideFAB(fab);
             }
         });
-
-        ImageView imageView = view.findViewById(R.id.account_details_image);
-        if (mAccount.hasImage() && mAccount.getImage() != null) {
-            Bitmap bmp = BitmapFactory.decodeByteArray(mAccount.getImage(), 0,
-                    mAccount.getImage().length);
-            imageView.setImageBitmap(bmp);
-        } else {
-            switch (mAccount.getType()) {
-                case BankAccount:
-                    imageView.setImageResource(R.drawable.account_type_bankaccount);
-                    break;
-                case Cash:
-                    imageView.setImageResource(R.drawable.account_type_cash);
-                    break;
-                case Credit:
-                    imageView.setImageResource(R.drawable.account_type_bankload);
-                    break;
-                case CreditCard:
-                    imageView.setImageResource(R.drawable.account_type_creditcard);
-                    break;
-                case DebitCard:
-                    imageView.setImageResource(R.drawable.account_type_debitcard);
-                    break;
-                case Investments:
-                    imageView.setImageResource(R.drawable.account_type_investments);
-                    break;
-                case Loan:
-                    imageView.setImageResource(R.drawable.account_type_loan);
-                    break;
-                case Other:
-                    imageView.setImageResource(R.drawable.account_type_other);
-                    break;
-                default:
-                    imageView.setImageResource(android.R.color.transparent);
-                    break;
-            }
-        }
 
         view.findViewById(R.id.account_details_new_transaction).setOnClickListener(v -> {
             Intent transactionIntent = TransactionActivity.newIntentForAccount(getContext(), mAccount.getId());
@@ -251,36 +230,95 @@ public class AccountDetailsFragment extends Fragment {
                     mAccount = account;
                     mCurrency = mDatabase.getCurrencyDao().getForAccount(mAccount.getId());
 
-                    ((CollapsingToolbarLayout) view.findViewById(R.id.toolbar_layout)).setTitle(account.getName());
+                    ImageView imageView = view.findViewById(R.id.account_details_image);
+                    if (mAccount.hasImage() && mAccount.getImage() != null) {
+                        Bitmap bmp = BitmapFactory.decodeByteArray(mAccount.getImage(), 0,
+                                mAccount.getImage().length);
+                        imageView.setImageBitmap(bmp);
+                    } else {
+                        switch (mAccount.getType()) {
+                            case BankAccount:
+                                imageView.setImageResource(R.drawable.account_type_bankaccount);
+                                break;
+                            case Cash:
+                                imageView.setImageResource(R.drawable.account_type_cash);
+                                break;
+                            case Credit:
+                                imageView.setImageResource(R.drawable.account_type_bankload);
+                                break;
+                            case CreditCard:
+                                imageView.setImageResource(R.drawable.account_type_creditcard);
+                                break;
+                            case DebitCard:
+                                imageView.setImageResource(R.drawable.account_type_debitcard);
+                                break;
+                            case Investments:
+                                imageView.setImageResource(R.drawable.account_type_investments);
+                                break;
+                            case Loan:
+                                imageView.setImageResource(R.drawable.account_type_loan);
+                                break;
+                            case Other:
+                                imageView.setImageResource(R.drawable.account_type_other);
+                                break;
+                            default:
+                                imageView.setImageResource(android.R.color.transparent);
+                                break;
+                        }
+                    }
 
+                    TextView accountName = view.findViewById(R.id.account_details_name);
+                    Display display = getActivity().getWindowManager().getDefaultDisplay();
+                    Point size = new Point();
+                    display.getSize(size);
+                    int px = (int) TypedValue.applyDimension(
+                            TypedValue.COMPLEX_UNIT_DIP,
+                            24 * 4 + 8 * 6 + 24 + 8 + 4 + 44,
+                            getResources().getDisplayMetrics()
+                    );
+                    accountName.setMaxWidth(size.x - px);
+                    accountName.setText(mAccount.getName());
+
+                    if (mAccount.getBalance() == null) {
+                        mAccount.setBalance(BigDecimal.valueOf(mDatabase.getAccountDao().getBalance(mAccount.getId())));
+                    }
                     TextView balanceTextView = view.findViewById(R.id.account_details_balance);
-                    balanceTextView.setText(mCurrency.amountToText(account.getBalance()));
-                    balanceTextView.setVisibility(View.VISIBLE);
-                    TextView confirmedBalanceTextView = view.findViewById(R.id.account_details_confirmed_balance);
+                    BigDecimal balance = mAccount.getBalance();
+                    if (balance == null) {
+                        balance = BigDecimal.valueOf(mDatabase.getAccountDao().getBalance(mAccount.getId()));
+                        mAccount.setBalance(balance);
+                        mDatabase.getAccountDao().update(mAccount);
+                        return;
+                    }
+                    String amountText;
+                    if (account.getType() == AccountType.Loan) {
+                        amountText = mCurrency.amountToText(balance.abs());
+                        if (balance.compareTo(BigDecimal.ZERO) > 0) {
+                            amountText = getString(R.string.account_loan_owes_you) + " " + amountText;
+                        } else if (balance.compareTo(BigDecimal.ZERO) < 0) {
+                            amountText = getString(R.string.account_loan_you_owe) + " " + amountText;
+                        } else {
+                            amountText = getString(R.string.dialog_ok);
+                        }
+                    } else {
+                        amountText = mCurrency.amountToText(balance);
+                    }
+                    balanceTextView.setText(amountText);
+
+                    TextView confirmedBalanceTextView = view.findViewById(R.id.account_confirmed_balance);
                     LinearLayout confirmedBalanceLayout = view.findViewById(R.id.account_details_confirmed_balance_layout);
                     if (account.getType() == AccountType.BankAccount ||
                             account.getType() == AccountType.CreditCard ||
                             account.getType() == AccountType.DebitCard) {
                         confirmedBalanceLayout.setVisibility(View.VISIBLE);
                         mDatabase.getAccountDao().getConfirmedBalance(account.getId()).removeObservers(this);
-                        mDatabase.getAccountDao().getConfirmedBalance(account.getId()).observe(this, balance -> confirmedBalanceTextView.setText(mCurrency.amountToText(BigDecimal.valueOf(balance))));
+                        mDatabase.getAccountDao().getConfirmedBalance(account.getId()).observe(
+                                this,
+                                confirmedBalance -> confirmedBalanceTextView.setText(mCurrency.amountToText(BigDecimal.valueOf(confirmedBalance)))
+                        );
                     } else {
                         confirmedBalanceLayout.setVisibility(View.GONE);
                     }
-
-                    TextView balanceCaption = view.findViewById(R.id.account_details_balance_caption);
-                    if (account.getType() == AccountType.Loan) {
-                        balanceTextView.setText(mCurrency.amountToText(account.getBalance().abs()));
-                        if (account.getBalance().compareTo(BigDecimal.ZERO) > 0) {
-                            balanceCaption.setText(R.string.account_loan_owes_you);
-                        } else if (account.getBalance().compareTo(BigDecimal.ZERO) < 0) {
-                            balanceCaption.setText(R.string.account_loan_you_owe);
-                        } else {
-                            balanceCaption.setText(R.string.dialog_ok);
-                            balanceTextView.setVisibility(View.GONE);
-                        }
-                    }
-
 
                     TextView memoTextView = view.findViewById(R.id.account_details_memo);
                     if (account.getDescription() != null && account.getDescription().trim().length() > 0) {
@@ -318,8 +356,9 @@ public class AccountDetailsFragment extends Fragment {
         mAdapter.transactionsList.observe(this, pagedList ->
         {
             mAdapter.submitList(pagedList);
+            int count = mDatabase.getTransactionDao().getCountForAccount(mAccount.getId());
             view.findViewById(R.id.account_details_no_transactions).setVisibility(
-                    mDatabase.getTransactionDao().getCountForAccount(mAccount.getId()) == 0 ?
+                    count == 0 ?
                             View.VISIBLE :
                             View.GONE
             );
@@ -575,6 +614,82 @@ public class AccountDetailsFragment extends Fragment {
             }
         }
         return super.onContextItemSelected(item);
+    }
+
+    private void showFAB(FloatingActionButton fab) {
+//        fab.setVisibility(View.VISIBLE);
+        if (//ViewCompat.isLaidOut(fab) ||
+                Build.VERSION.SDK_INT < Build.VERSION_CODES.ICE_CREAM_SANDWICH) {
+            fab.show();
+        } else if (fab.getTag() != null) {
+            fab.animate().cancel();//cancel all animations
+            fab.setScaleX(0f);
+            fab.setScaleY(0f);
+            fab.setAlpha(0f);
+            fab.setVisibility(View.VISIBLE);
+            //values from support lib source code
+            fab.animate().setDuration(200).scaleX(1).scaleY(1).alpha(1)
+                    .setInterpolator(new LinearOutSlowInInterpolator())
+                    .setListener(new Animator.AnimatorListener() {
+                        @Override
+                        public void onAnimationStart(Animator animation) {
+
+                        }
+
+                        @Override
+                        public void onAnimationEnd(Animator animation) {
+                            fab.setTag(null);
+                        }
+
+                        @Override
+                        public void onAnimationCancel(Animator animation) {
+
+                        }
+
+                        @Override
+                        public void onAnimationRepeat(Animator animation) {
+
+                        }
+                    });
+        }
+    }
+
+    private void hideFAB(FloatingActionButton fab) {
+//        fab.setVisibility(View.INVISIBLE);
+        if (//ViewCompat.isLaidOut(fab) ||
+                Build.VERSION.SDK_INT < Build.VERSION_CODES.ICE_CREAM_SANDWICH) {
+            fab.hide();
+        } else if (fab.getTag() == null) {
+            fab.setTag(fab);
+            fab.animate().cancel();//cancel all animations
+            fab.setScaleX(1f);
+            fab.setScaleY(1f);
+            fab.setAlpha(1f);
+            //values from support lib source code
+            fab.animate().setDuration(200).scaleX(0).scaleY(0).alpha(0)
+                    .setInterpolator(new LinearOutSlowInInterpolator())
+                    .setListener(new Animator.AnimatorListener() {
+                        @Override
+                        public void onAnimationStart(Animator animation) {
+
+                        }
+
+                        @Override
+                        public void onAnimationEnd(Animator animation) {
+                            fab.setVisibility(View.INVISIBLE);
+                        }
+
+                        @Override
+                        public void onAnimationCancel(Animator animation) {
+
+                        }
+
+                        @Override
+                        public void onAnimationRepeat(Animator animation) {
+
+                        }
+                    });
+        }
     }
 
     private class TransactionHolder extends RecyclerView.ViewHolder
@@ -1014,29 +1129,49 @@ public class AccountDetailsFragment extends Fragment {
                     if (position == mBalanceList.size() && mNewList) {
                         insertToBottom(position);
                     } else {
-                        Transaction transaction = getItem(position);
-                        BalanceItem balanceItem = mBalanceList.get(position);
-                        if (transaction != null) {
-                            if (transaction.getId() != balanceItem.Id) {
-                                //Adding new item with the value of the next item (values update following)
-                                mBalanceList.add(
-                                        position,
-                                        new BalanceItem(
-                                                transaction.getId(),
-                                                balanceItem.Balance,
-                                                transaction.getAmount()));
-                                //Updating balance for the rest of items, including just added one
-                                for (int i = position; i >= 0; --i) {
-                                    balanceItem = mBalanceList.get(i);
-                                    balanceItem.Balance = balanceItem.Balance
-                                            .add(transaction.getAmount());
+                        if (position >= mBalanceList.size()) {
+                            if (mBalanceList.isEmpty()) {
+                                //Inserting first item with current account balance
+                                Transaction t = getItem(0);
+                                if (t == null) {
+                                    return BigDecimal.ZERO;
                                 }
-                                new Handler().postDelayed(
-                                        () -> notifyItemRangeChanged(0, position + 1),
-                                        100);
-                            } else if (balanceItem.Amount.compareTo(transaction.getAmount()) != 0) {
-                                //Updating balances
-                                updateAmount(position, transaction.getAmount());
+                                double balance = db.getAccountDao().getBalance(mAccount.getId());
+                                mBalanceList.add(0, new BalanceItem(t.getId(), balance, t.getAmount()));
+                            }
+                            for (int i = mBalanceList.size() - 1; i < position; ++i) {
+                                Transaction t = getItem(i + 1);
+                                if (t == null) {
+                                    return BigDecimal.ZERO;
+                                }
+                                BalanceItem b = mBalanceList.get(i);
+                                mBalanceList.add(new BalanceItem(t.getId(), b.Balance.subtract(b.Amount), t.getAmount()));
+                            }
+                        } else {
+                            Transaction transaction = getItem(position);
+                            BalanceItem balanceItem = mBalanceList.get(position);
+                            if (transaction != null) {
+                                if (transaction.getId() != balanceItem.Id) {
+                                    //Adding new item with the value of the next item (values update following)
+                                    mBalanceList.add(
+                                            position,
+                                            new BalanceItem(
+                                                    transaction.getId(),
+                                                    balanceItem.Balance,
+                                                    transaction.getAmount()));
+                                    //Updating balance for the rest of items, including just added one
+                                    for (int i = position; i >= 0; --i) {
+                                        balanceItem = mBalanceList.get(i);
+                                        balanceItem.Balance = balanceItem.Balance
+                                                .add(transaction.getAmount());
+                                    }
+                                    new Handler().postDelayed(
+                                            () -> notifyItemRangeChanged(0, position + 1),
+                                            100);
+                                } else if (balanceItem.Amount.compareTo(transaction.getAmount()) != 0) {
+                                    //Updating balances
+                                    updateAmount(position, transaction.getAmount());
+                                }
                             }
                         }
                     }
@@ -1052,17 +1187,16 @@ public class AccountDetailsFragment extends Fragment {
 
         private void insertToBottom(int position) {
             if (position >= mBalanceList.size()) {
-                Transaction transactionPrev = getItem(position - 1);
                 Transaction transaction = getItem(position);
                 BalanceItem balanceItemPrev = mBalanceList.get(position - 1);
-                if (transactionPrev != null && transaction != null &&
+                if (transaction != null &&
                         transaction.getId() != balanceItemPrev.Id &&
                         position <= mBalanceList.size()) {
                     if (mNewList) {
                         mBalanceList.add(
                                 new BalanceItem(
                                         transaction.getId(),
-                                        balanceItemPrev.Balance.subtract(transactionPrev.getAmount()),
+                                        balanceItemPrev.Balance.subtract(balanceItemPrev.Amount),
                                         transaction.getAmount()));
                     } else {
                         //Inserting new item to the bottom and updating all previous balance
@@ -1114,7 +1248,7 @@ public class AccountDetailsFragment extends Fragment {
             BalanceItem balanceItem = mBalanceList.get(position);
             BigDecimal difference = newAmount.subtract(balanceItem.Amount);
             balanceItem.Amount = newAmount;
-            for (int i = position; i >= 0 ; --i) {
+            for (int i = position; i >= 0; --i) {
                 balanceItem = mBalanceList.get(i);
                 balanceItem.Balance = balanceItem.Balance
                         .add(difference);

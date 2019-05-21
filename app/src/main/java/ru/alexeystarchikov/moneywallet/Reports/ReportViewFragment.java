@@ -367,6 +367,7 @@ public class ReportViewFragment extends Fragment implements OnBackPressed {
                     getActivity(),
                     mDatabase,
                     mDatabase.getTransactionDao().getTransactions(query),
+                    true,
                     false
             );
             mAdapter.mTransactionsList.observe(this, pagedList ->

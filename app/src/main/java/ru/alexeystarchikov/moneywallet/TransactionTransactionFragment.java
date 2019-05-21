@@ -913,7 +913,9 @@ public class TransactionTransactionFragment extends TransactionFragmentBase
                     String name = cur.getString(cur.getColumnIndex(
                             ContactsContract.Contacts.DISPLAY_NAME));
 
-                    contacts.add(name);
+                    if (name != null) {
+                        contacts.add(name);
+                    }
 
 //                if (cur.getInt(cur.getColumnIndex(
 //                        ContactsContract.Contacts.HAS_PHONE_NUMBER)) > 0) {

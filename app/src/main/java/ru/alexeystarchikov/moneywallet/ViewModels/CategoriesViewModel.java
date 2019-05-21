@@ -9,9 +9,11 @@ import javax.inject.Inject;
 import androidx.lifecycle.LiveData;
 import androidx.lifecycle.Transformations;
 import androidx.lifecycle.ViewModel;
+
 import ru.alexeystarchikov.moneywallet.Dao.MoneyWalletDatabase;
 import ru.alexeystarchikov.moneywallet.Models.Category;
 import ru.alexeystarchikov.moneywallet.IntegerUtils;
+import ru.alexeystarchikov.moneywallet.StringUtils;
 
 public class CategoriesViewModel extends ViewModel {
 
@@ -71,7 +73,35 @@ public class CategoriesViewModel extends ViewModel {
 //        mDatabase.getCategoryDao().add(new Category(name));
 //    }
 
+    public void update(Category category) {
+        Category sourceCategory = mDatabase.getCategoryDao().get(category.getId());
+        mDatabase.getCategoryDao().update(category);
+        if (StringUtils.textChanged(sourceCategory.getName(), category.getName())) {
+            Category parentCategory = category.getParentId() != null
+                    ? mDatabase.getCategoryDao().get(category.getParentId())
+                    : null;
+            updateFullNameOnDelete(category, parentCategory);
+        }
+    }
+
     public void delete(Category category) {
+        category = mDatabase.getCategoryDao().get(category.getId());
+        Category parent = category.getParentId() != null
+                ? mDatabase.getCategoryDao().get(category.getParentId())
+                : null;
+        updateFullNameOnDelete(category, parent);
+        //Удаляем категорию из базы
         mDatabase.getCategoryDao().delete(category);
+    }
+
+    private void updateFullNameOnDelete(Category category, Category parentCategory) {
+        for (Category subCategory : mDatabase.getCategoryDao().getSubcategories(category.getId())) {
+            String prefix = parentCategory != null
+                    ? parentCategory.getFullName() + ":"
+                    : "";
+            subCategory.setFullName(prefix + subCategory.getName());
+            mDatabase.getCategoryDao().update(subCategory);
+            updateFullNameOnDelete(subCategory, subCategory);
+        }
     }
 }

@@ -110,7 +110,13 @@ public class CategoriesCatalogFragment extends Fragment {
                             }));
                             return true;
                         case R.id.category_item_menu_delete:
-                            mViewModel.delete(category);
+                            new AlertDialog.Builder(getContext())
+                                    .setTitle(R.string.category_delete_title)
+                                    .setMessage(getString(R.string.category_delete_message, category.getName()))
+                                    .setNegativeButton(R.string.dialog_no, null)
+                                    .setPositiveButton(R.string.category_delete, (dialog, which) -> mViewModel.delete(category))
+                                    .setCancelable(true)
+                                    .show();
                             return true;
                     }
                 }

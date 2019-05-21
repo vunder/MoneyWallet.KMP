@@ -47,4 +47,7 @@ public interface ProjectDao {
     @Query("SELECT * FROM Project WHERE FullName LIKE '%' || :fullname || '%'")
     Project findFullname(String fullname);
 
+    @Query("SELECT * FROM Project WHERE ParentProjectProjectID=:projectId ORDER BY Name")
+    List<Project> getSubProjects(int projectId);
+
 }

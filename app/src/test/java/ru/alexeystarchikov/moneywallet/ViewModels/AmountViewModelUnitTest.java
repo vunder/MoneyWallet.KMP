@@ -431,4 +431,17 @@ public class AmountViewModelUnitTest {
         Assert.assertEquals(2.1d, viewModel.getCurrentNumber().doubleValue(), 1e-2);
     }
 
+    @Test
+    public void shouldCalculateAfterMultipleOnPoint() {
+        viewModel.setup(BigDecimal.ZERO, currency, false, NegativeSignUsage.DontCare);
+
+        viewModel.inputNumber("1");
+        viewModel.inputNumber("0");
+        viewModel.multiply();
+        viewModel.separator();
+        viewModel.inputNumber("5");
+        viewModel.equals();
+        Assert.assertEquals(5d, viewModel.getCurrentNumber().doubleValue(), 1e-2);
+    }
+
 }

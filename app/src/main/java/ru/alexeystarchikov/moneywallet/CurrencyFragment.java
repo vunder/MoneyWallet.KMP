@@ -9,8 +9,10 @@ import android.view.MotionEvent;
 import android.view.View;
 import android.view.ViewGroup;
 import android.widget.ArrayAdapter;
+import android.widget.AutoCompleteTextView;
 import android.widget.Spinner;
 import android.widget.Switch;
+import android.widget.Toast;
 
 import com.google.android.material.textfield.TextInputEditText;
 import com.google.android.material.textfield.TextInputLayout;
@@ -93,9 +95,9 @@ public class CurrencyFragment extends Fragment {
     private Unbinder unbinder;
     private CompositeDisposable compositeDisposable = new CompositeDisposable();
     @BindView(R.id.currency_name)
-    TextInputEditText nameEdit;
+    AutoCompleteTextView nameEdit;
     @BindView(R.id.currency_iso_code)
-    TextInputEditText isoCodeEdit;
+    AutoCompleteTextView isoCodeEdit;
     @BindView(R.id.currency_suffix)
     TextInputEditText suffixEdit;
     @BindView(R.id.currency_suffix_or_prefix)
@@ -124,9 +126,29 @@ public class CurrencyFragment extends Fragment {
         unbinder = ButterKnife.bind(this, view);
 
         nameEdit.setText(mCurrency.getName());
+        nameEdit.setOnItemClickListener((parent, subview, position, id) -> {
+            Object itemObject = parent.getItemAtPosition(position);
+            if (itemObject instanceof CurrencyListService.CurrencyModel) {
+                CurrencyListService.CurrencyModel model = (CurrencyListService.CurrencyModel) itemObject;
+                nameEdit.setText(model.Name);
+                isoCodeEdit.setText(model.Code);
+                suffixEdit.setText(model.Suffix);
+            }
+        });
+        isoCodeEdit.setOnItemClickListener(nameEdit.getOnItemClickListener());
 
         isoCodeEdit.setText(mCurrency.getISOCode());
         isoCodeEdit.setFilters(new InputFilter[]{new InputFilter.AllCaps()});
+
+        compositeDisposable.add(
+                new CurrencyListService().currenciesList().observeOn(AndroidSchedulers.mainThread()).subscribe(list -> {
+                            nameEdit.setAdapter(new CurrencyAdapter(getActivity(), R.layout.list_item_currency_adapter_name, list, c -> c.Name));
+                            isoCodeEdit.setAdapter(new CurrencyAdapter(getActivity(), R.layout.list_item_currency_adapter_iso_code, list, c -> c.Code));
+                        },
+                        error -> {
+//                            Toast.makeText(getContext(), "Error while getting list of currencies")
+                        })
+        );
 
         suffixEdit.setText(mCurrency.getSuffix());
 
@@ -142,11 +164,11 @@ public class CurrencyFragment extends Fragment {
         }
 
         if (mCurrency.getId() <= 0) {
-            double currentRate = 1;
+            double currentRate;
             CurrencyRate model = mDatabase.getCurrencyDao().getRate(mCurrency.getId());
             currentRate = model != null ? model.getRate() : 1;
-            String format = "%." + Math.max(mCurrency.getDigits(), 1) * 2 + "f";
-            rateEdit.setText(String.format(Locale.getDefault(), format, currentRate));
+            double multiplier = Math.pow(10, Math.max(mCurrency.getDigits(), 1) * 2);
+            rateEdit.setText(Double.toString(Math.round(currentRate * multiplier) / multiplier));
 
             rateEdit.setOnTouchListener((v, motionEvent) -> {
 //                final int DRAWABLE_LEFT = 0;
@@ -163,7 +185,13 @@ public class CurrencyFragment extends Fragment {
                                 new CurrencyListService()
                                         .getRate(mCurrency.getISOCode(), main.getISOCode())
                                         .observeOn(AndroidSchedulers.mainThread())
-                                        .subscribe(rateInfo -> rateEdit.setText(String.format(Locale.getDefault(), format, rateInfo.Rate))));
+                                        .subscribe(rateInfo -> {
+                                            if (rateInfo != null) {
+                                                rateEdit.setText(Double.toString(Math.round(rateInfo.Rate * multiplier) / multiplier));
+                                            } else {
+                                                Toast.makeText(getContext(), "Rate for " + mCurrency.getISOCode() + " not found", Toast.LENGTH_LONG).show();
+                                            }
+                                        }));
                         return true;
                     } else {
                         return v.performClick();
@@ -273,12 +301,15 @@ public class CurrencyFragment extends Fragment {
 
             mCurrency.setId((int) mDatabase.getCurrencyDao().add(mCurrency));
 
+            String rateText = rateEdit.getText() != null
+                    ? rateEdit.getText().toString()
+                    : "";
             double rate;
             try {
-                rate = Math.abs(Double.parseDouble(rateEdit.getText().toString()));
+                rate = Math.abs(Double.parseDouble(rateText));
                 rateEdit.setError(null);
             } catch (NumberFormatException nfe) {
-                rateEdit.setError(String.format(getString(R.string.currency_save_error_parse_rate), rateEdit.getText().toString()));
+                rateEdit.setError(String.format(getString(R.string.currency_save_error_parse_rate), rateText));
                 return;
             }
 

@@ -26,6 +26,7 @@ import androidx.fragment.app.DialogFragment;
 import androidx.fragment.app.FragmentManager;
 import androidx.lifecycle.ViewModelProvider;
 import androidx.lifecycle.ViewModelProviders;
+
 import butterknife.BindView;
 import butterknife.ButterKnife;
 import butterknife.Unbinder;
@@ -68,7 +69,7 @@ public class CategoryDialogFragment extends DialogFragment {
 
     private OnCategoryDialogListener mListener;
 
-    void setOnCategoryDialogListener(OnCategoryDialogListener listener) {
+    private void setOnCategoryDialogListener(OnCategoryDialogListener listener) {
         mListener = listener;
     }
 
@@ -229,15 +230,19 @@ public class CategoryDialogFragment extends DialogFragment {
     @Nullable
     @Contract(pure = true)
     private Category saveCategory() {
-        if (StringUtils.isEmpty(mNameInput.getText().toString())) {
+        String name = mNameInput.getText() != null
+                ? mNameInput.getText().toString()
+                : "";
+        if (StringUtils.isEmpty(name)) {
             mNameInput.setError(getString(R.string.category_name_empty_error));
             return null;
         } else {
             mNameInput.setError(null);
         }
 
-        String name = mNameInput.getText().toString();
-        String description = mDescriptionInput.getText().toString();
+        String description = mDescriptionInput.getText() != null
+                ? mDescriptionInput.getText().toString()
+                : "";
         boolean isIncome;
         Category parentCategory = null;
 
@@ -275,7 +280,7 @@ public class CategoryDialogFragment extends DialogFragment {
         }
 
         if (mId > 0) {
-            mDatabase.getCategoryDao().update(category);
+            mViewModel.update(category);
         } else {
             category.setId((int) mDatabase.getCategoryDao().add(category));
         }
@@ -311,7 +316,7 @@ public class CategoryDialogFragment extends DialogFragment {
                 holder.typeTextView = convertView.findViewById(R.id.category_type);
                 convertView.setTag(holder);
             } else {
-                holder = (Holder)convertView.getTag();
+                holder = (Holder) convertView.getTag();
             }
             Category category = getItem(position);
             if (category != null) {

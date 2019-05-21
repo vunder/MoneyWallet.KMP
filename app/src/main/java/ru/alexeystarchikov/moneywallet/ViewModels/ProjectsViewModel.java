@@ -12,6 +12,7 @@ import androidx.lifecycle.ViewModel;
 import ru.alexeystarchikov.moneywallet.Dao.MoneyWalletDatabase;
 import ru.alexeystarchikov.moneywallet.Models.Project;
 import ru.alexeystarchikov.moneywallet.IntegerUtils;
+import ru.alexeystarchikov.moneywallet.StringUtils;
 
 public class ProjectsViewModel extends ViewModel {
 
@@ -64,8 +65,35 @@ public class ProjectsViewModel extends ViewModel {
         mDatabase.getProjectDao().add(new Project(name));
     }
 
+    public void update(Project project) {
+        Project sourceProject = mDatabase.getProjectDao().get(project.getId());
+        mDatabase.getProjectDao().update(project);
+        if (StringUtils.textChanged(sourceProject.getName(), project.getName())) {
+            Project parentProject = project.getParentId() != null
+                    ? mDatabase.getProjectDao().get(project.getParentId())
+                    : null;
+            updateFullNameOnDelete(project, parentProject);
+        }
+    }
+
     public void delete(Project project) {
+        project = mDatabase.getProjectDao().get(project.getId());
+        Project parent = project.getParentId() != null
+                ? mDatabase.getProjectDao().get(project.getParentId())
+                : null;
+        updateFullNameOnDelete(project, parent);
         //Удаляем проект из базы
         mDatabase.getProjectDao().delete(project);
+    }
+
+    private void updateFullNameOnDelete(Project project, Project parentProject) {
+        for (Project subProject : mDatabase.getProjectDao().getSubProjects(project.getId())) {
+            String prefix = parentProject != null
+                    ? parentProject.getFullName() + ":"
+                    : "";
+            subProject.setFullName(prefix + subProject.getName());
+            mDatabase.getProjectDao().update(subProject);
+            updateFullNameOnDelete(subProject, subProject);
+        }
     }
 }
