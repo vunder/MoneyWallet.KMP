@@ -74,10 +74,10 @@ public class AccountGroupEditViewModel extends ViewModel {
             AccountDao dao = mDatabase.getAccountDao();
             mGroup.setName(mNameData.getValue());
             if (mGroup.getId() > 0) {
+                dao.update(mGroup);
+            } else {
                 long id = dao.add(mGroup);
                 mGroup.setId((int) id);
-            } else {
-                dao.update(mGroup);
             }
             dao.clearGroup(mGroup.getId());
             for (Account account : mAccounts) {
