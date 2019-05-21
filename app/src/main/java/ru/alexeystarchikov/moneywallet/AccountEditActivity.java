@@ -21,7 +21,9 @@ public class AccountEditActivity extends SingleFragmentActivity {
 
     @Override
     protected Fragment createFragment() {
-        int accountId = getIntent().getExtras().getInt(EXTRA_ACCOUNT_ID);
+        int accountId = getIntent().getExtras() != null
+                ? getIntent().getExtras().getInt(EXTRA_ACCOUNT_ID)
+                : 0;
         return AccountEditFragment.newInstance(accountId);
     }
 

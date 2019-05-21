@@ -186,7 +186,7 @@ public class ProjectsCatalogFragment extends Fragment {
             Project project = mProjects.get(position);
             holder.bind(project);
             holder.itemView.setOnLongClickListener(v -> {
-                setPosition(position);
+                setPosition(holder.getAdapterPosition());
                 return false;
             });
         }
@@ -199,7 +199,7 @@ public class ProjectsCatalogFragment extends Fragment {
         }
 
         void setItems(List<Project> categories) {
-//            DiffUtil.DiffResult diffResult = DiffUtil.calculateDiff(new MyDiffCallback(mProjects, categories));
+//            DiffUtil.DiffResult diffResult = DiffUtil.calculateDiff(new MyDiffCallback(categories, mProjects));
 //            diffResult.dispatchUpdatesTo(this);
             mProjects = categories;
             notifyDataSetChanged();

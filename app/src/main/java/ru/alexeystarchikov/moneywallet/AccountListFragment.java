@@ -8,6 +8,9 @@ import android.content.SharedPreferences;
 import android.graphics.Bitmap;
 import android.graphics.BitmapFactory;
 import android.graphics.Canvas;
+import android.graphics.drawable.Animatable2;
+import android.graphics.drawable.AnimatedVectorDrawable;
+import android.graphics.drawable.Drawable;
 import android.os.Bundle;
 import android.preference.PreferenceManager;
 import android.text.TextUtils;
@@ -23,6 +26,7 @@ import android.view.ViewGroup;
 import android.widget.ImageView;
 import android.widget.TextView;
 
+import com.brandongogetap.stickyheaders.StickyLayoutManager;
 import com.google.android.material.floatingactionbutton.FloatingActionButton;
 import com.leinardi.android.speeddial.SpeedDialView;
 
@@ -51,8 +55,6 @@ import ru.alexeystarchikov.moneywallet.helpers.PreferencesHelper;
 import ru.alexeystarchikov.moneywallet.helpers.ScannerHelper;
 import ru.alexeystarchikov.moneywallet.helpers.WidgetHelper;
 
-import static androidx.core.content.ContextCompat.getColor;
-
 public class AccountListFragment extends Fragment implements OnBackPressed {
 
     private static final String TAG = AccountListFragment.class.getName();
@@ -64,7 +66,9 @@ public class AccountListFragment extends Fragment implements OnBackPressed {
         return fragment;
     }
 
+    private RecyclerView mRecyclerView;
     private AccountAdapter mAdapter;
+    private AccountsGroupsAdapter mGroupsAdapter;
     private Menu mOptionsMenu;
     @Inject
     MoneyWalletDatabase mDatabase;
@@ -95,14 +99,17 @@ public class AccountListFragment extends Fragment implements OnBackPressed {
         setHasOptionsMenu(true);
         // Inflate the layout for this fragment
         View view = inflater.inflate(R.layout.fragment_account_list, container, false);
-        RecyclerView accountRecyclerView = view.findViewById(R.id.account_recycler_view);
-        accountRecyclerView.setLayoutManager(new LinearLayoutManager(getContext()));
+
+        mRecyclerView = view.findViewById(R.id.account_recycler_view);
         mAdapter = new AccountAdapter();
         AccountTouchHelper helper = new AccountTouchHelper(mAdapter);
         ItemTouchHelper touchHelper = new ItemTouchHelper(helper);
         mAdapter.setTouchHelper(touchHelper);
-        accountRecyclerView.setAdapter(mAdapter);
-        touchHelper.attachToRecyclerView(accountRecyclerView);
+        mRecyclerView.setLayoutManager(new LinearLayoutManager(getContext()));
+        mRecyclerView.setAdapter(mAdapter);
+        touchHelper.attachToRecyclerView(mRecyclerView);
+
+        mGroupsAdapter = new AccountsGroupsAdapter(mDatabase, null);
 
         SpeedDialView speedDialView = view.findViewById(R.id.button_add);
         speedDialView.inflate(R.menu.menu_accounts_add_action);
@@ -111,6 +118,10 @@ public class AccountListFragment extends Fragment implements OnBackPressed {
                 case R.id.add_account:
                     Intent accountEditIntent = AccountEditActivity.newIntent(getContext());
                     startActivity(accountEditIntent);
+                    break;
+                case R.id.add_account_group:
+                    Intent accountGroupEditIntent = AccountGroupEditActivity.newIntent(getContext());
+                    startActivity(accountGroupEditIntent);
                     break;
                 case R.id.add_transaction:
                     Intent transactionIntent = TransactionActivity.newIntent(getContext());
@@ -133,6 +144,11 @@ public class AccountListFragment extends Fragment implements OnBackPressed {
     private void updateList() {
         if (getContext() == null)
             return;
+
+        mDatabase.getAccountDao().getGroups().observe(this, list -> {
+            mGroupsAdapter.setItems(list);
+            mGroupsAdapter.notifyDataSetChanged();
+        });
 
         SharedPreferences preferences = PreferenceManager.getDefaultSharedPreferences(getContext().getApplicationContext());
         boolean showClosedAccounts = preferences.getBoolean("show_closed_accounts", true);
@@ -185,8 +201,38 @@ public class AccountListFragment extends Fragment implements OnBackPressed {
 
         switch (item.getItemId()) {
             case R.id.menu_account_list_add:
-                Intent accountEditIntent = AccountEditActivity.newIntent(getContext());
-                startActivity(accountEditIntent);
+                if (mOptionsMenu.findItem(R.id.menu_account_view_mode).getTitle().toString().equals(getString(R.string.account_group_view_groups))) {
+                    Intent accountEditIntent = AccountEditActivity.newIntent(getContext());
+                    startActivity(accountEditIntent);
+                } else {
+                    Intent accountGroupEditIntent = AccountGroupEditActivity.newIntent(getContext());
+                    startActivity(accountGroupEditIntent);
+                }
+                return true;
+            case R.id.menu_account_view_mode:
+                ((AnimatedVectorDrawable)item.getIcon()).clearAnimationCallbacks();
+                ((AnimatedVectorDrawable)item.getIcon()).start();
+                if (item.getTitle().toString().equals(getString(R.string.account_group_view_groups))) {
+                    //Switched to groups view
+                    ((AnimatedVectorDrawable)item.getIcon()).registerAnimationCallback(new Animatable2.AnimationCallback() {
+                        @Override
+                        public void onAnimationEnd(Drawable drawable) {
+                            item.setIcon(R.drawable.ic_anim_list_folder);
+                            item.setTitle(R.string.account_group_view_accounts);
+                            switchToGroups();
+                        }
+                    });
+                } else {
+                    //Switched to accounts view
+                    ((AnimatedVectorDrawable)item.getIcon()).registerAnimationCallback(new Animatable2.AnimationCallback() {
+                        @Override
+                        public void onAnimationEnd(Drawable drawable) {
+                            item.setIcon(R.drawable.ic_anim_folder_list);
+                            item.setTitle(R.string.account_group_view_groups);
+                            switchToAccounts();
+                        }
+                    });
+                }
                 return true;
             case R.id.menu_account_list_show_all:
                 mOptionsMenu.findItem(R.id.menu_account_list_show_all).setVisible(false);
@@ -215,15 +261,39 @@ public class AccountListFragment extends Fragment implements OnBackPressed {
                     FloatingActionButton button = view.findViewById(R.id.account_list_reorder_apply);
                     button.setVisibility(View.VISIBLE);
                     button.setOnClickListener(v -> reorderAccount(true));
+                    mOptionsMenu.findItem(R.id.menu_account_view_mode).setEnabled(false);
                 }
                 return true;
         }
         return super.onOptionsItemSelected(item);
     }
 
+    private void switchToGroups() {
+        //Changing layout and adapter
+        StickyLayoutManager layoutManager = new StickyLayoutManager(getContext(), () -> mGroupsAdapter.getAdapterData());
+        layoutManager.elevateHeaders(true);
+        mRecyclerView.setLayoutManager(layoutManager);
+        mRecyclerView.setAdapter(mGroupsAdapter);
+        //Options
+        mOptionsMenu.findItem(R.id.menu_account_list_add).setTitle(R.string.account_group_create_title);
+        mOptionsMenu.findItem(R.id.menu_account_list_reorder).setEnabled(false);
+        mOptionsMenu.findItem(R.id.menu_account_list_show_only_open).setEnabled(false);
+    }
+
+    private void switchToAccounts() {
+        //Changing layout and adapter
+        mRecyclerView.setLayoutManager(new LinearLayoutManager(getContext()));
+        mRecyclerView.setAdapter(mAdapter);
+        //Options
+        mOptionsMenu.findItem(R.id.menu_account_list_add).setTitle(R.string.account_edit_create_account);
+        mOptionsMenu.findItem(R.id.menu_account_list_reorder).setEnabled(true);
+        mOptionsMenu.findItem(R.id.menu_account_list_show_only_open).setEnabled(true);
+    }
+
     private void reorderAccount(boolean apply) {
+        mOptionsMenu.findItem(R.id.menu_account_view_mode).setEnabled(true);
         if (getView() != null) {
-            MenuItem item = this.mOptionsMenu.findItem(R.id.menu_account_list_reorder);
+            MenuItem item = mOptionsMenu.findItem(R.id.menu_account_list_reorder);
             FloatingActionButton button = getView().findViewById(R.id.account_list_reorder_apply);
 
             if (apply) {
@@ -401,9 +471,9 @@ public class AccountListFragment extends Fragment implements OnBackPressed {
             mBalanceTextView.setText(mCurrency.amountToText(mAccount.getBalance()));
             if (getContext() != null) {
                 if (mAccount.getBalance().compareTo(BigDecimal.ZERO) < 0) {
-                    mBalanceTextView.setTextColor(getColor(getContext(), R.color.accountNegativeBalance));
+                    mBalanceTextView.setTextColor(getContext().getColor(R.color.accountNegativeBalance));
                 } else {
-                    mBalanceTextView.setTextColor(getColor(getContext(), R.color.accountPositiveBalance));
+                    mBalanceTextView.setTextColor(getContext().getColor(R.color.accountPositiveBalance));
                 }
             }
             mReorderImageView.setVisibility(reorder ? View.VISIBLE : View.GONE);
@@ -511,13 +581,10 @@ public class AccountListFragment extends Fragment implements OnBackPressed {
         public AccountHolder onCreateViewHolder(@NonNull ViewGroup parent, int viewType) {
             LayoutInflater layoutInflater = LayoutInflater.from(getContext());
             AccountHolder viewHolder;
-            switch (AccountType.fromInt(viewType)) {
-                case Loan:
-                    viewHolder = new LoanAccountHolder(layoutInflater, parent);
-                    break;
-                default:
-                    viewHolder = new AccountHolder(layoutInflater, parent);
-                    break;
+            if (AccountType.fromInt(viewType) == AccountType.Loan) {
+                viewHolder = new LoanAccountHolder(layoutInflater, parent);
+            } else {
+                viewHolder = new AccountHolder(layoutInflater, parent);
             }
             viewHolder.itemView.setOnLongClickListener(v -> {
                 setPosition(viewHolder.getAdapterPosition());
@@ -532,7 +599,7 @@ public class AccountListFragment extends Fragment implements OnBackPressed {
         }
 
         void setItems(List<Account> accounts) {
-//            DiffUtil.DiffResult diffResult = DiffUtil.calculateDiff(new MyDiffCallback(mAccounts, accounts));
+//            DiffUtil.DiffResult diffResult = DiffUtil.calculateDiff(new MyDiffCallback(accounts, mAccounts));
 //            diffResult.dispatchUpdatesTo(this);
 //            mAccounts = accounts;
 

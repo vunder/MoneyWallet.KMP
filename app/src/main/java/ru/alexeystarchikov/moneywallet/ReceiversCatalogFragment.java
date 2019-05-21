@@ -186,7 +186,7 @@ public class ReceiversCatalogFragment extends Fragment {
             Receiver receiver = mReceivers.get(position);
             holder.bind(receiver);
             holder.itemView.setOnLongClickListener(v -> {
-                setPosition(position);
+                setPosition(holder.getAdapterPosition());
                 return false;
             });
         }
@@ -199,7 +199,7 @@ public class ReceiversCatalogFragment extends Fragment {
         }
 
         void setItems(List<Receiver> receivers) {
-//            DiffUtil.DiffResult diffResult = DiffUtil.calculateDiff(new MyDiffCallback(mReceivers, receivers));
+//            DiffUtil.DiffResult diffResult = DiffUtil.calculateDiff(new MyDiffCallback(receivers, mReceivers));
 //            diffResult.dispatchUpdatesTo(this);
             mReceivers = receivers;
             notifyDataSetChanged();

@@ -1,6 +1,5 @@
 package ru.alexeystarchikov.moneywallet;
 
-import android.app.AlertDialog;
 import android.os.Bundle;
 import android.view.ContextMenu;
 import android.view.LayoutInflater;
@@ -17,6 +16,7 @@ import javax.inject.Inject;
 
 import androidx.annotation.NonNull;
 import androidx.annotation.Nullable;
+import androidx.appcompat.app.AlertDialog;
 import androidx.fragment.app.Fragment;
 import androidx.lifecycle.ViewModelProvider;
 import androidx.lifecycle.ViewModelProviders;
@@ -193,7 +193,7 @@ public class CategoriesCatalogFragment extends Fragment {
             Category category = mCategories.get(position);
             holder.bind(category);
             holder.itemView.setOnLongClickListener(v -> {
-                setPosition(position);
+                setPosition(holder.getAdapterPosition());
                 return false;
             });
         }
@@ -206,7 +206,7 @@ public class CategoriesCatalogFragment extends Fragment {
         }
 
         void setItems(List<Category> categories) {
-//            DiffUtil.DiffResult diffResult = DiffUtil.calculateDiff(new MyDiffCallback(mCategories, categories));
+//            DiffUtil.DiffResult diffResult = DiffUtil.calculateDiff(new MyDiffCallback(categories, mCategories));
 //            diffResult.dispatchUpdatesTo(this);
             mCategories = categories;
             notifyDataSetChanged();

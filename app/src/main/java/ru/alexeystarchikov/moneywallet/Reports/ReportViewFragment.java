@@ -455,7 +455,7 @@ public class ReportViewFragment extends Fragment implements OnBackPressed {
         }
 
         void setItems(List<? extends ChartItem> items) {
-            DiffUtil.DiffResult diffResult = DiffUtil.calculateDiff(new ChartItemDiffCallback(mItems, items));
+            DiffUtil.DiffResult diffResult = DiffUtil.calculateDiff(new ChartItemDiffCallback(items, mItems));
             diffResult.dispatchUpdatesTo(this);
             mItems = items;
             notifyDataSetChanged();

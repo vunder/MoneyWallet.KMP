@@ -353,7 +353,7 @@ public class BudgetDetailsFragment extends Fragment {
             holder.bind(transaction, mCurrencies, mAccounts, mReceivers, mCategories, mProjects,
                     hasSplits, hasLocation, hasImages);
             holder.itemView.setOnLongClickListener(v -> {
-                setPosition(position);
+                setPosition(holder.getAdapterPosition());
                 return false;
             });
         }
@@ -366,7 +366,7 @@ public class BudgetDetailsFragment extends Fragment {
         }
 
         public void setData(List<Transaction> transactions) {
-            DiffUtil.DiffResult diffResult = DiffUtil.calculateDiff(new MyDiffCallback(mTransactions, transactions));
+            DiffUtil.DiffResult diffResult = DiffUtil.calculateDiff(new MyDiffCallback(transactions, mTransactions));
             diffResult.dispatchUpdatesTo(this);
             mTransactions = transactions;
         }

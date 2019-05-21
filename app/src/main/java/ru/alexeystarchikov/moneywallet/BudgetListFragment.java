@@ -268,7 +268,7 @@ public class BudgetListFragment extends Fragment {
             Budget budget = mBudgets.get(position);
             holder.bind(budget, mCurrency);
             holder.itemView.setOnLongClickListener(v -> {
-                setPosition(position);
+                setPosition(holder.getAdapterPosition());
                 return false;
             });
         }

@@ -15,6 +15,14 @@ public class AccountGroupPair {
     @ColumnInfo(name = "AccountAccountID")
     private int mAccountId;
 
+    public AccountGroupPair() {
+    }
+
+    public AccountGroupPair(int groupId, int accountId) {
+        mAccountGroupId = groupId;
+        mAccountId = accountId;
+    }
+
     public int getId() {
         return mId;
     }

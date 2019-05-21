@@ -267,6 +267,19 @@
 	<string name="account_delete_message">Вместе со счетом \"%s\" будут удалены все платежи, принадлежащие данному счету.</string>
 	<string name="account_delete_button_yes">Удалить</string>
 
+	<!-- Group of accounts -->
+	<string name="account_group_view_groups">Группы</string>
+	<string name="account_group_view_accounts">Счета</string>
+	<string name="account_group_create_title">Создать группу</string>
+	<string name="account_group_edit_title">Изменить группу</string>
+	<string name="account_group_edit_name">Наименование</string>
+	<string name="account_group_edit_name_empty_error">Наименование группы не может быть пустым</string>
+	<string name="account_group_edit_has_changed">В группе есть изменения</string>
+	<string name="account_group_edit_cancel_changes">Закрыв редактор, все сделанные изменения будут потеряны</string>
+	<string name="account_group_edit_confirm_cancel">Закрыть редактор</string>
+    <string name="account_group_edit_add_account">Добавить счет</string>
+	<string name="account_group_edit_delete_account">Удалить</string>
+
 	<!-- Account details -->
 	<string name="account_details_match_balance">Сверить баланс</string>
 	<string name="account_details_match_balance_description">Для сверки баланса счета необходимо будет ввести требуемое значение баланса счета (по-умолчанию значение равно текущему балансу счета). После этого приложение создаст новый платеж с суммой равной разнице между текущим балансом счета и введенным значением.</string>

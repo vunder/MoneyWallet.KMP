@@ -6,6 +6,7 @@ import dagger.Component;
 import ru.alexeystarchikov.moneywallet.AccountBalanceWidgetConfigureActivity;
 import ru.alexeystarchikov.moneywallet.AccountDetailsFragment;
 import ru.alexeystarchikov.moneywallet.AccountEditFragment;
+import ru.alexeystarchikov.moneywallet.AccountGroupEditFragment;
 import ru.alexeystarchikov.moneywallet.AccountListFragment;
 import ru.alexeystarchikov.moneywallet.BudgetDetailsFragment;
 import ru.alexeystarchikov.moneywallet.BudgetFragment;
@@ -101,4 +102,5 @@ public interface AppComponent {
     void inject(ReceiversSelectionDialogFragment fragment);
     void inject(CategoriesSelectionDialogFragment fragment);
     void inject(CurrencyTransferDialogFragment fragment);
+    void inject(AccountGroupEditFragment fragment);
 }

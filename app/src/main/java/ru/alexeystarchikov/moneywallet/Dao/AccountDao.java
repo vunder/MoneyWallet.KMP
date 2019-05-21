@@ -10,6 +10,8 @@ import androidx.room.Update;
 import java.util.List;
 
 import ru.alexeystarchikov.moneywallet.Models.Account;
+import ru.alexeystarchikov.moneywallet.Models.AccountGroupPair;
+import ru.alexeystarchikov.moneywallet.Models.AccountsGroup;
 
 @Dao
 public interface AccountDao {
@@ -17,11 +19,26 @@ public interface AccountDao {
     @Insert
     long add(Account account);
 
+    @Insert
+    long add(AccountsGroup group);
+
+    @Insert
+    long add(AccountGroupPair pair);
+
     @Update
     void update(Account account);
 
+    @Update
+    void update(AccountsGroup group);
+
     @Delete
     void remove(Account account);
+
+    @Delete
+    void remove(AccountsGroup group);
+
+    @Delete
+    void remove(AccountGroupPair pair);
 
     @Query("SELECT * FROM Account ORDER BY Name")
     LiveData<List<Account>> getAll();
@@ -65,4 +82,15 @@ public interface AccountDao {
     @Query("SELECT * FROM Account LIMIT 1")
     Account first();
 
+    @Query("SELECT * FROM AccountsGroup")
+    LiveData<List<AccountsGroup>> getGroups();
+
+    @Query("SELECT * FROM AccountsGroup WHERE AccountsGroupID=:id")
+    AccountsGroup getGroup(int id);
+
+    @Query("SELECT Account.* FROM AccountGroupPair INNER JOIN Account ON AccountGroupPair.AccountAccountID=Account.AccountID AND AccountGroupPair.ParentGroupAccountsGroupID=:groupId")
+    List<Account> getGroupAccounts(int groupId);
+
+    @Query("DELETE FROM AccountGroupPair WHERE ParentGroupAccountsGroupID=:groupId")
+    void clearGroup(int groupId);
 }
