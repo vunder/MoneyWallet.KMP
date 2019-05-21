@@ -197,7 +197,7 @@ public class ReceiversCatalogFragment extends Fragment {
         }
 
         void setItems(List<Receiver> receivers) {
-//            DiffUtil.DiffResult diffResult = DiffUtil.calculateDiff(new MyDiffCallback(mReceivers, receivers));
+//            DiffUtil.DiffResult diffResult = DiffUtil.calculateDiff(new MyDiffCallback(receivers, mReceivers));
 //            diffResult.dispatchUpdatesTo(this);
             mReceivers = receivers;
             notifyDataSetChanged();

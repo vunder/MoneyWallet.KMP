@@ -199,7 +199,7 @@ public class CategoriesCatalogFragment extends Fragment {
         }
 
         void setItems(List<Category> categories) {
-//            DiffUtil.DiffResult diffResult = DiffUtil.calculateDiff(new MyDiffCallback(mCategories, categories));
+//            DiffUtil.DiffResult diffResult = DiffUtil.calculateDiff(new MyDiffCallback(categories, mCategories));
 //            diffResult.dispatchUpdatesTo(this);
             mCategories = categories;
             notifyDataSetChanged();

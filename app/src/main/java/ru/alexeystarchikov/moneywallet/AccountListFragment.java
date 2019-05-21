@@ -599,7 +599,7 @@ public class AccountListFragment extends Fragment implements OnBackPressed {
         }
 
         void setItems(List<Account> accounts) {
-//            DiffUtil.DiffResult diffResult = DiffUtil.calculateDiff(new MyDiffCallback(mAccounts, accounts));
+//            DiffUtil.DiffResult diffResult = DiffUtil.calculateDiff(new MyDiffCallback(accounts, mAccounts));
 //            diffResult.dispatchUpdatesTo(this);
 //            mAccounts = accounts;
 

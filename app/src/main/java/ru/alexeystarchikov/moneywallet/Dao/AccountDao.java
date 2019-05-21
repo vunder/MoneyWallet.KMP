@@ -90,4 +90,7 @@ public interface AccountDao {
 
     @Query("SELECT Account.* FROM AccountGroupPair INNER JOIN Account ON AccountGroupPair.AccountAccountID=Account.AccountID AND AccountGroupPair.ParentGroupAccountsGroupID=:groupId")
     List<Account> getGroupAccounts(int groupId);
+
+    @Query("DELETE FROM AccountGroupPair WHERE ParentGroupAccountsGroupID=:groupId")
+    void clearGroup(int groupId);
 }

@@ -197,7 +197,7 @@ public class ProjectsCatalogFragment extends Fragment {
         }
 
         void setItems(List<Project> categories) {
-//            DiffUtil.DiffResult diffResult = DiffUtil.calculateDiff(new MyDiffCallback(mProjects, categories));
+//            DiffUtil.DiffResult diffResult = DiffUtil.calculateDiff(new MyDiffCallback(categories, mProjects));
 //            diffResult.dispatchUpdatesTo(this);
             mProjects = categories;
             notifyDataSetChanged();

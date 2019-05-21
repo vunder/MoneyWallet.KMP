@@ -276,6 +276,7 @@
     <string name="account_group_edit_cancel_changes">By closing editor all made changes would be lost</string>
     <string name="account_group_edit_confirm_cancel">Close editor</string>
     <string name="account_group_edit_add_account">Add account</string>
+    <string name="account_group_edit_delete_account">Delete</string>
 
     <!-- Account details -->
     <string name="account_details_match_balance">Porovnání zůstatku</string>
