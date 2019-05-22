@@ -72,6 +72,7 @@ public class AccountListFragment extends Fragment implements OnBackPressed {
     private Menu mOptionsMenu;
     @Inject
     MoneyWalletDatabase mDatabase;
+    private boolean mViewGroups = false;
 
     public AccountListFragment() {
         // Required empty public constructor
@@ -269,6 +270,7 @@ public class AccountListFragment extends Fragment implements OnBackPressed {
     }
 
     private void switchToGroups() {
+        mViewGroups = true;
         //Changing layout and adapter
         StickyLayoutManager layoutManager = new StickyLayoutManager(getContext(), () -> mGroupsAdapter.getAdapterData());
         layoutManager.elevateHeaders(true);
@@ -281,6 +283,7 @@ public class AccountListFragment extends Fragment implements OnBackPressed {
     }
 
     private void switchToAccounts() {
+        mViewGroups = false;
         //Changing layout and adapter
         mRecyclerView.setLayoutManager(new LinearLayoutManager(getContext()));
         mRecyclerView.setAdapter(mAdapter);
@@ -316,13 +319,19 @@ public class AccountListFragment extends Fragment implements OnBackPressed {
     @Override
     public boolean onContextItemSelected(MenuItem item) {
         int position;
+        Account account;
         try {
-            position = mAdapter.getPosition();
+            if (mViewGroups) {
+                position = mGroupsAdapter.getPosition();
+                account = mGroupsAdapter.getAccount(position);
+            } else {
+                position = mAdapter.getPosition();
+                account = mAdapter.mAccounts.get(position);
+            }
         } catch (Exception e) {
             Log.d(TAG, e.getLocalizedMessage(), e);
             return super.onContextItemSelected(item);
         }
-        Account account = mAdapter.mAccounts.get(position);
         switch (item.getItemId()) {
             case R.id.account_item_menu_edit:
                 Intent accountEditIntent = AccountEditActivity.newIntent(getContext(), account.getId());

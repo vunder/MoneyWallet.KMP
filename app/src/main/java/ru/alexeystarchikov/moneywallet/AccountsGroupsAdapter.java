@@ -1,9 +1,15 @@
 package ru.alexeystarchikov.moneywallet;
 
+import android.app.Activity;
 import android.content.Context;
+import android.content.Intent;
+import android.content.SharedPreferences;
 import android.graphics.Bitmap;
 import android.graphics.BitmapFactory;
+import android.preference.PreferenceManager;
+import android.view.ContextMenu;
 import android.view.LayoutInflater;
+import android.view.MenuInflater;
 import android.view.View;
 import android.view.ViewGroup;
 import android.widget.ImageView;
@@ -27,6 +33,7 @@ import ru.alexeystarchikov.moneywallet.Models.Account;
 import ru.alexeystarchikov.moneywallet.Models.AccountsGroup;
 import ru.alexeystarchikov.moneywallet.Models.Currency;
 import ru.alexeystarchikov.moneywallet.Models.CurrencyRate;
+import ru.alexeystarchikov.moneywallet.helpers.PreferencesHelper;
 
 public class AccountsGroupsAdapter extends RecyclerView.Adapter<RecyclerView.ViewHolder>
         implements StickyHeaderHandler {
@@ -43,6 +50,14 @@ public class AccountsGroupsAdapter extends RecyclerView.Adapter<RecyclerView.Vie
 
     public void setPosition(int value) {
         mPosition = value;
+    }
+
+    Account getAccount(int position) {
+        ListItem item = mItems.get(position);
+        if (!item.IsHeader) {
+            return ((AccountItem)item).Account;
+        }
+        return null;
     }
 
     AccountsGroupsAdapter(MoneyWalletDatabase database, List<AccountsGroup> groups) {
@@ -165,7 +180,8 @@ public class AccountsGroupsAdapter extends RecyclerView.Adapter<RecyclerView.Vie
         }
     }
 
-    private class AccountHolder extends RecyclerView.ViewHolder {
+    private class AccountHolder extends RecyclerView.ViewHolder
+            implements View.OnClickListener, View.OnCreateContextMenuListener {
         private ImageView mImageView;
         private TextView mNameTextView;
         private TextView mTypeTextView;
@@ -177,8 +193,8 @@ public class AccountsGroupsAdapter extends RecyclerView.Adapter<RecyclerView.Vie
         AccountHolder(LayoutInflater inflater, ViewGroup parent) {
             super(inflater.inflate(R.layout.list_item_account, parent, false));
 
-//            itemView.setOnClickListener(this);
-//            itemView.setOnCreateContextMenuListener(this);
+            itemView.setOnClickListener(this);
+            itemView.setOnCreateContextMenuListener(this);
             mImageView = itemView.findViewById(R.id.account_image);
             mNameTextView = itemView.findViewById(R.id.account_name);
             mTypeTextView = itemView.findViewById(R.id.account_type);
@@ -264,6 +280,28 @@ public class AccountsGroupsAdapter extends RecyclerView.Adapter<RecyclerView.Vie
                 } else {
                     mBalanceTextView.setTextColor(context.getColor(R.color.accountPositiveBalance));
                 }
+            }
+        }
+
+        @Override
+        public void onClick(View view) {
+            if (itemView.getContext() != null) {
+                //updating last used account
+                SharedPreferences preferences = PreferenceManager.getDefaultSharedPreferences(itemView.getContext().getApplicationContext());
+                preferences.edit().putInt(PreferencesHelper.LAST_USED_ACCOUNT_ID, mAccount.getId()).apply();
+                //launching account details
+                Intent intent = AccountDetailsActivity.newIntent(itemView.getContext(), mAccount.getId());
+                itemView.getContext().startActivity(intent);
+            }
+        }
+
+        @Override
+        public void onCreateContextMenu(ContextMenu contextMenu, View view,
+                                        ContextMenu.ContextMenuInfo contextMenuInfo) {
+            Activity activity = (Activity) itemView.getContext();
+            if (activity != null) {
+                MenuInflater inflater = activity.getMenuInflater();
+                inflater.inflate(R.menu.context_menu_account_item, contextMenu);
             }
         }
     }
