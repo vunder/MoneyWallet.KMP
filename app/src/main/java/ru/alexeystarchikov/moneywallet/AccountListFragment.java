@@ -328,7 +328,6 @@ public class AccountListFragment extends Fragment implements OnBackPressed {
                 position = mAdapter.getPosition();
                 account = mAdapter.mAccounts.get(position);
             }
-            position = mAdapter.getPosition();
         } catch (Exception e) {
             Log.d(TAG, e.getLocalizedMessage(), e);
             return super.onContextItemSelected(item);
