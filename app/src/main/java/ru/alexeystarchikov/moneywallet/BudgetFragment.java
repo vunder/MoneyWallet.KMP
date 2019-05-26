@@ -379,7 +379,9 @@ public class BudgetFragment extends Fragment {
     }
 
     private void updateLimitText(View view) {
-        ((Button) view.findViewById(R.id.budget_limit)).setText(mCurrency.amountToText(mBudget.getLimit()));
+        if (mCurrency != null) {
+            ((Button) view.findViewById(R.id.budget_limit)).setText(mCurrency.amountToText(mBudget.getLimit()));
+        }
     }
 
     private void updateProjects(View view) {
@@ -483,11 +485,19 @@ public class BudgetFragment extends Fragment {
                 mDatabase.getBudgetDao().add(budgetAccount);
             }
             for (Project project : mBudgetProjects) {
-                BudgetProject budgetProject = new BudgetProject(project.getId(), mBudget.getId());
+                BudgetProject budgetProject = new BudgetProject();
+                budgetProject.setBudgetId(mBudget.getId());
+                if (project != null) {
+                    budgetProject.setProjectId(project.getId());
+                }
                 mDatabase.getBudgetDao().add(budgetProject);
             }
             for (Receiver receiver : mBudgetReceivers) {
-                BudgetReceiver budgetReceiver = new BudgetReceiver(receiver.getId(), mBudget.getId());
+                BudgetReceiver budgetReceiver = new BudgetReceiver();
+                budgetReceiver.setBudgetId(mBudget.getId());
+                if (receiver != null) {
+                    budgetReceiver.setReceiverId(receiver.getId());
+                }
                 mDatabase.getBudgetDao().add(budgetReceiver);
             }
             needsUpdate = true;

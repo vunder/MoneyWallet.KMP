@@ -1,8 +1,10 @@
 package ru.alexeystarchikov.moneywallet;
 
 import android.os.Bundle;
+
 import androidx.annotation.NonNull;
 import androidx.annotation.Nullable;
+
 import android.view.LayoutInflater;
 import android.view.View;
 import android.view.ViewGroup;
@@ -52,7 +54,7 @@ public class TransactionRecurringFragment extends TransactionFragmentBase {
         void onChanged();
     }
 
-    public void setTransactionListener(TransactionListener listener) {
+    void setTransactionListener(TransactionListener listener) {
         mTransactionListener = listener;
     }
 
@@ -93,7 +95,7 @@ public class TransactionRecurringFragment extends TransactionFragmentBase {
                 mScheduledTransaction.setType(ScheduleType.fromInt(savedInstanceState.getInt(FIELD_TEMPLATE)));
             }
             if (savedInstanceState.containsKey(FIELD_NEXT_PAY_DATE)) {
-                mScheduledTransaction.setNextPayDate((Date)savedInstanceState.getSerializable(FIELD_NEXT_PAY_DATE));
+                mScheduledTransaction.setNextPayDate((Date) savedInstanceState.getSerializable(FIELD_NEXT_PAY_DATE));
             }
             if (savedInstanceState.containsKey(FIELD_REPEAT_PERIOD)) {
                 mScheduledTransaction.setRepeatPeriod(savedInstanceState.getInt(FIELD_REPEAT_PERIOD));
@@ -187,6 +189,7 @@ public class TransactionRecurringFragment extends TransactionFragmentBase {
                             updateRepeatValues(fragmentView);
                             updateViewVisibility(fragmentView);
                         }
+                        raiseChanged();
                     }
                 }
 
@@ -225,6 +228,7 @@ public class TransactionRecurringFragment extends TransactionFragmentBase {
                             if (mScheduledTransaction.getRepeatPeriod() != null && !mScheduledTransaction.getRepeatPeriod().equals(period)) {
                                 mScheduledTransaction.setRepeatPeriod(period);
                                 updateNextPayDate();
+                                raiseChanged();
                             }
                         }
                     });
@@ -249,8 +253,7 @@ public class TransactionRecurringFragment extends TransactionFragmentBase {
                 dayOfWeekSpinner.setSelection(dayOfWeek);
                 weekOfMonthSpinner.setSelection(weekPosition);
             }
-            AdapterView.OnItemSelectedListener dayOfWeekOfMonthListener = new AdapterView.OnItemSelectedListener()
-            {
+            AdapterView.OnItemSelectedListener dayOfWeekOfMonthListener = new AdapterView.OnItemSelectedListener() {
                 @Override
                 public void onItemSelected(AdapterView<?> adapterView, View view, int i, long l) {
                     int dayOfWeek = dayOfWeekSpinner.getSelectedItemPosition();
@@ -261,6 +264,7 @@ public class TransactionRecurringFragment extends TransactionFragmentBase {
                         mScheduledTransaction.setRepeatPeriod(repeatPeriod);
                         updateNextPayDate();
                     }
+                    raiseChanged();
                 }
 
                 @Override
@@ -279,15 +283,22 @@ public class TransactionRecurringFragment extends TransactionFragmentBase {
                     mScheduledTransaction.setBusinessDaysOnly(b);
                     updateNextPayDate();
                 }
+                raiseChanged();
             });
             //Execute automatically
             Switch executeAutomaticallySwitch = view.findViewById(R.id.recurring_edit_execute_automatically);
             executeAutomaticallySwitch.setChecked(mScheduledTransaction.isExecuteAutomatically());
-            executeAutomaticallySwitch.setOnCheckedChangeListener((compoundButton, b) -> mScheduledTransaction.setExecuteAutomatically(b));
+            executeAutomaticallySwitch.setOnCheckedChangeListener((compoundButton, b) -> {
+                mScheduledTransaction.setExecuteAutomatically(b);
+                raiseChanged();
+            });
             //Generate number
             Switch generateNumberSwitch = view.findViewById(R.id.recurring_edit_generate_number);
             generateNumberSwitch.setChecked(mScheduledTransaction.isGenerateNumber());
-            generateNumberSwitch.setOnCheckedChangeListener((compoundButton, b) -> mScheduledTransaction.setGenerateNumber(b));
+            generateNumberSwitch.setOnCheckedChangeListener((compoundButton, b) -> {
+                mScheduledTransaction.setGenerateNumber(b);
+                raiseChanged();
+            });
         }
         //Repeat count
         TextInputEditText countEditText = view.findViewById(R.id.recurring_edit_repeat_count);
@@ -301,8 +312,10 @@ public class TransactionRecurringFragment extends TransactionFragmentBase {
                     if (count > 0) {
                         if (mScheduledTransaction.getRepeatCount() == null || count != mScheduledTransaction.getRepeatCount())
                             mScheduledTransaction.setRepeatCount(count);
-                    } else
+                    } else {
                         mScheduledTransaction.setRepeatCount(null);
+                    }
+                    raiseChanged();
                 }));
 
         //Repeat period
@@ -312,14 +325,19 @@ public class TransactionRecurringFragment extends TransactionFragmentBase {
                 .distinctUntilChanged()
                 .subscribe(o -> {
                     int period = 0;
-                    if (o.length() > 0)
-                        period = Math.abs(Integer.parseInt(o));
+                    if (o.length() > 0) {
+                        try {
+                            period = Math.abs(Integer.parseInt(o));
+                        } catch (NumberFormatException ignored) {
+                        }
+                    }
                     if (period > 0) {
                         if (mScheduledTransaction.getRepeatPeriod() == null || period != mScheduledTransaction.getRepeatPeriod())
                             mScheduledTransaction.setRepeatPeriod(period);
                     } else {
                         mScheduledTransaction.setRepeatPeriod(null);
                     }
+                    raiseChanged();
                 }));
 
         updateViewVisibility(view);
@@ -409,7 +427,7 @@ public class TransactionRecurringFragment extends TransactionFragmentBase {
         }
     }
 
-    public void updateDate(Date date) {
+    void updateDate(Date date) {
         if (mScheduledTransaction.getDate().compareTo(date) != 0) {
             mScheduledTransaction.setDate(date);
             updateStartDate(getView());

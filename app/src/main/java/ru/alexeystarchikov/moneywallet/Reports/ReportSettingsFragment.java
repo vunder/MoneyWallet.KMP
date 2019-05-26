@@ -36,6 +36,7 @@ import ru.alexeystarchikov.moneywallet.Dao.MoneyWalletDatabase;
 import ru.alexeystarchikov.moneywallet.Models.Account;
 import ru.alexeystarchikov.moneywallet.Models.Category;
 import ru.alexeystarchikov.moneywallet.Models.Currency;
+import ru.alexeystarchikov.moneywallet.Models.Project;
 import ru.alexeystarchikov.moneywallet.R;
 import ru.alexeystarchikov.moneywallet.Reports.Dialogs.CategoriesSelectionDialogFragment;
 import ru.alexeystarchikov.moneywallet.Reports.Dialogs.ProjectsSelectionDialogFragment;
@@ -173,11 +174,16 @@ public class ReportSettingsFragment extends Fragment {
                         mValue.setText(R.string.report_settings_accounts_all_accounts);
                     } else {
                         Arrays.sort(accounts);
-                        String[] accountNames = new String[Math.min(accounts.length, 3)];
-                        for (int i = 0; i < accountNames.length; ++i) {
-                            accountNames[i] = mDatabase.getAccountDao().get(accounts[i]).getName();
+                        List<String> names = new ArrayList<>();
+                        int i = 0;
+                        while (i < accounts.length && names.size() < 3) {
+                            Account account = mDatabase.getAccountDao().get(accounts[i]);
+                            if (account != null) {
+                                names.add(account.getName());
+                            }
+                            ++i;
                         }
-                        String value = TextUtils.join(", ", accountNames);
+                        String value = TextUtils.join(", ", names);
                         if (accounts.length > 3) {
                             value += ", ...";
                         }
@@ -209,7 +215,10 @@ public class ReportSettingsFragment extends Fragment {
                         }
                         Arrays.sort(categories);
                         for (int id : categories) {
-                            categoryNames.add(mDatabase.getCategoryDao().get(id).getName());
+                            Category category = mDatabase.getCategoryDao().get(id);
+                            if (category != null) {
+                                categoryNames.add(category.getName());
+                            }
                         }
                         String value = TextUtils.join(", ", categoryNames.subList(0, Math.min(2, categoryNames.size() - (!includeEmpty ? 1 : 0))));
                         if (categories.length > Math.min((includeEmpty ? 2 : 3), categories.length)) {
@@ -277,11 +286,16 @@ public class ReportSettingsFragment extends Fragment {
                         mValue.setText("???");
                     } else {
                         Arrays.sort(projects);
-                        String[] projectNames = new String[Math.min(projects.length, 3)];
-                        for (int i = 0; i < projectNames.length; ++i) {
-                            projectNames[i] = mDatabase.getProjectDao().get(projects[i]).getName();
+                        List<String> names = new ArrayList<>();
+                        int i = 0;
+                        while (i < projects.length && names.size() < 3) {
+                            Project project = mDatabase.getProjectDao().get(projects[i]);
+                            if (project != null) {
+                                names.add(project.getName());
+                            }
+                            ++i;
                         }
-                        String value = TextUtils.join(", ", projectNames);
+                        String value = TextUtils.join(", ", names);
                         if (projects.length > 3) {
                             value += ", ...";
                         }
@@ -295,11 +309,16 @@ public class ReportSettingsFragment extends Fragment {
                         mValue.setText(R.string.report_settings_categories_all_income_categories);
                     } else {
                         Arrays.sort(categories);
-                        String[] categoryNames = new String[Math.min(categories.length, 3)];
-                        for (int i = 0; i < categoryNames.length; ++i) {
-                            categoryNames[i] = mDatabase.getCategoryDao().get(categories[i]).getName();
+                        List<String> names = new ArrayList<>();
+                        int i = 0;
+                        while (i < categories.length && names.size() < 3) {
+                            Category category = mDatabase.getCategoryDao().get(categories[i]);
+                            if (category != null) {
+                                names.add(category.getName());
+                            }
+                            ++i;
                         }
-                        String value = TextUtils.join(", ", categoryNames);
+                        String value = TextUtils.join(", ", names);
                         if (categories.length > 3) {
                             value += ", ...";
                         }
@@ -313,11 +332,16 @@ public class ReportSettingsFragment extends Fragment {
                         mValue.setText(R.string.report_settings_categories_all_expense_categories);
                     } else {
                         Arrays.sort(categories);
-                        String[] categoryNames = new String[Math.min(categories.length, 3)];
-                        for (int i = 0; i < categoryNames.length; ++i) {
-                            categoryNames[i] = mDatabase.getCategoryDao().get(categories[i]).getName();
+                        List<String> names = new ArrayList<>();
+                        int i = 0;
+                        while (i < categories.length && names.size() < 3) {
+                            Category category = mDatabase.getCategoryDao().get(categories[i]);
+                            if (category != null) {
+                                names.add(category.getName());
+                            }
+                            ++i;
                         }
-                        String value = TextUtils.join(", ", categoryNames);
+                        String value = TextUtils.join(", ", names);
                         if (categories.length > 3) {
                             value += ", ...";
                         }

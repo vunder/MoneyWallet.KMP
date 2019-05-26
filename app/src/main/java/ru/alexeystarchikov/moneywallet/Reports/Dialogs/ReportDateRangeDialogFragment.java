@@ -75,9 +75,12 @@ public class ReportDateRangeDialogFragment extends DialogFragment {
         @SuppressLint("InflateParams") View view = LayoutInflater.from(getContext()).inflate(R.layout.dialog_reports_date_range, null, false);
 
         mDateRange = mViewModel.getDateRange();
+        Calendar calendar = Calendar.getInstance(Locale.getDefault());
+        mDates[0] = calendar.getTime();
+        mDates[1] = calendar.getTime();
         mViewModel.getDates(mDates);
 
-        setupDialog(view, savedInstanceState);
+        setupDialog(view);
 
         return new AlertDialog.Builder(getContext())
                 .setTitle(R.string.report_settings_dates)
@@ -96,7 +99,7 @@ public class ReportDateRangeDialogFragment extends DialogFragment {
                 .create();
     }
 
-    private void setupDialog(View dialogView, Bundle bundle) {
+    private void setupDialog(View dialogView) {
         if (getActivity() != null) {
             Spinner typeSpinner = dialogView.findViewById(R.id.date_range_type);
             ArrayAdapter<String> adapter = new ArrayAdapter<>(getActivity(), android.R.layout.simple_list_item_1, new String[]{
