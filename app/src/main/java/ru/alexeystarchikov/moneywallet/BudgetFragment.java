@@ -379,7 +379,9 @@ public class BudgetFragment extends Fragment {
     }
 
     private void updateLimitText(View view) {
-        ((Button) view.findViewById(R.id.budget_limit)).setText(mCurrency.amountToText(mBudget.getLimit()));
+        if (mCurrency != null) {
+            ((Button) view.findViewById(R.id.budget_limit)).setText(mCurrency.amountToText(mBudget.getLimit()));
+        }
     }
 
     private void updateProjects(View view) {
