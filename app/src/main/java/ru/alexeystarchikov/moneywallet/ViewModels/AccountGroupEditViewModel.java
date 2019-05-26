@@ -42,6 +42,7 @@ public class AccountGroupEditViewModel extends ViewModel {
             raiseName(mGroup.getName());
             raiseAccount(mAccounts);
         }
+        mChanged = false;
     }
 
     public void addAccount(Account account) {

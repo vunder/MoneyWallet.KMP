@@ -62,6 +62,7 @@
             android:id="@+id/account_confirmed_balance"
             android:layout_width="wrap_content"
             android:layout_height="wrap_content"
+            android:layout_marginStart="4dp"
             android:text="@string/review_sample_amount"
             android:textColor="@android:color/secondary_text_dark"
             android:textSize="22sp" />

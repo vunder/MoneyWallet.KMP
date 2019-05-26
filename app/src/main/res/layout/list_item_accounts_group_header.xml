@@ -7,16 +7,42 @@
     android:background="@color/colorPrimary"
     android:padding="4dp">
 
+    <ImageButton
+        android:id="@+id/accounts_group_edit"
+        android:layout_width="wrap_content"
+        android:layout_height="wrap_content"
+        android:layout_marginStart="4dp"
+        android:layout_marginTop="4dp"
+        android:background="@android:color/transparent"
+        app:layout_constraintStart_toStartOf="parent"
+        app:layout_constraintTop_toTopOf="parent"
+        app:srcCompat="@drawable/ic_edit_white_24dp"
+        android:contentDescription="@string/account_group_edit_title"/>
+
+    <ImageButton
+        android:id="@+id/accounts_group_delete"
+        android:layout_width="wrap_content"
+        android:layout_height="wrap_content"
+        android:layout_marginEnd="4dp"
+        android:layout_marginTop="4dp"
+        android:background="@android:color/transparent"
+        app:layout_constraintEnd_toEndOf="parent"
+        app:layout_constraintTop_toTopOf="parent"
+        app:srcCompat="@drawable/ic_delete_white_24dp"
+        android:contentDescription="@string/account_group_edit_title"/>
+
     <TextView
         android:id="@+id/accounts_group_title"
         android:layout_width="wrap_content"
         android:layout_height="wrap_content"
-        tools:text="Cash accounts"
-        app:layout_constraintEnd_toEndOf="parent"
-        app:layout_constraintStart_toStartOf="parent"
-        app:layout_constraintTop_toTopOf="parent"
+        android:layout_marginStart="8dp"
+        android:layout_marginEnd="8dp"
+        android:textColor="@android:color/primary_text_dark"
         android:textSize="26sp"
-        android:textColor="@android:color/primary_text_dark"/>
+        app:layout_constraintEnd_toStartOf="@id/accounts_group_delete"
+        app:layout_constraintStart_toEndOf="@id/accounts_group_edit"
+        app:layout_constraintTop_toTopOf="parent"
+        tools:text="Cash accounts" />
 
     <TextView
         android:id="@+id/accounts_group_amount"
@@ -24,9 +50,9 @@
         android:layout_height="wrap_content"
         tools:text="$123.45"
         android:textSize="18sp"
-        app:layout_constraintEnd_toEndOf="parent"
-        app:layout_constraintStart_toStartOf="parent"
-        app:layout_constraintTop_toBottomOf="@+id/accounts_group_title"
+        app:layout_constraintEnd_toStartOf="@id/accounts_group_delete"
+        app:layout_constraintStart_toEndOf="@id/accounts_group_edit"
+        app:layout_constraintTop_toBottomOf="@id/accounts_group_title"
         android:textColor="@android:color/primary_text_dark"/>
 
 </androidx.constraintlayout.widget.ConstraintLayout>
