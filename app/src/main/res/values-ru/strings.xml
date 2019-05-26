@@ -40,6 +40,7 @@
     <string name="account_confirmed_balance_caption">Согласованный баланс:</string>
 	<string name="account_loan_you_owe">Вы должны:</string>
 	<string name="account_loan_owes_you">Вам должны:</string>
+
 	<!-- Budgets -->
 	<string name="budget_create_title">Создать бюджет</string>
 	<string name="budget_edit_title">Изменить бюджет</string>
@@ -65,6 +66,10 @@
 	<string name="budget_type_yearly">Ежегодный</string>
 	<string name="budget_categories_empty_title">Не выбрано категорий</string>
 	<string name="budget_categories_empty_message">Необходимо выбрать хотя бы одну категорию</string>
+	<string name="budget_delete_title">Удаление группы</string>
+	<string name="budget_delete_message">Удаление бюджета \"%s\" не повлияет на платежи в нем</string>
+	<string name="budget_delete_button_yes">Удалить группк</string>
+
 	<!-- Budget details -->
 	<string name="budget_details_title">Бюджет \"%s\"</string>
 	<string name="budget_details_period">С %s По %s</string>
