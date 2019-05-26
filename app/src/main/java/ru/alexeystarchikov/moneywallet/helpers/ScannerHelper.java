@@ -71,7 +71,11 @@ public class ScannerHelper {
                     String pattern = "yyyyMMdd'T'HHmm";
                     result.date = new SimpleDateFormat(pattern, Locale.getDefault()).parse(value, new ParsePosition(0));
                 } else if (name.toLowerCase().compareTo("s") == 0) {
-                    result.amount = Double.parseDouble(value);
+                    try {
+                        result.amount = Double.parseDouble(value);
+                    } catch (NumberFormatException ignored) {
+                        return null;
+                    }
                 } else if (name.toLowerCase().compareTo("fn") == 0) {
                     result.fn = value;
                 } else if (name.toLowerCase().compareTo("i") == 0) {
