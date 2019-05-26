@@ -13,7 +13,6 @@ import android.view.View;
 import android.view.ViewGroup;
 import android.widget.ProgressBar;
 import android.widget.TextView;
-import android.widget.Toast;
 
 import com.leinardi.android.speeddial.SpeedDialView;
 
@@ -27,6 +26,7 @@ import java.util.Locale;
 
 import javax.inject.Inject;
 
+import androidx.appcompat.app.AlertDialog;
 import androidx.fragment.app.Fragment;
 import androidx.recyclerview.widget.LinearLayoutManager;
 import androidx.recyclerview.widget.RecyclerView;
@@ -161,7 +161,18 @@ public class BudgetListFragment extends Fragment {
                 startActivity(budgetIntent);
                 return true;
             case R.id.budget_item_menu_delete:
-                Toast.makeText(getContext(), "Delete budget #" + budget.getId(), Toast.LENGTH_SHORT).show();
+                if (getContext() != null) {
+                    new AlertDialog.Builder(getContext())
+                            .setTitle(R.string.budget_delete_title)
+                            .setMessage(getString(R.string.budget_delete_message, budget.getName()))
+                            .setCancelable(true)
+                            .setNegativeButton(R.string.dialog_cancel, null)
+                            .setPositiveButton(R.string.budget_delete_button_yes, (dialogInterface, what) -> {
+                                mDatabase.getBudgetDao().remove(budget);
+                                mAdapter.notifyItemRemoved(position);
+                            })
+                            .show();
+                }
                 return true;
         }
         return super.onContextItemSelected(item);

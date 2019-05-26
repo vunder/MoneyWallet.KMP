@@ -78,6 +78,10 @@
     <string name="budget_type_yearly">Yearly</string>
     <string name="budget_categories_empty_title">No selected categories</string>
     <string name="budget_categories_empty_message">You should select at least on category for budget</string>
+    <string name="budget_delete_title">Deleting budget</string>
+    <string name="budget_delete_message">Deleting budget \"%s\" will not affect any transaction within it</string>
+    <string name="budget_delete_button_yes">Delete budget</string>
+
     <!-- Budget details -->
     <string name="budget_details_title">Budget \"%s\"</string>
     <string name="budget_details_period">From %s To %s</string>
@@ -87,6 +91,7 @@
     <string name="budget_details_not_earned">Deficit</string>
     <string name="budget_details_spend_overdraft">Overdraft</string>
     <string name="budget_details_over_earned">Profits</string>
+
     <!-- Default accounts -->
     <string name="db_account_cash">Cash</string>
     <string name="db_account_creditcard">Credit card</string>
