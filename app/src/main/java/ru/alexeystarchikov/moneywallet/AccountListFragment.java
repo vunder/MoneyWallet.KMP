@@ -82,8 +82,11 @@ public class AccountListFragment extends Fragment implements OnBackPressed {
     public void onCreate(Bundle savedInstanceState) {
         super.onCreate(savedInstanceState);
 
-        if (getActivity() != null) {
-            ((App) getActivity().getApplication()).getAppComponent().inject(this);
+        Activity activity = getActivity();
+        if (activity != null) {
+            ((App) activity.getApplication()).getAppComponent().inject(this);
+            SharedPreferences preferences = PreferenceManager.getDefaultSharedPreferences(activity.getApplicationContext());
+            mViewGroups = preferences.getBoolean(PreferencesHelper.VIEW_GROUPS_OF_ACCOUNTS, false);
         }
     }
 
@@ -106,11 +109,19 @@ public class AccountListFragment extends Fragment implements OnBackPressed {
         AccountTouchHelper helper = new AccountTouchHelper(mAdapter);
         ItemTouchHelper touchHelper = new ItemTouchHelper(helper);
         mAdapter.setTouchHelper(touchHelper);
-        mRecyclerView.setLayoutManager(new LinearLayoutManager(getContext()));
-        mRecyclerView.setAdapter(mAdapter);
         touchHelper.attachToRecyclerView(mRecyclerView);
 
         mGroupsAdapter = new AccountsGroupsAdapter(mDatabase, null);
+
+        if (mViewGroups) {
+            StickyLayoutManager layoutManager = new StickyLayoutManager(getContext(), () -> mGroupsAdapter.getAdapterData());
+            layoutManager.elevateHeaders(true);
+            mRecyclerView.setLayoutManager(layoutManager);
+            mRecyclerView.setAdapter(mGroupsAdapter);
+        } else {
+            mRecyclerView.setLayoutManager(new LinearLayoutManager(getContext()));
+            mRecyclerView.setAdapter(mAdapter);
+        }
 
         SpeedDialView speedDialView = view.findViewById(R.id.button_add);
         speedDialView.inflate(R.menu.menu_accounts_add_action);
@@ -187,11 +198,16 @@ public class AccountListFragment extends Fragment implements OnBackPressed {
 
         mOptionsMenu = menu;
 
-        if (getContext() != null) {
-            SharedPreferences preferences = PreferenceManager.getDefaultSharedPreferences(getContext().getApplicationContext());
+        if (getActivity() != null) {
+            SharedPreferences preferences = PreferenceManager.getDefaultSharedPreferences(getActivity().getApplicationContext());
             boolean showClosedAccounts = preferences.getBoolean("show_closed_accounts", true);
             menu.findItem(R.id.menu_account_list_show_all).setVisible(!showClosedAccounts);
             menu.findItem(R.id.menu_account_list_show_only_open).setVisible(showClosedAccounts);
+            if (mViewGroups) {
+                switchOptionsToGroups();
+            } else {
+                switchOptionsToAccounts();
+            }
         }
     }
 
@@ -218,8 +234,6 @@ public class AccountListFragment extends Fragment implements OnBackPressed {
                     ((AnimatedVectorDrawable)item.getIcon()).registerAnimationCallback(new Animatable2.AnimationCallback() {
                         @Override
                         public void onAnimationEnd(Drawable drawable) {
-                            item.setIcon(R.drawable.ic_anim_list_folder);
-                            item.setTitle(R.string.account_group_view_accounts);
                             switchToGroups();
                         }
                     });
@@ -228,8 +242,6 @@ public class AccountListFragment extends Fragment implements OnBackPressed {
                     ((AnimatedVectorDrawable)item.getIcon()).registerAnimationCallback(new Animatable2.AnimationCallback() {
                         @Override
                         public void onAnimationEnd(Drawable drawable) {
-                            item.setIcon(R.drawable.ic_anim_folder_list);
-                            item.setTitle(R.string.account_group_view_groups);
                             switchToAccounts();
                         }
                     });
@@ -271,26 +283,44 @@ public class AccountListFragment extends Fragment implements OnBackPressed {
 
     private void switchToGroups() {
         mViewGroups = true;
+        SharedPreferences preferences = PreferenceManager.getDefaultSharedPreferences(getContext());
+        preferences.edit().putBoolean(PreferencesHelper.VIEW_GROUPS_OF_ACCOUNTS, mViewGroups).apply();
         //Changing layout and adapter
         StickyLayoutManager layoutManager = new StickyLayoutManager(getContext(), () -> mGroupsAdapter.getAdapterData());
         layoutManager.elevateHeaders(true);
         mRecyclerView.setLayoutManager(layoutManager);
         mRecyclerView.setAdapter(mGroupsAdapter);
         //Options
+        switchOptionsToGroups();
+    }
+
+    private void switchOptionsToGroups() {
         mOptionsMenu.findItem(R.id.menu_account_list_add).setTitle(R.string.account_group_create_title);
         mOptionsMenu.findItem(R.id.menu_account_list_reorder).setEnabled(false);
         mOptionsMenu.findItem(R.id.menu_account_list_show_only_open).setEnabled(false);
+        MenuItem item = mOptionsMenu.findItem(R.id.menu_account_view_mode);
+        item.setIcon(R.drawable.ic_anim_list_folder);
+        item.setTitle(R.string.account_group_view_accounts);
     }
 
     private void switchToAccounts() {
         mViewGroups = false;
+        SharedPreferences preferences = PreferenceManager.getDefaultSharedPreferences(getContext());
+        preferences.edit().putBoolean(PreferencesHelper.VIEW_GROUPS_OF_ACCOUNTS, mViewGroups).apply();
         //Changing layout and adapter
         mRecyclerView.setLayoutManager(new LinearLayoutManager(getContext()));
         mRecyclerView.setAdapter(mAdapter);
         //Options
+        switchOptionsToAccounts();
+    }
+
+    private void switchOptionsToAccounts() {
         mOptionsMenu.findItem(R.id.menu_account_list_add).setTitle(R.string.account_edit_create_account);
         mOptionsMenu.findItem(R.id.menu_account_list_reorder).setEnabled(true);
         mOptionsMenu.findItem(R.id.menu_account_list_show_only_open).setEnabled(true);
+        MenuItem item = mOptionsMenu.findItem(R.id.menu_account_view_mode);
+        item.setIcon(R.drawable.ic_anim_folder_list);
+        item.setTitle(R.string.account_group_view_groups);
     }
 
     private void reorderAccount(boolean apply) {
