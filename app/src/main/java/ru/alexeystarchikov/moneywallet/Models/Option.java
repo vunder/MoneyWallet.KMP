@@ -18,6 +18,14 @@ public class Option {
     @ColumnInfo(name = "Value")
     private String mValue;
 
+    public Option() {
+    }
+
+    public Option(String name, String value) {
+        mName = name;
+        mValue = value;
+    }
+
     public int getId() {
         return mId;
     }

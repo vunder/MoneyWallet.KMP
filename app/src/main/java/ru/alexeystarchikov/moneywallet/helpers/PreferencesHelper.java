@@ -51,7 +51,8 @@ public final class PreferencesHelper {
     public static final String MEDIUM_DONATION = "medium_donation";
     public static final String BIG_DONATION = "big_donation";
     public static final String PRO_VERSION_AVAILABILITY = "has_pro_version";
-    public static final String APP_THEME = "app_theme";
+    static final String APP_THEME = "app_theme";
+    public static final String VIEW_GROUPS_OF_ACCOUNTS = "view_groups_of_accounts";
 
     public static final String LAST_USED_ACCOUNT_ID = "last_used_account_id";
     public static final String FILL_SPLIT_FROM_RECEIPT = "scan_fill_split";
@@ -132,6 +133,9 @@ public final class PreferencesHelper {
                     break;
                 case "customreports":
                     restoreCustomReports(activity, option.getValue(), options);
+                    break;
+                case "viewgroupsofaccounts":
+                    editor.putBoolean(VIEW_GROUPS_OF_ACCOUNTS, Boolean.parseBoolean(option.getValue()));
                     break;
             }
         }
@@ -360,6 +364,18 @@ public final class PreferencesHelper {
     }
 
     public static void backupValues(Activity activity, OptionDao dao) {
+        SharedPreferences preferences = PreferenceManager.getDefaultSharedPreferences(activity.getApplicationContext());
+        if (preferences.contains(VIEW_GROUPS_OF_ACCOUNTS)) {
+            Option option = dao.find("viewgroupsofaccounts");
+            String value = Boolean.toString(preferences.getBoolean(VIEW_GROUPS_OF_ACCOUNTS, false));
+            if (option == null) {
+                option = new Option("viewgroupsofaccounts", value);
+                dao.add(option);
+            } else {
+                option.setValue(value);
+                dao.update(option);
+            }
+        }
         //Accounts order
         //Reports
         backupReportSettings(activity, dao);
@@ -379,6 +395,8 @@ public final class PreferencesHelper {
                     "<ArrayOfReportInfo xmlns:i=\"http://www.w3.org/2001/XMLSchema-instance\" xmlns=\"http://schemas.datacontract.org/2004/07/MoneyWallet.Reports.Model\">");
             for (int i = 0; i < count; ++i) {
                 String reportType = preferences.getString("Class" + i, "");
+                if (reportType == null)
+                    continue;
                 if (reportType.equals(AccountBalanceViewModel.class.getName())) {
                     reportType = "MoneyWallet.Reports.ViewModel.AccountBalanceViewModel";
                 } else if (reportType.equals(DailyExpensesViewModels.class.getName())) {
@@ -435,6 +453,8 @@ public final class PreferencesHelper {
                 backupCustomReportPreferences(customReportPrefs, configBuilder);
                 configBuilder.append("</ArrayOfContainerValue>");
                 //Сохраняем параметры конректного отчета
+                if (configName == null)
+                    continue;
                 String containerName = String.format("container_report_%s_%s", reportType.toLowerCase(), configName.toLowerCase());
                 Option reportOptions = dao.find(containerName);
                 if (reportOptions == null) {
@@ -468,8 +488,7 @@ public final class PreferencesHelper {
 
     private static void backupCustomReportPreferences(SharedPreferences preferences, StringBuilder builder) {
         ReportConfiguration cfg = new ReportConfiguration(preferences);
-        if (preferences.contains(ReportConfiguration.DateRangeName))
-        {
+        if (preferences.contains(ReportConfiguration.DateRangeName)) {
             fillContainer(
                     builder,
                     ReportConfiguration.DateRangeName,
@@ -478,8 +497,7 @@ public final class PreferencesHelper {
                             "&lt;/ReportDateRange&gt;",
                     "MoneyWallet.Reports.ReportDateRange");
         }
-        if (preferences.contains(ReportConfiguration.DateRangeStartName))
-        {
+        if (preferences.contains(ReportConfiguration.DateRangeStartName)) {
             fillContainer(
                     builder,
                     ReportConfiguration.DateRangeStartName,
@@ -488,8 +506,7 @@ public final class PreferencesHelper {
                             "&lt;/dateTime&gt;",
                     "System.DateTime");
         }
-        if (preferences.contains(ReportConfiguration.DateRangeEndName))
-        {
+        if (preferences.contains(ReportConfiguration.DateRangeEndName)) {
             fillContainer(
                     builder,
                     ReportConfiguration.DateRangeEndName,
@@ -498,25 +515,22 @@ public final class PreferencesHelper {
                             "&lt;/dateTime&gt;",
                     "System.DateTime");
         }
-        if (preferences.contains(ReportConfiguration.AccountsName))
-        {
+        if (preferences.contains(ReportConfiguration.AccountsName)) {
             fillContainer(
                     builder,
                     ReportConfiguration.AccountsName,
                     intArray(cfg.getAccounts()),
                     "System.Int32[]");
         }
-        if (preferences.contains(ReportConfiguration.CurrencyIdName))
-        {
+        if (preferences.contains(ReportConfiguration.CurrencyIdName)) {
             fillContainer(
                     builder,
                     ReportConfiguration.CurrencyIdName,
                     "&lt;?xml version=\"1.0\" encoding=\"utf-16\"?&gt;" +
-                    "&lt;int&gt;" + cfg.getCurrencyId() + "&lt;/int&gt;",
+                            "&lt;int&gt;" + cfg.getCurrencyId() + "&lt;/int&gt;",
                     "System.Int32");
         }
-        if (preferences.contains(ReportConfiguration.ReportFrequencyName))
-        {
+        if (preferences.contains(ReportConfiguration.ReportFrequencyName)) {
             fillContainer(
                     builder,
                     ReportConfiguration.ReportFrequencyName,
@@ -526,32 +540,28 @@ public final class PreferencesHelper {
                             "&lt;/DatePeriodType&gt;",
                     "System.Int32");
         }
-        if (preferences.contains(ReportConfiguration.CategoriesName))
-        {
+        if (preferences.contains(ReportConfiguration.CategoriesName)) {
             fillContainer(
                     builder,
                     ReportConfiguration.CategoriesName,
                     intArray(cfg.getCategories()),
                     "System.Int32[]");
         }
-        if (preferences.contains(ReportConfiguration.ReceiversName))
-        {
+        if (preferences.contains(ReportConfiguration.ReceiversName)) {
             fillContainer(
                     builder,
                     ReportConfiguration.ReceiversName,
                     intArray(cfg.getReceivers()),
                     "System.Int32[]");
         }
-        if (preferences.contains(ReportConfiguration.ProjectsName))
-        {
+        if (preferences.contains(ReportConfiguration.ProjectsName)) {
             fillContainer(
                     builder,
                     ReportConfiguration.ProjectsName,
                     intArray(cfg.getProjects()),
                     "System.Int32[]");
         }
-        if (preferences.contains(ReportConfiguration.AccountIdName))
-        {
+        if (preferences.contains(ReportConfiguration.AccountIdName)) {
             fillContainer(
                     builder,
                     ReportConfiguration.AccountIdName,
@@ -559,8 +569,7 @@ public final class PreferencesHelper {
                             "&lt;int&gt;" + cfg.getAccountId() + "&lt;/int&gt;",
                     "System.Int32");
         }
-        if (preferences.contains(ReportConfiguration.IncludeEmptyCategoryName))
-        {
+        if (preferences.contains(ReportConfiguration.IncludeEmptyCategoryName)) {
             fillContainer(
                     builder,
                     ReportConfiguration.IncludeEmptyCategoryName,
@@ -568,8 +577,7 @@ public final class PreferencesHelper {
                             "&lt;boolean&gt;" + (cfg.considerEmptyCategory() ? "true" : "false") + "&lt;/boolean&gt;",
                     "System.Boolean");
         }
-        if (preferences.contains(ReportConfiguration.IncludeEmptyProjectName))
-        {
+        if (preferences.contains(ReportConfiguration.IncludeEmptyProjectName)) {
             fillContainer(
                     builder,
                     ReportConfiguration.IncludeEmptyProjectName,
@@ -577,8 +585,7 @@ public final class PreferencesHelper {
                             "&lt;boolean&gt;" + (cfg.considerEmptyProject() ? "true" : "false") + "&lt;/boolean&gt;",
                     "System.Boolean");
         }
-        if (preferences.contains(ReportConfiguration.IncludeEmptyReceiverName))
-        {
+        if (preferences.contains(ReportConfiguration.IncludeEmptyReceiverName)) {
             fillContainer(
                     builder,
                     ReportConfiguration.IncludeEmptyReceiverName,
@@ -586,8 +593,7 @@ public final class PreferencesHelper {
                             "&lt;boolean&gt;" + (cfg.considerEmptyReceiver() ? "true" : "false") + "&lt;/boolean&gt;",
                     "System.Boolean");
         }
-        if (preferences.contains(ReportConfiguration.ConfirmStatusName))
-        {
+        if (preferences.contains(ReportConfiguration.ConfirmStatusName)) {
             fillContainer(
                     builder,
                     ReportConfiguration.ConfirmStatusName,
@@ -597,8 +603,7 @@ public final class PreferencesHelper {
                             "&lt;/TransactionConfirmStatus&gt;",
                     "MoneyWallet.Reports.TransactionConfirmStatus");
         }
-        if (preferences.contains(ReportConfiguration.IncludeSubcategoriesName))
-        {
+        if (preferences.contains(ReportConfiguration.IncludeSubcategoriesName)) {
             fillContainer(
                     builder,
                     ReportConfiguration.IncludeSubcategoriesName,
@@ -606,8 +611,7 @@ public final class PreferencesHelper {
                             "&lt;boolean&gt;" + (cfg.includeSubcategories() ? "true" : "false") + "&lt;/boolean&gt;",
                     "System.Boolean");
         }
-        if (preferences.contains(ReportConfiguration.SplitCategoriesName))
-        {
+        if (preferences.contains(ReportConfiguration.SplitCategoriesName)) {
             fillContainer(
                     builder,
                     ReportConfiguration.SplitCategoriesName,
@@ -615,8 +619,7 @@ public final class PreferencesHelper {
                             "&lt;boolean&gt;" + (cfg.splitCategories() ? "true" : "false") + "&lt;/boolean&gt;",
                     "System.Boolean");
         }
-        if (preferences.contains(ReportConfiguration.SplitProjectsName))
-        {
+        if (preferences.contains(ReportConfiguration.SplitProjectsName)) {
             fillContainer(
                     builder,
                     ReportConfiguration.SplitProjectsName,
