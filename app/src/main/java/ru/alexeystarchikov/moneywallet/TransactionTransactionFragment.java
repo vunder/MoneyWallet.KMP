@@ -232,7 +232,7 @@ public class TransactionTransactionFragment extends TransactionFragmentBase
                 mTransaction.setProjectId(scheduledTransaction.getProjectId());
                 mTransaction.setConfirmed(scheduledTransaction.isConfirmed());
                 if (scheduledTransaction.isGenerateNumber()) {
-                    mTransaction.setNumber(String.format(Locale.getDefault(), "%d", getNextNumber()));
+                    mTransaction.setNumber(getNextNumber());
                 }
                 mTransaction.setMemo(mEditAndExecute
                         ? MemoTemplatesHelper.processTemplates(getContext(), scheduledTransaction.getMemo(), mTransaction.getDate())
@@ -803,7 +803,7 @@ public class TransactionTransactionFragment extends TransactionFragmentBase
                 if (event.getAction() == MotionEvent.ACTION_UP) {
                     if (event.getRawX() >= (mNumberEditText.getRight() - mNumberEditText.getCompoundDrawables()[DRAWABLE_RIGHT].getBounds().width())) {
                         // your action here
-                        mNumberEditText.setText(String.format(Locale.getDefault(), "%d", getNextNumber()));
+                        mNumberEditText.setText(getNextNumber());
 
                         return true;
                     }
@@ -835,16 +835,16 @@ public class TransactionTransactionFragment extends TransactionFragmentBase
         mDisposable.dispose();
     }
 
-    private int getNextNumber() {
+    private String getNextNumber() {
         String numberText = mDatabase.getTransactionDao().getLatestNumber(mTransaction.getAccountId());
-        int number = 1;
         if (numberText != null && !StringUtils.isEmpty(numberText)) {
             try {
-                number = Integer.parseInt(numberText) + 1;
+                int number = Integer.parseInt(numberText) + 1;
+                return String.format(Locale.getDefault(), "%d", number);
             } catch (NumberFormatException ignored) {
             }
         }
-        return number;
+        return numberText;
     }
 
     private void selectCategory() {
