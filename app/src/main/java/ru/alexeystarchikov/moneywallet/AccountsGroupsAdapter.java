@@ -176,23 +176,22 @@ public class AccountsGroupsAdapter extends RecyclerView.Adapter<RecyclerView.Vie
                 Intent accountGroupEditIntent = AccountGroupEditActivity.newIntent(v.getContext(), mItem.Group.getId());
                 v.getContext().startActivity(accountGroupEditIntent);
             });
-            itemView.findViewById(R.id.accounts_group_delete).setOnClickListener(v -> {
-                new AlertDialog.Builder(v.getContext())
-                        .setTitle(R.string.account_group_delete_title)
-                        .setMessage(v.getContext().getString(R.string.account_group_delete_message, mItem.Group.getName()))
-                        .setCancelable(true)
-                        .setNegativeButton(R.string.dialog_cancel, null)
-                        .setPositiveButton(R.string.account_group_delete_button_yes, (dialogInterface, what) -> {
-                            mDatabase.getAccountDao().remove(mItem.Group);
-                            int position = getAdapterPosition();
-                            int endPosition = position + 1;
-                            while (endPosition < mItems.size() && !mItems.get(endPosition).IsHeader) {
-                                ++endPosition;
-                            }
-                            notifyItemRangeRemoved(position, endPosition - position);
-                        })
-                        .show();
-            });
+            itemView.findViewById(R.id.accounts_group_delete).setOnClickListener(v ->
+                    new AlertDialog.Builder(v.getContext())
+                            .setTitle(R.string.account_group_delete_title)
+                            .setMessage(v.getContext().getString(R.string.account_group_delete_message, mItem.Group.getName()))
+                            .setCancelable(true)
+                            .setNegativeButton(R.string.dialog_cancel, null)
+                            .setPositiveButton(R.string.account_group_delete_button_yes, (dialogInterface, what) -> {
+                                mDatabase.getAccountDao().remove(mItem.Group);
+                                int position = getAdapterPosition();
+                                int endPosition = position + 1;
+                                while (endPosition < mItems.size() && !mItems.get(endPosition).IsHeader) {
+                                    ++endPosition;
+                                }
+                                notifyItemRangeRemoved(position, endPosition - position);
+                            })
+                            .show());
         }
 
         public void bind(HeaderItem item, Currency currency) {
