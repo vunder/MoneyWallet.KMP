@@ -174,11 +174,16 @@ public class ReportSettingsFragment extends Fragment {
                         mValue.setText(R.string.report_settings_accounts_all_accounts);
                     } else {
                         Arrays.sort(accounts);
-                        String[] accountNames = new String[Math.min(accounts.length, 3)];
-                        for (int i = 0; i < accountNames.length; ++i) {
-                            accountNames[i] = mDatabase.getAccountDao().get(accounts[i]).getName();
+                        List<String> names = new ArrayList<>();
+                        int i = 0;
+                        while (i < accounts.length && names.size() < 3) {
+                            Account account = mDatabase.getAccountDao().get(accounts[i]);
+                            if (account != null) {
+                                names.add(account.getName());
+                            }
+                            ++i;
                         }
-                        String value = TextUtils.join(", ", accountNames);
+                        String value = TextUtils.join(", ", names);
                         if (accounts.length > 3) {
                             value += ", ...";
                         }
@@ -288,6 +293,7 @@ public class ReportSettingsFragment extends Fragment {
                             if (project != null) {
                                 names.add(project.getName());
                             }
+                            ++i;
                         }
                         String value = TextUtils.join(", ", names);
                         if (projects.length > 3) {
@@ -310,6 +316,7 @@ public class ReportSettingsFragment extends Fragment {
                             if (category != null) {
                                 names.add(category.getName());
                             }
+                            ++i;
                         }
                         String value = TextUtils.join(", ", names);
                         if (categories.length > 3) {
@@ -332,6 +339,7 @@ public class ReportSettingsFragment extends Fragment {
                             if (category != null) {
                                 names.add(category.getName());
                             }
+                            ++i;
                         }
                         String value = TextUtils.join(", ", names);
                         if (categories.length > 3) {
