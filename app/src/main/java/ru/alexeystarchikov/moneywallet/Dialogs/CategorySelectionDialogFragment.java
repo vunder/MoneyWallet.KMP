@@ -122,7 +122,7 @@ public class CategorySelectionDialogFragment extends DialogFragment {
             mDatabase
                     .getCategoryDao()
                     .getAll()
-                    .observe(this, categories -> {
+                    .observe(getViewLifecycleOwner(), categories -> {
                         mAdapter.setCategories(categories);
                         if (categories != null) {
                             int categoryId = 0;
@@ -145,7 +145,7 @@ public class CategorySelectionDialogFragment extends DialogFragment {
                                 mDatabase
                                         .getAccountDao()
                                         .getAll(showClosedAccounts)
-                                        .observe(this, accounts -> {
+                                        .observe(getViewLifecycleOwner(), accounts -> {
                                             if (accounts != null) {
                                                 List<String> itemsList = Arrays.asList(preferences.getString("accounts_order", "").split(","));
                                                 if (itemsList.size() > 0) {
@@ -217,7 +217,7 @@ public class CategorySelectionDialogFragment extends DialogFragment {
             mDatabase
                     .getCategoryDao()
                     .getAll(searchText)
-                    .observe(this, categories -> {
+                    .observe(getViewLifecycleOwner(), categories -> {
                         mAdapter.setCategories(categories);
                         if (getArguments() != null && getArguments().getBoolean(ARG_SHOW_ACCOUNTS, false)) {
                             SharedPreferences preferences = PreferenceManager.getDefaultSharedPreferences(getContext().getApplicationContext());
@@ -225,7 +225,7 @@ public class CategorySelectionDialogFragment extends DialogFragment {
                             mDatabase
                                     .getAccountDao()
                                     .getAll(searchText, showClosedAccounts)
-                                    .observe(this, accounts -> {
+                                    .observe(getViewLifecycleOwner(), accounts -> {
                                         if (accounts != null) {
                                             List<String> itemsList = Arrays.asList(preferences.getString("accounts_order", "").split(","));
                                             if (itemsList.size() > 0) {

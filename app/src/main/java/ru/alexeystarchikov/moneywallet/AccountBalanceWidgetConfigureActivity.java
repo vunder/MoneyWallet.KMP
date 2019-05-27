@@ -314,7 +314,7 @@ public class AccountBalanceWidgetConfigureActivity extends AppCompatActivity
     }
 
     private void updateView() {
-        mDatabase.getAccountDao().getAll().observe(this, list -> {
+        mDatabase.getAccountDao().getAll().observe(getViewLifecycleOwner(), list -> {
             mAccounts = list;
             List<Item> items = new ArrayList<>();
             int[] ids = loadAccounts(this, mAppWidgetId);

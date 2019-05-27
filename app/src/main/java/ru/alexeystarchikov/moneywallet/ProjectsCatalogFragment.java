@@ -77,7 +77,7 @@ public class ProjectsCatalogFragment extends Fragment {
         ProjectsAdapter adapter = new ProjectsAdapter();
         mRecyclerView.setAdapter(adapter);
 
-        mViewModel.projects().observe(this, adapter::setItems);
+        mViewModel.projects().observe(getViewLifecycleOwner(), adapter::setItems);
 
         return view;
     }

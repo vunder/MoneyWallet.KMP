@@ -105,7 +105,7 @@ public class ProjectSelectionDialogFragment extends DialogFragment {
             mDatabase
                     .getProjectDao()
                     .getAll()
-                    .observe(this, list -> {
+                    .observe(getViewLifecycleOwner(), list -> {
                         mAdapter.setItems(list);
                         if (list != null) {
                             int projectId = 0;
@@ -152,7 +152,7 @@ public class ProjectSelectionDialogFragment extends DialogFragment {
         mDatabase
                 .getProjectDao()
                 .getAll(searchText)
-                .observe(this, list -> mAdapter.setItems(list));
+                .observe(getViewLifecycleOwner(), list -> mAdapter.setItems(list));
     }
 
     @Override

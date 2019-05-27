@@ -138,7 +138,7 @@ public class ReceiverSelectionDialogFragment extends DialogFragment {
             mDatabase
                     .getReceiverDao()
                     .getAll(searchText)
-                    .observe(this, list -> {
+                    .observe(getViewLifecycleOwner(), list -> {
                         mAdapter.setItems(list);
                         if (getArguments() != null && getArguments().containsKey(ARG_RECEIVER_ID) && list != null) {
                             int id = getArguments().getInt(ARG_RECEIVER_ID);

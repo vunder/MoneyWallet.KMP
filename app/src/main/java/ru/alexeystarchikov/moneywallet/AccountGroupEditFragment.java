@@ -204,7 +204,7 @@ public class AccountGroupEditFragment extends Fragment implements OnBackPressed 
     }
 
     private void bindView() {
-        mViewModel.name().observe(this, text -> {
+        mViewModel.name().observe(getViewLifecycleOwner(), text -> {
             String name = mGroupName.getText() != null
                     ? mGroupName.getText().toString()
                     : "";
@@ -222,7 +222,7 @@ public class AccountGroupEditFragment extends Fragment implements OnBackPressed 
         mAdapter = new AccountAdapter();
         mRecyclerView.setLayoutManager(new LinearLayoutManager(getContext()));
         mRecyclerView.setAdapter(mAdapter);
-        mViewModel.accounts().observe(this, list -> mAdapter.setItems(list));
+        mViewModel.accounts().observe(getViewLifecycleOwner(), list -> mAdapter.setItems(list));
     }
 
     private class AccountHolder extends RecyclerView.ViewHolder

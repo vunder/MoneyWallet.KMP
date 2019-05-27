@@ -157,7 +157,7 @@ public class AccountListFragment extends Fragment implements OnBackPressed {
         if (getContext() == null)
             return;
 
-        mDatabase.getAccountDao().getGroups().observe(this, list -> {
+        mDatabase.getAccountDao().getGroups().observe(getViewLifecycleOwner(), list -> {
             mGroupsAdapter.setItems(list);
             mGroupsAdapter.notifyDataSetChanged();
         });
@@ -167,7 +167,7 @@ public class AccountListFragment extends Fragment implements OnBackPressed {
         mDatabase
                 .getAccountDao()
                 .getAll(showClosedAccounts)
-                .observe(this, list -> {
+                .observe(getViewLifecycleOwner(), list -> {
                     if (list != null) {
                         //List<String> items = Arrays.asList(preferences.getString("accounts_order", "").split(","));
                         final String order_value = preferences.getString("accounts_order", "");

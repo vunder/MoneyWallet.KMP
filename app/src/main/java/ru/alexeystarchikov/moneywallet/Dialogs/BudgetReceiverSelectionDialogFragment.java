@@ -130,7 +130,7 @@ public class BudgetReceiverSelectionDialogFragment extends DialogFragment {
             mDatabase
                     .getReceiverDao()
                     .getAll()
-                    .observe(this, receivers -> {
+                    .observe(getViewLifecycleOwner(), receivers -> {
                         if (ids.isEmpty() && receivers != null) {
                             ids.add(null);
                             for (Receiver receiver : receivers) {
@@ -162,7 +162,7 @@ public class BudgetReceiverSelectionDialogFragment extends DialogFragment {
             mDatabase
                     .getReceiverDao()
                     .getAll(searchText)
-                    .observe(this, receivers -> mAdapter.setItems(receivers));
+                    .observe(getViewLifecycleOwner(), receivers -> mAdapter.setItems(receivers));
         }
     }
 
