@@ -52,7 +52,7 @@ public class ReportsActivity extends AppCompatActivity {
         ((App) getApplication()).getAppComponent().inject(this);
         ReportsViewModel viewModel = ViewModelProviders.of(this, mViewModelFactory).get(ReportsViewModel.class);
 
-        viewModel.getSelectedReport().observe(getViewLifecycleOwner(), presenter -> {
+        viewModel.getSelectedReport().observe(this, presenter -> {
             if (presenter != null) {
                 if (findViewById(R.id.fragment_container) != null) {
                     getSupportFragmentManager()
@@ -90,7 +90,7 @@ public class ReportsActivity extends AppCompatActivity {
                         .add(R.id.fragment_container, ReportsListFragment.newInstance())
                         .commit();
             } else {
-                viewModel.getReports().observe(getViewLifecycleOwner(), reports -> viewModel.selectReport(reports.get(0)));
+                viewModel.getReports().observe(this, reports -> viewModel.selectReport(reports.get(0)));
             }
         }
     }
