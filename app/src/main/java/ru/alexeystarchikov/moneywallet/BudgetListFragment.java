@@ -109,7 +109,7 @@ public class BudgetListFragment extends Fragment {
         mAdapter = new BudgetListFragment.BudgetAdapter(null);
         mBudgetRecyclerView.setAdapter(mAdapter);
         mDatabase.getBudgetDao().getAllObservable()
-                .observe(this, budgets -> {
+                .observe(getViewLifecycleOwner(), budgets -> {
                     if (budgets != null) {
                         for (Budget budget : budgets) {
                             BudgetTypeHelper budgetTypeHelper = new BudgetTypeHelper(

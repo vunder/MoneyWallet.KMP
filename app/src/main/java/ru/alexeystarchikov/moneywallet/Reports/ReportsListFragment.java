@@ -83,7 +83,7 @@ public class ReportsListFragment extends Fragment {
         layoutManager.elevateHeaders(true);
         mReportRecyclerView.setLayoutManager(layoutManager);
         mReportRecyclerView.setAdapter(adapter);
-        mViewModel.getReports().observe(this, adapter::setItems);
+        mViewModel.getReports().observe(getViewLifecycleOwner(), adapter::setItems);
     }
 
     private class CustomReportItem {

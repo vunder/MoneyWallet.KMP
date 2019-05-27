@@ -134,7 +134,7 @@ public class BudgetProjectSelectionDialogFragment extends DialogFragment {
         mDatabase
                 .getProjectDao()
                 .getAll()
-                .observe(this, projects -> {
+                .observe(getViewLifecycleOwner(), projects -> {
                     if (ids.isEmpty() && projects != null) {
                         ids.add(null);
                         for (Project project : projects) {
@@ -160,7 +160,7 @@ public class BudgetProjectSelectionDialogFragment extends DialogFragment {
         mDatabase
                 .getProjectDao()
                 .getAll(searchText)
-                .observe(this, projects -> mAdapter.setItems(projects));
+                .observe(getViewLifecycleOwner(), projects -> mAdapter.setItems(projects));
     }
 
     private interface ProjectListener {

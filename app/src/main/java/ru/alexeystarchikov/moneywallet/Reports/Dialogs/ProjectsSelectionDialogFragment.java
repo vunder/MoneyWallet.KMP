@@ -163,11 +163,11 @@ public class ProjectsSelectionDialogFragment extends DialogFragment {
         recyclerView.setAdapter(adapter);
         mDatabase.getProjectDao()
                 .hasItems()
-                .observe(this, has -> {
+                .observe(getViewLifecycleOwner(), has -> {
                     if (has) {
                         mDatabase.getProjectDao()
                                 .getAll()
-                                .observe(this, list -> {
+                                .observe(getViewLifecycleOwner(), list -> {
                                     if (list != null) {
                                         mItems = list;
                                         adapter.setItems(list);

@@ -38,7 +38,7 @@ public class AccountDetailsViewModel extends ViewModel {
 //                            mAccount.getType() == AccountType.CreditCard ||
 //                            mAccount.getType() == AccountType.DebitCard) {
 //                        mDatabase.getAccountDao().getConfirmedBalance(account.getId()).removeObservers(this);
-//                        mDatabase.getAccountDao().getConfirmedBalance(account.getId()).observe(this, balance -> confirmedBalanceTextView.setText(mCurrency.amountToText(BigDecimal.valueOf(balance))));
+//                        mDatabase.getAccountDao().getConfirmedBalance(account.getId()).observe(getViewLifecycleOwner(), balance -> confirmedBalanceTextView.setText(mCurrency.amountToText(BigDecimal.valueOf(balance))));
 //                    } else {
 //                        confirmedBalanceLayout.setVisibility(View.GONE);
 //                    }

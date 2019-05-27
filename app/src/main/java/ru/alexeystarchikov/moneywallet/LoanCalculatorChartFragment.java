@@ -54,7 +54,7 @@ public class LoanCalculatorChartFragment extends Fragment {
         unbinder = ButterKnife.bind(this, view);
 
         chart.getLegend().setEnabled(false);
-        viewModel.chartData().observe(this, list -> {
+        viewModel.chartData().observe(getViewLifecycleOwner(), list -> {
             if (list != null) {
                 List<BarEntry> entries1 = new ArrayList<>();
                 List<BarEntry> entries2 = new ArrayList<>();
