@@ -109,7 +109,7 @@ public class BudgetDetailsFragment extends Fragment {
         mUnbinder = ButterKnife.bind(this, view);
 
         if (getArguments() != null) {
-            mDatabase.getBudgetDao().getLive(getArguments().getInt(ARG_BUDGET_ID)).observe(getViewLifecycleOwner(), budget -> {
+            mDatabase.getBudgetDao().getLive(getArguments().getInt(ARG_BUDGET_ID)).observe(this, budget -> {
                 if (budget != null) {
                     mViewModel.setBudget(budget);
                     if (getActivity() != null) {
@@ -132,19 +132,19 @@ public class BudgetDetailsFragment extends Fragment {
                         startActivity(budgetIntent);
                     });
         }
-        mViewModel.period().observe(getViewLifecycleOwner(), mPeriodTextView::setText);
-        mViewModel.limit().observe(getViewLifecycleOwner(), mLimitTextView::setText);
-        mViewModel.spendHeader().observe(getViewLifecycleOwner(), mSpendHeaderTextView::setText);
-        mViewModel.spend().observe(getViewLifecycleOwner(), mSpendTextView::setText);
-        mViewModel.leftHeader().observe(getViewLifecycleOwner(), mLeftHeaderTextView::setText);
-        mViewModel.left().observe(getViewLifecycleOwner(), mLeftTextView::setText);
-        mViewModel.progress().observe(getViewLifecycleOwner(), mProgressProgressBar::setProgress);
+        mViewModel.period().observe(this, mPeriodTextView::setText);
+        mViewModel.limit().observe(this, mLimitTextView::setText);
+        mViewModel.spendHeader().observe(this, mSpendHeaderTextView::setText);
+        mViewModel.spend().observe(this, mSpendTextView::setText);
+        mViewModel.leftHeader().observe(this, mLeftHeaderTextView::setText);
+        mViewModel.left().observe(this, mLeftTextView::setText);
+        mViewModel.progress().observe(this, mProgressProgressBar::setProgress);
 
         BudgetTransactionsAdapter adapter = new BudgetTransactionsAdapter(mDatabase.getTransactionDao());
         RecyclerView recyclerView = view.findViewById(R.id.budget_details_transactions);
         recyclerView.setLayoutManager(new LinearLayoutManager(getContext()));
         recyclerView.setAdapter(adapter);
-        mViewModel.transactions().observe(getViewLifecycleOwner(), adapter::setData);
+        mViewModel.transactions().observe(this, adapter::setData);
 
         return view;
     }

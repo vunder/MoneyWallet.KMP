@@ -80,7 +80,7 @@ public class LoanCalculatorOptionsFragment extends Fragment {
                 //do nothing
             }
         }));
-        viewModel.payment().observe(getViewLifecycleOwner(), payment -> {
+        viewModel.payment().observe(this, payment -> {
             if (payment != null) {
                 Currency currency = database.getCurrencyDao().getMainCurrency();
                 if (currency != null) {
@@ -88,7 +88,7 @@ public class LoanCalculatorOptionsFragment extends Fragment {
                 }
             }
         });
-        viewModel.price().observe(getViewLifecycleOwner(), price -> {
+        viewModel.price().observe(this, price -> {
             if (price != null) {
                 Currency currency = database.getCurrencyDao().getMainCurrency();
                 if (currency != null) {

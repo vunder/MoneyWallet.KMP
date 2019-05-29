@@ -162,11 +162,11 @@ public class CategoriesSelectionDialogFragment extends DialogFragment {
         recyclerView.setAdapter(adapter);
         mDatabase.getCategoryDao()
                 .hasItems()
-                .observe(getViewLifecycleOwner(), has -> {
+                .observe(this, has -> {
                     if (has) {
                         mDatabase.getCategoryDao()
                                 .getAll()
-                                .observe(getViewLifecycleOwner(), list -> {
+                                .observe(this, list -> {
                                     if (list != null) {
                                         mItems = list;
                                         adapter.setItems(list);

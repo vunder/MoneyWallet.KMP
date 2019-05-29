@@ -124,7 +124,7 @@ public class ReportViewFragment extends Fragment implements OnBackPressed {
 
         mTransactionsView.setLayoutManager(new LinearLayoutManager(getContext()));
 
-        mViewModel.reportTitle().observe(getViewLifecycleOwner(), title ->
+        mViewModel.reportTitle().observe(this, title ->
         {
             if (getActivity() != null) {
                 ActionBar actionBar = ((ReportsActivity) getActivity()).getSupportActionBar();
@@ -185,7 +185,7 @@ public class ReportViewFragment extends Fragment implements OnBackPressed {
             setupListView();
         }
 
-        mViewModel.progress().observe(getViewLifecycleOwner(), progress -> {
+        mViewModel.progress().observe(this, progress -> {
             if (progress != null && progress > 0) {
                 mProgressBar.setVisibility(View.VISIBLE);
                 mProgressBar.setProgress(progress);
@@ -268,7 +268,7 @@ public class ReportViewFragment extends Fragment implements OnBackPressed {
         mLineChart.getDescription().setEnabled(false);
         mLineChart.animateX(500);
 
-        mViewModel.data().observe(getViewLifecycleOwner(), list -> {
+        mViewModel.data().observe(this, list -> {
             mLineChart.clear();
             if (list != null && !list.isEmpty()) {
                 List<Entry> entries = new ArrayList<>();
@@ -310,7 +310,7 @@ public class ReportViewFragment extends Fragment implements OnBackPressed {
         legend.setHorizontalAlignment(Legend.LegendHorizontalAlignment.RIGHT);
         legend.setOrientation(Legend.LegendOrientation.VERTICAL);
 
-        mViewModel.data().observe(getViewLifecycleOwner(), list -> {
+        mViewModel.data().observe(this, list -> {
             mPieChart.clear();
             if (list != null && !list.isEmpty()) {
                 List<PieEntry> entries = new ArrayList<>();
@@ -352,7 +352,7 @@ public class ReportViewFragment extends Fragment implements OnBackPressed {
         mListView.setLayoutManager(new LinearLayoutManager(getContext()));
         ReportListAdapter adapter = new ReportListAdapter();
         mListView.setAdapter(adapter);
-        mViewModel.data().observe(getViewLifecycleOwner(), adapter::setItems);
+        mViewModel.data().observe(this, adapter::setItems);
     }
 
     private void selectChartItem(ChartItem item) {
@@ -370,7 +370,7 @@ public class ReportViewFragment extends Fragment implements OnBackPressed {
                     true,
                     false
             );
-            mAdapter.mTransactionsList.observe(getViewLifecycleOwner(), pagedList ->
+            mAdapter.mTransactionsList.observe(this, pagedList ->
             {
                 mAdapter.submitList(pagedList);
                 //TODO: Add "No transactions" text in case there is no transactions

@@ -208,7 +208,7 @@ public class CategoryDialogFragment extends DialogFragment {
                 mSubcategoryRadioButton.setError(null);
             }
         });
-        mViewModel.categoriesTree().observe(getViewLifecycleOwner(), categories -> {
+        mViewModel.categoriesTree().observe(this, categories -> {
             if (categories != null && getContext() != null) {
                 CategoryAdapter adapter = new CategoryAdapter(getActivity(), R.layout.list_item_simple_category, R.id.category_name, categories);
                 mCategoriesSpinner.setAdapter(adapter);

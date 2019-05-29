@@ -222,7 +222,7 @@ public class AccountDetailsFragment extends Fragment {
         }
 
         mDatabase.getAccountDao().getLive(mAccount.getId())
-                .observe(getViewLifecycleOwner(), account ->
+                .observe(this, account ->
                 {
                     if (account == null)
                         return;
@@ -313,7 +313,7 @@ public class AccountDetailsFragment extends Fragment {
                         confirmedBalanceLayout.setVisibility(View.VISIBLE);
                         mDatabase.getAccountDao().getConfirmedBalance(account.getId()).removeObservers(this);
                         mDatabase.getAccountDao().getConfirmedBalance(account.getId()).observe(
-                                getViewLifecycleOwner(),
+                                this,
                                 confirmedBalance -> confirmedBalanceTextView.setText(mCurrency.amountToText(BigDecimal.valueOf(confirmedBalance)))
                         );
                     } else {
@@ -329,7 +329,7 @@ public class AccountDetailsFragment extends Fragment {
                     }
                 });
 
-        mViewModel.filter().observe(getViewLifecycleOwner(), filter -> {
+        mViewModel.filter().observe(this, filter -> {
             String query = "";
             if (mOptionsMenu != null) {
                 MenuItem item = mOptionsMenu.findItem(R.id.list_transaction_menu_search);
@@ -353,7 +353,7 @@ public class AccountDetailsFragment extends Fragment {
             mAdapter.transactionsList.removeObservers(this);
         }
         mAdapter = new TransactionAdapter(transactionsDao, searchText, filter);
-        mAdapter.transactionsList.observe(getViewLifecycleOwner(), pagedList ->
+        mAdapter.transactionsList.observe(this, pagedList ->
         {
             mAdapter.submitList(pagedList);
             int count = mDatabase.getTransactionDao().getCountForAccount(mAccount.getId());
@@ -384,7 +384,7 @@ public class AccountDetailsFragment extends Fragment {
                         () -> updateUI(getView(), "", mViewModel.filter().getValue())
                 ));
 
-        mViewModel.filter().observe(getViewLifecycleOwner(), filter -> {
+        mViewModel.filter().observe(this, filter -> {
             switch (filter) {
                 case None:
                     mOptionsMenu.findItem(R.id.list_transaction_menu_filter).setIcon(R.drawable.ic_filter_none_white);

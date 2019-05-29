@@ -163,11 +163,11 @@ public class ReceiversSelectionDialogFragment extends DialogFragment {
         recyclerView.setAdapter(adapter);
         mDatabase.getReceiverDao()
                 .hasItems()
-                .observe(getViewLifecycleOwner(), has -> {
+                .observe(this, has -> {
                     if (has) {
                         mDatabase.getReceiverDao()
                                 .getAll()
-                                .observe(getViewLifecycleOwner(), list -> {
+                                .observe(this, list -> {
                                     if (list != null) {
                                         mItems = list;
                                         adapter.setItems(list);

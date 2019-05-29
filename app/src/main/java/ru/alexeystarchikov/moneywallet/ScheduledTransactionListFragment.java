@@ -153,7 +153,7 @@ public class ScheduledTransactionListFragment extends Fragment {
 
         mDatabase.getScheduledTransactionDao()
                 .getLiveSchedule()
-                .observe(getViewLifecycleOwner(), scheduledTransactions -> {
+                .observe(this, scheduledTransactions -> {
                     mAdapter.setItems(scheduledTransactions);
                     mAdapter.notifyDataSetChanged();
                 });

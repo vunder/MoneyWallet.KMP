@@ -77,7 +77,7 @@ public class ReceiversCatalogFragment extends Fragment {
         ReceiversAdapter adapter = new ReceiversAdapter();
         mRecyclerView.setAdapter(adapter);
 
-        mViewModel.receivers().observe(getViewLifecycleOwner(), adapter::setItems);
+        mViewModel.receivers().observe(this, adapter::setItems);
 
         return view;
     }

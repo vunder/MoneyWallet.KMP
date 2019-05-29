@@ -199,7 +199,7 @@ public class TransactionFragment extends Fragment {
             if (mLocationObserver == null) {
                 mLocationObserver = new LocationObserver(getContext(), null);
             }
-            mLocationObserver.observe(getViewLifecycleOwner(), mLocationObserverOwner);
+            mLocationObserver.observe(this, mLocationObserverOwner);
         }
     }
 

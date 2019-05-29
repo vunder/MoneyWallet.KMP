@@ -39,9 +39,9 @@ public class LoanCalculatorChartFragment extends Fragment {
 
         if (getActivity() != null) {
             ((App) getActivity().getApplication()).getAppComponent().inject(this);
-        }
 
-        viewModel = ViewModelProviders.of(getActivity(), viewModelFactory).get(LoanCalculatorViewModel.class);
+            viewModel = ViewModelProviders.of(getActivity(), viewModelFactory).get(LoanCalculatorViewModel.class);
+        }
     }
 
     @BindView(R.id.chart) BarChart chart;
@@ -54,7 +54,7 @@ public class LoanCalculatorChartFragment extends Fragment {
         unbinder = ButterKnife.bind(this, view);
 
         chart.getLegend().setEnabled(false);
-        viewModel.chartData().observe(getViewLifecycleOwner(), list -> {
+        viewModel.chartData().observe(this, list -> {
             if (list != null) {
                 List<BarEntry> entries1 = new ArrayList<>();
                 List<BarEntry> entries2 = new ArrayList<>();

@@ -104,7 +104,7 @@ public class CurrencyListFragment extends Fragment {
 
         switch (item.getItemId()) {
             case R.id.menu_currencies_refresh_rates:
-                mDatabase.getCurrencyDao().observeAll().observe(getViewLifecycleOwner(), list -> {
+                mDatabase.getCurrencyDao().observeAll().observe(this, list -> {
                     final Currency main = mDatabase.getCurrencyDao().getMainCurrency();
                     mCompositeDisposable.add(Observable.fromArray(list.toArray(new Currency[]{}))
                             .filter(x -> !x.isMain())
@@ -267,7 +267,7 @@ public class CurrencyListFragment extends Fragment {
         RecyclerView recyclerView = view.findViewById(R.id.currency_recycler_view);
         recyclerView.setLayoutManager(new LinearLayoutManager(getContext()));
         recyclerView.setAdapter(mAdapter);
-        mDatabase.getCurrencyDao().observeAll().observe(getViewLifecycleOwner(), currencies -> mAdapter.setItems(currencies));
+        mDatabase.getCurrencyDao().observeAll().observe(this, currencies -> mAdapter.setItems(currencies));
     }
 
     private class CurrencyHolder extends RecyclerView.ViewHolder

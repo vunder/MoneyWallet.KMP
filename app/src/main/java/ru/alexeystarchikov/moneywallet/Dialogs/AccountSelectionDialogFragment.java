@@ -136,7 +136,7 @@ public class AccountSelectionDialogFragment extends DialogFragment {
             mDatabase
                     .getAccountDao()
                     .getAll(preferences.getBoolean("show_closed_accounts", true))
-                    .observe(getViewLifecycleOwner(), list -> {
+                    .observe(this, list -> {
                         if (list != null) {
                             String value = preferences.getString("accounts_order", "");
                             if (value == null) {
@@ -195,7 +195,7 @@ public class AccountSelectionDialogFragment extends DialogFragment {
             mDatabase
                     .getAccountDao()
                     .getAll(searchText)
-                    .observe(getViewLifecycleOwner(), list -> {
+                    .observe(this, list -> {
                         String value = preferences.getString("accounts_order", "");
                         if (value == null) {
                             value = "";

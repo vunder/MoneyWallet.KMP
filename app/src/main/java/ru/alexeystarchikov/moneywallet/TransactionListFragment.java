@@ -158,7 +158,7 @@ public class TransactionListFragment extends Fragment {
                     startActivity(transactionIntent);
                 }));
 
-        mViewModel.filter().observe(getViewLifecycleOwner(), filter -> {
+        mViewModel.filter().observe(this, filter -> {
             String query = "";
             if (mOptionsMenu != null) {
                 MenuItem item = mOptionsMenu.findItem(R.id.list_transaction_menu_search);
@@ -300,7 +300,7 @@ public class TransactionListFragment extends Fragment {
                 true,
                 true
         );
-        mAdapter.mTransactionsList.observe(getViewLifecycleOwner(), pagedList ->
+        mAdapter.mTransactionsList.observe(this, pagedList ->
         {
             mAdapter.submitList(pagedList);
             //TODO: Add "No transactions" text in case there is no transactions
@@ -340,7 +340,7 @@ public class TransactionListFragment extends Fragment {
                 .observeOn(AndroidSchedulers.mainThread())
                 .subscribe(text -> updateUI(text, mViewModel.filter().getValue())));
 
-        mViewModel.filter().observe(getViewLifecycleOwner(), filter -> {
+        mViewModel.filter().observe(this, filter -> {
             switch (filter) {
                 case None:
                     mOptionsMenu.findItem(R.id.list_transaction_menu_filter).setIcon(R.drawable.ic_filter_none_white);
