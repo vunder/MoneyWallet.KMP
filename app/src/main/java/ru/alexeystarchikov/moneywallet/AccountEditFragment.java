@@ -222,29 +222,12 @@ public class AccountEditFragment extends Fragment {
             return;
         }
 
-        boolean hasCamera = ActivityCompat.checkSelfPermission(activity, Manifest.permission.CAMERA) == PackageManager.PERMISSION_GRANTED &&
-                ActivityCompat.checkSelfPermission(activity, Manifest.permission.READ_EXTERNAL_STORAGE) == PackageManager.PERMISSION_GRANTED;
-        if (!hasCamera) {
+        boolean hasCamera = ActivityCompat.checkSelfPermission(activity, Manifest.permission.CAMERA) == PackageManager.PERMISSION_GRANTED;
+        boolean hasStorage = ActivityCompat.checkSelfPermission(activity, Manifest.permission.READ_EXTERNAL_STORAGE) == PackageManager.PERMISSION_GRANTED;
+        if (!hasCamera || !hasStorage) {
             requestPermissions(new String[]{Manifest.permission.CAMERA, Manifest.permission.READ_EXTERNAL_STORAGE}, PERMISSIONS_REQUEST);
         } else {
-            List<Intent> intentList = new ArrayList<>();
-
-            Intent pickIntent = new Intent(Intent.ACTION_PICK,
-                    android.provider.MediaStore.Images.Media.EXTERNAL_CONTENT_URI);
-            Intent takePhotoIntent = new Intent(MediaStore.ACTION_IMAGE_CAPTURE);
-
-            addIntentsToList(activity, intentList, pickIntent);
-            addIntentsToList(activity, intentList, takePhotoIntent);
-
-            Intent chooserIntent = Intent.createChooser(
-                    intentList.remove(intentList.size() - 1),
-                    getString(R.string.account_edit_pick_image));
-
-            chooserIntent.putExtra(
-                    Intent.EXTRA_INITIAL_INTENTS,
-                    intentList.toArray(new Parcelable[]{}));
-
-            startActivityForResult(chooserIntent, IMAGE_REQUEST);
+            doSelectImage();
         }
     }
 
@@ -257,12 +240,12 @@ public class AccountEditFragment extends Fragment {
     @Override
     public void onRequestPermissionsResult(int requestCode, @NonNull String[] permissions, @NonNull int[] grantResults) {
         if (requestCode == PERMISSIONS_REQUEST) {
-            boolean granted = true;
+            boolean granted = false;
             for (int res : grantResults) {
-                granted = granted && res == PackageManager.PERMISSION_GRANTED;
+                granted = granted || res == PackageManager.PERMISSION_GRANTED;
             }
             if (grantResults.length > 0 && granted) {
-                selectImage();
+                doSelectImage();
             }
         } else {
             super.onRequestPermissionsResult(requestCode, permissions, grantResults);
@@ -300,6 +283,41 @@ public class AccountEditFragment extends Fragment {
             }
         }
         super.onActivityResult(requestCode, resultCode, data);
+    }
+
+    private void doSelectImage() {
+        Activity activity = getActivity();
+        if (activity == null) {
+            return;
+        }
+
+        boolean hasCamera = ActivityCompat.checkSelfPermission(activity, Manifest.permission.CAMERA) == PackageManager.PERMISSION_GRANTED;
+        boolean hasStorage = ActivityCompat.checkSelfPermission(activity, Manifest.permission.READ_EXTERNAL_STORAGE) == PackageManager.PERMISSION_GRANTED;
+
+        List<Intent> intentList = new ArrayList<>();
+
+        Intent pickIntent = new Intent(Intent.ACTION_PICK,
+                android.provider.MediaStore.Images.Media.EXTERNAL_CONTENT_URI);
+        Intent takePhotoIntent = new Intent(MediaStore.ACTION_IMAGE_CAPTURE);
+
+        if (hasStorage && hasCamera) {
+            addIntentsToList(activity, intentList, pickIntent);
+            addIntentsToList(activity, intentList, takePhotoIntent);
+
+            Intent chooserIntent = Intent.createChooser(
+                    intentList.remove(intentList.size() - 1),
+                    getString(R.string.account_edit_pick_image));
+
+            chooserIntent.putExtra(
+                    Intent.EXTRA_INITIAL_INTENTS,
+                    intentList.toArray(new Parcelable[]{}));
+
+            startActivityForResult(chooserIntent, IMAGE_REQUEST);
+        } else if (hasStorage) {
+            startActivityForResult(pickIntent, IMAGE_REQUEST);
+        } else {
+            startActivityForResult(takePhotoIntent, IMAGE_REQUEST);
+        }
     }
 
     private Bitmap getResizedBitmap(Bitmap bm, int newWidth, int newHeight) {
