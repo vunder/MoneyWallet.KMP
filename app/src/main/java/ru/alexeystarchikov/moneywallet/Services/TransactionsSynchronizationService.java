@@ -816,10 +816,8 @@ public class TransactionsSynchronizationService
     }
 
     private void updateAccountBalance(AccountDao dao, Account account, BigDecimal amount) {
-        if (account.getBalance() == null) {
-            account.setBalance(BigDecimal.valueOf(dao.getBalance(account.getId())));
-        }
-        account.setBalance(account.getBalance().add(amount));
+        BigDecimal balance = BigDecimal.valueOf(dao.getBalance(account.getId())).add(amount);
+        account.setBalance(balance);
         dao.update(account);
     }
 

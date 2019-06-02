@@ -422,12 +422,9 @@ public class AccountDetailsFragment extends Fragment {
                             .setCancelable(false)
                             .setPositiveButton(R.string.account_details_match_balance, (dialog, which) -> {
                                 //Ask for amount
-                                BigDecimal amount = mAccount.getBalance();
-                                if (amount == null) {
-                                    amount = BigDecimal.valueOf(
-                                            mDatabase.getAccountDao().getBalance(mAccount.getId())
-                                    );
-                                }
+                                BigDecimal amount = BigDecimal.valueOf(
+                                        mDatabase.getAccountDao().getBalance(mAccount.getId())
+                                );
                                 amount = amount
                                         .scaleByPowerOfTen(mCurrency.getDigits());
                                 amount = amount
@@ -435,12 +432,9 @@ public class AccountDetailsFragment extends Fragment {
                                         .scaleByPowerOfTen(-mCurrency.getDigits());
                                 AmountDialogFragment amountDialog = AmountDialogFragment.newInstance(amount, mCurrency, amount.compareTo(BigDecimal.ZERO) < 0);
                                 amountDialog.setAmountDialogListener(balance -> {
-                                    BigDecimal accountBalance = mAccount.getBalance();
-                                    if (accountBalance == null) {
-                                        accountBalance = BigDecimal.valueOf(
-                                                mDatabase.getAccountDao().getBalance(mAccount.getId())
-                                        );
-                                    }
+                                    BigDecimal accountBalance = BigDecimal.valueOf(
+                                            mDatabase.getAccountDao().getBalance(mAccount.getId())
+                                    );
                                     BigDecimal difference = balance.subtract(accountBalance);
                                     BigDecimal diff = difference
                                             .scaleByPowerOfTen(mCurrency.getDigits())
@@ -570,12 +564,18 @@ public class AccountDetailsFragment extends Fragment {
                                 TransactionNotification oldTransactionNotification = ModelFactory.toNotification(mDatabase, transaction);
                                 EventBus.getDefault().post(new TransactionNotificationPair(oldTransactionNotification, null));
                                 Account account = mDatabase.getAccountDao().get(transaction.getAccountId());
-                                account.setBalance(account.getBalance().subtract(transaction.getAmount()));
+                                BigDecimal balance = BigDecimal.valueOf(
+                                        mDatabase.getAccountDao().getBalance(transaction.getAccountId())
+                                ).subtract(transaction.getAmount());
+                                account.setBalance(balance);
                                 mDatabase.getAccountDao().update(account);
                                 if (transaction.getOtherTransactionId() != null) {
                                     Transaction otherTransaction = mDatabase.getTransactionDao().get(transaction.getOtherTransactionId());
                                     account = mDatabase.getAccountDao().get(otherTransaction.getAccountId());
-                                    account.setBalance(account.getBalance().subtract(otherTransaction.getAmount()));
+                                    balance = BigDecimal.valueOf(
+                                            mDatabase.getAccountDao().getBalance(otherTransaction.getAccountId())
+                                    ).subtract(otherTransaction.getAmount());
+                                    account.setBalance(balance);
                                     mDatabase.getAccountDao().update(account);
                                 }
                                 mDatabase.getTransactionDao().removeTransaction(transaction);
