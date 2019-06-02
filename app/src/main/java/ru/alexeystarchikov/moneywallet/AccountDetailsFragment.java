@@ -564,12 +564,18 @@ public class AccountDetailsFragment extends Fragment {
                                 TransactionNotification oldTransactionNotification = ModelFactory.toNotification(mDatabase, transaction);
                                 EventBus.getDefault().post(new TransactionNotificationPair(oldTransactionNotification, null));
                                 Account account = mDatabase.getAccountDao().get(transaction.getAccountId());
-                                account.setBalance(account.getBalance().subtract(transaction.getAmount()));
+                                BigDecimal balance = BigDecimal.valueOf(
+                                        mDatabase.getAccountDao().getBalance(transaction.getAccountId())
+                                ).subtract(transaction.getAmount());
+                                account.setBalance(balance);
                                 mDatabase.getAccountDao().update(account);
                                 if (transaction.getOtherTransactionId() != null) {
                                     Transaction otherTransaction = mDatabase.getTransactionDao().get(transaction.getOtherTransactionId());
                                     account = mDatabase.getAccountDao().get(otherTransaction.getAccountId());
-                                    account.setBalance(account.getBalance().subtract(otherTransaction.getAmount()));
+                                    balance = BigDecimal.valueOf(
+                                            mDatabase.getAccountDao().getBalance(otherTransaction.getAccountId())
+                                    ).subtract(otherTransaction.getAmount());
+                                    account.setBalance(balance);
                                     mDatabase.getAccountDao().update(account);
                                 }
                                 mDatabase.getTransactionDao().removeTransaction(transaction);
