@@ -548,7 +548,9 @@ public class TransactionFragment extends Fragment {
 
                 @Override
                 public void onUseLocation(boolean useLocation) {
-                    mOptionsMenu.findItem(R.id.menu_transaction_location).setVisible(useLocation);
+                    if (mOptionsMenu != null) {
+                        mOptionsMenu.findItem(R.id.menu_transaction_location).setVisible(useLocation);
+                    }
                     useLocationByDefault = useLocation;
                     if (useLocation) {
                         lookupForLocation();

@@ -124,6 +124,12 @@ public class AccountEditFragment extends Fragment {
                 mAccount = mDatabase.getAccountDao().get(mAccountId);
             } else {
                 mCurrency = mDatabase.getCurrencyDao().getMainCurrency();
+                if (mCurrency == null) {
+                    List<Currency> currencies = mDatabase.getCurrencyDao().getAll();
+                    if (!currencies.isEmpty()) {
+                        mCurrency = currencies.get(0);
+                    }
+                }
                 mAccount = new Account("", AccountType.Cash, mCurrency);
             }
 

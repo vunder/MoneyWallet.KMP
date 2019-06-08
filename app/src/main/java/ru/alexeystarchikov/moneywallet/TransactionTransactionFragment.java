@@ -691,7 +691,7 @@ public class TransactionTransactionFragment extends TransactionFragmentBase
 
             mAccountButton = view.findViewById(R.id.transaction_edit_account);
             Account accountModel = mDatabase.getAccountDao().get(mTransaction.getAccountId());
-            if (accountModel.getBalance() == null) {
+            if (accountModel != null && accountModel.getBalance() == null) {
                 accountModel.setBalance(BigDecimal.valueOf(
                         mDatabase.getAccountDao().getBalance(mTransaction.getAccountId())
                 ));

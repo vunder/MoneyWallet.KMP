@@ -110,7 +110,9 @@ public class AccountsGroupsAdapter extends RecyclerView.Adapter<RecyclerView.Vie
 
     void setItems(List<AccountsGroup> items) {
         mMainCurrency = mDatabase.getCurrencyDao().getMainCurrency();
-        mCurrencies.put(mMainCurrency.getId(), mMainCurrency);
+        if (mMainCurrency != null) {
+            mCurrencies.put(mMainCurrency.getId(), mMainCurrency);
+        }
         mItems.clear();
         AccountDao dao = mDatabase.getAccountDao();
         for (AccountsGroup group : items) {
@@ -197,7 +199,11 @@ public class AccountsGroupsAdapter extends RecyclerView.Adapter<RecyclerView.Vie
         public void bind(HeaderItem item, Currency currency) {
             mItem = item;
             mTitleTextView.setText(mItem.Group.getName());
-            mAmountTextView.setText(currency.amountToText(mItem.Amount));
+            mAmountTextView.setText(
+                    currency != null
+                            ? currency.amountToText(mItem.Amount)
+                            : mItem.Amount.toString()
+            );
         }
     }
 
