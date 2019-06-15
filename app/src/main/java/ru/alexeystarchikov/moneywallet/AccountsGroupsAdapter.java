@@ -294,7 +294,7 @@ public class AccountsGroupsAdapter extends RecyclerView.Adapter<RecyclerView.Vie
                 case Other:
                     mTypeTextView.setText(R.string.account_type_other);
             }
-            if (mAccount.getBalance() != null) {
+            if (mAccount.getBalance() == null) {
                 mAccount.setBalance(
                         BigDecimal.valueOf(mDatabase.getAccountDao().getBalance(mAccount.getId()))
                 );
