@@ -41,6 +41,8 @@ import io.reactivex.Observable;
 import io.reactivex.Single;
 import io.reactivex.disposables.CompositeDisposable;
 import io.reactivex.schedulers.Schedulers;
+import io.reactivex.subjects.PublishSubject;
+import io.reactivex.subjects.Subject;
 import ru.alexeystarchikov.moneywallet.Cloud.Models.LocationModel;
 import ru.alexeystarchikov.moneywallet.Cloud.Models.SplitModel;
 import ru.alexeystarchikov.moneywallet.Cloud.Models.TransactionModel;
@@ -62,6 +64,7 @@ import ru.alexeystarchikov.moneywallet.Services.Notifications.ModelFactory;
 import ru.alexeystarchikov.moneywallet.Services.Notifications.Models.TransactionNotification;
 import ru.alexeystarchikov.moneywallet.Services.Notifications.Models.TransactionNotificationPair;
 import ru.alexeystarchikov.moneywallet.StringUtils;
+import ru.alexeystarchikov.moneywallet.helpers.WidgetHelper;
 
 
 public class TransactionsSynchronizationService
@@ -77,6 +80,7 @@ public class TransactionsSynchronizationService
     private Calendar mCalendarForReceive;
     private boolean mSending = false;
     private boolean mReceiving = false;
+    private Subject<Integer> mSubject = new PublishSubject<>();
 
     public TransactionsSynchronizationService(App app) {
         mApp = app;
@@ -93,6 +97,7 @@ public class TransactionsSynchronizationService
                 .observeOn(Schedulers.io())
                 .delay(1, TimeUnit.MILLISECONDS)
                 .subscribe(o -> queryReceive()));
+        mCompositeDisposable.add(mSubject.debounce(1, TimeUnit.SECONDS).subscribe(x -> WidgetHelper.updateWidgets(mApp.getActivity())));
     }
 
     public void destroy() {
@@ -113,6 +118,7 @@ public class TransactionsSynchronizationService
                 .observeOn(Schedulers.io())
                 .delay(1, TimeUnit.MILLISECONDS)
                 .subscribe(o -> queryReceive()));
+        mCompositeDisposable.add(mSubject.debounce(1, TimeUnit.SECONDS).subscribe(x -> WidgetHelper.updateWidgets(mApp.getActivity())));
     }
 
     @Subscribe
@@ -351,6 +357,7 @@ public class TransactionsSynchronizationService
 
                                             TransactionNotification transactionNotification = ModelFactory.toNotification(mDatabase, transaction);
                                             EventBus.getDefault().post(new TransactionNotificationPair(null, transactionNotification, true));
+                                            mSubject.onNext(0);
                                         }
 
                                         @Override
@@ -561,6 +568,7 @@ public class TransactionsSynchronizationService
                                             }
                                             TransactionNotification newTransactionNotification = ModelFactory.toNotification(mDatabase, oldTransaction);
                                             EventBus.getDefault().post(new TransactionNotificationPair(oldTransactionNotification, newTransactionNotification, true));
+                                            mSubject.onNext(0);
                                         }
 
                                         @Override
@@ -597,6 +605,7 @@ public class TransactionsSynchronizationService
                                             }
                                             mDatabase.getTransactionDao().removeTransaction(transaction);
                                             EventBus.getDefault().post(new TransactionNotificationPair(transactionNotification, null, true));
+                                            mSubject.onNext(0);
                                         }
                                     }),
                                     exception -> {
