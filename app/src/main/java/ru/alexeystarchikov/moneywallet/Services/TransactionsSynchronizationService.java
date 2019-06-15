@@ -330,7 +330,7 @@ public class TransactionsSynchronizationService
                                                 location.setTransactionId(transaction.getId());
                                                 mDatabase.getTransactionDao().add(location);
                                             }
-                                            updateAccountBalance(mDatabase.getAccountDao(), transaction.getAccountId(), transaction.getAmount());
+                                            updateAccountBalance(mDatabase.getAccountDao(), transaction.getAccountId(), transaction.getAmount(), false);
                                             if (model.OtherTransaction != null) {
                                                 Transaction otherTransaction = TransactionModel.toTransaction(model.OtherTransaction, mDatabase);
                                                 if (otherTransaction != null) {
@@ -343,7 +343,7 @@ public class TransactionsSynchronizationService
                                                         location.setTransactionId(otherTransaction.getId());
                                                         mDatabase.getTransactionDao().add(location);
                                                     }
-                                                    updateAccountBalance(mDatabase.getAccountDao(), otherTransaction.getAccountId(), otherTransaction.getAmount());
+                                                    updateAccountBalance(mDatabase.getAccountDao(), otherTransaction.getAccountId(), otherTransaction.getAmount(), false);
                                                 }
                                             }
                                             if (model.Splits != null && model.Splits.size() > 0) {
@@ -372,7 +372,7 @@ public class TransactionsSynchronizationService
                                                     oldModel.Project
                                             );
                                             TransactionNotification oldTransactionNotification = ModelFactory.toNotification(mDatabase, oldTransaction);
-                                            updateAccountBalance(mDatabase.getAccountDao(), oldTransaction.getAccountId(), oldTransaction.getAmount().negate());
+                                            updateAccountBalance(mDatabase.getAccountDao(), oldTransaction.getAccountId(), oldTransaction.getAmount().negate(), true);
                                             oldTransaction.setDate(DateTypeConverter.toDate(newModel.Date));
                                             oldTransaction.setAccountId(mDatabase.getAccountDao().find(newModel.Account).getId());
                                             if (!StringUtils.isEmpty(newModel.Receiver)) {
@@ -387,7 +387,7 @@ public class TransactionsSynchronizationService
                                                 oldTransaction.setReceiverId(null);
                                             }
                                             oldTransaction.setAmount(BigDecimal.valueOf(Double.parseDouble(newModel.Amount)));
-                                            updateAccountBalance(mDatabase.getAccountDao(), oldTransaction.getAccountId(), oldTransaction.getAmount());
+                                            updateAccountBalance(mDatabase.getAccountDao(), oldTransaction.getAccountId(), oldTransaction.getAmount(), true);
                                             oldTransaction.setMemo(newModel.Memo);
                                             oldTransaction.setNumber(newModel.Number);
                                             oldTransaction.setConfirmed(newModel.IsConfirmed);
@@ -457,7 +457,7 @@ public class TransactionsSynchronizationService
                                                     //process transfer
                                                     Transaction otherTransaction = TransactionModel.toTransaction(newModel.OtherTransaction, mDatabase);
                                                     if (otherTransaction != null) {
-                                                        updateAccountBalance(mDatabase.getAccountDao(), otherTransaction.getAccountId(), otherTransaction.getAmount());
+                                                        updateAccountBalance(mDatabase.getAccountDao(), otherTransaction.getAccountId(), otherTransaction.getAmount(), true);
                                                         if (oldModel.OtherTransaction == null) {
                                                             //Create transfer
                                                             mDatabase.getTransactionDao().removeSplits(oldTransaction.getId());
@@ -467,7 +467,7 @@ public class TransactionsSynchronizationService
                                                             oldTransaction.setOtherTransactionId(id);
                                                         } else {
                                                             Transaction oldOtherTransaction = findTransaction(mDatabase, oldModel.OtherTransaction);
-                                                            updateAccountBalance(mDatabase.getAccountDao(), oldOtherTransaction.getAccountId(), oldOtherTransaction.getAmount().negate());
+                                                            updateAccountBalance(mDatabase.getAccountDao(), oldOtherTransaction.getAccountId(), oldOtherTransaction.getAmount().negate(), true);
                                                             otherTransaction.setId(oldOtherTransaction.getId());
                                                             otherTransaction.setOtherTransactionId(oldOtherTransaction.getOtherTransactionId());
                                                             mDatabase.getTransactionDao().update(otherTransaction);
@@ -476,7 +476,7 @@ public class TransactionsSynchronizationService
                                                 } else if (oldModel.OtherTransaction != null && oldTransaction.getOtherTransactionId() != null) {
                                                     //Have to remove paired transaction from transfer
                                                     Transaction oldOtherTransaction = mDatabase.getTransactionDao().get(oldTransaction.getOtherTransactionId());
-                                                    updateAccountBalance(mDatabase.getAccountDao(), oldOtherTransaction.getAccountId(), oldOtherTransaction.getAmount().negate());
+                                                    updateAccountBalance(mDatabase.getAccountDao(), oldOtherTransaction.getAccountId(), oldOtherTransaction.getAmount().negate(), true);
                                                     mDatabase.getTransactionDao().removeLocation(oldTransaction.getOtherTransactionId());
                                                     mDatabase.getTransactionDao().removeSplits(oldTransaction.getOtherTransactionId());
                                                     mDatabase.getTransactionDao().removeTransaction(oldTransaction.getOtherTransactionId());
@@ -587,7 +587,7 @@ public class TransactionsSynchronizationService
                                             );
                                             TransactionNotification transactionNotification = ModelFactory.toNotification(mDatabase, transaction);
                                             if (transaction != null) {
-                                                updateAccountBalance(mDatabase.getAccountDao(), transaction.getAccountId(), transaction.getAmount().negate());
+                                                updateAccountBalance(mDatabase.getAccountDao(), transaction.getAccountId(), transaction.getAmount().negate(), true);
                                             }
                                             if (model.OtherTransaction != null) {
                                                 transaction = mDatabase.getTransactionDao().find(
@@ -599,7 +599,7 @@ public class TransactionsSynchronizationService
                                                         model.OtherTransaction.Project
                                                 );
                                                 if (transaction != null) {
-                                                    updateAccountBalance(mDatabase.getAccountDao(), transaction.getAccountId(), transaction.getAmount().negate());
+                                                    updateAccountBalance(mDatabase.getAccountDao(), transaction.getAccountId(), transaction.getAmount().negate(), true);
                                                 }
                                             }
                                             mDatabase.getTransactionDao().removeTransaction(transaction);
@@ -818,13 +818,16 @@ public class TransactionsSynchronizationService
         return model;
     }
 
-    private void updateAccountBalance(AccountDao dao, int accountId, BigDecimal amount) {
+    private void updateAccountBalance(AccountDao dao, int accountId, BigDecimal amount, boolean addAmount) {
         Account account = dao.get(accountId);
-        updateAccountBalance(dao, account, amount);
+        updateAccountBalance(dao, account, amount, addAmount);
     }
 
-    private void updateAccountBalance(AccountDao dao, Account account, BigDecimal amount) {
-        BigDecimal balance = BigDecimal.valueOf(dao.getBalance(account.getId())).add(amount);
+    private void updateAccountBalance(AccountDao dao, Account account, BigDecimal amount, boolean addAmount) {
+        BigDecimal balance = BigDecimal.valueOf(dao.getBalance(account.getId()));
+        if (addAmount) {
+            balance = balance.add(amount);
+        }
         account.setBalance(balance);
         dao.update(account);
     }
