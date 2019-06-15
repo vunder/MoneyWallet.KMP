@@ -353,8 +353,7 @@ public class AccountDetailsFragment extends Fragment {
             mAdapter.transactionsList.removeObservers(this);
         }
         mAdapter = new TransactionAdapter(transactionsDao, searchText, filter);
-        mAdapter.transactionsList.observe(this, pagedList ->
-        {
+        mAdapter.transactionsList.observe(this, pagedList -> {
             mAdapter.submitList(pagedList);
             int count = mDatabase.getTransactionDao().getCountForAccount(mAccount.getId());
             view.findViewById(R.id.account_details_no_transactions).setVisibility(
