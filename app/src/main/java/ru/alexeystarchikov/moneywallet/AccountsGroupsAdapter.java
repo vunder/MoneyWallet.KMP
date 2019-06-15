@@ -299,6 +299,12 @@ public class AccountsGroupsAdapter extends RecyclerView.Adapter<RecyclerView.Vie
                 case Other:
                     mTypeTextView.setText(R.string.account_type_other);
             }
+            if (mAccount.getBalance() != null) {
+                mAccount.setBalance(
+                        BigDecimal.valueOf(mDatabase.getAccountDao().getBalance(mAccount.getId()))
+                );
+                mDatabase.getAccountDao().update(mAccount);
+            }
             mBalanceTextView.setText(mCurrency.amountToText(mAccount.getBalance()));
             Context context = this.itemView.getContext();
             if (context != null) {
