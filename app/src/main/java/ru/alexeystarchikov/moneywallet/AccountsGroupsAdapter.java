@@ -269,11 +269,6 @@ public class AccountsGroupsAdapter extends RecyclerView.Adapter<RecyclerView.Vie
             }
             mStatusTextView.setVisibility(mAccount.isOpen() ? View.GONE : View.VISIBLE);
             mNameTextView.setText(mAccount.getName());
-//            if (mAccount.getBalance() == null) {
-//                mAccount.setBalance(BigDecimal.valueOf(
-//                        mDatabase.getAccountDao().getBalance(mAccount.getId())
-//                ));
-//            }
             switch (mAccount.getType()) {
                 case BankAccount:
                     mTypeTextView.setText(R.string.account_type_bankaccount);
