@@ -80,7 +80,7 @@ public class TransactionsSynchronizationService
     private Calendar mCalendarForReceive;
     private boolean mSending = false;
     private boolean mReceiving = false;
-    private Subject<Integer> mSubject = new PublishSubject<>();
+    private PublishSubject<Integer> mSubject = new PublishSubject<>();
 
     public TransactionsSynchronizationService(App app) {
         mApp = app;
