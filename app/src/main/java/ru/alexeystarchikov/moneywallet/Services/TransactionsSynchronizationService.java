@@ -42,7 +42,6 @@ import io.reactivex.Single;
 import io.reactivex.disposables.CompositeDisposable;
 import io.reactivex.schedulers.Schedulers;
 import io.reactivex.subjects.PublishSubject;
-import io.reactivex.subjects.Subject;
 import ru.alexeystarchikov.moneywallet.Cloud.Models.LocationModel;
 import ru.alexeystarchikov.moneywallet.Cloud.Models.SplitModel;
 import ru.alexeystarchikov.moneywallet.Cloud.Models.TransactionModel;
@@ -80,7 +79,7 @@ public class TransactionsSynchronizationService
     private Calendar mCalendarForReceive;
     private boolean mSending = false;
     private boolean mReceiving = false;
-    private PublishSubject<Integer> mSubject = new PublishSubject<>();
+    private PublishSubject<Integer> mSubject = PublishSubject.create();
 
     public TransactionsSynchronizationService(App app) {
         mApp = app;
