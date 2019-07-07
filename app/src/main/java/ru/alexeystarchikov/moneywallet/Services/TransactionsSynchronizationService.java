@@ -198,7 +198,7 @@ public class TransactionsSynchronizationService
                         continue;
 
                     if (mWrapper.isSyncEnabled()) {
-                        String filename = Long.toString(Calendar.getInstance().getTime().getTime()) + "_" + sender + "_" + subscriber + ".xml";
+                        String filename = Calendar.getInstance().getTime().getTime() + "_" + sender + "_" + subscriber + ".xml";
                         File folder = new File(mApp.getFilesDir().getPath() + "/SyncSend");
                         if (!folder.exists()) {
                             if (!folder.mkdir())
