@@ -44,6 +44,7 @@ import ru.alexeystarchikov.moneywallet.Dao.MoneyWalletDatabase;
 import ru.alexeystarchikov.moneywallet.Encryption;
 import ru.alexeystarchikov.moneywallet.R;
 import ru.alexeystarchikov.moneywallet.helpers.PreferencesHelper;
+import ru.alexeystarchikov.moneywallet.helpers.WidgetHelper;
 
 public class SettingsActivity extends AppCompatPreferenceActivity
         implements BillingProcessor.IBillingHandler {
@@ -397,6 +398,7 @@ public class SettingsActivity extends AppCompatPreferenceActivity
                             PreferencesHelper.restoreValues(getActivity(),
                                     mDatabase.getOptionDao().getAll()
                             );
+                            WidgetHelper.updateWidgets(getActivity());
                         } catch (Exception e) {
                             e.printStackTrace();
                         } finally {
