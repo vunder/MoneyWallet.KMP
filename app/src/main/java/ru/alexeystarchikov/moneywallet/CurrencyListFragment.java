@@ -110,7 +110,7 @@ public class CurrencyListFragment extends Fragment {
                             .filter(x -> !x.isMain())
                             .map(Currency::getISOCode)
                             .flatMap(x -> new CurrencyListService().getRate(x, main.getISOCode()).toObservable())
-                            .filter(Objects::nonNull)
+                            .filter(x -> x != null)
                             .subscribe(
                                     rateInfo -> {
                                         for (Currency currency : list) {

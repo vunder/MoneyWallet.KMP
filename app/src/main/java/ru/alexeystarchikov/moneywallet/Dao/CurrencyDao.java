@@ -37,7 +37,7 @@ public interface CurrencyDao {
     @Query("SELECT * FROM Currency")
     List<Currency> getAll();
 
-    @Query("SELECT * FROM Currency")
+    @Query("SELECT * FROM Currency ORDER BY NOT IsMain, Name")
     LiveData<List<Currency>> observeAll();
 
     @Query("SELECT * FROM Currency WHERE CurrencyID=:id")

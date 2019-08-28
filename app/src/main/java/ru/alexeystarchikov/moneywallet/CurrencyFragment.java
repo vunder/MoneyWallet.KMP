@@ -33,6 +33,7 @@ import butterknife.OnCheckedChanged;
 import butterknife.OnClick;
 import butterknife.OnItemSelected;
 import butterknife.OnTextChanged;
+import butterknife.OnTouch;
 import butterknife.Unbinder;
 import io.reactivex.android.schedulers.AndroidSchedulers;
 import io.reactivex.disposables.CompositeDisposable;
@@ -45,6 +46,7 @@ import ru.alexeystarchikov.moneywallet.Services.CurrencyListService;
 public class CurrencyFragment extends Fragment {
 
     private static final String ARG_CURRENCY_ID = "CURRENCY_ID";
+    private static final String FIELD_RATE_CHANGED = "RATE_CHANGED";
 
     public CurrencyFragment() {
         // Required empty public constructor
@@ -92,8 +94,16 @@ public class CurrencyFragment extends Fragment {
 //        });
     }
 
+    @Override
+    public void onSaveInstanceState(@NonNull Bundle outState) {
+        super.onSaveInstanceState(outState);
+
+        outState.putBoolean(FIELD_RATE_CHANGED, rateChanged);
+    }
+
     private Unbinder unbinder;
     private CompositeDisposable compositeDisposable = new CompositeDisposable();
+    private boolean rateChanged = false;
     @BindView(R.id.currency_name)
     AutoCompleteTextView nameEdit;
     @BindView(R.id.currency_iso_code)
@@ -163,45 +173,13 @@ public class CurrencyFragment extends Fragment {
             digitsSpinner.setSelection(Math.max(0, mCurrency.getDigits() - 1));
         }
 
-        if (mCurrency.getId() <= 0) {
-            double currentRate;
-            CurrencyRate model = mDatabase.getCurrencyDao().getRate(mCurrency.getId());
-            currentRate = model != null ? model.getRate() : 1;
-            double multiplier = Math.pow(10, Math.max(mCurrency.getDigits(), 1) * 2);
-            rateEdit.setText(Double.toString(Math.round(currentRate * multiplier) / multiplier));
-
-            rateEdit.setOnTouchListener((v, motionEvent) -> {
-//                final int DRAWABLE_LEFT = 0;
-//                final int DRAWABLE_TOP = 1;
-                final int DRAWABLE_RIGHT = 2;
-//                final int DRAWABLE_BOTTOM = 3;
-
-                final Drawable[] drawables = rateEdit.getCompoundDrawables();
-                if (!StringUtils.isEmpty(mCurrency.getISOCode()) && !mCurrency.isMain() &&
-                        drawables.length > 0 && motionEvent.getAction() == MotionEvent.ACTION_UP) {
-                    if (motionEvent.getX() >= (rateEdit.getWidth() - drawables[DRAWABLE_RIGHT].getBounds().width())) {
-                        Currency main = mDatabase.getCurrencyDao().getMainCurrency();
-                        compositeDisposable.add(
-                                new CurrencyListService()
-                                        .getRate(mCurrency.getISOCode(), main.getISOCode())
-                                        .observeOn(AndroidSchedulers.mainThread())
-                                        .subscribe(rateInfo -> {
-                                            if (rateInfo != null) {
-                                                rateEdit.setText(Double.toString(Math.round(rateInfo.Rate * multiplier) / multiplier));
-                                            } else {
-                                                Toast.makeText(getContext(), "Rate for " + mCurrency.getISOCode() + " not found", Toast.LENGTH_LONG).show();
-                                            }
-                                        }));
-                        return true;
-                    } else {
-                        return v.performClick();
-                    }
-                }
-                return false;
-            });
-        } else {
-            rateLayout.setVisibility(View.GONE);
-        }
+        double currentRate;
+        CurrencyRate model = mDatabase.getCurrencyDao().getRate(mCurrency.getId());
+        currentRate = model != null ? model.getRate() : 1;
+        double multiplier = Math.pow(10, Math.max(mCurrency.getDigits(), 1) * 2);
+        rateEdit.setText(Double.toString(Math.round(currentRate * multiplier) / multiplier));
+        //Resetting initial state
+        rateChanged = false;
 
 //        new CurrencyListService().currenciesList().subscribe(table -> {
 //                Log.d("currencies", "" + table.currencyModelList.size());
@@ -209,6 +187,10 @@ public class CurrencyFragment extends Fragment {
 //                error -> {
 //            error.printStackTrace();
 //                });
+
+        if (savedInstanceState != null) {
+            rateChanged = savedInstanceState.getBoolean(FIELD_RATE_CHANGED, false);
+        }
 
         return view;
     }
@@ -234,6 +216,38 @@ public class CurrencyFragment extends Fragment {
             return true;
         }
         return super.onOptionsItemSelected(item);
+    }
+
+    @OnTouch(R.id.currency_exchange_rate)
+    boolean rateTouch(View v, MotionEvent motionEvent) {
+//                final int DRAWABLE_LEFT = 0;
+//                final int DRAWABLE_TOP = 1;
+        final int DRAWABLE_RIGHT = 2;
+//                final int DRAWABLE_BOTTOM = 3;
+
+        final Drawable[] drawables = rateEdit.getCompoundDrawables();
+        if (!StringUtils.isEmpty(mCurrency.getISOCode()) && !mCurrency.isMain() &&
+                drawables.length > 0 && motionEvent.getAction() == MotionEvent.ACTION_UP) {
+            if (motionEvent.getX() >= (rateEdit.getWidth() - drawables[DRAWABLE_RIGHT].getBounds().width())) {
+                Currency main = mDatabase.getCurrencyDao().getMainCurrency();
+                compositeDisposable.add(
+                        new CurrencyListService()
+                                .getRate(mCurrency.getISOCode(), main.getISOCode())
+                                .observeOn(AndroidSchedulers.mainThread())
+                                .subscribe(rateInfo -> {
+                                    double multiplier = Math.pow(10, Math.max(mCurrency.getDigits(), 1) * 2);
+                                    if (rateInfo != null) {
+                                        rateEdit.setText(Double.toString(Math.round(rateInfo.Rate * multiplier) / multiplier));
+                                    } else {
+                                        Toast.makeText(getContext(), "Rate for " + mCurrency.getISOCode() + " not found", Toast.LENGTH_LONG).show();
+                                    }
+                                }));
+                return true;
+            } else {
+                return v.performClick();
+            }
+        }
+        return false;
     }
 
     @OnTextChanged(R.id.currency_name)
@@ -276,8 +290,10 @@ public class CurrencyFragment extends Fragment {
     void rateChanged(java.lang.CharSequence text) {
         String error = String.format(getString(R.string.currency_save_error_parse_rate), text);
         try {
+            rateChanged = true;
             rateEdit.setError(Double.parseDouble(text.toString()) > 0 ? null : error);
         } catch (NumberFormatException nfe) {
+            rateChanged = false;
             rateEdit.setError(error);
         }
     }
@@ -296,31 +312,36 @@ public class CurrencyFragment extends Fragment {
         if (!mCurrency.isValid())
             return;
 
+        String rateText = rateEdit.getText() != null
+                ? rateEdit.getText().toString()
+                : "";
+        double rate;
+        try {
+            rate = Math.abs(Double.parseDouble(rateText));
+            rateEdit.setError(null);
+        } catch (NumberFormatException nfe) {
+            rateEdit.setError(String.format(getString(R.string.currency_save_error_parse_rate), rateText));
+            return;
+        }
+
+        if (rate == 0) {
+            rate = 1;
+        }
+
         if (mCurrency.getId() <= 0) {
             //Creating new mCurrency
 
             mCurrency.setId((int) mDatabase.getCurrencyDao().add(mCurrency));
 
-            String rateText = rateEdit.getText() != null
-                    ? rateEdit.getText().toString()
-                    : "";
-            double rate;
-            try {
-                rate = Math.abs(Double.parseDouble(rateText));
-                rateEdit.setError(null);
-            } catch (NumberFormatException nfe) {
-                rateEdit.setError(String.format(getString(R.string.currency_save_error_parse_rate), rateText));
-                return;
-            }
-
-            if (rate == 0) {
-                rate = 1;
-            }
-
             mDatabase.getCurrencyDao().add(
                     new CurrencyRate(Calendar.getInstance(Locale.getDefault()).getTime(), rate, mCurrency)
             );
         } else {
+            if (rateChanged) {
+                mDatabase.getCurrencyDao().add(
+                        new CurrencyRate(Calendar.getInstance(Locale.getDefault()).getTime(), rate, mCurrency)
+                );
+            }
             mDatabase.getCurrencyDao().update(mCurrency);
         }
 
