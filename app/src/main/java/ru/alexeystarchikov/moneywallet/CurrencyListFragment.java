@@ -125,6 +125,7 @@ public class CurrencyListFragment extends Fragment {
                                         }
                                     },
                                     error -> {
+                                        Toast.makeText(getContext(), "Error while updating currencies rates", Toast.LENGTH_LONG).show();
                                     },
                                     () -> mCompositeDisposable.add(Observable.just(1)
                                             .observeOn(AndroidSchedulers.mainThread())
@@ -252,6 +253,9 @@ public class CurrencyListFragment extends Fragment {
                                         } else {
                                             Toast.makeText(getContext(), "Rate for " + currency.getISOCode() + " not found", Toast.LENGTH_LONG).show();
                                         }
+                                    },
+                                    error -> {
+                                        Toast.makeText(getContext(), "Error while getting currency rate", Toast.LENGTH_LONG).show();
                                     }));
                     return true;
             }

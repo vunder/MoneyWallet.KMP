@@ -98,7 +98,7 @@ public class CurrencyListService {
 
     private CurrencyService service;
 
-    private static final String API_BASE_URL = "https://free.currconv.com/api/v7/";
+    private static final String API_BASE_URL = "https://free.currconv.com/api/v7/1/";
 
     public CurrencyListService() {
         Gson gson = new GsonBuilder()

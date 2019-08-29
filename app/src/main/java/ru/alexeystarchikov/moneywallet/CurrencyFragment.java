@@ -156,7 +156,7 @@ public class CurrencyFragment extends Fragment {
                             isoCodeEdit.setAdapter(new CurrencyAdapter(getActivity(), R.layout.list_item_currency_adapter_iso_code, list, c -> c.Code));
                         },
                         error -> {
-//                            Toast.makeText(getContext(), "Error while getting list of currencies")
+                            Toast.makeText(getContext(), "Error while getting list of currencies", Toast.LENGTH_LONG).show();
                         })
         );
 
@@ -234,14 +234,19 @@ public class CurrencyFragment extends Fragment {
                         new CurrencyListService()
                                 .getRate(mCurrency.getISOCode(), main.getISOCode())
                                 .observeOn(AndroidSchedulers.mainThread())
-                                .subscribe(rateInfo -> {
-                                    double multiplier = Math.pow(10, Math.max(mCurrency.getDigits(), 1) * 2);
-                                    if (rateInfo != null) {
-                                        rateEdit.setText(Double.toString(Math.round(rateInfo.Rate * multiplier) / multiplier));
-                                    } else {
-                                        Toast.makeText(getContext(), "Rate for " + mCurrency.getISOCode() + " not found", Toast.LENGTH_LONG).show();
-                                    }
-                                }));
+                                .subscribe(
+                                        rateInfo -> {
+                                            double multiplier = Math.pow(10, Math.max(mCurrency.getDigits(), 1) * 2);
+                                            if (rateInfo != null) {
+                                                rateEdit.setText(Double.toString(Math.round(rateInfo.Rate * multiplier) / multiplier));
+                                            } else {
+                                                Toast.makeText(getContext(), "Rate for " + mCurrency.getISOCode() + " not found", Toast.LENGTH_LONG).show();
+                                            }
+                                        },
+                                        error -> {
+                                            Toast.makeText(getContext(), "Error while getting currency rate", Toast.LENGTH_LONG).show();
+                                        }
+                                ));
                 return true;
             } else {
                 return v.performClick();
