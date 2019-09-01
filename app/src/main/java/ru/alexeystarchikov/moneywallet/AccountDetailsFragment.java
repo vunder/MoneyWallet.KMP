@@ -58,6 +58,9 @@ import java.util.concurrent.TimeUnit;
 
 import javax.inject.Inject;
 
+import butterknife.BindView;
+import butterknife.ButterKnife;
+import butterknife.Unbinder;
 import io.reactivex.android.schedulers.AndroidSchedulers;
 import io.reactivex.disposables.CompositeDisposable;
 import io.reactivex.schedulers.Schedulers;
@@ -160,6 +163,14 @@ public class AccountDetailsFragment extends Fragment {
 //        outState.putInt(FILTER_FIELD, mFilter.ordinal());
     }
 
+    private Unbinder mUnbinder;
+    @BindView(R.id.account_details_name)
+    TextView mNameTextView;
+    @BindView(R.id.account_details_balance)
+    TextView mBalanceTextView;
+    @BindView(R.id.account_details_confirmed_balance_layout)
+    LinearLayout mConfirmedBalanceLayout;
+
     @Override
     public View onCreateView(@NonNull LayoutInflater inflater, ViewGroup container,
                              Bundle savedInstanceState) {
@@ -167,10 +178,18 @@ public class AccountDetailsFragment extends Fragment {
         // Inflate the layout for this fragment
 //        View view = inflater.inflate(R.layout.fragment_account_details, container, false);
         View view = inflater.inflate(R.layout.fragment_account_details, container, false);
+        mUnbinder = ButterKnife.bind(this, view);
 
         bindView(view);
 
         return view;
+    }
+
+    @Override
+    public void onDestroyView() {
+        mUnbinder.unbind();
+
+        super.onDestroyView();
     }
 
     @Override
@@ -371,6 +390,11 @@ public class AccountDetailsFragment extends Fragment {
         mOptionsMenu = menu;
 
         SearchView searchView = (SearchView) menu.findItem(R.id.account_details_menu_search).getActionView();
+        searchView.setOnSearchClickListener(v -> hideHeaders());
+        searchView.setOnCloseListener(() -> {
+            showHeaders();
+            return true;
+        });
         compositeDisposable.add(RxSearchView.queryTextChangeEvents(searchView)
                 .debounce(SEARCH_DELAY, TimeUnit.MILLISECONDS)
                 .distinctUntilChanged()
@@ -689,6 +713,18 @@ public class AccountDetailsFragment extends Fragment {
                         }
                     });
         }
+    }
+
+    private void hideHeaders() {
+        mNameTextView.setVisibility(View.INVISIBLE);
+        mBalanceTextView.setVisibility(View.INVISIBLE);
+        mConfirmedBalanceLayout.setVisibility(View.INVISIBLE);
+    }
+
+    private void showHeaders() {
+        mNameTextView.setVisibility(View.VISIBLE);
+        mBalanceTextView.setVisibility(View.VISIBLE);
+        mConfirmedBalanceLayout.setVisibility(View.VISIBLE);
     }
 
     private class TransactionHolder extends RecyclerView.ViewHolder

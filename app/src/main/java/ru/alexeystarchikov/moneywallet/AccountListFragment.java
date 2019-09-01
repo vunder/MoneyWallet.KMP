@@ -31,6 +31,7 @@ import com.google.android.material.floatingactionbutton.FloatingActionButton;
 import com.leinardi.android.speeddial.SpeedDialView;
 
 import java.math.BigDecimal;
+import java.math.RoundingMode;
 import java.util.ArrayList;
 import java.util.Arrays;
 import java.util.Collections;
@@ -509,7 +510,7 @@ public class AccountListFragment extends Fragment implements OnBackPressed {
             }
             mBalanceTextView.setText(mCurrency.amountToText(mAccount.getBalance()));
             if (getContext() != null) {
-                if (mAccount.getBalance().compareTo(BigDecimal.ZERO) < 0) {
+                if (mAccount.getBalance().setScale(Math.max(mCurrency.getDigits(), 1) * 2, RoundingMode.HALF_UP).compareTo(BigDecimal.ZERO) < 0) {
                     mBalanceTextView.setTextColor(getContext().getColor(R.color.accountNegativeBalance));
                 } else {
                     mBalanceTextView.setTextColor(getContext().getColor(R.color.accountPositiveBalance));
