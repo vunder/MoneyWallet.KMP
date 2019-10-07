@@ -58,6 +58,7 @@ import ru.alexeystarchikov.moneywallet.Reports.Models.ISecondaryValue;
 import ru.alexeystarchikov.moneywallet.Reports.Models.ReportPresenter;
 import ru.alexeystarchikov.moneywallet.Reports.ViewModels.CustomReportViewModel;
 import ru.alexeystarchikov.moneywallet.Reports.ViewModels.ReportsViewModel;
+import ru.alexeystarchikov.moneywallet.StringUtils;
 import ru.alexeystarchikov.moneywallet.TransactionAdapter;
 
 public class ReportViewFragment extends Fragment implements OnBackPressed {
@@ -92,6 +93,10 @@ public class ReportViewFragment extends Fragment implements OnBackPressed {
     RecyclerView mTransactionsView;
     @BindView(R.id.progressBar)
     NumberProgressBar mProgressBar;
+    @BindView(R.id.total_value_title)
+    TextView mTotalValueTitleTextView;
+    @BindView(R.id.total_value)
+    TextView mTotalValueTextView;
 
     @Override
     public void onCreate(@Nullable Bundle savedInstanceState) {
@@ -209,7 +214,7 @@ public class ReportViewFragment extends Fragment implements OnBackPressed {
     }
 
     @Override
-    public void onCreateOptionsMenu(Menu menu, MenuInflater inflater) {
+    public void onCreateOptionsMenu(@NonNull Menu menu, MenuInflater inflater) {
         inflater.inflate(R.menu.menu_report, menu);
     }
 
@@ -353,6 +358,12 @@ public class ReportViewFragment extends Fragment implements OnBackPressed {
         ReportListAdapter adapter = new ReportListAdapter();
         mListView.setAdapter(adapter);
         mViewModel.data().observe(this, adapter::setItems);
+        mViewModel.totalValueText().observe(this, value -> {
+            boolean visible = !StringUtils.isEmpty(value);
+            mTotalValueTitleTextView.setVisibility(visible ? View.VISIBLE : View.GONE);
+            mTotalValueTextView.setVisibility(visible ? View.VISIBLE : View.GONE);
+            mTotalValueTextView.setText(value);
+        });
     }
 
     private void selectChartItem(ChartItem item) {

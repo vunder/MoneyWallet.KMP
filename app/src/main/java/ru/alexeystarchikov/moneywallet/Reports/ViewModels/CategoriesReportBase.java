@@ -25,7 +25,6 @@ import ru.alexeystarchikov.moneywallet.helpers.SQLQueryHelper;
 
 public class CategoriesReportBase extends CustomReportViewModel {
 
-    //@SuppressWarnings("WeakerAccess")
     @Inject
     CategoriesReportBase(MoneyWalletDatabase database) {
         super(database);
@@ -172,6 +171,15 @@ public class CategoriesReportBase extends CustomReportViewModel {
         }
 
         mData.postValue(items);
+
+        BigDecimal totalValue = BigDecimal.ZERO;
+        for (i = 0; i < items.size(); ++i) {
+            CategoryChartItem item = items.get(i);
+            if (item.ValueWithChilds.compareTo(BigDecimal.ZERO) != 0) {
+                totalValue = totalValue.add(item.ValueWithChilds);
+            }
+        }
+        updateTotalValueText(currency.amountToText(totalValue));
     }
 
     @Override
