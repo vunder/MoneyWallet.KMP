@@ -176,7 +176,9 @@ public class OneDriveClientWrapper {
                     Item sItem = new Item();
                     sItem.name = "Synchronization";
                     sItem.folder = new Folder();
-                    mClient.getDrive().getRoot().getItemWithPath("MoneyWallet").getItemWithPath("Synchronization").buildRequest().post(sItem, endFolder);
+                    ///TODO: Is this path correct???
+//                    mClient.getDrive().getRoot().getItemWithPath("MoneyWallet").getItemWithPath("Synchronization").buildRequest().post(sItem, endFolder);
+                    mClient.getDrive().getRoot().getItemWithPath("MoneyWallet").buildRequest().post(sItem, endFolder);
                 }
             };
 
