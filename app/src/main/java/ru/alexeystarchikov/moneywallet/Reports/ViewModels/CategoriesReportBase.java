@@ -13,6 +13,7 @@ import javax.inject.Inject;
 
 import androidx.sqlite.db.SimpleSQLiteQuery;
 import androidx.sqlite.db.SupportSQLiteQuery;
+
 import ru.alexeystarchikov.moneywallet.Dao.MoneyWalletDatabase;
 import ru.alexeystarchikov.moneywallet.IntegerUtils;
 import ru.alexeystarchikov.moneywallet.Models.Category;
@@ -172,12 +173,10 @@ public class CategoriesReportBase extends CustomReportViewModel {
 
         mData.postValue(items);
 
+        //Calculating total value
         BigDecimal totalValue = BigDecimal.ZERO;
         for (i = 0; i < items.size(); ++i) {
-            CategoryChartItem item = items.get(i);
-            if (item.ValueWithChilds.compareTo(BigDecimal.ZERO) != 0) {
-                totalValue = totalValue.add(item.ValueWithChilds);
-            }
+            totalValue = totalValue.add(items.get(i).Value);
         }
         updateTotalValueText(currency.amountToText(totalValue));
     }
@@ -241,7 +240,7 @@ public class CategoriesReportBase extends CustomReportViewModel {
     public SupportSQLiteQuery createTransactionsQuery(ChartItem chartItem) {
         int[] categories;
         if (mConfiguration.splitCategories()) {
-            categories = new int[] { chartItem.Id };
+            categories = new int[]{chartItem.Id};
         } else {
             List<Integer> ids = new ArrayList<>();
             fillCategories(chartItem.Id, ids);
