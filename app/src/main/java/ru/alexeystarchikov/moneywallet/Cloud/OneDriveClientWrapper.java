@@ -176,9 +176,7 @@ public class OneDriveClientWrapper {
                     Item sItem = new Item();
                     sItem.name = "Synchronization";
                     sItem.folder = new Folder();
-                    ///TODO: Is this path correct???
-//                    mClient.getDrive().getRoot().getItemWithPath("MoneyWallet").getItemWithPath("Synchronization").buildRequest().post(sItem, endFolder);
-                    mClient.getDrive().getRoot().getItemWithPath("MoneyWallet").buildRequest().post(sItem, endFolder);
+                    mClient.getDrive().getRoot().getItemWithPath("MoneyWallet").getChildren().buildRequest().post(sItem, endFolder);
                 }
             };
 
@@ -195,7 +193,7 @@ public class OneDriveClientWrapper {
                     Item mwItem = new Item();
                     mwItem.name = "MoneyWallet";
                     mwItem.folder = new Folder();
-                    mClient.getDrive().getRoot().getItemWithPath("MoneyWallet").buildRequest().post(mwItem);
+                    mClient.getDrive().getRoot().getItemWithPath("MoneyWallet").getChildren().buildRequest().post(mwItem, syncFolder);
                 }
             };
 
@@ -286,7 +284,7 @@ public class OneDriveClientWrapper {
                 Item sItem = new Item();
                 sItem.name = "Synchronization";
                 sItem.folder = new Folder();
-                mClient.getDrive().getRoot().getItemWithPath("MoneyWallet").getItemWithPath("Synchronization").buildRequest().post(sItem, endFolder);
+                mClient.getDrive().getRoot().getItemWithPath("MoneyWallet").getChildren().buildRequest().post(sItem, endFolder);
             }
         };
 
@@ -301,7 +299,7 @@ public class OneDriveClientWrapper {
                 Item mwItem = new Item();
                 mwItem.name = "MoneyWallet";
                 mwItem.folder = new Folder();
-                mClient.getDrive().getRoot().getItemWithPath("MoneyWallet").buildRequest().post(mwItem);
+                mClient.getDrive().getRoot().getItemWithPath("MoneyWallet").getChildren().buildRequest().post(mwItem, syncFolder);
             }
         };
 
@@ -374,7 +372,7 @@ public class OneDriveClientWrapper {
                 Item sItem = new Item();
                 sItem.name = "Synchronization";
                 sItem.folder = new Folder();
-                mClient.getDrive().getRoot().getItemWithPath("MoneyWallet").getItemWithPath("Synchronization").buildRequest().post(sItem, endFolder);
+                mClient.getDrive().getRoot().getItemWithPath("MoneyWallet").getChildren().buildRequest().post(sItem, endFolder);
             }
         };
 
@@ -389,7 +387,7 @@ public class OneDriveClientWrapper {
                 Item mwItem = new Item();
                 mwItem.name = "MoneyWallet";
                 mwItem.folder = new Folder();
-                mClient.getDrive().getRoot().getItemWithPath("MoneyWallet").buildRequest().post(mwItem);
+                mClient.getDrive().getRoot().getItemWithPath("MoneyWallet").getChildren().buildRequest().post(mwItem, syncFolder);
             }
         };
 
