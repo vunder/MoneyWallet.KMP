@@ -129,27 +129,54 @@ public class BudgetFragment extends Fragment {
                 String[] ids = savedInstanceState.getString(FIELD_CATEGORIES, "").split(Pattern.quote(","));
                 mBudgetCategories.clear();
                 for (String stringId : ids) {
-                    if (!StringUtils.isEmpty(stringId)) {
-                        mBudgetCategories.add(mDatabase.getCategoryDao().get(Integer.parseInt(stringId)));
+                    if (!stringId.equals("null")) {
+                        try {
+                            int id = Integer.parseInt(stringId);
+                            mBudgetCategories.add(mDatabase.getCategoryDao().get(id));
+                        } catch (NumberFormatException ignored) {
+                        }
+                    } else {
+                        mBudgetCategories.add(null);
                     }
+
                 }
                 //Projects
                 ids = savedInstanceState.getString(FIELD_PROJECTS, "").split(Pattern.quote(","));
                 mBudgetProjects.clear();
                 for (String stringId : ids) {
-                    mBudgetProjects.add(!stringId.equals("null") && !StringUtils.isEmpty(stringId) ? mDatabase.getProjectDao().get(Integer.parseInt(stringId)) : null);
+                    if (!stringId.equals("null")) {
+                        try {
+                            int id = Integer.parseInt(stringId);
+                            mBudgetProjects.add(mDatabase.getProjectDao().get(id));
+                        } catch (NumberFormatException ignored) {
+                        }
+                    } else {
+                        mBudgetProjects.add(null);
+                    }
                 }
                 //Accounts
                 ids = savedInstanceState.getString(FIELD_ACCOUNTS, "").split(Pattern.quote(","));
                 mBudgetAccounts.clear();
                 for (String stringId : ids) {
-                    mBudgetAccounts.add(mDatabase.getAccountDao().get(Integer.parseInt(stringId)));
+                    try {
+                        int id = Integer.parseInt(stringId);
+                        mBudgetAccounts.add(mDatabase.getAccountDao().get(id));
+                    } catch (NumberFormatException ignored) {
+                    }
                 }
                 //Receivers
                 ids = savedInstanceState.getString(FIELD_RECEIVERS, "").split(Pattern.quote(","));
                 mBudgetReceivers.clear();
                 for (String stringId : ids) {
-                    mBudgetReceivers.add(!stringId.equals("null") ? mDatabase.getReceiverDao().get(Integer.parseInt(stringId)) : null);
+                    if (!stringId.equals("null")) {
+                        try {
+                            int id = Integer.parseInt(stringId);
+                            mBudgetReceivers.add(mDatabase.getReceiverDao().get(id));
+                        } catch (NumberFormatException ignored) {
+                        }
+                    } else {
+                        mBudgetReceivers.add(null);
+                    }
                 }
             }
         }
