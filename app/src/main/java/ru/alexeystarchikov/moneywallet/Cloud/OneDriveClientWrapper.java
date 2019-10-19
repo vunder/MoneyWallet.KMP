@@ -176,7 +176,7 @@ public class OneDriveClientWrapper {
                     Item sItem = new Item();
                     sItem.name = "Synchronization";
                     sItem.folder = new Folder();
-                    mClient.getDrive().getRoot().getItemWithPath("MoneyWallet").getChildren().buildRequest().post(sItem, endFolder);
+                    mClient.getDrive().getRoot().getItemWithPath("MoneyWallet").getChildren().buildRequest().post(sItem, this);
                 }
             };
 
@@ -193,7 +193,7 @@ public class OneDriveClientWrapper {
                     Item mwItem = new Item();
                     mwItem.name = "MoneyWallet";
                     mwItem.folder = new Folder();
-                    mClient.getDrive().getRoot().getItemWithPath("MoneyWallet").getChildren().buildRequest().post(mwItem, syncFolder);
+                    mClient.getDrive().getRoot().getChildren().buildRequest().post(mwItem, this);
                 }
             };
 
@@ -221,7 +221,7 @@ public class OneDriveClientWrapper {
         });//.subscribeOn(Schedulers.io()).observeOn(AndroidSchedulers.mainThread());
     }
 
-    public void unregister(String deviceName, @NotNull RegisterListener registerListener) {
+    public void unregister(String deviceName, @NotNull RegisterListener unRegisterListener) {
         ICallback<Item> endFolder = new ICallback<Item>() {
             @Override
             public void success(Item item) {
@@ -233,8 +233,10 @@ public class OneDriveClientWrapper {
                         .get(new ICallback<IItemCollectionPage>() {
                             @Override
                             public void success(IItemCollectionPage iItemCollectionPage) {
+                                boolean hasFolder = false;
                                 for (Item item : iItemCollectionPage.getCurrentPage()) {
                                     if (item.name.equals(deviceName)) {
+                                        hasFolder = true;
                                         mClient
                                                 .getDrive()
                                                 .getItems(item.id)
@@ -247,29 +249,37 @@ public class OneDriveClientWrapper {
                                                                 .edit()
                                                                 .putBoolean(FIELD_REGISTERED, mRegistered)
                                                                 .apply();
-                                                        registerListener.onRegister(true);
+                                                        unRegisterListener.onRegister(true);
                                                     }
 
                                                     @Override
                                                     public void failure(ClientException ex) {
-                                                        registerListener.onRegister(false);
+                                                        unRegisterListener.onRegister(false);
                                                     }
                                                 });
                                         break;
                                     }
                                 }
+                                if (!hasFolder) {
+                                    mRegistered = false;
+                                    PreferenceManager.getDefaultSharedPreferences(mApp.getActivity())
+                                            .edit()
+                                            .putBoolean(FIELD_REGISTERED, mRegistered)
+                                            .apply();
+                                    unRegisterListener.onRegister(true);
+                                }
                             }
 
                             @Override
                             public void failure(ClientException ex) {
-                                registerListener.onRegister(false);
+                                unRegisterListener.onRegister(false);
                             }
                         });
             }
 
             @Override
             public void failure(ClientException ex) {
-                registerListener.onRegister(false);
+                unRegisterListener.onRegister(false);
             }
         };
 
@@ -284,7 +294,7 @@ public class OneDriveClientWrapper {
                 Item sItem = new Item();
                 sItem.name = "Synchronization";
                 sItem.folder = new Folder();
-                mClient.getDrive().getRoot().getItemWithPath("MoneyWallet").getChildren().buildRequest().post(sItem, endFolder);
+                mClient.getDrive().getRoot().getItemWithPath("MoneyWallet").getChildren().buildRequest().post(sItem, this);
             }
         };
 
@@ -299,7 +309,7 @@ public class OneDriveClientWrapper {
                 Item mwItem = new Item();
                 mwItem.name = "MoneyWallet";
                 mwItem.folder = new Folder();
-                mClient.getDrive().getRoot().getItemWithPath("MoneyWallet").getChildren().buildRequest().post(mwItem, syncFolder);
+                mClient.getDrive().getRoot().getChildren().buildRequest().post(mwItem, this);
             }
         };
 
@@ -315,7 +325,7 @@ public class OneDriveClientWrapper {
 
                         @Override
                         public void failure(ClientException ex) {
-                            registerListener.onRegister(false);
+                            unRegisterListener.onRegister(false);
                         }
                     });
         } else {
@@ -372,7 +382,7 @@ public class OneDriveClientWrapper {
                 Item sItem = new Item();
                 sItem.name = "Synchronization";
                 sItem.folder = new Folder();
-                mClient.getDrive().getRoot().getItemWithPath("MoneyWallet").getChildren().buildRequest().post(sItem, endFolder);
+                mClient.getDrive().getRoot().getItemWithPath("MoneyWallet").getChildren().buildRequest().post(sItem, this);
             }
         };
 
@@ -387,7 +397,7 @@ public class OneDriveClientWrapper {
                 Item mwItem = new Item();
                 mwItem.name = "MoneyWallet";
                 mwItem.folder = new Folder();
-                mClient.getDrive().getRoot().getItemWithPath("MoneyWallet").getChildren().buildRequest().post(mwItem, syncFolder);
+                mClient.getDrive().getRoot().getChildren().buildRequest().post(mwItem, this);
             }
         };
 
