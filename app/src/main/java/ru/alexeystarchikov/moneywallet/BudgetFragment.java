@@ -31,6 +31,9 @@ import java.util.regex.Pattern;
 
 import javax.inject.Inject;
 
+import butterknife.BindView;
+import butterknife.ButterKnife;
+import butterknife.Unbinder;
 import io.apptik.widget.multiselectspinner.MultiSelectSpinner;
 import io.reactivex.android.schedulers.AndroidSchedulers;
 import io.reactivex.disposables.Disposable;
@@ -183,6 +186,7 @@ public class BudgetFragment extends Fragment {
     }
 
     private Disposable mDisposable;
+    private Unbinder unbinder;
 
     @Nullable
     @Override
@@ -191,6 +195,7 @@ public class BudgetFragment extends Fragment {
         setHasOptionsMenu(true);
         // Inflate the layout for this fragment
         View view = inflater.inflate(R.layout.fragment_budget, container, false);
+        unbinder = ButterKnife.bind(this, view);
 
         AppCompatActivity activity = (AppCompatActivity) getActivity();
         if (activity != null) {
@@ -199,7 +204,6 @@ public class BudgetFragment extends Fragment {
             }
         }
 
-        TextInputEditText nameInput = view.findViewById(R.id.budget_name);
         nameInput.setText(mBudget.getName());
         mDisposable = RxTextView.textChanges(nameInput)
                 .debounce(SEARCH_DELAY, TimeUnit.MILLISECONDS)
@@ -238,12 +242,12 @@ public class BudgetFragment extends Fragment {
         });
 
         Button limitButton = view.findViewById(R.id.budget_limit);
-        updateLimitText(view);
+        updateLimitText();
         limitButton.setOnClickListener(v -> {
             AmountDialogFragment dialog = AmountDialogFragment.newInstance(mBudget.getLimit(), mCurrency, true);
             dialog.setAmountDialogListener(amount -> {
                 mBudget.setLimit(amount);
-                updateLimitText(getView());
+                updateLimitText();
             });
             if (getActivity() != null) {
                 dialog.show(getActivity().getSupportFragmentManager(), "BudgetLimitEditDialog");
@@ -354,6 +358,12 @@ public class BudgetFragment extends Fragment {
     }
 
     @Override
+    public void onDestroyView() {
+        unbinder.unbind();
+        super.onDestroyView();
+    }
+
+    @Override
     public void onDestroy() {
         super.onDestroy();
         mDisposable.dispose();
@@ -405,14 +415,26 @@ public class BudgetFragment extends Fragment {
         return super.onOptionsItemSelected(item);
     }
 
-    private void updateLimitText(View view) {
+    @BindView(R.id.budget_limit)
+    Button budgetLimitButton;
+    @BindView(R.id.budget_projects)
+    Button projectsButton;
+    @BindView(R.id.budget_receivers)
+    Button receiversButton;
+    @BindView(R.id.budget_date_range)
+    Button dateRangeButton;
+    @BindView(R.id.budget_name)
+    TextInputEditText nameInput;
+
+    private void updateLimitText() {
         if (mCurrency != null) {
-            ((Button) view.findViewById(R.id.budget_limit)).setText(mCurrency.amountToText(mBudget.getLimit()));
+            budgetLimitButton.setText(mCurrency.amountToText(mBudget.getLimit()));
         }
     }
 
     private void updateProjects(View view) {
-        Button projectsButton = view.findViewById(R.id.budget_projects);
+        if (view == null)
+            return;
         if (mBudgetProjects.isEmpty()) {
             projectsButton.setText(R.string.budget_projects_any);
         } else {
@@ -431,7 +453,8 @@ public class BudgetFragment extends Fragment {
     }
 
     private void updateReceivers(View view) {
-        Button receiversButton = view.findViewById(R.id.budget_receivers);
+        if (view == null)
+            return;
         if (mBudgetReceivers.isEmpty()) {
             receiversButton.setText(R.string.budget_receivers_any);
         } else {
@@ -450,7 +473,8 @@ public class BudgetFragment extends Fragment {
     }
 
     private void updateDateRange(View view) {
-        Button dateRangeButton = view.findViewById(R.id.budget_date_range);
+        if (view == null)
+            return;
         DateFormatSymbols dfs = DateFormatSymbols.getInstance(Locale.getDefault());
         int dateStart = mBudget.getStartDate() != null ? mBudget.getStartDate() : 1;
         int dateEnd = mBudget.getEndDate() != null ? mBudget.getEndDate() : 31;
@@ -484,7 +508,6 @@ public class BudgetFragment extends Fragment {
             return;
         }
 
-        TextInputEditText nameInput = getView().findViewById(R.id.budget_name);
         if (mBudget.getName() == null || mBudget.getName().isEmpty()) {
             nameInput.setError(getString(R.string.budget_name_empty));
             return;
