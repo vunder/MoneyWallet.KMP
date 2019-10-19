@@ -43,6 +43,7 @@ import java.util.Locale;
 import javax.inject.Inject;
 
 import androidx.annotation.NonNull;
+import androidx.core.content.ContextCompat;
 import androidx.fragment.app.Fragment;
 import androidx.recyclerview.widget.ItemTouchHelper;
 import androidx.recyclerview.widget.LinearLayoutManager;
@@ -511,9 +512,10 @@ public class AccountListFragment extends Fragment implements OnBackPressed {
             mBalanceTextView.setText(mCurrency.amountToText(mAccount.getBalance()));
             if (getContext() != null) {
                 if (mAccount.getBalance().setScale(Math.max(mCurrency.getDigits(), 1) * 2, RoundingMode.HALF_UP).compareTo(BigDecimal.ZERO) < 0) {
-                    mBalanceTextView.setTextColor(getContext().getColor(R.color.accountNegativeBalance));
+
+                    mBalanceTextView.setTextColor(ContextCompat.getColor(getContext(), R.color.accountNegativeBalance));
                 } else {
-                    mBalanceTextView.setTextColor(getContext().getColor(R.color.accountPositiveBalance));
+                    mBalanceTextView.setTextColor(ContextCompat.getColor(getContext(), R.color.accountPositiveBalance));
                 }
             }
             mReorderImageView.setVisibility(reorder ? View.VISIBLE : View.GONE);
