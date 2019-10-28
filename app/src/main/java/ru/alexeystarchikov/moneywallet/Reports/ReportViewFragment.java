@@ -92,6 +92,10 @@ public class ReportViewFragment extends Fragment implements OnBackPressed {
     RecyclerView mTransactionsView;
     @BindView(R.id.progressBar)
     NumberProgressBar mProgressBar;
+    @BindView(R.id.total_value_title)
+    TextView mTotalValueTitleTextView;
+    @BindView(R.id.total_value)
+    TextView mTotalValueTextView;
 
     @Override
     public void onCreate(@Nullable Bundle savedInstanceState) {
@@ -209,7 +213,7 @@ public class ReportViewFragment extends Fragment implements OnBackPressed {
     }
 
     @Override
-    public void onCreateOptionsMenu(Menu menu, MenuInflater inflater) {
+    public void onCreateOptionsMenu(@NonNull Menu menu, MenuInflater inflater) {
         inflater.inflate(R.menu.menu_report, menu);
     }
 
@@ -234,6 +238,9 @@ public class ReportViewFragment extends Fragment implements OnBackPressed {
         mListView.setVisibility(id == R.id.report_view_list ? View.VISIBLE : View.GONE);
         mLineChart.setVisibility(id == R.id.report_view_line ? View.VISIBLE : View.GONE);
         mPieChart.setVisibility(id == R.id.report_view_pie ? View.VISIBLE : View.GONE);
+        boolean totalVisible = id == R.id.report_view_list;
+        mTotalValueTitleTextView.setVisibility(totalVisible ? View.VISIBLE : View.GONE);
+        mTotalValueTextView.setVisibility(totalVisible ? View.VISIBLE : View.GONE);
         mTransactionsView.setVisibility(View.GONE);
     }
 
@@ -353,6 +360,7 @@ public class ReportViewFragment extends Fragment implements OnBackPressed {
         ReportListAdapter adapter = new ReportListAdapter();
         mListView.setAdapter(adapter);
         mViewModel.data().observe(this, adapter::setItems);
+        mViewModel.totalValueText().observe(this, value -> mTotalValueTextView.setText(value));
     }
 
     private void selectChartItem(ChartItem item) {

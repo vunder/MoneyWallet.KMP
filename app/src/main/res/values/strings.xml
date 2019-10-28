@@ -472,6 +472,7 @@ Inputed value %s is equals to "%s" account balance %s</string>
     <string name="report_view_bar">bar graph</string>
     <string name="report_view_pie">pie graph</string>
     <string name="report_view_list">view as list</string>
+    <string name="report_view_total_value_title">Total</string>
 
     <!-- Filtering transactions -->
     <string name="filter_none">None</string>

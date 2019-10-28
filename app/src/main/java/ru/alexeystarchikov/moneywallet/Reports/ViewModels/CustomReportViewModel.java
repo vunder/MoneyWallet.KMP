@@ -32,6 +32,7 @@ public class CustomReportViewModel extends ViewModel {
     private MutableLiveData<String> mReportTitle = new MutableLiveData<>();
     MutableLiveData<Integer> mProgress = new MutableLiveData<>();
     ReportConfiguration mConfiguration;
+    private MutableLiveData<String> mTotalValueText = new MutableLiveData<>();
 
     @Inject
     public CustomReportViewModel(MoneyWalletDatabase database) {
@@ -57,6 +58,10 @@ public class CustomReportViewModel extends ViewModel {
         return mData;
     }
 
+    public LiveData<String> totalValueText() {
+        return mTotalValueText;
+    }
+
     public LiveData<String> reportTitle() {
         return mReportTitle;
     }
@@ -66,7 +71,10 @@ public class CustomReportViewModel extends ViewModel {
     }
 
     void updateInternal() {
+    }
 
+    void updateTotalValueText(String value) {
+        mTotalValueText.postValue(value);
     }
 
     @SuppressLint("StaticFieldLeak")

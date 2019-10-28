@@ -470,6 +470,7 @@
     <string name="report_view_bar">sloupečkový diagram</string>
     <string name="report_view_pie">kruhový diagram</string>
     <string name="report_view_list">přehled jako seznam</string>
+    <string name="report_view_total_value_title">Total</string>
 
     <!-- Filtering transactions -->
     <string name="filter_none">None</string>
