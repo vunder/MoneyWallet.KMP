@@ -58,7 +58,6 @@ import ru.alexeystarchikov.moneywallet.Reports.Models.ISecondaryValue;
 import ru.alexeystarchikov.moneywallet.Reports.Models.ReportPresenter;
 import ru.alexeystarchikov.moneywallet.Reports.ViewModels.CustomReportViewModel;
 import ru.alexeystarchikov.moneywallet.Reports.ViewModels.ReportsViewModel;
-import ru.alexeystarchikov.moneywallet.StringUtils;
 import ru.alexeystarchikov.moneywallet.TransactionAdapter;
 
 public class ReportViewFragment extends Fragment implements OnBackPressed {
@@ -239,6 +238,9 @@ public class ReportViewFragment extends Fragment implements OnBackPressed {
         mListView.setVisibility(id == R.id.report_view_list ? View.VISIBLE : View.GONE);
         mLineChart.setVisibility(id == R.id.report_view_line ? View.VISIBLE : View.GONE);
         mPieChart.setVisibility(id == R.id.report_view_pie ? View.VISIBLE : View.GONE);
+        boolean totalVisible = id == R.id.report_view_list;
+        mTotalValueTitleTextView.setVisibility(totalVisible ? View.VISIBLE : View.GONE);
+        mTotalValueTextView.setVisibility(totalVisible ? View.VISIBLE : View.GONE);
         mTransactionsView.setVisibility(View.GONE);
     }
 
@@ -358,12 +360,7 @@ public class ReportViewFragment extends Fragment implements OnBackPressed {
         ReportListAdapter adapter = new ReportListAdapter();
         mListView.setAdapter(adapter);
         mViewModel.data().observe(this, adapter::setItems);
-        mViewModel.totalValueText().observe(this, value -> {
-            boolean visible = !StringUtils.isEmpty(value);
-            mTotalValueTitleTextView.setVisibility(visible ? View.VISIBLE : View.GONE);
-            mTotalValueTextView.setVisibility(visible ? View.VISIBLE : View.GONE);
-            mTotalValueTextView.setText(value);
-        });
+        mViewModel.totalValueText().observe(this, value -> mTotalValueTextView.setText(value));
     }
 
     private void selectChartItem(ChartItem item) {
