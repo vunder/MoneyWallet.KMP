@@ -50,6 +50,17 @@ public class ProjectsViewModel extends CustomReportViewModel {
         Currency currency = currencyId > -1
                 ? mDatabase.getCurrencyDao().get(currencyId)
                 : mDatabase.getCurrencyDao().getMainCurrency();
+
+        StringBuilder transactionsConditions = new StringBuilder("\"Transaction\".ProjectProjectID=?");
+        if (!mConfiguration.isAllTheTime(this.getDateRange())) {
+            transactionsConditions.append(" AND (\"Transaction\".Date>=?) AND (\"Transaction\".Date<?)");
+        }
+        transactionsConditions.append(" AND (\"Transaction\".OtherTransactionTransactionID IS NULL)");
+        applyAccountsFilter(transactionsConditions);
+        applyReceiversFilter(transactionsConditions);
+        applyCategoriesFilter(transactionsConditions);
+        applyConfirmationFilter(transactionsConditions);
+        transactionsConditions.append(" AND ((SELECT count(*) FROM Split WHERE ParentTransactionTransactionID=TransactionID)=0)");
     }
 
     @Override
