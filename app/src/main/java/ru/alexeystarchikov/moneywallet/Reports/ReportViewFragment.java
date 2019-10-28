@@ -209,7 +209,7 @@ public class ReportViewFragment extends Fragment implements OnBackPressed {
     }
 
     @Override
-    public void onCreateOptionsMenu(Menu menu, MenuInflater inflater) {
+    public void onCreateOptionsMenu(@NonNull Menu menu, MenuInflater inflater) {
         inflater.inflate(R.menu.menu_report, menu);
     }
 

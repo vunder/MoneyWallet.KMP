@@ -9,6 +9,7 @@ import java.util.ArrayList;
 import java.util.Arrays;
 import java.util.List;
 import java.util.Locale;
+import java.util.Objects;
 
 import javax.inject.Inject;
 
@@ -40,10 +41,10 @@ public class ReportsViewModel extends AndroidViewModel {
 //                        ProfitAndLossViewModel.class,
 //                        getApplication().getResources().getString(R.string.report_profit_and_loss),
 //                        getApplication().getResources().getString(R.string.report_profit_and_loss_description)),
-//                new ReportPresenter(
-//                        ProjectsViewModel.class,
-//                        getApplication().getResources().getString(R.string.report_projects),
-//                        getApplication().getResources().getString(R.string.report_projects_description)),
+                new ReportPresenter(
+                        ProjectsViewModel.class,
+                        getApplication().getResources().getString(R.string.report_projects),
+                        getApplication().getResources().getString(R.string.report_projects_description)),
                 new ReportPresenter(
                         IncomeCategoriesViewModel.class,
                         getApplication().getResources().getString(R.string.report_income_categories),
@@ -69,9 +70,8 @@ public class ReportsViewModel extends AndroidViewModel {
         List<ReportPresenter> customPresenters = new ArrayList<>();
         for (int i = 0; i < preferences.getInt("Count", 0); ++i) {
             try {
-                //noinspection unchecked
                 customPresenters.add(new ReportPresenter(
-                        Class.forName(preferences.getString(String.format(Locale.getDefault(), "Class%d", i), "")).asSubclass(CustomReportViewModel.class),
+                        Class.forName(Objects.requireNonNull(preferences.getString(String.format(Locale.getDefault(), "Class%d", i), ""))).asSubclass(CustomReportViewModel.class),
                         preferences.getString(String.format(Locale.getDefault(), "Name%d", i), null),
                         preferences.getString(String.format(Locale.getDefault(), "Description%d", i), null),
                         preferences.getString(String.format(Locale.getDefault(), "ConfigName%d", i), null)

@@ -1,8 +1,14 @@
 package ru.alexeystarchikov.moneywallet.Reports.ViewModels;
 
+import java.util.ArrayList;
+import java.util.Date;
+import java.util.List;
+
 import javax.inject.Inject;
 
 import ru.alexeystarchikov.moneywallet.Dao.MoneyWalletDatabase;
+import ru.alexeystarchikov.moneywallet.Models.Currency;
+import ru.alexeystarchikov.moneywallet.Models.Project;
 import ru.alexeystarchikov.moneywallet.Reports.Models.ReportSettings;
 
 public class ProjectsViewModel extends CustomReportViewModel {
@@ -10,6 +16,50 @@ public class ProjectsViewModel extends CustomReportViewModel {
     @Inject
     ProjectsViewModel(MoneyWalletDatabase database) {
         super(database);
+    }
+
+    @Override
+    void updateInternal() {
+        if (!mDatabase.getTransactionDao().hasTransaction())
+            return;
+
+        //Projects
+        int[] projectIds = mConfiguration.getProjects();
+        List<Project> projects;
+        if (projectIds == null) {
+            projects = mDatabase.getProjectDao().all();
+        } else {
+            projects = new ArrayList<>();
+            for (int projectId : projectIds) {
+                Project project = mDatabase.getProjectDao().get(projectId);
+                if (project != null) {
+                    projects.add(project);
+                }
+            }
+        }
+        boolean splitProjects = mConfiguration.splitProjects();
+        //Date range
+        Date[] dates = new Date[2];
+        if (!mConfiguration.isAllTheTime(this.getDateRange())) {
+            mConfiguration.getDateRange(dates, this.getDateRange());
+        } else {
+            getAllDateRange(dates);
+        }
+        //Currency
+        int currencyId = mConfiguration.getCurrencyId();
+        Currency currency = currencyId > -1
+                ? mDatabase.getCurrencyDao().get(currencyId)
+                : mDatabase.getCurrencyDao().getMainCurrency();
+    }
+
+    @Override
+    public boolean hasListView() {
+        return true;
+    }
+
+    @Override
+    public boolean hasPieView() {
+        return true;
     }
 
     @Override
