@@ -61,6 +61,9 @@ public class ProjectsViewModel extends CustomReportViewModel {
         applyCategoriesFilter(transactionsConditions);
         applyConfirmationFilter(transactionsConditions);
         transactionsConditions.append(" AND ((SELECT count(*) FROM Split WHERE ParentTransactionTransactionID=TransactionID)=0)");
+
+
+        List<ChartItem> item = new ArrayList<>();
     }
 
     @Override
