@@ -436,9 +436,8 @@
     <string name="report_settings_categories_all_expense_categories">Все расходные категории</string>
 	<string name="report_settings_categories_include_empty_category">Учитывать платежи без категории</string>
 	<string name="report_settings_projects">Проекты</string>
-	<string name="report_settings_projects_all_projects">Все проекты</string>
 	<string name="report_settings_projects_any_project">Любой проект</string>
-	<string name="report_settings_projects_all_not_empty_project">Any project but not empty</string>
+	<string name="report_settings_projects_all_not_empty_project">Любой проект, кроме пустого</string>
 	<string name="report_settings_projects_empty_project">Пустой проект</string>
 	<string name="report_settings_projects_include_empty_project">Учитывать платежи без проекта</string>
 	<string name="report_settings_receivers">Получатели</string>
@@ -463,6 +462,9 @@
 	<string name="report_settings_split_categories">Раскрывать подкатегории</string>
     <string name="report_settings_split_categories_false">Отображать только родительские элементы</string>
     <string name="report_settings_split_categories_true">Отображать дерево категорий</string>
+	<string name="report_settings_split_projects">Раскрывать подпроекты</string>
+	<string name="report_settings_split_projects_false">Отображать только родительские элементы</string>
+	<string name="report_settings_split_projects_true">Отображать дерево проектов</string>
 	<string name="report_settings_several_categories">Категории</string>
 	<string name="report_settings_include_subcategories">Учитывать подкатегории</string>
 	<string name="report_settings_include_subcategories_false">Отображать только родительские элементы</string>

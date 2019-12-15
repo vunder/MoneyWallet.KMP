@@ -35,7 +35,7 @@ public class ProjectsViewModel extends CustomReportViewModel {
     @Override
     public ReportSettings[] GetReportSettings() {
         return new ReportSettings[] {
-                ReportSettings.AtLeastOneProject, ReportSettings.Dates, ReportSettings.Accounts,
+                ReportSettings.AtLeastOneProject, ReportSettings.SplitProjects, ReportSettings.Dates, ReportSettings.Accounts,
                 ReportSettings.Receivers, ReportSettings.Categories,
                 ReportSettings.TransactionConfirmStatus, ReportSettings.ReportCurrency
         };
