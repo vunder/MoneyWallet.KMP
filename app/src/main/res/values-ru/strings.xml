@@ -436,6 +436,7 @@
     <string name="report_settings_categories_all_expense_categories">Все расходные категории</string>
 	<string name="report_settings_categories_include_empty_category">Учитывать платежи без категории</string>
 	<string name="report_settings_projects">Проекты</string>
+	<string name="report_settings_projects_all_projects">Все проекты</string>
 	<string name="report_settings_projects_any_project">Любой проект</string>
 	<string name="report_settings_projects_all_not_empty_project">Any project but not empty</string>
 	<string name="report_settings_projects_empty_project">Пустой проект</string>

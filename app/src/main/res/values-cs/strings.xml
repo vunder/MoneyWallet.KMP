@@ -433,6 +433,7 @@
     <string name="report_settings_categories_all_expense_categories">Všechny výdajové kategorie</string>
     <string name="report_settings_categories_include_empty_category">Včetně prázdné kategorie</string>
     <string name="report_settings_projects">Projects</string>
+    <string name="report_settings_projects_all_projects">Všechny projekty</string>
     <string name="report_settings_projects_any_project">Některý projekt</string>
     <string name="report_settings_projects_all_not_empty_project">Některý projekt, ale ne prázdný</string>
     <string name="report_settings_projects_empty_project">Žádná aktuální transakce</string>

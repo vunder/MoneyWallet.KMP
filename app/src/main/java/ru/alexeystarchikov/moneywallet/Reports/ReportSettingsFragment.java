@@ -283,7 +283,7 @@ public class ReportSettingsFragment extends Fragment {
                     mTitle.setText(R.string.report_settings_at_least_one_project);
                     projects = configuration.getCategories();
                     if (projects == null) {
-                        mValue.setText("???");
+                        mValue.setText(R.string.report_settings_projects_all_projects);
                     } else {
                         Arrays.sort(projects);
                         List<String> names = new ArrayList<>();

@@ -435,6 +435,7 @@ Inputed value %s is equals to "%s" account balance %s</string>
     <string name="report_settings_categories_all_expense_categories">All expense categories</string>
     <string name="report_settings_categories_include_empty_category">Include empty category</string>
     <string name="report_settings_projects">Projects</string>
+    <string name="report_settings_projects_all_projects">All projects</string>
     <string name="report_settings_projects_any_project">Any project</string>
     <string name="report_settings_projects_all_not_empty_project">Any project but not empty</string>
     <string name="report_settings_projects_empty_project">Empty project</string>
