@@ -1,12 +1,12 @@
 <?xml version="1.0" encoding="utf-8"?>
 <resources>
-    <color name="colorPrimary">#3F51B5</color>
-    <color name="colorPrimaryDark">#303F9F</color>
-    <color name="colorAccent">#FF4081</color>
-    <color name="amountPositive">#FF339900</color>
-    <color name="amountNegative">#FFFF0000</color>
-    <color name="amountTransfer">#0000FF</color>
-    <color name="accountNegativeBalance">#FFF56E74</color>
+    <color name="colorPrimary">#7986cb</color>
+    <color name="colorPrimaryDark">#556c99</color>
+    <color name="colorAccent">#ff92b6</color>
+    <color name="amountPositive">#b1de95</color>
+    <color name="amountNegative">#ffa28a</color>
+    <color name="amountTransfer">#b798ff</color>
+    <color name="accountNegativeBalance">#fb989c</color>
     <color name="accountPositiveBalance">@android:color/tab_indicator_text</color>
     <color name="tab_indicator_text">@android:color/tab_indicator_text</color>
     <color name="primary_text">@android:color/primary_text_dark</color>
