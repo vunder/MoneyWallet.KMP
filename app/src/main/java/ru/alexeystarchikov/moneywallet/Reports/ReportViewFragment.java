@@ -389,7 +389,6 @@ public class ReportViewFragment extends Fragment implements OnBackPressed {
         private TextView mTitle;
         private TextView mValue;
         private TextView mSecondaryValue;
-        private boolean mSplit;
         private ChartItem mChartItem;
 
         ReportLineHolder(LayoutInflater inflater, ViewGroup parent) {
@@ -398,12 +397,6 @@ public class ReportViewFragment extends Fragment implements OnBackPressed {
             mTitle = itemView.findViewById(R.id.report_line_title);
             mValue = itemView.findViewById(R.id.report_line_value);
             mSecondaryValue = itemView.findViewById(R.id.report_line_value_second);
-            mSplit = mViewModel.getConfiguration().splitCategories();
-            mSecondaryValue.setVisibility(
-                    mSplit
-                            ? View.VISIBLE
-                            : View.GONE
-            );
             int color = mValue.getCurrentTextColor();
             int r = Color.red(color);
             int g = Color.green(color);
@@ -416,7 +409,7 @@ public class ReportViewFragment extends Fragment implements OnBackPressed {
         public void bind(ChartItem item) {
             mChartItem = item;
             mTitle.setText(item.Title);
-            if (mSplit && item instanceof ISecondaryValue) {
+            if (item instanceof ISecondaryValue) {
                 BigDecimal value = ((ISecondaryValue) item).getSecondaryValue();
                 if (item.Value.compareTo(value) == 0) {
                     mSecondaryValue.setVisibility(View.GONE);
@@ -424,6 +417,8 @@ public class ReportViewFragment extends Fragment implements OnBackPressed {
                     mSecondaryValue.setVisibility(View.VISIBLE);
                     mSecondaryValue.setText(mViewModel.reportCurrency().amountToText(value));
                 }
+            } else {
+                mSecondaryValue.setVisibility(View.GONE);
             }
             mValue.setText(mViewModel.reportCurrency().amountToText(item.Value));
         }
