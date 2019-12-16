@@ -1,9 +1,29 @@
 package ru.alexeystarchikov.moneywallet.Reports.ViewModels;
 
+import android.database.Cursor;
+
+import androidx.sqlite.db.SimpleSQLiteQuery;
+import androidx.sqlite.db.SupportSQLiteQuery;
+
+import java.math.BigDecimal;
+import java.util.ArrayList;
+import java.util.Arrays;
+import java.util.Collections;
+import java.util.Date;
+import java.util.List;
+
 import javax.inject.Inject;
 
 import ru.alexeystarchikov.moneywallet.Dao.MoneyWalletDatabase;
+import ru.alexeystarchikov.moneywallet.IntegerUtils;
+import ru.alexeystarchikov.moneywallet.Models.Currency;
+import ru.alexeystarchikov.moneywallet.Models.DateTypeConverter;
+import ru.alexeystarchikov.moneywallet.Models.Project;
+import ru.alexeystarchikov.moneywallet.Reports.Models.ChartItem;
+import ru.alexeystarchikov.moneywallet.Reports.Models.ProjectChartItem;
 import ru.alexeystarchikov.moneywallet.Reports.Models.ReportSettings;
+import ru.alexeystarchikov.moneywallet.StringUtils;
+import ru.alexeystarchikov.moneywallet.helpers.SQLQueryHelper;
 
 public class ProjectsViewModel extends CustomReportViewModel {
 
@@ -15,10 +35,269 @@ public class ProjectsViewModel extends CustomReportViewModel {
     @Override
     public ReportSettings[] GetReportSettings() {
         return new ReportSettings[] {
-                ReportSettings.AtLeastOneProject, ReportSettings.Dates, ReportSettings.Accounts,
+                ReportSettings.AtLeastOneProject, ReportSettings.SplitProjects, ReportSettings.Dates, ReportSettings.Accounts,
                 ReportSettings.Receivers, ReportSettings.Categories,
                 ReportSettings.TransactionConfirmStatus, ReportSettings.ReportCurrency
         };
     }
 
+    @Override
+    void updateInternal() {
+        if (!mDatabase.getTransactionDao().hasTransaction())
+            return;
+
+        //Projects
+        int[] projectIds = mConfiguration.getProjects();
+        List<Project> projects;
+        if (projectIds == null) {
+            projects = mDatabase.getProjectDao().all();
+        } else {
+            projects = new ArrayList<>();
+            for (int projectId : projectIds) {
+                Project project = mDatabase.getProjectDao().get(projectId);
+                if (project != null) {
+                    projects.add(project);
+                }
+            }
+        }
+        boolean splitProjects = mConfiguration.splitProjects();
+        //Date range
+        Date[] dates = new Date[2];
+        if (!mConfiguration.isAllTheTime(this.getDateRange())) {
+            mConfiguration.getDateRange(dates, this.getDateRange());
+        } else {
+            getAllDateRange(dates);
+        }
+        //Currency
+        int currencyId = mConfiguration.getCurrencyId();
+        Currency currency = currencyId > -1
+                ? mDatabase.getCurrencyDao().get(currencyId)
+                : mDatabase.getCurrencyDao().getMainCurrency();
+
+        StringBuilder transactionsConditions = new StringBuilder("\"Transaction\".ProjectProjectID=?");
+        if (!mConfiguration.isAllTheTime(this.getDateRange())) {
+            transactionsConditions.append(" AND (\"Transaction\".Date>=?) AND (\"Transaction\".Date<?)");
+        }
+        transactionsConditions.append(" AND (\"Transaction\".OtherTransactionTransactionID IS NULL)");
+        applyAccountsFilter(transactionsConditions);
+        applyReceiversFilter(transactionsConditions);
+        applyCategoriesFilter(transactionsConditions);
+        applyConfirmationFilter(transactionsConditions);
+        transactionsConditions.append(" AND ((SELECT count(*) FROM Split WHERE ParentTransactionTransactionID=TransactionID)=0)");
+
+        StringBuilder splitsConditions = new StringBuilder("(Split.ProjectProjectID=?)");
+        splitsConditions.append(" AND (\"Transaction\".Date>=?) AND (\"Transaction\".Date<?)");
+        splitsConditions.append(" AND (\"Transaction\".OtherTransactionTransactionID IS NULL)");
+        applyAccountsFilter(splitsConditions);
+        applyReceiversFilter(splitsConditions);
+        applyCategoriesFilter(splitsConditions);
+        applyConfirmationFilter(splitsConditions);
+
+        String currencyStatement = currency.isMain()
+                ? SQLQueryHelper.getCurrencyRateStatement()
+                : String.format(
+                "(%s) / (%s)",
+                SQLQueryHelper.getCurrencyRateStatement(),
+                SQLQueryHelper.getCurrencyRateStatementForCurrency(Integer.toString(currency.getId())));
+
+        String transactionsQuery = String.format("SELECT total(\"Transaction\".Amount * (%s)) FROM \"Transaction\" JOIN Account ON Account.AccountID=\"Transaction\".AccountAccountID WHERE %s", currencyStatement, transactionsConditions);
+        String splitsQuery = String.format("SELECT total(Split.Amount * (%s)) FROM Split JOIN \"Transaction\" ON \"Transaction\".TransactionID=Split.ParentTransactionTransactionID JOIN Account ON Account.AccountID=\"Transaction\".AccountAccountID WHERE %s", currencyStatement, splitsConditions);
+
+        List<ProjectChartItem> items = new ArrayList<>();
+        for (int i = 0; i < projects.size(); ++i) {
+            Project project = projects.get(i);
+            if (project != null) {
+                //Transactions
+                Cursor cursor = mDatabase.getOpenHelper().getReadableDatabase().query(
+                        transactionsQuery,
+                        new Object[]{project.getId(), DateTypeConverter.toString(dates[0]), DateTypeConverter.toString(dates[1])});
+                BigDecimal sum = BigDecimal.ZERO;
+                if (cursor.moveToNext()) {
+                    sum = sum.add(BigDecimal.valueOf(cursor.getDouble(0)));
+                }
+                //Splits
+                if (!StringUtils.isEmpty(splitsQuery)) {
+                    cursor = mDatabase.getOpenHelper().getReadableDatabase().query(
+                            splitsQuery,
+                            new Object[]{project.getId(), DateTypeConverter.toString(dates[0]), DateTypeConverter.toString(dates[1])});
+                    if (cursor.moveToNext()) {
+                        sum = sum.add(BigDecimal.valueOf(cursor.getDouble(0)));
+                    }
+                }
+
+                ProjectChartItem item = new ProjectChartItem(project.getId());
+                item.Title = mDatabase.getProjectDao().get(project.getId()).getName();
+                item.Value = sum;
+                items.add(item);
+            }
+
+            mProgress.postValue((int) ((double) i / projects.size() * 100));
+        }
+
+        //Summing subprojects
+        for (int i = 0; i < items.size(); ++i) {
+            ProjectChartItem item = items.get(i);
+            item.ValueWithChilds = sumSubprojects(projects.get(i), items, projects);
+            if (!splitProjects) {
+                //Only root projects. To view sum with children reassigning value
+                item.Value = item.ValueWithChilds;
+            }
+            item.ValueText = currency.amountToText(item.Value);
+        }
+
+        //Removing items with zero values
+        int i = 0;
+        while (i < items.size()) {
+            ProjectChartItem item = items.get(i);
+            if (item.Value.compareTo(BigDecimal.ZERO) == 0 && (!splitProjects || item.ValueWithChilds.compareTo(BigDecimal.ZERO) == 0)) {
+                items.remove(i);
+                projects.remove(i);
+            } else {
+                ++i;
+            }
+        }
+
+        if (!splitProjects) {
+            //Removing subprojects
+            i = 0;
+            while (i < projects.size()) {
+                if (projects.get(i).getParentId() != null) {
+                    items.remove(i);
+                    projects.remove(i);
+                } else {
+                    ++i;
+                }
+            }
+        }
+        //Reordering projects as a tree
+        List<Project> newList = new ArrayList<>();
+        for (Project project : projects) {
+            if (project.getParentId() == null) {
+                newList.add(project);
+            }
+        }
+        Collections.sort(newList, (c1, c2) -> c1.getName().compareTo(c2.getName()));
+
+        int[] index = {0};
+        for (Project project : newList) {
+            reorderProject(project, index, items, 0);
+        }
+
+        mData.postValue(items);
+    }
+
+    @Override
+    public boolean hasListView() {
+        return true;
+    }
+
+    @Override
+    public boolean hasPieView() {
+        return true;
+    }
+
+    private ProjectChartItem findItem(int categoryId, List<ProjectChartItem> items) {
+        for (int i = 0; i < items.size(); ++i) {
+            ProjectChartItem item = items.get(i);
+            if (item.Id == categoryId) {
+                return item;
+            }
+        }
+        return null;
+    }
+
+    private BigDecimal sumSubprojects(Project project, List<ProjectChartItem> items, List<Project> projects) {
+        BigDecimal result = BigDecimal.ZERO;
+        if (project != null) {
+            ProjectChartItem item = findItem(project.getId(), items);
+            if (item != null) {
+                result = item.Value;
+                for (int i = 0; i < items.size(); ++i) {
+                    if (!IntegerUtils.valueChanged(projects.get(i).getParentId(), project.getId())) {
+                        result = result.add(sumSubprojects(projects.get(i), items, projects));
+                    }
+                }
+            }
+        }
+        return result;
+    }
+
+    private void reorderProject(Project project, int[] index, List<ProjectChartItem> list, int level) {
+        ProjectChartItem item = findItem(project.getId(), list);
+        if (item != null) {
+            list.remove(item);
+            list.add(index[0]++, item);
+            char[] prefix = new char[4 * level];
+            Arrays.fill(prefix, ' ');
+            item.Title = new String(prefix) + item.Title;
+            List<Project> subProjects = mDatabase.getProjectDao().getSubProjects(project.getId());
+            for (Project subProject : subProjects) {
+                reorderProject(subProject, index, list, level + 1);
+            }
+        }
+    }
+
+    @Override
+    public SupportSQLiteQuery createTransactionsQuery(ChartItem chartItem) {
+        int[] projects;
+        if (mConfiguration.splitProjects()) {
+            projects = new int[] { chartItem.Id };
+        } else {
+            List<Integer> ids = new ArrayList<>();
+            fillProjects(chartItem.Id, ids);
+            projects = new int[ids.size()];
+            for (int i = 0; i < ids.size(); ++i) {
+                projects[i] = ids.get(i);
+            }
+        }
+        String formatted = Arrays.toString(projects).replace("[", "").replace("]", "");
+
+        StringBuilder transactionsConditions = new StringBuilder(String.format("(\"Transaction\".ProjectProjectID IN (%s))", formatted));
+        transactionsConditions.append(" AND (\"Transaction\".Date>=?) AND (\"Transaction\".Date<?)");
+        transactionsConditions.append(" AND (\"Transaction\".OtherTransactionTransactionID IS NULL)");
+        applyAccountsFilter(transactionsConditions);
+        applyReceiversFilter(transactionsConditions);
+        applyCategoriesFilter(transactionsConditions);
+        applyConfirmationFilter(transactionsConditions);
+        transactionsConditions.append("AND ((SELECT count(*) FROM Split WHERE ParentTransactionTransactionID=TransactionID)=0)");
+
+        StringBuilder splitsConditions = new StringBuilder(String.format("(Split.ProjectProjectID IN (%s))", formatted));
+        splitsConditions.append(" AND (\"Transaction\".Date>=?) AND (\"Transaction\".Date<?)");
+        splitsConditions.append(" AND (\"Transaction\".OtherTransactionTransactionID IS NULL)");
+        applyAccountsFilter(splitsConditions);
+        applyReceiversFilter(splitsConditions);
+        applyCategoriesFilter(splitsConditions);
+        applyConfirmationFilter(splitsConditions);
+
+        String transactionsQuery = String.format("SELECT \"Transaction\".* FROM \"Transaction\" JOIN Account ON Account.AccountID=\"Transaction\".AccountAccountID WHERE %s", transactionsConditions);
+        String splitsQuery = String.format("SELECT \"Transaction\".* FROM Split JOIN \"Transaction\" ON \"Transaction\".TransactionID=Split.ParentTransactionTransactionID JOIN Account ON Account.AccountID=\"Transaction\".AccountAccountID WHERE %s", splitsConditions);
+
+        //Date range
+        Date[] dates = new Date[2];
+        if (!mConfiguration.isAllTheTime(this.getDateRange())) {
+            mConfiguration.getDateRange(dates, this.getDateRange());
+        } else {
+            getAllDateRange(dates);
+        }
+
+        return new SimpleSQLiteQuery(
+                String.format("SELECT * FROM (%s UNION %s) GROUP BY TransactionID ORDER BY Date DESC",
+                        transactionsQuery,
+                        splitsQuery),
+                new Object[]{
+                        DateTypeConverter.toString(dates[0]),
+                        DateTypeConverter.toString(dates[1]),
+                        DateTypeConverter.toString(dates[0]),
+                        DateTypeConverter.toString(dates[1])
+                }
+        );
+    }
+
+    private void fillProjects(int parentId, List<Integer> ids) {
+        ids.add(parentId);
+        List<Project> projects = mDatabase.getProjectDao().getSubProjects(parentId);
+        for (Project project : projects) {
+            fillProjects(project.getId(), ids);
+        }
+    }
 }

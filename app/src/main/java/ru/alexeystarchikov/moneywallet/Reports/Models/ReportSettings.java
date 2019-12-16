@@ -15,9 +15,10 @@ public enum ReportSettings {
     ReportCurrency,
     ReportFrequency,
     AtLeastOneReceiver,
-    SplitsCategories,
+    SplitCategories,
     SeveralCategories,
-    IncludeSubcategories;
+    IncludeSubcategories,
+    SplitProjects;
 
     public int getInt() {
         return ordinal();

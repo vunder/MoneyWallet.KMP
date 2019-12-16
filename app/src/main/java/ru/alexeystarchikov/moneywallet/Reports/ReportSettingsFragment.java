@@ -281,9 +281,9 @@ public class ReportSettingsFragment extends Fragment {
                     break;
                 case AtLeastOneProject:
                     mTitle.setText(R.string.report_settings_at_least_one_project);
-                    projects = configuration.getCategories();
+                    projects = configuration.getProjects();
                     if (projects == null) {
-                        mValue.setText("???");
+                        mValue.setText(R.string.report_settings_projects_all_not_empty_project);
                     } else {
                         Arrays.sort(projects);
                         List<String> names = new ArrayList<>();
@@ -407,7 +407,7 @@ public class ReportSettingsFragment extends Fragment {
                         mValue.setText(value);
                     }
                     break;
-                case SplitsCategories:
+                case SplitCategories:
                     mTitle.setText(R.string.report_settings_split_categories);
                     mValue.setText(
                             configuration.splitCategories() ?
@@ -438,6 +438,14 @@ public class ReportSettingsFragment extends Fragment {
                     mValue.setText(mViewModel.getConfiguration().includeSubcategories() ?
                             R.string.report_settings_include_subcategories_true :
                             R.string.report_settings_include_subcategories_false);
+                    break;
+                case SplitProjects:
+                    mTitle.setText(R.string.report_settings_split_projects);
+                    mValue.setText(
+                            configuration.splitCategories() ?
+                                    R.string.report_settings_split_projects_true :
+                                    R.string.report_settings_split_projects_false
+                    );
                     break;
             }
         }
@@ -543,6 +551,50 @@ public class ReportSettingsFragment extends Fragment {
                     }
                     break;
                 case AtLeastOneProject:
+                    List<Project> projects = mDatabase.getProjectDao().all();
+                    checked = new boolean[projects.size()];
+                    titles = new String[projects.size()];
+                    ids = configuration.getProjects();
+                    List<Integer> projectIds = new ArrayList<>();
+                    for (int i = 0; i < projects.size(); ++i) {
+                        titles[i] = projects.get(i).getFullName();
+                    }
+                    if (ids != null) {
+                        for (int id : ids) {
+                            projectIds.add(id);
+                        }
+                    }
+                    for (int i = 0; i < projects.size(); ++i) {
+                        checked[i] = projectIds.isEmpty() || projectIds.contains(projects.get(i).getId());
+                    }
+                    new AlertDialog.Builder(getActivity())
+                            .setTitle(mTitle.getText())
+                            .setMultiChoiceItems(titles, checked, (dialogInterface, idx, state) -> checked[idx] = state)
+                            .setNegativeButton(R.string.dialog_cancel, null)
+                            .setPositiveButton(R.string.dialog_ok, ((dialogInterface, i) -> {
+                                List<Integer> localItems = new ArrayList<>();
+                                boolean all = true;
+                                for (int j = 0; j < projects.size(); ++j) {
+                                    if (checked[j]) {
+                                        localItems.add(projects.get(j).getId());
+                                    } else {
+                                        all = false;
+                                    }
+                                }
+                                if (localItems.isEmpty())
+                                    return;
+                                int[] newIds = null;
+                                if (!all) {
+                                    newIds = new int[localItems.size()];
+                                    for (int j = 0; j < localItems.size(); ++j) {
+                                        newIds[j] = localItems.get(j);
+                                    }
+                                }
+                                configuration.setCategories(newIds);
+                                dialogInterface.dismiss();
+                                refresh();
+                            }))
+                            .show();
                     break;
                 case IncomeCategories:
                     List<Category> categories = mDatabase.getCategoryDao().allIncome();
@@ -685,7 +737,8 @@ public class ReportSettingsFragment extends Fragment {
                             .show();
                     break;
                 case AtLeastOneReceiver:
-                case SplitsCategories:
+                    break;
+                case SplitCategories:
                     items = new CharSequence[2];
                     items[0] = getString(R.string.report_settings_split_categories_false);
                     items[1] = getString(R.string.report_settings_split_categories_true);
@@ -752,6 +805,20 @@ public class ReportSettingsFragment extends Fragment {
                             .setTitle(mTitle.getText())
                             .setSingleChoiceItems(items, configuration.includeSubcategories() ? 1 : 0, (dialogInterface, what) -> {
                                 configuration.setIncludeSubcategories(what == 1);
+                                dialogInterface.dismiss();
+                                refresh();
+                            })
+                            .show();
+                    break;
+                case SplitProjects:
+                    items = new CharSequence[2];
+                    items[0] = getString(R.string.report_settings_split_projects_false);
+                    items[1] = getString(R.string.report_settings_split_projects_true);
+                    //Arrays.asList().toArray(new CharSequence[4]);
+                    new AlertDialog.Builder(getActivity())
+                            .setTitle(mTitle.getText())
+                            .setSingleChoiceItems(items, configuration.splitProjects() ? 1 : 0, (dialogInterface, what) -> {
+                                configuration.setSplitProjects(what == 1);
                                 dialogInterface.dismiss();
                                 refresh();
                             })

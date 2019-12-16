@@ -461,6 +461,9 @@ Inputed value %s is equals to "%s" account balance %s</string>
     <string name="report_settings_split_categories">Expand subcategories</string>
     <string name="report_settings_split_categories_false">Show only root categories</string>
     <string name="report_settings_split_categories_true">Show tree of subcategories</string>
+    <string name="report_settings_split_projects">Expand subprojects</string>
+    <string name="report_settings_split_projects_false">Show only root projects</string>
+    <string name="report_settings_split_projects_true">Show tree of subprojects</string>
     <string name="report_settings_several_categories">Categories</string>
     <string name="report_settings_include_subcategories">Include subcategories</string>
     <string name="report_settings_include_subcategories_false">Show only root categories</string>
