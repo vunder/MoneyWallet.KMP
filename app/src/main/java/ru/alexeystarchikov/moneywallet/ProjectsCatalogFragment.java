@@ -97,7 +97,7 @@ public class ProjectsCatalogFragment extends Fragment {
     }
 
     @Override
-    public boolean onContextItemSelected(MenuItem item) {
+    public boolean onContextItemSelected(@NonNull MenuItem item) {
         int position;
         ProjectsAdapter adapter = (ProjectsAdapter) mRecyclerView.getAdapter();
         if (adapter != null) {
