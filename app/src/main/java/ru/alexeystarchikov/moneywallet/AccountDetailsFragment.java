@@ -240,6 +240,7 @@ public class AccountDetailsFragment extends Fragment {
             mAccount.setBalance(BigDecimal.valueOf(mDatabase.getAccountDao().getBalance(mAccount.getId())));
         }
 
+        mDatabase.getAccountDao().getLive(mAccount.getId()).removeObservers(this);
         mDatabase.getAccountDao().getLive(mAccount.getId())
                 .observe(this, account ->
                 {
@@ -247,7 +248,7 @@ public class AccountDetailsFragment extends Fragment {
                         return;
 
                     mAccount = account;
-                    mCurrency = mDatabase.getCurrencyDao().getForAccount(mAccount.getId());
+                    mCurrency = mDatabase.getCurrencyDao().get(mAccount.getCurrencyId());
 
                     ImageView imageView = view.findViewById(R.id.account_details_image);
                     if (mAccount.hasImage() && mAccount.getImage() != null) {
