@@ -315,7 +315,7 @@ public class TransactionSplitsFragment extends TransactionFragmentBase {
     }
 
     @Override
-    public void onCreateOptionsMenu(Menu menu, MenuInflater inflater) {
+    public void onCreateOptionsMenu(@NonNull Menu menu, MenuInflater inflater) {
         inflater.inflate(R.menu.menu_transaction_splits, menu);
     }
 
@@ -481,7 +481,7 @@ public class TransactionSplitsFragment extends TransactionFragmentBase {
     }
 
     @Override
-    public boolean onContextItemSelected(MenuItem item) {
+    public boolean onContextItemSelected(@NonNull MenuItem item) {
         int position;
         try {
             position = mSplitsAdapter.getPosition();
@@ -640,7 +640,6 @@ public class TransactionSplitsFragment extends TransactionFragmentBase {
         private TextView mAmountView;
         private TextView mMemoView;
         private Split mSplit;
-        private Currency mCurrency;
 
         SplitViewHolder(LayoutInflater inflater, ViewGroup parent) {
             super(inflater.inflate(R.layout.list_item_split, parent, false));
@@ -658,7 +657,6 @@ public class TransactionSplitsFragment extends TransactionFragmentBase {
                          Dictionary<Integer, String> categories,
                          Dictionary<Integer, String> projects) {
             mSplit = split;
-            mCurrency = currency;
             if (mSplit.getCategoryId() != null) {
                 mCategoryView.setText(categories.get(mSplit.getCategoryId()));
             } else {
@@ -669,7 +667,7 @@ public class TransactionSplitsFragment extends TransactionFragmentBase {
             } else {
                 mProjectView.setText(getString(R.string.EmptyText));
             }
-            mAmountView.setText(mCurrency.amountToText(mSplit.getAmount()));
+            mAmountView.setText(currency.amountToText(mSplit.getAmount()));
             if (mSplit.getMemo() != null && mSplit.getMemo().trim().length() > 0) {
                 mMemoView.setText(mSplit.getMemo().trim());
                 mMemoView.setVisibility(View.VISIBLE);
