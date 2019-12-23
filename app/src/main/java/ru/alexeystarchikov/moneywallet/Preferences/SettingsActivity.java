@@ -380,23 +380,30 @@ public class SettingsActivity extends AppCompatPreferenceActivity
                         try {
                             mDatabase.getOpenHelper().close();
                             is = getActivity().getContentResolver().openInputStream(uri);
-                            os = new FileOutputStream(getActivity().getDatabasePath("moneywallet.sqlite"));
-                            byte[] header = new byte[15];
-                            is.read(header, 0, header.length);
-//                                is.skip(-15);
-                            is = getActivity().getContentResolver().openInputStream(uri);
-                            if (!new String(header).equals("SQLite format 3")) {
-                                //No SQLite header - decrypting
-                                Encryption.decrypt(is, os);
-                            } else {
-                                //SQLite header - coping file "as is"
-                                os.write(header, 0, header.length);
-                                byte[] buffer = new byte[4 * 1024]; // or other buffer size
-                                int read;
-                                while ((read = is.read(buffer)) != -1) {
-                                    os.write(buffer, 0, read);
+                            if (is != null) {
+                                os = new FileOutputStream(getActivity().getDatabasePath("moneywallet.sqlite"));
+                                byte[] header = new byte[15];
+                                int read = is.read(header, 0, header.length);
+                                if (is.markSupported()) {
+                                    is.reset();
+                                } else {
+                                    is.close();
+                                    is = getActivity().getContentResolver().openInputStream(uri);
                                 }
-                                os.flush();
+                                if (is != null && read > 0) {
+                                    if (!new String(header).equals("SQLite format 3")) {
+                                        //No SQLite header - decrypting
+                                        Encryption.decrypt(is, os);
+                                    } else {
+                                        //SQLite header - coping file "as is"
+                                        os.write(header, 0, header.length);
+                                        byte[] buffer = new byte[4 * 1024]; // or other buffer size
+                                        while ((read = is.read(buffer)) != -1) {
+                                            os.write(buffer, 0, read);
+                                        }
+                                        os.flush();
+                                    }
+                                }
                             }
                         } catch (Exception e) {
                             e.printStackTrace();
