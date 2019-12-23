@@ -28,11 +28,13 @@ import java.text.SimpleDateFormat;
 import java.util.Calendar;
 import java.util.List;
 import java.util.Locale;
+import java.util.Objects;
 
 import javax.inject.Inject;
 
 import androidx.annotation.Nullable;
 import androidx.appcompat.app.AlertDialog;
+
 import io.reactivex.disposables.CompositeDisposable;
 import io.reactivex.disposables.Disposable;
 import ru.alexeystarchikov.moneywallet.AppAboutActivity;
@@ -141,7 +143,6 @@ public class SettingsActivity extends AppCompatPreferenceActivity
         }
     }
 
-    @SuppressWarnings("NullableProblems")
     @Override
     public void onProductPurchased(String productId, TransactionDetails details) {
         if (productId.equals(PreferencesHelper.PRO_VERSION)) {
@@ -375,6 +376,7 @@ public class SettingsActivity extends AppCompatPreferenceActivity
 //                                    );
                         InputStream is = null;
                         OutputStream os = null;
+                        boolean restored = false;
                         try {
                             mDatabase.getOpenHelper().close();
                             is = getActivity().getContentResolver().openInputStream(uri);
@@ -388,6 +390,7 @@ public class SettingsActivity extends AppCompatPreferenceActivity
                                 Encryption.decrypt(is, os);
                             } else {
                                 //SQLite header - coping file "as is"
+                                os.write(header, 0, header.length);
                                 byte[] buffer = new byte[4 * 1024]; // or other buffer size
                                 int read;
                                 while ((read = is.read(buffer)) != -1) {
@@ -395,10 +398,6 @@ public class SettingsActivity extends AppCompatPreferenceActivity
                                 }
                                 os.flush();
                             }
-                            PreferencesHelper.restoreValues(getActivity(),
-                                    mDatabase.getOptionDao().getAll()
-                            );
-                            WidgetHelper.updateWidgets(getActivity());
                         } catch (Exception e) {
                             e.printStackTrace();
                         } finally {
@@ -413,9 +412,21 @@ public class SettingsActivity extends AppCompatPreferenceActivity
                                 if (os != null) {
                                     os.close();
                                 }
+                                restored = true;
                             } catch (IOException e) {
                                 e.printStackTrace();
                             }
+                        }
+                        if (restored) {
+                            PreferencesHelper.restoreValues(getActivity(),
+                                    mDatabase.getOptionDao().getAll()
+                            );
+                            WidgetHelper.updateWidgets(getActivity());
+
+                            Toast.makeText(getActivity(),
+                                    R.string.prefs_restore_restore_success,
+                                    Toast.LENGTH_SHORT
+                            ).show();
                         }
                     }
                 }
@@ -580,8 +591,8 @@ public class SettingsActivity extends AppCompatPreferenceActivity
             preference.setEnabled(!initialized);
             findPreference("sync_category").setEnabled(initialized);
             findPreference("sync_enabled").setEnabled(initialized &&
-                    sharedPreferences.getString("sync_device_name", "").length() > 0 &&
-                    sharedPreferences.getString("sync_subscribers", "").length() > 0
+                    Objects.requireNonNull(sharedPreferences.getString("sync_device_name", "")).length() > 0 &&
+                    Objects.requireNonNull(sharedPreferences.getString("sync_subscribers", "")).length() > 0
             );
             if (!initialized) {
                 preference.setTitle(R.string.prefs_sync_cloud_provider);
@@ -591,7 +602,7 @@ public class SettingsActivity extends AppCompatPreferenceActivity
                 findPreference("button_cloud_provider").setSummary(R.string.prefs_sync_messages_not_signed_in);
             } else {
                 preference.setTitle(getString(R.string.prefs_sync_cloud_provider) + " (OneDrive)");
-                if (sharedPreferences.getString("sync_subscribers", "").length() <= 0) {
+                if (Objects.requireNonNull(sharedPreferences.getString("sync_subscribers", "")).length() <= 0) {
                     findPreference("button_cloud_provider").setSummary(R.string.prefs_sync_messages_no_subscribers);
                 } else if (!((SwitchPreference) findPreference("sync_enabled")).isChecked()) {
                     findPreference("button_cloud_provider").setSummary(R.string.prefs_sync_messages_sync_disabled);
