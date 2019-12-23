@@ -691,15 +691,17 @@ public class TransactionTransactionFragment extends TransactionFragmentBase
 
             mAccountButton = view.findViewById(R.id.transaction_edit_account);
             Account accountModel = mDatabase.getAccountDao().get(mTransaction.getAccountId());
-            if (accountModel != null && accountModel.getBalance() == null) {
-                accountModel.setBalance(BigDecimal.valueOf(
-                        mDatabase.getAccountDao().getBalance(mTransaction.getAccountId())
-                ));
-                mDatabase.getAccountDao().update(accountModel);
+            if (accountModel != null) {
+                if (accountModel.getBalance() == null) {
+                    accountModel.setBalance(BigDecimal.valueOf(
+                            mDatabase.getAccountDao().getBalance(mTransaction.getAccountId())
+                    ));
+                    mDatabase.getAccountDao().update(accountModel);
+                }
+                mAccountButton.setText(accountModel.getName());
+                mAccountBalanceTextView = view.findViewById(R.id.transaction_edit_account_header_balance);
+                mAccountBalanceTextView.setText(mCurrency.amountToText(accountModel.getBalance()));
             }
-            mAccountButton.setText(accountModel.getName());
-            mAccountBalanceTextView = view.findViewById(R.id.transaction_edit_account_header_balance);
-            mAccountBalanceTextView.setText(mCurrency.amountToText(accountModel.getBalance()));
             mDisposable.add(RxView.clickEvents(mAccountButton)
                     .subscribe(v -> mDisposable.add(AccountSelectionDialogFragment.select(getFragmentManager(), mTransaction.getAccountId())
                             .subscribe(account ->
