@@ -7,13 +7,16 @@ import androidx.fragment.app.Fragment;
 import androidx.fragment.app.FragmentManager;
 import androidx.fragment.app.FragmentPagerAdapter;
 import androidx.lifecycle.Observer;
+
 import android.location.Location;
 import android.location.LocationManager;
 import android.os.Build;
 import android.os.Bundle;
 import android.preference.PreferenceManager;
+
 import androidx.annotation.NonNull;
 import androidx.annotation.Nullable;
+
 import android.view.LayoutInflater;
 import android.view.Menu;
 import android.view.MenuInflater;
@@ -33,6 +36,7 @@ import java.util.List;
 import javax.inject.Inject;
 
 import androidx.viewpager.widget.ViewPager;
+
 import io.reactivex.Single;
 import io.reactivex.disposables.CompositeDisposable;
 import ru.alexeystarchikov.moneywallet.Dagger.App;
@@ -66,7 +70,7 @@ public class TransactionFragment extends Fragment {
     static final String ARG_RECEIPT_INFO = TransactionFragment.class.getName() + ".RECEIPT_INFO";
     static final String ARG_EDIT_AND_EXECUTE = TransactionFragment.class.getName() + ".EDIT_AND_EXECUTE";
 
-    public static TransactionFragment newInstance(int transactionId,  boolean isScheduled, boolean duplicate, Integer accountId, boolean execute) {
+    public static TransactionFragment newInstance(int transactionId, boolean isScheduled, boolean duplicate, Integer accountId, boolean execute) {
         TransactionFragment fragment = new TransactionFragment();
         Bundle args = new Bundle();
         args.putInt(ARG_TRANSACTION_ID, transactionId);
@@ -240,7 +244,7 @@ public class TransactionFragment extends Fragment {
     }
 
     @Override
-    public void onCreateOptionsMenu(Menu menu, MenuInflater inflater) {
+    public void onCreateOptionsMenu(@NonNull Menu menu, MenuInflater inflater) {
         inflater.inflate(R.menu.menu_transaction, menu);
         menu.findItem(R.id.menu_transaction_location).setVisible((!mScheduleMode || mEditAndExecute) && useLocationByDefault);
         mOptionsMenu = menu;
@@ -329,8 +333,8 @@ public class TransactionFragment extends Fragment {
             return;
 
         //checking canSave
-        for (Fragment fragment : ((ViewPagerAdapter)mViewPager.getAdapter()).getFragments()) {
-            if (!((TransactionFragmentBase)fragment).canSave()) {
+        for (Fragment fragment : ((ViewPagerAdapter) mViewPager.getAdapter()).getFragments()) {
+            if (!((TransactionFragmentBase) fragment).canSave()) {
                 return;
             }
         }
@@ -463,27 +467,31 @@ public class TransactionFragment extends Fragment {
                                         ScheduleEditHistory.Create :
                                         ScheduleEditHistory.Edit
                         );
-                int historyId = (int) mDatabase.getHistoryScheduledTransactionDao().add(historyScheduledTransaction);
-                historyScheduledTransaction.setId(historyId);
-                if (scheduledTransaction.getOtherTransactionId() != null) {
-                    ScheduledTransaction otherScheduledTransaction = mDatabase.getScheduledTransactionDao().get(scheduledTransaction.getOtherTransactionId());
-                    HistoryScheduledTransaction otherHistoryScheduledTransaction =
-                            HistoryScheduledTransactionFactory.fromScheduledTransaction(
-                                    otherScheduledTransaction,
-                                    hasHistory ?
-                                            ScheduleEditHistory.Create :
-                                            ScheduleEditHistory.Edit
-                            );
-                    otherHistoryScheduledTransaction.setOtherId(historyScheduledTransaction.getId());
-                    otherHistoryScheduledTransaction.setId((int) mDatabase.getHistoryScheduledTransactionDao().add(otherHistoryScheduledTransaction));
-                    historyScheduledTransaction.setOtherId(otherHistoryScheduledTransaction.getId());
-                    mDatabase.getHistoryScheduledTransactionDao().update(historyScheduledTransaction);
-                } else {
-                    List<ScheduledSplit> scheduledSplits = mDatabase.getScheduledTransactionDao().getSplits(id);
-                    for (ScheduledSplit scheduledSplit : scheduledSplits) {
-                        HistoryScheduledSplit historyScheduledSplit = HistoryScheduledTransactionFactory.fromScheduledSplit(scheduledSplit);
-                        historyScheduledSplit.setParentId(historyScheduledTransaction.getId());
-                        mDatabase.getHistoryScheduledTransactionDao().add(historyScheduledSplit);
+                if (historyScheduledTransaction != null) {
+                    int historyId = (int) mDatabase.getHistoryScheduledTransactionDao().add(historyScheduledTransaction);
+                    historyScheduledTransaction.setId(historyId);
+                    if (scheduledTransaction.getOtherTransactionId() != null) {
+                        ScheduledTransaction otherScheduledTransaction = mDatabase.getScheduledTransactionDao().get(scheduledTransaction.getOtherTransactionId());
+                        HistoryScheduledTransaction otherHistoryScheduledTransaction =
+                                HistoryScheduledTransactionFactory.fromScheduledTransaction(
+                                        otherScheduledTransaction,
+                                        hasHistory ?
+                                                ScheduleEditHistory.Create :
+                                                ScheduleEditHistory.Edit
+                                );
+                        if (otherHistoryScheduledTransaction != null) {
+                            otherHistoryScheduledTransaction.setOtherId(historyScheduledTransaction.getId());
+                            otherHistoryScheduledTransaction.setId((int) mDatabase.getHistoryScheduledTransactionDao().add(otherHistoryScheduledTransaction));
+                            historyScheduledTransaction.setOtherId(otherHistoryScheduledTransaction.getId());
+                            mDatabase.getHistoryScheduledTransactionDao().update(historyScheduledTransaction);
+                        }
+                    } else {
+                        List<ScheduledSplit> scheduledSplits = mDatabase.getScheduledTransactionDao().getSplits(id);
+                        for (ScheduledSplit scheduledSplit : scheduledSplits) {
+                            HistoryScheduledSplit historyScheduledSplit = HistoryScheduledTransactionFactory.fromScheduledSplit(scheduledSplit);
+                            historyScheduledSplit.setParentId(historyScheduledTransaction.getId());
+                            mDatabase.getHistoryScheduledTransactionDao().add(historyScheduledSplit);
+                        }
                     }
                 }
             }
@@ -524,8 +532,8 @@ public class TransactionFragment extends Fragment {
                 }
             }
         } else {
-            transactionFragment = (TransactionTransactionFragment)fragments.get(0);
-            splitsFragment = (TransactionSplitsFragment)fragments.get(1);
+            transactionFragment = (TransactionTransactionFragment) fragments.get(0);
+            splitsFragment = (TransactionSplitsFragment) fragments.get(1);
             if (mScheduleMode && !mEditAndExecute && fragments.size() > 2) {
                 recurringFragment = (TransactionRecurringFragment) fragments.get(2);
             }
@@ -628,9 +636,10 @@ public class TransactionFragment extends Fragment {
         private final List<String> mFragmentTitleList = new ArrayList<>();
 
         ViewPagerAdapter(FragmentManager manager) {
-            super(manager);
+            super(manager, FragmentPagerAdapter.BEHAVIOR_RESUME_ONLY_CURRENT_FRAGMENT);
         }
 
+        @NonNull
         @Override
         public Fragment getItem(int position) {
             return mFragmentList.get(position);
