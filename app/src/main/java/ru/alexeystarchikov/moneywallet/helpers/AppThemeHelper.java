@@ -10,7 +10,7 @@ import ru.alexeystarchikov.moneywallet.R;
 
 public class AppThemeHelper {
     public static void changeTheme(AppCompatActivity activity) {
-        String theme = PreferenceManager.getDefaultSharedPreferences(activity.getApplicationContext()).getString(PreferencesHelper.APP_THEME, "Default");
+        String theme = PreferenceManager.getDefaultSharedPreferences(activity).getString(PreferencesHelper.APP_THEME, "Default");
         if (theme != null) {
             switch (Theme.fromString(theme)) {
                 case Light:

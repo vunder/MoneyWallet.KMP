@@ -73,6 +73,28 @@ public final class PreferencesHelper {
         }
     }
 
+    public static void readyToRestore(Context context) {
+        SharedPreferences sharedPreferences = PreferenceManager.getDefaultSharedPreferences(context);
+        if (sharedPreferences != null) {
+            sharedPreferences.edit().putBoolean("needReload", true).apply();
+        }
+    }
+
+    public static boolean isReadyToRestore(Context context) {
+        SharedPreferences sharedPreferences = PreferenceManager.getDefaultSharedPreferences(context);
+        if (sharedPreferences != null) {
+            return sharedPreferences.getBoolean("needReload", false);
+        }
+        return false;
+    }
+
+    public static void restoreDone(Context context) {
+        SharedPreferences sharedPreferences = PreferenceManager.getDefaultSharedPreferences(context);
+        if (sharedPreferences != null) {
+            sharedPreferences.edit().remove("needReload").apply();
+        }
+    }
+
     private static final String APPLICATION_PREFIX = "application.";
 
     public static void restoreValues(Activity activity, List<Option> options) {
@@ -82,7 +104,7 @@ public final class PreferencesHelper {
                 .clear()
                 .apply();
 
-        SharedPreferences preferences = PreferenceManager.getDefaultSharedPreferences(activity.getApplicationContext());
+        SharedPreferences preferences = PreferenceManager.getDefaultSharedPreferences(activity);
         SharedPreferences.Editor editor = preferences.edit();
 //        editor.clear();
         for (Option option : options) {
@@ -152,7 +174,7 @@ public final class PreferencesHelper {
     }
 
     public static void resetReview(Activity activity) {
-        SharedPreferences preferences = PreferenceManager.getDefaultSharedPreferences(activity.getApplicationContext());
+        SharedPreferences preferences = PreferenceManager.getDefaultSharedPreferences(activity);
         SharedPreferences.Editor editor = preferences.edit();
         resetReview(editor);
         editor.apply();
@@ -364,7 +386,7 @@ public final class PreferencesHelper {
     }
 
     public static void backupValues(Activity activity, OptionDao dao) {
-        SharedPreferences preferences = PreferenceManager.getDefaultSharedPreferences(activity.getApplicationContext());
+        SharedPreferences preferences = PreferenceManager.getDefaultSharedPreferences(activity);
         if (preferences.contains(VIEW_GROUPS_OF_ACCOUNTS)) {
             Option option = dao.find("viewgroupsofaccounts");
             String value = Boolean.toString(preferences.getBoolean(VIEW_GROUPS_OF_ACCOUNTS, false));

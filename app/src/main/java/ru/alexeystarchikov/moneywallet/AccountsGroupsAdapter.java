@@ -315,7 +315,7 @@ public class AccountsGroupsAdapter extends RecyclerView.Adapter<RecyclerView.Vie
         public void onClick(View view) {
             if (itemView.getContext() != null) {
                 //updating last used account
-                SharedPreferences preferences = PreferenceManager.getDefaultSharedPreferences(itemView.getContext().getApplicationContext());
+                SharedPreferences preferences = PreferenceManager.getDefaultSharedPreferences(itemView.getContext());
                 preferences.edit().putInt(PreferencesHelper.LAST_USED_ACCOUNT_ID, mAccount.getId()).apply();
                 //launching account details
                 Intent intent = AccountDetailsActivity.newIntent(itemView.getContext(), mAccount.getId());

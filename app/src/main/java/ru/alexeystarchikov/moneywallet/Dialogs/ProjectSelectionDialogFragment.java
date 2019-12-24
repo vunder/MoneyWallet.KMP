@@ -101,7 +101,7 @@ public class ProjectSelectionDialogFragment extends DialogFragment {
         mAdapter = new ProjectSelectionDialogFragment.ProjectAdapter();
         mProjectRecyclerView.setAdapter(mAdapter);
         if (getContext() != null) {
-            SharedPreferences preferences = PreferenceManager.getDefaultSharedPreferences(getContext().getApplicationContext());
+            SharedPreferences preferences = PreferenceManager.getDefaultSharedPreferences(getContext());
             mDatabase
                     .getProjectDao()
                     .getAll()

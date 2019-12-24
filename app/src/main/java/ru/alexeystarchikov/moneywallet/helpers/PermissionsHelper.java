@@ -18,11 +18,11 @@ public class PermissionsHelper {
         if (!preferences.getBoolean("asked_for_location_permissions", false)) {
             List<String> permissions = new ArrayList<>();
             if (ActivityCompat.checkSelfPermission(
-                    activity.getApplicationContext(),
+                    activity,
                     Manifest.permission.ACCESS_FINE_LOCATION) != PackageManager.PERMISSION_GRANTED)
                 permissions.add(Manifest.permission.ACCESS_FINE_LOCATION);
             if (ActivityCompat.checkSelfPermission(
-                    activity.getApplicationContext(),
+                    activity,
                     Manifest.permission.ACCESS_COARSE_LOCATION) != PackageManager.PERMISSION_GRANTED)
                 permissions.add(Manifest.permission.ACCESS_COARSE_LOCATION);
             if (permissions.size() > 0) {
@@ -33,7 +33,7 @@ public class PermissionsHelper {
         if (!preferences.getBoolean("asked_for_internet_permissions", false)) {
             List<String> permissions = new ArrayList<>();
             if (ActivityCompat.checkSelfPermission(
-                    activity.getApplicationContext(),
+                    activity,
                     Manifest.permission.INTERNET) != PackageManager.PERMISSION_GRANTED)
                 permissions.add(Manifest.permission.INTERNET);
             if (permissions.size() > 0) {

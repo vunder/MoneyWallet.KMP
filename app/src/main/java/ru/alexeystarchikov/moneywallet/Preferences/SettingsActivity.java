@@ -1,7 +1,9 @@
 package ru.alexeystarchikov.moneywallet.Preferences;
 
+import android.content.Context;
 import android.content.Intent;
 import android.content.SharedPreferences;
+import android.database.sqlite.SQLiteDatabase;
 import android.net.Uri;
 import android.os.Bundle;
 import android.preference.EditTextPreference;
@@ -44,9 +46,9 @@ import ru.alexeystarchikov.moneywallet.Cloud.OneDriveClientWrapper;
 import ru.alexeystarchikov.moneywallet.Dagger.App;
 import ru.alexeystarchikov.moneywallet.Dao.MoneyWalletDatabase;
 import ru.alexeystarchikov.moneywallet.Encryption;
+import ru.alexeystarchikov.moneywallet.MainActivity;
 import ru.alexeystarchikov.moneywallet.R;
 import ru.alexeystarchikov.moneywallet.helpers.PreferencesHelper;
-import ru.alexeystarchikov.moneywallet.helpers.WidgetHelper;
 
 public class SettingsActivity extends AppCompatPreferenceActivity
         implements BillingProcessor.IBillingHandler {
@@ -379,8 +381,18 @@ public class SettingsActivity extends AppCompatPreferenceActivity
                         boolean restored = false;
                         try {
                             mDatabase.getOpenHelper().close();
+                            mDatabase.close();
                             is = getActivity().getContentResolver().openInputStream(uri);
                             if (is != null) {
+                                SQLiteDatabase.deleteDatabase(getActivity().getDatabasePath("moneywallet.sqlite"));
+//                                File fdelete = getActivity().getDatabasePath("moneywallet.sqlite");
+//                                if (fdelete.exists()) {
+//                                    if (fdelete.delete()) {
+//                                        System.out.println("file Deleted :" + uri.getPath());
+//                                    } else {
+//                                        System.out.println("file not Deleted :" + uri.getPath());
+//                                    }
+//                                }
                                 os = new FileOutputStream(getActivity().getDatabasePath("moneywallet.sqlite"));
                                 byte[] header = new byte[15];
                                 int read = is.read(header, 0, header.length);
@@ -425,15 +437,14 @@ public class SettingsActivity extends AppCompatPreferenceActivity
                             }
                         }
                         if (restored) {
-                            PreferencesHelper.restoreValues(getActivity(),
-                                    mDatabase.getOptionDao().getAll()
-                            );
-                            WidgetHelper.updateWidgets(getActivity());
+                            PreferencesHelper.readyToRestore(getActivity());
 
                             Toast.makeText(getActivity(),
                                     R.string.prefs_restore_restore_success,
-                                    Toast.LENGTH_SHORT
+                                    Toast.LENGTH_LONG
                             ).show();
+
+                            triggerRebirth(getActivity());
                         }
                     }
                 }
@@ -441,6 +452,12 @@ public class SettingsActivity extends AppCompatPreferenceActivity
             super.onActivityResult(requestCode, resultCode, data);
         }
 
+        public void triggerRebirth(Context context) {
+            Intent i = new Intent(context, MainActivity.class);
+            i.setFlags(Intent.FLAG_ACTIVITY_CLEAR_TOP);
+            i.addFlags(Intent.FLAG_ACTIVITY_NEW_TASK);
+            context.startActivity(i);
+        }
     }
 
     public static class SynchronizationPreferenceFragment extends PreferenceFragment

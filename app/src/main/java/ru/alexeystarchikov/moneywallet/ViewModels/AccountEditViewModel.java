@@ -34,7 +34,7 @@ public class AccountEditViewModel extends ViewModel {
     public void save(Activity activity) {
         if (mAccount != null) {
             if (mAccount.isConsiderBalance()) {
-                SharedPreferences preferences = PreferenceManager.getDefaultSharedPreferences(activity.getApplicationContext());
+                SharedPreferences preferences = PreferenceManager.getDefaultSharedPreferences(activity);
                 SharedPreferences.Editor editor = preferences.edit();
                 PreferencesHelper.resetReview(editor);
                 editor.apply();

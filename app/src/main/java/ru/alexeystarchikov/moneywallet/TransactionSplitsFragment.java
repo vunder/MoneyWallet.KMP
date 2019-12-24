@@ -155,7 +155,7 @@ public class TransactionSplitsFragment extends TransactionFragmentBase {
                 mTransactionAmount = mDatabase.getScheduledTransactionDao().get(mTransactionId).getAmount();
             }
         } else {
-            SharedPreferences preferences = PreferenceManager.getDefaultSharedPreferences(getContext().getApplicationContext());
+            SharedPreferences preferences = PreferenceManager.getDefaultSharedPreferences(getContext());
             if (getArguments() != null && getArguments().containsKey(TransactionFragment.ARG_ACCOUNT_ID) && savedInstanceState == null) {
                 mAccountId = getArguments().getInt(TransactionFragment.ARG_ACCOUNT_ID);
             } else {

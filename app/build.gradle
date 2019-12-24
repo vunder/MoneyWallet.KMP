@@ -45,12 +45,12 @@ def getVersionTag = { ->
 }
 
 android {
-    compileSdkVersion 29
+    compileSdkVersion 28
     buildToolsVersion '28.0.3'
     defaultConfig {
         applicationId 'ru.alexeystarchikov.moneywallet'
         minSdkVersion 19
-        targetSdkVersion 29
+        targetSdkVersion 28
         multiDexEnabled true
         versionCode getVersionCode()
         versionName getFullVersion()
@@ -149,11 +149,11 @@ dependencies {
     testImplementation 'org.mockito:mockito-core:2.19.0'
 
     //Room
-    implementation 'androidx.room:room-rxjava2:2.2.3'
-    implementation 'androidx.room:room-runtime:2.2.3'
-    implementation 'androidx.paging:paging-runtime:2.1.1'
-    annotationProcessor 'androidx.room:room-compiler:2.2.3'
-    androidTestImplementation 'androidx.room:room-testing:2.2.3'
+    implementation 'androidx.room:room-rxjava2:2.1.0'
+    implementation 'androidx.room:room-runtime:2.1.0'
+    implementation 'androidx.paging:paging-runtime:2.1.0'
+    annotationProcessor 'androidx.room:room-compiler:2.1.0'
+    androidTestImplementation 'androidx.room:room-testing:2.1.0'
 
     //    implementation 'com.google.android.gms:play-services-location:11.6.0'
     implementation 'com.google.android.gms:play-services-maps:17.0.0'
