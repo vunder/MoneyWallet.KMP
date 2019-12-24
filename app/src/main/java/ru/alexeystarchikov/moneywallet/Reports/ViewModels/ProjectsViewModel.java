@@ -184,6 +184,13 @@ public class ProjectsViewModel extends CustomReportViewModel {
         }
 
         mData.postValue(items);
+
+        //Calculating total value
+        BigDecimal totalValue = BigDecimal.ZERO;
+        for (i = 0; i < items.size(); ++i) {
+            totalValue = totalValue.add(items.get(i).Value);
+        }
+        updateTotalValueText(currency.amountToText(totalValue));
     }
 
     @Override
