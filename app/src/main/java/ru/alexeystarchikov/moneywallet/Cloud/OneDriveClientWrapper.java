@@ -805,7 +805,7 @@ public class OneDriveClientWrapper {
     public boolean isSyncEnabled() {
         Activity activity = mApp.getActivity();
         if (activity != null) {
-            Context context = activity.getApplicationContext();
+            Context context = activity;
             if (context != null) {
                 SharedPreferences preferences = PreferenceManager.getDefaultSharedPreferences(context);
                 if (preferences != null) {
@@ -814,7 +814,7 @@ public class OneDriveClientWrapper {
             }
         }
         return false;
-//        return PreferenceManager.getDefaultSharedPreferences(mApp.getActivity().getApplicationContext())
+//        return PreferenceManager.getDefaultSharedPreferences(mApp.getActivity())
 //                .getBoolean("sync_enabled", false);
     }
 

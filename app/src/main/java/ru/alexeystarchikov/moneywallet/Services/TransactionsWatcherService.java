@@ -94,7 +94,7 @@ public class TransactionsWatcherService {
         }
         boolean positiveAmount = amount.compareTo(BigDecimal.ZERO) > 0;
 
-        SharedPreferences preferences = PreferenceManager.getDefaultSharedPreferences(mApp.getApplicationContext());
+        SharedPreferences preferences = PreferenceManager.getDefaultSharedPreferences(mApp);
 
         ReviewHelper reviewHelper = new ReviewHelper();
 

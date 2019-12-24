@@ -8,7 +8,7 @@ import java.util.Locale;
 public class AppLanguageHelper {
 
     public static void changeLanguage(Context context) {
-        String language = PreferenceManager.getDefaultSharedPreferences(context.getApplicationContext()).getString("app_language", "Default");
+        String language = PreferenceManager.getDefaultSharedPreferences(context).getString("app_language", "Default");
         if (!language.equals("Default")) {
             Locale myLocale = new Locale(language.substring(0, 2));//truncating language to first two chart to get
             // language only, without region information

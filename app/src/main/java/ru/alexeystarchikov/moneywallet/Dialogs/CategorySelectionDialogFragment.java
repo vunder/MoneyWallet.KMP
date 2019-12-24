@@ -118,7 +118,7 @@ public class CategorySelectionDialogFragment extends DialogFragment {
         mAdapter = new CategorySelectionDialogFragment.CategoryAdapter();
         mCategoryRecyclerView.setAdapter(mAdapter);
         if (getContext() != null) {
-            SharedPreferences preferences = PreferenceManager.getDefaultSharedPreferences(getContext().getApplicationContext());
+            SharedPreferences preferences = PreferenceManager.getDefaultSharedPreferences(getContext());
             mDatabase
                     .getCategoryDao()
                     .getAll()
@@ -220,7 +220,7 @@ public class CategorySelectionDialogFragment extends DialogFragment {
                     .observe(this, categories -> {
                         mAdapter.setCategories(categories);
                         if (getArguments() != null && getArguments().getBoolean(ARG_SHOW_ACCOUNTS, false)) {
-                            SharedPreferences preferences = PreferenceManager.getDefaultSharedPreferences(getContext().getApplicationContext());
+                            SharedPreferences preferences = PreferenceManager.getDefaultSharedPreferences(getContext());
                             boolean showClosedAccounts = preferences.getBoolean("show_closed_accounts", true);
                             mDatabase
                                     .getAccountDao()

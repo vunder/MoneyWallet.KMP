@@ -84,7 +84,7 @@ public class TransactionsSynchronizationService
     public TransactionsSynchronizationService(App app) {
         mApp = app;
         app.getAppComponent().inject(this);
-        PreferenceManager.getDefaultSharedPreferences(mApp.getApplicationContext())
+        PreferenceManager.getDefaultSharedPreferences(mApp)
                 .registerOnSharedPreferenceChangeListener(this);
         EventBus.getDefault().register(this);
 
@@ -179,7 +179,7 @@ public class TransactionsSynchronizationService
 
     private List<String> getSubscribers() {
         List<String> list = new ArrayList<>();
-        String value = PreferenceManager.getDefaultSharedPreferences(mApp.getApplicationContext())
+        String value = PreferenceManager.getDefaultSharedPreferences(mApp)
                 .getString("sync_subscribers", "");
         if (value != null) {
             Collections.addAll(list, value.split(Pattern.quote(",")));
@@ -189,7 +189,7 @@ public class TransactionsSynchronizationService
 
     private void saveToCache(TransactionModel oldModel, TransactionModel newModel) {
         if (mWrapper.isSyncEnabled()) {
-            SharedPreferences preferences = PreferenceManager.getDefaultSharedPreferences(mApp.getApplicationContext());
+            SharedPreferences preferences = PreferenceManager.getDefaultSharedPreferences(mApp);
             String sender = preferences.getString("sync_device_name", "");
             for (String subscriber : getSubscribers()) {
                 try {
@@ -307,7 +307,7 @@ public class TransactionsSynchronizationService
             Log.d(OneDriveClientWrapper.class.getSimpleName(), "Thread " + Thread.currentThread().getName() + ": receiveCache");
             mCompositeDisposable.add(mWrapper.init().subscribeOn(Schedulers.io()).observeOn(Schedulers.io()).subscribe(
                     initialized -> {
-                        String deviceName = PreferenceManager.getDefaultSharedPreferences(mApp.getApplicationContext()).getString("sync_device_name", "");
+                        String deviceName = PreferenceManager.getDefaultSharedPreferences(mApp).getString("sync_device_name", "");
                         if (!StringUtils.isEmpty(deviceName) && initialized) {
                             File folder = new File(mApp.getFilesDir().getPath() + "/SyncReceive");
                             if (!folder.exists()) {
@@ -683,7 +683,7 @@ public class TransactionsSynchronizationService
                         break;
                 }
             }
-            if (dest.equals(PreferenceManager.getDefaultSharedPreferences(mApp.getApplicationContext()).getString("sync_device_name", "")) &&
+            if (dest.equals(PreferenceManager.getDefaultSharedPreferences(mApp).getString("sync_device_name", "")) &&
                     getSubscribers().contains(sender)) {
                 TransactionModel newModel = parseModel(root);
                 switch (operation) {

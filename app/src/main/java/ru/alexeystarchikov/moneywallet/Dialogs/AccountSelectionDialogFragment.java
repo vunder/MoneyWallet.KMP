@@ -132,7 +132,7 @@ public class AccountSelectionDialogFragment extends DialogFragment {
         mAdapter = new AccountSelectionDialogFragment.AccountAdapter();
         mAccountRecyclerView.setAdapter(mAdapter);
         if (getContext() != null) {
-            SharedPreferences preferences = PreferenceManager.getDefaultSharedPreferences(getContext().getApplicationContext());
+            SharedPreferences preferences = PreferenceManager.getDefaultSharedPreferences(getContext());
             mDatabase
                     .getAccountDao()
                     .getAll(preferences.getBoolean("show_closed_accounts", true))
@@ -191,7 +191,7 @@ public class AccountSelectionDialogFragment extends DialogFragment {
 
     private void queryAccounts(String searchText) {
         if (getContext() != null) {
-            SharedPreferences preferences = PreferenceManager.getDefaultSharedPreferences(getContext().getApplicationContext());
+            SharedPreferences preferences = PreferenceManager.getDefaultSharedPreferences(getContext());
             mDatabase
                     .getAccountDao()
                     .getAll(searchText)

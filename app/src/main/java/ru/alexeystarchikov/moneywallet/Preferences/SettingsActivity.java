@@ -1,7 +1,9 @@
 package ru.alexeystarchikov.moneywallet.Preferences;
 
+import android.content.Context;
 import android.content.Intent;
 import android.content.SharedPreferences;
+import android.database.sqlite.SQLiteDatabase;
 import android.net.Uri;
 import android.os.Bundle;
 import android.preference.EditTextPreference;
@@ -28,11 +30,13 @@ import java.text.SimpleDateFormat;
 import java.util.Calendar;
 import java.util.List;
 import java.util.Locale;
+import java.util.Objects;
 
 import javax.inject.Inject;
 
 import androidx.annotation.Nullable;
 import androidx.appcompat.app.AlertDialog;
+
 import io.reactivex.disposables.CompositeDisposable;
 import io.reactivex.disposables.Disposable;
 import ru.alexeystarchikov.moneywallet.AppAboutActivity;
@@ -42,9 +46,9 @@ import ru.alexeystarchikov.moneywallet.Cloud.OneDriveClientWrapper;
 import ru.alexeystarchikov.moneywallet.Dagger.App;
 import ru.alexeystarchikov.moneywallet.Dao.MoneyWalletDatabase;
 import ru.alexeystarchikov.moneywallet.Encryption;
+import ru.alexeystarchikov.moneywallet.MainActivity;
 import ru.alexeystarchikov.moneywallet.R;
 import ru.alexeystarchikov.moneywallet.helpers.PreferencesHelper;
-import ru.alexeystarchikov.moneywallet.helpers.WidgetHelper;
 
 public class SettingsActivity extends AppCompatPreferenceActivity
         implements BillingProcessor.IBillingHandler {
@@ -141,7 +145,6 @@ public class SettingsActivity extends AppCompatPreferenceActivity
         }
     }
 
-    @SuppressWarnings("NullableProblems")
     @Override
     public void onProductPurchased(String productId, TransactionDetails details) {
         if (productId.equals(PreferencesHelper.PRO_VERSION)) {
@@ -375,30 +378,45 @@ public class SettingsActivity extends AppCompatPreferenceActivity
 //                                    );
                         InputStream is = null;
                         OutputStream os = null;
+                        boolean restored = false;
                         try {
                             mDatabase.getOpenHelper().close();
+                            mDatabase.close();
                             is = getActivity().getContentResolver().openInputStream(uri);
-                            os = new FileOutputStream(getActivity().getDatabasePath("moneywallet.sqlite"));
-                            byte[] header = new byte[15];
-                            is.read(header, 0, header.length);
-//                                is.skip(-15);
-                            is = getActivity().getContentResolver().openInputStream(uri);
-                            if (!new String(header).equals("SQLite format 3")) {
-                                //No SQLite header - decrypting
-                                Encryption.decrypt(is, os);
-                            } else {
-                                //SQLite header - coping file "as is"
-                                byte[] buffer = new byte[4 * 1024]; // or other buffer size
-                                int read;
-                                while ((read = is.read(buffer)) != -1) {
-                                    os.write(buffer, 0, read);
+                            if (is != null) {
+                                SQLiteDatabase.deleteDatabase(getActivity().getDatabasePath("moneywallet.sqlite"));
+//                                File fdelete = getActivity().getDatabasePath("moneywallet.sqlite");
+//                                if (fdelete.exists()) {
+//                                    if (fdelete.delete()) {
+//                                        System.out.println("file Deleted :" + uri.getPath());
+//                                    } else {
+//                                        System.out.println("file not Deleted :" + uri.getPath());
+//                                    }
+//                                }
+                                os = new FileOutputStream(getActivity().getDatabasePath("moneywallet.sqlite"));
+                                byte[] header = new byte[15];
+                                int read = is.read(header, 0, header.length);
+                                if (is.markSupported()) {
+                                    is.reset();
+                                } else {
+                                    is.close();
+                                    is = getActivity().getContentResolver().openInputStream(uri);
                                 }
-                                os.flush();
+                                if (is != null && read > 0) {
+                                    if (!new String(header).equals("SQLite format 3")) {
+                                        //No SQLite header - decrypting
+                                        Encryption.decrypt(is, os);
+                                    } else {
+                                        //SQLite header - coping file "as is"
+                                        os.write(header, 0, header.length);
+                                        byte[] buffer = new byte[4 * 1024]; // or other buffer size
+                                        while ((read = is.read(buffer)) != -1) {
+                                            os.write(buffer, 0, read);
+                                        }
+                                        os.flush();
+                                    }
+                                }
                             }
-                            PreferencesHelper.restoreValues(getActivity(),
-                                    mDatabase.getOptionDao().getAll()
-                            );
-                            WidgetHelper.updateWidgets(getActivity());
                         } catch (Exception e) {
                             e.printStackTrace();
                         } finally {
@@ -413,9 +431,20 @@ public class SettingsActivity extends AppCompatPreferenceActivity
                                 if (os != null) {
                                     os.close();
                                 }
+                                restored = true;
                             } catch (IOException e) {
                                 e.printStackTrace();
                             }
+                        }
+                        if (restored) {
+                            PreferencesHelper.readyToRestore(getActivity());
+
+                            Toast.makeText(getActivity(),
+                                    R.string.prefs_restore_restore_success,
+                                    Toast.LENGTH_LONG
+                            ).show();
+
+                            triggerRebirth(getActivity());
                         }
                     }
                 }
@@ -423,6 +452,12 @@ public class SettingsActivity extends AppCompatPreferenceActivity
             super.onActivityResult(requestCode, resultCode, data);
         }
 
+        public void triggerRebirth(Context context) {
+            Intent i = new Intent(context, MainActivity.class);
+            i.setFlags(Intent.FLAG_ACTIVITY_CLEAR_TOP);
+            i.addFlags(Intent.FLAG_ACTIVITY_NEW_TASK);
+            context.startActivity(i);
+        }
     }
 
     public static class SynchronizationPreferenceFragment extends PreferenceFragment
@@ -580,8 +615,8 @@ public class SettingsActivity extends AppCompatPreferenceActivity
             preference.setEnabled(!initialized);
             findPreference("sync_category").setEnabled(initialized);
             findPreference("sync_enabled").setEnabled(initialized &&
-                    sharedPreferences.getString("sync_device_name", "").length() > 0 &&
-                    sharedPreferences.getString("sync_subscribers", "").length() > 0
+                    Objects.requireNonNull(sharedPreferences.getString("sync_device_name", "")).length() > 0 &&
+                    Objects.requireNonNull(sharedPreferences.getString("sync_subscribers", "")).length() > 0
             );
             if (!initialized) {
                 preference.setTitle(R.string.prefs_sync_cloud_provider);
@@ -591,7 +626,7 @@ public class SettingsActivity extends AppCompatPreferenceActivity
                 findPreference("button_cloud_provider").setSummary(R.string.prefs_sync_messages_not_signed_in);
             } else {
                 preference.setTitle(getString(R.string.prefs_sync_cloud_provider) + " (OneDrive)");
-                if (sharedPreferences.getString("sync_subscribers", "").length() <= 0) {
+                if (Objects.requireNonNull(sharedPreferences.getString("sync_subscribers", "")).length() <= 0) {
                     findPreference("button_cloud_provider").setSummary(R.string.prefs_sync_messages_no_subscribers);
                 } else if (!((SwitchPreference) findPreference("sync_enabled")).isChecked()) {
                     findPreference("button_cloud_provider").setSummary(R.string.prefs_sync_messages_sync_disabled);

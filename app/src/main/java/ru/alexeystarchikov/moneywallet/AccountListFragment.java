@@ -87,7 +87,7 @@ public class AccountListFragment extends Fragment implements OnBackPressed {
         Activity activity = getActivity();
         if (activity != null) {
             ((App) activity.getApplication()).getAppComponent().inject(this);
-            SharedPreferences preferences = PreferenceManager.getDefaultSharedPreferences(activity.getApplicationContext());
+            SharedPreferences preferences = PreferenceManager.getDefaultSharedPreferences(activity);
             mViewGroups = preferences.getBoolean(PreferencesHelper.VIEW_GROUPS_OF_ACCOUNTS, false);
         }
     }
@@ -164,7 +164,7 @@ public class AccountListFragment extends Fragment implements OnBackPressed {
             mGroupsAdapter.notifyDataSetChanged();
         });
 
-        SharedPreferences preferences = PreferenceManager.getDefaultSharedPreferences(getContext().getApplicationContext());
+        SharedPreferences preferences = PreferenceManager.getDefaultSharedPreferences(getContext());
         boolean showClosedAccounts = preferences.getBoolean("show_closed_accounts", true);
         mDatabase
                 .getAccountDao()
@@ -201,7 +201,7 @@ public class AccountListFragment extends Fragment implements OnBackPressed {
         mOptionsMenu = menu;
 
         if (getActivity() != null) {
-            SharedPreferences preferences = PreferenceManager.getDefaultSharedPreferences(getActivity().getApplicationContext());
+            SharedPreferences preferences = PreferenceManager.getDefaultSharedPreferences(getActivity());
             boolean showClosedAccounts = preferences.getBoolean("show_closed_accounts", true);
             menu.findItem(R.id.menu_account_list_show_all).setVisible(!showClosedAccounts);
             menu.findItem(R.id.menu_account_list_show_only_open).setVisible(showClosedAccounts);
@@ -525,7 +525,7 @@ public class AccountListFragment extends Fragment implements OnBackPressed {
         public void onClick(View view) {
             if (getContext() != null) {
                 //updating last used account
-                SharedPreferences preferences = PreferenceManager.getDefaultSharedPreferences(getContext().getApplicationContext());
+                SharedPreferences preferences = PreferenceManager.getDefaultSharedPreferences(getContext());
                 preferences.edit().putInt(PreferencesHelper.LAST_USED_ACCOUNT_ID, mAccount.getId()).apply();
                 //launching account details
                 Intent intent = AccountDetailsActivity.newIntent(getContext(), mAccount.getId());

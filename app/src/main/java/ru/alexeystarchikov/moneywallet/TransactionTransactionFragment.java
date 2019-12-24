@@ -425,7 +425,7 @@ public class TransactionTransactionFragment extends TransactionFragmentBase
         updateCurrency();
 
         if (getContext() != null && getActivity() != null && getFragmentManager() != null) {
-            DateFormat dateFormat = android.text.format.DateFormat.getDateFormat(getActivity().getApplicationContext());
+            DateFormat dateFormat = android.text.format.DateFormat.getDateFormat(getActivity());
             mDateTextView = view.findViewById(R.id.transaction_edit_date);
             mDateTextView.setText(dateFormat.format(mTransaction.getDate()));
 //            mDateTextView.setText(DateFormat.getDateInstance().format(mTransaction.getDate()));
@@ -470,7 +470,7 @@ public class TransactionTransactionFragment extends TransactionFragmentBase
             });
 
             mTimeTextView = view.findViewById(R.id.transaction_edit_time);
-            DateFormat timeFormat = android.text.format.DateFormat.getTimeFormat(getActivity().getApplicationContext());
+            DateFormat timeFormat = android.text.format.DateFormat.getTimeFormat(getActivity());
             mTimeTextView.setText(timeFormat.format(mTransaction.getDate()));
 //            mTimeTextView.setText(DateFormat.getTimeInstance(DateFormat.SHORT).format(mTransaction.getDate()));
             mTimeTextView.setClickable(true);
@@ -713,7 +713,7 @@ public class TransactionTransactionFragment extends TransactionFragmentBase
                                 updateCurrency();
                                 mAccountButton.setText(account.getName());
                                 //updating last used account
-                                SharedPreferences preferences = PreferenceManager.getDefaultSharedPreferences(getContext().getApplicationContext());
+                                SharedPreferences preferences = PreferenceManager.getDefaultSharedPreferences(getContext());
                                 preferences.edit().putInt(PreferencesHelper.LAST_USED_ACCOUNT_ID, account.getId()).apply();
                                 mAccountChanged = true;
                                 raiseAccountChanged(account);
