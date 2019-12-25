@@ -20,8 +20,10 @@
     <!--<Preference-->
         <!--android:title="export"/>-->
 
-    <!--<Preference-->
-        <!--android:title="shrink"/>-->
+    <Preference
+        android:key="button_database_shrink"
+        android:title="@string/prefs_database_shrink"
+        android:summary="@string/prefs_database_shrink_description"/>
 
     <!--<Preference-->
         <!--android:title="reset database"/>-->
