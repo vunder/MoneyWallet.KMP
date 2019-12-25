@@ -108,9 +108,9 @@ public final class PreferencesHelper {
                 .apply();
 
         //Removing report preferences
-        File prefsdir = new File(activity.getApplicationInfo().dataDir, "shared_prefs");
-        if (prefsdir.exists() && prefsdir.isDirectory()) {
-            String[] list = prefsdir.list();
+        File prefsDir = new File(activity.getApplicationInfo().dataDir, "shared_prefs");
+        if (prefsDir.exists() && prefsDir.isDirectory()) {
+            String[] list = prefsDir.list();
             for (String reportPrefName : list) {
                 if (reportPrefName.startsWith("Report")) {
                     reportPrefName = reportPrefName.replace(".xml", "");
