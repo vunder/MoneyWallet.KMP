@@ -1,6 +1,5 @@
 package ru.alexeystarchikov.moneywallet.Preferences;
 
-import android.content.Context;
 import android.content.Intent;
 import android.content.SharedPreferences;
 import android.database.sqlite.SQLiteDatabase;
@@ -48,6 +47,7 @@ import ru.alexeystarchikov.moneywallet.Dao.MoneyWalletDatabase;
 import ru.alexeystarchikov.moneywallet.Encryption;
 import ru.alexeystarchikov.moneywallet.MainActivity;
 import ru.alexeystarchikov.moneywallet.R;
+import ru.alexeystarchikov.moneywallet.helpers.AppHelper;
 import ru.alexeystarchikov.moneywallet.helpers.PreferencesHelper;
 
 public class SettingsActivity extends AppCompatPreferenceActivity
@@ -444,19 +444,12 @@ public class SettingsActivity extends AppCompatPreferenceActivity
                                     Toast.LENGTH_LONG
                             ).show();
 
-                            triggerRebirth(getActivity());
+                            AppHelper.triggerRebirth(getActivity(), MainActivity.class);
                         }
                     }
                 }
             }
             super.onActivityResult(requestCode, resultCode, data);
-        }
-
-        public void triggerRebirth(Context context) {
-            Intent i = new Intent(context, MainActivity.class);
-            i.setFlags(Intent.FLAG_ACTIVITY_CLEAR_TOP);
-            i.addFlags(Intent.FLAG_ACTIVITY_NEW_TASK);
-            context.startActivity(i);
         }
     }
 
