@@ -21,6 +21,8 @@ import java.util.List;
 
 import ru.alexeystarchikov.moneywallet.Services.CurrencyListService;
 
+import static androidx.core.content.ContextCompat.getColor;
+
 public class CurrencyAdapter extends ArrayAdapter<CurrencyListService.CurrencyModel> {
 
     public interface ToStringOperation {
@@ -42,7 +44,7 @@ public class CurrencyAdapter extends ArrayAdapter<CurrencyListService.CurrencyMo
         mToStringOperation = toString;
         mTempItems = new ArrayList<>(mItems);
         mSuggestions = new ArrayList<>();
-        mColorSpan = context.getColor(R.color.colorAccent);
+        mColorSpan = getColor(context, R.color.colorAccent);
     }
 
     @NonNull

@@ -36,6 +36,8 @@ import ru.alexeystarchikov.moneywallet.Models.Currency;
 import ru.alexeystarchikov.moneywallet.Models.CurrencyRate;
 import ru.alexeystarchikov.moneywallet.helpers.PreferencesHelper;
 
+import static androidx.core.content.ContextCompat.getColor;
+
 public class AccountsGroupsAdapter extends RecyclerView.Adapter<RecyclerView.ViewHolder>
         implements StickyHeaderHandler {
 
@@ -304,9 +306,9 @@ public class AccountsGroupsAdapter extends RecyclerView.Adapter<RecyclerView.Vie
             Context context = this.itemView.getContext();
             if (context != null) {
                 if (mAccount.getBalance().compareTo(BigDecimal.ZERO) < 0) {
-                    mBalanceTextView.setTextColor(context.getColor(R.color.accountNegativeBalance));
+                    mBalanceTextView.setTextColor(getColor(context, R.color.accountNegativeBalance));
                 } else {
-                    mBalanceTextView.setTextColor(context.getColor(R.color.accountPositiveBalance));
+                    mBalanceTextView.setTextColor(getColor(context, R.color.accountPositiveBalance));
                 }
             }
         }

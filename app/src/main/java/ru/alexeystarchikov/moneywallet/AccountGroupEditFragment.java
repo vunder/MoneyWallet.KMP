@@ -51,6 +51,7 @@ import ru.alexeystarchikov.moneywallet.Models.Currency;
 import ru.alexeystarchikov.moneywallet.RxExtentions.RxTextView;
 import ru.alexeystarchikov.moneywallet.ViewModels.AccountGroupEditViewModel;
 
+import static androidx.core.content.ContextCompat.getColor;
 import static ru.alexeystarchikov.moneywallet.Settings.SEARCH_DELAY;
 
 public class AccountGroupEditFragment extends Fragment implements OnBackPressed {
@@ -316,9 +317,9 @@ public class AccountGroupEditFragment extends Fragment implements OnBackPressed 
             mBalanceTextView.setText(currency.amountToText(account.getBalance()));
             if (getContext() != null) {
                 if (account.getBalance().compareTo(BigDecimal.ZERO) < 0) {
-                    mBalanceTextView.setTextColor(getContext().getColor(R.color.accountNegativeBalance));
+                    mBalanceTextView.setTextColor(getColor(getContext(), R.color.accountNegativeBalance));
                 } else {
-                    mBalanceTextView.setTextColor(getContext().getColor(R.color.accountPositiveBalance));
+                    mBalanceTextView.setTextColor(getColor(getContext(), R.color.accountPositiveBalance));
                 }
             }
         }
