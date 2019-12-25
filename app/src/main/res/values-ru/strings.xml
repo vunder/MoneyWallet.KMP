@@ -126,6 +126,7 @@
 	<string name="prefs_database_restore_install_file_manager">Для работы приложения необходимо установить файловый менеджер</string>
 	<string name="prefs_database_shrink">Сжать данные</string>
 	<string name="prefs_database_shrink_description">Выполнить очистку кэша базы данных и удалить неиспользуемые блоки данных, чтобы уменьшить размер файла базы даных</string>
+	<string name="prefs_database_shrink_complete">Размер файла уменьшен на %.2fKb</string>
     <string name="title_schedule">План</string>
 	<string name="schedule_transaction_create_title">Создать план</string>
 	<string name="schedule_group_expired">Просрочены</string>

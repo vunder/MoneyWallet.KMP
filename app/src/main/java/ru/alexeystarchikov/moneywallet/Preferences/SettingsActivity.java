@@ -236,7 +236,7 @@ public class SettingsActivity extends AppCompatPreferenceActivity
                 switch (preference.getKey()) {
                     case "button_database_backup":
                         PreferencesHelper.backupValues(getActivity(), mDatabase.getOptionDao());
-                        mDatabase.getOpenHelper().getWritableDatabase().query("VACUUM;");
+                        mDatabase.getOpenHelper().getWritableDatabase().execSQL("VACUUM;");
                         InputStream is;
                         ByteArrayOutputStream os;
                         try {
@@ -296,6 +296,18 @@ public class SettingsActivity extends AppCompatPreferenceActivity
                                     Toast.LENGTH_SHORT
                             ).show();
                         }
+                        return true;
+                    case "button_database_shrink":
+                        long oldLength = getActivity().getDatabasePath("moneywallet.sqlite").length();
+                        mDatabase.getOpenHelper().getWritableDatabase().execSQL("VACUUM;");
+                        long newLength = getActivity().getDatabasePath("moneywallet.sqlite").length();
+
+                        Toast
+                                .makeText(
+                                        getActivity(),
+                                        getActivity().getString(R.string.prefs_database_shrink_complete, (oldLength - newLength) / 1024d),
+                                        Toast.LENGTH_LONG)
+                                .show();
                         return true;
                 }
             }
