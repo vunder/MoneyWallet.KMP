@@ -7,6 +7,7 @@ import android.content.SharedPreferences;
 import android.preference.PreferenceManager;
 import android.provider.Settings;
 import android.text.TextUtils;
+import android.util.Log;
 
 import androidx.fragment.app.Fragment;
 
@@ -16,6 +17,7 @@ import org.w3c.dom.Node;
 import org.w3c.dom.NodeList;
 import org.xml.sax.InputSource;
 
+import java.io.File;
 import java.io.StringReader;
 import java.util.ArrayList;
 import java.util.HashMap;
@@ -96,6 +98,7 @@ public final class PreferencesHelper {
     }
 
     private static final String APPLICATION_PREFIX = "application.";
+    private static final String TAG = PreferencesHelper.class.getSimpleName();
 
     public static void restoreValues(Activity activity, List<Option> options) {
         //Removing custom reports
@@ -103,6 +106,23 @@ public final class PreferencesHelper {
                 .edit()
                 .clear()
                 .apply();
+
+        //Removing report preferences
+        File prefsDir = new File(activity.getApplicationInfo().dataDir, "shared_prefs");
+        if (prefsDir.exists() && prefsDir.isDirectory()) {
+            String[] list = prefsDir.list();
+            for (String reportPrefName : list) {
+                if (reportPrefName.startsWith("Report")) {
+                    reportPrefName = reportPrefName.replace(".xml", "");
+                    SharedPreferences preferences = activity.getSharedPreferences(reportPrefName, Context.MODE_PRIVATE);
+                    Log.d(TAG, reportPrefName + " size:" + preferences.getAll().size());
+                    preferences
+                            .edit()
+                            .clear()
+                            .apply();
+                }
+            }
+        }
 
         SharedPreferences preferences = PreferenceManager.getDefaultSharedPreferences(activity);
         SharedPreferences.Editor editor = preferences.edit();
