@@ -22,8 +22,7 @@
 
     <Preference
         android:key="button_database_shrink"
-        android:title="@string/prefs_database_shrink"
-        android:summary="@string/prefs_database_shrink_description"/>
+        android:title="@string/prefs_database_shrink"/>
 
     <ru.alexeystarchikov.moneywallet.Preferences.DatabaseClearPreference
         android:key="clear_database"

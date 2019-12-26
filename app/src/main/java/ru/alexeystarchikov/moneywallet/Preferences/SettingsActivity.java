@@ -301,6 +301,7 @@ public class SettingsActivity extends AppCompatPreferenceActivity
                         long oldLength = getActivity().getDatabasePath("moneywallet.sqlite").length();
                         mDatabase.getOpenHelper().getWritableDatabase().execSQL("VACUUM;");
                         long newLength = getActivity().getDatabasePath("moneywallet.sqlite").length();
+                        refreshShrink();
 
                         Toast
                                 .makeText(
@@ -454,6 +455,16 @@ public class SettingsActivity extends AppCompatPreferenceActivity
                 }
             }
             super.onActivityResult(requestCode, resultCode, data);
+        }
+
+        @Override
+        public void onResume() {
+            super.onResume();
+            refreshShrink();
+        }
+
+        private void refreshShrink() {
+            findPreference("button_database_shrink").setSummary(getString(R.string.prefs_database_shrink_description, getActivity().getDatabasePath("moneywallet.sqlite").length() / 1024d));
         }
     }
 

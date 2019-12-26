@@ -212,7 +212,7 @@
     <string name="prefs_restore_description">Restore database from backup file</string>
     <string name="prefs_restore_restore_success">Restore successfully completed</string>
     <string name="prefs_database_shrink">Shrink database</string>
-    <string name="prefs_database_shrink_description">Clear database cache and cleanup unused data blocks to reduce database file size</string>
+    <string name="prefs_database_shrink_description">Clear database cache and cleanup unused data blocks to reduce database file size\nCurrent database size is %.2fKb</string>
     <string name="prefs_database_shrink_complete">File size reduced by %.2fKb</string>
     <string name="prefs_sync_cloud_provider">Cloud provider</string>
     <string name="prefs_sync_settings">Synchronization settings</string>
