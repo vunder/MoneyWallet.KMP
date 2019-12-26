@@ -393,19 +393,11 @@ public class SettingsActivity extends AppCompatPreferenceActivity
                         OutputStream os = null;
                         boolean restored = false;
                         try {
-                            mDatabase.getOpenHelper().close();
+//                            mDatabase.getOpenHelper().close();
                             mDatabase.close();
                             is = getActivity().getContentResolver().openInputStream(uri);
                             if (is != null) {
                                 SQLiteDatabase.deleteDatabase(getActivity().getDatabasePath("moneywallet.sqlite"));
-//                                File fdelete = getActivity().getDatabasePath("moneywallet.sqlite");
-//                                if (fdelete.exists()) {
-//                                    if (fdelete.delete()) {
-//                                        System.out.println("file Deleted :" + uri.getPath());
-//                                    } else {
-//                                        System.out.println("file not Deleted :" + uri.getPath());
-//                                    }
-//                                }
                                 os = new FileOutputStream(getActivity().getDatabasePath("moneywallet.sqlite"));
                                 byte[] header = new byte[15];
                                 int read = is.read(header, 0, header.length);

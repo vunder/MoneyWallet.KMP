@@ -2,11 +2,14 @@ package ru.alexeystarchikov.moneywallet.Preferences;
 
 import android.app.Activity;
 import android.content.Context;
+import android.content.DialogInterface;
+import android.database.sqlite.SQLiteDatabase;
 import android.preference.DialogPreference;
 import android.util.AttributeSet;
 import android.view.View;
 import android.widget.CheckBox;
 import android.widget.ProgressBar;
+import android.widget.Toast;
 
 import javax.inject.Inject;
 
@@ -16,7 +19,10 @@ import butterknife.OnCheckedChanged;
 import butterknife.Unbinder;
 import ru.alexeystarchikov.moneywallet.Dagger.App;
 import ru.alexeystarchikov.moneywallet.Dao.MoneyWalletDatabase;
+import ru.alexeystarchikov.moneywallet.MainActivity;
 import ru.alexeystarchikov.moneywallet.R;
+import ru.alexeystarchikov.moneywallet.helpers.AppHelper;
+import ru.alexeystarchikov.moneywallet.helpers.PreferencesHelper;
 
 public class DatabaseClearPreference extends DialogPreference {
     public DatabaseClearPreference(Context context, AttributeSet attrs) {
@@ -68,6 +74,36 @@ public class DatabaseClearPreference extends DialogPreference {
     protected void onDialogClosed(boolean positiveResult) {
         unbinder.unbind();
         super.onDialogClosed(positiveResult);
+    }
+
+    @Override
+    public void onClick(DialogInterface dialog, int which) {
+        boolean canReset = mAllData.isChecked() ||
+                mAccounts.isChecked() || mAccountGroups.isChecked() ||
+                mTransactions.isChecked() || mTransactionImages.isChecked() ||
+                mTransactionReceivers.isChecked() || mTransactionCategories.isChecked() ||
+                mTransactionProjects.isChecked() || mScheduledTransactions.isChecked() ||
+                mBudgets.isChecked() || mCurrencies.isChecked();
+        if (!canReset) {
+            return;
+        }
+
+        if (which == DialogInterface.BUTTON_POSITIVE) {
+            mProgressBar.setVisibility(View.VISIBLE);
+            if (mAllData.isChecked()) {
+                mDatabase.close();
+                SQLiteDatabase.deleteDatabase(getContext().getDatabasePath("moneywallet.sqlite"));
+                PreferencesHelper.readyToRestore(getContext());
+                AppHelper.triggerRebirth(getContext(), MainActivity.class);
+                Toast.makeText(getContext(),
+                        R.string.prefs_database_reset_complete,
+                        Toast.LENGTH_LONG
+                ).show();
+            }
+            getDialog().dismiss();
+        } else {
+            super.onClick(dialog, which);
+        }
     }
 
     @OnCheckedChanged({R.id.all_data, R.id.accounts, R.id.account_groups, R.id.transactions, R.id.transaction_images, R.id.transaction_receivers, R.id.transaction_categories, R.id.transaction_projects, R.id.schedule, R.id.budgets, R.id.currencies})
