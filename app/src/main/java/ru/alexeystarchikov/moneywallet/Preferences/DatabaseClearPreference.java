@@ -11,6 +11,8 @@ import android.widget.CheckBox;
 import android.widget.ProgressBar;
 import android.widget.Toast;
 
+import androidx.sqlite.db.SupportSQLiteDatabase;
+
 import javax.inject.Inject;
 
 import butterknife.BindView;
@@ -99,11 +101,116 @@ public class DatabaseClearPreference extends DialogPreference {
                         R.string.prefs_database_reset_complete,
                         Toast.LENGTH_LONG
                 ).show();
+            } else {
+                SupportSQLiteDatabase db = mDatabase.getOpenHelper().getWritableDatabase();
+                db.beginTransaction();
+                if (mBudgets.isChecked()) {
+                    clearTable(db, "BudgetCategory");
+                    clearTable(db, "BudgetAccount");
+                    clearTable(db, "BudgetProject");
+                    clearTable(db, "BudgetReceiver");
+                    clearTable(db, "Budget");
+                }
+                if (mTransactionCategories.isChecked() || mTransactionProjects.isChecked() || mTransactionReceivers.isChecked()) {
+                    if (!mTransactions.isChecked()) {
+                        StringBuilder sb = new StringBuilder();
+                        if (mTransactionCategories.isChecked()) {
+                            sb.append("CategoryCategoryID=NULL");
+                        }
+                        if (mTransactionProjects.isChecked()) {
+                            if (sb.length() > 0) {
+                                sb.append(", ");
+                            }
+                            sb.append("ProjectProjectID=NULL");
+                        }
+                        if (sb.length() > 0) {
+                            db.execSQL(String.format("Update Split SET %s", sb.toString()));
+                        }
+                        if (mTransactionReceivers.isChecked()) {
+                            if (sb.length() > 0) {
+                                sb.append(", ");
+                            }
+                            sb.append("ReceiverReceiverID=NULL");
+                        }
+                        db.execSQL(String.format("Update \"Transaction\" SET %s", sb.toString()));
+                    }
+                    if (mScheduledTransactions.isChecked()) {
+                        StringBuilder sb = new StringBuilder();
+                        if (mTransactionCategories.isChecked()) {
+                            sb.append("CategoryCategoryID=NULL");
+                        }
+                        if (mTransactionProjects.isChecked()) {
+                            if (sb.length() > 0) {
+                                sb.append(", ");
+                            }
+                            sb.append("ProjectProjectID=NULL");
+                        }
+                        if (sb.length() > 0) {
+                            db.execSQL(String.format("Update ScheduledSplit SET %s", sb.toString()));
+                        }
+                        if (mTransactionReceivers.isChecked()) {
+                            if (sb.length() > 0) {
+                                sb.append(", ");
+                            }
+                            sb.append("ReceiverReceiverID=NULL");
+                        }
+                        db.execSQL(String.format("Update ScheduledTransaction SET %s", sb.toString()));
+                    }
+                }
+                if (mTransactionReceivers.isChecked()) {
+                    clearTable(db, "Receiver");
+                }
+                if (mTransactionCategories.isChecked()) {
+                    db.execSQL("UPDATE Category SET ParentCategoryCategoryID=NULL");
+                    clearTable(db, "Category");
+                }
+                if (mTransactionProjects.isChecked()) {
+                    db.execSQL("UPDATE Project SET ParentProjectProjectID=NULL");
+                    clearTable(db, "Project");
+                }
+                if (mTransactions.isChecked()) {
+                    clearTable(db, "TransactionImage");
+                    clearTable(db, "TransactionLocation");
+                    clearTable(db, "Split");
+                    db.execSQL("UPDATE \"Transaction\" SET OtherTransactionTransactionID=NULL");
+                    clearTable(db, "Transaction");
+                } else {
+                    if (mTransactionImages.isChecked()) {
+                        clearTable(db, "TransactionImage");
+                    }
+                }
+                if (mScheduledTransactions.isChecked()) {
+                    clearTable(db, "HistoryScheduledSplit");
+                    db.execSQL("UPDATE HistoryScheduledTransaction SET OtherTransactionHistoryScheduleID=NULL, ParentScheduledTransactionID=NULL");
+                    clearTable(db, "HistoryScheduledTransaction");
+
+                    clearTable(db, "ScheduledSplit");
+                    db.execSQL("UPDATE ScheduledTransaction SET OtherTransactionScheduleID=NULL");
+                    clearTable(db, "ScheduledTransaction");
+                }
+                if (mAccountGroups.isChecked()) {
+                    clearTable(db, "AccountGroupPair");
+                    clearTable(db, "AccountsGroup");
+                }
+                if (mAccounts.isChecked()) {
+                    clearTable(db, "Account");
+                }
+                if (mCurrencies.isChecked()) {
+                    clearTable(db, "CurrencyRate");
+                    clearTable(db, "Currency");
+                }
+                db.execSQL("VACUUM;");
+                db.endTransaction();
             }
             getDialog().dismiss();
         } else {
             super.onClick(dialog, which);
         }
+    }
+
+    private void clearTable(SupportSQLiteDatabase db, String tableName) {
+        db.execSQL(String.format("DELETE FROM \"%s\"", tableName));
+        db.execSQL("UPDATE sqlite_sequence SET seq=? WHERE name=?", new Object[]{0, tableName});
     }
 
     @OnCheckedChanged({R.id.all_data, R.id.accounts, R.id.account_groups, R.id.transactions, R.id.transaction_images, R.id.transaction_receivers, R.id.transaction_categories, R.id.transaction_projects, R.id.schedule, R.id.budgets, R.id.currencies})
