@@ -95,12 +95,6 @@ public class DatabaseClearPreference extends DialogPreference {
             if (mAllData.isChecked()) {
                 mDatabase.close();
                 SQLiteDatabase.deleteDatabase(getContext().getDatabasePath("moneywallet.sqlite"));
-                PreferencesHelper.readyToRestore(getContext());
-                AppHelper.triggerRebirth(getContext(), MainActivity.class);
-                Toast.makeText(getContext(),
-                        R.string.prefs_database_reset_complete,
-                        Toast.LENGTH_LONG
-                ).show();
             } else {
                 SupportSQLiteDatabase db = mDatabase.getOpenHelper().getWritableDatabase();
                 db.beginTransaction();
@@ -203,6 +197,13 @@ public class DatabaseClearPreference extends DialogPreference {
                 db.endTransaction();
             }
             getDialog().dismiss();
+
+            PreferencesHelper.readyToRestore(getContext());
+            AppHelper.triggerRebirth(getContext(), MainActivity.class);
+            Toast.makeText(getContext(),
+                    R.string.prefs_database_reset_complete,
+                    Toast.LENGTH_LONG
+            ).show();
         } else {
             super.onClick(dialog, which);
         }
