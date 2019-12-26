@@ -393,7 +393,6 @@ public class SettingsActivity extends AppCompatPreferenceActivity
                         OutputStream os = null;
                         boolean restored = false;
                         try {
-//                            mDatabase.getOpenHelper().close();
                             mDatabase.close();
                             is = getActivity().getContentResolver().openInputStream(uri);
                             if (is != null) {
