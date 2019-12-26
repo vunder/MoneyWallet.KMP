@@ -177,6 +177,8 @@
     <string name="prefs_transactions_description">Transactions settings</string>
     <string name="prefs_database">Database</string>
     <string name="prefs_database_description">Application\'s database settings</string>
+    <string name="prefs_database_reset">Reset database</string>
+    <string name="prefs_database_reset_description">Delete data and create new database with sample data</string>
     <string name="prefs_synchronization">Synchronizace</string>
     <string name="prefs_synchronization_description">Data synchronization settings</string>
     <string name="prefs_database_restore_choose_file">Vybrat soubory k obnovení</string>

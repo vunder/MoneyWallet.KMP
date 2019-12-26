@@ -23,7 +23,10 @@
     <!--<Preference-->
         <!--android:title="shrink"/>-->
 
-    <!--<Preference-->
-        <!--android:title="reset database"/>-->
+    <ru.alexeystarchikov.moneywallet.Preferences.DatabaseClearPreference
+        android:key="clear_database"
+        android:title="@string/prefs_database_reset"
+        android:summary="@string/prefs_database_reset_description"
+        />
 
 </PreferenceScreen>
