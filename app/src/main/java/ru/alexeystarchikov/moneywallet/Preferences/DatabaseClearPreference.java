@@ -5,12 +5,14 @@ import android.content.Context;
 import android.preference.DialogPreference;
 import android.util.AttributeSet;
 import android.view.View;
+import android.widget.CheckBox;
 import android.widget.ProgressBar;
 
 import javax.inject.Inject;
 
 import butterknife.BindView;
 import butterknife.ButterKnife;
+import butterknife.OnCheckedChanged;
 import butterknife.Unbinder;
 import ru.alexeystarchikov.moneywallet.Dagger.App;
 import ru.alexeystarchikov.moneywallet.Dao.MoneyWalletDatabase;
@@ -22,7 +24,7 @@ public class DatabaseClearPreference extends DialogPreference {
 
         setDialogLayoutResource(R.layout.dialog_pref_clear_database);
 
-        ((App)((Activity)getContext()).getApplication()).getAppComponent().inject(this);
+        ((App) ((Activity) getContext()).getApplication()).getAppComponent().inject(this);
     }
 
     @Inject
@@ -30,6 +32,28 @@ public class DatabaseClearPreference extends DialogPreference {
 
     @BindView(R.id.progressBar)
     ProgressBar mProgressBar;
+    @BindView(R.id.all_data)
+    CheckBox mAllData;
+    @BindView(R.id.accounts)
+    CheckBox mAccounts;
+    @BindView(R.id.account_groups)
+    CheckBox mAccountGroups;
+    @BindView(R.id.transactions)
+    CheckBox mTransactions;
+    @BindView(R.id.transaction_images)
+    CheckBox mTransactionImages;
+    @BindView(R.id.transaction_receivers)
+    CheckBox mTransactionReceivers;
+    @BindView(R.id.transaction_categories)
+    CheckBox mTransactionCategories;
+    @BindView(R.id.transaction_projects)
+    CheckBox mTransactionProjects;
+    @BindView(R.id.schedule)
+    CheckBox mScheduledTransactions;
+    @BindView(R.id.budgets)
+    CheckBox mBudgets;
+    @BindView(R.id.currencies)
+    CheckBox mCurrencies;
 
     private Unbinder unbinder;
 
@@ -44,5 +68,53 @@ public class DatabaseClearPreference extends DialogPreference {
     protected void onDialogClosed(boolean positiveResult) {
         unbinder.unbind();
         super.onDialogClosed(positiveResult);
+    }
+
+    @OnCheckedChanged({R.id.all_data, R.id.accounts, R.id.account_groups, R.id.transactions, R.id.transaction_images, R.id.transaction_receivers, R.id.transaction_categories, R.id.transaction_projects, R.id.schedule, R.id.budgets, R.id.currencies})
+    void allDataChanged() {
+        updateState();
+    }
+
+    @OnCheckedChanged(R.id.accounts)
+    void accountsChanged(boolean flag) {
+        if (flag) {
+            mAccountGroups.setChecked(true);
+            mTransactions.setChecked(true);
+            mScheduledTransactions.setChecked(true);
+        }
+    }
+
+    @OnCheckedChanged(R.id.transactions)
+    void transactionsChanged() {
+        mTransactionImages.setChecked(true);
+    }
+
+    @OnCheckedChanged(R.id.transaction_categories)
+    void transactionCategoriesChanged(boolean flag) {
+        if (flag) {
+            mBudgets.setChecked(true);
+        }
+    }
+
+    @OnCheckedChanged(R.id.currencies)
+    void currenciesChanged(boolean flag) {
+        if (flag) {
+            mAccounts.setChecked(true);
+        }
+    }
+
+    private void updateState() {
+        mAccounts.setEnabled(!mAllData.isChecked() && !mCurrencies.isChecked());
+        boolean accountDependencies = !mAllData.isChecked() && !mAccounts.isChecked();
+        mAccountGroups.setEnabled(accountDependencies);
+        mTransactions.setEnabled(accountDependencies);
+        mTransactionImages.setEnabled(!mTransactions.isChecked());
+        mTransactionReceivers.setEnabled(!mAllData.isChecked());
+        mTransactionCategories.setEnabled(!mAllData.isChecked());
+        mTransactionProjects.setEnabled(!mAllData.isChecked());
+        mScheduledTransactions.setEnabled(accountDependencies);
+        boolean budgetDependencies = !mAllData.isChecked() && !mTransactionCategories.isChecked() && !mTransactionProjects.isChecked() && !mTransactionReceivers.isChecked() && !mAccounts.isChecked();
+        mBudgets.setEnabled(budgetDependencies);
+        mCurrencies.setEnabled(!mAllData.isChecked());
     }
 }
