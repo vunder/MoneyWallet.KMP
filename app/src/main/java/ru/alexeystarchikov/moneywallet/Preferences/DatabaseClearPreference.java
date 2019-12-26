@@ -193,6 +193,12 @@ public class DatabaseClearPreference extends DialogPreference {
                     clearTable(db, "CurrencyRate");
                     clearTable(db, "Currency");
                 }
+                if (mTransactions.isChecked() && !mAccounts.isChecked()) {
+                    db.execSQL("UPDATE Account SET Balance=NULL;");
+                }
+                if (mTransactions.isChecked() || mBudgets.isChecked()) {
+                    db.execSQL("UPDATE Budget SET Balance=NULL,BalanceLastUpdate=NULL;");
+                }
                 db.execSQL("VACUUM;");
                 db.endTransaction();
             }
