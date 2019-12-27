@@ -55,8 +55,8 @@ public class ReportsListFragment extends Fragment {
 
         if (getActivity() != null) {
             ((App) getActivity().getApplication()).getAppComponent().inject(this);
+            mViewModel = ViewModelProviders.of(getActivity(), mViewModelFactory).get(ReportsViewModel.class);
         }
-        mViewModel = ViewModelProviders.of(getActivity(), mViewModelFactory).get(ReportsViewModel.class);
     }
 
     @Nullable
@@ -68,6 +68,16 @@ public class ReportsListFragment extends Fragment {
         updateUI();
 
         return view;
+    }
+
+    @Override
+    public void onActivityCreated(@Nullable Bundle savedInstanceState) {
+        super.onActivityCreated(savedInstanceState);
+
+        ReportAdapter adapter = (ReportAdapter)mReportRecyclerView.getAdapter();
+        if (adapter != null) {
+            mViewModel.getReports().observe(getViewLifecycleOwner(), adapter::setItems);
+        }
     }
 
     @Override
@@ -83,7 +93,6 @@ public class ReportsListFragment extends Fragment {
         layoutManager.elevateHeaders(true);
         mReportRecyclerView.setLayoutManager(layoutManager);
         mReportRecyclerView.setAdapter(adapter);
-        mViewModel.getReports().observe(this, adapter::setItems);
     }
 
     private class CustomReportItem {
