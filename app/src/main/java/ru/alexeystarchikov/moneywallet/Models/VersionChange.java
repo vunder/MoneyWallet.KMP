@@ -45,7 +45,6 @@ public class VersionChange {
         mId = id;
     }
 
-    @android.support.annotation.Nullable
     public String getLanguage() {
         return mLanguage;
     }
