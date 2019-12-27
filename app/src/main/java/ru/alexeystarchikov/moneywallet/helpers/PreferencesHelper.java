@@ -42,7 +42,7 @@ import ru.alexeystarchikov.moneywallet.Reports.ViewModels.ExpenseCategoriesViewM
 import ru.alexeystarchikov.moneywallet.Reports.ViewModels.IncomeCategoriesViewModel;
 import ru.alexeystarchikov.moneywallet.Reports.ViewModels.NetWorthViewModel;
 import ru.alexeystarchikov.moneywallet.Reports.ViewModels.ProfitAndLossViewModel;
-import ru.alexeystarchikov.moneywallet.Reports.ViewModels.ProjectsViewModel;
+import ru.alexeystarchikov.moneywallet.Reports.ViewModels.ProjectsReportViewModel;
 import ru.alexeystarchikov.moneywallet.Reports.ViewModels.ReceiversViewModel;
 import ru.alexeystarchikov.moneywallet.StringUtils;
 
@@ -274,8 +274,8 @@ public final class PreferencesHelper {
                                 case "MoneyWallet.Reports.ViewModel.ProfitAndLossViewModel":
                                     className = ProfitAndLossViewModel.class.getName();
                                     break;
-                                case "MoneyWallet.Reports.ViewModel.ProjectsViewModel":
-                                    className = ProjectsViewModel.class.getName();
+                                case "MoneyWallet.Reports.ViewModel.ProjectsReportViewModel":
+                                    className = ProjectsReportViewModel.class.getName();
                                     break;
                                 case "MoneyWallet.Reports.ViewModel.ReceiversViewModel":
                                     className = ReceiversViewModel.class.getName();
@@ -453,8 +453,8 @@ public final class PreferencesHelper {
                     reportType = "MoneyWallet.Reports.ViewModel.NetWorthViewModel";
                 } else if (reportType.equals(ProfitAndLossViewModel.class.getName())) {
                     reportType = "MoneyWallet.Reports.ViewModel.ProfitAndLossViewModel";
-                } else if (reportType.equals(ProjectsViewModel.class.getName())) {
-                    reportType = "MoneyWallet.Reports.ViewModel.ProjectsViewModel";
+                } else if (reportType.equals(ProjectsReportViewModel.class.getName())) {
+                    reportType = "MoneyWallet.Reports.ViewModel.ProjectsReportViewModel";
                 } else if (reportType.equals(ReceiversViewModel.class.getName())) {
                     reportType = "MoneyWallet.Reports.ViewModel.ReceiversViewModel";
                 } else {

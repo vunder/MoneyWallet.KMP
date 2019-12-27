@@ -25,10 +25,10 @@ import ru.alexeystarchikov.moneywallet.Reports.Models.ReportSettings;
 import ru.alexeystarchikov.moneywallet.StringUtils;
 import ru.alexeystarchikov.moneywallet.helpers.SQLQueryHelper;
 
-public class ProjectsViewModel extends CustomReportViewModel {
+public class ProjectsReportViewModel extends CustomReportViewModel {
 
     @Inject
-    ProjectsViewModel(MoneyWalletDatabase database) {
+    ProjectsReportViewModel(MoneyWalletDatabase database) {
         super(database);
     }
 
