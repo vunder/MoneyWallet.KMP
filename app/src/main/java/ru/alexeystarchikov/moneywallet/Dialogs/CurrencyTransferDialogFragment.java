@@ -26,7 +26,6 @@ import butterknife.OnClick;
 import butterknife.Unbinder;
 import io.reactivex.Maybe;
 import io.reactivex.disposables.CompositeDisposable;
-import io.reactivex.observers.DisposableSingleObserver;
 import ru.alexeystarchikov.moneywallet.Dagger.App;
 import ru.alexeystarchikov.moneywallet.Dao.MoneyWalletDatabase;
 import ru.alexeystarchikov.moneywallet.Dialogs.ViewModels.CurrencyConvertViewModel;
@@ -129,6 +128,33 @@ public class CurrencyTransferDialogFragment extends DialogFragment {
     }
 
     @Override
+    public void onActivityCreated(@Nullable Bundle savedInstanceState) {
+        super.onActivityCreated(savedInstanceState);
+
+        mViewModel.sourceCurrencyTitle().observe(getViewLifecycleOwner(), x -> mFromTextView.setText(x));
+        mViewModel.destCurrencyTitle().observe(getViewLifecycleOwner(), x -> mToTextView.setText(x));
+
+        mViewModel.currencyCode().observe(getViewLifecycleOwner(), x -> mOneTextView.setText(x));
+        mViewModel.rateText().observe(getViewLifecycleOwner(), x -> {
+            String text = mRateTextView.getText().toString();
+            if (!text.equals(x)) {
+                mRateTextView.setText(x);
+            }
+        });
+        mViewModel.rateCode().observe(getViewLifecycleOwner(), x -> mRateCodeTextView.setText(x));
+
+        mViewModel.sourceAmountText().observe(getViewLifecycleOwner(), x -> mSecondValueTextView.setText(x));
+        mViewModel.sourceCode().observe(getViewLifecycleOwner(), x -> mSecondCodeTextView.setText(x));
+        mViewModel.destAmountText().observe(getViewLifecycleOwner(), x -> {
+            String text = mSecondDestValueTextView.getText().toString();
+            if (!text.equals(x)) {
+                mSecondDestValueTextView.setText(x);
+            }
+        });
+        mViewModel.destCode().observe(getViewLifecycleOwner(), x -> mSecondDestCodeTextView.setText(x));
+    }
+
+    @Override
     public void onDestroyView() {
         mUnbinder.unbind();
 
@@ -173,28 +199,6 @@ public class CurrencyTransferDialogFragment extends DialogFragment {
     }
 
     private void setupView() {
-        mViewModel.sourceCurrencyTitle().observe(this, x -> mFromTextView.setText(x));
-        mViewModel.destCurrencyTitle().observe(this, x -> mToTextView.setText(x));
-
-        mViewModel.currencyCode().observe(this, x -> mOneTextView.setText(x));
-        mViewModel.rateText().observe(this, x -> {
-            String text = mRateTextView.getText().toString();
-            if (!text.equals(x)) {
-                mRateTextView.setText(x);
-            }
-        });
-        mViewModel.rateCode().observe(this, x -> mRateCodeTextView.setText(x));
-
-        mViewModel.sourceAmountText().observe(this, x -> mSecondValueTextView.setText(x));
-        mViewModel.sourceCode().observe(this, x -> mSecondCodeTextView.setText(x));
-        mViewModel.destAmountText().observe(this, x -> {
-            String text = mSecondDestValueTextView.getText().toString();
-            if (!text.equals(x)) {
-                mSecondDestValueTextView.setText(x);
-            }
-        });
-        mViewModel.destCode().observe(this, x -> mSecondDestCodeTextView.setText(x));
-
         mCompositeDisposable.add(RxTextView.textChanges(mRateTextView)
                 .debounce(SEARCH_DELAY, TimeUnit.MILLISECONDS)
                 .distinctUntilChanged()

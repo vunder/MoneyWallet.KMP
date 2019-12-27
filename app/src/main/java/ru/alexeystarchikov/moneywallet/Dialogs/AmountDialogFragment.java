@@ -199,8 +199,8 @@ public class AmountDialogFragment extends DialogFragment {
             TextView amountTextView = dialogView.findViewById(R.id.dialog_calculator_amount);
             TextView historyTextView = dialogView.findViewById(R.id.dialog_calculator_history);
 
-            mViewModel.currentNumber().observe(this, amountTextView::setText);
-            mViewModel.history().observe(this, historyTextView::setText);
+            mViewModel.currentNumber().observe(getViewLifecycleOwner(), amountTextView::setText);
+            mViewModel.history().observe(getViewLifecycleOwner(), historyTextView::setText);
         }
     }
 }

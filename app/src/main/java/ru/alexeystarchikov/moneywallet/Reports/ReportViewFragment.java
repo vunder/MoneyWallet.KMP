@@ -128,16 +128,6 @@ public class ReportViewFragment extends Fragment implements OnBackPressed {
 
         mTransactionsView.setLayoutManager(new LinearLayoutManager(getContext()));
 
-        mViewModel.reportTitle().observe(this, title ->
-        {
-            if (getActivity() != null) {
-                ActionBar actionBar = ((ReportsActivity) getActivity()).getSupportActionBar();
-                if (actionBar != null) {
-                    actionBar.setTitle(title);
-                }
-            }
-        });
-
         int count = 0;
         if (mViewModel.hasLineView()) {
             ++count;
@@ -189,7 +179,25 @@ public class ReportViewFragment extends Fragment implements OnBackPressed {
             setupListView();
         }
 
-        mViewModel.progress().observe(this, progress -> {
+        mViewModel.refresh();
+
+        return view;
+    }
+
+    @Override
+    public void onActivityCreated(@Nullable Bundle savedInstanceState) {
+        super.onActivityCreated(savedInstanceState);
+
+        mViewModel.reportTitle().observe(getViewLifecycleOwner(), title ->
+        {
+            if (getActivity() != null) {
+                ActionBar actionBar = ((ReportsActivity) getActivity()).getSupportActionBar();
+                if (actionBar != null) {
+                    actionBar.setTitle(title);
+                }
+            }
+        });
+        mViewModel.progress().observe(getViewLifecycleOwner(), progress -> {
             if (progress != null && progress > 0) {
                 mProgressBar.setVisibility(View.VISIBLE);
                 mProgressBar.setProgress(progress);
@@ -197,9 +205,6 @@ public class ReportViewFragment extends Fragment implements OnBackPressed {
                 mProgressBar.setVisibility(View.INVISIBLE);
             }
         });
-        mViewModel.refresh();
-
-        return view;
     }
 
     @Override
