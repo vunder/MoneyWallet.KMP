@@ -364,7 +364,6 @@ public class TransactionAdapter extends PagedListAdapter<Transaction, RecyclerVi
             implements View.OnClickListener, View.OnCreateContextMenuListener {
 
         private Transaction mTransaction;
-        private Transaction mOtherTransaction;
         private TextView mDateTextView;
         private TextView mYearTextView;
         private TextView mNumberTextView;
@@ -411,7 +410,6 @@ public class TransactionAdapter extends PagedListAdapter<Transaction, RecyclerVi
                          boolean hasLocation,
                          boolean hasImages) {
             mTransaction = transaction;
-            mOtherTransaction = otherTransaction;
 
             mLocationIcon.setVisibility(hasLocation ? View.VISIBLE : View.GONE);
             mImagesIcon.setVisibility(hasImages ? View.VISIBLE : View.GONE);
@@ -447,11 +445,11 @@ public class TransactionAdapter extends PagedListAdapter<Transaction, RecyclerVi
                 mDestTextView.setText(
                         String.format(
                                 "[%s]",
-                                accounts.get(mOtherTransaction.getAccountId())
+                                accounts.get(otherTransaction.getAccountId())
                         )
                 );
-            } else if (mOtherTransaction != null) {
-                if (db.getTransactionDao().getTransactionAccountType(mOtherTransaction.getAccountId())
+            } else if (otherTransaction != null) {
+                if (db.getTransactionDao().getTransactionAccountType(otherTransaction.getAccountId())
                         == AccountType.Loan) {
                     if (mTransaction.getAmount().compareTo(BigDecimal.ZERO) > 0) {
                         mSourceTextView.setText(
@@ -465,7 +463,7 @@ public class TransactionAdapter extends PagedListAdapter<Transaction, RecyclerVi
                     mDestTextView.setText(
                             String.format(
                                     "[%s]",
-                                    accounts.get(mOtherTransaction.getAccountId())
+                                    accounts.get(otherTransaction.getAccountId())
                             )
                     );
                 } else {
@@ -478,7 +476,7 @@ public class TransactionAdapter extends PagedListAdapter<Transaction, RecyclerVi
                     mSourceTextView.setText(
                             String.format(
                                     getString(mTransaction.getAmount().compareTo(BigDecimal.ZERO) < 0 ? R.string.transfer_dest : R.string.transfer_source),
-                                    accounts.get(mOtherTransaction.getAccountId())
+                                    accounts.get(otherTransaction.getAccountId())
                             )
                     );
                 }

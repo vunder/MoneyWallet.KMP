@@ -12,14 +12,13 @@ import static org.junit.Assert.assertEquals;
 
 public class ReportDateRangeUnitTest {
 
-    private Locale mLocale;
     private SimpleDateFormat sdf = new SimpleDateFormat("dd/MM/yyyy");
     private Calendar calendar;
 
     @Before
     public void setup() {
-        mLocale = new Locale("ru", "ru");
-        calendar = Calendar.getInstance(mLocale);
+        Locale locale = new Locale("ru", "ru");
+        calendar = Calendar.getInstance(locale);
     }
 
     @Test

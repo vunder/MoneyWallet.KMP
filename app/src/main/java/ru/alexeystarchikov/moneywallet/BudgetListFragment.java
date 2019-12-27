@@ -193,7 +193,6 @@ public class BudgetListFragment extends Fragment {
         private TextView mBalanceTextView;
         private ProgressBar mProgressBar;
         private Budget mBudget;
-        private Currency mCurrency;
 
         BudgetHolder(LayoutInflater inflater, ViewGroup parent) {
             super(inflater.inflate(R.layout.list_item_budget, parent, false));
@@ -209,11 +208,10 @@ public class BudgetListFragment extends Fragment {
 
         public void bind(Budget budget, Currency currency) {
             mBudget = budget;
-            mCurrency = currency;
 
             mNameTextView.setText(mBudget.getName());
-            mLimitTextView.setText(mCurrency.amountToText(mBudget.getLimit()));
-            mBalanceTextView.setText(mCurrency.amountToText(mBudget.getBalance()));
+            mLimitTextView.setText(currency.amountToText(mBudget.getLimit()));
+            mBalanceTextView.setText(currency.amountToText(mBudget.getBalance()));
             if (mBudget.getBalance() != null && mBudget.getLimit().compareTo(BigDecimal.ZERO) != 0) {
                 mProgressBar.setProgress((int) (mBudget.getBalance().divide(mBudget.getLimit(), MathContext.DECIMAL128).doubleValue() * 100));
             }

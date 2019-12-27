@@ -12,10 +12,7 @@ public enum Theme {
     Light(1),
     Dark(2);
 
-    private int mValue;
-
     Theme(int value) {
-        mValue = value;
     }
 
     public static Theme fromString(@NotNull String value) {
