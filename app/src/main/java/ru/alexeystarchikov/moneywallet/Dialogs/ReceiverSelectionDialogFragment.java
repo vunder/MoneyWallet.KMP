@@ -109,7 +109,7 @@ public class ReceiverSelectionDialogFragment extends DialogFragment {
                 .observeOn(AndroidSchedulers.mainThread())
                 .subscribe(this::queryReceivers));
         if (getContext() != null) {
-            SharedPreferences preferences = PreferenceManager.getDefaultSharedPreferences(getContext().getApplicationContext());
+            SharedPreferences preferences = PreferenceManager.getDefaultSharedPreferences(getContext());
             if (preferences.getBoolean("activate_receiver_search", false)) {
                 searchView.setIconified(false);
             }

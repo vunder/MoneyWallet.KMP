@@ -24,6 +24,7 @@ import androidx.core.app.TaskStackBuilder;
 import androidx.fragment.app.Fragment;
 import androidx.fragment.app.FragmentManager;
 import androidx.fragment.app.FragmentTransaction;
+
 import ru.alexeystarchikov.moneywallet.Dagger.App;
 import ru.alexeystarchikov.moneywallet.Dao.MoneyWalletDatabase;
 import ru.alexeystarchikov.moneywallet.Preferences.SettingsActivity;
@@ -32,6 +33,7 @@ import ru.alexeystarchikov.moneywallet.helpers.AppLanguageHelper;
 import ru.alexeystarchikov.moneywallet.helpers.AppThemeHelper;
 import ru.alexeystarchikov.moneywallet.helpers.PermissionsHelper;
 import ru.alexeystarchikov.moneywallet.helpers.PreferencesHelper;
+import ru.alexeystarchikov.moneywallet.helpers.WidgetHelper;
 
 public class MainActivity extends AppCompatActivity
         implements SharedPreferences.OnSharedPreferenceChangeListener {
@@ -84,6 +86,14 @@ public class MainActivity extends AppCompatActivity
         PreferencesHelper.fillDefaultValues(getApplicationContext());
         AppThemeHelper.changeTheme(this);
         AppLanguageHelper.changeLanguage(this);
+
+        if (PreferencesHelper.isReadyToRestore(this)) {
+            PreferencesHelper.restoreValues(this,
+                    mDatabase.getOptionDao().getAll()
+            );
+            WidgetHelper.updateWidgets(this);
+            PreferencesHelper.restoreDone(this);
+        }
 
         setContentView(R.layout.activity_main);
 
@@ -213,7 +223,7 @@ public class MainActivity extends AppCompatActivity
 
             Fragment fragment = fm.findFragmentById(R.id.fragment_container_main);
             if (fragment instanceof OnBackPressed) {
-                if (!((OnBackPressed)fragment).onBackPressed())
+                if (!((OnBackPressed) fragment).onBackPressed())
                     return true;
             }
         }

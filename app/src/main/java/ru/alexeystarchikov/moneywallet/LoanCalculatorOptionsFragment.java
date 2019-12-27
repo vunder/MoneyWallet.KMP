@@ -41,9 +41,8 @@ public class LoanCalculatorOptionsFragment extends Fragment {
 
         if (getActivity() != null) {
             ((App) getActivity().getApplication()).getAppComponent().inject(this);
+            viewModel = ViewModelProviders.of(getActivity(), viewModelFactory).get(LoanCalculatorViewModel.class);
         }
-
-        viewModel = ViewModelProviders.of(getActivity(), viewModelFactory).get(LoanCalculatorViewModel.class);
     }
 
     @BindView(R.id.loan_amount)TextInputEditText amountText;
@@ -80,7 +79,15 @@ public class LoanCalculatorOptionsFragment extends Fragment {
                 //do nothing
             }
         }));
-        viewModel.payment().observe(this, payment -> {
+
+        return view;
+    }
+
+    @Override
+    public void onActivityCreated(@Nullable Bundle savedInstanceState) {
+        super.onActivityCreated(savedInstanceState);
+
+        viewModel.payment().observe(getViewLifecycleOwner(), payment -> {
             if (payment != null) {
                 Currency currency = database.getCurrencyDao().getMainCurrency();
                 if (currency != null) {
@@ -88,7 +95,7 @@ public class LoanCalculatorOptionsFragment extends Fragment {
                 }
             }
         });
-        viewModel.price().observe(this, price -> {
+        viewModel.price().observe(getViewLifecycleOwner(), price -> {
             if (price != null) {
                 Currency currency = database.getCurrencyDao().getMainCurrency();
                 if (currency != null) {
@@ -96,8 +103,6 @@ public class LoanCalculatorOptionsFragment extends Fragment {
                 }
             }
         });
-
-        return view;
     }
 
     @Override

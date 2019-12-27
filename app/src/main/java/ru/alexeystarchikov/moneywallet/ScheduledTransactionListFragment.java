@@ -145,7 +145,7 @@ public class ScheduledTransactionListFragment extends Fragment {
             return;
 
         mAdapter = new ScheduledTransactionAdapter(mDatabase, null);
-        StickyLayoutManager layoutManager = new StickyLayoutManager(getContext().getApplicationContext(), () -> mAdapter.getAdapterData());
+        StickyLayoutManager layoutManager = new StickyLayoutManager(getContext(), () -> mAdapter.getAdapterData());
         layoutManager.elevateHeaders(true);
         mScheduledTransactionRecyclerView.setLayoutManager(layoutManager);
 //        mScheduledTransactionRecyclerView.setLayoutManager(new LinearLayoutManager(getContext()));
@@ -160,7 +160,7 @@ public class ScheduledTransactionListFragment extends Fragment {
     }
 
     @Override
-    public void onCreateOptionsMenu(Menu menu, MenuInflater inflater) {
+    public void onCreateOptionsMenu(@NonNull Menu menu, MenuInflater inflater) {
         inflater.inflate(R.menu.menu_scheduled_transactions, menu);
     }
 
@@ -175,7 +175,7 @@ public class ScheduledTransactionListFragment extends Fragment {
     }
 
     @Override
-    public boolean onContextItemSelected(MenuItem item) {
+    public boolean onContextItemSelected(@NonNull MenuItem item) {
         if (getContext() == null) {
             return super.onContextItemSelected(item);
         }
@@ -403,19 +403,23 @@ public class ScheduledTransactionListFragment extends Fragment {
                                        ScheduleEditHistory editMode) {
         HistoryScheduledTransactionDao dao = database.getHistoryScheduledTransactionDao();
         HistoryScheduledTransaction historyScheduledTransaction = HistoryScheduledTransactionFactory.fromScheduledTransaction(model, editMode);
-        historyScheduledTransaction.setId((int) dao.add(historyScheduledTransaction));
-        if (otherModel != null) {
-            HistoryScheduledTransaction otherHistoryScheduledTransaction = HistoryScheduledTransactionFactory.fromScheduledTransaction(otherModel, editMode);
-            otherHistoryScheduledTransaction.setType(ScheduleType.None);
-            otherHistoryScheduledTransaction.setOtherId(historyScheduledTransaction.getId());
-            otherHistoryScheduledTransaction.setId((int) dao.add(otherHistoryScheduledTransaction));
-            historyScheduledTransaction.setOtherId(otherHistoryScheduledTransaction.getId());
-            dao.update(historyScheduledTransaction);
-        } else {
-            for (ScheduledSplit scheduledSplit : scheduledSplits) {
-                HistoryScheduledSplit historyScheduledSplit = HistoryScheduledTransactionFactory.fromScheduledSplit(scheduledSplit);
-                historyScheduledSplit.setParentId(historyScheduledTransaction.getId());
-                dao.add(historyScheduledSplit);
+        if (historyScheduledTransaction != null) {
+            historyScheduledTransaction.setId((int) dao.add(historyScheduledTransaction));
+            if (otherModel != null) {
+                HistoryScheduledTransaction otherHistoryScheduledTransaction = HistoryScheduledTransactionFactory.fromScheduledTransaction(otherModel, editMode);
+                if (otherHistoryScheduledTransaction != null) {
+                    otherHistoryScheduledTransaction.setType(ScheduleType.None);
+                    otherHistoryScheduledTransaction.setOtherId(historyScheduledTransaction.getId());
+                    otherHistoryScheduledTransaction.setId((int) dao.add(otherHistoryScheduledTransaction));
+                    historyScheduledTransaction.setOtherId(otherHistoryScheduledTransaction.getId());
+                    dao.update(historyScheduledTransaction);
+                }
+            } else {
+                for (ScheduledSplit scheduledSplit : scheduledSplits) {
+                    HistoryScheduledSplit historyScheduledSplit = HistoryScheduledTransactionFactory.fromScheduledSplit(scheduledSplit);
+                    historyScheduledSplit.setParentId(historyScheduledTransaction.getId());
+                    dao.add(historyScheduledSplit);
+                }
             }
         }
     }
@@ -570,7 +574,6 @@ public class ScheduledTransactionListFragment extends Fragment {
             implements View.OnClickListener, View.OnCreateContextMenuListener {
 
         private ScheduledTransaction mTransaction;
-        private ScheduledTransaction mOtherTransaction;
         private TextView mYearTextView;
         private TextView mDateTextView;
         private ImageView mIconTextView;
@@ -603,7 +606,6 @@ public class ScheduledTransactionListFragment extends Fragment {
                          Dictionary<Integer, String> accounts,
                          Dictionary<Integer, String> projects) {
             mTransaction = transaction;
-            mOtherTransaction = otherTransaction;
             boolean once = mTransaction.getType() == ScheduleType.Once;
             mIconTextView.setImageResource(once ?
                     R.drawable.ic_insert_invitation_black_24dp :
@@ -626,13 +628,13 @@ public class ScheduledTransactionListFragment extends Fragment {
             mDestTextView.setText(
                     String.format(
                             getString(R.string.schedule_transfer_dest),
-                            accounts.get(mTransaction.getAmount().compareTo(BigDecimal.ZERO) < 0 ? mOtherTransaction.getAccountId() : mTransaction.getAccountId())
+                            accounts.get(mTransaction.getAmount().compareTo(BigDecimal.ZERO) < 0 ? otherTransaction.getAccountId() : mTransaction.getAccountId())
                     )
             );
             mSourceTextView.setText(
                     String.format(
                             getString(R.string.schedule_transfer_source),
-                            accounts.get(mTransaction.getAmount().compareTo(BigDecimal.ZERO) < 0 ? mTransaction.getAccountId() : mOtherTransaction.getAccountId())
+                            accounts.get(mTransaction.getAmount().compareTo(BigDecimal.ZERO) < 0 ? mTransaction.getAccountId() : otherTransaction.getAccountId())
                     )
             );
             if (mTransaction.getProjectId() != null) {
@@ -675,7 +677,6 @@ public class ScheduledTransactionListFragment extends Fragment {
 
         private TextView mTitleTextView;
         private TextView mAmountTextView;
-        private ScheduleHeader mItem;
 
         private ScheduledTransactionGroupHolder(LayoutInflater inflater, ViewGroup parent) {
             super(inflater.inflate(R.layout.list_item_scheduled_transaction_group, parent, false));
@@ -685,9 +686,8 @@ public class ScheduledTransactionListFragment extends Fragment {
         }
 
         public void bind(ScheduleHeader item, Currency currency) {
-            mItem = item;
-            mTitleTextView.setText(mItem.GroupTitle);
-            mAmountTextView.setText(currency.amountToText(mItem.Amount));
+            mTitleTextView.setText(item.GroupTitle);
+            mAmountTextView.setText(currency.amountToText(item.Amount));
         }
 
     }
@@ -829,7 +829,7 @@ public class ScheduledTransactionListFragment extends Fragment {
             String category = mCategories.get(categoryId);
             if (category == null) {
                 category = mDatabase.getCategoryDao().get(categoryId).getFullName();
-                mCategories.put(categoryId, category);
+                mCategories.put(categoryId, category != null ? category : "");
             }
         }
 

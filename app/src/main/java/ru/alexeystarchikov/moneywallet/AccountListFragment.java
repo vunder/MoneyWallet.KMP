@@ -43,7 +43,6 @@ import java.util.Locale;
 import javax.inject.Inject;
 
 import androidx.annotation.NonNull;
-import androidx.core.content.ContextCompat;
 import androidx.fragment.app.Fragment;
 import androidx.recyclerview.widget.ItemTouchHelper;
 import androidx.recyclerview.widget.LinearLayoutManager;
@@ -56,6 +55,8 @@ import ru.alexeystarchikov.moneywallet.Models.Currency;
 import ru.alexeystarchikov.moneywallet.helpers.PreferencesHelper;
 import ru.alexeystarchikov.moneywallet.helpers.ScannerHelper;
 import ru.alexeystarchikov.moneywallet.helpers.WidgetHelper;
+
+import static androidx.core.content.ContextCompat.getColor;
 
 public class AccountListFragment extends Fragment implements OnBackPressed {
 
@@ -87,7 +88,7 @@ public class AccountListFragment extends Fragment implements OnBackPressed {
         Activity activity = getActivity();
         if (activity != null) {
             ((App) activity.getApplication()).getAppComponent().inject(this);
-            SharedPreferences preferences = PreferenceManager.getDefaultSharedPreferences(activity.getApplicationContext());
+            SharedPreferences preferences = PreferenceManager.getDefaultSharedPreferences(activity);
             mViewGroups = preferences.getBoolean(PreferencesHelper.VIEW_GROUPS_OF_ACCOUNTS, false);
         }
     }
@@ -164,7 +165,7 @@ public class AccountListFragment extends Fragment implements OnBackPressed {
             mGroupsAdapter.notifyDataSetChanged();
         });
 
-        SharedPreferences preferences = PreferenceManager.getDefaultSharedPreferences(getContext().getApplicationContext());
+        SharedPreferences preferences = PreferenceManager.getDefaultSharedPreferences(getContext());
         boolean showClosedAccounts = preferences.getBoolean("show_closed_accounts", true);
         mDatabase
                 .getAccountDao()
@@ -194,14 +195,14 @@ public class AccountListFragment extends Fragment implements OnBackPressed {
     }
 
     @Override
-    public void onCreateOptionsMenu(Menu menu, MenuInflater inflater) {
+    public void onCreateOptionsMenu(@NonNull Menu menu, MenuInflater inflater) {
         //super.onCreateOptionsMenu(menu, inflater);
         inflater.inflate(R.menu.menu_account_list, menu);
 
         mOptionsMenu = menu;
 
         if (getActivity() != null) {
-            SharedPreferences preferences = PreferenceManager.getDefaultSharedPreferences(getActivity().getApplicationContext());
+            SharedPreferences preferences = PreferenceManager.getDefaultSharedPreferences(getActivity());
             boolean showClosedAccounts = preferences.getBoolean("show_closed_accounts", true);
             menu.findItem(R.id.menu_account_list_show_all).setVisible(!showClosedAccounts);
             menu.findItem(R.id.menu_account_list_show_only_open).setVisible(showClosedAccounts);
@@ -214,7 +215,7 @@ public class AccountListFragment extends Fragment implements OnBackPressed {
     }
 
     @Override
-    public boolean onOptionsItemSelected(MenuItem item) {
+    public boolean onOptionsItemSelected(@NonNull MenuItem item) {
         if (getContext() == null)
             return super.onOptionsItemSelected(item);
 
@@ -349,7 +350,7 @@ public class AccountListFragment extends Fragment implements OnBackPressed {
     }
 
     @Override
-    public boolean onContextItemSelected(MenuItem item) {
+    public boolean onContextItemSelected(@NonNull MenuItem item) {
         int position;
         Account account;
         try {
@@ -513,9 +514,9 @@ public class AccountListFragment extends Fragment implements OnBackPressed {
             if (getContext() != null) {
                 if (mAccount.getBalance().setScale(Math.max(mCurrency.getDigits(), 1) * 2, RoundingMode.HALF_UP).compareTo(BigDecimal.ZERO) < 0) {
 
-                    mBalanceTextView.setTextColor(ContextCompat.getColor(getContext(), R.color.accountNegativeBalance));
+                    mBalanceTextView.setTextColor(getColor(getContext(), R.color.accountNegativeBalance));
                 } else {
-                    mBalanceTextView.setTextColor(ContextCompat.getColor(getContext(), R.color.accountPositiveBalance));
+                    mBalanceTextView.setTextColor(getColor(getContext(), R.color.accountPositiveBalance));
                 }
             }
             mReorderImageView.setVisibility(reorder ? View.VISIBLE : View.GONE);
@@ -525,7 +526,7 @@ public class AccountListFragment extends Fragment implements OnBackPressed {
         public void onClick(View view) {
             if (getContext() != null) {
                 //updating last used account
-                SharedPreferences preferences = PreferenceManager.getDefaultSharedPreferences(getContext().getApplicationContext());
+                SharedPreferences preferences = PreferenceManager.getDefaultSharedPreferences(getContext());
                 preferences.edit().putInt(PreferencesHelper.LAST_USED_ACCOUNT_ID, mAccount.getId()).apply();
                 //launching account details
                 Intent intent = AccountDetailsActivity.newIntent(getContext(), mAccount.getId());

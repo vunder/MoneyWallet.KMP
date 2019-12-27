@@ -85,7 +85,6 @@ public class AccountEditFragment extends Fragment {
     MoneyWalletDatabase mDatabase;
     @Inject
     ViewModelProvider.Factory mViewModelFactory;
-    private AccountEditViewModel mViewModel;
 
     public AccountEditFragment() {
         // Required empty public constructor
@@ -106,7 +105,7 @@ public class AccountEditFragment extends Fragment {
         if (getActivity() != null) {
             ((App) getActivity().getApplication()).getAppComponent().inject(this);
         }
-        mViewModel = ViewModelProviders.of(this, mViewModelFactory).get(AccountEditViewModel.class);
+        AccountEditViewModel viewModel = ViewModelProviders.of(this, mViewModelFactory).get(AccountEditViewModel.class);
 
         if (getArguments() != null) {
             mAccountId = getArguments().getInt(ARG_ACCOUNT_ID);
@@ -440,10 +439,12 @@ public class AccountEditFragment extends Fragment {
                 adapter.add(String.format("%s, %s", currencies.get(i).getISOCode(), currencies.get(i).getSuffix()));
             }
             currencySpinner.setAdapter(adapter);
-            for (int i = 0; i < currencies.size(); ++i) {
-                if (mCurrency.getId() == currencies.get(i).getId()) {
-                    currencySpinner.setSelection(i);
-                    break;
+            if (mCurrency != null) {
+                for (int i = 0; i < currencies.size(); ++i) {
+                    if (currencies.get(i) != null && mCurrency.getId() == currencies.get(i).getId()) {
+                        currencySpinner.setSelection(i);
+                        break;
+                    }
                 }
             }
             currencySpinner.setOnItemSelectedListener(new AdapterView.OnItemSelectedListener() {

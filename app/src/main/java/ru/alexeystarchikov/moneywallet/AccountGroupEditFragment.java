@@ -51,6 +51,7 @@ import ru.alexeystarchikov.moneywallet.Models.Currency;
 import ru.alexeystarchikov.moneywallet.RxExtentions.RxTextView;
 import ru.alexeystarchikov.moneywallet.ViewModels.AccountGroupEditViewModel;
 
+import static androidx.core.content.ContextCompat.getColor;
 import static ru.alexeystarchikov.moneywallet.Settings.SEARCH_DELAY;
 
 public class AccountGroupEditFragment extends Fragment implements OnBackPressed {
@@ -204,14 +205,6 @@ public class AccountGroupEditFragment extends Fragment implements OnBackPressed 
     }
 
     private void bindView() {
-        mViewModel.name().observe(this, text -> {
-            String name = mGroupName.getText() != null
-                    ? mGroupName.getText().toString()
-                    : "";
-            if (StringUtils.textChanged(text, name)) {
-                mGroupName.setText(text);
-            }
-        });
         mDisposable.add(
                 RxTextView.textChanges(mGroupName)
                         .debounce(SEARCH_DELAY, TimeUnit.MILLISECONDS)
@@ -222,7 +215,21 @@ public class AccountGroupEditFragment extends Fragment implements OnBackPressed 
         mAdapter = new AccountAdapter();
         mRecyclerView.setLayoutManager(new LinearLayoutManager(getContext()));
         mRecyclerView.setAdapter(mAdapter);
-        mViewModel.accounts().observe(this, list -> mAdapter.setItems(list));
+    }
+
+    @Override
+    public void onActivityCreated(@Nullable Bundle savedInstanceState) {
+        super.onActivityCreated(savedInstanceState);
+
+        mViewModel.name().observe(getViewLifecycleOwner(), text -> {
+            String name = mGroupName.getText() != null
+                    ? mGroupName.getText().toString()
+                    : "";
+            if (StringUtils.textChanged(text, name)) {
+                mGroupName.setText(text);
+            }
+        });
+        mViewModel.accounts().observe(getViewLifecycleOwner(), list -> mAdapter.setItems(list));
     }
 
     private class AccountHolder extends RecyclerView.ViewHolder
@@ -316,9 +323,9 @@ public class AccountGroupEditFragment extends Fragment implements OnBackPressed 
             mBalanceTextView.setText(currency.amountToText(account.getBalance()));
             if (getContext() != null) {
                 if (account.getBalance().compareTo(BigDecimal.ZERO) < 0) {
-                    mBalanceTextView.setTextColor(getContext().getColor(R.color.accountNegativeBalance));
+                    mBalanceTextView.setTextColor(getColor(getContext(), R.color.accountNegativeBalance));
                 } else {
-                    mBalanceTextView.setTextColor(getContext().getColor(R.color.accountPositiveBalance));
+                    mBalanceTextView.setTextColor(getColor(getContext(), R.color.accountPositiveBalance));
                 }
             }
         }

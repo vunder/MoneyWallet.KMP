@@ -279,7 +279,6 @@ public class CategoriesSelectionDialogFragment extends DialogFragment {
 
         private CheckBox mCheckBox;
         private TextView mNameTextView;
-        private Category mCategory;
 
         CategoryHolder(LayoutInflater inflater, ViewGroup parent) {
             super(inflater.inflate(R.layout.list_item_report_category, parent, false));
@@ -289,8 +288,7 @@ public class CategoriesSelectionDialogFragment extends DialogFragment {
         }
 
         public void bind(Category category, boolean isActivated) {
-            mCategory = category;
-            mNameTextView.setText(mCategory.getFullName());
+            mNameTextView.setText(category.getFullName());
             mCheckBox.setChecked(isActivated);
         }
 

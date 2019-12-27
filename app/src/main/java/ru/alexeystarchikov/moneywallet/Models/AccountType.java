@@ -10,10 +10,7 @@ public enum AccountType {
     Loan(6),
     Other(0xFF);
 
-    private int mValue;
-
     AccountType(int value) {
-        mValue = value;
     }
 
     public int getInt() {

@@ -8,9 +8,12 @@ import androidx.appcompat.widget.AppCompatButton;
 import androidx.fragment.app.DialogFragment;
 import androidx.lifecycle.ViewModelProvider;
 import androidx.lifecycle.ViewModelProviders;
+
 import android.os.Bundle;
+
 import androidx.annotation.NonNull;
 import androidx.annotation.Nullable;
+
 import android.view.LayoutInflater;
 import android.view.View;
 import android.widget.TextView;
@@ -126,31 +129,13 @@ public class AmountDialogFragment extends DialogFragment {
     }
 
     @Override
-    public void onSaveInstanceState(Bundle outState) {
+    public void onSaveInstanceState(@NonNull Bundle outState) {
         super.onSaveInstanceState(outState);
 
         outState.putInt(ARG_CURRENCY_ID, mCurrency.getId());
         outState.putBoolean(ARG_IS_NEGATIVE, mIsNegative);
         outState.putInt(ARG_SIGN_USAGE, mSignUsage.ordinal());
         outState.putBoolean("init", mInitialized);
-//        try {
-//            outState.putSerializable(ARG_AMOUNT, BigDecimal.valueOf(NumberFormat.getInstance(Locale.getDefault()).parse(getCurrentNumber()).doubleValue()));
-//        } catch (ParseException e) {
-//            e.printStackTrace();
-//        }
-    }
-
-    @Override
-    public void onStart() {
-        super.onStart();
-
-//        Dialog dialog = getDialog();
-//        if (dialog != null && dialog.getWindow() != null)
-//        {
-//            int width = ViewGroup.LayoutParams.MATCH_PARENT;
-//            int height = ViewGroup.LayoutParams.MATCH_PARENT;
-//            dialog.getWindow().setLayout(width, height);
-//        }
     }
 
     private char getDecimalSeparator() {
@@ -161,8 +146,6 @@ public class AmountDialogFragment extends DialogFragment {
         mCurrency = mDatabase
                 .getCurrencyDao()
                 .get(bundle.getInt(ARG_CURRENCY_ID));
-        TextView amountTextView = dialogView.findViewById(R.id.dialog_calculator_amount);
-        TextView historyTextView = dialogView.findViewById(R.id.dialog_calculator_history);
         BigDecimal amount = (BigDecimal) bundle.getSerializable(ARG_AMOUNT);
         if (amount == null)
             amount = BigDecimal.ZERO;
@@ -186,8 +169,8 @@ public class AmountDialogFragment extends DialogFragment {
         dialogView.findViewById(R.id.dialog_calculator_digit7).setOnClickListener(digitButtonListner);
         dialogView.findViewById(R.id.dialog_calculator_digit8).setOnClickListener(digitButtonListner);
         dialogView.findViewById(R.id.dialog_calculator_digit9).setOnClickListener(digitButtonListner);
-        String d = new String(new char[] { getDecimalSeparator() });
-        ((AppCompatButton)dialogView.findViewById(R.id.dialog_calculator_separator)).setText(d);
+        String d = new String(new char[]{getDecimalSeparator()});
+        ((AppCompatButton) dialogView.findViewById(R.id.dialog_calculator_separator)).setText(d);
         dialogView.findViewById(R.id.dialog_calculator_separator).setEnabled(mCurrency != null && mCurrency.getDigits() > 0);
         dialogView.findViewById(R.id.dialog_calculator_separator).setOnClickListener(v -> mViewModel.separator());
         //dialogView.findViewById(R.id.dialog_calculator_change_sign).setEnabled();
@@ -201,12 +184,23 @@ public class AmountDialogFragment extends DialogFragment {
         dialogView.findViewById(R.id.dialog_calculator_multiply).setOnClickListener(v -> mViewModel.multiply());
         dialogView.findViewById(R.id.dialog_calculator_devide).setOnClickListener(v -> mViewModel.devide());
 
-        mViewModel.currentNumber().observe(this, amountTextView::setText);
-        mViewModel.history().observe(this, historyTextView::setText);
         if (!mInitialized) {
             mViewModel.setup(amount, mCurrency, mIsNegative, mSignUsage);
             mInitialized = true;
         }
     }
 
+    @Override
+    public void onActivityCreated(@Nullable Bundle savedInstanceState) {
+        super.onActivityCreated(savedInstanceState);
+
+        View dialogView = getView();
+        if (dialogView != null) {
+            TextView amountTextView = dialogView.findViewById(R.id.dialog_calculator_amount);
+            TextView historyTextView = dialogView.findViewById(R.id.dialog_calculator_history);
+
+            mViewModel.currentNumber().observe(getViewLifecycleOwner(), amountTextView::setText);
+            mViewModel.history().observe(getViewLifecycleOwner(), historyTextView::setText);
+        }
+    }
 }

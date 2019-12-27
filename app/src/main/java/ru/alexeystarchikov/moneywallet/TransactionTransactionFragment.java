@@ -425,7 +425,7 @@ public class TransactionTransactionFragment extends TransactionFragmentBase
         updateCurrency();
 
         if (getContext() != null && getActivity() != null && getFragmentManager() != null) {
-            DateFormat dateFormat = android.text.format.DateFormat.getDateFormat(getActivity().getApplicationContext());
+            DateFormat dateFormat = android.text.format.DateFormat.getDateFormat(getActivity());
             mDateTextView = view.findViewById(R.id.transaction_edit_date);
             mDateTextView.setText(dateFormat.format(mTransaction.getDate()));
 //            mDateTextView.setText(DateFormat.getDateInstance().format(mTransaction.getDate()));
@@ -470,7 +470,7 @@ public class TransactionTransactionFragment extends TransactionFragmentBase
             });
 
             mTimeTextView = view.findViewById(R.id.transaction_edit_time);
-            DateFormat timeFormat = android.text.format.DateFormat.getTimeFormat(getActivity().getApplicationContext());
+            DateFormat timeFormat = android.text.format.DateFormat.getTimeFormat(getActivity());
             mTimeTextView.setText(timeFormat.format(mTransaction.getDate()));
 //            mTimeTextView.setText(DateFormat.getTimeInstance(DateFormat.SHORT).format(mTransaction.getDate()));
             mTimeTextView.setClickable(true);
@@ -691,15 +691,17 @@ public class TransactionTransactionFragment extends TransactionFragmentBase
 
             mAccountButton = view.findViewById(R.id.transaction_edit_account);
             Account accountModel = mDatabase.getAccountDao().get(mTransaction.getAccountId());
-            if (accountModel != null && accountModel.getBalance() == null) {
-                accountModel.setBalance(BigDecimal.valueOf(
-                        mDatabase.getAccountDao().getBalance(mTransaction.getAccountId())
-                ));
-                mDatabase.getAccountDao().update(accountModel);
+            if (accountModel != null) {
+                if (accountModel.getBalance() == null) {
+                    accountModel.setBalance(BigDecimal.valueOf(
+                            mDatabase.getAccountDao().getBalance(mTransaction.getAccountId())
+                    ));
+                    mDatabase.getAccountDao().update(accountModel);
+                }
+                mAccountButton.setText(accountModel.getName());
+                mAccountBalanceTextView = view.findViewById(R.id.transaction_edit_account_header_balance);
+                mAccountBalanceTextView.setText(mCurrency.amountToText(accountModel.getBalance()));
             }
-            mAccountButton.setText(accountModel.getName());
-            mAccountBalanceTextView = view.findViewById(R.id.transaction_edit_account_header_balance);
-            mAccountBalanceTextView.setText(mCurrency.amountToText(accountModel.getBalance()));
             mDisposable.add(RxView.clickEvents(mAccountButton)
                     .subscribe(v -> mDisposable.add(AccountSelectionDialogFragment.select(getFragmentManager(), mTransaction.getAccountId())
                             .subscribe(account ->
@@ -711,7 +713,7 @@ public class TransactionTransactionFragment extends TransactionFragmentBase
                                 updateCurrency();
                                 mAccountButton.setText(account.getName());
                                 //updating last used account
-                                SharedPreferences preferences = PreferenceManager.getDefaultSharedPreferences(getContext().getApplicationContext());
+                                SharedPreferences preferences = PreferenceManager.getDefaultSharedPreferences(getContext());
                                 preferences.edit().putInt(PreferencesHelper.LAST_USED_ACCOUNT_ID, account.getId()).apply();
                                 mAccountChanged = true;
                                 raiseAccountChanged(account);

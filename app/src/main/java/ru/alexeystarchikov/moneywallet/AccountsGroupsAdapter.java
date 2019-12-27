@@ -36,6 +36,8 @@ import ru.alexeystarchikov.moneywallet.Models.Currency;
 import ru.alexeystarchikov.moneywallet.Models.CurrencyRate;
 import ru.alexeystarchikov.moneywallet.helpers.PreferencesHelper;
 
+import static androidx.core.content.ContextCompat.getColor;
+
 public class AccountsGroupsAdapter extends RecyclerView.Adapter<RecyclerView.ViewHolder>
         implements StickyHeaderHandler {
 
@@ -215,7 +217,6 @@ public class AccountsGroupsAdapter extends RecyclerView.Adapter<RecyclerView.Vie
         private TextView mStatusTextView;
         private TextView mBalanceTextView;
         private Account mAccount;
-        private Currency mCurrency;
 
         AccountHolder(LayoutInflater inflater, ViewGroup parent) {
             super(inflater.inflate(R.layout.list_item_account, parent, false));
@@ -231,7 +232,7 @@ public class AccountsGroupsAdapter extends RecyclerView.Adapter<RecyclerView.Vie
 
         public void bind(AccountItem accountItem) {
             mAccount = accountItem.Account;
-            mCurrency = accountItem.Currency;
+            Currency currency = accountItem.Currency;
             if (mAccount.hasImage() && mAccount.getImage() != null) {
                 Bitmap bmp = BitmapFactory.decodeByteArray(mAccount.getImage(), 0,
                         mAccount.getImage().length);
@@ -300,13 +301,13 @@ public class AccountsGroupsAdapter extends RecyclerView.Adapter<RecyclerView.Vie
                 );
                 mDatabase.getAccountDao().update(mAccount);
             }
-            mBalanceTextView.setText(mCurrency.amountToText(mAccount.getBalance()));
+            mBalanceTextView.setText(currency.amountToText(mAccount.getBalance()));
             Context context = this.itemView.getContext();
             if (context != null) {
                 if (mAccount.getBalance().compareTo(BigDecimal.ZERO) < 0) {
-                    mBalanceTextView.setTextColor(context.getColor(R.color.accountNegativeBalance));
+                    mBalanceTextView.setTextColor(getColor(context, R.color.accountNegativeBalance));
                 } else {
-                    mBalanceTextView.setTextColor(context.getColor(R.color.accountPositiveBalance));
+                    mBalanceTextView.setTextColor(getColor(context, R.color.accountPositiveBalance));
                 }
             }
         }
@@ -315,7 +316,7 @@ public class AccountsGroupsAdapter extends RecyclerView.Adapter<RecyclerView.Vie
         public void onClick(View view) {
             if (itemView.getContext() != null) {
                 //updating last used account
-                SharedPreferences preferences = PreferenceManager.getDefaultSharedPreferences(itemView.getContext().getApplicationContext());
+                SharedPreferences preferences = PreferenceManager.getDefaultSharedPreferences(itemView.getContext());
                 preferences.edit().putInt(PreferencesHelper.LAST_USED_ACCOUNT_ID, mAccount.getId()).apply();
                 //launching account details
                 Intent intent = AccountDetailsActivity.newIntent(itemView.getContext(), mAccount.getId());

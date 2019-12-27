@@ -7,7 +7,6 @@ import android.content.Intent;
 import android.graphics.Bitmap;
 import android.graphics.BitmapFactory;
 import android.graphics.Point;
-import android.os.Build;
 import android.os.Bundle;
 import android.os.Handler;
 import android.util.Log;
@@ -25,6 +24,7 @@ import android.widget.LinearLayout;
 import android.widget.TextView;
 
 import androidx.annotation.NonNull;
+import androidx.annotation.Nullable;
 import androidx.appcompat.app.ActionBar;
 import androidx.appcompat.widget.SearchView;
 import androidx.appcompat.widget.Toolbar;
@@ -186,6 +186,25 @@ public class AccountDetailsFragment extends Fragment {
     }
 
     @Override
+    public void onActivityCreated(@Nullable Bundle savedInstanceState) {
+        super.onActivityCreated(savedInstanceState);
+
+        mViewModel.filter().observe(getViewLifecycleOwner(), filter -> {
+            String query = "";
+            if (mOptionsMenu != null) {
+                MenuItem item = mOptionsMenu.findItem(R.id.list_transaction_menu_search);
+                if (item != null) {
+                    SearchView searchView = (SearchView) item.getActionView();
+                    if (searchView != null) {
+                        query = searchView.getQuery().toString();
+                    }
+                }
+            }
+            updateUI(getView(), query, filter);
+        });
+    }
+
+    @Override
     public void onDestroyView() {
         mUnbinder.unbind();
 
@@ -240,6 +259,7 @@ public class AccountDetailsFragment extends Fragment {
             mAccount.setBalance(BigDecimal.valueOf(mDatabase.getAccountDao().getBalance(mAccount.getId())));
         }
 
+        mDatabase.getAccountDao().getLive(mAccount.getId()).removeObservers(this);
         mDatabase.getAccountDao().getLive(mAccount.getId())
                 .observe(this, account ->
                 {
@@ -247,7 +267,7 @@ public class AccountDetailsFragment extends Fragment {
                         return;
 
                     mAccount = account;
-                    mCurrency = mDatabase.getCurrencyDao().getForAccount(mAccount.getId());
+                    mCurrency = mDatabase.getCurrencyDao().get(mAccount.getCurrencyId());
 
                     ImageView imageView = view.findViewById(R.id.account_details_image);
                     if (mAccount.hasImage() && mAccount.getImage() != null) {
@@ -347,20 +367,6 @@ public class AccountDetailsFragment extends Fragment {
                         memoTextView.setVisibility(View.GONE);
                     }
                 });
-
-        mViewModel.filter().observe(this, filter -> {
-            String query = "";
-            if (mOptionsMenu != null) {
-                MenuItem item = mOptionsMenu.findItem(R.id.list_transaction_menu_search);
-                if (item != null) {
-                    SearchView searchView = (SearchView) item.getActionView();
-                    if (searchView != null) {
-                        query = searchView.getQuery().toString();
-                    }
-                }
-            }
-            updateUI(view, query, filter);
-        });
     }
 
     private void updateUI(View view, String searchText, TransactionFilterModeEnum filter) {
@@ -385,7 +391,7 @@ public class AccountDetailsFragment extends Fragment {
     }
 
     @Override
-    public void onCreateOptionsMenu(Menu menu, MenuInflater inflater) {
+    public void onCreateOptionsMenu(@NonNull Menu menu, MenuInflater inflater) {
         inflater.inflate(R.menu.menu_account_details, menu);
         mOptionsMenu = menu;
 
@@ -430,7 +436,7 @@ public class AccountDetailsFragment extends Fragment {
     }
 
     @Override
-    public boolean onOptionsItemSelected(MenuItem item) {
+    public boolean onOptionsItemSelected(@NonNull MenuItem item) {
         if (getContext() != null && getActivity() != null) {
             switch (item.getItemId()) {
                 case android.R.id.home:
@@ -549,7 +555,7 @@ public class AccountDetailsFragment extends Fragment {
     }
 
     @Override
-    public boolean onContextItemSelected(MenuItem item) {
+    public boolean onContextItemSelected(@NonNull MenuItem item) {
         int position;
         try {
             position = mAdapter.getPosition();
@@ -640,11 +646,7 @@ public class AccountDetailsFragment extends Fragment {
     }
 
     private void showFAB(FloatingActionButton fab) {
-//        fab.setVisibility(View.VISIBLE);
-        if (//ViewCompat.isLaidOut(fab) ||
-                Build.VERSION.SDK_INT < Build.VERSION_CODES.ICE_CREAM_SANDWICH) {
-            fab.show();
-        } else if (fab.getTag() != null) {
+        if (fab.getTag() != null) {
             fab.animate().cancel();//cancel all animations
             fab.setScaleX(0f);
             fab.setScaleY(0f);
@@ -678,11 +680,7 @@ public class AccountDetailsFragment extends Fragment {
     }
 
     private void hideFAB(FloatingActionButton fab) {
-//        fab.setVisibility(View.INVISIBLE);
-        if (//ViewCompat.isLaidOut(fab) ||
-                Build.VERSION.SDK_INT < Build.VERSION_CODES.ICE_CREAM_SANDWICH) {
-            fab.hide();
-        } else if (fab.getTag() == null) {
+        if (fab.getTag() == null) {
             fab.setTag(fab);
             fab.animate().cancel();//cancel all animations
             fab.setScaleX(1f);
@@ -877,7 +875,6 @@ public class AccountDetailsFragment extends Fragment {
             implements View.OnClickListener, View.OnCreateContextMenuListener {
 
         private Transaction mTransaction;
-        private Transaction mOtherTransaction;
         private TextView mDateTextView;
         private TextView mYearTextView;
         private TextView mNumberTextView;
@@ -921,7 +918,6 @@ public class AccountDetailsFragment extends Fragment {
                          boolean hasLocation,
                          boolean hasImages) {
             mTransaction = transaction;
-            mOtherTransaction = otherTransaction;
 
             mLocationIcon.setVisibility(hasLocation ? View.VISIBLE : View.GONE);
             mImagesIcon.setVisibility(hasImages ? View.VISIBLE : View.GONE);
@@ -958,16 +954,16 @@ public class AccountDetailsFragment extends Fragment {
                             getString(R.string.transfer_from_debt_to_account_negative)
                     );
                 }
-                if (mOtherTransaction != null) {
+                if (otherTransaction != null) {
                     mDestTextView.setText(
                             String.format(
                                     "[%s]",
-                                    accounts.get(mOtherTransaction.getAccountId())
+                                    accounts.get(otherTransaction.getAccountId())
                             )
                     );
                 }
-            } else if (mOtherTransaction != null) {
-                if (db.getTransactionDao().getTransactionAccountType(mOtherTransaction.getAccountId())
+            } else if (otherTransaction != null) {
+                if (db.getTransactionDao().getTransactionAccountType(otherTransaction.getAccountId())
                         == AccountType.Loan) {
                     if (mTransaction.getAmount().compareTo(BigDecimal.ZERO) > 0) {
                         mSourceTextView.setText(
@@ -981,20 +977,20 @@ public class AccountDetailsFragment extends Fragment {
                     mDestTextView.setText(
                             String.format(
                                     "[%s]",
-                                    accounts.get(mOtherTransaction.getAccountId())
+                                    accounts.get(otherTransaction.getAccountId())
                             )
                     );
                 } else {
                     mDestTextView.setText(
                             String.format(
                                     getString(R.string.transfer_dest),
-                                    accounts.get(mTransaction.getAmount().compareTo(BigDecimal.ZERO) < 0 ? mOtherTransaction.getAccountId() : mTransaction.getAccountId())
+                                    accounts.get(mTransaction.getAmount().compareTo(BigDecimal.ZERO) < 0 ? otherTransaction.getAccountId() : mTransaction.getAccountId())
                             )
                     );
                     mSourceTextView.setText(
                             String.format(
                                     getString(R.string.transfer_source),
-                                    accounts.get(mTransaction.getAmount().compareTo(BigDecimal.ZERO) < 0 ? mTransaction.getAccountId() : mOtherTransaction.getAccountId())
+                                    accounts.get(mTransaction.getAmount().compareTo(BigDecimal.ZERO) < 0 ? mTransaction.getAccountId() : otherTransaction.getAccountId())
                             )
                     );
                 }

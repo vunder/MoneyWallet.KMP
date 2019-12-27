@@ -15,7 +15,6 @@ public class AccountEditViewModel extends ViewModel {
 
     private MoneyWalletDatabase mDatabase;
     private Account mAccount;
-    private boolean mConsider;
 
     @Inject
     public AccountEditViewModel(MoneyWalletDatabase database) {
@@ -24,7 +23,7 @@ public class AccountEditViewModel extends ViewModel {
 
     public void setAccount(Account model) {
         mAccount = model;
-        mConsider = mAccount == null || mAccount.isConsiderBalance();
+        boolean consider = mAccount == null || mAccount.isConsiderBalance();
     }
 
     public void setConsider(boolean value) {
@@ -34,7 +33,7 @@ public class AccountEditViewModel extends ViewModel {
     public void save(Activity activity) {
         if (mAccount != null) {
             if (mAccount.isConsiderBalance()) {
-                SharedPreferences preferences = PreferenceManager.getDefaultSharedPreferences(activity.getApplicationContext());
+                SharedPreferences preferences = PreferenceManager.getDefaultSharedPreferences(activity);
                 SharedPreferences.Editor editor = preferences.edit();
                 PreferencesHelper.resetReview(editor);
                 editor.apply();

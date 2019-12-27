@@ -64,7 +64,7 @@ public class App extends Application implements Application.ActivityLifecycleCal
     }
 
     public Activity getActivity() {
-        return mActivity.get();
+        return mActivity != null ? mActivity.get() : null;
     }
 
     public AppComponent getAppComponent() {

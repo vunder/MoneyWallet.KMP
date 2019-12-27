@@ -132,7 +132,7 @@ public class AccountSelectionDialogFragment extends DialogFragment {
         mAdapter = new AccountSelectionDialogFragment.AccountAdapter();
         mAccountRecyclerView.setAdapter(mAdapter);
         if (getContext() != null) {
-            SharedPreferences preferences = PreferenceManager.getDefaultSharedPreferences(getContext().getApplicationContext());
+            SharedPreferences preferences = PreferenceManager.getDefaultSharedPreferences(getContext());
             mDatabase
                     .getAccountDao()
                     .getAll(preferences.getBoolean("show_closed_accounts", true))
@@ -191,7 +191,7 @@ public class AccountSelectionDialogFragment extends DialogFragment {
 
     private void queryAccounts(String searchText) {
         if (getContext() != null) {
-            SharedPreferences preferences = PreferenceManager.getDefaultSharedPreferences(getContext().getApplicationContext());
+            SharedPreferences preferences = PreferenceManager.getDefaultSharedPreferences(getContext());
             mDatabase
                     .getAccountDao()
                     .getAll(searchText)
@@ -250,7 +250,6 @@ public class AccountSelectionDialogFragment extends DialogFragment {
         private TextView mNameTextView;
         private TextView mBalanceTextView;
         private Account mAccount;
-        private Currency mCurrency;
 
         AccountHolder(LayoutInflater inflater, ViewGroup parent) {
             super(inflater.inflate(R.layout.list_item_simple_account, parent, false));
@@ -263,8 +262,7 @@ public class AccountSelectionDialogFragment extends DialogFragment {
 
         public void bind(Account account, Currency currency) {
             mAccount = account;
-            mCurrency = currency;
-//            if (mAccount.hasImage()) {
+            //            if (mAccount.hasImage()) {
 //                Bitmap bmp = BitmapFactory.decodeByteArray(mAccount.getImage(), 0,
 //                        mAccount.getImage().length);
 //                mImageView.setImageBitmap(bmp);
@@ -307,7 +305,7 @@ public class AccountSelectionDialogFragment extends DialogFragment {
                                     .getBalance(mAccount.getId())
                     ));
                 }
-                mBalanceTextView.setText(mCurrency.amountToText(mAccount.getBalance()));
+                mBalanceTextView.setText(currency.amountToText(mAccount.getBalance()));
                 if (mAccount.getBalance().compareTo(BigDecimal.ZERO) < 0) {
                     mBalanceTextView.setTextColor(getColor(getContext(), R.color.accountNegativeBalance));
                 } else {

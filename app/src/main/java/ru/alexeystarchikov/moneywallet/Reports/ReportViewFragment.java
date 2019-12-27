@@ -45,6 +45,7 @@ import androidx.recyclerview.widget.DiffUtil;
 import androidx.recyclerview.widget.LinearLayoutManager;
 import androidx.recyclerview.widget.RecyclerView;
 import androidx.sqlite.db.SupportSQLiteQuery;
+
 import butterknife.BindView;
 import butterknife.ButterKnife;
 import butterknife.Unbinder;
@@ -128,16 +129,6 @@ public class ReportViewFragment extends Fragment implements OnBackPressed {
 
         mTransactionsView.setLayoutManager(new LinearLayoutManager(getContext()));
 
-        mViewModel.reportTitle().observe(this, title ->
-        {
-            if (getActivity() != null) {
-                ActionBar actionBar = ((ReportsActivity) getActivity()).getSupportActionBar();
-                if (actionBar != null) {
-                    actionBar.setTitle(title);
-                }
-            }
-        });
-
         int count = 0;
         if (mViewModel.hasLineView()) {
             ++count;
@@ -189,7 +180,25 @@ public class ReportViewFragment extends Fragment implements OnBackPressed {
             setupListView();
         }
 
-        mViewModel.progress().observe(this, progress -> {
+        mViewModel.refresh();
+
+        return view;
+    }
+
+    @Override
+    public void onActivityCreated(@Nullable Bundle savedInstanceState) {
+        super.onActivityCreated(savedInstanceState);
+
+        mViewModel.reportTitle().observe(getViewLifecycleOwner(), title ->
+        {
+            if (getActivity() != null) {
+                ActionBar actionBar = ((ReportsActivity) getActivity()).getSupportActionBar();
+                if (actionBar != null) {
+                    actionBar.setTitle(title);
+                }
+            }
+        });
+        mViewModel.progress().observe(getViewLifecycleOwner(), progress -> {
             if (progress != null && progress > 0) {
                 mProgressBar.setVisibility(View.VISIBLE);
                 mProgressBar.setProgress(progress);
@@ -197,9 +206,15 @@ public class ReportViewFragment extends Fragment implements OnBackPressed {
                 mProgressBar.setVisibility(View.INVISIBLE);
             }
         });
-        mViewModel.refresh();
-
-        return view;
+        if (mViewModel.hasLineView() && mLineChart != null) {
+            observeLineChart();
+        }
+        if (mViewModel.hasPieView() && mPieChart != null) {
+            observePieChart();
+        }
+        if (mViewModel.hasListView() && mListView != null) {
+            observeListView();
+        }
     }
 
     @Override
@@ -208,7 +223,9 @@ public class ReportViewFragment extends Fragment implements OnBackPressed {
             SharedPreferences prefs = getContext().getSharedPreferences(PrefsName, Context.MODE_PRIVATE);
             prefs.edit().clear().apply();
         }
-        mUnbinder.unbind();
+        if (mUnbinder != null) {
+            mUnbinder.unbind();
+        }
         super.onDestroy();
     }
 
@@ -252,7 +269,6 @@ public class ReportViewFragment extends Fragment implements OnBackPressed {
 
     private void setupLineChart() {
         mLineChart.getAxisRight().setEnabled(false);
-        Currency currency = mViewModel.reportCurrency();
 //        mLineChart.getAxisLeft().setValueFormatter((value, axis) -> currency.amountToText(BigDecimal.valueOf(value)));
         mLineChart.getAxisLeft().setValueFormatter(new LargeValueFormatter());
 
@@ -274,9 +290,12 @@ public class ReportViewFragment extends Fragment implements OnBackPressed {
         mLineChart.getLegend().setEnabled(false);
         mLineChart.getDescription().setEnabled(false);
         mLineChart.animateX(500);
+    }
 
-        mViewModel.data().observe(this, list -> {
+    private void observeLineChart() {
+        mViewModel.data().observe(getViewLifecycleOwner(), list -> {
             mLineChart.clear();
+            Currency currency = mViewModel.reportCurrency();
             if (list != null && !list.isEmpty()) {
                 List<Entry> entries = new ArrayList<>();
                 for (ChartItem item : list) {
@@ -304,8 +323,6 @@ public class ReportViewFragment extends Fragment implements OnBackPressed {
     }
 
     private void setupPieChart() {
-        Currency currency = mViewModel.reportCurrency();
-
         mPieChart.getDescription().setEnabled(false);
         mPieChart.animateY(500);
         mPieChart.setHoleRadius(0);
@@ -316,10 +333,13 @@ public class ReportViewFragment extends Fragment implements OnBackPressed {
         legend.setVerticalAlignment(Legend.LegendVerticalAlignment.TOP);
         legend.setHorizontalAlignment(Legend.LegendHorizontalAlignment.RIGHT);
         legend.setOrientation(Legend.LegendOrientation.VERTICAL);
+    }
 
-        mViewModel.data().observe(this, list -> {
+    private void observePieChart() {
+        mViewModel.data().observe(getViewLifecycleOwner(), list -> {
             mPieChart.clear();
             if (list != null && !list.isEmpty()) {
+                Currency currency = mViewModel.reportCurrency();
                 List<PieEntry> entries = new ArrayList<>();
                 for (ChartItem item : list) {
                     entries.add(new PieEntry(item.Value.abs().floatValue(), item.Title));
@@ -359,8 +379,14 @@ public class ReportViewFragment extends Fragment implements OnBackPressed {
         mListView.setLayoutManager(new LinearLayoutManager(getContext()));
         ReportListAdapter adapter = new ReportListAdapter();
         mListView.setAdapter(adapter);
-        mViewModel.data().observe(this, adapter::setItems);
-        mViewModel.totalValueText().observe(this, value -> mTotalValueTextView.setText(value));
+    }
+
+    private void observeListView() {
+        ReportListAdapter adapter = (ReportListAdapter)mListView.getAdapter();
+        if (adapter != null) {
+            mViewModel.data().observe(getViewLifecycleOwner(), adapter::setItems);
+        }
+        mViewModel.totalValueText().observe(getViewLifecycleOwner(), value -> mTotalValueTextView.setText(value));
     }
 
     private void selectChartItem(ChartItem item) {

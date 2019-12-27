@@ -7,6 +7,7 @@ import android.content.SharedPreferences;
 import android.preference.PreferenceManager;
 import android.provider.Settings;
 import android.text.TextUtils;
+import android.util.Log;
 
 import androidx.fragment.app.Fragment;
 
@@ -16,6 +17,7 @@ import org.w3c.dom.Node;
 import org.w3c.dom.NodeList;
 import org.xml.sax.InputSource;
 
+import java.io.File;
 import java.io.StringReader;
 import java.util.ArrayList;
 import java.util.HashMap;
@@ -40,7 +42,7 @@ import ru.alexeystarchikov.moneywallet.Reports.ViewModels.ExpenseCategoriesViewM
 import ru.alexeystarchikov.moneywallet.Reports.ViewModels.IncomeCategoriesViewModel;
 import ru.alexeystarchikov.moneywallet.Reports.ViewModels.NetWorthViewModel;
 import ru.alexeystarchikov.moneywallet.Reports.ViewModels.ProfitAndLossViewModel;
-import ru.alexeystarchikov.moneywallet.Reports.ViewModels.ProjectsViewModel;
+import ru.alexeystarchikov.moneywallet.Reports.ViewModels.ProjectsReportViewModel;
 import ru.alexeystarchikov.moneywallet.Reports.ViewModels.ReceiversViewModel;
 import ru.alexeystarchikov.moneywallet.StringUtils;
 
@@ -73,7 +75,30 @@ public final class PreferencesHelper {
         }
     }
 
+    public static void readyToRestore(Context context) {
+        SharedPreferences sharedPreferences = PreferenceManager.getDefaultSharedPreferences(context);
+        if (sharedPreferences != null) {
+            sharedPreferences.edit().putBoolean("needReload", true).apply();
+        }
+    }
+
+    public static boolean isReadyToRestore(Context context) {
+        SharedPreferences sharedPreferences = PreferenceManager.getDefaultSharedPreferences(context);
+        if (sharedPreferences != null) {
+            return sharedPreferences.getBoolean("needReload", false);
+        }
+        return false;
+    }
+
+    public static void restoreDone(Context context) {
+        SharedPreferences sharedPreferences = PreferenceManager.getDefaultSharedPreferences(context);
+        if (sharedPreferences != null) {
+            sharedPreferences.edit().remove("needReload").apply();
+        }
+    }
+
     private static final String APPLICATION_PREFIX = "application.";
+    private static final String TAG = PreferencesHelper.class.getSimpleName();
 
     public static void restoreValues(Activity activity, List<Option> options) {
         //Removing custom reports
@@ -82,7 +107,24 @@ public final class PreferencesHelper {
                 .clear()
                 .apply();
 
-        SharedPreferences preferences = PreferenceManager.getDefaultSharedPreferences(activity.getApplicationContext());
+        //Removing report preferences
+        File prefsDir = new File(activity.getApplicationInfo().dataDir, "shared_prefs");
+        if (prefsDir.exists() && prefsDir.isDirectory()) {
+            String[] list = prefsDir.list();
+            for (String reportPrefName : list) {
+                if (reportPrefName.startsWith("Report")) {
+                    reportPrefName = reportPrefName.replace(".xml", "");
+                    SharedPreferences preferences = activity.getSharedPreferences(reportPrefName, Context.MODE_PRIVATE);
+                    Log.d(TAG, reportPrefName + " size:" + preferences.getAll().size());
+                    preferences
+                            .edit()
+                            .clear()
+                            .apply();
+                }
+            }
+        }
+
+        SharedPreferences preferences = PreferenceManager.getDefaultSharedPreferences(activity);
         SharedPreferences.Editor editor = preferences.edit();
 //        editor.clear();
         for (Option option : options) {
@@ -152,7 +194,7 @@ public final class PreferencesHelper {
     }
 
     public static void resetReview(Activity activity) {
-        SharedPreferences preferences = PreferenceManager.getDefaultSharedPreferences(activity.getApplicationContext());
+        SharedPreferences preferences = PreferenceManager.getDefaultSharedPreferences(activity);
         SharedPreferences.Editor editor = preferences.edit();
         resetReview(editor);
         editor.apply();
@@ -232,8 +274,8 @@ public final class PreferencesHelper {
                                 case "MoneyWallet.Reports.ViewModel.ProfitAndLossViewModel":
                                     className = ProfitAndLossViewModel.class.getName();
                                     break;
-                                case "MoneyWallet.Reports.ViewModel.ProjectsViewModel":
-                                    className = ProjectsViewModel.class.getName();
+                                case "MoneyWallet.Reports.ViewModel.ProjectsReportViewModel":
+                                    className = ProjectsReportViewModel.class.getName();
                                     break;
                                 case "MoneyWallet.Reports.ViewModel.ReceiversViewModel":
                                     className = ReceiversViewModel.class.getName();
@@ -364,7 +406,7 @@ public final class PreferencesHelper {
     }
 
     public static void backupValues(Activity activity, OptionDao dao) {
-        SharedPreferences preferences = PreferenceManager.getDefaultSharedPreferences(activity.getApplicationContext());
+        SharedPreferences preferences = PreferenceManager.getDefaultSharedPreferences(activity);
         if (preferences.contains(VIEW_GROUPS_OF_ACCOUNTS)) {
             Option option = dao.find("viewgroupsofaccounts");
             String value = Boolean.toString(preferences.getBoolean(VIEW_GROUPS_OF_ACCOUNTS, false));
@@ -411,8 +453,8 @@ public final class PreferencesHelper {
                     reportType = "MoneyWallet.Reports.ViewModel.NetWorthViewModel";
                 } else if (reportType.equals(ProfitAndLossViewModel.class.getName())) {
                     reportType = "MoneyWallet.Reports.ViewModel.ProfitAndLossViewModel";
-                } else if (reportType.equals(ProjectsViewModel.class.getName())) {
-                    reportType = "MoneyWallet.Reports.ViewModel.ProjectsViewModel";
+                } else if (reportType.equals(ProjectsReportViewModel.class.getName())) {
+                    reportType = "MoneyWallet.Reports.ViewModel.ProjectsReportViewModel";
                 } else if (reportType.equals(ReceiversViewModel.class.getName())) {
                     reportType = "MoneyWallet.Reports.ViewModel.ReceiversViewModel";
                 } else {

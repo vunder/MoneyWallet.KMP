@@ -5,12 +5,10 @@ import javax.inject.Inject;
 import androidx.lifecycle.LifecycleOwner;
 import androidx.lifecycle.LiveData;
 import androidx.lifecycle.MutableLiveData;
-import androidx.lifecycle.Transformations;
 import androidx.lifecycle.ViewModel;
 
 import ru.alexeystarchikov.moneywallet.Dao.MoneyWalletDatabase;
 import ru.alexeystarchikov.moneywallet.Models.Account;
-import ru.alexeystarchikov.moneywallet.Models.AccountType;
 import ru.alexeystarchikov.moneywallet.Models.TransactionFilterModeEnum;
 
 public class AccountDetailsViewModel extends ViewModel {
@@ -21,7 +19,6 @@ public class AccountDetailsViewModel extends ViewModel {
         mFilterLiveData.setValue(TransactionFilterModeEnum.None);
     }
 
-    private TransactionFilterModeEnum mFilter;
     private MutableLiveData<TransactionFilterModeEnum> mFilterLiveData = new MutableLiveData<>();
     private MoneyWalletDatabase mDatabase;
     private LifecycleOwner mLifecycleOwner;
@@ -47,7 +44,6 @@ public class AccountDetailsViewModel extends ViewModel {
     }
 
     public void setFilter(TransactionFilterModeEnum value) {
-        mFilter = value;
         mFilterLiveData.postValue(value);
     }
 

@@ -130,7 +130,7 @@ public class SplitEditDialogFragment extends DialogFragment {
     }
 
     @Override
-    public void onSaveInstanceState(Bundle outState) {
+    public void onSaveInstanceState(@NonNull Bundle outState) {
         super.onSaveInstanceState(outState);
         if (mSplit != null) {
             if (mSplit.getId() > 0) {

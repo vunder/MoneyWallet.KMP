@@ -73,7 +73,7 @@ android {
             resValue 'string', "maps_api_key", GOOGLE_MAPS_API_KEY
             resValue 'string', "full_version", getFullVersion()
             resValue 'string', "short_version", getVersionTag()
-            resValue 'string', "app_copyright", "Copyright © 2018-2019"
+            resValue 'string', "app_copyright", "Copyright © 2018-2020"
         }
         debug {
             buildConfigField 'String', "CurrenciesApiKey", '"28d3923e4de9c7d37906"'
@@ -120,15 +120,15 @@ dependencies {
     })
     implementation 'com.google.android.material:material:1.0.0'
     implementation 'androidx.vectordrawable:vectordrawable:1.1.0'
-    implementation 'androidx.constraintlayout:constraintlayout:2.0.0-beta1'
-    implementation 'androidx.constraintlayout:constraintlayout-solver:2.0.0-beta1'
+    implementation 'androidx.constraintlayout:constraintlayout:2.0.0-beta4'
+    implementation 'androidx.constraintlayout:constraintlayout-solver:2.0.0-beta4'
     implementation 'androidx.legacy:legacy-support-v4:1.0.0'
     implementation 'androidx.lifecycle:lifecycle-runtime:2.1.0'
     implementation 'androidx.lifecycle:lifecycle-extensions:2.1.0'
     //maybe need to enable
 //    annotationProcessor 'androidx.lifecycle:lifecycle-compiler:2.0.0'
     implementation 'androidx.lifecycle:lifecycle-reactivestreams:2.1.0'
-    implementation 'androidx.recyclerview:recyclerview:1.0.0'
+    implementation 'androidx.recyclerview:recyclerview:1.1.0'
     implementation 'androidx.recyclerview:recyclerview-selection:1.0.0'
     implementation 'androidx.appcompat:appcompat:1.1.0'
 
@@ -136,7 +136,7 @@ dependencies {
     annotationProcessor 'com.google.dagger:dagger-compiler:2.24'
 
     implementation 'org.jetbrains:annotations-java5:15.0'
-    implementation 'io.reactivex.rxjava2:rxjava:2.2.1'
+    implementation 'io.reactivex.rxjava2:rxjava:2.2.9'
     implementation 'io.reactivex.rxjava2:rxandroid:2.0.2'
     implementation 'de.hdodenhof:circleimageview:2.2.0'
     implementation 'com.brandongogetap:stickyheaders:0.5.1'
@@ -149,11 +149,11 @@ dependencies {
     testImplementation 'org.mockito:mockito-core:2.19.0'
 
     //Room
-    implementation 'androidx.room:room-rxjava2:2.1.0'
-    implementation 'androidx.room:room-runtime:2.1.0'
-    implementation 'androidx.paging:paging-runtime:2.1.0'
-    annotationProcessor 'androidx.room:room-compiler:2.1.0'
-    androidTestImplementation 'androidx.room:room-testing:2.1.0'
+    implementation 'androidx.room:room-rxjava2:2.2.3'
+    implementation 'androidx.room:room-runtime:2.2.3'
+    implementation 'androidx.paging:paging-runtime:2.1.1'
+    annotationProcessor 'androidx.room:room-compiler:2.2.3'
+    androidTestImplementation 'androidx.room:room-testing:2.2.3'
 
     //    implementation 'com.google.android.gms:play-services-location:11.6.0'
     implementation 'com.google.android.gms:play-services-maps:17.0.0'

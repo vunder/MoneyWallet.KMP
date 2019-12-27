@@ -32,6 +32,7 @@ import ru.alexeystarchikov.moneywallet.Dialogs.ReceiverSelectionDialogFragment;
 import ru.alexeystarchikov.moneywallet.LoanCalculatorChartFragment;
 import ru.alexeystarchikov.moneywallet.LoanCalculatorOptionsFragment;
 import ru.alexeystarchikov.moneywallet.MainActivity;
+import ru.alexeystarchikov.moneywallet.Preferences.DatabaseClearPreference;
 import ru.alexeystarchikov.moneywallet.Preferences.SettingsActivity;
 import ru.alexeystarchikov.moneywallet.Preferences.SyncSubscribersPreference;
 import ru.alexeystarchikov.moneywallet.ProjectsCatalogFragment;
@@ -103,4 +104,5 @@ public interface AppComponent {
     void inject(CategoriesSelectionDialogFragment fragment);
     void inject(CurrencyTransferDialogFragment fragment);
     void inject(AccountGroupEditFragment fragment);
+    void inject(DatabaseClearPreference preference);
 }

@@ -20,7 +20,6 @@ import androidx.appcompat.app.AlertDialog;
 import androidx.fragment.app.Fragment;
 import androidx.lifecycle.ViewModelProvider;
 import androidx.lifecycle.ViewModelProviders;
-import androidx.recyclerview.widget.DiffUtil;
 import androidx.recyclerview.widget.LinearLayoutManager;
 import androidx.recyclerview.widget.RecyclerView;
 import butterknife.BindView;
@@ -77,9 +76,17 @@ public class ProjectsCatalogFragment extends Fragment {
         ProjectsAdapter adapter = new ProjectsAdapter();
         mRecyclerView.setAdapter(adapter);
 
-        mViewModel.projects().observe(this, adapter::setItems);
-
         return view;
+    }
+
+    @Override
+    public void onActivityCreated(@Nullable Bundle savedInstanceState) {
+        super.onActivityCreated(savedInstanceState);
+
+        ProjectsAdapter adapter = (ProjectsAdapter)mRecyclerView.getAdapter();
+        if (adapter != null) {
+            mViewModel.projects().observe(getViewLifecycleOwner(), adapter::setItems);
+        }
     }
 
     @Override
@@ -205,44 +212,44 @@ public class ProjectsCatalogFragment extends Fragment {
             notifyDataSetChanged();
         }
 
-        private class MyDiffCallback extends DiffUtil.Callback {
-
-            List<Project> mOldItems;
-            List<Project> mNewItems;
-
-            MyDiffCallback(List<Project> newPersons, List<Project> oldPersons) {
-                this.mNewItems = newPersons;
-                this.mOldItems = oldPersons;
-            }
-
-            @Override
-            public int getOldListSize() {
-                return mOldItems != null ? mOldItems.size() : 0;
-            }
-
-            @Override
-            public int getNewListSize() {
-                return mNewItems != null ? mNewItems.size() : 0;
-            }
-
-            @Override
-            public boolean areItemsTheSame(int oldItemPosition, int newItemPosition) {
-                return mOldItems.get(oldItemPosition).getId() == mNewItems.get(newItemPosition).getId();
-            }
-
-            @Override
-            public boolean areContentsTheSame(int oldItemPosition, int newItemPosition) {
-                return mOldItems.get(oldItemPosition).getName()
-                        .equals(mNewItems.get(newItemPosition).getName());
-            }
-
-            @Nullable
-            @Override
-            public Object getChangePayload(int oldItemPosition, int newItemPosition) {
-                //you can return particular field for changed item.
-                return super.getChangePayload(oldItemPosition, newItemPosition);
-            }
-
-        }
+//        private class MyDiffCallback extends DiffUtil.Callback {
+//
+//            List<Project> mOldItems;
+//            List<Project> mNewItems;
+//
+//            MyDiffCallback(List<Project> newPersons, List<Project> oldPersons) {
+//                this.mNewItems = newPersons;
+//                this.mOldItems = oldPersons;
+//            }
+//
+//            @Override
+//            public int getOldListSize() {
+//                return mOldItems != null ? mOldItems.size() : 0;
+//            }
+//
+//            @Override
+//            public int getNewListSize() {
+//                return mNewItems != null ? mNewItems.size() : 0;
+//            }
+//
+//            @Override
+//            public boolean areItemsTheSame(int oldItemPosition, int newItemPosition) {
+//                return mOldItems.get(oldItemPosition).getId() == mNewItems.get(newItemPosition).getId();
+//            }
+//
+//            @Override
+//            public boolean areContentsTheSame(int oldItemPosition, int newItemPosition) {
+//                return mOldItems.get(oldItemPosition).getName()
+//                        .equals(mNewItems.get(newItemPosition).getName());
+//            }
+//
+//            @Nullable
+//            @Override
+//            public Object getChangePayload(int oldItemPosition, int newItemPosition) {
+//                //you can return particular field for changed item.
+//                return super.getChangePayload(oldItemPosition, newItemPosition);
+//            }
+//
+//        }
     }
 }

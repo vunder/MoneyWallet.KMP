@@ -14,11 +14,9 @@ public class TransactionsListViewModel extends ViewModel {
         mFilterLiveData.setValue(TransactionFilterModeEnum.None);
     }
 
-    private TransactionFilterModeEnum mFilter;
     private MutableLiveData<TransactionFilterModeEnum> mFilterLiveData = new MutableLiveData<>();
 
     public void setFilter(TransactionFilterModeEnum value) {
-        mFilter = value;
         mFilterLiveData.postValue(value);
     }
 

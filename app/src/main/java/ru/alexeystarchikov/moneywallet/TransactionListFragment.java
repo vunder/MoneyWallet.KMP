@@ -158,7 +158,14 @@ public class TransactionListFragment extends Fragment {
                     startActivity(transactionIntent);
                 }));
 
-        mViewModel.filter().observe(this, filter -> {
+        return view;
+    }
+
+    @Override
+    public void onActivityCreated(@Nullable Bundle savedInstanceState) {
+        super.onActivityCreated(savedInstanceState);
+
+        mViewModel.filter().observe(getViewLifecycleOwner(), filter -> {
             String query = "";
             if (mOptionsMenu != null) {
                 MenuItem item = mOptionsMenu.findItem(R.id.list_transaction_menu_search);
@@ -171,8 +178,6 @@ public class TransactionListFragment extends Fragment {
             }
             updateUI(query, filter);
         });
-
-        return view;
     }
 
     @Override
@@ -206,7 +211,7 @@ public class TransactionListFragment extends Fragment {
     }
 
     @Override
-    public boolean onContextItemSelected(MenuItem item) {
+    public boolean onContextItemSelected(@NonNull MenuItem item) {
         int position;
         try {
             position = mAdapter.getPosition();
@@ -315,7 +320,7 @@ public class TransactionListFragment extends Fragment {
     }
 
     @Override
-    public void onCreateOptionsMenu(Menu menu, MenuInflater inflater) {
+    public void onCreateOptionsMenu(@NonNull Menu menu, MenuInflater inflater) {
         inflater.inflate(R.menu.menu_list_transaction, menu);
         mOptionsMenu = menu;
 
@@ -340,7 +345,7 @@ public class TransactionListFragment extends Fragment {
                 .observeOn(AndroidSchedulers.mainThread())
                 .subscribe(text -> updateUI(text, mViewModel.filter().getValue())));
 
-        mViewModel.filter().observe(this, filter -> {
+        mViewModel.filter().observe(getViewLifecycleOwner(), filter -> {
             switch (filter) {
                 case None:
                     mOptionsMenu.findItem(R.id.list_transaction_menu_filter).setIcon(R.drawable.ic_filter_none_white);

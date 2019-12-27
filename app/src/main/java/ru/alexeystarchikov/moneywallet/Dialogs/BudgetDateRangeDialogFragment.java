@@ -105,7 +105,7 @@ public class BudgetDateRangeDialogFragment extends DialogFragment {
     }
 
     @Override
-    public void onSaveInstanceState(Bundle outState) {
+    public void onSaveInstanceState(@NonNull Bundle outState) {
         super.onSaveInstanceState(outState);
         outState.putInt(ARG_BUDGET_TYPE, BudgetTypeTypeConverter.toInt(mType));
         outState.putInt(ARG_BUDGET_RANGE_START, mDateStart);

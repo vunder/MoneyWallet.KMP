@@ -10,6 +10,6 @@ public enum BudgetType {
 
     Weekly,
     Monthly,
-    Yearly;
+    Yearly
 
 }

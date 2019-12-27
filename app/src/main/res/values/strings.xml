@@ -182,6 +182,11 @@
     <string name="prefs_synchronization_description">Data synchronization settings</string>
     <string name="prefs_database_restore_choose_file">Select a File to restore database</string>
     <string name="prefs_database_restore_install_file_manager">Please install a File Manager</string>
+    <string name="prefs_database_reset">Reset database</string>
+    <string name="prefs_database_reset_description">Delete data and create new database with sample data</string>
+    <string name="prefs_database_reset_all_data">Delete all data</string>
+    <string name="prefs_database_reset_images">Images</string>
+    <string name="prefs_database_reset_complete">Database reset complete</string>
     <string name="prefs_purchase">Purchase</string>
     <string name="prefs_purchase_description">Remove advertisement and unlock all features</string>
     <string name="prefs_purchase_unlock_sync">You can purchase additional product to unlock synchronization</string>
@@ -208,6 +213,9 @@
     <string name="prefs_restore">Restore</string>
     <string name="prefs_restore_description">Restore database from backup file</string>
     <string name="prefs_restore_restore_success">Restore successfully completed</string>
+    <string name="prefs_database_shrink">Shrink database</string>
+    <string name="prefs_database_shrink_description">Clear database cache and cleanup unused data blocks to reduce database file size\nCurrent database size is %.2fKb</string>
+    <string name="prefs_database_shrink_complete">File size reduced by %.2fKb</string>
     <string name="prefs_sync_cloud_provider">Cloud provider</string>
     <string name="prefs_sync_settings">Synchronization settings</string>
     <string name="prefs_sync_configure">Configure sync</string>

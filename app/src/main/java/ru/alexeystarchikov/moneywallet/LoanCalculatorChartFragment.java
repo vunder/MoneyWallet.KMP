@@ -54,7 +54,15 @@ public class LoanCalculatorChartFragment extends Fragment {
         unbinder = ButterKnife.bind(this, view);
 
         chart.getLegend().setEnabled(false);
-        viewModel.chartData().observe(this, list -> {
+
+        return view;
+    }
+
+    @Override
+    public void onActivityCreated(@Nullable Bundle savedInstanceState) {
+        super.onActivityCreated(savedInstanceState);
+
+        viewModel.chartData().observe(getViewLifecycleOwner(), list -> {
             if (list != null) {
                 List<BarEntry> entries1 = new ArrayList<>();
                 List<BarEntry> entries2 = new ArrayList<>();
@@ -82,8 +90,6 @@ public class LoanCalculatorChartFragment extends Fragment {
                 chart.invalidate();
             }
         });
-
-        return view;
     }
 
     @Override

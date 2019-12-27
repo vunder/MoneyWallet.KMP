@@ -177,6 +177,11 @@
     <string name="prefs_transactions_description">Transactions settings</string>
     <string name="prefs_database">Database</string>
     <string name="prefs_database_description">Application\'s database settings</string>
+    <string name="prefs_database_reset">Reset database</string>
+    <string name="prefs_database_reset_description">Delete data and create new database with sample data</string>
+    <string name="prefs_database_reset_all_data">Delete all data</string>
+    <string name="prefs_database_reset_images">Images</string>
+    <string name="prefs_database_reset_complete">Database reset complete</string>
     <string name="prefs_synchronization">Synchronizace</string>
     <string name="prefs_synchronization_description">Data synchronization settings</string>
     <string name="prefs_database_restore_choose_file">Vybrat soubory k obnovení</string>
@@ -207,6 +212,9 @@
     <string name="prefs_restore">Obnova</string>
     <string name="prefs_restore_description">Obnovit databázi z existující zálohy</string>
     <string name="prefs_restore_restore_success">Obnova hotova</string>
+    <string name="prefs_database_shrink">Shrink database</string>
+    <string name="prefs_database_shrink_description">Clear database cache and cleanup unused data blocks to reduce database file size\nCurrent database size is %.2fKb</string>
+    <string name="prefs_database_shrink_complete">File size reduced by %.2fKb</string>
     <string name="prefs_sync_cloud_provider">Cloud provider</string>
     <string name="prefs_sync_settings">Synchronization settings</string>
     <string name="prefs_sync_configure">Konfigurovat synchronizaci</string>
