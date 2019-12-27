@@ -5,10 +5,13 @@ import androidx.appcompat.app.AppCompatActivity;
 import androidx.fragment.app.Fragment;
 import androidx.lifecycle.ViewModelProvider;
 import androidx.lifecycle.ViewModelProviders;
+
 import android.content.Intent;
 import android.os.Bundle;
+
 import androidx.annotation.NonNull;
 import androidx.annotation.Nullable;
+
 import android.view.LayoutInflater;
 import android.view.MenuItem;
 import android.view.View;
@@ -29,6 +32,9 @@ import javax.inject.Inject;
 import androidx.recyclerview.widget.DiffUtil;
 import androidx.recyclerview.widget.LinearLayoutManager;
 import androidx.recyclerview.widget.RecyclerView;
+
+import com.google.android.material.floatingactionbutton.FloatingActionButton;
+
 import butterknife.BindView;
 import butterknife.ButterKnife;
 import butterknife.Unbinder;
@@ -77,6 +83,10 @@ public class BudgetDetailsFragment extends Fragment {
     TextView mLeftTextView;
     @BindView(R.id.budget_details_progress)
     ProgressBar mProgressProgressBar;
+    @BindView(R.id.budget_details_transactions)
+    RecyclerView mTransactionsRV;
+    @BindView(R.id.budget_details_edit)
+    FloatingActionButton mEditButton;
     private Unbinder mUnbinder;
     private Disposable mDisposable;
 
@@ -126,27 +136,36 @@ public class BudgetDetailsFragment extends Fragment {
                     }
                 }
             });
-            mDisposable = RxView.clickEvents(view.findViewById(R.id.budget_details_edit))
+            mDisposable = RxView.clickEvents(mEditButton)
                     .subscribe(o -> {
                         Intent budgetIntent = BudgetActivity.newIntent(getContext(), getArguments().getInt(ARG_BUDGET_ID));
                         startActivity(budgetIntent);
                     });
         }
-        mViewModel.period().observe(this, mPeriodTextView::setText);
-        mViewModel.limit().observe(this, mLimitTextView::setText);
-        mViewModel.spendHeader().observe(this, mSpendHeaderTextView::setText);
-        mViewModel.spend().observe(this, mSpendTextView::setText);
-        mViewModel.leftHeader().observe(this, mLeftHeaderTextView::setText);
-        mViewModel.left().observe(this, mLeftTextView::setText);
-        mViewModel.progress().observe(this, mProgressProgressBar::setProgress);
 
         BudgetTransactionsAdapter adapter = new BudgetTransactionsAdapter(mDatabase.getTransactionDao());
-        RecyclerView recyclerView = view.findViewById(R.id.budget_details_transactions);
-        recyclerView.setLayoutManager(new LinearLayoutManager(getContext()));
-        recyclerView.setAdapter(adapter);
-        mViewModel.transactions().observe(this, adapter::setData);
+        mTransactionsRV.setLayoutManager(new LinearLayoutManager(getContext()));
+        mTransactionsRV.setAdapter(adapter);
 
         return view;
+    }
+
+    @Override
+    public void onActivityCreated(@Nullable Bundle savedInstanceState) {
+        super.onActivityCreated(savedInstanceState);
+
+        mViewModel.period().observe(getViewLifecycleOwner(), mPeriodTextView::setText);
+        mViewModel.limit().observe(getViewLifecycleOwner(), mLimitTextView::setText);
+        mViewModel.spendHeader().observe(getViewLifecycleOwner(), mSpendHeaderTextView::setText);
+        mViewModel.spend().observe(getViewLifecycleOwner(), mSpendTextView::setText);
+        mViewModel.leftHeader().observe(getViewLifecycleOwner(), mLeftHeaderTextView::setText);
+        mViewModel.left().observe(getViewLifecycleOwner(), mLeftTextView::setText);
+        mViewModel.progress().observe(getViewLifecycleOwner(), mProgressProgressBar::setProgress);
+
+        BudgetTransactionsAdapter adapter = (BudgetTransactionsAdapter) mTransactionsRV.getAdapter();
+        if (adapter != null) {
+            mViewModel.transactions().observe(getViewLifecycleOwner(), adapter::setData);
+        }
     }
 
     @Override
@@ -176,7 +195,6 @@ public class BudgetDetailsFragment extends Fragment {
     private class TransactionHolder extends RecyclerView.ViewHolder
             implements View.OnClickListener {
 
-        private Transaction mTransaction;
         private TextView mDateTextView;
         private TextView mYearTextView;
         private TextView mNumberTextView;
@@ -220,7 +238,6 @@ public class BudgetDetailsFragment extends Fragment {
                          boolean hasSplits,
                          boolean hasLocation,
                          boolean hasImages) {
-            mTransaction = transaction;
 
             mTypeIcon.setImageResource(
                     transaction.getAmount().compareTo(BigDecimal.ZERO) > 0 ?
@@ -229,7 +246,7 @@ public class BudgetDetailsFragment extends Fragment {
             mLocationIcon.setVisibility(hasLocation ? View.VISIBLE : View.GONE);
             mImagesIcon.setVisibility(hasImages ? View.VISIBLE : View.GONE);
             mConfirmIcon.setVisibility(transaction.isConfirmed() ? View.VISIBLE : View.GONE);
-            int year = DateTimeHelper.getYear(mTransaction.getDate());
+            int year = DateTimeHelper.getYear(transaction.getDate());
             if (year != DateTimeHelper.getYear()) {
                 mYearTextView.setText(String.format(Locale.getDefault(), "%d", year));//Integer.toString(year));
                 mYearTextView.setVisibility(View.VISIBLE);
@@ -237,30 +254,30 @@ public class BudgetDetailsFragment extends Fragment {
                 mYearTextView.setVisibility(View.GONE);
             }
             SimpleDateFormat dateFormat = new SimpleDateFormat("dd.MM", Locale.getDefault());
-            mDateTextView.setText(dateFormat.format(mTransaction.getDate()));
-            if (mTransaction.getNumber() != null && mTransaction.getNumber().trim().length() > 0) {
+            mDateTextView.setText(dateFormat.format(transaction.getDate()));
+            if (transaction.getNumber() != null && transaction.getNumber().trim().length() > 0) {
                 mNumberTextView.setVisibility(View.VISIBLE);
-                mNumberTextView.setText(mTransaction.getNumber().trim());
+                mNumberTextView.setText(transaction.getNumber().trim());
             } else {
                 mNumberTextView.setVisibility(View.GONE);
             }
-            mAmountTextView.setText(currencies.get(mTransaction.getAccountId()).amountToText(mTransaction.getAmount()));
+            mAmountTextView.setText(currencies.get(transaction.getAccountId()).amountToText(transaction.getAmount()));
             if (getContext() != null) {
-                if (mTransaction.getAmount().compareTo(BigDecimal.ZERO) < 0) {
+                if (transaction.getAmount().compareTo(BigDecimal.ZERO) < 0) {
                     mAmountTextView.setTextColor(getColor(getContext(), R.color.amountNegative));
                 } else {
                     mAmountTextView.setTextColor(getColor(getContext(), R.color.amountPositive));
                 }
             }
-            mAccountTextView.setText(accounts.get(mTransaction.getAccountId()));
-            if (mTransaction.getReceiverId() != null) {
-                mReceiverTextView.setText(receivers.get(mTransaction.getReceiverId()));
+            mAccountTextView.setText(accounts.get(transaction.getAccountId()));
+            if (transaction.getReceiverId() != null) {
+                mReceiverTextView.setText(receivers.get(transaction.getReceiverId()));
                 mReceiverTextView.setVisibility(View.VISIBLE);
             } else {
                 mReceiverTextView.setVisibility(View.GONE);
             }
-            if (mTransaction.getCategoryId() != null) {
-                mCategoryTextView.setText(categories.get(mTransaction.getCategoryId()));
+            if (transaction.getCategoryId() != null) {
+                mCategoryTextView.setText(categories.get(transaction.getCategoryId()));
                 mCategoryTextView.setVisibility(View.VISIBLE);
             } else {
                 if (hasSplits) {
@@ -270,8 +287,8 @@ public class BudgetDetailsFragment extends Fragment {
                     mCategoryTextView.setVisibility(View.GONE);
                 }
             }
-            if (mTransaction.getProjectId() != null) {
-                mProjectTextView.setText(projects.get(mTransaction.getProjectId()));
+            if (transaction.getProjectId() != null) {
+                mProjectTextView.setText(projects.get(transaction.getProjectId()));
                 mProjectTextView.setVisibility(View.VISIBLE);
             } else {
                 if (hasSplits) {
@@ -281,10 +298,10 @@ public class BudgetDetailsFragment extends Fragment {
                     mProjectTextView.setVisibility(View.GONE);
                 }
             }
-            String memo = mTransaction.getMemo() != null ? mTransaction.getMemo().trim() : "";
+            String memo = transaction.getMemo() != null ? transaction.getMemo().trim() : "";
             if (memo.length() > 0) {
                 memo = MemoTemplatesHelper.processTemplates(getContext(), memo,
-                        mTransaction.getDate());
+                        transaction.getDate());
                 mMemoTextView.setText(memo);
                 mMemoTextView.setVisibility(View.VISIBLE);
             } else {
@@ -411,7 +428,7 @@ public class BudgetDetailsFragment extends Fragment {
             }
         }
 
-        private class MyDiffCallback extends DiffUtil.Callback{
+        private class MyDiffCallback extends DiffUtil.Callback {
 
             List<Transaction> mOldTransactions;
             List<Transaction> mNewTransactions;
