@@ -814,7 +814,6 @@ public class ReportSettingsFragment extends Fragment {
                     items = new CharSequence[2];
                     items[0] = getString(R.string.report_settings_split_projects_false);
                     items[1] = getString(R.string.report_settings_split_projects_true);
-                    //Arrays.asList().toArray(new CharSequence[4]);
                     new AlertDialog.Builder(getActivity())
                             .setTitle(mTitle.getText())
                             .setSingleChoiceItems(items, configuration.splitProjects() ? 1 : 0, (dialogInterface, what) -> {
