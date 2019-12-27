@@ -24,7 +24,6 @@ public class AmountViewModel extends ViewModel {
     private BigDecimal mAmount = null;
     private Currency mCurrency;
     private boolean mIsNegative = false;
-    private NegativeSignUsage mSignUsage;
 
     private BigDecimal mCurrentNumber = BigDecimal.ZERO;
     private int mDigits = 0;
@@ -42,7 +41,6 @@ public class AmountViewModel extends ViewModel {
         mAmount = null;
         mCurrency = currency;
         mIsNegative = isNegative || amount.compareTo(BigDecimal.ZERO) < 0;
-        mSignUsage = signUsage;
         mCurrentNumber = amount;
         if (amount.compareTo(BigDecimal.ZERO) != 0) {
             mDigits = mCurrentNumber.unscaledValue().toString().length();

@@ -4,5 +4,5 @@ public enum TransactionFilterModeEnum {
     None,
     NotConfirmedOnly,
     ConfirmedOnly,
-    ExcludeTransfers;
+    ExcludeTransfers
 }

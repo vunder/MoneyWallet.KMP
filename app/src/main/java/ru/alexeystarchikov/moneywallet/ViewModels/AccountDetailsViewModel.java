@@ -19,7 +19,6 @@ public class AccountDetailsViewModel extends ViewModel {
         mFilterLiveData.setValue(TransactionFilterModeEnum.None);
     }
 
-    private TransactionFilterModeEnum mFilter;
     private MutableLiveData<TransactionFilterModeEnum> mFilterLiveData = new MutableLiveData<>();
     private MoneyWalletDatabase mDatabase;
     private LifecycleOwner mLifecycleOwner;
@@ -45,7 +44,6 @@ public class AccountDetailsViewModel extends ViewModel {
     }
 
     public void setFilter(TransactionFilterModeEnum value) {
-        mFilter = value;
         mFilterLiveData.postValue(value);
     }
 

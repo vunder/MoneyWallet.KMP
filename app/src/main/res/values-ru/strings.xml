@@ -129,6 +129,8 @@
 	<string name="prefs_database_shrink_complete">Размер файла уменьшен на %.2fKb</string>
 	<string name="prefs_database_reset">Сбросить данные</string>
 	<string name="prefs_database_reset_description">Удалить данные и создать новую базу</string>
+	<string name="prefs_database_reset_all_data">Удалить все данные</string>
+	<string name="prefs_database_reset_images">Картинки</string>
     <string name="prefs_database_reset_complete">Данные удалены</string>
     <string name="title_schedule">План</string>
 	<string name="schedule_transaction_create_title">Создать план</string>

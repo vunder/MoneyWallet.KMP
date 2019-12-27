@@ -8,8 +8,7 @@ import androidx.fragment.app.Fragment;
 public class CatalogsActivity extends SingleFragmentActivity {
 
     public static Intent newIntent(Context packageContext) {
-        Intent intent = new Intent(packageContext, CatalogsActivity.class);
-        return  intent;
+        return new Intent(packageContext, CatalogsActivity.class);
     }
 
     @Override

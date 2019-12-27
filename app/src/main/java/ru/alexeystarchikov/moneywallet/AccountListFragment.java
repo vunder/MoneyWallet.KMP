@@ -195,7 +195,7 @@ public class AccountListFragment extends Fragment implements OnBackPressed {
     }
 
     @Override
-    public void onCreateOptionsMenu(Menu menu, MenuInflater inflater) {
+    public void onCreateOptionsMenu(@NonNull Menu menu, MenuInflater inflater) {
         //super.onCreateOptionsMenu(menu, inflater);
         inflater.inflate(R.menu.menu_account_list, menu);
 
@@ -215,7 +215,7 @@ public class AccountListFragment extends Fragment implements OnBackPressed {
     }
 
     @Override
-    public boolean onOptionsItemSelected(MenuItem item) {
+    public boolean onOptionsItemSelected(@NonNull MenuItem item) {
         if (getContext() == null)
             return super.onOptionsItemSelected(item);
 
@@ -350,7 +350,7 @@ public class AccountListFragment extends Fragment implements OnBackPressed {
     }
 
     @Override
-    public boolean onContextItemSelected(MenuItem item) {
+    public boolean onContextItemSelected(@NonNull MenuItem item) {
         int position;
         Account account;
         try {

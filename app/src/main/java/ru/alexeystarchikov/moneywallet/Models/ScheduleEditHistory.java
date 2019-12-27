@@ -15,6 +15,6 @@ public enum ScheduleEditHistory {
     EditAndExecute,
     NothingToExecute,
     ExecuteAutomatically,
-    NothingToExecuteAutomatically;
+    NothingToExecuteAutomatically
 
 }

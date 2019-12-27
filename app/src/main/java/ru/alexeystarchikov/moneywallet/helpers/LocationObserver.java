@@ -15,14 +15,12 @@ import android.os.Bundle;
 public class LocationObserver extends LiveData<Location> {
 
     private Context mContext;
-    private Lifecycle mLifecycle;
     private LocationManager mLocationManager;
     private Location mLocation;
     private boolean mTemporaryValue;
 
     public LocationObserver(Context context, Lifecycle lifecycle) {
         mContext = context;
-        mLifecycle = lifecycle;
         mLocationManager = (LocationManager) context.getSystemService(Context.LOCATION_SERVICE);
     }
 

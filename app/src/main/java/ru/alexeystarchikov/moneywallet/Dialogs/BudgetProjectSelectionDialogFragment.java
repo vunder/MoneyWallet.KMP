@@ -44,7 +44,7 @@ public class BudgetProjectSelectionDialogFragment extends DialogFragment {
         BudgetProjectSelectionDialogFragment fragment = new BudgetProjectSelectionDialogFragment();
         Bundle args = new Bundle();
         if (projects != null && !projects.isEmpty()) {
-            String ids[] = new String[projects.size()];
+            String[] ids = new String[projects.size()];
             for (int i = 0; i < projects.size(); ++i) {
                 ids[i] = projects.get(i) != null ? Integer.toString(projects.get(i).getId()) : "null";
             }

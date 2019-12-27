@@ -280,7 +280,6 @@ public class ReceiversSelectionDialogFragment extends DialogFragment {
 
         private CheckBox mCheckBox;
         private TextView mNameTextView;
-        private Receiver mReceiver;
 
         ReceiverHolder(LayoutInflater inflater, ViewGroup parent) {
             super(inflater.inflate(R.layout.list_item_report_receiver, parent, false));
@@ -290,8 +289,7 @@ public class ReceiversSelectionDialogFragment extends DialogFragment {
         }
 
         public void bind(Receiver receiver, boolean isActivated) {
-            mReceiver = receiver;
-            mNameTextView.setText(mReceiver.getName());
+            mNameTextView.setText(receiver.getName());
             mCheckBox.setChecked(isActivated);
         }
 

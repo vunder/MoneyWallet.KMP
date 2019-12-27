@@ -217,7 +217,6 @@ public class AccountsGroupsAdapter extends RecyclerView.Adapter<RecyclerView.Vie
         private TextView mStatusTextView;
         private TextView mBalanceTextView;
         private Account mAccount;
-        private Currency mCurrency;
 
         AccountHolder(LayoutInflater inflater, ViewGroup parent) {
             super(inflater.inflate(R.layout.list_item_account, parent, false));
@@ -233,7 +232,7 @@ public class AccountsGroupsAdapter extends RecyclerView.Adapter<RecyclerView.Vie
 
         public void bind(AccountItem accountItem) {
             mAccount = accountItem.Account;
-            mCurrency = accountItem.Currency;
+            Currency currency = accountItem.Currency;
             if (mAccount.hasImage() && mAccount.getImage() != null) {
                 Bitmap bmp = BitmapFactory.decodeByteArray(mAccount.getImage(), 0,
                         mAccount.getImage().length);
@@ -302,7 +301,7 @@ public class AccountsGroupsAdapter extends RecyclerView.Adapter<RecyclerView.Vie
                 );
                 mDatabase.getAccountDao().update(mAccount);
             }
-            mBalanceTextView.setText(mCurrency.amountToText(mAccount.getBalance()));
+            mBalanceTextView.setText(currency.amountToText(mAccount.getBalance()));
             Context context = this.itemView.getContext();
             if (context != null) {
                 if (mAccount.getBalance().compareTo(BigDecimal.ZERO) < 0) {

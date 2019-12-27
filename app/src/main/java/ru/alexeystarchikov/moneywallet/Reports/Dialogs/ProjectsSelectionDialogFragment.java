@@ -281,7 +281,6 @@ public class ProjectsSelectionDialogFragment extends DialogFragment {
 
         private CheckBox mCheckBox;
         private TextView mNameTextView;
-        private Project mProject;
 
         ProjectHolder(LayoutInflater inflater, ViewGroup parent) {
             super(inflater.inflate(R.layout.list_item_report_project, parent, false));
@@ -291,8 +290,7 @@ public class ProjectsSelectionDialogFragment extends DialogFragment {
         }
 
         public void bind(Project project, boolean isActivated) {
-            mProject = project;
-            mNameTextView.setText(mProject.getFullName());
+            mNameTextView.setText(project.getFullName());
             mCheckBox.setChecked(isActivated);
         }
 

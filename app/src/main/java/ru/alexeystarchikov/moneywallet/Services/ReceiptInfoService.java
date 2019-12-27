@@ -2,6 +2,8 @@ package ru.alexeystarchikov.moneywallet.Services;
 
 import android.util.Log;
 
+import androidx.annotation.NonNull;
+
 import com.google.gson.Gson;
 import com.google.gson.GsonBuilder;
 
@@ -89,12 +91,12 @@ public class ReceiptInfoService {
         return Single.create(s -> {
            mApi.login().enqueue(new Callback<UserInfo>() {
                @Override
-               public void onResponse(Call<UserInfo> call, Response<UserInfo> response) {
+               public void onResponse(@NonNull Call<UserInfo> call, @NonNull Response<UserInfo> response) {
                    s.onSuccess(response.body() != null && response.body().email.equals("vunder@bk.ru"));
                }
 
                @Override
-               public void onFailure(Call<UserInfo> call, Throwable t) {
+               public void onFailure(@NonNull Call<UserInfo> call, @NonNull Throwable t) {
                    s.onError(t);
                }
            });
@@ -108,12 +110,12 @@ public class ReceiptInfoService {
            mApi.checkReceipt(fn, fd, receiptType, fpd, dateString, amountString)
                    .enqueue(new Callback<Void>() {
                        @Override
-                       public void onResponse(Call<Void> call, Response<Void> response) {
+                       public void onResponse(@NonNull Call<Void> call, @NonNull Response<Void> response) {
                            s.onSuccess(response.code() == 204);
                        }
 
                        @Override
-                       public void onFailure(Call<Void> call, Throwable t) {
+                       public void onFailure(@NonNull Call<Void> call, @NonNull Throwable t) {
                            s.onError(t);
                        }
                    });
@@ -126,7 +128,7 @@ public class ReceiptInfoService {
             mApi.getReceipt(fn, fd, fpd)
                     .enqueue(new Callback<RootObject>() {
                         @Override
-                        public void onResponse(Call<RootObject> call, Response<RootObject> response) {
+                        public void onResponse(@NonNull Call<RootObject> call, @NonNull Response<RootObject> response) {
                             if (response.body() != null) {
                                 Receipt receipt = response.body().document.receipt;
                                 int sign = receipt.taxationType == 1 ? -1 : 1;
@@ -144,7 +146,7 @@ public class ReceiptInfoService {
                         }
 
                         @Override
-                        public void onFailure(Call<RootObject> call, Throwable t) {
+                        public void onFailure(@NonNull Call<RootObject> call, @NonNull Throwable t) {
                             s.onError(t);
                         }
                     });

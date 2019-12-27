@@ -318,7 +318,6 @@ public class CategorySelectionDialogFragment extends DialogFragment {
         private TextView mNameTextView;
         private TextView mBalanceTextView;
         private Account mAccount;
-        private Currency mCurrency;
 
         private AccountHolder(LayoutInflater inflater, ViewGroup parent) {
             super(inflater.inflate(R.layout.list_item_simple_account, parent, false));
@@ -330,7 +329,6 @@ public class CategorySelectionDialogFragment extends DialogFragment {
 
         public void bind(Account account, Currency currency) {
             mAccount = account;
-            mCurrency = currency;
             mNameTextView.setText(String.format(getString(R.string.category_transfer), mAccount.getName()));
             if (getContext() != null) {
                 if (mAccount.getBalance() == null) {
@@ -339,7 +337,7 @@ public class CategorySelectionDialogFragment extends DialogFragment {
                     ));
                     mDatabase.getAccountDao().update(mAccount);
                 }
-                mBalanceTextView.setText(mCurrency.amountToText(mAccount.getBalance()));
+                mBalanceTextView.setText(currency.amountToText(mAccount.getBalance()));
                 if (mAccount.getBalance().compareTo(BigDecimal.ZERO) < 0) {
                     mBalanceTextView.setTextColor(getColor(getContext(), R.color.accountNegativeBalance));
                 } else {

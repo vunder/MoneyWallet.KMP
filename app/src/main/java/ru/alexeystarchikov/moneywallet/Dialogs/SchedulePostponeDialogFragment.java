@@ -52,27 +52,29 @@ public class SchedulePostponeDialogFragment extends DialogFragment {
     public Dialog onCreateDialog(Bundle savedInstanceState) {
         View view = LayoutInflater.from(getContext()).inflate(R.layout.dialog_schedule_postpone, null);
 
-        mDialog = new AlertDialog.Builder(getContext())
-                .setTitle(R.string.schedule_postpone_title)
-                .setCancelable(true)
-                .setPositiveButton(R.string.dialog_ok, (dialogInterface, which) -> {
-                    RadioGroup radioGroup = view.findViewById(R.id.postpone_dialog_radioGroup);
-                    int id = radioGroup.getCheckedRadioButtonId();
-                    if (radioGroup.getCheckedRadioButtonId() > 0) {
-                        raisePostpone(mResultDate);
-                        dialogInterface.dismiss();
-                    }
-                })
-                .setNegativeButton(R.string.dialog_cancel, (dialogInterface, which) -> dialogInterface.dismiss())
-                .setView(view)
-                .create();
+        if (getContext() != null) {
+            mDialog = new AlertDialog.Builder(getContext())
+                    .setTitle(R.string.schedule_postpone_title)
+                    .setCancelable(true)
+                    .setPositiveButton(R.string.dialog_ok, (dialogInterface, which) -> {
+                        RadioGroup radioGroup = view.findViewById(R.id.postpone_dialog_radioGroup);
+                        int id = radioGroup.getCheckedRadioButtonId();
+                        if (id > 0) {
+                            raisePostpone(mResultDate);
+                            dialogInterface.dismiss();
+                        }
+                    })
+                    .setNegativeButton(R.string.dialog_cancel, (dialogInterface, which) -> dialogInterface.dismiss())
+                    .setView(view)
+                    .create();
 
-        mDialog.setOnShowListener(dialogInterface -> {
-            Button button = mDialog.getButton(AlertDialog.BUTTON_POSITIVE);
-            button.setEnabled(false);
-            CalendarView calendarView = view.findViewById(R.id.postpone_dialog_calendarView);
-            calendarView.setEnabled(false);
-        });
+            mDialog.setOnShowListener(dialogInterface -> {
+                Button button = mDialog.getButton(AlertDialog.BUTTON_POSITIVE);
+                button.setEnabled(false);
+                CalendarView calendarView = view.findViewById(R.id.postpone_dialog_calendarView);
+                calendarView.setEnabled(false);
+            });
+        }
         setupDialog(view, savedInstanceState != null ? savedInstanceState : getArguments());
 
         return mDialog;
