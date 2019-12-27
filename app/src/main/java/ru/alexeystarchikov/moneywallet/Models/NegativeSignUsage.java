@@ -4,6 +4,6 @@ public enum NegativeSignUsage {
 
     DontCare,
     PositiveOnly,
-    NegativeOnly;
+    NegativeOnly
 
 }
