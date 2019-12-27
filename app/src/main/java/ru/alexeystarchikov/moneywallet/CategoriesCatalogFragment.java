@@ -20,7 +20,6 @@ import androidx.appcompat.app.AlertDialog;
 import androidx.fragment.app.Fragment;
 import androidx.lifecycle.ViewModelProvider;
 import androidx.lifecycle.ViewModelProviders;
-import androidx.recyclerview.widget.DiffUtil;
 import androidx.recyclerview.widget.LinearLayoutManager;
 import androidx.recyclerview.widget.RecyclerView;
 import butterknife.BindView;
@@ -77,9 +76,17 @@ public class CategoriesCatalogFragment extends Fragment {
         CategoriesAdapter adapter = new CategoriesAdapter();
         mRecyclerView.setAdapter(adapter);
 
-        mViewModel.categoriesTree().observe(this, adapter::setItems);
-
         return view;
+    }
+
+    @Override
+    public void onActivityCreated(@Nullable Bundle savedInstanceState) {
+        super.onActivityCreated(savedInstanceState);
+
+        CategoriesAdapter adapter = (CategoriesAdapter)mRecyclerView.getAdapter();
+        if (adapter != null) {
+            mViewModel.categoriesTree().observe(getViewLifecycleOwner(), adapter::setItems);
+        }
     }
 
     @Override
@@ -97,7 +104,7 @@ public class CategoriesCatalogFragment extends Fragment {
     }
 
     @Override
-    public boolean onContextItemSelected(MenuItem item) {
+    public boolean onContextItemSelected(@NonNull MenuItem item) {
         int position;
         CategoriesAdapter adapter = (CategoriesAdapter) mRecyclerView.getAdapter();
         if (adapter != null) {
@@ -111,13 +118,15 @@ public class CategoriesCatalogFragment extends Fragment {
                             }));
                             return true;
                         case R.id.category_item_menu_delete:
-                            new AlertDialog.Builder(getContext())
-                                    .setTitle(R.string.category_delete_title)
-                                    .setMessage(getString(R.string.category_delete_message, category.getName()))
-                                    .setNegativeButton(R.string.dialog_no, null)
-                                    .setPositiveButton(R.string.category_delete, (dialog, which) -> mViewModel.delete(category))
-                                    .setCancelable(true)
-                                    .show();
+                            if (getContext() != null) {
+                                new AlertDialog.Builder(getContext())
+                                        .setTitle(R.string.category_delete_title)
+                                        .setMessage(getString(R.string.category_delete_message, category.getName()))
+                                        .setNegativeButton(R.string.dialog_no, null)
+                                        .setPositiveButton(R.string.category_delete, (dialog, which) -> mViewModel.delete(category))
+                                        .setCancelable(true)
+                                        .show();
+                            }
                             return true;
                     }
                 }
@@ -140,7 +149,6 @@ public class CategoriesCatalogFragment extends Fragment {
 
         private TextView mNameTextView;
         private TextView mTypeTextView;
-        private Category mCategory;
 
         CategoryHolder(LayoutInflater inflater, ViewGroup parent) {
             super(inflater.inflate(R.layout.list_item_category, parent, false));
@@ -151,8 +159,7 @@ public class CategoriesCatalogFragment extends Fragment {
         }
 
         public void bind(Category category) {
-            mCategory = category;
-            mNameTextView.setText(mCategory.getName());
+            mNameTextView.setText(category.getName());
             mTypeTextView.setText(category.isIncome() ?
                     R.string.category_type_income_short :
                     R.string.category_type_expense_short);
@@ -212,44 +219,44 @@ public class CategoriesCatalogFragment extends Fragment {
             notifyDataSetChanged();
         }
 
-        private class MyDiffCallback extends DiffUtil.Callback {
-
-            List<Category> mOldItems;
-            List<Category> mNewItems;
-
-            MyDiffCallback(List<Category> newPersons, List<Category> oldPersons) {
-                this.mNewItems = newPersons;
-                this.mOldItems = oldPersons;
-            }
-
-            @Override
-            public int getOldListSize() {
-                return mOldItems != null ? mOldItems.size() : 0;
-            }
-
-            @Override
-            public int getNewListSize() {
-                return mNewItems != null ? mNewItems.size() : 0;
-            }
-
-            @Override
-            public boolean areItemsTheSame(int oldItemPosition, int newItemPosition) {
-                return mOldItems.get(oldItemPosition).getId() == mNewItems.get(newItemPosition).getId();
-            }
-
-            @Override
-            public boolean areContentsTheSame(int oldItemPosition, int newItemPosition) {
-                return mOldItems.get(oldItemPosition).getFullName()
-                        .equals(mNewItems.get(newItemPosition).getFullName());
-            }
-
-            @Nullable
-            @Override
-            public Object getChangePayload(int oldItemPosition, int newItemPosition) {
-                //you can return particular field for changed item.
-                return super.getChangePayload(oldItemPosition, newItemPosition);
-            }
-
-        }
+//        private class MyDiffCallback extends DiffUtil.Callback {
+//
+//            List<Category> mOldItems;
+//            List<Category> mNewItems;
+//
+//            MyDiffCallback(List<Category> newPersons, List<Category> oldPersons) {
+//                this.mNewItems = newPersons;
+//                this.mOldItems = oldPersons;
+//            }
+//
+//            @Override
+//            public int getOldListSize() {
+//                return mOldItems != null ? mOldItems.size() : 0;
+//            }
+//
+//            @Override
+//            public int getNewListSize() {
+//                return mNewItems != null ? mNewItems.size() : 0;
+//            }
+//
+//            @Override
+//            public boolean areItemsTheSame(int oldItemPosition, int newItemPosition) {
+//                return mOldItems.get(oldItemPosition).getId() == mNewItems.get(newItemPosition).getId();
+//            }
+//
+//            @Override
+//            public boolean areContentsTheSame(int oldItemPosition, int newItemPosition) {
+//                return mOldItems.get(oldItemPosition).getFullName()
+//                        .equals(mNewItems.get(newItemPosition).getFullName());
+//            }
+//
+//            @Nullable
+//            @Override
+//            public Object getChangePayload(int oldItemPosition, int newItemPosition) {
+//                //you can return particular field for changed item.
+//                return super.getChangePayload(oldItemPosition, newItemPosition);
+//            }
+//
+//        }
     }
 }

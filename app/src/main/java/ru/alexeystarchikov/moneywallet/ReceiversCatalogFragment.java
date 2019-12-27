@@ -20,7 +20,6 @@ import androidx.appcompat.app.AlertDialog;
 import androidx.fragment.app.Fragment;
 import androidx.lifecycle.ViewModelProvider;
 import androidx.lifecycle.ViewModelProviders;
-import androidx.recyclerview.widget.DiffUtil;
 import androidx.recyclerview.widget.LinearLayoutManager;
 import androidx.recyclerview.widget.RecyclerView;
 import butterknife.BindView;
@@ -77,9 +76,17 @@ public class ReceiversCatalogFragment extends Fragment {
         ReceiversAdapter adapter = new ReceiversAdapter();
         mRecyclerView.setAdapter(adapter);
 
-        mViewModel.receivers().observe(this, adapter::setItems);
-
         return view;
+    }
+
+    @Override
+    public void onActivityCreated(@Nullable Bundle savedInstanceState) {
+        super.onActivityCreated(savedInstanceState);
+
+        ReceiversAdapter adapter = (ReceiversAdapter)mRecyclerView.getAdapter();
+        if (adapter != null) {
+            mViewModel.receivers().observe(getViewLifecycleOwner(), adapter::setItems);
+        }
     }
 
     @Override
@@ -97,7 +104,7 @@ public class ReceiversCatalogFragment extends Fragment {
     }
 
     @Override
-    public boolean onContextItemSelected(MenuItem item) {
+    public boolean onContextItemSelected(@NonNull MenuItem item) {
         int position;
         ReceiversAdapter adapter = (ReceiversAdapter) mRecyclerView.getAdapter();
         if (adapter != null) {
@@ -205,45 +212,45 @@ public class ReceiversCatalogFragment extends Fragment {
             notifyDataSetChanged();
         }
 
-        private class MyDiffCallback extends DiffUtil.Callback {
-
-            List<Receiver> mOldTransactions;
-            List<Receiver> mNewTransactions;
-
-            MyDiffCallback(List<Receiver> newPersons, List<Receiver> oldPersons) {
-                this.mNewTransactions = newPersons;
-                this.mOldTransactions = oldPersons;
-            }
-
-            @Override
-            public int getOldListSize() {
-                return mOldTransactions != null ? mOldTransactions.size() : 0;
-            }
-
-            @Override
-            public int getNewListSize() {
-                return mNewTransactions != null ? mNewTransactions.size() : 0;
-            }
-
-            @Override
-            public boolean areItemsTheSame(int oldItemPosition, int newItemPosition) {
-                return mOldTransactions.get(oldItemPosition).getId() == mNewTransactions.get(newItemPosition).getId();
-            }
-
-            @Override
-            public boolean areContentsTheSame(int oldItemPosition, int newItemPosition) {
-                return mOldTransactions.get(oldItemPosition).getName()
-                        .equals(mNewTransactions.get(newItemPosition).getName());
-            }
-
-            @Nullable
-            @Override
-            public Object getChangePayload(int oldItemPosition, int newItemPosition) {
-                //you can return particular field for changed item.
-                return super.getChangePayload(oldItemPosition, newItemPosition);
-            }
-
-        }
+//        private class MyDiffCallback extends DiffUtil.Callback {
+//
+//            List<Receiver> mOldTransactions;
+//            List<Receiver> mNewTransactions;
+//
+//            MyDiffCallback(List<Receiver> newPersons, List<Receiver> oldPersons) {
+//                this.mNewTransactions = newPersons;
+//                this.mOldTransactions = oldPersons;
+//            }
+//
+//            @Override
+//            public int getOldListSize() {
+//                return mOldTransactions != null ? mOldTransactions.size() : 0;
+//            }
+//
+//            @Override
+//            public int getNewListSize() {
+//                return mNewTransactions != null ? mNewTransactions.size() : 0;
+//            }
+//
+//            @Override
+//            public boolean areItemsTheSame(int oldItemPosition, int newItemPosition) {
+//                return mOldTransactions.get(oldItemPosition).getId() == mNewTransactions.get(newItemPosition).getId();
+//            }
+//
+//            @Override
+//            public boolean areContentsTheSame(int oldItemPosition, int newItemPosition) {
+//                return mOldTransactions.get(oldItemPosition).getName()
+//                        .equals(mNewTransactions.get(newItemPosition).getName());
+//            }
+//
+//            @Nullable
+//            @Override
+//            public Object getChangePayload(int oldItemPosition, int newItemPosition) {
+//                //you can return particular field for changed item.
+//                return super.getChangePayload(oldItemPosition, newItemPosition);
+//            }
+//
+//        }
     }
 
 }

@@ -205,14 +205,6 @@ public class AccountGroupEditFragment extends Fragment implements OnBackPressed 
     }
 
     private void bindView() {
-        mViewModel.name().observe(this, text -> {
-            String name = mGroupName.getText() != null
-                    ? mGroupName.getText().toString()
-                    : "";
-            if (StringUtils.textChanged(text, name)) {
-                mGroupName.setText(text);
-            }
-        });
         mDisposable.add(
                 RxTextView.textChanges(mGroupName)
                         .debounce(SEARCH_DELAY, TimeUnit.MILLISECONDS)
@@ -223,7 +215,21 @@ public class AccountGroupEditFragment extends Fragment implements OnBackPressed 
         mAdapter = new AccountAdapter();
         mRecyclerView.setLayoutManager(new LinearLayoutManager(getContext()));
         mRecyclerView.setAdapter(mAdapter);
-        mViewModel.accounts().observe(this, list -> mAdapter.setItems(list));
+    }
+
+    @Override
+    public void onActivityCreated(@Nullable Bundle savedInstanceState) {
+        super.onActivityCreated(savedInstanceState);
+
+        mViewModel.name().observe(getViewLifecycleOwner(), text -> {
+            String name = mGroupName.getText() != null
+                    ? mGroupName.getText().toString()
+                    : "";
+            if (StringUtils.textChanged(text, name)) {
+                mGroupName.setText(text);
+            }
+        });
+        mViewModel.accounts().observe(getViewLifecycleOwner(), list -> mAdapter.setItems(list));
     }
 
     private class AccountHolder extends RecyclerView.ViewHolder
