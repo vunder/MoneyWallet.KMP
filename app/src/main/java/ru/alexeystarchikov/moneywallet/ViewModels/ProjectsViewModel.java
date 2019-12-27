@@ -78,12 +78,14 @@ public class ProjectsViewModel extends ViewModel {
 
     public void delete(Project project) {
         project = mDatabase.getProjectDao().get(project.getId());
-        Project parent = project.getParentId() != null
-                ? mDatabase.getProjectDao().get(project.getParentId())
-                : null;
-        updateFullNameOnDelete(project, parent);
-        //Удаляем проект из базы
-        mDatabase.getProjectDao().delete(project);
+        if (project != null) {
+            Project parent = project.getParentId() != null
+                    ? mDatabase.getProjectDao().get(project.getParentId())
+                    : null;
+            updateFullNameOnDelete(project, parent);
+            //Удаляем проект из базы
+            mDatabase.getProjectDao().delete(project);
+        }
     }
 
     private void updateFullNameOnDelete(Project project, Project parentProject) {
