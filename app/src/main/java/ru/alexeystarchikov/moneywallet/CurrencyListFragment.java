@@ -23,7 +23,6 @@ import java.util.ArrayList;
 import java.util.Calendar;
 import java.util.List;
 import java.util.Locale;
-import java.util.Objects;
 
 import javax.inject.Inject;
 
@@ -91,14 +90,14 @@ public class CurrencyListFragment extends Fragment {
     }
 
     @Override
-    public void onCreateOptionsMenu(Menu menu, MenuInflater inflater) {
+    public void onCreateOptionsMenu(@NonNull Menu menu, @NonNull MenuInflater inflater) {
         super.onCreateOptionsMenu(menu, inflater);
 
         inflater.inflate(R.menu.menu_currency_list, menu);
     }
 
     @Override
-    public boolean onOptionsItemSelected(MenuItem item) {
+    public boolean onOptionsItemSelected(@NonNull MenuItem item) {
         if (getContext() == null)
             return super.onOptionsItemSelected(item);
 
@@ -111,6 +110,7 @@ public class CurrencyListFragment extends Fragment {
                             .map(Currency::getISOCode)
                             .flatMap(x -> new CurrencyListService().getRate(x, main.getISOCode()).toObservable())
                             .filter(x -> x != null)
+                            .observeOn(AndroidSchedulers.mainThread())
                             .subscribe(
                                     rateInfo -> {
                                         for (Currency currency : list) {
@@ -124,9 +124,7 @@ public class CurrencyListFragment extends Fragment {
                                             }
                                         }
                                     },
-                                    error -> {
-                                        Toast.makeText(getContext(), "Error while updating currencies rates", Toast.LENGTH_LONG).show();
-                                    },
+                                    error -> Toast.makeText(getContext(), "Error while updating currencies rates", Toast.LENGTH_LONG).show(),
                                     () -> mCompositeDisposable.add(Observable.just(1)
                                             .observeOn(AndroidSchedulers.mainThread())
                                             .subscribe(
@@ -150,7 +148,7 @@ public class CurrencyListFragment extends Fragment {
     }
 
     @Override
-    public boolean onContextItemSelected(MenuItem item) {
+    public boolean onContextItemSelected(@NonNull MenuItem item) {
         int position;
         try {
             position = mAdapter.getPosition();
@@ -254,9 +252,7 @@ public class CurrencyListFragment extends Fragment {
                                             Toast.makeText(getContext(), "Rate for " + currency.getISOCode() + " not found", Toast.LENGTH_LONG).show();
                                         }
                                     },
-                                    error -> {
-                                        Toast.makeText(getContext(), "Error while getting currency rate", Toast.LENGTH_LONG).show();
-                                    }));
+                                    error -> Toast.makeText(getContext(), "Error while getting currency rate", Toast.LENGTH_LONG).show()));
                     return true;
             }
         }

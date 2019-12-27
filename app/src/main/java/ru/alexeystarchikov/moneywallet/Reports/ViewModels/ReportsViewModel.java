@@ -42,7 +42,7 @@ public class ReportsViewModel extends AndroidViewModel {
 //                        getApplication().getResources().getString(R.string.report_profit_and_loss),
 //                        getApplication().getResources().getString(R.string.report_profit_and_loss_description)),
                 new ReportPresenter(
-                        ProjectsViewModel.class,
+                        ProjectsReportViewModel.class,
                         getApplication().getResources().getString(R.string.report_projects),
                         getApplication().getResources().getString(R.string.report_projects_description)),
                 new ReportPresenter(

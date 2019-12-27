@@ -9,6 +9,8 @@ import ru.alexeystarchikov.moneywallet.AccountBalanceWidget;
 
 public class WidgetHelper {
     public static void updateWidgets(Context context) {
+        if (context == null)
+            return;
         int[] ids = AppWidgetManager.getInstance(context)
                 .getAppWidgetIds(new ComponentName(context, AccountBalanceWidget.class));
         if (ids.length > 0) {
