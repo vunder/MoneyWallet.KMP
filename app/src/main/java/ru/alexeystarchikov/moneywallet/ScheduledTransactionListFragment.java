@@ -160,7 +160,7 @@ public class ScheduledTransactionListFragment extends Fragment {
     }
 
     @Override
-    public void onCreateOptionsMenu(Menu menu, MenuInflater inflater) {
+    public void onCreateOptionsMenu(@NonNull Menu menu, MenuInflater inflater) {
         inflater.inflate(R.menu.menu_scheduled_transactions, menu);
     }
 
@@ -175,7 +175,7 @@ public class ScheduledTransactionListFragment extends Fragment {
     }
 
     @Override
-    public boolean onContextItemSelected(MenuItem item) {
+    public boolean onContextItemSelected(@NonNull MenuItem item) {
         if (getContext() == null) {
             return super.onContextItemSelected(item);
         }
@@ -829,7 +829,7 @@ public class ScheduledTransactionListFragment extends Fragment {
             String category = mCategories.get(categoryId);
             if (category == null) {
                 category = mDatabase.getCategoryDao().get(categoryId).getFullName();
-                mCategories.put(categoryId, category);
+                mCategories.put(categoryId, category != null ? category : "");
             }
         }
 
