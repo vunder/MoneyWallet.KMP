@@ -176,7 +176,6 @@ public class AccountDetailsFragment extends Fragment {
                              Bundle savedInstanceState) {
         setHasOptionsMenu(true);
         // Inflate the layout for this fragment
-//        View view = inflater.inflate(R.layout.fragment_account_details, container, false);
         View view = inflater.inflate(R.layout.fragment_account_details, container, false);
         mUnbinder = ButterKnife.bind(this, view);
 
@@ -257,6 +256,22 @@ public class AccountDetailsFragment extends Fragment {
 
         if (mAccount.getBalance() == null) {
             mAccount.setBalance(BigDecimal.valueOf(mDatabase.getAccountDao().getBalance(mAccount.getId())));
+        }
+
+        if (mAccount.getType() == AccountType.BankAccount ||
+                mAccount.getType() == AccountType.CreditCard ||
+                mAccount.getType() == AccountType.DebitCard) {
+            mConfirmedBalanceLayout.setVisibility(View.VISIBLE);
+            mDatabase.getAccountDao().getConfirmedBalance(mAccount.getId()).removeObservers(this);
+            mDatabase.getAccountDao().getConfirmedBalance(mAccount.getId()).observe(
+                    this,
+                    confirmedBalance -> {
+                        TextView confirmedBalanceTextView = view.findViewById(R.id.account_confirmed_balance);
+                        confirmedBalanceTextView.setText(mCurrency.amountToText(BigDecimal.valueOf(confirmedBalance)));
+                    }
+            );
+        } else {
+            mConfirmedBalanceLayout.setVisibility(View.GONE);
         }
 
         mDatabase.getAccountDao().getLive(mAccount.getId()).removeObservers(this);
@@ -343,21 +358,6 @@ public class AccountDetailsFragment extends Fragment {
                         amountText = mCurrency.amountToText(balance);
                     }
                     balanceTextView.setText(amountText);
-
-                    TextView confirmedBalanceTextView = view.findViewById(R.id.account_confirmed_balance);
-                    LinearLayout confirmedBalanceLayout = view.findViewById(R.id.account_details_confirmed_balance_layout);
-                    if (account.getType() == AccountType.BankAccount ||
-                            account.getType() == AccountType.CreditCard ||
-                            account.getType() == AccountType.DebitCard) {
-                        confirmedBalanceLayout.setVisibility(View.VISIBLE);
-                        mDatabase.getAccountDao().getConfirmedBalance(account.getId()).removeObservers(this);
-                        mDatabase.getAccountDao().getConfirmedBalance(account.getId()).observe(
-                                this,
-                                confirmedBalance -> confirmedBalanceTextView.setText(mCurrency.amountToText(BigDecimal.valueOf(confirmedBalance)))
-                        );
-                    } else {
-                        confirmedBalanceLayout.setVisibility(View.GONE);
-                    }
 
                     TextView memoTextView = view.findViewById(R.id.account_details_memo);
                     if (account.getDescription() != null && account.getDescription().trim().length() > 0) {
