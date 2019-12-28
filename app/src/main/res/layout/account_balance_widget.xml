@@ -130,11 +130,11 @@
 
     </RelativeLayout>
 
-    <ImageButton
+    <ImageView
         android:id="@+id/accounts_widget_configure"
         android:layout_width="wrap_content"
         android:layout_height="wrap_content"
         android:layout_alignParentEnd="true"
-        app:srcCompat="@drawable/ic_settings_black_24dp"/>
+        android:src="@drawable/ic_settings_black_24dp"/>
 
 </RelativeLayout>
