@@ -4,7 +4,6 @@ import android.annotation.SuppressLint;
 import android.app.AlertDialog;
 import android.app.Dialog;
 
-import androidx.appcompat.widget.AppCompatButton;
 import androidx.fragment.app.DialogFragment;
 import androidx.lifecycle.ViewModelProvider;
 import androidx.lifecycle.ViewModelProviders;
@@ -16,6 +15,7 @@ import androidx.annotation.Nullable;
 
 import android.view.LayoutInflater;
 import android.view.View;
+import android.widget.Button;
 import android.widget.TextView;
 
 import org.jetbrains.annotations.NotNull;
@@ -170,7 +170,7 @@ public class AmountDialogFragment extends DialogFragment {
         dialogView.findViewById(R.id.dialog_calculator_digit8).setOnClickListener(digitButtonListner);
         dialogView.findViewById(R.id.dialog_calculator_digit9).setOnClickListener(digitButtonListner);
         String d = new String(new char[]{getDecimalSeparator()});
-        ((AppCompatButton) dialogView.findViewById(R.id.dialog_calculator_separator)).setText(d);
+        ((Button) dialogView.findViewById(R.id.dialog_calculator_separator)).setText(d);
         dialogView.findViewById(R.id.dialog_calculator_separator).setEnabled(mCurrency != null && mCurrency.getDigits() > 0);
         dialogView.findViewById(R.id.dialog_calculator_separator).setOnClickListener(v -> mViewModel.separator());
         //dialogView.findViewById(R.id.dialog_calculator_change_sign).setEnabled();
@@ -184,23 +184,18 @@ public class AmountDialogFragment extends DialogFragment {
         dialogView.findViewById(R.id.dialog_calculator_multiply).setOnClickListener(v -> mViewModel.multiply());
         dialogView.findViewById(R.id.dialog_calculator_devide).setOnClickListener(v -> mViewModel.devide());
 
+        TextView amountTextView = dialogView.findViewById(R.id.dialog_calculator_amount);
+        TextView historyTextView = dialogView.findViewById(R.id.dialog_calculator_history);
+
+        mViewModel.currentNumber().removeObservers(this);
+        mViewModel.currentNumber().observe(this, amountTextView::setText);
+        mViewModel.history().removeObservers(this);
+        mViewModel.history().observe(this, historyTextView::setText);
+
         if (!mInitialized) {
+
             mViewModel.setup(amount, mCurrency, mIsNegative, mSignUsage);
             mInitialized = true;
-        }
-    }
-
-    @Override
-    public void onActivityCreated(@Nullable Bundle savedInstanceState) {
-        super.onActivityCreated(savedInstanceState);
-
-        View dialogView = getView();
-        if (dialogView != null) {
-            TextView amountTextView = dialogView.findViewById(R.id.dialog_calculator_amount);
-            TextView historyTextView = dialogView.findViewById(R.id.dialog_calculator_history);
-
-            mViewModel.currentNumber().observe(getViewLifecycleOwner(), amountTextView::setText);
-            mViewModel.history().observe(getViewLifecycleOwner(), historyTextView::setText);
         }
     }
 }
