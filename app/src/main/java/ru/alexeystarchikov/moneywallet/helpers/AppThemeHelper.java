@@ -1,12 +1,10 @@
 package ru.alexeystarchikov.moneywallet.helpers;
 
-import android.app.Activity;
 import android.preference.PreferenceManager;
 
 import androidx.appcompat.app.AppCompatActivity;
 import androidx.appcompat.app.AppCompatDelegate;
 import ru.alexeystarchikov.moneywallet.Models.Theme;
-import ru.alexeystarchikov.moneywallet.R;
 
 public class AppThemeHelper {
     public static void changeTheme(AppCompatActivity activity) {
