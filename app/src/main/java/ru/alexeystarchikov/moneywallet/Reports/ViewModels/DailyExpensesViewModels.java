@@ -147,6 +147,13 @@ public class DailyExpensesViewModels extends CustomReportViewModel {
             dates[0] = date;
         }
         mData.postValue(items);
+
+        //Calculating total value
+        BigDecimal totalValue = BigDecimal.ZERO;
+        for (int i = 0; i < items.size(); ++i) {
+            totalValue = totalValue.add(items.get(i).Value);
+        }
+        updateTotalValueText(currency.amountToText(totalValue));
     }
 
     @Override
