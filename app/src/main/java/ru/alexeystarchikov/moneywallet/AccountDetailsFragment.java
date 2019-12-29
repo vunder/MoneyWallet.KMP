@@ -298,7 +298,7 @@ public class AccountDetailsFragment extends Fragment {
                                 imageView.setImageResource(R.drawable.account_type_cash);
                                 break;
                             case Credit:
-                                imageView.setImageResource(R.drawable.account_type_bankload);
+                                imageView.setImageResource(R.drawable.account_type_bankloan);
                                 break;
                             case CreditCard:
                                 imageView.setImageResource(R.drawable.account_type_creditcard);

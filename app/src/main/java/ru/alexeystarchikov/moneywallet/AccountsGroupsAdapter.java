@@ -246,7 +246,7 @@ public class AccountsGroupsAdapter extends RecyclerView.Adapter<RecyclerView.Vie
                         mImageView.setImageResource(R.drawable.account_type_cash);
                         break;
                     case Credit:
-                        mImageView.setImageResource(R.drawable.account_type_bankload);
+                        mImageView.setImageResource(R.drawable.account_type_bankloan);
                         break;
                     case CreditCard:
                         mImageView.setImageResource(R.drawable.account_type_creditcard);
