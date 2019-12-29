@@ -269,10 +269,10 @@ public class AccountGroupEditFragment extends Fragment implements OnBackPressed 
                         mImageView.setImageResource(R.drawable.account_type_bankloan);
                         break;
                     case CreditCard:
-                        mImageView.setImageResource(R.drawable.account_type_creditcard);
+                        mImageView.setImageResource(R.drawable.account_type_card);
                         break;
                     case DebitCard:
-                        mImageView.setImageResource(R.drawable.account_type_debitcard);
+                        mImageView.setImageResource(R.drawable.account_type_card);
                         break;
                     case Investments:
                         mImageView.setImageResource(R.drawable.account_type_investments);

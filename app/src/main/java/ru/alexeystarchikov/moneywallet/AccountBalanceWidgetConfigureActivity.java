@@ -165,10 +165,10 @@ public class AccountBalanceWidgetConfigureActivity extends AppCompatActivity
                         viewHolder.icon.setImageResource(R.drawable.account_type_bankloan);
                         break;
                     case CreditCard:
-                        viewHolder.icon.setImageResource(R.drawable.account_type_creditcard);
+                        viewHolder.icon.setImageResource(R.drawable.account_type_card);
                         break;
                     case DebitCard:
-                        viewHolder.icon.setImageResource(R.drawable.account_type_debitcard);
+                        viewHolder.icon.setImageResource(R.drawable.account_type_card);
                         break;
                     case Investments:
                         viewHolder.icon.setImageResource(R.drawable.account_type_investments);
