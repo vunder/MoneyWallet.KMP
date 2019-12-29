@@ -15,14 +15,17 @@ public class AppThemeHelper {
             switch (Theme.fromString(theme)) {
                 case Light:
                     activity.getDelegate().setLocalNightMode(AppCompatDelegate.MODE_NIGHT_NO);
+                    AppCompatDelegate.setDefaultNightMode(AppCompatDelegate.MODE_NIGHT_NO);
 //                    activity.setTheme(R.style.LightTheme);
                     break;
                 case Dark:
                     activity.getDelegate().setLocalNightMode(AppCompatDelegate.MODE_NIGHT_YES);
+                    AppCompatDelegate.setDefaultNightMode(AppCompatDelegate.MODE_NIGHT_YES);
 //                    activity.setTheme(R.style.DarkTheme);
                     break;
                 case Default:
                     activity.getDelegate().setLocalNightMode(AppCompatDelegate.MODE_NIGHT_FOLLOW_SYSTEM);
+                    AppCompatDelegate.setDefaultNightMode(AppCompatDelegate.MODE_NIGHT_FOLLOW_SYSTEM);
 //                    activity.setTheme(R.style.AppTheme);
                     break;
             }
