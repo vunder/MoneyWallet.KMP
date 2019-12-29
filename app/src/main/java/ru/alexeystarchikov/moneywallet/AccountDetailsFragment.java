@@ -651,7 +651,7 @@ public class AccountDetailsFragment extends Fragment {
             fab.setScaleX(0f);
             fab.setScaleY(0f);
             fab.setAlpha(0f);
-            fab.setVisibility(View.VISIBLE);
+            ((View)fab).setVisibility(View.VISIBLE);
             //values from support lib source code
             fab.animate().setDuration(200).scaleX(1).scaleY(1).alpha(1)
                     .setInterpolator(new LinearOutSlowInInterpolator())
@@ -697,7 +697,7 @@ public class AccountDetailsFragment extends Fragment {
 
                         @Override
                         public void onAnimationEnd(Animator animation) {
-                            fab.setVisibility(View.INVISIBLE);
+                            ((View)fab).setVisibility(View.INVISIBLE);
                         }
 
                         @Override
