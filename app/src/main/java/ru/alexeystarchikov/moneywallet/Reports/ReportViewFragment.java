@@ -2,6 +2,7 @@ package ru.alexeystarchikov.moneywallet.Reports;
 
 import android.content.Context;
 import android.content.SharedPreferences;
+import android.content.res.Configuration;
 import android.graphics.Color;
 import android.os.Bundle;
 import android.view.LayoutInflater;
@@ -60,6 +61,8 @@ import ru.alexeystarchikov.moneywallet.Reports.Models.ReportPresenter;
 import ru.alexeystarchikov.moneywallet.Reports.ViewModels.CustomReportViewModel;
 import ru.alexeystarchikov.moneywallet.Reports.ViewModels.ReportsViewModel;
 import ru.alexeystarchikov.moneywallet.TransactionAdapter;
+
+import static androidx.core.content.ContextCompat.getColor;
 
 public class ReportViewFragment extends Fragment implements OnBackPressed {
 
@@ -290,6 +293,10 @@ public class ReportViewFragment extends Fragment implements OnBackPressed {
         mLineChart.getLegend().setEnabled(false);
         mLineChart.getDescription().setEnabled(false);
         mLineChart.animateX(500);
+        if (getContext() != null) {
+            mLineChart.getAxisLeft().setTextColor(getTextColor(getContext()));
+            mLineChart.getXAxis().setTextColor(getTextColor(getContext()));
+        }
     }
 
     private void observeLineChart() {
@@ -310,6 +317,9 @@ public class ReportViewFragment extends Fragment implements OnBackPressed {
                 lineDataSet.setColor(Color.rgb(107, 212, 224));
                 LineData lineData = new LineData(lineDataSet);
                 lineData.setValueFormatter((value, entry, dataSetIndex, viewPortHandler) -> currency.amountToText(BigDecimal.valueOf(value)));
+                if (getContext() != null) {
+                    lineData.setValueTextColor(getTextColor(getContext()));
+                }
                 //barData.setBarWidth(barWidth); // set the width of each bar
                 mLineChart.setData(lineData);
 //                if (list.size() > 0) {
@@ -333,6 +343,7 @@ public class ReportViewFragment extends Fragment implements OnBackPressed {
         legend.setVerticalAlignment(Legend.LegendVerticalAlignment.TOP);
         legend.setHorizontalAlignment(Legend.LegendHorizontalAlignment.RIGHT);
         legend.setOrientation(Legend.LegendOrientation.VERTICAL);
+        legend.setTextColor(getTextColor(getContext()));
     }
 
     private void observePieChart() {
@@ -368,6 +379,9 @@ public class ReportViewFragment extends Fragment implements OnBackPressed {
 
                 PieData pieData = new PieData(dataSet);
                 pieData.setValueFormatter((value, entry, dataSetIndex, viewPortHandler) -> currency.amountToText(BigDecimal.valueOf(value)));
+                if (getContext() != null) {
+                    pieData.setValueTextColor(getTextColor(getContext()));
+                }
                 mPieChart.setData(pieData);
                 mPieChart.highlightValues(null);
                 mPieChart.invalidate();
@@ -382,7 +396,7 @@ public class ReportViewFragment extends Fragment implements OnBackPressed {
     }
 
     private void observeListView() {
-        ReportListAdapter adapter = (ReportListAdapter)mListView.getAdapter();
+        ReportListAdapter adapter = (ReportListAdapter) mListView.getAdapter();
         if (adapter != null) {
             mViewModel.data().observe(getViewLifecycleOwner(), adapter::setItems);
         }
@@ -417,6 +431,20 @@ public class ReportViewFragment extends Fragment implements OnBackPressed {
             });
             mTransactionsView.setAdapter(mAdapter);
         }
+    }
+
+    private int getTextColor(Context context) {
+        int currentNightMode = getResources().getConfiguration().uiMode
+                & Configuration.UI_MODE_NIGHT_MASK;
+        return getColor(context, currentNightMode == Configuration.UI_MODE_NIGHT_YES ? android.R.color.primary_text_dark : android.R.color.primary_text_light);
+//        switch (currentNightMode) {
+//            case Configuration.UI_MODE_NIGHT_NO:
+//                // Night mode is not active, we're in day time
+//            case Configuration.UI_MODE_NIGHT_YES:
+//                // Night mode is active, we're at night!
+//            case Configuration.UI_MODE_NIGHT_UNDEFINED:
+//                // We don't know what mode we're in, assume notnight
+//        }
     }
 
     private class ReportLineHolder extends RecyclerView.ViewHolder implements View.OnClickListener {

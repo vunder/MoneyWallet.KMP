@@ -80,13 +80,13 @@ public class AccountBalanceWidget extends AppWidgetProvider {
                         views.setImageViewResource(imageId, R.drawable.account_type_cash);
                         break;
                     case Credit:
-                        views.setImageViewResource(imageId, R.drawable.account_type_bankload);
+                        views.setImageViewResource(imageId, R.drawable.account_type_bankloan);
                         break;
                     case CreditCard:
-                        views.setImageViewResource(imageId, R.drawable.account_type_creditcard);
+                        views.setImageViewResource(imageId, R.drawable.account_type_card);
                         break;
                     case DebitCard:
-                        views.setImageViewResource(imageId, R.drawable.account_type_debitcard);
+                        views.setImageViewResource(imageId, R.drawable.account_type_card);
                         break;
                     case Investments:
                         views.setImageViewResource(imageId, R.drawable.account_type_investments);
