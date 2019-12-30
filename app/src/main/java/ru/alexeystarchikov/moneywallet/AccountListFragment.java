@@ -8,8 +8,6 @@ import android.content.SharedPreferences;
 import android.graphics.Bitmap;
 import android.graphics.BitmapFactory;
 import android.graphics.Canvas;
-import android.graphics.drawable.Animatable2;
-import android.graphics.drawable.AnimatedVectorDrawable;
 import android.graphics.drawable.Drawable;
 import android.os.Bundle;
 import android.preference.PreferenceManager;
@@ -47,6 +45,9 @@ import androidx.fragment.app.Fragment;
 import androidx.recyclerview.widget.ItemTouchHelper;
 import androidx.recyclerview.widget.LinearLayoutManager;
 import androidx.recyclerview.widget.RecyclerView;
+import androidx.vectordrawable.graphics.drawable.Animatable2Compat;
+import androidx.vectordrawable.graphics.drawable.AnimatedVectorDrawableCompat;
+
 import ru.alexeystarchikov.moneywallet.Dagger.App;
 import ru.alexeystarchikov.moneywallet.Dao.MoneyWalletDatabase;
 import ru.alexeystarchikov.moneywallet.Models.Account;
@@ -230,11 +231,11 @@ public class AccountListFragment extends Fragment implements OnBackPressed {
                 }
                 return true;
             case R.id.menu_account_view_mode:
-                ((AnimatedVectorDrawable)item.getIcon()).clearAnimationCallbacks();
-                ((AnimatedVectorDrawable)item.getIcon()).start();
+                ((AnimatedVectorDrawableCompat)item.getIcon()).clearAnimationCallbacks();
+                ((AnimatedVectorDrawableCompat)item.getIcon()).start();
                 if (item.getTitle().toString().equals(getString(R.string.account_group_view_groups))) {
                     //Switched to groups view
-                    ((AnimatedVectorDrawable)item.getIcon()).registerAnimationCallback(new Animatable2.AnimationCallback() {
+                    ((AnimatedVectorDrawableCompat)item.getIcon()).registerAnimationCallback(new Animatable2Compat.AnimationCallback() {
                         @Override
                         public void onAnimationEnd(Drawable drawable) {
                             switchToGroups();
@@ -242,7 +243,7 @@ public class AccountListFragment extends Fragment implements OnBackPressed {
                     });
                 } else {
                     //Switched to accounts view
-                    ((AnimatedVectorDrawable)item.getIcon()).registerAnimationCallback(new Animatable2.AnimationCallback() {
+                    ((AnimatedVectorDrawableCompat)item.getIcon()).registerAnimationCallback(new Animatable2Compat.AnimationCallback() {
                         @Override
                         public void onAnimationEnd(Drawable drawable) {
                             switchToAccounts();
