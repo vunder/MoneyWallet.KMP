@@ -231,11 +231,11 @@ public class AccountListFragment extends Fragment implements OnBackPressed {
                 }
                 return true;
             case R.id.menu_account_view_mode:
-                ((AnimatedVectorDrawableCompat)item.getIcon()).clearAnimationCallbacks();
-                ((AnimatedVectorDrawableCompat)item.getIcon()).start();
+                ((AnimatedVectorDrawableCompat) item.getIcon()).clearAnimationCallbacks();
+                ((AnimatedVectorDrawableCompat) item.getIcon()).start();
                 if (item.getTitle().toString().equals(getString(R.string.account_group_view_groups))) {
                     //Switched to groups view
-                    ((AnimatedVectorDrawableCompat)item.getIcon()).registerAnimationCallback(new Animatable2Compat.AnimationCallback() {
+                    ((AnimatedVectorDrawableCompat) item.getIcon()).registerAnimationCallback(new Animatable2Compat.AnimationCallback() {
                         @Override
                         public void onAnimationEnd(Drawable drawable) {
                             switchToGroups();
@@ -243,7 +243,7 @@ public class AccountListFragment extends Fragment implements OnBackPressed {
                     });
                 } else {
                     //Switched to accounts view
-                    ((AnimatedVectorDrawableCompat)item.getIcon()).registerAnimationCallback(new Animatable2Compat.AnimationCallback() {
+                    ((AnimatedVectorDrawableCompat) item.getIcon()).registerAnimationCallback(new Animatable2Compat.AnimationCallback() {
                         @Override
                         public void onAnimationEnd(Drawable drawable) {
                             switchToAccounts();
@@ -276,7 +276,7 @@ public class AccountListFragment extends Fragment implements OnBackPressed {
                     item.setEnabled(false);
                     view.findViewById(R.id.button_add).setVisibility(View.GONE);
                     FloatingActionButton button = view.findViewById(R.id.account_list_reorder_apply);
-                    button.setVisibility(View.VISIBLE);
+                    ((View) button).setVisibility(View.VISIBLE);
                     button.setOnClickListener(v -> reorderAccount(true));
                     mOptionsMenu.findItem(R.id.menu_account_view_mode).setEnabled(false);
                 }
@@ -345,7 +345,7 @@ public class AccountListFragment extends Fragment implements OnBackPressed {
             mAdapter.setReorderMode(false);
             item.setEnabled(true);
             button.setOnClickListener(null);
-            button.setVisibility(View.GONE);
+            ((View) button).setVisibility(View.GONE);
             getView().findViewById(R.id.button_add).setVisibility(View.VISIBLE);
         }
     }
