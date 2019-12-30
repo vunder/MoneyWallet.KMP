@@ -26,7 +26,7 @@
                 <item
                     android:id="@+id/menu_filter_no_transfers"
                     android:title="@string/filter_no_transfers"
-                    android:icon="@drawable/ic_filter_no_transfers_black"/>
+                    android:icon="@drawable/ic_filter_no_transfers_black_24dp"/>
             </group>
         </menu>
     </item>

@@ -360,7 +360,7 @@ public class TransactionListFragment extends Fragment {
                     mOptionsMenu.findItem(R.id.menu_filter_confirmed).setChecked(true);
                     break;
                 case ExcludeTransfers:
-                    mOptionsMenu.findItem(R.id.list_transaction_menu_filter).setIcon(R.drawable.ic_filter_no_transfers_white);
+                    mOptionsMenu.findItem(R.id.list_transaction_menu_filter).setIcon(R.drawable.ic_filter_no_transfers_white_24dp);
                     mOptionsMenu.findItem(R.id.menu_filter_no_transfers).setChecked(true);
                     break;
             }
