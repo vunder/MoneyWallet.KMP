@@ -348,15 +348,15 @@ public class TransactionListFragment extends Fragment {
         mViewModel.filter().observe(getViewLifecycleOwner(), filter -> {
             switch (filter) {
                 case None:
-                    mOptionsMenu.findItem(R.id.list_transaction_menu_filter).setIcon(R.drawable.ic_filter_none_white);
+                    mOptionsMenu.findItem(R.id.list_transaction_menu_filter).setIcon(R.drawable.ic_filter_none_white_24dp);
                     mOptionsMenu.findItem(R.id.menu_filter_none).setChecked(true);
                     break;
                 case NotConfirmedOnly:
-                    mOptionsMenu.findItem(R.id.list_transaction_menu_filter).setIcon(R.drawable.ic_filter_not_confirmed_white);
+                    mOptionsMenu.findItem(R.id.list_transaction_menu_filter).setIcon(R.drawable.ic_filter_not_confirmed_white_24dp);
                     mOptionsMenu.findItem(R.id.menu_filter_not_confirmed).setChecked(true);
                     break;
                 case ConfirmedOnly:
-                    mOptionsMenu.findItem(R.id.list_transaction_menu_filter).setIcon(R.drawable.ic_filter_confirmed_white);
+                    mOptionsMenu.findItem(R.id.list_transaction_menu_filter).setIcon(R.drawable.ic_filter_confirmed_white_24dp);
                     mOptionsMenu.findItem(R.id.menu_filter_confirmed).setChecked(true);
                     break;
                 case ExcludeTransfers:
