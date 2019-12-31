@@ -1130,8 +1130,8 @@ public class AccountDetailsFragment extends Fragment {
             }
         }
 
-        private BigDecimal getBalance(MoneyWalletDatabase db, int position) {
-            Log.d(TAG, "getBalance " + position);
+        private BigDecimal getBalance(MoneyWalletDatabase db, int position, int id) {
+            Log.d(TAG, "getBalance " + position + " size=" + mBalanceList.size());
             if (hasSearch || hasFilter) {
                 mNewList = false;
                 return null;
@@ -1185,6 +1185,9 @@ public class AccountDetailsFragment extends Fragment {
                             BalanceItem balanceItem = mBalanceList.get(position);
                             if (transaction != null) {
                                 if (transaction.getId() != balanceItem.Id) {
+                                    if (transaction.getId() == id) {
+                                        return transaction.getAmount();
+                                    }
                                     //Adding new item with the value of the next item (values update following)
                                     mBalanceList.add(
                                             position,
@@ -1383,10 +1386,10 @@ public class AccountDetailsFragment extends Fragment {
                 processProject(transaction.getProjectId(), mDatabase);
             }
             if (holder instanceof TransactionHolder) {
-                ((TransactionHolder) holder).bind(transaction, getBalance(mDatabase, position), mCurrencies,
+                ((TransactionHolder) holder).bind(transaction, getBalance(mDatabase, position, transaction.getId()), mCurrencies,
                         mReceivers, mCategories, mProjects, hasSplits, hasLocation, hasImages);
             } else {
-                ((TransferHolder) holder).bind(transaction, otherTransaction, getBalance(mDatabase, position),
+                ((TransferHolder) holder).bind(transaction, otherTransaction, getBalance(mDatabase, position, transaction.getId()),
                         mDatabase, mCurrencies, mAccounts, mProjects, hasLocation, hasImages);
             }
         }
