@@ -344,13 +344,13 @@ public class TransactionTransactionFragment extends TransactionFragmentBase
         if (getContext() == null)
             return;
 
-        mContactAdapter = new ArrayAdapter<>(
+        ArrayAdapter<String> contactAdapter = new ArrayAdapter<>(
                 getContext(),
                 android.R.layout.simple_dropdown_item_1line,
                 getContactList()
         );
         if (mContactTextView != null) {
-            mContactTextView.setAdapter(mContactAdapter);
+            mContactTextView.setAdapter(contactAdapter);
         }
     }
 
@@ -405,7 +405,6 @@ public class TransactionTransactionFragment extends TransactionFragmentBase
     private TextInputEditText mNumberEditText;
     @BindView(R.id.transaction_edit_contact)
     AppCompatAutoCompleteTextView mContactTextView;
-    private ArrayAdapter<String> mContactAdapter;
     private CompositeDisposable mDisposable = new CompositeDisposable();
 
     @SuppressLint("ClickableViewAccessibility")
@@ -814,7 +813,7 @@ public class TransactionTransactionFragment extends TransactionFragmentBase
 
             mContactTextView.setText(mTransaction.getContact());
             mDisposable.add(RxTextView.textChanges(mContactTextView).distinctUntilChanged().subscribe(text -> {
-                if (mContactAdapter == null) {
+                if (mContactTextView.getAdapter() == null) {
                     SharedPreferences preferences = PreferenceManager.getDefaultSharedPreferences(getActivity());
                     boolean askedContactsPermissions = ActivityCompat.checkSelfPermission(getActivity(), Manifest.permission.READ_CONTACTS)
                             == PackageManager.PERMISSION_GRANTED;
@@ -830,9 +829,6 @@ public class TransactionTransactionFragment extends TransactionFragmentBase
                     raiseChanged();
                 }
             }));
-            if (mContactAdapter != null) {
-                mContactTextView.setAdapter(mContactAdapter);
-            }
         }
 
         updateAmount();
