@@ -444,4 +444,15 @@ public class AmountViewModelUnitTest {
         Assert.assertEquals(5d, viewModel.getCurrentNumber().doubleValue(), 1e-2);
     }
 
+    @Test
+    public void shouldGetFloatAfterSeparator() {
+        viewModel.setup(BigDecimal.ZERO, currency, false, NegativeSignUsage.DontCare);
+
+        viewModel.separator();
+        viewModel.inputNumber("1");
+        viewModel.inputNumber("7");
+
+        Assert.assertEquals(0.17d, viewModel.getCurrentNumber().doubleValue(), 1e-2);
+    }
+
 }
