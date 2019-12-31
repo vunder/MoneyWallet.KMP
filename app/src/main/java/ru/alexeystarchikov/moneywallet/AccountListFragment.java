@@ -8,7 +8,10 @@ import android.content.SharedPreferences;
 import android.graphics.Bitmap;
 import android.graphics.BitmapFactory;
 import android.graphics.Canvas;
+import android.graphics.drawable.Animatable2;
+import android.graphics.drawable.AnimatedVectorDrawable;
 import android.graphics.drawable.Drawable;
+import android.os.Build;
 import android.os.Bundle;
 import android.preference.PreferenceManager;
 import android.text.TextUtils;
@@ -41,6 +44,7 @@ import java.util.Locale;
 import javax.inject.Inject;
 
 import androidx.annotation.NonNull;
+import androidx.annotation.RequiresApi;
 import androidx.fragment.app.Fragment;
 import androidx.recyclerview.widget.ItemTouchHelper;
 import androidx.recyclerview.widget.LinearLayoutManager;
@@ -215,6 +219,7 @@ public class AccountListFragment extends Fragment implements OnBackPressed {
         }
     }
 
+    @RequiresApi(api = Build.VERSION_CODES.M)
     @Override
     public boolean onOptionsItemSelected(@NonNull MenuItem item) {
         if (getContext() == null)
@@ -231,24 +236,46 @@ public class AccountListFragment extends Fragment implements OnBackPressed {
                 }
                 return true;
             case R.id.menu_account_view_mode:
-                ((AnimatedVectorDrawableCompat) item.getIcon()).clearAnimationCallbacks();
-                ((AnimatedVectorDrawableCompat) item.getIcon()).start();
-                if (item.getTitle().toString().equals(getString(R.string.account_group_view_groups))) {
-                    //Switched to groups view
-                    ((AnimatedVectorDrawableCompat) item.getIcon()).registerAnimationCallback(new Animatable2Compat.AnimationCallback() {
-                        @Override
-                        public void onAnimationEnd(Drawable drawable) {
-                            switchToGroups();
-                        }
-                    });
+                Drawable icon = item.getIcon();
+                if ((Build.VERSION.SDK_INT < Build.VERSION_CODES.M)) {
+                    ((AnimatedVectorDrawableCompat) icon).clearAnimationCallbacks();
+                    ((AnimatedVectorDrawableCompat) icon).start();
+                    if (item.getTitle().toString().equals(getString(R.string.account_group_view_groups))) {
+                        //Switched to groups view
+                        ((AnimatedVectorDrawableCompat) item.getIcon()).registerAnimationCallback(new Animatable2Compat.AnimationCallback() {
+                            @Override
+                            public void onAnimationEnd(Drawable drawable) {
+                                switchToGroups();
+                            }
+                        });
+                    } else {
+                        //Switched to accounts view
+                        ((AnimatedVectorDrawableCompat) item.getIcon()).registerAnimationCallback(new Animatable2Compat.AnimationCallback() {
+                            @Override
+                            public void onAnimationEnd(Drawable drawable) {
+                                switchToAccounts();
+                            }
+                        });
+                    }
                 } else {
-                    //Switched to accounts view
-                    ((AnimatedVectorDrawableCompat) item.getIcon()).registerAnimationCallback(new Animatable2Compat.AnimationCallback() {
-                        @Override
-                        public void onAnimationEnd(Drawable drawable) {
-                            switchToAccounts();
-                        }
-                    });
+                    ((AnimatedVectorDrawable) icon).start();
+                    if (item.getTitle().toString().equals(getString(R.string.account_group_view_groups))) {
+                        //Switched to groups view
+                        ((AnimatedVectorDrawable) icon).registerAnimationCallback(new Animatable2.AnimationCallback() {
+                            @Override
+                            public void onAnimationEnd(Drawable drawable) {
+                                switchToGroups();
+                            }
+                        });
+                    } else {
+                        //Switched to accounts view
+                        ((AnimatedVectorDrawable) item.getIcon()).registerAnimationCallback(new Animatable2.AnimationCallback() {
+                            @Override
+                            public void onAnimationEnd(Drawable drawable) {
+                                switchToAccounts();
+                            }
+                        });
+                    }
                 }
                 return true;
             case R.id.menu_account_list_show_all:
