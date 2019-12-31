@@ -6,9 +6,6 @@ import android.content.SharedPreferences;
 import android.content.pm.PackageManager;
 import android.preference.PreferenceManager;
 
-import java.util.ArrayList;
-import java.util.List;
-
 import androidx.core.app.ActivityCompat;
 
 public class PermissionsHelper {
