@@ -1181,8 +1181,11 @@ public class AccountDetailsFragment extends Fragment {
                             BalanceItem balanceItem = mBalanceList.get(position);
                             if (transaction != null) {
                                 if (transaction.getId() != balanceItem.Id) {
-                                    if (transaction.getId() == id) {
-                                        return transaction.getAmount();
+                                    for (int i = 0; i < mBalanceList.size(); ++i) {
+                                        BalanceItem bi = mBalanceList.get(i);
+                                        if (bi.Id == id) {
+                                            return bi.Balance;
+                                        }
                                     }
                                     //Adding new item with the value of the next item (values update following)
                                     mBalanceList.add(
