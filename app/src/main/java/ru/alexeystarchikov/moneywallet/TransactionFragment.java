@@ -10,7 +10,9 @@ import androidx.fragment.app.FragmentPagerAdapter;
 import androidx.lifecycle.Observer;
 
 import android.Manifest;
+import android.app.Activity;
 import android.content.Context;
+import android.content.Intent;
 import android.content.SharedPreferences;
 import android.content.pm.PackageManager;
 import android.location.Location;
@@ -37,6 +39,7 @@ import java.math.BigDecimal;
 import java.util.ArrayList;
 import java.util.Date;
 import java.util.List;
+import java.util.Objects;
 
 import javax.inject.Inject;
 
@@ -63,6 +66,8 @@ import ru.alexeystarchikov.moneywallet.Services.Notifications.Models.Transaction
 import ru.alexeystarchikov.moneywallet.Services.Notifications.Models.TransactionNotificationPair;
 import ru.alexeystarchikov.moneywallet.Services.ScheduledTransactionFactory;
 import ru.alexeystarchikov.moneywallet.helpers.LocationObserver;
+import ru.alexeystarchikov.moneywallet.helpers.ReceiptInfo;
+import ru.alexeystarchikov.moneywallet.helpers.ScannerHelper;
 
 public class TransactionFragment extends Fragment {
 
@@ -304,6 +309,9 @@ public class TransactionFragment extends Fragment {
                     dialog.show(getActivity().getSupportFragmentManager(), "LocationSelectionDialog");
                 }
                 break;
+            case R.id.menu_transaction_scan_qr:
+                ScannerHelper.startScanActivity(this);
+                break;
         }
         return super.onOptionsItemSelected(item);
     }
@@ -351,6 +359,25 @@ public class TransactionFragment extends Fragment {
         view.findViewById(R.id.transaction_edit_save).setOnClickListener(v -> saveTransaction());
 
         return view;
+    }
+
+    @Override
+    public void onActivityResult(int requestCode, int resultCode, @Nullable Intent data) {
+        if (requestCode == ScannerHelper.SCAN_QR_CODE_REQUEST && resultCode == Activity.RESULT_OK && data != null) {
+            String format = data.getStringExtra("SCAN_RESULT_FORMAT");
+            if (!StringUtils.isEmpty(format) && format.toUpperCase().compareTo("QR_CODE") == 0) {
+                String contents = data.getStringExtra("SCAN_RESULT").trim().replace("\u0000", "");
+                ReceiptInfo info = ScannerHelper.parseReceipt(contents);
+                if (info != null) {
+                    for (Fragment fragment : ((ViewPagerAdapter) Objects.requireNonNull(mViewPager.getAdapter())).getFragments()) {
+                        if (fragment instanceof TransactionScan) {
+                            ((TransactionScan) fragment).scan(info);
+                        }
+                    }
+                }
+            }
+        }
+        super.onActivityResult(requestCode, resultCode, data);
     }
 
     private void saveTransaction() {

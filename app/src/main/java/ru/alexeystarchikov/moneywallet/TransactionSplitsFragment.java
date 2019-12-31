@@ -27,6 +27,7 @@ import java.util.List;
 import androidx.appcompat.app.AlertDialog;
 import androidx.recyclerview.widget.LinearLayoutManager;
 import androidx.recyclerview.widget.RecyclerView;
+
 import io.reactivex.Single;
 import io.reactivex.android.schedulers.AndroidSchedulers;
 import io.reactivex.disposables.CompositeDisposable;
@@ -45,7 +46,7 @@ import ru.alexeystarchikov.moneywallet.helpers.ReceiptInfo;
 import ru.alexeystarchikov.moneywallet.helpers.ScannerHelper;
 
 
-public class TransactionSplitsFragment extends TransactionFragmentBase {
+public class TransactionSplitsFragment extends TransactionFragmentBase implements TransactionScan {
 
     private static final String TAG = TransactionSplitsFragment.class.getName();
 
@@ -385,6 +386,7 @@ public class TransactionSplitsFragment extends TransactionFragmentBase {
         mSplitsToEdit.clear();
         mSplitsAdapter.resetSplits();
         raiseHasSplits(false);
+        raiseChanged();
     }
 
     @Override
@@ -449,6 +451,78 @@ public class TransactionSplitsFragment extends TransactionFragmentBase {
         }
 
         return transactionId;
+    }
+
+    @Override
+    public void scan(ReceiptInfo receiptInfo) {
+        mSplitsToAdd.clear();
+        mSplitsToEdit.clear();
+        for (Split split : mSplitsAdapter.getSplits()) {
+            if (split.getId() > 0) {
+                mSplitsToRemove.add(split);
+            }
+            mSplitsAdapter.resetSplits();
+        }
+        raiseHasSplits(false);
+
+        if (getContext() == null) {
+            return;
+        }
+
+        ReceiptInfoService svc = new ReceiptInfoService();
+        mCompositeDisposable.add(
+                svc.login()
+                        .flatMap(logged -> {
+                            if (logged) {
+                                return svc.checkReceipt(receiptInfo.fn, receiptInfo.fd, receiptInfo.fpd, receiptInfo.type, receiptInfo.date, receiptInfo.amount);
+                            }
+                            return Single.never();
+                        })
+                        .flatMap(present -> {
+                            if (present) {
+                                return svc.getReceipt(receiptInfo.fn, receiptInfo.fd, receiptInfo.fpd);
+                            }
+                            new AlertDialog.Builder(getContext())
+                                    .setTitle(R.string.receipt_not_found_title)
+                                    .setMessage(R.string.receipt_not_found_message)
+                                    .setNeutralButton(R.string.dialog_ok, (dialogInterface, which) -> {
+                                    })
+                                    .show();
+                            return Single.never();
+                        })
+                        .subscribeOn(Schedulers.io())
+                        .observeOn(AndroidSchedulers.mainThread())
+                        .subscribe(receipt -> {
+                                    if (receipt != null) {
+                                        SharedPreferences preferences = PreferenceManager.getDefaultSharedPreferences(getContext());
+                                        if (preferences.getBoolean(PreferencesHelper.FILL_SPLIT_FROM_RECEIPT, true)) {
+                                            List<Split> splits = new ArrayList<>();
+                                            for (ReceiptInfoService.ReceiptItem item : receipt.items) {
+                                                Split split = new Split();
+                                                split.setAmount(BigDecimal.valueOf(item.sum));
+                                                split.setMemo(item.price + " x " + item.quantity + "\r\n" + item.name);
+                                                splits.add(split);
+                                                mSplitsToAdd.add(split);
+                                            }
+                                            mSplitsAdapter.setSplits(splits);
+                                            raiseHasSplits(splits.size() > 0);
+                                        }
+                                    } else {
+                                        new AlertDialog.Builder(getContext())
+                                                .setTitle(R.string.receipt_no_data_title)
+                                                .setMessage(R.string.receipt_no_data_message)
+                                                .setNeutralButton(R.string.dialog_ok, (dialogInterface, which) -> {
+                                                })
+                                                .show();
+                                    }
+                                },
+                                error -> new AlertDialog.Builder(getContext())
+                                        .setTitle(R.string.receipt_error_title)
+                                        .setMessage(R.string.receipt_error_message)
+                                        .setNeutralButton(R.string.dialog_ok, (dialogInterface, which) -> {
+                                        })
+                                        .show())
+        );
     }
 
     private void editSplit(Split split) {

@@ -60,10 +60,11 @@ import ru.alexeystarchikov.moneywallet.RxExtentions.RxTextView;
 import ru.alexeystarchikov.moneywallet.RxExtentions.RxView;
 import ru.alexeystarchikov.moneywallet.helpers.MemoTemplatesHelper;
 import ru.alexeystarchikov.moneywallet.helpers.PreferencesHelper;
+import ru.alexeystarchikov.moneywallet.helpers.ReceiptInfo;
 import ru.alexeystarchikov.moneywallet.helpers.WidgetHelper;
 
 public class TransactionTransactionFragment extends TransactionFragmentBase
-        implements TransactionUseLocation, TransactionPrepare {
+        implements TransactionUseLocation, TransactionPrepare, TransactionScan {
 
     public static TransactionTransactionFragment newInstance(int transactionId, boolean scheduleMode,
                                                              boolean duplicate, Date date, BigDecimal amount,
@@ -423,9 +424,7 @@ public class TransactionTransactionFragment extends TransactionFragmentBase
         updateCurrency();
 
         if (getContext() != null && getActivity() != null && getFragmentManager() != null) {
-            DateFormat dateFormat = android.text.format.DateFormat.getDateFormat(getActivity());
             mDateTextView = view.findViewById(R.id.transaction_edit_date);
-            mDateTextView.setText(dateFormat.format(mTransaction.getDate()));
 //            mDateTextView.setText(DateFormat.getDateInstance().format(mTransaction.getDate()));
             mDateTextView.setClickable(true);
             View.OnClickListener dateListener = v -> {
@@ -439,7 +438,7 @@ public class TransactionTransactionFragment extends TransactionFragmentBase
                             calendar1.set(Calendar.MONTH, month);
                             calendar1.set(Calendar.DAY_OF_MONTH, dayOfMonth);
                             mTransaction.setDate(calendar1.getTime());
-                            mDateTextView.setText(dateFormat.format(mTransaction.getDate()));
+                            updateDateTime();
 //                            mDateTextView.setText(DateFormat.getDateInstance().format(mTransaction.getDate()));
                             raiseDateChanged(mTransaction.getDate());
                             raiseChanged();
@@ -468,8 +467,6 @@ public class TransactionTransactionFragment extends TransactionFragmentBase
             });
 
             mTimeTextView = view.findViewById(R.id.transaction_edit_time);
-            DateFormat timeFormat = android.text.format.DateFormat.getTimeFormat(getActivity());
-            mTimeTextView.setText(timeFormat.format(mTransaction.getDate()));
 //            mTimeTextView.setText(DateFormat.getTimeInstance(DateFormat.SHORT).format(mTransaction.getDate()));
             mTimeTextView.setClickable(true);
             View.OnClickListener timeListener = v -> {
@@ -482,7 +479,7 @@ public class TransactionTransactionFragment extends TransactionFragmentBase
                             calendar12.set(Calendar.HOUR_OF_DAY, hourOfDay);
                             calendar12.set(Calendar.MINUTE, minute);
                             mTransaction.setDate(calendar12.getTime());
-                            mTimeTextView.setText(timeFormat.format(mTransaction.getDate()));
+                            updateDateTime();
 //                            mTimeTextView.setText(DateFormat.getTimeInstance(DateFormat.SHORT).format(mTransaction.getDate()));
                             raiseDateChanged(mTransaction.getDate());
                             raiseChanged();
@@ -832,6 +829,7 @@ public class TransactionTransactionFragment extends TransactionFragmentBase
         }
 
         updateAmount();
+        updateDateTime();
 
         return view;
     }
@@ -976,6 +974,17 @@ public class TransactionTransactionFragment extends TransactionFragmentBase
         }
     }
 
+    private void updateDateTime() {
+        if (mDateTextView != null) {
+            DateFormat dateFormat = android.text.format.DateFormat.getDateFormat(getActivity());
+            mDateTextView.setText(dateFormat.format(mTransaction.getDate()));
+        }
+        if (mTimeTextView != null) {
+            DateFormat timeFormat = android.text.format.DateFormat.getTimeFormat(getActivity());
+            mTimeTextView.setText(timeFormat.format(mTransaction.getDate()));
+        }
+    }
+
     public void setHasSplits(boolean hasSplits) {
         mHasSplits = hasSplits;
         mTransaction.setCategoryId(null);
@@ -1036,6 +1045,18 @@ public class TransactionTransactionFragment extends TransactionFragmentBase
                 s.onSuccess(true);
             }
         });
+    }
+
+    @Override
+    public void scan(ReceiptInfo receiptInfo) {
+        int sign = receiptInfo.type == 1 ? -1 : 1;
+        BigDecimal amount = BigDecimal.valueOf(receiptInfo.amount * sign);
+        mTransaction.setDate(receiptInfo.date);
+        mTransaction.setAmount(amount);
+        updateAmount();
+        updateDateTime();
+        raiseDateChanged(receiptInfo.date);
+        raiseChanged();
     }
 
     private void saveTransaction() {

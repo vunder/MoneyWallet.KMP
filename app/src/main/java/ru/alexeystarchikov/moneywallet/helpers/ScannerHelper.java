@@ -12,10 +12,13 @@ import java.util.Locale;
 import java.util.StringTokenizer;
 
 import androidx.fragment.app.Fragment;
+
 import ru.alexeystarchikov.moneywallet.StringUtils;
 import ru.alexeystarchikov.moneywallet.TransactionActivity;
 
 public class ScannerHelper {
+    public static final int SCAN_QR_CODE_REQUEST = 999;
+
     public static void startScanActivity(Fragment fragment) {
 //                    Intent intent = new Intent(getContext(), ScanQRCodeActivity.class);
 //                    startActivity(intent);
@@ -23,7 +26,7 @@ public class ScannerHelper {
             Intent intent = new Intent("com.google.zxing.client.android.SCAN");
             intent.putExtra("SCAN_MODE", "QR_CODE_MODE"); // "PRODUCT_MODE for bar codes
 
-            fragment.startActivityForResult(intent, 0);
+            fragment.startActivityForResult(intent, SCAN_QR_CODE_REQUEST);
         } catch (Exception e) {
             Uri marketUri = Uri.parse("market://details?id=com.google.zxing.client.android");
             Intent marketIntent = new Intent(Intent.ACTION_VIEW, marketUri);
@@ -32,7 +35,7 @@ public class ScannerHelper {
     }
 
     public static void processScanResult(Fragment fragment, int requestCode, int resultCode, Intent data) {
-        if (requestCode == 0 && resultCode == Activity.RESULT_OK) {
+        if (requestCode == SCAN_QR_CODE_REQUEST && resultCode == Activity.RESULT_OK) {
             String format = data.getStringExtra("SCAN_RESULT_FORMAT");
             if (!StringUtils.isEmpty(format) && format.toUpperCase().compareTo("QR_CODE") == 0) {
                 String contents = data.getStringExtra("SCAN_RESULT").trim().replace("\u0000", "");
