@@ -590,6 +590,7 @@ public class AccountDetailsFragment extends Fragment {
                             .setCancelable(true)
                             .setPositiveButton(R.string.dialog_yes, (d, w) ->
                             {
+                                mAdapter.itemDeleted(transaction);
                                 TransactionNotification oldTransactionNotification = ModelFactory.toNotification(mDatabase, transaction);
                                 EventBus.getDefault().post(new TransactionNotificationPair(oldTransactionNotification, null));
                                 Account account = mDatabase.getAccountDao().get(transaction.getAccountId());
@@ -609,10 +610,7 @@ public class AccountDetailsFragment extends Fragment {
                                 }
                                 mDatabase.getTransactionDao().removeTransaction(transaction);
                                 new Handler().postDelayed(
-                                        () -> {
-                                            mAdapter.itemDeleted(transaction);
-                                            mAdapter.notifyItemRangeChanged(0, position + 1);
-                                        },
+                                        () -> mAdapter.notifyItemRangeChanged(0, position + 1),
                                         100);
                             })
                             .setNegativeButton(R.string.dialog_no, null)
