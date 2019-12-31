@@ -37,6 +37,9 @@ import androidx.appcompat.app.AlertDialog;
 import androidx.appcompat.widget.AppCompatAutoCompleteTextView;
 import androidx.core.app.ActivityCompat;
 
+import butterknife.BindView;
+import butterknife.ButterKnife;
+import butterknife.Unbinder;
 import io.reactivex.Single;
 import io.reactivex.disposables.CompositeDisposable;
 import ru.alexeystarchikov.moneywallet.Dialogs.AccountSelectionDialogFragment;
@@ -174,6 +177,7 @@ public class TransactionTransactionFragment extends TransactionFragmentBase
     }
 
     private static final int CONTACTS_PERMISSION_REQUEST = 1;
+    private Unbinder mUnbinder;
 
     @Override
     public void onCreate(Bundle savedInstanceState) {
@@ -183,14 +187,6 @@ public class TransactionTransactionFragment extends TransactionFragmentBase
             return;
 
         SharedPreferences preferences = PreferenceManager.getDefaultSharedPreferences(getActivity());
-        boolean hasContacts = ActivityCompat.checkSelfPermission(getActivity(), Manifest.permission.READ_CONTACTS)
-                == PackageManager.PERMISSION_GRANTED;
-        if (hasContacts) {
-            createContactsAdapter();
-        } else if (!preferences.getBoolean("asked_for_contact_permissions", false)) {
-            preferences.edit().putBoolean("asked_for_contact_permissions", true).apply();
-            requestPermissions(new String[]{Manifest.permission.READ_CONTACTS}, CONTACTS_PERMISSION_REQUEST);
-        }
 
         boolean duplicate = false;
         if (getArguments() != null) {
@@ -407,7 +403,8 @@ public class TransactionTransactionFragment extends TransactionFragmentBase
     private TextInputEditText mMemoEditText;
     private Button mProjectButton;
     private TextInputEditText mNumberEditText;
-    private AppCompatAutoCompleteTextView mContactTextView;
+    @BindView(R.id.transaction_edit_contact)
+    AppCompatAutoCompleteTextView mContactTextView;
     private ArrayAdapter<String> mContactAdapter;
     private CompositeDisposable mDisposable = new CompositeDisposable();
 
@@ -417,6 +414,8 @@ public class TransactionTransactionFragment extends TransactionFragmentBase
                              Bundle savedInstanceState) {
         // Inflate the layout for this fragment
         View view = inflater.inflate(R.layout.fragment_transaction_transaction, container, false);
+
+        mUnbinder = ButterKnife.bind(this, view);
 
 //        DisplayMetrics metrics = getContext().getResources().getDisplayMetrics();
 //        lp.setMargins(0, 0, 0,
@@ -813,9 +812,19 @@ public class TransactionTransactionFragment extends TransactionFragmentBase
                 return v.performClick();
             });
 
-            mContactTextView = view.findViewById(R.id.transaction_edit_contact);
             mContactTextView.setText(mTransaction.getContact());
             mDisposable.add(RxTextView.textChanges(mContactTextView).distinctUntilChanged().subscribe(text -> {
+                if (mContactAdapter == null) {
+                    SharedPreferences preferences = PreferenceManager.getDefaultSharedPreferences(getActivity());
+                    boolean askedContactsPermissions = ActivityCompat.checkSelfPermission(getActivity(), Manifest.permission.READ_CONTACTS)
+                            == PackageManager.PERMISSION_GRANTED;
+                    if (askedContactsPermissions) {
+                        createContactsAdapter();
+                    } else if (!preferences.getBoolean("asked_for_contact_permissions", false)) {
+                        preferences.edit().putBoolean("asked_for_contact_permissions", true).apply();
+                        requestPermissions(new String[]{Manifest.permission.READ_CONTACTS}, CONTACTS_PERMISSION_REQUEST);
+                    }
+                }
                 if (StringUtils.textChanged(mTransaction.getContact(), text)) {
                     mTransaction.setContact(text);
                     raiseChanged();
@@ -829,6 +838,14 @@ public class TransactionTransactionFragment extends TransactionFragmentBase
         updateAmount();
 
         return view;
+    }
+
+    @Override
+    public void onDestroyView() {
+        if (mUnbinder != null) {
+            mUnbinder.unbind();
+        }
+        super.onDestroyView();
     }
 
     @Override
