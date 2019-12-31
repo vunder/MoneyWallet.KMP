@@ -88,7 +88,7 @@ import static ru.alexeystarchikov.moneywallet.Settings.SEARCH_DELAY;
 
 public class AccountDetailsFragment extends Fragment {
 
-    private static final String TAG = AccountDetailsFragment.class.getName();
+    private static final String TAG = AccountDetailsFragment.class.getSimpleName();
 
     private static final String ARG_ACCOUNT_ID = "ACCOUNT_ID";
     //    private static final String FILTER_FIELD = AccountDetailsFragment.class.getName() + ".FILTER";
@@ -301,8 +301,6 @@ public class AccountDetailsFragment extends Fragment {
                                 imageView.setImageResource(R.drawable.account_type_bankloan);
                                 break;
                             case CreditCard:
-                                imageView.setImageResource(R.drawable.account_type_card);
-                                break;
                             case DebitCard:
                                 imageView.setImageResource(R.drawable.account_type_card);
                                 break;
@@ -590,6 +588,7 @@ public class AccountDetailsFragment extends Fragment {
                             .setCancelable(true)
                             .setPositiveButton(R.string.dialog_yes, (d, w) ->
                             {
+                                mAdapter.itemDeleted(transaction);
                                 TransactionNotification oldTransactionNotification = ModelFactory.toNotification(mDatabase, transaction);
                                 EventBus.getDefault().post(new TransactionNotificationPair(oldTransactionNotification, null));
                                 Account account = mDatabase.getAccountDao().get(transaction.getAccountId());
@@ -609,10 +608,7 @@ public class AccountDetailsFragment extends Fragment {
                                 }
                                 mDatabase.getTransactionDao().removeTransaction(transaction);
                                 new Handler().postDelayed(
-                                        () -> {
-                                            mAdapter.itemDeleted(transaction);
-                                            mAdapter.notifyItemRangeChanged(0, position + 1);
-                                        },
+                                        () -> mAdapter.notifyItemRangeChanged(0, position + 1),
                                         100);
                             })
                             .setNegativeButton(R.string.dialog_no, null)
@@ -651,7 +647,7 @@ public class AccountDetailsFragment extends Fragment {
             fab.setScaleX(0f);
             fab.setScaleY(0f);
             fab.setAlpha(0f);
-            fab.setVisibility(View.VISIBLE);
+            ((View)fab).setVisibility(View.VISIBLE);
             //values from support lib source code
             fab.animate().setDuration(200).scaleX(1).scaleY(1).alpha(1)
                     .setInterpolator(new LinearOutSlowInInterpolator())
@@ -697,7 +693,7 @@ public class AccountDetailsFragment extends Fragment {
 
                         @Override
                         public void onAnimationEnd(Animator animation) {
-                            fab.setVisibility(View.INVISIBLE);
+                            ((View)fab).setVisibility(View.INVISIBLE);
                         }
 
                         @Override
@@ -1129,7 +1125,7 @@ public class AccountDetailsFragment extends Fragment {
             }
         }
 
-        private BigDecimal getBalance(MoneyWalletDatabase db, int position) {
+        private BigDecimal getBalance(MoneyWalletDatabase db, int position, int id) {
             if (hasSearch || hasFilter) {
                 mNewList = false;
                 return null;
@@ -1183,6 +1179,12 @@ public class AccountDetailsFragment extends Fragment {
                             BalanceItem balanceItem = mBalanceList.get(position);
                             if (transaction != null) {
                                 if (transaction.getId() != balanceItem.Id) {
+                                    for (int i = 0; i < mBalanceList.size(); ++i) {
+                                        BalanceItem bi = mBalanceList.get(i);
+                                        if (bi.Id == id) {
+                                            return bi.Balance;
+                                        }
+                                    }
                                     //Adding new item with the value of the next item (values update following)
                                     mBalanceList.add(
                                             position,
@@ -1381,10 +1383,10 @@ public class AccountDetailsFragment extends Fragment {
                 processProject(transaction.getProjectId(), mDatabase);
             }
             if (holder instanceof TransactionHolder) {
-                ((TransactionHolder) holder).bind(transaction, getBalance(mDatabase, position), mCurrencies,
+                ((TransactionHolder) holder).bind(transaction, getBalance(mDatabase, position, transaction.getId()), mCurrencies,
                         mReceivers, mCategories, mProjects, hasSplits, hasLocation, hasImages);
             } else {
-                ((TransferHolder) holder).bind(transaction, otherTransaction, getBalance(mDatabase, position),
+                ((TransferHolder) holder).bind(transaction, otherTransaction, getBalance(mDatabase, position, transaction.getId()),
                         mDatabase, mCurrencies, mAccounts, mProjects, hasLocation, hasImages);
             }
         }
