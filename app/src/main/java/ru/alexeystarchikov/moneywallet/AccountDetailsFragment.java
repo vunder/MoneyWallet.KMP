@@ -1075,14 +1075,12 @@ public class AccountDetailsFragment extends Fragment {
                     .setBoundaryCallback(new PagedList.BoundaryCallback<Transaction>() {
                         @Override
                         public void onZeroItemsLoaded() {
-                            Log.d(TAG, "onZeroItemsLoaded");
                             mBalanceList.clear();
                             super.onZeroItemsLoaded();
                         }
 
                         @Override
                         public void onItemAtFrontLoaded(@NonNull Transaction itemAtFront) {
-                            Log.d(TAG, "onItemAtFrontLoaded " + itemAtFront.getId());
 //                            if (mBalanceList.size() > 0) {
 //                                BalanceItem item = mBalanceList.get(0);
 //                                if (item.Id != itemAtFront.getId()) {
@@ -1095,7 +1093,6 @@ public class AccountDetailsFragment extends Fragment {
 
                         @Override
                         public void onItemAtEndLoaded(@NonNull Transaction itemAtEnd) {
-                            Log.d(TAG, "onItemAtEndLoaded " + itemAtEnd.getId());
 //                            if (mBalanceList.size() > 0) {
 //                                mBalanceList.add(itemAtEnd.getAmount());
 //                                for (int i = mBalanceList.size() - 2; i >= 0; --i) {
@@ -1131,7 +1128,6 @@ public class AccountDetailsFragment extends Fragment {
         }
 
         private BigDecimal getBalance(MoneyWalletDatabase db, int position, int id) {
-            Log.d(TAG, "getBalance " + position + " size=" + mBalanceList.size());
             if (hasSearch || hasFilter) {
                 mNewList = false;
                 return null;
