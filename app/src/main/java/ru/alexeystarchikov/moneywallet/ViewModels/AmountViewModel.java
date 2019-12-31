@@ -89,7 +89,7 @@ public class AmountViewModel extends ViewModel {
     public void separator() {
         if (!mHasFraction) {
             mHasFraction = true;
-            if (!StringUtils.isEmpty(mOperation) && mStartInput) {
+            if (/*!StringUtils.isEmpty(mOperation) &&*/ mStartInput) {
                 mStartInput = false;
                 mCurrentNumber = BigDecimal.ZERO;
                 if (mHistory.length() > 0) {
