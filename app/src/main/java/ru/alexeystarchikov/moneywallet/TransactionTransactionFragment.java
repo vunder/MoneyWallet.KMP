@@ -951,13 +951,15 @@ public class TransactionTransactionFragment extends TransactionFragmentBase
     }
 
     private void updateAmount() {
-        if (mAmountButton != null) {
-            mAmountButton.setText(mCurrency.amountToText(mTransaction.getAmount()));
-        }
-        if (mAccountBalanceTextView != null) {
-            mAccountBalanceTextView.setText(mCurrency.amountToText(BigDecimal.valueOf(
-                    mDatabase.getAccountDao().getBalance(mTransaction.getAccountId())
-            )));
+        if (mCurrency != null) {
+            if (mAmountButton != null) {
+                mAmountButton.setText(mCurrency.amountToText(mTransaction.getAmount()));
+            }
+            if (mAccountBalanceTextView != null) {
+                mAccountBalanceTextView.setText(mCurrency.amountToText(BigDecimal.valueOf(
+                        mDatabase.getAccountDao().getBalance(mTransaction.getAccountId())
+                )));
+            }
         }
     }
 

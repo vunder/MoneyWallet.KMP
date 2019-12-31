@@ -298,13 +298,13 @@ public class AccountDetailsFragment extends Fragment {
                                 imageView.setImageResource(R.drawable.account_type_cash);
                                 break;
                             case Credit:
-                                imageView.setImageResource(R.drawable.account_type_bankload);
+                                imageView.setImageResource(R.drawable.account_type_bankloan);
                                 break;
                             case CreditCard:
-                                imageView.setImageResource(R.drawable.account_type_creditcard);
+                                imageView.setImageResource(R.drawable.account_type_card);
                                 break;
                             case DebitCard:
-                                imageView.setImageResource(R.drawable.account_type_debitcard);
+                                imageView.setImageResource(R.drawable.account_type_card);
                                 break;
                             case Investments:
                                 imageView.setImageResource(R.drawable.account_type_investments);
@@ -416,19 +416,19 @@ public class AccountDetailsFragment extends Fragment {
         mViewModel.filter().observe(this, filter -> {
             switch (filter) {
                 case None:
-                    mOptionsMenu.findItem(R.id.list_transaction_menu_filter).setIcon(R.drawable.ic_filter_none_white);
+                    mOptionsMenu.findItem(R.id.list_transaction_menu_filter).setIcon(R.drawable.ic_filter_none_white_24dp);
                     mOptionsMenu.findItem(R.id.menu_filter_none).setChecked(true);
                     break;
                 case NotConfirmedOnly:
-                    mOptionsMenu.findItem(R.id.list_transaction_menu_filter).setIcon(R.drawable.ic_filter_not_confirmed_white);
+                    mOptionsMenu.findItem(R.id.list_transaction_menu_filter).setIcon(R.drawable.ic_filter_not_confirmed_white_24dp);
                     mOptionsMenu.findItem(R.id.menu_filter_not_confirmed).setChecked(true);
                     break;
                 case ConfirmedOnly:
-                    mOptionsMenu.findItem(R.id.list_transaction_menu_filter).setIcon(R.drawable.ic_filter_confirmed_white);
+                    mOptionsMenu.findItem(R.id.list_transaction_menu_filter).setIcon(R.drawable.ic_filter_confirmed_white_24dp);
                     mOptionsMenu.findItem(R.id.menu_filter_confirmed).setChecked(true);
                     break;
                 case ExcludeTransfers:
-                    mOptionsMenu.findItem(R.id.list_transaction_menu_filter).setIcon(R.drawable.ic_filter_no_transfers_white);
+                    mOptionsMenu.findItem(R.id.list_transaction_menu_filter).setIcon(R.drawable.ic_filter_no_transfers_white_24dp);
                     mOptionsMenu.findItem(R.id.menu_filter_no_transfers).setChecked(true);
                     break;
             }

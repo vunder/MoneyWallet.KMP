@@ -167,29 +167,6 @@ public class CategoryDialogFragment extends DialogFragment {
     }
 
     @Override
-    public void onActivityCreated(@Nullable Bundle savedInstanceState) {
-        super.onActivityCreated(savedInstanceState);
-
-        mViewModel.categoriesTree().observe(getViewLifecycleOwner(), categories -> {
-            if (categories != null && getContext() != null) {
-                CategoryAdapter adapter = new CategoryAdapter(getActivity(), R.layout.list_item_simple_category, R.id.category_name, categories);
-                mCategoriesSpinner.setAdapter(adapter);
-                mCategoriesSpinner.setSelected(false);
-                if (mId > 0) {
-                    Category category = mDatabase.getCategoryDao().get(mId);
-                    if (category != null && category.getParentId() != null) {
-                        category = mDatabase.getCategoryDao().get(category.getParentId());
-                        if (category != null) {
-                            mCategoriesSpinner.setSelection(categories.indexOf(category));
-                            mCategoriesSpinner.setSelection(categories.indexOf(category));
-                        }
-                    }
-                }
-            }
-        });
-    }
-
-    @Override
     public void onDestroyView() {
         mUnbinder.unbind();
 
@@ -229,6 +206,25 @@ public class CategoryDialogFragment extends DialogFragment {
                 mIncomeRadioButton.setError(null);
                 mExpenseRadioButton.setError(null);
                 mSubcategoryRadioButton.setError(null);
+            }
+        });
+
+        mViewModel.categoriesTree().removeObservers(this);
+        mViewModel.categoriesTree().observe(this, categories -> {
+            if (categories != null && getContext() != null) {
+                CategoryAdapter adapter = new CategoryAdapter(getActivity(), R.layout.list_item_simple_category, R.id.category_name, categories);
+                mCategoriesSpinner.setAdapter(adapter);
+                mCategoriesSpinner.setSelected(false);
+                if (mId > 0) {
+                    Category category = mDatabase.getCategoryDao().get(mId);
+                    if (category != null && category.getParentId() != null) {
+                        category = mDatabase.getCategoryDao().get(category.getParentId());
+                        if (category != null) {
+                            mCategoriesSpinner.setSelection(categories.indexOf(category));
+                            mCategoriesSpinner.setSelection(categories.indexOf(category));
+                        }
+                    }
+                }
             }
         });
     }
