@@ -46,7 +46,6 @@ import androidx.appcompat.app.AppCompatActivity;
 import androidx.core.app.ActivityCompat;
 import androidx.fragment.app.Fragment;
 import androidx.lifecycle.ViewModelProvider;
-import androidx.lifecycle.ViewModelProviders;
 
 import butterknife.BindView;
 import butterknife.ButterKnife;
@@ -61,7 +60,6 @@ import ru.alexeystarchikov.moneywallet.Models.AccountType;
 import ru.alexeystarchikov.moneywallet.Models.Currency;
 import ru.alexeystarchikov.moneywallet.Models.Transaction;
 import ru.alexeystarchikov.moneywallet.RxExtentions.RxTextView;
-import ru.alexeystarchikov.moneywallet.ViewModels.AccountEditViewModel;
 import ru.alexeystarchikov.moneywallet.helpers.PreferencesHelper;
 
 public class AccountEditFragment extends Fragment {
@@ -105,16 +103,18 @@ public class AccountEditFragment extends Fragment {
         if (getActivity() != null) {
             ((App) getActivity().getApplication()).getAppComponent().inject(this);
         }
-        AccountEditViewModel viewModel = ViewModelProviders.of(this, mViewModelFactory).get(AccountEditViewModel.class);
+//        AccountEditViewModel viewModel = ViewModelProviders.of(this, mViewModelFactory).get(AccountEditViewModel.class);
 
         if (getArguments() != null) {
             mAccountId = getArguments().getInt(ARG_ACCOUNT_ID);
         }
 
-        if (mAccountId > 0) {
-            getActivity().setTitle(R.string.account_edit_title);
-        } else {
-            getActivity().setTitle(R.string.account_create_title);
+        if (getActivity() != null) {
+            if (mAccountId > 0) {
+                getActivity().setTitle(R.string.account_edit_title);
+            } else {
+                getActivity().setTitle(R.string.account_create_title);
+            }
         }
 
         if (getContext() != null) {
@@ -128,6 +128,11 @@ public class AccountEditFragment extends Fragment {
                     if (!currencies.isEmpty()) {
                         mCurrency = currencies.get(0);
                     }
+                }
+                if (mCurrency == null) {
+                    //No currencies, creating new one
+                    mDatabase.getCurrencyDao().add(new Currency("US Dollar", "$", 2, "USD", true, true));
+                    mCurrency = mDatabase.getCurrencyDao().getMainCurrency();
                 }
                 mAccount = new Account("", AccountType.Cash, mCurrency);
             }
