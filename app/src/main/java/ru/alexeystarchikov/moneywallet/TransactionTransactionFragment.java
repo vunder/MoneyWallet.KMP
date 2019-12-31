@@ -815,9 +815,9 @@ public class TransactionTransactionFragment extends TransactionFragmentBase
             mDisposable.add(RxTextView.textChanges(mContactTextView).distinctUntilChanged().subscribe(text -> {
                 if (mContactTextView.getAdapter() == null) {
                     SharedPreferences preferences = PreferenceManager.getDefaultSharedPreferences(getActivity());
-                    boolean askedContactsPermissions = ActivityCompat.checkSelfPermission(getActivity(), Manifest.permission.READ_CONTACTS)
+                    boolean hasContactsPermission = ActivityCompat.checkSelfPermission(getActivity(), Manifest.permission.READ_CONTACTS)
                             == PackageManager.PERMISSION_GRANTED;
-                    if (askedContactsPermissions) {
+                    if (hasContactsPermission) {
                         createContactsAdapter();
                     } else if (!preferences.getBoolean("asked_for_contact_permissions", false)) {
                         preferences.edit().putBoolean("asked_for_contact_permissions", true).apply();

@@ -3,11 +3,16 @@ package ru.alexeystarchikov.moneywallet;
 import androidx.appcompat.app.AlertDialog;
 import androidx.appcompat.app.AppCompatActivity;
 import androidx.appcompat.widget.Toolbar;
+import androidx.core.app.ActivityCompat;
 import androidx.fragment.app.Fragment;
 import androidx.fragment.app.FragmentManager;
 import androidx.fragment.app.FragmentPagerAdapter;
 import androidx.lifecycle.Observer;
 
+import android.Manifest;
+import android.content.Context;
+import android.content.SharedPreferences;
+import android.content.pm.PackageManager;
 import android.location.Location;
 import android.location.LocationManager;
 import android.os.Build;
@@ -198,12 +203,32 @@ public class TransactionFragment extends Fragment {
         super.onDestroy();
     }
 
+    private static final int LOCATION_PERMISSION_REQUEST = 1;
+
     private void lookupForLocation() {
-        if (getContext() != null) {
-            if (mLocationObserver == null) {
-                mLocationObserver = new LocationObserver(getContext(), null);
+        Context context = getContext();
+        if (context != null) {
+            SharedPreferences preferences = PreferenceManager.getDefaultSharedPreferences(context);
+            List<String> permissions = new ArrayList<>();
+            if (ActivityCompat.checkSelfPermission(
+                    context,
+                    Manifest.permission.ACCESS_FINE_LOCATION) != PackageManager.PERMISSION_GRANTED)
+                permissions.add(Manifest.permission.ACCESS_FINE_LOCATION);
+            if (ActivityCompat.checkSelfPermission(
+                    context,
+                    Manifest.permission.ACCESS_COARSE_LOCATION) != PackageManager.PERMISSION_GRANTED)
+                permissions.add(Manifest.permission.ACCESS_COARSE_LOCATION);
+            if (!preferences.getBoolean("asked_for_location_permissions", false) && !permissions.isEmpty()) {
+                preferences.edit().putBoolean("asked_for_location_permissions", true).apply();
+                requestPermissions(permissions.toArray(new String[0]), LOCATION_PERMISSION_REQUEST);
+                return;
             }
-            mLocationObserver.observe(this, mLocationObserverOwner);
+            if (permissions.isEmpty()) {
+                if (mLocationObserver == null) {
+                    mLocationObserver = new LocationObserver(context, null);
+                }
+                mLocationObserver.observe(this, mLocationObserverOwner);
+            }
         }
     }
 
