@@ -184,6 +184,7 @@
     <string name="prefs_database_reset_complete">Database reset complete</string>
     <string name="prefs_synchronization">Synchronizace</string>
     <string name="prefs_synchronization_description">Data synchronization settings</string>
+    <string name="prefs_database_backup_choose_file">Send database backup</string>
     <string name="prefs_database_restore_choose_file">Vybrat soubory k obnovení</string>
     <string name="prefs_database_restore_install_file_manager">Please install a File Manager</string>
     <string name="prefs_purchase">Purchase</string>

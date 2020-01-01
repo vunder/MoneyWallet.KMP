@@ -20,8 +20,10 @@ import com.anjlab.android.iab.v3.Constants;
 import com.anjlab.android.iab.v3.TransactionDetails;
 
 import java.io.ByteArrayOutputStream;
+import java.io.File;
 import java.io.FileInputStream;
 import java.io.FileOutputStream;
+import java.io.FileWriter;
 import java.io.IOException;
 import java.io.InputStream;
 import java.io.OutputStream;
@@ -35,9 +37,11 @@ import javax.inject.Inject;
 
 import androidx.annotation.Nullable;
 import androidx.appcompat.app.AlertDialog;
+import androidx.core.content.FileProvider;
 
 import io.reactivex.disposables.CompositeDisposable;
 import io.reactivex.disposables.Disposable;
+import retrofit2.http.Url;
 import ru.alexeystarchikov.moneywallet.AppAboutActivity;
 import ru.alexeystarchikov.moneywallet.AppCompatPreferenceActivity;
 import ru.alexeystarchikov.moneywallet.BuildConfig;
@@ -229,13 +233,22 @@ public class SettingsActivity extends AppCompatPreferenceActivity
         }
 
         private static final int FILE_SELECT_CODE = 10;
-        private static final int CREATE_FILE_SELECT_CODE = 11;
 
         @Override
         public boolean onPreferenceTreeClick(PreferenceScreen preferenceScreen, Preference preference) {
             if (preference.getKey() != null) {
                 switch (preference.getKey()) {
                     case "button_database_backup":
+                        Intent shareIntent = new Intent();
+                        shareIntent.setAction(Intent.ACTION_SEND);
+                        String filename = new SimpleDateFormat("yyyy-MM-dd-HH-mm-ss", Locale.getDefault()).format(Calendar.getInstance(Locale.getDefault()).getTime()) + ".sqlite";
+//                        shareIntent.putExtra(Intent.EXTRA_STREAM, Uri.parse("content://" + getActivity().getPackageName() + "/" + filename));
+//                        shareIntent.setType("application/octet-stream");
+                            shareIntent.setType("application/x-binary");
+//                        startActivity(Intent.createChooser(shareIntent, getResources().getText(R.string.prefs_database_backup_choose_file)));
+//                        return true;
+
+
 //                        Intent intent1 = new Intent(Intent.ACTION_SEND);
 //                        intent1.setType("*/*");
 //                        intent1.addCategory(Intent.CATEGORY_OPENABLE);
@@ -251,50 +264,69 @@ public class SettingsActivity extends AppCompatPreferenceActivity
 //                            ).show();
 //                        }
 //                        return true;
+
+
+                        File backupFolder = new File(getActivity().getFilesDir().getPath() + "/backups");
+                        if (!backupFolder.exists()) {
+                            if (!backupFolder.mkdir()) {
+                                return true;
+                            }
+                        } else {
+                            for (File file : backupFolder.listFiles()) {
+                                file.delete();
+                            }
+                        }
+
                         PreferencesHelper.backupValues(getActivity(), mDatabase.getOptionDao());
                         mDatabase.getOpenHelper().getWritableDatabase().execSQL("VACUUM;");
                         InputStream is;
-                        ByteArrayOutputStream os;
+                        FileOutputStream os;
                         try {
                             is = new FileInputStream(getActivity().getDatabasePath("moneywallet.sqlite"));
-                            os = new ByteArrayOutputStream();
+//                            os = new FileOutputStream();
+//                            os = getActivity().openFileOutput("backups/" + filename, MODE_PRIVATE);
+                            os = new FileOutputStream(backupFolder.getPath() + "/" + filename);
                             Encryption.encrypt(is, os);
                             is.close();
-                            if (mBackupDisposable != null && !mBackupDisposable.isDisposed()) {
-                                mBackupDisposable.dispose();
-                                mBackupDisposable = null;
-                            }
-                            Toast toast = Toast.makeText(getActivity(), "Upload progress: 0%", Toast.LENGTH_SHORT);
-                            mBackupDisposable = mWrapper
-                                    .sendBackup(os.toByteArray(), new SimpleDateFormat("yyyy-MM-dd-HH-mm-ss", Locale.getDefault()).format(Calendar.getInstance(Locale.getDefault()).getTime()) + ".sqlite")
-                                    .subscribe(
-                                            o -> {
-                                                Log.d("Upload progress", o.toString());
-                                                toast.setText(String.format(Locale.getDefault(), "Upload progress: %d", o));
-                                                toast.show();
-                                            },
-                                            error -> {
-                                                toast.cancel();
-                                                os.close();
-                                                Toast.makeText(getActivity(),
-                                                        "Upload error\n" + error.getMessage(),
-                                                        Toast.LENGTH_SHORT
-                                                ).show();
-                                            },
-                                            () -> {
-                                                toast.cancel();
-                                                os.close();
-                                                mBackupDisposable.dispose();
-                                                mBackupDisposable = null;
-                                                Toast.makeText(getActivity(),
-                                                        R.string.prefs_backup_backup_success,
-                                                        Toast.LENGTH_SHORT
-                                                ).show();
-                                            }
-                                    );
+                            os.close();
+//                            if (mBackupDisposable != null && !mBackupDisposable.isDisposed()) {
+//                                mBackupDisposable.dispose();
+//                                mBackupDisposable = null;
+//                            }
+//                            Toast toast = Toast.makeText(getActivity(), "Upload progress: 0%", Toast.LENGTH_SHORT);
+//                            mBackupDisposable = mWrapper
+//                                    .sendBackup(os.toByteArray(), new SimpleDateFormat("yyyy-MM-dd-HH-mm-ss", Locale.getDefault()).format(Calendar.getInstance(Locale.getDefault()).getTime()) + ".sqlite")
+//                                    .subscribe(
+//                                            o -> {
+//                                                Log.d("Upload progress", o.toString());
+//                                                toast.setText(String.format(Locale.getDefault(), "Upload progress: %d", o));
+//                                                toast.show();
+//                                            },
+//                                            error -> {
+//                                                toast.cancel();
+//                                                os.close();
+//                                                Toast.makeText(getActivity(),
+//                                                        "Upload error\n" + error.getMessage(),
+//                                                        Toast.LENGTH_SHORT
+//                                                ).show();
+//                                            },
+//                                            () -> {
+//                                                toast.cancel();
+//                                                os.close();
+//                                                mBackupDisposable.dispose();
+//                                                mBackupDisposable = null;
+//                                                Toast.makeText(getActivity(),
+//                                                        R.string.prefs_backup_backup_success,
+//                                                        Toast.LENGTH_SHORT
+//                                                ).show();
+//                                            }
+//                                    );
+
                         } catch (Exception e) {
                             e.printStackTrace();
                         }
+                        shareIntent.putExtra(Intent.EXTRA_STREAM, new File(backupFolder, filename).toURI());
+                        startActivity(Intent.createChooser(shareIntent, getResources().getText(R.string.prefs_database_backup_choose_file)));
                         return true;
                     case "button_database_restore":
                         Intent intent = new Intent(Intent.ACTION_GET_CONTENT);
@@ -302,7 +334,7 @@ public class SettingsActivity extends AppCompatPreferenceActivity
                         intent.addCategory(Intent.CATEGORY_OPENABLE);
                         try {
                             startActivityForResult(
-                                    Intent.createChooser(intent, getString(R.string.prefs_database_restore_choose_file)),
+                                    Intent.createChooser(intent, ""),
                                     FILE_SELECT_CODE);
                         } catch (android.content.ActivityNotFoundException ex) {
                             // Potentially direct the user to the Market with a Dialog
@@ -335,8 +367,6 @@ public class SettingsActivity extends AppCompatPreferenceActivity
             if (resultCode == RESULT_OK) {
                 if (requestCode == FILE_SELECT_CODE) {
                     restoreDatabaseFromIntent(data);
-                } else if (requestCode == CREATE_FILE_SELECT_CODE) {
-
                 }
             }
             super.onActivityResult(requestCode, resultCode, data);
