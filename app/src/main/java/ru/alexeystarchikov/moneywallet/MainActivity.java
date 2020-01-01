@@ -88,6 +88,7 @@ public class MainActivity extends AppCompatActivity
         AppLanguageHelper.changeLanguage(this);
 
         if (PreferencesHelper.isReadyToRestore(this)) {
+            mDatabase.recreate(this.getApplication());
             PreferencesHelper.restoreValues(this,
                     mDatabase.getOptionDao().getAll()
             );
