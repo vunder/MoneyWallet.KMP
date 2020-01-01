@@ -65,7 +65,7 @@ public abstract class MoneyWalletDatabaseInternal extends RoomDatabase {
     public abstract OptionDao getOptionDao();
     public abstract HistoryScheduledTransactionDao getHistoryScheduledTransactionDao();
 
-    public static MoneyWalletDatabaseInternal createInstance(Context context) {
+    static MoneyWalletDatabaseInternal createInstance(Context context) {
         MoneyWalletDatabaseInternal instance = Room.databaseBuilder(context, MoneyWalletDatabaseInternal.class, "moneywallet.sqlite")
                 .addCallback(new Callback() {
                     @Override
