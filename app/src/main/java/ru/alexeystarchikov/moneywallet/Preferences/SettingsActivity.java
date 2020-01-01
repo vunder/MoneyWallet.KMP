@@ -229,12 +229,28 @@ public class SettingsActivity extends AppCompatPreferenceActivity
         }
 
         private static final int FILE_SELECT_CODE = 10;
+        private static final int CREATE_FILE_SELECT_CODE = 11;
 
         @Override
         public boolean onPreferenceTreeClick(PreferenceScreen preferenceScreen, Preference preference) {
             if (preference.getKey() != null) {
                 switch (preference.getKey()) {
                     case "button_database_backup":
+//                        Intent intent1 = new Intent(Intent.ACTION_SEND);
+//                        intent1.setType("*/*");
+//                        intent1.addCategory(Intent.CATEGORY_OPENABLE);
+//                        try {
+//                            startActivityForResult(
+//                                    Intent.createChooser(intent1, getString(R.string.prefs_database_restore_choose_file)),
+//                                    CREATE_FILE_SELECT_CODE);
+//                        } catch (android.content.ActivityNotFoundException ex) {
+//                            // Potentially direct the user to the Market with a Dialog
+//                            Toast.makeText(getActivity(),
+//                                    R.string.prefs_database_restore_install_file_manager,
+//                                    Toast.LENGTH_SHORT
+//                            ).show();
+//                        }
+//                        return true;
                         PreferencesHelper.backupValues(getActivity(), mDatabase.getOptionDao());
                         mDatabase.getOpenHelper().getWritableDatabase().execSQL("VACUUM;");
                         InputStream is;
@@ -244,14 +260,13 @@ public class SettingsActivity extends AppCompatPreferenceActivity
                             os = new ByteArrayOutputStream();
                             Encryption.encrypt(is, os);
                             is.close();
-                            Locale locale = Locale.getDefault();
                             if (mBackupDisposable != null && !mBackupDisposable.isDisposed()) {
                                 mBackupDisposable.dispose();
                                 mBackupDisposable = null;
                             }
                             Toast toast = Toast.makeText(getActivity(), "Upload progress: 0%", Toast.LENGTH_SHORT);
                             mBackupDisposable = mWrapper
-                                    .sendBackup(os.toByteArray(), new SimpleDateFormat("yyyy-MM-dd-HH-mm-ss", locale).format(Calendar.getInstance(locale).getTime()) + ".sqlite")
+                                    .sendBackup(os.toByteArray(), new SimpleDateFormat("yyyy-MM-dd-HH-mm-ss", Locale.getDefault()).format(Calendar.getInstance(Locale.getDefault()).getTime()) + ".sqlite")
                                     .subscribe(
                                             o -> {
                                                 Log.d("Upload progress", o.toString());
@@ -317,11 +332,26 @@ public class SettingsActivity extends AppCompatPreferenceActivity
 
         @Override
         public void onActivityResult(int requestCode, int resultCode, Intent data) {
-            if (requestCode == FILE_SELECT_CODE) {
-                if (resultCode == RESULT_OK) {
-                    // Get the Uri of the selected file
-                    Uri uri = data.getData();
-                    if (uri != null) {
+            if (resultCode == RESULT_OK) {
+                if (requestCode == FILE_SELECT_CODE) {
+                    restoreDatabaseFromIntent(data);
+                } else if (requestCode == CREATE_FILE_SELECT_CODE) {
+
+                }
+            }
+            super.onActivityResult(requestCode, resultCode, data);
+        }
+
+        @Override
+        public void onResume() {
+            super.onResume();
+            refreshShrink();
+        }
+
+        private void restoreDatabaseFromIntent(Intent data) {
+            // Get the Uri of the selected file
+            Uri uri = data.getData();
+            if (uri != null) {
 //                            if (mRestoreDisposable != null && !mRestoreDisposable.isDisposed()) {
 //                                mRestoreDisposable.dispose();
 //                                mRestoreDisposable = null;
@@ -390,77 +420,68 @@ public class SettingsActivity extends AppCompatPreferenceActivity
 //                                                ).show();
 //                                            }
 //                                    );
-                        InputStream is = null;
-                        OutputStream os = null;
-                        boolean restored = false;
-                        try {
-                            mDatabase.close();
+                InputStream is = null;
+                OutputStream os = null;
+                boolean restored = false;
+                try {
+                    mDatabase.close();
+                    is = getActivity().getContentResolver().openInputStream(uri);
+                    if (is != null) {
+                        SQLiteDatabase.deleteDatabase(getActivity().getDatabasePath("moneywallet.sqlite"));
+                        os = new FileOutputStream(getActivity().getDatabasePath("moneywallet.sqlite"));
+                        byte[] header = new byte[15];
+                        int read = is.read(header, 0, header.length);
+                        if (is.markSupported()) {
+                            is.reset();
+                        } else {
+                            is.close();
                             is = getActivity().getContentResolver().openInputStream(uri);
-                            if (is != null) {
-                                SQLiteDatabase.deleteDatabase(getActivity().getDatabasePath("moneywallet.sqlite"));
-                                os = new FileOutputStream(getActivity().getDatabasePath("moneywallet.sqlite"));
-                                byte[] header = new byte[15];
-                                int read = is.read(header, 0, header.length);
-                                if (is.markSupported()) {
-                                    is.reset();
-                                } else {
-                                    is.close();
-                                    is = getActivity().getContentResolver().openInputStream(uri);
-                                }
-                                if (is != null && read > 0) {
-                                    if (!new String(header).equals("SQLite format 3")) {
-                                        //No SQLite header - decrypting
-                                        Encryption.decrypt(is, os);
-                                    } else {
-                                        //SQLite header - coping file "as is"
-                                        os.write(header, 0, header.length);
-                                        byte[] buffer = new byte[4 * 1024]; // or other buffer size
-                                        while ((read = is.read(buffer)) != -1) {
-                                            os.write(buffer, 0, read);
-                                        }
-                                        os.flush();
-                                    }
-                                }
-                            }
-                        } catch (Exception e) {
-                            e.printStackTrace();
-                        } finally {
-                            try {
-                                if (is != null) {
-                                    is.close();
-                                }
-                            } catch (IOException e) {
-                                e.printStackTrace();
-                            }
-                            try {
-                                if (os != null) {
-                                    os.close();
-                                }
-                                restored = true;
-                            } catch (IOException e) {
-                                e.printStackTrace();
-                            }
                         }
-                        if (restored) {
-                            PreferencesHelper.readyToRestore(getActivity());
-
-                            Toast.makeText(getActivity(),
-                                    R.string.prefs_restore_restore_success,
-                                    Toast.LENGTH_LONG
-                            ).show();
-
-                            AppHelper.triggerRebirth(getActivity(), MainActivity.class);
+                        if (is != null && read > 0) {
+                            if (!new String(header).equals("SQLite format 3")) {
+                                //No SQLite header - decrypting
+                                Encryption.decrypt(is, os);
+                            } else {
+                                //SQLite header - coping file "as is"
+                                os.write(header, 0, header.length);
+                                byte[] buffer = new byte[4 * 1024]; // or other buffer size
+                                while ((read = is.read(buffer)) != -1) {
+                                    os.write(buffer, 0, read);
+                                }
+                                os.flush();
+                            }
                         }
                     }
+                } catch (Exception e) {
+                    e.printStackTrace();
+                } finally {
+                    try {
+                        if (is != null) {
+                            is.close();
+                        }
+                    } catch (IOException e) {
+                        e.printStackTrace();
+                    }
+                    try {
+                        if (os != null) {
+                            os.close();
+                        }
+                        restored = true;
+                    } catch (IOException e) {
+                        e.printStackTrace();
+                    }
+                }
+                if (restored) {
+                    PreferencesHelper.readyToRestore(getActivity());
+
+                    Toast.makeText(getActivity(),
+                            R.string.prefs_restore_restore_success,
+                            Toast.LENGTH_LONG
+                    ).show();
+
+                    AppHelper.triggerRebirth(getActivity(), MainActivity.class);
                 }
             }
-            super.onActivityResult(requestCode, resultCode, data);
-        }
-
-        @Override
-        public void onResume() {
-            super.onResume();
-            refreshShrink();
         }
 
         private void refreshShrink() {
