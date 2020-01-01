@@ -276,6 +276,14 @@ public class AccountListFragment extends Fragment implements OnBackPressed {
                             }
                         });
                     }
+                } else {
+                    if (item.getTitle().toString().equals(getString(R.string.account_group_view_groups))) {
+                        //Switched to groups view
+                        switchToGroups();
+                    } else {
+                        //Switched to accounts view
+                        switchToAccounts();
+                    }
                 }
                 return true;
             case R.id.menu_account_list_show_all:
