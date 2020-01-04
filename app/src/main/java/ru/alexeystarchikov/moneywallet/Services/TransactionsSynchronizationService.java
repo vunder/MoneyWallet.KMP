@@ -489,8 +489,8 @@ public class TransactionsSynchronizationService
                                             }
                                             mDatabase.getTransactionDao().update(oldTransaction);
                                             //Splits
-                                            boolean syncStateConsistency = true;
                                             if (oldModel.Splits != null || newModel.Splits != null) {
+                                                boolean syncStateConsistency = true;
                                                 List<Split> resolvedSplits = new ArrayList<>();
                                                 List<Split> presentSplits = mDatabase.getTransactionDao().getSplits(oldTransaction.getId());
                                                 List<Split> oldSplits = new ArrayList<>();
