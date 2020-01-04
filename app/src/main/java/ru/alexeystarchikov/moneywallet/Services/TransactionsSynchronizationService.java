@@ -489,7 +489,7 @@ public class TransactionsSynchronizationService
                                             }
                                             mDatabase.getTransactionDao().update(oldTransaction);
                                             //Splits
-                                            boolean skipSplits = false;
+                                            boolean syncStateConsistency = true;
                                             if (oldModel.Splits != null || newModel.Splits != null) {
                                                 List<Split> resolvedSplits = new ArrayList<>();
                                                 List<Split> presentSplits = mDatabase.getTransactionDao().getSplits(oldTransaction.getId());
@@ -514,7 +514,7 @@ public class TransactionsSynchronizationService
                                                         //Current DB state is not matching to old sync state
                                                         //Removing all current splits
                                                         mDatabase.getTransactionDao().removeSplits(oldTransaction.getId());
-                                                        skipSplits = true;
+                                                        syncStateConsistency = false;
                                                     }
                                                 }
                                                 List<Split> newSplits = new ArrayList<>();
@@ -529,10 +529,10 @@ public class TransactionsSynchronizationService
                                                             split.setTransactionId(oldTransaction.getId());
                                                             mDatabase.getTransactionDao().add(split);
                                                         }
-                                                        skipSplits = true;
+                                                        syncStateConsistency = false;
                                                     }
                                                 }
-                                                if (!skipSplits) {
+                                                if (syncStateConsistency) {
                                                     //Current DB state is matching to old sync state
                                                     //Removed/Edited splits
                                                     int i = 0;
