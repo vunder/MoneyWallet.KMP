@@ -22,6 +22,8 @@ import java.math.BigDecimal;
 import java.util.ArrayList;
 import java.util.Calendar;
 import java.util.Collections;
+import java.util.Dictionary;
+import java.util.Hashtable;
 import java.util.List;
 import java.util.Locale;
 import java.util.concurrent.TimeUnit;
@@ -491,7 +493,7 @@ public class TransactionsSynchronizationService
                                             //Splits
                                             if (oldModel.Splits != null || newModel.Splits != null) {
                                                 boolean syncStateConsistency = true;
-                                                List<Split> resolvedSplits = new ArrayList<>();
+                                                Dictionary<Split, Split> resolvedSplits = new Hashtable<>();
                                                 List<Split> presentSplits = mDatabase.getTransactionDao().getSplits(oldTransaction.getId());
                                                 List<Split> oldSplits = new ArrayList<>();
                                                 if (oldModel.Splits != null) {
@@ -505,7 +507,7 @@ public class TransactionsSynchronizationService
                                                                     !IntegerUtils.valueChanged(syncSplit.getCategoryId(), dbSplit.getCategoryId()) &&
                                                                     !IntegerUtils.valueChanged(syncSplit.getProjectId(), dbSplit.getProjectId()) &&
                                                                     !StringUtils.textChanged(syncSplit.getMemo(), dbSplit.getMemo())) {
-                                                                resolvedSplits.add(syncSplit);
+                                                                resolvedSplits.put(syncSplit, dbSplit);
                                                                 break;
                                                             }
                                                         }
@@ -534,8 +536,8 @@ public class TransactionsSynchronizationService
                                                 }
                                                 if (syncStateConsistency) {
                                                     //Current DB state is matching to old sync state
-                                                    //Removed/Edited splits
                                                     int i = 0;
+                                                    //Removed/Edited splits
                                                     while (i < oldSplits.size()) {
                                                         Split split = null;
                                                         for (int j = 0; j < newSplits.size(); ++j) {
@@ -573,10 +575,18 @@ public class TransactionsSynchronizationService
                                                             currentSplit.setMemo(split.getMemo());
                                                             mDatabase.getTransactionDao().update(currentSplit);
                                                             oldSplits.remove(i);
+                                                            for (int j = 0; j < newSplits.size(); ++j) {
+                                                                if (newSplits.get(j).getId() == split.getId()) {
+                                                                    //When editing splits old and new sync id are the same
+                                                                    newSplits.remove(j);
+                                                                    break;
+                                                                }
+                                                            }
                                                         } else {
                                                             ++i;
                                                         }
                                                     }
+                                                    //All rest items are new splits
                                                     //Added new splits
                                                     for (Split split : newSplits) {
                                                         split.setTransactionId(oldTransaction.getId());
