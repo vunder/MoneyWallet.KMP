@@ -493,7 +493,7 @@ public class TransactionsSynchronizationService
                                             //Splits
                                             if (oldModel.Splits != null || newModel.Splits != null) {
                                                 boolean syncStateConsistency = true;
-                                                Dictionary<Split, Split> resolvedSplits = new Hashtable<>();
+                                                List<Split> resolvedSplits = new ArrayList<>();
                                                 List<Split> presentSplits = mDatabase.getTransactionDao().getSplits(oldTransaction.getId());
                                                 List<Split> oldSplits = new ArrayList<>();
                                                 if (oldModel.Splits != null) {
@@ -507,7 +507,7 @@ public class TransactionsSynchronizationService
                                                                     !IntegerUtils.valueChanged(syncSplit.getCategoryId(), dbSplit.getCategoryId()) &&
                                                                     !IntegerUtils.valueChanged(syncSplit.getProjectId(), dbSplit.getProjectId()) &&
                                                                     !StringUtils.textChanged(syncSplit.getMemo(), dbSplit.getMemo())) {
-                                                                resolvedSplits.put(syncSplit, dbSplit);
+                                                                resolvedSplits.add(syncSplit);
                                                                 break;
                                                             }
                                                         }
@@ -529,6 +529,7 @@ public class TransactionsSynchronizationService
                                                         //Adding new splits
                                                         for (Split split : newSplits) {
                                                             split.setTransactionId(oldTransaction.getId());
+                                                            split.setId(0);
                                                             mDatabase.getTransactionDao().add(split);
                                                         }
                                                         syncStateConsistency = false;
@@ -590,6 +591,7 @@ public class TransactionsSynchronizationService
                                                     //Added new splits
                                                     for (Split split : newSplits) {
                                                         split.setTransactionId(oldTransaction.getId());
+                                                        split.setId(0);
                                                         mDatabase.getTransactionDao().add(split);
                                                     }
                                                 }
