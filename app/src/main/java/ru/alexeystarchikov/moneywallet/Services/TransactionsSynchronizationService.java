@@ -22,6 +22,8 @@ import java.math.BigDecimal;
 import java.util.ArrayList;
 import java.util.Calendar;
 import java.util.Collections;
+import java.util.Dictionary;
+import java.util.Hashtable;
 import java.util.List;
 import java.util.Locale;
 import java.util.concurrent.TimeUnit;
@@ -490,10 +492,31 @@ public class TransactionsSynchronizationService
                                             mDatabase.getTransactionDao().update(oldTransaction);
                                             //Splits
                                             if (oldModel.Splits != null || newModel.Splits != null) {
+                                                boolean syncStateConsistency = true;
+                                                List<Split> resolvedSplits = new ArrayList<>();
+                                                List<Split> presentSplits = mDatabase.getTransactionDao().getSplits(oldTransaction.getId());
                                                 List<Split> oldSplits = new ArrayList<>();
                                                 if (oldModel.Splits != null) {
                                                     for (SplitModel splitModel : oldModel.Splits) {
                                                         oldSplits.add(SplitModel.toSplit(splitModel, mDatabase));
+                                                    }
+                                                    //Splits in DB should 100% match to "old sync model"
+                                                    for (Split syncSplit : oldSplits) {
+                                                        for (Split dbSplit : presentSplits) {
+                                                            if (syncSplit.getAmount().compareTo(dbSplit.getAmount()) == 0 &&
+                                                                    !IntegerUtils.valueChanged(syncSplit.getCategoryId(), dbSplit.getCategoryId()) &&
+                                                                    !IntegerUtils.valueChanged(syncSplit.getProjectId(), dbSplit.getProjectId()) &&
+                                                                    !StringUtils.textChanged(syncSplit.getMemo(), dbSplit.getMemo())) {
+                                                                resolvedSplits.add(syncSplit);
+                                                                break;
+                                                            }
+                                                        }
+                                                    }
+                                                    if (resolvedSplits.size() != presentSplits.size()) {
+                                                        //Current DB state is not matching to old sync state
+                                                        //Removing all current splits
+                                                        mDatabase.getTransactionDao().removeSplits(oldTransaction.getId());
+                                                        syncStateConsistency = false;
                                                     }
                                                 }
                                                 List<Split> newSplits = new ArrayList<>();
@@ -501,55 +524,76 @@ public class TransactionsSynchronizationService
                                                     for (SplitModel splitModel : newModel.Splits) {
                                                         newSplits.add(SplitModel.toSplit(splitModel, mDatabase));
                                                     }
+                                                    if (resolvedSplits.size() != presentSplits.size()) {
+                                                        //Current DB state is not matching to old sync state
+                                                        //Adding new splits
+                                                        for (Split split : newSplits) {
+                                                            split.setTransactionId(oldTransaction.getId());
+                                                            split.setId(0);
+                                                            mDatabase.getTransactionDao().add(split);
+                                                        }
+                                                        syncStateConsistency = false;
+                                                    }
                                                 }
-                                                //Removed/Edited splits
-                                                int i = 0;
-                                                while (i < oldSplits.size()) {
-                                                    Split split = null;
-                                                    for (int j = 0; j < newSplits.size(); ++j) {
-                                                        if (newSplits.get(j).getId() == oldSplits.get(i).getId()) {
-                                                            split = newSplits.get(j);
-                                                            break;
+                                                if (syncStateConsistency) {
+                                                    //Current DB state is matching to old sync state
+                                                    int i = 0;
+                                                    //Removed/Edited splits
+                                                    while (i < oldSplits.size()) {
+                                                        Split split = null;
+                                                        for (int j = 0; j < newSplits.size(); ++j) {
+                                                            if (newSplits.get(j).getId() == oldSplits.get(i).getId()) {
+                                                                split = newSplits.get(j);
+                                                                break;
+                                                            }
                                                         }
-                                                    }
-                                                    List<Split> presentSplits = mDatabase.getTransactionDao().getSplits(oldTransaction.getId());
-                                                    Split currentSplit = null;
-                                                    for (int j = 0; j < presentSplits.size(); ++j) {
-                                                        Split ps = presentSplits.get(j);
+                                                        Split currentSplit = null;
+                                                        for (int j = 0; j < presentSplits.size(); ++j) {
+                                                            Split ps = presentSplits.get(j);
 
-                                                        if (ps.getAmount().compareTo(oldSplits.get(i).getAmount()) == 0 &&
-                                                                !IntegerUtils.valueChanged(ps.getCategoryId(), oldSplits.get(i).getCategoryId()) &&
-                                                                !IntegerUtils.valueChanged(ps.getProjectId(), oldSplits.get(i).getProjectId()) &&
-                                                                !StringUtils.textChanged(ps.getMemo(), oldSplits.get(i).getMemo())) {
-                                                            currentSplit = ps;
-                                                            break;
+                                                            if (ps.getAmount().compareTo(oldSplits.get(i).getAmount()) == 0 &&
+                                                                    !IntegerUtils.valueChanged(ps.getCategoryId(), oldSplits.get(i).getCategoryId()) &&
+                                                                    !IntegerUtils.valueChanged(ps.getProjectId(), oldSplits.get(i).getProjectId()) &&
+                                                                    !StringUtils.textChanged(ps.getMemo(), oldSplits.get(i).getMemo())) {
+                                                                currentSplit = ps;
+                                                                break;
+                                                            }
                                                         }
-                                                    }
-                                                    if (split == null) {
-                                                        //Removed split
-                                                        if (currentSplit != null) {
-                                                            mDatabase.getTransactionDao().remove(currentSplit);
-                                                            presentSplits.remove(currentSplit);
+                                                        if (split == null) {
+                                                            //Removed split
+                                                            if (currentSplit != null) {
+                                                                mDatabase.getTransactionDao().remove(currentSplit);
+                                                                presentSplits.remove(currentSplit);
+                                                                oldSplits.remove(i);
+                                                            } else {
+                                                                ++i;
+                                                            }
+                                                        } else if (currentSplit != null) {
+                                                            //Edited split
+                                                            currentSplit.setAmount(split.getAmount());
+                                                            currentSplit.setCategoryId(split.getCategoryId());
+                                                            currentSplit.setProjectId(split.getProjectId());
+                                                            currentSplit.setMemo(split.getMemo());
+                                                            mDatabase.getTransactionDao().update(currentSplit);
                                                             oldSplits.remove(i);
+                                                            for (int j = 0; j < newSplits.size(); ++j) {
+                                                                if (newSplits.get(j).getId() == split.getId()) {
+                                                                    //When editing splits old and new sync id are the same
+                                                                    newSplits.remove(j);
+                                                                    break;
+                                                                }
+                                                            }
                                                         } else {
                                                             ++i;
                                                         }
-                                                    } else if (currentSplit != null) {
-                                                        //Edited split
-                                                        currentSplit.setAmount(split.getAmount());
-                                                        currentSplit.setCategoryId(split.getCategoryId());
-                                                        currentSplit.setProjectId(split.getProjectId());
-                                                        currentSplit.setMemo(split.getMemo());
-                                                        mDatabase.getTransactionDao().update(currentSplit);
-                                                        oldSplits.remove(i);
-                                                    } else {
-                                                        ++i;
                                                     }
-                                                }
-                                                //Added splits
-                                                for (Split split : newSplits) {
-                                                    split.setTransactionId(oldTransaction.getId());
-                                                    mDatabase.getTransactionDao().add(split);
+                                                    //All rest items are new splits
+                                                    //Added new splits
+                                                    for (Split split : newSplits) {
+                                                        split.setTransactionId(oldTransaction.getId());
+                                                        split.setId(0);
+                                                        mDatabase.getTransactionDao().add(split);
+                                                    }
                                                 }
                                             }
                                             //Location
@@ -613,7 +657,9 @@ public class TransactionsSynchronizationService
 
                                             updateAccount(mDatabase.getAccountDao(), accountToUpdate);
 
-                                            mDatabase.getTransactionDao().removeTransaction(transaction);
+                                            if (transaction != null) {
+                                                mDatabase.getTransactionDao().removeTransaction(transaction);
+                                            }
                                             EventBus.getDefault().post(new TransactionNotificationPair(transactionNotification, null, true));
                                             mSubject.onNext(0);
                                         }
