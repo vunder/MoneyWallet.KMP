@@ -92,7 +92,7 @@ public class ProjectsViewModel extends ViewModel {
         for (Project subProject : mDatabase.getProjectDao().getSubProjects(project.getId())) {
             String prefix = parentProject != null
                     ? parentProject.getFullName() + ":"
-                    : "";
+                    : project.getFullName() + ":";
             subProject.setFullName(prefix + subProject.getName());
             mDatabase.getProjectDao().update(subProject);
             updateFullNameOnDelete(subProject, subProject);
