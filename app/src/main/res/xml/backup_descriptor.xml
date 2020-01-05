@@ -1,6 +1,11 @@
 <?xml version="1.0" encoding="utf-8"?>
-<full-backup-content>
+<full-backup-content xmlns:tools="http://schemas.android.com/tools">
     <!-- TODO Remove the following "exclude" elements to make them a part of the auto backup -->
+    <exclude domain="sharedpref" path="AppCenter.xml"/>
+    <exclude domain="database" path="com.microsoft.appcenter.persistence"/>
+    <exclude domain="database" path="com.microsoft.appcenter.persistence-journal"/>
+    <exclude domain="file" path="error" tools:ignore="FullBackupContent"/>
+    <exclude domain="file" path="appcenter" tools:ignore="FullBackupContent"/>
     <!-- Exclude the shared preferences file that contains the GCM registrationId -->
 <!--    <exclude-->
 <!--        domain="sharedpref"-->
