@@ -1,6 +1,7 @@
 package ru.alexeystarchikov.moneywallet.Reports.ViewModels;
 
 import android.database.Cursor;
+import android.util.Log;
 
 import androidx.sqlite.db.SimpleSQLiteQuery;
 import androidx.sqlite.db.SupportSQLiteQuery;
@@ -27,6 +28,8 @@ import ru.alexeystarchikov.moneywallet.helpers.SQLQueryHelper;
 
 public class ProjectsReportViewModel extends CustomReportViewModel {
 
+    protected static final String TAG = ProjectsReportViewModel.class.getSimpleName();
+
     @Inject
     ProjectsReportViewModel(MoneyWalletDatabase database) {
         super(database);
@@ -34,7 +37,7 @@ public class ProjectsReportViewModel extends CustomReportViewModel {
 
     @Override
     public ReportSettings[] GetReportSettings() {
-        return new ReportSettings[] {
+        return new ReportSettings[]{
                 ReportSettings.AtLeastOneProject, ReportSettings.SplitProjects, ReportSettings.Dates, ReportSettings.Accounts,
                 ReportSettings.Receivers, ReportSettings.Categories,
                 ReportSettings.TransactionConfirmStatus, ReportSettings.ReportCurrency
@@ -108,18 +111,36 @@ public class ProjectsReportViewModel extends CustomReportViewModel {
             Project project = projects.get(i);
             if (project != null) {
                 //Transactions
-                Cursor cursor = mDatabase.getOpenHelper().getReadableDatabase().query(
-                        transactionsQuery,
-                        new Object[]{project.getId(), DateTypeConverter.toString(dates[0]), DateTypeConverter.toString(dates[1])});
+                Cursor cursor = null;
+                try {
+                    cursor = mDatabase.getOpenHelper().getReadableDatabase().query(
+                            transactionsQuery,
+                            new Object[]{project.getId(), DateTypeConverter.toString(dates[0]), DateTypeConverter.toString(dates[1])});
+                } catch (Exception e) {
+                    Log.e(TAG, "Project item transactions query error");
+                    Log.e(TAG, "Project: " + project.getFullName());
+                    Log.e(TAG, "Query: " + transactionsQuery);
+                    Log.e(TAG, "Dates: " + DateTypeConverter.toString(dates[0]) + ", " + DateTypeConverter.toString(dates[1]));
+                    throw e;
+                }
                 BigDecimal sum = BigDecimal.ZERO;
                 if (cursor.moveToNext()) {
                     sum = sum.add(BigDecimal.valueOf(cursor.getDouble(0)));
                 }
                 //Splits
                 if (!StringUtils.isEmpty(splitsQuery)) {
-                    cursor = mDatabase.getOpenHelper().getReadableDatabase().query(
-                            splitsQuery,
-                            new Object[]{project.getId(), DateTypeConverter.toString(dates[0]), DateTypeConverter.toString(dates[1])});
+                    try
+                    {
+                        cursor = mDatabase.getOpenHelper().getReadableDatabase().query(
+                                splitsQuery,
+                                new Object[]{project.getId(), DateTypeConverter.toString(dates[0]), DateTypeConverter.toString(dates[1])});
+                    } catch (Exception e) {
+                        Log.e(TAG, "Project item splits query error");
+                        Log.e(TAG, "Project: " + project.getFullName());
+                        Log.e(TAG, "Query: " + splitsQuery);
+                        Log.e(TAG, "Dates: " + DateTypeConverter.toString(dates[0]) + ", " + DateTypeConverter.toString(dates[1]));
+                        throw e;
+                    }
                     if (cursor.moveToNext()) {
                         sum = sum.add(BigDecimal.valueOf(cursor.getDouble(0)));
                     }
@@ -248,7 +269,7 @@ public class ProjectsReportViewModel extends CustomReportViewModel {
     public SupportSQLiteQuery createTransactionsQuery(ChartItem chartItem) {
         int[] projects;
         if (mConfiguration.splitProjects()) {
-            projects = new int[] { chartItem.Id };
+            projects = new int[]{chartItem.Id};
         } else {
             List<Integer> ids = new ArrayList<>();
             fillProjects(chartItem.Id, ids);

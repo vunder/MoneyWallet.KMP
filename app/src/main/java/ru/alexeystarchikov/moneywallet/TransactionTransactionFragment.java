@@ -695,7 +695,9 @@ public class TransactionTransactionFragment extends TransactionFragmentBase
                 }
                 mAccountButton.setText(accountModel.getName());
                 mAccountBalanceTextView = view.findViewById(R.id.transaction_edit_account_header_balance);
-                mAccountBalanceTextView.setText(mCurrency.amountToText(accountModel.getBalance()));
+                if (mCurrency != null) {
+                    mAccountBalanceTextView.setText(mCurrency.amountToText(accountModel.getBalance()));
+                }
             }
             mDisposable.add(RxView.clickEvents(mAccountButton)
                     .subscribe(v -> mDisposable.add(AccountSelectionDialogFragment.select(getFragmentManager(), mTransaction.getAccountId())
