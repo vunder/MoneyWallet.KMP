@@ -79,8 +79,8 @@ android {
             buildConfigField 'String', "CurrenciesApiKey", '"28d3923e4de9c7d37906"'
         }
         release {
-            minifyEnabled false
-            //shrinkResources true
+            minifyEnabled true
+            shrinkResources true
             proguardFiles getDefaultProguardFile('proguard-android.txt'), 'proguard-rules.pro'
             crunchPngs false
             signingConfig signingConfigs.release
