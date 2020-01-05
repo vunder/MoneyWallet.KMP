@@ -258,10 +258,14 @@ public class ReportViewFragment extends Fragment implements OnBackPressed {
         mListView.setVisibility(id == R.id.report_view_list ? View.VISIBLE : View.GONE);
         mLineChart.setVisibility(id == R.id.report_view_line ? View.VISIBLE : View.GONE);
         mPieChart.setVisibility(id == R.id.report_view_pie ? View.VISIBLE : View.GONE);
-        boolean totalVisible = id == R.id.report_view_list;
+        mTransactionsView.setVisibility(View.GONE);
+        updateTotalVisibility();
+    }
+
+    private void updateTotalVisibility() {
+        boolean totalVisible = mListView.getVisibility() == View.VISIBLE && mTransactionsView.getVisibility() == View.GONE;
         mTotalValueTitleTextView.setVisibility(totalVisible ? View.VISIBLE : View.GONE);
         mTotalValueTextView.setVisibility(totalVisible ? View.VISIBLE : View.GONE);
-        mTransactionsView.setVisibility(View.GONE);
     }
 
     private boolean isCurrentView(int id) {
@@ -408,6 +412,7 @@ public class ReportViewFragment extends Fragment implements OnBackPressed {
         if (query != null) {
             mTransactionsView.setVisibility(View.VISIBLE);
             mListView.setVisibility(View.GONE);
+            updateTotalVisibility();
             if (mAdapter != null) {
                 mAdapter.mTransactionsList.removeObservers(this);
             }
