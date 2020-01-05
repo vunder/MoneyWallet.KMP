@@ -6,12 +6,17 @@ import android.util.Log;
 import androidx.sqlite.db.SimpleSQLiteQuery;
 import androidx.sqlite.db.SupportSQLiteQuery;
 
+import com.microsoft.appcenter.analytics.Analytics;
+
 import java.math.BigDecimal;
 import java.util.ArrayList;
 import java.util.Arrays;
 import java.util.Collections;
 import java.util.Date;
+import java.util.HashMap;
 import java.util.List;
+import java.util.Map;
+import java.util.Objects;
 
 import javax.inject.Inject;
 
@@ -117,6 +122,13 @@ public class ProjectsReportViewModel extends CustomReportViewModel implements Re
                             transactionsQuery,
                             new Object[]{project.getId(), DateTypeConverter.toString(dates[0]), DateTypeConverter.toString(dates[1])});
                 } catch (Exception e) {
+                    Map<String, String> properties = new HashMap<>();
+                    properties.put("Project", project.getFullName());
+                    properties.put("Query", transactionsQuery);
+                    properties.put("dates[0]", Objects.requireNonNull(DateTypeConverter.toString(dates[0])));
+                    properties.put("dates[1]", Objects.requireNonNull(DateTypeConverter.toString(dates[1])));
+                    Analytics.trackEvent("Project item transactions query error", properties);
+
                     Log.e(TAG, "Project item transactions query error");
                     Log.e(TAG, "Project: " + project.getFullName());
                     Log.e(TAG, "Query: " + transactionsQuery);
@@ -134,6 +146,13 @@ public class ProjectsReportViewModel extends CustomReportViewModel implements Re
                                 splitsQuery,
                                 new Object[]{project.getId(), DateTypeConverter.toString(dates[0]), DateTypeConverter.toString(dates[1])});
                     } catch (Exception e) {
+                        Map<String, String> properties = new HashMap<>();
+                        properties.put("Project", project.getFullName());
+                        properties.put("Query", splitsQuery);
+                        properties.put("dates[0]", Objects.requireNonNull(DateTypeConverter.toString(dates[0])));
+                        properties.put("dates[1]", Objects.requireNonNull(DateTypeConverter.toString(dates[1])));
+                        Analytics.trackEvent("Project item splits query error", properties);
+
                         Log.e(TAG, "Project item splits query error");
                         Log.e(TAG, "Project: " + project.getFullName());
                         Log.e(TAG, "Query: " + splitsQuery);
