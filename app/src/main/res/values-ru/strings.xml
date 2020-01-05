@@ -122,7 +122,7 @@
     <string name="prefs_synchronization_description">Облачная синхронизация данных</string>
     <string name="prefs_transactions_description">Параметры платежей</string>
     <string name="prefs_app_description">Общие настройки приложений</string>
-	<string name="prefs_database_backup_choose_file">Send database backup</string>
+	<string name="prefs_database_backup_choose_file">Отправить архив базы данных</string>
     <string name="prefs_database_restore_choose_file">Выберите файл для восстановления базы данных</string>
 	<string name="prefs_database_restore_install_file_manager">Для работы приложения необходимо установить файловый менеджер</string>
 	<string name="prefs_database_shrink">Сжать данные</string>

@@ -243,26 +243,9 @@ public class SettingsActivity extends AppCompatPreferenceActivity
                         shareIntent.setAction(Intent.ACTION_SEND);
                         String filename = new SimpleDateFormat("yyyy-MM-dd-HH-mm-ss", Locale.getDefault()).format(Calendar.getInstance(Locale.getDefault()).getTime()) + ".sqlite";
 //                        shareIntent.putExtra(Intent.EXTRA_STREAM, Uri.parse("content://" + getActivity().getPackageName() + "/" + filename));
-//                        shareIntent.setType("application/octet-stream");
-                            shareIntent.setType("application/x-binary");
+                        shareIntent.setType("application/octet-stream");
+//                            shareIntent.setType("application/x-binary");
 //                        startActivity(Intent.createChooser(shareIntent, getResources().getText(R.string.prefs_database_backup_choose_file)));
-//                        return true;
-
-
-//                        Intent intent1 = new Intent(Intent.ACTION_SEND);
-//                        intent1.setType("*/*");
-//                        intent1.addCategory(Intent.CATEGORY_OPENABLE);
-//                        try {
-//                            startActivityForResult(
-//                                    Intent.createChooser(intent1, getString(R.string.prefs_database_restore_choose_file)),
-//                                    CREATE_FILE_SELECT_CODE);
-//                        } catch (android.content.ActivityNotFoundException ex) {
-//                            // Potentially direct the user to the Market with a Dialog
-//                            Toast.makeText(getActivity(),
-//                                    R.string.prefs_database_restore_install_file_manager,
-//                                    Toast.LENGTH_SHORT
-//                            ).show();
-//                        }
 //                        return true;
 
 
@@ -325,7 +308,8 @@ public class SettingsActivity extends AppCompatPreferenceActivity
                         } catch (Exception e) {
                             e.printStackTrace();
                         }
-                        shareIntent.putExtra(Intent.EXTRA_STREAM, new File(backupFolder, filename).toURI());
+                        File file = new File(backupFolder, filename);
+                        shareIntent.putExtra(Intent.EXTRA_STREAM, FileProvider.getUriForFile(getActivity(), BuildConfig.APPLICATION_ID, file));
                         startActivity(Intent.createChooser(shareIntent, getResources().getText(R.string.prefs_database_backup_choose_file)));
                         return true;
                     case "button_database_restore":
@@ -376,6 +360,14 @@ public class SettingsActivity extends AppCompatPreferenceActivity
         public void onResume() {
             super.onResume();
             refreshShrink();
+        }
+
+        private void backupToOneDrive() {
+
+        }
+
+        private void backupToOtherApp() {
+
         }
 
         private void restoreDatabaseFromIntent(Intent data) {
