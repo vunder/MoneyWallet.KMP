@@ -98,7 +98,7 @@ public class CategoriesViewModel extends ViewModel {
         for (Category subCategory : mDatabase.getCategoryDao().getSubcategories(category.getId())) {
             String prefix = parentCategory != null
                     ? parentCategory.getFullName() + ":"
-                    : "";
+                    : category.getFullName() + ":";
             subCategory.setFullName(prefix + subCategory.getName());
             mDatabase.getCategoryDao().update(subCategory);
             updateFullNameOnDelete(subCategory, subCategory);

@@ -22,6 +22,7 @@ import androidx.lifecycle.ViewModelProvider;
 import androidx.lifecycle.ViewModelProviders;
 import androidx.recyclerview.widget.LinearLayoutManager;
 import androidx.recyclerview.widget.RecyclerView;
+
 import butterknife.BindView;
 import butterknife.ButterKnife;
 import butterknife.OnClick;
@@ -83,7 +84,7 @@ public class CategoriesCatalogFragment extends Fragment {
     public void onActivityCreated(@Nullable Bundle savedInstanceState) {
         super.onActivityCreated(savedInstanceState);
 
-        CategoriesAdapter adapter = (CategoriesAdapter)mRecyclerView.getAdapter();
+        CategoriesAdapter adapter = (CategoriesAdapter) mRecyclerView.getAdapter();
         if (adapter != null) {
             mViewModel.categoriesTree().observe(getViewLifecycleOwner(), adapter::setItems);
         }
