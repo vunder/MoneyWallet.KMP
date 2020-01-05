@@ -12,6 +12,7 @@
         android:id="@+id/project_name"
         android:layout_width="0dp"
         android:layout_height="wrap_content"
+        android:singleLine="true"
         tools:text="Project1:Project2"
         app:layout_constraintLeft_toRightOf="parent"
         app:layout_constraintStart_toStartOf="parent"
