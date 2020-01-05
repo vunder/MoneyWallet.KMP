@@ -199,8 +199,8 @@ public class DatabaseClearPreference extends DialogPreference {
                 if (mTransactions.isChecked() || mBudgets.isChecked()) {
                     db.execSQL("UPDATE Budget SET Balance=NULL,BalanceLastUpdate=NULL;");
                 }
-                db.execSQL("VACUUM;");
                 db.endTransaction();
+                db.execSQL("VACUUM;");
             }
             getDialog().dismiss();
 
