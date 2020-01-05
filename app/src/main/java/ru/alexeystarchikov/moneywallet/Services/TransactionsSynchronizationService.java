@@ -4,6 +4,8 @@ import android.content.SharedPreferences;
 import android.preference.PreferenceManager;
 import android.util.Log;
 
+import androidx.annotation.Keep;
+
 import org.greenrobot.eventbus.EventBus;
 import org.greenrobot.eventbus.Subscribe;
 import org.jetbrains.annotations.NotNull;
@@ -22,8 +24,6 @@ import java.math.BigDecimal;
 import java.util.ArrayList;
 import java.util.Calendar;
 import java.util.Collections;
-import java.util.Dictionary;
-import java.util.Hashtable;
 import java.util.List;
 import java.util.Locale;
 import java.util.concurrent.TimeUnit;
@@ -66,7 +66,6 @@ import ru.alexeystarchikov.moneywallet.Services.Notifications.Models.Transaction
 import ru.alexeystarchikov.moneywallet.Services.Notifications.Models.TransactionNotificationPair;
 import ru.alexeystarchikov.moneywallet.StringUtils;
 import ru.alexeystarchikov.moneywallet.helpers.WidgetHelper;
-
 
 public class TransactionsSynchronizationService
         implements SharedPreferences.OnSharedPreferenceChangeListener {
@@ -122,6 +121,7 @@ public class TransactionsSynchronizationService
         mCompositeDisposable.add(mSubject.debounce(1, TimeUnit.SECONDS).subscribe(x -> WidgetHelper.updateWidgets(mApp.getActivity())));
     }
 
+    @Keep
     @Subscribe
     public void onTransactionNotification(TransactionNotificationPair pair) {
         if ((pair.first != null && pair.first.FromSync) || (pair.second != null && pair.second.FromSync))

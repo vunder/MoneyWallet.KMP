@@ -4,6 +4,8 @@ import android.content.SharedPreferences;
 import android.database.Cursor;
 import android.preference.PreferenceManager;
 
+import androidx.annotation.Keep;
+
 import org.greenrobot.eventbus.EventBus;
 import org.greenrobot.eventbus.Subscribe;
 
@@ -48,6 +50,7 @@ public class TransactionsWatcherService {
         EventBus.getDefault().unregister(this);
     }
 
+    @Keep
     @Subscribe
     public void onTransactionNotification(TransactionNotificationPair pair) {
         if (pair.first != null) {
