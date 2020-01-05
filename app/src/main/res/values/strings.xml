@@ -380,6 +380,7 @@ Inputed value %s is equals to "%s" account balance %s</string>
     <string name="category_name">Name</string>
     <string name="category_description">Description</string>
     <string name="category_name_empty_error">Category name cannot be empty</string>
+    <string name="category_same_subcategory_error">Cannot set parent category the same as current</string>
     <string name="category_type_income">Income</string>
     <string name="category_type_expense">Expense</string>
     <string name="category_type_subcategory">Subcategory of</string>

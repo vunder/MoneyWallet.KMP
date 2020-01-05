@@ -378,6 +378,7 @@
     <string name="category_name">Jméno</string>
     <string name="category_description">Popis</string>
     <string name="category_name_empty_error">Category name cannot be empty</string>
+    <string name="category_same_subcategory_error">Cannot set parent category the same as current</string>
     <string name="category_type_income">Příjem</string>
     <string name="category_type_expense">Expense</string>
     <string name="category_type_subcategory">Subkategorie pro</string>

@@ -13,6 +13,7 @@ import android.widget.Spinner;
 import android.widget.TextView;
 
 import com.google.android.material.textfield.TextInputEditText;
+import com.google.android.material.textfield.TextInputLayout;
 
 import org.jetbrains.annotations.Contract;
 
@@ -29,6 +30,7 @@ import androidx.lifecycle.ViewModelProviders;
 
 import butterknife.BindView;
 import butterknife.ButterKnife;
+import butterknife.OnItemSelected;
 import butterknife.Unbinder;
 import io.reactivex.Maybe;
 import io.reactivex.disposables.CompositeDisposable;
@@ -95,10 +97,17 @@ public class CategoryDialogFragment extends DialogFragment {
     RadioButton mSubcategoryRadioButton;
     @BindView(R.id.category_parent_category)
     Spinner mCategoriesSpinner;
+    @BindView(R.id.category_type_group_layout)
+    TextInputLayout mRadioGroupLayout;
     private Unbinder mUnbinder;
     private CompositeDisposable mCompositeDisposable = new CompositeDisposable();
     private int mId;
     private CategoriesViewModel mViewModel;
+
+    @OnItemSelected(R.id.category_parent_category)
+    void parentCategorySelected() {
+        mRadioGroupLayout.setError(null);
+    }
 
     @Override
     public void onCreate(@Nullable Bundle savedInstanceState) {
@@ -189,7 +198,7 @@ public class CategoryDialogFragment extends DialogFragment {
                 mCategoriesSpinner.setEnabled(false);
                 mIncomeRadioButton.setError(null);
                 mExpenseRadioButton.setError(null);
-                mSubcategoryRadioButton.setError(null);
+                mRadioGroupLayout.setError(null);
             }
         });
         mExpenseRadioButton.setOnCheckedChangeListener((compoundButton, checked) -> {
@@ -197,7 +206,7 @@ public class CategoryDialogFragment extends DialogFragment {
                 mCategoriesSpinner.setEnabled(false);
                 mIncomeRadioButton.setError(null);
                 mExpenseRadioButton.setError(null);
-                mSubcategoryRadioButton.setError(null);
+                mRadioGroupLayout.setError(null);
             }
         });
         mSubcategoryRadioButton.setOnCheckedChangeListener((compoundButton, checked) -> {
@@ -205,7 +214,7 @@ public class CategoryDialogFragment extends DialogFragment {
                 mCategoriesSpinner.setEnabled(true);
                 mIncomeRadioButton.setError(null);
                 mExpenseRadioButton.setError(null);
-                mSubcategoryRadioButton.setError(null);
+                mRadioGroupLayout.setError(null);
             }
         });
 
@@ -220,7 +229,6 @@ public class CategoryDialogFragment extends DialogFragment {
                     if (category != null && category.getParentId() != null) {
                         category = mDatabase.getCategoryDao().get(category.getParentId());
                         if (category != null) {
-                            mCategoriesSpinner.setSelection(categories.indexOf(category));
                             mCategoriesSpinner.setSelection(categories.indexOf(category));
                         }
                     }
@@ -254,11 +262,17 @@ public class CategoryDialogFragment extends DialogFragment {
             isIncome = false;
         } else if (mSubcategoryRadioButton.isChecked()) {
             parentCategory = (Category) mCategoriesSpinner.getSelectedItem();
+            if (parentCategory.getId() == mId) {
+                mRadioGroupLayout.setError(getString(R.string.category_same_subcategory_error));
+                return null;
+            } else {
+                mRadioGroupLayout.setError(null);
+            }
             isIncome = parentCategory.isIncome();
         } else {
             mIncomeRadioButton.setError("Set any type!!!");
             mExpenseRadioButton.setError("Set any type!!!");
-            mSubcategoryRadioButton.setError("Set any type!!!");
+            mRadioGroupLayout.setError("Set any type!!!");
             return null;
         }
 

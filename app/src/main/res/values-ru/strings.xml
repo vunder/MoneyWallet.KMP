@@ -381,6 +381,7 @@
 	<string name="category_name">Наименование</string>
 	<string name="category_description">Описание</string>
 	<string name="category_name_empty_error">Наименование категории не может быть пустым</string>
+	<string name="category_same_subcategory_error">Нельзя установить такую же родительскую категорию</string>
 	<string name="category_type_income">Доходы</string>
 	<string name="category_type_expense">Расходы</string>
 	<string name="category_type_subcategory">Подкатегория</string>
