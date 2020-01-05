@@ -44,7 +44,6 @@ import java.util.Locale;
 import javax.inject.Inject;
 
 import androidx.annotation.NonNull;
-import androidx.annotation.RequiresApi;
 import androidx.fragment.app.Fragment;
 import androidx.recyclerview.widget.ItemTouchHelper;
 import androidx.recyclerview.widget.LinearLayoutManager;
@@ -219,7 +218,6 @@ public class AccountListFragment extends Fragment implements OnBackPressed {
         }
     }
 
-    @RequiresApi(api = Build.VERSION_CODES.M)
     @Override
     public boolean onOptionsItemSelected(@NonNull MenuItem item) {
         if (getContext() == null)
@@ -237,12 +235,13 @@ public class AccountListFragment extends Fragment implements OnBackPressed {
                 return true;
             case R.id.menu_account_view_mode:
                 Drawable icon = item.getIcon();
-                if ((Build.VERSION.SDK_INT < Build.VERSION_CODES.M)) {
-                    ((AnimatedVectorDrawableCompat) icon).clearAnimationCallbacks();
-                    ((AnimatedVectorDrawableCompat) icon).start();
+                if (icon instanceof AnimatedVectorDrawableCompat) {
+                    AnimatedVectorDrawableCompat compatIcon = (AnimatedVectorDrawableCompat) icon;
+                    compatIcon.clearAnimationCallbacks();
+                    compatIcon.start();
                     if (item.getTitle().toString().equals(getString(R.string.account_group_view_groups))) {
                         //Switched to groups view
-                        ((AnimatedVectorDrawableCompat) item.getIcon()).registerAnimationCallback(new Animatable2Compat.AnimationCallback() {
+                        compatIcon.registerAnimationCallback(new Animatable2Compat.AnimationCallback() {
                             @Override
                             public void onAnimationEnd(Drawable drawable) {
                                 switchToGroups();
@@ -250,7 +249,27 @@ public class AccountListFragment extends Fragment implements OnBackPressed {
                         });
                     } else {
                         //Switched to accounts view
-                        ((AnimatedVectorDrawableCompat) item.getIcon()).registerAnimationCallback(new Animatable2Compat.AnimationCallback() {
+                        compatIcon.registerAnimationCallback(new Animatable2Compat.AnimationCallback() {
+                            @Override
+                            public void onAnimationEnd(Drawable drawable) {
+                                switchToAccounts();
+                            }
+                        });
+                    }
+                } else if (Build.VERSION.SDK_INT >= Build.VERSION_CODES.M) {
+                    AnimatedVectorDrawable drawableIcon = (AnimatedVectorDrawable) icon;
+                    drawableIcon.start();
+                    if (item.getTitle().toString().equals(getString(R.string.account_group_view_groups))) {
+                        //Switched to groups view
+                        drawableIcon.registerAnimationCallback(new Animatable2.AnimationCallback() {
+                            @Override
+                            public void onAnimationEnd(Drawable drawable) {
+                                switchToGroups();
+                            }
+                        });
+                    } else {
+                        //Switched to accounts view
+                        drawableIcon.registerAnimationCallback(new Animatable2.AnimationCallback() {
                             @Override
                             public void onAnimationEnd(Drawable drawable) {
                                 switchToAccounts();
@@ -258,23 +277,12 @@ public class AccountListFragment extends Fragment implements OnBackPressed {
                         });
                     }
                 } else {
-                    ((AnimatedVectorDrawable) icon).start();
                     if (item.getTitle().toString().equals(getString(R.string.account_group_view_groups))) {
                         //Switched to groups view
-                        ((AnimatedVectorDrawable) icon).registerAnimationCallback(new Animatable2.AnimationCallback() {
-                            @Override
-                            public void onAnimationEnd(Drawable drawable) {
-                                switchToGroups();
-                            }
-                        });
+                        switchToGroups();
                     } else {
                         //Switched to accounts view
-                        ((AnimatedVectorDrawable) item.getIcon()).registerAnimationCallback(new Animatable2.AnimationCallback() {
-                            @Override
-                            public void onAnimationEnd(Drawable drawable) {
-                                switchToAccounts();
-                            }
-                        });
+                        switchToAccounts();
                     }
                 }
                 return true;
