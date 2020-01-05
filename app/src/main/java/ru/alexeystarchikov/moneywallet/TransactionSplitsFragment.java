@@ -471,16 +471,16 @@ public class TransactionSplitsFragment extends TransactionFragmentBase implement
 
         ReceiptInfoService svc = new ReceiptInfoService();
         mCompositeDisposable.add(
-                svc.login()
+                svc.login().retry(3)
                         .flatMap(logged -> {
                             if (logged) {
-                                return svc.checkReceipt(receiptInfo.fn, receiptInfo.fd, receiptInfo.fpd, receiptInfo.type, receiptInfo.date, receiptInfo.amount);
+                                return svc.checkReceipt(receiptInfo.fn, receiptInfo.fd, receiptInfo.fpd, receiptInfo.type, receiptInfo.date, receiptInfo.amount).retry(3);
                             }
                             return Single.never();
                         })
                         .flatMap(present -> {
                             if (present) {
-                                return svc.getReceipt(receiptInfo.fn, receiptInfo.fd, receiptInfo.fpd);
+                                return svc.getReceipt(receiptInfo.fn, receiptInfo.fd, receiptInfo.fpd).retry(3);
                             }
                             new AlertDialog.Builder(getContext())
                                     .setTitle(R.string.receipt_not_found_title)
