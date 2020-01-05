@@ -13,7 +13,6 @@ import java.util.List;
 
 import javax.inject.Inject;
 
-import androidx.sqlite.db.SupportSQLiteQuery;
 import ru.alexeystarchikov.moneywallet.Dao.MoneyWalletDatabase;
 import ru.alexeystarchikov.moneywallet.Models.Currency;
 import ru.alexeystarchikov.moneywallet.Reports.Models.ChartItem;
@@ -26,6 +25,8 @@ import ru.alexeystarchikov.moneywallet.Reports.ReportConfiguration;
 import ru.alexeystarchikov.moneywallet.StringUtils;
 
 public class CustomReportViewModel extends ViewModel {
+
+    static final int MAX_PARENT_LEVEL = 128;
 
     protected MoneyWalletDatabase mDatabase;
     MutableLiveData<List<? extends ChartItem>> mData = new MutableLiveData<>();

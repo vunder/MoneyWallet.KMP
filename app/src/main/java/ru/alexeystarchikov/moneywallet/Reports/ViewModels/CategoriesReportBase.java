@@ -125,7 +125,7 @@ public class CategoriesReportBase extends CustomReportViewModel implements Repor
         //Summing subcategories
         for (int i = 0; i < items.size(); ++i) {
             CategoryChartItem item = items.get(i);
-            item.ValueWithChilds = sumSubcategories(categories.get(i), items, categories);
+            item.ValueWithChilds = sumSubcategories(categories.get(i), items, categories, 0);
             if (!splitCategories) {
                 //Only root categories. To view sum with children reassigning value
                 item.Value = item.ValueWithChilds;
@@ -205,15 +205,15 @@ public class CategoriesReportBase extends CustomReportViewModel implements Repor
         return null;
     }
 
-    private BigDecimal sumSubcategories(Category category, List<CategoryChartItem> items, List<Category> categories) {
+    private BigDecimal sumSubcategories(Category category, List<CategoryChartItem> items, List<Category> categories, int level) {
         BigDecimal result = BigDecimal.ZERO;
-        if (category != null) {
+        if (category != null && level < MAX_PARENT_LEVEL) {
             ChartItem item = findItem(category.getId(), items);
             if (item != null) {
                 result = item.Value;
                 for (int i = 0; i < items.size(); ++i) {
                     if (!IntegerUtils.valueChanged(categories.get(i).getParentId(), category.getId())) {
-                        result = result.add(sumSubcategories(categories.get(i), items, categories));
+                        result = result.add(sumSubcategories(categories.get(i), items, categories, level + 1));
                     }
                 }
             }

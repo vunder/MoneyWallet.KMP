@@ -176,7 +176,7 @@ public class ProjectsReportViewModel extends CustomReportViewModel implements Re
         //Summing subprojects
         for (int i = 0; i < items.size(); ++i) {
             ProjectChartItem item = items.get(i);
-            item.ValueWithChilds = sumSubprojects(projects.get(i), items, projects);
+            item.ValueWithChilds = sumSubprojects(projects.get(i), items, projects, 0);
             if (!splitProjects) {
                 //Only root projects. To view sum with children reassigning value
                 item.Value = item.ValueWithChilds;
@@ -252,15 +252,15 @@ public class ProjectsReportViewModel extends CustomReportViewModel implements Re
         return null;
     }
 
-    private BigDecimal sumSubprojects(Project project, List<ProjectChartItem> items, List<Project> projects) {
+    private BigDecimal sumSubprojects(Project project, List<ProjectChartItem> items, List<Project> projects, int level) {
         BigDecimal result = BigDecimal.ZERO;
-        if (project != null) {
+        if (project != null && level < MAX_PARENT_LEVEL) {
             ProjectChartItem item = findItem(project.getId(), items);
             if (item != null) {
                 result = item.Value;
                 for (int i = 0; i < items.size(); ++i) {
                     if (!IntegerUtils.valueChanged(projects.get(i).getParentId(), project.getId())) {
-                        result = result.add(sumSubprojects(projects.get(i), items, projects));
+                        result = result.add(sumSubprojects(projects.get(i), items, projects, level + 1));
                     }
                 }
             }
