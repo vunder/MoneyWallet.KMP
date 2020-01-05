@@ -180,7 +180,11 @@
     <string name="prefs_database_description">Application\'s database settings</string>
     <string name="prefs_synchronization">Synchronization</string>
     <string name="prefs_synchronization_description">Data synchronization settings</string>
-    <string name="prefs_database_backup_choose_file">Send database backup</string>
+    <string name="prefs_database_backup_select_target_title">Send database backup</string>
+    <string-array name="prefs_database_backup_target">
+        <item>to OneDrive</item>
+        <item>to other application…</item>
+    </string-array>
     <string name="prefs_database_restore_choose_file">Select a File to restore database</string>
     <string name="prefs_database_restore_install_file_manager">Please install a File Manager</string>
     <string name="prefs_database_reset">Reset database</string>
