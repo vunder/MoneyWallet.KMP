@@ -26,7 +26,7 @@ import ru.alexeystarchikov.moneywallet.Reports.Models.ReportSettings;
 import ru.alexeystarchikov.moneywallet.StringUtils;
 import ru.alexeystarchikov.moneywallet.helpers.SQLQueryHelper;
 
-public class ProjectsReportViewModel extends CustomReportViewModel {
+public class ProjectsReportViewModel extends CustomReportViewModel implements ReportItemTransaction {
 
     protected static final String TAG = ProjectsReportViewModel.class.getSimpleName();
 
@@ -111,7 +111,7 @@ public class ProjectsReportViewModel extends CustomReportViewModel {
             Project project = projects.get(i);
             if (project != null) {
                 //Transactions
-                Cursor cursor = null;
+                Cursor cursor;
                 try {
                     cursor = mDatabase.getOpenHelper().getReadableDatabase().query(
                             transactionsQuery,
@@ -129,8 +129,7 @@ public class ProjectsReportViewModel extends CustomReportViewModel {
                 }
                 //Splits
                 if (!StringUtils.isEmpty(splitsQuery)) {
-                    try
-                    {
+                    try {
                         cursor = mDatabase.getOpenHelper().getReadableDatabase().query(
                                 splitsQuery,
                                 new Object[]{project.getId(), DateTypeConverter.toString(dates[0]), DateTypeConverter.toString(dates[1])});

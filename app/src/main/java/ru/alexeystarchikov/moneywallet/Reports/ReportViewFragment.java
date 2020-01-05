@@ -59,6 +59,7 @@ import ru.alexeystarchikov.moneywallet.Reports.Models.ChartItem;
 import ru.alexeystarchikov.moneywallet.Reports.Models.ISecondaryValue;
 import ru.alexeystarchikov.moneywallet.Reports.Models.ReportPresenter;
 import ru.alexeystarchikov.moneywallet.Reports.ViewModels.CustomReportViewModel;
+import ru.alexeystarchikov.moneywallet.Reports.ViewModels.ReportItemTransaction;
 import ru.alexeystarchikov.moneywallet.Reports.ViewModels.ReportsViewModel;
 import ru.alexeystarchikov.moneywallet.TransactionAdapter;
 
@@ -408,33 +409,35 @@ public class ReportViewFragment extends Fragment implements OnBackPressed {
     }
 
     private void selectChartItem(ChartItem item) {
-        SupportSQLiteQuery query = mViewModel.createTransactionsQuery(item);
-        if (query != null) {
-            mTransactionsView.setVisibility(View.VISIBLE);
-            mListView.setVisibility(View.GONE);
-            updateTotalVisibility();
-            if (mAdapter != null) {
-                mAdapter.mTransactionsList.removeObservers(this);
-            }
-            mAdapter = new TransactionAdapter(
-                    getActivity(),
-                    mDatabase,
-                    mDatabase.getTransactionDao().getTransactions(query),
-                    true,
-                    false
-            );
-            mAdapter.mTransactionsList.observe(this, pagedList ->
-            {
-                mAdapter.submitList(pagedList);
-                //TODO: Add "No transactions" text in case there is no transactions
+        if (mViewModel instanceof ReportItemTransaction) {
+            SupportSQLiteQuery query = ((ReportItemTransaction)mViewModel).createTransactionsQuery(item);
+            if (query != null) {
+                mTransactionsView.setVisibility(View.VISIBLE);
+                mListView.setVisibility(View.GONE);
+                updateTotalVisibility();
+                if (mAdapter != null) {
+                    mAdapter.mTransactionsList.removeObservers(this);
+                }
+                mAdapter = new TransactionAdapter(
+                        getActivity(),
+                        mDatabase,
+                        mDatabase.getTransactionDao().getTransactions(query),
+                        true,
+                        false
+                );
+                mAdapter.mTransactionsList.observe(this, pagedList ->
+                {
+                    mAdapter.submitList(pagedList);
+                    //TODO: Add "No transactions" text in case there is no transactions
 //            view.findViewById(R.id.account_details_no_transactions).setVisibility(
 //                    mDatabase.getTransactionDao()
 //                            .getCountForAccount(mAccount.getId()) == 0 ?
 //                            View.VISIBLE :
 //                            View.GONE
 //            );
-            });
-            mTransactionsView.setAdapter(mAdapter);
+                });
+                mTransactionsView.setAdapter(mAdapter);
+            }
         }
     }
 

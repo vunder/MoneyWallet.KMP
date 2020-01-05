@@ -256,8 +256,4 @@ public class CustomReportViewModel extends ViewModel {
     public boolean hasListView() {
         return false;
     }
-
-    public SupportSQLiteQuery createTransactionsQuery(ChartItem chartItem) {
-        return null;
-    }
 }
