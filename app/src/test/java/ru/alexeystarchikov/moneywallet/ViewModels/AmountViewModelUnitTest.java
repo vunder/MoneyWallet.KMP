@@ -265,7 +265,7 @@ public class AmountViewModelUnitTest {
         viewModel.inputNumber("0");
         viewModel.sign();
         viewModel.inputNumber("4");
-        viewModel.clear();
+        viewModel.reset();
         Assert.assertEquals(0d, viewModel.getCurrentNumber().doubleValue(), 0);
         Assert.assertEquals("", viewModel.getHistory());
     }
@@ -318,7 +318,7 @@ public class AmountViewModelUnitTest {
         viewModel.minus();
         viewModel.inputNumber("3");
         viewModel.plus();
-        viewModel.clear();
+        viewModel.reset();
         viewModel.inputNumber("2");
         viewModel.inputNumber("6");
         viewModel.separator();
@@ -345,8 +345,8 @@ public class AmountViewModelUnitTest {
         viewModel.inputNumber("8");
         viewModel.inputNumber("3");
         viewModel.multiply();
-        viewModel.clear();
-        viewModel.clear();
+        viewModel.reset();
+        viewModel.reset();
         viewModel.equals();
         Assert.assertEquals("", viewModel.getHistory());
         Assert.assertEquals(0d, viewModel.getCurrentNumber().doubleValue(), 0);

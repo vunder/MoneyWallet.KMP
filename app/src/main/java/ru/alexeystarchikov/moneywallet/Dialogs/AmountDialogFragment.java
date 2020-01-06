@@ -182,7 +182,7 @@ public class AmountDialogFragment extends DialogFragment {
 
     @OnClick(R.id.dialog_calculator_clear)
     void clear() {
-        mViewModel.clear();
+        mViewModel.reset();
     }
 
     @OnClick(R.id.dialog_calculator_backspace)

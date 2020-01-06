@@ -162,7 +162,7 @@ public class AmountViewModel extends ViewModel {
     }
 
     //"Clear" operation
-    public void clear() {
+    public void reset() {
         mAmount = null;
         mCurrentNumber = BigDecimal.ZERO;
         mDigits = 0;
