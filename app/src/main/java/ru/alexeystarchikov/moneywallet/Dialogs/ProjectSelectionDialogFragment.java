@@ -6,8 +6,10 @@ import android.app.Dialog;
 import android.content.SharedPreferences;
 import android.os.Bundle;
 import android.preference.PreferenceManager;
+
 import androidx.annotation.NonNull;
 import androidx.annotation.Nullable;
+
 import android.view.LayoutInflater;
 import android.view.MenuItem;
 import android.view.View;
@@ -25,6 +27,7 @@ import androidx.appcompat.widget.Toolbar;
 import androidx.fragment.app.DialogFragment;
 import androidx.recyclerview.widget.LinearLayoutManager;
 import androidx.recyclerview.widget.RecyclerView;
+
 import io.reactivex.android.schedulers.AndroidSchedulers;
 import io.reactivex.disposables.Disposable;
 import io.reactivex.schedulers.Schedulers;
@@ -32,6 +35,7 @@ import ru.alexeystarchikov.moneywallet.Dagger.App;
 import ru.alexeystarchikov.moneywallet.Dao.MoneyWalletDatabase;
 import ru.alexeystarchikov.moneywallet.Models.Project;
 import ru.alexeystarchikov.moneywallet.R;
+import ru.alexeystarchikov.moneywallet.RxExtentions.RxMenuItem;
 import ru.alexeystarchikov.moneywallet.RxExtentions.RxSearchView;
 
 import static ru.alexeystarchikov.moneywallet.Settings.SEARCH_DELAY;
@@ -138,14 +142,11 @@ public class ProjectSelectionDialogFragment extends DialogFragment {
         Toolbar toolbar = dialogView.findViewById(R.id.toolbar);
         toolbar.inflateMenu(R.menu.menu_project_selection);
         MenuItem addMenuItem = toolbar.getMenu().findItem(R.id.project_add);
-        addMenuItem.setOnMenuItemClickListener(menuItem -> {
-            ProjectDialogFragment.edit(getFragmentManager(), 0).subscribe(project -> {
-                if (project != null) {
-                    setSelectedProject(project);
-                }
-            });
-            return true;
-        });
+        RxMenuItem.menuClickEvents(addMenuItem)
+                .flatMap(x -> ProjectDialogFragment.edit(getFragmentManager(), 0).toObservable())
+                .filter(x -> x != null)
+                .doOnNext(this::setSelectedProject)
+                .subscribe();
     }
 
     private void queryProjects(String searchText) {
