@@ -101,7 +101,7 @@ public abstract class TransactionDao {
             queryBuilder.append(" LEFT JOIN Project AS SplitProject ON Split.ProjectProjectID=SplitProject.ProjectID");
 
             filter = filter.toLowerCase();
-            DateFormat dateFormat = DateFormat.getDateInstance(DateFormat.DEFAULT);
+            DateFormat dateFormat = DateFormat.getDateInstance(DateFormat.SHORT);
             Date date = null;
             try {
                 date = dateFormat.parse(filter);
@@ -247,7 +247,7 @@ public abstract class TransactionDao {
             queryBuilder.append(" LEFT JOIN Project AS SplitProject ON Split.ProjectProjectID=SplitProject.ProjectID");
 
             filter = filter.toLowerCase();
-            DateFormat dateFormat = DateFormat.getDateInstance(DateFormat.DEFAULT);
+            DateFormat dateFormat = DateFormat.getDateInstance(DateFormat.SHORT);
             Date date = null;
             try {
                 date = dateFormat.parse(filter);
