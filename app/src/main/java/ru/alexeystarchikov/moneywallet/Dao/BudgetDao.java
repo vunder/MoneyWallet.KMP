@@ -5,7 +5,9 @@ import androidx.room.Dao;
 import androidx.room.Delete;
 import androidx.room.Insert;
 import androidx.room.Query;
+import androidx.room.RawQuery;
 import androidx.room.Update;
+import androidx.sqlite.db.SupportSQLiteQuery;
 
 import java.util.List;
 
@@ -62,12 +64,16 @@ public interface BudgetDao {
 
     @Query("SELECT Project.* FROM BudgetProject INNER JOIN Project ON Project.ProjectID=BudgetProject.ProjectProjectID WHERE BudgetProject.ParentBudgetBudgetID=:budgetId")
     List<Project> getProjects(int budgetId);
+    @Query("SELECT COUNT(*)>0 FROM BudgetProject WHERE BudgetProject.ParentBudgetBudgetID=:budgetId AND BudgetProject.ProjectProjectID IS NULL")
+    boolean hasNullProject(int budgetId);
 
     @Query("SELECT Account.* FROM BudgetAccount INNER JOIN Account ON Account.AccountID=BudgetAccount.AccountAccountID WHERE BudgetAccount.ParentBudgetBudgetID=:budgetId")
     List<Account> getAccounts(int budgetId);
 
     @Query("SELECT Receiver.* FROM BudgetReceiver INNER JOIN Receiver ON Receiver.ReceiverID=BudgetReceiver.ReceiverReceiverID WHERE BudgetReceiver.ParentBudgetBudgetID=:budgetId")
     List<Receiver> getReceivers(int budgetId);
+    @Query("SELECT COUNT(*)>0 FROM BudgetReceiver WHERE BudgetReceiver.ParentBudgetBudgetID=:budgetId AND BudgetReceiver.ReceiverReceiverID IS NULL")
+    boolean hasNullReceiver(int budgetId);
 
     @Query("DELETE FROM BudgetCategory WHERE ParentBudgetBudgetID=:budgetId AND CategoryCategoryID=:categoryId")
     void removeCategory(int budgetId, int categoryId);
@@ -93,7 +99,6 @@ public interface BudgetDao {
     @Query("INSERT INTO BudgetReceiver (ParentBudgetBudgetID, ReceiverReceiverID) VALUES (:budgetId, NULL)")
     void addEmptyReceiver(int budgetId);
 
-    @Query("SELECT \"Transaction\".* FROM \"Transaction\" JOIN Account ON (\"Transaction\".AccountAccountID=Account.AccountID) WHERE (\"Transaction\".Date>=:startDate) AND (\"Transaction\".Date<:endDate) AND (Account.ConsiderBalance=1) AND (\"Transaction\".CategoryCategoryID IN (SELECT CategoryCategoryID FROM BudgetCategory WHERE ParentBudgetBudgetID=:budgetId)) UNION SELECT \"Transaction\".* FROM \"Transaction\" JOIN Split ON Split.ParentTransactionTransactionID=\"Transaction\".TransactionID JOIN Account ON (\"Transaction\".AccountAccountID=Account.AccountID) WHERE (\"Transaction\".Date>=:startDate) AND (\"Transaction\".Date<:endDate) AND (Account.ConsiderBalance=1) AND (Split.CategoryCategoryID IN (SELECT CategoryCategoryID FROM BudgetCategory WHERE ParentBudgetBudgetID=:budgetId))")
-    LiveData<List<Transaction>> getBudgetTransactions(int budgetId, String startDate, String endDate);
-
+    @RawQuery(observedEntities = Transaction.class)
+    LiveData<List<Transaction>> getBudgetTransactions(SupportSQLiteQuery query);
 }
