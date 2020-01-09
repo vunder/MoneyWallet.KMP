@@ -77,6 +77,7 @@ public class BudgetDetailsViewModel extends AndroidViewModel {
                             .divide(budget.getLimit(), MathContext.DECIMAL128)
                             .multiply(BigDecimal.valueOf(100))
                             .abs()
+                            .max(BigDecimal.valueOf(100))
                             .intValue()
                         : 0
                     );
