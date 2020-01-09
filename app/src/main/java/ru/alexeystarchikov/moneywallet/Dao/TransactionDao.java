@@ -101,7 +101,7 @@ public abstract class TransactionDao {
             queryBuilder.append(" LEFT JOIN Project AS SplitProject ON Split.ProjectProjectID=SplitProject.ProjectID");
 
             filter = filter.toLowerCase();
-            DateFormat dateFormat = DateFormat.getDateInstance(DateFormat.DEFAULT);
+            DateFormat dateFormat = DateFormat.getDateInstance(DateFormat.SHORT);
             Date date = null;
             try {
                 date = dateFormat.parse(filter);
@@ -150,7 +150,7 @@ public abstract class TransactionDao {
             conditionsBuilder.append(")");
         }
 
-        SimpleSQLiteQuery query = new SimpleSQLiteQuery("SELECT \"Transaction\".* FROM \"Transaction\" " + queryBuilder + " " + conditionsBuilder + "ORDER BY Date DESC", parameters.toArray());
+        SimpleSQLiteQuery query = new SimpleSQLiteQuery("SELECT \"Transaction\".* FROM \"Transaction\" " + queryBuilder + " " + conditionsBuilder + " GROUP BY \"Transaction\".TransactionID ORDER BY Date DESC", parameters.toArray());
         return getTransactions(query);
     }
 
@@ -198,411 +198,111 @@ public abstract class TransactionDao {
     @Query("SELECT * FROM TransactionImage WHERE ParentTransactionTransactionID=:transactionId")
     public abstract List<TransactionImage> getImages(int transactionId);
 
-    @Query("SELECT * FROM \"Transaction\" ORDER BY Date DESC")
-    abstract DataSource.Factory<Integer, Transaction> queryReviewTransactionsNoFilter();
-
-    @Query("SELECT * FROM \"Transaction\" WHERE IsConfirmed=:state ORDER BY Date DESC")
-    abstract DataSource.Factory<Integer, Transaction> queryReviewTransactionsNoFilter_Confirm(boolean state);
-
-    @Query("SELECT * FROM \"Transaction\" WHERE OtherTransactionTransactionID IS NULL ORDER BY Date DESC")
-    abstract DataSource.Factory<Integer, Transaction> queryReviewTransactionsNoFilter_NoTransfers();
-
-    @Query("SELECT \"Transaction\".* FROM \"Transaction\" " +
-            "LEFT JOIN Split ON \"Transaction\".TransactionID=Split.ParentTransactionTransactionID " +
-            "LEFT JOIN Category ON \"Transaction\".CategoryCategoryID=Category.CategoryID " +
-            "LEFT JOIN Project ON \"Transaction\".ProjectProjectID=Project.ProjectID " +
-            "LEFT JOIN Receiver ON \"Transaction\".ReceiverReceiverID=Receiver.ReceiverID " +
-            "LEFT JOIN Account ON \"Transaction\".AccountAccountID=Account.AccountID " +
-            "LEFT JOIN \"Transaction\" AS OtherTransaction ON \"Transaction\".OtherTransactionTransactionID=OtherTransaction.TransactionID " +
-            "LEFT JOIN Account AS OtherAccount ON OtherTransaction.AccountAccountID=OtherAccount.AccountID " +
-
-            "LEFT JOIN Category AS SplitCategory ON Split.CategoryCategoryID=SplitCategory.CategoryID " +
-            "LEFT JOIN Project AS SplitProject ON Split.ProjectProjectID=SplitProject.ProjectID " +
-
-            "WHERE " +
-            "(\"Transaction\".Memo IS NOT NULL AND (\"Transaction\".Memo LIKE :filter)) " +
-            "OR (Category.FullName IS NOT NULL AND (Category.FullName LIKE :filter)) " +
-            "OR (Project.FullName IS NOT NULL AND (Project.FullName LIKE :filter)) " +
-            "OR (Receiver.Name IS NOT NULL AND (Receiver.Name LIKE :filter)) " +
-            "OR (Account.Name IS NOT NULL AND (Account.Name LIKE :filter)) " +
-            "OR (\"Transaction\".Number IS NOT NULL AND (\"Transaction\".Number LIKE :filter)) " +
-            "OR (\"Transaction\".Contact IS NOT NULL AND (\"Transaction\".Contact LIKE :filter)) " +
-            "OR (OtherAccount.Name IS NOT NULL AND (OtherAccount.Name LIKE :filter)) " +
-
-            "OR (Split.Memo IS NOT NULL AND (Split.Memo LIKE :filter)) " +
-            "OR (SplitCategory.FullName IS NOT NULL AND (SplitCategory.FullName LIKE :filter)) " +
-            "OR (SplitProject.FullName IS NOT NULL AND (SplitProject.FullName LIKE :filter)) " +
-
-            "GROUP BY \"Transaction\".TransactionID " +
-            "ORDER BY Date DESC")
-    abstract DataSource.Factory<Integer, Transaction> queryReviewTransactionsWithFilter(String filter);
-
-    @Query("SELECT \"Transaction\".* FROM \"Transaction\" " +
-            "LEFT JOIN Split ON \"Transaction\".TransactionID=Split.ParentTransactionTransactionID " +
-            "LEFT JOIN Category ON \"Transaction\".CategoryCategoryID=Category.CategoryID " +
-            "LEFT JOIN Project ON \"Transaction\".ProjectProjectID=Project.ProjectID " +
-            "LEFT JOIN Receiver ON \"Transaction\".ReceiverReceiverID=Receiver.ReceiverID " +
-            "LEFT JOIN Account ON \"Transaction\".AccountAccountID=Account.AccountID " +
-            "LEFT JOIN \"Transaction\" AS OtherTransaction ON \"Transaction\".OtherTransactionTransactionID=OtherTransaction.TransactionID " +
-            "LEFT JOIN Account AS OtherAccount ON OtherTransaction.AccountAccountID=OtherAccount.AccountID " +
-
-            "LEFT JOIN Category AS SplitCategory ON Split.CategoryCategoryID=SplitCategory.CategoryID " +
-            "LEFT JOIN Project AS SplitProject ON Split.ProjectProjectID=SplitProject.ProjectID " +
-
-            "WHERE \"Transaction\".IsConfirmed=:state AND (" +
-            "(\"Transaction\".Memo IS NOT NULL AND (\"Transaction\".Memo LIKE :filter)) " +
-            "OR (Category.FullName IS NOT NULL AND (Category.FullName LIKE :filter)) " +
-            "OR (Project.FullName IS NOT NULL AND (Project.FullName LIKE :filter)) " +
-            "OR (Receiver.Name IS NOT NULL AND (Receiver.Name LIKE :filter)) " +
-            "OR (Account.Name IS NOT NULL AND (Account.Name LIKE :filter)) " +
-            "OR (\"Transaction\".Number IS NOT NULL AND (\"Transaction\".Number LIKE :filter)) " +
-            "OR (\"Transaction\".Contact IS NOT NULL AND (\"Transaction\".Contact LIKE :filter)) " +
-            "OR (OtherAccount.Name IS NOT NULL AND (OtherAccount.Name LIKE :filter)) " +
-
-            "OR (Split.Memo IS NOT NULL AND (Split.Memo LIKE :filter)) " +
-            "OR (SplitCategory.FullName IS NOT NULL AND (SplitCategory.FullName LIKE :filter)) " +
-            "OR (SplitProject.FullName IS NOT NULL AND (SplitProject.FullName LIKE :filter)) " +
-
-            ")" +
-            "GROUP BY \"Transaction\".TransactionID " +
-            "ORDER BY Date DESC")
-    abstract DataSource.Factory<Integer, Transaction> queryReviewTransactionsWithFilter_Confirm(String filter, boolean state);
-
-    @Query("SELECT \"Transaction\".* FROM \"Transaction\" " +
-            "LEFT JOIN Split ON \"Transaction\".TransactionID=Split.ParentTransactionTransactionID " +
-            "LEFT JOIN Category ON \"Transaction\".CategoryCategoryID=Category.CategoryID " +
-            "LEFT JOIN Project ON \"Transaction\".ProjectProjectID=Project.ProjectID " +
-            "LEFT JOIN Receiver ON \"Transaction\".ReceiverReceiverID=Receiver.ReceiverID " +
-            "LEFT JOIN Account ON \"Transaction\".AccountAccountID=Account.AccountID " +
-            "LEFT JOIN \"Transaction\" AS OtherTransaction ON \"Transaction\".OtherTransactionTransactionID=OtherTransaction.TransactionID " +
-            "LEFT JOIN Account AS OtherAccount ON OtherTransaction.AccountAccountID=OtherAccount.AccountID " +
-
-            "LEFT JOIN Category AS SplitCategory ON Split.CategoryCategoryID=SplitCategory.CategoryID " +
-            "LEFT JOIN Project AS SplitProject ON Split.ProjectProjectID=SplitProject.ProjectID " +
-
-            "WHERE \"Transaction\".OtherTransactionTransactionID IS NULL AND (" +
-            "(\"Transaction\".Memo IS NOT NULL AND (\"Transaction\".Memo LIKE :filter)) " +
-            "OR (Category.FullName IS NOT NULL AND (Category.FullName LIKE :filter)) " +
-            "OR (Project.FullName IS NOT NULL AND (Project.FullName LIKE :filter)) " +
-            "OR (Receiver.Name IS NOT NULL AND (Receiver.Name LIKE :filter)) " +
-            "OR (Account.Name IS NOT NULL AND (Account.Name LIKE :filter)) " +
-            "OR (\"Transaction\".Number IS NOT NULL AND (\"Transaction\".Number LIKE :filter)) " +
-            "OR (\"Transaction\".Contact IS NOT NULL AND (\"Transaction\".Contact LIKE :filter)) " +
-            "OR (OtherAccount.Name IS NOT NULL AND (OtherAccount.Name LIKE :filter)) " +
-
-            "OR (Split.Memo IS NOT NULL AND (Split.Memo LIKE :filter)) " +
-            "OR (SplitCategory.FullName IS NOT NULL AND (SplitCategory.FullName LIKE :filter)) " +
-            "OR (SplitProject.FullName IS NOT NULL AND (SplitProject.FullName LIKE :filter)) " +
-
-            ")" +
-            "GROUP BY \"Transaction\".TransactionID " +
-            "ORDER BY Date DESC")
-    abstract DataSource.Factory<Integer, Transaction> queryReviewTransactionsWithFilter_NoTransfers(String filter);
-
-    @Query("SELECT * FROM \"Transaction\" WHERE Date>=:dateStart AND Date<:dateEnd AND Amount>0 ORDER BY Date DESC")
-    abstract DataSource.Factory<Integer, Transaction> queryReviewIncomeTransactionsNoFilter(String dateStart, String dateEnd);
-
-    @Query("SELECT * FROM \"Transaction\" WHERE Date>=:dateStart AND Date<:dateEnd AND Amount>0 AND IsConfirmed=:state ORDER BY Date DESC")
-    abstract DataSource.Factory<Integer, Transaction> queryReviewIncomeTransactionsNoFilter_Confirm(String dateStart, String dateEnd, boolean state);
-
-    @Query("SELECT * FROM \"Transaction\" WHERE Date>=:dateStart AND Date<:dateEnd AND Amount>0 AND OtherTransactionTransactionID IS NULL ORDER BY Date DESC")
-    abstract DataSource.Factory<Integer, Transaction> queryReviewIncomeTransactionsNoFilter_NoTransfers(String dateStart, String dateEnd);
-
-    @Query("SELECT \"Transaction\".* FROM \"Transaction\" " +
-            "LEFT JOIN Split ON \"Transaction\".TransactionID=Split.ParentTransactionTransactionID " +
-            "LEFT JOIN Category ON \"Transaction\".CategoryCategoryID=Category.CategoryID " +
-            "LEFT JOIN Project ON \"Transaction\".ProjectProjectID=Project.ProjectID " +
-            "LEFT JOIN Receiver ON \"Transaction\".ReceiverReceiverID=Receiver.ReceiverID " +
-            "LEFT JOIN Account ON \"Transaction\".AccountAccountID=Account.AccountID " +
-            "LEFT JOIN \"Transaction\" AS OtherTransaction ON \"Transaction\".OtherTransactionTransactionID=OtherTransaction.TransactionID " +
-            "LEFT JOIN Account AS OtherAccount ON OtherTransaction.AccountAccountID=OtherAccount.AccountID " +
-
-            "LEFT JOIN Category AS SplitCategory ON Split.CategoryCategoryID=SplitCategory.CategoryID " +
-            "LEFT JOIN Project AS SplitProject ON Split.ProjectProjectID=SplitProject.ProjectID " +
-
-            "WHERE \"Transaction\".Date>=:dateStart AND \"Transaction\".Date<:dateEnd AND \"Transaction\".Amount>0 " +
-            "AND ("+
-            "(\"Transaction\".Memo IS NOT NULL AND (\"Transaction\".Memo LIKE :filter)) " +
-            "OR (Category.FullName IS NOT NULL AND (Category.FullName LIKE :filter)) " +
-            "OR (Project.FullName IS NOT NULL AND (Project.FullName LIKE :filter)) " +
-            "OR (Receiver.Name IS NOT NULL AND (Receiver.Name LIKE :filter)) " +
-            "OR (Account.Name IS NOT NULL AND (Account.Name LIKE :filter)) " +
-            "OR (\"Transaction\".Number IS NOT NULL AND (\"Transaction\".Number LIKE :filter)) " +
-            "OR (\"Transaction\".Contact IS NOT NULL AND (\"Transaction\".Contact LIKE :filter)) " +
-            "OR (OtherAccount.Name IS NOT NULL AND (OtherAccount.Name LIKE :filter)) " +
-
-            "OR (Split.Memo IS NOT NULL AND (Split.Memo LIKE :filter)) " +
-            "OR (SplitCategory.FullName IS NOT NULL AND (SplitCategory.FullName LIKE :filter)) " +
-            "OR (SplitProject.FullName IS NOT NULL AND (SplitProject.FullName LIKE :filter)) " +
-
-            ") " +
-
-            "GROUP BY \"Transaction\".TransactionID " +
-            "ORDER BY Date DESC")
-    abstract DataSource.Factory<Integer, Transaction> queryReviewIncomeTransactionsWithFilter(String dateStart, String dateEnd, String filter);
-
-    @Query("SELECT \"Transaction\".* FROM \"Transaction\" " +
-            "LEFT JOIN Split ON \"Transaction\".TransactionID=Split.ParentTransactionTransactionID " +
-            "LEFT JOIN Category ON \"Transaction\".CategoryCategoryID=Category.CategoryID " +
-            "LEFT JOIN Project ON \"Transaction\".ProjectProjectID=Project.ProjectID " +
-            "LEFT JOIN Receiver ON \"Transaction\".ReceiverReceiverID=Receiver.ReceiverID " +
-            "LEFT JOIN Account ON \"Transaction\".AccountAccountID=Account.AccountID " +
-            "LEFT JOIN \"Transaction\" AS OtherTransaction ON \"Transaction\".OtherTransactionTransactionID=OtherTransaction.TransactionID " +
-            "LEFT JOIN Account AS OtherAccount ON OtherTransaction.AccountAccountID=OtherAccount.AccountID " +
-
-            "LEFT JOIN Category AS SplitCategory ON Split.CategoryCategoryID=SplitCategory.CategoryID " +
-            "LEFT JOIN Project AS SplitProject ON Split.ProjectProjectID=SplitProject.ProjectID " +
-
-            "WHERE \"Transaction\".Date>=:dateStart AND \"Transaction\".Date<:dateEnd AND \"Transaction\".Amount>0 " +
-            "AND \"Transaction\".IsConfirmed=:state AND ("+
-            "(\"Transaction\".Memo IS NOT NULL AND (\"Transaction\".Memo LIKE :filter)) " +
-            "OR (Category.FullName IS NOT NULL AND (Category.FullName LIKE :filter)) " +
-            "OR (Project.FullName IS NOT NULL AND (Project.FullName LIKE :filter)) " +
-            "OR (Receiver.Name IS NOT NULL AND (Receiver.Name LIKE :filter)) " +
-            "OR (Account.Name IS NOT NULL AND (Account.Name LIKE :filter)) " +
-            "OR (\"Transaction\".Number IS NOT NULL AND (\"Transaction\".Number LIKE :filter)) " +
-            "OR (\"Transaction\".Contact IS NOT NULL AND (\"Transaction\".Contact LIKE :filter)) " +
-            "OR (OtherAccount.Name IS NOT NULL AND (OtherAccount.Name LIKE :filter)) " +
-
-            "OR (Split.Memo IS NOT NULL AND (Split.Memo LIKE :filter)) " +
-            "OR (SplitCategory.FullName IS NOT NULL AND (SplitCategory.FullName LIKE :filter)) " +
-            "OR (SplitProject.FullName IS NOT NULL AND (SplitProject.FullName LIKE :filter)) " +
-
-            ") " +
-
-            "GROUP BY \"Transaction\".TransactionID " +
-            "ORDER BY Date DESC")
-    abstract DataSource.Factory<Integer, Transaction> queryReviewIncomeTransactionsWithFilter_Confirm(String dateStart, String dateEnd, String filter, boolean state);
-
-    @Query("SELECT \"Transaction\".* FROM \"Transaction\" " +
-            "LEFT JOIN Split ON \"Transaction\".TransactionID=Split.ParentTransactionTransactionID " +
-            "LEFT JOIN Category ON \"Transaction\".CategoryCategoryID=Category.CategoryID " +
-            "LEFT JOIN Project ON \"Transaction\".ProjectProjectID=Project.ProjectID " +
-            "LEFT JOIN Receiver ON \"Transaction\".ReceiverReceiverID=Receiver.ReceiverID " +
-            "LEFT JOIN Account ON \"Transaction\".AccountAccountID=Account.AccountID " +
-            "LEFT JOIN \"Transaction\" AS OtherTransaction ON \"Transaction\".OtherTransactionTransactionID=OtherTransaction.TransactionID " +
-            "LEFT JOIN Account AS OtherAccount ON OtherTransaction.AccountAccountID=OtherAccount.AccountID " +
-
-            "LEFT JOIN Category AS SplitCategory ON Split.CategoryCategoryID=SplitCategory.CategoryID " +
-            "LEFT JOIN Project AS SplitProject ON Split.ProjectProjectID=SplitProject.ProjectID " +
-
-            "WHERE \"Transaction\".Date>=:dateStart AND \"Transaction\".Date<:dateEnd AND \"Transaction\".Amount>0 " +
-            "AND \"Transaction\".OtherTransactionTransactionID IS NULL AND ("+
-            "(\"Transaction\".Memo IS NOT NULL AND (\"Transaction\".Memo LIKE :filter)) " +
-            "OR (Category.FullName IS NOT NULL AND (Category.FullName LIKE :filter)) " +
-            "OR (Project.FullName IS NOT NULL AND (Project.FullName LIKE :filter)) " +
-            "OR (Receiver.Name IS NOT NULL AND (Receiver.Name LIKE :filter)) " +
-            "OR (Account.Name IS NOT NULL AND (Account.Name LIKE :filter)) " +
-            "OR (\"Transaction\".Number IS NOT NULL AND (\"Transaction\".Number LIKE :filter)) " +
-            "OR (\"Transaction\".Contact IS NOT NULL AND (\"Transaction\".Contact LIKE :filter)) " +
-            "OR (OtherAccount.Name IS NOT NULL AND (OtherAccount.Name LIKE :filter)) " +
-
-            "OR (Split.Memo IS NOT NULL AND (Split.Memo LIKE :filter)) " +
-            "OR (SplitCategory.FullName IS NOT NULL AND (SplitCategory.FullName LIKE :filter)) " +
-            "OR (SplitProject.FullName IS NOT NULL AND (SplitProject.FullName LIKE :filter)) " +
-
-            ") " +
-
-            "GROUP BY \"Transaction\".TransactionID " +
-            "ORDER BY Date DESC")
-    abstract DataSource.Factory<Integer, Transaction> queryReviewIncomeTransactionsWithFilter_NoTransfers(String dateStart, String dateEnd, String filter);
-
-    @Query("SELECT * FROM \"Transaction\" WHERE Date>=:dateStart AND Date<:dateEnd AND Amount<=0 ORDER BY Date DESC")
-    abstract DataSource.Factory<Integer, Transaction> queryReviewExpenseTransactionsNoFilter(String dateStart, String dateEnd);
-
-    @Query("SELECT * FROM \"Transaction\" WHERE Date>=:dateStart AND Date<:dateEnd AND Amount<=0 AND IsConfirmed=:state ORDER BY Date DESC")
-    abstract DataSource.Factory<Integer, Transaction> queryReviewExpenseTransactionsNoFilter_Confirm(String dateStart, String dateEnd, boolean state);
-
-    @Query("SELECT * FROM \"Transaction\" WHERE Date>=:dateStart AND Date<:dateEnd AND Amount<=0 AND OtherTransactionTransactionID IS NULL ORDER BY Date DESC")
-    abstract DataSource.Factory<Integer, Transaction> queryReviewExpenseTransactionsNoFilter_NoTransfers(String dateStart, String dateEnd);
-
-    @Query("SELECT \"Transaction\".* FROM \"Transaction\" " +
-            "LEFT JOIN Split ON \"Transaction\".TransactionID=Split.ParentTransactionTransactionID " +
-            "LEFT JOIN Category ON \"Transaction\".CategoryCategoryID=Category.CategoryID " +
-            "LEFT JOIN Project ON \"Transaction\".ProjectProjectID=Project.ProjectID " +
-            "LEFT JOIN Receiver ON \"Transaction\".ReceiverReceiverID=Receiver.ReceiverID " +
-            "LEFT JOIN Account ON \"Transaction\".AccountAccountID=Account.AccountID " +
-            "LEFT JOIN \"Transaction\" AS OtherTransaction ON \"Transaction\".OtherTransactionTransactionID=OtherTransaction.TransactionID " +
-            "LEFT JOIN Account AS OtherAccount ON OtherTransaction.AccountAccountID=OtherAccount.AccountID " +
-
-            "LEFT JOIN Category AS SplitCategory ON Split.CategoryCategoryID=SplitCategory.CategoryID " +
-            "LEFT JOIN Project AS SplitProject ON Split.ProjectProjectID=SplitProject.ProjectID " +
-
-            "WHERE \"Transaction\".Date>=:dateStart AND \"Transaction\".Date<:dateEnd AND \"Transaction\".Amount<=0 " +
-            "AND ("+
-            "(\"Transaction\".Memo IS NOT NULL AND (\"Transaction\".Memo LIKE :filter)) " +
-            "OR (Category.FullName IS NOT NULL AND (Category.FullName LIKE :filter)) " +
-            "OR (Project.FullName IS NOT NULL AND (Project.FullName LIKE :filter)) " +
-            "OR (Receiver.Name IS NOT NULL AND (Receiver.Name LIKE :filter)) " +
-            "OR (Account.Name IS NOT NULL AND (Account.Name LIKE :filter)) " +
-            "OR (\"Transaction\".Number IS NOT NULL AND (\"Transaction\".Number LIKE :filter)) " +
-            "OR (\"Transaction\".Contact IS NOT NULL AND (\"Transaction\".Contact LIKE :filter)) " +
-            "OR (OtherAccount.Name IS NOT NULL AND (OtherAccount.Name LIKE :filter)) " +
-
-            "OR (Split.Memo IS NOT NULL AND (Split.Memo LIKE :filter)) " +
-            "OR (SplitCategory.FullName IS NOT NULL AND (SplitCategory.FullName LIKE :filter)) " +
-            "OR (SplitProject.FullName IS NOT NULL AND (SplitProject.FullName LIKE :filter)) " +
-
-            ") " +
-
-            "GROUP BY \"Transaction\".TransactionID " +
-            "ORDER BY Date DESC")
-    abstract DataSource.Factory<Integer, Transaction> queryReviewExpenseTransactionsWithFilter(String dateStart, String dateEnd, String filter);
-
-    @Query("SELECT \"Transaction\".* FROM \"Transaction\" " +
-            "LEFT JOIN Split ON \"Transaction\".TransactionID=Split.ParentTransactionTransactionID " +
-            "LEFT JOIN Category ON \"Transaction\".CategoryCategoryID=Category.CategoryID " +
-            "LEFT JOIN Project ON \"Transaction\".ProjectProjectID=Project.ProjectID " +
-            "LEFT JOIN Receiver ON \"Transaction\".ReceiverReceiverID=Receiver.ReceiverID " +
-            "LEFT JOIN Account ON \"Transaction\".AccountAccountID=Account.AccountID " +
-            "LEFT JOIN \"Transaction\" AS OtherTransaction ON \"Transaction\".OtherTransactionTransactionID=OtherTransaction.TransactionID " +
-            "LEFT JOIN Account AS OtherAccount ON OtherTransaction.AccountAccountID=OtherAccount.AccountID " +
-
-            "LEFT JOIN Category AS SplitCategory ON Split.CategoryCategoryID=SplitCategory.CategoryID " +
-            "LEFT JOIN Project AS SplitProject ON Split.ProjectProjectID=SplitProject.ProjectID " +
-
-            "WHERE \"Transaction\".Date>=:dateStart AND \"Transaction\".Date<:dateEnd AND \"Transaction\".Amount<=0 " +
-            "AND \"Transaction\".IsConfirmed=:state AND ("+
-            "(\"Transaction\".Memo IS NOT NULL AND (\"Transaction\".Memo LIKE :filter)) " +
-            "OR (Category.FullName IS NOT NULL AND (Category.FullName LIKE :filter)) " +
-            "OR (Project.FullName IS NOT NULL AND (Project.FullName LIKE :filter)) " +
-            "OR (Receiver.Name IS NOT NULL AND (Receiver.Name LIKE :filter)) " +
-            "OR (Account.Name IS NOT NULL AND (Account.Name LIKE :filter)) " +
-            "OR (\"Transaction\".Number IS NOT NULL AND (\"Transaction\".Number LIKE :filter)) " +
-            "OR (\"Transaction\".Contact IS NOT NULL AND (\"Transaction\".Contact LIKE :filter)) " +
-            "OR (OtherAccount.Name IS NOT NULL AND (OtherAccount.Name LIKE :filter)) " +
-
-            "OR (Split.Memo IS NOT NULL AND (Split.Memo LIKE :filter)) " +
-            "OR (SplitCategory.FullName IS NOT NULL AND (SplitCategory.FullName LIKE :filter)) " +
-            "OR (SplitProject.FullName IS NOT NULL AND (SplitProject.FullName LIKE :filter)) " +
-
-            ") " +
-
-            "GROUP BY \"Transaction\".TransactionID " +
-            "ORDER BY Date DESC")
-    abstract DataSource.Factory<Integer, Transaction> queryReviewExpenseTransactionsWithFilter_Confirm(String dateStart, String dateEnd, String filter, boolean state);
-
-    @Query("SELECT \"Transaction\".* FROM \"Transaction\" " +
-            "LEFT JOIN Split ON \"Transaction\".TransactionID=Split.ParentTransactionTransactionID " +
-            "LEFT JOIN Category ON \"Transaction\".CategoryCategoryID=Category.CategoryID " +
-            "LEFT JOIN Project ON \"Transaction\".ProjectProjectID=Project.ProjectID " +
-            "LEFT JOIN Receiver ON \"Transaction\".ReceiverReceiverID=Receiver.ReceiverID " +
-            "LEFT JOIN Account ON \"Transaction\".AccountAccountID=Account.AccountID " +
-            "LEFT JOIN \"Transaction\" AS OtherTransaction ON \"Transaction\".OtherTransactionTransactionID=OtherTransaction.TransactionID " +
-            "LEFT JOIN Account AS OtherAccount ON OtherTransaction.AccountAccountID=OtherAccount.AccountID " +
-
-            "LEFT JOIN Category AS SplitCategory ON Split.CategoryCategoryID=SplitCategory.CategoryID " +
-            "LEFT JOIN Project AS SplitProject ON Split.ProjectProjectID=SplitProject.ProjectID " +
-
-            "WHERE \"Transaction\".Date>=:dateStart AND \"Transaction\".Date<:dateEnd AND \"Transaction\".Amount<=0 " +
-            "AND \"Transaction\".OtherTransactionTransactionID IS NULL AND ("+
-            "(\"Transaction\".Memo IS NOT NULL AND (\"Transaction\".Memo LIKE :filter)) " +
-            "OR (Category.FullName IS NOT NULL AND (Category.FullName LIKE :filter)) " +
-            "OR (Project.FullName IS NOT NULL AND (Project.FullName LIKE :filter)) " +
-            "OR (Receiver.Name IS NOT NULL AND (Receiver.Name LIKE :filter)) " +
-            "OR (Account.Name IS NOT NULL AND (Account.Name LIKE :filter)) " +
-            "OR (\"Transaction\".Number IS NOT NULL AND (\"Transaction\".Number LIKE :filter)) " +
-            "OR (\"Transaction\".Contact IS NOT NULL AND (\"Transaction\".Contact LIKE :filter)) " +
-            "OR (OtherAccount.Name IS NOT NULL AND (OtherAccount.Name LIKE :filter)) " +
-
-            "OR (Split.Memo IS NOT NULL AND (Split.Memo LIKE :filter)) " +
-            "OR (SplitCategory.FullName IS NOT NULL AND (SplitCategory.FullName LIKE :filter)) " +
-            "OR (SplitProject.FullName IS NOT NULL AND (SplitProject.FullName LIKE :filter)) " +
-
-            ") " +
-
-            "GROUP BY \"Transaction\".TransactionID " +
-            "ORDER BY Date DESC")
-    abstract DataSource.Factory<Integer, Transaction> queryReviewExpenseTransactionsWithFilter_NoTransfers(String dateStart, String dateEnd, String filter);
-
     public DataSource.Factory<Integer, Transaction> getReviewTransactions(ReviewType reviewType, String filter, TransactionFilterModeEnum filterMode) {
-        if (reviewType == ReviewType.Total) {
-            if (StringUtils.isEmpty(filter)) {
-                switch (filterMode) {
-                    case None:
-                    default:
-                        return queryReviewTransactionsNoFilter();
-                    case NotConfirmedOnly:
-                    case ConfirmedOnly:
-                        return queryReviewTransactionsNoFilter_Confirm(filterMode == TransactionFilterModeEnum.ConfirmedOnly);
-                    case ExcludeTransfers:
-                        return queryReviewTransactionsNoFilter_NoTransfers();
-                }
-            }
-            switch (filterMode) {
-                case None:
-                default:
-                    return queryReviewTransactionsWithFilter('%' + filter + '%');
-                case NotConfirmedOnly:
-                case ConfirmedOnly:
-                    return queryReviewTransactionsWithFilter_Confirm('%' + filter + '%', filterMode == TransactionFilterModeEnum.ConfirmedOnly);
-                case ExcludeTransfers:
-                    return queryReviewTransactionsWithFilter_NoTransfers('%' + filter + '%');
-            }
+        StringBuilder queryBuilder = new StringBuilder();
+        List<Object> parameters = new ArrayList<>();
+        StringBuilder conditionsBuilder = new StringBuilder();
+        if (filterMode == TransactionFilterModeEnum.ConfirmedOnly || filterMode == TransactionFilterModeEnum.NotConfirmedOnly) {
+            conditionsBuilder.append(String.format(Locale.getDefault(), "(\"Transaction\".IsConfirmed=%d)", (filterMode == TransactionFilterModeEnum.NotConfirmedOnly) ? 0 : 1));
+        } else if (filterMode == TransactionFilterModeEnum.ExcludeTransfers) {
+            conditionsBuilder.append("(\"Transaction\".OtherTransactionTransactionID IS NULL)");
         }
 
-        ReviewHelper reviewHelper = new ReviewHelper();
-        Date dateStart, dateEnd;
-        if (reviewType.isDay()) {
-            dateStart = reviewHelper.getDayStart();
-            dateEnd = reviewHelper.getDayEnd();
-        } else if (reviewType.isWeek()) {
-            dateStart = reviewHelper.getWeekStart();
-            dateEnd = reviewHelper.getWeekEnd();
-        } else {//if (reviewType.isMonth()) {
-            dateStart = reviewHelper.getMonthStart();
-            dateEnd = reviewHelper.getMonthEnd();
+        if (reviewType != ReviewType.Total) {
+            if (conditionsBuilder.length() > 0)
+                conditionsBuilder.append(" AND ");
+            conditionsBuilder.append("((date(\"Transaction\".Date)>=date(?)) AND (date(\"Transaction\".Date)<=date(?)))");
+
+            ReviewHelper reviewHelper = new ReviewHelper();
+            Date dateStart, dateEnd;
+            if (reviewType.isDay()) {
+                dateStart = reviewHelper.getDayStart();
+                dateEnd = reviewHelper.getDayEnd();
+            } else if (reviewType.isWeek()) {
+                dateStart = reviewHelper.getWeekStart();
+                dateEnd = reviewHelper.getWeekEnd();
+            } else {//if (reviewType.isMonth()) {
+                dateStart = reviewHelper.getMonthStart();
+                dateEnd = reviewHelper.getMonthEnd();
+            }
+            parameters.add(DateTypeConverter.toString(dateStart));
+            parameters.add(DateTypeConverter.toString(dateEnd));
+
+            if (reviewType.isExpense())
+                conditionsBuilder.append(" AND (\"Transaction\".Amount<=0)");
+            else
+                conditionsBuilder.append(" AND (\"Transaction\".Amount>0)");
         }
 
-        String startDate = DateTypeConverter.toString(dateStart);
-        String endDate = DateTypeConverter.toString(dateEnd);
+        if (!StringUtils.isEmpty(filter)) {
+            queryBuilder.append(" LEFT JOIN Split ON \"Transaction\".TransactionID=Split.ParentTransactionTransactionID");
+            queryBuilder.append(" LEFT JOIN Category ON \"Transaction\".CategoryCategoryID=Category.CategoryID");
+            queryBuilder.append(" LEFT JOIN Project ON \"Transaction\".ProjectProjectID=Project.ProjectID");
+            queryBuilder.append(" LEFT JOIN Receiver ON \"Transaction\".ReceiverReceiverID=Receiver.ReceiverID");
+            queryBuilder.append(" LEFT JOIN Account ON \"Transaction\".AccountAccountID=Account.AccountID");
+            queryBuilder.append(" LEFT JOIN \"Transaction\" as OtherTransaction ON \"Transaction\".OtherTransactionTransactionID=OtherTransaction.TransactionID");
+            queryBuilder.append(" LEFT JOIN Account as OtherAccount ON OtherTransaction.AccountAccountID=OtherAccount.AccountID");
 
-        if (reviewType.isIncome()) {
-            if (StringUtils.isEmpty(filter)) {
-                switch (filterMode) {
-                    case None:
-                    default:
-                        return queryReviewIncomeTransactionsNoFilter(startDate, endDate);
-                    case NotConfirmedOnly:
-                    case ConfirmedOnly:
-                        return queryReviewIncomeTransactionsNoFilter_Confirm(startDate, endDate, filterMode == TransactionFilterModeEnum.ConfirmedOnly);
-                    case ExcludeTransfers:
-                        return queryReviewIncomeTransactionsNoFilter_NoTransfers(startDate, endDate);
-                }
+            queryBuilder.append(" LEFT JOIN Category AS SplitCategory ON Split.CategoryCategoryID=SplitCategory.CategoryID");
+            queryBuilder.append(" LEFT JOIN Project AS SplitProject ON Split.ProjectProjectID=SplitProject.ProjectID");
+
+            filter = filter.toLowerCase();
+            DateFormat dateFormat = DateFormat.getDateInstance(DateFormat.SHORT);
+            Date date = null;
+            try {
+                date = dateFormat.parse(filter);
+            } catch (ParseException ignored) {
             }
-            switch (filterMode) {
-                case None:
-                default:
-                    return queryReviewIncomeTransactionsWithFilter(startDate, endDate, '%' + filter + '%');
-                case NotConfirmedOnly:
-                case ConfirmedOnly:
-                    return queryReviewIncomeTransactionsWithFilter_Confirm(startDate, endDate, '%' + filter + '%', filterMode == TransactionFilterModeEnum.ConfirmedOnly);
-                case ExcludeTransfers:
-                    return queryReviewIncomeTransactionsWithFilter_NoTransfers(startDate, endDate, '%' + filter + '%');
+            BigDecimal amount = null;
+            try {
+                amount = BigDecimal.valueOf(Double.parseDouble(filter)).abs();
+            } catch (NumberFormatException ignored) {
             }
-        }
-        if (StringUtils.isEmpty(filter)) {
-            switch (filterMode) {
-                case None:
-                default:
-                    return queryReviewExpenseTransactionsNoFilter(startDate, endDate);
-                case NotConfirmedOnly:
-                case ConfirmedOnly:
-                    return queryReviewExpenseTransactionsNoFilter_Confirm(startDate, endDate, filterMode == TransactionFilterModeEnum.ConfirmedOnly);
-                case ExcludeTransfers:
-                    return queryReviewExpenseTransactionsNoFilter_NoTransfers(startDate, endDate);
+
+            if (conditionsBuilder.length() > 0)
+                conditionsBuilder.append(" AND ");
+            conditionsBuilder.append("(");
+
+            conditionsBuilder.append(" (\"Transaction\".Memo IS NOT NULL AND (\"Transaction\".Memo LIKE ?))");
+            parameters.add("%" + filter + "%");
+            conditionsBuilder.append(" OR (Receiver.Name IS NOT NULL AND (Receiver.Name LIKE ?))");
+            parameters.add("%" + filter + "%");
+            conditionsBuilder.append(" OR (Category.FullName IS NOT NULL AND (Category.FullName LIKE ?))");
+            parameters.add("%" + filter + "%");
+            conditionsBuilder.append(" OR (Project.FullName IS NOT NULL AND (Project.FullName LIKE ?))");
+            parameters.add("%" + filter + "%");
+            conditionsBuilder.append(" OR (Account.Name IS NOT NULL AND (Account.Name LIKE ?))");
+            parameters.add("%" + filter + "%");
+            conditionsBuilder.append(" OR (\"Transaction\".Number IS NOT NULL AND (\"Transaction\".Number LIKE ?))");
+            parameters.add("%" + filter + "%");
+            conditionsBuilder.append(" OR (\"Transaction\".Contact IS NOT NULL AND (\"Transaction\".Contact LIKE ?))");
+            parameters.add("%" + filter + "%");
+            conditionsBuilder.append(" OR (OtherAccount.Name IS NOT NULL AND (OtherAccount.Name LIKE ?))");
+            parameters.add("%" + filter + "%");
+
+            conditionsBuilder.append(" OR (Split.Memo IS NOT NULL AND (Split.Memo LIKE ?))");
+            parameters.add("%" + filter + "%");
+            conditionsBuilder.append(" OR (SplitCategory.FullName IS NOT NULL AND (SplitCategory.FullName LIKE ?))");
+            parameters.add("%" + filter + "%");
+            conditionsBuilder.append(" OR (SplitProject.FullName IS NOT NULL AND (SplitProject.FullName LIKE ?))");
+            parameters.add("%" + filter + "%");
+
+            if (date != null) {
+                conditionsBuilder.append(" OR (date(\"Transaction\".Date)=date(?))");
+                parameters.add(DateTypeConverter.toString(date));
             }
+            if (amount != null) {
+                conditionsBuilder.append(" OR ((abs(\"Transaction\".Amount)>=?) AND (abs(\"Transaction\".Amount)<=?))");
+                parameters.add(amount.doubleValue() * 0.95);
+                parameters.add(amount.doubleValue() * 1.05);
+            }
+            conditionsBuilder.append(")");
         }
-        switch (filterMode) {
-            case None:
-            default:
-                return queryReviewExpenseTransactionsWithFilter(startDate, endDate, '%' + filter + '%');
-            case NotConfirmedOnly:
-            case ConfirmedOnly:
-                return queryReviewExpenseTransactionsWithFilter_Confirm(startDate, endDate, '%' + filter + '%', filterMode == TransactionFilterModeEnum.ConfirmedOnly);
-            case ExcludeTransfers:
-                return queryReviewExpenseTransactionsWithFilter_NoTransfers(startDate, endDate, '%' + filter + '%');
-        }
+        if (conditionsBuilder.length() > 0)
+            conditionsBuilder.insert(0, " WHERE ");
+
+        SimpleSQLiteQuery query = new SimpleSQLiteQuery("SELECT \"Transaction\".* FROM \"Transaction\" " + queryBuilder + " " + conditionsBuilder + " GROUP BY \"Transaction\".TransactionID ORDER BY Date DESC", parameters.toArray());
+        return getTransactions(query);
     }
 
     @Query("SELECT count(*) > 0 FROM \"Transaction\"")
