@@ -175,7 +175,13 @@ public class TransactionsWatcherService {
                 List<Category> categories = mDatabase.getBudgetDao().getCategories(budget.getId());
                 List<Account> accounts = mDatabase.getBudgetDao().getAccounts(budget.getId());
                 List<Project> projects = mDatabase.getBudgetDao().getProjects(budget.getId());
+                if (mDatabase.getBudgetDao().hasEmptyProject(budget.getId()) && !projects.contains(null)) {
+                    projects.add(null);
+                }
                 List<Receiver> receivers = mDatabase.getBudgetDao().getReceivers(budget.getId());
+                if (mDatabase.getBudgetDao().hasEmptyReceiver(budget.getId()) && !receivers.contains(null)) {
+                    receivers.add(null);
+                }
 
                 doProcessTransactionForBudgets(budget, notification.Transaction, categories, accounts,
                         projects, receivers, negative);
