@@ -27,6 +27,7 @@ import java.util.Locale;
 import javax.xml.parsers.DocumentBuilder;
 import javax.xml.parsers.DocumentBuilderFactory;
 
+import ru.alexeystarchikov.moneywallet.BuildConfig;
 import ru.alexeystarchikov.moneywallet.Dao.MoneyWalletDatabase;
 import ru.alexeystarchikov.moneywallet.Dao.OptionDao;
 import ru.alexeystarchikov.moneywallet.Models.Option;
@@ -59,6 +60,8 @@ public final class PreferencesHelper {
     public static final String LAST_USED_ACCOUNT_ID = "last_used_account_id";
     public static final String FILL_SPLIT_FROM_RECEIPT = "scan_fill_split";
 
+    private static final String NEED_RELOAD_KEY = BuildConfig.APPLICATION_ID + "_needReload";
+
     @SuppressLint("HardwareIds")
     public static void fillDefaultValues(Context context) {
         PreferenceManager.setDefaultValues(context, R.xml.preferences_application, false);
@@ -78,14 +81,14 @@ public final class PreferencesHelper {
     public static void readyToRestore(Context context) {
         SharedPreferences sharedPreferences = PreferenceManager.getDefaultSharedPreferences(context);
         if (sharedPreferences != null) {
-            sharedPreferences.edit().putBoolean("needReload", true).apply();
+            sharedPreferences.edit().putBoolean(NEED_RELOAD_KEY, true).apply();
         }
     }
 
     public static boolean isReadyToRestore(Context context) {
         SharedPreferences sharedPreferences = PreferenceManager.getDefaultSharedPreferences(context);
         if (sharedPreferences != null) {
-            return sharedPreferences.getBoolean("needReload", false);
+            return sharedPreferences.getBoolean(NEED_RELOAD_KEY, false);
         }
         return false;
     }
@@ -93,7 +96,7 @@ public final class PreferencesHelper {
     public static void restoreDone(Context context) {
         SharedPreferences sharedPreferences = PreferenceManager.getDefaultSharedPreferences(context);
         if (sharedPreferences != null) {
-            sharedPreferences.edit().remove("needReload").apply();
+            sharedPreferences.edit().remove(NEED_RELOAD_KEY).apply();
         }
     }
 
