@@ -355,7 +355,10 @@ public class TransactionListFragment extends Fragment {
                 .distinctUntilChanged()
                 .subscribeOn(Schedulers.io())
                 .observeOn(AndroidSchedulers.mainThread())
-                .subscribe(text -> updateUI(text, mViewModel.filter().getValue())));
+                .subscribe(text -> {
+                    TransactionFilterModeEnum filterMode = mViewModel.filter().getValue();
+                    updateUI(text, filterMode != null ? filterMode : TransactionFilterModeEnum.None);
+                }));
 
         mViewModel.filter().observe(getViewLifecycleOwner(), filter -> {
             switch (filter) {
