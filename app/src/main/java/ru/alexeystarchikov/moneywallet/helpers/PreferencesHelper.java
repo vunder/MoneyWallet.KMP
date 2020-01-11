@@ -422,6 +422,18 @@ public final class PreferencesHelper {
             }
         }
         //Accounts order
+        String order = preferences.getString("accounts_order", "");
+        Option option = dao.find("viewgroupsofaccounts");
+        if (!StringUtils.isEmpty(order)) {
+            if (option == null) {
+                dao.add(new Option(APPLICATION_PREFIX + "accountsorder", order));
+            } else {
+                option.setValue(order);
+                dao.update(option);
+            }
+        } else if (option != null) {
+            dao.remove(option);
+        }
         //Reports
         backupReportSettings(activity, dao);
     }
