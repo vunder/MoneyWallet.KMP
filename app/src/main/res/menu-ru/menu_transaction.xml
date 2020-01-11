@@ -9,6 +9,10 @@
         app:showAsAction="ifRoom|collapseActionView" />
 
     <item
+        android:id="@+id/menu_transaction_remove_location"
+        android:title="@string/transaction_remove_location" />
+
+    <item
         android:id="@+id/menu_transaction_scan_qr"
         android:icon="@drawable/qrcode_scan_white_24dp"
         android:title="@string/qrcode_scan"
