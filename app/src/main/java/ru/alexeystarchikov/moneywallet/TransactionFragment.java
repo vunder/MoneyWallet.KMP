@@ -306,6 +306,7 @@ public class TransactionFragment extends Fragment {
                         mTransactionLocation.setLatitude(lat);
                         mTransactionLocation.setLongitude(lon);
                         mTransactionLocation.setLocationSource(LocationSourceEnum.Manual);
+                        mOptionsMenu.findItem(R.id.menu_transaction_remove_location).setVisible(mTransactionLocation != null);
                     });
                     dialog.show(getActivity().getSupportFragmentManager(), "LocationSelectionDialog");
                 }
@@ -319,6 +320,7 @@ public class TransactionFragment extends Fragment {
                             .setPositiveButton(R.string.transaction_remove_location, (di, what) -> {
                                 mTransactionLocation = null;
                                 hasChanged = true;
+                                mOptionsMenu.findItem(R.id.menu_transaction_remove_location).setVisible(mTransactionLocation != null);
                             })
                             .create()
                             .show();
