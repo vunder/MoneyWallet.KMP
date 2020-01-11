@@ -115,8 +115,14 @@ public class BudgetFragment extends Fragment {
             if (budgetId > 0) {
                 mBudgetCategories = mDatabase.getBudgetDao().getCategories(budgetId);
                 mBudgetProjects = mDatabase.getBudgetDao().getProjects(budgetId);
+                if (mDatabase.getBudgetDao().hasNullProject(budgetId)) {
+                    mBudgetProjects.add(null);
+                }
                 mBudgetAccounts = mDatabase.getBudgetDao().getAccounts(budgetId);
                 mBudgetReceivers = mDatabase.getBudgetDao().getReceivers(budgetId);
+                if (mDatabase.getBudgetDao().hasNullReceiver(budgetId)) {
+                    mBudgetReceivers.add(null);
+                }
             }
         } else {
             mBudget = new Budget();
@@ -399,7 +405,9 @@ public class BudgetFragment extends Fragment {
         //Receivers
         ids = new String[mBudgetReceivers.size()];
         for (int i = 0; i < mBudgetReceivers.size(); ++i) {
-            ids[i] = mBudgetReceivers.get(i) != null ? Integer.toString(mBudgetReceivers.get(i).getId()) : "null";
+            ids[i] = mBudgetReceivers.get(i) != null
+                    ? Integer.toString(mBudgetReceivers.get(i).getId())
+                    : "null";
         }
         outState.putString(FIELD_RECEIVERS, TextUtils.join(",", ids));
     }
@@ -555,18 +563,19 @@ public class BudgetFragment extends Fragment {
             Budget budget = mDatabase.getBudgetDao().get(mBudget.getId());
             needsUpdate = budget.getType() != mBudget.getType();
             mDatabase.getBudgetDao().update(mBudget);
+
             //Checking categoriesTree to remove
-            List<Category> budgetCategories = mDatabase.getBudgetDao().getCategories(mBudget.getId());
-            for (Category category : budgetCategories) {
+            List<Category> currentBudgetCategories = mDatabase.getBudgetDao().getCategories(mBudget.getId());
+            for (Category category : currentBudgetCategories) {
                 if (!mBudgetCategories.contains(category)) {
                     mDatabase.getBudgetDao().removeCategory(mBudget.getId(), category.getId());
                     needsUpdate = true;
                 }
             }
             //Checking categoriesTree to add
-            budgetCategories = mDatabase.getBudgetDao().getCategories(mBudget.getId());
+            currentBudgetCategories = mDatabase.getBudgetDao().getCategories(mBudget.getId());
             for (Category category : mBudgetCategories) {
-                if (!budgetCategories.contains(category)) {
+                if (!currentBudgetCategories.contains(category)) {
                     BudgetCategory budgetCategory = new BudgetCategory(category.getId(), mBudget.getId());
                     mDatabase.getBudgetDao().add(budgetCategory);
                     needsUpdate = true;
@@ -574,17 +583,16 @@ public class BudgetFragment extends Fragment {
             }
 
             //Checking accounts to remove
-            List<Account> budgetAccounts = mDatabase.getBudgetDao().getAccounts(mBudget.getId());
-            for (Account account : budgetAccounts) {
+            List<Account> currentBudgetAccounts = mDatabase.getBudgetDao().getAccounts(mBudget.getId());
+            for (Account account : currentBudgetAccounts) {
                 if (!mBudgetAccounts.contains(account)) {
                     mDatabase.getBudgetDao().removeAccount(mBudget.getId(), account.getId());
                     needsUpdate = true;
                 }
             }
             //Checking accounts to add
-            budgetAccounts = mDatabase.getBudgetDao().getAccounts(mBudget.getId());
             for (Account account : mBudgetAccounts) {
-                if (!budgetAccounts.contains(account)) {
+                if (!currentBudgetAccounts.contains(account)) {
                     BudgetAccount budgetAccount = new BudgetAccount(account.getId(), mBudget.getId());
                     mDatabase.getBudgetDao().add(budgetAccount);
                     needsUpdate = true;
@@ -592,8 +600,11 @@ public class BudgetFragment extends Fragment {
             }
 
             //Checking projects to remove
-            List<Project> budgetProjects = mDatabase.getBudgetDao().getProjects(mBudget.getId());
-            for (Project project : budgetProjects) {
+            List<Project> currentBudgetProjects = mDatabase.getBudgetDao().getProjects(mBudget.getId());
+            if (mDatabase.getBudgetDao().hasNullProject(mBudget.getId())) {
+                currentBudgetProjects.add(null);
+            }
+            for (Project project : currentBudgetProjects) {
                 if (!mBudgetProjects.contains(project)) {
                     if (project != null) {
                         mDatabase.getBudgetDao().removeProject(mBudget.getId(), project.getId());
@@ -604,9 +615,8 @@ public class BudgetFragment extends Fragment {
                 }
             }
             //Checking projects to add
-            budgetProjects = mDatabase.getBudgetDao().getProjects(mBudget.getId());
             for (Project project : mBudgetProjects) {
-                if (!budgetProjects.contains(project)) {
+                if (!currentBudgetProjects.contains(project)) {
                     if (project != null) {
                         BudgetProject budgetProject = new BudgetProject(project.getId(), mBudget.getId());
                         mDatabase.getBudgetDao().add(budgetProject);
@@ -618,8 +628,11 @@ public class BudgetFragment extends Fragment {
             }
 
             //Checking receivers to remove
-            List<Receiver> budgetReceivers = mDatabase.getBudgetDao().getReceivers(mBudget.getId());
-            for (Receiver receiver : budgetReceivers) {
+            List<Receiver> currentBudgetReceivers = mDatabase.getBudgetDao().getReceivers(mBudget.getId());
+            if (mDatabase.getBudgetDao().hasNullReceiver(mBudget.getId())) {
+                currentBudgetReceivers.add(null);
+            }
+            for (Receiver receiver : currentBudgetReceivers) {
                 if (!mBudgetReceivers.contains(receiver)) {
                     if (receiver != null) {
                         mDatabase.getBudgetDao().removeReceiver(mBudget.getId(), receiver.getId());
@@ -630,9 +643,8 @@ public class BudgetFragment extends Fragment {
                 }
             }
             //Checking receivers to add
-            budgetReceivers = mDatabase.getBudgetDao().getReceivers(mBudget.getId());
             for (Receiver receiver : mBudgetReceivers) {
-                if (!budgetReceivers.contains(receiver)) {
+                if (!currentBudgetReceivers.contains(receiver)) {
                     if (receiver != null) {
                         BudgetReceiver budgetReceiver = new BudgetReceiver(receiver.getId(), mBudget.getId());
                         mDatabase.getBudgetDao().add(budgetReceiver);
