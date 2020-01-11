@@ -81,6 +81,8 @@ public class BudgetDetailsFragment extends Fragment {
     TextView mLeftHeaderTextView;
     @BindView(R.id.budget_details_left)
     TextView mLeftTextView;
+    @BindView(R.id.budget_details_percent)
+    TextView mPercentTextView;
     @BindView(R.id.budget_details_progress)
     ProgressBar mProgressProgressBar;
     @BindView(R.id.budget_details_transactions)
@@ -160,7 +162,10 @@ public class BudgetDetailsFragment extends Fragment {
         mViewModel.spend().observe(getViewLifecycleOwner(), mSpendTextView::setText);
         mViewModel.leftHeader().observe(getViewLifecycleOwner(), mLeftHeaderTextView::setText);
         mViewModel.left().observe(getViewLifecycleOwner(), mLeftTextView::setText);
-        mViewModel.progress().observe(getViewLifecycleOwner(), mProgressProgressBar::setProgress);
+        mViewModel.progress().observe(getViewLifecycleOwner(), x -> {
+            mProgressProgressBar.setProgress(x.intValue());
+            mPercentTextView.setText(String.format(Locale.getDefault(), "%.2f%%", x));
+        });
 
         BudgetTransactionsAdapter adapter = (BudgetTransactionsAdapter) mTransactionsRV.getAdapter();
         if (adapter != null) {

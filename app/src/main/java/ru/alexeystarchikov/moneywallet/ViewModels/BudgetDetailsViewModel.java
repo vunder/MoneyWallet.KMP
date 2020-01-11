@@ -50,7 +50,7 @@ public class BudgetDetailsViewModel extends AndroidViewModel {
     private MutableLiveData<String> mSpendObservable = new MutableLiveData<>();
     private MutableLiveData<String> mLeftHeaderObservable = new MutableLiveData<>();
     private MutableLiveData<String> mLeftObservable = new MutableLiveData<>();
-    private MutableLiveData<Integer> mProgressObservable = new MutableLiveData<>();
+    private MutableLiveData<Double> mProgressObservable = new MutableLiveData<>();
 
     public void setBudget(Budget budget) {
         if (budget.getBalance() == null) {
@@ -84,8 +84,7 @@ public class BudgetDetailsViewModel extends AndroidViewModel {
                             .divide(budget.getLimit(), MathContext.DECIMAL128)
                             .multiply(BigDecimal.valueOf(100))
                             .abs()
-                            .max(BigDecimal.valueOf(100))
-                            .intValue()
+                            .doubleValue()
                             : 0
             );
         }
@@ -115,7 +114,7 @@ public class BudgetDetailsViewModel extends AndroidViewModel {
         return mLeftObservable;
     }
 
-    public LiveData<Integer> progress() {
+    public LiveData<Double> progress() {
         return mProgressObservable;
     }
 
