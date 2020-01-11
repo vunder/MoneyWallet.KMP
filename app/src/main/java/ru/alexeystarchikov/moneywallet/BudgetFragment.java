@@ -115,8 +115,14 @@ public class BudgetFragment extends Fragment {
             if (budgetId > 0) {
                 mBudgetCategories = mDatabase.getBudgetDao().getCategories(budgetId);
                 mBudgetProjects = mDatabase.getBudgetDao().getProjects(budgetId);
+                if (mDatabase.getBudgetDao().hasNullProject(budgetId)) {
+                    mBudgetProjects.add(null);
+                }
                 mBudgetAccounts = mDatabase.getBudgetDao().getAccounts(budgetId);
                 mBudgetReceivers = mDatabase.getBudgetDao().getReceivers(budgetId);
+                if (mDatabase.getBudgetDao().hasNullReceiver(budgetId)) {
+                    mBudgetReceivers.add(null);
+                }
             }
         } else {
             mBudget = new Budget();
@@ -585,7 +591,6 @@ public class BudgetFragment extends Fragment {
                 }
             }
             //Checking accounts to add
-            currentBudgetAccounts = mDatabase.getBudgetDao().getAccounts(mBudget.getId());
             for (Account account : mBudgetAccounts) {
                 if (!currentBudgetAccounts.contains(account)) {
                     BudgetAccount budgetAccount = new BudgetAccount(account.getId(), mBudget.getId());
