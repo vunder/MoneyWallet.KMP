@@ -192,7 +192,7 @@ public class AccountDetailsFragment extends Fragment {
         mViewModel.filter().observe(getViewLifecycleOwner(), filter -> {
             String query = "";
             if (mOptionsMenu != null) {
-                MenuItem item = mOptionsMenu.findItem(R.id.list_transaction_menu_search);
+                MenuItem item = mOptionsMenu.findItem(R.id.account_details_menu_search);
                 if (item != null) {
                     SearchView searchView = (SearchView) item.getActionView();
                     if (searchView != null) {
