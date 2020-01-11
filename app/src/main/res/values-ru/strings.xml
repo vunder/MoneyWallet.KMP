@@ -245,6 +245,8 @@
 	<string name="category_type_expense_short">Расх</string>
 	<string name="category_transfer">Из/В [%s]</string>
 	<string name="transaction_set_location">Местоположение</string>
+	<string name="transaction_remove_location">Удалить координаты</string>
+	<string name="transaction_remove_location_message">Удалени координат платежа не повлияет на другие поля</string>
 
 	<string name="transaction_confirm">Согласовать</string>
 	<string name="transaction_duplicate">Дублировать</string>

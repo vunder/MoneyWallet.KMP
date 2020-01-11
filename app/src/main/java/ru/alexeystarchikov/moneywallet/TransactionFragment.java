@@ -277,6 +277,7 @@ public class TransactionFragment extends Fragment {
     public void onCreateOptionsMenu(@NonNull Menu menu, MenuInflater inflater) {
         inflater.inflate(R.menu.menu_transaction, menu);
         menu.findItem(R.id.menu_transaction_location).setVisible((!mScheduleMode || mEditAndExecute) && useLocationByDefault);
+        menu.findItem(R.id.menu_transaction_remove_location).setVisible(mTransactionLocation != null);
         mOptionsMenu = menu;
     }
 
@@ -305,8 +306,24 @@ public class TransactionFragment extends Fragment {
                         mTransactionLocation.setLatitude(lat);
                         mTransactionLocation.setLongitude(lon);
                         mTransactionLocation.setLocationSource(LocationSourceEnum.Manual);
+                        mOptionsMenu.findItem(R.id.menu_transaction_remove_location).setVisible(mTransactionLocation != null);
                     });
                     dialog.show(getActivity().getSupportFragmentManager(), "LocationSelectionDialog");
+                }
+                break;
+            case R.id.menu_transaction_remove_location:
+                if (getActivity() != null) {
+                    new AlertDialog.Builder(getActivity())
+                            .setTitle(R.string.transaction_remove_location)
+                            .setMessage(R.string.transaction_remove_location_message)
+                            .setNegativeButton(R.string.dialog_cancel, null)
+                            .setPositiveButton(R.string.transaction_remove_location, (di, what) -> {
+                                mTransactionLocation = null;
+                                hasChanged = true;
+                                mOptionsMenu.findItem(R.id.menu_transaction_remove_location).setVisible(mTransactionLocation != null);
+                            })
+                            .create()
+                            .show();
                 }
                 break;
             case R.id.menu_transaction_scan_qr:
@@ -480,6 +497,8 @@ public class TransactionFragment extends Fragment {
                     mTransactionLocation.setTransactionId(transaction.getOtherTransactionId());
                     mDatabase.getTransactionDao().add(mTransactionLocation);
                 }
+            } else if (mTransactionId > 0 && mDatabase.getTransactionDao().getLocation(mTransactionId) != null) {
+                mDatabase.getTransactionDao().removeLocation(mTransactionId);
             }
 
             TransactionNotification newTransactionNotification = ModelFactory.toNotification(mDatabase, transaction);

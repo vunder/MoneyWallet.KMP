@@ -8,4 +8,8 @@
         android:title="@string/transaction_set_location"
         app:showAsAction="ifRoom|collapseActionView"/>
 
+    <item
+        android:id="@+id/menu_transaction_remove_location"
+        android:title="@string/transaction_remove_location" />
+
 </menu>

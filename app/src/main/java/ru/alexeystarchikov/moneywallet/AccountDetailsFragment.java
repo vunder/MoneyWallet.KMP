@@ -201,7 +201,7 @@ public class AccountDetailsFragment extends Fragment {
                 }
             }
             updateUI(getView(), query, filter);
-        });
+      });
     }
 
     @Override
