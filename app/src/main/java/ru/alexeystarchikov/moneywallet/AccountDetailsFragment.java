@@ -161,6 +161,7 @@ public class AccountDetailsFragment extends Fragment {
         super.onSaveInstanceState(outState);
 
 //        outState.putInt(FILTER_FIELD, mFilter.ordinal());
+        mLastFilterState = "";
     }
 
     private Unbinder mUnbinder;
@@ -367,9 +368,18 @@ public class AccountDetailsFragment extends Fragment {
                 });
     }
 
+    private String mLastFilterState;
+
     private void updateUI(View view, String searchText, TransactionFilterModeEnum filter) {
         hasSearch = !StringUtils.isEmpty(searchText);
         hasFilter = filter != TransactionFilterModeEnum.None;
+
+        String filterState = filter.toString() + "_" + searchText;
+        if (!StringUtils.textChanged(mLastFilterState, filterState)) {
+            return;
+        }
+        mLastFilterState = filterState;
+
         //Getting list of transactions and initializing RecyclerView
         TransactionDao transactionsDao = mDatabase.getTransactionDao();
         if (mAdapter != null && mAdapter.transactionsList != null) {
@@ -405,10 +415,16 @@ public class AccountDetailsFragment extends Fragment {
                 .subscribeOn(Schedulers.io())
                 .observeOn(AndroidSchedulers.mainThread())
                 .subscribe(
-                        searchText -> updateUI(getView(), searchText, mViewModel.filter().getValue()),
+                        searchText -> {
+                            TransactionFilterModeEnum filterMode = mViewModel.filter().getValue();
+                            updateUI(getView(), searchText, filterMode != null ? filterMode : TransactionFilterModeEnum.None);
+                        },
                         error -> {
                         },
-                        () -> updateUI(getView(), "", mViewModel.filter().getValue())
+                        () -> {
+                            TransactionFilterModeEnum filterMode = mViewModel.filter().getValue();
+                            updateUI(getView(), "", filterMode != null ? filterMode : TransactionFilterModeEnum.None);
+                        }
                 ));
 
         mViewModel.filter().observe(this, filter -> {
@@ -647,7 +663,7 @@ public class AccountDetailsFragment extends Fragment {
             fab.setScaleX(0f);
             fab.setScaleY(0f);
             fab.setAlpha(0f);
-            ((View)fab).setVisibility(View.VISIBLE);
+            ((View) fab).setVisibility(View.VISIBLE);
             //values from support lib source code
             fab.animate().setDuration(200).scaleX(1).scaleY(1).alpha(1)
                     .setInterpolator(new LinearOutSlowInInterpolator())
@@ -693,7 +709,7 @@ public class AccountDetailsFragment extends Fragment {
 
                         @Override
                         public void onAnimationEnd(Animator animation) {
-                            ((View)fab).setVisibility(View.INVISIBLE);
+                            ((View) fab).setVisibility(View.INVISIBLE);
                         }
 
                         @Override
