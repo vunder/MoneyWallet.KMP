@@ -8,10 +8,13 @@ import androidx.appcompat.widget.SearchView;
 import androidx.fragment.app.Fragment;
 import androidx.lifecycle.ViewModelProvider;
 import androidx.lifecycle.ViewModelProviders;
+
 import android.content.Intent;
 import android.os.Bundle;
+
 import androidx.annotation.NonNull;
 import androidx.annotation.Nullable;
+
 import android.view.LayoutInflater;
 import android.view.Menu;
 import android.view.MenuInflater;
@@ -31,6 +34,7 @@ import javax.inject.Inject;
 
 import androidx.recyclerview.widget.LinearLayoutManager;
 import androidx.recyclerview.widget.RecyclerView;
+
 import io.reactivex.android.schedulers.AndroidSchedulers;
 import io.reactivex.disposables.CompositeDisposable;
 import io.reactivex.schedulers.Schedulers;
@@ -95,7 +99,7 @@ public class TransactionListFragment extends Fragment {
         }
 
         if (getActivity() != null) {
-            ActionBar actionBar = ((SingleFragmentActivity)getActivity()).getSupportActionBar();
+            ActionBar actionBar = ((SingleFragmentActivity) getActivity()).getSupportActionBar();
             if (actionBar != null) {
                 actionBar.setDisplayHomeAsUpEnabled(true);
                 if (mReviewType == ReviewType.DayIncome) {
@@ -128,6 +132,7 @@ public class TransactionListFragment extends Fragment {
         super.onSaveInstanceState(outState);
 
         //outState.putInt(FILTER_FIELD, mFilter.ordinal());
+        mLastFilterState = "";
     }
 
     @Nullable
@@ -293,7 +298,14 @@ public class TransactionListFragment extends Fragment {
         return super.onContextItemSelected(item);
     }
 
+    private String mLastFilterState;
+
     private void updateUI(String searchText, TransactionFilterModeEnum filter) {
+        String filterState = filter.toString() + "_" + searchText;
+        if (!StringUtils.textChanged(mLastFilterState, filterState)) {
+            return;
+        }
+        mLastFilterState = filterState;
         //Getting list of transactions and initializing RecyclerView
         if (mAdapter != null && mAdapter.mTransactionsList != null) {
             mAdapter.mTransactionsList.removeObservers(this);
@@ -337,7 +349,7 @@ public class TransactionListFragment extends Fragment {
 //                return true;
 //            }
 //        });
-        SearchView searchView = (SearchView)menuItem.getActionView();
+        SearchView searchView = (SearchView) menuItem.getActionView();
         compositeDisposable.add(RxSearchView.queryTextChangeEvents(searchView)
                 .debounce(SEARCH_DELAY, TimeUnit.MILLISECONDS)
                 .distinctUntilChanged()
