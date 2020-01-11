@@ -160,7 +160,7 @@ public class BudgetDetailsFragment extends Fragment {
         mViewModel.spend().observe(getViewLifecycleOwner(), mSpendTextView::setText);
         mViewModel.leftHeader().observe(getViewLifecycleOwner(), mLeftHeaderTextView::setText);
         mViewModel.left().observe(getViewLifecycleOwner(), mLeftTextView::setText);
-        mViewModel.progress().observe(getViewLifecycleOwner(), mProgressProgressBar::setProgress);
+        mViewModel.progress().observe(getViewLifecycleOwner(), x -> mProgressProgressBar.setProgress(x.intValue()));
 
         BudgetTransactionsAdapter adapter = (BudgetTransactionsAdapter) mTransactionsRV.getAdapter();
         if (adapter != null) {

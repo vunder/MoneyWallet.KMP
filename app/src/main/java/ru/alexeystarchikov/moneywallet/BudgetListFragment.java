@@ -191,6 +191,7 @@ public class BudgetListFragment extends Fragment {
         private TextView mPeriodTextView;
         private TextView mLimitTextView;
         private TextView mBalanceTextView;
+        private TextView mPercentTextView;
         private ProgressBar mProgressBar;
         private Budget mBudget;
 
@@ -203,6 +204,7 @@ public class BudgetListFragment extends Fragment {
             mLimitTextView = itemView.findViewById(R.id.budget_limit);
             mBalanceTextView = itemView.findViewById(R.id.budget_balance);
             mProgressBar = itemView.findViewById(R.id.budget_progress);
+            mPercentTextView = itemView.findViewById(R.id.budget_percent);
             itemView.setOnCreateContextMenuListener(this);
         }
 
@@ -212,9 +214,16 @@ public class BudgetListFragment extends Fragment {
             mNameTextView.setText(mBudget.getName());
             mLimitTextView.setText(currency.amountToText(mBudget.getLimit()));
             mBalanceTextView.setText(currency.amountToText(mBudget.getBalance()));
+            double progress = 0;
             if (mBudget.getBalance() != null && mBudget.getLimit().compareTo(BigDecimal.ZERO) != 0) {
-                mProgressBar.setProgress((int) (mBudget.getBalance().divide(mBudget.getLimit(), MathContext.DECIMAL128).doubleValue() * 100));
+                progress = mBudget.getBalance()
+                        .divide(mBudget.getLimit(), MathContext.DECIMAL128)
+                        .multiply(BigDecimal.valueOf(100))
+                        .abs()
+                        .doubleValue();
             }
+            mProgressBar.setProgress((int)Math.min(progress, 100));
+            mPercentTextView.setText(String.format(Locale.getDefault(), "%.2f%%", progress));
             BudgetTypeHelper helper = new BudgetTypeHelper(mBudget.getType(), mBudget.getStartDate(), mBudget.getEndDate());
             SimpleDateFormat dateFormat = null;
             if (mBudget.getType() == BudgetType.Weekly) {
