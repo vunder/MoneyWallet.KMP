@@ -399,7 +399,9 @@ public class BudgetFragment extends Fragment {
         //Receivers
         ids = new String[mBudgetReceivers.size()];
         for (int i = 0; i < mBudgetReceivers.size(); ++i) {
-            ids[i] = mBudgetReceivers.get(i) != null ? Integer.toString(mBudgetReceivers.get(i).getId()) : "null";
+            ids[i] = mBudgetReceivers.get(i) != null
+                    ? Integer.toString(mBudgetReceivers.get(i).getId())
+                    : "null";
         }
         outState.putString(FIELD_RECEIVERS, TextUtils.join(",", ids));
     }
