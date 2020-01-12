@@ -16,6 +16,7 @@ public final class Migration_1_2 {
         public void migrate(@NonNull SupportSQLiteDatabase database) {
             migrateBudgetProject(database);
             migrateBudgetReceiver(database);
+            migrateAccount(database);
         }
 
         private void migrateBudgetProject(@NonNull SupportSQLiteDatabase database) {
@@ -53,6 +54,26 @@ public final class Migration_1_2 {
                 database.execSQL("DROP TRIGGER IF EXISTS `delete_budget`");
                 database.execSQL("DROP TABLE `BudgetReceiver`");
                 database.execSQL("ALTER TABLE `BudgetReceiver_tmp` RENAME TO `BudgetReceiver`");
+                //re-creating triggers
+                Triggers.CreateTriggers(database);
+            }
+        }
+
+        private void migrateAccount(@NonNull SupportSQLiteDatabase database) {
+            //Getting current type for Account
+            Cursor cursor = database.query("select sql from sqlite_master where name='Account'");
+            cursor.moveToNext();
+            String sql = cursor.getString(0);
+            cursor.close();
+            if (sql.contains(" VARCHAR")) {
+                //Need to copy all data to change column type
+                database.execSQL("CREATE TABLE `Account_tmp`(`AccountID` INTEGER PRIMARY KEY ASC autoincrement NOT NULL ,`Name` TEXT NOT NULL ,`Type` INTEGER NOT NULL ,`CurrencyCurrencyID` INTEGER NOT NULL ,`Description` TEXT NULL ,`IsOpen` INTEGER NOT NULL ,`Image` BLOB NULL ,`AdditionalInfo` TEXT NULL ,`Balance` FLOAT NULL ,`ConsiderBalance` INTEGER NOT NULL )");
+                database.execSQL("INSERT INTO `Account_tmp` SELECT * FROM `Account`");
+                database.execSQL("DROP TRIGGER IF EXISTS `delete_account`");
+                database.execSQL("DROP TRIGGER IF EXISTS `delete_budget`");
+                database.execSQL("DROP TRIGGER IF EXISTS `delete_accountsgroup`");
+                database.execSQL("DROP TABLE `Account`");
+                database.execSQL("ALTER TABLE `Account_tmp` RENAME TO `Account`");
                 //re-creating triggers
                 Triggers.CreateTriggers(database);
             }
