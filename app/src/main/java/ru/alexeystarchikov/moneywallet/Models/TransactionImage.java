@@ -5,22 +5,29 @@ import android.os.Parcelable;
 
 import androidx.room.ColumnInfo;
 import androidx.room.Entity;
+import androidx.room.Index;
 import androidx.room.PrimaryKey;
 
-@Entity(tableName = "TransactionImage")
+@Entity(tableName = "TransactionImage",
+        indices = {@Index(name = "TransactionImageTransactionIndex", value = "ParentTransactionTransactionID")}
+)
 public class TransactionImage implements Parcelable {
 
     @PrimaryKey(autoGenerate = true)
     @ColumnInfo(name = "TransactionImageID")
     private int mId;
+
     @ColumnInfo(name = "ParentTransactionTransactionID")
     private int mTransactionId;
+
     @ColumnInfo(name = "Image")
     private byte[] mImage;
+
     @ColumnInfo(name = "Note")
     private String mNote;
 
-    public TransactionImage() {}
+    public TransactionImage() {
+    }
 
     public int getId() {
         return mId;

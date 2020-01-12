@@ -16,20 +16,27 @@ public class TransactionLocation implements Parcelable {
     @PrimaryKey(autoGenerate = true)
     @ColumnInfo(name = "TransactionLocationID")
     private int mId;
+
     @ColumnInfo(name = "ParentTransactionTransactionID")
     private int mTransactionId;
+
     @ColumnInfo(name = "Latitude")
     private double mLatitude;
+
     @ColumnInfo(name = "Longitude")
     private double mLongitude;
+
     @ColumnInfo(name = "Altitude")
     @Nullable
     private Double mAltitude;
+
     @ColumnInfo(name = "Accuracy")
     private double mAccuracy;
+
     @ColumnInfo(name = "AltitudeAccuracy")
     private double mAltitudeAccuracy;
-    @ColumnInfo(name = "Source")
+
+    @ColumnInfo(name = "Source", defaultValue = "0")
     private LocationSourceEnum mLocationSource;
 
     public TransactionLocation() {}

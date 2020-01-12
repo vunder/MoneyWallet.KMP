@@ -2,7 +2,7 @@
   "formatVersion": 1,
   "database": {
     "version": 2,
-    "identityHash": "f3c7b44fbb57b43adf4274e870d55478",
+    "identityHash": "0b12416245e0897e61bf1c196843b55c",
     "entities": [
       {
         "tableName": "Account",
@@ -1357,12 +1357,21 @@
           ],
           "autoGenerate": true
         },
-        "indices": [],
+        "indices": [
+          {
+            "name": "TransactionImageTransactionIndex",
+            "unique": false,
+            "columnNames": [
+              "ParentTransactionTransactionID"
+            ],
+            "createSql": "CREATE INDEX IF NOT EXISTS `TransactionImageTransactionIndex` ON `${TABLE_NAME}` (`ParentTransactionTransactionID`)"
+          }
+        ],
         "foreignKeys": []
       },
       {
         "tableName": "TransactionLocation",
-        "createSql": "CREATE TABLE IF NOT EXISTS `${TABLE_NAME}` (`TransactionLocationID` INTEGER PRIMARY KEY AUTOINCREMENT NOT NULL, `ParentTransactionTransactionID` INTEGER NOT NULL, `Latitude` REAL NOT NULL, `Longitude` REAL NOT NULL, `Altitude` REAL, `Accuracy` REAL NOT NULL, `AltitudeAccuracy` REAL NOT NULL, `Source` INTEGER)",
+        "createSql": "CREATE TABLE IF NOT EXISTS `${TABLE_NAME}` (`TransactionLocationID` INTEGER PRIMARY KEY AUTOINCREMENT NOT NULL, `ParentTransactionTransactionID` INTEGER NOT NULL, `Latitude` REAL NOT NULL, `Longitude` REAL NOT NULL, `Altitude` REAL, `Accuracy` REAL NOT NULL, `AltitudeAccuracy` REAL NOT NULL, `Source` INTEGER DEFAULT 0)",
         "fields": [
           {
             "fieldPath": "mId",
@@ -1410,7 +1419,8 @@
             "fieldPath": "mLocationSource",
             "columnName": "Source",
             "affinity": "INTEGER",
-            "notNull": false
+            "notNull": false,
+            "defaultValue": "0"
           }
         ],
         "primaryKey": {
@@ -1424,7 +1434,7 @@
       },
       {
         "tableName": "Version",
-        "createSql": "CREATE TABLE IF NOT EXISTS `${TABLE_NAME}` (`VersionID` INTEGER PRIMARY KEY AUTOINCREMENT NOT NULL, `Date` TEXT, `VersionMajor` INTEGER NOT NULL, `VersionMinor` INTEGER NOT NULL)",
+        "createSql": "CREATE TABLE IF NOT EXISTS `${TABLE_NAME}` (`VersionID` INTEGER PRIMARY KEY AUTOINCREMENT NOT NULL, `Date` TEXT NOT NULL, `VersionMajor` INTEGER NOT NULL, `VersionMinor` INTEGER NOT NULL)",
         "fields": [
           {
             "fieldPath": "mId",
@@ -1436,7 +1446,7 @@
             "fieldPath": "mDate",
             "columnName": "Date",
             "affinity": "TEXT",
-            "notNull": false
+            "notNull": true
           },
           {
             "fieldPath": "mVersionMajor",
@@ -1464,7 +1474,7 @@
     "views": [],
     "setupQueries": [
       "CREATE TABLE IF NOT EXISTS room_master_table (id INTEGER PRIMARY KEY,identity_hash TEXT)",
-      "INSERT OR REPLACE INTO room_master_table (id,identity_hash) VALUES(42, 'f3c7b44fbb57b43adf4274e870d55478')"
+      "INSERT OR REPLACE INTO room_master_table (id,identity_hash) VALUES(42, '0b12416245e0897e61bf1c196843b55c')"
     ]
   }
 }

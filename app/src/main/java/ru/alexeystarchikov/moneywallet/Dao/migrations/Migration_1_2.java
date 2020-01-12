@@ -34,6 +34,8 @@ public final class Migration_1_2 {
             migrateScheduledTransaction(database);
             migrateSplit(database);
             migrateTransaction(database);
+            migrateTransactionLocation(database);
+            migrateVersion(database);
 
             Triggers.createTriggers(database);
             Indices.createIndices(database);
@@ -240,6 +242,30 @@ public final class Migration_1_2 {
                 database.execSQL("INSERT INTO `Transaction_tmp` SELECT * FROM `Transaction`");
                 database.execSQL("DROP TABLE `Transaction`");
                 database.execSQL("ALTER TABLE `Transaction_tmp` RENAME TO `Transaction`");
+            }
+        }
+
+        private void migrateTransactionLocation(@NonNull SupportSQLiteDatabase database) {
+            //Getting current type
+            String sql = getTableSql(database, "TransactionLocation");
+            if (sql.contains(" FLOAT")) {
+                //Need to copy all data to change column type
+                database.execSQL("CREATE TABLE `TransactionLocation_tmp`(`TransactionLocationID` INTEGER PRIMARY KEY ASC AUTOINCREMENT NOT NULL ,`ParentTransactionTransactionID` INTEGER NOT NULL ,`Latitude` REAL NOT NULL ,`Longitude` REAL NOT NULL ,`Altitude` REAL NULL ,`Accuracy` REAL NOT NULL ,`AltitudeAccuracy` REAL NULL , `Source` INTEGER DEFAULT(0))");
+                database.execSQL("INSERT INTO `TransactionLocation_tmp` SELECT * FROM `TransactionLocation`");
+                database.execSQL("DROP TABLE `TransactionLocation`");
+                database.execSQL("ALTER TABLE `TransactionLocation_tmp` RENAME TO `TransactionLocation`");
+            }
+        }
+
+        private void migrateVersion(@NonNull SupportSQLiteDatabase database) {
+            //Getting current type
+            String sql = getTableSql(database, "Version");
+            if (sql.contains(" DATETIME")) {
+                //Need to copy all data to change column type
+                database.execSQL("CREATE TABLE `Version_tmp`(`VersionID` INTEGER PRIMARY KEY ASC autoincrement NOT NULL ,`Date` TEXT NOT NULL ,`VersionMajor` INTEGER NOT NULL ,`VersionMinor` INTEGER NOT NULL )");
+                database.execSQL("INSERT INTO `Version_tmp` SELECT * FROM `Version`");
+                database.execSQL("DROP TABLE `Version`");
+                database.execSQL("ALTER TABLE `Version_tmp` RENAME TO `Version`");
             }
         }
 
