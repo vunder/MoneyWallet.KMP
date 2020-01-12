@@ -2,7 +2,7 @@
   "formatVersion": 1,
   "database": {
     "version": 2,
-    "identityHash": "e81eafcf379b17f2c3eed10f97bebe3b",
+    "identityHash": "f3c7b44fbb57b43adf4274e870d55478",
     "entities": [
       {
         "tableName": "Account",
@@ -1114,7 +1114,7 @@
       },
       {
         "tableName": "Split",
-        "createSql": "CREATE TABLE IF NOT EXISTS `${TABLE_NAME}` (`SplitID` INTEGER PRIMARY KEY AUTOINCREMENT NOT NULL, `Amount` REAL, `ProjectProjectID` INTEGER, `CategoryCategoryID` INTEGER, `Memo` TEXT, `ParentTransactionTransactionID` INTEGER NOT NULL)",
+        "createSql": "CREATE TABLE IF NOT EXISTS `${TABLE_NAME}` (`SplitID` INTEGER PRIMARY KEY AUTOINCREMENT NOT NULL, `Amount` REAL NOT NULL, `ProjectProjectID` INTEGER, `CategoryCategoryID` INTEGER, `Memo` TEXT, `ParentTransactionTransactionID` INTEGER NOT NULL)",
         "fields": [
           {
             "fieldPath": "mId",
@@ -1126,7 +1126,7 @@
             "fieldPath": "mAmount",
             "columnName": "Amount",
             "affinity": "REAL",
-            "notNull": false
+            "notNull": true
           },
           {
             "fieldPath": "mProjectId",
@@ -1159,12 +1159,37 @@
           ],
           "autoGenerate": true
         },
-        "indices": [],
+        "indices": [
+          {
+            "name": "SplitTransactionIndex",
+            "unique": false,
+            "columnNames": [
+              "ParentTransactionTransactionID"
+            ],
+            "createSql": "CREATE INDEX IF NOT EXISTS `SplitTransactionIndex` ON `${TABLE_NAME}` (`ParentTransactionTransactionID`)"
+          },
+          {
+            "name": "SplitCategoryIndex",
+            "unique": false,
+            "columnNames": [
+              "CategoryCategoryID"
+            ],
+            "createSql": "CREATE INDEX IF NOT EXISTS `SplitCategoryIndex` ON `${TABLE_NAME}` (`CategoryCategoryID`)"
+          },
+          {
+            "name": "SplitProjectIndex",
+            "unique": false,
+            "columnNames": [
+              "ProjectProjectID"
+            ],
+            "createSql": "CREATE INDEX IF NOT EXISTS `SplitProjectIndex` ON `${TABLE_NAME}` (`ProjectProjectID`)"
+          }
+        ],
         "foreignKeys": []
       },
       {
         "tableName": "Transaction",
-        "createSql": "CREATE TABLE IF NOT EXISTS `${TABLE_NAME}` (`TransactionID` INTEGER PRIMARY KEY AUTOINCREMENT NOT NULL, `ReceiverReceiverID` INTEGER, `Date` TEXT, `AccountAccountID` INTEGER NOT NULL, `Amount` REAL, `CategoryCategoryID` INTEGER, `ProjectProjectID` INTEGER, `IsConfirmed` INTEGER NOT NULL, `Number` TEXT, `Memo` TEXT, `Contact` TEXT, `OtherTransactionTransactionID` INTEGER)",
+        "createSql": "CREATE TABLE IF NOT EXISTS `${TABLE_NAME}` (`TransactionID` INTEGER PRIMARY KEY AUTOINCREMENT NOT NULL, `ReceiverReceiverID` INTEGER, `Date` TEXT NOT NULL, `AccountAccountID` INTEGER NOT NULL, `Amount` REAL NOT NULL, `CategoryCategoryID` INTEGER, `ProjectProjectID` INTEGER, `IsConfirmed` INTEGER NOT NULL, `Number` TEXT, `Memo` TEXT, `Contact` TEXT, `OtherTransactionTransactionID` INTEGER)",
         "fields": [
           {
             "fieldPath": "mId",
@@ -1182,7 +1207,7 @@
             "fieldPath": "mDate",
             "columnName": "Date",
             "affinity": "TEXT",
-            "notNull": false
+            "notNull": true
           },
           {
             "fieldPath": "mAccountId",
@@ -1194,7 +1219,7 @@
             "fieldPath": "mAmount",
             "columnName": "Amount",
             "affinity": "REAL",
-            "notNull": false
+            "notNull": true
           },
           {
             "fieldPath": "mCategoryId",
@@ -1246,6 +1271,46 @@
           "autoGenerate": true
         },
         "indices": [
+          {
+            "name": "TransactionReceiverIndex",
+            "unique": false,
+            "columnNames": [
+              "ReceiverReceiverID"
+            ],
+            "createSql": "CREATE INDEX IF NOT EXISTS `TransactionReceiverIndex` ON `${TABLE_NAME}` (`ReceiverReceiverID`)"
+          },
+          {
+            "name": "TransactionAccountIndex",
+            "unique": false,
+            "columnNames": [
+              "AccountAccountID"
+            ],
+            "createSql": "CREATE INDEX IF NOT EXISTS `TransactionAccountIndex` ON `${TABLE_NAME}` (`AccountAccountID`)"
+          },
+          {
+            "name": "TransactionCategoryIndex",
+            "unique": false,
+            "columnNames": [
+              "CategoryCategoryID"
+            ],
+            "createSql": "CREATE INDEX IF NOT EXISTS `TransactionCategoryIndex` ON `${TABLE_NAME}` (`CategoryCategoryID`)"
+          },
+          {
+            "name": "TransactionProjectIndex",
+            "unique": false,
+            "columnNames": [
+              "ProjectProjectID"
+            ],
+            "createSql": "CREATE INDEX IF NOT EXISTS `TransactionProjectIndex` ON `${TABLE_NAME}` (`ProjectProjectID`)"
+          },
+          {
+            "name": "TransactionOtherTransactionIndex",
+            "unique": false,
+            "columnNames": [
+              "OtherTransactionTransactionID"
+            ],
+            "createSql": "CREATE INDEX IF NOT EXISTS `TransactionOtherTransactionIndex` ON `${TABLE_NAME}` (`OtherTransactionTransactionID`)"
+          },
           {
             "name": "index_Transaction_Date",
             "unique": false,
@@ -1399,7 +1464,7 @@
     "views": [],
     "setupQueries": [
       "CREATE TABLE IF NOT EXISTS room_master_table (id INTEGER PRIMARY KEY,identity_hash TEXT)",
-      "INSERT OR REPLACE INTO room_master_table (id,identity_hash) VALUES(42, 'e81eafcf379b17f2c3eed10f97bebe3b')"
+      "INSERT OR REPLACE INTO room_master_table (id,identity_hash) VALUES(42, 'f3c7b44fbb57b43adf4274e870d55478')"
     ]
   }
 }

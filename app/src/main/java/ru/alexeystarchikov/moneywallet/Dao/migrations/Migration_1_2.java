@@ -32,6 +32,8 @@ public final class Migration_1_2 {
             migrateReceiver(database);
             migrateScheduledSplit(database);
             migrateScheduledTransaction(database);
+            migrateSplit(database);
+            migrateTransaction(database);
 
             Triggers.createTriggers(database);
             Indices.createIndices(database);
@@ -214,6 +216,30 @@ public final class Migration_1_2 {
                 database.execSQL("INSERT INTO `ScheduledTransaction_tmp` SELECT * FROM `ScheduledTransaction`");
                 database.execSQL("DROP TABLE `ScheduledTransaction`");
                 database.execSQL("ALTER TABLE `ScheduledTransaction_tmp` RENAME TO `ScheduledTransaction`");
+            }
+        }
+
+        private void migrateSplit(@NonNull SupportSQLiteDatabase database) {
+            //Getting current type
+            String sql = getTableSql(database, "Split");
+            if (sql.contains(" VARCHAR")) {
+                //Need to copy all data to change column type
+                database.execSQL("CREATE TABLE `Split_tmp`(`SplitID` INTEGER PRIMARY KEY ASC autoincrement NOT NULL ,`ParentTransactionTransactionID` INTEGER NOT NULL ,`CategoryCategoryID` INTEGER NULL ,`ProjectProjectID` INTEGER NULL ,`Memo` TEXT NULL ,`Amount` REAL NOT NULL )");
+                database.execSQL("INSERT INTO `Split_tmp` SELECT * FROM `Split`");
+                database.execSQL("DROP TABLE `Split`");
+                database.execSQL("ALTER TABLE `Split_tmp` RENAME TO `Split`");
+            }
+        }
+
+        private void migrateTransaction(@NonNull SupportSQLiteDatabase database) {
+            //Getting current type
+            String sql = getTableSql(database, "Transaction");
+            if (sql.contains(" VARCHAR")) {
+                //Need to copy all data to change column type
+                database.execSQL("CREATE TABLE `Transaction_tmp`(`TransactionID` INTEGER PRIMARY KEY ASC autoincrement NOT NULL ,`ReceiverReceiverID` INTEGER NULL ,`Date` TEXT NOT NULL ,`AccountAccountID` INTEGER NOT NULL ,`Amount` REAL NOT NULL ,`CategoryCategoryID` INTEGER NULL ,`ProjectProjectID` INTEGER NULL ,`IsConfirmed` INTEGER NOT NULL ,`Number` TEXT NULL ,`Memo` TEXT NULL ,`Contact` TEXT NULL ,`OtherTransactionTransactionID` INTEGER NULL )");
+                database.execSQL("INSERT INTO `Transaction_tmp` SELECT * FROM `Transaction`");
+                database.execSQL("DROP TABLE `Transaction`");
+                database.execSQL("ALTER TABLE `Transaction_tmp` RENAME TO `Transaction`");
             }
         }
 

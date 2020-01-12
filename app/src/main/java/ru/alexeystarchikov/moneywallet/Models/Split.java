@@ -1,33 +1,49 @@
 package ru.alexeystarchikov.moneywallet.Models;
 
+import androidx.annotation.NonNull;
 import androidx.room.ColumnInfo;
 import androidx.room.Entity;
+import androidx.room.Index;
 import androidx.room.PrimaryKey;
 import androidx.room.TypeConverters;
+
 import android.os.Parcel;
 import android.os.Parcelable;
+
 import androidx.annotation.Nullable;
 
 import java.math.BigDecimal;
 
-@Entity(tableName = "Split")
-@TypeConverters({ BigDecimalTypeConverter.class })
+@Entity(tableName = "Split",
+        indices = {
+                @Index(name = "SplitTransactionIndex", value = "ParentTransactionTransactionID"),
+                @Index(name = "SplitCategoryIndex", value = "CategoryCategoryID"),
+                @Index(name = "SplitProjectIndex", value = "ProjectProjectID")
+        }
+)
+@TypeConverters({BigDecimalTypeConverter.class})
 public class Split implements Parcelable {
 
     @PrimaryKey(autoGenerate = true)
     @ColumnInfo(name = "SplitID")
     private int mId;
+
     @ColumnInfo(name = "Amount")
+    @NonNull
     private BigDecimal mAmount;
+
     @ColumnInfo(name = "ProjectProjectID")
     @Nullable
     private Integer mProjectId;
+
     @ColumnInfo(name = "CategoryCategoryID")
     @Nullable
     private Integer mCategoryId;
+
     @ColumnInfo(name = "Memo")
     @Nullable
     private String mMemo;
+
     @ColumnInfo(name = "ParentTransactionTransactionID")
     private int mTransactionId;
 
@@ -43,11 +59,12 @@ public class Split implements Parcelable {
         mId = id;
     }
 
+    @NonNull
     public BigDecimal getAmount() {
         return mAmount;
     }
 
-    public void setAmount(BigDecimal amount) {
+    public void setAmount(@NonNull BigDecimal amount) {
         mAmount = amount;
     }
 
