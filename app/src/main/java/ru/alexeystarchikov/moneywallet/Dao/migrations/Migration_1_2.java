@@ -28,6 +28,7 @@ public final class Migration_1_2 {
             migrateHistoryScheduledSplit(database);
             migrateHistoryScheduledTransaction(database);
             migrateOption(database);
+            migrateProject(database);
 
             Triggers.createTriggers(database);
             Indices.createIndices(database);
@@ -162,6 +163,30 @@ public final class Migration_1_2 {
                 database.execSQL("INSERT INTO `Option_tmp` SELECT * FROM `Option`");
                 database.execSQL("DROP TABLE `Option`");
                 database.execSQL("ALTER TABLE `Option_tmp` RENAME TO `Option`");
+            }
+        }
+
+        private void migrateProject(@NonNull SupportSQLiteDatabase database) {
+            //Getting current type
+            String sql = getTableSql(database, "Project");
+            if (sql.contains(" VARCHAR")) {
+                //Need to copy all data to change column type
+                database.execSQL("CREATE TABLE `Project_tmp`(`ParentProjectProjectID` INTEGER NULL ,`ProjectID` INTEGER PRIMARY KEY ASC autoincrement NOT NULL ,`Name` TEXT NOT NULL ,`FullName` TEXT NULL ,`Description` TEXT NULL )");
+                database.execSQL("INSERT INTO `Project_tmp` SELECT * FROM `Project`");
+                database.execSQL("DROP TABLE `Project`");
+                database.execSQL("ALTER TABLE `Project_tmp` RENAME TO `Project`");
+            }
+        }
+
+        private void migrateReceiver(@NonNull SupportSQLiteDatabase database) {
+            //Getting current type
+            String sql = getTableSql(database, "Project");
+            if (sql.contains(" VARCHAR")) {
+                //Need to copy all data to change column type
+                database.execSQL("CREATE TABLE `Receiver_tmp`(`ReceiverID` INTEGER PRIMARY KEY ASC autoincrement NOT NULL ,`Name` TEXT NOT NULL ,`Description` TEXT NULL )");
+                database.execSQL("INSERT INTO `Receiver_tmp` SELECT * FROM `Receiver`");
+                database.execSQL("DROP TABLE `Receiver`");
+                database.execSQL("ALTER TABLE `Receiver_tmp` RENAME TO `Receiver`");
             }
         }
 

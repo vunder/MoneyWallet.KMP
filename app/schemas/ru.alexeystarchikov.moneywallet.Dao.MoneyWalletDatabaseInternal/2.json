@@ -2,7 +2,7 @@
   "formatVersion": 1,
   "database": {
     "version": 2,
-    "identityHash": "a43d9b7aef3be9d506b86b94f2a95296",
+    "identityHash": "6189e969eb46fcca63571a5b78ecc6bb",
     "entities": [
       {
         "tableName": "Account",
@@ -770,7 +770,7 @@
       },
       {
         "tableName": "Option",
-        "createSql": "CREATE TABLE IF NOT EXISTS `${TABLE_NAME}` (`OptionID` INTEGER PRIMARY KEY AUTOINCREMENT NOT NULL, `Name` TEXT, `Value` TEXT)",
+        "createSql": "CREATE TABLE IF NOT EXISTS `${TABLE_NAME}` (`OptionID` INTEGER PRIMARY KEY AUTOINCREMENT NOT NULL, `Name` TEXT NOT NULL, `Value` TEXT)",
         "fields": [
           {
             "fieldPath": "mId",
@@ -782,7 +782,7 @@
             "fieldPath": "mName",
             "columnName": "Name",
             "affinity": "TEXT",
-            "notNull": false
+            "notNull": true
           },
           {
             "fieldPath": "mValue",
@@ -802,7 +802,7 @@
       },
       {
         "tableName": "Project",
-        "createSql": "CREATE TABLE IF NOT EXISTS `${TABLE_NAME}` (`ProjectID` INTEGER PRIMARY KEY AUTOINCREMENT NOT NULL, `Name` TEXT, `FullName` TEXT, `Description` TEXT, `ParentProjectProjectID` INTEGER)",
+        "createSql": "CREATE TABLE IF NOT EXISTS `${TABLE_NAME}` (`ProjectID` INTEGER PRIMARY KEY AUTOINCREMENT NOT NULL, `Name` TEXT NOT NULL, `FullName` TEXT, `Description` TEXT, `ParentProjectProjectID` INTEGER)",
         "fields": [
           {
             "fieldPath": "mId",
@@ -814,7 +814,7 @@
             "fieldPath": "mName",
             "columnName": "Name",
             "affinity": "TEXT",
-            "notNull": false
+            "notNull": true
           },
           {
             "fieldPath": "mFullName",
@@ -841,7 +841,16 @@
           ],
           "autoGenerate": true
         },
-        "indices": [],
+        "indices": [
+          {
+            "name": "ProjectIndex",
+            "unique": false,
+            "columnNames": [
+              "ParentProjectProjectID"
+            ],
+            "createSql": "CREATE INDEX IF NOT EXISTS `ProjectIndex` ON `${TABLE_NAME}` (`ParentProjectProjectID`)"
+          }
+        ],
         "foreignKeys": []
       },
       {
@@ -1356,7 +1365,7 @@
     "views": [],
     "setupQueries": [
       "CREATE TABLE IF NOT EXISTS room_master_table (id INTEGER PRIMARY KEY,identity_hash TEXT)",
-      "INSERT OR REPLACE INTO room_master_table (id,identity_hash) VALUES(42, 'a43d9b7aef3be9d506b86b94f2a95296')"
+      "INSERT OR REPLACE INTO room_master_table (id,identity_hash) VALUES(42, '6189e969eb46fcca63571a5b78ecc6bb')"
     ]
   }
 }

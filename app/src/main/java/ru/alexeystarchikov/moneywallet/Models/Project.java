@@ -3,38 +3,48 @@ package ru.alexeystarchikov.moneywallet.Models;
 import android.os.Parcel;
 import android.os.Parcelable;
 
+import androidx.annotation.NonNull;
 import androidx.room.ColumnInfo;
 import androidx.room.Entity;
 import androidx.room.Ignore;
+import androidx.room.Index;
 import androidx.room.PrimaryKey;
 import androidx.annotation.Nullable;
 
-@Entity(tableName = "Project")
+@Entity(tableName = "Project",
+        indices = {@Index(name = "ProjectIndex", value = "ParentProjectProjectID")}
+)
 public class Project implements Parcelable {
 
     @PrimaryKey(autoGenerate = true)
     @ColumnInfo(name = "ProjectID")
     private int mId;
+
     @ColumnInfo(name = "Name")
+    @NonNull
     private String mName;
+
     @ColumnInfo(name = "FullName")
     private String mFullName;
+
     @ColumnInfo(name = "Description")
     @Nullable
     private String mDescription;
+
     @ColumnInfo(name = "ParentProjectProjectID")
     @Nullable
     private Integer mParentId;
 
-    public Project() {}
+    public Project() {
+    }
 
     @Ignore
     public Project(String name) {
         this(name, null);
     }
 
-	@Ignore
-    public Project(String name, @Nullable Project parent) {
+    @Ignore
+    public Project(@NonNull String name, @Nullable Project parent) {
         this.mName = name;
         this.mParentId = parent != null ? parent.getId() : null;
         if (parent == null) {
@@ -52,11 +62,12 @@ public class Project implements Parcelable {
         mId = id;
     }
 
+    @NonNull
     public String getName() {
         return mName;
     }
 
-    public void setName(String name) {
+    public void setName(@NonNull String name) {
         mName = name;
     }
 
