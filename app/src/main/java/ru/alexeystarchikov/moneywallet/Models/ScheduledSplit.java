@@ -3,14 +3,21 @@ package ru.alexeystarchikov.moneywallet.Models;
 import androidx.annotation.NonNull;
 import androidx.room.ColumnInfo;
 import androidx.room.Entity;
+import androidx.room.Index;
 import androidx.room.PrimaryKey;
 import androidx.room.TypeConverters;
 import androidx.annotation.Nullable;
 
 import java.math.BigDecimal;
 
-@Entity(tableName = "ScheduledSplit")
-@TypeConverters({ BigDecimalTypeConverter.class })
+@Entity(tableName = "ScheduledSplit",
+        indices = {
+                @Index(name = "ScheduledSplitTransactionIndex", value = "ParentTransactionScheduleID"),
+                @Index(name = "ScheduledSplitCategoryIndex", value = "CategoryCategoryID"),
+                @Index(name = "ScheduledSplitProjectIndex", value = "ProjectProjectID")
+        }
+)
+@TypeConverters({BigDecimalTypeConverter.class})
 public class ScheduledSplit {
 
     @PrimaryKey(autoGenerate = true)

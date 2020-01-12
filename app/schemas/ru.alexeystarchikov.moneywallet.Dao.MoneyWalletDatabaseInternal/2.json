@@ -2,7 +2,7 @@
   "formatVersion": 1,
   "database": {
     "version": 2,
-    "identityHash": "0b12416245e0897e61bf1c196843b55c",
+    "identityHash": "83ff309545975febdf12957d086485e9",
     "entities": [
       {
         "tableName": "Account",
@@ -932,7 +932,32 @@
           ],
           "autoGenerate": true
         },
-        "indices": [],
+        "indices": [
+          {
+            "name": "ScheduledSplitTransactionIndex",
+            "unique": false,
+            "columnNames": [
+              "ParentTransactionScheduleID"
+            ],
+            "createSql": "CREATE INDEX IF NOT EXISTS `ScheduledSplitTransactionIndex` ON `${TABLE_NAME}` (`ParentTransactionScheduleID`)"
+          },
+          {
+            "name": "ScheduledSplitCategoryIndex",
+            "unique": false,
+            "columnNames": [
+              "CategoryCategoryID"
+            ],
+            "createSql": "CREATE INDEX IF NOT EXISTS `ScheduledSplitCategoryIndex` ON `${TABLE_NAME}` (`CategoryCategoryID`)"
+          },
+          {
+            "name": "ScheduledSplitProjectIndex",
+            "unique": false,
+            "columnNames": [
+              "ProjectProjectID"
+            ],
+            "createSql": "CREATE INDEX IF NOT EXISTS `ScheduledSplitProjectIndex` ON `${TABLE_NAME}` (`ProjectProjectID`)"
+          }
+        ],
         "foreignKeys": []
       },
       {
@@ -1310,21 +1335,13 @@
               "OtherTransactionTransactionID"
             ],
             "createSql": "CREATE INDEX IF NOT EXISTS `TransactionOtherTransactionIndex` ON `${TABLE_NAME}` (`OtherTransactionTransactionID`)"
-          },
-          {
-            "name": "index_Transaction_Date",
-            "unique": false,
-            "columnNames": [
-              "Date"
-            ],
-            "createSql": "CREATE INDEX IF NOT EXISTS `index_Transaction_Date` ON `${TABLE_NAME}` (`Date`)"
           }
         ],
         "foreignKeys": []
       },
       {
         "tableName": "TransactionImage",
-        "createSql": "CREATE TABLE IF NOT EXISTS `${TABLE_NAME}` (`TransactionImageID` INTEGER PRIMARY KEY AUTOINCREMENT NOT NULL, `ParentTransactionTransactionID` INTEGER NOT NULL, `Image` BLOB, `Note` TEXT)",
+        "createSql": "CREATE TABLE IF NOT EXISTS `${TABLE_NAME}` (`TransactionImageID` INTEGER PRIMARY KEY AUTOINCREMENT NOT NULL, `ParentTransactionTransactionID` INTEGER NOT NULL, `Image` BLOB, `Note` INTEGER)",
         "fields": [
           {
             "fieldPath": "mId",
@@ -1347,7 +1364,7 @@
           {
             "fieldPath": "mNote",
             "columnName": "Note",
-            "affinity": "TEXT",
+            "affinity": "INTEGER",
             "notNull": false
           }
         ],
@@ -1371,7 +1388,7 @@
       },
       {
         "tableName": "TransactionLocation",
-        "createSql": "CREATE TABLE IF NOT EXISTS `${TABLE_NAME}` (`TransactionLocationID` INTEGER PRIMARY KEY AUTOINCREMENT NOT NULL, `ParentTransactionTransactionID` INTEGER NOT NULL, `Latitude` REAL NOT NULL, `Longitude` REAL NOT NULL, `Altitude` REAL, `Accuracy` REAL NOT NULL, `AltitudeAccuracy` REAL NOT NULL, `Source` INTEGER DEFAULT 0)",
+        "createSql": "CREATE TABLE IF NOT EXISTS `${TABLE_NAME}` (`TransactionLocationID` INTEGER PRIMARY KEY AUTOINCREMENT NOT NULL, `ParentTransactionTransactionID` INTEGER NOT NULL, `Latitude` REAL NOT NULL, `Longitude` REAL NOT NULL, `Altitude` REAL, `Accuracy` REAL NOT NULL, `AltitudeAccuracy` REAL, `Source` INTEGER DEFAULT 0)",
         "fields": [
           {
             "fieldPath": "mId",
@@ -1413,7 +1430,7 @@
             "fieldPath": "mAltitudeAccuracy",
             "columnName": "AltitudeAccuracy",
             "affinity": "REAL",
-            "notNull": true
+            "notNull": false
           },
           {
             "fieldPath": "mLocationSource",
@@ -1474,7 +1491,7 @@
     "views": [],
     "setupQueries": [
       "CREATE TABLE IF NOT EXISTS room_master_table (id INTEGER PRIMARY KEY,identity_hash TEXT)",
-      "INSERT OR REPLACE INTO room_master_table (id,identity_hash) VALUES(42, '0b12416245e0897e61bf1c196843b55c')"
+      "INSERT OR REPLACE INTO room_master_table (id,identity_hash) VALUES(42, '83ff309545975febdf12957d086485e9')"
     ]
   }
 }

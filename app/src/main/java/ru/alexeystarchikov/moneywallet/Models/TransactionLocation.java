@@ -34,7 +34,7 @@ public class TransactionLocation implements Parcelable {
     private double mAccuracy;
 
     @ColumnInfo(name = "AltitudeAccuracy")
-    private double mAltitudeAccuracy;
+    private Double mAltitudeAccuracy;
 
     @ColumnInfo(name = "Source", defaultValue = "0")
     private LocationSourceEnum mLocationSource;
@@ -90,11 +90,11 @@ public class TransactionLocation implements Parcelable {
         mAccuracy = accuracy;
     }
 
-    public double getAltitudeAccuracy() {
+    public Double getAltitudeAccuracy() {
         return mAltitudeAccuracy;
     }
 
-    public void setAltitudeAccuracy(double altitudeAccuracy) {
+    public void setAltitudeAccuracy(Double altitudeAccuracy) {
         mAltitudeAccuracy = altitudeAccuracy;
     }
 

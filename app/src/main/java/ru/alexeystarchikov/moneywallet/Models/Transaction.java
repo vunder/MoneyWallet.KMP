@@ -6,7 +6,6 @@ import androidx.room.Entity;
 import androidx.room.Index;
 import androidx.room.PrimaryKey;
 import androidx.room.TypeConverters;
-import androidx.annotation.Nullable;
 
 import java.math.BigDecimal;
 import java.util.Calendar;
@@ -31,7 +30,7 @@ public final class Transaction {
     @ColumnInfo(name = "ReceiverReceiverID")
     private Integer mReceiverId;
 
-    @ColumnInfo(name = "Date", index = true)
+    @ColumnInfo(name = "Date")
     @NonNull
     private Date mDate;
 
