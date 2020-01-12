@@ -56,6 +56,12 @@ android {
         versionName getFullVersion()
         testInstrumentationRunner 'androidx.test.runner.AndroidJUnitRunner'
         vectorDrawables.useSupportLibrary = true
+        javaCompileOptions {
+            annotationProcessorOptions {
+                arguments = ["room.schemaLocation":
+                                     "$projectDir/schemas".toString()]
+            }
+        }
     }
     signingConfigs {
         release {
@@ -100,6 +106,9 @@ android {
 //    sourceSets {
 //        main.res.srcDirs += 'src/main/res-other'
 //    }
+    sourceSets {
+        androidTest.assets.srcDirs += files("$projectDir/schemas".toString())
+    }
 }
 
 configurations.all {

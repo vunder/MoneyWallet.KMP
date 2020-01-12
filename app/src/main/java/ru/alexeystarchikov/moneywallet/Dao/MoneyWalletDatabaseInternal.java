@@ -70,6 +70,7 @@ public abstract class MoneyWalletDatabaseInternal extends RoomDatabase {
     static MoneyWalletDatabaseInternal createInstance(Context context) {
         MoneyWalletDatabaseInternal instance = Room.databaseBuilder(context, MoneyWalletDatabaseInternal.class, "moneywallet.sqlite")
                 .addMigrations(Migration_1_2.MIGRATION)
+                .fallbackToDestructiveMigration()
                 .addCallback(new Callback() {
                     @Override
                     public void onCreate(@NonNull SupportSQLiteDatabase db) {
