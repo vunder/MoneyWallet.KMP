@@ -29,6 +29,9 @@ public final class Migration_1_2 {
             migrateHistoryScheduledTransaction(database);
             migrateOption(database);
             migrateProject(database);
+            migrateReceiver(database);
+            migrateScheduledSplit(database);
+            migrateScheduledTransaction(database);
 
             Triggers.createTriggers(database);
             Indices.createIndices(database);
@@ -180,13 +183,37 @@ public final class Migration_1_2 {
 
         private void migrateReceiver(@NonNull SupportSQLiteDatabase database) {
             //Getting current type
-            String sql = getTableSql(database, "Project");
+            String sql = getTableSql(database, "Receiver");
             if (sql.contains(" VARCHAR")) {
                 //Need to copy all data to change column type
                 database.execSQL("CREATE TABLE `Receiver_tmp`(`ReceiverID` INTEGER PRIMARY KEY ASC autoincrement NOT NULL ,`Name` TEXT NOT NULL ,`Description` TEXT NULL )");
                 database.execSQL("INSERT INTO `Receiver_tmp` SELECT * FROM `Receiver`");
                 database.execSQL("DROP TABLE `Receiver`");
                 database.execSQL("ALTER TABLE `Receiver_tmp` RENAME TO `Receiver`");
+            }
+        }
+
+        private void migrateScheduledSplit(@NonNull SupportSQLiteDatabase database) {
+            //Getting current type
+            String sql = getTableSql(database, "ScheduledSplit");
+            if (sql.contains(" VARCHAR")) {
+                //Need to copy all data to change column type
+                database.execSQL("CREATE TABLE `ScheduledSplit_tmp`(`ParentTransactionScheduleID` INTEGER NOT NULL ,`CategoryCategoryID` INTEGER NULL ,`ProjectProjectID` INTEGER NULL ,`SplitID` INTEGER PRIMARY KEY ASC autoincrement NOT NULL ,`Memo` TEXT NULL ,`Amount` REAL NOT NULL )");
+                database.execSQL("INSERT INTO `ScheduledSplit_tmp` SELECT * FROM `ScheduledSplit`");
+                database.execSQL("DROP TABLE `ScheduledSplit`");
+                database.execSQL("ALTER TABLE `ScheduledSplit_tmp` RENAME TO `ScheduledSplit`");
+            }
+        }
+
+        private void migrateScheduledTransaction(@NonNull SupportSQLiteDatabase database) {
+            //Getting current type
+            String sql = getTableSql(database, "ScheduledTransaction");
+            if (sql.contains(" VARCHAR")) {
+                //Need to copy all data to change column type
+                database.execSQL("CREATE TABLE `ScheduledTransaction_tmp`(`ScheduleID` INTEGER PRIMARY KEY ASC autoincrement NOT NULL ,`ReceiverReceiverID` INTEGER NULL ,`Date` TEXT NOT NULL ,`AccountAccountID` INTEGER NOT NULL ,`Amount` REAL NOT NULL ,`CategoryCategoryID` INTEGER NULL ,`ProjectProjectID` INTEGER NULL ,`IsConfirmed` INTEGER NOT NULL ,`Number` TEXT NULL ,`Memo` TEXT NULL ,`Contact` TEXT NULL ,`OtherTransactionScheduleID` INTEGER NULL ,`Type` INTEGER NOT NULL ,`RepeatPeriod` INTEGER NULL ,`RepeatCount` INTEGER ull ,`NextPayDate` TEXT NOT NULL ,`PayedCount` INTEGER NOT NULL, `WorkingDaysOnly` INTEGER NOT NULL , `ExecuteAutomatically` INTEGER NOT NULL DEFAULT(0), `GenerateNumber` INTEGER NOT NULL DEFAULT(0))");
+                database.execSQL("INSERT INTO `ScheduledTransaction_tmp` SELECT * FROM `ScheduledTransaction`");
+                database.execSQL("DROP TABLE `ScheduledTransaction`");
+                database.execSQL("ALTER TABLE `ScheduledTransaction_tmp` RENAME TO `ScheduledTransaction`");
             }
         }
 

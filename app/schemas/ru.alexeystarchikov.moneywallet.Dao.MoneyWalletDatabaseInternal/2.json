@@ -2,7 +2,7 @@
   "formatVersion": 1,
   "database": {
     "version": 2,
-    "identityHash": "6189e969eb46fcca63571a5b78ecc6bb",
+    "identityHash": "e81eafcf379b17f2c3eed10f97bebe3b",
     "entities": [
       {
         "tableName": "Account",
@@ -855,7 +855,7 @@
       },
       {
         "tableName": "Receiver",
-        "createSql": "CREATE TABLE IF NOT EXISTS `${TABLE_NAME}` (`ReceiverID` INTEGER PRIMARY KEY AUTOINCREMENT NOT NULL, `Name` TEXT, `Description` TEXT)",
+        "createSql": "CREATE TABLE IF NOT EXISTS `${TABLE_NAME}` (`ReceiverID` INTEGER PRIMARY KEY AUTOINCREMENT NOT NULL, `Name` TEXT NOT NULL, `Description` TEXT)",
         "fields": [
           {
             "fieldPath": "mId",
@@ -867,7 +867,7 @@
             "fieldPath": "mName",
             "columnName": "Name",
             "affinity": "TEXT",
-            "notNull": false
+            "notNull": true
           },
           {
             "fieldPath": "mDescription",
@@ -887,7 +887,7 @@
       },
       {
         "tableName": "ScheduledSplit",
-        "createSql": "CREATE TABLE IF NOT EXISTS `${TABLE_NAME}` (`SplitID` INTEGER PRIMARY KEY AUTOINCREMENT NOT NULL, `Amount` REAL, `ProjectProjectID` INTEGER, `CategoryCategoryID` INTEGER, `Memo` TEXT, `ParentTransactionScheduleID` INTEGER NOT NULL)",
+        "createSql": "CREATE TABLE IF NOT EXISTS `${TABLE_NAME}` (`SplitID` INTEGER PRIMARY KEY AUTOINCREMENT NOT NULL, `Amount` REAL NOT NULL, `ProjectProjectID` INTEGER, `CategoryCategoryID` INTEGER, `Memo` TEXT, `ParentTransactionScheduleID` INTEGER NOT NULL)",
         "fields": [
           {
             "fieldPath": "mId",
@@ -899,7 +899,7 @@
             "fieldPath": "mAmount",
             "columnName": "Amount",
             "affinity": "REAL",
-            "notNull": false
+            "notNull": true
           },
           {
             "fieldPath": "mProjectId",
@@ -937,7 +937,7 @@
       },
       {
         "tableName": "ScheduledTransaction",
-        "createSql": "CREATE TABLE IF NOT EXISTS `${TABLE_NAME}` (`ScheduleID` INTEGER PRIMARY KEY AUTOINCREMENT NOT NULL, `ReceiverReceiverID` INTEGER, `Date` TEXT, `AccountAccountID` INTEGER NOT NULL, `Amount` REAL, `CategoryCategoryID` INTEGER, `ProjectProjectID` INTEGER, `IsConfirmed` INTEGER NOT NULL, `Number` TEXT, `Memo` TEXT, `Contact` TEXT, `OtherTransactionScheduleID` INTEGER, `Type` INTEGER, `RepeatPeriod` INTEGER, `RepeatCount` INTEGER, `NextPayDate` TEXT, `PayedCount` INTEGER NOT NULL, `WorkingDaysOnly` INTEGER NOT NULL, `ExecuteAutomatically` INTEGER NOT NULL, `GenerateNumber` INTEGER NOT NULL)",
+        "createSql": "CREATE TABLE IF NOT EXISTS `${TABLE_NAME}` (`ScheduleID` INTEGER PRIMARY KEY AUTOINCREMENT NOT NULL, `ReceiverReceiverID` INTEGER, `Date` TEXT NOT NULL, `AccountAccountID` INTEGER NOT NULL, `Amount` REAL NOT NULL, `CategoryCategoryID` INTEGER, `ProjectProjectID` INTEGER, `IsConfirmed` INTEGER NOT NULL, `Number` TEXT, `Memo` TEXT, `Contact` TEXT, `OtherTransactionScheduleID` INTEGER, `Type` INTEGER NOT NULL, `RepeatPeriod` INTEGER, `RepeatCount` INTEGER, `NextPayDate` TEXT NOT NULL, `PayedCount` INTEGER NOT NULL, `WorkingDaysOnly` INTEGER NOT NULL, `ExecuteAutomatically` INTEGER NOT NULL DEFAULT 0, `GenerateNumber` INTEGER NOT NULL DEFAULT 0)",
         "fields": [
           {
             "fieldPath": "mId",
@@ -955,7 +955,7 @@
             "fieldPath": "mDate",
             "columnName": "Date",
             "affinity": "TEXT",
-            "notNull": false
+            "notNull": true
           },
           {
             "fieldPath": "mAccountId",
@@ -967,7 +967,7 @@
             "fieldPath": "mAmount",
             "columnName": "Amount",
             "affinity": "REAL",
-            "notNull": false
+            "notNull": true
           },
           {
             "fieldPath": "mCategoryId",
@@ -1015,7 +1015,7 @@
             "fieldPath": "mType",
             "columnName": "Type",
             "affinity": "INTEGER",
-            "notNull": false
+            "notNull": true
           },
           {
             "fieldPath": "mRepeatPeriod",
@@ -1033,7 +1033,7 @@
             "fieldPath": "mNextPayDate",
             "columnName": "NextPayDate",
             "affinity": "TEXT",
-            "notNull": false
+            "notNull": true
           },
           {
             "fieldPath": "mPayedCount",
@@ -1051,13 +1051,15 @@
             "fieldPath": "mExecuteAutomatically",
             "columnName": "ExecuteAutomatically",
             "affinity": "INTEGER",
-            "notNull": true
+            "notNull": true,
+            "defaultValue": "0"
           },
           {
             "fieldPath": "mGenerateNumber",
             "columnName": "GenerateNumber",
             "affinity": "INTEGER",
-            "notNull": true
+            "notNull": true,
+            "defaultValue": "0"
           }
         ],
         "primaryKey": {
@@ -1068,12 +1070,44 @@
         },
         "indices": [
           {
-            "name": "index_ScheduledTransaction_Date",
+            "name": "ScheduledTransactionReceiverIndex",
             "unique": false,
             "columnNames": [
-              "Date"
+              "ReceiverReceiverID"
             ],
-            "createSql": "CREATE INDEX IF NOT EXISTS `index_ScheduledTransaction_Date` ON `${TABLE_NAME}` (`Date`)"
+            "createSql": "CREATE INDEX IF NOT EXISTS `ScheduledTransactionReceiverIndex` ON `${TABLE_NAME}` (`ReceiverReceiverID`)"
+          },
+          {
+            "name": "ScheduledTransactionAccountIndex",
+            "unique": false,
+            "columnNames": [
+              "AccountAccountID"
+            ],
+            "createSql": "CREATE INDEX IF NOT EXISTS `ScheduledTransactionAccountIndex` ON `${TABLE_NAME}` (`AccountAccountID`)"
+          },
+          {
+            "name": "ScheduledTransactionCategoryIndex",
+            "unique": false,
+            "columnNames": [
+              "CategoryCategoryID"
+            ],
+            "createSql": "CREATE INDEX IF NOT EXISTS `ScheduledTransactionCategoryIndex` ON `${TABLE_NAME}` (`CategoryCategoryID`)"
+          },
+          {
+            "name": "ScheduledTransactionProjectIndex",
+            "unique": false,
+            "columnNames": [
+              "ProjectProjectID"
+            ],
+            "createSql": "CREATE INDEX IF NOT EXISTS `ScheduledTransactionProjectIndex` ON `${TABLE_NAME}` (`ProjectProjectID`)"
+          },
+          {
+            "name": "ScheduledTransactionOtherTransactionIndex",
+            "unique": false,
+            "columnNames": [
+              "OtherTransactionScheduleID"
+            ],
+            "createSql": "CREATE INDEX IF NOT EXISTS `ScheduledTransactionOtherTransactionIndex` ON `${TABLE_NAME}` (`OtherTransactionScheduleID`)"
           }
         ],
         "foreignKeys": []
@@ -1365,7 +1399,7 @@
     "views": [],
     "setupQueries": [
       "CREATE TABLE IF NOT EXISTS room_master_table (id INTEGER PRIMARY KEY,identity_hash TEXT)",
-      "INSERT OR REPLACE INTO room_master_table (id,identity_hash) VALUES(42, '6189e969eb46fcca63571a5b78ecc6bb')"
+      "INSERT OR REPLACE INTO room_master_table (id,identity_hash) VALUES(42, 'e81eafcf379b17f2c3eed10f97bebe3b')"
     ]
   }
 }

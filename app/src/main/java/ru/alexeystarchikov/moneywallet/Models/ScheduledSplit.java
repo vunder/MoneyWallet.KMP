@@ -1,5 +1,6 @@
 package ru.alexeystarchikov.moneywallet.Models;
 
+import androidx.annotation.NonNull;
 import androidx.room.ColumnInfo;
 import androidx.room.Entity;
 import androidx.room.PrimaryKey;
@@ -8,10 +9,6 @@ import androidx.annotation.Nullable;
 
 import java.math.BigDecimal;
 
-/**
- * Created by alexe on 03.09.2017.
- */
-
 @Entity(tableName = "ScheduledSplit")
 @TypeConverters({ BigDecimalTypeConverter.class })
 public class ScheduledSplit {
@@ -19,17 +16,22 @@ public class ScheduledSplit {
     @PrimaryKey(autoGenerate = true)
     @ColumnInfo(name = "SplitID")
     private int mId;
+
     @ColumnInfo(name = "Amount")
+    @NonNull
     private BigDecimal mAmount;
+
     @ColumnInfo(name = "ProjectProjectID")
     @Nullable
     private Integer mProjectId;
+
     @ColumnInfo(name = "CategoryCategoryID")
     @Nullable
     private Integer mCategoryId;
+
     @ColumnInfo(name = "Memo")
-    @Nullable
     private String mMemo;
+
     @ColumnInfo(name = "ParentTransactionScheduleID")
     private int mTransactionId;
 
@@ -41,14 +43,16 @@ public class ScheduledSplit {
         mId = id;
     }
 
+    @NonNull
     public BigDecimal getAmount() {
         return mAmount;
     }
 
-    public void setAmount(BigDecimal amount) {
+    public void setAmount(@NonNull BigDecimal amount) {
         mAmount = amount;
     }
 
+    @Nullable
     public Integer getProjectId() {
         return mProjectId;
     }
@@ -57,6 +61,7 @@ public class ScheduledSplit {
         mProjectId = projectId;
     }
 
+    @Nullable
     public Integer getCategoryId() {
         return mCategoryId;
     }
@@ -69,7 +74,7 @@ public class ScheduledSplit {
         return mMemo;
     }
 
-    public void setMemo(@Nullable String memo) {
+    public void setMemo(String memo) {
         mMemo = memo;
     }
 
