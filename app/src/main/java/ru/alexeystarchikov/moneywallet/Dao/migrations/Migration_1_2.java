@@ -27,6 +27,7 @@ public final class Migration_1_2 {
             migrateCurrencyRate(database);
             migrateHistoryScheduledSplit(database);
             migrateHistoryScheduledTransaction(database);
+            migrateOption(database);
 
             Triggers.createTriggers(database);
             Indices.createIndices(database);
@@ -149,6 +150,18 @@ public final class Migration_1_2 {
                 database.execSQL("INSERT INTO `HistoryScheduledTransaction_tmp` SELECT * FROM `HistoryScheduledTransaction`");
                 database.execSQL("DROP TABLE `HistoryScheduledTransaction`");
                 database.execSQL("ALTER TABLE `HistoryScheduledTransaction_tmp` RENAME TO `HistoryScheduledTransaction`");
+            }
+        }
+
+        private void migrateOption(@NonNull SupportSQLiteDatabase database) {
+            //Getting current type
+            String sql = getTableSql(database, "Option");
+            if (sql.contains(" VARCHAR")) {
+                //Need to copy all data to change column type
+                database.execSQL("CREATE TABLE `Option_tmp`(`OptionID` INTEGER PRIMARY KEY ASC autoincrement NOT NULL ,`Name` TEXT NOT NULL ,`Value` TEXT NULL )");
+                database.execSQL("INSERT INTO `Option_tmp` SELECT * FROM `Option`");
+                database.execSQL("DROP TABLE `Option`");
+                database.execSQL("ALTER TABLE `Option_tmp` RENAME TO `Option`");
             }
         }
 
