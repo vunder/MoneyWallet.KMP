@@ -140,7 +140,7 @@ public final class Migration_1_2 {
             if (sql.contains(" VARCHAR")) {
                 //Need to copy all data to change column type
                 database.execSQL("CREATE TABLE `Currency_tmp`(`CurrencyID` INTEGER PRIMARY KEY ASC autoincrement NOT NULL ,`Name` TEXT NOT NULL ,`ISOCode` TEXT NOT NULL ,`Suffix` TEXT NULL ,`IsPrefix` INTEGER NOT NULL ,`Digits` INTEGER NOT NULL ,`IsMain` INTEGER NOT NULL )");
-                database.execSQL("INSERT INTO `Currency_tmp` SELECT * FROM `Category`");
+                database.execSQL("INSERT INTO `Currency_tmp` SELECT * FROM `Currency`");
                 database.execSQL("DROP TABLE `Currency`");
                 database.execSQL("ALTER TABLE `Currency_tmp` RENAME TO `Currency`");
                 //re-creating triggers
