@@ -1,0 +1,1266 @@
+{
+  "formatVersion": 1,
+  "database": {
+    "version": 2,
+    "identityHash": "ac1a4f76ba87fa2532c96dff2e17f229",
+    "entities": [
+      {
+        "tableName": "Account",
+        "createSql": "CREATE TABLE IF NOT EXISTS `${TABLE_NAME}` (`AccountID` INTEGER PRIMARY KEY AUTOINCREMENT NOT NULL, `Name` TEXT, `Type` INTEGER, `CurrencyCurrencyID` INTEGER NOT NULL, `Description` TEXT, `IsOpen` INTEGER NOT NULL, `Image` BLOB, `AdditionalInfo` TEXT, `Balance` REAL, `ConsiderBalance` INTEGER NOT NULL)",
+        "fields": [
+          {
+            "fieldPath": "mId",
+            "columnName": "AccountID",
+            "affinity": "INTEGER",
+            "notNull": true
+          },
+          {
+            "fieldPath": "mName",
+            "columnName": "Name",
+            "affinity": "TEXT",
+            "notNull": false
+          },
+          {
+            "fieldPath": "mType",
+            "columnName": "Type",
+            "affinity": "INTEGER",
+            "notNull": false
+          },
+          {
+            "fieldPath": "mCurrencyId",
+            "columnName": "CurrencyCurrencyID",
+            "affinity": "INTEGER",
+            "notNull": true
+          },
+          {
+            "fieldPath": "mDescription",
+            "columnName": "Description",
+            "affinity": "TEXT",
+            "notNull": false
+          },
+          {
+            "fieldPath": "mOpen",
+            "columnName": "IsOpen",
+            "affinity": "INTEGER",
+            "notNull": true
+          },
+          {
+            "fieldPath": "mImage",
+            "columnName": "Image",
+            "affinity": "BLOB",
+            "notNull": false
+          },
+          {
+            "fieldPath": "mAdditioanlInfo",
+            "columnName": "AdditionalInfo",
+            "affinity": "TEXT",
+            "notNull": false
+          },
+          {
+            "fieldPath": "mBalance",
+            "columnName": "Balance",
+            "affinity": "REAL",
+            "notNull": false
+          },
+          {
+            "fieldPath": "mConsiderBalance",
+            "columnName": "ConsiderBalance",
+            "affinity": "INTEGER",
+            "notNull": true
+          }
+        ],
+        "primaryKey": {
+          "columnNames": [
+            "AccountID"
+          ],
+          "autoGenerate": true
+        },
+        "indices": [],
+        "foreignKeys": []
+      },
+      {
+        "tableName": "AccountGroupPair",
+        "createSql": "CREATE TABLE IF NOT EXISTS `${TABLE_NAME}` (`AccountGroupPairID` INTEGER PRIMARY KEY AUTOINCREMENT NOT NULL, `ParentGroupAccountsGroupID` INTEGER NOT NULL, `AccountAccountID` INTEGER NOT NULL)",
+        "fields": [
+          {
+            "fieldPath": "mId",
+            "columnName": "AccountGroupPairID",
+            "affinity": "INTEGER",
+            "notNull": true
+          },
+          {
+            "fieldPath": "mAccountGroupId",
+            "columnName": "ParentGroupAccountsGroupID",
+            "affinity": "INTEGER",
+            "notNull": true
+          },
+          {
+            "fieldPath": "mAccountId",
+            "columnName": "AccountAccountID",
+            "affinity": "INTEGER",
+            "notNull": true
+          }
+        ],
+        "primaryKey": {
+          "columnNames": [
+            "AccountGroupPairID"
+          ],
+          "autoGenerate": true
+        },
+        "indices": [],
+        "foreignKeys": []
+      },
+      {
+        "tableName": "AccountsGroup",
+        "createSql": "CREATE TABLE IF NOT EXISTS `${TABLE_NAME}` (`AccountsGroupID` INTEGER PRIMARY KEY AUTOINCREMENT NOT NULL, `Name` TEXT)",
+        "fields": [
+          {
+            "fieldPath": "mId",
+            "columnName": "AccountsGroupID",
+            "affinity": "INTEGER",
+            "notNull": true
+          },
+          {
+            "fieldPath": "mName",
+            "columnName": "Name",
+            "affinity": "TEXT",
+            "notNull": false
+          }
+        ],
+        "primaryKey": {
+          "columnNames": [
+            "AccountsGroupID"
+          ],
+          "autoGenerate": true
+        },
+        "indices": [],
+        "foreignKeys": []
+      },
+      {
+        "tableName": "BudgetAccount",
+        "createSql": "CREATE TABLE IF NOT EXISTS `${TABLE_NAME}` (`BudgetAccountID` INTEGER PRIMARY KEY AUTOINCREMENT NOT NULL, `ParentBudgetBudgetID` INTEGER NOT NULL, `AccountAccountID` INTEGER NOT NULL)",
+        "fields": [
+          {
+            "fieldPath": "mId",
+            "columnName": "BudgetAccountID",
+            "affinity": "INTEGER",
+            "notNull": true
+          },
+          {
+            "fieldPath": "mBudgetId",
+            "columnName": "ParentBudgetBudgetID",
+            "affinity": "INTEGER",
+            "notNull": true
+          },
+          {
+            "fieldPath": "mAccountId",
+            "columnName": "AccountAccountID",
+            "affinity": "INTEGER",
+            "notNull": true
+          }
+        ],
+        "primaryKey": {
+          "columnNames": [
+            "BudgetAccountID"
+          ],
+          "autoGenerate": true
+        },
+        "indices": [],
+        "foreignKeys": []
+      },
+      {
+        "tableName": "BudgetCategory",
+        "createSql": "CREATE TABLE IF NOT EXISTS `${TABLE_NAME}` (`BudgetCategoryID` INTEGER PRIMARY KEY AUTOINCREMENT NOT NULL, `ParentBudgetBudgetID` INTEGER NOT NULL, `CategoryCategoryID` INTEGER NOT NULL)",
+        "fields": [
+          {
+            "fieldPath": "mId",
+            "columnName": "BudgetCategoryID",
+            "affinity": "INTEGER",
+            "notNull": true
+          },
+          {
+            "fieldPath": "mBudgetId",
+            "columnName": "ParentBudgetBudgetID",
+            "affinity": "INTEGER",
+            "notNull": true
+          },
+          {
+            "fieldPath": "mCategoryId",
+            "columnName": "CategoryCategoryID",
+            "affinity": "INTEGER",
+            "notNull": true
+          }
+        ],
+        "primaryKey": {
+          "columnNames": [
+            "BudgetCategoryID"
+          ],
+          "autoGenerate": true
+        },
+        "indices": [],
+        "foreignKeys": []
+      },
+      {
+        "tableName": "BudgetProject",
+        "createSql": "CREATE TABLE IF NOT EXISTS `${TABLE_NAME}` (`BudgetProjectID` INTEGER PRIMARY KEY AUTOINCREMENT NOT NULL, `ParentBudgetBudgetID` INTEGER NOT NULL, `ProjectProjectID` INTEGER)",
+        "fields": [
+          {
+            "fieldPath": "mId",
+            "columnName": "BudgetProjectID",
+            "affinity": "INTEGER",
+            "notNull": true
+          },
+          {
+            "fieldPath": "mBudgetId",
+            "columnName": "ParentBudgetBudgetID",
+            "affinity": "INTEGER",
+            "notNull": true
+          },
+          {
+            "fieldPath": "mProjectId",
+            "columnName": "ProjectProjectID",
+            "affinity": "INTEGER",
+            "notNull": false
+          }
+        ],
+        "primaryKey": {
+          "columnNames": [
+            "BudgetProjectID"
+          ],
+          "autoGenerate": true
+        },
+        "indices": [],
+        "foreignKeys": []
+      },
+      {
+        "tableName": "BudgetReceiver",
+        "createSql": "CREATE TABLE IF NOT EXISTS `${TABLE_NAME}` (`BudgetReceiverID` INTEGER PRIMARY KEY AUTOINCREMENT NOT NULL, `ParentBudgetBudgetID` INTEGER NOT NULL, `ReceiverReceiverID` INTEGER)",
+        "fields": [
+          {
+            "fieldPath": "mId",
+            "columnName": "BudgetReceiverID",
+            "affinity": "INTEGER",
+            "notNull": true
+          },
+          {
+            "fieldPath": "mBudgetId",
+            "columnName": "ParentBudgetBudgetID",
+            "affinity": "INTEGER",
+            "notNull": true
+          },
+          {
+            "fieldPath": "mReceiverId",
+            "columnName": "ReceiverReceiverID",
+            "affinity": "INTEGER",
+            "notNull": false
+          }
+        ],
+        "primaryKey": {
+          "columnNames": [
+            "BudgetReceiverID"
+          ],
+          "autoGenerate": true
+        },
+        "indices": [],
+        "foreignKeys": []
+      },
+      {
+        "tableName": "Budget",
+        "createSql": "CREATE TABLE IF NOT EXISTS `${TABLE_NAME}` (`BudgetID` INTEGER PRIMARY KEY AUTOINCREMENT NOT NULL, `Name` TEXT, `Type` INTEGER, `AmountLimit` REAL, `Balance` REAL, `BalanceLastUpdate` TEXT, `StartDate` INTEGER, `EndDate` INTEGER)",
+        "fields": [
+          {
+            "fieldPath": "mId",
+            "columnName": "BudgetID",
+            "affinity": "INTEGER",
+            "notNull": true
+          },
+          {
+            "fieldPath": "mName",
+            "columnName": "Name",
+            "affinity": "TEXT",
+            "notNull": false
+          },
+          {
+            "fieldPath": "mType",
+            "columnName": "Type",
+            "affinity": "INTEGER",
+            "notNull": false
+          },
+          {
+            "fieldPath": "mLimit",
+            "columnName": "AmountLimit",
+            "affinity": "REAL",
+            "notNull": false
+          },
+          {
+            "fieldPath": "mBalance",
+            "columnName": "Balance",
+            "affinity": "REAL",
+            "notNull": false
+          },
+          {
+            "fieldPath": "mLastUpdate",
+            "columnName": "BalanceLastUpdate",
+            "affinity": "TEXT",
+            "notNull": false
+          },
+          {
+            "fieldPath": "mStartDate",
+            "columnName": "StartDate",
+            "affinity": "INTEGER",
+            "notNull": false
+          },
+          {
+            "fieldPath": "mEndDate",
+            "columnName": "EndDate",
+            "affinity": "INTEGER",
+            "notNull": false
+          }
+        ],
+        "primaryKey": {
+          "columnNames": [
+            "BudgetID"
+          ],
+          "autoGenerate": true
+        },
+        "indices": [],
+        "foreignKeys": []
+      },
+      {
+        "tableName": "Category",
+        "createSql": "CREATE TABLE IF NOT EXISTS `${TABLE_NAME}` (`CategoryID` INTEGER PRIMARY KEY AUTOINCREMENT NOT NULL, `Name` TEXT, `FullName` TEXT, `Description` TEXT, `IsIncome` INTEGER NOT NULL, `ParentCategoryCategoryID` INTEGER)",
+        "fields": [
+          {
+            "fieldPath": "mId",
+            "columnName": "CategoryID",
+            "affinity": "INTEGER",
+            "notNull": true
+          },
+          {
+            "fieldPath": "mName",
+            "columnName": "Name",
+            "affinity": "TEXT",
+            "notNull": false
+          },
+          {
+            "fieldPath": "mFullName",
+            "columnName": "FullName",
+            "affinity": "TEXT",
+            "notNull": false
+          },
+          {
+            "fieldPath": "mDescription",
+            "columnName": "Description",
+            "affinity": "TEXT",
+            "notNull": false
+          },
+          {
+            "fieldPath": "mIncome",
+            "columnName": "IsIncome",
+            "affinity": "INTEGER",
+            "notNull": true
+          },
+          {
+            "fieldPath": "mParentId",
+            "columnName": "ParentCategoryCategoryID",
+            "affinity": "INTEGER",
+            "notNull": false
+          }
+        ],
+        "primaryKey": {
+          "columnNames": [
+            "CategoryID"
+          ],
+          "autoGenerate": true
+        },
+        "indices": [],
+        "foreignKeys": []
+      },
+      {
+        "tableName": "Currency",
+        "createSql": "CREATE TABLE IF NOT EXISTS `${TABLE_NAME}` (`CurrencyID` INTEGER PRIMARY KEY AUTOINCREMENT NOT NULL, `Name` TEXT, `ISOCode` TEXT, `Suffix` TEXT, `IsPrefix` INTEGER NOT NULL, `Digits` INTEGER NOT NULL, `IsMain` INTEGER NOT NULL)",
+        "fields": [
+          {
+            "fieldPath": "mId",
+            "columnName": "CurrencyID",
+            "affinity": "INTEGER",
+            "notNull": true
+          },
+          {
+            "fieldPath": "mName",
+            "columnName": "Name",
+            "affinity": "TEXT",
+            "notNull": false
+          },
+          {
+            "fieldPath": "mISOCode",
+            "columnName": "ISOCode",
+            "affinity": "TEXT",
+            "notNull": false
+          },
+          {
+            "fieldPath": "mSuffix",
+            "columnName": "Suffix",
+            "affinity": "TEXT",
+            "notNull": false
+          },
+          {
+            "fieldPath": "mPrefix",
+            "columnName": "IsPrefix",
+            "affinity": "INTEGER",
+            "notNull": true
+          },
+          {
+            "fieldPath": "mDigits",
+            "columnName": "Digits",
+            "affinity": "INTEGER",
+            "notNull": true
+          },
+          {
+            "fieldPath": "mMain",
+            "columnName": "IsMain",
+            "affinity": "INTEGER",
+            "notNull": true
+          }
+        ],
+        "primaryKey": {
+          "columnNames": [
+            "CurrencyID"
+          ],
+          "autoGenerate": true
+        },
+        "indices": [],
+        "foreignKeys": []
+      },
+      {
+        "tableName": "CurrencyRate",
+        "createSql": "CREATE TABLE IF NOT EXISTS `${TABLE_NAME}` (`RateID` INTEGER PRIMARY KEY AUTOINCREMENT NOT NULL, `ParentCurrencyCurrencyID` INTEGER NOT NULL, `Date` TEXT, `Rate` REAL NOT NULL)",
+        "fields": [
+          {
+            "fieldPath": "mId",
+            "columnName": "RateID",
+            "affinity": "INTEGER",
+            "notNull": true
+          },
+          {
+            "fieldPath": "mParentCurrencyId",
+            "columnName": "ParentCurrencyCurrencyID",
+            "affinity": "INTEGER",
+            "notNull": true
+          },
+          {
+            "fieldPath": "mDate",
+            "columnName": "Date",
+            "affinity": "TEXT",
+            "notNull": false
+          },
+          {
+            "fieldPath": "mRate",
+            "columnName": "Rate",
+            "affinity": "REAL",
+            "notNull": true
+          }
+        ],
+        "primaryKey": {
+          "columnNames": [
+            "RateID"
+          ],
+          "autoGenerate": true
+        },
+        "indices": [],
+        "foreignKeys": []
+      },
+      {
+        "tableName": "HistoryScheduledSplit",
+        "createSql": "CREATE TABLE IF NOT EXISTS `${TABLE_NAME}` (`HistorySplitID` INTEGER PRIMARY KEY AUTOINCREMENT NOT NULL, `ParentTransactionHistoryScheduleID` INTEGER NOT NULL, `CategoryCategoryID` INTEGER, `ProjectProjectID` INTEGER, `Amount` REAL, `Memo` TEXT)",
+        "fields": [
+          {
+            "fieldPath": "mId",
+            "columnName": "HistorySplitID",
+            "affinity": "INTEGER",
+            "notNull": true
+          },
+          {
+            "fieldPath": "mParentId",
+            "columnName": "ParentTransactionHistoryScheduleID",
+            "affinity": "INTEGER",
+            "notNull": true
+          },
+          {
+            "fieldPath": "mCategoryId",
+            "columnName": "CategoryCategoryID",
+            "affinity": "INTEGER",
+            "notNull": false
+          },
+          {
+            "fieldPath": "mProjectId",
+            "columnName": "ProjectProjectID",
+            "affinity": "INTEGER",
+            "notNull": false
+          },
+          {
+            "fieldPath": "mAmount",
+            "columnName": "Amount",
+            "affinity": "REAL",
+            "notNull": false
+          },
+          {
+            "fieldPath": "mMemo",
+            "columnName": "Memo",
+            "affinity": "TEXT",
+            "notNull": false
+          }
+        ],
+        "primaryKey": {
+          "columnNames": [
+            "HistorySplitID"
+          ],
+          "autoGenerate": true
+        },
+        "indices": [],
+        "foreignKeys": []
+      },
+      {
+        "tableName": "HistoryScheduledTransaction",
+        "createSql": "CREATE TABLE IF NOT EXISTS `${TABLE_NAME}` (`HistoryScheduleID` INTEGER PRIMARY KEY AUTOINCREMENT NOT NULL, `EditMode` INTEGER, `ProcessingDate` TEXT, `ParentScheduledTransactionID` INTEGER NOT NULL, `ReceiverReceiverID` INTEGER, `Date` TEXT, `AccountAccountID` INTEGER NOT NULL, `Amount` REAL, `CategoryCategoryID` INTEGER, `ProjectProjectID` INTEGER, `IsConfirmed` INTEGER NOT NULL, `Number` TEXT, `Memo` TEXT, `Contact` TEXT, `OtherTransactionHistoryScheduleID` INTEGER, `Type` INTEGER, `RepeatPeriod` INTEGER, `RepeatCount` INTEGER, `NextPayDate` TEXT, `PayedCount` INTEGER NOT NULL, `WorkingDaysOnly` INTEGER NOT NULL, `ExecuteAutomatically` INTEGER NOT NULL, `GenerateNumber` INTEGER NOT NULL)",
+        "fields": [
+          {
+            "fieldPath": "mId",
+            "columnName": "HistoryScheduleID",
+            "affinity": "INTEGER",
+            "notNull": true
+          },
+          {
+            "fieldPath": "mEditMode",
+            "columnName": "EditMode",
+            "affinity": "INTEGER",
+            "notNull": false
+          },
+          {
+            "fieldPath": "mProcessingDate",
+            "columnName": "ProcessingDate",
+            "affinity": "TEXT",
+            "notNull": false
+          },
+          {
+            "fieldPath": "mParentId",
+            "columnName": "ParentScheduledTransactionID",
+            "affinity": "INTEGER",
+            "notNull": true
+          },
+          {
+            "fieldPath": "mReceiverId",
+            "columnName": "ReceiverReceiverID",
+            "affinity": "INTEGER",
+            "notNull": false
+          },
+          {
+            "fieldPath": "mDate",
+            "columnName": "Date",
+            "affinity": "TEXT",
+            "notNull": false
+          },
+          {
+            "fieldPath": "mAccountId",
+            "columnName": "AccountAccountID",
+            "affinity": "INTEGER",
+            "notNull": true
+          },
+          {
+            "fieldPath": "mAmount",
+            "columnName": "Amount",
+            "affinity": "REAL",
+            "notNull": false
+          },
+          {
+            "fieldPath": "mCategoryId",
+            "columnName": "CategoryCategoryID",
+            "affinity": "INTEGER",
+            "notNull": false
+          },
+          {
+            "fieldPath": "mProjectId",
+            "columnName": "ProjectProjectID",
+            "affinity": "INTEGER",
+            "notNull": false
+          },
+          {
+            "fieldPath": "mConfirmed",
+            "columnName": "IsConfirmed",
+            "affinity": "INTEGER",
+            "notNull": true
+          },
+          {
+            "fieldPath": "mNumber",
+            "columnName": "Number",
+            "affinity": "TEXT",
+            "notNull": false
+          },
+          {
+            "fieldPath": "mMemo",
+            "columnName": "Memo",
+            "affinity": "TEXT",
+            "notNull": false
+          },
+          {
+            "fieldPath": "mContact",
+            "columnName": "Contact",
+            "affinity": "TEXT",
+            "notNull": false
+          },
+          {
+            "fieldPath": "mOtherId",
+            "columnName": "OtherTransactionHistoryScheduleID",
+            "affinity": "INTEGER",
+            "notNull": false
+          },
+          {
+            "fieldPath": "mType",
+            "columnName": "Type",
+            "affinity": "INTEGER",
+            "notNull": false
+          },
+          {
+            "fieldPath": "mRepeatPeriod",
+            "columnName": "RepeatPeriod",
+            "affinity": "INTEGER",
+            "notNull": false
+          },
+          {
+            "fieldPath": "mRepeatCount",
+            "columnName": "RepeatCount",
+            "affinity": "INTEGER",
+            "notNull": false
+          },
+          {
+            "fieldPath": "mNextPayDate",
+            "columnName": "NextPayDate",
+            "affinity": "TEXT",
+            "notNull": false
+          },
+          {
+            "fieldPath": "mPayedCount",
+            "columnName": "PayedCount",
+            "affinity": "INTEGER",
+            "notNull": true
+          },
+          {
+            "fieldPath": "mWorkingDaysOnly",
+            "columnName": "WorkingDaysOnly",
+            "affinity": "INTEGER",
+            "notNull": true
+          },
+          {
+            "fieldPath": "mExecuteAutomatically",
+            "columnName": "ExecuteAutomatically",
+            "affinity": "INTEGER",
+            "notNull": true
+          },
+          {
+            "fieldPath": "mGenerateNumber",
+            "columnName": "GenerateNumber",
+            "affinity": "INTEGER",
+            "notNull": true
+          }
+        ],
+        "primaryKey": {
+          "columnNames": [
+            "HistoryScheduleID"
+          ],
+          "autoGenerate": true
+        },
+        "indices": [],
+        "foreignKeys": []
+      },
+      {
+        "tableName": "Option",
+        "createSql": "CREATE TABLE IF NOT EXISTS `${TABLE_NAME}` (`OptionID` INTEGER PRIMARY KEY AUTOINCREMENT NOT NULL, `Name` TEXT, `Value` TEXT)",
+        "fields": [
+          {
+            "fieldPath": "mId",
+            "columnName": "OptionID",
+            "affinity": "INTEGER",
+            "notNull": true
+          },
+          {
+            "fieldPath": "mName",
+            "columnName": "Name",
+            "affinity": "TEXT",
+            "notNull": false
+          },
+          {
+            "fieldPath": "mValue",
+            "columnName": "Value",
+            "affinity": "TEXT",
+            "notNull": false
+          }
+        ],
+        "primaryKey": {
+          "columnNames": [
+            "OptionID"
+          ],
+          "autoGenerate": true
+        },
+        "indices": [],
+        "foreignKeys": []
+      },
+      {
+        "tableName": "Project",
+        "createSql": "CREATE TABLE IF NOT EXISTS `${TABLE_NAME}` (`ProjectID` INTEGER PRIMARY KEY AUTOINCREMENT NOT NULL, `Name` TEXT, `FullName` TEXT, `Description` TEXT, `ParentProjectProjectID` INTEGER)",
+        "fields": [
+          {
+            "fieldPath": "mId",
+            "columnName": "ProjectID",
+            "affinity": "INTEGER",
+            "notNull": true
+          },
+          {
+            "fieldPath": "mName",
+            "columnName": "Name",
+            "affinity": "TEXT",
+            "notNull": false
+          },
+          {
+            "fieldPath": "mFullName",
+            "columnName": "FullName",
+            "affinity": "TEXT",
+            "notNull": false
+          },
+          {
+            "fieldPath": "mDescription",
+            "columnName": "Description",
+            "affinity": "TEXT",
+            "notNull": false
+          },
+          {
+            "fieldPath": "mParentId",
+            "columnName": "ParentProjectProjectID",
+            "affinity": "INTEGER",
+            "notNull": false
+          }
+        ],
+        "primaryKey": {
+          "columnNames": [
+            "ProjectID"
+          ],
+          "autoGenerate": true
+        },
+        "indices": [],
+        "foreignKeys": []
+      },
+      {
+        "tableName": "Receiver",
+        "createSql": "CREATE TABLE IF NOT EXISTS `${TABLE_NAME}` (`ReceiverID` INTEGER PRIMARY KEY AUTOINCREMENT NOT NULL, `Name` TEXT, `Description` TEXT)",
+        "fields": [
+          {
+            "fieldPath": "mId",
+            "columnName": "ReceiverID",
+            "affinity": "INTEGER",
+            "notNull": true
+          },
+          {
+            "fieldPath": "mName",
+            "columnName": "Name",
+            "affinity": "TEXT",
+            "notNull": false
+          },
+          {
+            "fieldPath": "mDescription",
+            "columnName": "Description",
+            "affinity": "TEXT",
+            "notNull": false
+          }
+        ],
+        "primaryKey": {
+          "columnNames": [
+            "ReceiverID"
+          ],
+          "autoGenerate": true
+        },
+        "indices": [],
+        "foreignKeys": []
+      },
+      {
+        "tableName": "ScheduledSplit",
+        "createSql": "CREATE TABLE IF NOT EXISTS `${TABLE_NAME}` (`SplitID` INTEGER PRIMARY KEY AUTOINCREMENT NOT NULL, `Amount` REAL, `ProjectProjectID` INTEGER, `CategoryCategoryID` INTEGER, `Memo` TEXT, `ParentTransactionScheduleID` INTEGER NOT NULL)",
+        "fields": [
+          {
+            "fieldPath": "mId",
+            "columnName": "SplitID",
+            "affinity": "INTEGER",
+            "notNull": true
+          },
+          {
+            "fieldPath": "mAmount",
+            "columnName": "Amount",
+            "affinity": "REAL",
+            "notNull": false
+          },
+          {
+            "fieldPath": "mProjectId",
+            "columnName": "ProjectProjectID",
+            "affinity": "INTEGER",
+            "notNull": false
+          },
+          {
+            "fieldPath": "mCategoryId",
+            "columnName": "CategoryCategoryID",
+            "affinity": "INTEGER",
+            "notNull": false
+          },
+          {
+            "fieldPath": "mMemo",
+            "columnName": "Memo",
+            "affinity": "TEXT",
+            "notNull": false
+          },
+          {
+            "fieldPath": "mTransactionId",
+            "columnName": "ParentTransactionScheduleID",
+            "affinity": "INTEGER",
+            "notNull": true
+          }
+        ],
+        "primaryKey": {
+          "columnNames": [
+            "SplitID"
+          ],
+          "autoGenerate": true
+        },
+        "indices": [],
+        "foreignKeys": []
+      },
+      {
+        "tableName": "ScheduledTransaction",
+        "createSql": "CREATE TABLE IF NOT EXISTS `${TABLE_NAME}` (`ScheduleID` INTEGER PRIMARY KEY AUTOINCREMENT NOT NULL, `ReceiverReceiverID` INTEGER, `Date` TEXT, `AccountAccountID` INTEGER NOT NULL, `Amount` REAL, `CategoryCategoryID` INTEGER, `ProjectProjectID` INTEGER, `IsConfirmed` INTEGER NOT NULL, `Number` TEXT, `Memo` TEXT, `Contact` TEXT, `OtherTransactionScheduleID` INTEGER, `Type` INTEGER, `RepeatPeriod` INTEGER, `RepeatCount` INTEGER, `NextPayDate` TEXT, `PayedCount` INTEGER NOT NULL, `WorkingDaysOnly` INTEGER NOT NULL, `ExecuteAutomatically` INTEGER NOT NULL, `GenerateNumber` INTEGER NOT NULL)",
+        "fields": [
+          {
+            "fieldPath": "mId",
+            "columnName": "ScheduleID",
+            "affinity": "INTEGER",
+            "notNull": true
+          },
+          {
+            "fieldPath": "mReceiverId",
+            "columnName": "ReceiverReceiverID",
+            "affinity": "INTEGER",
+            "notNull": false
+          },
+          {
+            "fieldPath": "mDate",
+            "columnName": "Date",
+            "affinity": "TEXT",
+            "notNull": false
+          },
+          {
+            "fieldPath": "mAccountId",
+            "columnName": "AccountAccountID",
+            "affinity": "INTEGER",
+            "notNull": true
+          },
+          {
+            "fieldPath": "mAmount",
+            "columnName": "Amount",
+            "affinity": "REAL",
+            "notNull": false
+          },
+          {
+            "fieldPath": "mCategoryId",
+            "columnName": "CategoryCategoryID",
+            "affinity": "INTEGER",
+            "notNull": false
+          },
+          {
+            "fieldPath": "mProjectId",
+            "columnName": "ProjectProjectID",
+            "affinity": "INTEGER",
+            "notNull": false
+          },
+          {
+            "fieldPath": "mConfirmed",
+            "columnName": "IsConfirmed",
+            "affinity": "INTEGER",
+            "notNull": true
+          },
+          {
+            "fieldPath": "mNumber",
+            "columnName": "Number",
+            "affinity": "TEXT",
+            "notNull": false
+          },
+          {
+            "fieldPath": "mMemo",
+            "columnName": "Memo",
+            "affinity": "TEXT",
+            "notNull": false
+          },
+          {
+            "fieldPath": "mContact",
+            "columnName": "Contact",
+            "affinity": "TEXT",
+            "notNull": false
+          },
+          {
+            "fieldPath": "mOtherTransactionId",
+            "columnName": "OtherTransactionScheduleID",
+            "affinity": "INTEGER",
+            "notNull": false
+          },
+          {
+            "fieldPath": "mType",
+            "columnName": "Type",
+            "affinity": "INTEGER",
+            "notNull": false
+          },
+          {
+            "fieldPath": "mRepeatPeriod",
+            "columnName": "RepeatPeriod",
+            "affinity": "INTEGER",
+            "notNull": false
+          },
+          {
+            "fieldPath": "mRepeatCount",
+            "columnName": "RepeatCount",
+            "affinity": "INTEGER",
+            "notNull": false
+          },
+          {
+            "fieldPath": "mNextPayDate",
+            "columnName": "NextPayDate",
+            "affinity": "TEXT",
+            "notNull": false
+          },
+          {
+            "fieldPath": "mPayedCount",
+            "columnName": "PayedCount",
+            "affinity": "INTEGER",
+            "notNull": true
+          },
+          {
+            "fieldPath": "mBusinessDaysOnly",
+            "columnName": "WorkingDaysOnly",
+            "affinity": "INTEGER",
+            "notNull": true
+          },
+          {
+            "fieldPath": "mExecuteAutomatically",
+            "columnName": "ExecuteAutomatically",
+            "affinity": "INTEGER",
+            "notNull": true
+          },
+          {
+            "fieldPath": "mGenerateNumber",
+            "columnName": "GenerateNumber",
+            "affinity": "INTEGER",
+            "notNull": true
+          }
+        ],
+        "primaryKey": {
+          "columnNames": [
+            "ScheduleID"
+          ],
+          "autoGenerate": true
+        },
+        "indices": [
+          {
+            "name": "index_ScheduledTransaction_Date",
+            "unique": false,
+            "columnNames": [
+              "Date"
+            ],
+            "createSql": "CREATE INDEX IF NOT EXISTS `index_ScheduledTransaction_Date` ON `${TABLE_NAME}` (`Date`)"
+          }
+        ],
+        "foreignKeys": []
+      },
+      {
+        "tableName": "Split",
+        "createSql": "CREATE TABLE IF NOT EXISTS `${TABLE_NAME}` (`SplitID` INTEGER PRIMARY KEY AUTOINCREMENT NOT NULL, `Amount` REAL, `ProjectProjectID` INTEGER, `CategoryCategoryID` INTEGER, `Memo` TEXT, `ParentTransactionTransactionID` INTEGER NOT NULL)",
+        "fields": [
+          {
+            "fieldPath": "mId",
+            "columnName": "SplitID",
+            "affinity": "INTEGER",
+            "notNull": true
+          },
+          {
+            "fieldPath": "mAmount",
+            "columnName": "Amount",
+            "affinity": "REAL",
+            "notNull": false
+          },
+          {
+            "fieldPath": "mProjectId",
+            "columnName": "ProjectProjectID",
+            "affinity": "INTEGER",
+            "notNull": false
+          },
+          {
+            "fieldPath": "mCategoryId",
+            "columnName": "CategoryCategoryID",
+            "affinity": "INTEGER",
+            "notNull": false
+          },
+          {
+            "fieldPath": "mMemo",
+            "columnName": "Memo",
+            "affinity": "TEXT",
+            "notNull": false
+          },
+          {
+            "fieldPath": "mTransactionId",
+            "columnName": "ParentTransactionTransactionID",
+            "affinity": "INTEGER",
+            "notNull": true
+          }
+        ],
+        "primaryKey": {
+          "columnNames": [
+            "SplitID"
+          ],
+          "autoGenerate": true
+        },
+        "indices": [],
+        "foreignKeys": []
+      },
+      {
+        "tableName": "Transaction",
+        "createSql": "CREATE TABLE IF NOT EXISTS `${TABLE_NAME}` (`TransactionID` INTEGER PRIMARY KEY AUTOINCREMENT NOT NULL, `ReceiverReceiverID` INTEGER, `Date` TEXT, `AccountAccountID` INTEGER NOT NULL, `Amount` REAL, `CategoryCategoryID` INTEGER, `ProjectProjectID` INTEGER, `IsConfirmed` INTEGER NOT NULL, `Number` TEXT, `Memo` TEXT, `Contact` TEXT, `OtherTransactionTransactionID` INTEGER)",
+        "fields": [
+          {
+            "fieldPath": "mId",
+            "columnName": "TransactionID",
+            "affinity": "INTEGER",
+            "notNull": true
+          },
+          {
+            "fieldPath": "mReceiverId",
+            "columnName": "ReceiverReceiverID",
+            "affinity": "INTEGER",
+            "notNull": false
+          },
+          {
+            "fieldPath": "mDate",
+            "columnName": "Date",
+            "affinity": "TEXT",
+            "notNull": false
+          },
+          {
+            "fieldPath": "mAccountId",
+            "columnName": "AccountAccountID",
+            "affinity": "INTEGER",
+            "notNull": true
+          },
+          {
+            "fieldPath": "mAmount",
+            "columnName": "Amount",
+            "affinity": "REAL",
+            "notNull": false
+          },
+          {
+            "fieldPath": "mCategoryId",
+            "columnName": "CategoryCategoryID",
+            "affinity": "INTEGER",
+            "notNull": false
+          },
+          {
+            "fieldPath": "mProjectId",
+            "columnName": "ProjectProjectID",
+            "affinity": "INTEGER",
+            "notNull": false
+          },
+          {
+            "fieldPath": "mConfirmed",
+            "columnName": "IsConfirmed",
+            "affinity": "INTEGER",
+            "notNull": true
+          },
+          {
+            "fieldPath": "mNumber",
+            "columnName": "Number",
+            "affinity": "TEXT",
+            "notNull": false
+          },
+          {
+            "fieldPath": "mMemo",
+            "columnName": "Memo",
+            "affinity": "TEXT",
+            "notNull": false
+          },
+          {
+            "fieldPath": "mContact",
+            "columnName": "Contact",
+            "affinity": "TEXT",
+            "notNull": false
+          },
+          {
+            "fieldPath": "mOtherTransactionId",
+            "columnName": "OtherTransactionTransactionID",
+            "affinity": "INTEGER",
+            "notNull": false
+          }
+        ],
+        "primaryKey": {
+          "columnNames": [
+            "TransactionID"
+          ],
+          "autoGenerate": true
+        },
+        "indices": [
+          {
+            "name": "index_Transaction_Date",
+            "unique": false,
+            "columnNames": [
+              "Date"
+            ],
+            "createSql": "CREATE INDEX IF NOT EXISTS `index_Transaction_Date` ON `${TABLE_NAME}` (`Date`)"
+          }
+        ],
+        "foreignKeys": []
+      },
+      {
+        "tableName": "TransactionImage",
+        "createSql": "CREATE TABLE IF NOT EXISTS `${TABLE_NAME}` (`TransactionImageID` INTEGER PRIMARY KEY AUTOINCREMENT NOT NULL, `ParentTransactionTransactionID` INTEGER NOT NULL, `Image` BLOB, `Note` TEXT)",
+        "fields": [
+          {
+            "fieldPath": "mId",
+            "columnName": "TransactionImageID",
+            "affinity": "INTEGER",
+            "notNull": true
+          },
+          {
+            "fieldPath": "mTransactionId",
+            "columnName": "ParentTransactionTransactionID",
+            "affinity": "INTEGER",
+            "notNull": true
+          },
+          {
+            "fieldPath": "mImage",
+            "columnName": "Image",
+            "affinity": "BLOB",
+            "notNull": false
+          },
+          {
+            "fieldPath": "mNote",
+            "columnName": "Note",
+            "affinity": "TEXT",
+            "notNull": false
+          }
+        ],
+        "primaryKey": {
+          "columnNames": [
+            "TransactionImageID"
+          ],
+          "autoGenerate": true
+        },
+        "indices": [],
+        "foreignKeys": []
+      },
+      {
+        "tableName": "TransactionLocation",
+        "createSql": "CREATE TABLE IF NOT EXISTS `${TABLE_NAME}` (`TransactionLocationID` INTEGER PRIMARY KEY AUTOINCREMENT NOT NULL, `ParentTransactionTransactionID` INTEGER NOT NULL, `Latitude` REAL NOT NULL, `Longitude` REAL NOT NULL, `Altitude` REAL, `Accuracy` REAL NOT NULL, `AltitudeAccuracy` REAL NOT NULL, `Source` INTEGER)",
+        "fields": [
+          {
+            "fieldPath": "mId",
+            "columnName": "TransactionLocationID",
+            "affinity": "INTEGER",
+            "notNull": true
+          },
+          {
+            "fieldPath": "mTransactionId",
+            "columnName": "ParentTransactionTransactionID",
+            "affinity": "INTEGER",
+            "notNull": true
+          },
+          {
+            "fieldPath": "mLatitude",
+            "columnName": "Latitude",
+            "affinity": "REAL",
+            "notNull": true
+          },
+          {
+            "fieldPath": "mLongitude",
+            "columnName": "Longitude",
+            "affinity": "REAL",
+            "notNull": true
+          },
+          {
+            "fieldPath": "mAltitude",
+            "columnName": "Altitude",
+            "affinity": "REAL",
+            "notNull": false
+          },
+          {
+            "fieldPath": "mAccuracy",
+            "columnName": "Accuracy",
+            "affinity": "REAL",
+            "notNull": true
+          },
+          {
+            "fieldPath": "mAltitudeAccuracy",
+            "columnName": "AltitudeAccuracy",
+            "affinity": "REAL",
+            "notNull": true
+          },
+          {
+            "fieldPath": "mLocationSource",
+            "columnName": "Source",
+            "affinity": "INTEGER",
+            "notNull": false
+          }
+        ],
+        "primaryKey": {
+          "columnNames": [
+            "TransactionLocationID"
+          ],
+          "autoGenerate": true
+        },
+        "indices": [],
+        "foreignKeys": []
+      },
+      {
+        "tableName": "Version",
+        "createSql": "CREATE TABLE IF NOT EXISTS `${TABLE_NAME}` (`VersionID` INTEGER PRIMARY KEY AUTOINCREMENT NOT NULL, `Date` TEXT, `VersionMajor` INTEGER NOT NULL, `VersionMinor` INTEGER NOT NULL)",
+        "fields": [
+          {
+            "fieldPath": "mId",
+            "columnName": "VersionID",
+            "affinity": "INTEGER",
+            "notNull": true
+          },
+          {
+            "fieldPath": "mDate",
+            "columnName": "Date",
+            "affinity": "TEXT",
+            "notNull": false
+          },
+          {
+            "fieldPath": "mVersionMajor",
+            "columnName": "VersionMajor",
+            "affinity": "INTEGER",
+            "notNull": true
+          },
+          {
+            "fieldPath": "mVersionMinor",
+            "columnName": "VersionMinor",
+            "affinity": "INTEGER",
+            "notNull": true
+          }
+        ],
+        "primaryKey": {
+          "columnNames": [
+            "VersionID"
+          ],
+          "autoGenerate": true
+        },
+        "indices": [],
+        "foreignKeys": []
+      }
+    ],
+    "views": [],
+    "setupQueries": [
+      "CREATE TABLE IF NOT EXISTS room_master_table (id INTEGER PRIMARY KEY,identity_hash TEXT)",
+      "INSERT OR REPLACE INTO room_master_table (id,identity_hash) VALUES(42, 'ac1a4f76ba87fa2532c96dff2e17f229')"
+    ]
+  }
+}
