@@ -1,5 +1,6 @@
 package ru.alexeystarchikov.moneywallet.Models;
 
+import androidx.annotation.NonNull;
 import androidx.room.ColumnInfo;
 import androidx.room.Entity;
 import androidx.room.PrimaryKey;
@@ -11,6 +12,7 @@ public class AccountsGroup {
     @ColumnInfo(name = "AccountsGroupID")
     private int mId;
     @ColumnInfo(name = "Name")
+    @NonNull
     private String mName;
 
     public int getId() {
@@ -21,11 +23,12 @@ public class AccountsGroup {
         this.mId = mId;
     }
 
+    @NonNull
     public String getName() {
         return mName;
     }
 
-    public void setName(String mName) {
+    public void setName(@NonNull String mName) {
         this.mName = mName;
     }
 

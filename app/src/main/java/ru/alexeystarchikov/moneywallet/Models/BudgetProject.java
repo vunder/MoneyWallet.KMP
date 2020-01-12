@@ -4,9 +4,15 @@ import androidx.annotation.Nullable;
 import androidx.room.ColumnInfo;
 import androidx.room.Entity;
 import androidx.room.Ignore;
+import androidx.room.Index;
 import androidx.room.PrimaryKey;
 
-@Entity(tableName = "BudgetProject")
+@Entity(tableName = "BudgetProject",
+        indices = {
+                @Index(name = "BudgetProjectBudgetIndex", value = "ParentBudgetBudgetID"),
+                @Index(name = "BudgetProjectProjectIndex", value = "ProjectProjectID")
+        }
+)
 public class BudgetProject {
 
     @PrimaryKey(autoGenerate = true)

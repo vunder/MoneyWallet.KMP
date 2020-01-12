@@ -2,7 +2,7 @@
   "formatVersion": 1,
   "database": {
     "version": 2,
-    "identityHash": "2b4866efa398612e588cdd93daec775c",
+    "identityHash": "99e2f89465a98cdc90a2cfb9feb86f4d",
     "entities": [
       {
         "tableName": "Account",
@@ -138,7 +138,7 @@
       },
       {
         "tableName": "AccountsGroup",
-        "createSql": "CREATE TABLE IF NOT EXISTS `${TABLE_NAME}` (`AccountsGroupID` INTEGER PRIMARY KEY AUTOINCREMENT NOT NULL, `Name` TEXT)",
+        "createSql": "CREATE TABLE IF NOT EXISTS `${TABLE_NAME}` (`AccountsGroupID` INTEGER PRIMARY KEY AUTOINCREMENT NOT NULL, `Name` TEXT NOT NULL)",
         "fields": [
           {
             "fieldPath": "mId",
@@ -150,7 +150,7 @@
             "fieldPath": "mName",
             "columnName": "Name",
             "affinity": "TEXT",
-            "notNull": false
+            "notNull": true
           }
         ],
         "primaryKey": {
@@ -191,7 +191,24 @@
           ],
           "autoGenerate": true
         },
-        "indices": [],
+        "indices": [
+          {
+            "name": "BudgetAccountBudgetIndex",
+            "unique": false,
+            "columnNames": [
+              "ParentBudgetBudgetID"
+            ],
+            "createSql": "CREATE INDEX IF NOT EXISTS `BudgetAccountBudgetIndex` ON `${TABLE_NAME}` (`ParentBudgetBudgetID`)"
+          },
+          {
+            "name": "BudgetAccountAccountIndex",
+            "unique": false,
+            "columnNames": [
+              "AccountAccountID"
+            ],
+            "createSql": "CREATE INDEX IF NOT EXISTS `BudgetAccountAccountIndex` ON `${TABLE_NAME}` (`AccountAccountID`)"
+          }
+        ],
         "foreignKeys": []
       },
       {
@@ -223,7 +240,24 @@
           ],
           "autoGenerate": true
         },
-        "indices": [],
+        "indices": [
+          {
+            "name": "BudgetCategoryBudgetIndex",
+            "unique": false,
+            "columnNames": [
+              "ParentBudgetBudgetID"
+            ],
+            "createSql": "CREATE INDEX IF NOT EXISTS `BudgetCategoryBudgetIndex` ON `${TABLE_NAME}` (`ParentBudgetBudgetID`)"
+          },
+          {
+            "name": "BudgetCategoryCategoryIndex",
+            "unique": false,
+            "columnNames": [
+              "CategoryCategoryID"
+            ],
+            "createSql": "CREATE INDEX IF NOT EXISTS `BudgetCategoryCategoryIndex` ON `${TABLE_NAME}` (`CategoryCategoryID`)"
+          }
+        ],
         "foreignKeys": []
       },
       {
@@ -255,7 +289,24 @@
           ],
           "autoGenerate": true
         },
-        "indices": [],
+        "indices": [
+          {
+            "name": "BudgetProjectBudgetIndex",
+            "unique": false,
+            "columnNames": [
+              "ParentBudgetBudgetID"
+            ],
+            "createSql": "CREATE INDEX IF NOT EXISTS `BudgetProjectBudgetIndex` ON `${TABLE_NAME}` (`ParentBudgetBudgetID`)"
+          },
+          {
+            "name": "BudgetProjectProjectIndex",
+            "unique": false,
+            "columnNames": [
+              "ProjectProjectID"
+            ],
+            "createSql": "CREATE INDEX IF NOT EXISTS `BudgetProjectProjectIndex` ON `${TABLE_NAME}` (`ProjectProjectID`)"
+          }
+        ],
         "foreignKeys": []
       },
       {
@@ -1286,7 +1337,7 @@
     "views": [],
     "setupQueries": [
       "CREATE TABLE IF NOT EXISTS room_master_table (id INTEGER PRIMARY KEY,identity_hash TEXT)",
-      "INSERT OR REPLACE INTO room_master_table (id,identity_hash) VALUES(42, '2b4866efa398612e588cdd93daec775c')"
+      "INSERT OR REPLACE INTO room_master_table (id,identity_hash) VALUES(42, '99e2f89465a98cdc90a2cfb9feb86f4d')"
     ]
   }
 }

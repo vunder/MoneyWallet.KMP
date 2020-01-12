@@ -78,7 +78,7 @@ public class Triggers {
                 "END;");
     }
 
-    public static void deleteAllTriggers(@NonNull SupportSQLiteDatabase db) {
+    static void deleteAllTriggers(@NonNull SupportSQLiteDatabase db) {
         Cursor cursor = db.query("SELECT name FROM sqlite_master WHERE type == 'index'", null);
         int numTriggers = (cursor == null) ? 0 : cursor.getCount();
         if (numTriggers > 0) {

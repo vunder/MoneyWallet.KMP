@@ -51,7 +51,7 @@ public class Indices {
         db.execSQL("CREATE INDEX IF NOT EXISTS `BudgetProjectProjectIndex` ON `BudgetProject` (ProjectProjectID)");
     }
 
-    public static void deleteAllIndices(@NonNull SupportSQLiteDatabase db) {
+    static void deleteAllIndices(@NonNull SupportSQLiteDatabase db) {
         Cursor cursor = db.query("SELECT name FROM sqlite_master WHERE type == 'index'", null);
         int numIndexes = (cursor == null) ? 0 : cursor.getCount();
         if (numIndexes > 0) {
