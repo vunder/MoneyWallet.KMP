@@ -2,9 +2,15 @@ package ru.alexeystarchikov.moneywallet.Models;
 
 import androidx.room.ColumnInfo;
 import androidx.room.Entity;
+import androidx.room.Index;
 import androidx.room.PrimaryKey;
 
-@Entity(tableName = "AccountGroupPair")
+@Entity(tableName = "AccountGroupPair",
+        indices = {
+                @Index(name = "AccountGroupPairGroupIndex", value = "ParentGroupAccountsGroupID"),
+                @Index(name = "AccountGroupPairAccountIndex", value = "AccountAccountID")
+        }
+)
 public class AccountGroupPair {
 
     @PrimaryKey(autoGenerate = true)
