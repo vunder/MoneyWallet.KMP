@@ -29,7 +29,6 @@ public final class Currency {
     private String mISOCode;
 
     @ColumnInfo(name = "Suffix")
-    @NonNull
     private String mSuffix;
 
     @ColumnInfo(name = "IsPrefix")
@@ -47,7 +46,7 @@ public final class Currency {
         mDigits = 2;
     }
 
-    public Currency(String name, String suffix, int digits, String isoCode, boolean prefix, boolean main) {
+    public Currency(@NonNull String name, String suffix, int digits, @NonNull String isoCode, boolean prefix, boolean main) {
         this.mName = name;
         this.mSuffix = suffix;
         this.mDigits = digits;
@@ -106,12 +105,11 @@ public final class Currency {
         mISOCode = ISOCode;
     }
 
-    @NonNull
     public String getSuffix() {
         return mSuffix;
     }
 
-    public void setSuffix(@NonNull String suffix) {
+    public void setSuffix(String suffix) {
         mSuffix = suffix;
     }
 
