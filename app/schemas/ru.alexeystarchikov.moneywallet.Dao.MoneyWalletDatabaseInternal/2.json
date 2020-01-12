@@ -2,7 +2,7 @@
   "formatVersion": 1,
   "database": {
     "version": 2,
-    "identityHash": "d10b22539c4e9a64f204b2c572a89bd2",
+    "identityHash": "a43d9b7aef3be9d506b86b94f2a95296",
     "entities": [
       {
         "tableName": "Account",
@@ -567,7 +567,7 @@
       },
       {
         "tableName": "HistoryScheduledSplit",
-        "createSql": "CREATE TABLE IF NOT EXISTS `${TABLE_NAME}` (`HistorySplitID` INTEGER PRIMARY KEY AUTOINCREMENT NOT NULL, `ParentTransactionHistoryScheduleID` INTEGER NOT NULL, `CategoryCategoryID` INTEGER, `ProjectProjectID` INTEGER, `Amount` REAL, `Memo` TEXT)",
+        "createSql": "CREATE TABLE IF NOT EXISTS `${TABLE_NAME}` (`HistorySplitID` INTEGER PRIMARY KEY AUTOINCREMENT NOT NULL, `ParentTransactionHistoryScheduleID` INTEGER NOT NULL, `CategoryCategoryID` INTEGER, `ProjectProjectID` INTEGER, `Amount` REAL NOT NULL, `Memo` TEXT)",
         "fields": [
           {
             "fieldPath": "mId",
@@ -597,7 +597,7 @@
             "fieldPath": "mAmount",
             "columnName": "Amount",
             "affinity": "REAL",
-            "notNull": false
+            "notNull": true
           },
           {
             "fieldPath": "mMemo",
@@ -617,7 +617,7 @@
       },
       {
         "tableName": "HistoryScheduledTransaction",
-        "createSql": "CREATE TABLE IF NOT EXISTS `${TABLE_NAME}` (`HistoryScheduleID` INTEGER PRIMARY KEY AUTOINCREMENT NOT NULL, `EditMode` INTEGER, `ProcessingDate` TEXT, `ParentScheduledTransactionID` INTEGER NOT NULL, `ReceiverReceiverID` INTEGER, `Date` TEXT, `AccountAccountID` INTEGER NOT NULL, `Amount` REAL, `CategoryCategoryID` INTEGER, `ProjectProjectID` INTEGER, `IsConfirmed` INTEGER NOT NULL, `Number` TEXT, `Memo` TEXT, `Contact` TEXT, `OtherTransactionHistoryScheduleID` INTEGER, `Type` INTEGER, `RepeatPeriod` INTEGER, `RepeatCount` INTEGER, `NextPayDate` TEXT, `PayedCount` INTEGER NOT NULL, `WorkingDaysOnly` INTEGER NOT NULL, `ExecuteAutomatically` INTEGER NOT NULL, `GenerateNumber` INTEGER NOT NULL)",
+        "createSql": "CREATE TABLE IF NOT EXISTS `${TABLE_NAME}` (`HistoryScheduleID` INTEGER PRIMARY KEY AUTOINCREMENT NOT NULL, `EditMode` INTEGER NOT NULL, `ProcessingDate` TEXT, `ParentScheduledTransactionID` INTEGER NOT NULL, `ReceiverReceiverID` INTEGER, `Date` TEXT NOT NULL, `AccountAccountID` INTEGER NOT NULL, `Amount` REAL NOT NULL, `CategoryCategoryID` INTEGER, `ProjectProjectID` INTEGER, `IsConfirmed` INTEGER NOT NULL, `Number` TEXT, `Memo` TEXT, `Contact` TEXT, `OtherTransactionHistoryScheduleID` INTEGER, `Type` INTEGER NOT NULL, `RepeatPeriod` INTEGER, `RepeatCount` INTEGER, `NextPayDate` TEXT NOT NULL, `PayedCount` INTEGER NOT NULL, `WorkingDaysOnly` INTEGER NOT NULL, `ExecuteAutomatically` INTEGER NOT NULL, `GenerateNumber` INTEGER NOT NULL DEFAULT 0)",
         "fields": [
           {
             "fieldPath": "mId",
@@ -629,7 +629,7 @@
             "fieldPath": "mEditMode",
             "columnName": "EditMode",
             "affinity": "INTEGER",
-            "notNull": false
+            "notNull": true
           },
           {
             "fieldPath": "mProcessingDate",
@@ -653,7 +653,7 @@
             "fieldPath": "mDate",
             "columnName": "Date",
             "affinity": "TEXT",
-            "notNull": false
+            "notNull": true
           },
           {
             "fieldPath": "mAccountId",
@@ -665,7 +665,7 @@
             "fieldPath": "mAmount",
             "columnName": "Amount",
             "affinity": "REAL",
-            "notNull": false
+            "notNull": true
           },
           {
             "fieldPath": "mCategoryId",
@@ -713,7 +713,7 @@
             "fieldPath": "mType",
             "columnName": "Type",
             "affinity": "INTEGER",
-            "notNull": false
+            "notNull": true
           },
           {
             "fieldPath": "mRepeatPeriod",
@@ -731,7 +731,7 @@
             "fieldPath": "mNextPayDate",
             "columnName": "NextPayDate",
             "affinity": "TEXT",
-            "notNull": false
+            "notNull": true
           },
           {
             "fieldPath": "mPayedCount",
@@ -755,7 +755,8 @@
             "fieldPath": "mGenerateNumber",
             "columnName": "GenerateNumber",
             "affinity": "INTEGER",
-            "notNull": true
+            "notNull": true,
+            "defaultValue": "0"
           }
         ],
         "primaryKey": {
@@ -1355,7 +1356,7 @@
     "views": [],
     "setupQueries": [
       "CREATE TABLE IF NOT EXISTS room_master_table (id INTEGER PRIMARY KEY,identity_hash TEXT)",
-      "INSERT OR REPLACE INTO room_master_table (id,identity_hash) VALUES(42, 'd10b22539c4e9a64f204b2c572a89bd2')"
+      "INSERT OR REPLACE INTO room_master_table (id,identity_hash) VALUES(42, 'a43d9b7aef3be9d506b86b94f2a95296')"
     ]
   }
 }

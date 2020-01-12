@@ -25,6 +25,8 @@ public final class Migration_1_2 {
             migrateCategory(database);
             migrateCurrency(database);
             migrateCurrencyRate(database);
+            migrateHistoryScheduledSplit(database);
+            migrateHistoryScheduledTransaction(database);
 
             Triggers.createTriggers(database);
             Indices.createIndices(database);
@@ -32,138 +34,132 @@ public final class Migration_1_2 {
 
         private void migrateBudgetProject(@NonNull SupportSQLiteDatabase database) {
             //Getting current type for BudgetProject
-            Cursor cursor = database.query("select sql from sqlite_master where name='BudgetProject'");
-            cursor.moveToNext();
-            String sql = cursor.getString(0);
-            cursor.close();
+            String sql = getTableSql(database, "BudgetProject");
             if (sql.contains("`ProjectProjectID` INTEGER NOT NULL")) {
                 //Need to copy all data to change column type
                 database.execSQL("CREATE TABLE `BudgetProject_tmp` (`BudgetProjectID` INTEGER PRIMARY KEY AUTOINCREMENT NOT NULL, `ParentBudgetBudgetID` INTEGER NOT NULL, `ProjectProjectID` INTEGER NULL )");
                 database.execSQL("INSERT INTO `BudgetProject_tmp` SELECT * FROM `BudgetProject`");
                 database.execSQL("DROP TABLE `BudgetProject`");
                 database.execSQL("ALTER TABLE `BudgetProject_tmp` RENAME TO `BudgetProject`");
-                //re-creating triggers
-                Triggers.createTriggers(database);
             }
         }
 
         private void migrateBudgetReceiver(@NonNull SupportSQLiteDatabase database) {
-            //Getting current type for BudgetReceiver
-            Cursor cursor = database.query("select sql from sqlite_master where name='BudgetReceiver'");
-            cursor.moveToNext();
-            String sql = cursor.getString(0);
-            cursor.close();
+            //Getting current type
+            String sql = getTableSql(database, "BudgetReceiver");
             if (sql.contains("`ReceiverReceiverID` INTEGER NOT NULL")) {
                 //Need to copy all data to change column type
                 database.execSQL("CREATE TABLE `BudgetReceiver_tmp`(`BudgetReceiverID` INTEGER PRIMARY KEY ASC autoincrement NOT NULL ,`ParentBudgetBudgetID` INTEGER NOT NULL ,`ReceiverReceiverID` INTEGER NULL )");
                 database.execSQL("INSERT INTO `BudgetReceiver_tmp` SELECT * FROM `BudgetReceiver`");
                 database.execSQL("DROP TABLE `BudgetReceiver`");
                 database.execSQL("ALTER TABLE `BudgetReceiver_tmp` RENAME TO `BudgetReceiver`");
-                //re-creating triggers
-                Triggers.createTriggers(database);
             }
         }
 
         private void migrateBudget(@NonNull SupportSQLiteDatabase database) {
-            //Getting current type for BudgetReceiver
-            Cursor cursor = database.query("select sql from sqlite_master where name='Budget'");
-            cursor.moveToNext();
-            String sql = cursor.getString(0);
-            cursor.close();
+            //Getting current type
+            String sql = getTableSql(database, "Budget");
             if (sql.contains(" VARCHAR")) {
                 //Need to copy all data to change column type
                 database.execSQL("CREATE TABLE `Budget_tmp`(`BudgetID` INTEGER PRIMARY KEY ASC autoincrement NOT NULL ,`Name` TEXT NOT NULL ,`Type` INTEGER NOT NULL ,`AmountLimit` REAL NOT NULL ,`Balance` REAL NULL ,`BalanceLastUpdate` TEXT NULL ,`StartDate` INTEGER NULL ,`EndDate` INTEGER NULL )");
                 database.execSQL("INSERT INTO `Budget_tmp` SELECT * FROM `Budget`");
                 database.execSQL("DROP TABLE `Budget`");
                 database.execSQL("ALTER TABLE `Budget_tmp` RENAME TO `Budget`");
-                //re-creating triggers
-                Triggers.createTriggers(database);
             }
         }
 
         private void migrateAccount(@NonNull SupportSQLiteDatabase database) {
-            //Getting current type for Account
-            Cursor cursor = database.query("select sql from sqlite_master where name='Account'");
-            cursor.moveToNext();
-            String sql = cursor.getString(0);
-            cursor.close();
+            //Getting current type
+            String sql = getTableSql(database, "Account");
             if (sql.contains(" VARCHAR")) {
                 //Need to copy all data to change column type
                 database.execSQL("CREATE TABLE `Account_tmp`(`AccountID` INTEGER PRIMARY KEY ASC autoincrement NOT NULL ,`Name` TEXT NOT NULL ,`Type` INTEGER NOT NULL ,`CurrencyCurrencyID` INTEGER NOT NULL ,`Description` TEXT NULL ,`IsOpen` INTEGER NOT NULL ,`Image` BLOB NULL ,`AdditionalInfo` TEXT NULL ,`Balance` REAL NULL ,`ConsiderBalance` INTEGER NOT NULL )");
                 database.execSQL("INSERT INTO `Account_tmp` SELECT * FROM `Account`");
                 database.execSQL("DROP TABLE `Account`");
                 database.execSQL("ALTER TABLE `Account_tmp` RENAME TO `Account`");
-                //re-creating triggers
-                Triggers.createTriggers(database);
             }
         }
 
         private void migrateAccountGroup(@NonNull SupportSQLiteDatabase database) {
-            //Getting current type for AccountGroup
-            Cursor cursor = database.query("select sql from sqlite_master where name='AccountsGroup'");
-            cursor.moveToNext();
-            String sql = cursor.getString(0);
-            cursor.close();
+            //Getting current type
+            String sql = getTableSql(database, "AccountsGroup");
             if (sql.contains(" VARCHAR")) {
                 //Need to copy all data to change column type
                 database.execSQL("CREATE TABLE `AccountsGroup_tmp`(`AccountsGroupID` INTEGER PRIMARY KEY ASC autoincrement NOT NULL ,`Name` TEXT NOT NULL )");
                 database.execSQL("INSERT INTO `AccountsGroup_tmp` SELECT * FROM `AccountsGroup`");
                 database.execSQL("DROP TABLE `AccountsGroup`");
                 database.execSQL("ALTER TABLE `AccountsGroup_tmp` RENAME TO `AccountsGroup`");
-                //re-creating triggers
-                Triggers.createTriggers(database);
             }
         }
 
         private void migrateCategory(@NonNull SupportSQLiteDatabase database) {
-            //Getting current type for Category
-            Cursor cursor = database.query("select sql from sqlite_master where name='Category'");
-            cursor.moveToNext();
-            String sql = cursor.getString(0);
-            cursor.close();
+            //Getting current type
+            String sql = getTableSql(database, "Category");
             if (sql.contains(" VARCHAR")) {
                 //Need to copy all data to change column type
                 database.execSQL("CREATE TABLE `Category_tmp`(`ParentCategoryCategoryID` INTEGER NULL ,`CategoryID` INTEGER PRIMARY KEY ASC autoincrement NOT NULL ,`Name` TEXT NOT NULL ,`FullName` TEXT NULL ,`IsIncome` INTEGER NOT NULL ,`Description` TEXT NULL )");
                 database.execSQL("INSERT INTO `Category_tmp` SELECT * FROM `Category`");
                 database.execSQL("DROP TABLE `Category`");
                 database.execSQL("ALTER TABLE `Category_tmp` RENAME TO `Category`");
-                //re-creating triggers
-                Triggers.createTriggers(database);
             }
         }
 
         private void migrateCurrency(@NonNull SupportSQLiteDatabase database) {
-            //Getting current type for Category
-            Cursor cursor = database.query("select sql from sqlite_master where name='Currency'");
-            cursor.moveToNext();
-            String sql = cursor.getString(0);
-            cursor.close();
+            //Getting current type
+            String sql = getTableSql(database, "Currency");
             if (sql.contains(" VARCHAR")) {
                 //Need to copy all data to change column type
                 database.execSQL("CREATE TABLE `Currency_tmp`(`CurrencyID` INTEGER PRIMARY KEY ASC autoincrement NOT NULL ,`Name` TEXT NOT NULL ,`ISOCode` TEXT NOT NULL ,`Suffix` TEXT NULL ,`IsPrefix` INTEGER NOT NULL ,`Digits` INTEGER NOT NULL ,`IsMain` INTEGER NOT NULL )");
                 database.execSQL("INSERT INTO `Currency_tmp` SELECT * FROM `Currency`");
                 database.execSQL("DROP TABLE `Currency`");
                 database.execSQL("ALTER TABLE `Currency_tmp` RENAME TO `Currency`");
-                //re-creating triggers
-                Triggers.createTriggers(database);
             }
         }
 
         private void migrateCurrencyRate(@NonNull SupportSQLiteDatabase database) {
-            //Getting current type for Category
-            Cursor cursor = database.query("select sql from sqlite_master where name='CurrencyRate'");
-            cursor.moveToNext();
-            String sql = cursor.getString(0);
-            cursor.close();
+            //Getting current type
+            String sql = getTableSql(database, "CurrencyRate");
             if (sql.contains(" DATETIME")) {
                 //Need to copy all data to change column type
                 database.execSQL("CREATE TABLE `CurrencyRate_tmp`(`RateID` INTEGER PRIMARY KEY ASC autoincrement NOT NULL ,`ParentCurrencyCurrencyID` INTEGER ,`Date` TEXT ,`Rate` REAL )");
                 database.execSQL("INSERT INTO `CurrencyRate_tmp` SELECT * FROM `CurrencyRate`");
                 database.execSQL("DROP TABLE `CurrencyRate`");
                 database.execSQL("ALTER TABLE `CurrencyRate_tmp` RENAME TO `CurrencyRate`");
-                //re-creating triggers
-                Triggers.createTriggers(database);
             }
+        }
+
+        private void migrateHistoryScheduledSplit(@NonNull SupportSQLiteDatabase database) {
+            //Getting current type
+            String sql = getTableSql(database, "HistoryScheduledSplit");
+            if (sql.contains(" VARCHAR")) {
+                //Need to copy all data to change column type
+                database.execSQL("CREATE TABLE `HistoryScheduledSplit_tmp`(`HistorySplitID` INTEGER PRIMARY KEY ASC AUTOINCREMENT NOT NULL ,`ParentTransactionHistoryScheduleID` INTEGER NOT NULL ,`CategoryCategoryID` INTEGER NULL ,`ProjectProjectID` INTEGER NULL ,`Memo` TEXT NULL ,`Amount` REAL NOT NULL )");
+                database.execSQL("INSERT INTO `HistoryScheduledSplit_tmp` SELECT * FROM `HistoryScheduledSplit`");
+                database.execSQL("DROP TABLE `HistoryScheduledSplit`");
+                database.execSQL("ALTER TABLE `HistoryScheduledSplit_tmp` RENAME TO `HistoryScheduledSplit`");
+            }
+        }
+
+        private void migrateHistoryScheduledTransaction(@NonNull SupportSQLiteDatabase database) {
+            //Getting current type
+            String sql = getTableSql(database, "HistoryScheduledTransaction");
+            if (sql.contains(" DATETIME")) {
+                //Need to copy all data to change column type
+                database.execSQL("CREATE TABLE `HistoryScheduledTransaction_tmp`(`HistoryScheduleID` INTEGER PRIMARY KEY ASC AUTOINCREMENT NOT NULL ,`EditMode` INTEGER NOT NULL ,`ParentScheduledTransactionID` INTEGER NOT NULL ,`ReceiverReceiverID` INTEGER NULL ,`Date` TEXT NOT NULL ,`AccountAccountID` INTEGER NOT NULL ,`Amount` REAL NOT NULL ,`CategoryCategoryID` INTEGER NULL ,`ProjectProjectID` INTEGER NULL ,`IsConfirmed` INTEGER NOT NULL ,`Number` TEXT NULL ,`Memo` TEXT NULL ,`Contact` TEXT NULL ,`OtherTransactionHistoryScheduleID` INTEGER NULL ,`Type` INTEGER NOT NULL ,`RepeatPeriod` INTEGER NULL ,`RepeatCount` INTEGER NULL ,`NextPayDate` TEXT NOT NULL ,`PayedCount` INTEGER NOT NULL, `WorkingDaysOnly` INTEGER NOT NULL ,`ExecuteAutomatically` INTEGER NOT NULL , `ProcessingDate` TEXT, `GenerateNumber` INTEGER NOT NULL DEFAULT(0))");
+                database.execSQL("INSERT INTO `HistoryScheduledTransaction_tmp` SELECT * FROM `HistoryScheduledTransaction`");
+                database.execSQL("DROP TABLE `HistoryScheduledTransaction`");
+                database.execSQL("ALTER TABLE `HistoryScheduledTransaction_tmp` RENAME TO `HistoryScheduledTransaction`");
+            }
+        }
+
+
+        private String getTableSql(@NonNull SupportSQLiteDatabase database, String tableName) {
+            Cursor cursor = database.query("select sql from sqlite_master where name='" + tableName + "'");
+            cursor.moveToNext();
+            String sql = cursor.getString(0);
+            cursor.close();
+
+            return sql;
         }
     };
 }
