@@ -34,6 +34,7 @@ public final class Migration_1_2 {
             migrateScheduledTransaction(database);
             migrateSplit(database);
             migrateTransaction(database);
+            migrateTransactionImage(database);
             migrateTransactionLocation(database);
             migrateVersion(database);
 
@@ -255,6 +256,14 @@ public final class Migration_1_2 {
                 database.execSQL("DROP TABLE `TransactionLocation`");
                 database.execSQL("ALTER TABLE `TransactionLocation_tmp` RENAME TO `TransactionLocation`");
             }
+        }
+
+        private void migrateTransactionImage(@NonNull SupportSQLiteDatabase database) {
+            //Need to copy all data to change column type
+            database.execSQL("CREATE TABLE `TransactionImage_tmp`(`TransactionImageID` INTEGER PRIMARY KEY ASC autoincrement NOT NULL ,`ParentTransactionTransactionID` INTEGER NOT NULL ,`Image` BLOB NULL , `Note` TEXT NULL)");
+            database.execSQL("INSERT INTO `TransactionImage_tmp` SELECT * FROM `TransactionImage`");
+            database.execSQL("DROP TABLE `TransactionImage`");
+            database.execSQL("ALTER TABLE `TransactionImage_tmp` RENAME TO `TransactionImage`");
         }
 
         private void migrateVersion(@NonNull SupportSQLiteDatabase database) {

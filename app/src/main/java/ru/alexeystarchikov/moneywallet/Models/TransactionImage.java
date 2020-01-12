@@ -23,10 +23,8 @@ public class TransactionImage implements Parcelable {
     @ColumnInfo(name = "Image")
     private byte[] mImage;
 
-//    @ColumnInfo(name = "Note")
-//    private String mNote;
     @ColumnInfo(name = "Note")
-    private Integer mNote;
+    private String mNote;
 
     public TransactionImage() {
     }
@@ -55,19 +53,11 @@ public class TransactionImage implements Parcelable {
         mImage = image;
     }
 
-//    public String getNote() {
-//        return mNote;
-//    }
-//
-//    public void setNote(String note) {
-//        mNote = note;
-//    }
-
-    public Integer getNote() {
+    public String getNote() {
         return mNote;
     }
 
-    public void setNote(Integer note) {
+    public void setNote(String note) {
         mNote = note;
     }
 
@@ -75,12 +65,7 @@ public class TransactionImage implements Parcelable {
         mId = in.readInt();
         mTransactionId = in.readInt();
         in.readByteArray(mImage);
-//        mNote = in.readString();
-        if (in.readByte() == 0) {
-            mNote = null;
-        } else {
-            mNote = in.readInt();
-        }
+        mNote = in.readString();
     }
 
     public static final Creator<TransactionImage> CREATOR = new Creator<TransactionImage>() {
@@ -105,12 +90,6 @@ public class TransactionImage implements Parcelable {
         parcel.writeInt(mId);
         parcel.writeInt(mTransactionId);
         parcel.writeByteArray(mImage);
-//        parcel.writeString(mNote);
-        if (mNote == null) {
-            parcel.writeByte((byte) 0);
-        } else {
-            parcel.writeByte((byte) 1);
-            parcel.writeInt(mNote);
-        }
+        parcel.writeString(mNote);
     }
 }

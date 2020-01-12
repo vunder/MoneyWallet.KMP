@@ -2,7 +2,7 @@
   "formatVersion": 1,
   "database": {
     "version": 2,
-    "identityHash": "83ff309545975febdf12957d086485e9",
+    "identityHash": "b835a9bf3132d3a29ca4da5ab5ab4564",
     "entities": [
       {
         "tableName": "Account",
@@ -1341,7 +1341,7 @@
       },
       {
         "tableName": "TransactionImage",
-        "createSql": "CREATE TABLE IF NOT EXISTS `${TABLE_NAME}` (`TransactionImageID` INTEGER PRIMARY KEY AUTOINCREMENT NOT NULL, `ParentTransactionTransactionID` INTEGER NOT NULL, `Image` BLOB, `Note` INTEGER)",
+        "createSql": "CREATE TABLE IF NOT EXISTS `${TABLE_NAME}` (`TransactionImageID` INTEGER PRIMARY KEY AUTOINCREMENT NOT NULL, `ParentTransactionTransactionID` INTEGER NOT NULL, `Image` BLOB, `Note` TEXT)",
         "fields": [
           {
             "fieldPath": "mId",
@@ -1364,7 +1364,7 @@
           {
             "fieldPath": "mNote",
             "columnName": "Note",
-            "affinity": "INTEGER",
+            "affinity": "TEXT",
             "notNull": false
           }
         ],
@@ -1491,7 +1491,7 @@
     "views": [],
     "setupQueries": [
       "CREATE TABLE IF NOT EXISTS room_master_table (id INTEGER PRIMARY KEY,identity_hash TEXT)",
-      "INSERT OR REPLACE INTO room_master_table (id,identity_hash) VALUES(42, '83ff309545975febdf12957d086485e9')"
+      "INSERT OR REPLACE INTO room_master_table (id,identity_hash) VALUES(42, 'b835a9bf3132d3a29ca4da5ab5ab4564')"
     ]
   }
 }
