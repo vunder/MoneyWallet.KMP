@@ -52,7 +52,7 @@ import ru.alexeystarchikov.moneywallet.R;
                 ScheduledSplit.class, ScheduledTransaction.class, Split.class, Transaction.class,
                 TransactionImage.class, TransactionLocation.class, Version.class
         },
-        version = 1
+        version = 2
 )
 public abstract class MoneyWalletDatabaseInternal extends RoomDatabase {
     public abstract CurrencyDao getCurrencyDao();

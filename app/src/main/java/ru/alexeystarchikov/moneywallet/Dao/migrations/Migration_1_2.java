@@ -6,6 +6,10 @@ import androidx.annotation.NonNull;
 import androidx.room.migration.Migration;
 import androidx.sqlite.db.SupportSQLiteDatabase;
 
+/**
+ * Migration to make database has the same structure as on Windows because of some NULLABLE columns
+ * mismatch
+ */
 public final class Migration_1_2 {
     public static final Migration MIGRATION = new Migration(1, 2) {
         @Override
