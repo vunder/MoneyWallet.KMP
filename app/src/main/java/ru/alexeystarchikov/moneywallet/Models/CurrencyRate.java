@@ -3,13 +3,16 @@ package ru.alexeystarchikov.moneywallet.Models;
 import androidx.annotation.Nullable;
 import androidx.room.ColumnInfo;
 import androidx.room.Entity;
+import androidx.room.Index;
 import androidx.room.PrimaryKey;
 import androidx.room.TypeConverters;
 
 import java.util.Date;
 
-@Entity(tableName = "CurrencyRate")
-@TypeConverters({ DateTypeConverter.class })
+@Entity(tableName = "CurrencyRate",
+        indices = {@Index(name = "CurrencyRateIndex", value = "ParentCurrencyCurrencyID")}
+)
+@TypeConverters({DateTypeConverter.class})
 public final class CurrencyRate {
 
     @PrimaryKey(autoGenerate = true)
@@ -22,7 +25,8 @@ public final class CurrencyRate {
     @ColumnInfo(name = "Rate")
     private double mRate;
 
-    public CurrencyRate() {}
+    public CurrencyRate() {
+    }
 
     private CurrencyRate(@Nullable Currency currency) {
         if (currency != null) {
