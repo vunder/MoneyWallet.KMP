@@ -2,7 +2,7 @@
   "formatVersion": 1,
   "database": {
     "version": 2,
-    "identityHash": "bd0702fbb54cf141eceb0534252191f4",
+    "identityHash": "91bcac7f97a99005058a4575a9832c22",
     "entities": [
       {
         "tableName": "Account",
@@ -520,7 +520,7 @@
       },
       {
         "tableName": "CurrencyRate",
-        "createSql": "CREATE TABLE IF NOT EXISTS `${TABLE_NAME}` (`RateID` INTEGER PRIMARY KEY AUTOINCREMENT NOT NULL, `ParentCurrencyCurrencyID` INTEGER NOT NULL, `Date` TEXT, `Rate` REAL NOT NULL)",
+        "createSql": "CREATE TABLE IF NOT EXISTS `${TABLE_NAME}` (`RateID` INTEGER PRIMARY KEY AUTOINCREMENT NOT NULL, `ParentCurrencyCurrencyID` INTEGER, `Date` TEXT, `Rate` REAL NOT NULL)",
         "fields": [
           {
             "fieldPath": "mId",
@@ -532,7 +532,7 @@
             "fieldPath": "mParentCurrencyId",
             "columnName": "ParentCurrencyCurrencyID",
             "affinity": "INTEGER",
-            "notNull": true
+            "notNull": false
           },
           {
             "fieldPath": "mDate",
@@ -553,7 +553,16 @@
           ],
           "autoGenerate": true
         },
-        "indices": [],
+        "indices": [
+          {
+            "name": "CurrencyRateIndex",
+            "unique": false,
+            "columnNames": [
+              "ParentCurrencyCurrencyID"
+            ],
+            "createSql": "CREATE INDEX IF NOT EXISTS `CurrencyRateIndex` ON `${TABLE_NAME}` (`ParentCurrencyCurrencyID`)"
+          }
+        ],
         "foreignKeys": []
       },
       {
@@ -1346,7 +1355,7 @@
     "views": [],
     "setupQueries": [
       "CREATE TABLE IF NOT EXISTS room_master_table (id INTEGER PRIMARY KEY,identity_hash TEXT)",
-      "INSERT OR REPLACE INTO room_master_table (id,identity_hash) VALUES(42, 'bd0702fbb54cf141eceb0534252191f4')"
+      "INSERT OR REPLACE INTO room_master_table (id,identity_hash) VALUES(42, '91bcac7f97a99005058a4575a9832c22')"
     ]
   }
 }

@@ -19,7 +19,8 @@ public final class CurrencyRate {
     @ColumnInfo(name = "RateID")
     private int mId;
     @ColumnInfo(name = "ParentCurrencyCurrencyID")
-    private int mParentCurrencyId;
+    @Nullable
+    private Integer mParentCurrencyId;
     @ColumnInfo(name = "Date")
     private Date mDate = new Date();
     @ColumnInfo(name = "Rate")
@@ -53,11 +54,12 @@ public final class CurrencyRate {
         mId = id;
     }
 
-    public int getParentCurrencyId() {
+    @Nullable
+    public Integer getParentCurrencyId() {
         return mParentCurrencyId;
     }
 
-    public void setParentCurrencyId(int parentCurrencyId) {
+    public void setParentCurrencyId(@Nullable Integer parentCurrencyId) {
         mParentCurrencyId = parentCurrencyId;
     }
 

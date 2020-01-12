@@ -24,6 +24,7 @@ public final class Migration_1_2 {
             migrateAccountGroup(database);
             migrateCategory(database);
             migrateCurrency(database);
+            migrateCurrencyRate(database);
 
             Triggers.createTriggers(database);
             Indices.createIndices(database);
@@ -143,6 +144,23 @@ public final class Migration_1_2 {
                 database.execSQL("INSERT INTO `Currency_tmp` SELECT * FROM `Currency`");
                 database.execSQL("DROP TABLE `Currency`");
                 database.execSQL("ALTER TABLE `Currency_tmp` RENAME TO `Currency`");
+                //re-creating triggers
+                Triggers.createTriggers(database);
+            }
+        }
+
+        private void migrateCurrencyRate(@NonNull SupportSQLiteDatabase database) {
+            //Getting current type for Category
+            Cursor cursor = database.query("select sql from sqlite_master where name='CurrencyRate'");
+            cursor.moveToNext();
+            String sql = cursor.getString(0);
+            cursor.close();
+            if (sql.contains(" DATETIME")) {
+                //Need to copy all data to change column type
+                database.execSQL("CREATE TABLE `CurrencyRate_tmp`(`RateID` INTEGER PRIMARY KEY ASC autoincrement NOT NULL ,`ParentCurrencyCurrencyID` INTEGER ,`Date` TEXT ,`Rate` REAL )");
+                database.execSQL("INSERT INTO `CurrencyRate_tmp` SELECT * FROM `CurrencyRate`");
+                database.execSQL("DROP TABLE `CurrencyRate`");
+                database.execSQL("ALTER TABLE `CurrencyRate_tmp` RENAME TO `CurrencyRate`");
                 //re-creating triggers
                 Triggers.createTriggers(database);
             }
