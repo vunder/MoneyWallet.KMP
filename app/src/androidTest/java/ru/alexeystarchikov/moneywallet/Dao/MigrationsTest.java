@@ -35,6 +35,7 @@ public class MigrationsTest {
         // db has schema version 1. insert some data using SQL queries.
         // You cannot use DAO classes because they expect the latest schema.
         db.execSQL("select * from Account");
+        db.query("insert into Option (Name, Value) VALUES('foo', 'boo')");
 
         // Prepare for the next version.
         db.close();

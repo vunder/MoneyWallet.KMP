@@ -28,9 +28,9 @@ public final class Migration_1_2 {
                 //Need to copy all data to change column type
                 database.execSQL("CREATE TABLE `BudgetProject_tmp` (`BudgetProjectID` INTEGER PRIMARY KEY AUTOINCREMENT NOT NULL, `ParentBudgetBudgetID` INTEGER NOT NULL, `ProjectProjectID` INTEGER NULL )");
                 database.execSQL("INSERT INTO `BudgetProject_tmp` SELECT * FROM `BudgetProject`");
-                database.execSQL("DROP TRIGGER `delete_transaction`");
-                database.execSQL("DROP TRIGGER `delete_project`");
-                database.execSQL("DROP TRIGGER `delete_budget`");
+                database.execSQL("DROP TRIGGER IF EXISTS `delete_transaction`");
+                database.execSQL("DROP TRIGGER IF EXISTS `delete_project`");
+                database.execSQL("DROP TRIGGER IF EXISTS `delete_budget`");
                 database.execSQL("DROP TABLE `BudgetProject`");
                 database.execSQL("ALTER TABLE `BudgetProject_tmp` RENAME TO `BudgetProject`");
                 //re-creating triggers
@@ -48,9 +48,9 @@ public final class Migration_1_2 {
                 //Need to copy all data to change column type
                 database.execSQL("CREATE TABLE `BudgetReceiver_tmp`(`BudgetReceiverID` INTEGER PRIMARY KEY ASC autoincrement NOT NULL ,`ParentBudgetBudgetID` INTEGER NOT NULL ,`ReceiverReceiverID` INTEGER NULL )");
                 database.execSQL("INSERT INTO `BudgetReceiver_tmp` SELECT * FROM `BudgetReceiver`");
-                database.execSQL("DROP TRIGGER `delete_transaction`");
-                database.execSQL("DROP TRIGGER `delete_receiver`");
-                database.execSQL("DROP TRIGGER `delete_budget`");
+                database.execSQL("DROP TRIGGER IF EXISTS `delete_transaction`");
+                database.execSQL("DROP TRIGGER IF EXISTS `delete_receiver`");
+                database.execSQL("DROP TRIGGER IF EXISTS `delete_budget`");
                 database.execSQL("DROP TABLE `BudgetReceiver`");
                 database.execSQL("ALTER TABLE `BudgetReceiver_tmp` RENAME TO `BudgetReceiver`");
                 //re-creating triggers
