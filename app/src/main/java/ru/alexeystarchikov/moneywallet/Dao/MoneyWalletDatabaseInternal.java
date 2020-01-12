@@ -15,6 +15,7 @@ import java.util.GregorianCalendar;
 import java.util.List;
 import java.util.Locale;
 
+import ru.alexeystarchikov.moneywallet.Dao.migrations.Indices;
 import ru.alexeystarchikov.moneywallet.Dao.migrations.Migration_1_2;
 import ru.alexeystarchikov.moneywallet.Dao.migrations.Triggers;
 import ru.alexeystarchikov.moneywallet.Models.Account;
@@ -76,7 +77,8 @@ public abstract class MoneyWalletDatabaseInternal extends RoomDatabase {
                     public void onCreate(@NonNull SupportSQLiteDatabase db) {
                         super.onCreate(db);
                         //Creating triggers
-                        Triggers.CreateTriggers(db);
+                        Triggers.createTriggers(db);
+                        Indices.createIndices(db);
                     }
                 })
                 .allowMainThreadQueries()

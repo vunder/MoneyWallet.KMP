@@ -2,11 +2,11 @@
   "formatVersion": 1,
   "database": {
     "version": 2,
-    "identityHash": "ac1a4f76ba87fa2532c96dff2e17f229",
+    "identityHash": "ed23b9d539531085ae37a20878b00302",
     "entities": [
       {
         "tableName": "Account",
-        "createSql": "CREATE TABLE IF NOT EXISTS `${TABLE_NAME}` (`AccountID` INTEGER PRIMARY KEY AUTOINCREMENT NOT NULL, `Name` TEXT, `Type` INTEGER, `CurrencyCurrencyID` INTEGER NOT NULL, `Description` TEXT, `IsOpen` INTEGER NOT NULL, `Image` BLOB, `AdditionalInfo` TEXT, `Balance` REAL, `ConsiderBalance` INTEGER NOT NULL)",
+        "createSql": "CREATE TABLE IF NOT EXISTS `${TABLE_NAME}` (`AccountID` INTEGER PRIMARY KEY AUTOINCREMENT NOT NULL, `Name` TEXT NOT NULL, `Type` INTEGER NOT NULL, `CurrencyCurrencyID` INTEGER NOT NULL, `Description` TEXT, `IsOpen` INTEGER NOT NULL, `Image` BLOB, `AdditionalInfo` TEXT, `Balance` REAL, `ConsiderBalance` INTEGER NOT NULL)",
         "fields": [
           {
             "fieldPath": "mId",
@@ -18,13 +18,13 @@
             "fieldPath": "mName",
             "columnName": "Name",
             "affinity": "TEXT",
-            "notNull": false
+            "notNull": true
           },
           {
             "fieldPath": "mType",
             "columnName": "Type",
             "affinity": "INTEGER",
-            "notNull": false
+            "notNull": true
           },
           {
             "fieldPath": "mCurrencyId",
@@ -75,7 +75,16 @@
           ],
           "autoGenerate": true
         },
-        "indices": [],
+        "indices": [
+          {
+            "name": "AccountCurrencyIndex",
+            "unique": false,
+            "columnNames": [
+              "CurrencyCurrencyID"
+            ],
+            "createSql": "CREATE INDEX IF NOT EXISTS `AccountCurrencyIndex` ON `${TABLE_NAME}` (`CurrencyCurrencyID`)"
+          }
+        ],
         "foreignKeys": []
       },
       {
@@ -1260,7 +1269,7 @@
     "views": [],
     "setupQueries": [
       "CREATE TABLE IF NOT EXISTS room_master_table (id INTEGER PRIMARY KEY,identity_hash TEXT)",
-      "INSERT OR REPLACE INTO room_master_table (id,identity_hash) VALUES(42, 'ac1a4f76ba87fa2532c96dff2e17f229')"
+      "INSERT OR REPLACE INTO room_master_table (id,identity_hash) VALUES(42, 'ed23b9d539531085ae37a20878b00302')"
     ]
   }
 }

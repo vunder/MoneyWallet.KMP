@@ -14,9 +14,15 @@ public final class Migration_1_2 {
     public static final Migration MIGRATION = new Migration(1, 2) {
         @Override
         public void migrate(@NonNull SupportSQLiteDatabase database) {
+            Triggers.deleteAllTriggers(database);
+            Indices.deleteAllIndices(database);
+
             migrateBudgetProject(database);
             migrateBudgetReceiver(database);
             migrateAccount(database);
+
+            Triggers.createTriggers(database);
+            Indices.createIndices(database);
         }
 
         private void migrateBudgetProject(@NonNull SupportSQLiteDatabase database) {
@@ -29,13 +35,10 @@ public final class Migration_1_2 {
                 //Need to copy all data to change column type
                 database.execSQL("CREATE TABLE `BudgetProject_tmp` (`BudgetProjectID` INTEGER PRIMARY KEY AUTOINCREMENT NOT NULL, `ParentBudgetBudgetID` INTEGER NOT NULL, `ProjectProjectID` INTEGER NULL )");
                 database.execSQL("INSERT INTO `BudgetProject_tmp` SELECT * FROM `BudgetProject`");
-                database.execSQL("DROP TRIGGER IF EXISTS `delete_transaction`");
-                database.execSQL("DROP TRIGGER IF EXISTS `delete_project`");
-                database.execSQL("DROP TRIGGER IF EXISTS `delete_budget`");
                 database.execSQL("DROP TABLE `BudgetProject`");
                 database.execSQL("ALTER TABLE `BudgetProject_tmp` RENAME TO `BudgetProject`");
                 //re-creating triggers
-                Triggers.CreateTriggers(database);
+                Triggers.createTriggers(database);
             }
         }
 
@@ -49,13 +52,10 @@ public final class Migration_1_2 {
                 //Need to copy all data to change column type
                 database.execSQL("CREATE TABLE `BudgetReceiver_tmp`(`BudgetReceiverID` INTEGER PRIMARY KEY ASC autoincrement NOT NULL ,`ParentBudgetBudgetID` INTEGER NOT NULL ,`ReceiverReceiverID` INTEGER NULL )");
                 database.execSQL("INSERT INTO `BudgetReceiver_tmp` SELECT * FROM `BudgetReceiver`");
-                database.execSQL("DROP TRIGGER IF EXISTS `delete_transaction`");
-                database.execSQL("DROP TRIGGER IF EXISTS `delete_receiver`");
-                database.execSQL("DROP TRIGGER IF EXISTS `delete_budget`");
                 database.execSQL("DROP TABLE `BudgetReceiver`");
                 database.execSQL("ALTER TABLE `BudgetReceiver_tmp` RENAME TO `BudgetReceiver`");
                 //re-creating triggers
-                Triggers.CreateTriggers(database);
+                Triggers.createTriggers(database);
             }
         }
 
@@ -69,13 +69,10 @@ public final class Migration_1_2 {
                 //Need to copy all data to change column type
                 database.execSQL("CREATE TABLE `Account_tmp`(`AccountID` INTEGER PRIMARY KEY ASC autoincrement NOT NULL ,`Name` TEXT NOT NULL ,`Type` INTEGER NOT NULL ,`CurrencyCurrencyID` INTEGER NOT NULL ,`Description` TEXT NULL ,`IsOpen` INTEGER NOT NULL ,`Image` BLOB NULL ,`AdditionalInfo` TEXT NULL ,`Balance` REAL NULL ,`ConsiderBalance` INTEGER NOT NULL )");
                 database.execSQL("INSERT INTO `Account_tmp` SELECT * FROM `Account`");
-                database.execSQL("DROP TRIGGER IF EXISTS `delete_account`");
-                database.execSQL("DROP TRIGGER IF EXISTS `delete_budget`");
-                database.execSQL("DROP TRIGGER IF EXISTS `delete_accountsgroup`");
                 database.execSQL("DROP TABLE `Account`");
                 database.execSQL("ALTER TABLE `Account_tmp` RENAME TO `Account`");
                 //re-creating triggers
-                Triggers.CreateTriggers(database);
+                Triggers.createTriggers(database);
             }
         }
     };

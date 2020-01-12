@@ -3,26 +3,34 @@ package ru.alexeystarchikov.moneywallet.Models;
 import android.os.Parcel;
 import android.os.Parcelable;
 
+import androidx.annotation.NonNull;
 import androidx.annotation.Nullable;
 import androidx.room.ColumnInfo;
 import androidx.room.Entity;
+import androidx.room.Index;
 import androidx.room.PrimaryKey;
 import androidx.room.TypeConverters;
+
 import ru.alexeystarchikov.moneywallet.BigDecimalUtils;
 import ru.alexeystarchikov.moneywallet.StringUtils;
 
 import java.math.BigDecimal;
+import java.util.Objects;
 
-@Entity(tableName = "Account")
-@TypeConverters({ AccountTypeTypeConverter.class, BigDecimalTypeConverter.class })
+@Entity(tableName = "Account",
+        indices = {@Index(name = "AccountCurrencyIndex", value = "CurrencyCurrencyID")}
+)
+@TypeConverters({AccountTypeTypeConverter.class, BigDecimalTypeConverter.class})
 public class Account implements Parcelable {
 
     @PrimaryKey(autoGenerate = true)
     @ColumnInfo(name = "AccountID")
     private int mId;
     @ColumnInfo(name = "Name")
+    @NonNull
     private String mName;
     @ColumnInfo(name = "Type")
+    @NonNull
     private AccountType mType;
     @ColumnInfo(name = "CurrencyCurrencyID")
     private int mCurrencyId;
@@ -46,7 +54,7 @@ public class Account implements Parcelable {
         mType = AccountType.Cash;
     }
 
-    public Account(String name, AccountType type, Currency currency) {
+    public Account(@NonNull String name, @NonNull AccountType type, Currency currency) {
         this.mName = name;
         this.mType = type;
         this.mCurrencyId = currency.getId();
@@ -60,19 +68,21 @@ public class Account implements Parcelable {
         mId = id;
     }
 
+    @NonNull
     public String getName() {
         return mName;
     }
 
-    public void setName(String name) {
+    public void setName(@NonNull String name) {
         mName = name;
     }
 
+    @NonNull
     public AccountType getType() {
         return mType;
     }
 
-    public void setType(AccountType type) {
+    public void setType(@NonNull AccountType type) {
         mType = type;
     }
 
@@ -152,7 +162,7 @@ public class Account implements Parcelable {
 
     private Account(Parcel in) {
         mId = in.readInt();
-        mName = in.readString();
+        mName = Objects.requireNonNull(in.readString());
         mType = AccountType.fromInt(in.readInt());
         mCurrencyId = in.readInt();
         mDescription = in.readString();
@@ -189,13 +199,13 @@ public class Account implements Parcelable {
         parcel.writeInt(mType.getInt());
         parcel.writeInt(mCurrencyId);
         parcel.writeString(mDescription);
-        parcel.writeByte(mOpen ? (byte)1 : 0);
-        parcel.writeByte(mImage != null && mImage.length > 0 ? (byte)1 : 0);
+        parcel.writeByte(mOpen ? (byte) 1 : 0);
+        parcel.writeByte(mImage != null && mImage.length > 0 ? (byte) 1 : 0);
         if (mImage != null && mImage.length > 0) {
             parcel.writeByteArray(mImage);
         }
         parcel.writeString(mAdditioanlInfo);
         parcel.writeSerializable(mBalance);
-        parcel.writeByte(mConsiderBalance ? (byte)1 : 0);
+        parcel.writeByte(mConsiderBalance ? (byte) 1 : 0);
     }
 }

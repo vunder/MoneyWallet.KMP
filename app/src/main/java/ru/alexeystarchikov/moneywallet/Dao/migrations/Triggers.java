@@ -1,10 +1,12 @@
 package ru.alexeystarchikov.moneywallet.Dao.migrations;
 
+import android.database.Cursor;
+
 import androidx.annotation.NonNull;
 import androidx.sqlite.db.SupportSQLiteDatabase;
 
 public class Triggers {
-    public static void CreateTriggers(@NonNull SupportSQLiteDatabase db) {
+    public static void createTriggers(@NonNull SupportSQLiteDatabase db) {
         db.execSQL("CREATE TRIGGER IF NOT EXISTS delete_transaction BEFORE DELETE ON \"Transaction\" FOR EACH ROW " +
                 "BEGIN " +
                 "  DELETE FROM Split WHERE ParentTransactionTransactionID=Old.TransactionID;" +
@@ -74,5 +76,21 @@ public class Triggers {
                 "  UPDATE HistoryScheduledTransaction SET ReceiverReceiverID=NULL WHERE ReceiverReceiverID=Old.ReceiverID;" +
                 "  DELETE FROM BudgetReceiver WHERE ReceiverReceiverID=Old.ReceiverID;" +
                 "END;");
+    }
+
+    public static void deleteAllTriggers(@NonNull SupportSQLiteDatabase db) {
+        Cursor cursor = db.query("SELECT name FROM sqlite_master WHERE type == 'index'", null);
+        int numTriggers = (cursor == null) ? 0 : cursor.getCount();
+        if (numTriggers > 0) {
+            String[] triggerNames = new String[numTriggers];
+            int i = 0;
+            while (cursor.moveToNext()) {
+                triggerNames[i++] = cursor.getString(cursor.getColumnIndexOrThrow("name"));
+            }
+
+            for (i = 0; i < triggerNames.length; i++) {
+                db.execSQL("DROP INDEX `" + triggerNames[i] + "`");
+            }
+        }
     }
 }
