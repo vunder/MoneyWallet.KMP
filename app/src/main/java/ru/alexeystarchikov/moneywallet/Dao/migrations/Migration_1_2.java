@@ -67,7 +67,7 @@ public final class Migration_1_2 {
             cursor.close();
             if (sql.contains(" VARCHAR")) {
                 //Need to copy all data to change column type
-                database.execSQL("CREATE TABLE `Account_tmp`(`AccountID` INTEGER PRIMARY KEY ASC autoincrement NOT NULL ,`Name` TEXT NOT NULL ,`Type` INTEGER NOT NULL ,`CurrencyCurrencyID` INTEGER NOT NULL ,`Description` TEXT NULL ,`IsOpen` INTEGER NOT NULL ,`Image` BLOB NULL ,`AdditionalInfo` TEXT NULL ,`Balance` FLOAT NULL ,`ConsiderBalance` INTEGER NOT NULL )");
+                database.execSQL("CREATE TABLE `Account_tmp`(`AccountID` INTEGER PRIMARY KEY ASC autoincrement NOT NULL ,`Name` TEXT NOT NULL ,`Type` INTEGER NOT NULL ,`CurrencyCurrencyID` INTEGER NOT NULL ,`Description` TEXT NULL ,`IsOpen` INTEGER NOT NULL ,`Image` BLOB NULL ,`AdditionalInfo` TEXT NULL ,`Balance` REAL NULL ,`ConsiderBalance` INTEGER NOT NULL )");
                 database.execSQL("INSERT INTO `Account_tmp` SELECT * FROM `Account`");
                 database.execSQL("DROP TRIGGER IF EXISTS `delete_account`");
                 database.execSQL("DROP TRIGGER IF EXISTS `delete_budget`");
