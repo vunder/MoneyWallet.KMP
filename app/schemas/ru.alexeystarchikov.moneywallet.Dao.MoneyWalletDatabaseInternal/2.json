@@ -2,7 +2,7 @@
   "formatVersion": 1,
   "database": {
     "version": 2,
-    "identityHash": "ed23b9d539531085ae37a20878b00302",
+    "identityHash": "2b4866efa398612e588cdd93daec775c",
     "entities": [
       {
         "tableName": "Account",
@@ -116,7 +116,24 @@
           ],
           "autoGenerate": true
         },
-        "indices": [],
+        "indices": [
+          {
+            "name": "AccountGroupPairGroupIndex",
+            "unique": false,
+            "columnNames": [
+              "ParentGroupAccountsGroupID"
+            ],
+            "createSql": "CREATE INDEX IF NOT EXISTS `AccountGroupPairGroupIndex` ON `${TABLE_NAME}` (`ParentGroupAccountsGroupID`)"
+          },
+          {
+            "name": "AccountGroupPairAccountIndex",
+            "unique": false,
+            "columnNames": [
+              "AccountAccountID"
+            ],
+            "createSql": "CREATE INDEX IF NOT EXISTS `AccountGroupPairAccountIndex` ON `${TABLE_NAME}` (`AccountAccountID`)"
+          }
+        ],
         "foreignKeys": []
       },
       {
@@ -1269,7 +1286,7 @@
     "views": [],
     "setupQueries": [
       "CREATE TABLE IF NOT EXISTS room_master_table (id INTEGER PRIMARY KEY,identity_hash TEXT)",
-      "INSERT OR REPLACE INTO room_master_table (id,identity_hash) VALUES(42, 'ed23b9d539531085ae37a20878b00302')"
+      "INSERT OR REPLACE INTO room_master_table (id,identity_hash) VALUES(42, '2b4866efa398612e588cdd93daec775c')"
     ]
   }
 }
