@@ -23,6 +23,7 @@ public final class Migration_1_2 {
             Cursor cursor = database.query("select sql from sqlite_master where name='BudgetProject'");
             cursor.moveToNext();
             String sql = cursor.getString(0);
+            cursor.close();
             if (sql.contains("`ProjectProjectID` INTEGER NOT NULL")) {
                 //Need to copy all data to change column type
                 database.execSQL("CREATE TABLE `BudgetProject_tmp` (`BudgetProjectID` INTEGER PRIMARY KEY AUTOINCREMENT NOT NULL, `ParentBudgetBudgetID` INTEGER NOT NULL, `ProjectProjectID` INTEGER NULL )");
@@ -42,7 +43,8 @@ public final class Migration_1_2 {
             Cursor cursor = database.query("select sql from sqlite_master where name='BudgetReceiver'");
             cursor.moveToNext();
             String sql = cursor.getString(0);
-            if (sql.contains("`ProjectProjectID` INTEGER NOT NULL")) {
+            cursor.close();
+            if (sql.contains("`ReceiverReceiverID` INTEGER NOT NULL")) {
                 //Need to copy all data to change column type
                 database.execSQL("CREATE TABLE `BudgetReceiver_tmp`(`BudgetReceiverID` INTEGER PRIMARY KEY ASC autoincrement NOT NULL ,`ParentBudgetBudgetID` INTEGER NOT NULL ,`ReceiverReceiverID` INTEGER NULL )");
                 database.execSQL("INSERT INTO `BudgetReceiver_tmp` SELECT * FROM `BudgetReceiver`");
