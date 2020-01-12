@@ -21,7 +21,7 @@ public final class Migration_1_2 {
             String sql = cursor.getString(0);
             if (sql.contains("`ProjectProjectID` INTEGER NOT NULL")) {
                 //Need to copy all data to change column type
-                database.execSQL("CREATE TABLE `BudgetProject_tmp` (`BudgetProjectID` INTEGER PRIMARY KEY AUTOINCREMENT NOT NULL, `ParentBudgetBudgetID` INTEGER NOT NULL, `ProjectProjectID` INTEGER)");
+                database.execSQL("CREATE TABLE `BudgetProject_tmp` (`BudgetProjectID` INTEGER PRIMARY KEY AUTOINCREMENT NOT NULL, `ParentBudgetBudgetID` INTEGER NOT NULL, `ProjectProjectID` INTEGER NULL )");
                 database.execSQL("INSERT INTO `BudgetProject_tmp` SELECT * FROM `BudgetProject`");
                 database.execSQL("DROP TRIGGER `delete_transaction`");
                 database.execSQL("DROP TRIGGER `delete_project`");
