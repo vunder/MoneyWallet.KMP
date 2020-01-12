@@ -2,7 +2,7 @@
   "formatVersion": 1,
   "database": {
     "version": 2,
-    "identityHash": "91bcac7f97a99005058a4575a9832c22",
+    "identityHash": "d10b22539c4e9a64f204b2c572a89bd2",
     "entities": [
       {
         "tableName": "Account",
@@ -520,7 +520,7 @@
       },
       {
         "tableName": "CurrencyRate",
-        "createSql": "CREATE TABLE IF NOT EXISTS `${TABLE_NAME}` (`RateID` INTEGER PRIMARY KEY AUTOINCREMENT NOT NULL, `ParentCurrencyCurrencyID` INTEGER, `Date` TEXT, `Rate` REAL NOT NULL)",
+        "createSql": "CREATE TABLE IF NOT EXISTS `${TABLE_NAME}` (`RateID` INTEGER PRIMARY KEY AUTOINCREMENT NOT NULL, `ParentCurrencyCurrencyID` INTEGER, `Date` TEXT, `Rate` REAL)",
         "fields": [
           {
             "fieldPath": "mId",
@@ -544,7 +544,7 @@
             "fieldPath": "mRate",
             "columnName": "Rate",
             "affinity": "REAL",
-            "notNull": true
+            "notNull": false
           }
         ],
         "primaryKey": {
@@ -1355,7 +1355,7 @@
     "views": [],
     "setupQueries": [
       "CREATE TABLE IF NOT EXISTS room_master_table (id INTEGER PRIMARY KEY,identity_hash TEXT)",
-      "INSERT OR REPLACE INTO room_master_table (id,identity_hash) VALUES(42, '91bcac7f97a99005058a4575a9832c22')"
+      "INSERT OR REPLACE INTO room_master_table (id,identity_hash) VALUES(42, 'd10b22539c4e9a64f204b2c572a89bd2')"
     ]
   }
 }

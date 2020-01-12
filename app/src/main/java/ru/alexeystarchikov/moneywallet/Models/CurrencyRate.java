@@ -22,9 +22,11 @@ public final class CurrencyRate {
     @Nullable
     private Integer mParentCurrencyId;
     @ColumnInfo(name = "Date")
+    @Nullable
     private Date mDate = new Date();
     @ColumnInfo(name = "Rate")
-    private double mRate;
+    @Nullable
+    private Double mRate;
 
     public CurrencyRate() {
     }
@@ -40,7 +42,7 @@ public final class CurrencyRate {
         mRate = rate;
     }
 
-    public CurrencyRate(Date date, double rate, @Nullable Currency currency) {
+    public CurrencyRate(@Nullable Date date, @Nullable Double rate, @Nullable Currency currency) {
         this(currency);
         mDate = date;
         mRate = rate;
@@ -63,19 +65,21 @@ public final class CurrencyRate {
         mParentCurrencyId = parentCurrencyId;
     }
 
+    @Nullable
     public Date getDate() {
         return mDate;
     }
 
-    public void setDate(Date date) {
+    public void setDate(@Nullable Date date) {
         mDate = date;
     }
 
-    public double getRate() {
+    @Nullable
+    public Double getRate() {
         return mRate;
     }
 
-    public void setRate(double rate) {
+    public void setRate(@Nullable Double rate) {
         mRate = rate;
     }
 
