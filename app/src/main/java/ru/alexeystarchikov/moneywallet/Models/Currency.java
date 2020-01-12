@@ -1,5 +1,6 @@
 package ru.alexeystarchikov.moneywallet.Models;
 
+import androidx.annotation.NonNull;
 import androidx.room.ColumnInfo;
 import androidx.room.Entity;
 import androidx.room.Ignore;
@@ -18,16 +19,25 @@ public final class Currency {
     @PrimaryKey(autoGenerate = true)
     @ColumnInfo(name = "CurrencyID")
     private int mId;
+
     @ColumnInfo(name = "Name")
+    @NonNull
     private String mName;
+
     @ColumnInfo(name = "ISOCode")
+    @NonNull
     private String mISOCode;
+
     @ColumnInfo(name = "Suffix")
+    @NonNull
     private String mSuffix;
+
     @ColumnInfo(name = "IsPrefix")
     private boolean mPrefix;
+
     @ColumnInfo(name = "Digits")
     private int mDigits;
+
     @ColumnInfo(name = "IsMain")
     private boolean mMain = false;
     @Ignore
@@ -78,27 +88,30 @@ public final class Currency {
         mId = id;
     }
 
+    @NonNull
     public String getName() {
         return mName;
     }
 
-    public void setName(String name) {
+    public void setName(@NonNull String name) {
         mName = name;
     }
 
+    @NonNull
     public String getISOCode() {
         return mISOCode;
     }
 
-    public void setISOCode(String ISOCode) {
+    public void setISOCode(@NonNull String ISOCode) {
         mISOCode = ISOCode;
     }
 
+    @NonNull
     public String getSuffix() {
         return mSuffix;
     }
 
-    public void setSuffix(String suffix) {
+    public void setSuffix(@NonNull String suffix) {
         mSuffix = suffix;
     }
 

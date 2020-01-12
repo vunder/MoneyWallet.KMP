@@ -2,7 +2,7 @@
   "formatVersion": 1,
   "database": {
     "version": 2,
-    "identityHash": "99e2f89465a98cdc90a2cfb9feb86f4d",
+    "identityHash": "de5f3018600b7a02fa06b50a0780f00e",
     "entities": [
       {
         "tableName": "Account",
@@ -343,7 +343,7 @@
       },
       {
         "tableName": "Budget",
-        "createSql": "CREATE TABLE IF NOT EXISTS `${TABLE_NAME}` (`BudgetID` INTEGER PRIMARY KEY AUTOINCREMENT NOT NULL, `Name` TEXT, `Type` INTEGER, `AmountLimit` REAL, `Balance` REAL, `BalanceLastUpdate` TEXT, `StartDate` INTEGER, `EndDate` INTEGER)",
+        "createSql": "CREATE TABLE IF NOT EXISTS `${TABLE_NAME}` (`BudgetID` INTEGER PRIMARY KEY AUTOINCREMENT NOT NULL, `Name` TEXT NOT NULL, `Type` INTEGER NOT NULL, `AmountLimit` REAL NOT NULL, `Balance` REAL, `BalanceLastUpdate` TEXT, `StartDate` INTEGER, `EndDate` INTEGER)",
         "fields": [
           {
             "fieldPath": "mId",
@@ -355,19 +355,19 @@
             "fieldPath": "mName",
             "columnName": "Name",
             "affinity": "TEXT",
-            "notNull": false
+            "notNull": true
           },
           {
             "fieldPath": "mType",
             "columnName": "Type",
             "affinity": "INTEGER",
-            "notNull": false
+            "notNull": true
           },
           {
             "fieldPath": "mLimit",
             "columnName": "AmountLimit",
             "affinity": "REAL",
-            "notNull": false
+            "notNull": true
           },
           {
             "fieldPath": "mBalance",
@@ -405,7 +405,7 @@
       },
       {
         "tableName": "Category",
-        "createSql": "CREATE TABLE IF NOT EXISTS `${TABLE_NAME}` (`CategoryID` INTEGER PRIMARY KEY AUTOINCREMENT NOT NULL, `Name` TEXT, `FullName` TEXT, `Description` TEXT, `IsIncome` INTEGER NOT NULL, `ParentCategoryCategoryID` INTEGER)",
+        "createSql": "CREATE TABLE IF NOT EXISTS `${TABLE_NAME}` (`CategoryID` INTEGER PRIMARY KEY AUTOINCREMENT NOT NULL, `IsIncome` INTEGER NOT NULL, `Description` TEXT, `FullName` TEXT, `ParentCategoryCategoryID` INTEGER, `Name` TEXT NOT NULL)",
         "fields": [
           {
             "fieldPath": "mId",
@@ -414,8 +414,14 @@
             "notNull": true
           },
           {
-            "fieldPath": "mName",
-            "columnName": "Name",
+            "fieldPath": "mIncome",
+            "columnName": "IsIncome",
+            "affinity": "INTEGER",
+            "notNull": true
+          },
+          {
+            "fieldPath": "mDescription",
+            "columnName": "Description",
             "affinity": "TEXT",
             "notNull": false
           },
@@ -426,22 +432,16 @@
             "notNull": false
           },
           {
-            "fieldPath": "mDescription",
-            "columnName": "Description",
-            "affinity": "TEXT",
-            "notNull": false
-          },
-          {
-            "fieldPath": "mIncome",
-            "columnName": "IsIncome",
-            "affinity": "INTEGER",
-            "notNull": true
-          },
-          {
             "fieldPath": "mParentId",
             "columnName": "ParentCategoryCategoryID",
             "affinity": "INTEGER",
             "notNull": false
+          },
+          {
+            "fieldPath": "mName",
+            "columnName": "Name",
+            "affinity": "TEXT",
+            "notNull": true
           }
         ],
         "primaryKey": {
@@ -450,12 +450,21 @@
           ],
           "autoGenerate": true
         },
-        "indices": [],
+        "indices": [
+          {
+            "name": "CategoryIndex",
+            "unique": false,
+            "columnNames": [
+              "ParentCategoryCategoryID"
+            ],
+            "createSql": "CREATE INDEX IF NOT EXISTS `CategoryIndex` ON `${TABLE_NAME}` (`ParentCategoryCategoryID`)"
+          }
+        ],
         "foreignKeys": []
       },
       {
         "tableName": "Currency",
-        "createSql": "CREATE TABLE IF NOT EXISTS `${TABLE_NAME}` (`CurrencyID` INTEGER PRIMARY KEY AUTOINCREMENT NOT NULL, `Name` TEXT, `ISOCode` TEXT, `Suffix` TEXT, `IsPrefix` INTEGER NOT NULL, `Digits` INTEGER NOT NULL, `IsMain` INTEGER NOT NULL)",
+        "createSql": "CREATE TABLE IF NOT EXISTS `${TABLE_NAME}` (`CurrencyID` INTEGER PRIMARY KEY AUTOINCREMENT NOT NULL, `Name` TEXT NOT NULL, `ISOCode` TEXT NOT NULL, `Suffix` TEXT NOT NULL, `IsPrefix` INTEGER NOT NULL, `Digits` INTEGER NOT NULL, `IsMain` INTEGER NOT NULL)",
         "fields": [
           {
             "fieldPath": "mId",
@@ -467,19 +476,19 @@
             "fieldPath": "mName",
             "columnName": "Name",
             "affinity": "TEXT",
-            "notNull": false
+            "notNull": true
           },
           {
             "fieldPath": "mISOCode",
             "columnName": "ISOCode",
             "affinity": "TEXT",
-            "notNull": false
+            "notNull": true
           },
           {
             "fieldPath": "mSuffix",
             "columnName": "Suffix",
             "affinity": "TEXT",
-            "notNull": false
+            "notNull": true
           },
           {
             "fieldPath": "mPrefix",
@@ -1337,7 +1346,7 @@
     "views": [],
     "setupQueries": [
       "CREATE TABLE IF NOT EXISTS room_master_table (id INTEGER PRIMARY KEY,identity_hash TEXT)",
-      "INSERT OR REPLACE INTO room_master_table (id,identity_hash) VALUES(42, '99e2f89465a98cdc90a2cfb9feb86f4d')"
+      "INSERT OR REPLACE INTO room_master_table (id,identity_hash) VALUES(42, 'de5f3018600b7a02fa06b50a0780f00e')"
     ]
   }
 }
