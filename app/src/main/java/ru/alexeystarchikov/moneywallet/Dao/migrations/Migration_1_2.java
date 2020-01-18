@@ -6,6 +6,9 @@ import androidx.annotation.NonNull;
 import androidx.room.migration.Migration;
 import androidx.sqlite.db.SupportSQLiteDatabase;
 
+import java.util.ArrayList;
+import java.util.List;
+
 /**
  * Migration to make database has the same structure as on Windows because of some NULLABLE columns
  * mismatch
@@ -14,6 +17,9 @@ public final class Migration_1_2 {
     public static final Migration MIGRATION = new Migration(1, 2) {
         @Override
         public void migrate(@NonNull SupportSQLiteDatabase database) {
+            //Getting sequences
+            List<Sequence> seqs = getSequences(database);
+            //Removing triggers and indexes
             Triggers.deleteAllTriggers(database);
             Indices.deleteAllIndices(database);
 
@@ -37,6 +43,10 @@ public final class Migration_1_2 {
             migrateTransactionImage(database);
             migrateTransactionLocation(database);
             migrateVersion(database);
+            //Restoring sequences
+            for (Sequence seq: seqs) {
+                database.execSQL("update sqlite_sequence set seq=" + seq.seq + " where name='" + seq.name + "'");
+            }
 
             Triggers.createTriggers(database);
             Indices.createIndices(database);
@@ -286,6 +296,25 @@ public final class Migration_1_2 {
             cursor.close();
 
             return sql;
+        }
+
+        private List<Sequence> getSequences(@NonNull SupportSQLiteDatabase database) {
+            List<Sequence> result = new ArrayList<>();
+            Cursor cursor = database.query("select * from sqlite_sequence");
+            while (cursor.moveToNext()) {
+                Sequence s = new Sequence();
+                s.name = cursor.getString(0);
+                s.seq = cursor.getInt(1);
+                result.add(s);
+            }
+            cursor.close();
+
+            return result;
+        }
+
+        class Sequence {
+            String name;
+            int seq;
         }
     };
 }
