@@ -2,9 +2,6 @@ package ru.alexeystarchikov.moneywallet;
 
 import androidx.annotation.Nullable;
 
-import java.math.BigDecimal;
-import java.util.Calendar;
-
 public class IntegerUtils {
 
     public static boolean valueChanged(@Nullable Integer value1, @Nullable Integer value2) {

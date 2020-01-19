@@ -1,5 +1,6 @@
 package ru.alexeystarchikov.moneywallet.Reports.Dialogs;
 
+import android.annotation.SuppressLint;
 import android.app.AlertDialog;
 import android.app.Dialog;
 import android.os.Bundle;
@@ -12,6 +13,7 @@ import android.widget.CheckBox;
 import android.widget.TextView;
 
 import java.util.ArrayList;
+import java.util.Collections;
 import java.util.List;
 
 import javax.inject.Inject;
@@ -66,6 +68,8 @@ public class CategoriesSelectionDialogFragment extends DialogFragment {
         });
     }
 
+    private static final int MAX_PARENT_LEVEL = 128;
+
     private interface NoneSelected {
         void noneSelected(boolean none);
     }
@@ -104,6 +108,7 @@ public class CategoriesSelectionDialogFragment extends DialogFragment {
 
     @NonNull
     @Override
+    @SuppressLint("InflateParams")
     public Dialog onCreateDialog(@Nullable Bundle savedInstanceState) {
         View view = LayoutInflater.from(getContext()).inflate(R.layout.dialog_report_category_selection, null);
         mUnbinder = ButterKnife.bind(this, view);
@@ -287,8 +292,8 @@ public class CategoriesSelectionDialogFragment extends DialogFragment {
             mNameTextView = itemView.findViewById(R.id.category_name);
         }
 
-        public void bind(Category category, boolean isActivated) {
-            mNameTextView.setText(category.getFullName());
+        public void bind(Category category, int level, boolean isActivated) {
+            mNameTextView.setText(String.format("%s%s", new String(new char[level * 5]).replace('\0', ' '), category.getName()));
             mCheckBox.setChecked(isActivated);
         }
 
@@ -338,7 +343,7 @@ public class CategoriesSelectionDialogFragment extends DialogFragment {
 
     private class CategoryAdapter extends RecyclerView.Adapter<CategoryHolder> {
 
-        private List<Category> mCategories = new ArrayList<>();
+        private List<CategoryItem> mCategories = new ArrayList<>();
         private SelectionTracker<Long> mTracker;
 
         CategoryAdapter() {
@@ -356,10 +361,10 @@ public class CategoriesSelectionDialogFragment extends DialogFragment {
 
         @Override
         public void onBindViewHolder(@NonNull CategoryHolder holder, int position) {
-            Category category = mCategories.get(position);
+            CategoryItem category = mCategories.get(position);
 
             if (mTracker != null) {
-                holder.bind(category, mTracker.isSelected((long) position));
+                holder.bind(category.Category, category.Level, mTracker.isSelected((long) position));
             }
         }
 
@@ -372,13 +377,44 @@ public class CategoriesSelectionDialogFragment extends DialogFragment {
 
         void setItems(List<Category> categories) {
             mCategories.clear();
-            mCategories.addAll(categories);
+            Collections.sort(categories, (c1, c2) -> {
+                int i1 = c1.isIncome() ? 0 : 1;
+                int i2 = c2.isIncome() ? 0 : 1;
+                return (i1 - i2) * 1000 + c1.getFullName().compareTo(c2.getFullName());
+            });
+            for (int i = 0; i < categories.size(); ++i) {
+                if (categories.get(i).getParentId() == null) {
+                    fillCategories(categories.get(i), 0, categories);
+                }
+            }
             notifyDataSetChanged();
+        }
+
+        private void fillCategories(Category item, int level, List<Category> categories) {
+            if (level > MAX_PARENT_LEVEL) {
+                return;
+            }
+            mCategories.add(new CategoryItem(item, level));
+            for (Category subItem : categories) {
+                if (subItem.getParentId() != null && subItem.getParentId().equals(item.getId())) {
+                    fillCategories(subItem, level + 1, categories);
+                }
+            }
         }
 
         @Override
         public long getItemId(int position) {
             return position;
+        }
+
+        public class CategoryItem {
+            public Category Category;
+            int Level;
+
+            private CategoryItem(Category category, int level) {
+                this.Category = category;
+                this.Level = level;
+            }
         }
     }
 }
