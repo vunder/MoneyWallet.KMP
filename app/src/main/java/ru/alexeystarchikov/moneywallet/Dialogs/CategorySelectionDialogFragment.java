@@ -31,6 +31,7 @@ import androidx.appcompat.widget.Toolbar;
 import androidx.fragment.app.DialogFragment;
 import androidx.recyclerview.widget.LinearLayoutManager;
 import androidx.recyclerview.widget.RecyclerView;
+
 import io.reactivex.android.schedulers.AndroidSchedulers;
 import io.reactivex.disposables.CompositeDisposable;
 import io.reactivex.schedulers.Schedulers;
@@ -293,9 +294,9 @@ public class CategorySelectionDialogFragment extends DialogFragment {
             mTypeTextView = itemView.findViewById(R.id.category_type);
         }
 
-        public void bind(Category category) {
+        public void bind(Category category, int level) {
             mCategory = category;
-            mNameTextView.setText(mCategory.getFullName());
+            mNameTextView.setText(String.format("%s%s", new String(new char[level * 4]).replace('\0', ' '), mCategory.getName()));
             if (getContext() != null) {
                 if (mCategory.isIncome()) {
                     mTypeTextView.setText(R.string.category_type_income_short);
@@ -357,19 +358,21 @@ public class CategorySelectionDialogFragment extends DialogFragment {
 
     public class CategoryItem {
         public Category Category;
+        int Level;
         public Account Account;
         public Currency Currency;
 
-        private CategoryItem(Category category) {
-            this(category, null, null);
+        private CategoryItem(Category category, int level) {
+            this(category, level, null, null);
         }
 
         private CategoryItem(Account account, Currency currency) {
-            this(null, account, currency);
+            this(null, 0, account, currency);
         }
 
-        private CategoryItem(Category category, Account account, Currency currency) {
+        private CategoryItem(Category category, int level, Account account, Currency currency) {
             this.Category = category;
+            this.Level = level;
             this.Account = account;
             this.Currency = currency;
         }
@@ -391,7 +394,7 @@ public class CategorySelectionDialogFragment extends DialogFragment {
         public void onBindViewHolder(@NonNull RecyclerView.ViewHolder holder, int position) {
             CategoryItem category = mCategories.get(position);
             if (category.Category != null) {
-                ((CategorySelectionDialogFragment.CategoryHolder)holder).bind(category.Category);
+                ((CategorySelectionDialogFragment.CategoryHolder)holder).bind(category.Category, category.Level);
             } else if (category.Account != null) {
                 ((CategorySelectionDialogFragment.AccountHolder)holder).bind(category.Account, category.Currency);
             }
@@ -416,7 +419,7 @@ public class CategorySelectionDialogFragment extends DialogFragment {
                 mCategories.remove(0);
             }
             for (int i = 0; i < categories.size(); ++i) {
-                mCategories.add(i, new CategoryItem(categories.get(i)));
+                mCategories.add(i, new CategoryItem(categories.get(i), 0));
             }
             notifyDataSetChanged();
         }
