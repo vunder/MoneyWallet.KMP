@@ -32,7 +32,7 @@ import androidx.fragment.app.DialogFragment;
 import androidx.recyclerview.widget.LinearLayoutManager;
 import androidx.recyclerview.widget.RecyclerView;
 import io.reactivex.android.schedulers.AndroidSchedulers;
-import io.reactivex.disposables.Disposable;
+import io.reactivex.disposables.CompositeDisposable;
 import io.reactivex.schedulers.Schedulers;
 import ru.alexeystarchikov.moneywallet.Dagger.App;
 import ru.alexeystarchikov.moneywallet.Dao.MoneyWalletDatabase;
@@ -111,7 +111,7 @@ public class CategorySelectionDialogFragment extends DialogFragment {
                 .create();
     }
 
-    private Disposable mDisposable;
+    private CompositeDisposable mCompositeDisposable = new CompositeDisposable();
 
     private void setupDialog(View dialogView, Bundle bundle) {
         mCategoryRecyclerView = dialogView.findViewById(R.id.recycler_view);
@@ -184,12 +184,12 @@ public class CategorySelectionDialogFragment extends DialogFragment {
                         }
                     });
             SearchView searchView = dialogView.findViewById(R.id.search_view);
-            mDisposable = RxSearchView.queryTextChangeEvents(searchView)
+            mCompositeDisposable.add(RxSearchView.queryTextChangeEvents(searchView)
                     .debounce(SEARCH_DELAY, TimeUnit.MILLISECONDS)
                     .distinctUntilChanged()
                     .subscribeOn(Schedulers.io())
                     .observeOn(AndroidSchedulers.mainThread())
-                    .subscribe(this::queryCategories);
+                    .subscribe(this::queryCategories));
             if (preferences.getBoolean("activate_category_search", false)) {
                 searchView.setIconified(false);
             }
@@ -198,19 +198,20 @@ public class CategorySelectionDialogFragment extends DialogFragment {
         toolbar.inflateMenu(R.menu.menu_category_selection);
         MenuItem addMenuItem = toolbar.getMenu().findItem(R.id.category_add);
         addMenuItem.setOnMenuItemClickListener(menuItem -> {
-            CategoryDialogFragment.edit(getFragmentManager(), 0).subscribe(category -> {
+            mCompositeDisposable.add(CategoryDialogFragment.edit(getFragmentManager(), 0).subscribe(category -> {
                 if (category != null) {
                     setSelectedCategory(category);
                 }
-            });
+            }));
             return true;
         });
     }
 
     @Override
-    public void onDestroy() {
-        super.onDestroy();
-        mDisposable.dispose();
+    public void onDestroyView() {
+        mCompositeDisposable.dispose();
+
+        super.onDestroyView();
     }
 
     private void queryCategories(String searchText) {
