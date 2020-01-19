@@ -39,7 +39,6 @@ import io.reactivex.disposables.CompositeDisposable;
 import io.reactivex.schedulers.Schedulers;
 import ru.alexeystarchikov.moneywallet.Dagger.App;
 import ru.alexeystarchikov.moneywallet.Dao.MoneyWalletDatabase;
-import ru.alexeystarchikov.moneywallet.IntegerUtils;
 import ru.alexeystarchikov.moneywallet.Models.Account;
 import ru.alexeystarchikov.moneywallet.Models.Category;
 import ru.alexeystarchikov.moneywallet.Models.Currency;
@@ -301,7 +300,7 @@ public class CategorySelectionDialogFragment extends DialogFragment {
 
         public void bind(Category category, int level) {
             mCategory = category;
-            mNameTextView.setText(String.format("%s%s", new String(new char[level * 4]).replace('\0', ' '), mCategory.getName()));
+            mNameTextView.setText(String.format("%s%s", new String(new char[level * 5]).replace('\0', ' '), mCategory.getName()));
             if (getContext() != null) {
                 if (mCategory.isIncome()) {
                     mTypeTextView.setText(R.string.category_type_income_short);
@@ -424,9 +423,9 @@ public class CategorySelectionDialogFragment extends DialogFragment {
                 mCategories.remove(0);
             }
             Collections.sort(categories, (c1, c2) -> {
-                int i1 = c1.isIncome() ? 1 : 0;
-                int i2 = c2.isIncome() ? 1 : 0;
-                return (i1 - i2) * 1000 + c1.getName().compareTo(c2.getName());
+                int i1 = c1.isIncome() ? 0 : 1;
+                int i2 = c2.isIncome() ? 0 : 1;
+                return (i1 - i2) * 1000 + c1.getFullName().compareTo(c2.getFullName());
             });
             for (int i = 0; i < categories.size(); ++i) {
                 if (categories.get(i).getParentId() == null) {
@@ -443,7 +442,7 @@ public class CategorySelectionDialogFragment extends DialogFragment {
             }
             mCategories.add(new CategoryItem(item, level));
             for (Category subItem : categories) {
-                if (!IntegerUtils.valueChanged(subItem.getParentId(), item.getParentId())) {
+                if (subItem.getParentId() != null && subItem.getParentId().equals(item.getId())) {
                     fillCategories(subItem, level + 1, categories);
                 }
             }
