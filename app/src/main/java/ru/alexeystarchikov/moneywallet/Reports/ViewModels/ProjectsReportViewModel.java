@@ -83,9 +83,7 @@ public class ProjectsReportViewModel extends CustomReportViewModel implements Re
                 : mDatabase.getCurrencyDao().getMainCurrency();
 
         StringBuilder transactionsConditions = new StringBuilder("\"Transaction\".ProjectProjectID=?");
-        if (!mConfiguration.isAllTheTime(this.getDateRange())) {
-            transactionsConditions.append(" AND (\"Transaction\".Date>=?) AND (\"Transaction\".Date<?)");
-        }
+        transactionsConditions.append(" AND (\"Transaction\".Date>=?) AND (\"Transaction\".Date<?)");
         transactionsConditions.append(" AND (\"Transaction\".OtherTransactionTransactionID IS NULL)");
         applyAccountsFilter(transactionsConditions);
         applyReceiversFilter(transactionsConditions);
