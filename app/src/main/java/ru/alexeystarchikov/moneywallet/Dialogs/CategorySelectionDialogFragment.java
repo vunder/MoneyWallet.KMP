@@ -360,7 +360,7 @@ public class CategorySelectionDialogFragment extends DialogFragment {
 
     }
 
-    public class CategoryItem {
+    class CategoryItem {
         public Category Category;
         int Level;
         public Account Account;
@@ -431,7 +431,6 @@ public class CategorySelectionDialogFragment extends DialogFragment {
                 if (categories.get(i).getParentId() == null) {
                     fillCategories(categories.get(i), 0, categories);
                 }
-//                mCategories.add(i, new CategoryItem(categories.get(i), 0));
             }
             notifyDataSetChanged();
         }
