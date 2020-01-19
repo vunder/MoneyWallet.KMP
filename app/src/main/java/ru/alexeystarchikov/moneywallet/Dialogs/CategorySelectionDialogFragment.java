@@ -21,6 +21,7 @@ import java.util.Collections;
 import java.util.Dictionary;
 import java.util.Hashtable;
 import java.util.List;
+import java.util.Objects;
 import java.util.concurrent.TimeUnit;
 
 import javax.inject.Inject;
@@ -147,7 +148,7 @@ public class CategorySelectionDialogFragment extends DialogFragment {
                                         .getAll(showClosedAccounts)
                                         .observe(this, accounts -> {
                                             if (accounts != null) {
-                                                List<String> itemsList = Arrays.asList(preferences.getString("accounts_order", "").split(","));
+                                                List<String> itemsList = Arrays.asList(Objects.requireNonNull(preferences.getString("accounts_order", "")).split(","));
                                                 if (itemsList.size() > 0) {
                                                     Collections.sort(accounts, (account, t1) -> {
                                                         String id1 = Integer.toString(account.getId());
@@ -227,7 +228,7 @@ public class CategorySelectionDialogFragment extends DialogFragment {
                                     .getAll(searchText, showClosedAccounts)
                                     .observe(this, accounts -> {
                                         if (accounts != null) {
-                                            List<String> itemsList = Arrays.asList(preferences.getString("accounts_order", "").split(","));
+                                            List<String> itemsList = Arrays.asList(Objects.requireNonNull(preferences.getString("accounts_order", "")).split(","));
                                             if (itemsList.size() > 0) {
                                                 Collections.sort(accounts, (account, t1) -> {
                                                     String id1 = Integer.toString(account.getId());
