@@ -118,7 +118,7 @@ public class ProjectsReportViewModel extends CustomReportViewModel implements Re
                 try {
                     cursor = mDatabase.getOpenHelper().getReadableDatabase().query(
                             transactionsQuery,
-                            new Object[]{project.getId(), DateTypeConverter.toString(dates[0]), DateTypeConverter.toString(dates[1]), DateTypeConverter.toString(dates[0]), DateTypeConverter.toString(dates[1])});
+                            new Object[]{project.getId(), DateTypeConverter.toString(dates[0]), DateTypeConverter.toString(dates[1])});
                 } catch (Exception e) {
                     Map<String, String> properties = new HashMap<>();
                     properties.put("Project", project.getFullName());
