@@ -427,22 +427,24 @@ public class CategorySelectionDialogFragment extends DialogFragment {
                 int i2 = c2.isIncome() ? 0 : 1;
                 return (i1 - i2) * 1000 + c1.getFullName().compareTo(c2.getFullName());
             });
+            List<CategoryItem> result = new ArrayList<>();
             for (int i = 0; i < categories.size(); ++i) {
                 if (categories.get(i).getParentId() == null) {
-                    fillCategories(categories.get(i), 0, categories);
+                    fillCategories(result, categories.get(i), 0, categories);
                 }
             }
+            mCategories.addAll(0, result);
             notifyDataSetChanged();
         }
 
-        private void fillCategories(Category item, int level, List<Category> categories) {
+        private void fillCategories(List<CategoryItem> result, Category item, int level, List<Category> categories) {
             if (level > MAX_PARENT_LEVEL) {
                 return;
             }
-            mCategories.add(new CategoryItem(item, level));
+            result.add(new CategoryItem(item, level));
             for (Category subItem : categories) {
                 if (subItem.getParentId() != null && subItem.getParentId().equals(item.getId())) {
-                    fillCategories(subItem, level + 1, categories);
+                    fillCategories(result, subItem, level + 1, categories);
                 }
             }
         }
