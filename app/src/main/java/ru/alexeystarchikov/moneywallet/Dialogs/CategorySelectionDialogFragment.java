@@ -129,7 +129,7 @@ public class CategorySelectionDialogFragment extends DialogFragment {
                     .getCategoryDao()
                     .getAll()
                     .observe(this, categories -> {
-                        mAdapter.setCategories(categories);
+                        mAdapter.setCategories(categories, "");
                         if (categories != null) {
                             int categoryId = 0;
                             if (bundle.containsKey(ARG_CATEGORY_ID)) {
@@ -223,9 +223,9 @@ public class CategorySelectionDialogFragment extends DialogFragment {
         if (getContext() != null) {
             mDatabase
                     .getCategoryDao()
-                    .getAll(searchText)
+                    .getAll()
                     .observe(this, categories -> {
-                        mAdapter.setCategories(categories);
+                        mAdapter.setCategories(categories, searchText);
                         if (getArguments() != null && getArguments().getBoolean(ARG_SHOW_ACCOUNTS, false)) {
                             SharedPreferences preferences = PreferenceManager.getDefaultSharedPreferences(getContext());
                             boolean showClosedAccounts = preferences.getBoolean("show_closed_accounts", true);
@@ -362,20 +362,22 @@ public class CategorySelectionDialogFragment extends DialogFragment {
 
     class CategoryItem {
         public Category Category;
+        List<Category> Subcategories;
         int Level;
         public Account Account;
         public Currency Currency;
 
-        private CategoryItem(Category category, int level) {
-            this(category, level, null, null);
+        private CategoryItem(Category category, int level, List<Category> subs) {
+            this(category, level, subs, null, null);
         }
 
         private CategoryItem(Account account, Currency currency) {
-            this(null, 0, account, currency);
+            this(null, 0, null, account, currency);
         }
 
-        private CategoryItem(Category category, int level, Account account, Currency currency) {
+        private CategoryItem(Category category, int level, List<Category> subs, Account account, Currency currency) {
             this.Category = category;
+            this.Subcategories = subs;
             this.Level = level;
             this.Account = account;
             this.Currency = currency;
@@ -418,7 +420,7 @@ public class CategorySelectionDialogFragment extends DialogFragment {
             return new CategorySelectionDialogFragment.CategoryHolder(layoutInflater, parent);
         }
 
-        private void setCategories(List<Category> categories) {
+        private void setCategories(List<Category> categories, String filter) {
             while (mCategories.size() > 0 && mCategories.get(0).Category != null) {
                 mCategories.remove(0);
             }
@@ -427,22 +429,60 @@ public class CategorySelectionDialogFragment extends DialogFragment {
                 int i2 = c2.isIncome() ? 0 : 1;
                 return (i1 - i2) * 1000 + c1.getFullName().compareTo(c2.getFullName());
             });
+            List<CategoryItem> result = new ArrayList<>();
             for (int i = 0; i < categories.size(); ++i) {
                 if (categories.get(i).getParentId() == null) {
-                    fillCategories(categories.get(i), 0, categories);
+                    fillCategories(result, categories.get(i), 0, categories);
+                }
+            }
+            int index = 0;
+            if (!filter.isEmpty()) {
+                filter = filter.toLowerCase();
+            }
+            for (int i = 0; i < result.size(); ++i) {
+                Category item = result.get(i).Category;
+                boolean has = hasFilter(filter, item.getName().toLowerCase());
+                if (!has) {
+                    List<Category> subs = result.get(i).Subcategories;
+                    for (int j = 0; j < subs.size(); ++j) {
+                        Category subitem = subs.get(j);
+                        has = subitem != null && subitem.getParentId() != null && subitem.getParentId().equals(item.getId()) && hasFilter(filter, subitem.getName().toLowerCase());
+                        if (has) {
+                            break;
+                        }
+                    }
+                }
+                if (has) {
+                    mCategories.add(index++, result.get(i));
                 }
             }
             notifyDataSetChanged();
         }
 
-        private void fillCategories(Category item, int level, List<Category> categories) {
+        private boolean hasFilter(String pattern, String name) {
+            String[] filters = pattern.split(" ");
+            if (filters.length > 2) {
+                for (String filter : filters) {
+                    if (name.contains(filter)) {
+                        return true;
+                    }
+                }
+            } else if (filters.length > 0) {
+                return name.contains(filters[0]);
+            }
+            return false;
+        }
+
+        private void fillCategories(List<CategoryItem> result, Category item, int level, List<Category> categories) {
             if (level > MAX_PARENT_LEVEL) {
                 return;
             }
-            mCategories.add(new CategoryItem(item, level));
+            List<Category> subs = new ArrayList<>();
+            result.add(new CategoryItem(item, level, subs));
             for (Category subItem : categories) {
                 if (subItem.getParentId() != null && subItem.getParentId().equals(item.getId())) {
-                    fillCategories(subItem, level + 1, categories);
+                    subs.add(subItem);
+                    fillCategories(result, subItem, level + 1, categories);
                 }
             }
         }
