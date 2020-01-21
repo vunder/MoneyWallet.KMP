@@ -362,7 +362,7 @@ public class CategorySelectionDialogFragment extends DialogFragment {
 
     class CategoryItem {
         public Category Category;
-        public List<Category> Subcategories = new ArrayList<>();
+        List<Category> Subcategories;
         int Level;
         public Account Account;
         public Currency Currency;
@@ -443,8 +443,9 @@ public class CategorySelectionDialogFragment extends DialogFragment {
                 Category item = result.get(i).Category;
                 boolean has = hasFilter(filter, item.getName().toLowerCase());
                 if (!has) {
-                    for (int j = i + 1; j < result.size(); ++j) {
-                        Category subitem = result.get(j).Category;
+                    List<Category> subs = result.get(i).Subcategories;
+                    for (int j = 0; j < subs.size(); ++j) {
+                        Category subitem = subs.get(j);
                         has = subitem != null && subitem.getParentId() != null && subitem.getParentId().equals(item.getId()) && hasFilter(filter, subitem.getName().toLowerCase());
                         if (has) {
                             break;
