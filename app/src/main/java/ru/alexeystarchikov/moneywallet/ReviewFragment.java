@@ -24,6 +24,7 @@ import java.util.concurrent.TimeUnit;
 
 import javax.inject.Inject;
 
+import androidx.appcompat.app.AlertDialog;
 import androidx.fragment.app.Fragment;
 import io.reactivex.android.schedulers.AndroidSchedulers;
 import io.reactivex.disposables.Disposable;
@@ -361,6 +362,15 @@ public class ReviewFragment extends Fragment
 //            }
 //        });
         speedDialView.setOnActionSelectedListener(actionItem -> {
+            if (!mDatabase.getAccountDao().hasItems()) {
+                new AlertDialog.Builder(getContext())
+                        .setTitle(R.string.transaction_create_title)
+                        .setMessage(R.string.transaction_cannot_create_without_accounts)
+                        .setPositiveButton(R.string.dialog_ok, null)
+                        .show();
+                return false;
+            }
+
             switch (actionItem.getId()) {
                 case R.id.add_transaction:
                     Intent transactionIntent = TransactionActivity.newIntent(getContext());
