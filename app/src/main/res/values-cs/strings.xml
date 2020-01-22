@@ -254,6 +254,7 @@
     <string name="transaction_delete_message">Remove transaction with amount %s made on %s</string>
     <string name="transaction_create_title">Create transaction</string>
     <string name="transaction_edit_title">Edit transaction</string>
+    <string name="transaction_cannot_create_without_accounts">Cannot create transaction when there are no accounts</string>
 
     <string name="sync_dialog_device_name">Device name</string>
     <string name="sync_dialog_subscribers">Subscribers</string>

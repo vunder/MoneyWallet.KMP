@@ -256,6 +256,7 @@
 	<string name="transaction_delete_message">Удалить платеж с суммой %s, выполненный %s</string>
 	<string name="transaction_create_title">Создать платеж</string>
 	<string name="transaction_edit_title">Изменить платеж</string>
+    <string name="transaction_cannot_create_without_accounts">Невозможно создать платеж, если не существует ни одного счета</string>
 
 	<string name="sync_dialog_device_name">Наименование устройства</string>
 	<string name="sync_dialog_subscribers">Подписчики</string>
