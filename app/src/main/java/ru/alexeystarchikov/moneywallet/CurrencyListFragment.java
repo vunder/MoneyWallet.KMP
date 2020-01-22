@@ -169,17 +169,32 @@ public class CurrencyListFragment extends Fragment {
                         return true;
                     }
                     if (!currency.isMain()) {
-                        new AlertDialog.Builder(getContext())
-                                .setTitle(String.format(getString(R.string.currency_delete_title), currency.getName(), currency.getISOCode()))
-                                //.setMessage(String.format(getString(R.string.schedule_delete_message), sdf.format(transaction.getNextPayDate()), currency.amountToText(transaction.getAmount())))
-                                .setNegativeButton(R.string.dialog_no, null)
-                                .setPositiveButton(R.string.currency_delete, (dialogInterface, what) -> {
-                                    mDatabase.getCurrencyDao().removeRates(currency.getId());
-                                    mDatabase.getCurrencyDao().remove(currency);
-                                    //Clearing "Review" data
-                                    PreferencesHelper.resetReview(this);
-                                })
-                                .show();
+                        //Cannot delete currency in case it present in accounts
+                        List<Account> accounts = mDatabase.getAccountDao().getAccountsWithCurrency(currency.getId());
+                        if (!accounts.isEmpty()) {
+                            List<String> names = new ArrayList<>();
+                            for (Account account : accounts) {
+                                names.add(account.getName());
+                            }
+                            String accountNames = TextUtils.join(", ", names);
+                            new AlertDialog.Builder(getContext())
+                                    .setTitle(String.format(getString(R.string.currency_delete_title), currency.getName(), currency.getISOCode()))
+                                    .setMessage(String.format(getString(R.string.currency_delete_cannot_delete_because_accounts), accountNames))
+                                    .setPositiveButton(R.string.dialog_ok, null)
+                                    .show();
+                        } else {
+                            new AlertDialog.Builder(getContext())
+                                    .setTitle(String.format(getString(R.string.currency_delete_title), currency.getName(), currency.getISOCode()))
+                                    .setMessage(String.format(getString(R.string.currency_delete_title), currency.getName(), currency.getISOCode()))
+                                    .setNegativeButton(R.string.dialog_no, null)
+                                    .setPositiveButton(R.string.currency_delete, (dialogInterface, what) -> {
+                                        mDatabase.getCurrencyDao().removeRates(currency.getId());
+                                        mDatabase.getCurrencyDao().remove(currency);
+                                        //Clearing "Review" data
+                                        PreferencesHelper.resetReview(this);
+                                    })
+                                    .show();
+                        }
                     } else {
                         new AlertDialog.Builder(getContext())
                                 .setTitle(String.format(getString(R.string.currency_delete_title), currency.getName(), currency.getISOCode()))

@@ -26,6 +26,7 @@
     <string name="currency_edit_title">Editace měny</string>
     <string name="currency_delete_title">Delete currency \"%s, %s\"</string>
     <string name="currency_delete_cannot_delete_main">Nelze smazat aktuální měnu !</string>
+    <string name="currency_delete_cannot_delete_because_accounts">Could not delete currency because of some accounts are using it (%s)</string>
     <string name="currency_save_error_empty_name">Currency name cannot be empty</string>
     <string name="currency_save_error_empty_iso_code">Currency ISO code cannot be empty</string>
     <string name="currency_save_error_empty_suffix">Currency suffix cannot be empty</string>
