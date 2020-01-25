@@ -370,8 +370,6 @@ public class TransactionFragment extends Fragment {
         setupViewPager(mViewPager);
 
         TabLayout tabLayout = view.findViewById(R.id.tabs);
-//        tabLayout.setupWithViewPager(mViewPager);
-
         new TabLayoutMediator(tabLayout, mViewPager,
                 (tab, position) -> tab.setText(((ViewPagerAdapter) Objects.requireNonNull(mViewPager.getAdapter())).mFragmentTitleList.get(position))
         ).attach();
