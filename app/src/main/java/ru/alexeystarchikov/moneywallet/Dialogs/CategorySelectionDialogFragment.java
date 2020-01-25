@@ -44,6 +44,7 @@ import ru.alexeystarchikov.moneywallet.Models.Category;
 import ru.alexeystarchikov.moneywallet.Models.Currency;
 import ru.alexeystarchikov.moneywallet.R;
 import ru.alexeystarchikov.moneywallet.RxExtentions.RxSearchView;
+import ru.alexeystarchikov.moneywallet.StringUtils;
 
 import static androidx.core.content.ContextCompat.getColor;
 import static ru.alexeystarchikov.moneywallet.Settings.SEARCH_DELAY;
@@ -427,8 +428,8 @@ public class CategorySelectionDialogFragment extends DialogFragment {
             Collections.sort(categories, (c1, c2) -> {
                 int i1 = c1.isIncome() ? 0 : 1;
                 int i2 = c2.isIncome() ? 0 : 1;
-                String s1 = c1.getFullName() != null ? c1.getFullName() : "";
-                String s2 = c2.getFullName() != null ? c2.getFullName() : "";
+                String s1 = !StringUtils.isEmpty(c1.getFullName()) ? c1.getFullName() : getFullName(c1, categories);
+                String s2 = !StringUtils.isEmpty(c2.getFullName()) ? c2.getFullName() : getFullName(c2, categories);
                 return (i1 - i2) * 1000 + s1.compareTo(s2);
             });
             List<CategoryItem> result = new ArrayList<>();
@@ -459,6 +460,23 @@ public class CategorySelectionDialogFragment extends DialogFragment {
                 }
             }
             notifyDataSetChanged();
+        }
+
+        private String getFullName(Category category, List<Category> categories) {
+            StringBuilder builder = new StringBuilder(100);
+            while (category != null) {
+                builder.insert(0, category.getName());
+                if (category.getParentId() != null) {
+                    builder.insert(0, ":");
+                    for (int i = 0; i < categories.size(); ++i) {
+                        if (categories.get(i).getId() == category.getParentId()) {
+                            category = categories.get(i);
+                            break;
+                        }
+                    }
+                }
+            }
+            return builder.toString();
         }
 
         private boolean hasFilter(String pattern, String name) {
