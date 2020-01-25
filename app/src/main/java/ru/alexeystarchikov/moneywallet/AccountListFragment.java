@@ -504,8 +504,6 @@ public class AccountListFragment extends Fragment implements OnBackPressed {
                         mImageView.setImageResource(R.drawable.account_type_bankloan);
                         break;
                     case CreditCard:
-                        mImageView.setImageResource(R.drawable.account_type_card);
-                        break;
                     case DebitCard:
                         mImageView.setImageResource(R.drawable.account_type_card);
                         break;
