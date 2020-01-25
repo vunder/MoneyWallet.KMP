@@ -5,8 +5,6 @@ import androidx.appcompat.app.AppCompatActivity;
 import androidx.appcompat.widget.Toolbar;
 import androidx.core.app.ActivityCompat;
 import androidx.fragment.app.Fragment;
-import androidx.fragment.app.FragmentManager;
-import androidx.fragment.app.FragmentPagerAdapter;
 import androidx.lifecycle.Observer;
 
 import android.Manifest;
@@ -23,6 +21,8 @@ import android.preference.PreferenceManager;
 
 import androidx.annotation.NonNull;
 import androidx.annotation.Nullable;
+import androidx.viewpager2.adapter.FragmentStateAdapter;
+import androidx.viewpager2.widget.ViewPager2;
 
 import android.view.LayoutInflater;
 import android.view.Menu;
@@ -32,6 +32,7 @@ import android.view.View;
 import android.view.ViewGroup;
 
 import com.google.android.material.tabs.TabLayout;
+import com.google.android.material.tabs.TabLayoutMediator;
 
 import org.greenrobot.eventbus.EventBus;
 
@@ -42,8 +43,6 @@ import java.util.List;
 import java.util.Objects;
 
 import javax.inject.Inject;
-
-import androidx.viewpager.widget.ViewPager;
 
 import io.reactivex.Single;
 import io.reactivex.disposables.CompositeDisposable;
@@ -349,7 +348,7 @@ public class TransactionFragment extends Fragment {
         return true;
     }
 
-    private ViewPager mViewPager;
+    private ViewPager2 mViewPager;
 
     @Nullable
     @Override
@@ -371,7 +370,9 @@ public class TransactionFragment extends Fragment {
         setupViewPager(mViewPager);
 
         TabLayout tabLayout = view.findViewById(R.id.tabs);
-        tabLayout.setupWithViewPager(mViewPager);
+        new TabLayoutMediator(tabLayout, mViewPager,
+                (tab, position) -> tab.setText(((ViewPagerAdapter) Objects.requireNonNull(mViewPager.getAdapter())).mFragmentTitleList.get(position))
+        ).attach();
 
         view.findViewById(R.id.transaction_edit_save).setOnClickListener(v -> saveTransaction());
 
@@ -571,8 +572,8 @@ public class TransactionFragment extends Fragment {
         getActivity().onBackPressed();
     }
 
-    private void setupViewPager(ViewPager viewPager) {
-        ViewPagerAdapter adapter = new ViewPagerAdapter(this.getChildFragmentManager());
+    private void setupViewPager(ViewPager2 viewPager) {
+        ViewPagerAdapter adapter = new ViewPagerAdapter(this);
         TransactionTransactionFragment transactionFragment = null;
         TransactionSplitsFragment splitsFragment = null;
         TransactionRecurringFragment recurringFragment = null;
@@ -702,22 +703,16 @@ public class TransactionFragment extends Fragment {
         viewPager.setAdapter(adapter);
     }
 
-    private class ViewPagerAdapter extends FragmentPagerAdapter {
+    private class ViewPagerAdapter extends FragmentStateAdapter {
         private final List<Fragment> mFragmentList = new ArrayList<>();
         private final List<String> mFragmentTitleList = new ArrayList<>();
 
-        ViewPagerAdapter(FragmentManager manager) {
-            super(manager, FragmentPagerAdapter.BEHAVIOR_RESUME_ONLY_CURRENT_FRAGMENT);
-        }
-
-        @NonNull
-        @Override
-        public Fragment getItem(int position) {
-            return mFragmentList.get(position);
+        ViewPagerAdapter(Fragment fragment) {
+            super(fragment);
         }
 
         @Override
-        public int getCount() {
+        public int getItemCount() {
             return mFragmentList.size();
         }
 
@@ -726,9 +721,10 @@ public class TransactionFragment extends Fragment {
             mFragmentTitleList.add(title);
         }
 
+        @NonNull
         @Override
-        public CharSequence getPageTitle(int position) {
-            return mFragmentTitleList.get(position);
+        public Fragment createFragment(int position) {
+            return mFragmentList.get(position);
         }
 
         List<Fragment> getFragments() {

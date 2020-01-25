@@ -7,6 +7,7 @@ import android.view.View;
 import android.view.ViewGroup;
 
 import com.google.android.material.tabs.TabLayout;
+import com.google.android.material.tabs.TabLayoutMediator;
 
 import javax.inject.Inject;
 
@@ -14,9 +15,9 @@ import androidx.annotation.NonNull;
 import androidx.annotation.Nullable;
 import androidx.appcompat.app.ActionBar;
 import androidx.fragment.app.Fragment;
-import androidx.fragment.app.FragmentManager;
-import androidx.fragment.app.FragmentStatePagerAdapter;
-import androidx.viewpager.widget.ViewPager;
+import androidx.viewpager2.adapter.FragmentStateAdapter;
+import androidx.viewpager2.widget.ViewPager2;
+
 import ru.alexeystarchikov.moneywallet.Dagger.App;
 import ru.alexeystarchikov.moneywallet.Dao.MoneyWalletDatabase;
 
@@ -62,36 +63,49 @@ public class CatalogsFragment extends Fragment {
         // Inflate the layout for this fragment
         View view = inflater.inflate(R.layout.fragment_catalogs, container, false);
 
-        ViewPagerAdapter adapter = new ViewPagerAdapter(getActivity().getSupportFragmentManager());
-        ViewPager viewPager = view.findViewById(R.id.viewpager);
+        ViewPagerAdapter adapter = new ViewPagerAdapter(this);
+        ViewPager2 viewPager = view.findViewById(R.id.viewpager);
         viewPager.setAdapter(adapter);
 
         TabLayout tabLayout = view.findViewById(R.id.tabs);
-        tabLayout.setupWithViewPager(viewPager);
+        new TabLayoutMediator(tabLayout, viewPager,
+                (tab, position) -> {
+                    switch (position) {
+                        case 0:
+                            tab.setText(R.string.catalogs_receivers);
+                            break;
+                        case 1:
+                            tab.setText(R.string.catalogs_categories);
+                            break;
+                        case 2:
+                            tab.setText(R.string.catalogs_projects);
+                            break;
+                    }
+                }
+        ).attach();
 
         return view;
     }
 
     @Override
     public boolean onOptionsItemSelected(MenuItem item) {
-        switch (item.getItemId()) {
-            case android.R.id.home:
-                if (getActivity() != null) {
-                    getActivity().onBackPressed();
-                }
-                return true;
+        if (item.getItemId() == android.R.id.home) {
+            if (getActivity() != null) {
+                getActivity().onBackPressed();
+            }
+            return true;
         }
         return super.onOptionsItemSelected(item);
     }
 
-    public class ViewPagerAdapter extends FragmentStatePagerAdapter {
-        ViewPagerAdapter(FragmentManager fm) {
-            super(fm);
+    public class ViewPagerAdapter extends FragmentStateAdapter {
+        ViewPagerAdapter(Fragment fragment) {
+            super(fragment);
         }
 
         @NonNull
         @Override
-        public Fragment getItem(int position) {
+        public Fragment createFragment(int position) {
             switch (position) {
                 case 0:
                     return ReceiversCatalogFragment.newInstance();
@@ -100,27 +114,13 @@ public class CatalogsFragment extends Fragment {
                 case 2:
                     return ProjectsCatalogFragment.newInstance();
                 default:
-                    return null;
+                    throw new IllegalStateException("Invalid adapter position");
             }
         }
 
         @Override
-        public int getCount() {
+        public int getItemCount() {
             return 3;
-        }
-
-        @Override
-        public CharSequence getPageTitle(int position) {
-            switch (position) {
-                case 0:
-                    return getString(R.string.catalogs_receivers);
-                case 1:
-                    return getString(R.string.catalogs_categories);
-                case 2:
-                    return getString(R.string.catalogs_projects);
-                default:
-                    return null;
-            }
         }
     }
 
