@@ -205,12 +205,9 @@ public class AccountSelectionDialogFragment extends DialogFragment {
                             Collections.sort(list, (account, t1) -> {
                                 String id1 = Integer.toString(account.getId());
                                 String id2 = Integer.toString(t1.getId());
-                                int i1 = itemsList.indexOf(id1);
-                                int i2 = itemsList.indexOf(id2);
-                                if (i1 < 0 || i2 < 0)
-                                    //Accounts that are not in the list goes to the end of the list
-                                    return 1;
-                                return i1 - i2;
+                                int i1 = Math.max(itemsList.indexOf(id1), 0);
+                                int i2 = Math.max(itemsList.indexOf(id2), 0);
+                                return (i1 - i2) * 10000 + (account.getId() - t1.getId());
                             });
                         }
                         if (getArguments() != null && getArguments().containsKey(ARG_EXCLUDE)) {
