@@ -45,6 +45,7 @@ import ru.alexeystarchikov.moneywallet.Models.Currency;
 import ru.alexeystarchikov.moneywallet.R;
 import ru.alexeystarchikov.moneywallet.RxExtentions.RxSearchView;
 import ru.alexeystarchikov.moneywallet.StringUtils;
+import ru.alexeystarchikov.moneywallet.helpers.PreferencesHelper;
 
 import static androidx.core.content.ContextCompat.getColor;
 import static ru.alexeystarchikov.moneywallet.Settings.SEARCH_DELAY;
@@ -154,7 +155,7 @@ public class CategorySelectionDialogFragment extends DialogFragment {
                                         .getAll(showClosedAccounts)
                                         .observe(this, accounts -> {
                                             if (accounts != null) {
-                                                List<String> itemsList = Arrays.asList(Objects.requireNonNull(preferences.getString("accounts_order", "")).split(","));
+                                                List<String> itemsList = Arrays.asList(Objects.requireNonNull(preferences.getString(PreferencesHelper.ACCOUNTS_ORDER, "")).split(","));
                                                 if (itemsList.size() > 0) {
                                                     Collections.sort(accounts, (account, t1) -> {
                                                         String id1 = Integer.toString(account.getId());
@@ -235,7 +236,7 @@ public class CategorySelectionDialogFragment extends DialogFragment {
                                     .getAll(searchText, showClosedAccounts)
                                     .observe(this, accounts -> {
                                         if (accounts != null) {
-                                            List<String> itemsList = Arrays.asList(Objects.requireNonNull(preferences.getString("accounts_order", "")).split(","));
+                                            List<String> itemsList = Arrays.asList(Objects.requireNonNull(preferences.getString(PreferencesHelper.ACCOUNTS_ORDER, "")).split(","));
                                             if (itemsList.size() > 0) {
                                                 Collections.sort(accounts, (account, t1) -> {
                                                     String id1 = Integer.toString(account.getId());
