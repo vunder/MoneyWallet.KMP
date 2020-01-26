@@ -206,7 +206,7 @@ public class AccountSelectionDialogFragment extends DialogFragment {
                         if (value == null) {
                             value = "";
                         }
-                        List<String> itemsList = Arrays.asList(value.split(","));
+                        List<String> itemsList = new ArrayList<>(Arrays.asList(value.split(",")));
                         if (!itemsList.isEmpty()) {
                             int i = 0;
                             boolean changed = false;
