@@ -149,6 +149,50 @@ public class ProjectDialogFragment extends DialogFragment {
         mCompositeDisposable.add(
             RxTextView.textChanges(mNameInput).subscribe(text -> mNameInput.setError(null))
         );
+
+        mCategoriesSpinner.setEnabled(false);
+        mIncomeRadioButton.setOnCheckedChangeListener((compoundButton, checked) -> {
+            if (checked) {
+                mCategoriesSpinner.setEnabled(false);
+                mIncomeRadioButton.setError(null);
+                mExpenseRadioButton.setError(null);
+                mRadioGroupLayout.setError(null);
+            }
+        });
+        mExpenseRadioButton.setOnCheckedChangeListener((compoundButton, checked) -> {
+            if (checked) {
+                mCategoriesSpinner.setEnabled(false);
+                mIncomeRadioButton.setError(null);
+                mExpenseRadioButton.setError(null);
+                mRadioGroupLayout.setError(null);
+            }
+        });
+        mSubcategoryRadioButton.setOnCheckedChangeListener((compoundButton, checked) -> {
+            if (checked) {
+                mCategoriesSpinner.setEnabled(true);
+                mIncomeRadioButton.setError(null);
+                mExpenseRadioButton.setError(null);
+                mRadioGroupLayout.setError(null);
+            }
+        });
+
+        mViewModel.projectsTree().removeObservers(this);
+        mViewModel.projectsTree().observe(this, categories -> {
+            if (categories != null && getContext() != null) {
+                CategoryAdapter adapter = new CategoryAdapter(getActivity(), R.layout.list_item_simple_category, R.id.category_name, categories);
+                mCategoriesSpinner.setAdapter(adapter);
+                mCategoriesSpinner.setSelected(false);
+                if (mId > 0) {
+                    Category category = mDatabase.getCategoryDao().get(mId);
+                    if (category != null && category.getParentId() != null) {
+                        category = mDatabase.getCategoryDao().get(category.getParentId());
+                        if (category != null) {
+                            mCategoriesSpinner.setSelection(categories.indexOf(category));
+                        }
+                    }
+                }
+            }
+        });
     }
 
     @Nullable
@@ -163,27 +207,38 @@ public class ProjectDialogFragment extends DialogFragment {
 
         String name = mNameInput.getText().toString();
         String description = mDescriptionInput.getText().toString();
+        Project parentProject = null;
+
+        if (mSubcategoryRadioButton.isChecked()) {
+            parentProject = (Project) mCategoriesSpinner.getSelectedItem();
+            if (parentProject.getId() == mId) {
+                mRadioGroupLayout.setError(getString(R.string.project_same_subproject_error));
+                return null;
+            } else {
+                mRadioGroupLayout.setError(null);
+            }
+        }
 
         Project project;
         if (mId > 0) {
             project = mDatabase.getProjectDao().get(mId);
         } else {
-            project = new Project();
+            project = new Project(name, parentProject);
         }
-
-        project.setName(name);
-        project.setFullName(name);
-//        if (parentProject != null) {
-//            project.setFullName(parentProject.getFullName() + ":" + name);
-//            project.setParentId(parentProject.getId());
-//        } else {
-//            project.setFullName(name);
-//            project.setParentId(null);
-//        }
-
+        category.setName(name);
+        if (parentProject != null) {
+            project.setFullName(parentProject.getFullName() + ":" + name);
+            project.setParentId(parentProject.getId());
+        } else {
+            project.setFullName(name);
+            project.setParentId(null);
+        }
         if (!StringUtils.isEmpty(description)) {
             project.setDescription(description);
+        } else {
+            project.setDescription(null);
         }
+
         if (mId > 0) {
             mDatabase.getProjectDao().update(project);
         } else {
@@ -192,4 +247,48 @@ public class ProjectDialogFragment extends DialogFragment {
         return project;
     }
 
+    private class ProjectAdapter extends ArrayAdapter<Project> {
+        ProjectAdapter(Activity context, int resourceId, int textViewId, List<Project> list) {
+            super(context, resourceId, textViewId, list);
+            mInflater = context.getLayoutInflater();
+        }
+
+        private LayoutInflater mInflater;
+
+        @NonNull
+        @Override
+        public View getView(int position, @Nullable View convertView, @NonNull ViewGroup parent) {
+            return getRowView(position, convertView, parent, true);
+        }
+
+        @Override
+        public View getDropDownView(int position, @Nullable View convertView, @NonNull ViewGroup parent) {
+            return getRowView(position, convertView, parent, false);
+        }
+
+        private View getRowView(int position, View convertView, ViewGroup parent, boolean fullName) {
+            Holder holder;
+            if (convertView == null) {
+                convertView = mInflater.inflate(R.layout.list_item_simple_project_with_margins, parent, false);
+                holder = new Holder();
+                holder.nameTextView = convertView.findViewById(R.id.project_name);
+                convertView.setTag(holder);
+            } else {
+                holder = (Holder) convertView.getTag();
+            }
+            Project project = getItem(position);
+            if (project != null) {
+                if (fullName) {
+                    holder.nameTextView.setText(project.getFullName());
+                } else {
+                    holder.nameTextView.setText(project.getName());
+                }
+            }
+            return convertView;
+        }
+
+        private class Holder {
+            TextView nameTextView;
+        }
+    }
 }

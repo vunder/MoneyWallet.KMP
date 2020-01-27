@@ -293,6 +293,8 @@ public class CategoryDialogFragment extends DialogFragment {
         }
         if (!StringUtils.isEmpty(description)) {
             category.setDescription(description);
+        } else {
+            category.setDescription(null);
         }
 
         if (mId > 0) {
