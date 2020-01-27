@@ -39,7 +39,7 @@ public class ProjectsViewModel extends ViewModel {
     }
 
     private void fillProjects(List<Project> source, List<Project> dest, Project parent, int level) {
-        char[] prefix = new char[4 * level];
+        char[] prefix = new char[5 * level];
         Arrays.fill(prefix, ' ');
         Project newProject = new Project(new String(prefix) + parent.getName());
         newProject.setId(parent.getId());
