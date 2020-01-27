@@ -17,6 +17,7 @@ import com.google.android.material.textfield.TextInputLayout;
 
 import org.jetbrains.annotations.Contract;
 
+import java.util.Date;
 import java.util.List;
 
 import javax.inject.Inject;
@@ -41,6 +42,7 @@ import ru.alexeystarchikov.moneywallet.R;
 import ru.alexeystarchikov.moneywallet.RxExtentions.RxTextView;
 import ru.alexeystarchikov.moneywallet.StringUtils;
 import ru.alexeystarchikov.moneywallet.ViewModels.CategoriesViewModel;
+import ru.alexeystarchikov.moneywallet.helpers.CategoryHelper;
 
 public class CategoryDialogFragment extends DialogFragment {
 
@@ -54,7 +56,7 @@ public class CategoryDialogFragment extends DialogFragment {
                 args.putInt(ARG_CATEGORY_ID, categoryId);
             }
             fragment.setArguments(args);
-            fragment.show(fragmentManager, "CategoryEditDialog");
+            fragment.show(fragmentManager, "CategoryEditDialog" + new Date().getTime());
             fragment.setOnCategoryDialogListener(category -> {
                 if (category != null) {
                     source.onSuccess(category);

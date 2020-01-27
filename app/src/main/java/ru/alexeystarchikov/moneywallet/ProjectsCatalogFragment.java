@@ -1,6 +1,7 @@
 package ru.alexeystarchikov.moneywallet;
 
 import android.os.Bundle;
+import android.util.Log;
 import android.view.ContextMenu;
 import android.view.LayoutInflater;
 import android.view.MenuInflater;
@@ -22,6 +23,7 @@ import androidx.lifecycle.ViewModelProvider;
 import androidx.lifecycle.ViewModelProviders;
 import androidx.recyclerview.widget.LinearLayoutManager;
 import androidx.recyclerview.widget.RecyclerView;
+
 import butterknife.BindView;
 import butterknife.ButterKnife;
 import butterknife.OnClick;
@@ -83,9 +85,9 @@ public class ProjectsCatalogFragment extends Fragment {
     public void onActivityCreated(@Nullable Bundle savedInstanceState) {
         super.onActivityCreated(savedInstanceState);
 
-        ProjectsAdapter adapter = (ProjectsAdapter)mRecyclerView.getAdapter();
+        ProjectsAdapter adapter = (ProjectsAdapter) mRecyclerView.getAdapter();
         if (adapter != null) {
-            mViewModel.projects().observe(getViewLifecycleOwner(), adapter::setItems);
+            mViewModel.projectsTree().observe(getViewLifecycleOwner(), adapter::setItems);
         }
     }
 
@@ -112,10 +114,10 @@ public class ProjectsCatalogFragment extends Fragment {
                 position = adapter.getPosition();
                 if (position >= 0) {
                     Project project = adapter.mProjects.get(position);
+                    Log.e("FOO", "p=" + position + " name=" + project.getName());
                     switch (item.getItemId()) {
                         case R.id.project_item_menu_edit:
-                            mCompositeDisposable.add(ProjectDialogFragment.edit(getFragmentManager(), project.getId()).subscribe(o -> {
-                            }));
+                            mCompositeDisposable.add(ProjectDialogFragment.edit(getFragmentManager(), project.getId()).subscribe());
                             return true;
                         case R.id.project_item_menu_delete:
                             if (getContext() != null) {
@@ -140,8 +142,7 @@ public class ProjectsCatalogFragment extends Fragment {
 
     @OnClick(R.id.projects_add_project)
     void addProject() {
-        mCompositeDisposable.add(ProjectDialogFragment.edit(getFragmentManager(), 0).subscribe(o -> {
-        }));
+        mCompositeDisposable.add(ProjectDialogFragment.edit(getFragmentManager(), 0).subscribe());
     }
 
     private class ProjectHolder extends RecyclerView.ViewHolder
@@ -192,23 +193,30 @@ public class ProjectsCatalogFragment extends Fragment {
         public void onBindViewHolder(@NonNull ProjectHolder holder, int position) {
             Project project = mProjects.get(position);
             holder.bind(project);
-            holder.itemView.setOnLongClickListener(v -> {
-                setPosition(holder.getAdapterPosition());
-                return false;
-            });
+//            holder.itemView.setOnLongClickListener(v -> {
+//                setPosition(holder.getAdapterPosition());
+//                return false;
+//            });
         }
 
         @NonNull
         @Override
         public ProjectHolder onCreateViewHolder(@NonNull ViewGroup parent, int viewType) {
             LayoutInflater layoutInflater = LayoutInflater.from(getContext());
-            return new ProjectHolder(layoutInflater, parent);
+            ProjectHolder viewHolder = new ProjectHolder(layoutInflater, parent);
+            viewHolder.itemView.setOnLongClickListener(v -> {
+                Log.e("BOO", "ap=" + viewHolder.getAdapterPosition());
+                setPosition(viewHolder.getAdapterPosition());
+                return false;
+            });
+            return viewHolder;
         }
 
-        void setItems(List<Project> categories) {
+        void setItems(List<Project> projects) {
 //            DiffUtil.DiffResult diffResult = DiffUtil.calculateDiff(new MyDiffCallback(categories, mProjects));
 //            diffResult.dispatchUpdatesTo(this);
-            mProjects = categories;
+            mProjects.clear();
+            mProjects.addAll(projects);
             notifyDataSetChanged();
         }
 

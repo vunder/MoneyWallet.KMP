@@ -402,7 +402,9 @@
     <string name="project_edit_project">Изменить проект</string>
     <string name="project_name">Наименование</string>
     <string name="project_description">Описание</string>
+	<string name="project_subproject">Подпроект</string>
     <string name="project_name_empty_error">Наименование проекта не может быть пустым</string>
+	<string name="project_same_subproject_error">Нельзя установить такой же родительский проект</string>
 
 	<!-- Loan calculator -->
 	<string name="loan_calculator_title">Кредитный калькулятор</string>
