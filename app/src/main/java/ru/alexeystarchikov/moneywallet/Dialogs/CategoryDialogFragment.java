@@ -285,7 +285,8 @@ public class CategoryDialogFragment extends DialogFragment {
         }
         category.setName(name);
         if (parentCategory != null) {
-            category.setFullName(parentCategory.getFullName() + ":" + name);
+            List<Category> allCategories = mDatabase.getCategoryDao().all();
+            category.setFullName(CategoryHelper.getFullName(category, allCategories));
             category.setParentId(parentCategory.getId());
         } else {
             category.setFullName(name);

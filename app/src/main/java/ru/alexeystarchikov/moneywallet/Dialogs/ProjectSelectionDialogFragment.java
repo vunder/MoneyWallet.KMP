@@ -245,8 +245,8 @@ public class ProjectSelectionDialogFragment extends DialogFragment {
             mProjects.clear();
 
             Collections.sort(projects, (p1, p2) -> {
-                String s1 = !StringUtils.isEmpty(p1.getFullName()) ? p1.getFullName() : getFullName(p1, projects);
-                String s2 = !StringUtils.isEmpty(p2.getFullName()) ? p2.getFullName() : getFullName(p2, projects);
+                String s1 = !StringUtils.isEmpty(p1.getFullName()) ? p1.getFullName() : ProjectHelper.getFullName(p1, projects);
+                String s2 = !StringUtils.isEmpty(p2.getFullName()) ? p2.getFullName() : ProjectHelper.getFullName(p2, projects);
                 return s1.compareTo(s2);
             });
             List<ProjectItem> result = new ArrayList<>();
@@ -279,23 +279,6 @@ public class ProjectSelectionDialogFragment extends DialogFragment {
 
 
             notifyDataSetChanged();
-        }
-
-        private String getFullName(Project project, List<Project> projects) {
-            StringBuilder builder = new StringBuilder(100);
-            while (project != null) {
-                builder.insert(0, project.getName());
-                if (project.getParentId() != null) {
-                    builder.insert(0, ":");
-                    for (int i = 0; i < projects.size(); ++i) {
-                        if (projects.get(i).getId() == project.getParentId()) {
-                            project = projects.get(i);
-                            break;
-                        }
-                    }
-                }
-            }
-            return builder.toString();
         }
 
         private boolean hasFilter(String pattern, String name) {

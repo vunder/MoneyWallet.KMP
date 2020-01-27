@@ -454,8 +454,8 @@ public class CategorySelectionDialogFragment extends DialogFragment {
             Collections.sort(categories, (c1, c2) -> {
                 int i1 = c1.isIncome() ? 0 : 1;
                 int i2 = c2.isIncome() ? 0 : 1;
-                String s1 = !StringUtils.isEmpty(c1.getFullName()) ? c1.getFullName() : getFullName(c1, categories);
-                String s2 = !StringUtils.isEmpty(c2.getFullName()) ? c2.getFullName() : getFullName(c2, categories);
+                String s1 = !StringUtils.isEmpty(c1.getFullName()) ? c1.getFullName() : CategoryHelper.getFullName(c1, categories);
+                String s2 = !StringUtils.isEmpty(c2.getFullName()) ? c2.getFullName() : CategoryHelper.getFullName(c2, categories);
                 return (i1 - i2) * 1000 + s1.compareTo(s2);
             });
             List<CategoryItem> result = new ArrayList<>();
@@ -486,23 +486,6 @@ public class CategorySelectionDialogFragment extends DialogFragment {
                 }
             }
             notifyDataSetChanged();
-        }
-
-        private String getFullName(Category category, List<Category> categories) {
-            StringBuilder builder = new StringBuilder(100);
-            while (category != null) {
-                builder.insert(0, category.getName());
-                if (category.getParentId() != null) {
-                    builder.insert(0, ":");
-                    for (int i = 0; i < categories.size(); ++i) {
-                        if (categories.get(i).getId() == category.getParentId()) {
-                            category = categories.get(i);
-                            break;
-                        }
-                    }
-                }
-            }
-            return builder.toString();
         }
 
         private boolean hasFilter(String pattern, String name) {
