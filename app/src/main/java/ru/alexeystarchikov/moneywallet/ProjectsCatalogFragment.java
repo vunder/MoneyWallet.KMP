@@ -1,7 +1,6 @@
 package ru.alexeystarchikov.moneywallet;
 
 import android.os.Bundle;
-import android.util.Log;
 import android.view.ContextMenu;
 import android.view.LayoutInflater;
 import android.view.MenuInflater;
@@ -114,7 +113,6 @@ public class ProjectsCatalogFragment extends Fragment {
                 position = adapter.getPosition();
                 if (position >= 0) {
                     Project project = adapter.mProjects.get(position);
-                    Log.e("FOO", "p=" + position + " name=" + project.getName());
                     switch (item.getItemId()) {
                         case R.id.project_item_menu_edit:
                             mCompositeDisposable.add(ProjectDialogFragment.edit(getFragmentManager(), project.getId()).subscribe());
@@ -205,7 +203,6 @@ public class ProjectsCatalogFragment extends Fragment {
             LayoutInflater layoutInflater = LayoutInflater.from(getContext());
             ProjectHolder viewHolder = new ProjectHolder(layoutInflater, parent);
             viewHolder.itemView.setOnLongClickListener(v -> {
-                Log.e("BOO", "ap=" + viewHolder.getAdapterPosition());
                 setPosition(viewHolder.getAdapterPosition());
                 return false;
             });
