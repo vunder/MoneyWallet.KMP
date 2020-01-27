@@ -401,7 +401,9 @@ Inputed value %s is equals to "%s" account balance %s</string>
     <string name="project_edit_project">Edit project</string>
     <string name="project_name">Name</string>
     <string name="project_description">Description</string>
+    <string name="project_subproject">Subproject of</string>
     <string name="project_name_empty_error">Project name cannot be empty</string>
+    <string name="project_same_subproject_error">Cannot set parent project the same as current</string>
 
     <!-- Loan calculator -->
     <string name="loan_calculator_title">Loan calculator</string>

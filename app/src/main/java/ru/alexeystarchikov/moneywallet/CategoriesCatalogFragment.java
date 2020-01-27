@@ -141,8 +141,7 @@ public class CategoriesCatalogFragment extends Fragment {
 
     @OnClick(R.id.categories_add_category)
     void addCategory() {
-        mCompositeDisposable.add(CategoryDialogFragment.edit(getFragmentManager(), 0).subscribe(o -> {
-        }));
+        mCompositeDisposable.add(CategoryDialogFragment.edit(getFragmentManager(), 0).subscribe());
     }
 
     private class CategoryHolder extends RecyclerView.ViewHolder
@@ -200,23 +199,29 @@ public class CategoriesCatalogFragment extends Fragment {
         public void onBindViewHolder(@NonNull CategoryHolder holder, int position) {
             Category category = mCategories.get(position);
             holder.bind(category);
-            holder.itemView.setOnLongClickListener(v -> {
-                setPosition(holder.getAdapterPosition());
-                return false;
-            });
+//            holder.itemView.setOnLongClickListener(v -> {
+//                setPosition(holder.getAdapterPosition());
+//                return false;
+//            });
         }
 
         @NonNull
         @Override
         public CategoryHolder onCreateViewHolder(@NonNull ViewGroup parent, int viewType) {
             LayoutInflater layoutInflater = LayoutInflater.from(getContext());
-            return new CategoryHolder(layoutInflater, parent);
+            CategoryHolder viewHolder = new CategoryHolder(layoutInflater, parent);
+            viewHolder.itemView.setOnLongClickListener(v -> {
+                setPosition(viewHolder.getAdapterPosition());
+                return false;
+            });
+            return viewHolder;
         }
 
         void setItems(List<Category> categories) {
 //            DiffUtil.DiffResult diffResult = DiffUtil.calculateDiff(new MyDiffCallback(categories, mCategories));
 //            diffResult.dispatchUpdatesTo(this);
-            mCategories = categories;
+            mCategories.clear();
+            mCategories.addAll(categories);
             notifyDataSetChanged();
         }
 

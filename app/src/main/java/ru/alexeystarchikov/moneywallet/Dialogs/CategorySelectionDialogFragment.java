@@ -11,7 +11,6 @@ import androidx.annotation.NonNull;
 import androidx.annotation.Nullable;
 
 import android.text.TextUtils;
-import android.util.Log;
 import android.view.LayoutInflater;
 import android.view.MenuItem;
 import android.view.View;
@@ -47,14 +46,13 @@ import ru.alexeystarchikov.moneywallet.Models.Currency;
 import ru.alexeystarchikov.moneywallet.R;
 import ru.alexeystarchikov.moneywallet.RxExtentions.RxSearchView;
 import ru.alexeystarchikov.moneywallet.StringUtils;
+import ru.alexeystarchikov.moneywallet.helpers.CategoryHelper;
 import ru.alexeystarchikov.moneywallet.helpers.PreferencesHelper;
 
 import static androidx.core.content.ContextCompat.getColor;
 import static ru.alexeystarchikov.moneywallet.Settings.SEARCH_DELAY;
 
 public class CategorySelectionDialogFragment extends DialogFragment {
-
-    private static final String TAG = CategorySelectionDialogFragment.class.getSimpleName();
 
     private static final String ARG_CATEGORY_ID = CategorySelectionDialogFragment.class.getName() + ".CATEGORY_ID";
     private static final String ARG_ACCOUNT_ID = CategorySelectionDialogFragment.class.getName() + ".ACCOUNT_ID";
@@ -457,8 +455,8 @@ public class CategorySelectionDialogFragment extends DialogFragment {
             Collections.sort(categories, (c1, c2) -> {
                 int i1 = c1.isIncome() ? 0 : 1;
                 int i2 = c2.isIncome() ? 0 : 1;
-                String s1 = !StringUtils.isEmpty(c1.getFullName()) ? c1.getFullName() : getFullName(c1, categories);
-                String s2 = !StringUtils.isEmpty(c2.getFullName()) ? c2.getFullName() : getFullName(c2, categories);
+                String s1 = !StringUtils.isEmpty(c1.getFullName()) ? c1.getFullName() : CategoryHelper.getFullName(c1, categories);
+                String s2 = !StringUtils.isEmpty(c2.getFullName()) ? c2.getFullName() : CategoryHelper.getFullName(c2, categories);
                 return (i1 - i2) * 1000 + s1.compareTo(s2);
             });
             List<CategoryItem> result = new ArrayList<>();
@@ -489,31 +487,6 @@ public class CategorySelectionDialogFragment extends DialogFragment {
                 }
             }
             notifyDataSetChanged();
-        }
-
-        private String getFullName(Category category, List<Category> categories) {
-            StringBuilder builder = new StringBuilder(100);
-            int level = 0;
-            while (category != null) {
-                builder.insert(0, category.getName());
-                if (level > MAX_PARENT_LEVEL) {
-                    Log.e(TAG, "Reached maximum level for category id=" + category.getId() + " fullname=" + category.getFullName());
-                    break;
-                }
-                if (category.getParentId() != null) {
-                    builder.insert(0, ":");
-                    ++level;
-                    for (int i = 0; i < categories.size(); ++i) {
-                        if (categories.get(i).getId() == category.getParentId()) {
-                            category = categories.get(i);
-                            break;
-                        }
-                    }
-                } else {
-                    category = null;
-                }
-            }
-            return builder.toString();
         }
 
         private boolean hasFilter(String pattern, String name) {

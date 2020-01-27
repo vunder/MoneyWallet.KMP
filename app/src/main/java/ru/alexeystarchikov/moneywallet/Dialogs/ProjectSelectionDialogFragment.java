@@ -10,7 +10,6 @@ import android.preference.PreferenceManager;
 import androidx.annotation.NonNull;
 import androidx.annotation.Nullable;
 
-import android.util.Log;
 import android.view.LayoutInflater;
 import android.view.MenuItem;
 import android.view.View;
@@ -40,12 +39,11 @@ import ru.alexeystarchikov.moneywallet.R;
 import ru.alexeystarchikov.moneywallet.RxExtentions.RxMenuItem;
 import ru.alexeystarchikov.moneywallet.RxExtentions.RxSearchView;
 import ru.alexeystarchikov.moneywallet.StringUtils;
+import ru.alexeystarchikov.moneywallet.helpers.ProjectHelper;
 
 import static ru.alexeystarchikov.moneywallet.Settings.SEARCH_DELAY;
 
 public class ProjectSelectionDialogFragment extends DialogFragment {
-
-    private static final String TAG = ProjectSelectionDialogFragment.class.getSimpleName();
 
     private static final String ARG_PROJECT_ID = ProjectSelectionDialogFragment.class.getName() + ".PROJECT_ID";
     private static final int MAX_PARENT_LEVEL = 128;
@@ -248,8 +246,8 @@ public class ProjectSelectionDialogFragment extends DialogFragment {
             mProjects.clear();
 
             Collections.sort(projects, (p1, p2) -> {
-                String s1 = !StringUtils.isEmpty(p1.getFullName()) ? p1.getFullName() : getFullName(p1, projects);
-                String s2 = !StringUtils.isEmpty(p2.getFullName()) ? p2.getFullName() : getFullName(p2, projects);
+                String s1 = !StringUtils.isEmpty(p1.getFullName()) ? p1.getFullName() : ProjectHelper.getFullName(p1, projects);
+                String s2 = !StringUtils.isEmpty(p2.getFullName()) ? p2.getFullName() : ProjectHelper.getFullName(p2, projects);
                 return s1.compareTo(s2);
             });
             List<ProjectItem> result = new ArrayList<>();
@@ -282,31 +280,6 @@ public class ProjectSelectionDialogFragment extends DialogFragment {
 
 
             notifyDataSetChanged();
-        }
-
-        private String getFullName(Project project, List<Project> projects) {
-            StringBuilder builder = new StringBuilder(100);
-            int level = 0;
-            while (project != null) {
-                builder.insert(0, project.getName());
-                if (level > MAX_PARENT_LEVEL) {
-                    Log.e(TAG, "Reached maximum level for project id=" + project.getId() + " fullname=" + project.getFullName());
-                    break;
-                }
-                if (project.getParentId() != null) {
-                    builder.insert(0, ":");
-                    ++level;
-                    for (int i = 0; i < projects.size(); ++i) {
-                        if (projects.get(i).getId() == project.getParentId()) {
-                            project = projects.get(i);
-                            break;
-                        }
-                    }
-                } else {
-                    project = null;
-                }
-            }
-            return builder.toString();
         }
 
         private boolean hasFilter(String pattern, String name) {
