@@ -39,6 +39,7 @@ import ru.alexeystarchikov.moneywallet.R;
 import ru.alexeystarchikov.moneywallet.RxExtentions.RxMenuItem;
 import ru.alexeystarchikov.moneywallet.RxExtentions.RxSearchView;
 import ru.alexeystarchikov.moneywallet.StringUtils;
+import ru.alexeystarchikov.moneywallet.helpers.ProjectHelper;
 
 import static ru.alexeystarchikov.moneywallet.Settings.SEARCH_DELAY;
 
