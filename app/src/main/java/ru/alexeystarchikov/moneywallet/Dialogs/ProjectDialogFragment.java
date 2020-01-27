@@ -1,5 +1,6 @@
 package ru.alexeystarchikov.moneywallet.Dialogs;
 
+import android.app.Activity;
 import android.app.AlertDialog;
 import android.app.Dialog;
 import android.os.Bundle;
@@ -8,6 +9,9 @@ import androidx.annotation.Nullable;
 import androidx.fragment.app.DialogFragment;
 import android.view.LayoutInflater;
 import android.view.View;
+import android.view.ViewGroup;
+import android.widget.ArrayAdapter;
+import android.widget.TextView;
 
 import com.google.android.material.textfield.TextInputEditText;
 
@@ -16,6 +20,9 @@ import org.jetbrains.annotations.Contract;
 import javax.inject.Inject;
 
 import androidx.fragment.app.FragmentManager;
+
+import java.util.List;
+
 import butterknife.BindView;
 import butterknife.ButterKnife;
 import butterknife.Unbinder;
@@ -27,6 +34,7 @@ import ru.alexeystarchikov.moneywallet.Models.Project;
 import ru.alexeystarchikov.moneywallet.R;
 import ru.alexeystarchikov.moneywallet.RxExtentions.RxTextView;
 import ru.alexeystarchikov.moneywallet.StringUtils;
+import ru.alexeystarchikov.moneywallet.helpers.ProjectHelper;
 
 
 public class ProjectDialogFragment extends DialogFragment {
@@ -225,7 +233,7 @@ public class ProjectDialogFragment extends DialogFragment {
         } else {
             project = new Project(name, parentProject);
         }
-        category.setName(name);
+        project.setName(name);
         if (parentProject != null) {
             List<Project> allProjects = mDatabase.getProjectDao().all();
             project.setFullName(ProjectHelper.getFullName(project, allProjects));
