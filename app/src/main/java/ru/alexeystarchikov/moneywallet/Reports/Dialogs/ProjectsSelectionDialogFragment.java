@@ -12,6 +12,7 @@ import android.widget.CheckBox;
 import android.widget.TextView;
 
 import java.util.ArrayList;
+import java.util.Collections;
 import java.util.List;
 
 import javax.inject.Inject;
@@ -42,6 +43,7 @@ import ru.alexeystarchikov.moneywallet.R;
 import ru.alexeystarchikov.moneywallet.Reports.Models.ReportPresenter;
 import ru.alexeystarchikov.moneywallet.Reports.ViewModels.CustomReportViewModel;
 import ru.alexeystarchikov.moneywallet.Reports.ViewModels.ReportsViewModel;
+import ru.alexeystarchikov.moneywallet.StringUtils;
 import ru.alexeystarchikov.moneywallet.helpers.ProjectHelper;
 
 public class ProjectsSelectionDialogFragment extends DialogFragment {
@@ -377,12 +379,10 @@ public class ProjectsSelectionDialogFragment extends DialogFragment {
 
         void setItems(List<Project> projects) {
             mProjects.clear();
-            Collections.sort(categories, (c1, c2) -> {
-                int i1 = c1.isIncome() ? 0 : 1;
-                int i2 = c2.isIncome() ? 0 : 1;
-                String s1 = !StringUtils.isEmpty(c1.getFullName()) ? c1.getFullName() : CategoryHelper.getFullName(c1, categories);
-                String s2 = !StringUtils.isEmpty(c2.getFullName()) ? c2.getFullName() : CategoryHelper.getFullName(c2, categories);
-                return (i1 - i2) * 1000 + s1.compareTo(s2);
+            Collections.sort(projects, (p1, p2) -> {
+                String s1 = !StringUtils.isEmpty(p1.getFullName()) ? p1.getFullName() : ProjectHelper.getFullName(p1, projects);
+                String s2 = !StringUtils.isEmpty(p2.getFullName()) ? p2.getFullName() : ProjectHelper.getFullName(p2, projects);
+                return s1.compareTo(s2);
             });
             for (int i = 0; i < projects.size(); ++i) {
                 if (projects.get(i).getParentId() == null) {
@@ -399,7 +399,7 @@ public class ProjectsSelectionDialogFragment extends DialogFragment {
             mProjects.add(new ProjectItem(item, level));
             for (Project subItem : projects) {
                 if (subItem.getParentId() != null && subItem.getParentId().equals(item.getId())) {
-                    fillProjects(subItem, level + 1, categories);
+                    fillProjects(subItem, level + 1, projects);
                 }
             }
         }
