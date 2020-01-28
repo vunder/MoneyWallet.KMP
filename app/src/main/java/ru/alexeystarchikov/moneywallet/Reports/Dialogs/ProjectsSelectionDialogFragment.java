@@ -13,6 +13,7 @@ import android.widget.TextView;
 
 import java.util.ArrayList;
 import java.util.Collections;
+import java.util.Date;
 import java.util.List;
 
 import javax.inject.Inject;
@@ -66,7 +67,7 @@ public class ProjectsSelectionDialogFragment extends DialogFragment {
                     }
                 }
             };
-            dialog.show(fragmentManager, "ReportProjectsEditDialog");
+            dialog.show(fragmentManager, "ReportProjectsEditDialog" + new Date().getTime());
         });
     }
 

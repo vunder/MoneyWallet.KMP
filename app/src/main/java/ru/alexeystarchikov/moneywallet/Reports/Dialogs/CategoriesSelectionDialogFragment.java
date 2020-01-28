@@ -14,6 +14,7 @@ import android.widget.TextView;
 
 import java.util.ArrayList;
 import java.util.Collections;
+import java.util.Date;
 import java.util.List;
 
 import javax.inject.Inject;
@@ -66,7 +67,7 @@ public class CategoriesSelectionDialogFragment extends DialogFragment {
                     }
                 }
             };
-            dialog.show(fragmentManager, "ReportCategoriesEditDialog");
+            dialog.show(fragmentManager, "ReportCategoriesEditDialog" + new Date().getTime());
         });
     }
 
