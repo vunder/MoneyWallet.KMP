@@ -44,6 +44,7 @@ import ru.alexeystarchikov.moneywallet.R;
 import ru.alexeystarchikov.moneywallet.Reports.Models.ReportPresenter;
 import ru.alexeystarchikov.moneywallet.Reports.ViewModels.CustomReportViewModel;
 import ru.alexeystarchikov.moneywallet.Reports.ViewModels.ReportsViewModel;
+import ru.alexeystarchikov.moneywallet.helpers.CategoryHelper;
 
 public class CategoriesSelectionDialogFragment extends DialogFragment {
     public static Maybe<Object> select(FragmentManager fragmentManager) {
