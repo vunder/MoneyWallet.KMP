@@ -30,6 +30,7 @@ import androidx.recyclerview.selection.SelectionPredicates;
 import androidx.recyclerview.selection.SelectionTracker;
 import androidx.recyclerview.selection.StableIdKeyProvider;
 import androidx.recyclerview.selection.StorageStrategy;
+import androidx.recyclerview.widget.DiffUtil;
 import androidx.recyclerview.widget.LinearLayoutManager;
 import androidx.recyclerview.widget.RecyclerView;
 import butterknife.ButterKnife;
@@ -379,7 +380,7 @@ public class CategoriesSelectionDialogFragment extends DialogFragment {
         }
 
         void setItems(List<Category> categories) {
-            mCategories.clear();
+            List<CategoryItem> newCategories = new ArrayList<>();
             Collections.sort(categories, (c1, c2) -> {
                 int i1 = c1.isIncome() ? 0 : 1;
                 int i2 = c2.isIncome() ? 0 : 1;
@@ -389,20 +390,25 @@ public class CategoriesSelectionDialogFragment extends DialogFragment {
             });
             for (int i = 0; i < categories.size(); ++i) {
                 if (categories.get(i).getParentId() == null) {
-                    fillCategories(categories.get(i), 0, categories);
+                    fillCategories(categories.get(i), 0, categories, newCategories);
                 }
             }
+
+            DiffUtil.DiffResult diffResult = DiffUtil.calculateDiff(new MyDiffCallback(newCategories, mCategories));
+            diffResult.dispatchUpdatesTo(this);
+
+            mCategories = newCategories;
             notifyDataSetChanged();
         }
 
-        private void fillCategories(Category item, int level, List<Category> categories) {
+        private void fillCategories(Category item, int level, List<Category> categories, List<CategoryItem> results) {
             if (level > MAX_PARENT_LEVEL) {
                 return;
             }
-            mCategories.add(new CategoryItem(item, level));
+            results.add(new CategoryItem(item, level));
             for (Category subItem : categories) {
                 if (subItem.getParentId() != null && subItem.getParentId().equals(item.getId())) {
-                    fillCategories(subItem, level + 1, categories);
+                    fillCategories(subItem, level + 1, categories, results);
                 }
             }
         }
@@ -420,6 +426,45 @@ public class CategoriesSelectionDialogFragment extends DialogFragment {
                 this.Category = category;
                 this.Level = level;
             }
+        }
+
+        private class MyDiffCallback extends DiffUtil.Callback {
+
+            List<CategoryItem> oldCategories;
+            List<CategoryItem> newCategories;
+
+            MyDiffCallback(List<CategoryItem> newItems, List<CategoryItem> oldItems) {
+                this.newCategories = newItems;
+                this.oldCategories = oldItems;
+            }
+
+            @Override
+            public int getOldListSize() {
+                return oldCategories != null ? oldCategories.size() : 0;
+            }
+
+            @Override
+            public int getNewListSize() {
+                return newCategories != null ? newCategories.size() : 0;
+            }
+
+            @Override
+            public boolean areItemsTheSame(int oldItemPosition, int newItemPosition) {
+                return oldCategories.get(oldItemPosition).Category.getId() == newCategories.get(newItemPosition).Category.getId();
+            }
+
+            @Override
+            public boolean areContentsTheSame(int oldItemPosition, int newItemPosition) {
+                return oldCategories.get(oldItemPosition).Category.getFullName().equals(newCategories.get(newItemPosition).Category.getFullName());
+            }
+
+            @Nullable
+            @Override
+            public Object getChangePayload(int oldItemPosition, int newItemPosition) {
+                //you can return particular field for changed item.
+                return super.getChangePayload(oldItemPosition, newItemPosition);
+            }
+
         }
     }
 }
