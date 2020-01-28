@@ -12,6 +12,7 @@ import android.widget.CheckBox;
 import android.widget.TextView;
 
 import java.util.ArrayList;
+import java.util.Collections;
 import java.util.List;
 
 import javax.inject.Inject;
@@ -42,6 +43,8 @@ import ru.alexeystarchikov.moneywallet.R;
 import ru.alexeystarchikov.moneywallet.Reports.Models.ReportPresenter;
 import ru.alexeystarchikov.moneywallet.Reports.ViewModels.CustomReportViewModel;
 import ru.alexeystarchikov.moneywallet.Reports.ViewModels.ReportsViewModel;
+import ru.alexeystarchikov.moneywallet.StringUtils;
+import ru.alexeystarchikov.moneywallet.helpers.ProjectHelper;
 
 public class ProjectsSelectionDialogFragment extends DialogFragment {
 
@@ -66,6 +69,8 @@ public class ProjectsSelectionDialogFragment extends DialogFragment {
             dialog.show(fragmentManager, "ReportProjectsEditDialog");
         });
     }
+
+    private static final int MAX_PARENT_LEVEL = 128;
 
     private interface NoneSelected {
         void noneSelected(boolean none);
@@ -289,8 +294,8 @@ public class ProjectsSelectionDialogFragment extends DialogFragment {
             mNameTextView = itemView.findViewById(R.id.project_name);
         }
 
-        public void bind(Project project, boolean isActivated) {
-            mNameTextView.setText(project.getFullName());
+        public void bind(Project project, int level, boolean isActivated) {
+            mNameTextView.setText(String.format("%s%s", new String(new char[level * 5]).replace('\0', ' '), project.getName()));
             mCheckBox.setChecked(isActivated);
         }
 
@@ -340,7 +345,7 @@ public class ProjectsSelectionDialogFragment extends DialogFragment {
 
     private class ProjectAdapter extends RecyclerView.Adapter<ProjectHolder> {
 
-        private List<Project> mProjects = new ArrayList<>();
+        private List<ProjectItem> mProjects = new ArrayList<>();
         private SelectionTracker<Long> mTracker;
 
         ProjectAdapter() {
@@ -358,10 +363,10 @@ public class ProjectsSelectionDialogFragment extends DialogFragment {
 
         @Override
         public void onBindViewHolder(@NonNull ProjectHolder holder, int position) {
-            Project project = mProjects.get(position);
+            ProjectItem project = mProjects.get(position);
 
             if (mTracker != null) {
-                holder.bind(project, mTracker.isSelected((long) position));
+                holder.bind(project.Project, project.Level, mTracker.isSelected((long) position));
             }
         }
 
@@ -374,18 +379,44 @@ public class ProjectsSelectionDialogFragment extends DialogFragment {
 
         void setItems(List<Project> projects) {
             mProjects.clear();
-            mProjects.addAll(projects);
+            Collections.sort(projects, (p1, p2) -> {
+                String s1 = !StringUtils.isEmpty(p1.getFullName()) ? p1.getFullName() : ProjectHelper.getFullName(p1, projects);
+                String s2 = !StringUtils.isEmpty(p2.getFullName()) ? p2.getFullName() : ProjectHelper.getFullName(p2, projects);
+                return s1.compareTo(s2);
+            });
+            for (int i = 0; i < projects.size(); ++i) {
+                if (projects.get(i).getParentId() == null) {
+                    fillProjects(projects.get(i), 0, projects);
+                }
+            }
             notifyDataSetChanged();
+        }
+
+        private void fillProjects(Project item, int level, List<Project> projects) {
+            if (level > MAX_PARENT_LEVEL) {
+                return;
+            }
+            mProjects.add(new ProjectItem(item, level));
+            for (Project subItem : projects) {
+                if (subItem.getParentId() != null && subItem.getParentId().equals(item.getId())) {
+                    fillProjects(subItem, level + 1, projects);
+                }
+            }
         }
 
         @Override
         public long getItemId(int position) {
             return position;
-//            Project project = mProjects.get(position);
-//            return project != null
-//                    ? project.getId()
-//                    : 0;
+        }
+
+        public class ProjectItem {
+            public Project Project;
+            int Level;
+
+            private ProjectItem(Project project, int level) {
+                this.Project = project;
+                this.Level = level;
+            }
         }
     }
-
 }

@@ -271,7 +271,7 @@ public class ProjectsReportViewModel extends CustomReportViewModel implements Re
         if (item != null) {
             list.remove(item);
             list.add(index[0]++, item);
-            char[] prefix = new char[4 * level];
+            char[] prefix = new char[5 * level];
             Arrays.fill(prefix, ' ');
             item.Title = new String(prefix) + item.Title;
             List<Project> subProjects = mDatabase.getProjectDao().getSubProjects(project.getId());

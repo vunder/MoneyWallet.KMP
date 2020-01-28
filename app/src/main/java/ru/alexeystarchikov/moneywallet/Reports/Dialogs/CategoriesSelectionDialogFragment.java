@@ -44,6 +44,8 @@ import ru.alexeystarchikov.moneywallet.R;
 import ru.alexeystarchikov.moneywallet.Reports.Models.ReportPresenter;
 import ru.alexeystarchikov.moneywallet.Reports.ViewModels.CustomReportViewModel;
 import ru.alexeystarchikov.moneywallet.Reports.ViewModels.ReportsViewModel;
+import ru.alexeystarchikov.moneywallet.StringUtils;
+import ru.alexeystarchikov.moneywallet.helpers.CategoryHelper;
 
 public class CategoriesSelectionDialogFragment extends DialogFragment {
     public static Maybe<Object> select(FragmentManager fragmentManager) {
@@ -380,7 +382,9 @@ public class CategoriesSelectionDialogFragment extends DialogFragment {
             Collections.sort(categories, (c1, c2) -> {
                 int i1 = c1.isIncome() ? 0 : 1;
                 int i2 = c2.isIncome() ? 0 : 1;
-                return (i1 - i2) * 1000 + c1.getFullName().compareTo(c2.getFullName());
+                String s1 = !StringUtils.isEmpty(c1.getFullName()) ? c1.getFullName() : CategoryHelper.getFullName(c1, categories);
+                String s2 = !StringUtils.isEmpty(c2.getFullName()) ? c2.getFullName() : CategoryHelper.getFullName(c2, categories);
+                return (i1 - i2) * 1000 + s1.compareTo(s2);
             });
             for (int i = 0; i < categories.size(); ++i) {
                 if (categories.get(i).getParentId() == null) {
