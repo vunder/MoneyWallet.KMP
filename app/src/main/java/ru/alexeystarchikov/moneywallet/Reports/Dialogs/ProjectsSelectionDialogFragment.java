@@ -67,6 +67,8 @@ public class ProjectsSelectionDialogFragment extends DialogFragment {
         });
     }
 
+    private static final int MAX_PARENT_LEVEL = 128;
+
     private interface NoneSelected {
         void noneSelected(boolean none);
     }
@@ -289,8 +291,8 @@ public class ProjectsSelectionDialogFragment extends DialogFragment {
             mNameTextView = itemView.findViewById(R.id.project_name);
         }
 
-        public void bind(Project project, boolean isActivated) {
-            mNameTextView.setText(project.getFullName());
+        public void bind(Project project, int level, boolean isActivated) {
+            mNameTextView.setText(String.format("%s%s", new String(new char[level * 5]).replace('\0', ' '), project.getName()));
             mCheckBox.setChecked(isActivated);
         }
 
@@ -340,7 +342,7 @@ public class ProjectsSelectionDialogFragment extends DialogFragment {
 
     private class ProjectAdapter extends RecyclerView.Adapter<ProjectHolder> {
 
-        private List<Project> mProjects = new ArrayList<>();
+        private List<ProjectItem> mProjects = new ArrayList<>();
         private SelectionTracker<Long> mTracker;
 
         ProjectAdapter() {
@@ -358,10 +360,10 @@ public class ProjectsSelectionDialogFragment extends DialogFragment {
 
         @Override
         public void onBindViewHolder(@NonNull ProjectHolder holder, int position) {
-            Project project = mProjects.get(position);
+            ProjectItem project = mProjects.get(position);
 
             if (mTracker != null) {
-                holder.bind(project, mTracker.isSelected((long) position));
+                holder.bind(project.Project, project.Level, mTracker.isSelected((long) position));
             }
         }
 
@@ -374,18 +376,46 @@ public class ProjectsSelectionDialogFragment extends DialogFragment {
 
         void setItems(List<Project> projects) {
             mProjects.clear();
-            mProjects.addAll(projects);
+            Collections.sort(categories, (c1, c2) -> {
+                int i1 = c1.isIncome() ? 0 : 1;
+                int i2 = c2.isIncome() ? 0 : 1;
+                String s1 = !StringUtils.isEmpty(c1.getFullName()) ? c1.getFullName() : CategoryHelper.getFullName(c1, categories);
+                String s2 = !StringUtils.isEmpty(c2.getFullName()) ? c2.getFullName() : CategoryHelper.getFullName(c2, categories);
+                return (i1 - i2) * 1000 + s1.compareTo(s2);
+            });
+            for (int i = 0; i < projects.size(); ++i) {
+                if (projects.get(i).getParentId() == null) {
+                    fillProjects(projects.get(i), 0, projects);
+                }
+            }
             notifyDataSetChanged();
+        }
+
+        private void fillProjects(Project item, int level, List<Project> projects) {
+            if (level > MAX_PARENT_LEVEL) {
+                return;
+            }
+            mProjects.add(new ProjectItem(item, level));
+            for (Project subItem : projects) {
+                if (subItem.getParentId() != null && subItem.getParentId().equals(item.getId())) {
+                    fillProjects(subItem, level + 1, categories);
+                }
+            }
         }
 
         @Override
         public long getItemId(int position) {
             return position;
-//            Project project = mProjects.get(position);
-//            return project != null
-//                    ? project.getId()
-//                    : 0;
+        }
+
+        public class ProjectItem {
+            public Project Project;
+            int Level;
+
+            private ProjectItem(Project project, int level) {
+                this.Project = project;
+                this.Level = level;
+            }
         }
     }
-
 }
