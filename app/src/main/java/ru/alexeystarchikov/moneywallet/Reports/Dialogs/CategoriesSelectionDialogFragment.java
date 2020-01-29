@@ -398,7 +398,7 @@ public class CategoriesSelectionDialogFragment extends DialogFragment {
             diffResult.dispatchUpdatesTo(this);
 
             mCategories = newCategories;
-            notifyDataSetChanged();
+            notifyItemRangeChanged(0, mCategories.size());
         }
 
         private void fillCategories(Category item, int level, List<Category> categories, List<CategoryItem> results) {
