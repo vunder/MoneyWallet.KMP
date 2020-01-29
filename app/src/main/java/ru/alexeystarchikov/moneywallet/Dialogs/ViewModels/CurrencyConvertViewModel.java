@@ -49,7 +49,7 @@ public class CurrencyConvertViewModel extends ViewModel {
         mExchangeRate = round(mExchangeRate, digits);
         mExchangeRateText.postValue(mExchangeRate.toString());
         mDestAmount = mRevertRate
-                ? mSourceAmount.divide(mExchangeRate, MathContext.DECIMAL128)
+                ? (mExchangeRate.compareTo(BigDecimal.ZERO) != 0 ? mSourceAmount.divide(mExchangeRate, MathContext.DECIMAL128) : mSourceAmount)
                 : mSourceAmount.multiply(mExchangeRate);
         mDestAmount = round(mDestAmount, mDestCurrency.getDigits());
         mDestAmountText.postValue(mDestAmount.abs().toString());
@@ -66,7 +66,7 @@ public class CurrencyConvertViewModel extends ViewModel {
 //    private Currency mSourceCurrency;
     private Currency mDestCurrency;
 
-    //Bref info
+    //Brief info
     private MutableLiveData<String> mSourceCurrencyTitle = new MutableLiveData<>();
     private MutableLiveData<String> mDestCurrencyTitle = new MutableLiveData<>();
     //Left currency info
@@ -113,7 +113,7 @@ public class CurrencyConvertViewModel extends ViewModel {
             mExchangeRate = round(mExchangeRate, mDestCurrency.getDigits() * 2);
             mExchangeRateText.postValue(mExchangeRate.toString());
             mDestAmount = mRevertRate
-                    ? mSourceAmount.divide(mExchangeRate, MathContext.DECIMAL128)
+                    ? (mExchangeRate.compareTo(BigDecimal.ZERO) != 0 ? mSourceAmount.divide(mExchangeRate, MathContext.DECIMAL128) : mSourceAmount)
                     : mSourceAmount.multiply(mExchangeRate);
             mDestAmount = round(mDestAmount, mDestCurrency.getDigits());
             mDestAmountText.postValue(mDestAmount.abs().toString());
@@ -148,7 +148,7 @@ public class CurrencyConvertViewModel extends ViewModel {
             mDestAmountLiveData.postValue(mDestAmount);
 
             mExchangeRate = mRevertRate
-                    ? mSourceAmount.divide(mDestAmount, MathContext.DECIMAL128).abs()
+                    ? (mDestAmount.compareTo(BigDecimal.ZERO) != 0 ? mSourceAmount.divide(mDestAmount, MathContext.DECIMAL128) : mSourceAmount)
                     : mDestAmount.divide(mSourceAmount, MathContext.DECIMAL128).abs();
             mExchangeRate = round(mExchangeRate, mDestCurrency.getDigits() * 2);
             mExchangeRateText.postValue(mExchangeRate.toString());
