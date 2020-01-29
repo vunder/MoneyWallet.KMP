@@ -390,7 +390,7 @@ public class ProjectsSelectionDialogFragment extends DialogFragment {
                     fillProjects(projects.get(i), 0, projects);
                 }
             }
-            notifyItemRangeChanged(0, mCategories.size());
+            notifyItemRangeChanged(0, mProjects.size());
         }
 
         private void fillProjects(Project item, int level, List<Project> projects) {
