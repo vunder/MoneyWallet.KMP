@@ -1,5 +1,6 @@
 package ru.alexeystarchikov.moneywallet.Reports.Dialogs;
 
+import android.annotation.SuppressLint;
 import android.app.AlertDialog;
 import android.app.Dialog;
 import android.os.Bundle;
@@ -110,6 +111,7 @@ public class ProjectsSelectionDialogFragment extends DialogFragment {
 
     @NonNull
     @Override
+    @SuppressLint("InflateParams")
     public Dialog onCreateDialog(@Nullable Bundle savedInstanceState) {
         View view = LayoutInflater.from(getContext()).inflate(R.layout.dialog_report_project_selection, null);
         mUnbinder = ButterKnife.bind(this, view);
@@ -251,36 +253,6 @@ public class ProjectsSelectionDialogFragment extends DialogFragment {
 
         mViewModel.getConfiguration().setConsiderEmptyProject(mIncludeEmptyProject);
     }
-
-    //    private class ProjectKeyProvider extends ItemKeyProvider<Long> {
-//
-//        private List<Project> mItems;
-//
-//        ProjectKeyProvider(List<Project> items) {
-//            super(1);
-//            mItems = items;
-//        }
-//
-//        @Nullable
-//        @Override
-//        public Long getKey(int position) {
-//            return mItems.get(position).getId();
-//        }
-//
-//        @Override
-//        public int getPosition(@NonNull Long key) {
-//            int i = 0;
-//            while (i < mItems.size()) {
-//                Project item = mItems.get(i);
-//                if (item.getId() == key) {
-//                    return i;
-//                } else {
-//                    ++i;
-//                }
-//            }
-//            return -1;
-//        }
-//    }
 
     private class ProjectHolder extends RecyclerView.ViewHolder {
 

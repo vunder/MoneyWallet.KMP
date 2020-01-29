@@ -252,36 +252,6 @@ public class CategoriesSelectionDialogFragment extends DialogFragment {
         mViewModel.getConfiguration().setConsiderEmptyCategory(mIncludeEmptyCategory);
     }
 
-    //    private class CategoryKeyProvider extends ItemKeyProvider<Long> {
-//
-//        private List<Category> mItems;
-//
-//        CategoryKeyProvider(List<Category> items) {
-//            super(1);
-//            mItems = items;
-//        }
-//
-//        @Nullable
-//        @Override
-//        public Long getKey(int position) {
-//            return mItems.get(position).getId();
-//        }
-//
-//        @Override
-//        public int getPosition(@NonNull Long key) {
-//            int i = 0;
-//            while (i < mItems.size()) {
-//                Category item = mItems.get(i);
-//                if (item.getId() == key) {
-//                    return i;
-//                } else {
-//                    ++i;
-//                }
-//            }
-//            return -1;
-//        }
-//    }
-
     private class CategoryHolder extends RecyclerView.ViewHolder {
 
         private CheckBox mCheckBox;
