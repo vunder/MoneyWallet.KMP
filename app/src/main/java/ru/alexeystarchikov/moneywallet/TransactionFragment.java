@@ -43,6 +43,8 @@ import java.util.Objects;
 
 import javax.inject.Inject;
 
+import androidx.lifecycle.ViewModelProvider;
+import androidx.lifecycle.ViewModelProviders;
 import androidx.viewpager.widget.ViewPager;
 
 import io.reactivex.Single;
@@ -65,6 +67,7 @@ import ru.alexeystarchikov.moneywallet.Services.Notifications.ModelFactory;
 import ru.alexeystarchikov.moneywallet.Services.Notifications.Models.TransactionNotification;
 import ru.alexeystarchikov.moneywallet.Services.Notifications.Models.TransactionNotificationPair;
 import ru.alexeystarchikov.moneywallet.Services.ScheduledTransactionFactory;
+import ru.alexeystarchikov.moneywallet.ViewModels.TransactionEditViewModel;
 import ru.alexeystarchikov.moneywallet.helpers.LocationObserver;
 import ru.alexeystarchikov.moneywallet.helpers.ReceiptInfo;
 import ru.alexeystarchikov.moneywallet.helpers.ScannerHelper;
@@ -112,6 +115,8 @@ public class TransactionFragment extends Fragment {
 
     @Inject
     MoneyWalletDatabase mDatabase;
+    @Inject
+    ViewModelProvider.Factory mViewModelFactory;
 
     private static final String FIELD_TRANSACTION_ID = "TRANSACTION_ID";
     private static final String FIELD_DUPLICATE = "DUPLICATE";
@@ -134,6 +139,7 @@ public class TransactionFragment extends Fragment {
     private boolean useLocationByDefault;
     private boolean hasChanged;
     private CompositeDisposable mCompositeDisposable = new CompositeDisposable();
+    private TransactionEditViewModel mViewModel;
 
     @Override
     public void onCreate(@Nullable Bundle savedInstanceState) {
@@ -142,6 +148,7 @@ public class TransactionFragment extends Fragment {
         if (getActivity() != null) {
             ((App) getActivity().getApplication()).getAppComponent().inject(this);
         }
+        mViewModel = ViewModelProviders.of(this, mViewModelFactory).get(TransactionEditViewModel.class);
 
         mTransactionId = 0;
         if (getArguments() != null) {
@@ -149,12 +156,6 @@ public class TransactionFragment extends Fragment {
             mDuplicate = getArguments().getBoolean(ARG_DUPLICATE, false);
             mScheduleMode = getArguments().getBoolean(ARG_SCHEDULE_FLAG, false);
             mEditAndExecute = getArguments().getBoolean(ARG_EDIT_AND_EXECUTE, false);
-
-            if (mTransactionId > 0 && !mDuplicate && !mEditAndExecute) {
-                getActivity().setTitle(R.string.transaction_edit_title);
-            } else {
-                getActivity().setTitle(R.string.transaction_create_title);
-            }
         }
         if (mTransactionId > 0 && !mScheduleMode && !mDuplicate) {
             mTransactionLocation = mDatabase.getTransactionDao().getLocation(mTransactionId);
@@ -164,6 +165,8 @@ public class TransactionFragment extends Fragment {
             }
         }
         useLocationByDefault = PreferenceManager.getDefaultSharedPreferences(getContext()).getBoolean("default_location_usage", true);
+
+        mViewModel.init(mTransactionId, mDuplicate, mScheduleMode, mEditAndExecute);
 
         if (savedInstanceState != null) {
             if (savedInstanceState.containsKey(FIELD_TRANSACTION_ID)) {
@@ -191,6 +194,17 @@ public class TransactionFragment extends Fragment {
             useLocationByDefault = savedInstanceState.getBoolean(FIELD_USE_LOCATION, true);
             hasChanged = savedInstanceState.getBoolean(FIELD_HAS_CHANGED, false);
         }
+    }
+
+    @Override
+    public void onActivityCreated(@Nullable Bundle savedInstanceState) {
+        super.onActivityCreated(savedInstanceState);
+        mViewModel.editMode().observe(getViewLifecycleOwner(), flag -> {
+            Activity activity = getActivity();
+            if (activity != null) {
+                activity.setTitle(flag ? R.string.transaction_edit_title : R.string.transaction_create_title);
+            }
+        });
     }
 
     @Override
