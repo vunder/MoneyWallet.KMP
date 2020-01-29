@@ -93,4 +93,7 @@ public interface AccountDao {
 
     @Query("DELETE FROM AccountGroupPair WHERE ParentGroupAccountsGroupID=:groupId")
     void clearGroup(int groupId);
+
+    @Query("SELECT * FROM Account WHERE CurrencyCurrencyID=:currencyId ORDER BY Name")
+    List<Account> getAccountsWithCurrency(int currencyId);
 }

@@ -83,9 +83,7 @@ public class ProjectsReportViewModel extends CustomReportViewModel implements Re
                 : mDatabase.getCurrencyDao().getMainCurrency();
 
         StringBuilder transactionsConditions = new StringBuilder("\"Transaction\".ProjectProjectID=?");
-        if (!mConfiguration.isAllTheTime(this.getDateRange())) {
-            transactionsConditions.append(" AND (\"Transaction\".Date>=?) AND (\"Transaction\".Date<?)");
-        }
+        transactionsConditions.append(" AND (\"Transaction\".Date>=?) AND (\"Transaction\".Date<?)");
         transactionsConditions.append(" AND (\"Transaction\".OtherTransactionTransactionID IS NULL)");
         applyAccountsFilter(transactionsConditions);
         applyReceiversFilter(transactionsConditions);
@@ -273,7 +271,7 @@ public class ProjectsReportViewModel extends CustomReportViewModel implements Re
         if (item != null) {
             list.remove(item);
             list.add(index[0]++, item);
-            char[] prefix = new char[4 * level];
+            char[] prefix = new char[5 * level];
             Arrays.fill(prefix, ' ');
             item.Title = new String(prefix) + item.Title;
             List<Project> subProjects = mDatabase.getProjectDao().getSubProjects(project.getId());

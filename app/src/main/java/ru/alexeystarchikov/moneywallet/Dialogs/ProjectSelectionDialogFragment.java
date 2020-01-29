@@ -17,6 +17,7 @@ import android.view.ViewGroup;
 import android.widget.TextView;
 
 import java.util.ArrayList;
+import java.util.Collections;
 import java.util.List;
 import java.util.concurrent.TimeUnit;
 
@@ -37,12 +38,15 @@ import ru.alexeystarchikov.moneywallet.Models.Project;
 import ru.alexeystarchikov.moneywallet.R;
 import ru.alexeystarchikov.moneywallet.RxExtentions.RxMenuItem;
 import ru.alexeystarchikov.moneywallet.RxExtentions.RxSearchView;
+import ru.alexeystarchikov.moneywallet.StringUtils;
+import ru.alexeystarchikov.moneywallet.helpers.ProjectHelper;
 
 import static ru.alexeystarchikov.moneywallet.Settings.SEARCH_DELAY;
 
 public class ProjectSelectionDialogFragment extends DialogFragment {
 
     private static final String ARG_PROJECT_ID = ProjectSelectionDialogFragment.class.getName() + ".PROJECT_ID";
+    private static final int MAX_PARENT_LEVEL = 128;
 
     private ProjectSelectionDialogFragment.ProjectSelectionDialogListener mProjectSelectionDialogListener;
     private RecyclerView mProjectRecyclerView;
@@ -110,7 +114,7 @@ public class ProjectSelectionDialogFragment extends DialogFragment {
                     .getProjectDao()
                     .getAll()
                     .observe(this, list -> {
-                        mAdapter.setItems(list);
+                        mAdapter.setItems(list, "");
                         if (list != null) {
                             int projectId = 0;
                             if (getArguments() != null && getArguments().containsKey(ARG_PROJECT_ID)) {
@@ -152,8 +156,8 @@ public class ProjectSelectionDialogFragment extends DialogFragment {
     private void queryProjects(String searchText) {
         mDatabase
                 .getProjectDao()
-                .getAll(searchText)
-                .observe(this, list -> mAdapter.setItems(list));
+                .getAll()
+                .observe(this, list -> mAdapter.setItems(list, searchText));
     }
 
     @Override
@@ -188,9 +192,9 @@ public class ProjectSelectionDialogFragment extends DialogFragment {
             mNameTextView = itemView.findViewById(R.id.project_name);
         }
 
-        public void bind(Project project) {
+        public void bind(Project project, int level) {
             mProject = project;
-            mNameTextView.setText(mProject.getFullName());
+            mNameTextView.setText(String.format("%s%s", new String(new char[level * 5]).replace('\0', ' '), mProject.getName()));
         }
 
         @Override
@@ -200,9 +204,22 @@ public class ProjectSelectionDialogFragment extends DialogFragment {
 
     }
 
+    class ProjectItem {
+        public Project Project;
+        List<Project> Subprojects;
+        int Level;
+
+        private ProjectItem(Project project, int level, List<Project> subs) {
+            this.Project = project;
+            this.Subprojects = subs;
+            this.Level = level;
+        }
+
+    }
+
     private class ProjectAdapter extends RecyclerView.Adapter<ProjectSelectionDialogFragment.ProjectHolder> {
 
-        private List<Project> mProjects = new ArrayList<>();
+        private List<ProjectItem> mProjects = new ArrayList<>();
 
         ProjectAdapter() {
         }
@@ -214,8 +231,8 @@ public class ProjectSelectionDialogFragment extends DialogFragment {
 
         @Override
         public void onBindViewHolder(@NonNull ProjectSelectionDialogFragment.ProjectHolder holder, int position) {
-            Project project = mProjects.get(position);
-            holder.bind(project);
+            ProjectItem projectItem = mProjects.get(position);
+            holder.bind(projectItem.Project, projectItem.Level);
         }
 
         @NonNull
@@ -225,10 +242,72 @@ public class ProjectSelectionDialogFragment extends DialogFragment {
             return new ProjectSelectionDialogFragment.ProjectHolder(layoutInflater, parent);
         }
 
-        void setItems(List<Project> projects) {
+        void setItems(List<Project> projects, String filter) {
             mProjects.clear();
-            mProjects.addAll(projects);
+
+            Collections.sort(projects, (p1, p2) -> {
+                String s1 = !StringUtils.isEmpty(p1.getFullName()) ? p1.getFullName() : ProjectHelper.getFullName(p1, projects);
+                String s2 = !StringUtils.isEmpty(p2.getFullName()) ? p2.getFullName() : ProjectHelper.getFullName(p2, projects);
+                return s1.compareTo(s2);
+            });
+            List<ProjectItem> result = new ArrayList<>();
+            for (int i = 0; i < projects.size(); ++i) {
+                if (projects.get(i).getParentId() == null) {
+                    fillProjects(result, projects.get(i), 0, projects);
+                }
+            }
+            int index = 0;
+            if (!filter.isEmpty()) {
+                filter = filter.toLowerCase();
+            }
+            for (int i = 0; i < result.size(); ++i) {
+                Project item = result.get(i).Project;
+                boolean has = hasFilter(filter, item.getName().toLowerCase());
+                if (!has) {
+                    List<Project> subs = result.get(i).Subprojects;
+                    for (int j = 0; j < subs.size(); ++j) {
+                        Project subitem = subs.get(j);
+                        has = subitem != null && subitem.getParentId() != null && subitem.getParentId().equals(item.getId()) && hasFilter(filter, subitem.getName().toLowerCase());
+                        if (has) {
+                            break;
+                        }
+                    }
+                }
+                if (has) {
+                    mProjects.add(index++, result.get(i));
+                }
+            }
+
+
             notifyDataSetChanged();
+        }
+
+        private boolean hasFilter(String pattern, String name) {
+            String[] filters = pattern.split(" ");
+            if (filters.length > 2) {
+                for (String filter : filters) {
+                    if (name.contains(filter)) {
+                        return true;
+                    }
+                }
+            } else if (filters.length > 0) {
+                return name.contains(filters[0]);
+            }
+            return false;
+        }
+
+        private void fillProjects(List<ProjectItem> result, Project item, int level, List<Project> projects) {
+            if (level > MAX_PARENT_LEVEL) {
+                return;
+            }
+            List<Project> subs = new ArrayList<>();
+            result.add(new ProjectItem(item, level, subs));
+            for (Project subItem : projects) {
+                if (subItem.getParentId() != null && subItem.getParentId().equals(item.getId())) {
+                    subs.add(subItem);
+                    fillProjects(result, subItem, level + 1, projects);
+                }
+            }
         }
     }
 

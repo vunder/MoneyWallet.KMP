@@ -35,7 +35,6 @@ import java.math.BigDecimal;
 import java.math.RoundingMode;
 import java.util.ArrayList;
 import java.util.Arrays;
-import java.util.Collections;
 import java.util.Dictionary;
 import java.util.Hashtable;
 import java.util.List;
@@ -133,6 +132,15 @@ public class AccountListFragment extends Fragment implements OnBackPressed {
         SpeedDialView speedDialView = view.findViewById(R.id.button_add);
         speedDialView.inflate(R.menu.menu_accounts_add_action);
         speedDialView.setOnActionSelectedListener(actionItem -> {
+            if (!mDatabase.getAccountDao().hasItems() && (actionItem.getId() != R.id.add_account) && (actionItem.getId() != R.id.add_account_group)) {
+                new AlertDialog.Builder(getContext())
+                        .setTitle(R.string.transaction_create_title)
+                        .setMessage(R.string.transaction_cannot_create_without_accounts)
+                        .setPositiveButton(R.string.dialog_ok, null)
+                        .show();
+                return false;
+            }
+
             switch (actionItem.getId()) {
                 case R.id.add_account:
                     Intent accountEditIntent = AccountEditActivity.newIntent(getContext());
@@ -176,21 +184,32 @@ public class AccountListFragment extends Fragment implements OnBackPressed {
                 .getAll(showClosedAccounts)
                 .observe(this, list -> {
                     if (list != null) {
-                        //List<String> items = Arrays.asList(preferences.getString("accounts_order", "").split(","));
-                        final String order_value = preferences.getString("accounts_order", "");
+                        final String order_value = preferences.getString(PreferencesHelper.ACCOUNTS_ORDER, "");
                         if (!StringUtils.isEmpty(order_value)) {
-                            List<String> itemsList = Arrays.asList(order_value.split(","));
-                            if (itemsList.size() > 0) {
-                                Collections.sort(list, (account, t1) -> {
-                                    String id1 = Integer.toString(account.getId());
-                                    String id2 = Integer.toString(t1.getId());
-                                    int i1 = itemsList.indexOf(id1);
-                                    int i2 = itemsList.indexOf(id2);
-                                    if (i1 < 0 || i2 < 0)
-                                        //Accounts that are not in the list goes to the end of the list
-                                        return 1;
-                                    return i1 - i2;
-                                });
+                            List<String> itemsList = new ArrayList<>(Arrays.asList(order_value.split(",")));
+                            if (!itemsList.isEmpty()) {
+                                int i = 0;
+                                boolean changed = false;
+                                while (i < itemsList.size()) {
+                                    Account account = null;
+                                    for (int j = 0; j < list.size(); ++j) {
+                                        if (!StringUtils.textChanged(Integer.toString(list.get(j).getId()), itemsList.get(i))) {
+                                            account = list.get(j);
+                                            break;
+                                        }
+                                    }
+                                    if (account != null) {
+                                        list.remove(account);
+                                        list.add(i, account);
+                                        ++i;
+                                    } else {
+                                        itemsList.remove(i);
+                                        changed = true;
+                                    }
+                                }
+                                if (changed) {
+                                    preferences.edit().putString(PreferencesHelper.ACCOUNTS_ORDER, TextUtils.join(",", itemsList)).apply();
+                                }
                             }
                         }
                         mAdapter.setItems(list);
@@ -374,7 +393,7 @@ public class AccountListFragment extends Fragment implements OnBackPressed {
                     ids[i] = String.format(Locale.getDefault(), "%d", mAdapter.mAccounts.get(i).getId());
                 }
                 SharedPreferences preferences = PreferenceManager.getDefaultSharedPreferences(getContext());
-                preferences.edit().putString("accounts_order", TextUtils.join(",", ids)).apply();
+                preferences.edit().putString(PreferencesHelper.ACCOUNTS_ORDER, TextUtils.join(",", ids)).apply();
             }
 
             mAdapter.setReorderMode(false);
@@ -495,8 +514,6 @@ public class AccountListFragment extends Fragment implements OnBackPressed {
                         mImageView.setImageResource(R.drawable.account_type_bankloan);
                         break;
                     case CreditCard:
-                        mImageView.setImageResource(R.drawable.account_type_card);
-                        break;
                     case DebitCard:
                         mImageView.setImageResource(R.drawable.account_type_card);
                         break;

@@ -106,7 +106,7 @@ public class SettingsActivity extends AppCompatPreferenceActivity
             }
         } else if (header.titleRes == R.string.prefs_synchronization) {
             SharedPreferences preferences = PreferenceManager.getDefaultSharedPreferences(getApplicationContext());
-            if (preferences.getBoolean(PreferencesHelper.PRO_VERSION_AVAILABILITY, false)) {
+            if (BuildConfig.DEBUG || preferences.getBoolean(PreferencesHelper.PRO_VERSION_AVAILABILITY, false)) {
                 super.onHeaderClick(header, position);
             } else {
                 new AlertDialog.Builder(this)

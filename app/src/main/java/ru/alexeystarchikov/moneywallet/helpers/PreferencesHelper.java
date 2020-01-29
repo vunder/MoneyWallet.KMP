@@ -59,6 +59,7 @@ public final class PreferencesHelper {
 
     public static final String LAST_USED_ACCOUNT_ID = "last_used_account_id";
     public static final String FILL_SPLIT_FROM_RECEIPT = "scan_fill_split";
+    public static final String ACCOUNTS_ORDER = "accounts_order";
 
     private static final String NEED_RELOAD_KEY = BuildConfig.APPLICATION_ID + "_needReload";
 

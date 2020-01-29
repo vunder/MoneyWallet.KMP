@@ -5,8 +5,11 @@ import android.app.Dialog;
 import android.content.SharedPreferences;
 import android.os.Bundle;
 import android.preference.PreferenceManager;
+
 import androidx.annotation.NonNull;
 import androidx.annotation.Nullable;
+
+import android.text.TextUtils;
 import android.view.LayoutInflater;
 import android.view.View;
 import android.view.ViewGroup;
@@ -28,6 +31,7 @@ import androidx.fragment.app.DialogFragment;
 import androidx.fragment.app.FragmentManager;
 import androidx.recyclerview.widget.LinearLayoutManager;
 import androidx.recyclerview.widget.RecyclerView;
+
 import io.reactivex.Observable;
 import io.reactivex.android.schedulers.AndroidSchedulers;
 import io.reactivex.disposables.Disposable;
@@ -38,6 +42,8 @@ import ru.alexeystarchikov.moneywallet.Models.Account;
 import ru.alexeystarchikov.moneywallet.Models.Currency;
 import ru.alexeystarchikov.moneywallet.R;
 import ru.alexeystarchikov.moneywallet.RxExtentions.RxSearchView;
+import ru.alexeystarchikov.moneywallet.StringUtils;
+import ru.alexeystarchikov.moneywallet.helpers.PreferencesHelper;
 
 import static androidx.core.content.ContextCompat.getColor;
 import static ru.alexeystarchikov.moneywallet.Settings.SEARCH_DELAY;
@@ -138,11 +144,11 @@ public class AccountSelectionDialogFragment extends DialogFragment {
                     .getAll(preferences.getBoolean("show_closed_accounts", true))
                     .observe(this, list -> {
                         if (list != null) {
-                            String value = preferences.getString("accounts_order", "");
+                            String value = preferences.getString(PreferencesHelper.ACCOUNTS_ORDER, "");
                             if (value == null) {
                                 value = "";
                             }
-                            List<String> itemsList = Arrays.asList(value.split(","));
+                            List<String> itemsList = new ArrayList<>(Arrays.asList(value.split(",")));
                             if (!itemsList.isEmpty()) {
                                 Collections.sort(list, (account, t1) -> {
                                     String id1 = Integer.toString(account.getId());
@@ -196,22 +202,34 @@ public class AccountSelectionDialogFragment extends DialogFragment {
                     .getAccountDao()
                     .getAll(searchText)
                     .observe(this, list -> {
-                        String value = preferences.getString("accounts_order", "");
+                        String value = preferences.getString(PreferencesHelper.ACCOUNTS_ORDER, "");
                         if (value == null) {
                             value = "";
                         }
-                        List<String> itemsList = Arrays.asList(value.split(","));
+                        List<String> itemsList = new ArrayList<>(Arrays.asList(value.split(",")));
                         if (!itemsList.isEmpty()) {
-                            Collections.sort(list, (account, t1) -> {
-                                String id1 = Integer.toString(account.getId());
-                                String id2 = Integer.toString(t1.getId());
-                                int i1 = itemsList.indexOf(id1);
-                                int i2 = itemsList.indexOf(id2);
-                                if (i1 < 0 || i2 < 0)
-                                    //Accounts that are not in the list goes to the end of the list
-                                    return 1;
-                                return i1 - i2;
-                            });
+                            int i = 0;
+                            boolean changed = false;
+                            while (i < itemsList.size()) {
+                                Account account = null;
+                                for (int j = 0; j < list.size(); ++j) {
+                                    if (!StringUtils.textChanged(Integer.toString(list.get(j).getId()), itemsList.get(i))) {
+                                        account = list.get(j);
+                                        break;
+                                    }
+                                }
+                                if (account != null) {
+                                    list.remove(account);
+                                    list.add(i, account);
+                                    ++i;
+                                } else {
+                                    itemsList.remove(i);
+                                    changed = true;
+                                }
+                            }
+                            if (changed) {
+                                preferences.edit().putString(PreferencesHelper.ACCOUNTS_ORDER, TextUtils.join(",", itemsList)).apply();
+                            }
                         }
                         if (getArguments() != null && getArguments().containsKey(ARG_EXCLUDE)) {
                             List<Account> newList = new ArrayList<>();

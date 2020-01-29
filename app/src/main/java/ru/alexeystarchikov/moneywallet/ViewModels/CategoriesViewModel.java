@@ -42,7 +42,7 @@ public class CategoriesViewModel extends ViewModel {
     }
 
     private void fillCategories(List<Category> source, List<Category> dest, Category parent, int level) {
-        char[] prefix = new char[4 * level];
+        char[] prefix = new char[5 * level];
         Arrays.fill(prefix, ' ');
         Category newCategory = new Category(new String(prefix) + parent.getName(), parent.isIncome());
         newCategory.setId(parent.getId());

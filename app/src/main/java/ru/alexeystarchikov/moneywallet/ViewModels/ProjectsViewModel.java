@@ -17,29 +17,31 @@ import ru.alexeystarchikov.moneywallet.StringUtils;
 public class ProjectsViewModel extends ViewModel {
 
     private MoneyWalletDatabase mDatabase;
+    private LiveData<List<Project>> mProjectsTree;
     private LiveData<List<Project>> mProjects;
 
     @Inject
     ProjectsViewModel(MoneyWalletDatabase database) {
         mDatabase = database;
-        mProjects = Transformations.map(mDatabase.getProjectDao().getAll(), list -> {
-            List<Project> categories = new ArrayList<>(list.size());
+        mProjects = mDatabase.getProjectDao().getAll();
+        mProjectsTree = Transformations.map(mProjects, list -> {
+            List<Project> projects = new ArrayList<>(list.size());
             int i = 0;
             while (i < list.size()) {
                 Project project = list.get(i);
                 if (project.getParentId() == null) {
                     list.remove(project);
-                    fillProjects(list, categories, project, 0);
+                    fillProjects(list, projects, project, 0);
                 } else {
                     ++i;
                 }
             }
-            return categories;
+            return projects;
         });
     }
 
     private void fillProjects(List<Project> source, List<Project> dest, Project parent, int level) {
-        char[] prefix = new char[4 * level];
+        char[] prefix = new char[5 * level];
         Arrays.fill(prefix, ' ');
         Project newProject = new Project(new String(prefix) + parent.getName());
         newProject.setId(parent.getId());
@@ -55,6 +57,10 @@ public class ProjectsViewModel extends ViewModel {
                 ++i;
             }
         }
+    }
+
+    public LiveData<List<Project>> projectsTree() {
+        return mProjectsTree;
     }
 
     public LiveData<List<Project>> projects() {

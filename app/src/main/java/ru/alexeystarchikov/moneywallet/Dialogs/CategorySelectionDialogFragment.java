@@ -6,8 +6,11 @@ import android.app.Dialog;
 import android.content.SharedPreferences;
 import android.os.Bundle;
 import android.preference.PreferenceManager;
+
 import androidx.annotation.NonNull;
 import androidx.annotation.Nullable;
+
+import android.text.TextUtils;
 import android.view.LayoutInflater;
 import android.view.MenuItem;
 import android.view.View;
@@ -21,6 +24,7 @@ import java.util.Collections;
 import java.util.Dictionary;
 import java.util.Hashtable;
 import java.util.List;
+import java.util.Objects;
 import java.util.concurrent.TimeUnit;
 
 import javax.inject.Inject;
@@ -30,8 +34,9 @@ import androidx.appcompat.widget.Toolbar;
 import androidx.fragment.app.DialogFragment;
 import androidx.recyclerview.widget.LinearLayoutManager;
 import androidx.recyclerview.widget.RecyclerView;
+
 import io.reactivex.android.schedulers.AndroidSchedulers;
-import io.reactivex.disposables.Disposable;
+import io.reactivex.disposables.CompositeDisposable;
 import io.reactivex.schedulers.Schedulers;
 import ru.alexeystarchikov.moneywallet.Dagger.App;
 import ru.alexeystarchikov.moneywallet.Dao.MoneyWalletDatabase;
@@ -40,6 +45,9 @@ import ru.alexeystarchikov.moneywallet.Models.Category;
 import ru.alexeystarchikov.moneywallet.Models.Currency;
 import ru.alexeystarchikov.moneywallet.R;
 import ru.alexeystarchikov.moneywallet.RxExtentions.RxSearchView;
+import ru.alexeystarchikov.moneywallet.StringUtils;
+import ru.alexeystarchikov.moneywallet.helpers.CategoryHelper;
+import ru.alexeystarchikov.moneywallet.helpers.PreferencesHelper;
 
 import static androidx.core.content.ContextCompat.getColor;
 import static ru.alexeystarchikov.moneywallet.Settings.SEARCH_DELAY;
@@ -49,6 +57,7 @@ public class CategorySelectionDialogFragment extends DialogFragment {
     private static final String ARG_CATEGORY_ID = CategorySelectionDialogFragment.class.getName() + ".CATEGORY_ID";
     private static final String ARG_ACCOUNT_ID = CategorySelectionDialogFragment.class.getName() + ".ACCOUNT_ID";
     private static final String ARG_SHOW_ACCOUNTS = CategorySelectionDialogFragment.class.getName() + ".SHOW_ACCOUNTS";
+    private static final int MAX_PARENT_LEVEL = 128;
 
     private CategorySelectionDialogFragment.CategorySelectionDialogListener mCategorySelectionDialogListener;
     private RecyclerView mCategoryRecyclerView;
@@ -58,6 +67,7 @@ public class CategorySelectionDialogFragment extends DialogFragment {
 
     public interface CategorySelectionDialogListener {
         void onCategorySelected(Category category);
+
         void onAccountSelected(Account account);
     }
 
@@ -110,7 +120,7 @@ public class CategorySelectionDialogFragment extends DialogFragment {
                 .create();
     }
 
-    private Disposable mDisposable;
+    private CompositeDisposable mCompositeDisposable = new CompositeDisposable();
 
     private void setupDialog(View dialogView, Bundle bundle) {
         mCategoryRecyclerView = dialogView.findViewById(R.id.recycler_view);
@@ -123,7 +133,7 @@ public class CategorySelectionDialogFragment extends DialogFragment {
                     .getCategoryDao()
                     .getAll()
                     .observe(this, categories -> {
-                        mAdapter.setCategories(categories);
+                        mAdapter.setCategories(categories, "");
                         if (categories != null) {
                             int categoryId = 0;
                             if (bundle.containsKey(ARG_CATEGORY_ID)) {
@@ -147,18 +157,30 @@ public class CategorySelectionDialogFragment extends DialogFragment {
                                         .getAll(showClosedAccounts)
                                         .observe(this, accounts -> {
                                             if (accounts != null) {
-                                                List<String> itemsList = Arrays.asList(preferences.getString("accounts_order", "").split(","));
-                                                if (itemsList.size() > 0) {
-                                                    Collections.sort(accounts, (account, t1) -> {
-                                                        String id1 = Integer.toString(account.getId());
-                                                        String id2 = Integer.toString(t1.getId());
-                                                        int i1 = itemsList.indexOf(id1);
-                                                        int i2 = itemsList.indexOf(id2);
-                                                        if (i1 < 0 || i2 < 0)
-                                                            //Accounts that are not in the list goes to the end of the list
-                                                            return 1;
-                                                        return i1 - i2;
-                                                    });
+                                                List<String> itemsList = new ArrayList<>(Arrays.asList(Objects.requireNonNull(preferences.getString(PreferencesHelper.ACCOUNTS_ORDER, "")).split(",")));
+                                                if (!itemsList.isEmpty()) {
+                                                    int i = 0;
+                                                    boolean changed = false;
+                                                    while (i < itemsList.size()) {
+                                                        Account account = null;
+                                                        for (int j = 0; j < accounts.size(); ++j) {
+                                                            if (!StringUtils.textChanged(Integer.toString(accounts.get(j).getId()), itemsList.get(i))) {
+                                                                account = accounts.get(j);
+                                                                break;
+                                                            }
+                                                        }
+                                                        if (account != null) {
+                                                            accounts.remove(account);
+                                                            accounts.add(i, account);
+                                                            ++i;
+                                                        } else {
+                                                            itemsList.remove(i);
+                                                            changed = true;
+                                                        }
+                                                    }
+                                                    if (changed) {
+                                                        preferences.edit().putString(PreferencesHelper.ACCOUNTS_ORDER, TextUtils.join(",", itemsList)).apply();
+                                                    }
                                                 }
                                                 mAdapter.setAccounts(accounts, mDatabase.getCurrencyDao().getAll());
                                                 if (finalCategoryId == 0) {
@@ -183,12 +205,12 @@ public class CategorySelectionDialogFragment extends DialogFragment {
                         }
                     });
             SearchView searchView = dialogView.findViewById(R.id.search_view);
-            mDisposable = RxSearchView.queryTextChangeEvents(searchView)
+            mCompositeDisposable.add(RxSearchView.queryTextChangeEvents(searchView)
                     .debounce(SEARCH_DELAY, TimeUnit.MILLISECONDS)
                     .distinctUntilChanged()
                     .subscribeOn(Schedulers.io())
                     .observeOn(AndroidSchedulers.mainThread())
-                    .subscribe(this::queryCategories);
+                    .subscribe(this::queryCategories));
             if (preferences.getBoolean("activate_category_search", false)) {
                 searchView.setIconified(false);
             }
@@ -197,28 +219,29 @@ public class CategorySelectionDialogFragment extends DialogFragment {
         toolbar.inflateMenu(R.menu.menu_category_selection);
         MenuItem addMenuItem = toolbar.getMenu().findItem(R.id.category_add);
         addMenuItem.setOnMenuItemClickListener(menuItem -> {
-            CategoryDialogFragment.edit(getFragmentManager(), 0).subscribe(category -> {
+            mCompositeDisposable.add(CategoryDialogFragment.edit(getFragmentManager(), 0).subscribe(category -> {
                 if (category != null) {
                     setSelectedCategory(category);
                 }
-            });
+            }));
             return true;
         });
     }
 
     @Override
-    public void onDestroy() {
-        super.onDestroy();
-        mDisposable.dispose();
+    public void onDestroyView() {
+        mCompositeDisposable.dispose();
+
+        super.onDestroyView();
     }
 
     private void queryCategories(String searchText) {
         if (getContext() != null) {
             mDatabase
                     .getCategoryDao()
-                    .getAll(searchText)
+                    .getAll()
                     .observe(this, categories -> {
-                        mAdapter.setCategories(categories);
+                        mAdapter.setCategories(categories, searchText);
                         if (getArguments() != null && getArguments().getBoolean(ARG_SHOW_ACCOUNTS, false)) {
                             SharedPreferences preferences = PreferenceManager.getDefaultSharedPreferences(getContext());
                             boolean showClosedAccounts = preferences.getBoolean("show_closed_accounts", true);
@@ -227,21 +250,33 @@ public class CategorySelectionDialogFragment extends DialogFragment {
                                     .getAll(searchText, showClosedAccounts)
                                     .observe(this, accounts -> {
                                         if (accounts != null) {
-                                            List<String> itemsList = Arrays.asList(preferences.getString("accounts_order", "").split(","));
-                                            if (itemsList.size() > 0) {
-                                                Collections.sort(accounts, (account, t1) -> {
-                                                    String id1 = Integer.toString(account.getId());
-                                                    String id2 = Integer.toString(t1.getId());
-                                                    int i1 = itemsList.indexOf(id1);
-                                                    int i2 = itemsList.indexOf(id2);
-                                                    if (i1 < 0 || i2 < 0)
-                                                        //Accounts that are not in the list goes to the end of the list
-                                                        return 1;
-                                                    return i1 - i2;
-                                                });
+                                            List<String> itemsList = new ArrayList<>(Arrays.asList(Objects.requireNonNull(preferences.getString(PreferencesHelper.ACCOUNTS_ORDER, "")).split(",")));
+                                            if (!itemsList.isEmpty()) {
+                                                int i = 0;
+                                                boolean changed = false;
+                                                while (i < itemsList.size()) {
+                                                    Account account = null;
+                                                    for (int j = 0; j < accounts.size(); ++j) {
+                                                        if (!StringUtils.textChanged(Integer.toString(accounts.get(j).getId()), itemsList.get(i))) {
+                                                            account = accounts.get(j);
+                                                            break;
+                                                        }
+                                                    }
+                                                    if (account != null) {
+                                                        accounts.remove(account);
+                                                        accounts.add(i, account);
+                                                        ++i;
+                                                    } else {
+                                                        itemsList.remove(i);
+                                                        changed = true;
+                                                    }
+                                                }
+                                                if (changed) {
+                                                    preferences.edit().putString(PreferencesHelper.ACCOUNTS_ORDER, TextUtils.join(",", itemsList)).apply();
+                                                }
                                             }
+                                            mAdapter.setAccounts(accounts, mDatabase.getCurrencyDao().getAll());
                                         }
-                                        mAdapter.setAccounts(accounts, mDatabase.getCurrencyDao().getAll());
                                     });
                         }
                     });
@@ -291,9 +326,9 @@ public class CategorySelectionDialogFragment extends DialogFragment {
             mTypeTextView = itemView.findViewById(R.id.category_type);
         }
 
-        public void bind(Category category) {
+        public void bind(Category category, int level) {
             mCategory = category;
-            mNameTextView.setText(mCategory.getFullName());
+            mNameTextView.setText(String.format("%s%s", new String(new char[level * 5]).replace('\0', ' '), mCategory.getName()));
             if (getContext() != null) {
                 if (mCategory.isIncome()) {
                     mTypeTextView.setText(R.string.category_type_income_short);
@@ -353,21 +388,25 @@ public class CategorySelectionDialogFragment extends DialogFragment {
 
     }
 
-    public class CategoryItem {
+    class CategoryItem {
         public Category Category;
+        List<Category> Subcategories;
+        int Level;
         public Account Account;
         public Currency Currency;
 
-        private CategoryItem(Category category) {
-            this(category, null, null);
+        private CategoryItem(Category category, int level, List<Category> subs) {
+            this(category, level, subs, null, null);
         }
 
         private CategoryItem(Account account, Currency currency) {
-            this(null, account, currency);
+            this(null, 0, null, account, currency);
         }
 
-        private CategoryItem(Category category, Account account, Currency currency) {
+        private CategoryItem(Category category, int level, List<Category> subs, Account account, Currency currency) {
             this.Category = category;
+            this.Subcategories = subs;
+            this.Level = level;
             this.Account = account;
             this.Currency = currency;
         }
@@ -389,9 +428,9 @@ public class CategorySelectionDialogFragment extends DialogFragment {
         public void onBindViewHolder(@NonNull RecyclerView.ViewHolder holder, int position) {
             CategoryItem category = mCategories.get(position);
             if (category.Category != null) {
-                ((CategorySelectionDialogFragment.CategoryHolder)holder).bind(category.Category);
+                ((CategorySelectionDialogFragment.CategoryHolder) holder).bind(category.Category, category.Level);
             } else if (category.Account != null) {
-                ((CategorySelectionDialogFragment.AccountHolder)holder).bind(category.Account, category.Currency);
+                ((CategorySelectionDialogFragment.AccountHolder) holder).bind(category.Account, category.Currency);
             }
         }
 
@@ -409,14 +448,73 @@ public class CategorySelectionDialogFragment extends DialogFragment {
             return new CategorySelectionDialogFragment.CategoryHolder(layoutInflater, parent);
         }
 
-        private void setCategories(List<Category> categories) {
+        private void setCategories(List<Category> categories, String filter) {
             while (mCategories.size() > 0 && mCategories.get(0).Category != null) {
                 mCategories.remove(0);
             }
+            Collections.sort(categories, (c1, c2) -> {
+                int i1 = c1.isIncome() ? 0 : 1;
+                int i2 = c2.isIncome() ? 0 : 1;
+                String s1 = !StringUtils.isEmpty(c1.getFullName()) ? c1.getFullName() : CategoryHelper.getFullName(c1, categories);
+                String s2 = !StringUtils.isEmpty(c2.getFullName()) ? c2.getFullName() : CategoryHelper.getFullName(c2, categories);
+                return (i1 - i2) * 1000 + s1.compareTo(s2);
+            });
+            List<CategoryItem> result = new ArrayList<>();
             for (int i = 0; i < categories.size(); ++i) {
-                mCategories.add(i, new CategoryItem(categories.get(i)));
+                if (categories.get(i).getParentId() == null) {
+                    fillCategories(result, categories.get(i), 0, categories);
+                }
+            }
+            int index = 0;
+            if (!filter.isEmpty()) {
+                filter = filter.toLowerCase();
+            }
+            for (int i = 0; i < result.size(); ++i) {
+                Category item = result.get(i).Category;
+                boolean has = hasFilter(filter, item.getName().toLowerCase());
+                if (!has) {
+                    List<Category> subs = result.get(i).Subcategories;
+                    for (int j = 0; j < subs.size(); ++j) {
+                        Category subitem = subs.get(j);
+                        has = subitem != null && subitem.getParentId() != null && subitem.getParentId().equals(item.getId()) && hasFilter(filter, subitem.getName().toLowerCase());
+                        if (has) {
+                            break;
+                        }
+                    }
+                }
+                if (has) {
+                    mCategories.add(index++, result.get(i));
+                }
             }
             notifyDataSetChanged();
+        }
+
+        private boolean hasFilter(String pattern, String name) {
+            String[] filters = pattern.split(" ");
+            if (filters.length > 2) {
+                for (String filter : filters) {
+                    if (name.contains(filter)) {
+                        return true;
+                    }
+                }
+            } else if (filters.length > 0) {
+                return name.contains(filters[0]);
+            }
+            return false;
+        }
+
+        private void fillCategories(List<CategoryItem> result, Category item, int level, List<Category> categories) {
+            if (level > MAX_PARENT_LEVEL) {
+                return;
+            }
+            List<Category> subs = new ArrayList<>();
+            result.add(new CategoryItem(item, level, subs));
+            for (Category subItem : categories) {
+                if (subItem.getParentId() != null && subItem.getParentId().equals(item.getId())) {
+                    subs.add(subItem);
+                    fillCategories(result, subItem, level + 1, categories);
+                }
+            }
         }
 
         private void setAccounts(List<Account> accounts, List<Currency> currencies) {

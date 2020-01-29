@@ -102,6 +102,7 @@
 	<string name="currency_edit_title">Изменить валюту</string>
 	<string name="currency_delete_title">Удалить валюту \"%s, %s\"</string>
 	<string name="currency_delete_cannot_delete_main">Вы не можете удалить валюту, являющуюся основной</string>
+    <string name="currency_delete_cannot_delete_because_accounts">Невозможно удалить валюту, т.к. она используется в счетах (%s)</string>
     <string name="currency_save_error_empty_name">Наименование валюты не может быть пусты</string>
     <string name="currency_save_error_empty_iso_code">Код ISO валюты не может быть пустым</string>
     <string name="currency_save_error_empty_suffix">Суффикс валюты не может быть пустым</string>
@@ -255,6 +256,7 @@
 	<string name="transaction_delete_message">Удалить платеж с суммой %s, выполненный %s</string>
 	<string name="transaction_create_title">Создать платеж</string>
 	<string name="transaction_edit_title">Изменить платеж</string>
+    <string name="transaction_cannot_create_without_accounts">Невозможно создать платеж, если не существует ни одного счета</string>
 
 	<string name="sync_dialog_device_name">Наименование устройства</string>
 	<string name="sync_dialog_subscribers">Подписчики</string>
@@ -400,7 +402,9 @@
     <string name="project_edit_project">Изменить проект</string>
     <string name="project_name">Наименование</string>
     <string name="project_description">Описание</string>
+	<string name="project_subproject">Подпроект</string>
     <string name="project_name_empty_error">Наименование проекта не может быть пустым</string>
+	<string name="project_same_subproject_error">Нельзя установить такой же родительский проект</string>
 
 	<!-- Loan calculator -->
 	<string name="loan_calculator_title">Кредитный калькулятор</string>

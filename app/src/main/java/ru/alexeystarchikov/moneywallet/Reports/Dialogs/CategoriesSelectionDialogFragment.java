@@ -1,5 +1,6 @@
 package ru.alexeystarchikov.moneywallet.Reports.Dialogs;
 
+import android.annotation.SuppressLint;
 import android.app.AlertDialog;
 import android.app.Dialog;
 import android.os.Bundle;
@@ -12,6 +13,8 @@ import android.widget.CheckBox;
 import android.widget.TextView;
 
 import java.util.ArrayList;
+import java.util.Collections;
+import java.util.Date;
 import java.util.List;
 
 import javax.inject.Inject;
@@ -27,6 +30,7 @@ import androidx.recyclerview.selection.SelectionPredicates;
 import androidx.recyclerview.selection.SelectionTracker;
 import androidx.recyclerview.selection.StableIdKeyProvider;
 import androidx.recyclerview.selection.StorageStrategy;
+import androidx.recyclerview.widget.DiffUtil;
 import androidx.recyclerview.widget.LinearLayoutManager;
 import androidx.recyclerview.widget.RecyclerView;
 import butterknife.ButterKnife;
@@ -42,6 +46,8 @@ import ru.alexeystarchikov.moneywallet.R;
 import ru.alexeystarchikov.moneywallet.Reports.Models.ReportPresenter;
 import ru.alexeystarchikov.moneywallet.Reports.ViewModels.CustomReportViewModel;
 import ru.alexeystarchikov.moneywallet.Reports.ViewModels.ReportsViewModel;
+import ru.alexeystarchikov.moneywallet.StringUtils;
+import ru.alexeystarchikov.moneywallet.helpers.CategoryHelper;
 
 public class CategoriesSelectionDialogFragment extends DialogFragment {
     public static Maybe<Object> select(FragmentManager fragmentManager) {
@@ -62,7 +68,7 @@ public class CategoriesSelectionDialogFragment extends DialogFragment {
                     }
                 }
             };
-            dialog.show(fragmentManager, "ReportCategoriesEditDialog");
+            dialog.show(fragmentManager, "ReportCategoriesEditDialog" + new Date().getTime());
         });
     }
 
@@ -104,6 +110,7 @@ public class CategoriesSelectionDialogFragment extends DialogFragment {
 
     @NonNull
     @Override
+    @SuppressLint("InflateParams")
     public Dialog onCreateDialog(@Nullable Bundle savedInstanceState) {
         View view = LayoutInflater.from(getContext()).inflate(R.layout.dialog_report_category_selection, null);
         mUnbinder = ButterKnife.bind(this, view);
@@ -245,36 +252,6 @@ public class CategoriesSelectionDialogFragment extends DialogFragment {
         mViewModel.getConfiguration().setConsiderEmptyCategory(mIncludeEmptyCategory);
     }
 
-    //    private class CategoryKeyProvider extends ItemKeyProvider<Long> {
-//
-//        private List<Category> mItems;
-//
-//        CategoryKeyProvider(List<Category> items) {
-//            super(1);
-//            mItems = items;
-//        }
-//
-//        @Nullable
-//        @Override
-//        public Long getKey(int position) {
-//            return mItems.get(position).getId();
-//        }
-//
-//        @Override
-//        public int getPosition(@NonNull Long key) {
-//            int i = 0;
-//            while (i < mItems.size()) {
-//                Category item = mItems.get(i);
-//                if (item.getId() == key) {
-//                    return i;
-//                } else {
-//                    ++i;
-//                }
-//            }
-//            return -1;
-//        }
-//    }
-
     private class CategoryHolder extends RecyclerView.ViewHolder {
 
         private CheckBox mCheckBox;
@@ -287,8 +264,8 @@ public class CategoriesSelectionDialogFragment extends DialogFragment {
             mNameTextView = itemView.findViewById(R.id.category_name);
         }
 
-        public void bind(Category category, boolean isActivated) {
-            mNameTextView.setText(category.getFullName());
+        public void bind(Category category, int level, boolean isActivated) {
+            mNameTextView.setText(String.format("%s%s", new String(new char[level * 5]).replace('\0', ' '), category.getName()));
             mCheckBox.setChecked(isActivated);
         }
 
@@ -338,7 +315,7 @@ public class CategoriesSelectionDialogFragment extends DialogFragment {
 
     private class CategoryAdapter extends RecyclerView.Adapter<CategoryHolder> {
 
-        private List<Category> mCategories = new ArrayList<>();
+        private List<CategoryItem> mCategories = new ArrayList<>();
         private SelectionTracker<Long> mTracker;
 
         CategoryAdapter() {
@@ -356,10 +333,10 @@ public class CategoriesSelectionDialogFragment extends DialogFragment {
 
         @Override
         public void onBindViewHolder(@NonNull CategoryHolder holder, int position) {
-            Category category = mCategories.get(position);
+            CategoryItem category = mCategories.get(position);
 
             if (mTracker != null) {
-                holder.bind(category, mTracker.isSelected((long) position));
+                holder.bind(category.Category, category.Level, mTracker.isSelected((long) position));
             }
         }
 
@@ -371,14 +348,98 @@ public class CategoriesSelectionDialogFragment extends DialogFragment {
         }
 
         void setItems(List<Category> categories) {
-            mCategories.clear();
-            mCategories.addAll(categories);
-            notifyDataSetChanged();
+            MyDiffCallback callback = new MyDiffCallback(categories, mCategories);
+            DiffUtil.DiffResult diffResult = DiffUtil.calculateDiff(callback);
+            diffResult.dispatchUpdatesTo(this);
+
+            mCategories = callback.getCategories();
+            // notifyItemRangeChanged(0, mCategories.size());
         }
 
         @Override
         public long getItemId(int position) {
             return position;
+        }
+
+        public class CategoryItem {
+            public Category Category;
+            int Level;
+
+            private CategoryItem(Category category, int level) {
+                this.Category = category;
+                this.Level = level;
+            }
+        }
+
+        private class MyDiffCallback extends DiffUtil.Callback {
+
+            private static final int MAX_PARENT_LEVEL = 128;
+
+            List<CategoryItem> oldCategories;
+            List<CategoryItem> newCategories;
+
+            MyDiffCallback(List<Category> newCategories, List<CategoryItem> oldItems) {
+                List<CategoryItem> newItems = new ArrayList<>();
+                Collections.sort(newCategories, (c1, c2) -> {
+                    int i1 = c1.isIncome() ? 0 : 1;
+                    int i2 = c2.isIncome() ? 0 : 1;
+                    String s1 = !StringUtils.isEmpty(c1.getFullName()) ? c1.getFullName() : CategoryHelper.getFullName(c1, newCategories);
+                    String s2 = !StringUtils.isEmpty(c2.getFullName()) ? c2.getFullName() : CategoryHelper.getFullName(c2, newCategories);
+                    return (i1 - i2) * 1000 + s1.compareTo(s2);
+                });
+                for (int i = 0; i < newCategories.size(); ++i) {
+                    if (newCategories.get(i).getParentId() == null) {
+                        fillCategories(newCategories.get(i), 0, newCategories, newItems);
+                    }
+                }
+
+                this.newCategories = newItems;
+                this.oldCategories = oldItems;
+            }
+
+            private void fillCategories(Category item, int level, List<Category> categories, List<CategoryItem> results) {
+                if (level > MAX_PARENT_LEVEL) {
+                    return;
+                }
+                results.add(new CategoryItem(item, level));
+                for (Category subItem : categories) {
+                    if (subItem.getParentId() != null && subItem.getParentId().equals(item.getId())) {
+                        fillCategories(subItem, level + 1, categories, results);
+                    }
+                }
+            }
+    
+            public List<CategoryItem> getCategories() {
+                return this.newCategories;
+            }
+
+            @Override
+            public int getOldListSize() {
+                return oldCategories != null ? oldCategories.size() : 0;
+            }
+
+            @Override
+            public int getNewListSize() {
+                return newCategories != null ? newCategories.size() : 0;
+            }
+
+            @Override
+            public boolean areItemsTheSame(int oldItemPosition, int newItemPosition) {
+                return oldCategories.get(oldItemPosition).Category.getId() == newCategories.get(newItemPosition).Category.getId();
+            }
+
+            @Override
+            public boolean areContentsTheSame(int oldItemPosition, int newItemPosition) {
+                return oldCategories.get(oldItemPosition).Category.getFullName().equals(newCategories.get(newItemPosition).Category.getFullName());
+            }
+
+            @Nullable
+            @Override
+            public Object getChangePayload(int oldItemPosition, int newItemPosition) {
+                //you can return particular field for changed item.
+                return super.getChangePayload(oldItemPosition, newItemPosition);
+            }
+
         }
     }
 }

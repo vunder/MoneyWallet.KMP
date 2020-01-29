@@ -26,6 +26,7 @@
     <string name="currency_edit_title">Editace měny</string>
     <string name="currency_delete_title">Delete currency \"%s, %s\"</string>
     <string name="currency_delete_cannot_delete_main">Nelze smazat aktuální měnu !</string>
+    <string name="currency_delete_cannot_delete_because_accounts">Could not delete currency because of some accounts are using it (%s)</string>
     <string name="currency_save_error_empty_name">Currency name cannot be empty</string>
     <string name="currency_save_error_empty_iso_code">Currency ISO code cannot be empty</string>
     <string name="currency_save_error_empty_suffix">Currency suffix cannot be empty</string>
@@ -253,6 +254,7 @@
     <string name="transaction_delete_message">Remove transaction with amount %s made on %s</string>
     <string name="transaction_create_title">Create transaction</string>
     <string name="transaction_edit_title">Edit transaction</string>
+    <string name="transaction_cannot_create_without_accounts">Cannot create transaction when there are no accounts</string>
 
     <string name="sync_dialog_device_name">Device name</string>
     <string name="sync_dialog_subscribers">Subscribers</string>
@@ -397,7 +399,9 @@
     <string name="project_edit_project">Editace měny</string>
     <string name="project_name">Jméno</string>
     <string name="project_description">Popis</string>
+    <string name="project_subproject">Subproject of</string>
     <string name="project_name_empty_error">Project name cannot be empty</string>
+    <string name="project_same_subproject_error">Cannot set parent project the same as current</string>
 
     <!-- Loan calculator -->
     <string name="loan_calculator_title">Kalkulátor půjčky</string>
