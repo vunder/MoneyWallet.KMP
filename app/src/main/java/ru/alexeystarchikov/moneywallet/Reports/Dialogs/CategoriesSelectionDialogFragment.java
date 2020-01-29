@@ -72,8 +72,6 @@ public class CategoriesSelectionDialogFragment extends DialogFragment {
         });
     }
 
-    private static final int MAX_PARENT_LEVEL = 128;
-
     private interface NoneSelected {
         void noneSelected(boolean none);
     }
@@ -380,37 +378,12 @@ public class CategoriesSelectionDialogFragment extends DialogFragment {
         }
 
         void setItems(List<Category> categories) {
-            List<CategoryItem> newCategories = new ArrayList<>();
-            Collections.sort(categories, (c1, c2) -> {
-                int i1 = c1.isIncome() ? 0 : 1;
-                int i2 = c2.isIncome() ? 0 : 1;
-                String s1 = !StringUtils.isEmpty(c1.getFullName()) ? c1.getFullName() : CategoryHelper.getFullName(c1, categories);
-                String s2 = !StringUtils.isEmpty(c2.getFullName()) ? c2.getFullName() : CategoryHelper.getFullName(c2, categories);
-                return (i1 - i2) * 1000 + s1.compareTo(s2);
-            });
-            for (int i = 0; i < categories.size(); ++i) {
-                if (categories.get(i).getParentId() == null) {
-                    fillCategories(categories.get(i), 0, categories, newCategories);
-                }
-            }
-
-            DiffUtil.DiffResult diffResult = DiffUtil.calculateDiff(new MyDiffCallback(newCategories, mCategories));
+            MyDiffCallback callback = new MyDiffCallback(categories, mCategories);
+            DiffUtil.DiffResult diffResult = DiffUtil.calculateDiff(callback);
             diffResult.dispatchUpdatesTo(this);
 
-            mCategories = newCategories;
-            notifyItemRangeChanged(0, mCategories.size());
-        }
-
-        private void fillCategories(Category item, int level, List<Category> categories, List<CategoryItem> results) {
-            if (level > MAX_PARENT_LEVEL) {
-                return;
-            }
-            results.add(new CategoryItem(item, level));
-            for (Category subItem : categories) {
-                if (subItem.getParentId() != null && subItem.getParentId().equals(item.getId())) {
-                    fillCategories(subItem, level + 1, categories, results);
-                }
-            }
+            mCategories = callback.getCategories();
+            // notifyItemRangeChanged(0, mCategories.size());
         }
 
         @Override
@@ -430,12 +403,44 @@ public class CategoriesSelectionDialogFragment extends DialogFragment {
 
         private class MyDiffCallback extends DiffUtil.Callback {
 
+            private static final int MAX_PARENT_LEVEL = 128;
+
             List<CategoryItem> oldCategories;
             List<CategoryItem> newCategories;
 
-            MyDiffCallback(List<CategoryItem> newItems, List<CategoryItem> oldItems) {
+            MyDiffCallback(List<Category> newCategories, List<CategoryItem> oldItems) {
+                List<CategoryItem> newItems = new ArrayList<>();
+                Collections.sort(newCategories, (c1, c2) -> {
+                    int i1 = c1.isIncome() ? 0 : 1;
+                    int i2 = c2.isIncome() ? 0 : 1;
+                    String s1 = !StringUtils.isEmpty(c1.getFullName()) ? c1.getFullName() : CategoryHelper.getFullName(c1, newCategories);
+                    String s2 = !StringUtils.isEmpty(c2.getFullName()) ? c2.getFullName() : CategoryHelper.getFullName(c2, newCategories);
+                    return (i1 - i2) * 1000 + s1.compareTo(s2);
+                });
+                for (int i = 0; i < newCategories.size(); ++i) {
+                    if (newCategories.get(i).getParentId() == null) {
+                        fillCategories(newCategories.get(i), 0, newCategories, newItems);
+                    }
+                }
+
                 this.newCategories = newItems;
                 this.oldCategories = oldItems;
+            }
+
+            private void fillCategories(Category item, int level, List<Category> categories, List<CategoryItem> results) {
+                if (level > MAX_PARENT_LEVEL) {
+                    return;
+                }
+                results.add(new CategoryItem(item, level));
+                for (Category subItem : categories) {
+                    if (subItem.getParentId() != null && subItem.getParentId().equals(item.getId())) {
+                        fillCategories(subItem, level + 1, categories, results);
+                    }
+                }
+            }
+    
+            public List<CategoryItem> getCategories() {
+                return this.newCategories;
             }
 
             @Override
