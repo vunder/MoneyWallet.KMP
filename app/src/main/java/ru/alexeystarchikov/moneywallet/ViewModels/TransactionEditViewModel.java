@@ -176,6 +176,10 @@ public class TransactionEditViewModel extends AndroidViewModel {
         return mHasSplitsData;
     }
 
+    public LiveData<Boolean> hasChanged() {
+        return mHasChangedData;
+    }
+
     public void setDate(Date date) {
         if (date.compareTo(mTransaction.getDate()) != 0) {
             mTransaction.setDate(date);

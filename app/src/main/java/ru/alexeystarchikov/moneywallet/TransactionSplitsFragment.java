@@ -129,7 +129,7 @@ public class TransactionSplitsFragment extends TransactionFragmentBase implement
         }
     }
 
-    public void setAccount(int accountId) {
+    private void setAccount(int accountId) {
         mAccountId = accountId;
         mSplitsAdapter.setAccount(accountId);
     }
@@ -273,6 +273,7 @@ public class TransactionSplitsFragment extends TransactionFragmentBase implement
         super.onActivityCreated(savedInstanceState);
 
         mViewModel.amount().observe(getViewLifecycleOwner(), amount -> mTransactionAmount = amount);
+        mViewModel.account().observe(getViewLifecycleOwner(), account -> setAccount(account.getId()));
     }
 
     @Override

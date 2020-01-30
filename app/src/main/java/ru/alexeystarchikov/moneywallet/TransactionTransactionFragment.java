@@ -117,10 +117,6 @@ public class TransactionTransactionFragment extends TransactionFragmentBase
         void onUseLocation(boolean useLocation);
 
         void onSetSplits(List<Split> splits);
-
-        void onAccountChanged(Account account);
-
-        void onChanged();
     }
 
     private TransactionListener mTransactionListener;
@@ -153,18 +149,6 @@ public class TransactionTransactionFragment extends TransactionFragmentBase
     private void raiseSetSplits(List<Split> splits) {
         if (mTransactionListener != null) {
             mTransactionListener.onSetSplits(splits);
-        }
-    }
-
-    private void raiseAccountChanged(Account account) {
-        if (mTransactionListener != null) {
-            mTransactionListener.onAccountChanged(account);
-        }
-    }
-
-    private void raiseChanged() {
-        if (mTransactionListener != null) {
-            mTransactionListener.onChanged();
         }
     }
 
@@ -276,12 +260,12 @@ public class TransactionTransactionFragment extends TransactionFragmentBase
             if (getArguments() != null) {
                 if (getArguments().containsKey(TransactionFragment.ARG_DATE)) {
                     mTransaction.setDate((Date) getArguments().getSerializable(TransactionFragment.ARG_DATE));
-                    raiseChanged();
+//                    raiseChanged();
                 }
                 if (getArguments().containsKey(TransactionFragment.ARG_AMOUNT)) {
                     mTransaction.setAmount((BigDecimal) getArguments().getSerializable(TransactionFragment.ARG_AMOUNT));
 //                    raiseAmountChanged(mTransaction.getAmount());
-                    raiseChanged();
+//                    raiseChanged();
                 }
             }
         }
@@ -567,7 +551,7 @@ public class TransactionTransactionFragment extends TransactionFragmentBase
                             .setPositiveButton(R.string.dialog_yes, (d, w) -> {
                                 mTransaction.setCategoryId(null);
                                 raiseResetSplits();
-                                raiseChanged();
+//                                raiseChanged();
                             })
                             .setNegativeButton(R.string.dialog_no, (d, w) -> {
                             })
@@ -594,7 +578,7 @@ public class TransactionTransactionFragment extends TransactionFragmentBase
                 fragment.setOnReceiverSelectionDialogListener(receiver -> {
                     mReceiverButton.setText(receiver.getName());
                     Integer id = mTransaction.getReceiverId();
-                    raiseChanged();
+//                    raiseChanged();
                     mTransaction.setReceiverId(receiver.getId());
                     if (id == null && mTransactionId == 0 && !mScheduleMode) {
                         Transaction transaction = mDatabase.getTransactionDao().getLatestTransactionForReceiver(receiver.getId());
@@ -607,16 +591,16 @@ public class TransactionTransactionFragment extends TransactionFragmentBase
                                 }
                                 mAccountButton.setText(account.getName());
                                 mTransaction.setAccountId(account.getId());
-                                raiseAccountChanged(account);
+//                                raiseAccountChanged(account);
 //                                updateCurrency();
-                                raiseChanged();
+//                                raiseChanged();
                             }
                             //Amount
                             if (mTransaction.getAmount().compareTo(BigDecimal.ZERO) == 0) {
                                 mTransaction.setAmount(transaction.getAmount());
 //                                raiseAmountChanged(transaction.getAmount());
 //                                updateAmount();
-                                raiseChanged();
+//                                raiseChanged();
                             }
 
                             boolean interrupt = mTransaction.getCategoryId() != null || mOtherAccountId != null || mTransaction.getProjectId() != null || (mTransaction.getContact() != null && !StringUtils.isEmpty(mTransaction.getContact())) || (mTransaction.getMemo() != null && !StringUtils.isEmpty(mTransaction.getMemo()));
@@ -635,7 +619,7 @@ public class TransactionTransactionFragment extends TransactionFragmentBase
                                             } else {
                                                 mTransaction.setAmount(mTransaction.getAmount().abs().negate());
                                             }
-                                            raiseChanged();
+//                                            raiseChanged();
                                             updateAmount(mTransaction.getAmount());
                                         }
                                     } else if (transaction.getOtherTransactionId() != null && mOtherAccountId == null) {
@@ -644,14 +628,14 @@ public class TransactionTransactionFragment extends TransactionFragmentBase
                                         mCategoryButton.setText(String.format("[%s]", account.getName()));
                                         mTransaction.setCategoryId(null);
                                         mOtherAccountId = account.getId();
-                                        raiseChanged();
+//                                        raiseChanged();
                                     }
                                     //Project
                                     if (mTransaction.getProjectId() == null && transaction.getProjectId() != null) {
                                         Project project = mDatabase.getProjectDao().get(transaction.getProjectId());
                                         mProjectButton.setText(project.getFullName());
                                         mTransaction.setProjectId(project.getId());
-                                        raiseChanged();
+//                                        raiseChanged();
                                     }
                                     //Splits
                                     List<Split> splits = mDatabase.getTransactionDao().getSplits(transaction.getId());
@@ -665,13 +649,13 @@ public class TransactionTransactionFragment extends TransactionFragmentBase
                                     String memo = transaction.getMemo().trim().replace("\r", "\r\n").replace("\r\n\n", "\r\n");
                                     mMemoEditText.setText(memo);
                                     mTransaction.setMemo(memo);
-                                    raiseChanged();
+//                                    raiseChanged();
                                 }
                                 //Contact
                                 if (transaction.getContact() != null && !StringUtils.isEmpty(transaction.getContact())) {
                                     mContactTextView.setText(transaction.getContact());
                                     mTransaction.setContact(transaction.getContact());
-                                    raiseChanged();
+//                                    raiseChanged();
                                 }
                             }
                         }
@@ -683,7 +667,7 @@ public class TransactionTransactionFragment extends TransactionFragmentBase
                 if (mTransaction.getReceiverId() != null) {
                     mReceiverButton.setText(R.string.EmptyText);
                     mTransaction.setReceiverId(null);
-                    raiseChanged();
+//                    raiseChanged();
                 }
             });
 
@@ -715,7 +699,7 @@ public class TransactionTransactionFragment extends TransactionFragmentBase
             confirmationCheckBox.setOnCheckedChangeListener((checkBox, checked) -> {
                 if (mTransaction.isConfirmed() != checked) {
                     mTransaction.setConfirmed(checked);
-                    raiseChanged();
+//                    raiseChanged();
                 }
             });
 
@@ -733,7 +717,7 @@ public class TransactionTransactionFragment extends TransactionFragmentBase
             mDisposable.add(RxTextView.textChanges(mMemoEditText).distinctUntilChanged().subscribe(text -> {
                 if (StringUtils.textChanged(mTransaction.getMemo(), text)) {
                     mTransaction.setMemo(text);
-                    raiseChanged();
+//                    raiseChanged();
                 }
             }));
 
@@ -767,7 +751,7 @@ public class TransactionTransactionFragment extends TransactionFragmentBase
                             .setPositiveButton(R.string.dialog_yes, (d, w) -> {
                                 mTransaction.setProjectId(null);
                                 raiseResetSplits();
-                                raiseChanged();
+//                                raiseChanged();
                             })
                             .setNegativeButton(R.string.dialog_no, (d, w) -> {
                             })
@@ -783,7 +767,7 @@ public class TransactionTransactionFragment extends TransactionFragmentBase
             mDisposable.add(RxTextView.textChanges(mNumberEditText).distinctUntilChanged().subscribe(text -> {
                 if (StringUtils.textChanged(mTransaction.getNumber(), text)) {
                     mTransaction.setNumber(text);
-                    raiseChanged();
+//                    raiseChanged();
                 }
             }));
             mNumberEditText.setOnTouchListener((v, event) -> {
@@ -818,7 +802,7 @@ public class TransactionTransactionFragment extends TransactionFragmentBase
                 }
                 if (StringUtils.textChanged(mTransaction.getContact(), text)) {
                     mTransaction.setContact(text);
-                    raiseChanged();
+//                    raiseChanged();
                 }
             }));
         }
@@ -871,7 +855,7 @@ public class TransactionTransactionFragment extends TransactionFragmentBase
                     mCategoryButton.setText(String.format("[%s]", account.getName()));
                     mTransaction.setCategoryId(null);
                     mOtherAccountId = account.getId();
-                    raiseChanged();
+//                    raiseChanged();
                 }
             });
             fragment.show(getFragmentManager(), "Category");
@@ -885,7 +869,7 @@ public class TransactionTransactionFragment extends TransactionFragmentBase
             fragment.setOnProjectSelectionDialogListener(project -> {
                 mProjectButton.setText(project.getFullName());
                 mTransaction.setProjectId(project.getId());
-                raiseChanged();
+//                raiseChanged();
             });
             fragment.show(getFragmentManager(), "Project");
         }

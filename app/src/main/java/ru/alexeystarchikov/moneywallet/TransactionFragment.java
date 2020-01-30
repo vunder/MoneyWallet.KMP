@@ -205,6 +205,7 @@ public class TransactionFragment extends Fragment {
                 activity.setTitle(flag ? R.string.transaction_edit_title : R.string.transaction_create_title);
             }
         });
+        mViewModel.hasChanged().observe(getViewLifecycleOwner(), flag -> hasChanged = flag);
     }
 
     @Override
@@ -650,18 +651,6 @@ public class TransactionFragment extends Fragment {
                 @Override
                 public void onSetSplits(List<Split> splits) {
                     finalSplitsFragment.setSplits(splits);
-                }
-
-                @Override
-                public void onAccountChanged(Account account) {
-                    if (finalSplitsFragment != null) {
-                        finalSplitsFragment.setAccount(account.getId());
-                    }
-                }
-
-                @Override
-                public void onChanged() {
-                    hasChanged = true;
                 }
             });
         }
