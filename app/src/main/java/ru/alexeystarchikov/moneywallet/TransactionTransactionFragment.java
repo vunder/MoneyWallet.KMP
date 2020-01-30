@@ -33,15 +33,21 @@ import java.util.List;
 import java.util.Locale;
 
 import androidx.annotation.NonNull;
+import androidx.annotation.Nullable;
 import androidx.appcompat.app.AlertDialog;
 import androidx.appcompat.widget.AppCompatAutoCompleteTextView;
 import androidx.core.app.ActivityCompat;
+import androidx.lifecycle.ViewModelProvider;
+import androidx.lifecycle.ViewModelProviders;
+
+import javax.inject.Inject;
 
 import butterknife.BindView;
 import butterknife.ButterKnife;
 import butterknife.Unbinder;
 import io.reactivex.Single;
 import io.reactivex.disposables.CompositeDisposable;
+import ru.alexeystarchikov.moneywallet.Dagger.App;
 import ru.alexeystarchikov.moneywallet.Dialogs.AccountSelectionDialogFragment;
 import ru.alexeystarchikov.moneywallet.Dialogs.AmountDialogFragment;
 import ru.alexeystarchikov.moneywallet.Dialogs.CategorySelectionDialogFragment;
@@ -58,6 +64,7 @@ import ru.alexeystarchikov.moneywallet.Models.Split;
 import ru.alexeystarchikov.moneywallet.Models.Transaction;
 import ru.alexeystarchikov.moneywallet.RxExtentions.RxTextView;
 import ru.alexeystarchikov.moneywallet.RxExtentions.RxView;
+import ru.alexeystarchikov.moneywallet.ViewModels.TransactionEditViewModel;
 import ru.alexeystarchikov.moneywallet.helpers.MemoTemplatesHelper;
 import ru.alexeystarchikov.moneywallet.helpers.PreferencesHelper;
 import ru.alexeystarchikov.moneywallet.helpers.ReceiptInfo;
@@ -107,11 +114,7 @@ public class TransactionTransactionFragment extends TransactionFragmentBase
     public interface TransactionListener {
         void onResetSplits();
 
-        void onAmountChanged(BigDecimal amount);
-
         void onUseLocation(boolean useLocation);
-
-        void onDateChanged(Date date);
 
         void onSetSplits(List<Split> splits);
 
@@ -141,21 +144,9 @@ public class TransactionTransactionFragment extends TransactionFragmentBase
         }
     }
 
-    private void raiseAmountChanged(BigDecimal amount) {
-        if (mTransactionListener != null) {
-            mTransactionListener.onAmountChanged(amount);
-        }
-    }
-
     private void raiseUseLocation(boolean useLocation) {
         if (mTransactionListener != null) {
             mTransactionListener.onUseLocation(useLocation);
-        }
-    }
-
-    private void raiseDateChanged(Date date) {
-        if (mTransactionListener != null) {
-            mTransactionListener.onDateChanged(date);
         }
     }
 
@@ -180,9 +171,19 @@ public class TransactionTransactionFragment extends TransactionFragmentBase
     private static final int CONTACTS_PERMISSION_REQUEST = 1;
     private Unbinder mUnbinder;
 
+    @Inject
+    ViewModelProvider.Factory mViewModelFactory;
+
+    private TransactionEditViewModel mViewModel;
+
     @Override
     public void onCreate(Bundle savedInstanceState) {
         super.onCreate(savedInstanceState);
+
+        if (getActivity() != null) {
+            ((App) getActivity().getApplication()).getAppComponent().inject(this);
+        }
+        mViewModel = ViewModelProviders.of(this, mViewModelFactory).get(TransactionEditViewModel.class);
 
         if (getContext() == null || getActivity() == null)
             return;
@@ -279,7 +280,7 @@ public class TransactionTransactionFragment extends TransactionFragmentBase
                 }
                 if (getArguments().containsKey(TransactionFragment.ARG_AMOUNT)) {
                     mTransaction.setAmount((BigDecimal) getArguments().getSerializable(TransactionFragment.ARG_AMOUNT));
-                    raiseAmountChanged(mTransaction.getAmount());
+//                    raiseAmountChanged(mTransaction.getAmount());
                     raiseChanged();
                 }
             }
@@ -328,6 +329,23 @@ public class TransactionTransactionFragment extends TransactionFragmentBase
             }
             mHasSplits = savedInstanceState.getBoolean(FIELD_HAS_SPLITS, false);
         }
+    }
+
+    @Override
+    public void onActivityCreated(@Nullable Bundle savedInstanceState) {
+        super.onActivityCreated(savedInstanceState);
+
+        mViewModel.date().observe(getViewLifecycleOwner(), this::updateDateTime);
+        mViewModel.amount().observe(getViewLifecycleOwner(), this::updateAmount);
+        mViewModel.account().observe(getViewLifecycleOwner(), this::updateAccount);
+        mViewModel.category().observe(getViewLifecycleOwner(), category -> {
+            if (category != null) {
+                mCategoryButton.setText(category.getFullName());
+            } else {
+                mCategoryButton.setText(R.string.EmptyText);
+            }
+        });
+        mViewModel.hasSplits().observe(getViewLifecycleOwner(), flag -> mHasSplits = flag);
     }
 
     @Override
@@ -392,7 +410,6 @@ public class TransactionTransactionFragment extends TransactionFragmentBase
         outState.putBoolean(FIELD_HAS_SPLITS, mHasSplits);
     }
 
-    private Currency mCurrency;
     private TextView mDateTextView;
     private TextView mTimeTextView;
     private Button mAmountButton;
@@ -421,8 +438,6 @@ public class TransactionTransactionFragment extends TransactionFragmentBase
 //        lp.setMargins(0, 0, 0,
 //                (int)TypedValue.applyDimension(TypedValue.COMPLEX_UNIT_DIP, 80, getResources().getDisplayMetrics()));
 
-        updateCurrency();
-
         if (getContext() != null && getActivity() != null && getFragmentManager() != null) {
             mDateTextView = view.findViewById(R.id.transaction_edit_date);
 //            mDateTextView.setText(DateFormat.getDateInstance().format(mTransaction.getDate()));
@@ -438,10 +453,7 @@ public class TransactionTransactionFragment extends TransactionFragmentBase
                             calendar1.set(Calendar.MONTH, month);
                             calendar1.set(Calendar.DAY_OF_MONTH, dayOfMonth);
                             mTransaction.setDate(calendar1.getTime());
-                            updateDateTime();
-//                            mDateTextView.setText(DateFormat.getDateInstance().format(mTransaction.getDate()));
-                            raiseDateChanged(mTransaction.getDate());
-                            raiseChanged();
+                            mViewModel.setDate(calendar1.getTime());
                         },
                         calendar.get(Calendar.YEAR), calendar.get(Calendar.MONTH), calendar.get(Calendar.DAY_OF_MONTH)
                 );
@@ -479,10 +491,7 @@ public class TransactionTransactionFragment extends TransactionFragmentBase
                             calendar12.set(Calendar.HOUR_OF_DAY, hourOfDay);
                             calendar12.set(Calendar.MINUTE, minute);
                             mTransaction.setDate(calendar12.getTime());
-                            updateDateTime();
-//                            mTimeTextView.setText(DateFormat.getTimeInstance(DateFormat.SHORT).format(mTransaction.getDate()));
-                            raiseDateChanged(mTransaction.getDate());
-                            raiseChanged();
+                            mViewModel.setDate(calendar12.getTime());
                         },
                         calendar.get(Calendar.HOUR_OF_DAY), calendar.get(Calendar.MINUTE),
                         android.text.format.DateFormat.is24HourFormat(getContext())
@@ -519,15 +528,9 @@ public class TransactionTransactionFragment extends TransactionFragmentBase
                 } else {
                     negative = mTransaction.getAmount().compareTo(BigDecimal.ZERO) < 0;
                 }
-                AmountDialogFragment dialog = AmountDialogFragment.newInstance(mTransaction.getAmount(), mCurrency, negative);
-                dialog.setAmountDialogListener(amount -> {
-                    if (mTransaction.getAmount().compareTo(amount) != 0) {
-                        mTransaction.setAmount(amount);
-                        raiseAmountChanged(amount);
-                        updateAmount();
-                        raiseChanged();
-                    }
-                });
+                Currency currency = mDatabase.getCurrencyDao().getForAccount(mViewModel.account().getValue().getId());
+                AmountDialogFragment dialog = AmountDialogFragment.newInstance(mTransaction.getAmount(), currency, negative);
+                dialog.setAmountDialogListener(amount -> mViewModel.setAmount(amount));
                 dialog.show(getActivity().getSupportFragmentManager(), "AmountEditDialog");
             });
 
@@ -605,14 +608,14 @@ public class TransactionTransactionFragment extends TransactionFragmentBase
                                 mAccountButton.setText(account.getName());
                                 mTransaction.setAccountId(account.getId());
                                 raiseAccountChanged(account);
-                                updateCurrency();
+//                                updateCurrency();
                                 raiseChanged();
                             }
                             //Amount
                             if (mTransaction.getAmount().compareTo(BigDecimal.ZERO) == 0) {
                                 mTransaction.setAmount(transaction.getAmount());
-                                raiseAmountChanged(transaction.getAmount());
-                                updateAmount();
+//                                raiseAmountChanged(transaction.getAmount());
+//                                updateAmount();
                                 raiseChanged();
                             }
 
@@ -633,7 +636,7 @@ public class TransactionTransactionFragment extends TransactionFragmentBase
                                                 mTransaction.setAmount(mTransaction.getAmount().abs().negate());
                                             }
                                             raiseChanged();
-                                            updateAmount();
+                                            updateAmount(mTransaction.getAmount());
                                         }
                                     } else if (transaction.getOtherTransactionId() != null && mOtherAccountId == null) {
                                         Transaction otherTransaction = mDatabase.getTransactionDao().get(transaction.getOtherTransactionId());
@@ -695,26 +698,16 @@ public class TransactionTransactionFragment extends TransactionFragmentBase
                 }
                 mAccountButton.setText(accountModel.getName());
                 mAccountBalanceTextView = view.findViewById(R.id.transaction_edit_account_header_balance);
-                if (mCurrency != null) {
-                    mAccountBalanceTextView.setText(mCurrency.amountToText(accountModel.getBalance()));
-                }
+//                if (mCurrency != null) {
+//                    mAccountBalanceTextView.setText(mCurrency.amountToText(accountModel.getBalance()));
+//                }
             }
             mDisposable.add(RxView.clickEvents(mAccountButton)
                     .subscribe(v -> mDisposable.add(AccountSelectionDialogFragment.select(getFragmentManager(), mTransaction.getAccountId())
                             .subscribe(account ->
                             {
-                                if (mTransaction.getAccountId() != account.getId()) {
-                                    mNumberEditText.setText(null);
-                                }
-                                mTransaction.setAccountId(account.getId());
-                                updateCurrency();
-                                mAccountButton.setText(account.getName());
-                                //updating last used account
-                                SharedPreferences preferences = PreferenceManager.getDefaultSharedPreferences(getContext());
-                                preferences.edit().putInt(PreferencesHelper.LAST_USED_ACCOUNT_ID, account.getId()).apply();
+                                mViewModel.setAccount(account);
                                 mAccountChanged = true;
-                                raiseAccountChanged(account);
-                                raiseChanged();
                             }))));
 
             CheckBox confirmationCheckBox = view.findViewById(R.id.transaction_edit_confirmation);
@@ -830,9 +823,6 @@ public class TransactionTransactionFragment extends TransactionFragmentBase
             }));
         }
 
-        updateAmount();
-        updateDateTime();
-
         return view;
     }
 
@@ -873,20 +863,7 @@ public class TransactionTransactionFragment extends TransactionFragmentBase
             fragment.setOnCategorySelectionDialogListener(new CategorySelectionDialogFragment.CategorySelectionDialogListener() {
                 @Override
                 public void onCategorySelected(Category category) {
-                    mCategoryButton.setText(category.getFullName());
-                    mTransaction.setCategoryId(category.getId());
-                    mTransaction.setOtherTransactionId(null);
-                    mOtherAccountId = null;
-                    SharedPreferences preferences = PreferenceManager.getDefaultSharedPreferences(getContext());
-                    if (preferences.getBoolean("auto_correct_amount", true)) {
-                        if (category.isIncome()) {
-                            mTransaction.setAmount(mTransaction.getAmount().abs());
-                        } else {
-                            mTransaction.setAmount(mTransaction.getAmount().abs().negate());
-                        }
-                        updateAmount();
-                    }
-                    raiseChanged();
+                    mViewModel.setCategory(category);
                 }
 
                 @Override
@@ -956,34 +933,44 @@ public class TransactionTransactionFragment extends TransactionFragmentBase
         return contacts;
     }
 
-    private void updateCurrency() {
-        if (getContext() != null) {
-            mCurrency = mDatabase.getCurrencyDao().getForAccount(mTransaction.getAccountId());
+    private void updateAmount(BigDecimal amount) {
+        Currency currency = mDatabase.getCurrencyDao().getForAccount(mViewModel.account().getValue().getId());
+        if (currency != null) {
+            if (mAmountButton != null) {
+                mAmountButton.setText(currency.amountToText(amount));
+            }
         }
-        updateAmount();
     }
 
-    private void updateAmount() {
-        if (mCurrency != null) {
-            if (mAmountButton != null) {
-                mAmountButton.setText(mCurrency.amountToText(mTransaction.getAmount()));
-            }
-            if (mAccountBalanceTextView != null) {
-                mAccountBalanceTextView.setText(mCurrency.amountToText(BigDecimal.valueOf(
-                        mDatabase.getAccountDao().getBalance(mTransaction.getAccountId())
+    private void updateAccount(Account account) {
+        if (account.getBalance() == null) {
+            account.setBalance(BigDecimal.valueOf(
+                    mDatabase.getAccountDao().getBalance(mTransaction.getAccountId())
+            ));
+            mDatabase.getAccountDao().update(account);
+        }
+        if (mAccountButton != null) {
+            mAccountButton.setText(account.getName());
+        }
+
+        if (mAccountBalanceTextView != null) {
+            Currency currency = mDatabase.getCurrencyDao().getForAccount(account.getId());
+            if (currency != null) {
+                mAccountBalanceTextView.setText(currency.amountToText(BigDecimal.valueOf(
+                        mDatabase.getAccountDao().getBalance(account.getId())
                 )));
             }
         }
     }
 
-    private void updateDateTime() {
+    private void updateDateTime(Date date) {
         if (mDateTextView != null) {
             DateFormat dateFormat = android.text.format.DateFormat.getDateFormat(getActivity());
-            mDateTextView.setText(dateFormat.format(mTransaction.getDate()));
+            mDateTextView.setText(dateFormat.format(date));
         }
         if (mTimeTextView != null) {
             DateFormat timeFormat = android.text.format.DateFormat.getTimeFormat(getActivity());
-            mTimeTextView.setText(timeFormat.format(mTransaction.getDate()));
+            mTimeTextView.setText(timeFormat.format(date));
         }
     }
 
@@ -1030,10 +1017,11 @@ public class TransactionTransactionFragment extends TransactionFragmentBase
         return Single.create(s -> {
             //Checking for currency transfer
             if (mOtherAccountId != null) {
+                Currency currency = mDatabase.getCurrencyDao().getForAccount(mTransaction.getAccountId());
                 Currency otherCurrency = mDatabase.getCurrencyDao().getForAccount(mOtherAccountId);
-                if (mCurrency.getId() != otherCurrency.getId()) {
+                if (currency.getId() != otherCurrency.getId()) {
                     mDisposable.add(
-                            CurrencyTransferDialogFragment.transfer(getFragmentManager(), mTransaction.getAmount(), mCurrency.getId(), otherCurrency.getId())
+                            CurrencyTransferDialogFragment.transfer(getFragmentManager(), mTransaction.getAmount(), currency.getId(), otherCurrency.getId())
                                     .subscribe(
                                             x -> {
                                                 mOtherAmount = x;
@@ -1055,10 +1043,8 @@ public class TransactionTransactionFragment extends TransactionFragmentBase
         BigDecimal amount = BigDecimal.valueOf(receiptInfo.amount * sign);
         mTransaction.setDate(receiptInfo.date);
         mTransaction.setAmount(amount);
-        updateAmount();
-        updateDateTime();
-        raiseDateChanged(receiptInfo.date);
-        raiseChanged();
+        mViewModel.setDate(receiptInfo.date);
+        mViewModel.setAmount(amount);
     }
 
     private void saveTransaction() {
@@ -1118,7 +1104,8 @@ public class TransactionTransactionFragment extends TransactionFragmentBase
             otherTransaction.setReceiverId(null);
             otherTransaction.setDate(mTransaction.getDate());
             otherTransaction.setAccountId(mOtherAccountId);
-            if (otherAccount.getCurrencyId() != mCurrency.getId()) {
+            Currency currency = mDatabase.getCurrencyDao().getForAccount(mTransaction.getAccountId());
+            if (otherAccount.getCurrencyId() != currency.getId()) {
                 mOtherAmount = mOtherAmount.abs().multiply(BigDecimal.valueOf(mTransaction.getAmount().negate().signum()));
                 otherTransaction.setAmount(mOtherAmount);
             } else {
@@ -1201,7 +1188,8 @@ public class TransactionTransactionFragment extends TransactionFragmentBase
             otherScheduledTransaction.setAccountId(mOtherAccountId);
             Account otherAccount = mDatabase.getAccountDao().get(mOtherAccountId);
             if (otherAccount != null) {
-                if (otherAccount.getCurrencyId() != mCurrency.getId()) {
+                Currency currency = mDatabase.getCurrencyDao().getForAccount(mTransaction.getAccountId());
+                if (otherAccount.getCurrencyId() != currency.getId()) {
                     mOtherAmount = mOtherAmount.abs().multiply(BigDecimal.valueOf(mTransaction.getAmount().negate().signum()));
                     otherScheduledTransaction.setAmount(mOtherAmount);
                 } else {

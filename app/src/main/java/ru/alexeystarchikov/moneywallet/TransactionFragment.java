@@ -77,9 +77,9 @@ public class TransactionFragment extends Fragment {
     static final String ARG_TRANSACTION_ID = TransactionFragment.class.getName() + ".TRANSACTION_ID";
     static final String ARG_SCHEDULE_FLAG = TransactionFragment.class.getName() + ".SCHEDULE_FLAG";
     static final String ARG_DUPLICATE = TransactionFragment.class.getName() + ".DUPLICATE";
-    static final String ARG_DATE = TransactionFragment.class.getName() + ".DATE";
-    static final String ARG_AMOUNT = TransactionFragment.class.getName() + ".AMOUNT";
-    static final String ARG_ACCOUNT_ID = TransactionFragment.class.getName() + ".ACCOUNT_ID";
+    public static final String ARG_DATE = TransactionFragment.class.getName() + ".DATE";
+    public static final String ARG_AMOUNT = TransactionFragment.class.getName() + ".AMOUNT";
+    public static final String ARG_ACCOUNT_ID = TransactionFragment.class.getName() + ".ACCOUNT_ID";
     static final String ARG_RECEIPT_INFO = TransactionFragment.class.getName() + ".RECEIPT_INFO";
     static final String ARG_EDIT_AND_EXECUTE = TransactionFragment.class.getName() + ".EDIT_AND_EXECUTE";
 
@@ -166,7 +166,7 @@ public class TransactionFragment extends Fragment {
         }
         useLocationByDefault = PreferenceManager.getDefaultSharedPreferences(getContext()).getBoolean("default_location_usage", true);
 
-        mViewModel.init(mTransactionId, mDuplicate, mScheduleMode, mEditAndExecute);
+        mViewModel.init(mTransactionId, mDuplicate, mScheduleMode, mEditAndExecute, getArguments());
 
         if (savedInstanceState != null) {
             if (savedInstanceState.containsKey(FIELD_TRANSACTION_ID)) {
@@ -635,11 +635,6 @@ public class TransactionFragment extends Fragment {
                 }
 
                 @Override
-                public void onAmountChanged(BigDecimal amount) {
-                    finalSplitsFragment.setTransactionAmount(amount);
-                }
-
-                @Override
                 public void onUseLocation(boolean useLocation) {
                     if (mOptionsMenu != null) {
                         mOptionsMenu.findItem(R.id.menu_transaction_location).setVisible(useLocation);
@@ -649,13 +644,6 @@ public class TransactionFragment extends Fragment {
                         lookupForLocation();
                     } else {
                         stopLocation();
-                    }
-                }
-
-                @Override
-                public void onDateChanged(Date date) {
-                    if (finalRecurringFragment != null) {
-                        finalRecurringFragment.updateDate(date);
                     }
                 }
 

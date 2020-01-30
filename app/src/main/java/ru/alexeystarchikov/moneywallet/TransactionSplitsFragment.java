@@ -25,13 +25,18 @@ import java.util.Hashtable;
 import java.util.List;
 
 import androidx.appcompat.app.AlertDialog;
+import androidx.lifecycle.ViewModelProvider;
+import androidx.lifecycle.ViewModelProviders;
 import androidx.recyclerview.widget.LinearLayoutManager;
 import androidx.recyclerview.widget.RecyclerView;
+
+import javax.inject.Inject;
 
 import io.reactivex.Single;
 import io.reactivex.android.schedulers.AndroidSchedulers;
 import io.reactivex.disposables.CompositeDisposable;
 import io.reactivex.schedulers.Schedulers;
+import ru.alexeystarchikov.moneywallet.Dagger.App;
 import ru.alexeystarchikov.moneywallet.Dao.ScheduledTransactionDao;
 import ru.alexeystarchikov.moneywallet.Dao.TransactionDao;
 import ru.alexeystarchikov.moneywallet.Models.Account;
@@ -40,6 +45,7 @@ import ru.alexeystarchikov.moneywallet.Models.ScheduledSplit;
 import ru.alexeystarchikov.moneywallet.Models.ScheduledTransaction;
 import ru.alexeystarchikov.moneywallet.Models.Split;
 import ru.alexeystarchikov.moneywallet.Services.ReceiptInfoService;
+import ru.alexeystarchikov.moneywallet.ViewModels.TransactionEditViewModel;
 import ru.alexeystarchikov.moneywallet.helpers.MemoTemplatesHelper;
 import ru.alexeystarchikov.moneywallet.helpers.PreferencesHelper;
 import ru.alexeystarchikov.moneywallet.helpers.ReceiptInfo;
@@ -128,16 +134,19 @@ public class TransactionSplitsFragment extends TransactionFragmentBase implement
         mSplitsAdapter.setAccount(accountId);
     }
 
-    void setTransactionAmount(BigDecimal amount) {
-        mTransactionAmount = amount;
-    }
+    @Inject
+    ViewModelProvider.Factory mViewModelFactory;
+
+    private TransactionEditViewModel mViewModel;
 
     @Override
     public void onCreate(@Nullable Bundle savedInstanceState) {
         super.onCreate(savedInstanceState);
 
-        if (getContext() == null)
-            return;
+        if (getActivity() != null) {
+            ((App) getActivity().getApplication()).getAppComponent().inject(this);
+        }
+        mViewModel = ViewModelProviders.of(this, mViewModelFactory).get(TransactionEditViewModel.class);
 
         if (getArguments() != null) {
             if (getArguments().containsKey(TransactionFragment.ARG_TRANSACTION_ID)) {
@@ -189,12 +198,14 @@ public class TransactionSplitsFragment extends TransactionFragmentBase implement
                                         if (present) {
                                             return svc.getReceipt(info.fn, info.fd, info.fpd).retry(3);
                                         }
-                                        new AlertDialog.Builder(getContext())
-                                                .setTitle(R.string.receipt_not_found_title)
-                                                .setMessage(R.string.receipt_not_found_message)
-                                                .setNeutralButton(R.string.dialog_ok, (dialogInterface, which) -> {
-                                                })
-                                                .show();
+                                        if (getContext() != null) {
+                                            new AlertDialog.Builder(getContext())
+                                                    .setTitle(R.string.receipt_not_found_title)
+                                                    .setMessage(R.string.receipt_not_found_message)
+                                                    .setNeutralButton(R.string.dialog_ok, (dialogInterface, which) -> {
+                                                    })
+                                                    .show();
+                                        }
                                         return Single.never();
                                     })
                                     .subscribeOn(Schedulers.io())
@@ -213,7 +224,7 @@ public class TransactionSplitsFragment extends TransactionFragmentBase implement
                                                         mSplitsAdapter.setSplits(splits);
                                                         raiseHasSplits(splits.size() > 0);
                                                     }
-                                                } else {
+                                                } else if (getContext() != null) {
                                                     new AlertDialog.Builder(getContext())
                                                             .setTitle(R.string.receipt_no_data_title)
                                                             .setMessage(R.string.receipt_no_data_message)
@@ -222,12 +233,16 @@ public class TransactionSplitsFragment extends TransactionFragmentBase implement
                                                             .show();
                                                 }
                                             },
-                                            error -> new AlertDialog.Builder(getContext())
-                                                    .setTitle(R.string.receipt_error_title)
-                                                    .setMessage(R.string.receipt_error_message)
-                                                    .setNeutralButton(R.string.dialog_ok, (dialogInterface, which) -> {
-                                                    })
-                                                    .show())
+                                            error -> {
+                                                if (getContext() != null) {
+                                                    new AlertDialog.Builder(getContext())
+                                                            .setTitle(R.string.receipt_error_title)
+                                                            .setMessage(R.string.receipt_error_message)
+                                                            .setNeutralButton(R.string.dialog_ok, (dialogInterface, which) -> {
+                                                            })
+                                                            .show();
+                                                }
+                                            })
                     );
                 }
             }
@@ -251,6 +266,13 @@ public class TransactionSplitsFragment extends TransactionFragmentBase implement
                 }
             }
         }
+    }
+
+    @Override
+    public void onActivityCreated(@Nullable Bundle savedInstanceState) {
+        super.onActivityCreated(savedInstanceState);
+
+        mViewModel.amount().observe(getViewLifecycleOwner(), amount -> mTransactionAmount = amount);
     }
 
     @Override
