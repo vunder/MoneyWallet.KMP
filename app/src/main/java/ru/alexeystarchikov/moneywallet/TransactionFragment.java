@@ -52,7 +52,6 @@ import io.reactivex.disposables.CompositeDisposable;
 import ru.alexeystarchikov.moneywallet.Dagger.App;
 import ru.alexeystarchikov.moneywallet.Dao.MoneyWalletDatabase;
 import ru.alexeystarchikov.moneywallet.Dialogs.LocationSelectionDialogFragment;
-import ru.alexeystarchikov.moneywallet.Models.Account;
 import ru.alexeystarchikov.moneywallet.Models.HistoryScheduledSplit;
 import ru.alexeystarchikov.moneywallet.Models.HistoryScheduledTransaction;
 import ru.alexeystarchikov.moneywallet.Models.LocationSourceEnum;
@@ -626,7 +625,6 @@ public class TransactionFragment extends Fragment {
         }
         if (transactionFragment != null) {
             TransactionSplitsFragment finalSplitsFragment = splitsFragment;
-            TransactionRecurringFragment finalRecurringFragment = recurringFragment;
             transactionFragment.setTransactionListener(new TransactionTransactionFragment.TransactionListener() {
                 @Override
                 public void onResetSplits() {
@@ -655,22 +653,6 @@ public class TransactionFragment extends Fragment {
             });
         }
 
-        if (splitsFragment != null) {
-            TransactionTransactionFragment finalTransactionFragment = transactionFragment;
-            splitsFragment.setTransactionListener(new TransactionSplitsFragment.TransactionListener() {
-                @Override
-                public void onHasSplits(boolean hasSplits) {
-                    if (finalTransactionFragment != null) {
-                        finalTransactionFragment.setHasSplits(hasSplits);
-                    }
-                }
-
-                @Override
-                public void onChanged() {
-                    hasChanged = true;
-                }
-            });
-        }
         if (transactionFragment != null) {
             adapter.addFragment(
                     transactionFragment,

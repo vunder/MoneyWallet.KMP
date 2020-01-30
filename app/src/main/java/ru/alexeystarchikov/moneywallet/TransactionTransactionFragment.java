@@ -330,6 +330,27 @@ public class TransactionTransactionFragment extends TransactionFragmentBase
             }
         });
         mViewModel.hasSplits().observe(getViewLifecycleOwner(), flag -> mHasSplits = flag);
+        mViewModel.receiver().observe(getViewLifecycleOwner(), receiver -> {
+            if (receiver != null) {
+                mReceiverButton.setText(receiver.getName());
+            } else {
+                mReceiverButton.setText(R.string.EmptyText);
+            }
+        });
+        mViewModel.project().observe(getViewLifecycleOwner(), project -> {
+            if (project != null) {
+                mProjectButton.setText(project.getFullName());
+            } else {
+                mProjectButton.setText(R.string.EmptyText);
+            }
+        });
+        mViewModel.hasSplits().observe(getViewLifecycleOwner(), hasSplits -> {
+            mHasSplits = hasSplits;
+            mTransaction.setCategoryId(null);
+            mTransaction.setProjectId(null);
+            mCategoryButton.setText(hasSplits ? R.string.has_splits_text : R.string.EmptyText);
+            mProjectButton.setText(hasSplits ? R.string.has_splits_text : R.string.EmptyText);
+        });
     }
 
     @Override
@@ -565,18 +586,18 @@ public class TransactionTransactionFragment extends TransactionFragmentBase
             });
 
             mReceiverButton = view.findViewById(R.id.transaction_edit_receiver);
-            if (mTransaction.getReceiverId() != null) {
-                mReceiverButton.setText(
-                        mDatabase.getReceiverDao().get(mTransaction.getReceiverId()).getName()
-                );
-            } else {
-                mReceiverButton.setText(R.string.EmptyText);
-            }
+//            if (mTransaction.getReceiverId() != null) {
+//                mReceiverButton.setText(
+//                        mDatabase.getReceiverDao().get(mTransaction.getReceiverId()).getName()
+//                );
+//            } else {
+//                mReceiverButton.setText(R.string.EmptyText);
+//            }
             mReceiverButton.setOnClickListener(v -> {
                 ReceiverSelectionDialogFragment fragment =
                         ReceiverSelectionDialogFragment.newInstance(mTransaction.getReceiverId());
                 fragment.setOnReceiverSelectionDialogListener(receiver -> {
-                    mReceiverButton.setText(receiver.getName());
+                    mViewModel.setReceiver(receiver);
                     Integer id = mTransaction.getReceiverId();
 //                    raiseChanged();
                     mTransaction.setReceiverId(receiver.getId());
@@ -663,13 +684,9 @@ public class TransactionTransactionFragment extends TransactionFragmentBase
                 });
                 fragment.show(getFragmentManager(), "Receiver");
             });
-            view.findViewById(R.id.transaction_edit_receiver_clear).setOnClickListener(v -> {
-                if (mTransaction.getReceiverId() != null) {
-                    mReceiverButton.setText(R.string.EmptyText);
-                    mTransaction.setReceiverId(null);
-//                    raiseChanged();
-                }
-            });
+            view.findViewById(R.id.transaction_edit_receiver_clear).setOnClickListener(v ->
+                    mViewModel.setReceiver(null)
+            );
 
             mAccountButton = view.findViewById(R.id.transaction_edit_account);
             Account accountModel = mDatabase.getAccountDao().get(mTransaction.getAccountId());
@@ -722,13 +739,13 @@ public class TransactionTransactionFragment extends TransactionFragmentBase
             }));
 
             mProjectButton = view.findViewById(R.id.transaction_edit_project);
-            if (mTransaction.getProjectId() != null) {
-                mProjectButton.setText(mDatabase.getProjectDao().get(mTransaction.getProjectId()).getFullName());
-            } else if (mHasSplits) {
-                mProjectButton.setText(R.string.has_splits_text);
-            } else {
-                mProjectButton.setText(R.string.EmptyText);
-            }
+//            if (mTransaction.getProjectId() != null) {
+//                mProjectButton.setText(mDatabase.getProjectDao().get(mTransaction.getProjectId()).getFullName());
+//            } else if (mHasSplits) {
+//                mProjectButton.setText(R.string.has_splits_text);
+//            } else {
+//                mProjectButton.setText(R.string.EmptyText);
+//            }
             mProjectButton.setOnClickListener(v -> {
                 if (mHasSplits) {
                     new AlertDialog.Builder(getContext())
@@ -757,8 +774,9 @@ public class TransactionTransactionFragment extends TransactionFragmentBase
                             })
                             .show();
                 } else {
-                    mProjectButton.setText(R.string.EmptyText);
-                    mTransaction.setProjectId(null);
+                    mViewModel.setProject(null);
+//                    mProjectButton.setText(R.string.EmptyText);
+//                    mTransaction.setProjectId(null);
                 }
             });
 
@@ -866,11 +884,7 @@ public class TransactionTransactionFragment extends TransactionFragmentBase
         if (getFragmentManager() != null) {
             ProjectSelectionDialogFragment fragment =
                     ProjectSelectionDialogFragment.newInstance(mTransaction.getProjectId());
-            fragment.setOnProjectSelectionDialogListener(project -> {
-                mProjectButton.setText(project.getFullName());
-                mTransaction.setProjectId(project.getId());
-//                raiseChanged();
-            });
+            fragment.setOnProjectSelectionDialogListener(project -> mViewModel.setProject(project));
             fragment.show(getFragmentManager(), "Project");
         }
     }
@@ -958,7 +972,7 @@ public class TransactionTransactionFragment extends TransactionFragmentBase
         }
     }
 
-    public void setHasSplits(boolean hasSplits) {
+    private void setHasSplits(boolean hasSplits) {
         mHasSplits = hasSplits;
         mTransaction.setCategoryId(null);
         mTransaction.setProjectId(null);

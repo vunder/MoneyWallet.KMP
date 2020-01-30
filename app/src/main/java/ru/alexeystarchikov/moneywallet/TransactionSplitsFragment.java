@@ -78,40 +78,17 @@ public class TransactionSplitsFragment extends TransactionFragmentBase implement
     private static final String FIELD_SPLITS_TO_REMOVE = "SPLITS_TO_REMOVE";
     private static final String FIELD_TRANSACTION_AMOUNT = "SPLITS_TO_REMOVE";
 
-    public interface TransactionListener {
-        void onHasSplits(boolean hasSplits);
-
-        void onChanged();
-    }
-
     private int mTransactionId;
     private boolean mScheduleMode;
     private boolean mEditAndExecute;
     private boolean mDuplicate;
     private int mAccountId;
-    private TransactionListener mTransactionListener;
     private SplitsAdapter mSplitsAdapter;
     private List<Split> mSplitsToAdd = new ArrayList<>();
     private List<Split> mSplitsToEdit = new ArrayList<>();
     private List<Split> mSplitsToRemove = new ArrayList<>();
     private BigDecimal mTransactionAmount = BigDecimal.ZERO;
     private CompositeDisposable mCompositeDisposable = new CompositeDisposable();
-
-    void setTransactionListener(TransactionListener listener) {
-        mTransactionListener = listener;
-    }
-
-    private void raiseHasSplits(boolean hasSplits) {
-        if (mTransactionListener != null) {
-            mTransactionListener.onHasSplits(hasSplits);
-        }
-    }
-
-    private void raiseChanged() {
-        if (mTransactionListener != null) {
-            mTransactionListener.onChanged();
-        }
-    }
 
     public void setSplits(List<Split> splits) {
         if (mSplitsToAdd.isEmpty() && mSplitsToEdit.isEmpty() && mSplitsToRemove.isEmpty() && !mScheduleMode) {
@@ -222,7 +199,7 @@ public class TransactionSplitsFragment extends TransactionFragmentBase implement
                                                             mSplitsToAdd.add(split);
                                                         }
                                                         mSplitsAdapter.setSplits(splits);
-                                                        raiseHasSplits(splits.size() > 0);
+                                                        mViewModel.setHasSplits(splits.size() > 0);
                                                     }
                                                 } else if (getContext() != null) {
                                                     new AlertDialog.Builder(getContext())
@@ -359,12 +336,12 @@ public class TransactionSplitsFragment extends TransactionFragmentBase implement
                         amount, null, currencyId);
             }
             fragment.setDialogListener(split -> {
-                raiseChanged();
                 mSplitsAdapter.addSplit(split);
                 mSplitsToAdd.add(split);
                 if (mSplitsAdapter.getItemCount() == 1) {
-                    raiseHasSplits(true);
+                    mViewModel.setHasSplits(true);
                 }
+//                mViewModel.addSplit()
             });
             fragment.show(getChildFragmentManager(), "AddSplit");
             return true;
@@ -408,8 +385,7 @@ public class TransactionSplitsFragment extends TransactionFragmentBase implement
         mSplitsToRemove.addAll(mSplitsToEdit);
         mSplitsToEdit.clear();
         mSplitsAdapter.resetSplits();
-        raiseHasSplits(false);
-        raiseChanged();
+        mViewModel.setHasSplits(false);
     }
 
     @Override
@@ -486,7 +462,7 @@ public class TransactionSplitsFragment extends TransactionFragmentBase implement
             }
             mSplitsAdapter.resetSplits();
         }
-        raiseHasSplits(false);
+        mViewModel.setHasSplits(false);
 
         if (getContext() == null) {
             return;
@@ -528,7 +504,7 @@ public class TransactionSplitsFragment extends TransactionFragmentBase implement
                                                 mSplitsToAdd.add(split);
                                             }
                                             mSplitsAdapter.setSplits(splits);
-                                            raiseHasSplits(splits.size() > 0);
+                                            mViewModel.setHasSplits(splits.size() > 0);
                                         }
                                     } else {
                                         new AlertDialog.Builder(getContext())
@@ -555,7 +531,7 @@ public class TransactionSplitsFragment extends TransactionFragmentBase implement
         Currency currency = mDatabase.getCurrencyDao().getForAccount(mAccountId);
         SplitEditDialogFragment fragment = SplitEditDialogFragment.newInstance(split, currency.getId());
         fragment.setDialogListener(s -> {
-            raiseChanged();
+//            mViewModel.editSplit();
             split.setCategoryId(s.getCategoryId());
             split.setProjectId(s.getProjectId());
             split.setAmount(s.getAmount());
@@ -616,9 +592,9 @@ public class TransactionSplitsFragment extends TransactionFragmentBase implement
                 }
                 mSplitsAdapter.removeSplit(split);
                 if (mSplitsAdapter.getItemCount() == 0) {
-                    raiseHasSplits(false);
+                    mViewModel.setHasSplits(false);
                 }
-                raiseChanged();
+//                mViewModel.deleteSplit()
                 return true;
         }
         return super.onContextItemSelected(item);

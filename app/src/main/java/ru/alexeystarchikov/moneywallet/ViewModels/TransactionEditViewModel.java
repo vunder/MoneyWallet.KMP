@@ -50,7 +50,6 @@ public class TransactionEditViewModel extends AndroidViewModel {
     private Integer mOtherAccountId;
     private List<Split> mSplits;
     private Transaction mTransaction;
-    private boolean mHasSplits;
     private boolean mUseLocationByDefault;
 
     @Inject
@@ -65,6 +64,7 @@ public class TransactionEditViewModel extends AndroidViewModel {
         mEditModeData.postValue(editMode);
 
         SharedPreferences preferences = PreferenceManager.getDefaultSharedPreferences(getApplication());
+        boolean mHasSplits;
         if (mTransactionId > 0) {
             if (!isScheduledTransaction) {
                 mTransaction = mDatabase.getTransactionDao().get(mTransactionId);
@@ -150,6 +150,8 @@ public class TransactionEditViewModel extends AndroidViewModel {
         mAmountData.postValue(mTransaction.getAmount());
         mHasSplitsData.postValue(mHasSplits);
         mNumberData.postValue(mTransaction.getNumber());
+        mReceiverData.postValue(mTransaction.getReceiverId() != null ? mDatabase.getReceiverDao().get(mTransaction.getReceiverId()) : null);
+        mProjectData.postValue(mTransaction.getProjectId() != null ? mDatabase.getProjectDao().get(mTransaction.getProjectId()) : null);
     }
 
     public LiveData<Boolean> editMode() {
@@ -178,6 +180,14 @@ public class TransactionEditViewModel extends AndroidViewModel {
 
     public LiveData<Boolean> hasChanged() {
         return mHasChangedData;
+    }
+
+    public LiveData<Receiver> receiver() {
+        return mReceiverData;
+    }
+
+    public LiveData<Project> project() {
+        return mProjectData;
     }
 
     public void setDate(Date date) {
@@ -238,6 +248,31 @@ public class TransactionEditViewModel extends AndroidViewModel {
             mNumberData.postValue(numberText);
             mHasChangedData.postValue(true);
         }
+    }
+
+    public void setReceiver(Receiver receiver) {
+        if (IntegerUtils.valueChanged(mTransaction.getReceiverId(), receiver != null ? receiver.getId() : null)) {
+            mTransaction.setReceiverId(receiver != null ? receiver.getId() : null);
+            mReceiverData.postValue(receiver);
+            mHasChangedData.postValue(true);
+        }
+    }
+
+    public void setProject(Project project) {
+        if (IntegerUtils.valueChanged(mTransaction.getProjectId(), project != null ? project.getId() : null)) {
+            mTransaction.setProjectId(project != null ? project.getId() : null);
+            mProjectData.postValue(project);
+            mHasChangedData.postValue(true);
+        }
+    }
+
+    public void setHasSplits(boolean hasSplits) {
+        if (hasSplits) {
+            mTransaction.setProjectId(null);
+            mTransaction.setCategoryId(null);
+        }
+        mHasSplitsData.postValue(hasSplits);
+        mHasChangedData.postValue(true);
     }
 
     private String getNextNumber() {
