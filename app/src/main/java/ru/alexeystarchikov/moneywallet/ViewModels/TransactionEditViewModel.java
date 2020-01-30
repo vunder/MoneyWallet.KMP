@@ -45,6 +45,7 @@ public class TransactionEditViewModel extends AndroidViewModel {
     private MutableLiveData<Boolean> mHasChangedData = new MutableLiveData<>();
     private MutableLiveData<Boolean> mHasSplitsData = new MutableLiveData<>();
     private MutableLiveData<String> mNumberData = new MutableLiveData<>();
+    private MutableLiveData<String> mContactData = new MutableLiveData<>();
     private MoneyWalletDatabase mDatabase;
     private int mTransactionId;
     private Integer mOtherAccountId;
@@ -152,6 +153,7 @@ public class TransactionEditViewModel extends AndroidViewModel {
         mNumberData.postValue(mTransaction.getNumber());
         mReceiverData.postValue(mTransaction.getReceiverId() != null ? mDatabase.getReceiverDao().get(mTransaction.getReceiverId()) : null);
         mProjectData.postValue(mTransaction.getProjectId() != null ? mDatabase.getProjectDao().get(mTransaction.getProjectId()) : null);
+        mContactData.postValue(mTransaction.getContact());
     }
 
     public LiveData<Boolean> editMode() {
@@ -188,6 +190,10 @@ public class TransactionEditViewModel extends AndroidViewModel {
 
     public LiveData<Project> project() {
         return mProjectData;
+    }
+
+    public LiveData<String> contact() {
+        return mContactData;
     }
 
     public void setDate(Date date) {
@@ -272,6 +278,18 @@ public class TransactionEditViewModel extends AndroidViewModel {
             mTransaction.setCategoryId(null);
         }
         mHasSplitsData.postValue(hasSplits);
+        mHasChangedData.postValue(true);
+    }
+
+    public void setContact(String contact) {
+        if (StringUtils.textChanged(mTransaction.getContact(), contact)) {
+            mTransaction.setContact(contact);
+            mHasChangedData.postValue(true);
+        }
+    }
+
+    public void generateNumber() {
+        mTransaction.setNumber(getNextNumber());
         mHasChangedData.postValue(true);
     }
 

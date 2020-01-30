@@ -30,7 +30,7 @@ import java.util.ArrayList;
 import java.util.Calendar;
 import java.util.Date;
 import java.util.List;
-import java.util.Locale;
+import java.util.concurrent.TimeUnit;
 
 import androidx.annotation.NonNull;
 import androidx.annotation.Nullable;
@@ -46,6 +46,7 @@ import butterknife.BindView;
 import butterknife.ButterKnife;
 import butterknife.Unbinder;
 import io.reactivex.Single;
+import io.reactivex.android.schedulers.AndroidSchedulers;
 import io.reactivex.disposables.CompositeDisposable;
 import ru.alexeystarchikov.moneywallet.Dagger.App;
 import ru.alexeystarchikov.moneywallet.Dialogs.AccountSelectionDialogFragment;
@@ -69,6 +70,8 @@ import ru.alexeystarchikov.moneywallet.helpers.MemoTemplatesHelper;
 import ru.alexeystarchikov.moneywallet.helpers.PreferencesHelper;
 import ru.alexeystarchikov.moneywallet.helpers.ReceiptInfo;
 import ru.alexeystarchikov.moneywallet.helpers.WidgetHelper;
+
+import static ru.alexeystarchikov.moneywallet.Settings.SEARCH_DELAY;
 
 public class TransactionTransactionFragment extends TransactionFragmentBase
         implements TransactionUseLocation, TransactionPrepare, TransactionScan {
@@ -213,9 +216,9 @@ public class TransactionTransactionFragment extends TransactionFragmentBase
                 mTransaction.setCategoryId(scheduledTransaction.getCategoryId());
                 mTransaction.setProjectId(scheduledTransaction.getProjectId());
                 mTransaction.setConfirmed(scheduledTransaction.isConfirmed());
-                if (scheduledTransaction.isGenerateNumber()) {
-                    mTransaction.setNumber(getNextNumber());
-                }
+//                if (scheduledTransaction.isGenerateNumber()) {
+//                    mTransaction.setNumber(getNextNumber());
+//                }
                 mTransaction.setMemo(mEditAndExecute
                         ? MemoTemplatesHelper.processTemplates(getContext(), scheduledTransaction.getMemo(), mTransaction.getDate())
                         : scheduledTransaction.getMemo());
@@ -662,7 +665,8 @@ public class TransactionTransactionFragment extends TransactionFragmentBase
                                     List<Split> splits = mDatabase.getTransactionDao().getSplits(transaction.getId());
                                     if (!splits.isEmpty()) {
                                         raiseSetSplits(splits);
-                                        setHasSplits(true);
+//                                        setHasSplits(true);
+                                        mViewModel.setHasSplits(true);
                                     }
                                 }
                                 //Memo
@@ -797,7 +801,7 @@ public class TransactionTransactionFragment extends TransactionFragmentBase
                 if (event.getAction() == MotionEvent.ACTION_UP) {
                     if (event.getRawX() >= (mNumberEditText.getRight() - mNumberEditText.getCompoundDrawables()[DRAWABLE_RIGHT].getBounds().width())) {
                         // your action here
-                        mNumberEditText.setText(getNextNumber());
+                        mViewModel.generateNumber();
 
                         return true;
                     }
@@ -805,24 +809,25 @@ public class TransactionTransactionFragment extends TransactionFragmentBase
                 return v.performClick();
             });
 
-            mContactTextView.setText(mTransaction.getContact());
-            mDisposable.add(RxTextView.textChanges(mContactTextView).distinctUntilChanged().subscribe(text -> {
-                if (mContactTextView.getAdapter() == null) {
-                    SharedPreferences preferences = PreferenceManager.getDefaultSharedPreferences(getActivity());
-                    boolean hasContactsPermission = ActivityCompat.checkSelfPermission(getActivity(), Manifest.permission.READ_CONTACTS)
-                            == PackageManager.PERMISSION_GRANTED;
-                    if (hasContactsPermission) {
-                        createContactsAdapter();
-                    } else if (!preferences.getBoolean("asked_for_contact_permissions", false)) {
-                        preferences.edit().putBoolean("asked_for_contact_permissions", true).apply();
-                        requestPermissions(new String[]{Manifest.permission.READ_CONTACTS}, CONTACTS_PERMISSION_REQUEST);
-                    }
-                }
-                if (StringUtils.textChanged(mTransaction.getContact(), text)) {
-                    mTransaction.setContact(text);
-//                    raiseChanged();
-                }
-            }));
+            mDisposable.add(
+                    RxTextView.textChanges(mContactTextView)
+                            .debounce(SEARCH_DELAY, TimeUnit.MILLISECONDS)
+                            .distinctUntilChanged()
+                            .observeOn(AndroidSchedulers.mainThread())
+                            .subscribe(text -> {
+                                if (mContactTextView.getAdapter() == null) {
+                                    SharedPreferences preferences = PreferenceManager.getDefaultSharedPreferences(getActivity());
+                                    boolean hasContactsPermission = ActivityCompat.checkSelfPermission(getActivity(), Manifest.permission.READ_CONTACTS)
+                                            == PackageManager.PERMISSION_GRANTED;
+                                    if (hasContactsPermission) {
+                                        createContactsAdapter();
+                                    } else if (!preferences.getBoolean("asked_for_contact_permissions", false)) {
+                                        preferences.edit().putBoolean("asked_for_contact_permissions", true).apply();
+                                        requestPermissions(new String[]{Manifest.permission.READ_CONTACTS}, CONTACTS_PERMISSION_REQUEST);
+                                    }
+                                }
+                                mViewModel.setContact(text);
+                            }));
         }
 
         return view;
@@ -840,18 +845,6 @@ public class TransactionTransactionFragment extends TransactionFragmentBase
     public void onDestroy() {
         super.onDestroy();
         mDisposable.dispose();
-    }
-
-    private String getNextNumber() {
-        String numberText = mDatabase.getTransactionDao().getLatestNumber(mTransaction.getAccountId());
-        if (numberText != null && !StringUtils.isEmpty(numberText)) {
-            try {
-                int number = Integer.parseInt(numberText) + 1;
-                return String.format(Locale.getDefault(), "%d", number);
-            } catch (NumberFormatException ignored) {
-            }
-        }
-        return numberText;
     }
 
     private void selectCategory() {
@@ -898,30 +891,12 @@ public class TransactionTransactionFragment extends TransactionFragmentBase
 
             if ((cur != null ? cur.getCount() : 0) > 0) {
                 while (cur.moveToNext()) {
-//                String id = cur.getString(
-//                        cur.getColumnIndex(ContactsContract.Contacts._ID));
                     String name = cur.getString(cur.getColumnIndex(
                             ContactsContract.Contacts.DISPLAY_NAME));
 
                     if (name != null) {
                         contacts.add(name);
                     }
-
-//                if (cur.getInt(cur.getColumnIndex(
-//                        ContactsContract.Contacts.HAS_PHONE_NUMBER)) > 0) {
-//                    Cursor pCur = cr.query(
-//                            ContactsContract.CommonDataKinds.Phone.CONTENT_URI,
-//                            null,
-//                            ContactsContract.CommonDataKinds.Phone.CONTACT_ID + " = ?",
-//                            new String[]{id}, null);
-//                    while (pCur.moveToNext()) {
-//                        String phoneNo = pCur.getString(pCur.getColumnIndex(
-//                                ContactsContract.CommonDataKinds.Phone.NUMBER));
-//                        Log.i(TAG, "Name: " + name);
-//                        Log.i(TAG, "Phone Number: " + phoneNo);
-//                    }
-//                    pCur.close();
-//                }
                 }
             }
             if (cur != null) {
@@ -970,15 +945,6 @@ public class TransactionTransactionFragment extends TransactionFragmentBase
             DateFormat timeFormat = android.text.format.DateFormat.getTimeFormat(getActivity());
             mTimeTextView.setText(timeFormat.format(date));
         }
-    }
-
-    private void setHasSplits(boolean hasSplits) {
-        mHasSplits = hasSplits;
-        mTransaction.setCategoryId(null);
-        mTransaction.setProjectId(null);
-        String text = getString(mHasSplits ? R.string.has_splits_text : R.string.EmptyText);
-        mCategoryButton.setText(text);
-        mProjectButton.setText(text);
     }
 
     @Override
