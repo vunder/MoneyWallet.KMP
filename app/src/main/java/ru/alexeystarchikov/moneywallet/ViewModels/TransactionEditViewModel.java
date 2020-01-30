@@ -223,6 +223,7 @@ public class TransactionEditViewModel extends AndroidViewModel {
             preferences.edit().putInt(PreferencesHelper.LAST_USED_ACCOUNT_ID, account.getId()).apply();
 
             mAccountData.postValue(account);
+            mAmountData.postValue(mTransaction.getAmount());
             mHasChangedData.postValue(true);
         }
     }

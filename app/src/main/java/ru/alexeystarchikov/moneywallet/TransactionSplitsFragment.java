@@ -145,8 +145,8 @@ public class TransactionSplitsFragment extends TransactionFragmentBase implement
 
         if (getActivity() != null) {
             ((App) getActivity().getApplication()).getAppComponent().inject(this);
+            mViewModel = ViewModelProviders.of(getActivity(), mViewModelFactory).get(TransactionEditViewModel.class);
         }
-        mViewModel = ViewModelProviders.of(this, mViewModelFactory).get(TransactionEditViewModel.class);
 
         if (getArguments() != null) {
             if (getArguments().containsKey(TransactionFragment.ARG_TRANSACTION_ID)) {

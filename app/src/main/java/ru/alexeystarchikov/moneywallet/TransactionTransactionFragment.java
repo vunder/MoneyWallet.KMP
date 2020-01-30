@@ -182,8 +182,8 @@ public class TransactionTransactionFragment extends TransactionFragmentBase
 
         if (getActivity() != null) {
             ((App) getActivity().getApplication()).getAppComponent().inject(this);
+            mViewModel = ViewModelProviders.of(getActivity(), mViewModelFactory).get(TransactionEditViewModel.class);
         }
-        mViewModel = ViewModelProviders.of(this, mViewModelFactory).get(TransactionEditViewModel.class);
 
         if (getContext() == null || getActivity() == null)
             return;

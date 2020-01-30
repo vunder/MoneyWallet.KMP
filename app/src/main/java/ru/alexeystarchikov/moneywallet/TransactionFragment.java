@@ -147,8 +147,8 @@ public class TransactionFragment extends Fragment {
 
         if (getActivity() != null) {
             ((App) getActivity().getApplication()).getAppComponent().inject(this);
+            mViewModel = ViewModelProviders.of(getActivity(), mViewModelFactory).get(TransactionEditViewModel.class);
         }
-        mViewModel = ViewModelProviders.of(this, mViewModelFactory).get(TransactionEditViewModel.class);
 
         mTransactionId = 0;
         if (getArguments() != null) {
