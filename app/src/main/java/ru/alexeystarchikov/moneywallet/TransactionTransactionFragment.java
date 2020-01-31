@@ -347,6 +347,13 @@ public class TransactionTransactionFragment extends TransactionFragmentBase
             mProjectButton.setText(hasSplits ? R.string.has_splits_text : R.string.EmptyText);
         });
         mViewModel.useLocation().observe(getViewLifecycleOwner(), flag -> mUseLocationSwitch.setChecked(flag));
+        mViewModel.otherAccount().observe(getViewLifecycleOwner(), otherAccount -> {
+            if (otherAccount != null) {
+                mCategoryButton.setText(String.format("[%s]", otherAccount.getName()));
+            } else {
+                mCategoryButton.setText(R.string.EmptyText);
+            }
+        });
     }
 
     @Override
@@ -536,16 +543,16 @@ public class TransactionTransactionFragment extends TransactionFragmentBase
             });
 
             mCategoryButton = view.findViewById(R.id.transaction_edit_category);
-            if (mTransaction.getCategoryId() != null) {
-                mCategoryButton.setText(mDatabase.getCategoryDao().get(mTransaction.getCategoryId()).getFullName());
-            } else if (mHasSplits) {
-                mCategoryButton.setText(R.string.has_splits_text);
-            } else if (mTransaction.getOtherTransactionId() != null) {
-                Account account = mDatabase.getAccountDao().get(mOtherAccountId);
-                mCategoryButton.setText(String.format("[%s]", account.getName()));
-            } else {
-                mCategoryButton.setText(R.string.EmptyText);
-            }
+//            if (mTransaction.getCategoryId() != null) {
+//                mCategoryButton.setText(mDatabase.getCategoryDao().get(mTransaction.getCategoryId()).getFullName());
+//            } else if (mHasSplits) {
+//                mCategoryButton.setText(R.string.has_splits_text);
+//            } else if (mTransaction.getOtherTransactionId() != null) {
+//                Account account = mDatabase.getAccountDao().get(mOtherAccountId);
+//                mCategoryButton.setText(String.format("[%s]", account.getName()));
+//            } else {
+//                mCategoryButton.setText(R.string.EmptyText);
+//            }
             mCategoryButton.setOnClickListener(v -> {
                 if (mHasSplits) {
                     new AlertDialog.Builder(getContext())
@@ -852,10 +859,7 @@ public class TransactionTransactionFragment extends TransactionFragmentBase
 
                 @Override
                 public void onAccountSelected(Account account) {
-                    mCategoryButton.setText(String.format("[%s]", account.getName()));
-                    mTransaction.setCategoryId(null);
-                    mOtherAccountId = account.getId();
-//                    raiseChanged();
+                    mViewModel.setOtherAccount(account);
                 }
             });
             fragment.show(getFragmentManager(), "Category");

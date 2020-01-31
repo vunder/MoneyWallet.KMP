@@ -47,11 +47,12 @@ public class TransactionEditViewModel extends AndroidViewModel {
     private MutableLiveData<String> mNumberData = new MutableLiveData<>();
     private MutableLiveData<String> mContactData = new MutableLiveData<>();
     private MutableLiveData<Boolean> mUseLocationData = new MutableLiveData<>();
+    private MutableLiveData<Account> mOtherAccountData = new MutableLiveData<>();
     private MoneyWalletDatabase mDatabase;
     private int mTransactionId;
-    private Integer mOtherAccountId;
     private List<Split> mSplits;
     private Transaction mTransaction;
+    private Integer mOtherAccountId;
 
     @Inject
     TransactionEditViewModel(Application application, MoneyWalletDatabase database) {
@@ -147,6 +148,7 @@ public class TransactionEditViewModel extends AndroidViewModel {
         }
         mDateData.postValue(mTransaction.getDate());
         mAccountData.postValue(mDatabase.getAccountDao().get(mTransaction.getAccountId()));
+        mOtherAccountData.postValue(mOtherAccountId != null ? mDatabase.getAccountDao().get(mOtherAccountId) : null);
         mCategoryData.postValue(mTransaction.getCategoryId() != null ? mDatabase.getCategoryDao().get(mTransaction.getCategoryId()) : null);
         mAmountData.postValue(mTransaction.getAmount());
         mHasSplitsData.postValue(mHasSplits);
@@ -200,6 +202,10 @@ public class TransactionEditViewModel extends AndroidViewModel {
 
     public LiveData<Boolean> useLocation() {
         return mUseLocationData;
+    }
+
+    public LiveData<Account> otherAccount() {
+        return mOtherAccountData;
     }
 
     public void setDate(Date date) {
@@ -296,6 +302,17 @@ public class TransactionEditViewModel extends AndroidViewModel {
 
     public void setUseLocation(boolean useLocation) {
         mUseLocationData.postValue(useLocation);
+    }
+
+    public void setOtherAccount(Account otherAccount) {
+        Account v = mOtherAccountData.getValue();
+        Integer id = v != null ? v.getId() : null;
+        if (IntegerUtils.valueChanged(id, otherAccount != null ? otherAccount.getId() : null)) {
+            mOtherAccountData.postValue(otherAccount);
+            mTransaction.setCategoryId(null);
+            mOtherAccountId = otherAccount.getId();
+            mHasChangedData.postValue(true);
+        }
     }
 
     public void generateNumber() {
