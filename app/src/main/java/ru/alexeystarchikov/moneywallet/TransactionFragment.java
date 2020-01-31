@@ -68,6 +68,7 @@ import ru.alexeystarchikov.moneywallet.Services.Notifications.Models.Transaction
 import ru.alexeystarchikov.moneywallet.Services.ScheduledTransactionFactory;
 import ru.alexeystarchikov.moneywallet.ViewModels.TransactionEditViewModel;
 import ru.alexeystarchikov.moneywallet.helpers.LocationObserver;
+import ru.alexeystarchikov.moneywallet.helpers.PreferencesHelper;
 import ru.alexeystarchikov.moneywallet.helpers.ReceiptInfo;
 import ru.alexeystarchikov.moneywallet.helpers.ScannerHelper;
 
@@ -163,7 +164,7 @@ public class TransactionFragment extends Fragment {
                 mTransactionLocation.setTransactionId(0);
             }
         }
-        useLocationByDefault = PreferenceManager.getDefaultSharedPreferences(getContext()).getBoolean("default_location_usage", true);
+        useLocationByDefault = PreferenceManager.getDefaultSharedPreferences(getContext()).getBoolean(PreferencesHelper.USE_LOCATION_BY_DEFAULT, true);
 
         mViewModel.init(mTransactionId, mDuplicate, mScheduleMode, mEditAndExecute, getArguments());
 
@@ -205,6 +206,17 @@ public class TransactionFragment extends Fragment {
             }
         });
         mViewModel.hasChanged().observe(getViewLifecycleOwner(), flag -> hasChanged = flag);
+        mViewModel.useLocation().observe(getViewLifecycleOwner(), useLocation -> {
+            if (mOptionsMenu != null) {
+                mOptionsMenu.findItem(R.id.menu_transaction_location).setVisible(useLocation);
+            }
+            useLocationByDefault = useLocation;
+            if (useLocation) {
+                lookupForLocation();
+            } else {
+                stopLocation();
+            }
+        });
     }
 
     @Override
@@ -630,19 +642,6 @@ public class TransactionFragment extends Fragment {
                 public void onResetSplits() {
                     if (finalSplitsFragment != null) {
                         finalSplitsFragment.resetSplits();
-                    }
-                }
-
-                @Override
-                public void onUseLocation(boolean useLocation) {
-                    if (mOptionsMenu != null) {
-                        mOptionsMenu.findItem(R.id.menu_transaction_location).setVisible(useLocation);
-                    }
-                    useLocationByDefault = useLocation;
-                    if (useLocation) {
-                        lookupForLocation();
-                    } else {
-                        stopLocation();
                     }
                 }
 

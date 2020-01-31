@@ -46,12 +46,12 @@ public class TransactionEditViewModel extends AndroidViewModel {
     private MutableLiveData<Boolean> mHasSplitsData = new MutableLiveData<>();
     private MutableLiveData<String> mNumberData = new MutableLiveData<>();
     private MutableLiveData<String> mContactData = new MutableLiveData<>();
+    private MutableLiveData<Boolean> mUseLocationData = new MutableLiveData<>();
     private MoneyWalletDatabase mDatabase;
     private int mTransactionId;
     private Integer mOtherAccountId;
     private List<Split> mSplits;
     private Transaction mTransaction;
-    private boolean mUseLocationByDefault;
 
     @Inject
     TransactionEditViewModel(Application application, MoneyWalletDatabase database) {
@@ -154,6 +154,8 @@ public class TransactionEditViewModel extends AndroidViewModel {
         mReceiverData.postValue(mTransaction.getReceiverId() != null ? mDatabase.getReceiverDao().get(mTransaction.getReceiverId()) : null);
         mProjectData.postValue(mTransaction.getProjectId() != null ? mDatabase.getProjectDao().get(mTransaction.getProjectId()) : null);
         mContactData.postValue(mTransaction.getContact());
+        boolean useLocationByDefault = preferences.getBoolean(PreferencesHelper.USE_LOCATION_BY_DEFAULT, true);
+        mUseLocationData.postValue(useLocationByDefault);
     }
 
     public LiveData<Boolean> editMode() {
@@ -194,6 +196,10 @@ public class TransactionEditViewModel extends AndroidViewModel {
 
     public LiveData<String> contact() {
         return mContactData;
+    }
+
+    public LiveData<Boolean> useLocation() {
+        return mUseLocationData;
     }
 
     public void setDate(Date date) {
@@ -286,6 +292,10 @@ public class TransactionEditViewModel extends AndroidViewModel {
             mTransaction.setContact(contact);
             mHasChangedData.postValue(true);
         }
+    }
+
+    public void setUseLocation(boolean useLocation) {
+        mUseLocationData.postValue(useLocation);
     }
 
     public void generateNumber() {

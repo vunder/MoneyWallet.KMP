@@ -117,8 +117,6 @@ public class TransactionTransactionFragment extends TransactionFragmentBase
     public interface TransactionListener {
         void onResetSplits();
 
-        void onUseLocation(boolean useLocation);
-
         void onSetSplits(List<Split> splits);
     }
 
@@ -140,12 +138,6 @@ public class TransactionTransactionFragment extends TransactionFragmentBase
     private void raiseResetSplits() {
         if (mTransactionListener != null) {
             mTransactionListener.onResetSplits();
-        }
-    }
-
-    private void raiseUseLocation(boolean useLocation) {
-        if (mTransactionListener != null) {
-            mTransactionListener.onUseLocation(useLocation);
         }
     }
 
@@ -354,6 +346,7 @@ public class TransactionTransactionFragment extends TransactionFragmentBase
             mCategoryButton.setText(hasSplits ? R.string.has_splits_text : R.string.EmptyText);
             mProjectButton.setText(hasSplits ? R.string.has_splits_text : R.string.EmptyText);
         });
+        mViewModel.useLocation().observe(getViewLifecycleOwner(), flag -> mUseLocationSwitch.setChecked(flag));
     }
 
     @Override
@@ -726,11 +719,7 @@ public class TransactionTransactionFragment extends TransactionFragmentBase
 
             mUseLocationSwitch = view.findViewById(R.id.transaction_edit_use_location);
             mUseLocationSwitch.setVisibility((mScheduleMode || mTransactionId > 0) && !mEditAndExecute ? View.GONE : View.VISIBLE);
-            if (savedInstanceState != null && savedInstanceState.containsKey(FIELD_USE_LOCATION)) {
-                mUseLocationSwitch.setChecked(savedInstanceState.getBoolean(FIELD_USE_LOCATION));
-            }
-            mUseLocationSwitch.setChecked(PreferenceManager.getDefaultSharedPreferences(getContext()).getBoolean("default_location_usage", true));
-            mUseLocationSwitch.setOnCheckedChangeListener((compoundButton, state) -> raiseUseLocation(state));
+            mUseLocationSwitch.setOnCheckedChangeListener((compoundButton, state) -> mViewModel.setUseLocation(state));
 
             mMemoEditText = view.findViewById(R.id.transaction_edit_memo);
             String memo = mTransaction.getMemo() != null ? mTransaction.getMemo().trim().replace("\r", "\r\n").replace("\r\n\n", "\r\n") : "";
