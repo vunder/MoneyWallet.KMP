@@ -36,6 +36,13 @@ import ru.alexeystarchikov.moneywallet.helpers.PreferencesHelper;
 
 public class TransactionEditViewModel extends AndroidViewModel {
     private MutableLiveData<Boolean> mEditModeData = new MutableLiveData<>();
+
+    private MutableLiveData<String> mAccountTextData = new MutableLiveData<>();
+    private MutableLiveData<String> mCategoryTextData = new MutableLiveData<>();
+    private MutableLiveData<String> mProjectTextData = new MutableLiveData<>();
+    private MutableLiveData<String> mAmountTextData = new MutableLiveData<>();
+    private MutableLiveData<String> mAccountBalanceTextData = new MutableLiveData<>();
+
     private MutableLiveData<Account> mAccountData = new MutableLiveData<>();
     private MutableLiveData<Receiver> mReceiverData = new MutableLiveData<>();
     private MutableLiveData<Category> mCategoryData = new MutableLiveData<>();
@@ -158,6 +165,26 @@ public class TransactionEditViewModel extends AndroidViewModel {
         mContactData.postValue(mTransaction.getContact());
         boolean useLocationByDefault = preferences.getBoolean(PreferencesHelper.USE_LOCATION_BY_DEFAULT, true);
         mUseLocationData.postValue(useLocationByDefault);
+    }
+
+    public LiveData<String> accountText() {
+        return mAccountTextData;
+    }
+
+    public LiveData<String> accountBalanceText() {
+        return mAccountBalanceTextData;
+    }
+
+    public LiveData<String> categoryText() {
+        return mCategoryTextData;
+    }
+
+    public LiveData<String> projectText() {
+        return mProjectTextData;
+    }
+
+    public LiveData<String> amountText() {
+        return mAmountTextData;
     }
 
     public LiveData<Boolean> editMode() {

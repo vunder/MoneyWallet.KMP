@@ -315,6 +315,8 @@ public class TransactionTransactionFragment extends TransactionFragmentBase
         super.onActivityCreated(savedInstanceState);
 
         mViewModel.date().observe(getViewLifecycleOwner(), this::updateDateTime);
+        mViewModel.accountText().observe(getViewLifecycleOwner(), mAccountButton::setText);
+
         mViewModel.amount().observe(getViewLifecycleOwner(), this::updateAmount);
         mViewModel.account().observe(getViewLifecycleOwner(), this::updateAccount);
         mViewModel.category().observe(getViewLifecycleOwner(), category -> {
@@ -423,12 +425,13 @@ public class TransactionTransactionFragment extends TransactionFragmentBase
     private Button mAmountButton;
     private Button mCategoryButton;
     private Button mReceiverButton;
-    private Button mAccountButton;
     private TextView mAccountBalanceTextView;
     private Switch mUseLocationSwitch;
     private TextInputEditText mMemoEditText;
     private Button mProjectButton;
     private TextInputEditText mNumberEditText;
+    @BindView(R.id.transaction_edit_account)
+    Button mAccountButton;
     @BindView(R.id.transaction_edit_contact)
     AppCompatAutoCompleteTextView mContactTextView;
     private CompositeDisposable mDisposable = new CompositeDisposable();
@@ -692,7 +695,7 @@ public class TransactionTransactionFragment extends TransactionFragmentBase
                     mViewModel.setReceiver(null)
             );
 
-            mAccountButton = view.findViewById(R.id.transaction_edit_account);
+//            mAccountButton = view.findViewById(R.id.transaction_edit_account);
             Account accountModel = mDatabase.getAccountDao().get(mTransaction.getAccountId());
             if (accountModel != null) {
                 if (accountModel.getBalance() == null) {
