@@ -143,45 +143,7 @@ public class AccountSelectionDialogFragment extends DialogFragment {
                     .getAll()
                     .observe(this, list -> {
                         if (list != null) {
-                            String order_value = preferences.getString(PreferencesHelper.ACCOUNTS_ORDER, "");
-                            if (!StringUtils.isEmpty(order_value)) {
-                                List<String> itemsList = new ArrayList<>(Arrays.asList(order_value.split(",")));
-                                if (!itemsList.isEmpty()) {
-                                    int i = 0;
-                                    boolean changed = false;
-                                    while (i < itemsList.size()) {
-                                        Account account = null;
-                                        for (int j = 0; j < list.size(); ++j) {
-                                            if (!StringUtils.textChanged(Integer.toString(list.get(j).getId()), itemsList.get(i))) {
-                                                account = list.get(j);
-                                                break;
-                                            }
-                                        }
-                                        if (account != null) {
-                                            list.remove(account);
-                                            list.add(i, account);
-                                            ++i;
-                                        } else {
-                                            itemsList.remove(i);
-                                            changed = true;
-                                        }
-                                    }
-                                    if (changed) {
-                                        preferences.edit().putString(PreferencesHelper.ACCOUNTS_ORDER, TextUtils.join(",", itemsList)).apply();
-                                    }
-                                }
-                            }
-                            boolean showClosedAccounts = preferences.getBoolean(PreferencesHelper.SHOW_CLOSED_ACCOUNTS, true);
-                            if (!showClosedAccounts) {
-                                int i = 0;
-                                while (i < list.size()) {
-                                    if (!list.get(i).isOpen()) {
-                                        list.remove(i);
-                                    } else {
-                                        ++i;
-                                    }
-                                }
-                            }
+                            PreferencesHelper.reorderAccountList(list, getContext());
                             if (getArguments() != null && getArguments().containsKey(ARG_EXCLUDE)) {
                                 List<Account> newList = new ArrayList<>();
                                 List<Integer> exclude = getArguments().getIntegerArrayList(ARG_EXCLUDE);
@@ -218,40 +180,11 @@ public class AccountSelectionDialogFragment extends DialogFragment {
 
     private void queryAccounts(String searchText) {
         if (getContext() != null) {
-            SharedPreferences preferences = PreferenceManager.getDefaultSharedPreferences(getContext());
             mDatabase
                     .getAccountDao()
                     .getAll(searchText)
                     .observe(this, list -> {
-                        String value = preferences.getString(PreferencesHelper.ACCOUNTS_ORDER, "");
-                        if (value == null) {
-                            value = "";
-                        }
-                        List<String> itemsList = new ArrayList<>(Arrays.asList(value.split(",")));
-                        if (!itemsList.isEmpty()) {
-                            int i = 0;
-                            boolean changed = false;
-                            while (i < itemsList.size()) {
-                                Account account = null;
-                                for (int j = 0; j < list.size(); ++j) {
-                                    if (!StringUtils.textChanged(Integer.toString(list.get(j).getId()), itemsList.get(i))) {
-                                        account = list.get(j);
-                                        break;
-                                    }
-                                }
-                                if (account != null) {
-                                    list.remove(account);
-                                    list.add(i, account);
-                                    ++i;
-                                } else {
-                                    itemsList.remove(i);
-                                    changed = true;
-                                }
-                            }
-                            if (changed) {
-                                preferences.edit().putString(PreferencesHelper.ACCOUNTS_ORDER, TextUtils.join(",", itemsList)).apply();
-                            }
-                        }
+                        PreferencesHelper.reorderAccountList(list, getContext());
                         if (getArguments() != null && getArguments().containsKey(ARG_EXCLUDE)) {
                             List<Account> newList = new ArrayList<>();
                             List<Integer> exclude = getArguments().getIntegerArrayList(ARG_EXCLUDE);

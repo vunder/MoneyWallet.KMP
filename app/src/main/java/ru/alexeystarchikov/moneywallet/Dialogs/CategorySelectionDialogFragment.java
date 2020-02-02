@@ -155,45 +155,7 @@ public class CategorySelectionDialogFragment extends DialogFragment {
                                         .getAll()
                                         .observe(this, accounts -> {
                                             if (accounts != null) {
-                                                String order_value = preferences.getString(PreferencesHelper.ACCOUNTS_ORDER, "");
-                                                if (!StringUtils.isEmpty(order_value)) {
-                                                    List<String> itemsList = new ArrayList<>(Arrays.asList(order_value.split(",")));
-                                                    if (!itemsList.isEmpty()) {
-                                                        int i = 0;
-                                                        boolean changed = false;
-                                                        while (i < itemsList.size()) {
-                                                            Account account = null;
-                                                            for (int j = 0; j < accounts.size(); ++j) {
-                                                                if (!StringUtils.textChanged(Integer.toString(accounts.get(j).getId()), itemsList.get(i))) {
-                                                                    account = accounts.get(j);
-                                                                    break;
-                                                                }
-                                                            }
-                                                            if (account != null) {
-                                                                accounts.remove(account);
-                                                                accounts.add(i, account);
-                                                                ++i;
-                                                            } else {
-                                                                itemsList.remove(i);
-                                                                changed = true;
-                                                            }
-                                                        }
-                                                        if (changed) {
-                                                            preferences.edit().putString(PreferencesHelper.ACCOUNTS_ORDER, TextUtils.join(",", itemsList)).apply();
-                                                        }
-                                                    }
-                                                }
-                                                boolean showClosedAccounts = preferences.getBoolean(PreferencesHelper.SHOW_CLOSED_ACCOUNTS, true);
-                                                if (!showClosedAccounts) {
-                                                    int i = 0;
-                                                    while (i < accounts.size()) {
-                                                        if (!accounts.get(i).isOpen()) {
-                                                            accounts.remove(i);
-                                                        } else {
-                                                            ++i;
-                                                        }
-                                                    }
-                                                }
+                                                PreferencesHelper.reorderAccountList(accounts, getContext());
                                                 mAdapter.setAccounts(accounts, mDatabase.getCurrencyDao().getAll());
                                                 if (finalCategoryId == 0) {
                                                     int accountId = 0;
@@ -261,45 +223,7 @@ public class CategorySelectionDialogFragment extends DialogFragment {
                                     .getAll(searchText)
                                     .observe(this, accounts -> {
                                         if (accounts != null) {
-                                            String order_value = preferences.getString(PreferencesHelper.ACCOUNTS_ORDER, "");
-                                            if (!StringUtils.isEmpty(order_value)) {
-                                                List<String> itemsList = new ArrayList<>(Arrays.asList(order_value.split(",")));
-                                                if (!itemsList.isEmpty()) {
-                                                    int i = 0;
-                                                    boolean changed = false;
-                                                    while (i < itemsList.size()) {
-                                                        Account account = null;
-                                                        for (int j = 0; j < accounts.size(); ++j) {
-                                                            if (!StringUtils.textChanged(Integer.toString(accounts.get(j).getId()), itemsList.get(i))) {
-                                                                account = accounts.get(j);
-                                                                break;
-                                                            }
-                                                        }
-                                                        if (account != null) {
-                                                            accounts.remove(account);
-                                                            accounts.add(i, account);
-                                                            ++i;
-                                                        } else {
-                                                            itemsList.remove(i);
-                                                            changed = true;
-                                                        }
-                                                    }
-                                                    if (changed) {
-                                                        preferences.edit().putString(PreferencesHelper.ACCOUNTS_ORDER, TextUtils.join(",", itemsList)).apply();
-                                                    }
-                                                }
-                                            }
-                                            boolean showClosedAccounts = preferences.getBoolean(PreferencesHelper.SHOW_CLOSED_ACCOUNTS, true);
-                                            if (!showClosedAccounts) {
-                                                int i = 0;
-                                                while (i < accounts.size()) {
-                                                    if (!accounts.get(i).isOpen()) {
-                                                        accounts.remove(i);
-                                                    } else {
-                                                        ++i;
-                                                    }
-                                                }
-                                            }
+                                            PreferencesHelper.reorderAccountList(accounts, getContext());
                                             mAdapter.setAccounts(accounts, mDatabase.getCurrencyDao().getAll());
                                         }
                                     });
