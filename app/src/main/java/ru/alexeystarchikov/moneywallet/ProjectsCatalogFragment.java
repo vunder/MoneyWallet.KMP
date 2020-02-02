@@ -158,9 +158,7 @@ public class ProjectsCatalogFragment extends Fragment {
 
         public void bind(Project project) {
             mProject = project;
-            if (mProject != null) {
-                mNameTextView.setText(mProject.getName());
-            }
+            mNameTextView.setText(mProject.getName());
         }
 
         @Override
