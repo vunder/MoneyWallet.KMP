@@ -161,7 +161,7 @@ public final class PreferencesHelper {
                     for (String pair : option.getValue().split("&")) {
                         ids.add(pair.split("=")[1]);
                     }
-                    editor.putString("accounts_order", TextUtils.join(",", ids));
+                    editor.putString(ACCOUNTS_ORDER, TextUtils.join(",", ids));
                     break;
                 case APPLICATION_PREFIX + "viewclosedaccount":
                     editor.putBoolean(SHOW_CLOSED_ACCOUNTS, Boolean.parseBoolean(option.getValue()));
@@ -424,7 +424,7 @@ public final class PreferencesHelper {
             }
         }
         //Accounts order
-        String order = preferences.getString("accounts_order", "");
+        String order = preferences.getString(ACCOUNTS_ORDER, "");
         Option option = dao.find("viewgroupsofaccounts");
         if (!StringUtils.isEmpty(order)) {
             if (option == null) {
