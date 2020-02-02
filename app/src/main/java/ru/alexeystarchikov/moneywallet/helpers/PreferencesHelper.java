@@ -412,10 +412,10 @@ public final class PreferencesHelper {
     public static void backupValues(Activity activity, OptionDao dao) {
         SharedPreferences preferences = PreferenceManager.getDefaultSharedPreferences(activity);
         if (preferences.contains(VIEW_GROUPS_OF_ACCOUNTS)) {
-            Option option = dao.find("viewgroupsofaccounts");
+            Option option = dao.find(APPLICATION_PREFIX + "viewgroupsofaccounts");
             String value = Boolean.toString(preferences.getBoolean(VIEW_GROUPS_OF_ACCOUNTS, false));
             if (option == null) {
-                option = new Option("viewgroupsofaccounts", value);
+                option = new Option(APPLICATION_PREFIX + "viewgroupsofaccounts", value);
                 dao.add(option);
             } else {
                 option.setValue(value);
@@ -423,8 +423,8 @@ public final class PreferencesHelper {
             }
         }
         //Accounts order
-        String order = preferences.getString("accounts_order", "");
-        Option option = dao.find("viewgroupsofaccounts");
+        String order = preferences.getString(ACCOUNTS_ORDER, "");
+        Option option = dao.find(APPLICATION_PREFIX + "accountsorder");
         if (!StringUtils.isEmpty(order)) {
             if (option == null) {
                 dao.add(new Option(APPLICATION_PREFIX + "accountsorder", order));
