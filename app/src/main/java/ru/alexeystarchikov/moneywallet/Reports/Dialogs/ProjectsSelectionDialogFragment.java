@@ -355,7 +355,6 @@ public class ProjectsSelectionDialogFragment extends DialogFragment {
             diffResult.dispatchUpdatesTo(this);
 
             mProjects = callback.getProjects();
-            // notifyItemRangeChanged(0, mProjects.size());
         }
 
         @Override

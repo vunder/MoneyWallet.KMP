@@ -201,7 +201,7 @@ public class AccountDetailsFragment extends Fragment {
                 }
             }
             updateUI(getView(), query, filter);
-      });
+        });
     }
 
     @Override
@@ -254,10 +254,6 @@ public class AccountDetailsFragment extends Fragment {
             Intent transactionIntent = TransactionActivity.newIntentForAccount(getContext(), mAccount.getId());
             startActivity(transactionIntent);
         });
-
-        if (mAccount.getBalance() == null) {
-            mAccount.setBalance(BigDecimal.valueOf(mDatabase.getAccountDao().getBalance(mAccount.getId())));
-        }
 
         if (mAccount.getType() == AccountType.BankAccount ||
                 mAccount.getType() == AccountType.CreditCard ||
@@ -336,9 +332,8 @@ public class AccountDetailsFragment extends Fragment {
                         mAccount.setBalance(BigDecimal.valueOf(mDatabase.getAccountDao().getBalance(mAccount.getId())));
                     }
                     TextView balanceTextView = view.findViewById(R.id.account_details_balance);
-                    BigDecimal balance = mAccount.getBalance();
-                    if (balance == null) {
-                        balance = BigDecimal.valueOf(mDatabase.getAccountDao().getBalance(mAccount.getId()));
+                    BigDecimal balance = BigDecimal.valueOf(mDatabase.getAccountDao().getBalance(mAccount.getId()));
+                    if (mAccount.getBalance() == null || mAccount.getBalance().compareTo(balance) != 0) {
                         mAccount.setBalance(balance);
                         mDatabase.getAccountDao().update(mAccount);
                         return;
@@ -486,10 +481,9 @@ public class AccountDetailsFragment extends Fragment {
                                         new AlertDialog.Builder(getContext())
                                                 .setTitle(R.string.account_details_matching_balance)
                                                 .setMessage(String.format(getString(R.string.account_details_matching_balance_create_transaction), mCurrency.amountToText(difference), mAccount.getName(), mCurrency.amountToText(balance)))
-                                                .setNegativeButton(R.string.dialog_no, (dialog1, which1) -> {
-                                                })
+                                                .setNegativeButton(R.string.dialog_no, null)
                                                 .setPositiveButton(R.string.dialog_yes, (dialog1, which1) -> {
-                                                    mAccount.setBalance(mAccount.getBalance().add(difference));
+                                                    mAccount.setBalance(accountBalance.add(difference));
                                                     mDatabase.getAccountDao().update(mAccount);
 
                                                     Transaction transaction = new Transaction();
