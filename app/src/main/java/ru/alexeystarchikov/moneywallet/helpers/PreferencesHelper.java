@@ -60,6 +60,7 @@ public final class PreferencesHelper {
     public static final String LAST_USED_ACCOUNT_ID = "last_used_account_id";
     public static final String FILL_SPLIT_FROM_RECEIPT = "scan_fill_split";
     public static final String ACCOUNTS_ORDER = "accounts_order";
+    public static final String SHOW_CLOSED_ACCOUNTS = "show_closed_accounts";
 
     private static final String NEED_RELOAD_KEY = BuildConfig.APPLICATION_ID + "_needReload";
 
@@ -163,7 +164,7 @@ public final class PreferencesHelper {
                     editor.putString("accounts_order", TextUtils.join(",", ids));
                     break;
                 case APPLICATION_PREFIX + "viewclosedaccount":
-                    editor.putBoolean("show_closed_accounts", Boolean.parseBoolean(option.getValue()));
+                    editor.putBoolean(SHOW_CLOSED_ACCOUNTS, Boolean.parseBoolean(option.getValue()));
                     break;
                 case APPLICATION_PREFIX + "activatereceiversearch":
                     editor.putBoolean("activate_receiver_search", Boolean.parseBoolean(option.getValue()));

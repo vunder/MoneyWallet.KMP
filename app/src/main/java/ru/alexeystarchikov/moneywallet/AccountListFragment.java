@@ -178,10 +178,9 @@ public class AccountListFragment extends Fragment implements OnBackPressed {
         });
 
         SharedPreferences preferences = PreferenceManager.getDefaultSharedPreferences(getContext());
-        boolean showClosedAccounts = preferences.getBoolean("show_closed_accounts", true);
         mDatabase
                 .getAccountDao()
-                .getAll(showClosedAccounts)
+                .getAll()
                 .observe(this, list -> {
                     if (list != null) {
                         final String order_value = preferences.getString(PreferencesHelper.ACCOUNTS_ORDER, "");
@@ -212,6 +211,17 @@ public class AccountListFragment extends Fragment implements OnBackPressed {
                                 }
                             }
                         }
+                        boolean showClosedAccounts = preferences.getBoolean(PreferencesHelper.SHOW_CLOSED_ACCOUNTS, true);
+                        if (!showClosedAccounts) {
+                            int i = 0;
+                            while (i < list.size()) {
+                                if (!list.get(i).isOpen()) {
+                                    list.remove(i);
+                                } else {
+                                    ++i;
+                                }
+                            }
+                        }
                         mAdapter.setItems(list);
                     }
                 });
@@ -226,7 +236,7 @@ public class AccountListFragment extends Fragment implements OnBackPressed {
 
         if (getActivity() != null) {
             SharedPreferences preferences = PreferenceManager.getDefaultSharedPreferences(getActivity());
-            boolean showClosedAccounts = preferences.getBoolean("show_closed_accounts", true);
+            boolean showClosedAccounts = preferences.getBoolean(PreferencesHelper.SHOW_CLOSED_ACCOUNTS, true);
             menu.findItem(R.id.menu_account_list_show_all).setVisible(!showClosedAccounts);
             menu.findItem(R.id.menu_account_list_show_only_open).setVisible(showClosedAccounts);
             if (mViewGroups) {
@@ -310,7 +320,7 @@ public class AccountListFragment extends Fragment implements OnBackPressed {
                 mOptionsMenu.findItem(R.id.menu_account_list_show_only_open).setVisible(true);
                 PreferenceManager.getDefaultSharedPreferences(getContext())
                         .edit()
-                        .putBoolean("show_closed_accounts", true)
+                        .putBoolean(PreferencesHelper.SHOW_CLOSED_ACCOUNTS, true)
                         .apply();
                 updateList();
                 return true;
@@ -319,7 +329,7 @@ public class AccountListFragment extends Fragment implements OnBackPressed {
                 mOptionsMenu.findItem(R.id.menu_account_list_show_only_open).setVisible(false);
                 PreferenceManager.getDefaultSharedPreferences(getContext())
                         .edit()
-                        .putBoolean("show_closed_accounts", false)
+                        .putBoolean(PreferencesHelper.SHOW_CLOSED_ACCOUNTS, false)
                         .apply();
                 updateList();
                 return true;
