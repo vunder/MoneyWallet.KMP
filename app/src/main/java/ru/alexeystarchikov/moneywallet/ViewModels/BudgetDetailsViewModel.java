@@ -230,11 +230,6 @@ public class BudgetDetailsViewModel extends AndroidViewModel {
                     .append(" WHERE (Date>=?) AND (Date<?) AND (Split.CategoryCategoryID IN (")
                     .append(categoryIds)
                     .append(")) AND (Account.ConsiderBalance=1)");
-            if (receiversBuilder.length() > 0) {
-                builder
-                        .append(" AND ")
-                        .append(receiversBuilder.toString().replace("ReceiverReceiverID", "Splits.ReceiverReceiverID"));
-            }
             if (projectsBuilder.length() > 0) {
                 builder
                         .append(" AND ")

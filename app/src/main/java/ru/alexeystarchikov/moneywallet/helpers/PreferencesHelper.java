@@ -20,6 +20,7 @@ import org.xml.sax.InputSource;
 import java.io.File;
 import java.io.StringReader;
 import java.util.ArrayList;
+import java.util.Arrays;
 import java.util.HashMap;
 import java.util.List;
 import java.util.Locale;
@@ -30,6 +31,7 @@ import javax.xml.parsers.DocumentBuilderFactory;
 import ru.alexeystarchikov.moneywallet.BuildConfig;
 import ru.alexeystarchikov.moneywallet.Dao.MoneyWalletDatabase;
 import ru.alexeystarchikov.moneywallet.Dao.OptionDao;
+import ru.alexeystarchikov.moneywallet.Models.Account;
 import ru.alexeystarchikov.moneywallet.Models.Option;
 import ru.alexeystarchikov.moneywallet.R;
 import ru.alexeystarchikov.moneywallet.Reports.Models.ConfirmStatus;
@@ -60,6 +62,7 @@ public final class PreferencesHelper {
     public static final String LAST_USED_ACCOUNT_ID = "last_used_account_id";
     public static final String FILL_SPLIT_FROM_RECEIPT = "scan_fill_split";
     public static final String ACCOUNTS_ORDER = "accounts_order";
+    public static final String SHOW_CLOSED_ACCOUNTS = "show_closed_accounts";
     public static final String USE_LOCATION_BY_DEFAULT = "default_location_usage";
 
     private static final String NEED_RELOAD_KEY = BuildConfig.APPLICATION_ID + "_needReload";
@@ -161,10 +164,10 @@ public final class PreferencesHelper {
                     for (String pair : option.getValue().split("&")) {
                         ids.add(pair.split("=")[1]);
                     }
-                    editor.putString("accounts_order", TextUtils.join(",", ids));
+                    editor.putString(ACCOUNTS_ORDER, TextUtils.join(",", ids));
                     break;
                 case APPLICATION_PREFIX + "viewclosedaccount":
-                    editor.putBoolean("show_closed_accounts", Boolean.parseBoolean(option.getValue()));
+                    editor.putBoolean(SHOW_CLOSED_ACCOUNTS, Boolean.parseBoolean(option.getValue()));
                     break;
                 case APPLICATION_PREFIX + "activatereceiversearch":
                     editor.putBoolean("activate_receiver_search", Boolean.parseBoolean(option.getValue()));
@@ -413,10 +416,10 @@ public final class PreferencesHelper {
     public static void backupValues(Activity activity, OptionDao dao) {
         SharedPreferences preferences = PreferenceManager.getDefaultSharedPreferences(activity);
         if (preferences.contains(VIEW_GROUPS_OF_ACCOUNTS)) {
-            Option option = dao.find("viewgroupsofaccounts");
+            Option option = dao.find(APPLICATION_PREFIX + "viewgroupsofaccounts");
             String value = Boolean.toString(preferences.getBoolean(VIEW_GROUPS_OF_ACCOUNTS, false));
             if (option == null) {
-                option = new Option("viewgroupsofaccounts", value);
+                option = new Option(APPLICATION_PREFIX + "viewgroupsofaccounts", value);
                 dao.add(option);
             } else {
                 option.setValue(value);
@@ -424,9 +427,15 @@ public final class PreferencesHelper {
             }
         }
         //Accounts order
-        String order = preferences.getString("accounts_order", "");
-        Option option = dao.find("viewgroupsofaccounts");
+        String order = preferences.getString(ACCOUNTS_ORDER, "");
+        Option option = dao.find(APPLICATION_PREFIX + "accountsorder");
         if (!StringUtils.isEmpty(order)) {
+            int index = 0;
+            List<String> res = new ArrayList<>();
+            for (String val: order.split(",")) {
+                res.add(index++ + "=" + val);
+            }
+            order = TextUtils.join("&", res);
             if (option == null) {
                 dao.add(new Option(APPLICATION_PREFIX + "accountsorder", order));
             } else {
@@ -438,6 +447,50 @@ public final class PreferencesHelper {
         }
         //Reports
         backupReportSettings(activity, dao);
+    }
+
+    public static void reorderAccountList(List<Account> list, Context context) {
+        SharedPreferences sharedPreferences = PreferenceManager.getDefaultSharedPreferences(context);
+        String order_value = sharedPreferences.getString(PreferencesHelper.ACCOUNTS_ORDER, "");
+        if (!StringUtils.isEmpty(order_value)) {
+            List<String> itemsList = new ArrayList<>(Arrays.asList(order_value.split(",")));
+            if (!itemsList.isEmpty()) {
+                int i = 0;
+                boolean changed = false;
+                while (i < itemsList.size()) {
+                    Account account = null;
+                    for (int j = 0; j < list.size(); ++j) {
+                        if (!StringUtils.textChanged(Integer.toString(list.get(j).getId()), itemsList.get(i))) {
+                            account = list.get(j);
+                            break;
+                        }
+                    }
+                    if (account != null) {
+                        list.remove(account);
+                        list.add(i, account);
+                        ++i;
+                    } else {
+                        itemsList.remove(i);
+                        changed = true;
+                    }
+                }
+                if (changed) {
+                    sharedPreferences.edit().putString(PreferencesHelper.ACCOUNTS_ORDER, TextUtils.join(",", itemsList)).apply();
+                }
+            }
+        }
+        //Removing hidden accounts
+        boolean showClosedAccounts = sharedPreferences.getBoolean(PreferencesHelper.SHOW_CLOSED_ACCOUNTS, true);
+        if (!showClosedAccounts) {
+            int i = 0;
+            while (i < list.size()) {
+                if (!list.get(i).isOpen()) {
+                    list.remove(i);
+                } else {
+                    ++i;
+                }
+            }
+        }
     }
 
     private static void backupReportSettings(Activity activity, OptionDao dao) {
