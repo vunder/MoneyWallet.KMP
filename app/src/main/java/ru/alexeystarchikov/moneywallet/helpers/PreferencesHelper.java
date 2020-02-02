@@ -20,6 +20,7 @@ import org.xml.sax.InputSource;
 import java.io.File;
 import java.io.StringReader;
 import java.util.ArrayList;
+import java.util.Arrays;
 import java.util.HashMap;
 import java.util.List;
 import java.util.Locale;
@@ -30,6 +31,7 @@ import javax.xml.parsers.DocumentBuilderFactory;
 import ru.alexeystarchikov.moneywallet.BuildConfig;
 import ru.alexeystarchikov.moneywallet.Dao.MoneyWalletDatabase;
 import ru.alexeystarchikov.moneywallet.Dao.OptionDao;
+import ru.alexeystarchikov.moneywallet.Models.Account;
 import ru.alexeystarchikov.moneywallet.Models.Option;
 import ru.alexeystarchikov.moneywallet.R;
 import ru.alexeystarchikov.moneywallet.Reports.Models.ConfirmStatus;
@@ -438,6 +440,50 @@ public final class PreferencesHelper {
         }
         //Reports
         backupReportSettings(activity, dao);
+    }
+
+    public static void reorderAccountList(List<Account> list, Context context) {
+        SharedPreferences sharedPreferences = PreferenceManager.getDefaultSharedPreferences(context);
+        String order_value = sharedPreferences.getString(PreferencesHelper.ACCOUNTS_ORDER, "");
+        if (!StringUtils.isEmpty(order_value)) {
+            List<String> itemsList = new ArrayList<>(Arrays.asList(order_value.split(",")));
+            if (!itemsList.isEmpty()) {
+                int i = 0;
+                boolean changed = false;
+                while (i < itemsList.size()) {
+                    Account account = null;
+                    for (int j = 0; j < list.size(); ++j) {
+                        if (!StringUtils.textChanged(Integer.toString(list.get(j).getId()), itemsList.get(i))) {
+                            account = list.get(j);
+                            break;
+                        }
+                    }
+                    if (account != null) {
+                        list.remove(account);
+                        list.add(i, account);
+                        ++i;
+                    } else {
+                        itemsList.remove(i);
+                        changed = true;
+                    }
+                }
+                if (changed) {
+                    sharedPreferences.edit().putString(PreferencesHelper.ACCOUNTS_ORDER, TextUtils.join(",", itemsList)).apply();
+                }
+            }
+        }
+        //Removing hidden accounts
+        boolean showClosedAccounts = sharedPreferences.getBoolean(PreferencesHelper.SHOW_CLOSED_ACCOUNTS, true);
+        if (!showClosedAccounts) {
+            int i = 0;
+            while (i < list.size()) {
+                if (!list.get(i).isOpen()) {
+                    list.remove(i);
+                } else {
+                    ++i;
+                }
+            }
+        }
     }
 
     private static void backupReportSettings(Activity activity, OptionDao dao) {
