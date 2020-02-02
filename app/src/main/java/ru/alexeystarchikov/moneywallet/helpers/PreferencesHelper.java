@@ -426,6 +426,12 @@ public final class PreferencesHelper {
         String order = preferences.getString(ACCOUNTS_ORDER, "");
         Option option = dao.find(APPLICATION_PREFIX + "accountsorder");
         if (!StringUtils.isEmpty(order)) {
+            int index = 0;
+            List<String> res = new ArrayList<>();
+            for (String val: order.split(",")) {
+                res.add(index++ + "=" + val);
+            }
+            order = TextUtils.join("&", res);
             if (option == null) {
                 dao.add(new Option(APPLICATION_PREFIX + "accountsorder", order));
             } else {
