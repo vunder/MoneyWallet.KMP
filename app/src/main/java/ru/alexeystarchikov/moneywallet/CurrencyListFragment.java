@@ -107,8 +107,16 @@ public class CurrencyListFragment extends Fragment {
             case R.id.menu_currencies_refresh_rates:
                 mDatabase.getCurrencyDao().observeAll().observe(this, list -> {
                     final Currency main = mDatabase.getCurrencyDao().getMainCurrency();
+                    final Calendar today = Calendar.getInstance(Locale.getDefault());
+                    DateTimeUtils.resetTime(today);
                     mCompositeDisposable.add(Observable.fromArray(list.toArray(new Currency[]{}))
                             .filter(x -> !x.isMain())
+                            .filter(x -> {
+                                CurrencyRate currencyRate = mDatabase.getCurrencyRateDao().getLatestCurrencyRate(x.getId());
+                                Calendar calendar = Calendar.getInstance(Locale.getDefault());
+                                calendar.setTime(currencyRate.getDate());
+                                return calendar.compareTo(today) < 0;
+                            })
                             .map(Currency::getISOCode)
                             .flatMap(x -> new CurrencyListService().getRate(x, main.getISOCode()).toObservable())
                             .filter(x -> x != null)
@@ -253,23 +261,30 @@ public class CurrencyListFragment extends Fragment {
                             .show();
                     return true;
                 case R.id.currency_item_menu_refresh_rate:
-                    Currency main = mDatabase.getCurrencyDao().getMainCurrency();
+                    Calendar today = Calendar.getInstance(Locale.getDefault());
+                    DateTimeUtils.resetTime(today);
 
-                    mCompositeDisposable.add(new CurrencyListService()
-                            .getRate(currency.getISOCode(), main.getISOCode())
-                            .observeOn(AndroidSchedulers.mainThread())
-                            .subscribe(
-                                    rateInfo -> {
-                                        if (rateInfo != null) {
-                                            CurrencyRate rate = new CurrencyRate(rateInfo.UpdateTime, rateInfo.Rate, currency);
-                                            mDatabase.getCurrencyDao().add(rate);
-                                            mAdapter.notifyItemChanged(position);
-                                            PreferencesHelper.resetReview(this);
-                                        } else {
-                                            Toast.makeText(getContext(), "Rate for " + currency.getISOCode() + " not found", Toast.LENGTH_LONG).show();
-                                        }
-                                    },
-                                    error -> Toast.makeText(getContext(), "Error while getting currency rate", Toast.LENGTH_LONG).show()));
+                    CurrencyRate currencyRate = mDatabase.getCurrencyRateDao().getLatestCurrencyRate(currency.getId());
+                    Calendar calendar = Calendar.getInstance(Locale.getDefault());
+                    calendar.setTime(currencyRate.getDate());
+                    if (calendar.compareTo(today) < 0) {
+                        Currency main = mDatabase.getCurrencyDao().getMainCurrency();
+                        mCompositeDisposable.add(new CurrencyListService()
+                                .getRate(currency.getISOCode(), main.getISOCode())
+                                .observeOn(AndroidSchedulers.mainThread())
+                                .subscribe(
+                                        rateInfo -> {
+                                            if (rateInfo != null) {
+                                                CurrencyRate rate = new CurrencyRate(rateInfo.UpdateTime, rateInfo.Rate, currency);
+                                                mDatabase.getCurrencyDao().add(rate);
+                                                mAdapter.notifyItemChanged(position);
+                                                PreferencesHelper.resetReview(this);
+                                            } else {
+                                                Toast.makeText(getContext(), "Rate for " + currency.getISOCode() + " not found", Toast.LENGTH_LONG).show();
+                                            }
+                                        },
+                                        error -> Toast.makeText(getContext(), "Error while getting currency rate", Toast.LENGTH_LONG).show()));
+                    }
                     return true;
             }
         }
