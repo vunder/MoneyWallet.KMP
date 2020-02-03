@@ -18,7 +18,6 @@ import android.widget.TextView;
 import java.math.BigDecimal;
 import java.util.ArrayList;
 import java.util.Arrays;
-import java.util.Collections;
 import java.util.Dictionary;
 import java.util.Hashtable;
 import java.util.List;
@@ -141,26 +140,10 @@ public class AccountSelectionDialogFragment extends DialogFragment {
             SharedPreferences preferences = PreferenceManager.getDefaultSharedPreferences(getContext());
             mDatabase
                     .getAccountDao()
-                    .getAll(preferences.getBoolean("show_closed_accounts", true))
+                    .getAll()
                     .observe(this, list -> {
                         if (list != null) {
-                            String value = preferences.getString(PreferencesHelper.ACCOUNTS_ORDER, "");
-                            if (value == null) {
-                                value = "";
-                            }
-                            List<String> itemsList = new ArrayList<>(Arrays.asList(value.split(",")));
-                            if (!itemsList.isEmpty()) {
-                                Collections.sort(list, (account, t1) -> {
-                                    String id1 = Integer.toString(account.getId());
-                                    String id2 = Integer.toString(t1.getId());
-                                    int i1 = itemsList.indexOf(id1);
-                                    int i2 = itemsList.indexOf(id2);
-                                    if (i1 < 0 || i2 < 0)
-                                        //Accounts that are not in the list goes to the end of the list
-                                        return 1;
-                                    return i1 - i2;
-                                });
-                            }
+                            PreferencesHelper.reorderAccountList(list, getContext());
                             if (getArguments() != null && getArguments().containsKey(ARG_EXCLUDE)) {
                                 List<Account> newList = new ArrayList<>();
                                 List<Integer> exclude = getArguments().getIntegerArrayList(ARG_EXCLUDE);
@@ -197,40 +180,11 @@ public class AccountSelectionDialogFragment extends DialogFragment {
 
     private void queryAccounts(String searchText) {
         if (getContext() != null) {
-            SharedPreferences preferences = PreferenceManager.getDefaultSharedPreferences(getContext());
             mDatabase
                     .getAccountDao()
                     .getAll(searchText)
                     .observe(this, list -> {
-                        String value = preferences.getString(PreferencesHelper.ACCOUNTS_ORDER, "");
-                        if (value == null) {
-                            value = "";
-                        }
-                        List<String> itemsList = new ArrayList<>(Arrays.asList(value.split(",")));
-                        if (!itemsList.isEmpty()) {
-                            int i = 0;
-                            boolean changed = false;
-                            while (i < itemsList.size()) {
-                                Account account = null;
-                                for (int j = 0; j < list.size(); ++j) {
-                                    if (!StringUtils.textChanged(Integer.toString(list.get(j).getId()), itemsList.get(i))) {
-                                        account = list.get(j);
-                                        break;
-                                    }
-                                }
-                                if (account != null) {
-                                    list.remove(account);
-                                    list.add(i, account);
-                                    ++i;
-                                } else {
-                                    itemsList.remove(i);
-                                    changed = true;
-                                }
-                            }
-                            if (changed) {
-                                preferences.edit().putString(PreferencesHelper.ACCOUNTS_ORDER, TextUtils.join(",", itemsList)).apply();
-                            }
-                        }
+                        PreferencesHelper.reorderAccountList(list, getContext());
                         if (getArguments() != null && getArguments().containsKey(ARG_EXCLUDE)) {
                             List<Account> newList = new ArrayList<>();
                             List<Integer> exclude = getArguments().getIntegerArrayList(ARG_EXCLUDE);

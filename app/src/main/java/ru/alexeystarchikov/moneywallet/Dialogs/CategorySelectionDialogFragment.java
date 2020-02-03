@@ -24,7 +24,6 @@ import java.util.Collections;
 import java.util.Dictionary;
 import java.util.Hashtable;
 import java.util.List;
-import java.util.Objects;
 import java.util.concurrent.TimeUnit;
 
 import javax.inject.Inject;
@@ -149,39 +148,14 @@ public class CategorySelectionDialogFragment extends DialogFragment {
                                     }
                                 }
                             }
-                            boolean showClosedAccounts = preferences.getBoolean("show_closed_accounts", true);
                             if (bundle.getBoolean(ARG_SHOW_ACCOUNTS, false)) {
                                 int finalCategoryId = categoryId;
                                 mDatabase
                                         .getAccountDao()
-                                        .getAll(showClosedAccounts)
+                                        .getAll()
                                         .observe(this, accounts -> {
                                             if (accounts != null) {
-                                                List<String> itemsList = new ArrayList<>(Arrays.asList(Objects.requireNonNull(preferences.getString(PreferencesHelper.ACCOUNTS_ORDER, "")).split(",")));
-                                                if (!itemsList.isEmpty()) {
-                                                    int i = 0;
-                                                    boolean changed = false;
-                                                    while (i < itemsList.size()) {
-                                                        Account account = null;
-                                                        for (int j = 0; j < accounts.size(); ++j) {
-                                                            if (!StringUtils.textChanged(Integer.toString(accounts.get(j).getId()), itemsList.get(i))) {
-                                                                account = accounts.get(j);
-                                                                break;
-                                                            }
-                                                        }
-                                                        if (account != null) {
-                                                            accounts.remove(account);
-                                                            accounts.add(i, account);
-                                                            ++i;
-                                                        } else {
-                                                            itemsList.remove(i);
-                                                            changed = true;
-                                                        }
-                                                    }
-                                                    if (changed) {
-                                                        preferences.edit().putString(PreferencesHelper.ACCOUNTS_ORDER, TextUtils.join(",", itemsList)).apply();
-                                                    }
-                                                }
+                                                PreferencesHelper.reorderAccountList(accounts, getContext());
                                                 mAdapter.setAccounts(accounts, mDatabase.getCurrencyDao().getAll());
                                                 if (finalCategoryId == 0) {
                                                     int accountId = 0;
@@ -244,37 +218,12 @@ public class CategorySelectionDialogFragment extends DialogFragment {
                         mAdapter.setCategories(categories, searchText);
                         if (getArguments() != null && getArguments().getBoolean(ARG_SHOW_ACCOUNTS, false)) {
                             SharedPreferences preferences = PreferenceManager.getDefaultSharedPreferences(getContext());
-                            boolean showClosedAccounts = preferences.getBoolean("show_closed_accounts", true);
                             mDatabase
                                     .getAccountDao()
-                                    .getAll(searchText, showClosedAccounts)
+                                    .getAll(searchText)
                                     .observe(this, accounts -> {
                                         if (accounts != null) {
-                                            List<String> itemsList = new ArrayList<>(Arrays.asList(Objects.requireNonNull(preferences.getString(PreferencesHelper.ACCOUNTS_ORDER, "")).split(",")));
-                                            if (!itemsList.isEmpty()) {
-                                                int i = 0;
-                                                boolean changed = false;
-                                                while (i < itemsList.size()) {
-                                                    Account account = null;
-                                                    for (int j = 0; j < accounts.size(); ++j) {
-                                                        if (!StringUtils.textChanged(Integer.toString(accounts.get(j).getId()), itemsList.get(i))) {
-                                                            account = accounts.get(j);
-                                                            break;
-                                                        }
-                                                    }
-                                                    if (account != null) {
-                                                        accounts.remove(account);
-                                                        accounts.add(i, account);
-                                                        ++i;
-                                                    } else {
-                                                        itemsList.remove(i);
-                                                        changed = true;
-                                                    }
-                                                }
-                                                if (changed) {
-                                                    preferences.edit().putString(PreferencesHelper.ACCOUNTS_ORDER, TextUtils.join(",", itemsList)).apply();
-                                                }
-                                            }
+                                            PreferencesHelper.reorderAccountList(accounts, getContext());
                                             mAdapter.setAccounts(accounts, mDatabase.getCurrencyDao().getAll());
                                         }
                                     });

@@ -147,7 +147,6 @@ public class ProjectsCatalogFragment extends Fragment {
             implements View.OnCreateContextMenuListener {
 
         private TextView mNameTextView;
-        Project mProject;
 
         ProjectHolder(LayoutInflater inflater, ViewGroup parent) {
             super(inflater.inflate(R.layout.list_item_project, parent, false));
@@ -157,8 +156,9 @@ public class ProjectsCatalogFragment extends Fragment {
         }
 
         public void bind(Project project) {
-            mProject = project;
-            mNameTextView.setText(mProject.getName());
+            if (project != null) {
+                mNameTextView.setText(project.getName());
+            }
         }
 
         @Override
@@ -191,22 +191,17 @@ public class ProjectsCatalogFragment extends Fragment {
         public void onBindViewHolder(@NonNull ProjectHolder holder, int position) {
             Project project = mProjects.get(position);
             holder.bind(project);
-//            holder.itemView.setOnLongClickListener(v -> {
-//                setPosition(holder.getAdapterPosition());
-//                return false;
-//            });
+            holder.itemView.setOnLongClickListener(v -> {
+                setPosition(holder.getAdapterPosition());
+                return false;
+            });
         }
 
         @NonNull
         @Override
         public ProjectHolder onCreateViewHolder(@NonNull ViewGroup parent, int viewType) {
             LayoutInflater layoutInflater = LayoutInflater.from(getContext());
-            ProjectHolder viewHolder = new ProjectHolder(layoutInflater, parent);
-            viewHolder.itemView.setOnLongClickListener(v -> {
-                setPosition(viewHolder.getAdapterPosition());
-                return false;
-            });
-            return viewHolder;
+            return new ProjectHolder(layoutInflater, parent);
         }
 
         void setItems(List<Project> projects) {
