@@ -23,6 +23,7 @@ import ru.alexeystarchikov.moneywallet.Dao.MoneyWalletDatabase;
 import ru.alexeystarchikov.moneywallet.IntegerUtils;
 import ru.alexeystarchikov.moneywallet.Models.Account;
 import ru.alexeystarchikov.moneywallet.Models.Category;
+import ru.alexeystarchikov.moneywallet.Models.Currency;
 import ru.alexeystarchikov.moneywallet.Models.Project;
 import ru.alexeystarchikov.moneywallet.Models.Receiver;
 import ru.alexeystarchikov.moneywallet.Models.ScheduledTransaction;
@@ -38,17 +39,13 @@ public class TransactionEditViewModel extends AndroidViewModel {
     private MutableLiveData<Boolean> mEditModeData = new MutableLiveData<>();
 
     private MutableLiveData<String> mAccountTextData = new MutableLiveData<>();
+    private MutableLiveData<String> mReceiverTextData = new MutableLiveData<>();
     private MutableLiveData<String> mCategoryTextData = new MutableLiveData<>();
     private MutableLiveData<String> mProjectTextData = new MutableLiveData<>();
     private MutableLiveData<String> mAmountTextData = new MutableLiveData<>();
     private MutableLiveData<String> mAccountBalanceTextData = new MutableLiveData<>();
 
-    private MutableLiveData<Account> mAccountData = new MutableLiveData<>();
-    private MutableLiveData<Receiver> mReceiverData = new MutableLiveData<>();
-    private MutableLiveData<Category> mCategoryData = new MutableLiveData<>();
-    private MutableLiveData<Project> mProjectData = new MutableLiveData<>();
     private MutableLiveData<Date> mDateData = new MutableLiveData<>();
-    private MutableLiveData<BigDecimal> mAmountData = new MutableLiveData<>();
     private MutableLiveData<Boolean> mHasChangedData = new MutableLiveData<>();
     private MutableLiveData<Boolean> mHasSplitsData = new MutableLiveData<>();
     private MutableLiveData<String> mNumberData = new MutableLiveData<>();
@@ -57,9 +54,16 @@ public class TransactionEditViewModel extends AndroidViewModel {
     private MutableLiveData<Account> mOtherAccountData = new MutableLiveData<>();
     private MoneyWalletDatabase mDatabase;
     private int mTransactionId;
-    private List<Split> mSplits;
     private Transaction mTransaction;
     private Integer mOtherAccountId;
+    private BigDecimal mAmount;
+    private Account mAccount;
+    private Currency mCurrency;
+    private Account mOtherAccount;
+    private Receiver mReceiver;
+    private Category mCategory;
+    private Project mProject;
+    private List<Split> mSplits;
 
     @Inject
     TransactionEditViewModel(Application application, MoneyWalletDatabase database) {
@@ -78,6 +82,7 @@ public class TransactionEditViewModel extends AndroidViewModel {
             if (!isScheduledTransaction) {
                 mTransaction = mDatabase.getTransactionDao().get(mTransactionId);
                 mHasSplits = mDatabase.getTransactionDao().hasSplits(mTransactionId);
+                mSplits = mDatabase.getTransactionDao().getSplits(mTransactionId);
                 if (mTransaction.getOtherTransactionId() != null) {
                     Transaction otherTransaction = mDatabase.getTransactionDao().get(mTransaction.getOtherTransactionId());
                     if (otherTransaction != null) {
@@ -153,15 +158,30 @@ public class TransactionEditViewModel extends AndroidViewModel {
                 mTransaction.setAmount((BigDecimal) arguments.getSerializable(TransactionFragment.ARG_AMOUNT));
             }
         }
+
+        mAccount = mDatabase.getAccountDao().get(mTransaction.getAccountId());
+        mOtherAccount = mOtherAccountId != null
+                ? mDatabase.getAccountDao().get(mOtherAccountId)
+                : null;
+        mReceiver = mTransaction.getReceiverId() != null
+                ? mDatabase.getReceiverDao().get(mTransaction.getReceiverId())
+                : null;
+        mCategory = mTransaction.getCategoryId() != null
+                ? mDatabase.getCategoryDao().get(mTransaction.getCategoryId())
+                : null;
+        mProject = mTransaction.getProjectId() != null
+                ? mDatabase.getProjectDao().get(mTransaction.getProjectId())
+                : null;
+
+        raiseAccount();
+        raiseReceiver();
+        raiseCategory();
+        raiseProject();
+
         mDateData.postValue(mTransaction.getDate());
-        mAccountData.postValue(mDatabase.getAccountDao().get(mTransaction.getAccountId()));
         mOtherAccountData.postValue(mOtherAccountId != null ? mDatabase.getAccountDao().get(mOtherAccountId) : null);
-        mCategoryData.postValue(mTransaction.getCategoryId() != null ? mDatabase.getCategoryDao().get(mTransaction.getCategoryId()) : null);
-        mAmountData.postValue(mTransaction.getAmount());
         mHasSplitsData.postValue(mHasSplits);
         mNumberData.postValue(mTransaction.getNumber());
-        mReceiverData.postValue(mTransaction.getReceiverId() != null ? mDatabase.getReceiverDao().get(mTransaction.getReceiverId()) : null);
-        mProjectData.postValue(mTransaction.getProjectId() != null ? mDatabase.getProjectDao().get(mTransaction.getProjectId()) : null);
         mContactData.postValue(mTransaction.getContact());
         boolean useLocationByDefault = preferences.getBoolean(PreferencesHelper.USE_LOCATION_BY_DEFAULT, true);
         mUseLocationData.postValue(useLocationByDefault);
@@ -173,6 +193,10 @@ public class TransactionEditViewModel extends AndroidViewModel {
 
     public LiveData<String> accountBalanceText() {
         return mAccountBalanceTextData;
+    }
+
+    public LiveData<String> receiverText() {
+        return mReceiverTextData;
     }
 
     public LiveData<String> categoryText() {
@@ -195,32 +219,12 @@ public class TransactionEditViewModel extends AndroidViewModel {
         return mDateData;
     }
 
-    public LiveData<Account> account() {
-        return mAccountData;
-    }
-
-    public LiveData<BigDecimal> amount() {
-        return mAmountData;
-    }
-
-    public LiveData<Category> category() {
-        return mCategoryData;
-    }
-
     public LiveData<Boolean> hasSplits() {
         return mHasSplitsData;
     }
 
     public LiveData<Boolean> hasChanged() {
         return mHasChangedData;
-    }
-
-    public LiveData<Receiver> receiver() {
-        return mReceiverData;
-    }
-
-    public LiveData<Project> project() {
-        return mProjectData;
     }
 
     public LiveData<String> contact() {
@@ -235,6 +239,10 @@ public class TransactionEditViewModel extends AndroidViewModel {
         return mOtherAccountData;
     }
 
+    public Currency getCurrency() {
+        return mCurrency;
+    }
+
     public void setDate(Date date) {
         if (date.compareTo(mTransaction.getDate()) != 0) {
             mTransaction.setDate(date);
@@ -246,7 +254,8 @@ public class TransactionEditViewModel extends AndroidViewModel {
     public void setAmount(BigDecimal amount) {
         if (mTransaction.getAmount().compareTo(amount) != 0) {
             mTransaction.setAmount(amount);
-            mAmountData.postValue(amount);
+            mAmount = amount;
+            raiseAmount();
             mHasChangedData.postValue(true);
         }
     }
@@ -256,7 +265,7 @@ public class TransactionEditViewModel extends AndroidViewModel {
             mTransaction.setCategoryId(category != null ? category.getId() : null);
             mTransaction.setOtherTransactionId(null);
             mOtherAccountId = null;
-            mCategoryData.postValue(category);
+            raiseCategory();
             mHasChangedData.postValue(true);
 
             if (category != null) {
@@ -281,8 +290,8 @@ public class TransactionEditViewModel extends AndroidViewModel {
             SharedPreferences preferences = PreferenceManager.getDefaultSharedPreferences(getApplication());
             preferences.edit().putInt(PreferencesHelper.LAST_USED_ACCOUNT_ID, account.getId()).apply();
 
-            mAccountData.postValue(account);
-            mAmountData.postValue(mTransaction.getAmount());
+            mAccount = account;
+            raiseAccount();
             mHasChangedData.postValue(true);
         }
     }
@@ -298,7 +307,7 @@ public class TransactionEditViewModel extends AndroidViewModel {
     public void setReceiver(Receiver receiver) {
         if (IntegerUtils.valueChanged(mTransaction.getReceiverId(), receiver != null ? receiver.getId() : null)) {
             mTransaction.setReceiverId(receiver != null ? receiver.getId() : null);
-            mReceiverData.postValue(receiver);
+            raiseReceiver();
             mHasChangedData.postValue(true);
         }
     }
@@ -306,7 +315,7 @@ public class TransactionEditViewModel extends AndroidViewModel {
     public void setProject(Project project) {
         if (IntegerUtils.valueChanged(mTransaction.getProjectId(), project != null ? project.getId() : null)) {
             mTransaction.setProjectId(project != null ? project.getId() : null);
-            mProjectData.postValue(project);
+            raiseProject();
             mHasChangedData.postValue(true);
         }
     }
@@ -332,13 +341,65 @@ public class TransactionEditViewModel extends AndroidViewModel {
     }
 
     public void setOtherAccount(Account otherAccount) {
-        Account v = mOtherAccountData.getValue();
-        Integer id = v != null ? v.getId() : null;
+        Integer id = mOtherAccount != null ? mOtherAccount.getId() : null;
         if (IntegerUtils.valueChanged(id, otherAccount != null ? otherAccount.getId() : null)) {
             mOtherAccountData.postValue(otherAccount);
             mTransaction.setCategoryId(null);
             mOtherAccountId = otherAccount.getId();
             mHasChangedData.postValue(true);
+        }
+    }
+
+    private void raiseReceiver() {
+        if (mReceiver != null) {
+            mReceiverTextData.postValue(mReceiver.getName());
+        } else {
+            mReceiverTextData.postValue(getApplication().getString(R.string.EmptyText));
+        }
+    }
+
+    private void raiseCategory() {
+        if (mCategory != null) {
+            mCategoryTextData.postValue(mCategory.getFullName());
+        } else if (mOtherAccount != null) {
+            mCategoryTextData.postValue(String.format("[%s]", mOtherAccount.getName()));
+        } else if (!mSplits.isEmpty()) {
+            mCategoryTextData.postValue(getApplication().getString(R.string.SplitText));
+        } else {
+            mCategoryTextData.postValue(getApplication().getString(R.string.EmptyText));
+        }
+    }
+
+    private void raiseProject() {
+        if (mProject != null) {
+            mProjectTextData.postValue(mProject.getFullName());
+        } else if (!mSplits.isEmpty()) {
+            mProjectTextData.postValue(getApplication().getString(R.string.SplitText));
+        } else {
+            mProjectTextData.postValue(getApplication().getString(R.string.EmptyText));
+        }
+    }
+
+    private void raiseAmount() {
+        if (mCurrency != null) {
+            mAmountTextData.postValue(mCurrency.amountToText(mAmount));
+        }
+    }
+
+    private void raiseAccount() {
+        mCurrency = mDatabase.getCurrencyDao().getForAccount(mAccount.getId());
+        if (mCurrency == null) {
+            mCurrency = mDatabase.getCurrencyDao().getMainCurrency();
+        }
+        raiseAmount();
+        mAccountTextData.postValue(mAccount.getName());
+        if (mAccount.getBalance() == null) {
+            double balance = mDatabase.getAccountDao().getBalance(mAccount.getId());
+            mAccount.setBalance(BigDecimal.valueOf(balance));
+            mDatabase.getAccountDao().update(mAccount);
+        }
+        if (mCurrency != null) {
+            mAccountBalanceTextData.postValue(mCurrency.amountToText(mAccount.getBalance()));
         }
     }
 

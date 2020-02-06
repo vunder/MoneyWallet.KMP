@@ -249,8 +249,8 @@ public class TransactionSplitsFragment extends TransactionFragmentBase implement
     public void onActivityCreated(@Nullable Bundle savedInstanceState) {
         super.onActivityCreated(savedInstanceState);
 
-        mViewModel.amount().observe(getViewLifecycleOwner(), amount -> mTransactionAmount = amount);
-        mViewModel.account().observe(getViewLifecycleOwner(), account -> setAccount(account.getId()));
+        //mViewModel.amountText().observe(getViewLifecycleOwner(), amount -> mTransactionAmount = amount);
+        //mViewModel.accountText().observe(getViewLifecycleOwner(), account -> setAccount(account.getId()));
     }
 
     @Override
