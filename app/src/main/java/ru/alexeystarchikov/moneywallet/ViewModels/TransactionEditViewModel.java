@@ -11,6 +11,7 @@ import androidx.lifecycle.LiveData;
 import androidx.lifecycle.MutableLiveData;
 
 import java.math.BigDecimal;
+import java.util.ArrayList;
 import java.util.Calendar;
 import java.util.Date;
 import java.util.List;
@@ -51,7 +52,6 @@ public class TransactionEditViewModel extends AndroidViewModel {
     private MutableLiveData<String> mNumberData = new MutableLiveData<>();
     private MutableLiveData<String> mContactData = new MutableLiveData<>();
     private MutableLiveData<Boolean> mUseLocationData = new MutableLiveData<>();
-    private MutableLiveData<Account> mOtherAccountData = new MutableLiveData<>();
     private MoneyWalletDatabase mDatabase;
     private int mTransactionId;
     private Transaction mTransaction;
@@ -115,6 +115,7 @@ public class TransactionEditViewModel extends AndroidViewModel {
                 mTransaction.setContact(scheduledTransaction.getContact());
                 mTransaction.setOtherTransactionId(scheduledTransaction.getOtherTransactionId());
                 mHasSplits = mDatabase.getScheduledTransactionDao().hasSplits(mTransactionId);
+                mSplits = new ArrayList<>();
                 if (scheduledTransaction.getOtherTransactionId() != null) {
                     mOtherAccountId = mDatabase.getScheduledTransactionDao().get(scheduledTransaction.getOtherTransactionId()).getAccountId();
                 }
@@ -150,12 +151,14 @@ public class TransactionEditViewModel extends AndroidViewModel {
                 }
             }
             mHasSplits = false;
+            mSplits = new ArrayList<>();
 
             if (arguments.containsKey(TransactionFragment.ARG_DATE)) {
                 mTransaction.setDate((Date) arguments.getSerializable(TransactionFragment.ARG_DATE));
             }
             if (arguments.containsKey(TransactionFragment.ARG_AMOUNT)) {
-                mTransaction.setAmount((BigDecimal) arguments.getSerializable(TransactionFragment.ARG_AMOUNT));
+                mAmount = (BigDecimal) arguments.getSerializable(TransactionFragment.ARG_AMOUNT);
+                mTransaction.setAmount(mAmount);
             }
         }
 
@@ -179,7 +182,6 @@ public class TransactionEditViewModel extends AndroidViewModel {
         raiseProject();
 
         mDateData.postValue(mTransaction.getDate());
-        mOtherAccountData.postValue(mOtherAccountId != null ? mDatabase.getAccountDao().get(mOtherAccountId) : null);
         mHasSplitsData.postValue(mHasSplits);
         mNumberData.postValue(mTransaction.getNumber());
         mContactData.postValue(mTransaction.getContact());
@@ -233,10 +235,6 @@ public class TransactionEditViewModel extends AndroidViewModel {
 
     public LiveData<Boolean> useLocation() {
         return mUseLocationData;
-    }
-
-    public LiveData<Account> otherAccount() {
-        return mOtherAccountData;
     }
 
     public Currency getCurrency() {
@@ -343,9 +341,11 @@ public class TransactionEditViewModel extends AndroidViewModel {
     public void setOtherAccount(Account otherAccount) {
         Integer id = mOtherAccount != null ? mOtherAccount.getId() : null;
         if (IntegerUtils.valueChanged(id, otherAccount != null ? otherAccount.getId() : null)) {
-            mOtherAccountData.postValue(otherAccount);
             mTransaction.setCategoryId(null);
+            mCategory = null;
             mOtherAccountId = otherAccount.getId();
+            mOtherAccount = otherAccount;
+            raiseCategory();
             mHasChangedData.postValue(true);
         }
     }

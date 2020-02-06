@@ -316,7 +316,6 @@ public class TransactionTransactionFragment extends TransactionFragmentBase
 
         mViewModel.date().observe(getViewLifecycleOwner(), this::updateDateTime);
         mViewModel.accountText().observe(getViewLifecycleOwner(), mAccountButton::setText);
-
         mViewModel.amountText().observe(getViewLifecycleOwner(), text -> mAmountButton.setText(text));
         mViewModel.accountText().observe(getViewLifecycleOwner(), text -> mAccountButton.setText(text));
         mViewModel.accountBalanceText().observe(getViewLifecycleOwner(), text -> mAccountBalanceTextView.setText(text));
@@ -331,13 +330,6 @@ public class TransactionTransactionFragment extends TransactionFragmentBase
 //            mProjectButton.setText(hasSplits ? R.string.has_splits_text : R.string.EmptyText);
         });
         mViewModel.useLocation().observe(getViewLifecycleOwner(), flag -> mUseLocationSwitch.setChecked(flag));
-        mViewModel.otherAccount().observe(getViewLifecycleOwner(), otherAccount -> {
-            if (otherAccount != null) {
-                mCategoryButton.setText(String.format("[%s]", otherAccount.getName()));
-            } else {
-                mCategoryButton.setText(R.string.EmptyText);
-            }
-        });
     }
 
     @Override
