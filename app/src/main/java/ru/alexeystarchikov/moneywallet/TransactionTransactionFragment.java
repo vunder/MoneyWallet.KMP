@@ -44,7 +44,9 @@ import javax.inject.Inject;
 
 import butterknife.BindView;
 import butterknife.ButterKnife;
+import butterknife.OnCheckedChanged;
 import butterknife.OnClick;
+import butterknife.OnTouch;
 import butterknife.Unbinder;
 import io.reactivex.Single;
 import io.reactivex.android.schedulers.AndroidSchedulers;
@@ -65,7 +67,6 @@ import ru.alexeystarchikov.moneywallet.Models.ScheduledTransaction;
 import ru.alexeystarchikov.moneywallet.Models.Split;
 import ru.alexeystarchikov.moneywallet.Models.Transaction;
 import ru.alexeystarchikov.moneywallet.RxExtentions.RxTextView;
-import ru.alexeystarchikov.moneywallet.RxExtentions.RxView;
 import ru.alexeystarchikov.moneywallet.ViewModels.TransactionEditViewModel;
 import ru.alexeystarchikov.moneywallet.helpers.MemoTemplatesHelper;
 import ru.alexeystarchikov.moneywallet.helpers.PreferencesHelper;
@@ -391,7 +392,8 @@ public class TransactionTransactionFragment extends TransactionFragmentBase
 
     private TextView mDateTextView;
     private TextView mTimeTextView;
-    private Switch mUseLocationSwitch;
+    @BindView(R.id.transaction_edit_use_location)
+    Switch mUseLocationSwitch;
     @BindView(R.id.transaction_edit_memo)
     TextInputEditText mMemoEditText;
     @BindView(R.id.transaction_edit_number)
@@ -606,29 +608,11 @@ public class TransactionTransactionFragment extends TransactionFragmentBase
                 }
             });
 
-            mUseLocationSwitch = view.findViewById(R.id.transaction_edit_use_location);
             mUseLocationSwitch.setVisibility((mScheduleMode || mTransactionId > 0) && !mEditAndExecute ? View.GONE : View.VISIBLE);
-            mUseLocationSwitch.setOnCheckedChangeListener((compoundButton, state) -> mViewModel.setUseLocation(state));
 
             mDisposable.add(RxTextView.textChanges(mMemoEditText).distinctUntilChanged().subscribe(mViewModel::setMemo));
 
             mDisposable.add(RxTextView.textChanges(mNumberEditText).distinctUntilChanged().subscribe(mViewModel::setNumber));
-            mNumberEditText.setOnTouchListener((v, event) -> {
-                //final int DRAWABLE_LEFT = 0;
-                //final int DRAWABLE_TOP = 1;
-                final int DRAWABLE_RIGHT = 2;
-                //final int DRAWABLE_BOTTOM = 3;
-
-                if (event.getAction() == MotionEvent.ACTION_UP) {
-                    if (event.getRawX() >= (mNumberEditText.getRight() - mNumberEditText.getCompoundDrawables()[DRAWABLE_RIGHT].getBounds().width())) {
-                        // your action here
-                        mViewModel.generateNumber();
-
-                        return true;
-                    }
-                }
-                return v.performClick();
-            });
 
             mDisposable.add(
                     RxTextView.textChanges(mContactTextView)
@@ -730,6 +714,11 @@ public class TransactionTransactionFragment extends TransactionFragmentBase
         mOtherAccountId = null;
     }
 
+    @OnCheckedChanged(R.id.transaction_edit_use_location)
+    void locationChange(boolean flag) {
+        mViewModel.setUseLocation(flag);
+    }
+
     @OnClick(R.id.transaction_edit_project)
     void projectClick() {
         if (mViewModel.hasSplits()) {
@@ -761,6 +750,24 @@ public class TransactionTransactionFragment extends TransactionFragmentBase
         } else {
             mViewModel.clearProject();
         }
+    }
+
+    @OnTouch(R.id.transaction_edit_number)
+    boolean generateNumberTouch(View v, MotionEvent event) {
+        //final int DRAWABLE_LEFT = 0;
+        //final int DRAWABLE_TOP = 1;
+        final int DRAWABLE_RIGHT = 2;
+        //final int DRAWABLE_BOTTOM = 3;
+
+        if (event.getAction() == MotionEvent.ACTION_UP) {
+            if (event.getRawX() >= (mNumberEditText.getRight() - mNumberEditText.getCompoundDrawables()[DRAWABLE_RIGHT].getBounds().width())) {
+                // your action here
+                mViewModel.generateNumber();
+
+                return true;
+            }
+        }
+        return v.performClick();
     }
 
     private void selectCategory() {

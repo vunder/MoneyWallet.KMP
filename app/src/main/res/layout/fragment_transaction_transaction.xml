@@ -134,7 +134,7 @@
             android:layout_marginEnd="4dp"
             android:gravity="end"
             tools:text="$123.45"
-            app:layout_constraintStart_toStartOf="parent"
+            app:layout_constraintStart_toEndOf="@+id/transaction_edit_account_header"
             app:layout_constraintEnd_toEndOf="parent"
             app:layout_constraintTop_toTopOf="@+id/transaction_edit_account_header" />
 
