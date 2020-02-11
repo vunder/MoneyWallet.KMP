@@ -44,6 +44,7 @@ import javax.inject.Inject;
 
 import butterknife.BindView;
 import butterknife.ButterKnife;
+import butterknife.OnClick;
 import butterknife.Unbinder;
 import io.reactivex.Single;
 import io.reactivex.android.schedulers.AndroidSchedulers;
@@ -390,12 +391,13 @@ public class TransactionTransactionFragment extends TransactionFragmentBase
     private TextView mDateTextView;
     private TextView mTimeTextView;
     private Button mAmountButton;
-    private Button mCategoryButton;
     private TextView mAccountBalanceTextView;
     private Switch mUseLocationSwitch;
     private TextInputEditText mMemoEditText;
     private Button mProjectButton;
     private TextInputEditText mNumberEditText;
+    @BindView(R.id.transaction_edit_category)
+    Button mCategoryButton;
     @BindView(R.id.transaction_edit_receiver)
     Button mReceiverButton;
     @BindView(R.id.transaction_edit_account)
@@ -431,7 +433,6 @@ public class TransactionTransactionFragment extends TransactionFragmentBase
                             calendar1.set(Calendar.YEAR, year);
                             calendar1.set(Calendar.MONTH, month);
                             calendar1.set(Calendar.DAY_OF_MONTH, dayOfMonth);
-                            mTransaction.setDate(calendar1.getTime());
                             mViewModel.setDate(calendar1.getTime());
                         },
                         calendar.get(Calendar.YEAR), calendar.get(Calendar.MONTH), calendar.get(Calendar.DAY_OF_MONTH)
@@ -512,50 +513,6 @@ public class TransactionTransactionFragment extends TransactionFragmentBase
                 dialog.show(getActivity().getSupportFragmentManager(), "AmountEditDialog");
             });
 
-            mCategoryButton = view.findViewById(R.id.transaction_edit_category);
-//            if (mTransaction.getCategoryId() != null) {
-//                mCategoryButton.setText(mDatabase.getCategoryDao().get(mTransaction.getCategoryId()).getFullName());
-//            } else if (mHasSplits) {
-//                mCategoryButton.setText(R.string.has_splits_text);
-//            } else if (mTransaction.getOtherTransactionId() != null) {
-//                Account account = mDatabase.getAccountDao().get(mOtherAccountId);
-//                mCategoryButton.setText(String.format("[%s]", account.getName()));
-//            } else {
-//                mCategoryButton.setText(R.string.EmptyText);
-//            }
-            mCategoryButton.setOnClickListener(v -> {
-                if (mViewModel.hasSplits()) {
-                    new AlertDialog.Builder(getContext())
-                            .setMessage(R.string.splits_reset_ask)
-                            .setPositiveButton(R.string.dialog_yes, (d, w) -> {
-                                raiseResetSplits();
-                                selectCategory();
-                            })
-                            .setNegativeButton(R.string.dialog_no, (d, w) -> {
-                            })
-                            .show();
-                } else {
-                    selectCategory();
-                }
-            });
-            view.findViewById(R.id.transaction_edit_category_clear).setOnClickListener(v -> {
-                if (mViewModel.hasSplits()) {
-                    new AlertDialog.Builder(getContext())
-                            .setMessage(R.string.splits_reset_ask)
-                            .setPositiveButton(R.string.dialog_yes, (d, w) -> {
-                                mViewModel.clearCategory();
-                                raiseResetSplits();
-//                                raiseChanged();
-                            })
-                            .setNegativeButton(R.string.dialog_no, (d, w) -> {
-                            })
-                            .show();
-                } else {
-                    mViewModel.clearCategory();
-                }
-                mTransaction.setOtherTransactionId(null);
-                mOtherAccountId = null;
-            });
 
 //            mReceiverButton = view.findViewById(R.id.transaction_edit_receiver);
 //            if (mTransaction.getReceiverId() != null) {
@@ -807,6 +764,43 @@ public class TransactionTransactionFragment extends TransactionFragmentBase
     public void onDestroy() {
         super.onDestroy();
         mDisposable.dispose();
+    }
+
+    @OnClick(R.id.transaction_edit_category)
+    void categoryClick() {
+        if (mViewModel.hasSplits()) {
+            new AlertDialog.Builder(getContext())
+                    .setMessage(R.string.splits_reset_ask)
+                    .setPositiveButton(R.string.dialog_yes, (d, w) -> {
+                        raiseResetSplits();
+                        selectCategory();
+                    })
+                    .setNegativeButton(R.string.dialog_no, (d, w) -> {
+                    })
+                    .show();
+        } else {
+            selectCategory();
+        }
+    }
+
+    @OnClick(R.id.transaction_edit_category_clear)
+    void clearCategoryClick() {
+        if (mViewModel.hasSplits()) {
+            new AlertDialog.Builder(getContext())
+                    .setMessage(R.string.splits_reset_ask)
+                    .setPositiveButton(R.string.dialog_yes, (d, w) -> {
+                        mViewModel.clearCategory();
+                        raiseResetSplits();
+//                                raiseChanged();
+                    })
+                    .setNegativeButton(R.string.dialog_no, (d, w) -> {
+                    })
+                    .show();
+        } else {
+            mViewModel.clearCategory();
+        }
+        mTransaction.setOtherTransactionId(null);
+        mOtherAccountId = null;
     }
 
     private void selectCategory() {

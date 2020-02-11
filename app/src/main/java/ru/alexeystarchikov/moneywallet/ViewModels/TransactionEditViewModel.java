@@ -83,6 +83,7 @@ public class TransactionEditViewModel extends AndroidViewModel {
                 mTransaction = mDatabase.getTransactionDao().get(mTransactionId);
                 mHasSplits = mDatabase.getTransactionDao().hasSplits(mTransactionId);
                 mSplits = mDatabase.getTransactionDao().getSplits(mTransactionId);
+                mAmount = mTransaction.getAmount();
                 if (mTransaction.getOtherTransactionId() != null) {
                     Transaction otherTransaction = mDatabase.getTransactionDao().get(mTransaction.getOtherTransactionId());
                     if (otherTransaction != null) {
@@ -116,6 +117,7 @@ public class TransactionEditViewModel extends AndroidViewModel {
                 mTransaction.setOtherTransactionId(scheduledTransaction.getOtherTransactionId());
                 mHasSplits = mDatabase.getScheduledTransactionDao().hasSplits(mTransactionId);
                 mSplits = new ArrayList<>();
+                mAmount = scheduledTransaction.getAmount();
                 if (scheduledTransaction.getOtherTransactionId() != null) {
                     mOtherAccountId = mDatabase.getScheduledTransactionDao().get(scheduledTransaction.getOtherTransactionId()).getAccountId();
                 }
