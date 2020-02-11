@@ -245,7 +245,7 @@ public class TransactionEditViewModel extends AndroidViewModel {
         if (date.compareTo(mTransaction.getDate()) != 0) {
             mTransaction.setDate(date);
             mDateData.postValue(date);
-            mHasChangedData.postValue(true);
+            raiseChanged();
         }
     }
 
@@ -254,7 +254,7 @@ public class TransactionEditViewModel extends AndroidViewModel {
             mTransaction.setAmount(amount);
             mAmount = amount;
             raiseAmount();
-            mHasChangedData.postValue(true);
+            raiseChanged();
         }
     }
 
@@ -265,7 +265,7 @@ public class TransactionEditViewModel extends AndroidViewModel {
             mOtherAccountId = null;
             mCategory = category;
             raiseCategory();
-            mHasChangedData.postValue(true);
+            raiseChanged();
 
             if (category != null) {
                 SharedPreferences preferences = PreferenceManager.getDefaultSharedPreferences(getApplication());
@@ -286,7 +286,7 @@ public class TransactionEditViewModel extends AndroidViewModel {
         mCategory = null;
         mTransaction.setCategoryId(null);
         raiseCategory();
-        mHasChangedData.postValue(true);
+        raiseChanged();
     }
 
     public void setAccount(Account account) {
@@ -300,7 +300,7 @@ public class TransactionEditViewModel extends AndroidViewModel {
 
             mAccount = account;
             raiseAccount();
-            mHasChangedData.postValue(true);
+            raiseChanged();
         }
     }
 
@@ -308,7 +308,7 @@ public class TransactionEditViewModel extends AndroidViewModel {
         if (StringUtils.textChanged(mTransaction.getNumber(), numberText)) {
             mTransaction.setNumber(numberText);
             mNumberData.postValue(numberText);
-            mHasChangedData.postValue(true);
+            raiseChanged();
         }
     }
 
@@ -316,8 +316,17 @@ public class TransactionEditViewModel extends AndroidViewModel {
         if (IntegerUtils.valueChanged(mTransaction.getReceiverId(), receiver != null ? receiver.getId() : null)) {
             mTransaction.setReceiverId(receiver != null ? receiver.getId() : null);
             raiseReceiver();
-            mHasChangedData.postValue(true);
+            raiseChanged();
         }
+    }
+
+    public void clearReceiver() {
+        if (mReceiver == null)
+            return;
+        mReceiver = null;
+        mTransaction.setReceiverId(null);
+        raiseReceiver();
+        raiseChanged();
     }
 
     public void setProject(Project project) {
@@ -325,7 +334,7 @@ public class TransactionEditViewModel extends AndroidViewModel {
             mProject = project;
             mTransaction.setProjectId(project != null ? project.getId() : null);
             raiseProject();
-            mHasChangedData.postValue(true);
+            raiseChanged();
         }
     }
 
@@ -335,7 +344,7 @@ public class TransactionEditViewModel extends AndroidViewModel {
         mProject = null;
         mTransaction.setProjectId(null);
         raiseProject();
-        mHasChangedData.postValue(true);
+        raiseChanged();
     }
 
     public void setHasSplits(boolean hasSplits) {
@@ -344,13 +353,13 @@ public class TransactionEditViewModel extends AndroidViewModel {
             mTransaction.setCategoryId(null);
         }
         mHasSplitsData.postValue(hasSplits);
-        mHasChangedData.postValue(true);
+        raiseChanged();
     }
 
     public void setContact(String contact) {
         if (StringUtils.textChanged(mTransaction.getContact(), contact)) {
             mTransaction.setContact(contact);
-            mHasChangedData.postValue(true);
+            raiseChanged();
         }
     }
 
@@ -366,8 +375,12 @@ public class TransactionEditViewModel extends AndroidViewModel {
             mOtherAccountId = otherAccount.getId();
             mOtherAccount = otherAccount;
             raiseCategory();
-            mHasChangedData.postValue(true);
+            raiseChanged();
         }
+    }
+
+    private void raiseChanged() {
+        mHasChangedData.postValue(true);
     }
 
     private void raiseReceiver() {
@@ -425,7 +438,8 @@ public class TransactionEditViewModel extends AndroidViewModel {
 
     public void generateNumber() {
         mTransaction.setNumber(getNextNumber());
-        mHasChangedData.postValue(true);
+        mNumberData.postValue(mTransaction.getNumber());
+        raiseChanged();
     }
 
     private String getNextNumber() {

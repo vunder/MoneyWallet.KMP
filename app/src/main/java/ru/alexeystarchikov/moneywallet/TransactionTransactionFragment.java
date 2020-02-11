@@ -391,12 +391,13 @@ public class TransactionTransactionFragment extends TransactionFragmentBase
     private TextView mTimeTextView;
     private Button mAmountButton;
     private Button mCategoryButton;
-    private Button mReceiverButton;
     private TextView mAccountBalanceTextView;
     private Switch mUseLocationSwitch;
     private TextInputEditText mMemoEditText;
     private Button mProjectButton;
     private TextInputEditText mNumberEditText;
+    @BindView(R.id.transaction_edit_receiver)
+    Button mReceiverButton;
     @BindView(R.id.transaction_edit_account)
     Button mAccountButton;
     @BindView(R.id.transaction_edit_contact)
@@ -556,7 +557,7 @@ public class TransactionTransactionFragment extends TransactionFragmentBase
                 mOtherAccountId = null;
             });
 
-            mReceiverButton = view.findViewById(R.id.transaction_edit_receiver);
+//            mReceiverButton = view.findViewById(R.id.transaction_edit_receiver);
 //            if (mTransaction.getReceiverId() != null) {
 //                mReceiverButton.setText(
 //                        mDatabase.getReceiverDao().get(mTransaction.getReceiverId()).getName()
@@ -656,9 +657,7 @@ public class TransactionTransactionFragment extends TransactionFragmentBase
                 });
                 fragment.show(getFragmentManager(), "Receiver");
             });
-            view.findViewById(R.id.transaction_edit_receiver_clear).setOnClickListener(v ->
-                    mViewModel.setReceiver(null)
-            );
+            view.findViewById(R.id.transaction_edit_receiver_clear).setOnClickListener(v -> mViewModel.clearReceiver());
 
 //            mAccountButton = view.findViewById(R.id.transaction_edit_account);
             Account accountModel = mDatabase.getAccountDao().get(mTransaction.getAccountId());
