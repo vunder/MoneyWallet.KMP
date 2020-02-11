@@ -326,6 +326,7 @@ public class TransactionTransactionFragment extends TransactionFragmentBase
         mViewModel.useLocation().observe(getViewLifecycleOwner(), mUseLocationSwitch::setChecked);
         mViewModel.memo().observe(getViewLifecycleOwner(), mMemoEditText::setText);
         mViewModel.number().observe(getViewLifecycleOwner(), mNumberEditText::setText);
+        mViewModel.confirmed().observe(getViewLifecycleOwner(), mConfirmedCheckBox::setChecked);
     }
 
     @Override
@@ -414,6 +415,8 @@ public class TransactionTransactionFragment extends TransactionFragmentBase
     Button mAccountButton;
     @BindView(R.id.transaction_edit_contact)
     AppCompatAutoCompleteTextView mContactTextView;
+    @BindView(R.id.transaction_edit_confirmation)
+    CheckBox mConfirmedCheckBox;
     private CompositeDisposable mDisposable = new CompositeDisposable();
 
     @SuppressLint("ClickableViewAccessibility")
@@ -521,16 +524,6 @@ public class TransactionTransactionFragment extends TransactionFragmentBase
                     }
                 });
                 fragment.show(getFragmentManager(), "Receiver");
-            });
-            view.findViewById(R.id.transaction_edit_receiver_clear).setOnClickListener(v -> mViewModel.clearReceiver());
-
-            CheckBox confirmationCheckBox = view.findViewById(R.id.transaction_edit_confirmation);
-            confirmationCheckBox.setChecked(mTransaction.isConfirmed());
-            confirmationCheckBox.setOnCheckedChangeListener((checkBox, checked) -> {
-                if (mTransaction.isConfirmed() != checked) {
-                    mTransaction.setConfirmed(checked);
-//                    raiseChanged();
-                }
             });
 
             mUseLocationSwitch.setVisibility((mScheduleMode || mTransactionId > 0) && !mEditAndExecute ? View.GONE : View.VISIBLE);
@@ -652,6 +645,11 @@ public class TransactionTransactionFragment extends TransactionFragmentBase
         dialog.show(getActivity().getSupportFragmentManager(), "AmountEditDialog");
     }
 
+    @OnClick(R.id.transaction_edit_receiver_clear)
+    void clearReceiverClick() {
+        mViewModel.clearReceiver();
+    }
+
     @OnClick(R.id.transaction_edit_account)
     void accountClick() {
         mDisposable.add(AccountSelectionDialogFragment.select(getFragmentManager(), mViewModel.getAccount().getId())
@@ -753,6 +751,11 @@ public class TransactionTransactionFragment extends TransactionFragmentBase
             }
         }
         return v.performClick();
+    }
+
+    @OnCheckedChanged(R.id.transaction_edit_confirmation)
+    void confirmationChange(boolean state) {
+        mViewModel.setConfirmed(state);
     }
 
     private void selectCategory() {

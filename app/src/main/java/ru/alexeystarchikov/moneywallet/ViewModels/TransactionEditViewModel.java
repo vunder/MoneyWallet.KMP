@@ -46,13 +46,13 @@ public class TransactionEditViewModel extends AndroidViewModel {
     private MutableLiveData<String> mAmountTextData = new MutableLiveData<>();
     private MutableLiveData<String> mAccountBalanceTextData = new MutableLiveData<>();
     private MutableLiveData<String> mMemoData = new MutableLiveData<>();
-
-    private MutableLiveData<Date> mDateData = new MutableLiveData<>();
-    private MutableLiveData<Boolean> mHasChangedData = new MutableLiveData<>();
-    private MutableLiveData<Boolean> mHasSplitsData = new MutableLiveData<>();
     private MutableLiveData<String> mNumberData = new MutableLiveData<>();
     private MutableLiveData<String> mContactData = new MutableLiveData<>();
     private MutableLiveData<Boolean> mUseLocationData = new MutableLiveData<>();
+    private MutableLiveData<Date> mDateData = new MutableLiveData<>();
+    private MutableLiveData<Boolean> mIsConfirmedData = new MutableLiveData<>();
+    private MutableLiveData<Boolean> mHasChangedData = new MutableLiveData<>();
+
     private MoneyWalletDatabase mDatabase;
     private int mTransactionId;
     private Transaction mTransaction;
@@ -68,6 +68,7 @@ public class TransactionEditViewModel extends AndroidViewModel {
     private List<Split> mSplits;
     private String mMemo;
     private String mNumber;
+    private boolean mConfirmed;
 
     @Inject
     TransactionEditViewModel(Application application, MoneyWalletDatabase database) {
@@ -192,6 +193,9 @@ public class TransactionEditViewModel extends AndroidViewModel {
         mProject = mTransaction.getProjectId() != null
                 ? mDatabase.getProjectDao().get(mTransaction.getProjectId())
                 : null;
+        mMemo = mTransaction.getMemo();
+        mNumber = mTransaction.getNumber();
+        mConfirmed = mTransaction.isConfirmed();
 
         raiseDate();
         raiseAccount();
@@ -200,9 +204,10 @@ public class TransactionEditViewModel extends AndroidViewModel {
         raiseProject();
         raiseMemo();
         raiseNumber();
+        raiseConfirmed();
 
         mDateData.postValue(mTransaction.getDate());
-        mHasSplitsData.postValue(mHasSplits);
+//        mHasSplitsData.postValue(mHasSplits);
         mContactData.postValue(mTransaction.getContact());
         boolean useLocationByDefault = preferences.getBoolean(PreferencesHelper.USE_LOCATION_BY_DEFAULT, true);
         mUseLocationData.postValue(useLocationByDefault);
@@ -266,6 +271,10 @@ public class TransactionEditViewModel extends AndroidViewModel {
 
     public LiveData<String> number() {
         return mNumberData;
+    }
+
+    public LiveData<Boolean> confirmed() {
+        return mIsConfirmedData;
     }
 
     public Currency getCurrency() {
@@ -399,7 +408,7 @@ public class TransactionEditViewModel extends AndroidViewModel {
             mTransaction.setProjectId(null);
             mTransaction.setCategoryId(null);
         }
-        mHasSplitsData.postValue(hasSplits);
+//        mHasSplitsData.postValue(hasSplits);
         raiseChanged();
     }
 
@@ -431,6 +440,14 @@ public class TransactionEditViewModel extends AndroidViewModel {
             mMemo = memo != null ? memo.trim().replace("\r", "\r\n").replace("\r\n\n", "\r\n") : "";
             mTransaction.setMemo(mMemo);
             raiseMemo();
+            raiseChanged();
+        }
+    }
+
+    public void setConfirmed(boolean state) {
+        if (mConfirmed != state) {
+            mConfirmed = state;
+            raiseConfirmed();
             raiseChanged();
         }
     }
@@ -479,7 +496,6 @@ public class TransactionEditViewModel extends AndroidViewModel {
         }
     }
 
-
     private void raiseAccount() {
         mCurrency = mDatabase.getCurrencyDao().getForAccount(mAccount.getId());
         if (mCurrency == null) {
@@ -507,6 +523,10 @@ public class TransactionEditViewModel extends AndroidViewModel {
 
     private void raiseNumber() {
         mNumberData.postValue(mNumber);
+    }
+
+    private void raiseConfirmed() {
+        mIsConfirmedData.postValue(mConfirmed);
     }
 
     public void generateNumber() {
