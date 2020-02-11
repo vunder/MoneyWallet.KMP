@@ -222,7 +222,7 @@ public class TransactionEditViewModel extends AndroidViewModel {
     }
 
     public Boolean hasSplits() {
-        return mSplits.isEmpty();
+        return !mSplits.isEmpty();
     }
 
     public LiveData<Boolean> hasChanged() {
@@ -284,6 +284,7 @@ public class TransactionEditViewModel extends AndroidViewModel {
         if (mCategory == null)
             return;
         mCategory = null;
+        mOtherAccount = null;
         mTransaction.setCategoryId(null);
         raiseCategory();
         raiseChanged();
