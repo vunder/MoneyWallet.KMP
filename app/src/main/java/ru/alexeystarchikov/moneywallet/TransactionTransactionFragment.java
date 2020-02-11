@@ -394,8 +394,9 @@ public class TransactionTransactionFragment extends TransactionFragmentBase
     private TextView mAccountBalanceTextView;
     private Switch mUseLocationSwitch;
     private TextInputEditText mMemoEditText;
-    private Button mProjectButton;
     private TextInputEditText mNumberEditText;
+    @BindView(R.id.transaction_edit_project)
+    Button mProjectButton;
     @BindView(R.id.transaction_edit_category)
     Button mCategoryButton;
     @BindView(R.id.transaction_edit_receiver)
@@ -514,14 +515,6 @@ public class TransactionTransactionFragment extends TransactionFragmentBase
             });
 
 
-//            mReceiverButton = view.findViewById(R.id.transaction_edit_receiver);
-//            if (mTransaction.getReceiverId() != null) {
-//                mReceiverButton.setText(
-//                        mDatabase.getReceiverDao().get(mTransaction.getReceiverId()).getName()
-//                );
-//            } else {
-//                mReceiverButton.setText(R.string.EmptyText);
-//            }
             mReceiverButton.setOnClickListener(v -> {
                 ReceiverSelectionDialogFragment fragment =
                         ReceiverSelectionDialogFragment.newInstance(mTransaction.getReceiverId());
@@ -616,29 +609,6 @@ public class TransactionTransactionFragment extends TransactionFragmentBase
             });
             view.findViewById(R.id.transaction_edit_receiver_clear).setOnClickListener(v -> mViewModel.clearReceiver());
 
-//            mAccountButton = view.findViewById(R.id.transaction_edit_account);
-            Account accountModel = mDatabase.getAccountDao().get(mTransaction.getAccountId());
-            if (accountModel != null) {
-                if (accountModel.getBalance() == null) {
-                    accountModel.setBalance(BigDecimal.valueOf(
-                            mDatabase.getAccountDao().getBalance(mTransaction.getAccountId())
-                    ));
-                    mDatabase.getAccountDao().update(accountModel);
-                }
-                mAccountButton.setText(accountModel.getName());
-                mAccountBalanceTextView = view.findViewById(R.id.transaction_edit_account_header_balance);
-//                if (mCurrency != null) {
-//                    mAccountBalanceTextView.setText(mCurrency.amountToText(accountModel.getBalance()));
-//                }
-            }
-            mDisposable.add(RxView.clickEvents(mAccountButton)
-                    .subscribe(v -> mDisposable.add(AccountSelectionDialogFragment.select(getFragmentManager(), mTransaction.getAccountId())
-                            .subscribe(account ->
-                            {
-                                mViewModel.setAccount(account);
-                                mAccountChanged = true;
-                            }))));
-
             CheckBox confirmationCheckBox = view.findViewById(R.id.transaction_edit_confirmation);
             confirmationCheckBox.setChecked(mTransaction.isConfirmed());
             confirmationCheckBox.setOnCheckedChangeListener((checkBox, checked) -> {
@@ -661,47 +631,6 @@ public class TransactionTransactionFragment extends TransactionFragmentBase
 //                    raiseChanged();
                 }
             }));
-
-            mProjectButton = view.findViewById(R.id.transaction_edit_project);
-//            if (mTransaction.getProjectId() != null) {
-//                mProjectButton.setText(mDatabase.getProjectDao().get(mTransaction.getProjectId()).getFullName());
-//            } else if (mHasSplits) {
-//                mProjectButton.setText(R.string.has_splits_text);
-//            } else {
-//                mProjectButton.setText(R.string.EmptyText);
-//            }
-            mProjectButton.setOnClickListener(v -> {
-                if (mViewModel.hasSplits()) {
-                    new AlertDialog.Builder(getContext())
-                            .setMessage(R.string.splits_reset_ask)
-                            .setPositiveButton(R.string.dialog_yes, (d, w) -> {
-                                raiseResetSplits();
-                                selectProject();
-                            })
-                            .setNegativeButton(R.string.dialog_no, (d, w) -> {
-                            })
-                            .show();
-                } else {
-                    selectProject();
-                }
-            });
-            view.findViewById(R.id.transaction_edit_project_clear).setOnClickListener(v -> {
-                if (mViewModel.hasSplits()) {
-                    new AlertDialog.Builder(getContext())
-                            .setMessage(R.string.splits_reset_ask)
-                            .setPositiveButton(R.string.dialog_yes, (d, w) -> {
-                                mViewModel.clearProject();
-                                raiseResetSplits();
-//                                raiseChanged();
-                            })
-                            .setNegativeButton(R.string.dialog_no, null)
-                            .show();
-                } else {
-                    mViewModel.clearProject();
-//                    mProjectButton.setText(R.string.EmptyText);
-//                    mTransaction.setProjectId(null);
-                }
-            });
 
             mNumberEditText = view.findViewById(R.id.transaction_edit_number);
             mNumberEditText.setText(mTransaction.getNumber());
@@ -766,6 +695,16 @@ public class TransactionTransactionFragment extends TransactionFragmentBase
         mDisposable.dispose();
     }
 
+    @OnClick(R.id.transaction_edit_account)
+    void accountClick() {
+        mDisposable.add(AccountSelectionDialogFragment.select(getFragmentManager(), mViewModel.getAccount().getId())
+                .subscribe(account ->
+                {
+                    mViewModel.setAccount(account);
+                    mAccountChanged = true;
+                }));
+    }
+
     @OnClick(R.id.transaction_edit_category)
     void categoryClick() {
         if (mViewModel.hasSplits()) {
@@ -801,6 +740,39 @@ public class TransactionTransactionFragment extends TransactionFragmentBase
         }
         mTransaction.setOtherTransactionId(null);
         mOtherAccountId = null;
+    }
+
+    @OnClick(R.id.transaction_edit_project)
+    void projectClick() {
+        if (mViewModel.hasSplits()) {
+            new AlertDialog.Builder(getContext())
+                    .setMessage(R.string.splits_reset_ask)
+                    .setPositiveButton(R.string.dialog_yes, (d, w) -> {
+                        raiseResetSplits();
+                        selectProject();
+                    })
+                    .setNegativeButton(R.string.dialog_no, (d, w) -> {
+                    })
+                    .show();
+        } else {
+            selectProject();
+        }
+    }
+
+    @OnClick(R.id.transaction_edit_project_clear)
+    void clearProjectClick() {
+        if (mViewModel.hasSplits()) {
+            new AlertDialog.Builder(getContext())
+                    .setMessage(R.string.splits_reset_ask)
+                    .setPositiveButton(R.string.dialog_yes, (d, w) -> {
+                        mViewModel.clearProject();
+                        raiseResetSplits();
+                    })
+                    .setNegativeButton(R.string.dialog_no, null)
+                    .show();
+        } else {
+            mViewModel.clearProject();
+        }
     }
 
     private void selectCategory() {

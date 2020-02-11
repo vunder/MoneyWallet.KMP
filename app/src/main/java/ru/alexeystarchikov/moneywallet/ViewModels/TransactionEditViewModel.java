@@ -191,6 +191,10 @@ public class TransactionEditViewModel extends AndroidViewModel {
         mUseLocationData.postValue(useLocationByDefault);
     }
 
+    public Account getAccount() {
+        return mAccount;
+    }
+
     public LiveData<String> accountText() {
         return mAccountTextData;
     }
@@ -376,7 +380,7 @@ public class TransactionEditViewModel extends AndroidViewModel {
         if (IntegerUtils.valueChanged(id, otherAccount != null ? otherAccount.getId() : null)) {
             mTransaction.setCategoryId(null);
             mCategory = null;
-            mOtherAccountId = otherAccount.getId();
+            mOtherAccountId = otherAccount != null ? otherAccount.getId() : null;
             mOtherAccount = otherAccount;
             raiseCategory();
             raiseChanged();
