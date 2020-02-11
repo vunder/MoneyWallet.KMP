@@ -57,6 +57,7 @@ public class TransactionEditViewModel extends AndroidViewModel {
     private int mTransactionId;
     private Transaction mTransaction;
     private Integer mOtherAccountId;
+    private Date mDate;
     private BigDecimal mAmount;
     private Account mAccount;
     private Currency mCurrency;
@@ -89,6 +90,7 @@ public class TransactionEditViewModel extends AndroidViewModel {
                 mAmount = mTransaction.getAmount();
                 mMemo = mTransaction.getMemo();
                 mNumber = mTransaction.getNumber();
+                mDate = mTransaction.getDate();
                 if (mTransaction.getOtherTransactionId() != null) {
                     Transaction otherTransaction = mDatabase.getTransactionDao().get(mTransaction.getOtherTransactionId());
                     if (otherTransaction != null) {
@@ -125,13 +127,16 @@ public class TransactionEditViewModel extends AndroidViewModel {
                 mAmount = scheduledTransaction.getAmount();
                 mMemo = scheduledTransaction.getMemo();
                 mNumber = scheduledTransaction.getNumber();
+                mDate = mTransaction.getDate();
                 if (scheduledTransaction.getOtherTransactionId() != null) {
                     mOtherAccountId = mDatabase.getScheduledTransactionDao().get(scheduledTransaction.getOtherTransactionId()).getAccountId();
                 }
             }
             if (isDuplicate) {
-                mTransaction.setDate(Calendar.getInstance().getTime());
-                mTransaction.setNumber(null);
+                mDate = Calendar.getInstance().getTime();
+                mTransaction.setDate(mDate);
+                mNumber = null;
+                mTransaction.setNumber(mNumber);
                 mTransaction.setId(0);
                 mTransaction.setConfirmed(false);
                 mTransactionId = 0;
@@ -162,9 +167,11 @@ public class TransactionEditViewModel extends AndroidViewModel {
             mHasSplits = false;
             mSplits = new ArrayList<>();
             mAmount = BigDecimal.ZERO;
+            mDate = Calendar.getInstance().getTime();
 
             if (arguments.containsKey(TransactionFragment.ARG_DATE)) {
-                mTransaction.setDate((Date) arguments.getSerializable(TransactionFragment.ARG_DATE));
+                mDate = (Date) arguments.getSerializable(TransactionFragment.ARG_DATE);
+                mTransaction.setDate(mDate);
             }
             if (arguments.containsKey(TransactionFragment.ARG_AMOUNT)) {
                 mAmount = (BigDecimal) arguments.getSerializable(TransactionFragment.ARG_AMOUNT);
@@ -186,6 +193,7 @@ public class TransactionEditViewModel extends AndroidViewModel {
                 ? mDatabase.getProjectDao().get(mTransaction.getProjectId())
                 : null;
 
+        raiseDate();
         raiseAccount();
         raiseReceiver();
         raiseCategory();
@@ -272,12 +280,17 @@ public class TransactionEditViewModel extends AndroidViewModel {
         return mAmount;
     }
 
+    public Date getDate() {
+        return mDate;
+    }
+
     public void setDate(Date date) {
-        if (date.compareTo(mTransaction.getDate()) != 0) {
-            mTransaction.setDate(date);
-            mDateData.postValue(date);
-            raiseChanged();
-        }
+        if (mDate.compareTo(date) == 0)
+            return;
+        mDate = date;
+        mTransaction.setDate(date);
+        raiseDate();
+        raiseChanged();
     }
 
     public void setAmount(BigDecimal amount) {
@@ -426,6 +439,10 @@ public class TransactionEditViewModel extends AndroidViewModel {
         mHasChangedData.postValue(true);
     }
 
+    private void raiseDate() {
+        mDateData.postValue(mDate);
+    }
+
     private void raiseReceiver() {
         if (mReceiver != null) {
             mReceiverTextData.postValue(mReceiver.getName());
@@ -461,6 +478,7 @@ public class TransactionEditViewModel extends AndroidViewModel {
             mAmountTextData.postValue(mCurrency.amountToText(mAmount));
         }
     }
+
 
     private void raiseAccount() {
         mCurrency = mDatabase.getCurrencyDao().getForAccount(mAccount.getId());

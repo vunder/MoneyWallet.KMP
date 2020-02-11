@@ -390,8 +390,10 @@ public class TransactionTransactionFragment extends TransactionFragmentBase
         outState.putBoolean(FIELD_HAS_SPLITS, mHasSplits);
     }
 
-    private TextView mDateTextView;
-    private TextView mTimeTextView;
+    @BindView(R.id.transaction_edit_date)
+    TextView mDateTextView;
+    @BindView(R.id.transaction_edit_time)
+    TextView mTimeTextView;
     @BindView(R.id.transaction_edit_use_location)
     Switch mUseLocationSwitch;
     @BindView(R.id.transaction_edit_memo)
@@ -428,83 +430,6 @@ public class TransactionTransactionFragment extends TransactionFragmentBase
 //                (int)TypedValue.applyDimension(TypedValue.COMPLEX_UNIT_DIP, 80, getResources().getDisplayMetrics()));
 
         if (getContext() != null && getActivity() != null && getFragmentManager() != null) {
-            mDateTextView = view.findViewById(R.id.transaction_edit_date);
-//            mDateTextView.setText(DateFormat.getDateInstance().format(mTransaction.getDate()));
-            mDateTextView.setClickable(true);
-            View.OnClickListener dateListener = v -> {
-                Calendar calendar = Calendar.getInstance();
-                calendar.setTime(mTransaction.getDate());
-                DatePickerDialog datePickerDialog = new DatePickerDialog(getContext(),
-                        (datePicker, year, month, dayOfMonth) -> {
-                            Calendar calendar1 = Calendar.getInstance();
-                            calendar1.setTime(mTransaction.getDate());
-                            calendar1.set(Calendar.YEAR, year);
-                            calendar1.set(Calendar.MONTH, month);
-                            calendar1.set(Calendar.DAY_OF_MONTH, dayOfMonth);
-                            mViewModel.setDate(calendar1.getTime());
-                        },
-                        calendar.get(Calendar.YEAR), calendar.get(Calendar.MONTH), calendar.get(Calendar.DAY_OF_MONTH)
-                );
-                datePickerDialog.show();
-            };
-            mDateTextView.setOnClickListener(dateListener);
-            mDateTextView.setOnTouchListener((v, motionEvent) -> {
-                final int DRAWABLE_LEFT = 0;
-//                final int DRAWABLE_TOP = 1;
-//                final int DRAWABLE_RIGHT = 2;
-//                final int DRAWABLE_BOTTOM = 3;
-
-                final Drawable[] drawables = mDateTextView.getCompoundDrawables();
-                if (drawables.length > 0 && motionEvent.getAction() == MotionEvent.ACTION_UP) {
-                    if (motionEvent.getX() <= drawables[DRAWABLE_LEFT].getBounds().width()) {
-                        dateListener.onClick(mDateTextView);
-                        return true;
-                    } else {
-                        return v.performClick();
-                    }
-                }
-                return false;
-            });
-
-            mTimeTextView = view.findViewById(R.id.transaction_edit_time);
-//            mTimeTextView.setText(DateFormat.getTimeInstance(DateFormat.SHORT).format(mTransaction.getDate()));
-            mTimeTextView.setClickable(true);
-            View.OnClickListener timeListener = v -> {
-                Calendar calendar = Calendar.getInstance();
-                calendar.setTime(mTransaction.getDate());
-                TimePickerDialog timePickerDialog = new TimePickerDialog(getContext(),
-                        (timePicker, hourOfDay, minute) -> {
-                            Calendar calendar12 = Calendar.getInstance();
-                            calendar12.setTime(mTransaction.getDate());
-                            calendar12.set(Calendar.HOUR_OF_DAY, hourOfDay);
-                            calendar12.set(Calendar.MINUTE, minute);
-                            mTransaction.setDate(calendar12.getTime());
-                            mViewModel.setDate(calendar12.getTime());
-                        },
-                        calendar.get(Calendar.HOUR_OF_DAY), calendar.get(Calendar.MINUTE),
-                        android.text.format.DateFormat.is24HourFormat(getContext())
-                );
-                timePickerDialog.show();
-            };
-            mTimeTextView.setOnClickListener(timeListener);
-            mTimeTextView.setOnTouchListener((v, motionEvent) -> {
-                final int DRAWABLE_LEFT = 0;
-//                final int DRAWABLE_TOP = 1;
-//                final int DRAWABLE_RIGHT = 2;
-//                final int DRAWABLE_BOTTOM = 3;
-
-                final Drawable[] drawables = mTimeTextView.getCompoundDrawables();
-                if (drawables.length > 0 && motionEvent.getAction() == MotionEvent.ACTION_UP) {
-                    if (motionEvent.getX() <= drawables[DRAWABLE_LEFT].getBounds().width()) {
-                        timeListener.onClick(mTimeTextView);
-                        return true;
-                    } else {
-                        return v.performClick();
-                    }
-                }
-                return false;
-            });
-
             mReceiverButton.setOnClickListener(v -> {
                 ReceiverSelectionDialogFragment fragment =
                         ReceiverSelectionDialogFragment.newInstance(mTransaction.getReceiverId());
@@ -650,6 +575,66 @@ public class TransactionTransactionFragment extends TransactionFragmentBase
     public void onDestroy() {
         super.onDestroy();
         mDisposable.dispose();
+    }
+
+    @OnClick(R.id.transaction_edit_date)
+    void dateClick() {
+        Calendar calendar = Calendar.getInstance();
+        calendar.setTime(mViewModel.getDate());
+        DatePickerDialog datePickerDialog = new DatePickerDialog(getContext(),
+                (datePicker, year, month, dayOfMonth) -> {
+                    Calendar calendar2 = Calendar.getInstance();
+                    calendar2.setTime(mViewModel.getDate());
+                    calendar2.set(Calendar.YEAR, year);
+                    calendar2.set(Calendar.MONTH, month);
+                    calendar2.set(Calendar.DAY_OF_MONTH, dayOfMonth);
+                    mViewModel.setDate(calendar2.getTime());
+                },
+                calendar.get(Calendar.YEAR), calendar.get(Calendar.MONTH), calendar.get(Calendar.DAY_OF_MONTH)
+        );
+        datePickerDialog.show();
+    }
+
+    @OnTouch({R.id.transaction_edit_date, R.id.transaction_edit_time})
+    boolean dateTimeTouch(View v, MotionEvent event) {
+        final int DRAWABLE_LEFT = 0;
+//                final int DRAWABLE_TOP = 1;
+//                final int DRAWABLE_RIGHT = 2;
+//                final int DRAWABLE_BOTTOM = 3;
+
+        final Drawable[] drawables = mDateTextView.getCompoundDrawables();
+        if (drawables.length > 0 && event.getAction() == MotionEvent.ACTION_UP) {
+            if (event.getX() <= drawables[DRAWABLE_LEFT].getBounds().width()) {
+                if (v.getId() == R.id.transaction_edit_date) {
+                    dateClick();
+                } else if (v.getId() == R.id.transaction_edit_time) {
+                    timeClick();
+                }
+                return true;
+            } else {
+                return v.performClick();
+            }
+        }
+        return false;
+    }
+
+    @OnClick(R.id.transaction_edit_time)
+    void timeClick() {
+        Calendar calendar = Calendar.getInstance();
+        calendar.setTime(mViewModel.getDate());
+        TimePickerDialog timePickerDialog = new TimePickerDialog(getContext(),
+                (timePicker, hourOfDay, minute) -> {
+                    Calendar calendar2 = Calendar.getInstance();
+                    calendar2.setTime(mTransaction.getDate());
+                    calendar2.set(Calendar.HOUR_OF_DAY, hourOfDay);
+                    calendar2.set(Calendar.MINUTE, minute);
+                    mTransaction.setDate(calendar2.getTime());
+                    mViewModel.setDate(calendar2.getTime());
+                },
+                calendar.get(Calendar.HOUR_OF_DAY), calendar.get(Calendar.MINUTE),
+                android.text.format.DateFormat.is24HourFormat(getContext())
+        );
+        timePickerDialog.show();
     }
 
     @OnClick(R.id.transaction_edit_amount)
