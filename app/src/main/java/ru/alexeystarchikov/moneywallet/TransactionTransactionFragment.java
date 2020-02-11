@@ -590,29 +590,6 @@ public class TransactionTransactionFragment extends TransactionFragmentBase
         }
     }
 
-    @OnTouch({R.id.transaction_edit_date, R.id.transaction_edit_time})
-    boolean dateTimeTouch(View v, MotionEvent event) {
-        final int DRAWABLE_LEFT = 0;
-//                final int DRAWABLE_TOP = 1;
-//                final int DRAWABLE_RIGHT = 2;
-//                final int DRAWABLE_BOTTOM = 3;
-
-        final Drawable[] drawables = mDateTextView.getCompoundDrawables();
-        if (drawables.length > 0 && event.getAction() == MotionEvent.ACTION_UP) {
-            if (event.getX() <= drawables[DRAWABLE_LEFT].getBounds().width()) {
-                if (v.getId() == R.id.transaction_edit_date) {
-                    dateClick();
-                } else if (v.getId() == R.id.transaction_edit_time) {
-                    timeClick();
-                }
-                return true;
-            } else {
-                return v.performClick();
-            }
-        }
-        return false;
-    }
-
     @OnClick(R.id.transaction_edit_time)
     void timeClick() {
         Calendar calendar = Calendar.getInstance();
@@ -630,6 +607,25 @@ public class TransactionTransactionFragment extends TransactionFragmentBase
                 android.text.format.DateFormat.is24HourFormat(getContext())
         );
         timePickerDialog.show();
+    }
+
+    @OnTouch({R.id.transaction_edit_date, R.id.transaction_edit_time})
+    boolean dateTimeTouch(TextView v, MotionEvent event) {
+        final int DRAWABLE_LEFT = 0;
+//                final int DRAWABLE_TOP = 1;
+//                final int DRAWABLE_RIGHT = 2;
+//                final int DRAWABLE_BOTTOM = 3;
+
+        final Drawable[] drawables = v.getCompoundDrawables();
+        if (drawables.length > 0 && event.getAction() == MotionEvent.ACTION_UP) {
+            if (event.getX() <= drawables[DRAWABLE_LEFT].getBounds().width()) {
+                v.callOnClick();
+                return true;
+            } else {
+                return v.performClick();
+            }
+        }
+        return false;
     }
 
     @OnClick(R.id.transaction_edit_amount)
@@ -748,14 +744,14 @@ public class TransactionTransactionFragment extends TransactionFragmentBase
     }
 
     @OnTouch(R.id.transaction_edit_number)
-    boolean generateNumberTouch(View v, MotionEvent event) {
+    boolean generateNumberTouch(TextView v, MotionEvent event) {
         //final int DRAWABLE_LEFT = 0;
         //final int DRAWABLE_TOP = 1;
         final int DRAWABLE_RIGHT = 2;
         //final int DRAWABLE_BOTTOM = 3;
 
         if (event.getAction() == MotionEvent.ACTION_UP) {
-            if (event.getRawX() >= (mNumberEditText.getRight() - mNumberEditText.getCompoundDrawables()[DRAWABLE_RIGHT].getBounds().width())) {
+            if (event.getRawX() >= (v.getRight() - v.getCompoundDrawables()[DRAWABLE_RIGHT].getBounds().width())) {
                 // your action here
                 mViewModel.generateNumber();
 
