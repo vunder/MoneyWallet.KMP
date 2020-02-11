@@ -68,6 +68,7 @@ public class TransactionEditViewModel extends AndroidViewModel {
     private List<Split> mSplits;
     private String mMemo;
     private String mNumber;
+    private String mContact;
     private boolean mConfirmed;
 
     @Inject
@@ -196,6 +197,7 @@ public class TransactionEditViewModel extends AndroidViewModel {
         mMemo = mTransaction.getMemo();
         mNumber = mTransaction.getNumber();
         mConfirmed = mTransaction.isConfirmed();
+        mContact = mTransaction.getContact();
 
         raiseDate();
         raiseAccount();
@@ -205,10 +207,9 @@ public class TransactionEditViewModel extends AndroidViewModel {
         raiseMemo();
         raiseNumber();
         raiseConfirmed();
+        raiseContact();
 
-        mDateData.postValue(mTransaction.getDate());
 //        mHasSplitsData.postValue(mHasSplits);
-        mContactData.postValue(mTransaction.getContact());
         boolean useLocationByDefault = preferences.getBoolean(PreferencesHelper.USE_LOCATION_BY_DEFAULT, true);
         mUseLocationData.postValue(useLocationByDefault);
     }
@@ -413,8 +414,10 @@ public class TransactionEditViewModel extends AndroidViewModel {
     }
 
     public void setContact(String contact) {
-        if (StringUtils.textChanged(mTransaction.getContact(), contact)) {
+        if (StringUtils.textChanged(mContact, contact)) {
+            mContact = contact;
             mTransaction.setContact(contact);
+            raiseContact();
             raiseChanged();
         }
     }
@@ -527,6 +530,10 @@ public class TransactionEditViewModel extends AndroidViewModel {
 
     private void raiseConfirmed() {
         mIsConfirmedData.postValue(mConfirmed);
+    }
+
+    private void raiseContact() {
+        mContactData.postValue(mContact);
     }
 
     public void generateNumber() {

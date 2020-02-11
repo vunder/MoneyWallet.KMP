@@ -574,18 +574,20 @@ public class TransactionTransactionFragment extends TransactionFragmentBase
     void dateClick() {
         Calendar calendar = Calendar.getInstance();
         calendar.setTime(mViewModel.getDate());
-        DatePickerDialog datePickerDialog = new DatePickerDialog(getContext(),
-                (datePicker, year, month, dayOfMonth) -> {
-                    Calendar calendar2 = Calendar.getInstance();
-                    calendar2.setTime(mViewModel.getDate());
-                    calendar2.set(Calendar.YEAR, year);
-                    calendar2.set(Calendar.MONTH, month);
-                    calendar2.set(Calendar.DAY_OF_MONTH, dayOfMonth);
-                    mViewModel.setDate(calendar2.getTime());
-                },
-                calendar.get(Calendar.YEAR), calendar.get(Calendar.MONTH), calendar.get(Calendar.DAY_OF_MONTH)
-        );
-        datePickerDialog.show();
+        if (getContext() != null) {
+            DatePickerDialog datePickerDialog = new DatePickerDialog(getContext(),
+                    (datePicker, year, month, dayOfMonth) -> {
+                        Calendar calendar2 = Calendar.getInstance();
+                        calendar2.setTime(mViewModel.getDate());
+                        calendar2.set(Calendar.YEAR, year);
+                        calendar2.set(Calendar.MONTH, month);
+                        calendar2.set(Calendar.DAY_OF_MONTH, dayOfMonth);
+                        mViewModel.setDate(calendar2.getTime());
+                    },
+                    calendar.get(Calendar.YEAR), calendar.get(Calendar.MONTH), calendar.get(Calendar.DAY_OF_MONTH)
+            );
+            datePickerDialog.show();
+        }
     }
 
     @OnTouch({R.id.transaction_edit_date, R.id.transaction_edit_time})
@@ -632,6 +634,9 @@ public class TransactionTransactionFragment extends TransactionFragmentBase
 
     @OnClick(R.id.transaction_edit_amount)
     void amountClick() {
+        if (getActivity() == null)
+            return;
+
         Category category = mViewModel.getCategory();
         boolean negative;
         BigDecimal amount = mViewModel.getAmount();
@@ -663,15 +668,17 @@ public class TransactionTransactionFragment extends TransactionFragmentBase
     @OnClick(R.id.transaction_edit_category)
     void categoryClick() {
         if (mViewModel.hasSplits()) {
-            new AlertDialog.Builder(getContext())
-                    .setMessage(R.string.splits_reset_ask)
-                    .setPositiveButton(R.string.dialog_yes, (d, w) -> {
-                        raiseResetSplits();
-                        selectCategory();
-                    })
-                    .setNegativeButton(R.string.dialog_no, (d, w) -> {
-                    })
-                    .show();
+            if (getContext() != null) {
+                new AlertDialog.Builder(getContext())
+                        .setMessage(R.string.splits_reset_ask)
+                        .setPositiveButton(R.string.dialog_yes, (d, w) -> {
+                            raiseResetSplits();
+                            selectCategory();
+                        })
+                        .setNegativeButton(R.string.dialog_no, (d, w) -> {
+                        })
+                        .show();
+            }
         } else {
             selectCategory();
         }
@@ -680,16 +687,17 @@ public class TransactionTransactionFragment extends TransactionFragmentBase
     @OnClick(R.id.transaction_edit_category_clear)
     void clearCategoryClick() {
         if (mViewModel.hasSplits()) {
-            new AlertDialog.Builder(getContext())
-                    .setMessage(R.string.splits_reset_ask)
-                    .setPositiveButton(R.string.dialog_yes, (d, w) -> {
-                        mViewModel.clearCategory();
-                        raiseResetSplits();
-//                                raiseChanged();
-                    })
-                    .setNegativeButton(R.string.dialog_no, (d, w) -> {
-                    })
-                    .show();
+            if (getContext() != null) {
+                new AlertDialog.Builder(getContext())
+                        .setMessage(R.string.splits_reset_ask)
+                        .setPositiveButton(R.string.dialog_yes, (d, w) -> {
+                            mViewModel.clearCategory();
+                            raiseResetSplits();
+                        })
+                        .setNegativeButton(R.string.dialog_no, (d, w) -> {
+                        })
+                        .show();
+            }
         } else {
             mViewModel.clearCategory();
         }
@@ -705,15 +713,17 @@ public class TransactionTransactionFragment extends TransactionFragmentBase
     @OnClick(R.id.transaction_edit_project)
     void projectClick() {
         if (mViewModel.hasSplits()) {
-            new AlertDialog.Builder(getContext())
-                    .setMessage(R.string.splits_reset_ask)
-                    .setPositiveButton(R.string.dialog_yes, (d, w) -> {
-                        raiseResetSplits();
-                        selectProject();
-                    })
-                    .setNegativeButton(R.string.dialog_no, (d, w) -> {
-                    })
-                    .show();
+            if (getContext() != null) {
+                new AlertDialog.Builder(getContext())
+                        .setMessage(R.string.splits_reset_ask)
+                        .setPositiveButton(R.string.dialog_yes, (d, w) -> {
+                            raiseResetSplits();
+                            selectProject();
+                        })
+                        .setNegativeButton(R.string.dialog_no, (d, w) -> {
+                        })
+                        .show();
+            }
         } else {
             selectProject();
         }
@@ -722,14 +732,16 @@ public class TransactionTransactionFragment extends TransactionFragmentBase
     @OnClick(R.id.transaction_edit_project_clear)
     void clearProjectClick() {
         if (mViewModel.hasSplits()) {
-            new AlertDialog.Builder(getContext())
-                    .setMessage(R.string.splits_reset_ask)
-                    .setPositiveButton(R.string.dialog_yes, (d, w) -> {
-                        mViewModel.clearProject();
-                        raiseResetSplits();
-                    })
-                    .setNegativeButton(R.string.dialog_no, null)
-                    .show();
+            if (getContext() != null) {
+                new AlertDialog.Builder(getContext())
+                        .setMessage(R.string.splits_reset_ask)
+                        .setPositiveButton(R.string.dialog_yes, (d, w) -> {
+                            mViewModel.clearProject();
+                            raiseResetSplits();
+                        })
+                        .setNegativeButton(R.string.dialog_no, null)
+                        .show();
+            }
         } else {
             mViewModel.clearProject();
         }
