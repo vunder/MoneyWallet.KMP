@@ -40,6 +40,7 @@ import ru.alexeystarchikov.moneywallet.Models.Account;
 import ru.alexeystarchikov.moneywallet.Models.Currency;
 import ru.alexeystarchikov.moneywallet.helpers.AppLanguageHelper;
 import ru.alexeystarchikov.moneywallet.helpers.AppThemeHelper;
+import ru.alexeystarchikov.moneywallet.helpers.PreferencesHelper;
 
 /**
  * The configuration screen for the {@link AccountBalanceWidget AccountBalanceWidget} AppWidget.
@@ -69,6 +70,7 @@ public class AccountBalanceWidgetConfigureActivity extends AppCompatActivity
         CheckBox checkBox;
         ImageView icon;
         TextView text;
+        TextView status;
         TextView balance;
     }
 
@@ -124,6 +126,7 @@ public class AccountBalanceWidgetConfigureActivity extends AppCompatActivity
                 viewHolder.checkBox = rowView.findViewById(R.id.account_checkbox);
                 viewHolder.icon = rowView.findViewById(R.id.account_image);
                 viewHolder.text = rowView.findViewById(R.id.account_name);
+                viewHolder.status = rowView.findViewById(R.id.account_closed);
                 viewHolder.balance = rowView.findViewById(R.id.account_balance);
                 rowView.setTag(viewHolder);
             } else {
@@ -188,8 +191,10 @@ public class AccountBalanceWidgetConfigureActivity extends AppCompatActivity
 
             final String itemStr = list.get(position).Name;
             viewHolder.text.setText(itemStr);
+            viewHolder.status.setVisibility(list.get(position).Account.isOpen() ? View.GONE : View.VISIBLE);
             final String itemStr1 = list.get(position).Balance;
             viewHolder.balance.setText(itemStr1);
+
 
             viewHolder.checkBox.setTag(position);
 
@@ -315,6 +320,7 @@ public class AccountBalanceWidgetConfigureActivity extends AppCompatActivity
 
     private void updateView() {
         mDatabase.getAccountDao().getAll().observe(this, list -> {
+            PreferencesHelper.reorderAccountList(list, this);
             mAccounts = list;
             List<Item> items = new ArrayList<>();
             int[] ids = loadAccounts(this, mAppWidgetId);
