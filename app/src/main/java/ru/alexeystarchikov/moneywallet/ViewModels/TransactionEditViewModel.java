@@ -247,6 +247,14 @@ public class TransactionEditViewModel extends AndroidViewModel {
         return mCurrency;
     }
 
+    public Category getCategory() {
+        return mCategory;
+    }
+
+    public BigDecimal getAmount() {
+        return mAmount;
+    }
+
     public void setDate(Date date) {
         if (date.compareTo(mTransaction.getDate()) != 0) {
             mTransaction.setDate(date);

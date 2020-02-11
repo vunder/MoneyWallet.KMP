@@ -317,13 +317,12 @@ public class TransactionTransactionFragment extends TransactionFragmentBase
 
         mViewModel.date().observe(getViewLifecycleOwner(), this::updateDateTime);
         mViewModel.accountText().observe(getViewLifecycleOwner(), mAccountButton::setText);
-        mViewModel.amountText().observe(getViewLifecycleOwner(), text -> mAmountButton.setText(text));
-        mViewModel.accountText().observe(getViewLifecycleOwner(), text -> mAccountButton.setText(text));
-        mViewModel.accountBalanceText().observe(getViewLifecycleOwner(), text -> mAccountBalanceTextView.setText(text));
-        mViewModel.categoryText().observe(getViewLifecycleOwner(), text -> mCategoryButton.setText(text));
-        mViewModel.receiverText().observe(getViewLifecycleOwner(), text -> mReceiverButton.setText(text));
-        mViewModel.projectText().observe(getViewLifecycleOwner(), text -> mProjectButton.setText(text));
-        mViewModel.useLocation().observe(getViewLifecycleOwner(), flag -> mUseLocationSwitch.setChecked(flag));
+        mViewModel.amountText().observe(getViewLifecycleOwner(), mAmountButton::setText);
+        mViewModel.accountBalanceText().observe(getViewLifecycleOwner(), mAccountBalanceTextView::setText);
+        mViewModel.categoryText().observe(getViewLifecycleOwner(), mCategoryButton::setText);
+        mViewModel.receiverText().observe(getViewLifecycleOwner(), mReceiverButton::setText);
+        mViewModel.projectText().observe(getViewLifecycleOwner(), mProjectButton::setText);
+        mViewModel.useLocation().observe(getViewLifecycleOwner(), mUseLocationSwitch::setChecked);
     }
 
     @Override
@@ -390,11 +389,13 @@ public class TransactionTransactionFragment extends TransactionFragmentBase
 
     private TextView mDateTextView;
     private TextView mTimeTextView;
-    private Button mAmountButton;
-    private TextView mAccountBalanceTextView;
     private Switch mUseLocationSwitch;
     private TextInputEditText mMemoEditText;
     private TextInputEditText mNumberEditText;
+    @BindView(R.id.transaction_edit_amount)
+    Button mAmountButton;
+    @BindView(R.id.transaction_edit_account_header_balance)
+    TextView mAccountBalanceTextView;
     @BindView(R.id.transaction_edit_project)
     Button mProjectButton;
     @BindView(R.id.transaction_edit_category)
@@ -497,23 +498,6 @@ public class TransactionTransactionFragment extends TransactionFragmentBase
                 }
                 return false;
             });
-
-            mAmountButton = view.findViewById(R.id.transaction_edit_amount);
-            mAmountButton.setOnClickListener(v -> {
-                Category category = mTransaction.getCategoryId() != null ?
-                        mDatabase.getCategoryDao().get(mTransaction.getCategoryId()) :
-                        null;
-                boolean negative;
-                if (mTransaction.getAmount().compareTo(BigDecimal.ZERO) == 0) {
-                    negative = category == null || !category.isIncome();
-                } else {
-                    negative = mTransaction.getAmount().compareTo(BigDecimal.ZERO) < 0;
-                }
-                AmountDialogFragment dialog = AmountDialogFragment.newInstance(mTransaction.getAmount(), mViewModel.getCurrency(), negative);
-                dialog.setAmountDialogListener(amount -> mViewModel.setAmount(amount));
-                dialog.show(getActivity().getSupportFragmentManager(), "AmountEditDialog");
-            });
-
 
             mReceiverButton.setOnClickListener(v -> {
                 ReceiverSelectionDialogFragment fragment =
@@ -693,6 +677,21 @@ public class TransactionTransactionFragment extends TransactionFragmentBase
     public void onDestroy() {
         super.onDestroy();
         mDisposable.dispose();
+    }
+
+    @OnClick(R.id.transaction_edit_amount)
+    void amountClick() {
+        Category category = mViewModel.getCategory();
+        boolean negative;
+        BigDecimal amount = mViewModel.getAmount();
+        if (amount.compareTo(BigDecimal.ZERO) == 0) {
+            negative = category == null || !category.isIncome();
+        } else {
+            negative = amount.compareTo(BigDecimal.ZERO) < 0;
+        }
+        AmountDialogFragment dialog = AmountDialogFragment.newInstance(amount, mViewModel.getCurrency(), negative);
+        dialog.setAmountDialogListener(mViewModel::setAmount);
+        dialog.show(getActivity().getSupportFragmentManager(), "AmountEditDialog");
     }
 
     @OnClick(R.id.transaction_edit_account)
