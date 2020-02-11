@@ -45,6 +45,7 @@ public class TransactionEditViewModel extends AndroidViewModel {
     private MutableLiveData<String> mProjectTextData = new MutableLiveData<>();
     private MutableLiveData<String> mAmountTextData = new MutableLiveData<>();
     private MutableLiveData<String> mAccountBalanceTextData = new MutableLiveData<>();
+    private MutableLiveData<String> mMemoData = new MutableLiveData<>();
 
     private MutableLiveData<Date> mDateData = new MutableLiveData<>();
     private MutableLiveData<Boolean> mHasChangedData = new MutableLiveData<>();
@@ -64,6 +65,8 @@ public class TransactionEditViewModel extends AndroidViewModel {
     private Category mCategory;
     private Project mProject;
     private List<Split> mSplits;
+    private String mMemo;
+    private String mNumber;
 
     @Inject
     TransactionEditViewModel(Application application, MoneyWalletDatabase database) {
@@ -84,6 +87,8 @@ public class TransactionEditViewModel extends AndroidViewModel {
                 mHasSplits = mDatabase.getTransactionDao().hasSplits(mTransactionId);
                 mSplits = mDatabase.getTransactionDao().getSplits(mTransactionId);
                 mAmount = mTransaction.getAmount();
+                mMemo = mTransaction.getMemo();
+                mNumber = mTransaction.getNumber();
                 if (mTransaction.getOtherTransactionId() != null) {
                     Transaction otherTransaction = mDatabase.getTransactionDao().get(mTransaction.getOtherTransactionId());
                     if (otherTransaction != null) {
@@ -118,6 +123,8 @@ public class TransactionEditViewModel extends AndroidViewModel {
                 mHasSplits = mDatabase.getScheduledTransactionDao().hasSplits(mTransactionId);
                 mSplits = new ArrayList<>();
                 mAmount = scheduledTransaction.getAmount();
+                mMemo = scheduledTransaction.getMemo();
+                mNumber = scheduledTransaction.getNumber();
                 if (scheduledTransaction.getOtherTransactionId() != null) {
                     mOtherAccountId = mDatabase.getScheduledTransactionDao().get(scheduledTransaction.getOtherTransactionId()).getAccountId();
                 }
@@ -154,6 +161,7 @@ public class TransactionEditViewModel extends AndroidViewModel {
             }
             mHasSplits = false;
             mSplits = new ArrayList<>();
+            mAmount = BigDecimal.ZERO;
 
             if (arguments.containsKey(TransactionFragment.ARG_DATE)) {
                 mTransaction.setDate((Date) arguments.getSerializable(TransactionFragment.ARG_DATE));
@@ -182,10 +190,11 @@ public class TransactionEditViewModel extends AndroidViewModel {
         raiseReceiver();
         raiseCategory();
         raiseProject();
+        raiseMemo();
+        raiseNumber();
 
         mDateData.postValue(mTransaction.getDate());
         mHasSplitsData.postValue(mHasSplits);
-        mNumberData.postValue(mTransaction.getNumber());
         mContactData.postValue(mTransaction.getContact());
         boolean useLocationByDefault = preferences.getBoolean(PreferencesHelper.USE_LOCATION_BY_DEFAULT, true);
         mUseLocationData.postValue(useLocationByDefault);
@@ -241,6 +250,14 @@ public class TransactionEditViewModel extends AndroidViewModel {
 
     public LiveData<Boolean> useLocation() {
         return mUseLocationData;
+    }
+
+    public LiveData<String> memo() {
+        return mMemoData;
+    }
+
+    public LiveData<String> number() {
+        return mNumberData;
     }
 
     public Currency getCurrency() {
@@ -320,9 +337,10 @@ public class TransactionEditViewModel extends AndroidViewModel {
     }
 
     public void setNumber(String numberText) {
-        if (StringUtils.textChanged(mTransaction.getNumber(), numberText)) {
+        if (StringUtils.textChanged(mNumber, numberText)) {
+            mNumber = numberText;
             mTransaction.setNumber(numberText);
-            mNumberData.postValue(numberText);
+            raiseNumber();
             raiseChanged();
         }
     }
@@ -395,6 +413,15 @@ public class TransactionEditViewModel extends AndroidViewModel {
         }
     }
 
+    public void setMemo(String memo) {
+        if (StringUtils.textChanged(mMemo, memo)) {
+            mMemo = memo != null ? memo.trim().replace("\r", "\r\n").replace("\r\n\n", "\r\n") : "";
+            mTransaction.setMemo(mMemo);
+            raiseMemo();
+            raiseChanged();
+        }
+    }
+
     private void raiseChanged() {
         mHasChangedData.postValue(true);
     }
@@ -452,10 +479,20 @@ public class TransactionEditViewModel extends AndroidViewModel {
         }
     }
 
+    private void raiseMemo() {
+        mMemoData.postValue(
+                mMemo != null
+                        ? mMemo.trim().replace("\r", "\r\n").replace("\r\n\n", "\r\n")
+                        : ""
+        );
+    }
+
+    private void raiseNumber() {
+        mNumberData.postValue(mNumber);
+    }
+
     public void generateNumber() {
-        mTransaction.setNumber(getNextNumber());
-        mNumberData.postValue(mTransaction.getNumber());
-        raiseChanged();
+        setNumber(getNextNumber());
     }
 
     private String getNextNumber() {

@@ -323,6 +323,8 @@ public class TransactionTransactionFragment extends TransactionFragmentBase
         mViewModel.receiverText().observe(getViewLifecycleOwner(), mReceiverButton::setText);
         mViewModel.projectText().observe(getViewLifecycleOwner(), mProjectButton::setText);
         mViewModel.useLocation().observe(getViewLifecycleOwner(), mUseLocationSwitch::setChecked);
+        mViewModel.memo().observe(getViewLifecycleOwner(), mMemoEditText::setText);
+        mViewModel.number().observe(getViewLifecycleOwner(), mNumberEditText::setText);
     }
 
     @Override
@@ -390,8 +392,10 @@ public class TransactionTransactionFragment extends TransactionFragmentBase
     private TextView mDateTextView;
     private TextView mTimeTextView;
     private Switch mUseLocationSwitch;
-    private TextInputEditText mMemoEditText;
-    private TextInputEditText mNumberEditText;
+    @BindView(R.id.transaction_edit_memo)
+    TextInputEditText mMemoEditText;
+    @BindView(R.id.transaction_edit_number)
+    TextInputEditText mNumberEditText;
     @BindView(R.id.transaction_edit_amount)
     Button mAmountButton;
     @BindView(R.id.transaction_edit_account_header_balance)
@@ -606,24 +610,9 @@ public class TransactionTransactionFragment extends TransactionFragmentBase
             mUseLocationSwitch.setVisibility((mScheduleMode || mTransactionId > 0) && !mEditAndExecute ? View.GONE : View.VISIBLE);
             mUseLocationSwitch.setOnCheckedChangeListener((compoundButton, state) -> mViewModel.setUseLocation(state));
 
-            mMemoEditText = view.findViewById(R.id.transaction_edit_memo);
-            String memo = mTransaction.getMemo() != null ? mTransaction.getMemo().trim().replace("\r", "\r\n").replace("\r\n\n", "\r\n") : "";
-            mMemoEditText.setText(memo);
-            mDisposable.add(RxTextView.textChanges(mMemoEditText).distinctUntilChanged().subscribe(text -> {
-                if (StringUtils.textChanged(mTransaction.getMemo(), text)) {
-                    mTransaction.setMemo(text);
-//                    raiseChanged();
-                }
-            }));
+            mDisposable.add(RxTextView.textChanges(mMemoEditText).distinctUntilChanged().subscribe(mViewModel::setMemo));
 
-            mNumberEditText = view.findViewById(R.id.transaction_edit_number);
-            mNumberEditText.setText(mTransaction.getNumber());
-            mDisposable.add(RxTextView.textChanges(mNumberEditText).distinctUntilChanged().subscribe(text -> {
-                if (StringUtils.textChanged(mTransaction.getNumber(), text)) {
-                    mTransaction.setNumber(text);
-//                    raiseChanged();
-                }
-            }));
+            mDisposable.add(RxTextView.textChanges(mNumberEditText).distinctUntilChanged().subscribe(mViewModel::setNumber));
             mNumberEditText.setOnTouchListener((v, event) -> {
                 //final int DRAWABLE_LEFT = 0;
                 //final int DRAWABLE_TOP = 1;
