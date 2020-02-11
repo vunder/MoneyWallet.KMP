@@ -322,13 +322,6 @@ public class TransactionTransactionFragment extends TransactionFragmentBase
         mViewModel.categoryText().observe(getViewLifecycleOwner(), text -> mCategoryButton.setText(text));
         mViewModel.receiverText().observe(getViewLifecycleOwner(), text -> mReceiverButton.setText(text));
         mViewModel.projectText().observe(getViewLifecycleOwner(), text -> mProjectButton.setText(text));
-        mViewModel.hasSplits().observe(getViewLifecycleOwner(), hasSplits -> {
-            mHasSplits = hasSplits;
-//            mTransaction.setCategoryId(null);
-//            mTransaction.setProjectId(null);
-//            mCategoryButton.setText(hasSplits ? R.string.has_splits_text : R.string.EmptyText);
-//            mProjectButton.setText(hasSplits ? R.string.has_splits_text : R.string.EmptyText);
-        });
         mViewModel.useLocation().observe(getViewLifecycleOwner(), flag -> mUseLocationSwitch.setChecked(flag));
     }
 
@@ -530,7 +523,7 @@ public class TransactionTransactionFragment extends TransactionFragmentBase
 //                mCategoryButton.setText(R.string.EmptyText);
 //            }
             mCategoryButton.setOnClickListener(v -> {
-                if (mHasSplits) {
+                if (mViewModel.hasSplits()) {
                     new AlertDialog.Builder(getContext())
                             .setMessage(R.string.splits_reset_ask)
                             .setPositiveButton(R.string.dialog_yes, (d, w) -> {
@@ -545,11 +538,11 @@ public class TransactionTransactionFragment extends TransactionFragmentBase
                 }
             });
             view.findViewById(R.id.transaction_edit_category_clear).setOnClickListener(v -> {
-                if (mHasSplits) {
+                if (mViewModel.hasSplits()) {
                     new AlertDialog.Builder(getContext())
                             .setMessage(R.string.splits_reset_ask)
                             .setPositiveButton(R.string.dialog_yes, (d, w) -> {
-                                mTransaction.setCategoryId(null);
+                                mViewModel.clearCategory();
                                 raiseResetSplits();
 //                                raiseChanged();
                             })
@@ -557,8 +550,7 @@ public class TransactionTransactionFragment extends TransactionFragmentBase
                             })
                             .show();
                 } else {
-                    mCategoryButton.setText(R.string.EmptyText);
-                    mTransaction.setCategoryId(null);
+                    mViewModel.clearCategory();
                 }
                 mTransaction.setOtherTransactionId(null);
                 mOtherAccountId = null;
@@ -723,7 +715,7 @@ public class TransactionTransactionFragment extends TransactionFragmentBase
 //                mProjectButton.setText(R.string.EmptyText);
 //            }
             mProjectButton.setOnClickListener(v -> {
-                if (mHasSplits) {
+                if (mViewModel.hasSplits()) {
                     new AlertDialog.Builder(getContext())
                             .setMessage(R.string.splits_reset_ask)
                             .setPositiveButton(R.string.dialog_yes, (d, w) -> {
@@ -738,19 +730,18 @@ public class TransactionTransactionFragment extends TransactionFragmentBase
                 }
             });
             view.findViewById(R.id.transaction_edit_project_clear).setOnClickListener(v -> {
-                if (mHasSplits) {
+                if (mViewModel.hasSplits()) {
                     new AlertDialog.Builder(getContext())
                             .setMessage(R.string.splits_reset_ask)
                             .setPositiveButton(R.string.dialog_yes, (d, w) -> {
-                                mTransaction.setProjectId(null);
+                                mViewModel.clearProject();
                                 raiseResetSplits();
 //                                raiseChanged();
                             })
-                            .setNegativeButton(R.string.dialog_no, (d, w) -> {
-                            })
+                            .setNegativeButton(R.string.dialog_no, null)
                             .show();
                 } else {
-                    mViewModel.setProject(null);
+                    mViewModel.clearProject();
 //                    mProjectButton.setText(R.string.EmptyText);
 //                    mTransaction.setProjectId(null);
                 }

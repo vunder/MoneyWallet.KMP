@@ -221,8 +221,8 @@ public class TransactionEditViewModel extends AndroidViewModel {
         return mDateData;
     }
 
-    public LiveData<Boolean> hasSplits() {
-        return mHasSplitsData;
+    public Boolean hasSplits() {
+        return mSplits.isEmpty();
     }
 
     public LiveData<Boolean> hasChanged() {
@@ -263,6 +263,7 @@ public class TransactionEditViewModel extends AndroidViewModel {
             mTransaction.setCategoryId(category != null ? category.getId() : null);
             mTransaction.setOtherTransactionId(null);
             mOtherAccountId = null;
+            mCategory = category;
             raiseCategory();
             mHasChangedData.postValue(true);
 
@@ -277,6 +278,15 @@ public class TransactionEditViewModel extends AndroidViewModel {
                 }
             }
         }
+    }
+
+    public void clearCategory() {
+        if (mCategory == null)
+            return;
+        mCategory = null;
+        mTransaction.setCategoryId(null);
+        raiseCategory();
+        mHasChangedData.postValue(true);
     }
 
     public void setAccount(Account account) {
@@ -311,11 +321,21 @@ public class TransactionEditViewModel extends AndroidViewModel {
     }
 
     public void setProject(Project project) {
-        if (IntegerUtils.valueChanged(mTransaction.getProjectId(), project != null ? project.getId() : null)) {
+        if (IntegerUtils.valueChanged(mTransaction.getProjectId(), project.getId())) {
+            mProject = project;
             mTransaction.setProjectId(project != null ? project.getId() : null);
             raiseProject();
             mHasChangedData.postValue(true);
         }
+    }
+
+    public void clearProject() {
+        if (mProject == null)
+            return;
+        mProject = null;
+        mTransaction.setProjectId(null);
+        raiseProject();
+        mHasChangedData.postValue(true);
     }
 
     public void setHasSplits(boolean hasSplits) {
