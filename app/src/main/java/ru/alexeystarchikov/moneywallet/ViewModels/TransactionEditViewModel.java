@@ -27,6 +27,7 @@ import ru.alexeystarchikov.moneywallet.Models.Category;
 import ru.alexeystarchikov.moneywallet.Models.Currency;
 import ru.alexeystarchikov.moneywallet.Models.Project;
 import ru.alexeystarchikov.moneywallet.Models.Receiver;
+import ru.alexeystarchikov.moneywallet.Models.ScheduledSplit;
 import ru.alexeystarchikov.moneywallet.Models.ScheduledTransaction;
 import ru.alexeystarchikov.moneywallet.Models.Split;
 import ru.alexeystarchikov.moneywallet.Models.Transaction;
@@ -52,6 +53,7 @@ public class TransactionEditViewModel extends AndroidViewModel {
     private MutableLiveData<Date> mDateData = new MutableLiveData<>();
     private MutableLiveData<Boolean> mIsConfirmedData = new MutableLiveData<>();
     private MutableLiveData<Boolean> mHasChangedData = new MutableLiveData<>();
+    private MutableLiveData<List<Split>> mSplitsData = new MutableLiveData<>();
 
     private MoneyWalletDatabase mDatabase;
     private int mTransactionId;
@@ -65,11 +67,14 @@ public class TransactionEditViewModel extends AndroidViewModel {
     private Receiver mReceiver;
     private Category mCategory;
     private Project mProject;
-    private List<Split> mSplits;
     private String mMemo;
     private String mNumber;
     private String mContact;
     private boolean mConfirmed;
+    private List<Split> mSplits;
+    private List<Split> mSplitsToAdd = new ArrayList<>();
+    private List<Split> mSplitsToEdit = new ArrayList<>();
+    private List<Split> mSplitsToDelete = new ArrayList<>();
 
     @Inject
     TransactionEditViewModel(Application application, MoneyWalletDatabase database) {
@@ -83,11 +88,9 @@ public class TransactionEditViewModel extends AndroidViewModel {
         mEditModeData.postValue(editMode);
 
         SharedPreferences preferences = PreferenceManager.getDefaultSharedPreferences(getApplication());
-        boolean mHasSplits;
         if (mTransactionId > 0) {
             if (!isScheduledTransaction) {
                 mTransaction = mDatabase.getTransactionDao().get(mTransactionId);
-                mHasSplits = mDatabase.getTransactionDao().hasSplits(mTransactionId);
                 mSplits = mDatabase.getTransactionDao().getSplits(mTransactionId);
                 mAmount = mTransaction.getAmount();
                 mMemo = mTransaction.getMemo();
@@ -124,7 +127,6 @@ public class TransactionEditViewModel extends AndroidViewModel {
                         : scheduledTransaction.getMemo());
                 mTransaction.setContact(scheduledTransaction.getContact());
                 mTransaction.setOtherTransactionId(scheduledTransaction.getOtherTransactionId());
-                mHasSplits = mDatabase.getScheduledTransactionDao().hasSplits(mTransactionId);
                 mSplits = new ArrayList<>();
                 mAmount = scheduledTransaction.getAmount();
                 mMemo = scheduledTransaction.getMemo();
@@ -132,6 +134,23 @@ public class TransactionEditViewModel extends AndroidViewModel {
                 mDate = mTransaction.getDate();
                 if (scheduledTransaction.getOtherTransactionId() != null) {
                     mOtherAccountId = mDatabase.getScheduledTransactionDao().get(scheduledTransaction.getOtherTransactionId()).getAccountId();
+                }
+                //Splits
+                List<ScheduledSplit> scheduledSplits = mDatabase.getScheduledTransactionDao().getSplits(mTransactionId);
+                for (ScheduledSplit scheduledSplit : scheduledSplits) {
+                    Split split = new Split();
+                    if (!editAndExecute) {
+                        split.setId(scheduledSplit.getId());
+                        split.setTransactionId(scheduledSplit.getTransactionId());
+                    }
+                    split.setAmount(scheduledSplit.getAmount());
+                    split.setCategoryId(scheduledSplit.getCategoryId());
+                    split.setProjectId(scheduledSplit.getProjectId());
+                    split.setMemo(MemoTemplatesHelper.processTemplates(getApplication(), scheduledSplit.getMemo(), scheduledTransaction.getNextPayDate()));
+                    mSplits.add(split);
+                    if (editAndExecute) {
+                        mSplitsToAdd.add(split);
+                    }
                 }
             }
             if (isDuplicate) {
@@ -142,6 +161,11 @@ public class TransactionEditViewModel extends AndroidViewModel {
                 mTransaction.setId(0);
                 mTransaction.setConfirmed(false);
                 mTransactionId = 0;
+                for (Split split : mSplits) {
+                    split.setId(0);
+                    split.setTransactionId(0);
+                    mSplitsToAdd.add(split);
+                }
             }
         } else {
             mTransaction = new Transaction();
@@ -166,7 +190,6 @@ public class TransactionEditViewModel extends AndroidViewModel {
                             .show();
                 }
             }
-            mHasSplits = false;
             mSplits = new ArrayList<>();
             mAmount = BigDecimal.ZERO;
             mDate = Calendar.getInstance().getTime();
@@ -179,6 +202,11 @@ public class TransactionEditViewModel extends AndroidViewModel {
                 mAmount = (BigDecimal) arguments.getSerializable(TransactionFragment.ARG_AMOUNT);
                 mTransaction.setAmount(mAmount);
             }
+        }
+
+        if (isScheduledTransaction) {
+            mTransactionId = 0;
+            mTransaction.setId(mTransactionId);
         }
 
         mAccount = mDatabase.getAccountDao().get(mTransaction.getAccountId());
@@ -208,6 +236,7 @@ public class TransactionEditViewModel extends AndroidViewModel {
         raiseNumber();
         raiseConfirmed();
         raiseContact();
+        raiseSplits();
 
 //        mHasSplitsData.postValue(mHasSplits);
         boolean useLocationByDefault = preferences.getBoolean(PreferencesHelper.USE_LOCATION_BY_DEFAULT, true);
@@ -276,6 +305,10 @@ public class TransactionEditViewModel extends AndroidViewModel {
 
     public LiveData<Boolean> confirmed() {
         return mIsConfirmedData;
+    }
+
+    public LiveData<List<Split>> splits() {
+        return mSplitsData;
     }
 
     public Currency getCurrency() {
@@ -534,6 +567,10 @@ public class TransactionEditViewModel extends AndroidViewModel {
 
     private void raiseContact() {
         mContactData.postValue(mContact);
+    }
+
+    private void raiseSplits() {
+        mSplitsData.postValue(mSplits);
     }
 
     public void generateNumber() {

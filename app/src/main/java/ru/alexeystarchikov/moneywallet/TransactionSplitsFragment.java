@@ -81,8 +81,6 @@ public class TransactionSplitsFragment extends TransactionFragmentBase implement
     private int mTransactionId;
     private boolean mScheduleMode;
     private boolean mEditAndExecute;
-    private boolean mDuplicate;
-    private int mAccountId;
     private SplitsAdapter mSplitsAdapter;
     private List<Split> mSplitsToAdd = new ArrayList<>();
     private List<Split> mSplitsToEdit = new ArrayList<>();
@@ -106,11 +104,6 @@ public class TransactionSplitsFragment extends TransactionFragmentBase implement
         }
     }
 
-    private void setAccount(int accountId) {
-        mAccountId = accountId;
-        mSplitsAdapter.setAccount(accountId);
-    }
-
     @Inject
     ViewModelProvider.Factory mViewModelFactory;
 
@@ -131,29 +124,15 @@ public class TransactionSplitsFragment extends TransactionFragmentBase implement
             }
             mScheduleMode = getArguments().getBoolean(TransactionFragment.ARG_SCHEDULE_FLAG, false);
             mEditAndExecute = getArguments().getBoolean(TransactionFragment.ARG_EDIT_AND_EXECUTE, false);
-            mDuplicate = getArguments().getBoolean(TransactionFragment.ARG_DUPLICATE, false);
         }
         if (mTransactionId > 0) {
             if (!mScheduleMode) {
-                mAccountId = mDatabase.getTransactionDao().get(mTransactionId).getAccountId();
                 mTransactionAmount = mDatabase.getTransactionDao().get(mTransactionId).getAmount();
             } else {
-                mAccountId = mDatabase.getScheduledTransactionDao().get(mTransactionId).getAccountId();
                 mTransactionAmount = mDatabase.getScheduledTransactionDao().get(mTransactionId).getAmount();
             }
         } else {
             SharedPreferences preferences = PreferenceManager.getDefaultSharedPreferences(getContext());
-            if (getArguments() != null && getArguments().containsKey(TransactionFragment.ARG_ACCOUNT_ID) && savedInstanceState == null) {
-                mAccountId = getArguments().getInt(TransactionFragment.ARG_ACCOUNT_ID);
-            } else {
-                mAccountId = PreferencesHelper.getLastUsedAccountId(preferences, mDatabase);
-            }
-            if (mAccountId <= 0) {
-                List<Account> accounts = mDatabase.getAccountDao().all();
-                if (!accounts.isEmpty()) {
-                    mAccountId = accounts.get(0).getId();
-                }
-            }
             if (getArguments() != null && getArguments().containsKey(TransactionFragment.ARG_AMOUNT) && savedInstanceState == null) {
                 mTransactionAmount = (BigDecimal) getArguments().getSerializable(TransactionFragment.ARG_AMOUNT);
             }
@@ -250,7 +229,8 @@ public class TransactionSplitsFragment extends TransactionFragmentBase implement
         super.onActivityCreated(savedInstanceState);
 
         //mViewModel.amountText().observe(getViewLifecycleOwner(), amount -> mTransactionAmount = amount);
-        //mViewModel.accountText().observe(getViewLifecycleOwner(), account -> setAccount(account.getId()));
+        mViewModel.accountText().observe(getViewLifecycleOwner(), x -> mSplitsAdapter.setCurrency(mViewModel.getCurrency()));
+        mViewModel.splits().observe(getViewLifecycleOwner(), mSplitsAdapter::setSplits);
     }
 
     @Override
@@ -268,47 +248,10 @@ public class TransactionSplitsFragment extends TransactionFragmentBase implement
         if (getContext() != null) {
             RecyclerView recyclerView = view.findViewById(R.id.recycler_view);
             recyclerView.setLayoutManager(new LinearLayoutManager(getContext()));
-            List<Split> splits = new ArrayList<>();
-            if (savedInstanceState != null) {
-                if (savedInstanceState.containsKey(FIELD_SPLITS)) {
-                    for (int i = 0; i < savedInstanceState.getInt(FIELD_SPLITS); ++i) {
-                        splits.add(savedInstanceState.getParcelable(FIELD_SPLITS + i));
-                    }
-                }
-            } else if (mTransactionId > 0) {
-                if (!mScheduleMode) {
-                    splits = mDatabase.getTransactionDao().getSplits(mTransactionId);
-                    if (mDuplicate) {
-                        for (Split split : splits) {
-                            split.setId(0);
-                            split.setTransactionId(0);
-                            mSplitsToAdd.add(split);
-                        }
-                    }
-                } else {
-                    List<ScheduledSplit> scheduledSplits = mDatabase.getScheduledTransactionDao().getSplits(mTransactionId);
-                    ScheduledTransaction scheduledTransaction = mDatabase.getScheduledTransactionDao().get(mTransactionId);
-                    for (ScheduledSplit scheduledSplit : scheduledSplits) {
-                        Split split = new Split();
-                        if (!mEditAndExecute) {
-                            split.setId(scheduledSplit.getId());
-                            split.setTransactionId(scheduledSplit.getTransactionId());
-                        }
-                        split.setAmount(scheduledSplit.getAmount());
-                        split.setCategoryId(scheduledSplit.getCategoryId());
-                        split.setProjectId(scheduledSplit.getProjectId());
-                        split.setMemo(MemoTemplatesHelper.processTemplates(getContext(), scheduledSplit.getMemo(), scheduledTransaction.getNextPayDate()));
-                        splits.add(split);
-                        if (mEditAndExecute) {
-                            mSplitsToAdd.add(split);
-                        }
-                    }
-                }
-            }
             if (mScheduleMode) {
                 mTransactionId = 0;
             }
-            mSplitsAdapter = new SplitsAdapter(splits, mAccountId);
+            mSplitsAdapter = new SplitsAdapter(new ArrayList<>(), mViewModel.getCurrency());
             recyclerView.setAdapter(mSplitsAdapter);
         }
 
@@ -324,16 +267,15 @@ public class TransactionSplitsFragment extends TransactionFragmentBase implement
     public boolean onOptionsItemSelected(MenuItem item) {
         if (item.getItemId() == R.id.menu_split_add) {
             SplitEditDialogFragment fragment;
-            int currencyId = mDatabase.getCurrencyDao().getForAccount(mAccountId).getId();
             if (mSplitsAdapter.getItemCount() == 0) {
-                fragment = SplitEditDialogFragment.newInstance(null, currencyId);
+                fragment = SplitEditDialogFragment.newInstance(null, mViewModel.getCurrency().getId());
             } else {
                 BigDecimal amount = mTransactionAmount;
                 for (Split split : mSplitsAdapter.getSplits()) {
                     amount = amount.subtract(split.getAmount());
                 }
                 fragment = SplitEditDialogFragment.newInstance(null, null,
-                        amount, null, currencyId);
+                        amount, null, mViewModel.getCurrency().getId());
             }
             fragment.setDialogListener(split -> {
                 mSplitsAdapter.addSplit(split);
@@ -528,8 +470,7 @@ public class TransactionSplitsFragment extends TransactionFragmentBase implement
         if (getContext() == null)
             return;
 
-        Currency currency = mDatabase.getCurrencyDao().getForAccount(mAccountId);
-        SplitEditDialogFragment fragment = SplitEditDialogFragment.newInstance(split, currency.getId());
+        SplitEditDialogFragment fragment = SplitEditDialogFragment.newInstance(split, mViewModel.getCurrency().getId());
         fragment.setDialogListener(s -> {
 //            mViewModel.editSplit();
             split.setCategoryId(s.getCategoryId());
@@ -638,12 +579,12 @@ public class TransactionSplitsFragment extends TransactionFragmentBase implement
             }
         }
 
-        SplitsAdapter(List<Split> splits, int accountId) {
+        SplitsAdapter(List<Split> splits, Currency currency) {
             if (getContext() == null)
                 return;
 
             mSplits = splits;
-            mCurrency = mDatabase.getCurrencyDao().getForAccount(accountId);
+            mCurrency = currency;
         }
 
         @Override
@@ -698,8 +639,8 @@ public class TransactionSplitsFragment extends TransactionFragmentBase implement
             notifyDataSetChanged();
         }
 
-        void setAccount(int accountId) {
-            mCurrency = mDatabase.getCurrencyDao().getForAccount(accountId);
+        void setCurrency(Currency currency) {
+            mCurrency = currency;
             notifyDataSetChanged();
         }
 
