@@ -315,6 +315,7 @@ public class TransactionEditViewModel extends AndroidViewModel {
     public void setReceiver(Receiver receiver) {
         if (IntegerUtils.valueChanged(mTransaction.getReceiverId(), receiver != null ? receiver.getId() : null)) {
             mTransaction.setReceiverId(receiver != null ? receiver.getId() : null);
+            mReceiver = receiver;
             raiseReceiver();
             raiseChanged();
         }
@@ -330,7 +331,7 @@ public class TransactionEditViewModel extends AndroidViewModel {
     }
 
     public void setProject(Project project) {
-        if (IntegerUtils.valueChanged(mTransaction.getProjectId(), project.getId())) {
+        if (IntegerUtils.valueChanged(mTransaction.getProjectId(), project != null ? project.getId() : null)) {
             mProject = project;
             mTransaction.setProjectId(project != null ? project.getId() : null);
             raiseProject();
