@@ -492,6 +492,56 @@ public class TransactionEditViewModel extends AndroidViewModel {
         }
     }
 
+    public BigDecimal getNewSplitAmount() {
+        if (mSplits.isEmpty())
+            return BigDecimal.ZERO;
+
+        BigDecimal amount = mAmount;
+        for (Split split : mSplits) {
+            amount = amount.subtract(split.getAmount());
+        }
+        return amount;
+    }
+
+    public void addSplit(Split split) {
+        mSplits.add(split);
+        mSplitsToAdd.add(split);
+        raiseSplits();
+        raiseCategory();
+        raiseProject();
+        raiseChanged();
+    }
+
+    public void deleteSplit(Split split) {
+        if (split.getId() == 0) {
+            //Deleting added split
+            for (int i = 0; i < mSplitsToAdd.size(); ++i) {
+                Split s = mSplitsToAdd.get(i);
+                if (!IntegerUtils.valueChanged(s.getCategoryId(), split.getCategoryId()) &&
+                        !IntegerUtils.valueChanged(s.getProjectId(), split.getProjectId()) &&
+                        mSplitsToAdd.get(i).getAmount().compareTo(split.getAmount()) == 0 &&
+                        !StringUtils.textChanged(s.getMemo(), split.getMemo())) {
+                    mSplitsToAdd.remove(i);
+                    break;
+                }
+            }
+        } else {
+            //Deleting existing split. Trying to find it in "edit-list"
+            for (int i = 0; i < mSplitsToEdit.size(); ++i) {
+                if (mSplitsToEdit.get(i).getId() == split.getId()) {
+                    mSplitsToEdit.remove(i);
+                    break;
+                }
+            }
+            mSplitsToDelete.add(split);
+        }
+        mSplits.remove(split);
+        raiseSplits();
+        raiseCategory();
+        raiseProject();
+        raiseChanged();
+    }
+
     private void raiseChanged() {
         mHasChangedData.postValue(true);
     }

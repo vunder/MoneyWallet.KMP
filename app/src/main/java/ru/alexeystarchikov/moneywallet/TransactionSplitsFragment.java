@@ -247,25 +247,9 @@ public class TransactionSplitsFragment extends TransactionFragmentBase implement
     @Override
     public boolean onOptionsItemSelected(MenuItem item) {
         if (item.getItemId() == R.id.menu_split_add) {
-            SplitEditDialogFragment fragment;
-            if (mSplitsAdapter.getItemCount() == 0) {
-                fragment = SplitEditDialogFragment.newInstance(null, mViewModel.getCurrency().getId());
-            } else {
-                BigDecimal amount = mTransactionAmount;
-                for (Split split : mSplitsAdapter.getSplits()) {
-                    amount = amount.subtract(split.getAmount());
-                }
-                fragment = SplitEditDialogFragment.newInstance(null, null,
-                        amount, null, mViewModel.getCurrency().getId());
-            }
-            fragment.setDialogListener(split -> {
-                mSplitsAdapter.addSplit(split);
-                mSplitsToAdd.add(split);
-                if (mSplitsAdapter.getItemCount() == 1) {
-                    mViewModel.setHasSplits(true);
-                }
-//                mViewModel.addSplit()
-            });
+            SplitEditDialogFragment fragment = SplitEditDialogFragment.newInstance(null, null,
+                    mViewModel.getNewSplitAmount(), null, mViewModel.getCurrency().getId());
+            fragment.setDialogListener(split -> mViewModel.addSplit(split));
             fragment.show(getChildFragmentManager(), "AddSplit");
             return true;
         }
@@ -490,33 +474,7 @@ public class TransactionSplitsFragment extends TransactionFragmentBase implement
                 editSplit(split);
                 return true;
             case R.id.split_item_menu_delete:
-                if (split.getId() == 0) {
-                    //Deleting added split
-                    for (int i = 0; i < mSplitsToAdd.size(); ++i) {
-                        Split s = mSplitsToAdd.get(i);
-                        if (!IntegerUtils.valueChanged(s.getCategoryId(), split.getCategoryId()) &&
-                                !IntegerUtils.valueChanged(s.getProjectId(), split.getProjectId()) &&
-                                mSplitsToAdd.get(i).getAmount().compareTo(split.getAmount()) == 0 &&
-                                !StringUtils.textChanged(s.getMemo(), split.getMemo())) {
-                            mSplitsToAdd.remove(i);
-                            break;
-                        }
-                    }
-                } else {
-                    //Deleting existing split. Trying to find it in "edit-list"
-                    for (int i = 0; i < mSplitsToEdit.size(); ++i) {
-                        if (mSplitsToEdit.get(i).getId() == split.getId()) {
-                            mSplitsToEdit.remove(i);
-                            break;
-                        }
-                    }
-                    mSplitsToRemove.add(split);
-                }
-                mSplitsAdapter.removeSplit(split);
-                if (mSplitsAdapter.getItemCount() == 0) {
-                    mViewModel.setHasSplits(false);
-                }
-//                mViewModel.deleteSplit()
+                mViewModel.deleteSplit(split);
                 return true;
         }
         return super.onContextItemSelected(item);
@@ -598,16 +556,6 @@ public class TransactionSplitsFragment extends TransactionFragmentBase implement
 
         public List<Split> getSplits() {
             return mSplits;
-        }
-
-        void addSplit(Split split) {
-            mSplits.add(split);
-            notifyDataSetChanged();
-        }
-
-        void removeSplit(Split split) {
-            mSplits.remove(split);
-            notifyDataSetChanged();
         }
 
         void resetSplits() {
