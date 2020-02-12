@@ -436,26 +436,7 @@ public class TransactionSplitsFragment extends TransactionFragmentBase implement
             return;
 
         SplitEditDialogFragment fragment = SplitEditDialogFragment.newInstance(split, mViewModel.getCurrency().getId());
-        fragment.setDialogListener(s -> {
-//            mViewModel.editSplit();
-            split.setCategoryId(s.getCategoryId());
-            split.setProjectId(s.getProjectId());
-            split.setAmount(s.getAmount());
-            split.setMemo(s.getMemo());
-            mSplitsAdapter.notifyItemChanged(mSplitsAdapter.mSplits.indexOf(split));
-            if (split.getId() > 0) {
-                boolean found = false;
-                for (int i = 0; i < mSplitsToEdit.size(); ++i) {
-                    if (split.getId() == mSplitsToEdit.get(i).getId()) {
-                        found = true;
-                        break;
-                    }
-                }
-                if (!found) {
-                    mSplitsToEdit.add(s);
-                }
-            }
-        });
+        fragment.setDialogListener(s -> mViewModel.editSplit(split, s));
         fragment.show(getChildFragmentManager(), "EditSplit");
     }
 
