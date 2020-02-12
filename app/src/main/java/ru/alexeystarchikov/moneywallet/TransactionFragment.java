@@ -644,11 +644,6 @@ public class TransactionFragment extends Fragment {
                         finalSplitsFragment.resetSplits();
                     }
                 }
-
-                @Override
-                public void onSetSplits(List<Split> splits) {
-                    finalSplitsFragment.setSplits(splits);
-                }
             });
         }
 

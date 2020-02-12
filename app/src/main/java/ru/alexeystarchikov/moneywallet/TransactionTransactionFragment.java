@@ -118,8 +118,6 @@ public class TransactionTransactionFragment extends TransactionFragmentBase
 
     public interface TransactionListener {
         void onResetSplits();
-
-        void onSetSplits(List<Split> splits);
     }
 
     private TransactionListener mTransactionListener;
@@ -140,12 +138,6 @@ public class TransactionTransactionFragment extends TransactionFragmentBase
     private void raiseResetSplits() {
         if (mTransactionListener != null) {
             mTransactionListener.onResetSplits();
-        }
-    }
-
-    private void raiseSetSplits(List<Split> splits) {
-        if (mTransactionListener != null) {
-            mTransactionListener.onSetSplits(splits);
         }
     }
 
@@ -501,7 +493,7 @@ public class TransactionTransactionFragment extends TransactionFragmentBase
                                     //Splits
                                     List<Split> splits = mDatabase.getTransactionDao().getSplits(transaction.getId());
                                     if (!splits.isEmpty()) {
-                                        raiseSetSplits(splits);
+//                                        raiseSetSplits(splits);
 //                                        setHasSplits(true);
                                         mViewModel.setHasSplits(true);
                                     }

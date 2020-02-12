@@ -72,9 +72,9 @@ public class TransactionEditViewModel extends AndroidViewModel {
     private String mContact;
     private boolean mConfirmed;
     private List<Split> mSplits;
-    private List<Split> mSplitsToAdd;
-    private List<Split> mSplitsToEdit;
-    private List<Split> mSplitsToDelete;
+    private List<Split> mSplitsToAdd = new ArrayList<>();
+    private List<Split> mSplitsToEdit = new ArrayList<>();
+    private List<Split> mSplitsToDelete = new ArrayList<>();
 
     @Inject
     TransactionEditViewModel(Application application, MoneyWalletDatabase database) {
@@ -87,9 +87,9 @@ public class TransactionEditViewModel extends AndroidViewModel {
         boolean editMode = transactionId > 0 && !isDuplicate && !editAndExecute;
         mEditModeData.postValue(editMode);
 
-        mSplitsToAdd = new ArrayList<>();
-        mSplitsToEdit = new ArrayList<>();
-        mSplitsToDelete = new ArrayList<>();
+        mSplitsToAdd.clear();
+        mSplitsToEdit.clear();
+        mSplitsToDelete.clear();
 
         SharedPreferences preferences = PreferenceManager.getDefaultSharedPreferences(getApplication());
         if (mTransactionId > 0) {

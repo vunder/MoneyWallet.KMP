@@ -85,22 +85,6 @@ public class TransactionSplitsFragment extends TransactionFragmentBase implement
     private BigDecimal mTransactionAmount = BigDecimal.ZERO;
     private CompositeDisposable mCompositeDisposable = new CompositeDisposable();
 
-    public void setSplits(List<Split> splits) {
-        if (mSplitsToAdd.isEmpty() && mSplitsToEdit.isEmpty() && mSplitsToRemove.isEmpty() && !mScheduleMode) {
-            mSplitsAdapter.getSplits().clear();
-            for (Split splitTemplate : splits) {
-                Split split = new Split();
-                split.setAmount(splitTemplate.getAmount());
-                split.setCategoryId(splitTemplate.getCategoryId());
-                split.setProjectId(splitTemplate.getProjectId());
-                split.setMemo(splitTemplate.getMemo());
-                mSplitsToAdd.add(split);
-                mSplitsAdapter.getSplits().add(split);
-            }
-            mSplitsAdapter.notifyDataSetChanged();
-        }
-    }
-
     @Inject
     ViewModelProvider.Factory mViewModelFactory;
 
