@@ -83,11 +83,9 @@ public class TransactionEditViewModel extends AndroidViewModel {
         mEditModeData.postValue(editMode);
 
         SharedPreferences preferences = PreferenceManager.getDefaultSharedPreferences(getApplication());
-        boolean mHasSplits;
         if (mTransactionId > 0) {
             if (!isScheduledTransaction) {
                 mTransaction = mDatabase.getTransactionDao().get(mTransactionId);
-                mHasSplits = mDatabase.getTransactionDao().hasSplits(mTransactionId);
                 mSplits = mDatabase.getTransactionDao().getSplits(mTransactionId);
                 mAmount = mTransaction.getAmount();
                 mMemo = mTransaction.getMemo();
@@ -124,7 +122,6 @@ public class TransactionEditViewModel extends AndroidViewModel {
                         : scheduledTransaction.getMemo());
                 mTransaction.setContact(scheduledTransaction.getContact());
                 mTransaction.setOtherTransactionId(scheduledTransaction.getOtherTransactionId());
-                mHasSplits = mDatabase.getScheduledTransactionDao().hasSplits(mTransactionId);
                 mSplits = new ArrayList<>();
                 mAmount = scheduledTransaction.getAmount();
                 mMemo = scheduledTransaction.getMemo();
@@ -138,7 +135,7 @@ public class TransactionEditViewModel extends AndroidViewModel {
                 mDate = Calendar.getInstance().getTime();
                 mTransaction.setDate(mDate);
                 mNumber = null;
-                mTransaction.setNumber(mNumber);
+                mTransaction.setNumber(null);
                 mTransaction.setId(0);
                 mTransaction.setConfirmed(false);
                 mTransactionId = 0;
@@ -166,7 +163,6 @@ public class TransactionEditViewModel extends AndroidViewModel {
                             .show();
                 }
             }
-            mHasSplits = false;
             mSplits = new ArrayList<>();
             mAmount = BigDecimal.ZERO;
             mDate = Calendar.getInstance().getTime();
@@ -209,7 +205,6 @@ public class TransactionEditViewModel extends AndroidViewModel {
         raiseConfirmed();
         raiseContact();
 
-//        mHasSplitsData.postValue(mHasSplits);
         boolean useLocationByDefault = preferences.getBoolean(PreferencesHelper.USE_LOCATION_BY_DEFAULT, true);
         mUseLocationData.postValue(useLocationByDefault);
     }
@@ -409,7 +404,6 @@ public class TransactionEditViewModel extends AndroidViewModel {
             mTransaction.setProjectId(null);
             mTransaction.setCategoryId(null);
         }
-//        mHasSplitsData.postValue(hasSplits);
         raiseChanged();
     }
 
