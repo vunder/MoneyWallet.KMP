@@ -63,6 +63,7 @@ public final class PreferencesHelper {
     public static final String FILL_SPLIT_FROM_RECEIPT = "scan_fill_split";
     public static final String ACCOUNTS_ORDER = "accounts_order";
     public static final String SHOW_CLOSED_ACCOUNTS = "show_closed_accounts";
+    public static final String USE_LOCATION_BY_DEFAULT = "default_location_usage";
 
     private static final String NEED_RELOAD_KEY = BuildConfig.APPLICATION_ID + "_needReload";
 
@@ -178,7 +179,7 @@ public final class PreferencesHelper {
                     editor.putBoolean("activate_project_search", Boolean.parseBoolean(option.getValue()));
                     break;
                 case APPLICATION_PREFIX + "defaultlocationusage":
-                    editor.putBoolean("default_location_usage", Boolean.parseBoolean(option.getValue()));
+                    editor.putBoolean(USE_LOCATION_BY_DEFAULT, Boolean.parseBoolean(option.getValue()));
                     break;
                 case "customreports":
                     restoreCustomReports(activity, option.getValue(), options);
