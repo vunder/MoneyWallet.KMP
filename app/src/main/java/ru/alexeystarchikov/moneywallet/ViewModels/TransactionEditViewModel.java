@@ -71,6 +71,8 @@ public class TransactionEditViewModel extends AndroidViewModel {
     private String mNumber;
     private String mContact;
     private boolean mConfirmed;
+    private boolean mIsScheduledTransaction;
+    private boolean mEditAndExecute;
     private List<Split> mSplits;
     private List<Split> mSplitsToAdd = new ArrayList<>();
     private List<Split> mSplitsToEdit = new ArrayList<>();
@@ -84,6 +86,8 @@ public class TransactionEditViewModel extends AndroidViewModel {
 
     public void init(int transactionId, boolean isDuplicate, boolean isScheduledTransaction, boolean editAndExecute, Bundle arguments) {
         mTransactionId = transactionId;
+        mIsScheduledTransaction = isScheduledTransaction;
+        mEditAndExecute = editAndExecute;
         boolean editMode = transactionId > 0 && !isDuplicate && !editAndExecute;
         mEditModeData.postValue(editMode);
 
