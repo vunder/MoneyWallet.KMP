@@ -350,6 +350,7 @@ public class TransactionEditViewModel extends AndroidViewModel {
     }
 
     public void setCategory(Category category) {
+        resetSplits();
         if (IntegerUtils.valueChanged(mTransaction.getCategoryId(), category != null ? category.getId() : null)) {
             mTransaction.setCategoryId(category != null ? category.getId() : null);
             mTransaction.setOtherTransactionId(null);
@@ -372,6 +373,7 @@ public class TransactionEditViewModel extends AndroidViewModel {
     }
 
     public void clearCategory() {
+        resetSplits();
         if (mCategory == null)
             return;
         mCategory = null;
@@ -424,6 +426,7 @@ public class TransactionEditViewModel extends AndroidViewModel {
     }
 
     public void setProject(Project project) {
+        resetSplits();
         if (IntegerUtils.valueChanged(mTransaction.getProjectId(), project != null ? project.getId() : null)) {
             mProject = project;
             mTransaction.setProjectId(project != null ? project.getId() : null);
@@ -433,6 +436,7 @@ public class TransactionEditViewModel extends AndroidViewModel {
     }
 
     public void clearProject() {
+        resetSplits();
         if (mProject == null)
             return;
         mProject = null;
@@ -442,6 +446,9 @@ public class TransactionEditViewModel extends AndroidViewModel {
     }
 
     public void resetSplits() {
+        if (mSplits.isEmpty())
+            return;
+
         mSplitsToAdd.clear();
         mSplitsToEdit.clear();
         for (Split split : mSplits) {
