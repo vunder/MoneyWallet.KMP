@@ -5,6 +5,7 @@ import android.os.Bundle;
 import androidx.annotation.NonNull;
 import androidx.annotation.Nullable;
 import androidx.lifecycle.ViewModelProvider;
+import androidx.lifecycle.ViewModelProviders;
 
 import android.view.LayoutInflater;
 import android.view.View;
@@ -28,6 +29,7 @@ import javax.inject.Inject;
 
 import io.apptik.widget.multiselectspinner.MultiSelectSpinner;
 import io.reactivex.disposables.CompositeDisposable;
+import ru.alexeystarchikov.moneywallet.Dagger.App;
 import ru.alexeystarchikov.moneywallet.Models.ScheduleType;
 import ru.alexeystarchikov.moneywallet.Models.ScheduledTransaction;
 import ru.alexeystarchikov.moneywallet.RxExtentions.RxTextView;
@@ -80,6 +82,11 @@ public class TransactionRecurringFragment extends TransactionFragmentBase {
     @Override
     public void onCreate(@Nullable Bundle savedInstanceState) {
         super.onCreate(savedInstanceState);
+
+        if (getActivity() != null) {
+            ((App) getActivity().getApplication()).getAppComponent().inject(this);
+            mViewModel = ViewModelProviders.of(getActivity(), mViewModelFactory).get(TransactionEditViewModel.class);
+        }
 
         if (getArguments() != null) {
             mScheduledTransactionId = getArguments().getInt(TransactionFragment.ARG_TRANSACTION_ID);
