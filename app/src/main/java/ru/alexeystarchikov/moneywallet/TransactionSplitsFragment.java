@@ -1,8 +1,6 @@
 package ru.alexeystarchikov.moneywallet;
 
-import android.content.SharedPreferences;
 import android.os.Bundle;
-import android.preference.PreferenceManager;
 
 import androidx.annotation.NonNull;
 import androidx.annotation.Nullable;
@@ -37,14 +35,10 @@ import io.reactivex.android.schedulers.AndroidSchedulers;
 import io.reactivex.disposables.CompositeDisposable;
 import io.reactivex.schedulers.Schedulers;
 import ru.alexeystarchikov.moneywallet.Dagger.App;
-import ru.alexeystarchikov.moneywallet.Dao.ScheduledTransactionDao;
-import ru.alexeystarchikov.moneywallet.Dao.TransactionDao;
 import ru.alexeystarchikov.moneywallet.Models.Currency;
-import ru.alexeystarchikov.moneywallet.Models.ScheduledSplit;
 import ru.alexeystarchikov.moneywallet.Models.Split;
 import ru.alexeystarchikov.moneywallet.Services.ReceiptInfoService;
 import ru.alexeystarchikov.moneywallet.ViewModels.TransactionEditViewModel;
-import ru.alexeystarchikov.moneywallet.helpers.PreferencesHelper;
 import ru.alexeystarchikov.moneywallet.helpers.ReceiptInfo;
 import ru.alexeystarchikov.moneywallet.helpers.ScannerHelper;
 
@@ -69,20 +63,9 @@ public class TransactionSplitsFragment extends TransactionFragmentBase implement
         return fragment;
     }
 
-    private static final String FIELD_SPLITS = "SPLITS";
-    private static final String FIELD_SPLITS_TO_ADD = "SPLITS_TO_ADD";
-    private static final String FIELD_SPLITS_TO_EDIT = "SPLITS_TO_EDIT";
-    private static final String FIELD_SPLITS_TO_REMOVE = "SPLITS_TO_REMOVE";
-    private static final String FIELD_TRANSACTION_AMOUNT = "SPLITS_TO_REMOVE";
-
     private int mTransactionId;
     private boolean mScheduleMode;
-    private boolean mEditAndExecute;
     private SplitsAdapter mSplitsAdapter;
-    private List<Split> mSplitsToAdd = new ArrayList<>();
-    private List<Split> mSplitsToEdit = new ArrayList<>();
-    private List<Split> mSplitsToRemove = new ArrayList<>();
-    private BigDecimal mTransactionAmount = BigDecimal.ZERO;
     private CompositeDisposable mCompositeDisposable = new CompositeDisposable();
 
     @Inject
@@ -104,19 +87,8 @@ public class TransactionSplitsFragment extends TransactionFragmentBase implement
                 mTransactionId = getArguments().getInt(TransactionFragment.ARG_TRANSACTION_ID);
             }
             mScheduleMode = getArguments().getBoolean(TransactionFragment.ARG_SCHEDULE_FLAG, false);
-            mEditAndExecute = getArguments().getBoolean(TransactionFragment.ARG_EDIT_AND_EXECUTE, false);
         }
-        if (mTransactionId > 0) {
-            if (!mScheduleMode) {
-                mTransactionAmount = mDatabase.getTransactionDao().get(mTransactionId).getAmount();
-            } else {
-                mTransactionAmount = mDatabase.getScheduledTransactionDao().get(mTransactionId).getAmount();
-            }
-        } else {
-            SharedPreferences preferences = PreferenceManager.getDefaultSharedPreferences(getContext());
-            if (getArguments() != null && getArguments().containsKey(TransactionFragment.ARG_AMOUNT) && savedInstanceState == null) {
-                mTransactionAmount = (BigDecimal) getArguments().getSerializable(TransactionFragment.ARG_AMOUNT);
-            }
+        if (mTransactionId <= 0) {
             if (getArguments() != null &&
                     getArguments().containsKey(TransactionFragment.ARG_RECEIPT_INFO) &&
                     savedInstanceState == null) {
@@ -148,27 +120,27 @@ public class TransactionSplitsFragment extends TransactionFragmentBase implement
                                     .subscribeOn(Schedulers.io())
                                     .observeOn(AndroidSchedulers.mainThread())
                                     .subscribe(receipt -> {
-                                                if (receipt != null) {
-                                                    if (preferences.getBoolean(PreferencesHelper.FILL_SPLIT_FROM_RECEIPT, true)) {
-                                                        List<Split> splits = new ArrayList<>();
-                                                        for (ReceiptInfoService.ReceiptItem item : receipt.items) {
-                                                            Split split = new Split();
-                                                            split.setAmount(BigDecimal.valueOf(item.sum));
-                                                            split.setMemo(item.price + " x " + item.quantity + "\r\n" + item.name);
-                                                            splits.add(split);
-                                                            mSplitsToAdd.add(split);
-                                                        }
-                                                        mSplitsAdapter.setSplits(splits);
-                                                        mViewModel.setHasSplits(splits.size() > 0);
-                                                    }
-                                                } else if (getContext() != null) {
-                                                    new AlertDialog.Builder(getContext())
-                                                            .setTitle(R.string.receipt_no_data_title)
-                                                            .setMessage(R.string.receipt_no_data_message)
-                                                            .setNeutralButton(R.string.dialog_ok, (dialogInterface, which) -> {
-                                                            })
-                                                            .show();
-                                                }
+//                                                if (receipt != null) {
+//                                                    if (preferences.getBoolean(PreferencesHelper.FILL_SPLIT_FROM_RECEIPT, true)) {
+//                                                        List<Split> splits = new ArrayList<>();
+//                                                        for (ReceiptInfoService.ReceiptItem item : receipt.items) {
+//                                                            Split split = new Split();
+//                                                            split.setAmount(BigDecimal.valueOf(item.sum));
+//                                                            split.setMemo(item.price + " x " + item.quantity + "\r\n" + item.name);
+//                                                            splits.add(split);
+//                                                            mSplitsToAdd.add(split);
+//                                                        }
+//                                                        mSplitsAdapter.setSplits(splits);
+//                                                        mViewModel.setHasSplits(splits.size() > 0);
+//                                                    }
+//                                                } else if (getContext() != null) {
+//                                                    new AlertDialog.Builder(getContext())
+//                                                            .setTitle(R.string.receipt_no_data_title)
+//                                                            .setMessage(R.string.receipt_no_data_message)
+//                                                            .setNeutralButton(R.string.dialog_ok, (dialogInterface, which) -> {
+//                                                            })
+//                                                            .show();
+//                                                }
                                             },
                                             error -> {
                                                 if (getContext() != null) {
@@ -181,25 +153,6 @@ public class TransactionSplitsFragment extends TransactionFragmentBase implement
                                                 }
                                             })
                     );
-                }
-            }
-        }
-        if (savedInstanceState != null) {
-            for (int i = 0; i < savedInstanceState.getInt(FIELD_SPLITS_TO_ADD, 0); ++i) {
-                mSplitsToAdd.add(savedInstanceState.getParcelable(FIELD_SPLITS_TO_ADD + i));
-            }
-            for (int i = 0; i < savedInstanceState.getInt(FIELD_SPLITS_TO_EDIT, 0); ++i) {
-                mSplitsToEdit.add(savedInstanceState.getParcelable(FIELD_SPLITS_TO_EDIT + i));
-            }
-            for (int i = 0; i < savedInstanceState.getInt(FIELD_SPLITS_TO_REMOVE, 0); ++i) {
-                mSplitsToRemove.add(savedInstanceState.getParcelable(FIELD_SPLITS_TO_REMOVE + i));
-            }
-            mTransactionAmount = (BigDecimal) savedInstanceState.getSerializable(FIELD_TRANSACTION_AMOUNT);
-            if (mTransactionAmount == null) {
-                if (mTransactionId > 0) {
-                    mTransactionAmount = mDatabase.getTransactionDao().get(mTransactionId).getAmount();
-                } else {
-                    mTransactionAmount = BigDecimal.ZERO;
                 }
             }
         }
@@ -257,47 +210,8 @@ public class TransactionSplitsFragment extends TransactionFragmentBase implement
     }
 
     @Override
-    public void onSaveInstanceState(@NonNull Bundle outState) {
-        super.onSaveInstanceState(outState);
-
-        if (mSplitsAdapter.getItemCount() > 0) {
-            outState.putInt(FIELD_SPLITS, mSplitsAdapter.getItemCount());
-            for (int i = 0; i < mSplitsAdapter.getItemCount(); ++i) {
-                outState.putParcelable(FIELD_SPLITS + i, mSplitsAdapter.getSplits().get(i));
-            }
-        }
-        if (mSplitsToAdd.size() > 0) {
-            outState.putInt(FIELD_SPLITS_TO_ADD, mSplitsToAdd.size());
-            for (int i = 0; i < mSplitsToAdd.size(); ++i) {
-                outState.putParcelable(FIELD_SPLITS_TO_ADD + i, mSplitsToAdd.get(i));
-            }
-        }
-        if (mSplitsToEdit.size() > 0) {
-            outState.putInt(FIELD_SPLITS_TO_EDIT, mSplitsToEdit.size());
-            for (int i = 0; i < mSplitsToEdit.size(); ++i) {
-                outState.putParcelable(FIELD_SPLITS_TO_EDIT + i, mSplitsToEdit.get(i));
-            }
-        }
-        if (mSplitsToRemove.size() > 0) {
-            outState.putInt(FIELD_SPLITS_TO_REMOVE, mSplitsToRemove.size());
-            for (int i = 0; i < mSplitsToRemove.size(); ++i) {
-                outState.putParcelable(FIELD_SPLITS_TO_REMOVE + i, mSplitsToRemove.get(i));
-            }
-        }
-        outState.putSerializable(FIELD_TRANSACTION_AMOUNT, mTransactionAmount);
-    }
-
-    void resetSplits() {
-        mSplitsToAdd.clear();
-        mSplitsToRemove.addAll(mSplitsToEdit);
-        mSplitsToEdit.clear();
-        mSplitsAdapter.resetSplits();
-        mViewModel.setHasSplits(false);
-    }
-
-    @Override
     public boolean canSave() {
-        BigDecimal amount = mTransactionAmount;
+        BigDecimal amount = mViewModel.getAmount();
         for (Split split : mSplitsAdapter.getSplits()) {
             amount = amount.subtract(split.getAmount());
         }
@@ -312,68 +226,60 @@ public class TransactionSplitsFragment extends TransactionFragmentBase implement
         if (getContext() == null)
             return transactionId;
 
-        if (!mScheduleMode || mEditAndExecute) {
-            TransactionDao dao = mDatabase.getTransactionDao();
-            //adding splits
-            for (int i = 0; i < mSplitsToAdd.size(); ++i) {
-                mSplitsToAdd.get(i).setTransactionId(transactionId);
-                dao.add(mSplitsToAdd.get(i));
-            }
-            //editing splits
-            for (int i = 0; i < mSplitsToEdit.size(); ++i) {
-                dao.update(mSplitsToEdit.get(i));
-            }
-            //removing splits
-            for (int i = 0; i < mSplitsToRemove.size(); ++i) {
-                dao.remove(mSplitsToRemove.get(i));
-            }
-        } else {
-            ScheduledTransactionDao dao = mDatabase.getScheduledTransactionDao();
-            //adding splits
-            for (int i = 0; i < mSplitsToAdd.size(); ++i) {
-                ScheduledSplit scheduledSplit = new ScheduledSplit();
-                Split split = mSplitsToAdd.get(i);
-                scheduledSplit.setAmount(split.getAmount());
-                scheduledSplit.setCategoryId(split.getCategoryId());
-                scheduledSplit.setProjectId(split.getProjectId());
-                scheduledSplit.setMemo(split.getMemo());
-                scheduledSplit.setTransactionId(transactionId);
-                dao.add(scheduledSplit);
-            }
-            //editing splits
-            for (int i = 0; i < mSplitsToEdit.size(); ++i) {
-                Split split = mSplitsToEdit.get(i);
-                ScheduledSplit scheduledSplit = dao.getSplit(split.getId());
-                scheduledSplit.setAmount(split.getAmount());
-                scheduledSplit.setCategoryId(split.getCategoryId());
-                scheduledSplit.setProjectId(split.getProjectId());
-                scheduledSplit.setMemo(split.getMemo());
-                dao.update(scheduledSplit);
-            }
-            //removing splits
-            for (int i = 0; i < mSplitsToRemove.size(); ++i) {
-                dao.removeSplit(mSplitsToRemove.get(i).getId());
-            }
-        }
+//        if (!mScheduleMode || mEditAndExecute) {
+//            TransactionDao dao = mDatabase.getTransactionDao();
+//            //adding splits
+//            for (int i = 0; i < mSplitsToAdd.size(); ++i) {
+//                mSplitsToAdd.get(i).setTransactionId(transactionId);
+//                dao.add(mSplitsToAdd.get(i));
+//            }
+//            //editing splits
+//            for (int i = 0; i < mSplitsToEdit.size(); ++i) {
+//                dao.update(mSplitsToEdit.get(i));
+//            }
+//            //removing splits
+//            for (int i = 0; i < mSplitsToRemove.size(); ++i) {
+//                dao.remove(mSplitsToRemove.get(i));
+//            }
+//        } else {
+//            ScheduledTransactionDao dao = mDatabase.getScheduledTransactionDao();
+//            //adding splits
+//            for (int i = 0; i < mSplitsToAdd.size(); ++i) {
+//                ScheduledSplit scheduledSplit = new ScheduledSplit();
+//                Split split = mSplitsToAdd.get(i);
+//                scheduledSplit.setAmount(split.getAmount());
+//                scheduledSplit.setCategoryId(split.getCategoryId());
+//                scheduledSplit.setProjectId(split.getProjectId());
+//                scheduledSplit.setMemo(split.getMemo());
+//                scheduledSplit.setTransactionId(transactionId);
+//                dao.add(scheduledSplit);
+//            }
+//            //editing splits
+//            for (int i = 0; i < mSplitsToEdit.size(); ++i) {
+//                Split split = mSplitsToEdit.get(i);
+//                ScheduledSplit scheduledSplit = dao.getSplit(split.getId());
+//                scheduledSplit.setAmount(split.getAmount());
+//                scheduledSplit.setCategoryId(split.getCategoryId());
+//                scheduledSplit.setProjectId(split.getProjectId());
+//                scheduledSplit.setMemo(split.getMemo());
+//                dao.update(scheduledSplit);
+//            }
+//            //removing splits
+//            for (int i = 0; i < mSplitsToRemove.size(); ++i) {
+//                dao.removeSplit(mSplitsToRemove.get(i).getId());
+//            }
+//        }
 
         return transactionId;
     }
 
     @Override
     public void scan(ReceiptInfo receiptInfo) {
-        mSplitsToAdd.clear();
-        mSplitsToEdit.clear();
-        for (Split split : mSplitsAdapter.getSplits()) {
-            if (split.getId() > 0) {
-                mSplitsToRemove.add(split);
-            }
-            mSplitsAdapter.resetSplits();
-        }
-        mViewModel.setHasSplits(false);
-
         if (getContext() == null) {
             return;
         }
+
+        mViewModel.resetSplits();
 
         ReceiptInfoService svc = new ReceiptInfoService();
         mCompositeDisposable.add(
@@ -399,28 +305,28 @@ public class TransactionSplitsFragment extends TransactionFragmentBase implement
                         .subscribeOn(Schedulers.io())
                         .observeOn(AndroidSchedulers.mainThread())
                         .subscribe(receipt -> {
-                                    if (receipt != null) {
-                                        SharedPreferences preferences = PreferenceManager.getDefaultSharedPreferences(getContext());
-                                        if (preferences.getBoolean(PreferencesHelper.FILL_SPLIT_FROM_RECEIPT, true)) {
-                                            List<Split> splits = new ArrayList<>();
-                                            for (ReceiptInfoService.ReceiptItem item : receipt.items) {
-                                                Split split = new Split();
-                                                split.setAmount(BigDecimal.valueOf(item.sum));
-                                                split.setMemo(item.price + " x " + item.quantity + "\r\n" + item.name);
-                                                splits.add(split);
-                                                mSplitsToAdd.add(split);
-                                            }
-                                            mSplitsAdapter.setSplits(splits);
-                                            mViewModel.setHasSplits(splits.size() > 0);
-                                        }
-                                    } else {
-                                        new AlertDialog.Builder(getContext())
-                                                .setTitle(R.string.receipt_no_data_title)
-                                                .setMessage(R.string.receipt_no_data_message)
-                                                .setNeutralButton(R.string.dialog_ok, (dialogInterface, which) -> {
-                                                })
-                                                .show();
-                                    }
+//                                    if (receipt != null) {
+//                                        SharedPreferences preferences = PreferenceManager.getDefaultSharedPreferences(getContext());
+//                                        if (preferences.getBoolean(PreferencesHelper.FILL_SPLIT_FROM_RECEIPT, true)) {
+//                                            List<Split> splits = new ArrayList<>();
+//                                            for (ReceiptInfoService.ReceiptItem item : receipt.items) {
+//                                                Split split = new Split();
+//                                                split.setAmount(BigDecimal.valueOf(item.sum));
+//                                                split.setMemo(item.price + " x " + item.quantity + "\r\n" + item.name);
+//                                                splits.add(split);
+//                                                mSplitsToAdd.add(split);
+//                                            }
+//                                            mSplitsAdapter.setSplits(splits);
+//                                            mViewModel.setHasSplits(splits.size() > 0);
+//                                        }
+//                                    } else {
+//                                        new AlertDialog.Builder(getContext())
+//                                                .setTitle(R.string.receipt_no_data_title)
+//                                                .setMessage(R.string.receipt_no_data_message)
+//                                                .setNeutralButton(R.string.dialog_ok, (dialogInterface, which) -> {
+//                                                })
+//                                                .show();
+//                                    }
                                 },
                                 error -> new AlertDialog.Builder(getContext())
                                         .setTitle(R.string.receipt_error_title)
@@ -537,11 +443,6 @@ public class TransactionSplitsFragment extends TransactionFragmentBase implement
 
         public List<Split> getSplits() {
             return mSplits;
-        }
-
-        void resetSplits() {
-            mSplits.clear();
-            notifyDataSetChanged();
         }
 
         void setSplits(List<Split> list) {

@@ -161,7 +161,7 @@ public class TransactionEditViewModel extends AndroidViewModel {
                 mDate = Calendar.getInstance().getTime();
                 mTransaction.setDate(mDate);
                 mNumber = null;
-                mTransaction.setNumber(mNumber);
+                mTransaction.setNumber(null);
                 mTransaction.setId(0);
                 mTransaction.setConfirmed(false);
                 mTransactionId = 0;
@@ -441,12 +441,22 @@ public class TransactionEditViewModel extends AndroidViewModel {
         raiseChanged();
     }
 
-    public void setHasSplits(boolean hasSplits) {
-        if (hasSplits) {
-            mTransaction.setProjectId(null);
-            mTransaction.setCategoryId(null);
+    public void resetSplits() {
+        mSplitsToAdd.clear();
+        mSplitsToEdit.clear();
+        for (Split split : mSplits) {
+            if (split.getId() > 0) {
+                mSplitsToDelete.add(split);
+            }
         }
-//        mHasSplitsData.postValue(hasSplits);
+        mSplits.clear();
+
+        mProject = null;
+        mCategory = null;
+        mTransaction.setProjectId(null);
+        mTransaction.setCategoryId(null);
+
+        raiseSplits();
         raiseChanged();
     }
 
@@ -504,6 +514,8 @@ public class TransactionEditViewModel extends AndroidViewModel {
     }
 
     public void addSplit(Split split) {
+        mCategory = null;
+        mTransaction.setProjectId(null);
         mSplits.add(split);
         mSplitsToAdd.add(split);
         raiseSplits();

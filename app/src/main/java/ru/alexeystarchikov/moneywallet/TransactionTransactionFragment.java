@@ -495,7 +495,7 @@ public class TransactionTransactionFragment extends TransactionFragmentBase
                                     if (!splits.isEmpty()) {
 //                                        raiseSetSplits(splits);
 //                                        setHasSplits(true);
-                                        mViewModel.setHasSplits(true);
+                                        mViewModel.resetSplits();
                                     }
                                 }
                                 //Memo
