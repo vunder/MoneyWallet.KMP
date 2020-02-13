@@ -522,9 +522,24 @@ public class TransactionEditViewModel extends AndroidViewModel {
 
     public void addSplit(Split split) {
         mCategory = null;
+        mProject = null;
+        mTransaction.setCategoryId(null);
         mTransaction.setProjectId(null);
         mSplits.add(split);
         mSplitsToAdd.add(split);
+        raiseSplits();
+        raiseCategory();
+        raiseProject();
+        raiseChanged();
+    }
+
+    public void addSplits(List<Split> splits) {
+        mCategory = null;
+        mProject = null;
+        mTransaction.setCategoryId(null);
+        mTransaction.setProjectId(null);
+        mSplits.addAll(splits);
+        mSplitsToAdd.addAll(splits);
         raiseSplits();
         raiseCategory();
         raiseProject();
