@@ -636,23 +636,6 @@ public class TransactionFragment extends Fragment {
             }
         }
         if (transactionFragment != null) {
-            TransactionSplitsFragment finalSplitsFragment = splitsFragment;
-            transactionFragment.setTransactionListener(new TransactionTransactionFragment.TransactionListener() {
-                @Override
-                public void onResetSplits() {
-                    if (finalSplitsFragment != null) {
-                        finalSplitsFragment.resetSplits();
-                    }
-                }
-
-                @Override
-                public void onSetSplits(List<Split> splits) {
-                    finalSplitsFragment.setSplits(splits);
-                }
-            });
-        }
-
-        if (transactionFragment != null) {
             adapter.addFragment(
                     transactionFragment,
                     getString(R.string.transaction_text)
