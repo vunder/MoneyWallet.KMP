@@ -116,13 +116,6 @@ public class TransactionTransactionFragment extends TransactionFragmentBase
     private static final String FIELD_ACCOUNT_CHANGED = "ACCOUNT_CHANGED";
     private static final String FIELD_HAS_SPLITS = "HAS_SPLITS";
 
-    public interface TransactionListener {
-        void onResetSplits();
-
-        void onSetSplits(List<Split> splits);
-    }
-
-    private TransactionListener mTransactionListener;
     private int mTransactionId;
     private boolean mEditMode;
     private boolean mScheduleMode;
@@ -132,22 +125,6 @@ public class TransactionTransactionFragment extends TransactionFragmentBase
     private BigDecimal mOtherAmount = BigDecimal.ZERO;
     private boolean mHasSplits;
     private boolean mAccountChanged;
-
-    void setTransactionListener(TransactionListener listener) {
-        mTransactionListener = listener;
-    }
-
-    private void raiseResetSplits() {
-        if (mTransactionListener != null) {
-            mTransactionListener.onResetSplits();
-        }
-    }
-
-    private void raiseSetSplits(List<Split> splits) {
-        if (mTransactionListener != null) {
-            mTransactionListener.onSetSplits(splits);
-        }
-    }
 
     private static final int CONTACTS_PERMISSION_REQUEST = 1;
     private Unbinder mUnbinder;
@@ -501,9 +478,9 @@ public class TransactionTransactionFragment extends TransactionFragmentBase
                                     //Splits
                                     List<Split> splits = mDatabase.getTransactionDao().getSplits(transaction.getId());
                                     if (!splits.isEmpty()) {
-                                        raiseSetSplits(splits);
+//                                        raiseSetSplits(splits);
 //                                        setHasSplits(true);
-                                        mViewModel.setHasSplits(true);
+                                        mViewModel.resetSplits();
                                     }
                                 }
                                 //Memo
@@ -668,7 +645,6 @@ public class TransactionTransactionFragment extends TransactionFragmentBase
                 new AlertDialog.Builder(getContext())
                         .setMessage(R.string.splits_reset_ask)
                         .setPositiveButton(R.string.dialog_yes, (d, w) -> {
-                            raiseResetSplits();
                             selectCategory();
                         })
                         .setNegativeButton(R.string.dialog_no, (d, w) -> {
@@ -686,12 +662,8 @@ public class TransactionTransactionFragment extends TransactionFragmentBase
             if (getContext() != null) {
                 new AlertDialog.Builder(getContext())
                         .setMessage(R.string.splits_reset_ask)
-                        .setPositiveButton(R.string.dialog_yes, (d, w) -> {
-                            mViewModel.clearCategory();
-                            raiseResetSplits();
-                        })
-                        .setNegativeButton(R.string.dialog_no, (d, w) -> {
-                        })
+                        .setPositiveButton(R.string.dialog_yes, (d, w) -> mViewModel.clearCategory())
+                        .setNegativeButton(R.string.dialog_no, null)
                         .show();
             }
         } else {
@@ -712,12 +684,8 @@ public class TransactionTransactionFragment extends TransactionFragmentBase
             if (getContext() != null) {
                 new AlertDialog.Builder(getContext())
                         .setMessage(R.string.splits_reset_ask)
-                        .setPositiveButton(R.string.dialog_yes, (d, w) -> {
-                            raiseResetSplits();
-                            selectProject();
-                        })
-                        .setNegativeButton(R.string.dialog_no, (d, w) -> {
-                        })
+                        .setPositiveButton(R.string.dialog_yes, (d, w) -> selectProject())
+                        .setNegativeButton(R.string.dialog_no, null)
                         .show();
             }
         } else {
@@ -731,10 +699,7 @@ public class TransactionTransactionFragment extends TransactionFragmentBase
             if (getContext() != null) {
                 new AlertDialog.Builder(getContext())
                         .setMessage(R.string.splits_reset_ask)
-                        .setPositiveButton(R.string.dialog_yes, (d, w) -> {
-                            mViewModel.clearProject();
-                            raiseResetSplits();
-                        })
+                        .setPositiveButton(R.string.dialog_yes, (d, w) -> mViewModel.clearProject())
                         .setNegativeButton(R.string.dialog_no, null)
                         .show();
             }
