@@ -90,9 +90,7 @@ public class TransactionSplitsFragment extends TransactionFragmentBase implement
                 mTransactionId = getArguments().getInt(TransactionFragment.ARG_TRANSACTION_ID);
             }
             mScheduleMode = getArguments().getBoolean(TransactionFragment.ARG_SCHEDULE_FLAG, false);
-        }
-        if (mTransactionId <= 0) {
-            if (getArguments() != null &&
+            if (mTransactionId <= 0 &&
                     getArguments().containsKey(TransactionFragment.ARG_RECEIPT_INFO) &&
                     savedInstanceState == null) {
                 ReceiptInfo info = ScannerHelper.parseReceipt(getArguments().getString(TransactionFragment.ARG_RECEIPT_INFO));
