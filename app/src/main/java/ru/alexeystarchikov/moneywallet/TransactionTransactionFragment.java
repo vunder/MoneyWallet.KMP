@@ -644,11 +644,8 @@ public class TransactionTransactionFragment extends TransactionFragmentBase
             if (getContext() != null) {
                 new AlertDialog.Builder(getContext())
                         .setMessage(R.string.splits_reset_ask)
-                        .setPositiveButton(R.string.dialog_yes, (d, w) -> {
-                            selectCategory();
-                        })
-                        .setNegativeButton(R.string.dialog_no, (d, w) -> {
-                        })
+                        .setPositiveButton(R.string.dialog_yes, (d, w) -> selectCategory())
+                        .setNegativeButton(R.string.dialog_no, null)
                         .show();
             }
         } else {
