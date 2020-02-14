@@ -47,6 +47,10 @@ import androidx.lifecycle.ViewModelProvider;
 import androidx.lifecycle.ViewModelProviders;
 import androidx.viewpager.widget.ViewPager;
 
+import butterknife.BindView;
+import butterknife.ButterKnife;
+import butterknife.OnClick;
+import butterknife.Unbinder;
 import io.reactivex.Single;
 import io.reactivex.disposables.CompositeDisposable;
 import ru.alexeystarchikov.moneywallet.Dagger.App;
@@ -140,6 +144,7 @@ public class TransactionFragment extends Fragment {
     private boolean hasChanged;
     private CompositeDisposable mCompositeDisposable = new CompositeDisposable();
     private TransactionEditViewModel mViewModel;
+    private Unbinder mUnbinder;
 
     @Override
     public void onCreate(@Nullable Bundle savedInstanceState) {
@@ -226,6 +231,14 @@ public class TransactionFragment extends Fragment {
         if (((!mScheduleMode && (mTransactionId == 0 || mDuplicate)) || mEditAndExecute) && useLocationByDefault) {
             lookupForLocation();
         }
+    }
+
+    @Override
+    public void onDestroyView() {
+        if (mUnbinder != null) {
+            mUnbinder.unbind();
+        }
+        super.onDestroyView();
     }
 
     @Override
@@ -375,7 +388,8 @@ public class TransactionFragment extends Fragment {
         return true;
     }
 
-    private ViewPager mViewPager;
+    @BindView(R.id.viewpager)
+    ViewPager mViewPager;
 
     @Nullable
     @Override
@@ -383,6 +397,8 @@ public class TransactionFragment extends Fragment {
         setHasOptionsMenu(true);
 
         View view = inflater.inflate(R.layout.fragment_transaction, container, false);
+
+        mUnbinder = ButterKnife.bind(this, view);
 
         Toolbar toolbar = view.findViewById(R.id.toolbar);
         AppCompatActivity activity = (AppCompatActivity) getActivity();
@@ -393,13 +409,10 @@ public class TransactionFragment extends Fragment {
             }
         }
 
-        mViewPager = view.findViewById(R.id.viewpager);
         setupViewPager(mViewPager);
 
         TabLayout tabLayout = view.findViewById(R.id.tabs);
         tabLayout.setupWithViewPager(mViewPager);
-
-        view.findViewById(R.id.transaction_edit_save).setOnClickListener(v -> saveTransaction());
 
         return view;
     }
@@ -423,7 +436,8 @@ public class TransactionFragment extends Fragment {
         super.onActivityResult(requestCode, resultCode, data);
     }
 
-    private void saveTransaction() {
+    @OnClick(R.id.transaction_edit_save)
+    void saveTransactionClick() {
         if (getContext() == null || getActivity() == null || mViewPager == null || mViewPager.getAdapter() == null)
             return;
 
@@ -635,23 +649,6 @@ public class TransactionFragment extends Fragment {
                 recurringFragment = (TransactionRecurringFragment) fragments.get(2);
             }
         }
-        if (transactionFragment != null) {
-            TransactionSplitsFragment finalSplitsFragment = splitsFragment;
-            transactionFragment.setTransactionListener(new TransactionTransactionFragment.TransactionListener() {
-                @Override
-                public void onResetSplits() {
-                    if (finalSplitsFragment != null) {
-                        finalSplitsFragment.resetSplits();
-                    }
-                }
-
-                @Override
-                public void onSetSplits(List<Split> splits) {
-                    finalSplitsFragment.setSplits(splits);
-                }
-            });
-        }
-
         if (transactionFragment != null) {
             adapter.addFragment(
                     transactionFragment,
