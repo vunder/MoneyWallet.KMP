@@ -24,6 +24,7 @@ import android.preference.PreferenceManager;
 import androidx.annotation.NonNull;
 import androidx.annotation.Nullable;
 
+import android.util.Log;
 import android.view.LayoutInflater;
 import android.view.Menu;
 import android.view.MenuInflater;
@@ -175,17 +176,14 @@ public class TransactionFragment extends Fragment {
                 stopLocation();
             }
         });
-        mViewModel.hasLocation().observe(getViewLifecycleOwner(), flag -> mOptionsMenu.findItem(R.id.menu_transaction_remove_location).setVisible(!flag));
-        mViewModel.canSetLocation().observe(getViewLifecycleOwner(), flag -> mOptionsMenu.findItem(R.id.menu_transaction_location).setVisible(flag));
-    }
-
-    @Override
-    public void onResume() {
-        super.onResume();
-
-        if (((!mScheduleMode && (mTransactionId == 0 || mDuplicate)) || mEditAndExecute) && useLocationByDefault) {
-            lookupForLocation();
-        }
+//        mViewModel.hasLocation().observe(getViewLifecycleOwner(), flag -> {
+//            if (mOptionsMenu != null)
+//                mOptionsMenu.findItem(R.id.menu_transaction_remove_location).setVisible(!flag);
+//        });
+//        mViewModel.canSetLocation().observe(getViewLifecycleOwner(), flag -> {
+//            if (mOptionsMenu != null)
+//                mOptionsMenu.findItem(R.id.menu_transaction_location).setVisible(flag);
+//        });
     }
 
     @Override
@@ -225,6 +223,8 @@ public class TransactionFragment extends Fragment {
             if (permissions.isEmpty()) {
                 if (mLocationObserver == null) {
                     mLocationObserver = new LocationObserver(context, null);
+                } else {
+                    mLocationObserver.removeObserver(mLocationObserverOwner);
                 }
                 mLocationObserver.observe(this, mLocationObserverOwner);
             }
@@ -247,9 +247,19 @@ public class TransactionFragment extends Fragment {
     @Override
     public void onCreateOptionsMenu(@NonNull Menu menu, MenuInflater inflater) {
         inflater.inflate(R.menu.menu_transaction, menu);
-//        menu.findItem(R.id.menu_transaction_location).setVisible((!mScheduleMode || mEditAndExecute) && useLocationByDefault);
-//        menu.findItem(R.id.menu_transaction_remove_location).setVisible(mTransactionLocation != null);
         mOptionsMenu = menu;
+
+        mViewModel.hasLocation().observe(getViewLifecycleOwner(), flag -> {
+            mOptionsMenu.findItem(R.id.menu_transaction_remove_location).setVisible(!flag);
+        });
+        mViewModel.useLocation().observe(getViewLifecycleOwner(), flag -> {
+            mOptionsMenu.findItem(R.id.menu_transaction_location).setVisible(flag);
+        });
+        mViewModel.canSetLocation().observe(getViewLifecycleOwner(), flag -> {
+//            mOptionsMenu.findItem(R.id.menu_transaction_location).setVisible(flag);
+        });
+//        mOptionsMenu.findItem(R.id.menu_transaction_remove_location).setVisible(!mViewModel.hasLocation().getValue());
+//        mOptionsMenu.findItem(R.id.menu_transaction_location).setVisible(mViewModel.canSetLocation().getValue());
     }
 
     @Override

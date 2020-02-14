@@ -537,7 +537,9 @@ public class TransactionEditViewModel extends AndroidViewModel {
 
     public void setLocation(Location location) {
         mLocation = location;
-        mHasLocationData.postValue(true);
+        if (mHasLocationData.getValue() == null || !mHasLocationData.getValue()) {
+            mHasLocationData.postValue(true);
+        }
         raiseChanged();
     }
 
