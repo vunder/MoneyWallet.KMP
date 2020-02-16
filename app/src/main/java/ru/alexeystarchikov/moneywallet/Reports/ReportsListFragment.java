@@ -1,5 +1,6 @@
 package ru.alexeystarchikov.moneywallet.Reports;
 
+import android.content.Context;
 import android.os.Bundle;
 
 import androidx.annotation.NonNull;
@@ -22,6 +23,7 @@ import java.util.List;
 
 import javax.inject.Inject;
 
+import androidx.appcompat.app.AlertDialog;
 import androidx.fragment.app.Fragment;
 import androidx.lifecycle.ViewModelProvider;
 import androidx.lifecycle.ViewModelProviders;
@@ -85,6 +87,33 @@ public class ReportsListFragment extends Fragment {
         if (adapter != null) {
             mViewModel.getReports().observe(getViewLifecycleOwner(), adapter::setItems);
         }
+    }
+
+    @Override
+    public boolean onContextItemSelected(@NonNull MenuItem item) {
+        ReportAdapter adapter = (ReportAdapter) mReportRecyclerView.getAdapter();
+        if (adapter == null)
+            return super.onContextItemSelected(item);
+
+        int position;
+        try {
+            position = adapter.getPosition();
+        } catch (Exception e) {
+            e.printStackTrace();
+            return super.onContextItemSelected(item);
+        }
+
+        if (item.getItemId() == R.id.report_item_menu_delete && getContext() != null) {
+            ReportItem reportItem = (ReportItem) adapter.getAdapterData().get(position);
+            new AlertDialog.Builder(getContext())
+                    .setTitle(R.string.report_delete_title)
+                    .setMessage(String.format(getString(R.string.report_delete_message), reportItem.Presenter.Name))
+                    .setNegativeButton(R.string.dialog_no, null)
+                    .setPositiveButton(R.string.receiver_delete, (d, w) -> mViewModel.deleteCustomReport(reportItem.Presenter))
+                    .show();
+            return true;
+        }
+        return super.onContextItemSelected(item);
     }
 
     @Override
@@ -249,9 +278,14 @@ public class ReportsListFragment extends Fragment {
         @Override
         public RecyclerView.ViewHolder onCreateViewHolder(@NonNull ViewGroup parent, int viewType) {
             LayoutInflater layoutInflater = LayoutInflater.from(getContext());
-            if (viewType == 0)
-                return new ReportGroupHolder(layoutInflater, parent);
-            return new ReportItemHolder(layoutInflater, parent);
+            RecyclerView.ViewHolder viewHolder = (viewType == 0)
+                    ? new ReportGroupHolder(layoutInflater, parent)
+                    : new ReportItemHolder(layoutInflater, parent);
+            viewHolder.itemView.setOnLongClickListener(v -> {
+                setPosition(viewHolder.getAdapterPosition());
+                return false;
+            });
+            return viewHolder;
         }
 
         @Override
