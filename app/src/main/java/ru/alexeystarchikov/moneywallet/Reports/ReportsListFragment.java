@@ -1,9 +1,14 @@
 package ru.alexeystarchikov.moneywallet.Reports;
 
 import android.os.Bundle;
+
 import androidx.annotation.NonNull;
 import androidx.annotation.Nullable;
+
+import android.view.ContextMenu;
 import android.view.LayoutInflater;
+import android.view.MenuInflater;
+import android.view.MenuItem;
 import android.view.View;
 import android.view.ViewGroup;
 import android.widget.TextView;
@@ -21,6 +26,7 @@ import androidx.fragment.app.Fragment;
 import androidx.lifecycle.ViewModelProvider;
 import androidx.lifecycle.ViewModelProviders;
 import androidx.recyclerview.widget.RecyclerView;
+
 import butterknife.BindView;
 import butterknife.ButterKnife;
 import butterknife.Unbinder;
@@ -47,7 +53,8 @@ public class ReportsListFragment extends Fragment {
     ViewModelProvider.Factory mViewModelFactory;
     private ReportsViewModel mViewModel;
     private Unbinder mUnbinder;
-    @BindView(R.id.reports_recycler_view)RecyclerView mReportRecyclerView;
+    @BindView(R.id.reports_recycler_view)
+    RecyclerView mReportRecyclerView;
 
     @Override
     public void onCreate(@Nullable Bundle savedInstanceState) {
@@ -74,7 +81,7 @@ public class ReportsListFragment extends Fragment {
     public void onActivityCreated(@Nullable Bundle savedInstanceState) {
         super.onActivityCreated(savedInstanceState);
 
-        ReportAdapter adapter = (ReportAdapter)mReportRecyclerView.getAdapter();
+        ReportAdapter adapter = (ReportAdapter) mReportRecyclerView.getAdapter();
         if (adapter != null) {
             mViewModel.getReports().observe(getViewLifecycleOwner(), adapter::setItems);
         }
@@ -117,7 +124,7 @@ public class ReportsListFragment extends Fragment {
         }
     }
 
-    private class ReportItemHolder extends RecyclerView.ViewHolder implements View.OnClickListener {
+    private class ReportItemHolder extends RecyclerView.ViewHolder implements View.OnClickListener, View.OnCreateContextMenuListener {
 
         private ReportPresenter mPresenter;
         private TextView mName;
@@ -140,6 +147,15 @@ public class ReportsListFragment extends Fragment {
         @Override
         public void onClick(View view) {
             mViewModel.selectReport(mPresenter);
+        }
+
+        @Override
+        public void onCreateContextMenu(ContextMenu contextMenu, View view,
+                                        ContextMenu.ContextMenuInfo contextMenuInfo) {
+            if (!StringUtils.isEmpty(mPresenter.ConfigName) && getActivity() != null) {
+                MenuInflater inflater = getActivity().getMenuInflater();
+                inflater.inflate(R.menu.context_menu_report_item, contextMenu);
+            }
         }
     }
 
@@ -223,9 +239,9 @@ public class ReportsListFragment extends Fragment {
         public void onBindViewHolder(@NonNull RecyclerView.ViewHolder holder, int position) {
             CustomReportItem item = mItems.get(position);
             if (item.IsHeader) {
-                ((ReportGroupHolder)holder).bind(((ReportGroup)item).IsCustom);
+                ((ReportGroupHolder) holder).bind(((ReportGroup) item).IsCustom);
             } else {
-                ((ReportItemHolder)holder).bind(((ReportItem)item).Presenter);
+                ((ReportItemHolder) holder).bind(((ReportItem) item).Presenter);
             }
         }
 
