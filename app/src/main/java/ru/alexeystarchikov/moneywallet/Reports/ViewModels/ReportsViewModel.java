@@ -24,9 +24,10 @@ import ru.alexeystarchikov.moneywallet.Reports.Models.ReportPresenter;
 
 public class ReportsViewModel extends AndroidViewModel {
 
-    private MutableLiveData<List<ReportPresenter>> mReports = new MutableLiveData<>();
+    private MutableLiveData<List<ReportPresenter>> mReportsData = new MutableLiveData<>();
     private MutableLiveData<ReportPresenter> mSelectedReport = new MutableLiveData<>();
 
+    private List<ReportPresenter> mReports = new ArrayList<>();
     private List<ReportPresenter> mCustomReports = new ArrayList<>();
 
     @Inject
@@ -84,14 +85,13 @@ public class ReportsViewModel extends AndroidViewModel {
                 e.printStackTrace();
             }
         }
-        List<ReportPresenter> presenters = new ArrayList<>();
-        presenters.addAll(standardPresenters);
-        presenters.addAll(mCustomReports);
-        mReports.postValue(presenters);
+        mReports.addAll(standardPresenters);
+        mReports.addAll(mCustomReports);
+        mReportsData.postValue(mReports);
     }
 
     public LiveData<List<ReportPresenter>> getReports() {
-        return mReports;
+        return mReportsData;
     }
 
     public LiveData<ReportPresenter> getSelectedReport() {
@@ -106,7 +106,7 @@ public class ReportsViewModel extends AndroidViewModel {
         SharedPreferences preferences = getApplication().getSharedPreferences("CustomReports", Context.MODE_PRIVATE);
         int oldCount = preferences.getInt("Count", 0);
         mCustomReports.remove(presenter);
-        mReports.getValue().remove(presenter);
+        mReports.remove(presenter);
         for (int i = 0; i < oldCount - 1; ++i) {
             ReportPresenter p = mCustomReports.get(i);
             preferences.edit()
@@ -133,6 +133,6 @@ public class ReportsViewModel extends AndroidViewModel {
             getApplication().getSharedPreferences(pn, Context.MODE_PRIVATE).edit().clear().apply();
         }
 
-        mReports.postValue(mReports.getValue());
+        mReportsData.postValue(mReports);
     }
 }

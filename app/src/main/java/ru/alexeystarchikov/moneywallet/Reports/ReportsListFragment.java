@@ -1,6 +1,5 @@
 package ru.alexeystarchikov.moneywallet.Reports;
 
-import android.content.Context;
 import android.os.Bundle;
 
 import androidx.annotation.NonNull;
@@ -165,6 +164,7 @@ public class ReportsListFragment extends Fragment {
             mName = itemView.findViewById(R.id.report_name);
             mDescription = itemView.findViewById(R.id.report_description);
             itemView.setOnClickListener(this);
+            itemView.setOnCreateContextMenuListener(this);
         }
 
         private void bind(ReportPresenter presenter) {
@@ -178,7 +178,6 @@ public class ReportsListFragment extends Fragment {
             mViewModel.selectReport(mPresenter);
         }
 
-        @Override
         public void onCreateContextMenu(ContextMenu contextMenu, View view,
                                         ContextMenu.ContextMenuInfo contextMenuInfo) {
             if (!StringUtils.isEmpty(mPresenter.ConfigName) && getActivity() != null) {
