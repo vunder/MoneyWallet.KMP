@@ -14,6 +14,7 @@ import android.view.MenuInflater;
 import android.view.MenuItem;
 import android.view.View;
 import android.view.ViewGroup;
+import android.widget.LinearLayout;
 import android.widget.TextView;
 import android.widget.Toast;
 
@@ -27,11 +28,15 @@ import androidx.appcompat.app.AlertDialog;
 import androidx.lifecycle.ViewModelProvider;
 import androidx.lifecycle.ViewModelProviders;
 import androidx.preference.PreferenceManager;
+import androidx.recyclerview.widget.DiffUtil;
 import androidx.recyclerview.widget.LinearLayoutManager;
 import androidx.recyclerview.widget.RecyclerView;
 
 import javax.inject.Inject;
 
+import butterknife.BindView;
+import butterknife.ButterKnife;
+import butterknife.Unbinder;
 import io.reactivex.Single;
 import io.reactivex.android.schedulers.AndroidSchedulers;
 import io.reactivex.disposables.CompositeDisposable;
@@ -106,6 +111,15 @@ public class TransactionSplitsFragment extends TransactionFragmentBase implement
         super.onActivityCreated(savedInstanceState);
 
         mViewModel.accountText().observe(getViewLifecycleOwner(), x -> mSplitsAdapter.setCurrency(mViewModel.getCurrency()));
+        mViewModel.amountText().observe(getViewLifecycleOwner(), mAmountValueTextView::setText);
+        mViewModel.splitsExtra().observe(getViewLifecycleOwner(), mExtraValueTextView::setText);
+        mViewModel.splitsSum().observe(getViewLifecycleOwner(), mSumValueTextView::setText);
+        mViewModel.splitsHasExtra().observe(getViewLifecycleOwner(), x -> {
+            int value = x ? View.VISIBLE : View.GONE;
+            mExtraLayout1.setVisibility(value);
+            mExtraLayout2.setVisibility(value);
+        });
+        mViewModel.splitsExceeded().observe(getViewLifecycleOwner(), x -> mExtraHeaderTextView.setText(x ? R.string.splits_above_amount : R.string.splits_not_assigned_amount));
         mViewModel.splits().observe(getViewLifecycleOwner(), mSplitsAdapter::setSplits);
     }
 
@@ -115,11 +129,26 @@ public class TransactionSplitsFragment extends TransactionFragmentBase implement
         super.onDestroy();
     }
 
+    private Unbinder mUnbinder;
+    @BindView(R.id.amount_value)
+    TextView mAmountValueTextView;
+    @BindView(R.id.extra_header)
+    TextView mExtraHeaderTextView;
+    @BindView(R.id.extra_value)
+    TextView mExtraValueTextView;
+    @BindView(R.id.sum_value)
+    TextView mSumValueTextView;
+    @BindView(R.id.extra_headers_layout)
+    LinearLayout mExtraLayout1;
+    @BindView(R.id.extra_values_layout)
+    LinearLayout mExtraLayout2;
+
     @Override
     public View onCreateView(@NonNull LayoutInflater inflater, @Nullable ViewGroup container,
                              @Nullable Bundle savedInstanceState) {
         setHasOptionsMenu(true);
         View view = inflater.inflate(R.layout.fragment_transaction_splits, container, false);
+        mUnbinder = ButterKnife.bind(this, view);
 
         if (getContext() != null) {
             RecyclerView recyclerView = view.findViewById(R.id.recycler_view);
@@ -132,6 +161,12 @@ public class TransactionSplitsFragment extends TransactionFragmentBase implement
         }
 
         return view;
+    }
+
+    @Override
+    public void onDestroyView() {
+        mUnbinder.unbind();
+        super.onDestroyView();
     }
 
     @Override
@@ -386,6 +421,8 @@ public class TransactionSplitsFragment extends TransactionFragmentBase implement
         }
 
         void setSplits(List<Split> list) {
+            DiffUtil.DiffResult diffResult = DiffUtil.calculateDiff(new SplitDiffCallback(list, mSplits));
+            diffResult.dispatchUpdatesTo(this);
             mSplits = list;
             notifyDataSetChanged();
         }
@@ -395,6 +432,44 @@ public class TransactionSplitsFragment extends TransactionFragmentBase implement
             notifyDataSetChanged();
         }
 
+        private class SplitDiffCallback extends DiffUtil.Callback {
+
+            List<Split> mOldItems;
+            List<Split> mNewItems;
+
+            SplitDiffCallback(List<Split> newItems, List<Split> oldItems) {
+                this.mNewItems = newItems;
+                this.mOldItems = oldItems;
+            }
+
+            @Override
+            public int getOldListSize() {
+                return mOldItems != null ? mOldItems.size() : 0;
+            }
+
+            @Override
+            public int getNewListSize() {
+                return mNewItems != null ? mNewItems.size() : 0;
+            }
+
+            @Override
+            public boolean areItemsTheSame(int oldItemPosition, int newItemPosition) {
+                return mOldItems.get(oldItemPosition).getId() == mNewItems.get(newItemPosition).getId();
+            }
+
+            @Override
+            public boolean areContentsTheSame(int oldItemPosition, int newItemPosition) {
+                return mOldItems.get(oldItemPosition).equals(mNewItems.get(newItemPosition));
+            }
+
+            @Nullable
+            @Override
+            public Object getChangePayload(int oldItemPosition, int newItemPosition) {
+                //you can return particular field for changed item.
+                return super.getChangePayload(oldItemPosition, newItemPosition);
+            }
+
+        }
     }
 
     private class SplitViewHolder extends RecyclerView.ViewHolder
