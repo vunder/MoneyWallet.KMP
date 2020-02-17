@@ -59,6 +59,7 @@ public class TransactionEditViewModel extends AndroidViewModel {
     private MutableLiveData<Boolean> mHasChangedData = new MutableLiveData<>();
     private MutableLiveData<List<Split>> mSplitsData = new MutableLiveData<>();
     private MutableLiveData<Boolean> mHasLocationData = new MutableLiveData<>();
+    private MutableLiveData<String> mSplitsSumData = new MutableLiveData<>();
 
     private MoneyWalletDatabase mDatabase;
     private int mTransactionId;
@@ -333,6 +334,10 @@ public class TransactionEditViewModel extends AndroidViewModel {
         return mHasLocationData;
     }
 
+    public LiveData<String> splitsSum() {
+        return mSplitsSumData;
+    }
+
     public LiveData<List<Split>> splits() {
         return mSplitsData;
     }
@@ -566,6 +571,7 @@ public class TransactionEditViewModel extends AndroidViewModel {
         mHasLocationData.postValue(false);
         raiseChanged();
     }
+
     public BigDecimal getNewSplitAmount() {
         if (mSplits.isEmpty())
             return BigDecimal.ZERO;
@@ -620,6 +626,7 @@ public class TransactionEditViewModel extends AndroidViewModel {
                 mSplitsToEdit.add(updatedSplit);
             }
         }
+        raiseSplitsSum();
     }
 
     public void deleteSplit(Split split) {
@@ -735,6 +742,7 @@ public class TransactionEditViewModel extends AndroidViewModel {
 
     private void raiseSplits() {
         mSplitsData.postValue(mSplits);
+        raiseSplitsSum();
     }
 
     public void generateNumber() {
@@ -813,6 +821,16 @@ public class TransactionEditViewModel extends AndroidViewModel {
                     }
                 }
             }
+        }
+    }
+
+    private void raiseSplitsSum() {
+        BigDecimal sum = BigDecimal.ZERO;
+        for (Split split : mSplits) {
+            sum = sum.add(split.getAmount());
+        }
+        if (mCurrency != null) {
+            mSplitsSumData.postValue(mCurrency.amountToText(sum));
         }
     }
 }
