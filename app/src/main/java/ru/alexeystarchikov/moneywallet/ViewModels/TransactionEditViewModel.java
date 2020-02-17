@@ -349,6 +349,10 @@ public class TransactionEditViewModel extends AndroidViewModel {
         return mAmount;
     }
 
+    public Receiver getReceiver() {
+        return mReceiver;
+    }
+
     public Date getDate() {
         return mDate;
     }
@@ -427,9 +431,9 @@ public class TransactionEditViewModel extends AndroidViewModel {
 
     public void setReceiver(Receiver receiver) {
         if (IntegerUtils.valueChanged(mTransaction.getReceiverId(), receiver != null ? receiver.getId() : null)) {
+            fillDataFromReceiver(receiver);
             mTransaction.setReceiverId(receiver != null ? receiver.getId() : null);
             mReceiver = receiver;
-            fillDataFromReceiver();
             raiseReceiver();
             raiseChanged();
         }
@@ -749,9 +753,9 @@ public class TransactionEditViewModel extends AndroidViewModel {
         return numberText;
     }
 
-    private void fillDataFromReceiver() {
+    private void fillDataFromReceiver(Receiver receiver) {
         if (mTransaction.getReceiverId() == null && mTransactionId == 0 && !mIsScheduledTransaction) {
-            Transaction transaction = mDatabase.getTransactionDao().getLatestTransactionForReceiver(mTransaction.getReceiverId());
+            Transaction transaction = mDatabase.getTransactionDao().getLatestTransactionForReceiver(receiver.getId());
             if (transaction != null) {
                 //Account
                 if (!mAccountChanged) {
