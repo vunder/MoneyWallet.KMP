@@ -810,6 +810,32 @@ public class TransactionEditViewModel extends AndroidViewModel {
         WidgetHelper.updateWidgets(getApplication());
     }
 
+    private void saveScheduledTransactionObject() {
+//        ScheduledTransaction scheduledTransaction = mDatabase.getScheduledTransactionDao().get(mTransactionId);
+//        scheduledTransaction.setType(mScheduledTransaction.getType());
+//        scheduledTransaction.setRepeatPeriod(mScheduledTransaction.getRepeatPeriod());
+//        scheduledTransaction.setRepeatCount(mScheduledTransaction.getRepeatCount());
+//        scheduledTransaction.setNextPayDate(mScheduledTransaction.getNextPayDate());
+//        scheduledTransaction.setPayedCount(mScheduledTransaction.getPayedCount());
+//        scheduledTransaction.setBusinessDaysOnly(mScheduledTransaction.isBusinessDaysOnly());
+//        scheduledTransaction.setExecuteAutomatically(mScheduledTransaction.isExecuteAutomatically());
+//        scheduledTransaction.setGenerateNumber(mScheduledTransaction.isGenerateNumber());
+//        mDatabase.getScheduledTransactionDao().update(scheduledTransaction);
+//
+//        if (scheduledTransaction.getOtherTransactionId() != null) {
+//            ScheduledTransaction otherScheduledTransaction = mDatabase.getScheduledTransactionDao().get(scheduledTransaction.getOtherTransactionId());
+//            otherScheduledTransaction.setType(ScheduleType.None);
+//            otherScheduledTransaction.setRepeatPeriod(mScheduledTransaction.getRepeatPeriod());
+//            otherScheduledTransaction.setRepeatCount(mScheduledTransaction.getRepeatCount());
+//            otherScheduledTransaction.setNextPayDate(mScheduledTransaction.getNextPayDate());
+//            otherScheduledTransaction.setPayedCount(mScheduledTransaction.getPayedCount());
+//            otherScheduledTransaction.setBusinessDaysOnly(mScheduledTransaction.isBusinessDaysOnly());
+//            otherScheduledTransaction.setExecuteAutomatically(mScheduledTransaction.isExecuteAutomatically());
+//            otherScheduledTransaction.setGenerateNumber(mScheduledTransaction.isGenerateNumber());
+//            mDatabase.getScheduledTransactionDao().update(otherScheduledTransaction);
+//        }
+    }
+
     private void saveSplits() {
         if (!mIsScheduledTransaction || mEditAndExecute) {
             TransactionDao dao = mDatabase.getTransactionDao();
@@ -868,7 +894,7 @@ public class TransactionEditViewModel extends AndroidViewModel {
         if (!mIsScheduledTransaction || mEditAndExecute) {
             saveTransactionObject();
         } else {
-//            saveScheduledTransactionObject();
+            saveScheduledTransactionObject();
         }
         saveSplits();
 
