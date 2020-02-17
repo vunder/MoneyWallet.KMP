@@ -536,9 +536,7 @@ public class TransactionTransactionFragment extends TransactionFragmentBase
             return;
 
         ReceiverSelectionDialogFragment fragment =
-                ReceiverSelectionDialogFragment.newInstance(mViewModel.getReceiver() != null
-                        ? mViewModel.getReceiver().getId()
-                        : null);
+                ReceiverSelectionDialogFragment.newInstance(mViewModel.getReceiver());
         fragment.setOnReceiverSelectionDialogListener(mViewModel::setReceiver);
         fragment.show(getActivity().getSupportFragmentManager(), "Receiver");
     }
