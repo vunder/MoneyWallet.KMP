@@ -107,7 +107,7 @@ public class ReportsViewModel extends AndroidViewModel {
         int oldCount = preferences.getInt("Count", 0);
         mCustomReports.remove(presenter);
         mReports.remove(presenter);
-        for (int i = 0; i < oldCount - 1; ++i) {
+        for (int i = 0; i < mCustomReports.size(); ++i) {
             ReportPresenter p = mCustomReports.get(i);
             preferences.edit()
                     .putString(String.format(Locale.getDefault(), "Class%d", oldCount - 1), p.ReportType.getName())
@@ -116,12 +116,14 @@ public class ReportsViewModel extends AndroidViewModel {
                     .putString(String.format(Locale.getDefault(), "ConfigName%d", oldCount - 1), p.ConfigName)
                     .apply();
         }
-        preferences.edit()
-                .remove(String.format(Locale.getDefault(), "Class%d", oldCount - 1))
-                .remove(String.format(Locale.getDefault(), "Name%d", oldCount - 1))
-                .remove(String.format(Locale.getDefault(), "Description%d", oldCount - 1))
-                .remove(String.format(Locale.getDefault(), "ConfigName%d", oldCount - 1))
-                .apply();
+        for (int i = mCustomReports.size(); i < oldCount; ++i) {
+            preferences.edit()
+                    .remove(String.format(Locale.getDefault(), "Class%d", i))
+                    .remove(String.format(Locale.getDefault(), "Name%d", i))
+                    .remove(String.format(Locale.getDefault(), "Description%d", i))
+                    .remove(String.format(Locale.getDefault(), "ConfigName%d", i))
+                    .apply();
+        }
         String pn = String.format(
                 "Report_%s_%s",
                 this.getClass().getName(),
