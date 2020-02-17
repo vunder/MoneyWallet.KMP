@@ -251,16 +251,16 @@ public class TransactionFragment extends Fragment {
 
         mViewModel.hasLocation().removeObservers(this);
         mViewModel.hasLocation().observe(this, flag -> {
-            mOptionsMenu.findItem(R.id.menu_transaction_remove_location).setVisible(!flag);
+            mOptionsMenu.findItem(R.id.menu_transaction_remove_location).setVisible(flag);
         });
         mViewModel.useLocation().removeObservers(this);
         mViewModel.useLocation().observe(this, flag -> {
             mOptionsMenu.findItem(R.id.menu_transaction_location).setVisible(flag);
         });
-        mViewModel.canSetLocation().removeObservers(this);
-        mViewModel.canSetLocation().observe(this, flag -> {
-//            mOptionsMenu.findItem(R.id.menu_transaction_location).setVisible(flag);
-        });
+//        mViewModel.canSetLocation().removeObservers(this);
+//        mViewModel.canSetLocation().observe(this, flag -> {
+////            mOptionsMenu.findItem(R.id.menu_transaction_location).setVisible(flag);
+//        });
     }
 
     @Override

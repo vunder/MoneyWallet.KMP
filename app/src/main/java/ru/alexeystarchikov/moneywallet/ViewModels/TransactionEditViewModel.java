@@ -58,7 +58,6 @@ public class TransactionEditViewModel extends AndroidViewModel {
     private MutableLiveData<Boolean> mIsConfirmedData = new MutableLiveData<>();
     private MutableLiveData<Boolean> mHasChangedData = new MutableLiveData<>();
     private MutableLiveData<List<Split>> mSplitsData = new MutableLiveData<>();
-    private MutableLiveData<Boolean> mCanSetLocationData = new MutableLiveData<>();
     private MutableLiveData<Boolean> mHasLocationData = new MutableLiveData<>();
 
     private MoneyWalletDatabase mDatabase;
@@ -261,8 +260,7 @@ public class TransactionEditViewModel extends AndroidViewModel {
 
         boolean useLocationByDefault = preferences.getBoolean(PreferencesHelper.USE_LOCATION_BY_DEFAULT, true);
         mUseLocationData.postValue(useLocationByDefault);
-        mHasLocationData.postValue(useLocationByDefault);
-        mCanSetLocationData.postValue((!isScheduledTransaction || editAndExecute) && useLocationByDefault);
+        mHasLocationData.postValue(editMode && mTransactionLocation != null && mTransactionLocation.getId() > 0);
     }
 
     public Account getAccount() {
@@ -331,10 +329,6 @@ public class TransactionEditViewModel extends AndroidViewModel {
 
     public LiveData<Boolean> hasLocation() {
         return mHasLocationData;
-    }
-
-    public LiveData<Boolean> canSetLocation() {
-        return mCanSetLocationData;
     }
 
     public LiveData<List<Split>> splits() {
@@ -537,9 +531,6 @@ public class TransactionEditViewModel extends AndroidViewModel {
 
     public void setLocation(Location location) {
         mLocation = location;
-        if (mHasLocationData.getValue() == null || !mHasLocationData.getValue()) {
-            mHasLocationData.postValue(true);
-        }
     }
 
     public void setManualLocation(double latitude, double longitude) {
