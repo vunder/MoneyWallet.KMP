@@ -506,6 +506,8 @@ public class TransactionEditViewModel extends AndroidViewModel {
         mTransaction.setProjectId(null);
         mTransaction.setCategoryId(null);
 
+        raiseCategory();
+        raiseProject();
         raiseSplits();
         raiseChanged();
     }
