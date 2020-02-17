@@ -436,6 +436,8 @@
 	<string name="report_daily_expenses_description">График расходов за выбранный период</string>
 	<string name="report_receivers">Отчет по Получателям</string>
 	<string name="report_receivers_description">Суммарные доходы и расходы по получателям</string>
+	<string name="report_delete_title">Удалить отчет</string>
+	<string name="report_delete_message">Удалить пользовательский отчет "%s"</string>
 	<!-- Report settings -->
 	<string name="report_settings_dates">Диапазон дат</string>
 	<string name="report_settings_dates_month1">Этот месяц</string>

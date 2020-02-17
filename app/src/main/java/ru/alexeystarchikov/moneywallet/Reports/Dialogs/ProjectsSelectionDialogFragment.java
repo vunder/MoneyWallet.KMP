@@ -168,6 +168,10 @@ public class ProjectsSelectionDialogFragment extends DialogFragment {
         recyclerView.setLayoutManager(new LinearLayoutManager(getContext()));
         ProjectAdapter adapter = new ProjectAdapter();
         recyclerView.setAdapter(adapter);
+
+        mDatabase.getProjectDao().hasItems().removeObservers(this);
+        mDatabase.getProjectDao().getAll().removeObservers(this);
+
         mDatabase.getProjectDao()
                 .hasItems()
                 .observe(this, has -> {

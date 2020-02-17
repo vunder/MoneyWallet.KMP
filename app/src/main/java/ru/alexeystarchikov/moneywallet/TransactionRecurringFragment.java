@@ -4,7 +4,6 @@ import android.os.Bundle;
 
 import androidx.annotation.NonNull;
 import androidx.annotation.Nullable;
-import androidx.lifecycle.ViewModelProvider;
 
 import android.view.LayoutInflater;
 import android.view.View;
@@ -24,15 +23,12 @@ import java.util.Date;
 import java.util.Locale;
 import java.util.concurrent.TimeUnit;
 
-import javax.inject.Inject;
-
 import io.apptik.widget.multiselectspinner.MultiSelectSpinner;
 import io.reactivex.disposables.CompositeDisposable;
 import ru.alexeystarchikov.moneywallet.Models.ScheduleType;
 import ru.alexeystarchikov.moneywallet.Models.ScheduledTransaction;
 import ru.alexeystarchikov.moneywallet.RxExtentions.RxTextView;
 import ru.alexeystarchikov.moneywallet.Services.ScheduledTransactionFactory;
-import ru.alexeystarchikov.moneywallet.ViewModels.TransactionEditViewModel;
 
 import static ru.alexeystarchikov.moneywallet.Settings.SEARCH_DELAY;
 
@@ -68,10 +64,6 @@ public class TransactionRecurringFragment extends TransactionFragmentBase {
         }
     }
 
-    @Inject
-    ViewModelProvider.Factory mViewModelFactory;
-
-    private TransactionEditViewModel mViewModel;
     private TransactionListener mTransactionListener;
     private int mScheduledTransactionId;
     private ScheduledTransaction mScheduledTransaction;
@@ -125,13 +117,6 @@ public class TransactionRecurringFragment extends TransactionFragmentBase {
                 mScheduledTransaction.setGenerateNumber(savedInstanceState.getBoolean(FIELD_GENERATE_NUMBER));
             }
         }
-    }
-
-    @Override
-    public void onActivityCreated(@Nullable Bundle savedInstanceState) {
-        super.onActivityCreated(savedInstanceState);
-
-        mViewModel.date().observe(getViewLifecycleOwner(), this::updateDate);
     }
 
     @Override
@@ -442,7 +427,7 @@ public class TransactionRecurringFragment extends TransactionFragmentBase {
         }
     }
 
-    private void updateDate(Date date) {
+    void updateDate(Date date) {
         if (mScheduledTransaction.getDate().compareTo(date) != 0) {
             mScheduledTransaction.setDate(date);
             updateStartDate(getView());

@@ -43,8 +43,6 @@ import java.util.Objects;
 
 import javax.inject.Inject;
 
-import androidx.lifecycle.ViewModelProvider;
-import androidx.lifecycle.ViewModelProviders;
 import androidx.viewpager.widget.ViewPager;
 
 import io.reactivex.Single;
@@ -52,6 +50,7 @@ import io.reactivex.disposables.CompositeDisposable;
 import ru.alexeystarchikov.moneywallet.Dagger.App;
 import ru.alexeystarchikov.moneywallet.Dao.MoneyWalletDatabase;
 import ru.alexeystarchikov.moneywallet.Dialogs.LocationSelectionDialogFragment;
+import ru.alexeystarchikov.moneywallet.Models.Account;
 import ru.alexeystarchikov.moneywallet.Models.HistoryScheduledSplit;
 import ru.alexeystarchikov.moneywallet.Models.HistoryScheduledTransaction;
 import ru.alexeystarchikov.moneywallet.Models.LocationSourceEnum;
@@ -66,9 +65,7 @@ import ru.alexeystarchikov.moneywallet.Services.Notifications.ModelFactory;
 import ru.alexeystarchikov.moneywallet.Services.Notifications.Models.TransactionNotification;
 import ru.alexeystarchikov.moneywallet.Services.Notifications.Models.TransactionNotificationPair;
 import ru.alexeystarchikov.moneywallet.Services.ScheduledTransactionFactory;
-import ru.alexeystarchikov.moneywallet.ViewModels.TransactionEditViewModel;
 import ru.alexeystarchikov.moneywallet.helpers.LocationObserver;
-import ru.alexeystarchikov.moneywallet.helpers.PreferencesHelper;
 import ru.alexeystarchikov.moneywallet.helpers.ReceiptInfo;
 import ru.alexeystarchikov.moneywallet.helpers.ScannerHelper;
 
@@ -77,9 +74,9 @@ public class TransactionFragment extends Fragment {
     static final String ARG_TRANSACTION_ID = TransactionFragment.class.getName() + ".TRANSACTION_ID";
     static final String ARG_SCHEDULE_FLAG = TransactionFragment.class.getName() + ".SCHEDULE_FLAG";
     static final String ARG_DUPLICATE = TransactionFragment.class.getName() + ".DUPLICATE";
-    public static final String ARG_DATE = TransactionFragment.class.getName() + ".DATE";
-    public static final String ARG_AMOUNT = TransactionFragment.class.getName() + ".AMOUNT";
-    public static final String ARG_ACCOUNT_ID = TransactionFragment.class.getName() + ".ACCOUNT_ID";
+    static final String ARG_DATE = TransactionFragment.class.getName() + ".DATE";
+    static final String ARG_AMOUNT = TransactionFragment.class.getName() + ".AMOUNT";
+    static final String ARG_ACCOUNT_ID = TransactionFragment.class.getName() + ".ACCOUNT_ID";
     static final String ARG_RECEIPT_INFO = TransactionFragment.class.getName() + ".RECEIPT_INFO";
     static final String ARG_EDIT_AND_EXECUTE = TransactionFragment.class.getName() + ".EDIT_AND_EXECUTE";
 
@@ -115,8 +112,6 @@ public class TransactionFragment extends Fragment {
 
     @Inject
     MoneyWalletDatabase mDatabase;
-    @Inject
-    ViewModelProvider.Factory mViewModelFactory;
 
     private static final String FIELD_TRANSACTION_ID = "TRANSACTION_ID";
     private static final String FIELD_DUPLICATE = "DUPLICATE";
@@ -139,7 +134,6 @@ public class TransactionFragment extends Fragment {
     private boolean useLocationByDefault;
     private boolean hasChanged;
     private CompositeDisposable mCompositeDisposable = new CompositeDisposable();
-    private TransactionEditViewModel mViewModel;
 
     @Override
     public void onCreate(@Nullable Bundle savedInstanceState) {
@@ -147,7 +141,6 @@ public class TransactionFragment extends Fragment {
 
         if (getActivity() != null) {
             ((App) getActivity().getApplication()).getAppComponent().inject(this);
-            mViewModel = ViewModelProviders.of(getActivity(), mViewModelFactory).get(TransactionEditViewModel.class);
         }
 
         mTransactionId = 0;
@@ -156,6 +149,12 @@ public class TransactionFragment extends Fragment {
             mDuplicate = getArguments().getBoolean(ARG_DUPLICATE, false);
             mScheduleMode = getArguments().getBoolean(ARG_SCHEDULE_FLAG, false);
             mEditAndExecute = getArguments().getBoolean(ARG_EDIT_AND_EXECUTE, false);
+
+            if (mTransactionId > 0 && !mDuplicate && !mEditAndExecute) {
+                getActivity().setTitle(R.string.transaction_edit_title);
+            } else {
+                getActivity().setTitle(R.string.transaction_create_title);
+            }
         }
         if (mTransactionId > 0 && !mScheduleMode && !mDuplicate) {
             mTransactionLocation = mDatabase.getTransactionDao().getLocation(mTransactionId);
@@ -164,9 +163,7 @@ public class TransactionFragment extends Fragment {
                 mTransactionLocation.setTransactionId(0);
             }
         }
-        useLocationByDefault = PreferenceManager.getDefaultSharedPreferences(getContext()).getBoolean(PreferencesHelper.USE_LOCATION_BY_DEFAULT, true);
-
-        mViewModel.init(mTransactionId, mDuplicate, mScheduleMode, mEditAndExecute, getArguments());
+        useLocationByDefault = PreferenceManager.getDefaultSharedPreferences(getContext()).getBoolean("default_location_usage", true);
 
         if (savedInstanceState != null) {
             if (savedInstanceState.containsKey(FIELD_TRANSACTION_ID)) {
@@ -194,29 +191,6 @@ public class TransactionFragment extends Fragment {
             useLocationByDefault = savedInstanceState.getBoolean(FIELD_USE_LOCATION, true);
             hasChanged = savedInstanceState.getBoolean(FIELD_HAS_CHANGED, false);
         }
-    }
-
-    @Override
-    public void onActivityCreated(@Nullable Bundle savedInstanceState) {
-        super.onActivityCreated(savedInstanceState);
-        mViewModel.editMode().observe(getViewLifecycleOwner(), flag -> {
-            Activity activity = getActivity();
-            if (activity != null) {
-                activity.setTitle(flag ? R.string.transaction_edit_title : R.string.transaction_create_title);
-            }
-        });
-        mViewModel.hasChanged().observe(getViewLifecycleOwner(), flag -> hasChanged = flag);
-        mViewModel.useLocation().observe(getViewLifecycleOwner(), useLocation -> {
-            if (mOptionsMenu != null) {
-                mOptionsMenu.findItem(R.id.menu_transaction_location).setVisible(useLocation);
-            }
-            useLocationByDefault = useLocation;
-            if (useLocation) {
-                lookupForLocation();
-            } else {
-                stopLocation();
-            }
-        });
     }
 
     @Override
@@ -634,6 +608,77 @@ public class TransactionFragment extends Fragment {
             if (mScheduleMode && !mEditAndExecute && fragments.size() > 2) {
                 recurringFragment = (TransactionRecurringFragment) fragments.get(2);
             }
+        }
+        if (transactionFragment != null) {
+            TransactionSplitsFragment finalSplitsFragment = splitsFragment;
+            TransactionRecurringFragment finalRecurringFragment = recurringFragment;
+            transactionFragment.setTransactionListener(new TransactionTransactionFragment.TransactionListener() {
+                @Override
+                public void onResetSplits() {
+                    if (finalSplitsFragment != null) {
+                        finalSplitsFragment.resetSplits();
+                    }
+                }
+
+                @Override
+                public void onAmountChanged(BigDecimal amount) {
+                    finalSplitsFragment.setTransactionAmount(amount);
+                }
+
+                @Override
+                public void onUseLocation(boolean useLocation) {
+                    if (mOptionsMenu != null) {
+                        mOptionsMenu.findItem(R.id.menu_transaction_location).setVisible(useLocation);
+                    }
+                    useLocationByDefault = useLocation;
+                    if (useLocation) {
+                        lookupForLocation();
+                    } else {
+                        stopLocation();
+                    }
+                }
+
+                @Override
+                public void onDateChanged(Date date) {
+                    if (finalRecurringFragment != null) {
+                        finalRecurringFragment.updateDate(date);
+                    }
+                }
+
+                @Override
+                public void onSetSplits(List<Split> splits) {
+                    finalSplitsFragment.setSplits(splits);
+                }
+
+                @Override
+                public void onAccountChanged(Account account) {
+                    if (finalSplitsFragment != null) {
+                        finalSplitsFragment.setAccount(account.getId());
+                    }
+                }
+
+                @Override
+                public void onChanged() {
+                    hasChanged = true;
+                }
+            });
+        }
+
+        if (splitsFragment != null) {
+            TransactionTransactionFragment finalTransactionFragment = transactionFragment;
+            splitsFragment.setTransactionListener(new TransactionSplitsFragment.TransactionListener() {
+                @Override
+                public void onHasSplits(boolean hasSplits) {
+                    if (finalTransactionFragment != null) {
+                        finalTransactionFragment.setHasSplits(hasSplits);
+                    }
+                }
+
+                @Override
+                public void onChanged() {
+                    hasChanged = true;
+                }
+            });
         }
         if (transactionFragment != null) {
             adapter.addFragment(
