@@ -371,25 +371,27 @@ public class TransactionFragment extends Fragment {
         if (getContext() == null || getActivity() == null || mViewPager == null || mViewPager.getAdapter() == null)
             return;
 
+        mViewModel.saveTransaction();
+
         //checking canSave
-        for (Fragment fragment : ((ViewPagerAdapter) mViewPager.getAdapter()).getFragments()) {
-            if (!((TransactionFragmentBase) fragment).canSave()) {
-                return;
-            }
-        }
+//        for (Fragment fragment : ((ViewPagerAdapter) mViewPager.getAdapter()).getFragments()) {
+//            if (!((TransactionFragmentBase) fragment).canSave()) {
+//                return;
+//            }
+//        }
 
         //fragments processing
-        Single<Boolean> queue = null;
-        for (Fragment fragment : ((ViewPagerAdapter) mViewPager.getAdapter()).getFragments()) {
-            if (fragment instanceof TransactionPrepare) {
-                queue = ((TransactionPrepare) fragment).prepare();
-            }
-        }
-        if (queue != null) {
-            mCompositeDisposable.add(queue.filter(o -> o).subscribe(o -> processTransactionSave()));
-        } else {
-            processTransactionSave();
-        }
+//        Single<Boolean> queue = null;
+//        for (Fragment fragment : ((ViewPagerAdapter) mViewPager.getAdapter()).getFragments()) {
+//            if (fragment instanceof TransactionPrepare) {
+//                queue = ((TransactionPrepare) fragment).prepare();
+//            }
+//        }
+//        if (queue != null) {
+//            mCompositeDisposable.add(queue.filter(o -> o).subscribe(o -> processTransactionSave()));
+//        } else {
+//            processTransactionSave();
+//        }
     }
 
     private void processTransactionSave() {
