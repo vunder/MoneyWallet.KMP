@@ -2,6 +2,7 @@ package ru.alexeystarchikov.moneywallet.ViewModels;
 
 import android.app.Application;
 import android.content.SharedPreferences;
+import android.location.Location;
 import android.os.Bundle;
 import android.preference.PreferenceManager;
 
@@ -25,17 +26,20 @@ import ru.alexeystarchikov.moneywallet.IntegerUtils;
 import ru.alexeystarchikov.moneywallet.Models.Account;
 import ru.alexeystarchikov.moneywallet.Models.Category;
 import ru.alexeystarchikov.moneywallet.Models.Currency;
+import ru.alexeystarchikov.moneywallet.Models.LocationSourceEnum;
 import ru.alexeystarchikov.moneywallet.Models.Project;
 import ru.alexeystarchikov.moneywallet.Models.Receiver;
 import ru.alexeystarchikov.moneywallet.Models.ScheduledSplit;
 import ru.alexeystarchikov.moneywallet.Models.ScheduledTransaction;
 import ru.alexeystarchikov.moneywallet.Models.Split;
 import ru.alexeystarchikov.moneywallet.Models.Transaction;
+import ru.alexeystarchikov.moneywallet.Models.TransactionLocation;
 import ru.alexeystarchikov.moneywallet.R;
 import ru.alexeystarchikov.moneywallet.StringUtils;
 import ru.alexeystarchikov.moneywallet.TransactionFragment;
 import ru.alexeystarchikov.moneywallet.helpers.MemoTemplatesHelper;
 import ru.alexeystarchikov.moneywallet.helpers.PreferencesHelper;
+
 
 public class TransactionEditViewModel extends AndroidViewModel {
     private MutableLiveData<Boolean> mEditModeData = new MutableLiveData<>();
@@ -54,6 +58,7 @@ public class TransactionEditViewModel extends AndroidViewModel {
     private MutableLiveData<Boolean> mIsConfirmedData = new MutableLiveData<>();
     private MutableLiveData<Boolean> mHasChangedData = new MutableLiveData<>();
     private MutableLiveData<List<Split>> mSplitsData = new MutableLiveData<>();
+    private MutableLiveData<Boolean> mHasLocationData = new MutableLiveData<>();
 
     private MoneyWalletDatabase mDatabase;
     private int mTransactionId;
@@ -71,6 +76,10 @@ public class TransactionEditViewModel extends AndroidViewModel {
     private String mNumber;
     private String mContact;
     private boolean mConfirmed;
+
+    private TransactionLocation mTransactionLocation;
+    private Location mLocation;
+
     private boolean mIsScheduledTransaction;
     private boolean mEditAndExecute;
     private List<Split> mSplits;
@@ -98,6 +107,9 @@ public class TransactionEditViewModel extends AndroidViewModel {
         SharedPreferences preferences = PreferenceManager.getDefaultSharedPreferences(getApplication());
         if (mTransactionId > 0) {
             if (!isScheduledTransaction) {
+                if (!isDuplicate) {
+                    mTransactionLocation = mDatabase.getTransactionDao().getLocation(mTransactionId);
+                }
                 mTransaction = mDatabase.getTransactionDao().get(mTransactionId);
                 mSplits = mDatabase.getTransactionDao().getSplits(mTransactionId);
                 mAmount = mTransaction.getAmount();
@@ -248,6 +260,7 @@ public class TransactionEditViewModel extends AndroidViewModel {
 
         boolean useLocationByDefault = preferences.getBoolean(PreferencesHelper.USE_LOCATION_BY_DEFAULT, true);
         mUseLocationData.postValue(useLocationByDefault);
+        mHasLocationData.postValue(editMode && mTransactionLocation != null && mTransactionLocation.getId() > 0);
     }
 
     public Account getAccount() {
@@ -312,6 +325,10 @@ public class TransactionEditViewModel extends AndroidViewModel {
 
     public LiveData<Boolean> confirmed() {
         return mIsConfirmedData;
+    }
+
+    public LiveData<Boolean> hasLocation() {
+        return mHasLocationData;
     }
 
     public LiveData<List<Split>> splits() {
@@ -512,6 +529,40 @@ public class TransactionEditViewModel extends AndroidViewModel {
         }
     }
 
+    public void setLocation(Location location) {
+        mLocation = location;
+    }
+
+    public void setManualLocation(double latitude, double longitude) {
+        if (mTransactionLocation == null) {
+            mTransactionLocation = new TransactionLocation();
+        }
+        mTransactionLocation.setLatitude(latitude);
+        mTransactionLocation.setLongitude(longitude);
+        mTransactionLocation.setLocationSource(LocationSourceEnum.Manual);
+        mHasLocationData.postValue(true);
+        raiseChanged();
+    }
+
+    public Location getLocation() {
+        if (mTransactionLocation != null) {
+            Location location = new Location("");
+            location.setLatitude(mTransactionLocation.getLatitude());
+            location.setLongitude(mTransactionLocation.getLongitude());
+            if (mTransactionLocation.getAltitude() != null) {
+                location.setAltitude(mTransactionLocation.getAltitude());
+            }
+            return location;
+        }
+
+        return mLocation;
+    }
+
+    public void removeLocation() {
+        mTransactionLocation = null;
+        mHasLocationData.postValue(false);
+        raiseChanged();
+    }
     public BigDecimal getNewSplitAmount() {
         if (mSplits.isEmpty())
             return BigDecimal.ZERO;
