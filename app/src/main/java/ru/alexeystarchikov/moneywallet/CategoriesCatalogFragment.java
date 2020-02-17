@@ -199,22 +199,17 @@ public class CategoriesCatalogFragment extends Fragment {
         public void onBindViewHolder(@NonNull CategoryHolder holder, int position) {
             Category category = mCategories.get(position);
             holder.bind(category);
-//            holder.itemView.setOnLongClickListener(v -> {
-//                setPosition(holder.getAdapterPosition());
-//                return false;
-//            });
+            holder.itemView.setOnLongClickListener(v -> {
+                setPosition(holder.getAdapterPosition());
+                return false;
+            });
         }
 
         @NonNull
         @Override
         public CategoryHolder onCreateViewHolder(@NonNull ViewGroup parent, int viewType) {
             LayoutInflater layoutInflater = LayoutInflater.from(getContext());
-            CategoryHolder viewHolder = new CategoryHolder(layoutInflater, parent);
-            viewHolder.itemView.setOnLongClickListener(v -> {
-                setPosition(viewHolder.getAdapterPosition());
-                return false;
-            });
-            return viewHolder;
+            return new CategoryHolder(layoutInflater, parent);
         }
 
         void setItems(List<Category> categories) {

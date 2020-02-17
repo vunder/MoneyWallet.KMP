@@ -33,6 +33,7 @@ import androidx.recyclerview.selection.StorageStrategy;
 import androidx.recyclerview.widget.DiffUtil;
 import androidx.recyclerview.widget.LinearLayoutManager;
 import androidx.recyclerview.widget.RecyclerView;
+
 import butterknife.ButterKnife;
 import butterknife.OnCheckedChanged;
 import butterknife.OnClick;
@@ -349,11 +350,11 @@ public class CategoriesSelectionDialogFragment extends DialogFragment {
 
         void setItems(List<Category> categories) {
             MyDiffCallback callback = new MyDiffCallback(categories, mCategories);
-            DiffUtil.DiffResult diffResult = DiffUtil.calculateDiff(callback);
-            diffResult.dispatchUpdatesTo(this);
+//            DiffUtil.DiffResult diffResult = DiffUtil.calculateDiff(callback);
+//            diffResult.dispatchUpdatesTo(this);
 
             mCategories = callback.getCategories();
-            // notifyItemRangeChanged(0, mCategories.size());
+            notifyItemRangeChanged(0, mCategories.size());
         }
 
         @Override
@@ -408,7 +409,7 @@ public class CategoriesSelectionDialogFragment extends DialogFragment {
                     }
                 }
             }
-    
+
             public List<CategoryItem> getCategories() {
                 return this.newCategories;
             }
