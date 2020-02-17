@@ -249,17 +249,18 @@ public class TransactionFragment extends Fragment {
         inflater.inflate(R.menu.menu_transaction, menu);
         mOptionsMenu = menu;
 
-        mViewModel.hasLocation().observe(getViewLifecycleOwner(), flag -> {
+        mViewModel.hasLocation().removeObservers(this);
+        mViewModel.hasLocation().observe(this, flag -> {
             mOptionsMenu.findItem(R.id.menu_transaction_remove_location).setVisible(!flag);
         });
-        mViewModel.useLocation().observe(getViewLifecycleOwner(), flag -> {
+        mViewModel.useLocation().removeObservers(this);
+        mViewModel.useLocation().observe(this, flag -> {
             mOptionsMenu.findItem(R.id.menu_transaction_location).setVisible(flag);
         });
-        mViewModel.canSetLocation().observe(getViewLifecycleOwner(), flag -> {
+        mViewModel.canSetLocation().removeObservers(this);
+        mViewModel.canSetLocation().observe(this, flag -> {
 //            mOptionsMenu.findItem(R.id.menu_transaction_location).setVisible(flag);
         });
-//        mOptionsMenu.findItem(R.id.menu_transaction_remove_location).setVisible(!mViewModel.hasLocation().getValue());
-//        mOptionsMenu.findItem(R.id.menu_transaction_location).setVisible(mViewModel.canSetLocation().getValue());
     }
 
     @Override
