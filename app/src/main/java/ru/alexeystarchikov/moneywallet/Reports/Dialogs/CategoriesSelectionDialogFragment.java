@@ -168,6 +168,10 @@ public class CategoriesSelectionDialogFragment extends DialogFragment {
         recyclerView.setLayoutManager(new LinearLayoutManager(getContext()));
         CategoryAdapter adapter = new CategoryAdapter();
         recyclerView.setAdapter(adapter);
+
+        mDatabase.getCategoryDao().hasItems().removeObservers(this);
+        mDatabase.getCategoryDao().getAll().removeObservers(this);
+
         mDatabase.getCategoryDao()
                 .hasItems()
                 .observe(this, has -> {
