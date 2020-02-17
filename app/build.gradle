@@ -1,5 +1,5 @@
 apply plugin: 'com.android.application'
-//apply plugin: 'de.mannodermaus.android-junit4'
+apply plugin: 'de.mannodermaus.android-junit5'
 
 def getFullVersion = { ->
     try {
@@ -127,7 +127,6 @@ dependencies {
     androidTestImplementation('androidx.test.espresso:espresso-core:3.1.0', {
         exclude group: 'com.android.support', module: 'support-annotations'
     })
-    implementation 'com.google.android.material:material:1.0.0'
     implementation 'androidx.vectordrawable:vectordrawable:1.1.0'
     implementation 'androidx.constraintlayout:constraintlayout:2.0.0-beta4'
     implementation 'androidx.constraintlayout:constraintlayout-solver:2.0.0-beta4'
@@ -151,11 +150,11 @@ dependencies {
     implementation 'com.brandongogetap:stickyheaders:0.5.1'
 
     //Unit tests
-    testImplementation "org.junit.jupiter:junit-jupiter-api:5.3.2"
-    testRuntimeOnly "org.junit.jupiter:junit-jupiter-engine:5.3.2"
-    testImplementation "org.junit.jupiter:junit-jupiter-params:5.3.2"
-    testRuntimeOnly "org.junit.vintage:junit-vintage-engine:5.3.2"
-    testImplementation 'org.mockito:mockito-core:2.19.0'
+    testImplementation 'org.junit.jupiter:junit-jupiter-api:5.6.0'
+    testRuntimeOnly 'org.junit.jupiter:junit-jupiter-engine:5.6.0'
+    testImplementation 'org.junit.jupiter:junit-jupiter-params:5.6.0'
+    testRuntimeOnly 'org.junit.vintage:junit-vintage-engine:5.6.0'
+    testImplementation 'org.mockito:mockito-core:2.23.0'
     androidTestImplementation 'androidx.test.ext:junit:1.1.1'
 
     //Room

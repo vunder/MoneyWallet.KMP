@@ -3,11 +3,8 @@ package ru.alexeystarchikov.moneywallet.Models;
 import androidx.annotation.NonNull;
 import androidx.room.ColumnInfo;
 import androidx.room.Entity;
+import androidx.room.Ignore;
 import androidx.room.PrimaryKey;
-
-/**
- * Created by alexe on 27.08.2017.
- */
 
 @Entity(tableName = "Option")
 public class Option {
@@ -25,6 +22,7 @@ public class Option {
     public Option() {
     }
 
+    @Ignore
     public Option(@NonNull String name, String value) {
         mName = name;
         mValue = value;
