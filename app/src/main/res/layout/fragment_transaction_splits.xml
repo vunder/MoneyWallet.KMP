@@ -18,6 +18,7 @@
             android:layout_width="wrap_content"
             android:layout_height="wrap_content"
             android:text="@string/AmountText"
+            android:textStyle="bold"
             app:layout_constraintStart_toStartOf="parent"
             app:layout_constraintTop_toTopOf="parent" />
 
@@ -25,29 +26,27 @@
             android:id="@+id/amount_value"
             android:layout_width="wrap_content"
             android:layout_height="wrap_content"
+            android:textStyle="bold"
             app:layout_constraintStart_toStartOf="parent"
             app:layout_constraintTop_toBottomOf="@id/amount_header"
             tools:text="$123.45" />
 
         <LinearLayout
-            android:id="@+id/extra_layout"
+            android:id="@+id/extra_headers_layout"
             android:layout_width="wrap_content"
             android:layout_height="wrap_content"
             android:orientation="vertical"
-            app:layout_constraintEnd_toEndOf="parent"
+            android:gravity="end"
+            android:layout_marginEnd="4dp"
+            app:layout_constraintEnd_toStartOf="@id/extra_values_layout"
             app:layout_constraintTop_toTopOf="parent">
 
             <TextView
                 android:id="@+id/extra_header"
                 android:layout_width="wrap_content"
                 android:layout_height="wrap_content"
-                tools:text="not considered" />
-
-            <TextView
-                android:id="@+id/extra_value"
-                android:layout_width="wrap_content"
-                android:layout_height="wrap_content"
-                tools:text="$123.45" />
+                android:textStyle="bold"
+                tools:text="not considered:" />
 
             <TextView
                 android:id="@+id/sum_header"
@@ -55,11 +54,30 @@
                 android:layout_height="wrap_content"
                 android:text="@string/splits_sum_amount" />
 
+        </LinearLayout>
+
+        <LinearLayout
+            android:id="@+id/extra_values_layout"
+            android:layout_width="wrap_content"
+            android:layout_height="wrap_content"
+            android:orientation="vertical"
+            android:gravity="start"
+            app:layout_constraintEnd_toEndOf="parent"
+            app:layout_constraintTop_toTopOf="parent">
+
+            <TextView
+                android:id="@+id/extra_value"
+                android:layout_width="wrap_content"
+                android:layout_height="wrap_content"
+                android:textStyle="bold"
+                tools:text="$123.45" />
+
             <TextView
                 android:id="@+id/sum_value"
                 android:layout_width="wrap_content"
                 android:layout_height="wrap_content"
                 tools:text="$123.45" />
+
         </LinearLayout>
 
     </androidx.constraintlayout.widget.ConstraintLayout>

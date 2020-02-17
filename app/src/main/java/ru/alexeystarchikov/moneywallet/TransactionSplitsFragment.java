@@ -114,7 +114,11 @@ public class TransactionSplitsFragment extends TransactionFragmentBase implement
         mViewModel.amountText().observe(getViewLifecycleOwner(), mAmountValueTextView::setText);
         mViewModel.splitsExtra().observe(getViewLifecycleOwner(), mExtraValueTextView::setText);
         mViewModel.splitsSum().observe(getViewLifecycleOwner(), mSumValueTextView::setText);
-        mViewModel.splitsHasExtra().observe(getViewLifecycleOwner(), x -> mExtraLinearLayout.setVisibility(x ? View.VISIBLE : View.GONE));
+        mViewModel.splitsHasExtra().observe(getViewLifecycleOwner(), x -> {
+            int value = x ? View.VISIBLE : View.GONE;
+            mExtraLayout1.setVisibility(value);
+            mExtraLayout2.setVisibility(value);
+        });
         mViewModel.splitsExceeded().observe(getViewLifecycleOwner(), x -> mExtraHeaderTextView.setText(x ? R.string.splits_above_amount : R.string.splits_not_assigned_amount));
         mViewModel.splits().observe(getViewLifecycleOwner(), mSplitsAdapter::setSplits);
     }
@@ -134,8 +138,10 @@ public class TransactionSplitsFragment extends TransactionFragmentBase implement
     TextView mExtraValueTextView;
     @BindView(R.id.sum_value)
     TextView mSumValueTextView;
-    @BindView(R.id.extra_layout)
-    LinearLayout mExtraLinearLayout;
+    @BindView(R.id.extra_headers_layout)
+    LinearLayout mExtraLayout1;
+    @BindView(R.id.extra_values_layout)
+    LinearLayout mExtraLayout2;
 
     @Override
     public View onCreateView(@NonNull LayoutInflater inflater, @Nullable ViewGroup container,

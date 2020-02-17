@@ -391,6 +391,7 @@ public class TransactionEditViewModel extends AndroidViewModel {
             mTransaction.setAmount(amount);
             mAmount = amount;
             raiseAmount();
+            raiseSplitsSum();
             raiseChanged();
         }
     }
@@ -436,6 +437,7 @@ public class TransactionEditViewModel extends AndroidViewModel {
             setNumber("");
             mAccount = account;
             raiseAccount();
+            raiseSplitsSum();
             raiseChanged();
         }
     }
