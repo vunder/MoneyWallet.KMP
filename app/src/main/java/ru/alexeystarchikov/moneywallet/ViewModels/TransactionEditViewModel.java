@@ -540,7 +540,6 @@ public class TransactionEditViewModel extends AndroidViewModel {
         if (mHasLocationData.getValue() == null || !mHasLocationData.getValue()) {
             mHasLocationData.postValue(true);
         }
-        raiseChanged();
     }
 
     public void setManualLocation(double latitude, double longitude) {
