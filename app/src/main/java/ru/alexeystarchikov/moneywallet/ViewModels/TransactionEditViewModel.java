@@ -174,12 +174,12 @@ public class TransactionEditViewModel extends AndroidViewModel {
         } else {
             mTransaction = new Transaction();
             mOtherAccountId = null;
-            int accountId;
-            if (arguments.containsKey(TransactionFragment.ARG_ACCOUNT_ID)) {
-                accountId = arguments.getInt(TransactionFragment.ARG_ACCOUNT_ID);
-            } else {
-                accountId = PreferencesHelper.getLastUsedAccountId(preferences, mDatabase);
-            }
+            int accountId = 0;
+//            if (arguments.containsKey(TransactionFragment.ARG_ACCOUNT_ID)) {
+//                accountId = arguments.getInt(TransactionFragment.ARG_ACCOUNT_ID);
+//            } else {
+//                accountId = PreferencesHelper.getLastUsedAccountId(preferences, mDatabase);
+//            }
             if (accountId > 0) {
                 mTransaction.setAccountId(mDatabase.getAccountDao().get(accountId).getId());
             } else {
@@ -198,14 +198,14 @@ public class TransactionEditViewModel extends AndroidViewModel {
             mAmount = BigDecimal.ZERO;
             mDate = Calendar.getInstance().getTime();
 
-            if (arguments.containsKey(TransactionFragment.ARG_DATE)) {
-                mDate = (Date) arguments.getSerializable(TransactionFragment.ARG_DATE);
-                mTransaction.setDate(mDate);
-            }
-            if (arguments.containsKey(TransactionFragment.ARG_AMOUNT)) {
-                mAmount = (BigDecimal) arguments.getSerializable(TransactionFragment.ARG_AMOUNT);
-                mTransaction.setAmount(mAmount);
-            }
+//            if (arguments.containsKey(TransactionFragment.ARG_DATE)) {
+//                mDate = (Date) arguments.getSerializable(TransactionFragment.ARG_DATE);
+//                mTransaction.setDate(mDate);
+//            }
+//            if (arguments.containsKey(TransactionFragment.ARG_AMOUNT)) {
+//                mAmount = (BigDecimal) arguments.getSerializable(TransactionFragment.ARG_AMOUNT);
+//                mTransaction.setAmount(mAmount);
+//            }
         }
 
         if (isScheduledTransaction) {
