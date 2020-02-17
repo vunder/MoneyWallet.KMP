@@ -123,11 +123,11 @@
 
         <TextView
             android:id="@+id/transaction_edit_account_header"
-            android:layout_width="0dp"
+            android:layout_width="wrap_content"
             android:layout_height="wrap_content"
             android:layout_marginStart="4dp"
             android:layout_marginTop="8dp"
-            tools:text="@string/AccountText"
+            android:text="@string/AccountText"
             app:layout_constraintStart_toStartOf="parent"
             app:layout_constraintTop_toBottomOf="@+id/transaction_edit_receiver" />
 
@@ -140,7 +140,7 @@
             tools:text="$123.45"
             app:layout_constraintStart_toEndOf="@+id/transaction_edit_account_header"
             app:layout_constraintEnd_toEndOf="parent"
-            app:layout_constraintTop_toTopOf="@+id/transaction_edit_account_header" />
+            app:layout_constraintBottom_toBottomOf="@+id/transaction_edit_account_header" />
 
         <Button
             android:id="@+id/transaction_edit_account"
