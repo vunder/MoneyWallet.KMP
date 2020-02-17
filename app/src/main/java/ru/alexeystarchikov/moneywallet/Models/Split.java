@@ -9,6 +9,9 @@ import android.os.Parcelable;
 import androidx.annotation.Nullable;
 
 import java.math.BigDecimal;
+import java.util.Objects;
+
+import ru.alexeystarchikov.moneywallet.StringUtils;
 
 @Entity(tableName = "Split")
 @TypeConverters({ BigDecimalTypeConverter.class })
@@ -134,5 +137,17 @@ public class Split implements Parcelable {
         }
         parcel.writeString(mMemo);
         parcel.writeInt(mTransactionId);
+    }
+
+    @Override
+    public boolean equals(Object obj) {
+        if (super.equals(obj))
+            return true;
+
+        Split other = (Split)obj;
+        return mAmount.compareTo(other.mAmount) == 0 &&
+                (Objects.equals(mCategoryId, other.mCategoryId)) &&
+                (Objects.equals(mProjectId, other.mProjectId)) &&
+                StringUtils.textChanged(mMemo , other.mMemo);
     }
 }
