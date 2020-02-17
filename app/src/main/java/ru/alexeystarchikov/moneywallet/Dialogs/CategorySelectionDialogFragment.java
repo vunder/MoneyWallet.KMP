@@ -10,7 +10,6 @@ import android.preference.PreferenceManager;
 import androidx.annotation.NonNull;
 import androidx.annotation.Nullable;
 
-import android.text.TextUtils;
 import android.view.LayoutInflater;
 import android.view.MenuItem;
 import android.view.View;
@@ -19,7 +18,6 @@ import android.widget.TextView;
 
 import java.math.BigDecimal;
 import java.util.ArrayList;
-import java.util.Arrays;
 import java.util.Collections;
 import java.util.Dictionary;
 import java.util.Hashtable;
@@ -217,13 +215,21 @@ public class CategorySelectionDialogFragment extends DialogFragment {
                     .observe(this, categories -> {
                         mAdapter.setCategories(categories, searchText);
                         if (getArguments() != null && getArguments().getBoolean(ARG_SHOW_ACCOUNTS, false)) {
-                            SharedPreferences preferences = PreferenceManager.getDefaultSharedPreferences(getContext());
                             mDatabase
                                     .getAccountDao()
-                                    .getAll(searchText)
+                                    .getAll()
                                     .observe(this, accounts -> {
                                         if (accounts != null) {
                                             PreferencesHelper.reorderAccountList(accounts, getContext());
+                                            int i = 0;
+                                            String text = searchText.toLowerCase();
+                                            while (i < accounts.size()) {
+                                                if (!accounts.get(i).getName().toLowerCase().contains(text)) {
+                                                    accounts.remove(i);
+                                                } else {
+                                                    ++i;
+                                                }
+                                            }
                                             mAdapter.setAccounts(accounts, mDatabase.getCurrencyDao().getAll());
                                         }
                                     });
