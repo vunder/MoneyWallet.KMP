@@ -62,6 +62,7 @@ public class TransactionEditViewModel extends AndroidViewModel {
     private MutableLiveData<String> mSplitsSumData = new MutableLiveData<>();
     private MutableLiveData<String> mSplitsExtraData = new MutableLiveData<>();
     private MutableLiveData<Boolean> mSplitsExceededData = new MutableLiveData<>();
+    private MutableLiveData<Boolean> mSplitsHasExtraData = new MutableLiveData<>();
 
     private MoneyWalletDatabase mDatabase;
     private int mTransactionId;
@@ -342,6 +343,10 @@ public class TransactionEditViewModel extends AndroidViewModel {
 
     public LiveData<String> splitsExtra() {
         return mSplitsExtraData;
+    }
+
+    public LiveData<Boolean> splitsHasExtra() {
+        return mSplitsHasExtraData;
     }
 
     public LiveData<Boolean> splitsExceeded() {
@@ -847,6 +852,7 @@ public class TransactionEditViewModel extends AndroidViewModel {
             boolean exceeded = (mAmount.compareTo(BigDecimal.ZERO) > 0 && extra.compareTo(BigDecimal.ZERO) < 0)
                     || (mAmount.compareTo(BigDecimal.ZERO) < 0 && extra.compareTo(BigDecimal.ZERO) > 0);
             mSplitsExceededData.postValue(exceeded);
+            mSplitsHasExtraData.postValue(!mSplits.isEmpty() && extra.compareTo(BigDecimal.ZERO) != 0);
         }
     }
 }

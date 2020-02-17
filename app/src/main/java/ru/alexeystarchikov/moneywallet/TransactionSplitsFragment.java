@@ -14,6 +14,7 @@ import android.view.MenuInflater;
 import android.view.MenuItem;
 import android.view.View;
 import android.view.ViewGroup;
+import android.widget.LinearLayout;
 import android.widget.TextView;
 import android.widget.Toast;
 
@@ -33,6 +34,9 @@ import androidx.recyclerview.widget.RecyclerView;
 
 import javax.inject.Inject;
 
+import butterknife.BindView;
+import butterknife.ButterKnife;
+import butterknife.Unbinder;
 import io.reactivex.Single;
 import io.reactivex.android.schedulers.AndroidSchedulers;
 import io.reactivex.disposables.CompositeDisposable;
@@ -107,6 +111,11 @@ public class TransactionSplitsFragment extends TransactionFragmentBase implement
         super.onActivityCreated(savedInstanceState);
 
         mViewModel.accountText().observe(getViewLifecycleOwner(), x -> mSplitsAdapter.setCurrency(mViewModel.getCurrency()));
+        mViewModel.amountText().observe(getViewLifecycleOwner(), mAmountValueTextView::setText);
+        mViewModel.splitsExtra().observe(getViewLifecycleOwner(), mExtraValueTextView::setText);
+        mViewModel.splitsSum().observe(getViewLifecycleOwner(), mSumValueTextView::setText);
+        mViewModel.splitsHasExtra().observe(getViewLifecycleOwner(), x -> mExtraLinearLayout.setVisibility(x ? View.VISIBLE : View.GONE));
+        mViewModel.splitsExceeded().observe(getViewLifecycleOwner(), x -> mExtraHeaderTextView.setText(x ? R.string.splits_above_amount : R.string.splits_not_assigned_amount));
         mViewModel.splits().observe(getViewLifecycleOwner(), mSplitsAdapter::setSplits);
     }
 
@@ -116,11 +125,24 @@ public class TransactionSplitsFragment extends TransactionFragmentBase implement
         super.onDestroy();
     }
 
+    private Unbinder mUnbinder;
+    @BindView(R.id.amount_value)
+    TextView mAmountValueTextView;
+    @BindView(R.id.extra_header)
+    TextView mExtraHeaderTextView;
+    @BindView(R.id.extra_value)
+    TextView mExtraValueTextView;
+    @BindView(R.id.sum_value)
+    TextView mSumValueTextView;
+    @BindView(R.id.extra_layout)
+    LinearLayout mExtraLinearLayout;
+
     @Override
     public View onCreateView(@NonNull LayoutInflater inflater, @Nullable ViewGroup container,
                              @Nullable Bundle savedInstanceState) {
         setHasOptionsMenu(true);
         View view = inflater.inflate(R.layout.fragment_transaction_splits, container, false);
+        mUnbinder = ButterKnife.bind(this, view);
 
         if (getContext() != null) {
             RecyclerView recyclerView = view.findViewById(R.id.recycler_view);
@@ -133,6 +155,12 @@ public class TransactionSplitsFragment extends TransactionFragmentBase implement
         }
 
         return view;
+    }
+
+    @Override
+    public void onDestroyView() {
+        mUnbinder.unbind();
+        super.onDestroyView();
     }
 
     @Override
