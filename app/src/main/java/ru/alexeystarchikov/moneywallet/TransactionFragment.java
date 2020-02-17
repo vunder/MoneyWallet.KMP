@@ -24,6 +24,7 @@ import android.preference.PreferenceManager;
 import androidx.annotation.NonNull;
 import androidx.annotation.Nullable;
 
+import android.util.Log;
 import android.view.LayoutInflater;
 import android.view.Menu;
 import android.view.MenuInflater;
@@ -122,16 +123,6 @@ public class TransactionFragment extends Fragment {
     @Inject
     ViewModelProvider.Factory mViewModelFactory;
 
-    private static final String FIELD_TRANSACTION_ID = "TRANSACTION_ID";
-    private static final String FIELD_DUPLICATE = "DUPLICATE";
-    private static final String FIELD_SCHEDULE_MODE = "SCHEDULE_MODE";
-    private static final String FIELD_POSITION = "POSITION";
-    private static final String FIELD_TRANSACTION_LOCATION_LAT = "TRANSACTION_LOCATION_LAT";
-    private static final String FIELD_TRANSACTION_LOCATION_LON = "TRANSACTION_LOCATION_LON";
-    private static final String FIELD_USE_LOCATION = "USE_LOCATION_BY_DEFAULT";
-    private static final String FIELD_HAS_CHANGED = "HAS_CHANGED";
-    private static final String FIELD_EDIT_AND_EXECUTE = "EDIT_AND_EXECUTE";
-
     private int mTransactionId;
     private boolean mDuplicate;
     private boolean mScheduleMode;
@@ -162,43 +153,9 @@ public class TransactionFragment extends Fragment {
             mScheduleMode = getArguments().getBoolean(ARG_SCHEDULE_FLAG, false);
             mEditAndExecute = getArguments().getBoolean(ARG_EDIT_AND_EXECUTE, false);
         }
-        if (mTransactionId > 0 && !mScheduleMode && !mDuplicate) {
-            mTransactionLocation = mDatabase.getTransactionDao().getLocation(mTransactionId);
-            if (mTransactionLocation != null && mDuplicate) {
-                mTransactionLocation.setId(0);
-                mTransactionLocation.setTransactionId(0);
-            }
-        }
         useLocationByDefault = PreferenceManager.getDefaultSharedPreferences(getContext()).getBoolean(PreferencesHelper.USE_LOCATION_BY_DEFAULT, true);
 
         mViewModel.init(mTransactionId, mDuplicate, mScheduleMode, mEditAndExecute, getArguments());
-
-        if (savedInstanceState != null) {
-            if (savedInstanceState.containsKey(FIELD_TRANSACTION_ID)) {
-                mTransactionId = savedInstanceState.getInt(FIELD_TRANSACTION_ID);
-            }
-            if (savedInstanceState.containsKey(FIELD_DUPLICATE)) {
-                mDuplicate = savedInstanceState.getBoolean(FIELD_DUPLICATE);
-            }
-            if (savedInstanceState.containsKey(FIELD_SCHEDULE_MODE)) {
-                mScheduleMode = savedInstanceState.getBoolean(FIELD_SCHEDULE_MODE);
-            }
-            if (savedInstanceState.containsKey(FIELD_EDIT_AND_EXECUTE)) {
-                mEditAndExecute = savedInstanceState.getBoolean(FIELD_EDIT_AND_EXECUTE);
-            }
-            if (savedInstanceState.containsKey(FIELD_POSITION)) {
-                mPosition = savedInstanceState.getParcelable(FIELD_POSITION);
-            }
-            if (savedInstanceState.containsKey(FIELD_TRANSACTION_LOCATION_LAT) &&
-                    savedInstanceState.containsKey(FIELD_TRANSACTION_LOCATION_LON)) {
-                mTransactionLocation = new TransactionLocation();
-                mTransactionLocation.setLatitude(savedInstanceState.getDouble(FIELD_TRANSACTION_LOCATION_LAT));
-                mTransactionLocation.setLongitude(savedInstanceState.getDouble(FIELD_TRANSACTION_LOCATION_LON));
-                mTransactionLocation.setLocationSource(LocationSourceEnum.Manual);
-            }
-            useLocationByDefault = savedInstanceState.getBoolean(FIELD_USE_LOCATION, true);
-            hasChanged = savedInstanceState.getBoolean(FIELD_HAS_CHANGED, false);
-        }
     }
 
     @Override
@@ -212,9 +169,6 @@ public class TransactionFragment extends Fragment {
         });
         mViewModel.hasChanged().observe(getViewLifecycleOwner(), flag -> hasChanged = flag);
         mViewModel.useLocation().observe(getViewLifecycleOwner(), useLocation -> {
-            if (mOptionsMenu != null) {
-                mOptionsMenu.findItem(R.id.menu_transaction_location).setVisible(useLocation);
-            }
             useLocationByDefault = useLocation;
             if (useLocation) {
                 lookupForLocation();
@@ -222,15 +176,14 @@ public class TransactionFragment extends Fragment {
                 stopLocation();
             }
         });
-    }
-
-    @Override
-    public void onResume() {
-        super.onResume();
-
-        if (((!mScheduleMode && (mTransactionId == 0 || mDuplicate)) || mEditAndExecute) && useLocationByDefault) {
-            lookupForLocation();
-        }
+//        mViewModel.hasLocation().observe(getViewLifecycleOwner(), flag -> {
+//            if (mOptionsMenu != null)
+//                mOptionsMenu.findItem(R.id.menu_transaction_remove_location).setVisible(!flag);
+//        });
+//        mViewModel.canSetLocation().observe(getViewLifecycleOwner(), flag -> {
+//            if (mOptionsMenu != null)
+//                mOptionsMenu.findItem(R.id.menu_transaction_location).setVisible(flag);
+//        });
     }
 
     @Override
@@ -270,6 +223,8 @@ public class TransactionFragment extends Fragment {
             if (permissions.isEmpty()) {
                 if (mLocationObserver == null) {
                     mLocationObserver = new LocationObserver(context, null);
+                } else {
+                    mLocationObserver.removeObserver(mLocationObserverOwner);
                 }
                 mLocationObserver.observe(this, mLocationObserverOwner);
             }
@@ -285,39 +240,27 @@ public class TransactionFragment extends Fragment {
     private Observer<Location> mLocationObserverOwner = new Observer<Location>() {
         @Override
         public void onChanged(@Nullable Location location) {
-            mPosition = location;
+            mViewModel.setLocation(location);
         }
     };
 
     @Override
-    public void onSaveInstanceState(@NonNull Bundle outState) {
-        super.onSaveInstanceState(outState);
-
-        if (mTransactionId > 0) {
-            outState.putInt(FIELD_TRANSACTION_ID, mTransactionId);
-        }
-        outState.putBoolean(FIELD_DUPLICATE, mDuplicate);
-        outState.putBoolean(FIELD_SCHEDULE_MODE, mScheduleMode);
-        if (mEditAndExecute) {
-            outState.putBoolean(FIELD_EDIT_AND_EXECUTE, true);
-        }
-        if (mPosition != null) {
-            outState.putParcelable(FIELD_POSITION, mPosition);
-        }
-        if (mTransactionLocation != null && mTransactionLocation.getId() == 0) {
-            outState.putDouble(FIELD_TRANSACTION_LOCATION_LAT, mTransactionLocation.getLatitude());
-            outState.putDouble(FIELD_TRANSACTION_LOCATION_LON, mTransactionLocation.getLongitude());
-        }
-        outState.putBoolean(FIELD_USE_LOCATION, useLocationByDefault);
-        outState.putBoolean(FIELD_HAS_CHANGED, hasChanged);
-    }
-
-    @Override
     public void onCreateOptionsMenu(@NonNull Menu menu, MenuInflater inflater) {
         inflater.inflate(R.menu.menu_transaction, menu);
-        menu.findItem(R.id.menu_transaction_location).setVisible((!mScheduleMode || mEditAndExecute) && useLocationByDefault);
-        menu.findItem(R.id.menu_transaction_remove_location).setVisible(mTransactionLocation != null);
         mOptionsMenu = menu;
+
+        mViewModel.hasLocation().removeObservers(this);
+        mViewModel.hasLocation().observe(this, flag -> {
+            mOptionsMenu.findItem(R.id.menu_transaction_remove_location).setVisible(flag);
+        });
+        mViewModel.useLocation().removeObservers(this);
+        mViewModel.useLocation().observe(this, flag -> {
+            mOptionsMenu.findItem(R.id.menu_transaction_location).setVisible(flag);
+        });
+//        mViewModel.canSetLocation().removeObservers(this);
+//        mViewModel.canSetLocation().observe(this, flag -> {
+////            mOptionsMenu.findItem(R.id.menu_transaction_location).setVisible(flag);
+//        });
     }
 
     @Override
@@ -331,22 +274,13 @@ public class TransactionFragment extends Fragment {
             case R.id.menu_transaction_location:
                 if (getActivity() != null) {
                     LocationSelectionDialogFragment dialog;
-                    if (mTransactionLocation != null) {
-                        dialog = LocationSelectionDialogFragment.newInstance(mTransactionLocation.getLatitude(), mTransactionLocation.getLongitude());
-                    } else if (mPosition != null) {
-                        dialog = LocationSelectionDialogFragment.newInstance(mPosition.getLatitude(), mPosition.getLongitude());
+                    Location location = mViewModel.getLocation();
+                    if (location != null) {
+                        dialog = LocationSelectionDialogFragment.newInstance(location.getLatitude(), location.getLongitude());
                     } else {
                         dialog = LocationSelectionDialogFragment.newInstance();
                     }
-                    dialog.setOnLocationSelectionDialogListener((lat, lon) -> {
-                        if (mTransactionLocation == null) {
-                            mTransactionLocation = new TransactionLocation();
-                        }
-                        mTransactionLocation.setLatitude(lat);
-                        mTransactionLocation.setLongitude(lon);
-                        mTransactionLocation.setLocationSource(LocationSourceEnum.Manual);
-                        mOptionsMenu.findItem(R.id.menu_transaction_remove_location).setVisible(mTransactionLocation != null);
-                    });
+                    dialog.setOnLocationSelectionDialogListener((lat, lon) -> mViewModel.setManualLocation(lat, lon));
                     dialog.show(getActivity().getSupportFragmentManager(), "LocationSelectionDialog");
                 }
                 break;
@@ -356,11 +290,7 @@ public class TransactionFragment extends Fragment {
                             .setTitle(R.string.transaction_remove_location)
                             .setMessage(R.string.transaction_remove_location_message)
                             .setNegativeButton(R.string.dialog_cancel, null)
-                            .setPositiveButton(R.string.transaction_remove_location, (di, what) -> {
-                                mTransactionLocation = null;
-                                hasChanged = true;
-                                mOptionsMenu.findItem(R.id.menu_transaction_remove_location).setVisible(mTransactionLocation != null);
-                            })
+                            .setPositiveButton(R.string.transaction_remove_location, (di, what) -> mViewModel.removeLocation())
                             .create()
                             .show();
                 }
