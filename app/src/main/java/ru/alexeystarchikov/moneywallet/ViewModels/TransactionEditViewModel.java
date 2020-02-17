@@ -76,6 +76,7 @@ public class TransactionEditViewModel extends AndroidViewModel {
     private String mNumber;
     private String mContact;
     private boolean mConfirmed;
+    private boolean mAccountChanged;
 
     private TransactionLocation mTransactionLocation;
     private Location mLocation;
@@ -94,6 +95,7 @@ public class TransactionEditViewModel extends AndroidViewModel {
     }
 
     public void init(int transactionId, boolean isDuplicate, boolean isScheduledTransaction, boolean editAndExecute, Bundle arguments) {
+        mAccountChanged = false;
         mTransactionId = transactionId;
         mIsScheduledTransaction = isScheduledTransaction;
         mEditAndExecute = editAndExecute;
@@ -347,6 +349,10 @@ public class TransactionEditViewModel extends AndroidViewModel {
         return mAmount;
     }
 
+    public Receiver getReceiver() {
+        return mReceiver;
+    }
+
     public Date getDate() {
         return mDate;
     }
@@ -405,13 +411,9 @@ public class TransactionEditViewModel extends AndroidViewModel {
 
     public void setAccount(Account account) {
         if (IntegerUtils.valueChanged(mTransaction.getAccountId(), account.getId())) {
+            mAccountChanged = true;
             mTransaction.setAccountId(account.getId());
             setNumber("");
-
-            //updating last used account
-            SharedPreferences preferences = PreferenceManager.getDefaultSharedPreferences(getApplication());
-            preferences.edit().putInt(PreferencesHelper.LAST_USED_ACCOUNT_ID, account.getId()).apply();
-
             mAccount = account;
             raiseAccount();
             raiseChanged();
@@ -429,6 +431,7 @@ public class TransactionEditViewModel extends AndroidViewModel {
 
     public void setReceiver(Receiver receiver) {
         if (IntegerUtils.valueChanged(mTransaction.getReceiverId(), receiver != null ? receiver.getId() : null)) {
+            fillDataFromReceiver(receiver);
             mTransaction.setReceiverId(receiver != null ? receiver.getId() : null);
             mReceiver = receiver;
             raiseReceiver();
@@ -748,5 +751,68 @@ public class TransactionEditViewModel extends AndroidViewModel {
             }
         }
         return numberText;
+    }
+
+    private void fillDataFromReceiver(Receiver receiver) {
+        if (mTransaction.getReceiverId() == null && mTransactionId == 0 && !mIsScheduledTransaction) {
+            Transaction transaction = mDatabase.getTransactionDao().getLatestTransactionForReceiver(receiver.getId());
+            if (transaction != null) {
+                //Account
+                if (!mAccountChanged) {
+                    Account account = mDatabase.getAccountDao().get(transaction.getAccountId());
+                    if (mTransaction.getAccountId() != account.getId()) {
+                        setNumber("");
+                    }
+                    setAccount(account);
+                    raiseAccount();
+                }
+                //Amount
+                if (mTransaction.getAmount().compareTo(BigDecimal.ZERO) == 0) {
+                    setAmount(transaction.getAmount());
+                }
+
+                boolean interrupt = mTransaction.getCategoryId() != null || mOtherAccountId != null || mTransaction.getProjectId() != null || (mTransaction.getContact() != null && !StringUtils.isEmpty(mTransaction.getContact())) || (mTransaction.getMemo() != null && !StringUtils.isEmpty(mTransaction.getMemo()));
+                if (!interrupt) {
+                    if (!hasSplits()) {
+                        //Category
+                        if (transaction.getCategoryId() != null && mTransaction.getCategoryId() == null) {
+                            Category category = mDatabase.getCategoryDao().get(transaction.getCategoryId());
+                            setCategory(category);
+                            if (PreferenceManager.getDefaultSharedPreferences(getApplication())
+                                    .getBoolean("auto_correct_amount", true)) {
+                                if (category.isIncome()) {
+                                    setAmount(mAmount.abs());
+                                } else {
+                                    setAmount(mAmount.abs().negate());
+                                }
+                            }
+                        } else if (transaction.getOtherTransactionId() != null && mOtherAccountId == null) {
+                            Transaction otherTransaction = mDatabase.getTransactionDao().get(transaction.getOtherTransactionId());
+                            Account account = mDatabase.getAccountDao().get(otherTransaction.getAccountId());
+                            setOtherAccount(account);
+                        }
+                        //Project
+                        if (mTransaction.getProjectId() == null && transaction.getProjectId() != null) {
+                            Project project = mDatabase.getProjectDao().get(transaction.getProjectId());
+                            setProject(project);
+                        }
+                        //Splits
+                        List<Split> splits = mDatabase.getTransactionDao().getSplits(transaction.getId());
+                        if (!splits.isEmpty()) {
+                            resetSplits();
+                            addSplits(splits);
+                        }
+                    }
+                    //Memo
+                    if (transaction.getMemo() != null && !StringUtils.isEmpty(transaction.getMemo())) {
+                        setMemo(transaction.getMemo());
+                    }
+                    //Contact
+                    if (transaction.getContact() != null && !StringUtils.isEmpty(transaction.getContact())) {
+                        setContact(transaction.getContact());
+                    }
+                }
+            }
+        }
     }
 }
