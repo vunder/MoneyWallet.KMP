@@ -688,7 +688,7 @@ public class TransactionEditViewModel extends AndroidViewModel {
         raiseChanged();
     }
 
-    public void saveTransaction() {
+    public void save() {
         //checking canSave
         if (!canSave())
             return;
@@ -703,7 +703,7 @@ public class TransactionEditViewModel extends AndroidViewModel {
 //        if (queue != null) {
 //            mCompositeDisposable.add(queue.filter(o -> o).subscribe(o -> processTransactionSave()));
 //        } else {
-        processTransactionSave();
+        processSave();
 //        }
     }
 
@@ -722,7 +722,7 @@ public class TransactionEditViewModel extends AndroidViewModel {
 
     }
 
-    private void saveTransactionObject() {
+    private void saveTransaction() {
         //updating balance
         if (mAccount != null) {
             mAccount.setBalance(BigDecimal.valueOf(mDatabase.getAccountDao().getBalance(mAccount.getId())));
@@ -826,7 +826,7 @@ public class TransactionEditViewModel extends AndroidViewModel {
         WidgetHelper.updateWidgets(getApplication());
     }
 
-    private void saveScheduledTransactionObject() {
+    private void saveScheduledTransaction() {
 //        ScheduledTransaction scheduledTransaction = mDatabase.getScheduledTransactionDao().get(mTransactionId);
 //        scheduledTransaction.setType(mScheduledTransaction.getType());
 //        scheduledTransaction.setRepeatPeriod(mScheduledTransaction.getRepeatPeriod());
@@ -898,7 +898,7 @@ public class TransactionEditViewModel extends AndroidViewModel {
         }
     }
 
-    private void processTransactionSave() {
+    private void processSave() {
         Transaction oldTransaction = mTransactionId > 0 && !mIsDuplicate && !mEditAndExecute ?
                 mDatabase.getTransactionDao().get(mTransactionId) :
                 null;
@@ -909,10 +909,10 @@ public class TransactionEditViewModel extends AndroidViewModel {
         boolean useLocation = (mEditAndExecute && flag) || (!mIsScheduledTransaction && (flag || (mEditModeData.getValue() != null && mEditModeData.getValue())));
 
         if (!mIsScheduledTransaction || mEditAndExecute) {
-            saveTransactionObject();
+            saveTransaction();
             saveSplits();
         } else {
-            saveScheduledTransactionObject();
+            saveScheduledTransaction();
             saveScheduledSplits();
         }
 
