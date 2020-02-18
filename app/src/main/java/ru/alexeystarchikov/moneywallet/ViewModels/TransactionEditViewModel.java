@@ -3,13 +3,18 @@ package ru.alexeystarchikov.moneywallet.ViewModels;
 import android.app.Application;
 import android.content.SharedPreferences;
 import android.location.Location;
+import android.location.LocationManager;
+import android.os.Build;
 import android.os.Bundle;
 import android.preference.PreferenceManager;
+import android.widget.Toast;
 
 import androidx.appcompat.app.AlertDialog;
 import androidx.lifecycle.AndroidViewModel;
 import androidx.lifecycle.LiveData;
 import androidx.lifecycle.MutableLiveData;
+
+import org.greenrobot.eventbus.EventBus;
 
 import java.math.BigDecimal;
 import java.util.ArrayList;
@@ -22,28 +27,39 @@ import javax.inject.Inject;
 
 import ru.alexeystarchikov.moneywallet.Dagger.App;
 import ru.alexeystarchikov.moneywallet.Dao.MoneyWalletDatabase;
+import ru.alexeystarchikov.moneywallet.Dao.ScheduledTransactionDao;
+import ru.alexeystarchikov.moneywallet.Dao.TransactionDao;
 import ru.alexeystarchikov.moneywallet.IntegerUtils;
 import ru.alexeystarchikov.moneywallet.Models.Account;
 import ru.alexeystarchikov.moneywallet.Models.Category;
 import ru.alexeystarchikov.moneywallet.Models.Currency;
+import ru.alexeystarchikov.moneywallet.Models.HistoryScheduledSplit;
+import ru.alexeystarchikov.moneywallet.Models.HistoryScheduledTransaction;
 import ru.alexeystarchikov.moneywallet.Models.LocationSourceEnum;
 import ru.alexeystarchikov.moneywallet.Models.Project;
 import ru.alexeystarchikov.moneywallet.Models.Receiver;
+import ru.alexeystarchikov.moneywallet.Models.ScheduleEditHistory;
 import ru.alexeystarchikov.moneywallet.Models.ScheduledSplit;
 import ru.alexeystarchikov.moneywallet.Models.ScheduledTransaction;
 import ru.alexeystarchikov.moneywallet.Models.Split;
 import ru.alexeystarchikov.moneywallet.Models.Transaction;
 import ru.alexeystarchikov.moneywallet.Models.TransactionLocation;
 import ru.alexeystarchikov.moneywallet.R;
+import ru.alexeystarchikov.moneywallet.ScheduledTransactionListFragment;
+import ru.alexeystarchikov.moneywallet.Services.HistoryScheduledTransactionFactory;
+import ru.alexeystarchikov.moneywallet.Services.Notifications.ModelFactory;
+import ru.alexeystarchikov.moneywallet.Services.Notifications.Models.TransactionNotification;
+import ru.alexeystarchikov.moneywallet.Services.Notifications.Models.TransactionNotificationPair;
+import ru.alexeystarchikov.moneywallet.Services.ScheduledTransactionFactory;
 import ru.alexeystarchikov.moneywallet.StringUtils;
 import ru.alexeystarchikov.moneywallet.TransactionFragment;
 import ru.alexeystarchikov.moneywallet.helpers.MemoTemplatesHelper;
 import ru.alexeystarchikov.moneywallet.helpers.PreferencesHelper;
+import ru.alexeystarchikov.moneywallet.helpers.WidgetHelper;
 
 
 public class TransactionEditViewModel extends AndroidViewModel {
     private MutableLiveData<Boolean> mEditModeData = new MutableLiveData<>();
-
     private MutableLiveData<String> mAccountTextData = new MutableLiveData<>();
     private MutableLiveData<String> mReceiverTextData = new MutableLiveData<>();
     private MutableLiveData<String> mCategoryTextData = new MutableLiveData<>();
@@ -66,10 +82,10 @@ public class TransactionEditViewModel extends AndroidViewModel {
 
     private MoneyWalletDatabase mDatabase;
     private int mTransactionId;
-    private Transaction mTransaction;
     private Integer mOtherAccountId;
     private Date mDate;
     private BigDecimal mAmount;
+    private BigDecimal mOtherAmount;
     private Account mAccount;
     private Currency mCurrency;
     private Account mOtherAccount;
@@ -87,6 +103,7 @@ public class TransactionEditViewModel extends AndroidViewModel {
 
     private boolean mIsScheduledTransaction;
     private boolean mEditAndExecute;
+    private boolean mIsDuplicate;
     private List<Split> mSplits;
     private List<Split> mSplitsToAdd = new ArrayList<>();
     private List<Split> mSplitsToEdit = new ArrayList<>();
@@ -102,6 +119,7 @@ public class TransactionEditViewModel extends AndroidViewModel {
         mAccountChanged = false;
         mTransactionId = transactionId;
         mIsScheduledTransaction = isScheduledTransaction;
+        mIsDuplicate = isDuplicate;
         mEditAndExecute = editAndExecute;
         boolean editMode = transactionId > 0 && !isDuplicate && !editAndExecute;
         mEditModeData.postValue(editMode);
@@ -110,20 +128,18 @@ public class TransactionEditViewModel extends AndroidViewModel {
         mSplitsToEdit.clear();
         mSplitsToDelete.clear();
 
+        Transaction transaction;
+
         SharedPreferences preferences = PreferenceManager.getDefaultSharedPreferences(getApplication());
         if (mTransactionId > 0) {
             if (!isScheduledTransaction) {
                 if (!isDuplicate) {
                     mTransactionLocation = mDatabase.getTransactionDao().getLocation(mTransactionId);
                 }
-                mTransaction = mDatabase.getTransactionDao().get(mTransactionId);
+                transaction = mDatabase.getTransactionDao().get(mTransactionId);
                 mSplits = mDatabase.getTransactionDao().getSplits(mTransactionId);
-                mAmount = mTransaction.getAmount();
-                mMemo = mTransaction.getMemo();
-                mNumber = mTransaction.getNumber();
-                mDate = mTransaction.getDate();
-                if (mTransaction.getOtherTransactionId() != null) {
-                    Transaction otherTransaction = mDatabase.getTransactionDao().get(mTransaction.getOtherTransactionId());
+                if (transaction.getOtherTransactionId() != null) {
+                    Transaction otherTransaction = mDatabase.getTransactionDao().get(transaction.getOtherTransactionId());
                     if (otherTransaction != null) {
                         mOtherAccountId = otherTransaction.getAccountId();
                     } else {
@@ -132,32 +148,28 @@ public class TransactionEditViewModel extends AndroidViewModel {
                 }
             } else {
                 ScheduledTransaction scheduledTransaction = mDatabase.getScheduledTransactionDao().get(mTransactionId);
-                mTransaction = new Transaction();
+                transaction = new Transaction();
                 if (!editAndExecute) {
-                    mTransaction.setId(mTransactionId);
+                    transaction.setId(mTransactionId);
                 }
-                mTransaction.setReceiverId(scheduledTransaction.getReceiverId());
-                mTransaction.setDate(editAndExecute
+                transaction.setReceiverId(scheduledTransaction.getReceiverId());
+                transaction.setDate(editAndExecute
                         ? Calendar.getInstance().getTime()
                         : scheduledTransaction.getDate());
-                mTransaction.setAccountId(scheduledTransaction.getAccountId());
-                mTransaction.setAmount(scheduledTransaction.getAmount());
-                mTransaction.setCategoryId(scheduledTransaction.getCategoryId());
-                mTransaction.setProjectId(scheduledTransaction.getProjectId());
-                mTransaction.setConfirmed(scheduledTransaction.isConfirmed());
+                transaction.setAccountId(scheduledTransaction.getAccountId());
+                transaction.setAmount(scheduledTransaction.getAmount());
+                transaction.setCategoryId(scheduledTransaction.getCategoryId());
+                transaction.setProjectId(scheduledTransaction.getProjectId());
+                transaction.setConfirmed(scheduledTransaction.isConfirmed());
                 if (scheduledTransaction.isGenerateNumber()) {
-                    mTransaction.setNumber(getNextNumber());
+                    transaction.setNumber(getNextNumber());
                 }
-                mTransaction.setMemo(editAndExecute
-                        ? MemoTemplatesHelper.processTemplates(getApplication(), scheduledTransaction.getMemo(), mTransaction.getDate())
+                transaction.setMemo(editAndExecute
+                        ? MemoTemplatesHelper.processTemplates(getApplication(), scheduledTransaction.getMemo(), transaction.getDate())
                         : scheduledTransaction.getMemo());
-                mTransaction.setContact(scheduledTransaction.getContact());
-                mTransaction.setOtherTransactionId(scheduledTransaction.getOtherTransactionId());
+                transaction.setContact(scheduledTransaction.getContact());
+                transaction.setOtherTransactionId(scheduledTransaction.getOtherTransactionId());
                 mSplits = new ArrayList<>();
-                mAmount = scheduledTransaction.getAmount();
-                mMemo = scheduledTransaction.getMemo();
-                mNumber = scheduledTransaction.getNumber();
-                mDate = mTransaction.getDate();
                 if (scheduledTransaction.getOtherTransactionId() != null) {
                     mOtherAccountId = mDatabase.getScheduledTransactionDao().get(scheduledTransaction.getOtherTransactionId()).getAccountId();
                 }
@@ -180,12 +192,10 @@ public class TransactionEditViewModel extends AndroidViewModel {
                 }
             }
             if (isDuplicate) {
-                mDate = Calendar.getInstance().getTime();
-                mTransaction.setDate(mDate);
-                mNumber = null;
-                mTransaction.setNumber(null);
-                mTransaction.setId(0);
-                mTransaction.setConfirmed(false);
+                transaction.setDate(Calendar.getInstance().getTime());
+                transaction.setNumber(null);
+                transaction.setId(0);
+                transaction.setConfirmed(false);
                 mTransactionId = 0;
                 for (Split split : mSplits) {
                     split.setId(0);
@@ -194,7 +204,7 @@ public class TransactionEditViewModel extends AndroidViewModel {
                 }
             }
         } else {
-            mTransaction = new Transaction();
+            transaction = new Transaction();
             mOtherAccountId = null;
             int accountId;
             if (arguments.containsKey(TransactionFragment.ARG_ACCOUNT_ID)) {
@@ -203,11 +213,11 @@ public class TransactionEditViewModel extends AndroidViewModel {
                 accountId = PreferencesHelper.getLastUsedAccountId(preferences, mDatabase);
             }
             if (accountId > 0) {
-                mTransaction.setAccountId(mDatabase.getAccountDao().get(accountId).getId());
+                transaction.setAccountId(mDatabase.getAccountDao().get(accountId).getId());
             } else {
                 List<Account> accounts = mDatabase.getAccountDao().all();
                 if (!accounts.isEmpty()) {
-                    mTransaction.setAccountId(accounts.get(0).getId());
+                    transaction.setAccountId(accounts.get(0).getId());
                 } else {
                     new AlertDialog.Builder(getApplication())
                             .setTitle(R.string.transaction_editor_no_accounts_title)
@@ -217,41 +227,48 @@ public class TransactionEditViewModel extends AndroidViewModel {
                 }
             }
             mSplits = new ArrayList<>();
-            mAmount = BigDecimal.ZERO;
-            mDate = Calendar.getInstance().getTime();
+            transaction.setAmount(BigDecimal.ZERO);
+            transaction.setDate(Calendar.getInstance().getTime());
 
             if (arguments.containsKey(TransactionFragment.ARG_DATE)) {
-                mDate = (Date) arguments.getSerializable(TransactionFragment.ARG_DATE);
-                mTransaction.setDate(mDate);
+                transaction.setDate((Date) arguments.getSerializable(TransactionFragment.ARG_DATE));
             }
             if (arguments.containsKey(TransactionFragment.ARG_AMOUNT)) {
-                mAmount = (BigDecimal) arguments.getSerializable(TransactionFragment.ARG_AMOUNT);
-                mTransaction.setAmount(mAmount);
+                transaction.setAmount((BigDecimal) arguments.getSerializable(TransactionFragment.ARG_AMOUNT));
             }
         }
 
         if (isScheduledTransaction) {
             mTransactionId = 0;
-            mTransaction.setId(mTransactionId);
+            transaction.setId(mTransactionId);
         }
 
-        mAccount = mDatabase.getAccountDao().get(mTransaction.getAccountId());
+        mDate = transaction.getDate();
+
+        mAccount = mDatabase.getAccountDao().get(transaction.getAccountId());
         mOtherAccount = mOtherAccountId != null
                 ? mDatabase.getAccountDao().get(mOtherAccountId)
                 : null;
-        mReceiver = mTransaction.getReceiverId() != null
-                ? mDatabase.getReceiverDao().get(mTransaction.getReceiverId())
+        mReceiver = transaction.getReceiverId() != null
+                ? mDatabase.getReceiverDao().get(transaction.getReceiverId())
                 : null;
-        mCategory = mTransaction.getCategoryId() != null
-                ? mDatabase.getCategoryDao().get(mTransaction.getCategoryId())
+        mCategory = transaction.getCategoryId() != null
+                ? mDatabase.getCategoryDao().get(transaction.getCategoryId())
                 : null;
-        mProject = mTransaction.getProjectId() != null
-                ? mDatabase.getProjectDao().get(mTransaction.getProjectId())
+        mProject = transaction.getProjectId() != null
+                ? mDatabase.getProjectDao().get(transaction.getProjectId())
                 : null;
-        mMemo = mTransaction.getMemo();
-        mNumber = mTransaction.getNumber();
-        mConfirmed = mTransaction.isConfirmed();
-        mContact = mTransaction.getContact();
+        mMemo = transaction.getMemo();
+        mNumber = transaction.getNumber();
+        mConfirmed = transaction.isConfirmed();
+        mContact = transaction.getContact();
+        mAmount = transaction.getAmount();
+        if (transaction.getOtherTransactionId() != null) {
+            Transaction otherTransaction = mDatabase.getTransactionDao().getOther(transaction.getOtherTransactionId());
+            mOtherAmount = otherTransaction != null ? otherTransaction.getAmount() : mAmount.negate();
+        } else {
+            mOtherAmount = mAmount.negate();
+        }
 
         raiseDate();
         raiseAccount();
@@ -381,27 +398,34 @@ public class TransactionEditViewModel extends AndroidViewModel {
         if (mDate.compareTo(date) == 0)
             return;
         mDate = date;
-        mTransaction.setDate(date);
         raiseDate();
         raiseChanged();
     }
 
     public void setAmount(BigDecimal amount) {
-        if (mTransaction.getAmount().compareTo(amount) != 0) {
-            mTransaction.setAmount(amount);
+        if (mAmount.compareTo(amount) != 0) {
             mAmount = amount;
+            if (mAmount.abs().compareTo(mOtherAmount.abs()) == 0) {
+                mOtherAmount = amount.negate();
+            }
             raiseAmount();
             raiseSplitsSum();
             raiseChanged();
         }
     }
 
+    public void setOtherAmount(BigDecimal amount) {
+        if (mOtherAmount.compareTo(amount) != 0) {
+            mOtherAmount = amount;
+            raiseChanged();
+        }
+    }
+
     public void setCategory(Category category) {
         resetSplits();
-        if (IntegerUtils.valueChanged(mTransaction.getCategoryId(), category != null ? category.getId() : null)) {
-            mTransaction.setCategoryId(category != null ? category.getId() : null);
-            mTransaction.setOtherTransactionId(null);
+        if (IntegerUtils.valueChanged(mCategory != null ? mCategory.getId() : null, category != null ? category.getId() : null)) {
             mOtherAccountId = null;
+            mOtherAccount = null;
             mCategory = category;
             raiseCategory();
             raiseChanged();
@@ -410,9 +434,9 @@ public class TransactionEditViewModel extends AndroidViewModel {
                 SharedPreferences preferences = PreferenceManager.getDefaultSharedPreferences(getApplication());
                 if (preferences.getBoolean("auto_correct_amount", true)) {
                     if (category.isIncome()) {
-                        setAmount(mTransaction.getAmount().abs());
+                        setAmount(mAmount.abs());
                     } else {
-                        setAmount(mTransaction.getAmount().abs().negate());
+                        setAmount(mAmount.abs().negate());
                     }
                 }
             }
@@ -425,17 +449,15 @@ public class TransactionEditViewModel extends AndroidViewModel {
             return;
         mCategory = null;
         mOtherAccount = null;
-        mTransaction.setCategoryId(null);
         raiseCategory();
         raiseChanged();
     }
 
     public void setAccount(Account account) {
-        if (IntegerUtils.valueChanged(mTransaction.getAccountId(), account.getId())) {
+        if (IntegerUtils.valueChanged(mAccount.getId(), account.getId())) {
             mAccountChanged = true;
-            mTransaction.setAccountId(account.getId());
-            setNumber("");
             mAccount = account;
+            setNumber("");
             raiseAccount();
             raiseSplitsSum();
             raiseChanged();
@@ -445,16 +467,14 @@ public class TransactionEditViewModel extends AndroidViewModel {
     public void setNumber(String numberText) {
         if (StringUtils.textChanged(mNumber, numberText)) {
             mNumber = numberText;
-            mTransaction.setNumber(numberText);
             raiseNumber();
             raiseChanged();
         }
     }
 
     public void setReceiver(Receiver receiver) {
-        if (IntegerUtils.valueChanged(mTransaction.getReceiverId(), receiver != null ? receiver.getId() : null)) {
+        if (IntegerUtils.valueChanged(mReceiver != null ? mReceiver.getId() : null, receiver != null ? receiver.getId() : null)) {
             fillDataFromReceiver(receiver);
-            mTransaction.setReceiverId(receiver != null ? receiver.getId() : null);
             mReceiver = receiver;
             raiseReceiver();
             raiseChanged();
@@ -464,17 +484,16 @@ public class TransactionEditViewModel extends AndroidViewModel {
     public void clearReceiver() {
         if (mReceiver == null)
             return;
+
         mReceiver = null;
-        mTransaction.setReceiverId(null);
         raiseReceiver();
         raiseChanged();
     }
 
     public void setProject(Project project) {
         resetSplits();
-        if (IntegerUtils.valueChanged(mTransaction.getProjectId(), project != null ? project.getId() : null)) {
+        if (IntegerUtils.valueChanged(mProject != null ? mProject.getId() : null, project != null ? project.getId() : null)) {
             mProject = project;
-            mTransaction.setProjectId(project != null ? project.getId() : null);
             raiseProject();
             raiseChanged();
         }
@@ -484,8 +503,8 @@ public class TransactionEditViewModel extends AndroidViewModel {
         resetSplits();
         if (mProject == null)
             return;
+
         mProject = null;
-        mTransaction.setProjectId(null);
         raiseProject();
         raiseChanged();
     }
@@ -505,8 +524,6 @@ public class TransactionEditViewModel extends AndroidViewModel {
 
         mProject = null;
         mCategory = null;
-        mTransaction.setProjectId(null);
-        mTransaction.setCategoryId(null);
 
         raiseCategory();
         raiseProject();
@@ -517,7 +534,6 @@ public class TransactionEditViewModel extends AndroidViewModel {
     public void setContact(String contact) {
         if (StringUtils.textChanged(mContact, contact)) {
             mContact = contact;
-            mTransaction.setContact(contact);
             raiseContact();
             raiseChanged();
         }
@@ -530,7 +546,6 @@ public class TransactionEditViewModel extends AndroidViewModel {
     public void setOtherAccount(Account otherAccount) {
         Integer id = mOtherAccount != null ? mOtherAccount.getId() : null;
         if (IntegerUtils.valueChanged(id, otherAccount != null ? otherAccount.getId() : null)) {
-            mTransaction.setCategoryId(null);
             mCategory = null;
             mOtherAccountId = otherAccount != null ? otherAccount.getId() : null;
             mOtherAccount = otherAccount;
@@ -542,7 +557,6 @@ public class TransactionEditViewModel extends AndroidViewModel {
     public void setMemo(String memo) {
         if (StringUtils.textChanged(mMemo, memo)) {
             mMemo = memo != null ? memo.trim().replace("\r", "\r\n").replace("\r\n\n", "\r\n") : "";
-            mTransaction.setMemo(mMemo);
             raiseMemo();
             raiseChanged();
         }
@@ -605,8 +619,6 @@ public class TransactionEditViewModel extends AndroidViewModel {
     public void addSplit(Split split) {
         mCategory = null;
         mProject = null;
-        mTransaction.setCategoryId(null);
-        mTransaction.setProjectId(null);
         mSplits.add(split);
         mSplitsToAdd.add(split);
         raiseSplits();
@@ -618,8 +630,6 @@ public class TransactionEditViewModel extends AndroidViewModel {
     public void addSplits(List<Split> splits) {
         mCategory = null;
         mProject = null;
-        mTransaction.setCategoryId(null);
-        mTransaction.setProjectId(null);
         mSplits.addAll(splits);
         mSplitsToAdd.addAll(splits);
         raiseSplits();
@@ -676,6 +686,364 @@ public class TransactionEditViewModel extends AndroidViewModel {
         raiseCategory();
         raiseProject();
         raiseChanged();
+    }
+
+    public void save() {
+        //checking canSave
+        if (!canSave())
+            return;
+
+        //pre-processing
+//        Single<Boolean> queue = null;
+//        for (Fragment fragment : ((ViewPagerAdapter) mViewPager.getAdapter()).getFragments()) {
+//            if (fragment instanceof TransactionPrepare) {
+//                queue = ((TransactionPrepare) fragment).prepare();
+//            }
+//        }
+//        if (queue != null) {
+//            mCompositeDisposable.add(queue.filter(o -> o).subscribe(o -> processTransactionSave()));
+//        } else {
+        processSave();
+//        }
+    }
+
+    private boolean canSave() {
+        if (mAmount.compareTo(BigDecimal.ZERO) == 0)
+            return false;
+
+        BigDecimal splitsSum = BigDecimal.ZERO;
+        for (Split split : mSplits) {
+            splitsSum = splitsSum.add(split.getAmount());
+        }
+        if (hasSplits() && splitsSum.compareTo(mAmount) != 0) {
+            Toast.makeText(getApplication(), R.string.split_sum_not_matches_transaction, Toast.LENGTH_LONG).show();
+        }
+        return !hasSplits() || splitsSum.compareTo(mAmount) == 0;
+
+    }
+
+    private int saveTransaction() {
+        //updating balance
+        if (mAccount != null) {
+            mAccount.setBalance(BigDecimal.valueOf(mDatabase.getAccountDao().getBalance(mAccount.getId())));
+            mDatabase.getAccountDao().update(mAccount);
+        } else {
+            return 0;
+        }
+        if (mOtherAccount != null) {
+            mOtherAccount.setBalance(BigDecimal.valueOf(mDatabase.getAccountDao().getBalance(mOtherAccount.getId())));
+            mDatabase.getAccountDao().update(mOtherAccount);
+        }
+        if (mTransactionId > 0) {
+            Transaction oldTransaction = mDatabase.getTransactionDao().get(mTransactionId);
+            if (oldTransaction.getAccountId() != mAccount.getId()) {
+                //Changed transaction account
+                Account oldAccount = mDatabase.getAccountDao().get(oldTransaction.getAccountId());
+                if (oldAccount.getBalance() == null) {
+                    oldAccount.setBalance(BigDecimal.valueOf(mDatabase.getAccountDao().getBalance(oldAccount.getId())));
+                }
+                oldAccount.setBalance(oldAccount.getBalance().subtract(oldTransaction.getAmount()));
+                mDatabase.getAccountDao().update(oldAccount);
+            } else {
+                //The same account
+                mAccount.setBalance(mAccount.getBalance().subtract(oldTransaction.getAmount()));
+            }
+            if (oldTransaction.getOtherTransactionId() != null) {
+                //Edited transfer - need to update other account balance
+                Transaction oldOtherTransaction = mDatabase.getTransactionDao().get(oldTransaction.getOtherTransactionId());
+                Account oldOtherAccount = mDatabase.getAccountDao().get(oldOtherTransaction.getAccountId());
+                if (oldOtherAccount != null) {
+                    BigDecimal oldOtherBalance = BigDecimal.valueOf(mDatabase.getAccountDao().getBalance(oldOtherAccount.getId()));
+                    oldOtherAccount.setBalance(oldOtherBalance.subtract(oldOtherTransaction.getAmount()));
+                    mDatabase.getAccountDao().update(oldOtherAccount);
+                }
+                if (mOtherAccount == null) {
+                    //removing transaction when changing transfer to transaction
+                    oldOtherTransaction.setOtherTransactionId(null); //preventing removal of initial transaction
+                    mDatabase.getTransactionDao().removeTransaction(oldOtherTransaction);
+                }
+            }
+        }
+        mAccount.setBalance(mAccount.getBalance().add(mAmount));
+        mDatabase.getAccountDao().update(mAccount);
+
+        Transaction otherTransaction = null;
+        if (mOtherAccount != null) {
+            otherTransaction = mTransactionId > 0 ?
+                    mDatabase.getTransactionDao().getOther(mTransactionId) :
+                    new Transaction();
+            otherTransaction.setReceiverId(null);
+            otherTransaction.setDate(mDate);
+            otherTransaction.setAccountId(mOtherAccountId);
+            if (mOtherAccount.getCurrencyId() != mCurrency.getId()) {
+                mOtherAmount = mOtherAmount.abs().multiply(BigDecimal.valueOf(mAmount.negate().signum()));
+                otherTransaction.setAmount(mOtherAmount);
+            } else {
+                otherTransaction.setAmount(mAmount.negate());
+            }
+            otherTransaction.setCategoryId(null);
+            otherTransaction.setProjectId(mProject != null ? mProject.getId() : null);
+            otherTransaction.setConfirmed(mConfirmed);
+            otherTransaction.setMemo(mMemo);
+            otherTransaction.setContact(mContact);
+
+            mOtherAccount.setBalance(mOtherAccount.getBalance().add(otherTransaction.getAmount()));
+            mDatabase.getAccountDao().update(mOtherAccount);
+        }
+        //Saving transaction
+        Transaction transaction = mTransactionId > 0 ? mDatabase.getTransactionDao().get(mTransactionId) : new Transaction();
+        transaction.setDate(mDate);
+        transaction.setReceiverId(mReceiver != null ? mReceiver.getId() : null);
+        transaction.setAmount(mAmount);
+        transaction.setAccountId(mAccount.getId());
+        transaction.setCategoryId(mCategory != null ? mCategory.getId() : null);
+        transaction.setProjectId(mProject != null ? mProject.getId() : null);
+        transaction.setConfirmed(mConfirmed);
+        transaction.setNumber(mNumber);
+        transaction.setMemo(mMemo);
+        transaction.setContact(mContact);
+        int transactionId = 0;
+        if (mTransactionId > 0) {
+            mDatabase.getTransactionDao().update(transaction);
+        } else {
+            transactionId = (int) mDatabase.getTransactionDao().add(transaction);
+//            mTransaction.setId(mTransactionId);
+//            mDatabase.getTransactionDao().update(mTransaction);
+        }
+        //Saving other transaction
+        if (otherTransaction != null) {
+            if (otherTransaction.getId() > 0) {
+                mDatabase.getTransactionDao().update(otherTransaction);
+            } else {
+                //Created new other transaction, making link
+                otherTransaction.setOtherTransactionId(transactionId);
+                int otherTransactionId = (int) mDatabase.getTransactionDao().add(otherTransaction);
+
+                transaction.setOtherTransactionId(otherTransactionId);
+                mDatabase.getTransactionDao().update(transaction);
+            }
+        }
+
+        WidgetHelper.updateWidgets(getApplication());
+        return transactionId;
+    }
+
+    private int saveScheduledTransaction() {
+//        ScheduledTransaction scheduledTransaction = mDatabase.getScheduledTransactionDao().get(mTransactionId);
+//        scheduledTransaction.setType(mScheduledTransaction.getType());
+//        scheduledTransaction.setRepeatPeriod(mScheduledTransaction.getRepeatPeriod());
+//        scheduledTransaction.setRepeatCount(mScheduledTransaction.getRepeatCount());
+//        scheduledTransaction.setNextPayDate(mScheduledTransaction.getNextPayDate());
+//        scheduledTransaction.setPayedCount(mScheduledTransaction.getPayedCount());
+//        scheduledTransaction.setBusinessDaysOnly(mScheduledTransaction.isBusinessDaysOnly());
+//        scheduledTransaction.setExecuteAutomatically(mScheduledTransaction.isExecuteAutomatically());
+//        scheduledTransaction.setGenerateNumber(mScheduledTransaction.isGenerateNumber());
+//        mDatabase.getScheduledTransactionDao().update(scheduledTransaction);
+//
+//        if (scheduledTransaction.getOtherTransactionId() != null) {
+//            ScheduledTransaction otherScheduledTransaction = mDatabase.getScheduledTransactionDao().get(scheduledTransaction.getOtherTransactionId());
+//            otherScheduledTransaction.setType(ScheduleType.None);
+//            otherScheduledTransaction.setRepeatPeriod(mScheduledTransaction.getRepeatPeriod());
+//            otherScheduledTransaction.setRepeatCount(mScheduledTransaction.getRepeatCount());
+//            otherScheduledTransaction.setNextPayDate(mScheduledTransaction.getNextPayDate());
+//            otherScheduledTransaction.setPayedCount(mScheduledTransaction.getPayedCount());
+//            otherScheduledTransaction.setBusinessDaysOnly(mScheduledTransaction.isBusinessDaysOnly());
+//            otherScheduledTransaction.setExecuteAutomatically(mScheduledTransaction.isExecuteAutomatically());
+//            otherScheduledTransaction.setGenerateNumber(mScheduledTransaction.isGenerateNumber());
+//            mDatabase.getScheduledTransactionDao().update(otherScheduledTransaction);
+//        }
+        return 0;
+    }
+
+    private void saveSplits(int transactionId) {
+        TransactionDao dao = mDatabase.getTransactionDao();
+        //adding splits
+        for (int i = 0; i < mSplitsToAdd.size(); ++i) {
+            mSplitsToAdd.get(i).setTransactionId(transactionId);
+            dao.add(mSplitsToAdd.get(i));
+        }
+        //editing splits
+        for (int i = 0; i < mSplitsToEdit.size(); ++i) {
+            dao.update(mSplitsToEdit.get(i));
+        }
+        //removing splits
+        for (int i = 0; i < mSplitsToDelete.size(); ++i) {
+            dao.remove(mSplitsToDelete.get(i));
+        }
+    }
+
+    private void saveScheduledSplits(int transactionId) {
+        ScheduledTransactionDao dao = mDatabase.getScheduledTransactionDao();
+        //adding splits
+        for (int i = 0; i < mSplitsToAdd.size(); ++i) {
+            ScheduledSplit scheduledSplit = new ScheduledSplit();
+            Split split = mSplitsToAdd.get(i);
+            scheduledSplit.setAmount(split.getAmount());
+            scheduledSplit.setCategoryId(split.getCategoryId());
+            scheduledSplit.setProjectId(split.getProjectId());
+            scheduledSplit.setMemo(split.getMemo());
+            scheduledSplit.setTransactionId(transactionId);
+            dao.add(scheduledSplit);
+        }
+        //editing splits
+        for (int i = 0; i < mSplitsToEdit.size(); ++i) {
+            Split split = mSplitsToEdit.get(i);
+            ScheduledSplit scheduledSplit = dao.getSplit(split.getId());
+            scheduledSplit.setAmount(split.getAmount());
+            scheduledSplit.setCategoryId(split.getCategoryId());
+            scheduledSplit.setProjectId(split.getProjectId());
+            scheduledSplit.setMemo(split.getMemo());
+            dao.update(scheduledSplit);
+        }
+        //removing splits
+        for (int i = 0; i < mSplitsToDelete.size(); ++i) {
+            dao.removeSplit(mSplitsToDelete.get(i).getId());
+        }
+    }
+
+    private void processSave() {
+        Transaction oldTransaction = mTransactionId > 0 && !mIsDuplicate && !mEditAndExecute ?
+                mDatabase.getTransactionDao().get(mTransactionId) :
+                null;
+        TransactionNotification oldTransactionNotification = ModelFactory.toNotification(mDatabase, oldTransaction);
+
+        int transactionId;
+        boolean flag = mUseLocationData.getValue() != null && mUseLocationData.getValue();
+        boolean useLocation = (mEditAndExecute && flag) || (!mIsScheduledTransaction && (flag || (mEditModeData.getValue() != null && mEditModeData.getValue())));
+
+        if (!mIsScheduledTransaction || mEditAndExecute) {
+            transactionId = saveTransaction();
+            saveSplits(transactionId);
+        } else {
+            transactionId = saveScheduledTransaction();
+            saveScheduledSplits(transactionId);
+        }
+
+        if (!mIsScheduledTransaction || mEditAndExecute) {
+            Transaction transaction = mDatabase.getTransactionDao().get(transactionId);
+            //updating location
+            if (mTransactionLocation != null) {
+                if (mTransactionLocation.getId() > 0) {
+                    //updating existing location
+                    mDatabase.getTransactionDao().update(mTransactionLocation);
+                    if (transaction.getOtherTransactionId() != null) {
+                        TransactionLocation location = mDatabase.getTransactionDao().getLocation(transaction.getId());
+                        TransactionLocation otherLocation = mDatabase.getTransactionDao().getLocation(transaction.getOtherTransactionId());
+                        if (otherLocation != null) {
+                            location.setId(otherLocation.getId());
+                            location.setTransactionId(otherLocation.getTransactionId());
+                            mDatabase.getTransactionDao().update(location);
+                        } else {
+                            location.setId(0);
+                            location.setTransactionId(transaction.getOtherTransactionId());
+                            mDatabase.getTransactionDao().add(location);
+                        }
+                    }
+                } else {
+                    //there was no location before
+                    mTransactionLocation.setTransactionId(transactionId);
+                    mDatabase.getTransactionDao().add(mTransactionLocation);
+                    if (transaction.getOtherTransactionId() != null) {
+                        TransactionLocation otherLocation = mDatabase.getTransactionDao().getLocation(transactionId);
+                        otherLocation.setId(0);
+                        otherLocation.setTransactionId(transaction.getOtherTransactionId());
+                        mDatabase.getTransactionDao().add(otherLocation);
+                    }
+                }
+            } else if (useLocation && mLocation != null) {
+                mTransactionLocation = new TransactionLocation();
+                mTransactionLocation.setTransactionId(transactionId);
+                mTransactionLocation.setLatitude(mLocation.getLatitude());
+                mTransactionLocation.setLongitude(mLocation.getLongitude());
+                mTransactionLocation.setAccuracy(mLocation.getAccuracy());
+                if (mLocation.hasAltitude()) {
+                    mTransactionLocation.setAltitude(mLocation.getAltitude());
+                    if (Build.VERSION.SDK_INT >= Build.VERSION_CODES.O) {
+                        if (mLocation.hasVerticalAccuracy()) {
+                            mTransactionLocation.setAltitudeAccuracy((double) mLocation.getVerticalAccuracyMeters());
+                        }
+                    }
+                }
+                if (mLocation.getProvider().equals(LocationManager.GPS_PROVIDER)) {
+                    mTransactionLocation.setLocationSource(LocationSourceEnum.Satellite);
+                } else if (mLocation.getProvider().equals(LocationManager.NETWORK_PROVIDER)) {
+                    mTransactionLocation.setLocationSource(LocationSourceEnum.Cellular);
+                }
+                mDatabase.getTransactionDao().add(mTransactionLocation);
+                if (transaction.getOtherTransactionId() != null) {
+                    mTransactionLocation.setTransactionId(transaction.getOtherTransactionId());
+                    mDatabase.getTransactionDao().add(mTransactionLocation);
+                }
+            } else if (mTransactionId > 0 && mDatabase.getTransactionDao().getLocation(mTransactionId) != null) {
+                mDatabase.getTransactionDao().removeLocation(mTransactionId);
+            }
+
+            TransactionNotification newTransactionNotification = ModelFactory.toNotification(mDatabase, transaction);
+            EventBus.getDefault().post(new TransactionNotificationPair(oldTransactionNotification, newTransactionNotification));
+        }
+        if (mIsScheduledTransaction) {
+            int id = mEditAndExecute
+                    ? mTransactionId
+                    : transactionId;
+            ScheduledTransaction scheduledTransaction = mDatabase.getScheduledTransactionDao().get(id);
+
+            if (mEditAndExecute) {
+                ScheduledTransaction otherScheduledTransaction = scheduledTransaction.getOtherTransactionId() != null
+                        ? mDatabase.getScheduledTransactionDao().get(scheduledTransaction.getOtherTransactionId())
+                        : null;
+                ScheduledTransactionListFragment.skipScheduledTransaction(mDatabase, scheduledTransaction, otherScheduledTransaction);
+                //Updating history
+                List<ScheduledSplit> scheduledSplits = new ArrayList<>();
+                for (Split split : mDatabase.getTransactionDao().getSplits(transactionId)) {
+                    ScheduledSplit scheduledSplit = new ScheduledSplit();
+                    scheduledSplit.setAmount(split.getAmount());
+                    scheduledSplit.setCategoryId(split.getCategoryId());
+                    scheduledSplit.setProjectId(split.getProjectId());
+                    scheduledSplit.setMemo(split.getMemo());
+                    scheduledSplit.setTransactionId(mTransactionId);
+                }
+                ScheduledTransactionListFragment.updateScheduledHistory(mDatabase, scheduledTransaction, otherScheduledTransaction, scheduledSplits, ScheduleEditHistory.Execute);
+                if (ScheduledTransactionFactory.isNothingToExecute(scheduledTransaction)) {
+                    ScheduledTransactionListFragment.updateScheduledHistory(mDatabase, scheduledTransaction, otherScheduledTransaction, scheduledSplits, ScheduleEditHistory.NothingToExecute);
+                }
+            } else {
+                boolean hasHistory = mDatabase.getHistoryScheduledTransactionDao().hasHistory(id);
+                HistoryScheduledTransaction historyScheduledTransaction =
+                        HistoryScheduledTransactionFactory.fromScheduledTransaction(
+                                scheduledTransaction,
+                                !hasHistory ?
+                                        ScheduleEditHistory.Create :
+                                        ScheduleEditHistory.Edit
+                        );
+                if (historyScheduledTransaction != null) {
+                    int historyId = (int) mDatabase.getHistoryScheduledTransactionDao().add(historyScheduledTransaction);
+                    historyScheduledTransaction.setId(historyId);
+                    if (scheduledTransaction.getOtherTransactionId() != null) {
+                        ScheduledTransaction otherScheduledTransaction = mDatabase.getScheduledTransactionDao().get(scheduledTransaction.getOtherTransactionId());
+                        HistoryScheduledTransaction otherHistoryScheduledTransaction =
+                                HistoryScheduledTransactionFactory.fromScheduledTransaction(
+                                        otherScheduledTransaction,
+                                        hasHistory ?
+                                                ScheduleEditHistory.Create :
+                                                ScheduleEditHistory.Edit
+                                );
+                        if (otherHistoryScheduledTransaction != null) {
+                            otherHistoryScheduledTransaction.setOtherId(historyScheduledTransaction.getId());
+                            otherHistoryScheduledTransaction.setId((int) mDatabase.getHistoryScheduledTransactionDao().add(otherHistoryScheduledTransaction));
+                            historyScheduledTransaction.setOtherId(otherHistoryScheduledTransaction.getId());
+                            mDatabase.getHistoryScheduledTransactionDao().update(historyScheduledTransaction);
+                        }
+                    } else {
+                        List<ScheduledSplit> scheduledSplits = mDatabase.getScheduledTransactionDao().getSplits(id);
+                        for (ScheduledSplit scheduledSplit : scheduledSplits) {
+                            HistoryScheduledSplit historyScheduledSplit = HistoryScheduledTransactionFactory.fromScheduledSplit(scheduledSplit);
+                            historyScheduledSplit.setParentId(historyScheduledTransaction.getId());
+                            mDatabase.getHistoryScheduledTransactionDao().add(historyScheduledSplit);
+                        }
+                    }
+                }
+            }
+        }
     }
 
     private void raiseChanged() {
@@ -769,7 +1137,7 @@ public class TransactionEditViewModel extends AndroidViewModel {
     }
 
     private String getNextNumber() {
-        String numberText = mDatabase.getTransactionDao().getLatestNumber(mTransaction.getAccountId());
+        String numberText = mDatabase.getTransactionDao().getLatestNumber(mAccount.getId());
         if (numberText != null && !StringUtils.isEmpty(numberText)) {
             try {
                 int number = Integer.parseInt(numberText) + 1;
@@ -781,28 +1149,28 @@ public class TransactionEditViewModel extends AndroidViewModel {
     }
 
     private void fillDataFromReceiver(Receiver receiver) {
-        if (mTransaction.getReceiverId() == null && mTransactionId == 0 && !mIsScheduledTransaction) {
+        if (mReceiver == null && mTransactionId == 0 && !mIsScheduledTransaction) {
             Transaction transaction = mDatabase.getTransactionDao().getLatestTransactionForReceiver(receiver.getId());
             if (transaction != null) {
                 //Account
                 if (!mAccountChanged) {
                     Account account = mDatabase.getAccountDao().get(transaction.getAccountId());
-                    if (mTransaction.getAccountId() != account.getId()) {
+                    if (mAccount.getId() != account.getId()) {
                         setNumber("");
                     }
                     setAccount(account);
                     raiseAccount();
                 }
                 //Amount
-                if (mTransaction.getAmount().compareTo(BigDecimal.ZERO) == 0) {
+                if (mAmount.compareTo(BigDecimal.ZERO) == 0) {
                     setAmount(transaction.getAmount());
                 }
 
-                boolean interrupt = mTransaction.getCategoryId() != null || mOtherAccountId != null || mTransaction.getProjectId() != null || (mTransaction.getContact() != null && !StringUtils.isEmpty(mTransaction.getContact())) || (mTransaction.getMemo() != null && !StringUtils.isEmpty(mTransaction.getMemo()));
+                boolean interrupt = mCategory != null || mOtherAccountId != null || mProject != null || !StringUtils.isEmpty(mContact) || !StringUtils.isEmpty(mMemo);
                 if (!interrupt) {
                     if (!hasSplits()) {
                         //Category
-                        if (transaction.getCategoryId() != null && mTransaction.getCategoryId() == null) {
+                        if (transaction.getCategoryId() != null && mCategory == null) {
                             Category category = mDatabase.getCategoryDao().get(transaction.getCategoryId());
                             setCategory(category);
                             if (PreferenceManager.getDefaultSharedPreferences(getApplication())
@@ -819,7 +1187,7 @@ public class TransactionEditViewModel extends AndroidViewModel {
                             setOtherAccount(account);
                         }
                         //Project
-                        if (mTransaction.getProjectId() == null && transaction.getProjectId() != null) {
+                        if (mProject == null && transaction.getProjectId() != null) {
                             Project project = mDatabase.getProjectDao().get(transaction.getProjectId());
                             setProject(project);
                         }

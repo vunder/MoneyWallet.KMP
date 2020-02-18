@@ -160,6 +160,9 @@ public abstract class TransactionDao {
     @Query("SELECT * FROM \"Transaction\" WHERE TransactionID=:id LIMIT 1")
     public abstract Transaction get(int id);
 
+    @Query("SELECT * FROM \"Transaction\" WHERE OtherTransactionTransactionID=:id LIMIT 1")
+    public abstract Transaction getOther(int id);
+
     public AccountType getTransactionAccountType(int transactionId) {
         int value = getTransactionAccountTypeValue(transactionId);
         return AccountType.fromInt(value);
