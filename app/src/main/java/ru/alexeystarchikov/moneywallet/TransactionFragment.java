@@ -372,6 +372,7 @@ public class TransactionFragment extends Fragment {
             return;
 
         mViewModel.save();
+        getActivity().onBackPressed();
     }
 
     private void processTransactionSave() {

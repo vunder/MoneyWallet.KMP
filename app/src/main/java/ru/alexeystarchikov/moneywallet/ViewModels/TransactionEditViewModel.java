@@ -708,7 +708,7 @@ public class TransactionEditViewModel extends AndroidViewModel {
     }
 
     private boolean canSave() {
-        if (mAmount.compareTo(BigDecimal.ZERO) != 0)
+        if (mAmount.compareTo(BigDecimal.ZERO) == 0)
             return false;
 
         BigDecimal splitsSum = BigDecimal.ZERO;
@@ -722,13 +722,13 @@ public class TransactionEditViewModel extends AndroidViewModel {
 
     }
 
-    private void saveTransaction() {
+    private int saveTransaction() {
         //updating balance
         if (mAccount != null) {
             mAccount.setBalance(BigDecimal.valueOf(mDatabase.getAccountDao().getBalance(mAccount.getId())));
             mDatabase.getAccountDao().update(mAccount);
         } else {
-            return;
+            return 0;
         }
         if (mOtherAccount != null) {
             mOtherAccount.setBalance(BigDecimal.valueOf(mDatabase.getAccountDao().getBalance(mOtherAccount.getId())));
@@ -802,10 +802,11 @@ public class TransactionEditViewModel extends AndroidViewModel {
         transaction.setNumber(mNumber);
         transaction.setMemo(mMemo);
         transaction.setContact(mContact);
+        int transactionId = 0;
         if (mTransactionId > 0) {
             mDatabase.getTransactionDao().update(transaction);
         } else {
-            mTransactionId = (int) mDatabase.getTransactionDao().add(transaction);
+            transactionId = (int) mDatabase.getTransactionDao().add(transaction);
 //            mTransaction.setId(mTransactionId);
 //            mDatabase.getTransactionDao().update(mTransaction);
         }
@@ -815,7 +816,7 @@ public class TransactionEditViewModel extends AndroidViewModel {
                 mDatabase.getTransactionDao().update(otherTransaction);
             } else {
                 //Created new other transaction, making link
-                otherTransaction.setOtherTransactionId(mTransactionId);
+                otherTransaction.setOtherTransactionId(transactionId);
                 int otherTransactionId = (int) mDatabase.getTransactionDao().add(otherTransaction);
 
                 transaction.setOtherTransactionId(otherTransactionId);
@@ -824,9 +825,10 @@ public class TransactionEditViewModel extends AndroidViewModel {
         }
 
         WidgetHelper.updateWidgets(getApplication());
+        return transactionId;
     }
 
-    private void saveScheduledTransaction() {
+    private int saveScheduledTransaction() {
 //        ScheduledTransaction scheduledTransaction = mDatabase.getScheduledTransactionDao().get(mTransactionId);
 //        scheduledTransaction.setType(mScheduledTransaction.getType());
 //        scheduledTransaction.setRepeatPeriod(mScheduledTransaction.getRepeatPeriod());
@@ -850,13 +852,14 @@ public class TransactionEditViewModel extends AndroidViewModel {
 //            otherScheduledTransaction.setGenerateNumber(mScheduledTransaction.isGenerateNumber());
 //            mDatabase.getScheduledTransactionDao().update(otherScheduledTransaction);
 //        }
+        return 0;
     }
 
-    private void saveSplits() {
+    private void saveSplits(int transactionId) {
         TransactionDao dao = mDatabase.getTransactionDao();
         //adding splits
         for (int i = 0; i < mSplitsToAdd.size(); ++i) {
-            mSplitsToAdd.get(i).setTransactionId(mTransactionId);
+            mSplitsToAdd.get(i).setTransactionId(transactionId);
             dao.add(mSplitsToAdd.get(i));
         }
         //editing splits
@@ -869,7 +872,7 @@ public class TransactionEditViewModel extends AndroidViewModel {
         }
     }
 
-    private void saveScheduledSplits() {
+    private void saveScheduledSplits(int transactionId) {
         ScheduledTransactionDao dao = mDatabase.getScheduledTransactionDao();
         //adding splits
         for (int i = 0; i < mSplitsToAdd.size(); ++i) {
@@ -879,7 +882,7 @@ public class TransactionEditViewModel extends AndroidViewModel {
             scheduledSplit.setCategoryId(split.getCategoryId());
             scheduledSplit.setProjectId(split.getProjectId());
             scheduledSplit.setMemo(split.getMemo());
-            scheduledSplit.setTransactionId(mTransactionId);
+            scheduledSplit.setTransactionId(transactionId);
             dao.add(scheduledSplit);
         }
         //editing splits
@@ -904,16 +907,16 @@ public class TransactionEditViewModel extends AndroidViewModel {
                 null;
         TransactionNotification oldTransactionNotification = ModelFactory.toNotification(mDatabase, oldTransaction);
 
-        int transactionId = 0;
+        int transactionId;
         boolean flag = mUseLocationData.getValue() != null && mUseLocationData.getValue();
         boolean useLocation = (mEditAndExecute && flag) || (!mIsScheduledTransaction && (flag || (mEditModeData.getValue() != null && mEditModeData.getValue())));
 
         if (!mIsScheduledTransaction || mEditAndExecute) {
-            saveTransaction();
-            saveSplits();
+            transactionId = saveTransaction();
+            saveSplits(transactionId);
         } else {
-            saveScheduledTransaction();
-            saveScheduledSplits();
+            transactionId = saveScheduledTransaction();
+            saveScheduledSplits(transactionId);
         }
 
         if (!mIsScheduledTransaction || mEditAndExecute) {
