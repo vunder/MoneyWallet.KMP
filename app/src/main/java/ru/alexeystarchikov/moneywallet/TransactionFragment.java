@@ -64,13 +64,13 @@ import ru.alexeystarchikov.moneywallet.helpers.ScannerHelper;
 public class TransactionFragment extends Fragment {
 
     static final String ARG_TRANSACTION_ID = TransactionFragment.class.getName() + ".TRANSACTION_ID";
-    static final String ARG_SCHEDULE_FLAG = TransactionFragment.class.getName() + ".SCHEDULE_FLAG";
+    private static final String ARG_SCHEDULE_FLAG = TransactionFragment.class.getName() + ".SCHEDULE_FLAG";
     static final String ARG_DUPLICATE = TransactionFragment.class.getName() + ".DUPLICATE";
     public static final String ARG_DATE = TransactionFragment.class.getName() + ".DATE";
     public static final String ARG_AMOUNT = TransactionFragment.class.getName() + ".AMOUNT";
     public static final String ARG_ACCOUNT_ID = TransactionFragment.class.getName() + ".ACCOUNT_ID";
     private static final String ARG_RECEIPT_INFO = TransactionFragment.class.getName() + ".RECEIPT_INFO";
-    static final String ARG_EDIT_AND_EXECUTE = TransactionFragment.class.getName() + ".EDIT_AND_EXECUTE";
+    private static final String ARG_EDIT_AND_EXECUTE = TransactionFragment.class.getName() + ".EDIT_AND_EXECUTE";
 
     public static TransactionFragment newInstance(int transactionId, boolean isScheduled, boolean duplicate, Integer accountId, boolean execute) {
         TransactionFragment fragment = new TransactionFragment();
@@ -414,15 +414,7 @@ public class TransactionFragment extends Fragment {
         if (fragments.isEmpty()) {
             if (getArguments() != null) {
                 Bundle arguments = getArguments();
-                transactionFragment = TransactionTransactionFragment.newInstance(
-                        arguments.getInt(ARG_TRANSACTION_ID, 0),
-                        arguments.getBoolean(ARG_SCHEDULE_FLAG, false),
-                        arguments.getBoolean(ARG_DUPLICATE, false),
-                        (Date) arguments.getSerializable(ARG_DATE),
-                        (BigDecimal) arguments.getSerializable(ARG_AMOUNT),
-                        arguments.containsKey(ARG_ACCOUNT_ID) ? arguments.getInt(ARG_ACCOUNT_ID) : null,
-                        arguments.getBoolean(ARG_EDIT_AND_EXECUTE, false)
-                );
+                transactionFragment = TransactionTransactionFragment.newInstance();
                 splitsFragment = TransactionSplitsFragment.newInstance();
                 if (mViewModel.isScheduledMode()) {
                     recurringFragment =

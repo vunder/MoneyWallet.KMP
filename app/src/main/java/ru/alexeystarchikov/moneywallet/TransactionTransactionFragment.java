@@ -68,27 +68,8 @@ import ru.alexeystarchikov.moneywallet.ViewModels.TransactionEditViewModel;
 public class TransactionTransactionFragment extends TransactionFragmentBase
         implements TransactionUseLocation, TransactionPrepare {
 
-    public static TransactionTransactionFragment newInstance(int transactionId, boolean scheduleMode,
-                                                             boolean duplicate, Date date, BigDecimal amount,
-                                                             Integer accountId,
-                                                             boolean execute) {
-        TransactionTransactionFragment fragment = new TransactionTransactionFragment();
-        Bundle args = new Bundle();
-        args.putInt(TransactionFragment.ARG_TRANSACTION_ID, transactionId);
-        args.putBoolean(TransactionFragment.ARG_SCHEDULE_FLAG, scheduleMode);
-        args.putBoolean(TransactionFragment.ARG_DUPLICATE, duplicate);
-        if (date != null) {
-            args.putSerializable(TransactionFragment.ARG_DATE, date);
-        }
-        if (amount != null) {
-            args.putSerializable(TransactionFragment.ARG_AMOUNT, amount);
-        }
-        if (accountId != null) {
-            args.putInt(TransactionFragment.ARG_ACCOUNT_ID, accountId);
-        }
-        args.putBoolean(TransactionFragment.ARG_EDIT_AND_EXECUTE, execute);
-        fragment.setArguments(args);
-        return fragment;
+    public static TransactionTransactionFragment newInstance() {
+        return new TransactionTransactionFragment();
     }
 
     private static final int CONTACTS_PERMISSION_REQUEST = 1;
