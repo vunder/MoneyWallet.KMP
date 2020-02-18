@@ -158,6 +158,9 @@
     <string name="new_split_title">Nové rozdělení</string>
     <string name="edit_split_title">Editace příjemce</string>
     <string name="split_sum_not_matches_transaction">The sum of all splits does not match transaction\'s amount</string>
+    <string name="splits_sum_amount">Split sum:</string>
+    <string name="splits_above_amount">excess:</string>
+    <string name="splits_not_assigned_amount">not assigned:</string>
     <string name="transaction_editor_has_changed">Transaction has changes</string>
     <string name="transaction_editor_cancel_changes">By closing editor all made changes would be lost</string>
     <string name="transaction_editor_confirm_cancel">Close editor</string>

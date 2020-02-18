@@ -184,6 +184,9 @@
 	<string name="new_split_title">Новый сплит</string>
 	<string name="edit_split_title">Изменить сплит</string>
 	<string name="split_sum_not_matches_transaction">Сумма всех сплитов не соответствует сумме платежа</string>
+	<string name="splits_sum_amount">Сумма сплит:</string>
+	<string name="splits_above_amount">сверх суммы:</string>
+	<string name="splits_not_assigned_amount">не учтено:</string>
 	<string name="transaction_editor_has_changed">В платеже есть изменения</string>
 	<string name="transaction_editor_cancel_changes">Закрыв редактор, все сделанные изменения будут потеряны</string>
 	<string name="transaction_editor_confirm_cancel">Закрыть редактор</string>
