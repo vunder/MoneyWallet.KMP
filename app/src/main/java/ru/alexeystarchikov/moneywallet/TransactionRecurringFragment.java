@@ -60,25 +60,10 @@ public class TransactionRecurringFragment extends TransactionFragmentBase {
     private static final String FIELD_EXECUTE_AUTOMATICALLY = "EXECUTE_AUTOMATICALLY";
     private static final String FIELD_GENERATE_NUMBER = "GENERATE_NUMBER";
 
-    public interface TransactionListener {
-        void onChanged();
-    }
-
-    void setTransactionListener(TransactionListener listener) {
-        mTransactionListener = listener;
-    }
-
-    private void raiseChanged() {
-        if (mTransactionListener != null) {
-            mTransactionListener.onChanged();
-        }
-    }
-
     @Inject
     ViewModelProvider.Factory mViewModelFactory;
 
     private TransactionEditViewModel mViewModel;
-    private TransactionListener mTransactionListener;
     private int mScheduledTransactionId;
     private ScheduledTransaction mScheduledTransaction;
     private CompositeDisposable compositeDisposable = new CompositeDisposable();
@@ -247,7 +232,7 @@ public class TransactionRecurringFragment extends TransactionFragmentBase {
                         updateNextPayDate();
                         updateRepeatValues();
                         updateViewVisibility();
-                        raiseChanged();
+//                        raiseChanged();
                     }
                 }
 
@@ -285,7 +270,7 @@ public class TransactionRecurringFragment extends TransactionFragmentBase {
                             if (mScheduledTransaction.getRepeatPeriod() != null && !mScheduledTransaction.getRepeatPeriod().equals(period)) {
                                 mScheduledTransaction.setRepeatPeriod(period);
                                 updateNextPayDate();
-                                raiseChanged();
+//                                raiseChanged();
                             }
                         }
                     });
@@ -319,7 +304,7 @@ public class TransactionRecurringFragment extends TransactionFragmentBase {
                         mScheduledTransaction.setRepeatPeriod(repeatPeriod);
                         updateNextPayDate();
                     }
-                    raiseChanged();
+//                    raiseChanged();
                 }
 
                 @Override
@@ -337,19 +322,19 @@ public class TransactionRecurringFragment extends TransactionFragmentBase {
                     mScheduledTransaction.setBusinessDaysOnly(b);
                     updateNextPayDate();
                 }
-                raiseChanged();
+//                raiseChanged();
             });
             //Execute automatically
             mExecuteAutomaticallySwitch.setChecked(mScheduledTransaction.isExecuteAutomatically());
             mExecuteAutomaticallySwitch.setOnCheckedChangeListener((compoundButton, b) -> {
                 mScheduledTransaction.setExecuteAutomatically(b);
-                raiseChanged();
+//                raiseChanged();
             });
             //Generate number
             mGenerateNumberSwitch.setChecked(mScheduledTransaction.isGenerateNumber());
             mGenerateNumberSwitch.setOnCheckedChangeListener((compoundButton, b) -> {
                 mScheduledTransaction.setGenerateNumber(b);
-                raiseChanged();
+//                raiseChanged();
             });
         }
         //Repeat count
@@ -366,7 +351,7 @@ public class TransactionRecurringFragment extends TransactionFragmentBase {
                     } else {
                         mScheduledTransaction.setRepeatCount(null);
                     }
-                    raiseChanged();
+//                    raiseChanged();
                 }));
 
         //Repeat period
@@ -387,7 +372,7 @@ public class TransactionRecurringFragment extends TransactionFragmentBase {
                     } else {
                         mScheduledTransaction.setRepeatPeriod(null);
                     }
-                    raiseChanged();
+//                    raiseChanged();
                 }));
 
         updateViewVisibility();
