@@ -63,12 +63,10 @@ import ru.alexeystarchikov.moneywallet.Models.Category;
 import ru.alexeystarchikov.moneywallet.Models.Currency;
 import ru.alexeystarchikov.moneywallet.RxExtentions.RxTextView;
 import ru.alexeystarchikov.moneywallet.ViewModels.TransactionEditViewModel;
-import ru.alexeystarchikov.moneywallet.helpers.ReceiptInfo;
 
-import static ru.alexeystarchikov.moneywallet.Settings.SEARCH_DELAY;
 
 public class TransactionTransactionFragment extends TransactionFragmentBase
-        implements TransactionUseLocation, TransactionPrepare, TransactionScan {
+        implements TransactionUseLocation, TransactionPrepare {
 
     public static TransactionTransactionFragment newInstance(int transactionId, boolean scheduleMode,
                                                              boolean duplicate, Date date, BigDecimal amount,
@@ -202,7 +200,7 @@ public class TransactionTransactionFragment extends TransactionFragmentBase
 
             mDisposable.add(
                     RxTextView.textChanges(mContactTextView)
-                            .debounce(SEARCH_DELAY, TimeUnit.MILLISECONDS)
+                            .debounce(Settings.SEARCH_DELAY, TimeUnit.MILLISECONDS)
                             .distinctUntilChanged()
                             .observeOn(AndroidSchedulers.mainThread())
                             .subscribe(text -> {
@@ -531,13 +529,5 @@ public class TransactionTransactionFragment extends TransactionFragmentBase
                 s.onSuccess(true);
             }
         });
-    }
-
-    @Override
-    public void scan(ReceiptInfo receiptInfo) {
-        int sign = receiptInfo.type == 1 ? -1 : 1;
-        BigDecimal amount = BigDecimal.valueOf(receiptInfo.amount * sign);
-        mViewModel.setDate(receiptInfo.date);
-        mViewModel.setAmount(amount);
     }
 }
