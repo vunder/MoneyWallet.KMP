@@ -70,11 +70,12 @@ public class TransactionEditViewModel extends AndroidViewModel {
     private MutableLiveData<String> mNumberData = new MutableLiveData<>();
     private MutableLiveData<String> mContactData = new MutableLiveData<>();
     private MutableLiveData<Boolean> mUseLocationData = new MutableLiveData<>();
+    private MutableLiveData<Boolean> mLocationAvailableData = new MutableLiveData<>();
+    private MutableLiveData<Boolean> mHasLocationData = new MutableLiveData<>();
     private MutableLiveData<Date> mDateData = new MutableLiveData<>();
     private MutableLiveData<Boolean> mIsConfirmedData = new MutableLiveData<>();
     private MutableLiveData<Boolean> mHasChangedData = new MutableLiveData<>();
     private MutableLiveData<List<Split>> mSplitsData = new MutableLiveData<>();
-    private MutableLiveData<Boolean> mHasLocationData = new MutableLiveData<>();
     private MutableLiveData<String> mSplitsSumData = new MutableLiveData<>();
     private MutableLiveData<String> mSplitsExtraData = new MutableLiveData<>();
     private MutableLiveData<Boolean> mSplitsExceededData = new MutableLiveData<>();
@@ -284,10 +285,15 @@ public class TransactionEditViewModel extends AndroidViewModel {
         boolean useLocationByDefault = preferences.getBoolean(PreferencesHelper.USE_LOCATION_BY_DEFAULT, true);
         mUseLocationData.postValue(useLocationByDefault);
         mHasLocationData.postValue(editMode && mTransactionLocation != null && mTransactionLocation.getId() > 0);
+        mLocationAvailableData.postValue((!mIsScheduledTransaction && mTransactionId == 0) || mEditAndExecute);
     }
 
     public Account getAccount() {
         return mAccount;
+    }
+
+    public Account getOtherAccount() {
+        return mOtherAccount;
     }
 
     public LiveData<String> accountText() {
@@ -354,6 +360,10 @@ public class TransactionEditViewModel extends AndroidViewModel {
         return mHasLocationData;
     }
 
+    public LiveData<Boolean> locationAvailable() {
+        return mLocationAvailableData;
+    }
+
     public LiveData<String> splitsSum() {
         return mSplitsSumData;
     }
@@ -380,6 +390,10 @@ public class TransactionEditViewModel extends AndroidViewModel {
 
     public Category getCategory() {
         return mCategory;
+    }
+
+    public Project getProject() {
+        return mProject;
     }
 
     public BigDecimal getAmount() {

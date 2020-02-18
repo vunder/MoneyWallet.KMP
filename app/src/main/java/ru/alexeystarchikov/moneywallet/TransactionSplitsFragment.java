@@ -203,50 +203,6 @@ public class TransactionSplitsFragment extends TransactionFragmentBase implement
         if (getContext() == null)
             return transactionId;
 
-//        if (!mScheduleMode || mEditAndExecute) {
-//            TransactionDao dao = mDatabase.getTransactionDao();
-//            //adding splits
-//            for (int i = 0; i < mSplitsToAdd.size(); ++i) {
-//                mSplitsToAdd.get(i).setTransactionId(transactionId);
-//                dao.add(mSplitsToAdd.get(i));
-//            }
-//            //editing splits
-//            for (int i = 0; i < mSplitsToEdit.size(); ++i) {
-//                dao.update(mSplitsToEdit.get(i));
-//            }
-//            //removing splits
-//            for (int i = 0; i < mSplitsToRemove.size(); ++i) {
-//                dao.remove(mSplitsToRemove.get(i));
-//            }
-//        } else {
-//            ScheduledTransactionDao dao = mDatabase.getScheduledTransactionDao();
-//            //adding splits
-//            for (int i = 0; i < mSplitsToAdd.size(); ++i) {
-//                ScheduledSplit scheduledSplit = new ScheduledSplit();
-//                Split split = mSplitsToAdd.get(i);
-//                scheduledSplit.setAmount(split.getAmount());
-//                scheduledSplit.setCategoryId(split.getCategoryId());
-//                scheduledSplit.setProjectId(split.getProjectId());
-//                scheduledSplit.setMemo(split.getMemo());
-//                scheduledSplit.setTransactionId(transactionId);
-//                dao.add(scheduledSplit);
-//            }
-//            //editing splits
-//            for (int i = 0; i < mSplitsToEdit.size(); ++i) {
-//                Split split = mSplitsToEdit.get(i);
-//                ScheduledSplit scheduledSplit = dao.getSplit(split.getId());
-//                scheduledSplit.setAmount(split.getAmount());
-//                scheduledSplit.setCategoryId(split.getCategoryId());
-//                scheduledSplit.setProjectId(split.getProjectId());
-//                scheduledSplit.setMemo(split.getMemo());
-//                dao.update(scheduledSplit);
-//            }
-//            //removing splits
-//            for (int i = 0; i < mSplitsToRemove.size(); ++i) {
-//                dao.removeSplit(mSplitsToRemove.get(i).getId());
-//            }
-//        }
-
         return transactionId;
     }
 

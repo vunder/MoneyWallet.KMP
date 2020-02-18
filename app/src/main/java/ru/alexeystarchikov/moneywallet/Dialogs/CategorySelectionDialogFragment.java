@@ -79,6 +79,16 @@ public class CategorySelectionDialogFragment extends DialogFragment {
         return newInstance(categoryId, null, false);
     }
 
+    public static CategorySelectionDialogFragment newInstance(@Nullable Category category,
+                                                              @Nullable Account otherAccount,
+                                                              boolean showAccounts) {
+        return newInstance(
+                category != null ? category.getId() : null,
+                otherAccount != null ? otherAccount.getId() : null,
+                showAccounts
+        );
+    }
+
     public static CategorySelectionDialogFragment newInstance(@Nullable Integer categoryId,
                                                               @Nullable Integer accountId,
                                                               boolean showAccounts) {
