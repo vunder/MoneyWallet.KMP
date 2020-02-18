@@ -60,7 +60,6 @@ import ru.alexeystarchikov.moneywallet.helpers.WidgetHelper;
 
 public class TransactionEditViewModel extends AndroidViewModel {
     private MutableLiveData<Boolean> mEditModeData = new MutableLiveData<>();
-
     private MutableLiveData<String> mAccountTextData = new MutableLiveData<>();
     private MutableLiveData<String> mReceiverTextData = new MutableLiveData<>();
     private MutableLiveData<String> mCategoryTextData = new MutableLiveData<>();
@@ -86,6 +85,7 @@ public class TransactionEditViewModel extends AndroidViewModel {
     private Integer mOtherAccountId;
     private Date mDate;
     private BigDecimal mAmount;
+    private BigDecimal mOtherAmount;
     private Account mAccount;
     private Currency mCurrency;
     private Account mOtherAccount;
@@ -263,6 +263,12 @@ public class TransactionEditViewModel extends AndroidViewModel {
         mConfirmed = transaction.isConfirmed();
         mContact = transaction.getContact();
         mAmount = transaction.getAmount();
+        if (transaction.getOtherTransactionId() != null) {
+            Transaction otherTransaction = mDatabase.getTransactionDao().getOther(transaction.getOtherTransactionId());
+            mOtherAmount = otherTransaction != null ? otherTransaction.getAmount() : mAmount.negate();
+        } else {
+            mOtherAmount = mAmount.negate();
+        }
 
         raiseDate();
         raiseAccount();
@@ -399,8 +405,18 @@ public class TransactionEditViewModel extends AndroidViewModel {
     public void setAmount(BigDecimal amount) {
         if (mAmount.compareTo(amount) != 0) {
             mAmount = amount;
+            if (mAmount.abs().compareTo(mOtherAmount.abs()) == 0) {
+                mOtherAmount = amount.negate();
+            }
             raiseAmount();
             raiseSplitsSum();
+            raiseChanged();
+        }
+    }
+
+    public void setOtherAmount(BigDecimal amount) {
+        if (mOtherAmount.compareTo(amount) != 0) {
+            mOtherAmount = amount;
             raiseChanged();
         }
     }
@@ -687,7 +703,7 @@ public class TransactionEditViewModel extends AndroidViewModel {
 //        if (queue != null) {
 //            mCompositeDisposable.add(queue.filter(o -> o).subscribe(o -> processTransactionSave()));
 //        } else {
-            processTransactionSave();
+        processTransactionSave();
 //        }
     }
 
@@ -760,8 +776,8 @@ public class TransactionEditViewModel extends AndroidViewModel {
             otherTransaction.setDate(mDate);
             otherTransaction.setAccountId(mOtherAccountId);
             if (mOtherAccount.getCurrencyId() != mCurrency.getId()) {
-//                mOtherAmount = mOtherAmount.abs().multiply(BigDecimal.valueOf(mAmount.negate().signum()));
-//                otherTransaction.setAmount(mOtherAmount);
+                mOtherAmount = mOtherAmount.abs().multiply(BigDecimal.valueOf(mAmount.negate().signum()));
+                otherTransaction.setAmount(mOtherAmount);
             } else {
                 otherTransaction.setAmount(mAmount.negate());
             }
@@ -837,48 +853,48 @@ public class TransactionEditViewModel extends AndroidViewModel {
     }
 
     private void saveSplits() {
-        if (!mIsScheduledTransaction || mEditAndExecute) {
-            TransactionDao dao = mDatabase.getTransactionDao();
-            //adding splits
-            for (int i = 0; i < mSplitsToAdd.size(); ++i) {
-                mSplitsToAdd.get(i).setTransactionId(mTransactionId);
-                dao.add(mSplitsToAdd.get(i));
-            }
-            //editing splits
-            for (int i = 0; i < mSplitsToEdit.size(); ++i) {
-                dao.update(mSplitsToEdit.get(i));
-            }
-            //removing splits
-            for (int i = 0; i < mSplitsToDelete.size(); ++i) {
-                dao.remove(mSplitsToDelete.get(i));
-            }
-        } else {
-            ScheduledTransactionDao dao = mDatabase.getScheduledTransactionDao();
-            //adding splits
-            for (int i = 0; i < mSplitsToAdd.size(); ++i) {
-                ScheduledSplit scheduledSplit = new ScheduledSplit();
-                Split split = mSplitsToAdd.get(i);
-                scheduledSplit.setAmount(split.getAmount());
-                scheduledSplit.setCategoryId(split.getCategoryId());
-                scheduledSplit.setProjectId(split.getProjectId());
-                scheduledSplit.setMemo(split.getMemo());
-                scheduledSplit.setTransactionId(mTransactionId);
-                dao.add(scheduledSplit);
-            }
-            //editing splits
-            for (int i = 0; i < mSplitsToEdit.size(); ++i) {
-                Split split = mSplitsToEdit.get(i);
-                ScheduledSplit scheduledSplit = dao.getSplit(split.getId());
-                scheduledSplit.setAmount(split.getAmount());
-                scheduledSplit.setCategoryId(split.getCategoryId());
-                scheduledSplit.setProjectId(split.getProjectId());
-                scheduledSplit.setMemo(split.getMemo());
-                dao.update(scheduledSplit);
-            }
-            //removing splits
-            for (int i = 0; i < mSplitsToDelete.size(); ++i) {
-                dao.removeSplit(mSplitsToDelete.get(i).getId());
-            }
+        TransactionDao dao = mDatabase.getTransactionDao();
+        //adding splits
+        for (int i = 0; i < mSplitsToAdd.size(); ++i) {
+            mSplitsToAdd.get(i).setTransactionId(mTransactionId);
+            dao.add(mSplitsToAdd.get(i));
+        }
+        //editing splits
+        for (int i = 0; i < mSplitsToEdit.size(); ++i) {
+            dao.update(mSplitsToEdit.get(i));
+        }
+        //removing splits
+        for (int i = 0; i < mSplitsToDelete.size(); ++i) {
+            dao.remove(mSplitsToDelete.get(i));
+        }
+    }
+
+    private void saveScheduledSplits() {
+        ScheduledTransactionDao dao = mDatabase.getScheduledTransactionDao();
+        //adding splits
+        for (int i = 0; i < mSplitsToAdd.size(); ++i) {
+            ScheduledSplit scheduledSplit = new ScheduledSplit();
+            Split split = mSplitsToAdd.get(i);
+            scheduledSplit.setAmount(split.getAmount());
+            scheduledSplit.setCategoryId(split.getCategoryId());
+            scheduledSplit.setProjectId(split.getProjectId());
+            scheduledSplit.setMemo(split.getMemo());
+            scheduledSplit.setTransactionId(mTransactionId);
+            dao.add(scheduledSplit);
+        }
+        //editing splits
+        for (int i = 0; i < mSplitsToEdit.size(); ++i) {
+            Split split = mSplitsToEdit.get(i);
+            ScheduledSplit scheduledSplit = dao.getSplit(split.getId());
+            scheduledSplit.setAmount(split.getAmount());
+            scheduledSplit.setCategoryId(split.getCategoryId());
+            scheduledSplit.setProjectId(split.getProjectId());
+            scheduledSplit.setMemo(split.getMemo());
+            dao.update(scheduledSplit);
+        }
+        //removing splits
+        for (int i = 0; i < mSplitsToDelete.size(); ++i) {
+            dao.removeSplit(mSplitsToDelete.get(i).getId());
         }
     }
 
@@ -889,14 +905,16 @@ public class TransactionEditViewModel extends AndroidViewModel {
         TransactionNotification oldTransactionNotification = ModelFactory.toNotification(mDatabase, oldTransaction);
 
         int transactionId = 0;
-        boolean useLocation = (mEditAndExecute && mUseLocationData.getValue()) || (!mIsScheduledTransaction && (mUseLocationData.getValue() || mEditModeData.getValue()));
+        boolean flag = mUseLocationData.getValue() != null && mUseLocationData.getValue();
+        boolean useLocation = (mEditAndExecute && flag) || (!mIsScheduledTransaction && (flag || (mEditModeData.getValue() != null && mEditModeData.getValue())));
 
         if (!mIsScheduledTransaction || mEditAndExecute) {
             saveTransactionObject();
+            saveSplits();
         } else {
             saveScheduledTransactionObject();
+            saveScheduledSplits();
         }
-        saveSplits();
 
         if (!mIsScheduledTransaction || mEditAndExecute) {
             Transaction transaction = mDatabase.getTransactionDao().get(transactionId);
