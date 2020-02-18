@@ -48,31 +48,16 @@ import ru.alexeystarchikov.moneywallet.Services.ReceiptInfoService;
 import ru.alexeystarchikov.moneywallet.ViewModels.TransactionEditViewModel;
 import ru.alexeystarchikov.moneywallet.helpers.PreferencesHelper;
 import ru.alexeystarchikov.moneywallet.helpers.ReceiptInfo;
-import ru.alexeystarchikov.moneywallet.helpers.ScannerHelper;
 
 
 public class TransactionSplitsFragment extends TransactionFragmentBase implements TransactionScan {
 
     private static final String TAG = TransactionSplitsFragment.class.getName();
 
-    public static TransactionSplitsFragment newInstance(int transactionId, boolean scheduleMode,
-                                                        boolean duplicate, String receiptInfo,
-                                                        boolean execute) {
-        TransactionSplitsFragment fragment = new TransactionSplitsFragment();
-        Bundle args = new Bundle();
-        args.putInt(TransactionFragment.ARG_TRANSACTION_ID, transactionId);
-        args.putBoolean(TransactionFragment.ARG_SCHEDULE_FLAG, scheduleMode);
-        args.putBoolean(TransactionFragment.ARG_DUPLICATE, duplicate);
-        if (!StringUtils.isEmpty(receiptInfo)) {
-            args.putString(TransactionFragment.ARG_RECEIPT_INFO, receiptInfo);
-        }
-        args.putBoolean(TransactionFragment.ARG_EDIT_AND_EXECUTE, execute);
-        fragment.setArguments(args);
-        return fragment;
+    public static TransactionSplitsFragment newInstance() {
+        return new TransactionSplitsFragment();
     }
 
-    private int mTransactionId;
-    private boolean mScheduleMode;
     private SplitsAdapter mSplitsAdapter;
     private CompositeDisposable mCompositeDisposable = new CompositeDisposable();
 
@@ -88,21 +73,6 @@ public class TransactionSplitsFragment extends TransactionFragmentBase implement
         if (getActivity() != null) {
             ((App) getActivity().getApplication()).getAppComponent().inject(this);
             mViewModel = ViewModelProviders.of(getActivity(), mViewModelFactory).get(TransactionEditViewModel.class);
-        }
-
-        if (getArguments() != null) {
-            if (getArguments().containsKey(TransactionFragment.ARG_TRANSACTION_ID)) {
-                mTransactionId = getArguments().getInt(TransactionFragment.ARG_TRANSACTION_ID);
-            }
-            mScheduleMode = getArguments().getBoolean(TransactionFragment.ARG_SCHEDULE_FLAG, false);
-            if (mTransactionId <= 0 &&
-                    getArguments().containsKey(TransactionFragment.ARG_RECEIPT_INFO) &&
-                    savedInstanceState == null) {
-                ReceiptInfo info = ScannerHelper.parseReceipt(getArguments().getString(TransactionFragment.ARG_RECEIPT_INFO));
-                if (info != null) {
-                    scan(info);
-                }
-            }
         }
     }
 
@@ -153,9 +123,6 @@ public class TransactionSplitsFragment extends TransactionFragmentBase implement
         if (getContext() != null) {
             RecyclerView recyclerView = view.findViewById(R.id.recycler_view);
             recyclerView.setLayoutManager(new LinearLayoutManager(getContext()));
-            if (mScheduleMode) {
-                mTransactionId = 0;
-            }
             mSplitsAdapter = new SplitsAdapter(new ArrayList<>(), mViewModel.getCurrency());
             recyclerView.setAdapter(mSplitsAdapter);
         }

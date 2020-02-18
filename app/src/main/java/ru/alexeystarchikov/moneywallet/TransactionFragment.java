@@ -64,7 +64,7 @@ public class TransactionFragment extends Fragment {
     public static final String ARG_DATE = TransactionFragment.class.getName() + ".DATE";
     public static final String ARG_AMOUNT = TransactionFragment.class.getName() + ".AMOUNT";
     public static final String ARG_ACCOUNT_ID = TransactionFragment.class.getName() + ".ACCOUNT_ID";
-    static final String ARG_RECEIPT_INFO = TransactionFragment.class.getName() + ".RECEIPT_INFO";
+    private static final String ARG_RECEIPT_INFO = TransactionFragment.class.getName() + ".RECEIPT_INFO";
     static final String ARG_EDIT_AND_EXECUTE = TransactionFragment.class.getName() + ".EDIT_AND_EXECUTE";
 
     public static TransactionFragment newInstance(int transactionId, boolean isScheduled, boolean duplicate, Integer accountId, boolean execute) {
@@ -358,14 +358,7 @@ public class TransactionFragment extends Fragment {
                         arguments.containsKey(ARG_ACCOUNT_ID) ? arguments.getInt(ARG_ACCOUNT_ID) : null,
                         arguments.getBoolean(ARG_EDIT_AND_EXECUTE, false)
                 );
-                splitsFragment =
-                        TransactionSplitsFragment.newInstance(
-                                arguments.getInt(ARG_TRANSACTION_ID),
-                                arguments.getBoolean(ARG_SCHEDULE_FLAG),
-                                arguments.getBoolean(ARG_DUPLICATE),
-                                arguments.getString(ARG_RECEIPT_INFO, null),
-                                arguments.getBoolean(ARG_EDIT_AND_EXECUTE, false)
-                        );
+                splitsFragment = TransactionSplitsFragment.newInstance();
                 if (mViewModel.isScheduledMode()) {
                     recurringFragment =
                             TransactionRecurringFragment.newInstance(arguments.getInt(ARG_TRANSACTION_ID));
