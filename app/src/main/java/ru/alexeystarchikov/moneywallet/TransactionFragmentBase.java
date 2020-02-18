@@ -26,9 +26,4 @@ public abstract class TransactionFragmentBase extends Fragment {
             ((App) getActivity().getApplication()).getAppComponent().inject(this);
         }
     }
-
-    public abstract boolean canSave();
-
-    public abstract int saveTransaction(int transactionId);
-
 }

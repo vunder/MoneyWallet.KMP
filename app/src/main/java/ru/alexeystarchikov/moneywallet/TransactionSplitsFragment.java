@@ -15,9 +15,7 @@ import android.view.View;
 import android.view.ViewGroup;
 import android.widget.LinearLayout;
 import android.widget.TextView;
-import android.widget.Toast;
 
-import java.math.BigDecimal;
 import java.util.ArrayList;
 import java.util.Dictionary;
 import java.util.Hashtable;
@@ -142,26 +140,6 @@ public class TransactionSplitsFragment extends TransactionFragmentBase {
             return true;
         }
         return super.onOptionsItemSelected(item);
-    }
-
-    @Override
-    public boolean canSave() {
-        BigDecimal amount = mViewModel.getAmount();
-        for (Split split : mSplitsAdapter.getSplits()) {
-            amount = amount.subtract(split.getAmount());
-        }
-        if (mSplitsAdapter.getItemCount() > 0 && amount.compareTo(BigDecimal.ZERO) != 0) {
-            Toast.makeText(getContext(), R.string.split_sum_not_matches_transaction, Toast.LENGTH_SHORT).show();
-        }
-        return mSplitsAdapter.getItemCount() == 0 || amount.compareTo(BigDecimal.ZERO) == 0;
-    }
-
-    @Override
-    public int saveTransaction(int transactionId) {
-        if (getContext() == null)
-            return transactionId;
-
-        return transactionId;
     }
 
     private void editSplit(Split split) {

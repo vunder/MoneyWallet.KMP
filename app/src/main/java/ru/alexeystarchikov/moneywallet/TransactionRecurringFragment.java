@@ -472,41 +472,4 @@ public class TransactionRecurringFragment extends TransactionFragmentBase {
             updateNextPayDate();
         }
     }
-
-    @Override
-    public boolean canSave() {
-        return true;
-    }
-
-    @Override
-    public int saveTransaction(int transactionId) {
-        if (getContext() != null) {
-            ScheduledTransaction scheduledTransaction = mDatabase.getScheduledTransactionDao().get(transactionId);
-            scheduledTransaction.setType(mScheduledTransaction.getType());
-            scheduledTransaction.setRepeatPeriod(mScheduledTransaction.getRepeatPeriod());
-            scheduledTransaction.setRepeatCount(mScheduledTransaction.getRepeatCount());
-            scheduledTransaction.setNextPayDate(mScheduledTransaction.getNextPayDate());
-            scheduledTransaction.setPayedCount(mScheduledTransaction.getPayedCount());
-            scheduledTransaction.setBusinessDaysOnly(mScheduledTransaction.isBusinessDaysOnly());
-            scheduledTransaction.setExecuteAutomatically(mScheduledTransaction.isExecuteAutomatically());
-            scheduledTransaction.setGenerateNumber(mScheduledTransaction.isGenerateNumber());
-            mDatabase.getScheduledTransactionDao().update(scheduledTransaction);
-
-            if (scheduledTransaction.getOtherTransactionId() != null) {
-                ScheduledTransaction otherScheduledTransaction = mDatabase.getScheduledTransactionDao().get(scheduledTransaction.getOtherTransactionId());
-                otherScheduledTransaction.setType(ScheduleType.None);
-                otherScheduledTransaction.setRepeatPeriod(mScheduledTransaction.getRepeatPeriod());
-                otherScheduledTransaction.setRepeatCount(mScheduledTransaction.getRepeatCount());
-                otherScheduledTransaction.setNextPayDate(mScheduledTransaction.getNextPayDate());
-                otherScheduledTransaction.setPayedCount(mScheduledTransaction.getPayedCount());
-                otherScheduledTransaction.setBusinessDaysOnly(mScheduledTransaction.isBusinessDaysOnly());
-                otherScheduledTransaction.setExecuteAutomatically(mScheduledTransaction.isExecuteAutomatically());
-                otherScheduledTransaction.setGenerateNumber(mScheduledTransaction.isGenerateNumber());
-                mDatabase.getScheduledTransactionDao().update(otherScheduledTransaction);
-            }
-        }
-
-        return transactionId;
-    }
-
 }

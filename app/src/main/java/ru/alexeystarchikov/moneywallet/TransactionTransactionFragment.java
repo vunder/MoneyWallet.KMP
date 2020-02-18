@@ -489,16 +489,6 @@ public class TransactionTransactionFragment extends TransactionFragmentBase
     }
 
     @Override
-    public boolean canSave() {
-        return true;
-    }
-
-    @Override
-    public int saveTransaction(int transactionId) {
-        return 0;
-    }
-
-    @Override
     public boolean useLocation() {
         return true;
     }
