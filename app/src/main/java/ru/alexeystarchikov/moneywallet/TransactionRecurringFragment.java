@@ -37,10 +37,8 @@ import ru.alexeystarchikov.moneywallet.Dagger.App;
 import ru.alexeystarchikov.moneywallet.Models.ScheduleType;
 import ru.alexeystarchikov.moneywallet.Models.ScheduledTransaction;
 import ru.alexeystarchikov.moneywallet.RxExtentions.RxTextView;
-import ru.alexeystarchikov.moneywallet.Services.ScheduledTransactionFactory;
 import ru.alexeystarchikov.moneywallet.ViewModels.TransactionEditViewModel;
 
-import static ru.alexeystarchikov.moneywallet.Settings.SEARCH_DELAY;
 
 public class TransactionRecurringFragment extends TransactionFragmentBase {
 
@@ -52,19 +50,10 @@ public class TransactionRecurringFragment extends TransactionFragmentBase {
         return fragment;
     }
 
-    private static final String FIELD_TEMPLATE = "TEMPLATE";
-    private static final String FIELD_NEXT_PAY_DATE = "NEXT_PAY_DATE";
-    private static final String FIELD_REPEAT_PERIOD = "REPEAT_PERIOD";
-    private static final String FIELD_REPEAT_COUNT = "REPEAT_COUNT";
-    private static final String FIELD_BUSINESS_DAYS_ONLY = "BUSINESS_DAYS_ONLY";
-    private static final String FIELD_EXECUTE_AUTOMATICALLY = "EXECUTE_AUTOMATICALLY";
-    private static final String FIELD_GENERATE_NUMBER = "GENERATE_NUMBER";
-
     @Inject
     ViewModelProvider.Factory mViewModelFactory;
 
     private TransactionEditViewModel mViewModel;
-    private int mScheduledTransactionId;
     private ScheduledTransaction mScheduledTransaction;
     private CompositeDisposable compositeDisposable = new CompositeDisposable();
     private Unbinder mUnbinder;
@@ -77,58 +66,15 @@ public class TransactionRecurringFragment extends TransactionFragmentBase {
             ((App) getActivity().getApplication()).getAppComponent().inject(this);
             mViewModel = ViewModelProviders.of(getActivity(), mViewModelFactory).get(TransactionEditViewModel.class);
         }
-
-        if (getArguments() != null) {
-            mScheduledTransactionId = getArguments().getInt(TransactionFragment.ARG_TRANSACTION_ID);
-        }
-        if (mScheduledTransactionId > 0) {
-            if (getContext() != null) {
-                mScheduledTransaction = mDatabase.getScheduledTransactionDao().get(mScheduledTransactionId);
-            }
-            if (getArguments().getBoolean(TransactionFragment.ARG_DUPLICATE, false)) {
-                mScheduledTransaction.setId(0);
-                mScheduledTransaction.setDate(Calendar.getInstance().getTime());
-                mScheduledTransaction.setPayedCount(0);
-                mScheduledTransactionId = 0;
-                updateNextPayDate();
-            }
-        } else {
-            mScheduledTransaction = new ScheduledTransaction();
-        }
-        if (savedInstanceState != null) {
-            if (savedInstanceState.containsKey(FIELD_TEMPLATE)) {
-                mScheduledTransaction.setType(ScheduleType.fromInt(savedInstanceState.getInt(FIELD_TEMPLATE)));
-            }
-            if (savedInstanceState.containsKey(FIELD_NEXT_PAY_DATE)) {
-                mScheduledTransaction.setNextPayDate((Date) savedInstanceState.getSerializable(FIELD_NEXT_PAY_DATE));
-            }
-            if (savedInstanceState.containsKey(FIELD_REPEAT_PERIOD)) {
-                mScheduledTransaction.setRepeatPeriod(savedInstanceState.getInt(FIELD_REPEAT_PERIOD));
-            } else {
-                mScheduledTransaction.setRepeatPeriod(null);
-            }
-            if (savedInstanceState.containsKey(FIELD_REPEAT_COUNT)) {
-                mScheduledTransaction.setRepeatCount(savedInstanceState.getInt(FIELD_REPEAT_COUNT));
-            } else {
-                mScheduledTransaction.setRepeatCount(null);
-            }
-            if (savedInstanceState.containsKey(FIELD_BUSINESS_DAYS_ONLY)) {
-                mScheduledTransaction.setBusinessDaysOnly(savedInstanceState.getBoolean(FIELD_BUSINESS_DAYS_ONLY));
-            }
-            if (savedInstanceState.containsKey(FIELD_EXECUTE_AUTOMATICALLY)) {
-                mScheduledTransaction.setExecuteAutomatically(savedInstanceState.getBoolean(FIELD_EXECUTE_AUTOMATICALLY));
-            }
-            if (savedInstanceState.containsKey(FIELD_GENERATE_NUMBER)) {
-                mScheduledTransaction.setGenerateNumber(savedInstanceState.getBoolean(FIELD_GENERATE_NUMBER));
-            }
-        }
     }
 
     @Override
     public void onActivityCreated(@Nullable Bundle savedInstanceState) {
         super.onActivityCreated(savedInstanceState);
 
-        mViewModel.date().observe(getViewLifecycleOwner(), this::updateDate);
+        mViewModel.date().observe(getViewLifecycleOwner(), x -> mEditDateTextView.setText(DateFormat.getDateInstance().format(x)));
+        mViewModel.repeatCount().observe(getViewLifecycleOwner(), mCountEditText::setText);
+        mViewModel.repeatPeriod().observe(getViewLifecycleOwner(), mPeriodEditText::setText);
     }
 
     @Override
@@ -138,30 +84,12 @@ public class TransactionRecurringFragment extends TransactionFragmentBase {
         super.onDestroy();
     }
 
-    @Override
-    public void onSaveInstanceState(@NonNull Bundle outState) {
-        super.onSaveInstanceState(outState);
-
-        outState.putInt(FIELD_TEMPLATE, mScheduledTransaction.getType().getInt());
-        outState.putSerializable(FIELD_NEXT_PAY_DATE, mScheduledTransaction.getNextPayDate());
-        if (mScheduledTransaction.getRepeatPeriod() != null) {
-            outState.putInt(FIELD_REPEAT_PERIOD, mScheduledTransaction.getRepeatPeriod());
-        }
-        if (mScheduledTransaction.getRepeatCount() != null) {
-            outState.putInt(FIELD_REPEAT_COUNT, mScheduledTransaction.getRepeatCount());
-        }
-        outState.putBoolean(FIELD_BUSINESS_DAYS_ONLY, mScheduledTransaction.isBusinessDaysOnly());
-        outState.putBoolean(FIELD_EXECUTE_AUTOMATICALLY, mScheduledTransaction.isExecuteAutomatically());
-        outState.putBoolean(FIELD_GENERATE_NUMBER, mScheduledTransaction.isGenerateNumber());
-    }
-
     @BindView(R.id.recurring_edit_template)
     Spinner mTemplateSpinner;
     @BindView(R.id.recurring_edit_days_of_week)
     MultiSelectSpinner mDaysOfWeekSpinner;
     @BindView(R.id.recurring_edit_week_of_month)
     Spinner mWeekOfMonthSpinner;
-
     @BindView(R.id.recurring_edit_date)
     TextView mEditDateTextView;
     @BindView(R.id.recurring_edit_single_day_of_week)
@@ -176,7 +104,6 @@ public class TransactionRecurringFragment extends TransactionFragmentBase {
     TextInputEditText mCountEditText;
     @BindView(R.id.recurring_edit_period)
     TextInputEditText mPeriodEditText;
-
     @BindView(R.id.recurring_edit_period_layout)
     TextInputLayout mPeriodEditLayout;
     @BindView(R.id.recurring_edit_days_of_week_title)
@@ -229,7 +156,7 @@ public class TransactionRecurringFragment extends TransactionFragmentBase {
                         mScheduledTransaction.setType(scheduleType);
                         mScheduledTransaction.setRepeatPeriod(null);
                         mScheduledTransaction.setRepeatCount(null);
-                        updateNextPayDate();
+//                        updateNextPayDate();
                         updateRepeatValues();
                         updateViewVisibility();
 //                        raiseChanged();
@@ -269,7 +196,7 @@ public class TransactionRecurringFragment extends TransactionFragmentBase {
                             }
                             if (mScheduledTransaction.getRepeatPeriod() != null && !mScheduledTransaction.getRepeatPeriod().equals(period)) {
                                 mScheduledTransaction.setRepeatPeriod(period);
-                                updateNextPayDate();
+//                                updateNextPayDate();
 //                                raiseChanged();
                             }
                         }
@@ -302,7 +229,7 @@ public class TransactionRecurringFragment extends TransactionFragmentBase {
                     if (mScheduledTransaction.getRepeatPeriod() == null ||
                             !mScheduledTransaction.getRepeatPeriod().equals(repeatPeriod)) {
                         mScheduledTransaction.setRepeatPeriod(repeatPeriod);
-                        updateNextPayDate();
+//                        updateNextPayDate();
                     }
 //                    raiseChanged();
                 }
@@ -320,7 +247,7 @@ public class TransactionRecurringFragment extends TransactionFragmentBase {
             mBusinessDaysSwitch.setOnCheckedChangeListener((compoundButton, b) -> {
                 if (mScheduledTransaction.isBusinessDaysOnly() != b) {
                     mScheduledTransaction.setBusinessDaysOnly(b);
-                    updateNextPayDate();
+//                    updateNextPayDate();
                 }
 //                raiseChanged();
             });
@@ -339,24 +266,22 @@ public class TransactionRecurringFragment extends TransactionFragmentBase {
         }
         //Repeat count
         compositeDisposable.add(RxTextView.textChanges(mCountEditText)
-                .debounce(SEARCH_DELAY, TimeUnit.MILLISECONDS)
+                .debounce(Settings.SEARCH_DELAY, TimeUnit.MILLISECONDS)
                 .distinctUntilChanged()
                 .subscribe(o -> {
                     int count = 0;
-                    if (o.length() > 0)
-                        count = Math.abs(Integer.parseInt(o));
-                    if (count > 0) {
-                        if (mScheduledTransaction.getRepeatCount() == null || count != mScheduledTransaction.getRepeatCount())
-                            mScheduledTransaction.setRepeatCount(count);
-                    } else {
-                        mScheduledTransaction.setRepeatCount(null);
+                    if (o.length() > 0) {
+                        try {
+                            count = Math.abs(Integer.parseInt(o));
+                        } catch (NumberFormatException ignored) {
+                        }
                     }
-//                    raiseChanged();
+                    mViewModel.setRepeatCount(count > 0 ? count : null);
                 }));
 
         //Repeat period
         compositeDisposable.add(RxTextView.textChanges(mPeriodEditText)
-                .debounce(SEARCH_DELAY, TimeUnit.MILLISECONDS)
+                .debounce(Settings.SEARCH_DELAY, TimeUnit.MILLISECONDS)
                 .distinctUntilChanged()
                 .subscribe(o -> {
                     int period = 0;
@@ -366,13 +291,7 @@ public class TransactionRecurringFragment extends TransactionFragmentBase {
                         } catch (NumberFormatException ignored) {
                         }
                     }
-                    if (period > 0) {
-                        if (mScheduledTransaction.getRepeatPeriod() == null || period != mScheduledTransaction.getRepeatPeriod())
-                            mScheduledTransaction.setRepeatPeriod(period);
-                    } else {
-                        mScheduledTransaction.setRepeatPeriod(null);
-                    }
-//                    raiseChanged();
+                    mViewModel.setRepeatPeriod(period > 0 ? period : null);
                 }));
 
         updateViewVisibility();
@@ -391,11 +310,11 @@ public class TransactionRecurringFragment extends TransactionFragmentBase {
 
     private void updateRepeatValues() {
         //Repeat period
-        mPeriodEditText.setText(
-                mScheduledTransaction.getRepeatPeriod() != null ?
-                        Integer.toString(mScheduledTransaction.getRepeatPeriod()) :
-                        ""
-        );
+//        mPeriodEditText.setText(
+//                mScheduledTransaction.getRepeatPeriod() != null ?
+//                        Integer.toString(mScheduledTransaction.getRepeatPeriod()) :
+//                        ""
+//        );
         //Day of week
         if (mScheduledTransaction.getRepeatPeriod() != null) {
             for (int i = 0; i < 7; ++i) {
@@ -407,11 +326,11 @@ public class TransactionRecurringFragment extends TransactionFragmentBase {
         }
 
         //Repeat count
-        mCountEditText.setText(
-                mScheduledTransaction.getRepeatCount() != null ?
-                        Integer.toString(mScheduledTransaction.getRepeatCount()) :
-                        ""
-        );
+//            mCountEditText.setText(
+//                mScheduledTransaction.getRepeatCount() != null ?
+//                        Integer.toString(mScheduledTransaction.getRepeatCount()) :
+//                        ""
+//        );
     }
 
     private void updateViewVisibility() {
@@ -450,26 +369,15 @@ public class TransactionRecurringFragment extends TransactionFragmentBase {
         );
     }
 
-    private void updateNextPayDate() {
-        mScheduledTransaction.setNextPayDate(ScheduledTransactionFactory.getNextPayDate(
-                mScheduledTransaction.getType(),
-                mScheduledTransaction.getDate(),
-                mScheduledTransaction.getDate(),
-                mScheduledTransaction.getPayedCount(),
-                mScheduledTransaction.getRepeatPeriod(),
-                mScheduledTransaction.isBusinessDaysOnly()
-        ));
-    }
-
     private void updateStartDate() {
-        mEditDateTextView.setText(DateFormat.getDateInstance().format(mScheduledTransaction.getDate()));
+//        mEditDateTextView.setText(DateFormat.getDateInstance().format(mScheduledTransaction.getDate()));
     }
 
     private void updateDate(Date date) {
         if (mScheduledTransaction.getDate().compareTo(date) != 0) {
             mScheduledTransaction.setDate(date);
             updateStartDate();
-            updateNextPayDate();
+//            updateNextPayDate();
         }
     }
 }
