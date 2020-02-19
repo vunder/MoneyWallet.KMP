@@ -3,6 +3,8 @@ package ru.alexeystarchikov.moneywallet.Reports.ViewModels;
 import android.app.Application;
 import android.content.Context;
 import android.content.SharedPreferences;
+import android.os.Build;
+
 import androidx.annotation.NonNull;
 
 import java.util.ArrayList;
@@ -16,13 +18,17 @@ import javax.inject.Inject;
 import androidx.lifecycle.AndroidViewModel;
 import androidx.lifecycle.LiveData;
 import androidx.lifecycle.MutableLiveData;
+
 import ru.alexeystarchikov.moneywallet.R;
 import ru.alexeystarchikov.moneywallet.Reports.Models.ReportPresenter;
 
 public class ReportsViewModel extends AndroidViewModel {
 
-    private MutableLiveData<List<ReportPresenter>> mReports = new MutableLiveData<>();
+    private MutableLiveData<List<ReportPresenter>> mReportsData = new MutableLiveData<>();
     private MutableLiveData<ReportPresenter> mSelectedReport = new MutableLiveData<>();
+
+    private List<ReportPresenter> mReports = new ArrayList<>();
+    private List<ReportPresenter> mCustomReports = new ArrayList<>();
 
     @Inject
     ReportsViewModel(@NonNull Application application) {
@@ -67,10 +73,9 @@ public class ReportsViewModel extends AndroidViewModel {
 //                        getApplication().getResources().getString(R.string.report_receivers_description))
         );
         SharedPreferences preferences = application.getSharedPreferences("CustomReports", Context.MODE_PRIVATE);
-        List<ReportPresenter> customPresenters = new ArrayList<>();
         for (int i = 0; i < preferences.getInt("Count", 0); ++i) {
             try {
-                customPresenters.add(new ReportPresenter(
+                mCustomReports.add(new ReportPresenter(
                         Class.forName(Objects.requireNonNull(preferences.getString(String.format(Locale.getDefault(), "Class%d", i), ""))).asSubclass(CustomReportViewModel.class),
                         preferences.getString(String.format(Locale.getDefault(), "Name%d", i), null),
                         preferences.getString(String.format(Locale.getDefault(), "Description%d", i), null),
@@ -80,15 +85,15 @@ public class ReportsViewModel extends AndroidViewModel {
                 e.printStackTrace();
             }
         }
-        List<ReportPresenter> presenters = new ArrayList<>();
-        presenters.addAll(standardPresenters);
-        presenters.addAll(customPresenters);
-        mReports.postValue(presenters);
+        mReports.addAll(standardPresenters);
+        mReports.addAll(mCustomReports);
+        mReportsData.postValue(mReports);
     }
 
     public LiveData<List<ReportPresenter>> getReports() {
-        return mReports;
+        return mReportsData;
     }
+
     public LiveData<ReportPresenter> getSelectedReport() {
         return mSelectedReport;
     }
@@ -97,4 +102,39 @@ public class ReportsViewModel extends AndroidViewModel {
         mSelectedReport.postValue(selected);
     }
 
+    public void deleteCustomReport(ReportPresenter presenter) {
+        SharedPreferences preferences = getApplication().getSharedPreferences("CustomReports", Context.MODE_PRIVATE);
+        int oldCount = preferences.getInt("Count", 0);
+        mCustomReports.remove(presenter);
+        mReports.remove(presenter);
+        for (int i = 0; i < mCustomReports.size(); ++i) {
+            ReportPresenter p = mCustomReports.get(i);
+            preferences.edit()
+                    .putString(String.format(Locale.getDefault(), "Class%d", oldCount - 1), p.ReportType.getName())
+                    .putString(String.format(Locale.getDefault(), "Name%d", oldCount - 1), p.Name)
+                    .putString(String.format(Locale.getDefault(), "Description%d", oldCount - 1), p.Description)
+                    .putString(String.format(Locale.getDefault(), "ConfigName%d", oldCount - 1), p.ConfigName)
+                    .apply();
+        }
+        for (int i = mCustomReports.size(); i < oldCount; ++i) {
+            preferences.edit()
+                    .remove(String.format(Locale.getDefault(), "Class%d", i))
+                    .remove(String.format(Locale.getDefault(), "Name%d", i))
+                    .remove(String.format(Locale.getDefault(), "Description%d", i))
+                    .remove(String.format(Locale.getDefault(), "ConfigName%d", i))
+                    .apply();
+        }
+        String pn = String.format(
+                "Report_%s_%s",
+                this.getClass().getName(),
+                presenter.ConfigName
+        );
+        if (Build.VERSION.SDK_INT >= Build.VERSION_CODES.N) {
+            getApplication().deleteSharedPreferences(pn);
+        } else {
+            getApplication().getSharedPreferences(pn, Context.MODE_PRIVATE).edit().clear().apply();
+        }
+
+        mReportsData.postValue(mReports);
+    }
 }

@@ -438,6 +438,8 @@ Inputed value %s is equals to "%s" account balance %s</string>
     <string name="report_daily_expenses_description">Expenses report for selected period</string>
     <string name="report_receivers">Receivers Report</string>
     <string name="report_receivers_description">Total incomes and expenses by each receiver</string>
+    <string name="report_delete_title">Delete report</string>
+    <string name="report_delete_message">Delete custom report "%s"</string>
     <!-- Report settings -->
     <string name="report_settings_dates">Date range</string>
     <string name="report_settings_dates_month1">This month</string>

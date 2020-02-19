@@ -1,9 +1,14 @@
 package ru.alexeystarchikov.moneywallet.Reports;
 
 import android.os.Bundle;
+
 import androidx.annotation.NonNull;
 import androidx.annotation.Nullable;
+
+import android.view.ContextMenu;
 import android.view.LayoutInflater;
+import android.view.MenuInflater;
+import android.view.MenuItem;
 import android.view.View;
 import android.view.ViewGroup;
 import android.widget.TextView;
@@ -17,10 +22,12 @@ import java.util.List;
 
 import javax.inject.Inject;
 
+import androidx.appcompat.app.AlertDialog;
 import androidx.fragment.app.Fragment;
 import androidx.lifecycle.ViewModelProvider;
 import androidx.lifecycle.ViewModelProviders;
 import androidx.recyclerview.widget.RecyclerView;
+
 import butterknife.BindView;
 import butterknife.ButterKnife;
 import butterknife.Unbinder;
@@ -47,7 +54,8 @@ public class ReportsListFragment extends Fragment {
     ViewModelProvider.Factory mViewModelFactory;
     private ReportsViewModel mViewModel;
     private Unbinder mUnbinder;
-    @BindView(R.id.reports_recycler_view)RecyclerView mReportRecyclerView;
+    @BindView(R.id.reports_recycler_view)
+    RecyclerView mReportRecyclerView;
 
     @Override
     public void onCreate(@Nullable Bundle savedInstanceState) {
@@ -74,10 +82,37 @@ public class ReportsListFragment extends Fragment {
     public void onActivityCreated(@Nullable Bundle savedInstanceState) {
         super.onActivityCreated(savedInstanceState);
 
-        ReportAdapter adapter = (ReportAdapter)mReportRecyclerView.getAdapter();
+        ReportAdapter adapter = (ReportAdapter) mReportRecyclerView.getAdapter();
         if (adapter != null) {
             mViewModel.getReports().observe(getViewLifecycleOwner(), adapter::setItems);
         }
+    }
+
+    @Override
+    public boolean onContextItemSelected(@NonNull MenuItem item) {
+        ReportAdapter adapter = (ReportAdapter) mReportRecyclerView.getAdapter();
+        if (adapter == null)
+            return super.onContextItemSelected(item);
+
+        int position;
+        try {
+            position = adapter.getPosition();
+        } catch (Exception e) {
+            e.printStackTrace();
+            return super.onContextItemSelected(item);
+        }
+
+        if (item.getItemId() == R.id.report_item_menu_delete && getContext() != null) {
+            ReportItem reportItem = (ReportItem) adapter.getAdapterData().get(position);
+            new AlertDialog.Builder(getContext())
+                    .setTitle(R.string.report_delete_title)
+                    .setMessage(String.format(getString(R.string.report_delete_message), reportItem.Presenter.Name))
+                    .setNegativeButton(R.string.dialog_no, null)
+                    .setPositiveButton(R.string.receiver_delete, (d, w) -> mViewModel.deleteCustomReport(reportItem.Presenter))
+                    .show();
+            return true;
+        }
+        return super.onContextItemSelected(item);
     }
 
     @Override
@@ -117,7 +152,7 @@ public class ReportsListFragment extends Fragment {
         }
     }
 
-    private class ReportItemHolder extends RecyclerView.ViewHolder implements View.OnClickListener {
+    private class ReportItemHolder extends RecyclerView.ViewHolder implements View.OnClickListener, View.OnCreateContextMenuListener {
 
         private ReportPresenter mPresenter;
         private TextView mName;
@@ -129,6 +164,7 @@ public class ReportsListFragment extends Fragment {
             mName = itemView.findViewById(R.id.report_name);
             mDescription = itemView.findViewById(R.id.report_description);
             itemView.setOnClickListener(this);
+            itemView.setOnCreateContextMenuListener(this);
         }
 
         private void bind(ReportPresenter presenter) {
@@ -140,6 +176,14 @@ public class ReportsListFragment extends Fragment {
         @Override
         public void onClick(View view) {
             mViewModel.selectReport(mPresenter);
+        }
+
+        public void onCreateContextMenu(ContextMenu contextMenu, View view,
+                                        ContextMenu.ContextMenuInfo contextMenuInfo) {
+            if (!StringUtils.isEmpty(mPresenter.ConfigName) && getActivity() != null) {
+                MenuInflater inflater = getActivity().getMenuInflater();
+                inflater.inflate(R.menu.context_menu_report_item, contextMenu);
+            }
         }
     }
 
@@ -223,9 +267,9 @@ public class ReportsListFragment extends Fragment {
         public void onBindViewHolder(@NonNull RecyclerView.ViewHolder holder, int position) {
             CustomReportItem item = mItems.get(position);
             if (item.IsHeader) {
-                ((ReportGroupHolder)holder).bind(((ReportGroup)item).IsCustom);
+                ((ReportGroupHolder) holder).bind(((ReportGroup) item).IsCustom);
             } else {
-                ((ReportItemHolder)holder).bind(((ReportItem)item).Presenter);
+                ((ReportItemHolder) holder).bind(((ReportItem) item).Presenter);
             }
         }
 
@@ -233,9 +277,14 @@ public class ReportsListFragment extends Fragment {
         @Override
         public RecyclerView.ViewHolder onCreateViewHolder(@NonNull ViewGroup parent, int viewType) {
             LayoutInflater layoutInflater = LayoutInflater.from(getContext());
-            if (viewType == 0)
-                return new ReportGroupHolder(layoutInflater, parent);
-            return new ReportItemHolder(layoutInflater, parent);
+            RecyclerView.ViewHolder viewHolder = (viewType == 0)
+                    ? new ReportGroupHolder(layoutInflater, parent)
+                    : new ReportItemHolder(layoutInflater, parent);
+            viewHolder.itemView.setOnLongClickListener(v -> {
+                setPosition(viewHolder.getAdapterPosition());
+                return false;
+            });
+            return viewHolder;
         }
 
         @Override

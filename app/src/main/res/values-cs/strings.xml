@@ -436,6 +436,8 @@
     <string name="report_daily_expenses_description">Hlášení o výdajích pro vybrané období</string>
     <string name="report_receivers">Přijatá hlášení</string>
     <string name="report_receivers_description">Total incomes and expenses by each receiver</string>
+    <string name="report_delete_title">Delete report</string>
+    <string name="report_delete_message">Delete custom report "%s"</string>
     <!-- Report settings -->
     <string name="report_settings_dates">Rozsah dní</string>
     <string name="report_settings_dates_month1">Tento měsíc</string>
