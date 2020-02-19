@@ -22,7 +22,6 @@ import com.google.android.material.textfield.TextInputLayout;
 import java.text.DateFormat;
 import java.text.DateFormatSymbols;
 import java.util.Calendar;
-import java.util.Date;
 import java.util.Locale;
 import java.util.concurrent.TimeUnit;
 
@@ -74,7 +73,17 @@ public class TransactionRecurringFragment extends TransactionFragmentBase {
 
         mViewModel.date().observe(getViewLifecycleOwner(), x -> mEditDateTextView.setText(DateFormat.getDateInstance().format(x)));
         mViewModel.repeatCount().observe(getViewLifecycleOwner(), mCountEditText::setText);
-        mViewModel.repeatPeriod().observe(getViewLifecycleOwner(), mPeriodEditText::setText);
+        mViewModel.repeatPeriod().observe(getViewLifecycleOwner(), text -> {
+            mPeriodEditText.setText(text);
+            if (mViewModel.getRepeatPeriod() != null) {
+                for (int i = 0; i < 7; ++i) {
+                    int shift = 1 << i;
+                    if ((mViewModel.getRepeatPeriod() & shift) != 0) {
+                        mDaysOfWeekSpinner.selectItem(i, true);
+                    }
+                }
+            }
+        });
     }
 
     @Override
@@ -153,11 +162,10 @@ public class TransactionRecurringFragment extends TransactionFragmentBase {
                     //ScheduleType starts from None value, but the list shows items from Once, which has value 1
                     ScheduleType scheduleType = ScheduleType.fromInt(pos + 1);
                     if (scheduleType != mScheduledTransaction.getType()) {
-                        mScheduledTransaction.setType(scheduleType);
-                        mScheduledTransaction.setRepeatPeriod(null);
-                        mScheduledTransaction.setRepeatCount(null);
+                        mViewModel.setScheduleType(scheduleType);
+                        mViewModel.setRepeatPeriod(null);
+                        mViewModel.setRepeatCount(null);
 //                        updateNextPayDate();
-                        updateRepeatValues();
                         updateViewVisibility();
 //                        raiseChanged();
                     }
@@ -168,8 +176,6 @@ public class TransactionRecurringFragment extends TransactionFragmentBase {
 
                 }
             });
-            //Date
-            updateStartDate();
             //Days of week
             Calendar calendar = Calendar.getInstance(Locale.getDefault());
             int firstDayOfWeek = calendar.getFirstDayOfWeek();
@@ -201,7 +207,6 @@ public class TransactionRecurringFragment extends TransactionFragmentBase {
                             }
                         }
                     });
-            updateRepeatValues();
             //Day of week in month
             ArrayAdapter<String> singleDayOfWeekAdapter = new ArrayAdapter<>(
                     getContext(),
@@ -308,31 +313,6 @@ public class TransactionRecurringFragment extends TransactionFragmentBase {
         super.onDestroyView();
     }
 
-    private void updateRepeatValues() {
-        //Repeat period
-//        mPeriodEditText.setText(
-//                mScheduledTransaction.getRepeatPeriod() != null ?
-//                        Integer.toString(mScheduledTransaction.getRepeatPeriod()) :
-//                        ""
-//        );
-        //Day of week
-        if (mScheduledTransaction.getRepeatPeriod() != null) {
-            for (int i = 0; i < 7; ++i) {
-                int shift = 1 << i;
-                if ((mScheduledTransaction.getRepeatPeriod() & shift) != 0) {
-                    mDaysOfWeekSpinner.selectItem(i, true);
-                }
-            }
-        }
-
-        //Repeat count
-//            mCountEditText.setText(
-//                mScheduledTransaction.getRepeatCount() != null ?
-//                        Integer.toString(mScheduledTransaction.getRepeatCount()) :
-//                        ""
-//        );
-    }
-
     private void updateViewVisibility() {
         boolean isPeriodical = mScheduledTransaction.getType() == ScheduleType.EveryNDays ||
                 mScheduledTransaction.getType() == ScheduleType.EveryNWeeks ||
@@ -367,17 +347,5 @@ public class TransactionRecurringFragment extends TransactionFragmentBase {
                         View.GONE :
                         View.VISIBLE
         );
-    }
-
-    private void updateStartDate() {
-//        mEditDateTextView.setText(DateFormat.getDateInstance().format(mScheduledTransaction.getDate()));
-    }
-
-    private void updateDate(Date date) {
-        if (mScheduledTransaction.getDate().compareTo(date) != 0) {
-            mScheduledTransaction.setDate(date);
-            updateStartDate();
-//            updateNextPayDate();
-        }
     }
 }

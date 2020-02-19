@@ -1294,6 +1294,18 @@ public class TransactionEditViewModel extends AndroidViewModel {
         return mRepeatPeriodData;
     }
 
+    public Integer getRepeatPeriod() {
+        return mRepeatPeriod;
+    }
+
+    public void setScheduleType(ScheduleType type) {
+        if (mScheduleType != type) {
+            mScheduleType = type;
+//            raiseScheduleType();
+            raiseChanged();
+        }
+    }
+
     public void setRepeatCount(Integer count) {
         if (IntegerUtils.valueChanged(mRepeatCount, count)) {
             mRepeatCount = count;
