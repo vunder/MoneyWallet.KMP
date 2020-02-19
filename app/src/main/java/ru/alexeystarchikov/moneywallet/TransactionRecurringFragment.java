@@ -28,6 +28,7 @@ import javax.inject.Inject;
 
 import butterknife.BindView;
 import butterknife.ButterKnife;
+import butterknife.OnCheckedChanged;
 import butterknife.OnItemSelected;
 import butterknife.Unbinder;
 import io.apptik.widget.multiselectspinner.MultiSelectSpinner;
@@ -87,6 +88,9 @@ public class TransactionRecurringFragment extends TransactionFragmentBase {
                 mWeekOfMonthSpinner.setSelection(weekPosition);
             }
         });
+        mViewModel.businessDaysOnly().observe(getViewLifecycleOwner(), mBusinessDaysSwitch::setChecked);
+        mViewModel.executeAutomatically().observe(getViewLifecycleOwner(), mExecuteAutomaticallySwitch::setChecked);
+        mViewModel.generateNumber().observe(getViewLifecycleOwner(), mGenerateNumberSwitch::setChecked);
     }
 
     @Override
@@ -98,6 +102,8 @@ public class TransactionRecurringFragment extends TransactionFragmentBase {
 
     @BindView(R.id.recurring_edit_template)
     Spinner mTemplateSpinner;
+    @BindView(R.id.recurring_edit_days_of_week_title)
+    TextView mDaysOfWeekTitleTextView;
     @BindView(R.id.recurring_edit_days_of_week)
     MultiSelectSpinner mDaysOfWeekSpinner;
     @BindView(R.id.recurring_edit_week_of_month)
@@ -118,8 +124,6 @@ public class TransactionRecurringFragment extends TransactionFragmentBase {
     TextInputEditText mPeriodEditText;
     @BindView(R.id.recurring_edit_period_layout)
     TextInputLayout mPeriodEditLayout;
-    @BindView(R.id.recurring_edit_days_of_week_title)
-    TextView mDaysOfWeekTitleTextView;
     @BindView(R.id.recurring_edit_single_day_of_week_title)
     TextView mDayOfWeekTitleTextView;
     @BindView(R.id.recurring_edit_week_of_month_title)
@@ -194,28 +198,6 @@ public class TransactionRecurringFragment extends TransactionFragmentBase {
                 singleDayOfWeekAdapter.add(weekDays[i]);
             }
             mDayOfWeekSpinner.setAdapter(singleDayOfWeekAdapter);
-
-            //Business days
-            mBusinessDaysSwitch.setChecked(mScheduledTransaction.isBusinessDaysOnly());
-            mBusinessDaysSwitch.setOnCheckedChangeListener((compoundButton, b) -> {
-                if (mScheduledTransaction.isBusinessDaysOnly() != b) {
-                    mScheduledTransaction.setBusinessDaysOnly(b);
-//                    updateNextPayDate();
-                }
-//                raiseChanged();
-            });
-            //Execute automatically
-            mExecuteAutomaticallySwitch.setChecked(mScheduledTransaction.isExecuteAutomatically());
-            mExecuteAutomaticallySwitch.setOnCheckedChangeListener((compoundButton, b) -> {
-                mScheduledTransaction.setExecuteAutomatically(b);
-//                raiseChanged();
-            });
-            //Generate number
-            mGenerateNumberSwitch.setChecked(mScheduledTransaction.isGenerateNumber());
-            mGenerateNumberSwitch.setOnCheckedChangeListener((compoundButton, b) -> {
-                mScheduledTransaction.setGenerateNumber(b);
-//                raiseChanged();
-            });
         }
         //Repeat count
         compositeDisposable.add(RxTextView.textChanges(mCountEditText)
@@ -280,6 +262,21 @@ public class TransactionRecurringFragment extends TransactionFragmentBase {
         int weekPosition = mWeekOfMonthSpinner.getSelectedItemPosition();
         int repeatPeriod = (dayOfWeek % 7) & 0xFF + ((weekPosition & 0xFF) >> 8);
         mViewModel.setRepeatPeriod(repeatPeriod);
+    }
+
+    @OnCheckedChanged(R.id.recurring_edit_business_days_only)
+    void businessDaysOnlyChecked(boolean flag) {
+        mViewModel.setBusinessDaysOnly(flag);
+    }
+
+    @OnCheckedChanged(R.id.recurring_edit_execute_automatically)
+    void executeAutomaticallyChecked(boolean flag) {
+        mViewModel.setExecuteAutomatically(flag);
+    }
+
+    @OnCheckedChanged(R.id.recurring_edit_generate_number)
+    void generateNumberChecked(boolean flag) {
+        mViewModel.setGenerateNumber(flag);
     }
 
     private void updateViewVisibility() {

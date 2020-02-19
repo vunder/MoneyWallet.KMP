@@ -303,6 +303,9 @@ public class TransactionEditViewModel extends AndroidViewModel {
             raiseScheduleType();
             raiseRepeatCount();
             raiseRepeatPeriod();
+            raiseBusinessDaysOnly();
+            raiseExecuteAutomatically();
+            raiseGenerateNumber();
             if (mIsDuplicate) {
                 updateNextPayDate();
             }
@@ -1177,7 +1180,7 @@ public class TransactionEditViewModel extends AndroidViewModel {
         raiseSplitsSum();
     }
 
-    public void generateNumber() {
+    public void generateNextNumber() {
         setNumber(getNextNumber());
     }
 
@@ -1287,6 +1290,9 @@ public class TransactionEditViewModel extends AndroidViewModel {
     private MutableLiveData<ScheduleType> mScheduleTypeData = new MutableLiveData<>();
     private MutableLiveData<String> mRepeatCountData = new MutableLiveData<>();
     private MutableLiveData<String> mRepeatPeriodData = new MutableLiveData<>();
+    private MutableLiveData<Boolean> mBusinessDaysOnlyData = new MutableLiveData<>();
+    private MutableLiveData<Boolean> mExecuteAutomaticallyData = new MutableLiveData<>();
+    private MutableLiveData<Boolean> mGenerateNumberData = new MutableLiveData<>();
 
     public LiveData<ScheduleType> scheduleType() {
         return mScheduleTypeData;
@@ -1298,6 +1304,18 @@ public class TransactionEditViewModel extends AndroidViewModel {
 
     public LiveData<String> repeatPeriod() {
         return mRepeatPeriodData;
+    }
+
+    public LiveData<Boolean> businessDaysOnly() {
+        return mBusinessDaysOnlyData;
+    }
+
+    public LiveData<Boolean> executeAutomatically() {
+        return mExecuteAutomaticallyData;
+    }
+
+    public LiveData<Boolean> generateNumber() {
+        return mGenerateNumberData;
     }
 
     public Integer getRepeatPeriod() {
@@ -1330,6 +1348,31 @@ public class TransactionEditViewModel extends AndroidViewModel {
         }
     }
 
+    public void setBusinessDaysOnly(boolean flag) {
+        if (mBusinessDaysOnly != flag) {
+            mBusinessDaysOnly = flag;
+            updateNextPayDate();
+            raiseBusinessDaysOnly();
+            raiseChanged();
+        }
+    }
+
+    public void setExecuteAutomatically(boolean flag) {
+        if (mExecuteAutomatically != flag) {
+            mExecuteAutomatically = flag;
+            raiseExecuteAutomatically();
+            raiseChanged();
+        }
+    }
+
+    public void setGenerateNumber(boolean flag) {
+        if (mGenerateNumber != flag) {
+            mGenerateNumber = flag;
+            raiseGenerateNumber();
+            raiseChanged();
+        }
+    }
+
     private void raiseScheduleType() {
         mScheduleTypeData.postValue(mScheduleType);
     }
@@ -1340,6 +1383,18 @@ public class TransactionEditViewModel extends AndroidViewModel {
 
     private void raiseRepeatPeriod() {
         mRepeatPeriodData.postValue(mRepeatPeriod != null ? Integer.toString(mRepeatPeriod) : "");
+    }
+
+    private void raiseBusinessDaysOnly() {
+        mBusinessDaysOnlyData.postValue(mBusinessDaysOnly);
+    }
+
+    private void raiseExecuteAutomatically() {
+        mExecuteAutomaticallyData.postValue(mExecuteAutomatically);
+    }
+
+    private void raiseGenerateNumber() {
+        mGenerateNumberData.postValue(mGenerateNumber);
     }
 
     private void updateNextPayDate() {

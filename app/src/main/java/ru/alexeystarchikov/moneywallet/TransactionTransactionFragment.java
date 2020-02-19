@@ -389,7 +389,7 @@ public class TransactionTransactionFragment extends TransactionFragmentBase
         if (event.getAction() == MotionEvent.ACTION_UP) {
             if (event.getRawX() >= (v.getRight() - v.getCompoundDrawables()[DRAWABLE_RIGHT].getBounds().width())) {
                 // your action here
-                mViewModel.generateNumber();
+                mViewModel.generateNextNumber();
 
                 return true;
             }
