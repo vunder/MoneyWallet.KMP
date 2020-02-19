@@ -29,6 +29,7 @@ import javax.inject.Inject;
 
 import butterknife.BindView;
 import butterknife.ButterKnife;
+import butterknife.OnItemSelected;
 import butterknife.Unbinder;
 import io.apptik.widget.multiselectspinner.MultiSelectSpinner;
 import io.reactivex.disposables.CompositeDisposable;
@@ -68,17 +69,23 @@ public class TransactionRecurringFragment extends TransactionFragmentBase {
         super.onActivityCreated(savedInstanceState);
 
         mViewModel.date().observe(getViewLifecycleOwner(), x -> mEditDateTextView.setText(DateFormat.getDateInstance().format(x)));
+        //Shifting back for 1 to match ScheduleType to position
         mViewModel.scheduleType().observe(getViewLifecycleOwner(), type -> mTemplateSpinner.setSelection(type.getInt() - 1));
         mViewModel.repeatCount().observe(getViewLifecycleOwner(), mCountEditText::setText);
         mViewModel.repeatPeriod().observe(getViewLifecycleOwner(), text -> {
             mPeriodEditText.setText(text);
-            if (mViewModel.getRepeatPeriod() != null) {
+            Integer period = mViewModel.getRepeatPeriod();
+            if (period != null) {
                 for (int i = 0; i < 7; ++i) {
                     int shift = 1 << i;
                     if ((mViewModel.getRepeatPeriod() & shift) != 0) {
                         mDaysOfWeekSpinner.selectItem(i, true);
                     }
                 }
+                int dayOfWeek = (period & 0xFF) % 7;
+                int weekPosition = (period >> 8) & 0xFF;
+                mDayOfWeekSpinner.setSelection(dayOfWeek);
+                mWeekOfMonthSpinner.setSelection(weekPosition);
             }
         });
     }
@@ -149,29 +156,6 @@ public class TransactionRecurringFragment extends TransactionFragmentBase {
                     }
             );
             mTemplateSpinner.setAdapter(templateAdapter);
-            //Shifting back for 1 to match ScheduleType to position
-            //ScheduleType starts from None value, but the list shows items from Once, which has value 1
-            mTemplateSpinner.setOnItemSelectedListener(new AdapterView.OnItemSelectedListener() {
-                @Override
-                public void onItemSelected(AdapterView<?> adapterView, View view, int pos, long id) {
-                    //Shifting forward for 1 to match ScheduleType to position
-                    //ScheduleType starts from None value, but the list shows items from Once, which has value 1
-                    ScheduleType scheduleType = ScheduleType.fromInt(pos + 1);
-                    if (scheduleType != mScheduledTransaction.getType()) {
-                        mViewModel.setScheduleType(scheduleType);
-                        mViewModel.setRepeatPeriod(null);
-                        mViewModel.setRepeatCount(null);
-//                        updateNextPayDate();
-                        updateViewVisibility();
-//                        raiseChanged();
-                    }
-                }
-
-                @Override
-                public void onNothingSelected(AdapterView<?> adapterView) {
-
-                }
-            });
             //Days of week
             Calendar calendar = Calendar.getInstance(Locale.getDefault());
             int firstDayOfWeek = calendar.getFirstDayOfWeek();
@@ -196,11 +180,7 @@ public class TransactionRecurringFragment extends TransactionFragmentBase {
                                     period = period | (1 << i);
                                 }
                             }
-                            if (mScheduledTransaction.getRepeatPeriod() != null && !mScheduledTransaction.getRepeatPeriod().equals(period)) {
-                                mScheduledTransaction.setRepeatPeriod(period);
-//                                updateNextPayDate();
-//                                raiseChanged();
-                            }
+                            mViewModel.setRepeatPeriod(period);
                         }
                     });
             //Day of week in month
@@ -215,12 +195,6 @@ public class TransactionRecurringFragment extends TransactionFragmentBase {
                 singleDayOfWeekAdapter.add(weekDays[i]);
             }
             mDayOfWeekSpinner.setAdapter(singleDayOfWeekAdapter);
-            if (mScheduledTransaction.getRepeatPeriod() != null) {
-                int dayOfWeek = (mScheduledTransaction.getRepeatPeriod() & 0xFF) % 7;
-                int weekPosition = (mScheduledTransaction.getRepeatPeriod() >> 8) & 0xFF;
-                mDayOfWeekSpinner.setSelection(dayOfWeek);
-                mWeekOfMonthSpinner.setSelection(weekPosition);
-            }
             AdapterView.OnItemSelectedListener dayOfWeekOfMonthListener = new AdapterView.OnItemSelectedListener() {
                 @Override
                 public void onItemSelected(AdapterView<?> adapterView, View view, int i, long l) {
@@ -307,6 +281,19 @@ public class TransactionRecurringFragment extends TransactionFragmentBase {
         }
 
         super.onDestroyView();
+    }
+
+    @OnItemSelected(R.id.recurring_edit_template)
+    void templateSelected(int pos) {
+        //Shifting forward for 1 to match ScheduleType to position
+        //ScheduleType starts from None value, but the list shows items from Once, which has value 1
+        ScheduleType scheduleType = ScheduleType.fromInt(pos + 1);
+        if (scheduleType != mScheduledTransaction.getType()) {
+            mViewModel.setScheduleType(scheduleType);
+            mViewModel.setRepeatPeriod(null);
+            mViewModel.setRepeatCount(null);
+            updateViewVisibility();
+        }
     }
 
     private void updateViewVisibility() {
