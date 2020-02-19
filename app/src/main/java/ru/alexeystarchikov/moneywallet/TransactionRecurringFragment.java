@@ -10,7 +10,6 @@ import androidx.lifecycle.ViewModelProviders;
 import android.view.LayoutInflater;
 import android.view.View;
 import android.view.ViewGroup;
-import android.widget.AdapterView;
 import android.widget.ArrayAdapter;
 import android.widget.Spinner;
 import android.widget.Switch;
@@ -195,27 +194,6 @@ public class TransactionRecurringFragment extends TransactionFragmentBase {
                 singleDayOfWeekAdapter.add(weekDays[i]);
             }
             mDayOfWeekSpinner.setAdapter(singleDayOfWeekAdapter);
-            AdapterView.OnItemSelectedListener dayOfWeekOfMonthListener = new AdapterView.OnItemSelectedListener() {
-                @Override
-                public void onItemSelected(AdapterView<?> adapterView, View view, int i, long l) {
-                    int dayOfWeek = mDayOfWeekSpinner.getSelectedItemPosition();
-                    int weekPosition = mWeekOfMonthSpinner.getSelectedItemPosition();
-                    int repeatPeriod = (dayOfWeek % 7) & 0xFF + ((weekPosition & 0xFF) >> 8);
-                    if (mScheduledTransaction.getRepeatPeriod() == null ||
-                            !mScheduledTransaction.getRepeatPeriod().equals(repeatPeriod)) {
-                        mScheduledTransaction.setRepeatPeriod(repeatPeriod);
-//                        updateNextPayDate();
-                    }
-//                    raiseChanged();
-                }
-
-                @Override
-                public void onNothingSelected(AdapterView<?> adapterView) {
-
-                }
-            };
-            mDayOfWeekSpinner.setOnItemSelectedListener(dayOfWeekOfMonthListener);
-            mWeekOfMonthSpinner.setOnItemSelectedListener(dayOfWeekOfMonthListener);
 
             //Business days
             mBusinessDaysSwitch.setChecked(mScheduledTransaction.isBusinessDaysOnly());
@@ -294,6 +272,14 @@ public class TransactionRecurringFragment extends TransactionFragmentBase {
             mViewModel.setRepeatCount(null);
             updateViewVisibility();
         }
+    }
+
+    @OnItemSelected({R.id.recurring_edit_single_day_of_week, R.id.recurring_edit_week_of_month})
+    void dayOfWeekOrWeekOfMonthSelected() {
+        int dayOfWeek = mDayOfWeekSpinner.getSelectedItemPosition();
+        int weekPosition = mWeekOfMonthSpinner.getSelectedItemPosition();
+        int repeatPeriod = (dayOfWeek % 7) & 0xFF + ((weekPosition & 0xFF) >> 8);
+        mViewModel.setRepeatPeriod(repeatPeriod);
     }
 
     private void updateViewVisibility() {
