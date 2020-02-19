@@ -68,6 +68,7 @@ public class TransactionRecurringFragment extends TransactionFragmentBase {
         super.onActivityCreated(savedInstanceState);
 
         mViewModel.date().observe(getViewLifecycleOwner(), x -> mEditDateTextView.setText(DateFormat.getDateInstance().format(x)));
+        mViewModel.scheduleType().observe(getViewLifecycleOwner(), type -> mTemplateSpinner.setSelection(type.getInt() - 1));
         mViewModel.repeatCount().observe(getViewLifecycleOwner(), mCountEditText::setText);
         mViewModel.repeatPeriod().observe(getViewLifecycleOwner(), text -> {
             mPeriodEditText.setText(text);
@@ -150,7 +151,6 @@ public class TransactionRecurringFragment extends TransactionFragmentBase {
             mTemplateSpinner.setAdapter(templateAdapter);
             //Shifting back for 1 to match ScheduleType to position
             //ScheduleType starts from None value, but the list shows items from Once, which has value 1
-            mTemplateSpinner.setSelection(mScheduledTransaction.getType().getInt() - 1);
             mTemplateSpinner.setOnItemSelectedListener(new AdapterView.OnItemSelectedListener() {
                 @Override
                 public void onItemSelected(AdapterView<?> adapterView, View view, int pos, long id) {

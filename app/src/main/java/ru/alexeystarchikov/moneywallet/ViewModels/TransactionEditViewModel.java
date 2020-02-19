@@ -300,6 +300,7 @@ public class TransactionEditViewModel extends AndroidViewModel {
         raiseContact();
         raiseSplits();
         if (mIsScheduledTransaction) {
+            raiseScheduleType();
             raiseRepeatCount();
             raiseRepeatPeriod();
             if (mIsDuplicate) {
@@ -1283,8 +1284,13 @@ public class TransactionEditViewModel extends AndroidViewModel {
     private boolean mExecuteAutomatically;
     private boolean mGenerateNumber;
 
+    private MutableLiveData<ScheduleType> mScheduleTypeData = new MutableLiveData<>();
     private MutableLiveData<String> mRepeatCountData = new MutableLiveData<>();
     private MutableLiveData<String> mRepeatPeriodData = new MutableLiveData<>();
+
+    public LiveData<ScheduleType> scheduleType() {
+        return mScheduleTypeData;
+    }
 
     public LiveData<String> repeatCount() {
         return mRepeatCountData;
@@ -1301,7 +1307,7 @@ public class TransactionEditViewModel extends AndroidViewModel {
     public void setScheduleType(ScheduleType type) {
         if (mScheduleType != type) {
             mScheduleType = type;
-//            raiseScheduleType();
+                raiseScheduleType();
             raiseChanged();
         }
     }
@@ -1320,6 +1326,10 @@ public class TransactionEditViewModel extends AndroidViewModel {
             raiseRepeatPeriod();
             raiseChanged();
         }
+    }
+
+    private void raiseScheduleType() {
+        mScheduleTypeData.postValue(mScheduleType);
     }
 
     private void raiseRepeatCount() {
