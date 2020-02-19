@@ -63,9 +63,9 @@ import ru.alexeystarchikov.moneywallet.helpers.ScannerHelper;
 
 public class TransactionFragment extends Fragment {
 
-    static final String ARG_TRANSACTION_ID = TransactionFragment.class.getName() + ".TRANSACTION_ID";
+    private static final String ARG_TRANSACTION_ID = TransactionFragment.class.getName() + ".TRANSACTION_ID";
     private static final String ARG_SCHEDULE_FLAG = TransactionFragment.class.getName() + ".SCHEDULE_FLAG";
-    static final String ARG_DUPLICATE = TransactionFragment.class.getName() + ".DUPLICATE";
+    private static final String ARG_DUPLICATE = TransactionFragment.class.getName() + ".DUPLICATE";
     public static final String ARG_DATE = TransactionFragment.class.getName() + ".DATE";
     public static final String ARG_AMOUNT = TransactionFragment.class.getName() + ".AMOUNT";
     public static final String ARG_ACCOUNT_ID = TransactionFragment.class.getName() + ".ACCOUNT_ID";
@@ -413,12 +413,11 @@ public class TransactionFragment extends Fragment {
         List<Fragment> fragments = this.getChildFragmentManager().getFragments();
         if (fragments.isEmpty()) {
             if (getArguments() != null) {
-                Bundle arguments = getArguments();
                 transactionFragment = TransactionTransactionFragment.newInstance();
                 splitsFragment = TransactionSplitsFragment.newInstance();
                 if (mViewModel.isScheduledMode()) {
                     recurringFragment =
-                            TransactionRecurringFragment.newInstance(arguments.getInt(ARG_TRANSACTION_ID));
+                            TransactionRecurringFragment.newInstance();
                 }
             }
         } else {

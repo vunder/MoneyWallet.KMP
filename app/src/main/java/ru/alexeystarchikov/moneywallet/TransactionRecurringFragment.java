@@ -41,12 +41,8 @@ import ru.alexeystarchikov.moneywallet.ViewModels.TransactionEditViewModel;
 
 public class TransactionRecurringFragment extends TransactionFragmentBase {
 
-    public static TransactionRecurringFragment newInstance(int transactionId) {
-        TransactionRecurringFragment fragment = new TransactionRecurringFragment();
-        Bundle args = new Bundle();
-        args.putInt(TransactionFragment.ARG_TRANSACTION_ID, transactionId);
-        fragment.setArguments(args);
-        return fragment;
+    public static TransactionRecurringFragment newInstance() {
+        return new TransactionRecurringFragment();
     }
 
     @Inject
