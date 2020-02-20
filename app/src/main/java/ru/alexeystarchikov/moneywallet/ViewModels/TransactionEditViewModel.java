@@ -759,6 +759,32 @@ public class TransactionEditViewModel extends AndroidViewModel {
         if (mAmount.compareTo(BigDecimal.ZERO) == 0)
             return false;
 
+        //Checking scheduled parameters
+        if (mIsScheduledTransaction && !mEditAndExecute) {
+            boolean correct = false;
+            if (mScheduleType == ScheduleType.EveryDaysOfWeek) {
+                if (mRepeatPeriod != null) {
+                    for (int i = 0; i < 7; ++i) {
+                        int shift = 1 << i;
+                        if ((mRepeatPeriod & shift) != 0) {
+                            correct = true;
+                            break;
+                        }
+                    }
+                }
+            } else {
+                boolean isPeriodic = mScheduleType == ScheduleType.EveryNDays
+                        || mScheduleType == ScheduleType.EveryNWeeks
+                        || mScheduleType == ScheduleType.EveryNMonths;
+                correct = !isPeriodic || ((mRepeatPeriod != null) && (mRepeatPeriod > 0));
+            }
+            if (!correct) {
+                Toast.makeText(getApplication(), R.string.recurring_options_are_not_correct, Toast.LENGTH_LONG).show();
+            }
+            return correct;
+        }
+
+        //Checking splits
         BigDecimal splitsSum = BigDecimal.ZERO;
         for (Split split : mSplits) {
             splitsSum = splitsSum.add(split.getAmount());
