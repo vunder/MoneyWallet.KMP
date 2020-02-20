@@ -80,11 +80,11 @@ public class CategorySelectionDialogFragment extends DialogFragment {
     }
 
     public static CategorySelectionDialogFragment newInstance(@Nullable Category category,
-                                                              @Nullable Account otherAccount,
+                                                              @Nullable Account account,
                                                               boolean showAccounts) {
         return newInstance(
                 category != null ? category.getId() : null,
-                otherAccount != null ? otherAccount.getId() : null,
+                account != null ? account.getId() : null,
                 showAccounts
         );
     }
@@ -435,23 +435,35 @@ public class CategorySelectionDialogFragment extends DialogFragment {
                 filter = filter.toLowerCase();
             }
             for (int i = 0; i < result.size(); ++i) {
-                Category item = result.get(i).Category;
-                boolean has = hasFilter(filter, item.getName().toLowerCase());
-                if (!has) {
-                    List<Category> subs = result.get(i).Subcategories;
-                    for (int j = 0; j < subs.size(); ++j) {
-                        Category subitem = subs.get(j);
-                        has = subitem != null && subitem.getParentId() != null && subitem.getParentId().equals(item.getId()) && hasFilter(filter, subitem.getName().toLowerCase());
-                        if (has) {
-                            break;
-                        }
-                    }
-                }
+                boolean has = categoryHasText(result.get(i), filter, result);
                 if (has) {
                     mCategories.add(index++, result.get(i));
                 }
             }
             notifyDataSetChanged();
+        }
+
+        private boolean categoryHasText(CategoryItem item, String filter, List<CategoryItem> allItems) {
+            boolean result = hasFilter(filter, item.Category.getName().toLowerCase());
+            if (!result) {
+                List<Category> subs = item.Subcategories;
+                for (int i = 0; i < subs.size(); ++i) {
+                    Category subitem = subs.get(i);
+                    CategoryItem ci = null;
+                    for (int j = 0; j < allItems.size(); ++j) {
+                        if (allItems.get(j).Category.getId() == subitem.getId()) {
+                            ci = allItems.get(j);
+                            break;
+                        }
+                    }
+                    if (ci != null) {
+                        result = categoryHasText(ci, filter, allItems);
+                    }
+                    if (result)
+                        break;
+                }
+            }
+            return result;
         }
 
         private boolean hasFilter(String pattern, String name) {
