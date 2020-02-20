@@ -877,30 +877,103 @@ public class TransactionEditViewModel extends AndroidViewModel {
     }
 
     private int saveScheduledTransaction() {
-//        ScheduledTransaction scheduledTransaction = mDatabase.getScheduledTransactionDao().get(mTransactionId);
-//        scheduledTransaction.setType(mScheduledTransaction.getType());
-//        scheduledTransaction.setRepeatPeriod(mScheduledTransaction.getRepeatPeriod());
-//        scheduledTransaction.setRepeatCount(mScheduledTransaction.getRepeatCount());
-//        scheduledTransaction.setNextPayDate(mScheduledTransaction.getNextPayDate());
-//        scheduledTransaction.setPayedCount(mScheduledTransaction.getPayedCount());
-//        scheduledTransaction.setBusinessDaysOnly(mScheduledTransaction.isBusinessDaysOnly());
-//        scheduledTransaction.setExecuteAutomatically(mScheduledTransaction.isExecuteAutomatically());
-//        scheduledTransaction.setGenerateNumber(mScheduledTransaction.isGenerateNumber());
-//        mDatabase.getScheduledTransactionDao().update(scheduledTransaction);
-//
-//        if (scheduledTransaction.getOtherTransactionId() != null) {
-//            ScheduledTransaction otherScheduledTransaction = mDatabase.getScheduledTransactionDao().get(scheduledTransaction.getOtherTransactionId());
-//            otherScheduledTransaction.setType(ScheduleType.None);
-//            otherScheduledTransaction.setRepeatPeriod(mScheduledTransaction.getRepeatPeriod());
-//            otherScheduledTransaction.setRepeatCount(mScheduledTransaction.getRepeatCount());
-//            otherScheduledTransaction.setNextPayDate(mScheduledTransaction.getNextPayDate());
-//            otherScheduledTransaction.setPayedCount(mScheduledTransaction.getPayedCount());
-//            otherScheduledTransaction.setBusinessDaysOnly(mScheduledTransaction.isBusinessDaysOnly());
-//            otherScheduledTransaction.setExecuteAutomatically(mScheduledTransaction.isExecuteAutomatically());
-//            otherScheduledTransaction.setGenerateNumber(mScheduledTransaction.isGenerateNumber());
-//            mDatabase.getScheduledTransactionDao().update(otherScheduledTransaction);
-//        }
-        return 0;
+        ScheduledTransaction scheduledTransaction = mTransactionId > 0
+                ? mDatabase.getScheduledTransactionDao().get(mTransactionId)
+                : new ScheduledTransaction();
+        scheduledTransaction.setReceiverId(mReceiver != null ? mReceiver.getId() : null);
+        scheduledTransaction.setDate(mDate);
+        scheduledTransaction.setAccountId(mAccount.getId());
+        scheduledTransaction.setAmount(mAmount);
+        scheduledTransaction.setCategoryId(mCategory != null ? mCategory.getId() : null);
+        scheduledTransaction.setProjectId(mProject != null ? mProject.getId() : null);
+        scheduledTransaction.setConfirmed(mConfirmed);
+        scheduledTransaction.setNumber(mNumber);
+        scheduledTransaction.setMemo(mMemo);
+        scheduledTransaction.setContact(mContact);
+        if (mOtherAccount == null) {
+            scheduledTransaction.setOtherTransactionId(null);
+        }
+
+        if (scheduledTransaction.getId() > 0) {
+            ScheduledTransaction oldTransaction = mDatabase.getScheduledTransactionDao().get(mTransactionId);
+            if (oldTransaction.getOtherTransactionId() != null) {
+                //Edited transfer - need to update other account balance
+                ScheduledTransaction oldOtherTransaction = mDatabase.getScheduledTransactionDao().get(oldTransaction.getOtherTransactionId());
+                if (scheduledTransaction.getOtherTransactionId() == null) {
+                    //removing transaction when changing transfer to transaction
+                    oldOtherTransaction.setOtherTransactionId(null); //preventing removal of initial transaction
+                    mDatabase.getScheduledTransactionDao().remove(oldOtherTransaction);
+                }
+            }
+        }
+
+        ScheduledTransaction otherScheduledTransaction = null;
+        if (mOtherAccount != null) {
+            otherScheduledTransaction = mTransactionId > 0
+                    ? mDatabase.getScheduledTransactionDao().getOther(mTransactionId)
+                    : new ScheduledTransaction();
+            otherScheduledTransaction.setType(ScheduleType.None);
+            otherScheduledTransaction.setReceiverId(null);
+            otherScheduledTransaction.setDate(mDate);
+            otherScheduledTransaction.setAccountId(mOtherAccount.getId());
+            Account otherAccount = mDatabase.getAccountDao().get(mOtherAccount.getId());
+            if (otherAccount != null) {
+                if (otherAccount.getCurrencyId() != mCurrency.getId()) {
+                    mOtherAmount = mOtherAmount.abs().multiply(BigDecimal.valueOf(mAmount.negate().signum()));
+                    otherScheduledTransaction.setAmount(mOtherAmount);
+                } else {
+                    otherScheduledTransaction.setAmount(mAmount.negate());
+                }
+            }
+            otherScheduledTransaction.setCategoryId(null);
+            otherScheduledTransaction.setProjectId(mProject != null ? mProject.getId() : null);
+            otherScheduledTransaction.setConfirmed(mConfirmed);
+            otherScheduledTransaction.setMemo(mMemo);
+            otherScheduledTransaction.setContact(mContact);
+        }
+        //Saving transaction
+        if (mTransactionId > 0) {
+            mDatabase.getScheduledTransactionDao().update(scheduledTransaction);
+        } else {
+            int transactionId = (int) mDatabase.getScheduledTransactionDao().add(scheduledTransaction);
+            scheduledTransaction.setId(transactionId);
+        }
+        //Saving other transaction
+        if (otherScheduledTransaction != null) {
+            if (otherScheduledTransaction.getId() > 0) {
+                mDatabase.getScheduledTransactionDao().update(otherScheduledTransaction);
+            } else {
+                //Created new other transaction, making link
+                otherScheduledTransaction.setOtherTransactionId(scheduledTransaction.getId());
+                int otherTransactionId = (int) mDatabase.getScheduledTransactionDao().add(otherScheduledTransaction);
+
+                scheduledTransaction.setOtherTransactionId(otherTransactionId);
+                mDatabase.getScheduledTransactionDao().update(scheduledTransaction);
+            }
+        }
+
+        scheduledTransaction.setType(mScheduleType);
+        scheduledTransaction.setRepeatPeriod(mRepeatPeriod);
+        scheduledTransaction.setRepeatCount(mRepeatCount);
+        scheduledTransaction.setNextPayDate(mNextPayDate);
+        scheduledTransaction.setPayedCount(mPayedCount);
+        scheduledTransaction.setBusinessDaysOnly(mBusinessDaysOnly);
+        scheduledTransaction.setExecuteAutomatically(mExecuteAutomatically);
+        scheduledTransaction.setGenerateNumber(mGenerateNumber);
+        mDatabase.getScheduledTransactionDao().update(scheduledTransaction);
+
+        if (scheduledTransaction.getOtherTransactionId() != null && otherScheduledTransaction != null) {
+            otherScheduledTransaction.setType(ScheduleType.None);
+            otherScheduledTransaction.setRepeatPeriod(scheduledTransaction.getRepeatPeriod());
+            otherScheduledTransaction.setRepeatCount(scheduledTransaction.getRepeatCount());
+            otherScheduledTransaction.setNextPayDate(scheduledTransaction.getNextPayDate());
+            otherScheduledTransaction.setPayedCount(scheduledTransaction.getPayedCount());
+            otherScheduledTransaction.setBusinessDaysOnly(scheduledTransaction.isBusinessDaysOnly());
+            otherScheduledTransaction.setExecuteAutomatically(scheduledTransaction.isExecuteAutomatically());
+            otherScheduledTransaction.setGenerateNumber(scheduledTransaction.isGenerateNumber());
+            mDatabase.getScheduledTransactionDao().update(otherScheduledTransaction);
+        }
+        return scheduledTransaction.getId();
     }
 
     private void saveSplits(int transactionId) {
