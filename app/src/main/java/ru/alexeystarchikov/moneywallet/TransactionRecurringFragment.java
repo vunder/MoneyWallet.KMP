@@ -35,7 +35,6 @@ import io.apptik.widget.multiselectspinner.MultiSelectSpinner;
 import io.reactivex.disposables.CompositeDisposable;
 import ru.alexeystarchikov.moneywallet.Dagger.App;
 import ru.alexeystarchikov.moneywallet.Models.ScheduleType;
-import ru.alexeystarchikov.moneywallet.Models.ScheduledTransaction;
 import ru.alexeystarchikov.moneywallet.RxExtentions.RxTextView;
 import ru.alexeystarchikov.moneywallet.ViewModels.TransactionEditViewModel;
 
@@ -50,7 +49,6 @@ public class TransactionRecurringFragment extends TransactionFragmentBase {
     ViewModelProvider.Factory mViewModelFactory;
 
     private TransactionEditViewModel mViewModel;
-    private ScheduledTransaction mScheduledTransaction;
     private CompositeDisposable compositeDisposable = new CompositeDisposable();
     private Unbinder mUnbinder;
 
@@ -71,6 +69,39 @@ public class TransactionRecurringFragment extends TransactionFragmentBase {
         mViewModel.date().observe(getViewLifecycleOwner(), x -> mEditDateTextView.setText(DateFormat.getDateInstance().format(x)));
         //Shifting back for 1 to match ScheduleType to position
         mViewModel.scheduleType().observe(getViewLifecycleOwner(), type -> mTemplateSpinner.setSelection(type.getInt() - 1));
+        mViewModel.scheduleType().observe(getViewLifecycleOwner(), scheduleType -> {
+            boolean isPeriodical = scheduleType == ScheduleType.EveryNDays ||
+                    scheduleType == ScheduleType.EveryNWeeks ||
+                    scheduleType == ScheduleType.EveryNMonths;
+            boolean isRepeatable = scheduleType != ScheduleType.Once;
+
+            mPeriodEditLayout.setVisibility(isPeriodical ? View.VISIBLE : View.GONE);
+            mDaysOfWeekTitleTextView.setVisibility(
+                    scheduleType == ScheduleType.EveryDaysOfWeek ? View.VISIBLE : View.GONE
+            );
+            mDaysOfWeekSpinner.setVisibility(
+                    scheduleType == ScheduleType.EveryDaysOfWeek ? View.VISIBLE : View.GONE
+            );
+
+            //EverySomeDayOfWeekOfMonth
+            int everySomeDayOfWeekOfMonth = scheduleType == ScheduleType.EverySomeDayOfWeekOfMonth ?
+                    View.VISIBLE :
+                    View.GONE;
+            mDayOfWeekTitleTextView.setVisibility(everySomeDayOfWeekOfMonth);
+            mDayOfWeekSpinner.setVisibility(everySomeDayOfWeekOfMonth);
+            mWeekOfMonthTextView.setVisibility(everySomeDayOfWeekOfMonth);
+            mWeekOfMonthSpinner.setVisibility(everySomeDayOfWeekOfMonth);
+
+            //isRepeatable
+            mCountEditLayout.setVisibility(isRepeatable ? View.VISIBLE : View.GONE);
+            mBusinessDaysSwitch.setVisibility(
+                    (scheduleType == ScheduleType.EveryFirstBankingDayOfMonth ||
+                            scheduleType == ScheduleType.EveryLastBankingDayOfMonth ||
+                            scheduleType == ScheduleType.Once) ?
+                            View.GONE :
+                            View.VISIBLE
+            );
+        });
         mViewModel.repeatCount().observe(getViewLifecycleOwner(), mCountEditText::setText);
         mViewModel.repeatPeriod().observe(getViewLifecycleOwner(), text -> {
             mPeriodEditText.setText(text);
@@ -229,8 +260,6 @@ public class TransactionRecurringFragment extends TransactionFragmentBase {
                     mViewModel.setRepeatPeriod(period > 0 ? period : null);
                 }));
 
-        updateViewVisibility();
-
         return view;
     }
 
@@ -248,12 +277,7 @@ public class TransactionRecurringFragment extends TransactionFragmentBase {
         //Shifting forward for 1 to match ScheduleType to position
         //ScheduleType starts from None value, but the list shows items from Once, which has value 1
         ScheduleType scheduleType = ScheduleType.fromInt(pos + 1);
-        if (scheduleType != mScheduledTransaction.getType()) {
-            mViewModel.setScheduleType(scheduleType);
-            mViewModel.setRepeatPeriod(null);
-            mViewModel.setRepeatCount(null);
-            updateViewVisibility();
-        }
+        mViewModel.setScheduleType(scheduleType);
     }
 
     @OnItemSelected({R.id.recurring_edit_single_day_of_week, R.id.recurring_edit_week_of_month})
@@ -277,41 +301,5 @@ public class TransactionRecurringFragment extends TransactionFragmentBase {
     @OnCheckedChanged(R.id.recurring_edit_generate_number)
     void generateNumberChecked(boolean flag) {
         mViewModel.setGenerateNumber(flag);
-    }
-
-    private void updateViewVisibility() {
-        boolean isPeriodical = mScheduledTransaction.getType() == ScheduleType.EveryNDays ||
-                mScheduledTransaction.getType() == ScheduleType.EveryNWeeks ||
-                mScheduledTransaction.getType() == ScheduleType.EveryNMonths;
-        boolean isRepeatable = mScheduledTransaction.getType() != ScheduleType.Once;
-
-        ScheduleType scheduleType = mScheduledTransaction.getType();
-
-        mPeriodEditLayout.setVisibility(isPeriodical ? View.VISIBLE : View.GONE);
-        mDaysOfWeekTitleTextView.setVisibility(
-                scheduleType == ScheduleType.EveryDaysOfWeek ? View.VISIBLE : View.GONE
-        );
-        mDaysOfWeekSpinner.setVisibility(
-                scheduleType == ScheduleType.EveryDaysOfWeek ? View.VISIBLE : View.GONE
-        );
-
-        //EverySomeDayOfWeekOfMonth
-        int everySomeDayOfWeekOfMonth = scheduleType == ScheduleType.EverySomeDayOfWeekOfMonth ?
-                View.VISIBLE :
-                View.GONE;
-        mDayOfWeekTitleTextView.setVisibility(everySomeDayOfWeekOfMonth);
-        mDayOfWeekSpinner.setVisibility(everySomeDayOfWeekOfMonth);
-        mWeekOfMonthTextView.setVisibility(everySomeDayOfWeekOfMonth);
-        mWeekOfMonthSpinner.setVisibility(everySomeDayOfWeekOfMonth);
-
-        //isRepeatable
-        mCountEditLayout.setVisibility(isRepeatable ? View.VISIBLE : View.GONE);
-        mBusinessDaysSwitch.setVisibility(
-                (scheduleType == ScheduleType.EveryFirstBankingDayOfMonth ||
-                        scheduleType == ScheduleType.EveryLastBankingDayOfMonth ||
-                        scheduleType == ScheduleType.Once) ?
-                        View.GONE :
-                        View.VISIBLE
-        );
     }
 }

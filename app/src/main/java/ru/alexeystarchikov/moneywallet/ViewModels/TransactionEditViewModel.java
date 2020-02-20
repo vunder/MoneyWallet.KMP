@@ -1325,8 +1325,12 @@ public class TransactionEditViewModel extends AndroidViewModel {
     public void setScheduleType(ScheduleType type) {
         if (mScheduleType != type) {
             mScheduleType = type;
+            mRepeatPeriod = null;
+            mRepeatCount = null;
             updateNextPayDate();
             raiseScheduleType();
+            raiseRepeatPeriod();
+            raiseRepeatCount();
             raiseChanged();
         }
     }
