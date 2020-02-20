@@ -348,6 +348,7 @@ Inputed value %s is equals to "%s" account balance %s</string>
     <string name="recurring_business_days_only">Only on business days</string>
     <string name="recurring_execute_automatically">Execute automatically</string>
     <string name="recurring_generate_number">Generate number</string>
+    <string name="recurring_options_are_not_correct">Recurring options are not correct</string>
 
     <string name="schedule_execute">Execute</string>
     <string name="schedule_execute_title">Execute scheduled transaction</string>
