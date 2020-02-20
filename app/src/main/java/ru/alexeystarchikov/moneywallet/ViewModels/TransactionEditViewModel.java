@@ -39,6 +39,7 @@ import ru.alexeystarchikov.moneywallet.Models.LocationSourceEnum;
 import ru.alexeystarchikov.moneywallet.Models.Project;
 import ru.alexeystarchikov.moneywallet.Models.Receiver;
 import ru.alexeystarchikov.moneywallet.Models.ScheduleEditHistory;
+import ru.alexeystarchikov.moneywallet.Models.ScheduleType;
 import ru.alexeystarchikov.moneywallet.Models.ScheduledSplit;
 import ru.alexeystarchikov.moneywallet.Models.ScheduledTransaction;
 import ru.alexeystarchikov.moneywallet.Models.Split;
@@ -70,11 +71,12 @@ public class TransactionEditViewModel extends AndroidViewModel {
     private MutableLiveData<String> mNumberData = new MutableLiveData<>();
     private MutableLiveData<String> mContactData = new MutableLiveData<>();
     private MutableLiveData<Boolean> mUseLocationData = new MutableLiveData<>();
+    private MutableLiveData<Boolean> mLocationAvailableData = new MutableLiveData<>();
+    private MutableLiveData<Boolean> mHasLocationData = new MutableLiveData<>();
     private MutableLiveData<Date> mDateData = new MutableLiveData<>();
     private MutableLiveData<Boolean> mIsConfirmedData = new MutableLiveData<>();
     private MutableLiveData<Boolean> mHasChangedData = new MutableLiveData<>();
     private MutableLiveData<List<Split>> mSplitsData = new MutableLiveData<>();
-    private MutableLiveData<Boolean> mHasLocationData = new MutableLiveData<>();
     private MutableLiveData<String> mSplitsSumData = new MutableLiveData<>();
     private MutableLiveData<String> mSplitsExtraData = new MutableLiveData<>();
     private MutableLiveData<Boolean> mSplitsExceededData = new MutableLiveData<>();
@@ -190,6 +192,15 @@ public class TransactionEditViewModel extends AndroidViewModel {
                         mSplitsToAdd.add(split);
                     }
                 }
+                //Recurring options
+                mScheduleType = scheduledTransaction.getType();
+                mRepeatPeriod = scheduledTransaction.getRepeatPeriod();
+                mRepeatCount = scheduledTransaction.getRepeatCount();
+                mNextPayDate = scheduledTransaction.getNextPayDate();
+                mPayedCount = scheduledTransaction.getPayedCount();
+                mBusinessDaysOnly = scheduledTransaction.isBusinessDaysOnly();
+                mExecuteAutomatically = scheduledTransaction.isExecuteAutomatically();
+                mGenerateNumber = scheduledTransaction.isGenerateNumber();
             }
             if (isDuplicate) {
                 transaction.setDate(Calendar.getInstance().getTime());
@@ -201,6 +212,9 @@ public class TransactionEditViewModel extends AndroidViewModel {
                     split.setId(0);
                     split.setTransactionId(0);
                     mSplitsToAdd.add(split);
+                }
+                if (mIsScheduledTransaction) {
+                    mPayedCount = 0;
                 }
             }
         } else {
@@ -235,6 +249,11 @@ public class TransactionEditViewModel extends AndroidViewModel {
             }
             if (arguments.containsKey(TransactionFragment.ARG_AMOUNT)) {
                 transaction.setAmount((BigDecimal) arguments.getSerializable(TransactionFragment.ARG_AMOUNT));
+            }
+
+            if (mIsScheduledTransaction) {
+                mScheduleType = ScheduleType.Once;
+                mNextPayDate = mDate;
             }
         }
 
@@ -280,14 +299,30 @@ public class TransactionEditViewModel extends AndroidViewModel {
         raiseConfirmed();
         raiseContact();
         raiseSplits();
+        if (mIsScheduledTransaction) {
+            raiseScheduleType();
+            raiseRepeatCount();
+            raiseRepeatPeriod();
+            raiseBusinessDaysOnly();
+            raiseExecuteAutomatically();
+            raiseGenerateNumber();
+            if (mIsDuplicate) {
+                updateNextPayDate();
+            }
+        }
 
         boolean useLocationByDefault = preferences.getBoolean(PreferencesHelper.USE_LOCATION_BY_DEFAULT, true);
         mUseLocationData.postValue(useLocationByDefault);
         mHasLocationData.postValue(editMode && mTransactionLocation != null && mTransactionLocation.getId() > 0);
+        mLocationAvailableData.postValue((!mIsScheduledTransaction && mTransactionId == 0) || mEditAndExecute);
     }
 
     public Account getAccount() {
         return mAccount;
+    }
+
+    public Account getOtherAccount() {
+        return mOtherAccount;
     }
 
     public LiveData<String> accountText() {
@@ -354,6 +389,10 @@ public class TransactionEditViewModel extends AndroidViewModel {
         return mHasLocationData;
     }
 
+    public LiveData<Boolean> locationAvailable() {
+        return mLocationAvailableData;
+    }
+
     public LiveData<String> splitsSum() {
         return mSplitsSumData;
     }
@@ -382,6 +421,10 @@ public class TransactionEditViewModel extends AndroidViewModel {
         return mCategory;
     }
 
+    public Project getProject() {
+        return mProject;
+    }
+
     public BigDecimal getAmount() {
         return mAmount;
     }
@@ -394,9 +437,14 @@ public class TransactionEditViewModel extends AndroidViewModel {
         return mDate;
     }
 
+    public boolean isScheduledMode() {
+        return mIsScheduledTransaction && !mEditAndExecute;
+    }
+
     public void setDate(Date date) {
         if (mDate.compareTo(date) == 0)
             return;
+
         mDate = date;
         raiseDate();
         raiseChanged();
@@ -1132,7 +1180,7 @@ public class TransactionEditViewModel extends AndroidViewModel {
         raiseSplitsSum();
     }
 
-    public void generateNumber() {
+    public void generateNextNumber() {
         setNumber(getNextNumber());
     }
 
@@ -1226,5 +1274,141 @@ public class TransactionEditViewModel extends AndroidViewModel {
             mSplitsExceededData.postValue(exceeded);
             mSplitsHasExtraData.postValue(!mSplits.isEmpty() && extra.compareTo(BigDecimal.ZERO) != 0);
         }
+    }
+
+    //Scheduled transaction methods
+
+    private ScheduleType mScheduleType;
+    private Integer mRepeatPeriod;
+    private Integer mRepeatCount;
+    private Date mNextPayDate;
+    private int mPayedCount;
+    private boolean mBusinessDaysOnly;
+    private boolean mExecuteAutomatically;
+    private boolean mGenerateNumber;
+
+    private MutableLiveData<ScheduleType> mScheduleTypeData = new MutableLiveData<>();
+    private MutableLiveData<String> mRepeatCountData = new MutableLiveData<>();
+    private MutableLiveData<String> mRepeatPeriodData = new MutableLiveData<>();
+    private MutableLiveData<Boolean> mBusinessDaysOnlyData = new MutableLiveData<>();
+    private MutableLiveData<Boolean> mExecuteAutomaticallyData = new MutableLiveData<>();
+    private MutableLiveData<Boolean> mGenerateNumberData = new MutableLiveData<>();
+
+    public LiveData<ScheduleType> scheduleType() {
+        return mScheduleTypeData;
+    }
+
+    public LiveData<String> repeatCount() {
+        return mRepeatCountData;
+    }
+
+    public LiveData<String> repeatPeriod() {
+        return mRepeatPeriodData;
+    }
+
+    public LiveData<Boolean> businessDaysOnly() {
+        return mBusinessDaysOnlyData;
+    }
+
+    public LiveData<Boolean> executeAutomatically() {
+        return mExecuteAutomaticallyData;
+    }
+
+    public LiveData<Boolean> generateNumber() {
+        return mGenerateNumberData;
+    }
+
+    public Integer getRepeatPeriod() {
+        return mRepeatPeriod;
+    }
+
+    public void setScheduleType(ScheduleType type) {
+        if (mScheduleType != type) {
+            mScheduleType = type;
+            mRepeatPeriod = null;
+            mRepeatCount = null;
+            updateNextPayDate();
+            raiseScheduleType();
+            raiseRepeatPeriod();
+            raiseRepeatCount();
+            raiseChanged();
+        }
+    }
+
+    public void setRepeatCount(Integer count) {
+        if (IntegerUtils.valueChanged(mRepeatCount, count)) {
+            mRepeatCount = count;
+            raiseRepeatCount();
+            raiseChanged();
+        }
+    }
+
+    public void setRepeatPeriod(Integer count) {
+        if (IntegerUtils.valueChanged(mRepeatPeriod, count)) {
+            mRepeatPeriod = count;
+            updateNextPayDate();
+            raiseRepeatPeriod();
+            raiseChanged();
+        }
+    }
+
+    public void setBusinessDaysOnly(boolean flag) {
+        if (mBusinessDaysOnly != flag) {
+            mBusinessDaysOnly = flag;
+            updateNextPayDate();
+            raiseBusinessDaysOnly();
+            raiseChanged();
+        }
+    }
+
+    public void setExecuteAutomatically(boolean flag) {
+        if (mExecuteAutomatically != flag) {
+            mExecuteAutomatically = flag;
+            raiseExecuteAutomatically();
+            raiseChanged();
+        }
+    }
+
+    public void setGenerateNumber(boolean flag) {
+        if (mGenerateNumber != flag) {
+            mGenerateNumber = flag;
+            raiseGenerateNumber();
+            raiseChanged();
+        }
+    }
+
+    private void raiseScheduleType() {
+        mScheduleTypeData.postValue(mScheduleType);
+    }
+
+    private void raiseRepeatCount() {
+        mRepeatCountData.postValue(mRepeatCount != null ? Integer.toString(mRepeatCount) : "");
+    }
+
+    private void raiseRepeatPeriod() {
+        mRepeatPeriodData.postValue(mRepeatPeriod != null ? Integer.toString(mRepeatPeriod) : "");
+    }
+
+    private void raiseBusinessDaysOnly() {
+        mBusinessDaysOnlyData.postValue(mBusinessDaysOnly);
+    }
+
+    private void raiseExecuteAutomatically() {
+        mExecuteAutomaticallyData.postValue(mExecuteAutomatically);
+    }
+
+    private void raiseGenerateNumber() {
+        mGenerateNumberData.postValue(mGenerateNumber);
+    }
+
+    private void updateNextPayDate() {
+        mNextPayDate = ScheduledTransactionFactory.getNextPayDate(
+                mScheduleType,
+                mDate,
+                mDate,
+                mPayedCount,
+                mRepeatPeriod,
+                mBusinessDaysOnly
+        );
     }
 }
