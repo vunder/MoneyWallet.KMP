@@ -306,9 +306,7 @@ public class TransactionEditViewModel extends AndroidViewModel {
             raiseBusinessDaysOnly();
             raiseExecuteAutomatically();
             raiseGenerateNumber();
-            if (mIsDuplicate) {
-                updateNextPayDate();
-            }
+            updateNextPayDate();
         }
 
         boolean useLocationByDefault = preferences.getBoolean(PreferencesHelper.USE_LOCATION_BY_DEFAULT, true);
