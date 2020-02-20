@@ -168,6 +168,10 @@ public class CategoriesSelectionDialogFragment extends DialogFragment {
         recyclerView.setLayoutManager(new LinearLayoutManager(getContext()));
         CategoryAdapter adapter = new CategoryAdapter();
         recyclerView.setAdapter(adapter);
+
+        mDatabase.getCategoryDao().hasItems().removeObservers(this);
+        mDatabase.getCategoryDao().getAll().removeObservers(this);
+
         mDatabase.getCategoryDao()
                 .hasItems()
                 .observe(this, has -> {
@@ -308,7 +312,10 @@ public class CategoriesSelectionDialogFragment extends DialogFragment {
         public ItemDetails<Long> getItemDetails(@NonNull MotionEvent e) {
             View view = mRecyclerView.findChildViewUnder(e.getX(), e.getY());
             if (view != null) {
-                return ((CategoryHolder) mRecyclerView.getChildViewHolder(view)).getItemDetails();
+                RecyclerView.ViewHolder vh = mRecyclerView.getChildViewHolder(view);
+                if (vh != null) {
+                    return ((CategoryHolder) vh).getItemDetails();
+                }
             }
             return null;
         }
