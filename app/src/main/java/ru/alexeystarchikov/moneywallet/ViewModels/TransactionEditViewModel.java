@@ -87,7 +87,6 @@ public class TransactionEditViewModel extends AndroidViewModel {
 
     private MoneyWalletDatabase mDatabase;
     private int mTransactionId;
-    private Integer mOtherAccountId;
     private Date mDate;
     private BigDecimal mAmount;
     private BigDecimal mOtherAmount;
@@ -146,9 +145,9 @@ public class TransactionEditViewModel extends AndroidViewModel {
                 if (transaction.getOtherTransactionId() != null) {
                     Transaction otherTransaction = mDatabase.getTransactionDao().get(transaction.getOtherTransactionId());
                     if (otherTransaction != null) {
-                        mOtherAccountId = otherTransaction.getAccountId();
+                        mOtherAccount = mDatabase.getAccountDao().get(otherTransaction.getAccountId());
                     } else {
-                        mOtherAccountId = mDatabase.getAccountDao().all().get(0).getId();
+                        mOtherAccount = mDatabase.getAccountDao().all().get(0);
                     }
                 }
             } else {
@@ -176,7 +175,9 @@ public class TransactionEditViewModel extends AndroidViewModel {
                 transaction.setOtherTransactionId(scheduledTransaction.getOtherTransactionId());
                 mSplits = new ArrayList<>();
                 if (scheduledTransaction.getOtherTransactionId() != null) {
-                    mOtherAccountId = mDatabase.getScheduledTransactionDao().get(scheduledTransaction.getOtherTransactionId()).getAccountId();
+                    mOtherAccount = mDatabase.getAccountDao().get(
+                            mDatabase.getScheduledTransactionDao().get(scheduledTransaction.getOtherTransactionId()).getAccountId()
+                    );
                 }
                 //Splits
                 List<ScheduledSplit> scheduledSplits = mDatabase.getScheduledTransactionDao().getSplits(mTransactionId);
@@ -222,7 +223,7 @@ public class TransactionEditViewModel extends AndroidViewModel {
             }
         } else {
             transaction = new Transaction();
-            mOtherAccountId = null;
+            mOtherAccount = null;
             int accountId;
             if (arguments.containsKey(TransactionFragment.ARG_ACCOUNT_ID)) {
                 accountId = arguments.getInt(TransactionFragment.ARG_ACCOUNT_ID);
@@ -268,9 +269,6 @@ public class TransactionEditViewModel extends AndroidViewModel {
         mDate = transaction.getDate();
 
         mAccount = mDatabase.getAccountDao().get(transaction.getAccountId());
-        mOtherAccount = mOtherAccountId != null
-                ? mDatabase.getAccountDao().get(mOtherAccountId)
-                : null;
         mReceiver = transaction.getReceiverId() != null
                 ? mDatabase.getReceiverDao().get(transaction.getReceiverId())
                 : null;
@@ -473,7 +471,6 @@ public class TransactionEditViewModel extends AndroidViewModel {
     public void setCategory(Category category) {
         resetSplits();
         if (IntegerUtils.valueChanged(mCategory != null ? mCategory.getId() : null, category != null ? category.getId() : null)) {
-            mOtherAccountId = null;
             mOtherAccount = null;
             mCategory = category;
             raiseCategory();
@@ -596,7 +593,6 @@ public class TransactionEditViewModel extends AndroidViewModel {
         Integer id = mOtherAccount != null ? mOtherAccount.getId() : null;
         if (IntegerUtils.valueChanged(id, otherAccount != null ? otherAccount.getId() : null)) {
             mCategory = null;
-            mOtherAccountId = otherAccount != null ? otherAccount.getId() : null;
             mOtherAccount = otherAccount;
             raiseCategory();
             raiseChanged();
@@ -747,11 +743,12 @@ public class TransactionEditViewModel extends AndroidViewModel {
         if (mOtherAccount != null) {
             Currency otherCurrency = mDatabase.getCurrencyDao().get(mOtherAccount.getCurrencyId());
             if (mCurrency.getId() != otherCurrency.getId()) {
-                return CurrencyTransferDialogFragment.transfer(((FragmentActivity) ((App) getApplication()).getActivity()).getSupportFragmentManager(), mAmount, mOtherAmount, mCurrency.getId(), otherCurrency.getId())
+                return CurrencyTransferDialogFragment.transfer(((FragmentActivity) ((App) getApplication()).getActivity()).getSupportFragmentManager(), mAmount, mCurrency.getId(), otherCurrency.getId())
                         .doOnSuccess(this::setOtherAmount)
                         .doAfterSuccess(x -> processSave())
                         .toSingle()
-                        .map(x -> true);
+                        .map(x -> x.compareTo(BigDecimal.ZERO) != 0)
+                        .onErrorResumeNext(Single.just(false));
             }
         }
 
@@ -853,7 +850,7 @@ public class TransactionEditViewModel extends AndroidViewModel {
                     new Transaction();
             otherTransaction.setReceiverId(null);
             otherTransaction.setDate(mDate);
-            otherTransaction.setAccountId(mOtherAccountId);
+            otherTransaction.setAccountId(mOtherAccount.getId());
             if (mOtherAccount.getCurrencyId() != mCurrency.getId()) {
                 mOtherAmount = mOtherAmount.abs().multiply(BigDecimal.valueOf(mAmount.negate().signum()));
                 otherTransaction.setAmount(mOtherAmount);
@@ -1321,7 +1318,7 @@ public class TransactionEditViewModel extends AndroidViewModel {
                     setAmount(transaction.getAmount());
                 }
 
-                boolean interrupt = mCategory != null || mOtherAccountId != null || mProject != null || !StringUtils.isEmpty(mContact) || !StringUtils.isEmpty(mMemo);
+                boolean interrupt = mCategory != null || mOtherAccount != null || mProject != null || !StringUtils.isEmpty(mContact) || !StringUtils.isEmpty(mMemo);
                 if (!interrupt) {
                     if (!hasSplits()) {
                         //Category
@@ -1336,7 +1333,7 @@ public class TransactionEditViewModel extends AndroidViewModel {
                                     setAmount(mAmount.abs().negate());
                                 }
                             }
-                        } else if (transaction.getOtherTransactionId() != null && mOtherAccountId == null) {
+                        } else if (transaction.getOtherTransactionId() != null && mOtherAccount == null) {
                             Transaction otherTransaction = mDatabase.getTransactionDao().get(transaction.getOtherTransactionId());
                             Account account = mDatabase.getAccountDao().get(otherTransaction.getAccountId());
                             setOtherAccount(account);
