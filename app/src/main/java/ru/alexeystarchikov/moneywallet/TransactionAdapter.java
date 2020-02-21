@@ -25,6 +25,7 @@ import androidx.paging.PagedList;
 import androidx.paging.PagedListAdapter;
 import androidx.recyclerview.widget.DiffUtil;
 import androidx.recyclerview.widget.RecyclerView;
+
 import ru.alexeystarchikov.moneywallet.Dao.MoneyWalletDatabase;
 import ru.alexeystarchikov.moneywallet.Dao.TransactionDao;
 import ru.alexeystarchikov.moneywallet.Models.Account;
@@ -319,12 +320,7 @@ public class TransactionAdapter extends PagedListAdapter<Transaction, RecyclerVi
                 mProjectTextView.setText(projects.get(mTransaction.getProjectId()));
                 mProjectTextView.setVisibility(View.VISIBLE);
             } else {
-                if (hasSplits) {
-                    mProjectTextView.setText(getString(R.string.has_splits_text));
-                    mProjectTextView.setVisibility(View.VISIBLE);
-                } else {
-                    mProjectTextView.setVisibility(View.GONE);
-                }
+                mProjectTextView.setVisibility(View.GONE);
             }
             String memo = mTransaction.getMemo() != null ? mTransaction.getMemo().trim().replace("\r", "\r\n").replace("\r\n\n", "\r\n") : "";
             if (memo.length() > 0) {
