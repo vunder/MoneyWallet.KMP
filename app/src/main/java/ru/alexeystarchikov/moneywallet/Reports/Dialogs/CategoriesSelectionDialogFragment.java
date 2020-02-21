@@ -183,6 +183,7 @@ public class CategoriesSelectionDialogFragment extends DialogFragment {
                         List<Category> list = null;
                         switch (mType) {
                             case Categories:
+                            case SeveralCategories:
                                 list = mDatabase.getCategoryDao().all();
                                 break;
                             case IncomeCategories:
