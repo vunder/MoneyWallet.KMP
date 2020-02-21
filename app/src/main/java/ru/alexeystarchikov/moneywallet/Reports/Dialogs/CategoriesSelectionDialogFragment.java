@@ -66,23 +66,9 @@ public class CategoriesSelectionDialogFragment extends DialogFragment {
                 s.onSuccess(new Object());
             };
             dialog.mCancelListener = v -> s.onComplete();
-            dialog.mNoneSelected = none -> {
-                if (dialog.getDialog() != null) {
-                    Button button = ((AlertDialog) dialog.getDialog()).getButton(AlertDialog.BUTTON_POSITIVE);
-                    if (button != null) {
-                        button.setEnabled(!none);
-                    }
-                }
-            };
             dialog.show(fragmentManager, "ReportCategoriesEditDialog" + new Date().getTime());
         });
     }
-
-    private interface NoneSelected {
-        void noneSelected(boolean none);
-    }
-
-    private NoneSelected mNoneSelected;
 
     private View.OnClickListener mOkListener;
     private View.OnClickListener mCancelListener;
@@ -171,8 +157,12 @@ public class CategoriesSelectionDialogFragment extends DialogFragment {
     }
 
     private void raiseNoneSelected() {
-        if (mNoneSelected != null) {
-            mNoneSelected.noneSelected((!mCanIncludeEmptyCategory || !mIncludeEmptyCategory) && (mTracker == null || !mTracker.hasSelection()));
+        boolean none = (!mCanIncludeEmptyCategory || !mIncludeEmptyCategory) && (mTracker == null || !mTracker.hasSelection());
+        if (getDialog() != null && mType != ReportSettings.Categories) {
+            Button button = ((AlertDialog) getDialog()).getButton(AlertDialog.BUTTON_POSITIVE);
+            if (button != null) {
+                button.setEnabled(!none);
+            }
         }
     }
 
@@ -269,7 +259,11 @@ public class CategoriesSelectionDialogFragment extends DialogFragment {
                 for (int i = 0; i < ids.size(); ++i) {
                     ids_array[i] = ids.get(i);
                 }
-                mViewModel.getConfiguration().setCategories(ids_array);
+                if (ids_array.length == 0 && !mCanIncludeEmptyCategory) {
+                    mViewModel.getConfiguration().setCategories(null);
+                } else {
+                    mViewModel.getConfiguration().setCategories(ids_array);
+                }
             } else {
                 //Selected all categories
                 mViewModel.getConfiguration().setCategories(null);
