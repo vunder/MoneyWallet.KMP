@@ -65,8 +65,7 @@ import ru.alexeystarchikov.moneywallet.RxExtentions.RxTextView;
 import ru.alexeystarchikov.moneywallet.ViewModels.TransactionEditViewModel;
 
 
-public class TransactionTransactionFragment extends TransactionFragmentBase
-        implements TransactionUseLocation, TransactionPrepare {
+public class TransactionTransactionFragment extends TransactionFragmentBase {
 
     public static TransactionTransactionFragment newInstance() {
         return new TransactionTransactionFragment();
@@ -467,38 +466,5 @@ public class TransactionTransactionFragment extends TransactionFragmentBase
             DateFormat timeFormat = android.text.format.DateFormat.getTimeFormat(getActivity());
             mTimeTextView.setText(timeFormat.format(date));
         }
-    }
-
-    @Override
-    public boolean useLocation() {
-        return true;
-    }
-
-    @Override
-    public Single<Boolean> prepare() {
-//        if (getContext() == null || mTransaction == null || mTransaction.getAmount() == null)
-        if (getContext() == null)
-            return Single.never();
-
-        return Single.create(s -> {
-            //Checking for currency transfer
-            if (mViewModel.getOtherAccount() != null) {
-                Currency otherCurrency = mDatabase.getCurrencyDao().get(mViewModel.getOtherAccount().getCurrencyId());
-                if (mViewModel.getCurrency().getId() != otherCurrency.getId()) {
-                    mDisposable.add(
-                            CurrencyTransferDialogFragment.transfer(getFragmentManager(), mViewModel.getAmount(), mViewModel.getCurrency().getId(), otherCurrency.getId())
-                                    .subscribe(
-                                            x -> {
-                                                mViewModel.setOtherAmount(x);
-                                                s.onSuccess(true);
-                                            },
-                                            error -> s.onSuccess(false)));
-                } else {
-                    s.onSuccess(true);
-                }
-            } else {
-                s.onSuccess(true);
-            }
-        });
     }
 }
