@@ -20,9 +20,9 @@ public class CurrencyConvertViewModel extends ViewModel {
         mDatabase = database;
     }
 
-    public void init(BigDecimal sourceAmount, BigDecimal destAmount, int sourceCurrencyId, int destCurrencyId) {
+    public void init(BigDecimal sourceAmount, int sourceCurrencyId, int destCurrencyId) {
         mSourceAmount = sourceAmount;
-        mDestAmount = destAmount;
+        mDestAmount = sourceAmount;
 
         CurrencyDao dao = mDatabase.getCurrencyDao();
         Currency sourceCurrency = dao.get(sourceCurrencyId);

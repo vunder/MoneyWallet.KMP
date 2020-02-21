@@ -39,17 +39,15 @@ import static ru.alexeystarchikov.moneywallet.Settings.SEARCH_DELAY;
 public class CurrencyTransferDialogFragment extends DialogFragment {
 
     private final static String ARG_AMOUNT = CurrencyTransferDialogFragment.class.getSimpleName() + ".AMOUNT";
-    private final static String ARG_DEST_AMOUNT = CurrencyTransferDialogFragment.class.getSimpleName() + ".DEST_AMOUNT";
     private final static String ARG_SOURCE_CURRENCY = CurrencyTransferDialogFragment.class.getSimpleName() + ".SOURCE_CURRENCY";
     private final static String ARG_DEST_CURRENCY = CurrencyTransferDialogFragment.class.getSimpleName() + ".DEST_CURRENCY";
 
-    public static Maybe<BigDecimal> transfer(FragmentManager fragmentManager, BigDecimal amount, BigDecimal destAmount,
+    public static Maybe<BigDecimal> transfer(FragmentManager fragmentManager, BigDecimal amount,
                                              int sourceCurrencyId, int destCurrencyId) {
         return Maybe.create(source -> {
             CurrencyTransferDialogFragment fragment = new CurrencyTransferDialogFragment();
             Bundle args = new Bundle();
             args.putSerializable(ARG_AMOUNT, amount);
-            args.putSerializable(ARG_DEST_AMOUNT, destAmount);
             args.putInt(ARG_SOURCE_CURRENCY, sourceCurrencyId);
             args.putInt(ARG_DEST_CURRENCY, destCurrencyId);
             fragment.setArguments(args);
@@ -101,7 +99,6 @@ public class CurrencyTransferDialogFragment extends DialogFragment {
             Bundle arguments = getArguments();
             mViewModel.init(
                     (BigDecimal) arguments.getSerializable(ARG_AMOUNT),
-                    (BigDecimal) arguments.getSerializable(ARG_DEST_AMOUNT),
                     arguments.getInt(ARG_SOURCE_CURRENCY),
                     arguments.getInt(ARG_DEST_CURRENCY));
         }
