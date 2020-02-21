@@ -10,6 +10,7 @@
 
     <item
         android:id="@+id/menu_transaction_remove_location"
-        android:title="@string/transaction_remove_location" />
+        android:title="@string/transaction_remove_location"
+        app:showAsAction="collapseActionView" />
 
 </menu>
