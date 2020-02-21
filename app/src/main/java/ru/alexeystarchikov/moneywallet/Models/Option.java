@@ -1,5 +1,6 @@
 package ru.alexeystarchikov.moneywallet.Models;
 
+import androidx.annotation.NonNull;
 import androidx.room.ColumnInfo;
 import androidx.room.Entity;
 import androidx.room.Ignore;
@@ -10,8 +11,11 @@ public class Option {
     @PrimaryKey(autoGenerate = true)
     @ColumnInfo(name = "OptionID")
     private int mId;
+
     @ColumnInfo(name = "Name")
+    @NonNull
     private String mName;
+
     @ColumnInfo(name = "Value")
     private String mValue;
 
@@ -19,7 +23,7 @@ public class Option {
     }
 
     @Ignore
-    public Option(String name, String value) {
+    public Option(@NonNull String name, String value) {
         mName = name;
         mValue = value;
     }
@@ -32,11 +36,12 @@ public class Option {
         mId = id;
     }
 
+    @NonNull
     public String getName() {
         return mName;
     }
 
-    public void setName(String name) {
+    public void setName(@NonNull String name) {
         mName = name;
     }
 
