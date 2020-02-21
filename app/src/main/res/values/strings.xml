@@ -159,6 +159,9 @@
     <string name="new_split_title">New split</string>
     <string name="edit_split_title">Edit split</string>
     <string name="split_sum_not_matches_transaction">The sum of all splits does not match transaction\'s amount</string>
+    <string name="splits_sum_amount">Split sum:</string>
+    <string name="splits_above_amount">excess:</string>
+    <string name="splits_not_assigned_amount">not assigned:</string>
     <string name="transaction_editor_has_changed">Transaction has changes</string>
     <string name="transaction_editor_cancel_changes">By closing editor all made changes would be lost</string>
     <string name="transaction_editor_confirm_cancel">Close editor</string>
@@ -345,6 +348,7 @@ Inputed value %s is equals to "%s" account balance %s</string>
     <string name="recurring_business_days_only">Only on business days</string>
     <string name="recurring_execute_automatically">Execute automatically</string>
     <string name="recurring_generate_number">Generate number</string>
+    <string name="recurring_options_are_not_correct">Recurring options are not correct</string>
 
     <string name="schedule_execute">Execute</string>
     <string name="schedule_execute_title">Execute scheduled transaction</string>
