@@ -10,6 +10,7 @@ import android.preference.PreferenceManager;
 import android.widget.Toast;
 
 import androidx.appcompat.app.AlertDialog;
+import androidx.fragment.app.FragmentActivity;
 import androidx.lifecycle.AndroidViewModel;
 import androidx.lifecycle.LiveData;
 import androidx.lifecycle.MutableLiveData;
@@ -25,10 +26,12 @@ import java.util.Locale;
 
 import javax.inject.Inject;
 
+import io.reactivex.Single;
 import ru.alexeystarchikov.moneywallet.Dagger.App;
 import ru.alexeystarchikov.moneywallet.Dao.MoneyWalletDatabase;
 import ru.alexeystarchikov.moneywallet.Dao.ScheduledTransactionDao;
 import ru.alexeystarchikov.moneywallet.Dao.TransactionDao;
+import ru.alexeystarchikov.moneywallet.Dialogs.CurrencyTransferDialogFragment;
 import ru.alexeystarchikov.moneywallet.IntegerUtils;
 import ru.alexeystarchikov.moneywallet.Models.Account;
 import ru.alexeystarchikov.moneywallet.Models.Category;
@@ -460,7 +463,7 @@ public class TransactionEditViewModel extends AndroidViewModel {
         }
     }
 
-    public void setOtherAmount(BigDecimal amount) {
+    private void setOtherAmount(BigDecimal amount) {
         if (mOtherAmount.compareTo(amount) != 0) {
             mOtherAmount = amount;
             raiseChanged();
@@ -734,23 +737,27 @@ public class TransactionEditViewModel extends AndroidViewModel {
         raiseChanged();
     }
 
-    public void save() {
+    public Single<Boolean> save() {
         //checking canSave
-        if (!canSave())
-            return;
+        if (!canSave()) {
+            return Single.just(false);
+        }
 
-        //pre-processing
-//        Single<Boolean> queue = null;
-//        for (Fragment fragment : ((ViewPagerAdapter) mViewPager.getAdapter()).getFragments()) {
-//            if (fragment instanceof TransactionPrepare) {
-//                queue = ((TransactionPrepare) fragment).prepare();
-//            }
-//        }
-//        if (queue != null) {
-//            mCompositeDisposable.add(queue.filter(o -> o).subscribe(o -> processTransactionSave()));
-//        } else {
+        //Checking for currency transfer
+        if (mOtherAccount != null) {
+            Currency otherCurrency = mDatabase.getCurrencyDao().get(mOtherAccount.getCurrencyId());
+            if (mCurrency.getId() != otherCurrency.getId()) {
+                return CurrencyTransferDialogFragment.transfer(((FragmentActivity) ((App) getApplication()).getActivity()).getSupportFragmentManager(), mAmount, mOtherAmount, mCurrency.getId(), otherCurrency.getId())
+                        .doOnSuccess(this::setOtherAmount)
+                        .doAfterSuccess(x -> processSave())
+                        .toSingle()
+                        .map(x -> true);
+            }
+        }
+
         processSave();
-//        }
+
+        return Single.just(true);
     }
 
     private boolean canSave() {
@@ -874,13 +881,13 @@ public class TransactionEditViewModel extends AndroidViewModel {
         transaction.setNumber(mNumber);
         transaction.setMemo(mMemo);
         transaction.setContact(mContact);
-        int transactionId = 0;
+        int transactionId;
         if (mTransactionId > 0) {
+            transactionId = mTransactionId;
             mDatabase.getTransactionDao().update(transaction);
         } else {
             transactionId = (int) mDatabase.getTransactionDao().add(transaction);
-//            mTransaction.setId(mTransactionId);
-//            mDatabase.getTransactionDao().update(mTransaction);
+            transaction.setId(transactionId);
         }
         //Saving other transaction
         if (otherTransaction != null) {
@@ -890,6 +897,7 @@ public class TransactionEditViewModel extends AndroidViewModel {
                 //Created new other transaction, making link
                 otherTransaction.setOtherTransactionId(transactionId);
                 int otherTransactionId = (int) mDatabase.getTransactionDao().add(otherTransaction);
+                otherTransaction.setId(otherTransactionId);
 
                 transaction.setOtherTransactionId(otherTransactionId);
                 mDatabase.getTransactionDao().update(transaction);
@@ -897,7 +905,8 @@ public class TransactionEditViewModel extends AndroidViewModel {
         }
 
         WidgetHelper.updateWidgets(getApplication());
-        return transactionId;
+
+        return transaction.getId();
     }
 
     private int saveScheduledTransaction() {
@@ -970,6 +979,7 @@ public class TransactionEditViewModel extends AndroidViewModel {
                 //Created new other transaction, making link
                 otherScheduledTransaction.setOtherTransactionId(scheduledTransaction.getId());
                 int otherTransactionId = (int) mDatabase.getScheduledTransactionDao().add(otherScheduledTransaction);
+                otherScheduledTransaction.setId(otherTransactionId);
 
                 scheduledTransaction.setOtherTransactionId(otherTransactionId);
                 mDatabase.getScheduledTransactionDao().update(scheduledTransaction);

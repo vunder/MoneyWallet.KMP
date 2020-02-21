@@ -401,8 +401,8 @@ public class TransactionFragment extends Fragment {
         if (getContext() == null || getActivity() == null || mViewPager == null || mViewPager.getAdapter() == null)
             return;
 
-        mViewModel.save();
-        getActivity().onBackPressed();
+        mViewModel.save().filter(x -> x).doOnSuccess(x -> getActivity().onBackPressed()).subscribe();
+//        mCompositeDisposable.add(mViewModel.save().filter(x -> x).subscribe(x -> getActivity().onBackPressed()));
     }
 
     private void setupViewPager(ViewPager viewPager) {
