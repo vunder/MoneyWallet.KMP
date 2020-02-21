@@ -34,6 +34,7 @@ import androidx.recyclerview.widget.DiffUtil;
 import androidx.recyclerview.widget.LinearLayoutManager;
 import androidx.recyclerview.widget.RecyclerView;
 
+import butterknife.BindView;
 import butterknife.ButterKnife;
 import butterknife.OnCheckedChanged;
 import butterknife.OnClick;
@@ -93,6 +94,11 @@ public class CategoriesSelectionDialogFragment extends DialogFragment {
     private CompositeDisposable mCompositeDisposable = new CompositeDisposable();
     private Unbinder mUnbinder;
 
+    @BindView(R.id.includeEmptyCategory)
+    CheckBox mIncludeEmptyCategoryCheckBox;
+    @BindView(R.id.recycler_view)
+    RecyclerView mRecyclerView;
+
     @Override
     public void onCreate(@Nullable Bundle savedInstanceState) {
         super.onCreate(savedInstanceState);
@@ -115,7 +121,7 @@ public class CategoriesSelectionDialogFragment extends DialogFragment {
     public Dialog onCreateDialog(@Nullable Bundle savedInstanceState) {
         View view = LayoutInflater.from(getContext()).inflate(R.layout.dialog_report_category_selection, null);
         mUnbinder = ButterKnife.bind(this, view);
-        setupDialog(view);
+        setupDialog();
 
         AlertDialog.Builder builder = new AlertDialog.Builder(getContext())
                 .setCancelable(true)
@@ -160,14 +166,12 @@ public class CategoriesSelectionDialogFragment extends DialogFragment {
         }
     }
 
-    private void setupDialog(View view) {
-        CheckBox checkBox = view.findViewById(R.id.includeEmptyCategory);
-        checkBox.setChecked(mIncludeEmptyCategory);
+    private void setupDialog() {
+        mIncludeEmptyCategoryCheckBox.setChecked(mIncludeEmptyCategory);
 
-        RecyclerView recyclerView = view.findViewById(R.id.recycler_view);
-        recyclerView.setLayoutManager(new LinearLayoutManager(getContext()));
+        mRecyclerView.setLayoutManager(new LinearLayoutManager(getContext()));
         CategoryAdapter adapter = new CategoryAdapter();
-        recyclerView.setAdapter(adapter);
+        mRecyclerView.setAdapter(adapter);
 
         mDatabase.getCategoryDao().hasItems().removeObservers(this);
         mDatabase.getCategoryDao().getAll().removeObservers(this);
@@ -185,9 +189,9 @@ public class CategoriesSelectionDialogFragment extends DialogFragment {
 
                                         mTracker = new SelectionTracker.Builder<>(
                                                 "mySelection",
-                                                recyclerView,
-                                                new StableIdKeyProvider(recyclerView),
-                                                new CategoryDetailsLookup(recyclerView),
+                                                mRecyclerView,
+                                                new StableIdKeyProvider(mRecyclerView),
+                                                new CategoryDetailsLookup(mRecyclerView),
                                                 StorageStrategy.createLongStorage())
                                                 .withSelectionPredicate(SelectionPredicates.createSelectAnything())
                                                 .build();
