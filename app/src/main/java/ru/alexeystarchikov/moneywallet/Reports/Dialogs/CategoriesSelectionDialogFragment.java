@@ -46,16 +46,20 @@ import ru.alexeystarchikov.moneywallet.Dao.MoneyWalletDatabase;
 import ru.alexeystarchikov.moneywallet.Models.Category;
 import ru.alexeystarchikov.moneywallet.R;
 import ru.alexeystarchikov.moneywallet.Reports.Models.ReportPresenter;
+import ru.alexeystarchikov.moneywallet.Reports.Models.ReportSettings;
 import ru.alexeystarchikov.moneywallet.Reports.ViewModels.CustomReportViewModel;
 import ru.alexeystarchikov.moneywallet.Reports.ViewModels.ReportsViewModel;
 import ru.alexeystarchikov.moneywallet.StringUtils;
 import ru.alexeystarchikov.moneywallet.helpers.CategoryHelper;
 
 public class CategoriesSelectionDialogFragment extends DialogFragment {
-    public static Maybe<Object> select(FragmentManager fragmentManager) {
+    private static final String ARG_TYPE = "CATEGORIES_TYPE";
+
+    public static Maybe<Object> select(FragmentManager fragmentManager, ReportSettings settings) {
         return Maybe.create(s -> {
             CategoriesSelectionDialogFragment dialog = new CategoriesSelectionDialogFragment();
             Bundle args = new Bundle();
+            args.putInt(ARG_TYPE, settings.getInt());
             dialog.setArguments(args);
             dialog.mOkListener = v -> {
                 dialog.saveState();
@@ -89,6 +93,8 @@ public class CategoriesSelectionDialogFragment extends DialogFragment {
     ViewModelProvider.Factory mViewModelFactory;
     private CustomReportViewModel mViewModel;
     private boolean mIncludeEmptyCategory;
+    private boolean mCanIncludeEmptyCategory;
+    private ReportSettings mType;
     private SelectionTracker<Long> mTracker;
     private List<Category> mItems;
     private CompositeDisposable mCompositeDisposable = new CompositeDisposable();
@@ -112,6 +118,10 @@ public class CategoriesSelectionDialogFragment extends DialogFragment {
                 mViewModel.setPresenter(presenter, getActivity());
                 mIncludeEmptyCategory = mViewModel.getConfiguration().considerEmptyCategory();
             }
+        }
+        if (getArguments() != null) {
+            mType = ReportSettings.fromInt(getArguments().getInt(ARG_TYPE));
+            mCanIncludeEmptyCategory = mType == ReportSettings.Categories;
         }
     }
 
@@ -162,11 +172,12 @@ public class CategoriesSelectionDialogFragment extends DialogFragment {
 
     private void raiseNoneSelected() {
         if (mNoneSelected != null) {
-            mNoneSelected.noneSelected(!mIncludeEmptyCategory && (mTracker == null || !mTracker.hasSelection()));
+            mNoneSelected.noneSelected((!mCanIncludeEmptyCategory || !mIncludeEmptyCategory) && (mTracker == null || !mTracker.hasSelection()));
         }
     }
 
     private void setupDialog() {
+        mIncludeEmptyCategoryCheckBox.setVisibility(mCanIncludeEmptyCategory ? View.VISIBLE : View.GONE);
         mIncludeEmptyCategoryCheckBox.setChecked(mIncludeEmptyCategory);
 
         mRecyclerView.setLayoutManager(new LinearLayoutManager(getContext()));
@@ -174,55 +185,62 @@ public class CategoriesSelectionDialogFragment extends DialogFragment {
         mRecyclerView.setAdapter(adapter);
 
         mDatabase.getCategoryDao().hasItems().removeObservers(this);
-        mDatabase.getCategoryDao().getAll().removeObservers(this);
 
         mDatabase.getCategoryDao()
                 .hasItems()
                 .observe(this, has -> {
                     if (has) {
-                        mDatabase.getCategoryDao()
-                                .getAll()
-                                .observe(this, list -> {
-                                    if (list != null) {
-                                        mItems = list;
-                                        adapter.setItems(list);
+                        List<Category> list = null;
+                        switch (mType) {
+                            case Categories:
+                                list = mDatabase.getCategoryDao().all();
+                                break;
+                            case IncomeCategories:
+                                list = mDatabase.getCategoryDao().allIncome();
+                                break;
+                            case ExpenseCategories:
+                                list = mDatabase.getCategoryDao().allExpense();
+                                break;
+                        }
+                        if (list != null) {
+                            mItems = list;
+                            adapter.setItems(list);
 
-                                        mTracker = new SelectionTracker.Builder<>(
-                                                "mySelection",
-                                                mRecyclerView,
-                                                new StableIdKeyProvider(mRecyclerView),
-                                                new CategoryDetailsLookup(mRecyclerView),
-                                                StorageStrategy.createLongStorage())
-                                                .withSelectionPredicate(SelectionPredicates.createSelectAnything())
-                                                .build();
-                                        int[] ids = mViewModel.getConfiguration().getCategories();
-                                        if (ids != null) {
-                                            for (Category category : list) {
-                                                if (category != null) {
-                                                    int i = 0;
-                                                    while (i < ids.length) {
-                                                        if (category.getId() == ids[i]) {
-                                                            mTracker.select((long) list.indexOf(category));
-                                                            break;
-                                                        }
-                                                        ++i;
-                                                    }
-                                                }
+                            mTracker = new SelectionTracker.Builder<>(
+                                    "mySelection",
+                                    mRecyclerView,
+                                    new StableIdKeyProvider(mRecyclerView),
+                                    new CategoryDetailsLookup(mRecyclerView),
+                                    StorageStrategy.createLongStorage())
+                                    .withSelectionPredicate(SelectionPredicates.createSelectAnything())
+                                    .build();
+                            int[] ids = mViewModel.getConfiguration().getCategories();
+                            if (ids != null) {
+                                for (Category category : list) {
+                                    if (category != null) {
+                                        int i = 0;
+                                        while (i < ids.length) {
+                                            if (category.getId() == ids[i]) {
+                                                mTracker.select((long) list.indexOf(category));
+                                                break;
                                             }
-                                        } else {
-                                            for (long i = 0; i < list.size(); ++i) {
-                                                mTracker.select(i);
-                                            }
+                                            ++i;
                                         }
-                                        mTracker.addObserver(new SelectionTracker.SelectionObserver() {
-                                            @Override
-                                            public void onSelectionChanged() {
-                                                raiseNoneSelected();
-                                            }
-                                        });
-                                        adapter.setTracker(mTracker);
                                     }
-                                });
+                                }
+                            } else {
+                                for (long i = 0; i < list.size(); ++i) {
+                                    mTracker.select(i);
+                                }
+                            }
+                            mTracker.addObserver(new SelectionTracker.SelectionObserver() {
+                                @Override
+                                public void onSelectionChanged() {
+                                    raiseNoneSelected();
+                                }
+                            });
+                            adapter.setTracker(mTracker);
+                        }
                     } else {
                         List<Category> list = new ArrayList<>();
                         adapter.setItems(list);
@@ -258,7 +276,9 @@ public class CategoriesSelectionDialogFragment extends DialogFragment {
             }
         }
 
-        mViewModel.getConfiguration().setConsiderEmptyCategory(mIncludeEmptyCategory);
+        if (mCanIncludeEmptyCategory) {
+            mViewModel.getConfiguration().setConsiderEmptyCategory(mIncludeEmptyCategory);
+        }
     }
 
     private class CategoryHolder extends RecyclerView.ViewHolder {
