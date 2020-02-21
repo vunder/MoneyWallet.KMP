@@ -4,12 +4,11 @@ import android.app.AlertDialog;
 import android.app.Dialog;
 import android.content.SharedPreferences;
 import android.os.Bundle;
-import android.preference.PreferenceManager;
 
 import androidx.annotation.NonNull;
 import androidx.annotation.Nullable;
 
-import android.text.TextUtils;
+import android.preference.PreferenceManager;
 import android.view.LayoutInflater;
 import android.view.View;
 import android.view.ViewGroup;
@@ -17,7 +16,6 @@ import android.widget.TextView;
 
 import java.math.BigDecimal;
 import java.util.ArrayList;
-import java.util.Arrays;
 import java.util.Dictionary;
 import java.util.Hashtable;
 import java.util.List;
@@ -41,7 +39,6 @@ import ru.alexeystarchikov.moneywallet.Models.Account;
 import ru.alexeystarchikov.moneywallet.Models.Currency;
 import ru.alexeystarchikov.moneywallet.R;
 import ru.alexeystarchikov.moneywallet.RxExtentions.RxSearchView;
-import ru.alexeystarchikov.moneywallet.StringUtils;
 import ru.alexeystarchikov.moneywallet.helpers.PreferencesHelper;
 
 import static androidx.core.content.ContextCompat.getColor;
@@ -137,7 +134,6 @@ public class AccountSelectionDialogFragment extends DialogFragment {
         mAdapter = new AccountSelectionDialogFragment.AccountAdapter();
         mAccountRecyclerView.setAdapter(mAdapter);
         if (getContext() != null) {
-            SharedPreferences preferences = PreferenceManager.getDefaultSharedPreferences(getContext());
             mDatabase
                     .getAccountDao()
                     .getAll()
@@ -182,9 +178,18 @@ public class AccountSelectionDialogFragment extends DialogFragment {
         if (getContext() != null) {
             mDatabase
                     .getAccountDao()
-                    .getAll(searchText)
+                    .getAll()
                     .observe(this, list -> {
                         PreferencesHelper.reorderAccountList(list, getContext());
+                        int i = 0;
+                        String text = searchText.toLowerCase();
+                        while (i < list.size()) {
+                            if (!list.get(i).getName().toLowerCase().contains(text)) {
+                                list.remove(i);
+                            } else {
+                                ++i;
+                            }
+                        }
                         if (getArguments() != null && getArguments().containsKey(ARG_EXCLUDE)) {
                             List<Account> newList = new ArrayList<>();
                             List<Integer> exclude = getArguments().getIntegerArrayList(ARG_EXCLUDE);
@@ -210,6 +215,8 @@ public class AccountSelectionDialogFragment extends DialogFragment {
 
     private void setSelectedAccount(Account account) {
         if (mAccountSelectionDialogListener != null) {
+            SharedPreferences preferences = PreferenceManager.getDefaultSharedPreferences(getContext());
+            preferences.edit().putInt(PreferencesHelper.LAST_USED_ACCOUNT_ID, account.getId()).apply();
             mAccountSelectionDialogListener.onAccountSelected(account);
             dismiss();
         }

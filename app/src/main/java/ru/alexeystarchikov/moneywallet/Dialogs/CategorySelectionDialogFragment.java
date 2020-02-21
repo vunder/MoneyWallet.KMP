@@ -10,7 +10,6 @@ import android.preference.PreferenceManager;
 import androidx.annotation.NonNull;
 import androidx.annotation.Nullable;
 
-import android.text.TextUtils;
 import android.view.LayoutInflater;
 import android.view.MenuItem;
 import android.view.View;
@@ -19,7 +18,6 @@ import android.widget.TextView;
 
 import java.math.BigDecimal;
 import java.util.ArrayList;
-import java.util.Arrays;
 import java.util.Collections;
 import java.util.Dictionary;
 import java.util.Hashtable;
@@ -79,6 +77,16 @@ public class CategorySelectionDialogFragment extends DialogFragment {
 
     public static CategorySelectionDialogFragment newInstance(@Nullable Integer categoryId) {
         return newInstance(categoryId, null, false);
+    }
+
+    public static CategorySelectionDialogFragment newInstance(@Nullable Category category,
+                                                              @Nullable Account account,
+                                                              boolean showAccounts) {
+        return newInstance(
+                category != null ? category.getId() : null,
+                account != null ? account.getId() : null,
+                showAccounts
+        );
     }
 
     public static CategorySelectionDialogFragment newInstance(@Nullable Integer categoryId,
@@ -217,13 +225,21 @@ public class CategorySelectionDialogFragment extends DialogFragment {
                     .observe(this, categories -> {
                         mAdapter.setCategories(categories, searchText);
                         if (getArguments() != null && getArguments().getBoolean(ARG_SHOW_ACCOUNTS, false)) {
-                            SharedPreferences preferences = PreferenceManager.getDefaultSharedPreferences(getContext());
                             mDatabase
                                     .getAccountDao()
-                                    .getAll(searchText)
+                                    .getAll()
                                     .observe(this, accounts -> {
                                         if (accounts != null) {
                                             PreferencesHelper.reorderAccountList(accounts, getContext());
+                                            int i = 0;
+                                            String text = searchText.toLowerCase();
+                                            while (i < accounts.size()) {
+                                                if (!accounts.get(i).getName().toLowerCase().contains(text)) {
+                                                    accounts.remove(i);
+                                                } else {
+                                                    ++i;
+                                                }
+                                            }
                                             mAdapter.setAccounts(accounts, mDatabase.getCurrencyDao().getAll());
                                         }
                                     });
@@ -419,23 +435,35 @@ public class CategorySelectionDialogFragment extends DialogFragment {
                 filter = filter.toLowerCase();
             }
             for (int i = 0; i < result.size(); ++i) {
-                Category item = result.get(i).Category;
-                boolean has = hasFilter(filter, item.getName().toLowerCase());
-                if (!has) {
-                    List<Category> subs = result.get(i).Subcategories;
-                    for (int j = 0; j < subs.size(); ++j) {
-                        Category subitem = subs.get(j);
-                        has = subitem != null && subitem.getParentId() != null && subitem.getParentId().equals(item.getId()) && hasFilter(filter, subitem.getName().toLowerCase());
-                        if (has) {
-                            break;
-                        }
-                    }
-                }
+                boolean has = categoryHasText(result.get(i), filter, result);
                 if (has) {
                     mCategories.add(index++, result.get(i));
                 }
             }
             notifyDataSetChanged();
+        }
+
+        private boolean categoryHasText(CategoryItem item, String filter, List<CategoryItem> allItems) {
+            boolean result = hasFilter(filter, item.Category.getName().toLowerCase());
+            if (!result) {
+                List<Category> subs = item.Subcategories;
+                for (int i = 0; i < subs.size(); ++i) {
+                    Category subitem = subs.get(i);
+                    CategoryItem ci = null;
+                    for (int j = 0; j < allItems.size(); ++j) {
+                        if (allItems.get(j).Category.getId() == subitem.getId()) {
+                            ci = allItems.get(j);
+                            break;
+                        }
+                    }
+                    if (ci != null) {
+                        result = categoryHasText(ci, filter, allItems);
+                    }
+                    if (result)
+                        break;
+                }
+            }
+            return result;
         }
 
         private boolean hasFilter(String pattern, String name) {

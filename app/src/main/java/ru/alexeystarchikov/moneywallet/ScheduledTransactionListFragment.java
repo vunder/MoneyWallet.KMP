@@ -358,7 +358,7 @@ public class ScheduledTransactionListFragment extends Fragment {
         skipScheduledTransaction(mDatabase, model, otherModel);
     }
 
-    static void skipScheduledTransaction(MoneyWalletDatabase database, ScheduledTransaction model, ScheduledTransaction otherModel) {
+    public static void skipScheduledTransaction(MoneyWalletDatabase database, ScheduledTransaction model, ScheduledTransaction otherModel) {
         model.setPayedCount(model.getPayedCount() + 1);
         if (otherModel != null) {
             otherModel.setPayedCount(model.getPayedCount());
@@ -405,7 +405,7 @@ public class ScheduledTransactionListFragment extends Fragment {
         dao.remove(model);
     }
 
-    static void updateScheduledHistory(MoneyWalletDatabase database,
+    public static void updateScheduledHistory(MoneyWalletDatabase database,
                                        ScheduledTransaction model,
                                        ScheduledTransaction otherModel,
                                        List<ScheduledSplit> scheduledSplits,

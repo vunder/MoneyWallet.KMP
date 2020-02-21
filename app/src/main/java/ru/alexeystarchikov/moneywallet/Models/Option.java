@@ -1,31 +1,25 @@
 package ru.alexeystarchikov.moneywallet.Models;
 
-import androidx.annotation.NonNull;
 import androidx.room.ColumnInfo;
 import androidx.room.Entity;
+import androidx.room.Ignore;
 import androidx.room.PrimaryKey;
-
-/**
- * Created by alexe on 27.08.2017.
- */
 
 @Entity(tableName = "Option")
 public class Option {
     @PrimaryKey(autoGenerate = true)
     @ColumnInfo(name = "OptionID")
     private int mId;
-
     @ColumnInfo(name = "Name")
-    @NonNull
     private String mName;
-
     @ColumnInfo(name = "Value")
     private String mValue;
 
     public Option() {
     }
 
-    public Option(@NonNull String name, String value) {
+    @Ignore
+    public Option(String name, String value) {
         mName = name;
         mValue = value;
     }
@@ -38,12 +32,11 @@ public class Option {
         mId = id;
     }
 
-    @NonNull
     public String getName() {
         return mName;
     }
 
-    public void setName(@NonNull String name) {
+    public void setName(String name) {
         mName = name;
     }
 

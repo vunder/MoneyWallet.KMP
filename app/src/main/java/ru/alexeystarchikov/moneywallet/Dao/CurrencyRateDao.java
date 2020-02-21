@@ -42,4 +42,6 @@ public interface CurrencyRateDao {
     @Query("SELECT Rate FROM CurrencyRate WHERE ParentCurrencyCurrencyID=:currencyId ORDER BY Date DESC LIMIT 1")
     double getRateForCurrency(int currencyId);
 
+    @Query("SELECT * FROM CurrencyRate WHERE ParentCurrencyCurrencyID=:currencyId ORDER BY Date DESC LIMIT 1")
+    CurrencyRate getLatestCurrencyRate(int currencyId);
 }

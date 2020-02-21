@@ -1,49 +1,36 @@
 package ru.alexeystarchikov.moneywallet.Models;
 
-import androidx.annotation.NonNull;
 import androidx.room.ColumnInfo;
 import androidx.room.Entity;
-import androidx.room.Index;
 import androidx.room.PrimaryKey;
 import androidx.room.TypeConverters;
-
 import android.os.Parcel;
 import android.os.Parcelable;
-
 import androidx.annotation.Nullable;
 
 import java.math.BigDecimal;
+import java.util.Objects;
 
-@Entity(tableName = "Split",
-        indices = {
-                @Index(name = "SplitTransactionIndex", value = "ParentTransactionTransactionID"),
-                @Index(name = "SplitCategoryIndex", value = "CategoryCategoryID"),
-                @Index(name = "SplitProjectIndex", value = "ProjectProjectID")
-        }
-)
-@TypeConverters({BigDecimalTypeConverter.class})
+import ru.alexeystarchikov.moneywallet.StringUtils;
+
+@Entity(tableName = "Split")
+@TypeConverters({ BigDecimalTypeConverter.class })
 public class Split implements Parcelable {
 
     @PrimaryKey(autoGenerate = true)
     @ColumnInfo(name = "SplitID")
     private int mId;
-
     @ColumnInfo(name = "Amount")
-    @NonNull
     private BigDecimal mAmount;
-
     @ColumnInfo(name = "ProjectProjectID")
     @Nullable
     private Integer mProjectId;
-
     @ColumnInfo(name = "CategoryCategoryID")
     @Nullable
     private Integer mCategoryId;
-
     @ColumnInfo(name = "Memo")
     @Nullable
     private String mMemo;
-
     @ColumnInfo(name = "ParentTransactionTransactionID")
     private int mTransactionId;
 
@@ -59,12 +46,11 @@ public class Split implements Parcelable {
         mId = id;
     }
 
-    @NonNull
     public BigDecimal getAmount() {
         return mAmount;
     }
 
-    public void setAmount(@NonNull BigDecimal amount) {
+    public void setAmount(BigDecimal amount) {
         mAmount = amount;
     }
 
@@ -151,5 +137,17 @@ public class Split implements Parcelable {
         }
         parcel.writeString(mMemo);
         parcel.writeInt(mTransactionId);
+    }
+
+    @Override
+    public boolean equals(Object obj) {
+        if (super.equals(obj))
+            return true;
+
+        Split other = (Split)obj;
+        return mAmount.compareTo(other.mAmount) == 0 &&
+                (Objects.equals(mCategoryId, other.mCategoryId)) &&
+                (Objects.equals(mProjectId, other.mProjectId)) &&
+                StringUtils.textChanged(mMemo , other.mMemo);
     }
 }
