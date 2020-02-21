@@ -214,7 +214,7 @@ public class TransactionRecurringFragment extends TransactionFragmentBase {
                                     period = period | (1 << i);
                                 }
                             }
-                            mViewModel.setRepeatPeriod(period);
+                            mViewModel.setRepeatPeriod(period > 0 ? period : null);
                         }
                     });
             //Day of week in month
@@ -285,7 +285,7 @@ public class TransactionRecurringFragment extends TransactionFragmentBase {
         int dayOfWeek = mDayOfWeekSpinner.getSelectedItemPosition();
         int weekPosition = mWeekOfMonthSpinner.getSelectedItemPosition();
         int repeatPeriod = (dayOfWeek % 7) & 0xFF + ((weekPosition & 0xFF) >> 8);
-        mViewModel.setRepeatPeriod(repeatPeriod);
+        mViewModel.setRepeatPeriod(repeatPeriod > 0 ? repeatPeriod : null);
     }
 
     @OnCheckedChanged(R.id.recurring_edit_business_days_only)
