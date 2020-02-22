@@ -48,19 +48,16 @@ import butterknife.OnCheckedChanged;
 import butterknife.OnClick;
 import butterknife.OnTouch;
 import butterknife.Unbinder;
-import io.reactivex.Single;
 import io.reactivex.android.schedulers.AndroidSchedulers;
 import io.reactivex.disposables.CompositeDisposable;
 import ru.alexeystarchikov.moneywallet.Dagger.App;
 import ru.alexeystarchikov.moneywallet.Dialogs.AccountSelectionDialogFragment;
 import ru.alexeystarchikov.moneywallet.Dialogs.AmountDialogFragment;
 import ru.alexeystarchikov.moneywallet.Dialogs.CategorySelectionDialogFragment;
-import ru.alexeystarchikov.moneywallet.Dialogs.CurrencyTransferDialogFragment;
 import ru.alexeystarchikov.moneywallet.Dialogs.ProjectSelectionDialogFragment;
 import ru.alexeystarchikov.moneywallet.Dialogs.ReceiverSelectionDialogFragment;
 import ru.alexeystarchikov.moneywallet.Models.Account;
 import ru.alexeystarchikov.moneywallet.Models.Category;
-import ru.alexeystarchikov.moneywallet.Models.Currency;
 import ru.alexeystarchikov.moneywallet.RxExtentions.RxTextView;
 import ru.alexeystarchikov.moneywallet.ViewModels.TransactionEditViewModel;
 
@@ -105,6 +102,11 @@ public class TransactionTransactionFragment extends TransactionFragmentBase {
         mViewModel.memo().observe(getViewLifecycleOwner(), mMemoEditText::setText);
         mViewModel.number().observe(getViewLifecycleOwner(), mNumberEditText::setText);
         mViewModel.confirmed().observe(getViewLifecycleOwner(), mConfirmedCheckBox::setChecked);
+        mViewModel.contact().observe(getViewLifecycleOwner(), text -> {
+            if (StringUtils.textChanged(text, mContactTextView.getText().toString())) {
+                mContactTextView.setText(text);
+            }
+        });
     }
 
     @Override
