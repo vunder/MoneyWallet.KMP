@@ -50,22 +50,22 @@ public class Encryption {
             cipher = Cipher.getInstance(CIPHER_ALGORITHM);
             cipher.init(Cipher.ENCRYPT_MODE, key, new IvParameterSpec(SALT));
 
-//            try (ByteArrayOutputStream baos = new ByteArrayOutputStream()) {
-//                int length;
-//                byte[] buffer = new byte[1024];
-//                while ((length = inputStream.read(buffer)) > 0) {
-//                    baos.write(buffer, 0, length);
-//                }
-//                byte[] b = cipher.doFinal(baos.toByteArray());
-//                outputStream.write(b, 0, b.length);
-//            }
-            byte[] fileData = new byte[inputStream.available()];
-            int read = 0;
-            while(read != fileData.length) {
-                read += inputStream.read(fileData, read, fileData.length - read);
+            try (ByteArrayOutputStream baos = new ByteArrayOutputStream()) {
+                int length;
+                byte[] buffer = new byte[1024];
+                while ((length = inputStream.read(buffer, 0, buffer.length)) > 0) {
+                    baos.write(buffer, 0, length);
+                }
+                byte[] b = cipher.doFinal(baos.toByteArray());
+                outputStream.write(b, 0, b.length);
             }
-            byte[] b = cipher.doFinal(fileData);
-            outputStream.write(b, 0, b.length);
+//            byte[] fileData = new byte[inputStream.available()];
+//            int read = 0;
+//            while(read != fileData.length) {
+//                read += inputStream.read(fileData, read, fileData.length - read);
+//            }
+//            byte[] b = cipher.doFinal(fileData);
+//            outputStream.write(b, 0, b.length);
         } catch (Exception exception) {
             exception.printStackTrace();
         }
