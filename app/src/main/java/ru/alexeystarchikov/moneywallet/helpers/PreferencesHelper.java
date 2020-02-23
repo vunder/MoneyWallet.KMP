@@ -21,7 +21,6 @@ import java.io.File;
 import java.io.StringReader;
 import java.util.ArrayList;
 import java.util.Arrays;
-import java.util.Collections;
 import java.util.HashMap;
 import java.util.List;
 import java.util.Locale;
@@ -162,12 +161,11 @@ public final class PreferencesHelper {
                     break;
                 case APPLICATION_PREFIX + "accountsorder":
                     List<String> ids = new ArrayList<>();
-                    if (option.getValue().contains("&")) {
-                        for (String pair : option.getValue().split("&")) {
-                            ids.add(pair.split("=")[1]);
+                    for (String pair : option.getValue().split("&")) {
+                        String[] items = pair.split("=");
+                        if (items.length > 1) {
+                            ids.add(items[1]);
                         }
-                    } else if (option.getValue().contains(",")) {
-                        Collections.addAll(ids, option.getValue().split(","));
                     }
                     editor.putString(ACCOUNTS_ORDER, TextUtils.join(",", ids));
                     break;
@@ -437,7 +435,7 @@ public final class PreferencesHelper {
         if (!StringUtils.isEmpty(order)) {
             int index = 0;
             List<String> res = new ArrayList<>();
-            for (String val: order.split(",")) {
+            for (String val : order.split(",")) {
                 res.add(index++ + "=" + val);
             }
             order = TextUtils.join("&", res);
