@@ -356,9 +356,8 @@ public class ProjectsSelectionDialogFragment extends DialogFragment {
         void setItems(List<Project> projects) {
             MyDiffCallback callback = new MyDiffCallback(projects, mProjects);
             DiffUtil.DiffResult diffResult = DiffUtil.calculateDiff(callback);
-            diffResult.dispatchUpdatesTo(this);
-
             mProjects = callback.getProjects();
+            diffResult.dispatchUpdatesTo(this);
         }
 
         @Override
