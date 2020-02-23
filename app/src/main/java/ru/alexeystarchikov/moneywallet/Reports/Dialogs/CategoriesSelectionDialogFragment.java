@@ -380,7 +380,7 @@ public class CategoriesSelectionDialogFragment extends DialogFragment {
 //            diffResult.dispatchUpdatesTo(this);
 
             mCategories = callback.getCategories();
-            notifyItemRangeChanged(0, mCategories.size());
+            notifyDataSetChanged();
         }
 
         @Override
