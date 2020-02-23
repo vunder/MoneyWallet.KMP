@@ -102,21 +102,29 @@ public class TransactionRecurringFragment extends TransactionFragmentBase {
                             View.VISIBLE
             );
         });
-        mViewModel.repeatCount().observe(getViewLifecycleOwner(), mCountEditText::setText);
+        mViewModel.repeatCount().observe(getViewLifecycleOwner(), text -> {
+            String oldText = mCountEditText.getText() != null ? mCountEditText.getText().toString() : null;
+            if (StringUtils.textChanged(text, oldText)) {
+                mCountEditText.setText(text);
+            }
+        });
         mViewModel.repeatPeriod().observe(getViewLifecycleOwner(), text -> {
-            mPeriodEditText.setText(text);
-            Integer period = mViewModel.getRepeatPeriod();
-            if (period != null) {
-                for (int i = 0; i < 7; ++i) {
-                    int shift = 1 << i;
-                    if ((mViewModel.getRepeatPeriod() & shift) != 0) {
-                        mDaysOfWeekSpinner.selectItem(i, true);
+            String oldText = mPeriodEditText.getText() != null ? mPeriodEditText.getText().toString() : null;
+            if (StringUtils.textChanged(text, oldText)) {
+                mPeriodEditText.setText(text);
+                Integer period = mViewModel.getRepeatPeriod();
+                if (period != null) {
+                    for (int i = 0; i < 7; ++i) {
+                        int shift = 1 << i;
+                        if ((mViewModel.getRepeatPeriod() & shift) != 0) {
+                            mDaysOfWeekSpinner.selectItem(i, true);
+                        }
                     }
+                    int dayOfWeek = (period & 0xFF) % 7;
+                    int weekPosition = (period >> 8) & 0xFF;
+                    mDayOfWeekSpinner.setSelection(dayOfWeek);
+                    mWeekOfMonthSpinner.setSelection(weekPosition);
                 }
-                int dayOfWeek = (period & 0xFF) % 7;
-                int weekPosition = (period >> 8) & 0xFF;
-                mDayOfWeekSpinner.setSelection(dayOfWeek);
-                mWeekOfMonthSpinner.setSelection(weekPosition);
             }
         });
         mViewModel.businessDaysOnly().observe(getViewLifecycleOwner(), mBusinessDaysSwitch::setChecked);

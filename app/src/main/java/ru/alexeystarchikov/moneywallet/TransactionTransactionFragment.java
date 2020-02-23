@@ -99,11 +99,22 @@ public class TransactionTransactionFragment extends TransactionFragmentBase {
         mViewModel.projectText().observe(getViewLifecycleOwner(), mProjectButton::setText);
         mViewModel.useLocation().observe(getViewLifecycleOwner(), mUseLocationSwitch::setChecked);
         mViewModel.locationAvailable().observe(getViewLifecycleOwner(), x -> mUseLocationSwitch.setVisibility(x ? View.VISIBLE : View.GONE));
-        mViewModel.memo().observe(getViewLifecycleOwner(), mMemoEditText::setText);
-        mViewModel.number().observe(getViewLifecycleOwner(), mNumberEditText::setText);
+        mViewModel.memo().observe(getViewLifecycleOwner(), text -> {
+            String oldText = mMemoEditText.getText() != null ? mMemoEditText.getText().toString() : null;
+            if (StringUtils.textChanged(text, oldText)) {
+                mMemoEditText.setText(text);
+            }
+        });
+        mViewModel.number().observe(getViewLifecycleOwner(), text -> {
+            String oldText = mNumberEditText.getText() != null ? mNumberEditText.getText().toString() : null;
+            if (StringUtils.textChanged(text, oldText)) {
+                mNumberEditText.setText(text);
+            }
+        });
         mViewModel.confirmed().observe(getViewLifecycleOwner(), mConfirmedCheckBox::setChecked);
         mViewModel.contact().observe(getViewLifecycleOwner(), text -> {
-            if (StringUtils.textChanged(text, mContactTextView.getText().toString())) {
+            String oldText = mContactTextView.getText() != null ? mContactTextView.getText().toString() : null;
+            if (StringUtils.textChanged(text, oldText)) {
                 mContactTextView.setText(text);
             }
         });
