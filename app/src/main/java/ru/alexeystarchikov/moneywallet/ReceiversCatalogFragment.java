@@ -114,7 +114,7 @@ public class ReceiversCatalogFragment extends Fragment {
                     Receiver receiver = adapter.mReceivers.get(position);
                     switch (item.getItemId()) {
                         case R.id.receiver_item_menu_edit:
-                            mCompositeDisposable.add(ReceiverDialogFragment.edit(getFragmentManager(), receiver.getId()).subscribe(o -> {
+                            mCompositeDisposable.add(ReceiverDialogFragment.edit(getParentFragmentManager(), receiver.getId()).subscribe(o -> {
                             }));
                             return true;
                         case R.id.receiver_item_menu_delete:
@@ -140,7 +140,7 @@ public class ReceiversCatalogFragment extends Fragment {
 
     @OnClick(R.id.receivers_add_receiver)
     void addReceiver() {
-        mCompositeDisposable.add(ReceiverDialogFragment.edit(getFragmentManager(), 0).subscribe(o -> {
+        mCompositeDisposable.add(ReceiverDialogFragment.edit(getParentFragmentManager(), 0).subscribe(o -> {
         }));
     }
 

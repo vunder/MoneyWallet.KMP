@@ -115,7 +115,7 @@ public class ProjectsCatalogFragment extends Fragment {
                     Project project = adapter.mProjects.get(position);
                     switch (item.getItemId()) {
                         case R.id.project_item_menu_edit:
-                            mCompositeDisposable.add(ProjectDialogFragment.edit(getFragmentManager(), project.getId()).subscribe());
+                            mCompositeDisposable.add(ProjectDialogFragment.edit(getParentFragmentManager(), project.getId()).subscribe());
                             return true;
                         case R.id.project_item_menu_delete:
                             if (getContext() != null) {
@@ -140,7 +140,7 @@ public class ProjectsCatalogFragment extends Fragment {
 
     @OnClick(R.id.projects_add_project)
     void addProject() {
-        mCompositeDisposable.add(ProjectDialogFragment.edit(getFragmentManager(), 0).subscribe());
+        mCompositeDisposable.add(ProjectDialogFragment.edit(getParentFragmentManager(), 0).subscribe());
     }
 
     private class ProjectHolder extends RecyclerView.ViewHolder

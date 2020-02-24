@@ -147,7 +147,7 @@ public class ProjectSelectionDialogFragment extends DialogFragment {
         toolbar.inflateMenu(R.menu.menu_project_selection);
         MenuItem addMenuItem = toolbar.getMenu().findItem(R.id.project_add);
         RxMenuItem.menuClickEvents(addMenuItem)
-                .flatMap(x -> ProjectDialogFragment.edit(getFragmentManager(), 0).toObservable())
+                .flatMap(x -> ProjectDialogFragment.edit(getParentFragmentManager(), 0).toObservable())
                 .filter(x -> x != null)
                 .doOnNext(this::setSelectedProject)
                 .subscribe();

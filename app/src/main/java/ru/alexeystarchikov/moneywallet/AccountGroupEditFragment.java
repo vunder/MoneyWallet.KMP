@@ -183,7 +183,7 @@ public class AccountGroupEditFragment extends Fragment implements OnBackPressed 
             }
         }
         mDisposable.add(
-                AccountSelectionDialogFragment.select(getFragmentManager(), ids)
+                AccountSelectionDialogFragment.select(getParentFragmentManager(), ids)
                         .subscribe(account -> mViewModel.addAccount(account))
         );
     }

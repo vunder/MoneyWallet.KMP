@@ -118,7 +118,7 @@ public class ReceiverSelectionDialogFragment extends DialogFragment {
         toolbar.inflateMenu(R.menu.menu_receiver_selection);
         MenuItem addMenuItem = toolbar.getMenu().findItem(R.id.receiver_add);
         addMenuItem.setOnMenuItemClickListener(menuItem -> {
-            mDisposable.add(ReceiverDialogFragment.edit(getFragmentManager(), 0).subscribe(receiver -> {
+            mDisposable.add(ReceiverDialogFragment.edit(getParentFragmentManager(), 0).subscribe(receiver -> {
                 if (receiver != null) {
                     setSelectedReceiver(receiver);
                 }

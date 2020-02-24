@@ -186,7 +186,7 @@ public class TransactionTransactionFragment extends TransactionFragmentBase {
 //        lp.setMargins(0, 0, 0,
 //                (int)TypedValue.applyDimension(TypedValue.COMPLEX_UNIT_DIP, 80, getResources().getDisplayMetrics()));
 
-        if (getContext() != null && getActivity() != null && getFragmentManager() != null) {
+        if (getContext() != null && getActivity() != null && getParentFragmentManager() != null) {
             mDisposable.add(RxTextView.textChanges(mMemoEditText).distinctUntilChanged().subscribe(mViewModel::setMemo));
 
             mDisposable.add(RxTextView.textChanges(mNumberEditText).distinctUntilChanged().subscribe(mViewModel::setNumber));
@@ -322,7 +322,7 @@ public class TransactionTransactionFragment extends TransactionFragmentBase {
 
     @OnClick(R.id.transaction_edit_account)
     void accountClick() {
-        mDisposable.add(AccountSelectionDialogFragment.select(getFragmentManager(), mViewModel.getAccount().getId())
+        mDisposable.add(AccountSelectionDialogFragment.select(getParentFragmentManager(), mViewModel.getAccount().getId())
                 .subscribe(mViewModel::setAccount));
     }
 

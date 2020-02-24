@@ -201,7 +201,7 @@ public class CategorySelectionDialogFragment extends DialogFragment {
         toolbar.inflateMenu(R.menu.menu_category_selection);
         MenuItem addMenuItem = toolbar.getMenu().findItem(R.id.category_add);
         addMenuItem.setOnMenuItemClickListener(menuItem -> {
-            mCompositeDisposable.add(CategoryDialogFragment.edit(getFragmentManager(), 0).subscribe(category -> {
+            mCompositeDisposable.add(CategoryDialogFragment.edit(getParentFragmentManager(), 0).subscribe(category -> {
                 if (category != null) {
                     setSelectedCategory(category);
                 }
