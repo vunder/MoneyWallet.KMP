@@ -3,35 +3,46 @@ package ru.alexeystarchikov.moneywallet.Models;
 import android.os.Parcel;
 import android.os.Parcelable;
 
+import androidx.annotation.NonNull;
 import androidx.room.ColumnInfo;
 import androidx.room.Entity;
 import androidx.room.Ignore;
+import androidx.room.Index;
 import androidx.room.PrimaryKey;
 import androidx.annotation.Nullable;
 
-@Entity(tableName = "Category")
+@Entity(tableName = "Category",
+        indices = {@Index(name = "CategoryIndex", value = "ParentCategoryCategoryID")}
+)
 public class Category implements Parcelable {
 
     @PrimaryKey(autoGenerate = true)
     @ColumnInfo(name = "CategoryID")
     private int mId;
-    @ColumnInfo(name = "Name")
-    private String mName;
-    @ColumnInfo(name = "FullName")
-    private String mFullName;
+
+    @ColumnInfo(name = "IsIncome")
+    private boolean mIncome;
+
     @ColumnInfo(name = "Description")
     @Nullable
     private String mDescription;
-    @ColumnInfo(name = "IsIncome")
-    private boolean mIncome;
+
+    @ColumnInfo(name = "FullName")
+    private String mFullName;
+
     @ColumnInfo(name = "ParentCategoryCategoryID")
     @Nullable
     private Integer mParentId;
 
-    public Category() {}
+    @ColumnInfo(name = "Name")
+    @NonNull
+    private String mName;
 
-	@Ignore
-    public Category(String name, boolean income, @Nullable Category parent) {
+    public Category() {
+    }
+
+    @Ignore
+    public Category(@NonNull String name, boolean income, @Nullable Category parent) {
         this.mName = name;
         this.mIncome = income;
         this.mParentId = parent != null ? parent.getId() : null;
@@ -52,7 +63,7 @@ public class Category implements Parcelable {
         this(name, false, null);
     }
 
-	@Ignore
+    @Ignore
     public Category(String name, @Nullable Category parent) {
         this(name, false, parent);
     }
@@ -65,11 +76,12 @@ public class Category implements Parcelable {
         mId = id;
     }
 
+    @NonNull
     public String getName() {
         return mName;
     }
 
-    public void setName(String name) {
+    public void setName(@NonNull String name) {
         mName = name;
     }
 
@@ -155,7 +167,7 @@ public class Category implements Parcelable {
         parcel.writeString(mName);
         parcel.writeString(mFullName);
         parcel.writeString(mDescription);
-        parcel.writeByte(mIncome ? (byte)1 : 0);
+        parcel.writeByte(mIncome ? (byte) 1 : 0);
         parcel.writeSerializable(mParentId);
     }
 }

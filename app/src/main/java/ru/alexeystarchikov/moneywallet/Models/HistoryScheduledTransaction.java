@@ -1,5 +1,6 @@
 package ru.alexeystarchikov.moneywallet.Models;
 
+import androidx.annotation.NonNull;
 import androidx.room.ColumnInfo;
 import androidx.room.Entity;
 import androidx.room.Insert;
@@ -18,21 +19,33 @@ public class HistoryScheduledTransaction {
     @PrimaryKey(autoGenerate = true)
     @ColumnInfo(name = "HistoryScheduleID")
     private int mId;
+
     @ColumnInfo(name = "EditMode")
+    @NonNull
     private ScheduleEditHistory mEditMode;
+
     @ColumnInfo(name = "ProcessingDate")
+    @Nullable
     private Date mProcessingDate;
+
     @ColumnInfo(name = "ParentScheduledTransactionID")
     private int mParentId;
+
     @ColumnInfo(name = "ReceiverReceiverID")
     @Nullable
     private Integer mReceiverId;
+
     @ColumnInfo(name = "Date")
+    @NonNull
     private Date mDate;
+
     @ColumnInfo(name = "AccountAccountID")
     private int mAccountId;
+
     @ColumnInfo(name = "Amount")
+    @NonNull
     private BigDecimal mAmount;
+
     @ColumnInfo(name = "CategoryCategoryID")
     @Nullable
     private Integer mCategoryId;
@@ -50,26 +63,34 @@ public class HistoryScheduledTransaction {
     @ColumnInfo(name = "Contact")
     @Nullable
     private String mContact;
+
     @ColumnInfo(name = "OtherTransactionHistoryScheduleID")
     @Nullable
     private Integer mOtherId;
+
     @ColumnInfo(name = "Type")
+    @NonNull
     private ScheduleType mType;
+
     @ColumnInfo(name = "RepeatPeriod")
     @Nullable
+
     private Integer mRepeatPeriod;
     @ColumnInfo(name = "RepeatCount")
     @Nullable
     private Integer mRepeatCount;
+
     @ColumnInfo(name = "NextPayDate")
+    @NonNull
     private Date mNextPayDate;
+
     @ColumnInfo(name = "PayedCount")
     private int mPayedCount;
     @ColumnInfo(name = "WorkingDaysOnly")
     private boolean mWorkingDaysOnly;
     @ColumnInfo(name = "ExecuteAutomatically")
     private boolean mExecuteAutomatically;
-    @ColumnInfo(name = "GenerateNumber")
+    @ColumnInfo(name = "GenerateNumber", defaultValue = "0")
     private boolean mGenerateNumber;
 
     public int getId() {
@@ -80,19 +101,21 @@ public class HistoryScheduledTransaction {
         mId = id;
     }
 
+    @NonNull
     public ScheduleEditHistory getEditMode() {
         return mEditMode;
     }
 
-    public void setEditMode(ScheduleEditHistory editMode) {
+    public void setEditMode(@NonNull ScheduleEditHistory editMode) {
         mEditMode = editMode;
     }
 
+    @Nullable
     public Date getProcessingDate() {
         return mProcessingDate;
     }
 
-    public void setProcessingDate(Date processingDate) {
+    public void setProcessingDate(@Nullable Date processingDate) {
         mProcessingDate = processingDate;
     }
 
@@ -113,11 +136,12 @@ public class HistoryScheduledTransaction {
         mReceiverId = receiverId;
     }
 
+    @NonNull
     public Date getDate() {
         return mDate;
     }
 
-    public void setDate(Date date) {
+    public void setDate(@NonNull Date date) {
         mDate = date;
     }
 
@@ -129,11 +153,12 @@ public class HistoryScheduledTransaction {
         mAccountId = accountId;
     }
 
+    @NonNull
     public BigDecimal getAmount() {
         return mAmount;
     }
 
-    public void setAmount(BigDecimal amount) {
+    public void setAmount(@NonNull BigDecimal amount) {
         mAmount = amount;
     }
 
@@ -199,11 +224,12 @@ public class HistoryScheduledTransaction {
         mOtherId = otherId;
     }
 
+    @NonNull
     public ScheduleType getType() {
         return mType;
     }
 
-    public void setType(ScheduleType type) {
+    public void setType(@NonNull ScheduleType type) {
         mType = type;
     }
 
@@ -225,11 +251,12 @@ public class HistoryScheduledTransaction {
         mRepeatCount = repeatCount;
     }
 
+    @NonNull
     public Date getNextPayDate() {
         return mNextPayDate;
     }
 
-    public void setNextPayDate(Date nextPayDate) {
+    public void setNextPayDate(@NonNull Date nextPayDate) {
         mNextPayDate = nextPayDate;
     }
 

@@ -1,7 +1,9 @@
 package ru.alexeystarchikov.moneywallet.Models;
 
+import androidx.annotation.NonNull;
 import androidx.room.ColumnInfo;
 import androidx.room.Entity;
+import androidx.room.Index;
 import androidx.room.PrimaryKey;
 import androidx.room.TypeConverters;
 import androidx.annotation.Nullable;
@@ -11,58 +13,89 @@ import java.util.Calendar;
 import java.util.Date;
 import java.util.Locale;
 
-@Entity(tableName = "ScheduledTransaction")
-@TypeConverters({ DateTypeConverter.class, ScheduleTypeTypeConverter.class, BigDecimalTypeConverter.class })
+@Entity(tableName = "ScheduledTransaction",
+        indices = {
+                @Index(name = "ScheduledTransactionReceiverIndex", value = "ReceiverReceiverID"),
+                @Index(name = "ScheduledTransactionAccountIndex", value = "AccountAccountID"),
+                @Index(name = "ScheduledTransactionCategoryIndex", value = "CategoryCategoryID"),
+                @Index(name = "ScheduledTransactionProjectIndex", value = "ProjectProjectID"),
+                @Index(name = "ScheduledTransactionOtherTransactionIndex", value = "OtherTransactionScheduleID")
+        }
+)
+@TypeConverters({DateTypeConverter.class, ScheduleTypeTypeConverter.class, BigDecimalTypeConverter.class})
 public class ScheduledTransaction {
 
     @PrimaryKey(autoGenerate = true)
     @ColumnInfo(name = "ScheduleID")
     private int mId;
+
     @ColumnInfo(name = "ReceiverReceiverID")
     private Integer mReceiverId;
-    @ColumnInfo(name = "Date", index = true)
+
+    @ColumnInfo(name = "Date")
+    @NonNull
     private Date mDate;
+
     @ColumnInfo(name = "AccountAccountID")
     private int mAccountId;
+
     @ColumnInfo(name = "Amount")
+    @NonNull
     private BigDecimal mAmount;
+
     @ColumnInfo(name = "CategoryCategoryID")
     @Nullable
     private Integer mCategoryId;
+
     @ColumnInfo(name = "ProjectProjectID")
     @Nullable
     private Integer mProjectId;
+
     @ColumnInfo(name = "IsConfirmed")
     private boolean mConfirmed;
+
     @ColumnInfo(name = "Number")
     @Nullable
     private String mNumber;
+
     @ColumnInfo(name = "Memo")
     @Nullable
     private String mMemo;
+
     @ColumnInfo(name = "Contact")
     @Nullable
     private String mContact;
+
     @ColumnInfo(name = "OtherTransactionScheduleID")
     @Nullable
     private Integer mOtherTransactionId;
+
     @ColumnInfo(name = "Type")
+    @NonNull
     private ScheduleType mType;
+
     @ColumnInfo(name = "RepeatPeriod")
     @Nullable
     private Integer mRepeatPeriod;
+
     @ColumnInfo(name = "RepeatCount")
     @Nullable
     private Integer mRepeatCount;
+
     @ColumnInfo(name = "NextPayDate")
+    @NonNull
     private Date mNextPayDate;
+
     @ColumnInfo(name = "PayedCount")
     private int mPayedCount;
+
     @ColumnInfo(name = "WorkingDaysOnly")
     private boolean mBusinessDaysOnly;
-    @ColumnInfo(name = "ExecuteAutomatically")
+
+    @ColumnInfo(name = "ExecuteAutomatically", defaultValue = "0")
     private boolean mExecuteAutomatically;
-    @ColumnInfo(name = "GenerateNumber")
+
+    @ColumnInfo(name = "GenerateNumber", defaultValue = "0")
     private boolean mGenerateNumber;
 
     public ScheduledTransaction() {
@@ -88,11 +121,12 @@ public class ScheduledTransaction {
         mReceiverId = receiverId;
     }
 
+    @NonNull
     public Date getDate() {
         return mDate;
     }
 
-    public void setDate(Date date) {
+    public void setDate(@NonNull Date date) {
         mDate = date;
     }
 
@@ -104,11 +138,12 @@ public class ScheduledTransaction {
         mAccountId = accountId;
     }
 
+    @NonNull
     public BigDecimal getAmount() {
         return mAmount;
     }
 
-    public void setAmount(BigDecimal amount) {
+    public void setAmount(@NonNull BigDecimal amount) {
         mAmount = amount;
     }
 
@@ -174,11 +209,12 @@ public class ScheduledTransaction {
         mOtherTransactionId = otherTransactionId;
     }
 
+    @NonNull
     public ScheduleType getType() {
         return mType;
     }
 
-    public void setType(ScheduleType type) {
+    public void setType(@NonNull ScheduleType type) {
         mType = type;
     }
 
@@ -200,11 +236,12 @@ public class ScheduledTransaction {
         mRepeatCount = repeatCount;
     }
 
+    @NonNull
     public Date getNextPayDate() {
         return mNextPayDate;
     }
 
-    public void setNextPayDate(Date nextPayDate) {
+    public void setNextPayDate(@NonNull Date nextPayDate) {
         mNextPayDate = nextPayDate;
     }
 

@@ -3,9 +3,15 @@ package ru.alexeystarchikov.moneywallet.Models;
 import androidx.room.ColumnInfo;
 import androidx.room.Entity;
 import androidx.room.Ignore;
+import androidx.room.Index;
 import androidx.room.PrimaryKey;
 
-@Entity(tableName = "BudgetCategory")
+@Entity(tableName = "BudgetCategory",
+        indices = {
+                @Index(name = "BudgetCategoryBudgetIndex", value = "ParentBudgetBudgetID"),
+                @Index(name = "BudgetCategoryCategoryIndex", value = "CategoryCategoryID")
+        }
+)
 public class BudgetCategory {
 
     @PrimaryKey(autoGenerate = true)

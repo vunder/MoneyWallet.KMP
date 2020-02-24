@@ -1,9 +1,11 @@
 package ru.alexeystarchikov.moneywallet.Preferences;
 
+import android.content.Context;
 import android.content.Intent;
 import android.content.SharedPreferences;
 import android.database.sqlite.SQLiteDatabase;
 import android.net.Uri;
+import android.os.Build;
 import android.os.Bundle;
 import android.preference.EditTextPreference;
 import android.preference.Preference;
@@ -34,6 +36,7 @@ import java.util.Objects;
 import javax.inject.Inject;
 
 import androidx.annotation.Nullable;
+import androidx.annotation.RequiresApi;
 import androidx.appcompat.app.AlertDialog;
 import androidx.core.content.FileProvider;
 
@@ -582,6 +585,7 @@ public class SettingsActivity extends AppCompatPreferenceActivity
                     .unregisterOnSharedPreferenceChangeListener(this);
         }
 
+        @RequiresApi(api = Build.VERSION_CODES.M)
         @Override
         public void onSharedPreferenceChanged(SharedPreferences sharedPreferences, String key) {
             final String deviceName = sharedPreferences.getString("sync_device_name", "");
@@ -620,8 +624,12 @@ public class SettingsActivity extends AppCompatPreferenceActivity
                         mWrapper
                                 .unregister(deviceName, (success) -> {
                                     findPreference(key).setEnabled(true);
+                                    Context context = this.getContext();
+                                    if (context == null) {
+                                        context = getActivity();
+                                    }
                                     Toast.makeText(
-                                            getActivity(),
+                                            context,
                                             success
                                                     ? String.format("Unregistered with device name \"%s\"!", deviceName)
                                                     : "Error while unregistering device",

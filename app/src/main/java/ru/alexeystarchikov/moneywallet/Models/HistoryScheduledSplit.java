@@ -1,5 +1,6 @@
 package ru.alexeystarchikov.moneywallet.Models;
 
+import androidx.annotation.NonNull;
 import androidx.room.ColumnInfo;
 import androidx.room.Entity;
 import androidx.room.PrimaryKey;
@@ -19,16 +20,22 @@ public class HistoryScheduledSplit {
     @PrimaryKey(autoGenerate = true)
     @ColumnInfo(name = "HistorySplitID")
     private int mId;
+
     @ColumnInfo(name = "ParentTransactionHistoryScheduleID")
     private int mParentId;
+
     @ColumnInfo(name = "CategoryCategoryID")
     @Nullable
     private Integer mCategoryId;
+
     @ColumnInfo(name = "ProjectProjectID")
     @Nullable
     private Integer mProjectId;
+
     @ColumnInfo(name = "Amount")
+    @NonNull
     private BigDecimal mAmount;
+
     @ColumnInfo(name = "Memo")
     @Nullable
     private String mMemo;
@@ -67,11 +74,12 @@ public class HistoryScheduledSplit {
         mProjectId = projectId;
     }
 
+    @NonNull
     public BigDecimal getAmount() {
         return mAmount;
     }
 
-    public void setAmount(BigDecimal amount) {
+    public void setAmount(@NonNull BigDecimal amount) {
         mAmount = amount;
     }
 

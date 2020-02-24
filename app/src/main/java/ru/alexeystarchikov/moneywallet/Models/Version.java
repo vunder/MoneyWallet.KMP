@@ -1,15 +1,12 @@
 package ru.alexeystarchikov.moneywallet.Models;
 
+import androidx.annotation.NonNull;
 import androidx.room.ColumnInfo;
 import androidx.room.Entity;
 import androidx.room.PrimaryKey;
 import androidx.room.TypeConverters;
 
 import java.util.Date;
-
-/**
- * Created by alexe on 27.08.2017.
- */
 
 @Entity(tableName = "Version")
 @TypeConverters({ DateTypeConverter.class })
@@ -18,10 +15,14 @@ public class Version {
     @PrimaryKey(autoGenerate = true)
     @ColumnInfo(name = "VersionID")
     private int mId;
+
     @ColumnInfo(name = "Date")
+    @NonNull
     private Date mDate;
+
     @ColumnInfo(name = "VersionMajor")
     private int mVersionMajor;
+
     @ColumnInfo(name = "VersionMinor")
     private int mVersionMinor;
 
@@ -33,11 +34,12 @@ public class Version {
         mId = id;
     }
 
+    @NonNull
     public Date getDate() {
         return mDate;
     }
 
-    public void setDate(Date date) {
+    public void setDate(@NonNull Date date) {
         mDate = date;
     }
 

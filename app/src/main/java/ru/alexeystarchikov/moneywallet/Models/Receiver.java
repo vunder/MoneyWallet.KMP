@@ -3,10 +3,13 @@ package ru.alexeystarchikov.moneywallet.Models;
 import android.os.Parcel;
 import android.os.Parcelable;
 
+import androidx.annotation.NonNull;
 import androidx.room.ColumnInfo;
 import androidx.room.Entity;
 import androidx.room.Ignore;
 import androidx.room.PrimaryKey;
+
+import java.util.Objects;
 
 @Entity(tableName = "Receiver")
 public class Receiver implements Parcelable {
@@ -14,10 +17,14 @@ public class Receiver implements Parcelable {
     @PrimaryKey(autoGenerate = true)
     @ColumnInfo(name = "ReceiverID")
     private int mId;
+
     @ColumnInfo(name = "Name")
+    @NonNull
     private String mName;
-//    @ColumnInfo(name = "FullName")
+
+    //    @ColumnInfo(name = "FullName")
 //    private String mFullName;
+
     @ColumnInfo(name = "Description")
     private String mDescription;
 
@@ -26,7 +33,7 @@ public class Receiver implements Parcelable {
     }
 
     @Ignore
-    public Receiver (String name) {
+    public Receiver (@NonNull String name) {
         mName = name;
     }
 
@@ -38,11 +45,12 @@ public class Receiver implements Parcelable {
         mId = id;
     }
 
+    @NonNull
     public String getName() {
         return mName;
     }
 
-    public void setName(String name) {
+    public void setName(@NonNull String name) {
         mName = name;
     }
 
@@ -76,7 +84,7 @@ public class Receiver implements Parcelable {
 
     private Receiver(Parcel in) {
         mId = in.readInt();
-        mName = in.readString();
+        mName = Objects.requireNonNull(in.readString());
         mDescription = in.readString();
     }
 
