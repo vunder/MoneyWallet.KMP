@@ -64,7 +64,7 @@ public final class PreferencesHelper {
     public static final String SHOW_CLOSED_ACCOUNTS = "show_closed_accounts";
     public static final String USE_LOCATION_BY_DEFAULT = "default_location_usage";
     public static final String TRANSACTION_AUTO_FILL = "transactionautofill";
-    public static final String TRANSACTION_AUTO_CORRECT_AMOUNT = "autocorrectamount";
+    private static final String TRANSACTION_AUTO_CORRECT_AMOUNT = "autocorrectamount";
 
     private static final String NEED_RELOAD_KEY = BuildConfig.APPLICATION_ID + "_needReload";
 
@@ -426,15 +426,15 @@ public final class PreferencesHelper {
     public static void backupValues(Activity activity, OptionDao dao) {
         SharedPreferences preferences = PreferenceManager.getDefaultSharedPreferences(activity);
         if (preferences.contains(VIEW_GROUPS_OF_ACCOUNTS)) {
-            String value = Boolean.toString(preferences.getBoolean(VIEW_GROUPS_OF_ACCOUNTS, false));
-            updateOptionsValue(APPLICATION_PREFIX + "viewgroupsofaccounts", value, dao);
+            updateOptionsValue(APPLICATION_PREFIX + "viewgroupsofaccounts", preferences.getBoolean(VIEW_GROUPS_OF_ACCOUNTS, false), dao);
         }
         if (preferences.contains(APP_THEME)) {
             updateOptionsValue(APPLICATION_PREFIX + "theme", preferences.getString(APP_THEME, "System"), dao);
         }
-        updateOptionsValue(APPLICATION_PREFIX + TRANSACTION_AUTO_FILL, Boolean.toString(preferences.getBoolean(TRANSACTION_AUTO_FILL, true)), dao);
-        updateOptionsValue(APPLICATION_PREFIX + TRANSACTION_AUTO_CORRECT_AMOUNT, Boolean.toString(preferences.getBoolean(TRANSACTION_AUTO_FILL, true)), dao);
-        updateOptionsValue(FILL_SPLIT_FROM_RECEIPT, Boolean.toString(preferences.getBoolean(FILL_SPLIT_FROM_RECEIPT, true)), dao);
+        updateOptionsValue(APPLICATION_PREFIX + TRANSACTION_AUTO_FILL, preferences.getBoolean(TRANSACTION_AUTO_FILL, true), dao);
+        updateOptionsValue(APPLICATION_PREFIX + TRANSACTION_AUTO_CORRECT_AMOUNT, preferences.getBoolean(TRANSACTION_AUTO_FILL, true), dao);
+        updateOptionsValue(FILL_SPLIT_FROM_RECEIPT, preferences.getBoolean(FILL_SPLIT_FROM_RECEIPT, true), dao);
+        updateOptionsValue(APPLICATION_PREFIX + "defaultlocationusage", preferences.getBoolean(USE_LOCATION_BY_DEFAULT, true), dao);
         //Accounts order
         String order = preferences.getString(ACCOUNTS_ORDER, "");
         Option option = dao.find(APPLICATION_PREFIX + "accountsorder");
@@ -451,6 +451,10 @@ public final class PreferencesHelper {
         }
         //Reports
         backupReportSettings(activity, dao);
+    }
+
+    private static void updateOptionsValue(String name, boolean value, OptionDao dao) {
+        updateOptionsValue(name, Boolean.toString(value), dao);
     }
 
     private static void updateOptionsValue(String name, String value, OptionDao dao) {
