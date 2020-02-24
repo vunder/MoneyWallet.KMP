@@ -37,7 +37,6 @@ import androidx.appcompat.app.AlertDialog;
 import androidx.appcompat.widget.AppCompatAutoCompleteTextView;
 import androidx.core.app.ActivityCompat;
 import androidx.lifecycle.ViewModelProvider;
-import androidx.lifecycle.ViewModelProviders;
 import androidx.preference.PreferenceManager;
 
 import javax.inject.Inject;
@@ -82,7 +81,7 @@ public class TransactionTransactionFragment extends TransactionFragmentBase {
 
         if (getActivity() != null) {
             ((App) getActivity().getApplication()).getAppComponent().inject(this);
-            mViewModel = ViewModelProviders.of(getActivity(), mViewModelFactory).get(TransactionEditViewModel.class);
+            mViewModel = new ViewModelProvider(getActivity(), mViewModelFactory).get(TransactionEditViewModel.class);
         }
     }
 
@@ -186,7 +185,7 @@ public class TransactionTransactionFragment extends TransactionFragmentBase {
 //        lp.setMargins(0, 0, 0,
 //                (int)TypedValue.applyDimension(TypedValue.COMPLEX_UNIT_DIP, 80, getResources().getDisplayMetrics()));
 
-        if (getContext() != null && getActivity() != null && getParentFragmentManager() != null) {
+        if (getContext() != null && getActivity() != null) {
             mDisposable.add(RxTextView.textChanges(mMemoEditText).distinctUntilChanged().subscribe(mViewModel::setMemo));
 
             mDisposable.add(RxTextView.textChanges(mNumberEditText).distinctUntilChanged().subscribe(mViewModel::setNumber));

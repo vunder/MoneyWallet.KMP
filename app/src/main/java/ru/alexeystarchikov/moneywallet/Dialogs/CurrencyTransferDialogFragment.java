@@ -14,7 +14,6 @@ import androidx.annotation.Nullable;
 import androidx.fragment.app.DialogFragment;
 import androidx.fragment.app.FragmentManager;
 import androidx.lifecycle.ViewModelProvider;
-import androidx.lifecycle.ViewModelProviders;
 
 import java.math.BigDecimal;
 import java.util.concurrent.TimeUnit;
@@ -94,7 +93,7 @@ public class CurrencyTransferDialogFragment extends DialogFragment {
         if (getActivity() != null) {
             ((App) getActivity().getApplication()).getAppComponent().inject(this);
         }
-        mViewModel = ViewModelProviders.of(this, mViewModelFactory).get(CurrencyConvertViewModel.class);
+        mViewModel = new ViewModelProvider(this, mViewModelFactory).get(CurrencyConvertViewModel.class);
 
         if (savedInstanceState == null && getArguments() != null) {
             Bundle arguments = getArguments();

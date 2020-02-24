@@ -14,7 +14,6 @@ import androidx.fragment.app.Fragment;
 import androidx.fragment.app.FragmentManager;
 import androidx.fragment.app.FragmentTransaction;
 import androidx.lifecycle.ViewModelProvider;
-import androidx.lifecycle.ViewModelProviders;
 import io.reactivex.disposables.CompositeDisposable;
 import ru.alexeystarchikov.moneywallet.Dagger.App;
 import ru.alexeystarchikov.moneywallet.OnBackPressed;
@@ -50,7 +49,7 @@ public class ReportsActivity extends AppCompatActivity {
         setContentView(R.layout.activity_reports);
 
         ((App) getApplication()).getAppComponent().inject(this);
-        ReportsViewModel viewModel = ViewModelProviders.of(this, mViewModelFactory).get(ReportsViewModel.class);
+        ReportsViewModel viewModel = new ViewModelProvider(this, mViewModelFactory).get(ReportsViewModel.class);
 
         viewModel.getSelectedReport().observe(this, presenter -> {
             if (presenter != null) {

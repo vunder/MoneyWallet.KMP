@@ -4,7 +4,6 @@ import androidx.appcompat.app.ActionBar;
 import androidx.appcompat.app.AppCompatActivity;
 import androidx.fragment.app.Fragment;
 import androidx.lifecycle.ViewModelProvider;
-import androidx.lifecycle.ViewModelProviders;
 
 import android.content.Intent;
 import android.os.Bundle;
@@ -100,7 +99,7 @@ public class BudgetDetailsFragment extends Fragment {
             ((App) getActivity().getApplication()).getAppComponent().inject(this);
         }
 
-        mViewModel = ViewModelProviders.of(this, mViewModelFactory).get(BudgetDetailsViewModel.class);
+        mViewModel = new ViewModelProvider(this, mViewModelFactory).get(BudgetDetailsViewModel.class);
     }
 
     @Nullable
