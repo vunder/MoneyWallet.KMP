@@ -162,7 +162,10 @@ public final class PreferencesHelper {
                 case APPLICATION_PREFIX + "accountsorder":
                     List<String> ids = new ArrayList<>();
                     for (String pair : option.getValue().split("&")) {
-                        ids.add(pair.split("=")[1]);
+                        String[] items = pair.split("=");
+                        if (items.length > 1) {
+                            ids.add(items[1]);
+                        }
                     }
                     editor.putString(ACCOUNTS_ORDER, TextUtils.join(",", ids));
                     break;
@@ -432,7 +435,7 @@ public final class PreferencesHelper {
         if (!StringUtils.isEmpty(order)) {
             int index = 0;
             List<String> res = new ArrayList<>();
-            for (String val: order.split(",")) {
+            for (String val : order.split(",")) {
                 res.add(index++ + "=" + val);
             }
             order = TextUtils.join("&", res);

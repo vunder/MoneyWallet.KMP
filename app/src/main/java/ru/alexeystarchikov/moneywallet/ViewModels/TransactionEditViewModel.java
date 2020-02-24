@@ -601,7 +601,7 @@ public class TransactionEditViewModel extends AndroidViewModel {
 
     public void setMemo(String memo) {
         if (StringUtils.textChanged(mMemo, memo)) {
-            mMemo = memo != null ? memo.trim().replace("\r", "\r\n").replace("\r\n\n", "\r\n") : "";
+            mMemo = memo != null ? removeLineBreaks(memo) : null;
             raiseMemo();
             raiseChanged();
         }
@@ -799,6 +799,9 @@ public class TransactionEditViewModel extends AndroidViewModel {
     }
 
     private int saveTransaction() {
+        if (mMemo != null) {
+            mMemo = mMemo.trim();
+        }
         //updating balance
         if (mAccount != null) {
             mAccount.setBalance(BigDecimal.valueOf(mDatabase.getAccountDao().getBalance(mAccount.getId())));
@@ -1262,9 +1265,13 @@ public class TransactionEditViewModel extends AndroidViewModel {
     private void raiseMemo() {
         mMemoData.postValue(
                 mMemo != null
-                        ? mMemo.trim().replace("\r", "\r\n").replace("\r\n\n", "\r\n")
-                        : ""
+                        ? removeLineBreaks(mMemo)
+                        : null
         );
+    }
+
+    private String removeLineBreaks(String string) {
+        return string.replace("\r", "\r\n").replace("\r\n\n", "\r\n");
     }
 
     private void raiseNumber() {

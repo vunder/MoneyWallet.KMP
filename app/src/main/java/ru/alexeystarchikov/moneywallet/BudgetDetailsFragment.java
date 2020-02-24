@@ -389,8 +389,8 @@ public class BudgetDetailsFragment extends Fragment {
 
         public void setData(List<Transaction> transactions) {
             DiffUtil.DiffResult diffResult = DiffUtil.calculateDiff(new MyDiffCallback(transactions, mTransactions));
-            diffResult.dispatchUpdatesTo(this);
             mTransactions = transactions;
+            diffResult.dispatchUpdatesTo(this);
         }
 
         private void processCurrencyForAccount(int accountId, MoneyWalletDatabase db) {

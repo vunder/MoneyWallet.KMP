@@ -221,7 +221,9 @@ public class ReportSettingsFragment extends Fragment {
                                 categoryNames.add(category.getName());
                             }
                         }
-                        String value = TextUtils.join(", ", categoryNames.subList(0, Math.min(2, categoryNames.size() - (!includeEmpty ? 1 : 0))));
+                        int idx = Math.min(2, categoryNames.size() - (!includeEmpty ? 1 : 0));
+                        idx = Math.max(0, idx);
+                        String value = TextUtils.join(", ", categoryNames.subList(0, idx));
                         if (categories.length > Math.min((includeEmpty ? 2 : 3), categories.length)) {
                             value += ", ...";
                         }
@@ -247,7 +249,9 @@ public class ReportSettingsFragment extends Fragment {
                         for (int id : projects) {
                             projectNames.add(mDatabase.getProjectDao().get(id).getName());
                         }
-                        String value = TextUtils.join(", ", projectNames.subList(0, Math.min(2, projectNames.size() - (!includeEmpty ? 1 : 0))));
+                        int idx = Math.min(2, projectNames.size() - (!includeEmpty ? 1 : 0));
+                        idx = Math.max(0, idx);
+                        String value = TextUtils.join(", ", projectNames.subList(0, idx));
                         if (projects.length > Math.min((includeEmpty ? 2 : 3), projects.length)) {
                             value += ", ...";
                         }
@@ -273,7 +277,9 @@ public class ReportSettingsFragment extends Fragment {
                         for (int id : receivers) {
                             receiverNames.add(mDatabase.getReceiverDao().get(id).getName());
                         }
-                        String value = TextUtils.join(", ", receiverNames.subList(0, Math.min(2, receiverNames.size() - (!includeEmpty ? 1 : 0))));
+                        int idx = Math.min(2, receiverNames.size() - (!includeEmpty ? 1 : 0));
+                        idx = Math.max(0, idx);
+                        String value = TextUtils.join(", ", receiverNames.subList(0, idx));
                         if (receivers.length > Math.min((includeEmpty ? 2 : 3), receivers.length)) {
                             value += ", ...";
                         }

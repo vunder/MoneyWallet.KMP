@@ -48,19 +48,16 @@ import butterknife.OnCheckedChanged;
 import butterknife.OnClick;
 import butterknife.OnTouch;
 import butterknife.Unbinder;
-import io.reactivex.Single;
 import io.reactivex.android.schedulers.AndroidSchedulers;
 import io.reactivex.disposables.CompositeDisposable;
 import ru.alexeystarchikov.moneywallet.Dagger.App;
 import ru.alexeystarchikov.moneywallet.Dialogs.AccountSelectionDialogFragment;
 import ru.alexeystarchikov.moneywallet.Dialogs.AmountDialogFragment;
 import ru.alexeystarchikov.moneywallet.Dialogs.CategorySelectionDialogFragment;
-import ru.alexeystarchikov.moneywallet.Dialogs.CurrencyTransferDialogFragment;
 import ru.alexeystarchikov.moneywallet.Dialogs.ProjectSelectionDialogFragment;
 import ru.alexeystarchikov.moneywallet.Dialogs.ReceiverSelectionDialogFragment;
 import ru.alexeystarchikov.moneywallet.Models.Account;
 import ru.alexeystarchikov.moneywallet.Models.Category;
-import ru.alexeystarchikov.moneywallet.Models.Currency;
 import ru.alexeystarchikov.moneywallet.RxExtentions.RxTextView;
 import ru.alexeystarchikov.moneywallet.ViewModels.TransactionEditViewModel;
 
@@ -102,9 +99,25 @@ public class TransactionTransactionFragment extends TransactionFragmentBase {
         mViewModel.projectText().observe(getViewLifecycleOwner(), mProjectButton::setText);
         mViewModel.useLocation().observe(getViewLifecycleOwner(), mUseLocationSwitch::setChecked);
         mViewModel.locationAvailable().observe(getViewLifecycleOwner(), x -> mUseLocationSwitch.setVisibility(x ? View.VISIBLE : View.GONE));
-        mViewModel.memo().observe(getViewLifecycleOwner(), mMemoEditText::setText);
-        mViewModel.number().observe(getViewLifecycleOwner(), mNumberEditText::setText);
+        mViewModel.memo().observe(getViewLifecycleOwner(), text -> {
+            String oldText = mMemoEditText.getText() != null ? mMemoEditText.getText().toString() : null;
+            if (StringUtils.textChanged(text, oldText)) {
+                mMemoEditText.setText(text);
+            }
+        });
+        mViewModel.number().observe(getViewLifecycleOwner(), text -> {
+            String oldText = mNumberEditText.getText() != null ? mNumberEditText.getText().toString() : null;
+            if (StringUtils.textChanged(text, oldText)) {
+                mNumberEditText.setText(text);
+            }
+        });
         mViewModel.confirmed().observe(getViewLifecycleOwner(), mConfirmedCheckBox::setChecked);
+        mViewModel.contact().observe(getViewLifecycleOwner(), text -> {
+            String oldText = mContactTextView.getText() != null ? mContactTextView.getText().toString() : null;
+            if (StringUtils.textChanged(text, oldText)) {
+                mContactTextView.setText(text);
+            }
+        });
     }
 
     @Override

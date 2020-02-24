@@ -97,7 +97,7 @@ public class SplitEditDialogFragment extends DialogFragment {
 
     private SplitEditDialogListener mDialogListener;
 
-    public void setDialogListener(SplitEditDialogListener listener) {
+    void setDialogListener(SplitEditDialogListener listener) {
         mDialogListener = listener;
     }
 

@@ -838,12 +838,7 @@ public class AccountDetailsFragment extends Fragment {
                 mProjectTextView.setText(projects.get(mTransaction.getProjectId()));
                 mProjectTextView.setVisibility(View.VISIBLE);
             } else {
-                if (hasSplits) {
-                    mProjectTextView.setText(getString(R.string.has_splits_text));
-                    mProjectTextView.setVisibility(View.VISIBLE);
-                } else {
-                    mProjectTextView.setVisibility(View.GONE);
-                }
+                mProjectTextView.setVisibility(View.GONE);
             }
             String memo = mTransaction.getMemo() != null ? mTransaction.getMemo().trim().replace("\r", "\r\n").replace("\r\n\n", "\r\n") : "";
             if (memo.length() > 0) {
