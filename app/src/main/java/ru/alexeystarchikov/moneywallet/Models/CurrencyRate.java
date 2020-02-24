@@ -3,26 +3,33 @@ package ru.alexeystarchikov.moneywallet.Models;
 import androidx.annotation.Nullable;
 import androidx.room.ColumnInfo;
 import androidx.room.Entity;
+import androidx.room.Index;
 import androidx.room.PrimaryKey;
 import androidx.room.TypeConverters;
 
 import java.util.Date;
 
-@Entity(tableName = "CurrencyRate")
-@TypeConverters({ DateTypeConverter.class })
+@Entity(tableName = "CurrencyRate",
+        indices = {@Index(name = "CurrencyRateIndex", value = "ParentCurrencyCurrencyID")}
+)
+@TypeConverters({DateTypeConverter.class})
 public final class CurrencyRate {
 
     @PrimaryKey(autoGenerate = true)
     @ColumnInfo(name = "RateID")
     private int mId;
     @ColumnInfo(name = "ParentCurrencyCurrencyID")
-    private int mParentCurrencyId;
+    @Nullable
+    private Integer mParentCurrencyId;
     @ColumnInfo(name = "Date")
+    @Nullable
     private Date mDate = new Date();
     @ColumnInfo(name = "Rate")
-    private double mRate;
+    @Nullable
+    private Double mRate;
 
-    public CurrencyRate() {}
+    public CurrencyRate() {
+    }
 
     private CurrencyRate(@Nullable Currency currency) {
         if (currency != null) {
@@ -35,7 +42,7 @@ public final class CurrencyRate {
         mRate = rate;
     }
 
-    public CurrencyRate(Date date, double rate, @Nullable Currency currency) {
+    public CurrencyRate(@Nullable Date date, @Nullable Double rate, @Nullable Currency currency) {
         this(currency);
         mDate = date;
         mRate = rate;
@@ -49,27 +56,30 @@ public final class CurrencyRate {
         mId = id;
     }
 
-    public int getParentCurrencyId() {
+    @Nullable
+    public Integer getParentCurrencyId() {
         return mParentCurrencyId;
     }
 
-    public void setParentCurrencyId(int parentCurrencyId) {
+    public void setParentCurrencyId(@Nullable Integer parentCurrencyId) {
         mParentCurrencyId = parentCurrencyId;
     }
 
+    @Nullable
     public Date getDate() {
         return mDate;
     }
 
-    public void setDate(Date date) {
+    public void setDate(@Nullable Date date) {
         mDate = date;
     }
 
-    public double getRate() {
+    @Nullable
+    public Double getRate() {
         return mRate;
     }
 
-    public void setRate(double rate) {
+    public void setRate(@Nullable Double rate) {
         mRate = rate;
     }
 

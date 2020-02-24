@@ -1,5 +1,6 @@
 package ru.alexeystarchikov.moneywallet.Models;
 
+import androidx.annotation.NonNull;
 import androidx.room.ColumnInfo;
 import androidx.room.Entity;
 import androidx.room.PrimaryKey;
@@ -17,10 +18,13 @@ public class Budget {
     @ColumnInfo(name = "BudgetID")
     private int mId;
     @ColumnInfo(name = "Name")
+    @NonNull
     private String mName;
     @ColumnInfo(name = "Type")
+    @NonNull
     private BudgetType mType;
     @ColumnInfo(name = "AmountLimit")
+    @NonNull
     private BigDecimal mLimit;
     @ColumnInfo(name = "Balance")
     @Nullable
@@ -48,19 +52,21 @@ public class Budget {
         mId = id;
     }
 
+    @NonNull
     public String getName() {
         return mName;
     }
 
-    public void setName(String name) {
+    public void setName(@NonNull String name) {
         mName = name;
     }
 
+    @NonNull
     public BudgetType getType() {
         return mType;
     }
 
-    public void setType(BudgetType type) {
+    public void setType(@NonNull BudgetType type) {
         mType = type;
     }
 
