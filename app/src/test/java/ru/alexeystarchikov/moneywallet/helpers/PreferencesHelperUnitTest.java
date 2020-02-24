@@ -2,6 +2,8 @@ package ru.alexeystarchikov.moneywallet.helpers;
 
 import android.content.SharedPreferences;
 
+import androidx.preference.PreferenceManager;
+
 import org.junit.Before;
 import org.junit.Test;
 import org.junit.runner.RunWith;
