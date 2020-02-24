@@ -2,11 +2,13 @@ package ru.alexeystarchikov.moneywallet.Dialogs;
 
 import android.app.AlertDialog;
 import android.app.Dialog;
+import android.content.SharedPreferences;
 import android.os.Bundle;
 
 import androidx.annotation.NonNull;
 import androidx.annotation.Nullable;
 
+import android.preference.PreferenceManager;
 import android.view.LayoutInflater;
 import android.view.View;
 import android.view.ViewGroup;
@@ -213,6 +215,8 @@ public class AccountSelectionDialogFragment extends DialogFragment {
 
     private void setSelectedAccount(Account account) {
         if (mAccountSelectionDialogListener != null) {
+            SharedPreferences preferences = PreferenceManager.getDefaultSharedPreferences(getContext());
+            preferences.edit().putInt(PreferencesHelper.LAST_USED_ACCOUNT_ID, account.getId()).apply();
             mAccountSelectionDialogListener.onAccountSelected(account);
             dismiss();
         }

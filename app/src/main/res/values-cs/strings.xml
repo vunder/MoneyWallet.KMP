@@ -158,6 +158,9 @@
     <string name="new_split_title">Nové rozdělení</string>
     <string name="edit_split_title">Editace příjemce</string>
     <string name="split_sum_not_matches_transaction">The sum of all splits does not match transaction\'s amount</string>
+    <string name="splits_sum_amount">Split sum:</string>
+    <string name="splits_above_amount">excess:</string>
+    <string name="splits_not_assigned_amount">not assigned:</string>
     <string name="transaction_editor_has_changed">Transaction has changes</string>
     <string name="transaction_editor_cancel_changes">By closing editor all made changes would be lost</string>
     <string name="transaction_editor_confirm_cancel">Close editor</string>
@@ -206,6 +209,8 @@
     <string name="prefs_about_version">Current version</string>
     <string name="prefs_about_donations">Podpořte vývojáře !</string>
     <string name="prefs_trn_editing_category">Transaction editing</string>
+    <string name="prefs_trn_auto_fill_transaction">Autofill transaction</string>
+    <string name="prefs_trn_auto_fill_transaction_summary">Automatically fill transaction fields when selecting receiver</string>
     <string name="prefs_trn_auto_correct_amount">Auto korekce částky</string>
     <string name="prefs_trn_auto_correct_amount_description">Autom.korekce částky vzhledem k transakční kategorii: Pouze plusová částka pro příjmy  a pouze záporná částka pro výdaje</string>
     <string name="prefs_trn_default_location_usage">Use location services by default</string>
@@ -343,6 +348,7 @@
     <string name="recurring_business_days_only">Pouze v pracovní dny</string>
     <string name="recurring_execute_automatically">Automatické provedení</string>
     <string name="recurring_generate_number">Generate number</string>
+    <string name="recurring_options_are_not_correct">Recurring options are not correct</string>
 
     <string name="schedule_execute">Execute</string>
     <string name="schedule_execute_title">Execute scheduled transaction</string>

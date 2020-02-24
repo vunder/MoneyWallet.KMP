@@ -21,7 +21,6 @@ import com.anjlab.android.iab.v3.BillingProcessor;
 import com.anjlab.android.iab.v3.Constants;
 import com.anjlab.android.iab.v3.TransactionDetails;
 
-import java.io.ByteArrayOutputStream;
 import java.io.File;
 import java.io.FileInputStream;
 import java.io.FileOutputStream;
@@ -305,29 +304,34 @@ public class SettingsActivity extends AppCompatPreferenceActivity
             refreshShrink();
         }
 
-        private void prepareDatabaseBackup(OutputStream outputStream) {
+        private byte[] prepareDatabaseBackup() {
             PreferencesHelper.backupValues(getActivity(), mDatabase.getOptionDao());
             mDatabase.getOpenHelper().getWritableDatabase().execSQL("VACUUM;");
             InputStream is;
+            byte[] data = null;
             try {
                 is = new FileInputStream(getActivity().getDatabasePath("moneywallet.sqlite"));
-                Encryption.encrypt(is, outputStream);
+                data = Encryption.encrypt(is);
                 is.close();
             } catch (Exception e) {
                 e.printStackTrace();
             }
+            return data;
         }
 
         private void backupToOneDrive() {
-            ByteArrayOutputStream os = new ByteArrayOutputStream();
-            prepareDatabaseBackup(os);
             if (mBackupDisposable != null && !mBackupDisposable.isDisposed()) {
                 mBackupDisposable.dispose();
                 mBackupDisposable = null;
             }
+            byte[] data = prepareDatabaseBackup();
+            if (data == null || data.length <= 0) {
+                Toast.makeText(getActivity(), "Error while decrypting backup", Toast.LENGTH_LONG).show();
+                return;
+            }
             Toast toast = Toast.makeText(getActivity(), "Upload progress: 0%", Toast.LENGTH_SHORT);
             mBackupDisposable = mWrapper
-                    .sendBackup(os.toByteArray(), new SimpleDateFormat("yyyy-MM-dd-HH-mm-ss", Locale.getDefault()).format(Calendar.getInstance(Locale.getDefault()).getTime()) + ".sqlite")
+                    .sendBackup(data, new SimpleDateFormat("yyyy-MM-dd-HH-mm-ss", Locale.getDefault()).format(Calendar.getInstance(Locale.getDefault()).getTime()) + ".sqlite")
                     .subscribe(
                             o -> {
                                 Log.d("Upload progress", o.toString());
@@ -336,7 +340,6 @@ public class SettingsActivity extends AppCompatPreferenceActivity
                             },
                             error -> {
                                 toast.cancel();
-                                os.close();
                                 Toast.makeText(getActivity(),
                                         "Upload error\n" + error.getMessage(),
                                         Toast.LENGTH_SHORT
@@ -344,7 +347,6 @@ public class SettingsActivity extends AppCompatPreferenceActivity
                             },
                             () -> {
                                 toast.cancel();
-                                os.close();
                                 mBackupDisposable.dispose();
                                 mBackupDisposable = null;
                                 Toast.makeText(getActivity(),
@@ -375,8 +377,9 @@ public class SettingsActivity extends AppCompatPreferenceActivity
             }
 
             try {
+                byte[] data = prepareDatabaseBackup();
                 FileOutputStream os = new FileOutputStream(backupFolder.getPath() + "/" + filename);
-                prepareDatabaseBackup(os);
+                os.write(data, 0, data.length);
                 os.close();
             } catch (Exception e) {
                 e.printStackTrace();

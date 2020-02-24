@@ -43,34 +43,23 @@ public class Encryption {
         }
     }
 
-    public static void encrypt(InputStream inputStream, OutputStream outputStream) {
+    public static byte[] encrypt(InputStream inputStream) {
         Cipher cipher;
         try {
             SecretKey key = new SecretKeySpec(KEY, "AES");
             cipher = Cipher.getInstance(CIPHER_ALGORITHM);
             cipher.init(Cipher.ENCRYPT_MODE, key, new IvParameterSpec(SALT));
-            try (ByteArrayOutputStream baos = new ByteArrayOutputStream()) {
-                int length;
-                byte[] buffer = new byte[1024];
-                while ((length = inputStream.read(buffer)) > 0) {
-                    baos.write(buffer, 0, length);
-                }
-                byte[] b = cipher.doFinal(baos.toByteArray());
-                outputStream.write(b, 0, b.length);
+
+            byte[] fileData = new byte[inputStream.available()];
+            int read = 0;
+            while(read != fileData.length) {
+                read += inputStream.read(fileData, read, fileData.length - read);
             }
+            return cipher.doFinal(fileData);
         } catch (Exception exception) {
             exception.printStackTrace();
+            return null;
         }
-//        CipherOutputStream cipherOutputStream = new CipherOutputStream(outputStream, cipher);
-//        int length;
-//        byte[] buffer = new byte[1024];
-//        try {
-//            while ((length = inputStream.read(buffer)) > 0) {
-//                cipherOutputStream.write(buffer, 0, length);
-//            }
-//        } catch (Exception exception) {
-//            exception.printStackTrace();
-//        }
     }
 
     public static String decrypt(String encryptedText) {

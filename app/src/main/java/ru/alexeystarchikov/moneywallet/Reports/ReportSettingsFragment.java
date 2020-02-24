@@ -50,6 +50,7 @@ import ru.alexeystarchikov.moneywallet.Reports.Models.ReportSettings;
 import ru.alexeystarchikov.moneywallet.Reports.ViewModels.CustomReportViewModel;
 import ru.alexeystarchikov.moneywallet.Reports.ViewModels.ReportsViewModel;
 
+
 public class ReportSettingsFragment extends Fragment {
 
     public static ReportSettingsFragment newInstance() {
@@ -220,7 +221,9 @@ public class ReportSettingsFragment extends Fragment {
                                 categoryNames.add(category.getName());
                             }
                         }
-                        String value = TextUtils.join(", ", categoryNames.subList(0, Math.min(2, categoryNames.size() - (!includeEmpty ? 1 : 0))));
+                        int idx = Math.min(2, categoryNames.size() - (!includeEmpty ? 1 : 0));
+                        idx = Math.max(0, idx);
+                        String value = TextUtils.join(", ", categoryNames.subList(0, idx));
                         if (categories.length > Math.min((includeEmpty ? 2 : 3), categories.length)) {
                             value += ", ...";
                         }
@@ -246,7 +249,9 @@ public class ReportSettingsFragment extends Fragment {
                         for (int id : projects) {
                             projectNames.add(mDatabase.getProjectDao().get(id).getName());
                         }
-                        String value = TextUtils.join(", ", projectNames.subList(0, Math.min(2, projectNames.size() - (!includeEmpty ? 1 : 0))));
+                        int idx = Math.min(2, projectNames.size() - (!includeEmpty ? 1 : 0));
+                        idx = Math.max(0, idx);
+                        String value = TextUtils.join(", ", projectNames.subList(0, idx));
                         if (projects.length > Math.min((includeEmpty ? 2 : 3), projects.length)) {
                             value += ", ...";
                         }
@@ -272,7 +277,9 @@ public class ReportSettingsFragment extends Fragment {
                         for (int id : receivers) {
                             receiverNames.add(mDatabase.getReceiverDao().get(id).getName());
                         }
-                        String value = TextUtils.join(", ", receiverNames.subList(0, Math.min(2, receiverNames.size() - (!includeEmpty ? 1 : 0))));
+                        int idx = Math.min(2, receiverNames.size() - (!includeEmpty ? 1 : 0));
+                        idx = Math.max(0, idx);
+                        String value = TextUtils.join(", ", receiverNames.subList(0, idx));
                         if (receivers.length > Math.min((includeEmpty ? 2 : 3), receivers.length)) {
                             value += ", ...";
                         }
@@ -530,9 +537,12 @@ public class ReportSettingsFragment extends Fragment {
                             .show();
                     break;
                 case Categories:
+                case IncomeCategories:
+                case ExpenseCategories:
+                case SeveralCategories:
                     if (getActivity() != null) {
-                        mCompositeDisposable.add(CategoriesSelectionDialogFragment.select(
-                                getActivity().getSupportFragmentManager())
+                        mCompositeDisposable.add(CategoriesSelectionDialogFragment
+                                .select(getActivity().getSupportFragmentManager(), mReportSettings)
                                 .subscribe(x -> refresh()));
                     }
                     break;
@@ -583,94 +593,6 @@ public class ReportSettingsFragment extends Fragment {
                                 }
                                 if (localItems.isEmpty())
                                     return;
-                                int[] newIds = null;
-                                if (!all) {
-                                    newIds = new int[localItems.size()];
-                                    for (int j = 0; j < localItems.size(); ++j) {
-                                        newIds[j] = localItems.get(j);
-                                    }
-                                }
-                                configuration.setCategories(newIds);
-                                dialogInterface.dismiss();
-                                refresh();
-                            }))
-                            .show();
-                    break;
-                case IncomeCategories:
-                    List<Category> categories = mDatabase.getCategoryDao().allIncome();
-                    checked = new boolean[categories.size()];
-                    titles = new String[categories.size()];
-                    ids = configuration.getCategories();
-                    List<Integer> categoryIds = new ArrayList<>();
-                    for (int i = 0; i < categories.size(); ++i) {
-                        titles[i] = categories.get(i).getFullName();
-                    }
-                    if (ids != null) {
-                        for (int id : ids) {
-                            categoryIds.add(id);
-                        }
-                    }
-                    for (int i = 0; i < categories.size(); ++i) {
-                        checked[i] = categoryIds.isEmpty() || categoryIds.contains(categories.get(i).getId());
-                    }
-                    new AlertDialog.Builder(getActivity())
-                            .setTitle(mTitle.getText())
-                            .setMultiChoiceItems(titles, checked, (dialogInterface, idx, state) -> checked[idx] = state)
-                            .setNegativeButton(R.string.dialog_cancel, null)
-                            .setPositiveButton(R.string.dialog_ok, ((dialogInterface, i) -> {
-                                List<Integer> localItems = new ArrayList<>();
-                                boolean all = true;
-                                for (int j = 0; j < categories.size(); ++j) {
-                                    if (checked[j]) {
-                                        localItems.add(categories.get(j).getId());
-                                    } else {
-                                        all = false;
-                                    }
-                                }
-                                int[] newIds = null;
-                                if (!all) {
-                                    newIds = new int[localItems.size()];
-                                    for (int j = 0; j < localItems.size(); ++j) {
-                                        newIds[j] = localItems.get(j);
-                                    }
-                                }
-                                configuration.setCategories(newIds);
-                                dialogInterface.dismiss();
-                                refresh();
-                            }))
-                            .show();
-                    break;
-                case ExpenseCategories:
-                    categories = mDatabase.getCategoryDao().allExpense();
-                    checked = new boolean[categories.size()];
-                    titles = new String[categories.size()];
-                    ids = configuration.getCategories();
-                    categoryIds = new ArrayList<>();
-                    for (int i = 0; i < categories.size(); ++i) {
-                        titles[i] = categories.get(i).getFullName();
-                    }
-                    if (ids != null) {
-                        for (int id : ids) {
-                            categoryIds.add(id);
-                        }
-                    }
-                    for (int i = 0; i < categories.size(); ++i) {
-                        checked[i] = categoryIds.isEmpty() || categoryIds.contains(categories.get(i).getId());
-                    }
-                    new AlertDialog.Builder(getActivity())
-                            .setTitle(mTitle.getText())
-                            .setMultiChoiceItems(titles, checked, (dialogInterface, idx, state) -> checked[idx] = state)
-                            .setNegativeButton(R.string.dialog_cancel, null)
-                            .setPositiveButton(R.string.dialog_ok, ((dialogInterface, i) -> {
-                                List<Integer> localItems = new ArrayList<>();
-                                boolean all = true;
-                                for (int j = 0; j < categories.size(); ++j) {
-                                    if (checked[j]) {
-                                        localItems.add(categories.get(j).getId());
-                                    } else {
-                                        all = false;
-                                    }
-                                }
                                 int[] newIds = null;
                                 if (!all) {
                                     newIds = new int[localItems.size()];
@@ -750,50 +672,6 @@ public class ReportSettingsFragment extends Fragment {
                                 dialogInterface.dismiss();
                                 refresh();
                             })
-                            .show();
-                    break;
-                case SeveralCategories:
-                    categories = mDatabase.getCategoryDao().all();
-                    checked = new boolean[categories.size()];
-                    titles = new String[categories.size()];
-                    ids = configuration.getCategories();
-                    categoryIds = new ArrayList<>();
-                    for (int i = 0; i < categories.size(); ++i) {
-                        titles[i] = categories.get(i).getFullName();
-                    }
-                    if (ids != null) {
-                        for (int id : ids) {
-                            categoryIds.add(id);
-                        }
-                    }
-                    for (int i = 0; i < categories.size(); ++i) {
-                        checked[i] = categoryIds.isEmpty() || categoryIds.contains(categories.get(i).getId());
-                    }
-                    new AlertDialog.Builder(getActivity())
-                            .setTitle(mTitle.getText())
-                            .setMultiChoiceItems(titles, checked, (dialogInterface, idx, state) -> checked[idx] = state)
-                            .setNegativeButton(R.string.dialog_cancel, null)
-                            .setPositiveButton(R.string.dialog_ok, ((dialogInterface, i) -> {
-                                List<Integer> localItems = new ArrayList<>();
-                                boolean all = true;
-                                for (int j = 0; j < categories.size(); ++j) {
-                                    if (checked[j]) {
-                                        localItems.add(categories.get(j).getId());
-                                    } else {
-                                        all = false;
-                                    }
-                                }
-                                int[] newIds = null;
-                                if (!all) {
-                                    newIds = new int[localItems.size()];
-                                    for (int j = 0; j < localItems.size(); ++j) {
-                                        newIds[j] = localItems.get(j);
-                                    }
-                                }
-                                configuration.setCategories(newIds);
-                                dialogInterface.dismiss();
-                                refresh();
-                            }))
                             .show();
                     break;
                 case IncludeSubcategories:
