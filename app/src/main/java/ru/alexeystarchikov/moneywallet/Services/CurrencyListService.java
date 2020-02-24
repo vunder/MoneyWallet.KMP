@@ -116,16 +116,17 @@ public class CurrencyListService {
     }
 
     public Single<List<CurrencyModel>> currenciesList() {
-        return service.currenciesList().map(x -> x.list);
+        return service.currenciesList().doOnError(e -> {}).map(x -> x.list);
     }
 
     public Single<RateInfo> getRate(String code, String mainCode) {
-        return service.currencyRate(code + "_" + mainCode);
+        return service.currencyRate(code + "_" + mainCode).doOnError(e -> {});
     }
 
     public Observable<RateInfo> getRates(String[] codes, String mainCode) {
         return Observable.fromArray(codes)
-                .flatMap(code -> service.currencyRate(code + "_" + mainCode).toObservable());
+                .flatMap(code -> service.currencyRate(code + "_" + mainCode).doOnError(e -> {}).toObservable())
+                .doOnError(e -> {});
     }
 
 }

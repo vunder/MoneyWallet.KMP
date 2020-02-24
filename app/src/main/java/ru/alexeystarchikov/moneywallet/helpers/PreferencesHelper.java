@@ -163,7 +163,10 @@ public final class PreferencesHelper {
                 case APPLICATION_PREFIX + "accountsorder":
                     List<String> ids = new ArrayList<>();
                     for (String pair : option.getValue().split("&")) {
-                        ids.add(pair.split("=")[1]);
+                        String[] items = pair.split("=");
+                        if (items.length > 1) {
+                            ids.add(items[1]);
+                        }
                     }
                     editor.putString(ACCOUNTS_ORDER, TextUtils.join(",", ids));
                     break;
@@ -187,15 +190,6 @@ public final class PreferencesHelper {
                     break;
                 case "viewgroupsofaccounts":
                     editor.putBoolean(VIEW_GROUPS_OF_ACCOUNTS, Boolean.parseBoolean(option.getValue()));
-                    break;
-                case APPLICATION_PREFIX + TRANSACTION_AUTO_FILL:
-                    editor.putBoolean(TRANSACTION_AUTO_FILL, Boolean.parseBoolean(option.getValue()));
-                    break;
-                case APPLICATION_PREFIX + TRANSACTION_AUTO_CORRECT_AMOUNT:
-                    editor.putBoolean(TRANSACTION_AUTO_CORRECT_AMOUNT, Boolean.parseBoolean(option.getValue()));
-                    break;
-                case FILL_SPLIT_FROM_RECEIPT:
-                    editor.putBoolean(FILL_SPLIT_FROM_RECEIPT, Boolean.parseBoolean(option.getValue()));
                     break;
             }
         }

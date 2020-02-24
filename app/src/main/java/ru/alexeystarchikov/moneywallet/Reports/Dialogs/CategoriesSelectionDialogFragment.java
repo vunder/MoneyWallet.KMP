@@ -376,11 +376,9 @@ public class CategoriesSelectionDialogFragment extends DialogFragment {
 
         void setItems(List<Category> categories) {
             MyDiffCallback callback = new MyDiffCallback(categories, mCategories);
-//            DiffUtil.DiffResult diffResult = DiffUtil.calculateDiff(callback);
-//            diffResult.dispatchUpdatesTo(this);
-
+            DiffUtil.DiffResult diffResult = DiffUtil.calculateDiff(callback);
             mCategories = callback.getCategories();
-            notifyItemRangeChanged(0, mCategories.size());
+            diffResult.dispatchUpdatesTo(this);
         }
 
         @Override
