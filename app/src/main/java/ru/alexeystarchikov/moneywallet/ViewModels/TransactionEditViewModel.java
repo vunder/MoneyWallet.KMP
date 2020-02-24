@@ -1301,7 +1301,8 @@ public class TransactionEditViewModel extends AndroidViewModel {
     }
 
     private void fillDataFromReceiver(Receiver receiver) {
-        if (mReceiver == null && mTransactionId == 0 && !mIsScheduledTransaction) {
+        if (PreferenceManager.getDefaultSharedPreferences(getApplication()).getBoolean(PreferencesHelper.TRANSACTION_AUTO_FILL, true)
+                && mReceiver == null && mTransactionId == 0 && !mIsScheduledTransaction) {
             Transaction transaction = mDatabase.getTransactionDao().getLatestTransactionForReceiver(receiver.getId());
             if (transaction != null) {
                 //Account
