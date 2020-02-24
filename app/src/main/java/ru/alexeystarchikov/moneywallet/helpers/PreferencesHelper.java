@@ -141,7 +141,7 @@ public final class PreferencesHelper {
                 case APPLICATION_PREFIX + "theme":
                     editor.putString(APP_THEME, option.getValue());
                     break;
-                case APPLICATION_PREFIX + "language":
+                case APPLICATION_PREFIX + "currentlanguage":
                     if (option.getValue() != null && option.getValue().length() > 0) {
                         editor.putString("app_language", option.getValue().substring(0, 2));
                     } else {
@@ -435,9 +435,14 @@ public final class PreferencesHelper {
         updateOptionsValue(APPLICATION_PREFIX + TRANSACTION_AUTO_CORRECT_AMOUNT, preferences.getBoolean(TRANSACTION_AUTO_FILL, true), dao);
         updateOptionsValue(FILL_SPLIT_FROM_RECEIPT, preferences.getBoolean(FILL_SPLIT_FROM_RECEIPT, true), dao);
         updateOptionsValue(APPLICATION_PREFIX + "defaultlocationusage", preferences.getBoolean(USE_LOCATION_BY_DEFAULT, true), dao);
+        String language = preferences.getString("app_language", null);
+        if (!StringUtils.isEmpty(language) && !language.equals("Default")) {
+            updateOptionsValue(APPLICATION_PREFIX + "currentlanguage", language, dao);
+        } else {
+            removeOptionsValue(APPLICATION_PREFIX + "currentlanguage", dao);
+        }
         //Accounts order
         String order = preferences.getString(ACCOUNTS_ORDER, "");
-        Option option = dao.find(APPLICATION_PREFIX + "accountsorder");
         if (!StringUtils.isEmpty(order)) {
             int index = 0;
             List<String> res = new ArrayList<>();
@@ -446,8 +451,8 @@ public final class PreferencesHelper {
             }
             order = TextUtils.join("&", res);
             updateOptionsValue(APPLICATION_PREFIX + "accountsorder", order, dao);
-        } else if (option != null) {
-            dao.remove(option);
+        } else {
+            removeOptionsValue(APPLICATION_PREFIX + "accountsorder", dao);
         }
         //Reports
         backupReportSettings(activity, dao);
@@ -465,6 +470,13 @@ public final class PreferencesHelper {
         } else {
             option.setValue(value);
             dao.update(option);
+        }
+    }
+
+    private static void removeOptionsValue(String name, OptionDao dao) {
+        Option entity = dao.find(name);
+        if (entity != null) {
+            dao.remove(entity);
         }
     }
 
