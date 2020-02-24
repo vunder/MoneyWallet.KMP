@@ -1063,6 +1063,17 @@ public class TransactionEditViewModel extends AndroidViewModel {
         boolean flag = mUseLocationData.getValue() != null && mUseLocationData.getValue();
         boolean useLocation = (mEditAndExecute && flag) || (!mIsScheduledTransaction && (flag || (mEditModeData.getValue() != null && mEditModeData.getValue())));
 
+        if (mCategory != null) {
+            SharedPreferences preferences = PreferenceManager.getDefaultSharedPreferences(getApplication());
+            if (preferences.getBoolean("auto_correct_amount", true)) {
+                if (mCategory.isIncome()) {
+                    setAmount(mAmount.abs());
+                } else {
+                    setAmount(mAmount.abs().negate());
+                }
+            }
+        }
+
         if (!mIsScheduledTransaction || mEditAndExecute) {
             transactionId = saveTransaction();
             saveSplits(transactionId);
