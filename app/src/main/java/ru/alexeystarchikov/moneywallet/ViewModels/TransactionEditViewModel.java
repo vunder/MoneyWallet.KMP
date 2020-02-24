@@ -1066,6 +1066,17 @@ public class TransactionEditViewModel extends AndroidViewModel {
         boolean flag = mUseLocationData.getValue() != null && mUseLocationData.getValue();
         boolean useLocation = (mEditAndExecute && flag) || (!mIsScheduledTransaction && (flag || (mEditModeData.getValue() != null && mEditModeData.getValue())));
 
+        if (mCategory != null) {
+            SharedPreferences preferences = PreferenceManager.getDefaultSharedPreferences(getApplication());
+            if (preferences.getBoolean("auto_correct_amount", true)) {
+                if (mCategory.isIncome()) {
+                    setAmount(mAmount.abs());
+                } else {
+                    setAmount(mAmount.abs().negate());
+                }
+            }
+        }
+
         if (!mIsScheduledTransaction || mEditAndExecute) {
             transactionId = saveTransaction();
             saveSplits(transactionId);
@@ -1308,7 +1319,8 @@ public class TransactionEditViewModel extends AndroidViewModel {
     }
 
     private void fillDataFromReceiver(Receiver receiver) {
-        if (mReceiver == null && mTransactionId == 0 && !mIsScheduledTransaction) {
+        if (PreferenceManager.getDefaultSharedPreferences(getApplication()).getBoolean(PreferencesHelper.TRANSACTION_AUTO_FILL, true)
+                && mReceiver == null && mTransactionId == 0 && !mIsScheduledTransaction) {
             Transaction transaction = mDatabase.getTransactionDao().getLatestTransactionForReceiver(receiver.getId());
             if (transaction != null) {
                 //Account

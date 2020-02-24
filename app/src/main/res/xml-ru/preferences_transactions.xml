@@ -7,8 +7,11 @@
         <!--<Preference-->
         <!--android:title="date format"/>-->
 
-        <!--<CheckBoxPreference-->
-        <!--android:title="auto fill fields"/>-->
+        <SwitchPreference
+            android:title="@string/prefs_trn_auto_fill_transaction"
+            android:key="transactionautofill"
+            android:summary="@string/prefs_trn_auto_fill_transaction_summary"
+            android:defaultValue="true"/>
 
         <SwitchPreference
             android:title="@string/prefs_trn_auto_correct_amount"

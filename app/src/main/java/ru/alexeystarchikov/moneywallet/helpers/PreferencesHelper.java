@@ -58,12 +58,13 @@ public final class PreferencesHelper {
     public static final String PRO_VERSION_AVAILABILITY = "has_pro_version";
     static final String APP_THEME = "app_theme";
     public static final String VIEW_GROUPS_OF_ACCOUNTS = "view_groups_of_accounts";
-
     public static final String LAST_USED_ACCOUNT_ID = "last_used_account_id";
     public static final String FILL_SPLIT_FROM_RECEIPT = "scan_fill_split";
     public static final String ACCOUNTS_ORDER = "accounts_order";
     public static final String SHOW_CLOSED_ACCOUNTS = "show_closed_accounts";
     public static final String USE_LOCATION_BY_DEFAULT = "default_location_usage";
+    public static final String TRANSACTION_AUTO_FILL = "transactionautofill";
+    private static final String TRANSACTION_AUTO_CORRECT_AMOUNT = "autocorrectamount";
 
     private static final String NEED_RELOAD_KEY = BuildConfig.APPLICATION_ID + "_needReload";
 
@@ -140,7 +141,7 @@ public final class PreferencesHelper {
                 case APPLICATION_PREFIX + "theme":
                     editor.putString(APP_THEME, option.getValue());
                     break;
-                case APPLICATION_PREFIX + "language":
+                case APPLICATION_PREFIX + "currentlanguage":
                     if (option.getValue() != null && option.getValue().length() > 0) {
                         editor.putString("app_language", option.getValue().substring(0, 2));
                     } else {
@@ -419,19 +420,23 @@ public final class PreferencesHelper {
     public static void backupValues(Activity activity, OptionDao dao) {
         SharedPreferences preferences = PreferenceManager.getDefaultSharedPreferences(activity);
         if (preferences.contains(VIEW_GROUPS_OF_ACCOUNTS)) {
-            Option option = dao.find(APPLICATION_PREFIX + "viewgroupsofaccounts");
-            String value = Boolean.toString(preferences.getBoolean(VIEW_GROUPS_OF_ACCOUNTS, false));
-            if (option == null) {
-                option = new Option(APPLICATION_PREFIX + "viewgroupsofaccounts", value);
-                dao.add(option);
-            } else {
-                option.setValue(value);
-                dao.update(option);
-            }
+            updateOptionsValue(APPLICATION_PREFIX + "viewgroupsofaccounts", preferences.getBoolean(VIEW_GROUPS_OF_ACCOUNTS, false), dao);
+        }
+        if (preferences.contains(APP_THEME)) {
+            updateOptionsValue(APPLICATION_PREFIX + "theme", preferences.getString(APP_THEME, "System"), dao);
+        }
+        updateOptionsValue(APPLICATION_PREFIX + TRANSACTION_AUTO_FILL, preferences.getBoolean(TRANSACTION_AUTO_FILL, true), dao);
+        updateOptionsValue(APPLICATION_PREFIX + TRANSACTION_AUTO_CORRECT_AMOUNT, preferences.getBoolean(TRANSACTION_AUTO_FILL, true), dao);
+        updateOptionsValue(FILL_SPLIT_FROM_RECEIPT, preferences.getBoolean(FILL_SPLIT_FROM_RECEIPT, true), dao);
+        updateOptionsValue(APPLICATION_PREFIX + "defaultlocationusage", preferences.getBoolean(USE_LOCATION_BY_DEFAULT, true), dao);
+        String language = preferences.getString("app_language", null);
+        if (!StringUtils.isEmpty(language) && !language.equals("Default")) {
+            updateOptionsValue(APPLICATION_PREFIX + "currentlanguage", language, dao);
+        } else {
+            removeOptionsValue(APPLICATION_PREFIX + "currentlanguage", dao);
         }
         //Accounts order
         String order = preferences.getString(ACCOUNTS_ORDER, "");
-        Option option = dao.find(APPLICATION_PREFIX + "accountsorder");
         if (!StringUtils.isEmpty(order)) {
             int index = 0;
             List<String> res = new ArrayList<>();
@@ -439,17 +444,34 @@ public final class PreferencesHelper {
                 res.add(index++ + "=" + val);
             }
             order = TextUtils.join("&", res);
-            if (option == null) {
-                dao.add(new Option(APPLICATION_PREFIX + "accountsorder", order));
-            } else {
-                option.setValue(order);
-                dao.update(option);
-            }
-        } else if (option != null) {
-            dao.remove(option);
+            updateOptionsValue(APPLICATION_PREFIX + "accountsorder", order, dao);
+        } else {
+            removeOptionsValue(APPLICATION_PREFIX + "accountsorder", dao);
         }
         //Reports
         backupReportSettings(activity, dao);
+    }
+
+    private static void updateOptionsValue(String name, boolean value, OptionDao dao) {
+        updateOptionsValue(name, Boolean.toString(value), dao);
+    }
+
+    private static void updateOptionsValue(String name, String value, OptionDao dao) {
+        Option option = dao.find(name);
+        if (option == null) {
+            option = new Option(name, value);
+            dao.add(option);
+        } else {
+            option.setValue(value);
+            dao.update(option);
+        }
+    }
+
+    private static void removeOptionsValue(String name, OptionDao dao) {
+        Option entity = dao.find(name);
+        if (entity != null) {
+            dao.remove(entity);
+        }
     }
 
     public static void reorderAccountList(List<Account> list, Context context) {
