@@ -6,9 +6,10 @@ import android.content.SharedPreferences;
 import android.net.ConnectivityManager;
 import android.net.NetworkInfo;
 import android.os.AsyncTask;
-import android.preference.PreferenceManager;
 import android.util.Log;
 import android.util.Pair;
+
+import androidx.preference.PreferenceManager;
 
 import com.onedrive.sdk.authentication.AuthorizationInterceptor;
 import com.onedrive.sdk.authentication.IAccountInfo;

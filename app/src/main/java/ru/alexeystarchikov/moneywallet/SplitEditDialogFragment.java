@@ -3,7 +3,6 @@ package ru.alexeystarchikov.moneywallet;
 import android.app.AlertDialog;
 import android.app.Dialog;
 import android.os.Bundle;
-import android.preference.PreferenceManager;
 import androidx.annotation.NonNull;
 import android.view.LayoutInflater;
 import android.view.View;
@@ -16,6 +15,8 @@ import java.math.BigDecimal;
 import javax.inject.Inject;
 
 import androidx.fragment.app.DialogFragment;
+import androidx.preference.PreferenceManager;
+
 import io.reactivex.disposables.CompositeDisposable;
 import ru.alexeystarchikov.moneywallet.Dagger.App;
 import ru.alexeystarchikov.moneywallet.Dao.MoneyWalletDatabase;

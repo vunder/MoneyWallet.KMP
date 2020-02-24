@@ -2,11 +2,12 @@ package ru.alexeystarchikov.moneywallet.ViewModels;
 
 import android.app.Activity;
 import android.content.SharedPreferences;
-import android.preference.PreferenceManager;
 
 import javax.inject.Inject;
 
 import androidx.lifecycle.ViewModel;
+import androidx.preference.PreferenceManager;
+
 import ru.alexeystarchikov.moneywallet.Dao.MoneyWalletDatabase;
 import ru.alexeystarchikov.moneywallet.Models.Account;
 import ru.alexeystarchikov.moneywallet.helpers.PreferencesHelper;
