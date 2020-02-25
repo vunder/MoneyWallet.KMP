@@ -5,15 +5,13 @@ import android.app.Dialog;
 import android.os.Bundle;
 import androidx.annotation.NonNull;
 import android.view.LayoutInflater;
-import android.view.View;
-import android.widget.Button;
-
-import com.google.android.material.textfield.TextInputEditText;
 
 import java.math.BigDecimal;
+import java.util.Objects;
 
 import javax.inject.Inject;
 
+import androidx.annotation.Nullable;
 import androidx.fragment.app.DialogFragment;
 import androidx.preference.PreferenceManager;
 
@@ -28,6 +26,7 @@ import ru.alexeystarchikov.moneywallet.Models.Category;
 import ru.alexeystarchikov.moneywallet.Models.Currency;
 import ru.alexeystarchikov.moneywallet.Models.Split;
 import ru.alexeystarchikov.moneywallet.RxExtentions.RxTextView;
+import ru.alexeystarchikov.moneywallet.databinding.DialogSplitEditBinding;
 
 public class SplitEditDialogFragment extends DialogFragment {
 
@@ -91,6 +90,7 @@ public class SplitEditDialogFragment extends DialogFragment {
     private CompositeDisposable mDisposable = new CompositeDisposable();
     @Inject
     MoneyWalletDatabase mDatabase;
+    private DialogSplitEditBinding binding;
 
     public interface SplitEditDialogListener {
         void onSplitEdit(Split split);
@@ -102,19 +102,32 @@ public class SplitEditDialogFragment extends DialogFragment {
         mDialogListener = listener;
     }
 
+    @Override
+    public void onCreate(@Nullable Bundle savedInstanceState) {
+        super.onCreate(savedInstanceState);
+
+        if (getActivity() != null) {
+            ((App) getActivity().getApplication()).getAppComponent().inject(this);
+        }
+    }
+
     @NonNull
     @Override
     @SuppressWarnings("InflateParams")
     public Dialog onCreateDialog(Bundle savedInstanceState) {
-        if (getActivity() != null) {
-            ((App) getActivity().getApplication()).getAppComponent().inject(this);
-        }
-
-        View view = LayoutInflater.from(getContext()).inflate(R.layout.dialog_split_edit, null);
+//        View view = LayoutInflater.from(getContext()).inflate(R.layout.dialog_split_edit, null, false);
+        binding = DialogSplitEditBinding.inflate(LayoutInflater.from(getContext()));
         boolean isNewSplit = getArguments() != null &&
                 getArguments().containsKey(ARG_NEW_SPLIT) &&
                 getArguments().getBoolean(ARG_NEW_SPLIT);
-        setupDialog(view, savedInstanceState != null ? savedInstanceState : getArguments(), savedInstanceState == null);
+        Bundle bundle = savedInstanceState;
+        if (bundle == null) {
+            bundle = getArguments();
+        }
+        if (bundle == null) {
+            bundle = new Bundle();
+        }
+        setupDialog(bundle, savedInstanceState == null);
 
         return new AlertDialog.Builder(getContext())
                 .setTitle(isNewSplit ? R.string.new_split_title : R.string.edit_split_title)
@@ -126,8 +139,14 @@ public class SplitEditDialogFragment extends DialogFragment {
                     dialogInterface.dismiss();
                 })
                 .setNegativeButton(R.string.dialog_cancel, (dialogInterface, which) -> dialogInterface.dismiss())
-                .setView(view)
+                .setView(binding.getRoot())
                 .create();
+    }
+
+    @Override
+    public void onDestroyView() {
+        binding = null;
+        super.onDestroyView();
     }
 
     @Override
@@ -158,12 +177,7 @@ public class SplitEditDialogFragment extends DialogFragment {
         mDisposable.dispose();
     }
 
-    private Button mCategoryButton;
-    private Button mProjectButton;
-    private Button mAmountButton;
-    private TextInputEditText mMemoEditText;
-
-    private void setupDialog(View dialogView, Bundle bundle, boolean initial) {
+    private void setupDialog(Bundle bundle, boolean initial) {
         if (bundle.containsKey(ARG_SPLIT_ID)) {
             mSplit = mDatabase.getTransactionDao().getSplit(bundle.getInt(ARG_SPLIT_ID));
         } else {
@@ -177,31 +191,30 @@ public class SplitEditDialogFragment extends DialogFragment {
             mSplit.setProjectId(bundle.getInt(ARG_PROJECT_ID));
         }
         if (bundle.containsKey(ARG_AMOUNT)) {
-            mSplit.setAmount((BigDecimal) bundle.getSerializable(ARG_AMOUNT));
+            mSplit.setAmount((BigDecimal) Objects.requireNonNull(bundle.getSerializable(ARG_AMOUNT)));
         }
         if (bundle.containsKey(ARG_MEMO)) {
             mSplit.setMemo(bundle.getString(ARG_MEMO));
         }
         mHasChanged = bundle.getBoolean(FIELD_HAS_CHANGED, false) || (initial && bundle.containsKey(ARG_AMOUNT));
 
-        mCategoryButton = dialogView.findViewById(R.id.split_edit_category);
         if (mSplit.getCategoryId() != null) {
-            mCategoryButton.setText(
+            binding.splitEditCategory.setText(
                     mDatabase.getCategoryDao().get(mSplit.getCategoryId()).getFullName()
             );
         } else {
-            mCategoryButton.setText(R.string.EmptyText);
+            binding.splitEditCategory.setText(R.string.EmptyText);
         }
-        mCategoryButton.setOnClickListener(v -> {
+        binding.splitEditCategory.setOnClickListener(v -> {
             CategorySelectionDialogFragment fragment =
                     CategorySelectionDialogFragment.newInstance(mSplit.getCategoryId());
             fragment.setOnCategorySelectionDialogListener(new CategorySelectionDialogFragment.CategorySelectionDialogListener() {
                 @Override
                 public void onCategorySelected(Category category) {
-                    mCategoryButton.setText(category.getFullName());
+                    binding.splitEditCategory.setText(category.getFullName());
                     mSplit.setCategoryId(category.getId());
                     mHasChanged = true;
-                    if (PreferenceManager.getDefaultSharedPreferences(getContext())
+                    if (getContext() != null && PreferenceManager.getDefaultSharedPreferences(getContext())
                             .getBoolean("auto_correct_amount", true)) {
                         if (category.isIncome()) {
                             mSplit.setAmount(mSplit.getAmount().abs());
@@ -217,45 +230,39 @@ public class SplitEditDialogFragment extends DialogFragment {
 
                 }
             });
-            if (getParentFragmentManager() != null) {
-                fragment.show(getParentFragmentManager(), "Category");
-            }
+            fragment.show(getParentFragmentManager(), "Category");
         });
-        dialogView.findViewById(R.id.split_edit_category_clear).setOnClickListener(v -> {
-            mCategoryButton.setText(R.string.EmptyText);
+        binding.splitEditCategoryClear.setOnClickListener(v -> {
+            binding.splitEditCategory.setText(R.string.EmptyText);
             mSplit.setCategoryId(null);
             mHasChanged = true;
         });
 
-        mProjectButton = dialogView.findViewById(R.id.split_edit_project);
         if (mSplit.getProjectId() != null) {
-            mProjectButton.setText(
+            binding.splitEditProject.setText(
                     mDatabase.getProjectDao().get(mSplit.getProjectId()).getFullName()
             );
         } else {
-            mProjectButton.setText(R.string.EmptyText);
+            binding.splitEditProject.setText(R.string.EmptyText);
         }
-        mProjectButton.setOnClickListener(v -> {
+        binding.splitEditProject.setOnClickListener(v -> {
             ProjectSelectionDialogFragment fragment =
                     ProjectSelectionDialogFragment.newInstance(mSplit.getProjectId());
             fragment.setOnProjectSelectionDialogListener(project -> {
-                mProjectButton.setText(project.getFullName());
+                binding.splitEditProject.setText(project.getFullName());
                 mSplit.setProjectId(project.getId());
                 mHasChanged = true;
             });
-            if (getParentFragmentManager() != null) {
-                fragment.show(getParentFragmentManager(), "Project");
-            }
+            fragment.show(getParentFragmentManager(), "Project");
         });
-        dialogView.findViewById(R.id.split_edit_project_clear).setOnClickListener(v -> {
-            mProjectButton.setText(R.string.EmptyText);
+        binding.splitEditProjectClear.setOnClickListener(v -> {
+            binding.splitEditProject.setText(R.string.EmptyText);
             mSplit.setProjectId(null);
             mHasChanged = true;
         });
 
-        mAmountButton = dialogView.findViewById(R.id.split_edit_amount);
         updateAmount();
-        mAmountButton.setOnClickListener(v -> {
+        binding.splitEditAmount.setOnClickListener(v -> {
             Category category = mSplit.getCategoryId() != null ?
                     mDatabase.getCategoryDao().get(mSplit.getCategoryId()) :
                     null;
@@ -276,10 +283,9 @@ public class SplitEditDialogFragment extends DialogFragment {
             }
         });
 
-        mMemoEditText = dialogView.findViewById(R.id.split_edit_memo);
-        mMemoEditText.setText(mSplit.getMemo());
-        mDisposable.add(RxTextView.textChanges(mMemoEditText).distinctUntilChanged().subscribe(text -> {
-            if (StringUtils.textChanged(mMemoEditText.getText(), text)) {
+        binding.splitEditMemo.setText(mSplit.getMemo());
+        mDisposable.add(RxTextView.textChanges(binding.splitEditMemo).distinctUntilChanged().subscribe(text -> {
+            if (StringUtils.textChanged(binding.splitEditMemo.getText(), text)) {
                 mSplit.setMemo(text);
                 mHasChanged = true;
             }
@@ -287,9 +293,7 @@ public class SplitEditDialogFragment extends DialogFragment {
     }
 
     private void updateAmount() {
-        if (mAmountButton != null) {
-            mAmountButton.setText(mCurrency.amountToText(mSplit.getAmount()));
-        }
+        binding.splitEditAmount.setText(mCurrency.amountToText(mSplit.getAmount()));
     }
 
 }

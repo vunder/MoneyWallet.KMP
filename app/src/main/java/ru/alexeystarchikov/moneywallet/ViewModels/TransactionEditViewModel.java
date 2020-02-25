@@ -701,7 +701,7 @@ public class TransactionEditViewModel extends AndroidViewModel {
                 mSplitsToEdit.add(updatedSplit);
             }
         }
-        raiseSplitsSum();
+        raiseSplits();
     }
 
     public void deleteSplit(Split split) {

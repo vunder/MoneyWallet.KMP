@@ -22,7 +22,6 @@ import java.util.Hashtable;
 import java.util.List;
 
 import androidx.lifecycle.ViewModelProvider;
-import androidx.recyclerview.widget.DiffUtil;
 import androidx.recyclerview.widget.LinearLayoutManager;
 import androidx.recyclerview.widget.RecyclerView;
 
@@ -249,57 +248,13 @@ public class TransactionSplitsFragment extends TransactionFragmentBase {
         }
 
         void setSplits(List<Split> list) {
-            DiffUtil.DiffResult diffResult = DiffUtil.calculateDiff(new SplitDiffCallback(list, mSplits));
-            mSplits.clear();
-            mSplits.addAll(list);
-            diffResult.dispatchUpdatesTo(this);
+            mSplits = list;
+            notifyDataSetChanged();
         }
 
         void setCurrency(Currency currency) {
             mCurrency = currency;
             notifyDataSetChanged();
-        }
-
-        private class SplitDiffCallback extends DiffUtil.Callback {
-
-            List<Split> mOldItems;
-            List<Split> mNewItems;
-
-            SplitDiffCallback(List<Split> newItems, List<Split> oldItems) {
-                this.mNewItems = newItems;
-                this.mOldItems = oldItems;
-            }
-
-            @Override
-            public int getOldListSize() {
-                return mOldItems != null ? mOldItems.size() : 0;
-            }
-
-            @Override
-            public int getNewListSize() {
-                return mNewItems != null ? mNewItems.size() : 0;
-            }
-
-            @Override
-            public boolean areItemsTheSame(int oldItemPosition, int newItemPosition) {
-                if (mOldItems.get(oldItemPosition).getId() == 0 && mNewItems.get(newItemPosition).getId() == 0) {
-                    return mOldItems.get(oldItemPosition).equals(mNewItems.get(newItemPosition));
-                }
-                return mOldItems.get(oldItemPosition).getId() == mNewItems.get(newItemPosition).getId();
-            }
-
-            @Override
-            public boolean areContentsTheSame(int oldItemPosition, int newItemPosition) {
-                return mOldItems.get(oldItemPosition).equals(mNewItems.get(newItemPosition));
-            }
-
-            @Nullable
-            @Override
-            public Object getChangePayload(int oldItemPosition, int newItemPosition) {
-                //you can return particular field for changed item.
-                return super.getChangePayload(oldItemPosition, newItemPosition);
-            }
-
         }
     }
 
