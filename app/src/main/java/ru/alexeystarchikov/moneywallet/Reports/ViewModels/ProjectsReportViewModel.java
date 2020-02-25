@@ -51,7 +51,7 @@ public class ProjectsReportViewModel extends CustomReportViewModel implements Re
 
     @Override
     void updateInternal() {
-        if (!mDatabase.getTransactionDao().hasTransaction())
+        if (mDatabase.getTransactionDao().noTransactions())
             return;
 
         //Projects

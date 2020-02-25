@@ -308,6 +308,9 @@ public abstract class TransactionDao {
         return getTransactions(query);
     }
 
+    @Query("SELECT count(*) <= 0 FROM `Transaction`")
+    public abstract boolean noTransactions();
+
     @Query("SELECT min(Date) FROM `Transaction` LIMIT 1")
     @TypeConverters({ DateTypeConverter.class })
     public abstract Date getMinDate();
