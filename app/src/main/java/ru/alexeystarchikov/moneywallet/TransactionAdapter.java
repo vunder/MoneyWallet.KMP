@@ -394,7 +394,7 @@ public class TransactionAdapter extends PagedListAdapter<Transaction, RecyclerVi
             mMemoTextView = itemView.findViewById(R.id.transfer_memo);
             mLocationIcon = itemView.findViewById(R.id.transfer_icon_location);
             mImagesIcon = itemView.findViewById(R.id.transfer_icon_images);
-            mConfirmIcon = itemView.findViewById(R.id.transfer_icon_сonfirm);
+            mConfirmIcon = itemView.findViewById(R.id.transfer_icon_confirm);
         }
 
         public void bind(Transaction transaction,
