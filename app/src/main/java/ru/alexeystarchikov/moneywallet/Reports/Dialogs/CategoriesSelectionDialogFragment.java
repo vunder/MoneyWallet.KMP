@@ -275,7 +275,7 @@ public class CategoriesSelectionDialogFragment extends DialogFragment {
         }
     }
 
-    private class CategoryHolder extends RecyclerView.ViewHolder {
+    private static class CategoryHolder extends RecyclerView.ViewHolder {
 
         private CheckBox mCheckBox;
         private TextView mNameTextView;
@@ -318,7 +318,7 @@ public class CategoriesSelectionDialogFragment extends DialogFragment {
 
     }
 
-    private class CategoryDetailsLookup extends ItemDetailsLookup<Long> {
+    private static class CategoryDetailsLookup extends ItemDetailsLookup<Long> {
         private RecyclerView mRecyclerView;
 
         CategoryDetailsLookup(RecyclerView recyclerView) {
