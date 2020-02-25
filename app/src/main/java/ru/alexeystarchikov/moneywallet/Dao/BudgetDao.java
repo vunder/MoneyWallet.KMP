@@ -11,7 +11,6 @@ import androidx.sqlite.db.SupportSQLiteQuery;
 
 import java.util.List;
 
-import io.reactivex.Observable;
 import ru.alexeystarchikov.moneywallet.Models.Account;
 import ru.alexeystarchikov.moneywallet.Models.Budget;
 import ru.alexeystarchikov.moneywallet.Models.BudgetAccount;

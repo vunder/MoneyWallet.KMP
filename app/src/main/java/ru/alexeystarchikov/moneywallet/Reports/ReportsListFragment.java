@@ -25,7 +25,6 @@ import javax.inject.Inject;
 import androidx.appcompat.app.AlertDialog;
 import androidx.fragment.app.Fragment;
 import androidx.lifecycle.ViewModelProvider;
-import androidx.lifecycle.ViewModelProviders;
 import androidx.recyclerview.widget.RecyclerView;
 
 import butterknife.BindView;
@@ -63,7 +62,7 @@ public class ReportsListFragment extends Fragment {
 
         if (getActivity() != null) {
             ((App) getActivity().getApplication()).getAppComponent().inject(this);
-            mViewModel = ViewModelProviders.of(getActivity(), mViewModelFactory).get(ReportsViewModel.class);
+            mViewModel = new ViewModelProvider(getActivity(), mViewModelFactory).get(ReportsViewModel.class);
         }
     }
 

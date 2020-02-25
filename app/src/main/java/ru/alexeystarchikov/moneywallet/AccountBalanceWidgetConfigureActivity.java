@@ -48,7 +48,7 @@ import ru.alexeystarchikov.moneywallet.helpers.PreferencesHelper;
 public class AccountBalanceWidgetConfigureActivity extends AppCompatActivity
         implements ColorPickerDialogListener {
 
-    public class Item {
+    public static class Item {
         private Account Account;
         boolean Checked;
         String Name;
@@ -74,7 +74,7 @@ public class AccountBalanceWidgetConfigureActivity extends AppCompatActivity
         TextView balance;
     }
 
-    public class ItemsListAdapter extends BaseAdapter {
+    public static class ItemsListAdapter extends BaseAdapter {
 
         private Context context;
         private List<Item> list;
@@ -168,8 +168,6 @@ public class AccountBalanceWidgetConfigureActivity extends AppCompatActivity
                         viewHolder.icon.setImageResource(R.drawable.account_type_bankloan);
                         break;
                     case CreditCard:
-                        viewHolder.icon.setImageResource(R.drawable.account_type_card);
-                        break;
                     case DebitCard:
                         viewHolder.icon.setImageResource(R.drawable.account_type_card);
                         break;

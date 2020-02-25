@@ -69,7 +69,7 @@ public abstract class TransactionDao {
     @Delete
     public abstract void remove(Split split);
 
-    @Query("DELETE FROM \"Transaction\" WHERE TransactionID=:transactionId")
+    @Query("DELETE FROM `Transaction` WHERE TransactionID=:transactionId")
     public abstract void removeTransaction(int transactionId);
 
     @Query("DELETE FROM Split WHERE ParentTransactionTransactionID=:transactionId")
@@ -81,20 +81,20 @@ public abstract class TransactionDao {
     public DataSource.Factory<Integer, Transaction> getForAccount(int accountId, String filter, TransactionFilterModeEnum filterMode) {
         StringBuilder queryBuilder = new StringBuilder();
         List<Object> parameters = new ArrayList<>();
-        StringBuilder conditionsBuilder = new StringBuilder("WHERE (\"Transaction\".AccountAccountID=?)");
+        StringBuilder conditionsBuilder = new StringBuilder("WHERE (`Transaction`.AccountAccountID=?)");
         if (filterMode == TransactionFilterModeEnum.ConfirmedOnly || filterMode == TransactionFilterModeEnum.NotConfirmedOnly) {
-            conditionsBuilder.append(String.format(Locale.getDefault(), " AND (\"Transaction\".IsConfirmed=%d)", (filterMode == TransactionFilterModeEnum.NotConfirmedOnly) ? 0 : 1));
+            conditionsBuilder.append(String.format(Locale.getDefault(), " AND (`Transaction`.IsConfirmed=%d)", (filterMode == TransactionFilterModeEnum.NotConfirmedOnly) ? 0 : 1));
         } else if (filterMode == TransactionFilterModeEnum.ExcludeTransfers) {
-            conditionsBuilder.append(" AND (\"Transaction\".OtherTransactionTransactionID IS NULL)");
+            conditionsBuilder.append(" AND (`Transaction`.OtherTransactionTransactionID IS NULL)");
         }
         parameters.add(accountId);
         if (!StringUtils.isEmpty(filter)) {
-            queryBuilder.append(" LEFT JOIN Split ON \"Transaction\".TransactionID=Split.ParentTransactionTransactionID");
-            queryBuilder.append(" LEFT JOIN Category ON \"Transaction\".CategoryCategoryID=Category.CategoryID");
-            queryBuilder.append(" LEFT JOIN Project ON \"Transaction\".ProjectProjectID=Project.ProjectID");
-            queryBuilder.append(" LEFT JOIN Receiver ON \"Transaction\".ReceiverReceiverID=Receiver.ReceiverID");
-            queryBuilder.append(" LEFT JOIN Account ON \"Transaction\".AccountAccountID=Account.AccountID");
-            queryBuilder.append(" LEFT JOIN \"Transaction\" as OtherTransaction ON \"Transaction\".OtherTransactionTransactionID=OtherTransaction.TransactionID");
+            queryBuilder.append(" LEFT JOIN Split ON `Transaction`.TransactionID=Split.ParentTransactionTransactionID");
+            queryBuilder.append(" LEFT JOIN Category ON `Transaction`.CategoryCategoryID=Category.CategoryID");
+            queryBuilder.append(" LEFT JOIN Project ON `Transaction`.ProjectProjectID=Project.ProjectID");
+            queryBuilder.append(" LEFT JOIN Receiver ON `Transaction`.ReceiverReceiverID=Receiver.ReceiverID");
+            queryBuilder.append(" LEFT JOIN Account ON `Transaction`.AccountAccountID=Account.AccountID");
+            queryBuilder.append(" LEFT JOIN `Transaction` as OtherTransaction ON `Transaction`.OtherTransactionTransactionID=OtherTransaction.TransactionID");
             queryBuilder.append(" LEFT JOIN Account as OtherAccount ON OtherTransaction.AccountAccountID=OtherAccount.AccountID");
 
             queryBuilder.append(" LEFT JOIN Category AS SplitCategory ON Split.CategoryCategoryID=SplitCategory.CategoryID");
@@ -114,7 +114,7 @@ public abstract class TransactionDao {
             }
             conditionsBuilder.append(" AND (");
 
-            conditionsBuilder.append(" (\"Transaction\".Memo IS NOT NULL AND (\"Transaction\".Memo LIKE ?))");
+            conditionsBuilder.append(" (`Transaction`.Memo IS NOT NULL AND (`Transaction`.Memo LIKE ?))");
             parameters.add("%" + filter + "%");
             conditionsBuilder.append(" OR (Receiver.Name IS NOT NULL AND (Receiver.Name LIKE ?))");
             parameters.add("%" + filter + "%");
@@ -124,9 +124,9 @@ public abstract class TransactionDao {
             parameters.add("%" + filter + "%");
             conditionsBuilder.append(" OR (Account.Name IS NOT NULL AND (Account.Name LIKE ?))");
             parameters.add("%" + filter + "%");
-            conditionsBuilder.append(" OR (\"Transaction\".Number IS NOT NULL AND (\"Transaction\".Number LIKE ?))");
+            conditionsBuilder.append(" OR (`Transaction`.Number IS NOT NULL AND (`Transaction`.Number LIKE ?))");
             parameters.add("%" + filter + "%");
-            conditionsBuilder.append(" OR (\"Transaction\".Contact IS NOT NULL AND (\"Transaction\".Contact LIKE ?))");
+            conditionsBuilder.append(" OR (`Transaction`.Contact IS NOT NULL AND (`Transaction`.Contact LIKE ?))");
             parameters.add("%" + filter + "%");
             conditionsBuilder.append(" OR (OtherAccount.Name IS NOT NULL AND (OtherAccount.Name LIKE ?))");
             parameters.add("%" + filter + "%");
@@ -139,28 +139,28 @@ public abstract class TransactionDao {
             parameters.add("%" + filter + "%");
 
             if (date != null) {
-                conditionsBuilder.append(" OR (date(\"Transaction\".Date)=date(?))");
+                conditionsBuilder.append(" OR (date(`Transaction`.Date)=date(?))");
                 parameters.add(DateTypeConverter.toString(date));
             }
             if (amount != null) {
-                conditionsBuilder.append(" OR ((abs(\"Transaction\".Amount)>=?) AND (abs(\"Transaction\".Amount)<=?))");
+                conditionsBuilder.append(" OR ((abs(`Transaction`.Amount)>=?) AND (abs(`Transaction`.Amount)<=?))");
                 parameters.add(amount.doubleValue() * 0.95);
                 parameters.add(amount.doubleValue() * 1.05);
             }
             conditionsBuilder.append(")");
         }
 
-        SimpleSQLiteQuery query = new SimpleSQLiteQuery("SELECT \"Transaction\".* FROM \"Transaction\" " + queryBuilder + " " + conditionsBuilder + " GROUP BY \"Transaction\".TransactionID ORDER BY Date DESC", parameters.toArray());
+        SimpleSQLiteQuery query = new SimpleSQLiteQuery("SELECT `Transaction`.* FROM `Transaction` " + queryBuilder + " " + conditionsBuilder + " GROUP BY `Transaction`.TransactionID ORDER BY Date DESC", parameters.toArray());
         return getTransactions(query);
     }
 
-    @Query("SELECT COUNT(*) FROM \"Transaction\" WHERE AccountAccountID=:accountId")
+    @Query("SELECT COUNT(*) FROM `Transaction` WHERE AccountAccountID=:accountId")
     public abstract int getCountForAccount(int accountId);
 
-    @Query("SELECT * FROM \"Transaction\" WHERE TransactionID=:id LIMIT 1")
+    @Query("SELECT * FROM `Transaction` WHERE TransactionID=:id LIMIT 1")
     public abstract Transaction get(int id);
 
-    @Query("SELECT * FROM \"Transaction\" WHERE OtherTransactionTransactionID=:id LIMIT 1")
+    @Query("SELECT * FROM `Transaction` WHERE OtherTransactionTransactionID=:id LIMIT 1")
     public abstract Transaction getOther(int id);
 
     public AccountType getTransactionAccountType(int transactionId) {
@@ -183,13 +183,13 @@ public abstract class TransactionDao {
     @Query("SELECT * FROM Split WHERE SplitID=:splitId")
     public abstract Split getSplit(int splitId);
 
-    @Query("SELECT \"Transaction\".* FROM \"Transaction\" LEFT JOIN Account ON Account.AccountID=\"Transaction\".AccountAccountID LEFT JOIN Receiver ON Receiver.ReceiverID=\"Transaction\".ReceiverReceiverID LEFT JOIN Category ON Category.CategoryID=\"Transaction\".CategoryCategoryID LEFT JOIN Project ON Project.ProjectID=\"Transaction\".ProjectProjectID WHERE Date=:date AND Amount=:amount AND (:receiver IS NULL OR Receiver.Name=:receiver) AND (:category IS NULL OR Category.FullName=:category) AND (:project IS NULL OR Project.FullName=:project) AND Account.Name=:account LIMIT 1")
+    @Query("SELECT `Transaction`.* FROM `Transaction` LEFT JOIN Account ON Account.AccountID=`Transaction`.AccountAccountID LEFT JOIN Receiver ON Receiver.ReceiverID=`Transaction`.ReceiverReceiverID LEFT JOIN Category ON Category.CategoryID=`Transaction`.CategoryCategoryID LEFT JOIN Project ON Project.ProjectID=`Transaction`.ProjectProjectID WHERE Date=:date AND Amount=:amount AND (:receiver IS NULL OR Receiver.Name=:receiver) AND (:category IS NULL OR Category.FullName=:category) AND (:project IS NULL OR Project.FullName=:project) AND Account.Name=:account LIMIT 1")
     public abstract Transaction find(String date, double amount, String account, String receiver, String category, String project);
 
-    @Query("SELECT Number FROM \"Transaction\" WHERE (AccountAccountID=:accountId) AND Number ORDER BY Date DESC LIMIT 1")
+    @Query("SELECT Number FROM `Transaction` WHERE (AccountAccountID=:accountId) AND Number ORDER BY Date DESC LIMIT 1")
     public abstract String getLatestNumber(int accountId);
     
-    @Query("SELECT * FROM \"Transaction\" WHERE ReceiverReceiverID=:receiverId ORDER BY Date DESC LIMIT 1")
+    @Query("SELECT * FROM `Transaction` WHERE ReceiverReceiverID=:receiverId ORDER BY Date DESC LIMIT 1")
     public abstract Transaction getLatestTransactionForReceiver(int receiverId);
 
     @Query("SELECT count() > 0 FROM TransactionLocation WHERE ParentTransactionTransactionID=:transactionId")
@@ -206,15 +206,15 @@ public abstract class TransactionDao {
         List<Object> parameters = new ArrayList<>();
         StringBuilder conditionsBuilder = new StringBuilder();
         if (filterMode == TransactionFilterModeEnum.ConfirmedOnly || filterMode == TransactionFilterModeEnum.NotConfirmedOnly) {
-            conditionsBuilder.append(String.format(Locale.getDefault(), "(\"Transaction\".IsConfirmed=%d)", (filterMode == TransactionFilterModeEnum.NotConfirmedOnly) ? 0 : 1));
+            conditionsBuilder.append(String.format(Locale.getDefault(), "(`Transaction`.IsConfirmed=%d)", (filterMode == TransactionFilterModeEnum.NotConfirmedOnly) ? 0 : 1));
         } else if (filterMode == TransactionFilterModeEnum.ExcludeTransfers) {
-            conditionsBuilder.append("(\"Transaction\".OtherTransactionTransactionID IS NULL)");
+            conditionsBuilder.append("(`Transaction`.OtherTransactionTransactionID IS NULL)");
         }
 
         if (reviewType != ReviewType.Total) {
             if (conditionsBuilder.length() > 0)
                 conditionsBuilder.append(" AND ");
-            conditionsBuilder.append("((date(\"Transaction\".Date)>=date(?)) AND (date(\"Transaction\".Date)<=date(?)))");
+            conditionsBuilder.append("((date(`Transaction`.Date)>=date(?)) AND (date(`Transaction`.Date)<=date(?)))");
 
             ReviewHelper reviewHelper = new ReviewHelper();
             Date dateStart, dateEnd;
@@ -232,18 +232,18 @@ public abstract class TransactionDao {
             parameters.add(DateTypeConverter.toString(dateEnd));
 
             if (reviewType.isExpense())
-                conditionsBuilder.append(" AND (\"Transaction\".Amount<=0)");
+                conditionsBuilder.append(" AND (`Transaction`.Amount<=0)");
             else
-                conditionsBuilder.append(" AND (\"Transaction\".Amount>0)");
+                conditionsBuilder.append(" AND (`Transaction`.Amount>0)");
         }
 
         if (!StringUtils.isEmpty(filter)) {
-            queryBuilder.append(" LEFT JOIN Split ON \"Transaction\".TransactionID=Split.ParentTransactionTransactionID");
-            queryBuilder.append(" LEFT JOIN Category ON \"Transaction\".CategoryCategoryID=Category.CategoryID");
-            queryBuilder.append(" LEFT JOIN Project ON \"Transaction\".ProjectProjectID=Project.ProjectID");
-            queryBuilder.append(" LEFT JOIN Receiver ON \"Transaction\".ReceiverReceiverID=Receiver.ReceiverID");
-            queryBuilder.append(" LEFT JOIN Account ON \"Transaction\".AccountAccountID=Account.AccountID");
-            queryBuilder.append(" LEFT JOIN \"Transaction\" as OtherTransaction ON \"Transaction\".OtherTransactionTransactionID=OtherTransaction.TransactionID");
+            queryBuilder.append(" LEFT JOIN Split ON `Transaction`.TransactionID=Split.ParentTransactionTransactionID");
+            queryBuilder.append(" LEFT JOIN Category ON `Transaction`.CategoryCategoryID=Category.CategoryID");
+            queryBuilder.append(" LEFT JOIN Project ON `Transaction`.ProjectProjectID=Project.ProjectID");
+            queryBuilder.append(" LEFT JOIN Receiver ON `Transaction`.ReceiverReceiverID=Receiver.ReceiverID");
+            queryBuilder.append(" LEFT JOIN Account ON `Transaction`.AccountAccountID=Account.AccountID");
+            queryBuilder.append(" LEFT JOIN `Transaction` as OtherTransaction ON `Transaction`.OtherTransactionTransactionID=OtherTransaction.TransactionID");
             queryBuilder.append(" LEFT JOIN Account as OtherAccount ON OtherTransaction.AccountAccountID=OtherAccount.AccountID");
 
             queryBuilder.append(" LEFT JOIN Category AS SplitCategory ON Split.CategoryCategoryID=SplitCategory.CategoryID");
@@ -266,7 +266,7 @@ public abstract class TransactionDao {
                 conditionsBuilder.append(" AND ");
             conditionsBuilder.append("(");
 
-            conditionsBuilder.append(" (\"Transaction\".Memo IS NOT NULL AND (\"Transaction\".Memo LIKE ?))");
+            conditionsBuilder.append(" (`Transaction`.Memo IS NOT NULL AND (`Transaction`.Memo LIKE ?))");
             parameters.add("%" + filter + "%");
             conditionsBuilder.append(" OR (Receiver.Name IS NOT NULL AND (Receiver.Name LIKE ?))");
             parameters.add("%" + filter + "%");
@@ -276,9 +276,9 @@ public abstract class TransactionDao {
             parameters.add("%" + filter + "%");
             conditionsBuilder.append(" OR (Account.Name IS NOT NULL AND (Account.Name LIKE ?))");
             parameters.add("%" + filter + "%");
-            conditionsBuilder.append(" OR (\"Transaction\".Number IS NOT NULL AND (\"Transaction\".Number LIKE ?))");
+            conditionsBuilder.append(" OR (`Transaction`.Number IS NOT NULL AND (`Transaction`.Number LIKE ?))");
             parameters.add("%" + filter + "%");
-            conditionsBuilder.append(" OR (\"Transaction\".Contact IS NOT NULL AND (\"Transaction\".Contact LIKE ?))");
+            conditionsBuilder.append(" OR (`Transaction`.Contact IS NOT NULL AND (`Transaction`.Contact LIKE ?))");
             parameters.add("%" + filter + "%");
             conditionsBuilder.append(" OR (OtherAccount.Name IS NOT NULL AND (OtherAccount.Name LIKE ?))");
             parameters.add("%" + filter + "%");
@@ -291,11 +291,11 @@ public abstract class TransactionDao {
             parameters.add("%" + filter + "%");
 
             if (date != null) {
-                conditionsBuilder.append(" OR (date(\"Transaction\".Date)=date(?))");
+                conditionsBuilder.append(" OR (date(`Transaction`.Date)=date(?))");
                 parameters.add(DateTypeConverter.toString(date));
             }
             if (amount != null) {
-                conditionsBuilder.append(" OR ((abs(\"Transaction\".Amount)>=?) AND (abs(\"Transaction\".Amount)<=?))");
+                conditionsBuilder.append(" OR ((abs(`Transaction`.Amount)>=?) AND (abs(`Transaction`.Amount)<=?))");
                 parameters.add(amount.doubleValue() * 0.95);
                 parameters.add(amount.doubleValue() * 1.05);
             }
@@ -304,18 +304,18 @@ public abstract class TransactionDao {
         if (conditionsBuilder.length() > 0)
             conditionsBuilder.insert(0, " WHERE ");
 
-        SimpleSQLiteQuery query = new SimpleSQLiteQuery("SELECT \"Transaction\".* FROM \"Transaction\" " + queryBuilder + " " + conditionsBuilder + " GROUP BY \"Transaction\".TransactionID ORDER BY Date DESC", parameters.toArray());
+        SimpleSQLiteQuery query = new SimpleSQLiteQuery("SELECT `Transaction`.* FROM `Transaction` " + queryBuilder + " " + conditionsBuilder + " GROUP BY `Transaction`.TransactionID ORDER BY Date DESC", parameters.toArray());
         return getTransactions(query);
     }
 
-    @Query("SELECT count(*) > 0 FROM \"Transaction\"")
-    public abstract boolean hasTransaction();
+    @Query("SELECT count(*) <= 0 FROM `Transaction`")
+    public abstract boolean noTransactions();
 
-    @Query("SELECT min(Date) FROM \"Transaction\" LIMIT 1")
+    @Query("SELECT min(Date) FROM `Transaction` LIMIT 1")
     @TypeConverters({ DateTypeConverter.class })
     public abstract Date getMinDate();
 
-    @Query("SELECT max(Date) FROM \"Transaction\" LIMIT 1")
+    @Query("SELECT max(Date) FROM `Transaction` LIMIT 1")
     @TypeConverters({ DateTypeConverter.class })
     public abstract Date getMaxDate();
 

@@ -2,9 +2,9 @@ package ru.alexeystarchikov.moneywallet.Services;
 
 import android.content.SharedPreferences;
 import android.database.Cursor;
-import android.preference.PreferenceManager;
 
 import androidx.annotation.Keep;
+import androidx.preference.PreferenceManager;
 
 import org.greenrobot.eventbus.EventBus;
 import org.greenrobot.eventbus.Subscribe;

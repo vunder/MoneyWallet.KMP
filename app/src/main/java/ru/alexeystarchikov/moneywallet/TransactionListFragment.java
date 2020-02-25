@@ -7,7 +7,6 @@ import androidx.appcompat.app.ActionBar;
 import androidx.appcompat.widget.SearchView;
 import androidx.fragment.app.Fragment;
 import androidx.lifecycle.ViewModelProvider;
-import androidx.lifecycle.ViewModelProviders;
 
 import android.content.Intent;
 import android.os.Bundle;
@@ -89,7 +88,7 @@ public class TransactionListFragment extends Fragment {
 
         if (getActivity() != null) {
             ((App) getActivity().getApplication()).getAppComponent().inject(this);
-            mViewModel = ViewModelProviders.of(getActivity(), mViewModelFactory).get(TransactionsListViewModel.class);
+            mViewModel = new ViewModelProvider(getActivity(), mViewModelFactory).get(TransactionsListViewModel.class);
         }
 
         if (getArguments() != null) {

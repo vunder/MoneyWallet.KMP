@@ -19,7 +19,6 @@ import androidx.annotation.Nullable;
 import androidx.appcompat.app.AlertDialog;
 import androidx.fragment.app.Fragment;
 import androidx.lifecycle.ViewModelProvider;
-import androidx.lifecycle.ViewModelProviders;
 import androidx.recyclerview.widget.LinearLayoutManager;
 import androidx.recyclerview.widget.RecyclerView;
 import butterknife.BindView;
@@ -60,7 +59,7 @@ public class ReceiversCatalogFragment extends Fragment {
 
         if (getActivity() != null) {
             ((App) getActivity().getApplication()).getAppComponent().inject(this);
-            mViewModel = ViewModelProviders.of(getActivity(), mViewModelFactory).get(ReceiversViewModel.class);
+            mViewModel = new ViewModelProvider(getActivity(), mViewModelFactory).get(ReceiversViewModel.class);
         }
     }
 
@@ -114,7 +113,7 @@ public class ReceiversCatalogFragment extends Fragment {
                     Receiver receiver = adapter.mReceivers.get(position);
                     switch (item.getItemId()) {
                         case R.id.receiver_item_menu_edit:
-                            mCompositeDisposable.add(ReceiverDialogFragment.edit(getFragmentManager(), receiver.getId()).subscribe(o -> {
+                            mCompositeDisposable.add(ReceiverDialogFragment.edit(getParentFragmentManager(), receiver.getId()).subscribe(o -> {
                             }));
                             return true;
                         case R.id.receiver_item_menu_delete:
@@ -140,7 +139,7 @@ public class ReceiversCatalogFragment extends Fragment {
 
     @OnClick(R.id.receivers_add_receiver)
     void addReceiver() {
-        mCompositeDisposable.add(ReceiverDialogFragment.edit(getFragmentManager(), 0).subscribe(o -> {
+        mCompositeDisposable.add(ReceiverDialogFragment.edit(getParentFragmentManager(), 0).subscribe(o -> {
         }));
     }
 

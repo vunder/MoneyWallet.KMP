@@ -5,7 +5,6 @@ import android.app.AlertDialog;
 import android.app.Dialog;
 import android.content.SharedPreferences;
 import android.os.Bundle;
-import android.preference.PreferenceManager;
 
 import androidx.annotation.NonNull;
 import androidx.annotation.Nullable;
@@ -26,6 +25,7 @@ import javax.inject.Inject;
 import androidx.appcompat.widget.SearchView;
 import androidx.appcompat.widget.Toolbar;
 import androidx.fragment.app.DialogFragment;
+import androidx.preference.PreferenceManager;
 import androidx.recyclerview.widget.LinearLayoutManager;
 import androidx.recyclerview.widget.RecyclerView;
 
@@ -147,7 +147,7 @@ public class ProjectSelectionDialogFragment extends DialogFragment {
         toolbar.inflateMenu(R.menu.menu_project_selection);
         MenuItem addMenuItem = toolbar.getMenu().findItem(R.id.project_add);
         RxMenuItem.menuClickEvents(addMenuItem)
-                .flatMap(x -> ProjectDialogFragment.edit(getFragmentManager(), 0).toObservable())
+                .flatMap(x -> ProjectDialogFragment.edit(getParentFragmentManager(), 0).toObservable())
                 .filter(x -> x != null)
                 .doOnNext(this::setSelectedProject)
                 .subscribe();

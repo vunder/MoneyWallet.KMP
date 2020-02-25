@@ -10,7 +10,6 @@ import android.content.pm.PackageManager;
 import android.database.Cursor;
 import android.graphics.drawable.Drawable;
 import android.os.Bundle;
-import android.preference.PreferenceManager;
 import android.provider.ContactsContract;
 import android.view.LayoutInflater;
 import android.view.MotionEvent;
@@ -38,7 +37,7 @@ import androidx.appcompat.app.AlertDialog;
 import androidx.appcompat.widget.AppCompatAutoCompleteTextView;
 import androidx.core.app.ActivityCompat;
 import androidx.lifecycle.ViewModelProvider;
-import androidx.lifecycle.ViewModelProviders;
+import androidx.preference.PreferenceManager;
 
 import javax.inject.Inject;
 
@@ -82,7 +81,7 @@ public class TransactionTransactionFragment extends TransactionFragmentBase {
 
         if (getActivity() != null) {
             ((App) getActivity().getApplication()).getAppComponent().inject(this);
-            mViewModel = ViewModelProviders.of(getActivity(), mViewModelFactory).get(TransactionEditViewModel.class);
+            mViewModel = new ViewModelProvider(getActivity(), mViewModelFactory).get(TransactionEditViewModel.class);
         }
     }
 
@@ -186,7 +185,7 @@ public class TransactionTransactionFragment extends TransactionFragmentBase {
 //        lp.setMargins(0, 0, 0,
 //                (int)TypedValue.applyDimension(TypedValue.COMPLEX_UNIT_DIP, 80, getResources().getDisplayMetrics()));
 
-        if (getContext() != null && getActivity() != null && getFragmentManager() != null) {
+        if (getContext() != null && getActivity() != null) {
             mDisposable.add(RxTextView.textChanges(mMemoEditText).distinctUntilChanged().subscribe(mViewModel::setMemo));
 
             mDisposable.add(RxTextView.textChanges(mNumberEditText).distinctUntilChanged().subscribe(mViewModel::setNumber));
@@ -322,7 +321,7 @@ public class TransactionTransactionFragment extends TransactionFragmentBase {
 
     @OnClick(R.id.transaction_edit_account)
     void accountClick() {
-        mDisposable.add(AccountSelectionDialogFragment.select(getFragmentManager(), mViewModel.getAccount().getId())
+        mDisposable.add(AccountSelectionDialogFragment.select(getParentFragmentManager(), mViewModel.getAccount().getId())
                 .subscribe(mViewModel::setAccount));
     }
 

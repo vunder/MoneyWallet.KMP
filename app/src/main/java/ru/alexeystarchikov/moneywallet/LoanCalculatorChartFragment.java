@@ -2,7 +2,6 @@ package ru.alexeystarchikov.moneywallet;
 
 import androidx.fragment.app.Fragment;
 import androidx.lifecycle.ViewModelProvider;
-import androidx.lifecycle.ViewModelProviders;
 import android.graphics.Color;
 import android.os.Bundle;
 import androidx.annotation.NonNull;
@@ -40,7 +39,7 @@ public class LoanCalculatorChartFragment extends Fragment {
         if (getActivity() != null) {
             ((App) getActivity().getApplication()).getAppComponent().inject(this);
 
-            viewModel = ViewModelProviders.of(getActivity(), viewModelFactory).get(LoanCalculatorViewModel.class);
+            viewModel = new ViewModelProvider(getActivity(), viewModelFactory).get(LoanCalculatorViewModel.class);
         }
     }
 

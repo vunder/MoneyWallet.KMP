@@ -25,7 +25,6 @@ import javax.inject.Inject;
 
 import androidx.fragment.app.FragmentManager;
 import androidx.lifecycle.ViewModelProvider;
-import androidx.lifecycle.ViewModelProviders;
 
 import java.util.Date;
 import java.util.List;
@@ -113,7 +112,7 @@ public class ProjectDialogFragment extends DialogFragment {
 
         if (getActivity() != null) {
             ((App) getActivity().getApplication()).getAppComponent().inject(this);
-            mViewModel = ViewModelProviders.of(getActivity(), mViewModelFactory).get(ProjectsViewModel.class);
+            mViewModel = new ViewModelProvider(getActivity(), mViewModelFactory).get(ProjectsViewModel.class);
         }
     }
 

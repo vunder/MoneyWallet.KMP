@@ -19,7 +19,6 @@ import androidx.annotation.Nullable;
 import androidx.appcompat.app.AlertDialog;
 import androidx.fragment.app.Fragment;
 import androidx.lifecycle.ViewModelProvider;
-import androidx.lifecycle.ViewModelProviders;
 import androidx.recyclerview.widget.LinearLayoutManager;
 import androidx.recyclerview.widget.RecyclerView;
 
@@ -61,7 +60,7 @@ public class CategoriesCatalogFragment extends Fragment {
 
         if (getActivity() != null) {
             ((App) getActivity().getApplication()).getAppComponent().inject(this);
-            mViewModel = ViewModelProviders.of(getActivity(), mViewModelFactory).get(CategoriesViewModel.class);
+            mViewModel = new ViewModelProvider(getActivity(), mViewModelFactory).get(CategoriesViewModel.class);
         }
     }
 
@@ -115,7 +114,7 @@ public class CategoriesCatalogFragment extends Fragment {
                     Category category = adapter.mCategories.get(position);
                     switch (item.getItemId()) {
                         case R.id.category_item_menu_edit:
-                            mCompositeDisposable.add(CategoryDialogFragment.edit(getFragmentManager(), category.getId()).subscribe(o -> {
+                            mCompositeDisposable.add(CategoryDialogFragment.edit(getParentFragmentManager(), category.getId()).subscribe(o -> {
                             }));
                             return true;
                         case R.id.category_item_menu_delete:
@@ -141,7 +140,7 @@ public class CategoriesCatalogFragment extends Fragment {
 
     @OnClick(R.id.categories_add_category)
     void addCategory() {
-        mCompositeDisposable.add(CategoryDialogFragment.edit(getFragmentManager(), 0).subscribe());
+        mCompositeDisposable.add(CategoryDialogFragment.edit(getParentFragmentManager(), 0).subscribe());
     }
 
     private class CategoryHolder extends RecyclerView.ViewHolder

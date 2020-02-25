@@ -33,7 +33,7 @@ public class CategoriesReportBase extends CustomReportViewModel implements Repor
 
     @Override
     void updateInternal() {
-        if (!mDatabase.getTransactionDao().hasTransaction())
+        if (mDatabase.getTransactionDao().noTransactions())
             return;
 
         //Categories

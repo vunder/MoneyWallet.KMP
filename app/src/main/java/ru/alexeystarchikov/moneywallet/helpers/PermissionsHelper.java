@@ -4,9 +4,9 @@ import android.Manifest;
 import android.app.Activity;
 import android.content.SharedPreferences;
 import android.content.pm.PackageManager;
-import android.preference.PreferenceManager;
 
 import androidx.core.app.ActivityCompat;
+import androidx.preference.PreferenceManager;
 
 public class PermissionsHelper {
 

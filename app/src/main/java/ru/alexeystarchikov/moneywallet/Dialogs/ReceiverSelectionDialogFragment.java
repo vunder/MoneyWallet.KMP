@@ -5,7 +5,6 @@ import android.app.AlertDialog;
 import android.app.Dialog;
 import android.content.SharedPreferences;
 import android.os.Bundle;
-import android.preference.PreferenceManager;
 import androidx.annotation.NonNull;
 import androidx.annotation.Nullable;
 import android.view.LayoutInflater;
@@ -23,6 +22,7 @@ import javax.inject.Inject;
 import androidx.appcompat.widget.SearchView;
 import androidx.appcompat.widget.Toolbar;
 import androidx.fragment.app.DialogFragment;
+import androidx.preference.PreferenceManager;
 import androidx.recyclerview.widget.LinearLayoutManager;
 import androidx.recyclerview.widget.RecyclerView;
 import io.reactivex.android.schedulers.AndroidSchedulers;
@@ -118,7 +118,7 @@ public class ReceiverSelectionDialogFragment extends DialogFragment {
         toolbar.inflateMenu(R.menu.menu_receiver_selection);
         MenuItem addMenuItem = toolbar.getMenu().findItem(R.id.receiver_add);
         addMenuItem.setOnMenuItemClickListener(menuItem -> {
-            mDisposable.add(ReceiverDialogFragment.edit(getFragmentManager(), 0).subscribe(receiver -> {
+            mDisposable.add(ReceiverDialogFragment.edit(getParentFragmentManager(), 0).subscribe(receiver -> {
                 if (receiver != null) {
                     setSelectedReceiver(receiver);
                 }

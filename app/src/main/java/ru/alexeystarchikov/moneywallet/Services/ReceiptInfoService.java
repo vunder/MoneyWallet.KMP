@@ -9,7 +9,6 @@ import com.google.gson.GsonBuilder;
 
 import java.text.SimpleDateFormat;
 import java.util.Date;
-import java.util.List;
 import java.util.Locale;
 
 import io.reactivex.Single;
@@ -22,7 +21,6 @@ import retrofit2.http.GET;
 import retrofit2.http.Headers;
 import retrofit2.http.Path;
 import retrofit2.http.Query;
-import ru.alexeystarchikov.moneywallet.StringUtils;
 
 public class ReceiptInfoService {
 

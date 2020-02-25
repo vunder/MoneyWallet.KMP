@@ -13,8 +13,6 @@ import java.util.Locale;
 
 import javax.inject.Inject;
 
-import androidx.sqlite.db.SimpleSQLiteQuery;
-import androidx.sqlite.db.SupportSQLiteQuery;
 import ru.alexeystarchikov.moneywallet.Dao.MoneyWalletDatabase;
 import ru.alexeystarchikov.moneywallet.Models.Account;
 import ru.alexeystarchikov.moneywallet.Models.Currency;
@@ -33,7 +31,7 @@ public class AccountBalanceViewModel extends CustomReportViewModel {
 
     @Override
     void updateInternal() {
-        if (!mDatabase.getTransactionDao().hasTransaction())
+        if (mDatabase.getTransactionDao().noTransactions())
             return;
 
         //Date range

@@ -4,7 +4,6 @@ import android.app.AlertDialog;
 
 import androidx.fragment.app.Fragment;
 import androidx.lifecycle.ViewModelProvider;
-import androidx.lifecycle.ViewModelProviders;
 
 import android.os.Bundle;
 
@@ -77,11 +76,11 @@ public class ReportSettingsFragment extends Fragment {
 
         if (getActivity() != null) {
             ((App) getActivity().getApplication()).getAppComponent().inject(this);
-            ReportsViewModel reportsViewModel = ViewModelProviders.of(getActivity(), mViewModelFactory)
+            ReportsViewModel reportsViewModel = new ViewModelProvider(getActivity(), mViewModelFactory)
                     .get(ReportsViewModel.class);
             ReportPresenter presenter = reportsViewModel.getSelectedReport().getValue();
             if (presenter != null) {
-                mViewModel = ViewModelProviders.of(getActivity(), mViewModelFactory)
+                mViewModel = new ViewModelProvider(getActivity(), mViewModelFactory)
                         .get(presenter.ReportType);
             }
         }

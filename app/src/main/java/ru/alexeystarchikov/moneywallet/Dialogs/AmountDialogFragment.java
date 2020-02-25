@@ -6,7 +6,6 @@ import android.app.Dialog;
 
 import androidx.fragment.app.DialogFragment;
 import androidx.lifecycle.ViewModelProvider;
-import androidx.lifecycle.ViewModelProviders;
 
 import android.os.Bundle;
 
@@ -96,7 +95,7 @@ public class AmountDialogFragment extends DialogFragment {
             ((App) getActivity().getApplication()).getAppComponent().inject(this);
         }
 
-        mViewModel = ViewModelProviders.of(this, mViewModelFactory).get(AmountViewModel.class);
+        mViewModel = new ViewModelProvider(this, mViewModelFactory).get(AmountViewModel.class);
     }
 
     @Override

@@ -55,16 +55,16 @@ public interface AccountDao {
     @Query("SELECT count() > 0 FROM Account")
     boolean hasItems();
 
-    @Query("SELECT TOTAL(Amount) FROM \"Transaction\" WHERE AccountAccountID=:accountId")
+    @Query("SELECT TOTAL(Amount) FROM `Transaction` WHERE AccountAccountID=:accountId")
     double getBalance(int accountId);
 
-    @Query("SELECT TOTAL(Amount) FROM \"Transaction\" WHERE AccountAccountID=:accountId AND IsConfirmed=1")
+    @Query("SELECT TOTAL(Amount) FROM `Transaction` WHERE AccountAccountID=:accountId AND IsConfirmed=1")
     LiveData<Double> getConfirmedBalance(int accountId);
 
     @Query("SELECT * FROM Account WHERE Name LIKE '%' || :name || '%' LIMIT 1")
     Account find(String name);
 
-    @Query("SELECT DISTINCT \"Transaction\".AccountAccountID FROM \"Transaction\" JOIN \"Transaction\" AS OtherTransaction ON OtherTransaction.TransactionID=\"Transaction\".OtherTransactionTransactionID WHERE OtherTransaction.AccountAccountID=:accountId")
+    @Query("SELECT DISTINCT `Transaction`.AccountAccountID FROM `Transaction` JOIN `Transaction` AS OtherTransaction ON OtherTransaction.TransactionID=`Transaction`.OtherTransactionTransactionID WHERE OtherTransaction.AccountAccountID=:accountId")
     List<Integer> getRelatedAccounts(int accountId);
 
     @Query("SELECT ConsiderBalance FROM Account WHERE AccountID=:accountId")

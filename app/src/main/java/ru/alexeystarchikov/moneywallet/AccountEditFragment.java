@@ -103,7 +103,7 @@ public class AccountEditFragment extends Fragment {
         if (getActivity() != null) {
             ((App) getActivity().getApplication()).getAppComponent().inject(this);
         }
-//        AccountEditViewModel viewModel = ViewModelProviders.of(this, mViewModelFactory).get(AccountEditViewModel.class);
+//        AccountEditViewModel viewModel = new ViewModelProvider(this, mViewModelFactory).get(AccountEditViewModel.class);
 
         if (getArguments() != null) {
             mAccountId = getArguments().getInt(ARG_ACCOUNT_ID);
