@@ -134,7 +134,10 @@ public class CurrencyListFragment extends Fragment {
                                             }
                                         }
                                     },
-                                    error -> Toast.makeText(getContext(), "Error while updating currencies rates", Toast.LENGTH_LONG).show(),
+                                    error -> {
+                                        Log.e(this.getClass().getSimpleName(), "Update all currencies", error);
+                                        Toast.makeText(getContext(), "Error while updating currencies rates", Toast.LENGTH_LONG).show();
+                                    },
                                     () -> mCompositeDisposable.add(Observable.just(1)
                                             .observeOn(AndroidSchedulers.mainThread())
                                             .subscribe(
@@ -299,7 +302,8 @@ public class CurrencyListFragment extends Fragment {
         RecyclerView recyclerView = view.findViewById(R.id.currency_recycler_view);
         recyclerView.setLayoutManager(new LinearLayoutManager(getContext()));
         recyclerView.setAdapter(mAdapter);
-        mDatabase.getCurrencyDao().observeAll().observe(this, currencies -> mAdapter.setItems(currencies));
+        mDatabase.getCurrencyDao().observeAll().removeObservers(getViewLifecycleOwner());
+        mDatabase.getCurrencyDao().observeAll().observe(getViewLifecycleOwner(), currencies -> mAdapter.setItems(currencies));
     }
 
     private class CurrencyHolder extends RecyclerView.ViewHolder

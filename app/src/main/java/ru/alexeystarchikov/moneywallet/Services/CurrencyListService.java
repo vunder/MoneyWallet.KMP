@@ -1,5 +1,7 @@
 package ru.alexeystarchikov.moneywallet.Services;
 
+import androidx.annotation.NonNull;
+
 import com.google.gson.Gson;
 import com.google.gson.GsonBuilder;
 import com.google.gson.JsonDeserializationContext;
@@ -9,6 +11,7 @@ import com.google.gson.JsonObject;
 import com.google.gson.JsonParseException;
 import com.google.gson.annotations.SerializedName;
 
+import java.io.IOException;
 import java.lang.reflect.Type;
 import java.util.ArrayList;
 import java.util.Calendar;
@@ -20,6 +23,9 @@ import java.util.Map;
 import io.reactivex.Observable;
 import io.reactivex.Single;
 import io.reactivex.schedulers.Schedulers;
+import okhttp3.Interceptor;
+import okhttp3.OkHttpClient;
+import okhttp3.Request;
 import retrofit2.Retrofit;
 import retrofit2.adapter.rxjava2.RxJava2CallAdapterFactory;
 import retrofit2.converter.gson.GsonConverterFactory;
@@ -107,8 +113,30 @@ public class CurrencyListService {
                 .registerTypeAdapter(RateInfo.class, new RateDeserializer())
                 .create();
 
+        OkHttpClient okHttpClient = new OkHttpClient.Builder()
+                .addInterceptor(chain -> {
+                    Request request = chain.request();
+                    okhttp3.Response response = chain.proceed(request);
+
+                    // todo deal with the issues the way you need to
+                    if (response.code() == 500) {
+//                            startActivity(
+//                                    new Intent(
+//                                            ErrorHandlingActivity.this,
+//                                            ServerIsBrokenActivity.class
+//                                    )
+//                            );
+
+                        return response;
+                    }
+
+                    return response;
+                })
+                .build();
+
         Retrofit retrofit = new Retrofit.Builder()
                 .baseUrl(API_BASE_URL)
+                .client(okHttpClient)
                 .addConverterFactory(GsonConverterFactory.create(gson))
                 .addCallAdapterFactory(RxJava2CallAdapterFactory.createWithScheduler(Schedulers.io()))
                 .build();
