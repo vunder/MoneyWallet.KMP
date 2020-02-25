@@ -3,7 +3,9 @@
   <component name="ProjectModuleManager">
     <modules>
       <module fileurl="file://$PROJECT_DIR$/MoneyWallet.Android.iml" filepath="$PROJECT_DIR$/MoneyWallet.Android.iml" group="MoneyWallet.Android" />
+      <module fileurl="file://$PROJECT_DIR$/app/MoneyWallet.Android-app.iml" filepath="$PROJECT_DIR$/app/MoneyWallet.Android-app.iml" group="MoneyWallet.Android/app" />
       <module fileurl="file://$PROJECT_DIR$/app/app.iml" filepath="$PROJECT_DIR$/app/app.iml" group="MoneyWallet.Android/app" />
+      <module fileurl="file://$PROJECT_DIR$/repos-MoneyWallet.Android.iml" filepath="$PROJECT_DIR$/repos-MoneyWallet.Android.iml" group="MoneyWallet.Android" />
     </modules>
   </component>
 </project>
