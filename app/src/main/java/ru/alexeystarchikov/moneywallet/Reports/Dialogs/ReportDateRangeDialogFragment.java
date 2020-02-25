@@ -183,10 +183,9 @@ public class ReportDateRangeDialogFragment extends DialogFragment {
                             calendar1.set(Calendar.YEAR, year);
                             calendar1.set(Calendar.MONTH, month);
                             calendar1.set(Calendar.DAY_OF_MONTH, dayOfMonth);
-
-                            endDate.setText(DateFormat.getDateInstance().format(calendar1.getTime()));
                             calendar.add(Calendar.DATE, 1);
                             calendar.add(Calendar.MILLISECOND, -1);
+                            endDate.setText(DateFormat.getDateInstance().format(calendar1.getTime()));
                             mDates[1] = calendar1.getTime();
                         },
                         calendar.get(Calendar.YEAR), calendar.get(Calendar.MONTH), calendar.get(Calendar.DAY_OF_MONTH)
@@ -228,11 +227,7 @@ public class ReportDateRangeDialogFragment extends DialogFragment {
         TextView endDate = dialogView.findViewById(R.id.date_range_end);
         endDate.setVisibility(visible ? View.VISIBLE : View.GONE);
         if (visible) {
-            Calendar calendar = Calendar.getInstance(Locale.getDefault());
-            calendar.setTime(mDates[1]);
-            DateTimeUtils.resetTime(calendar);
-            calendar.add(Calendar.DATE, -1);
-            endDate.setText(DateFormat.getDateInstance().format(calendar.getTime()));
+            endDate.setText(DateFormat.getDateInstance().format(mDates[1]));
         }
     }
 
