@@ -27,11 +27,9 @@ public enum ReportDateRange {
     }
 
     private void getDates(Calendar calendar, Date[] dates) {
-        calendar.set(Calendar.AM_PM, Calendar.AM);
-        calendar.set(Calendar.HOUR_OF_DAY, 23);
-        calendar.set(Calendar.MINUTE, 59);
-        calendar.set(Calendar.SECOND, 59);
-        calendar.set(Calendar.MILLISECOND, 999);
+        DateTimeUtils.resetTime(calendar);
+        calendar.add(Calendar.DATE, 1);
+        calendar.add(Calendar.MILLISECOND, -1);
         if (this == ReportDateRange.Months1) {
             calendar.set(Calendar.DAY_OF_MONTH, calendar.getActualMaximum(Calendar.DAY_OF_MONTH));
             dates[1] = calendar.getTime();
