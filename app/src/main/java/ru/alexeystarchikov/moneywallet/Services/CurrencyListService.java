@@ -1,7 +1,5 @@
 package ru.alexeystarchikov.moneywallet.Services;
 
-import androidx.annotation.NonNull;
-
 import com.google.gson.Gson;
 import com.google.gson.GsonBuilder;
 import com.google.gson.JsonDeserializationContext;
@@ -11,7 +9,6 @@ import com.google.gson.JsonObject;
 import com.google.gson.JsonParseException;
 import com.google.gson.annotations.SerializedName;
 
-import java.io.IOException;
 import java.lang.reflect.Type;
 import java.util.ArrayList;
 import java.util.Calendar;
@@ -20,10 +17,8 @@ import java.util.List;
 import java.util.Locale;
 import java.util.Map;
 
-import io.reactivex.Observable;
 import io.reactivex.Single;
 import io.reactivex.schedulers.Schedulers;
-import okhttp3.Interceptor;
 import okhttp3.OkHttpClient;
 import okhttp3.Request;
 import retrofit2.Retrofit;
@@ -35,7 +30,7 @@ import ru.alexeystarchikov.moneywallet.BuildConfig;
 
 public class CurrencyListService {
 
-    public class CurrencyModel {
+    public static class CurrencyModel {
         @SerializedName("id")
         public String Code;
         @SerializedName("currencyName")
@@ -44,14 +39,14 @@ public class CurrencyListService {
         public String Suffix;
     }
 
-    public class RateInfo {
+    public static class RateInfo {
         public double Rate;
-        public String MainCode;
+        String MainCode;
         public String Code;
         public Date UpdateTime;
     }
 
-    class CurrenciesList {
+    static class CurrenciesList {
         public List<CurrencyModel> list;
     }
 
@@ -62,7 +57,7 @@ public class CurrencyListService {
         Single<RateInfo> currencyRate(@Query("q") String codes);
     }
 
-    class ListDeserializer implements JsonDeserializer<CurrenciesList> {
+    static class ListDeserializer implements JsonDeserializer<CurrenciesList> {
         @Override
         public CurrenciesList deserialize(JsonElement json, Type typeOfT, JsonDeserializationContext context) throws JsonParseException {
             CurrenciesList result = new CurrenciesList();
@@ -84,7 +79,7 @@ public class CurrencyListService {
         }
     }
 
-    class RateDeserializer implements JsonDeserializer<RateInfo> {
+    static class RateDeserializer implements JsonDeserializer<RateInfo> {
         @Override
         public RateInfo deserialize(JsonElement json, Type typeOfT, JsonDeserializationContext context) throws JsonParseException {
             JsonObject jsonObject = json.getAsJsonObject().getAsJsonObject("results");
@@ -151,10 +146,10 @@ public class CurrencyListService {
         return service.currencyRate(code + "_" + mainCode).doOnError(e -> {});
     }
 
-    public Observable<RateInfo> getRates(String[] codes, String mainCode) {
-        return Observable.fromArray(codes)
-                .flatMap(code -> service.currencyRate(code + "_" + mainCode).doOnError(e -> {}).toObservable())
-                .doOnError(e -> {});
-    }
+//    public Observable<RateInfo> getRates(String[] codes, String mainCode) {
+//        return Observable.fromArray(codes)
+//                .flatMap(code -> service.currencyRate(code + "_" + mainCode).doOnError(e -> {}).toObservable())
+//                .doOnError(e -> {});
+//    }
 
 }
