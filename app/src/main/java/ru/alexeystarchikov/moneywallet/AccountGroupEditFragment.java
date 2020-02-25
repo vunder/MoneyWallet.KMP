@@ -429,8 +429,8 @@ public class AccountGroupEditFragment extends Fragment implements OnBackPressed 
 
         void setItems(List<Account> accounts) {
             DiffUtil.DiffResult diffResult = DiffUtil.calculateDiff(new MyDiffCallback(accounts, mAccounts));
-            diffResult.dispatchUpdatesTo(this);
             mAccounts = accounts;
+            diffResult.dispatchUpdatesTo(this);
 
 //            mAccounts.clear();
 //            mAccounts.addAll(accounts);

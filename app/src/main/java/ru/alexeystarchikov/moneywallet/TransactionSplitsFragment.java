@@ -250,9 +250,9 @@ public class TransactionSplitsFragment extends TransactionFragmentBase {
 
         void setSplits(List<Split> list) {
             DiffUtil.DiffResult diffResult = DiffUtil.calculateDiff(new SplitDiffCallback(list, mSplits));
-            diffResult.dispatchUpdatesTo(this);
             mSplits.clear();
             mSplits.addAll(list);
+            diffResult.dispatchUpdatesTo(this);
         }
 
         void setCurrency(Currency currency) {
