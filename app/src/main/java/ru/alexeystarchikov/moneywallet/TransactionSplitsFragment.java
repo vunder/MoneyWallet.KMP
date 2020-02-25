@@ -112,7 +112,7 @@ public class TransactionSplitsFragment extends TransactionFragmentBase {
         if (getContext() != null) {
             RecyclerView recyclerView = view.findViewById(R.id.recycler_view);
             recyclerView.setLayoutManager(new LinearLayoutManager(getContext()));
-            mSplitsAdapter = new SplitsAdapter(new ArrayList<>(), mViewModel.getCurrency());
+            mSplitsAdapter = new SplitsAdapter(mViewModel.getCurrency());
             recyclerView.setAdapter(mSplitsAdapter);
         }
 
@@ -174,7 +174,7 @@ public class TransactionSplitsFragment extends TransactionFragmentBase {
 
     private class SplitsAdapter extends RecyclerView.Adapter<SplitViewHolder> {
 
-        private List<Split> mSplits;
+        private List<Split> mSplits = new ArrayList<>();
         private Currency mCurrency;
         private Dictionary<Integer, String> mCategories = new Hashtable<>();
         private Dictionary<Integer, String> mProjects = new Hashtable<>();
@@ -210,11 +210,10 @@ public class TransactionSplitsFragment extends TransactionFragmentBase {
             }
         }
 
-        SplitsAdapter(List<Split> splits, Currency currency) {
+        SplitsAdapter(Currency currency) {
             if (getContext() == null)
                 return;
 
-            mSplits = splits;
             mCurrency = currency;
         }
 
@@ -252,8 +251,9 @@ public class TransactionSplitsFragment extends TransactionFragmentBase {
 
         void setSplits(List<Split> list) {
             DiffUtil.DiffResult diffResult = DiffUtil.calculateDiff(new SplitDiffCallback(list, mSplits));
-            mSplits = list;
             diffResult.dispatchUpdatesTo(this);
+            mSplits.clear();
+            mSplits.addAll(list);
         }
 
         void setCurrency(Currency currency) {
