@@ -282,6 +282,9 @@ public class TransactionSplitsFragment extends TransactionFragmentBase {
 
             @Override
             public boolean areItemsTheSame(int oldItemPosition, int newItemPosition) {
+                if (mOldItems.get(oldItemPosition).getId() == 0 && mNewItems.get(newItemPosition).getId() == 0) {
+                    return mOldItems.get(oldItemPosition).equals(mNewItems.get(newItemPosition));
+                }
                 return mOldItems.get(oldItemPosition).getId() == mNewItems.get(newItemPosition).getId();
             }
 
