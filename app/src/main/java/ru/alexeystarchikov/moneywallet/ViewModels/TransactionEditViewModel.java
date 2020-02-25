@@ -685,24 +685,26 @@ public class TransactionEditViewModel extends AndroidViewModel {
     }
 
     public void editSplit(Split sourceSplit, Split updatedSplit) {
-        sourceSplit.setCategoryId(updatedSplit.getCategoryId());
-        sourceSplit.setProjectId(updatedSplit.getProjectId());
-        sourceSplit.setAmount(updatedSplit.getAmount());
-        sourceSplit.setMemo(updatedSplit.getMemo());
-        if (sourceSplit.getId() > 0) {
-            boolean found = false;
-            for (int i = 0; i < mSplitsToEdit.size(); ++i) {
-                if (sourceSplit.getId() == mSplitsToEdit.get(i).getId()) {
-                    found = true;
-                    break;
+        if (!sourceSplit.equals(updatedSplit)) {
+            sourceSplit.setCategoryId(updatedSplit.getCategoryId());
+            sourceSplit.setProjectId(updatedSplit.getProjectId());
+            sourceSplit.setAmount(updatedSplit.getAmount());
+            sourceSplit.setMemo(updatedSplit.getMemo());
+            if (sourceSplit.getId() > 0) {
+                boolean found = false;
+                for (int i = 0; i < mSplitsToEdit.size(); ++i) {
+                    if (sourceSplit.getId() == mSplitsToEdit.get(i).getId()) {
+                        found = true;
+                        break;
+                    }
+                }
+                if (!found) {
+                    mSplitsToEdit.add(updatedSplit);
                 }
             }
-            if (!found) {
-                mSplitsToEdit.add(updatedSplit);
-            }
+            raiseSplits();
+            raiseChanged();
         }
-        raiseSplits();
-        raiseChanged();
     }
 
     public void deleteSplit(Split split) {
