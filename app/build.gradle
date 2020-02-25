@@ -96,6 +96,9 @@ android {
     dataBinding {
         enabled = true
     }
+    viewBinding {
+        enabled = true
+    }
     lintOptions {
         abortOnError false
     }

@@ -230,7 +230,7 @@ public class ReportDateRangeDialogFragment extends DialogFragment {
             Calendar calendar = Calendar.getInstance(Locale.getDefault());
             calendar.setTime(mDates[1]);
             DateTimeUtils.resetTime(calendar);
-            calendar.add(Calendar.DATE, 1);
+            calendar.add(Calendar.DATE, -1);
             endDate.setText(DateFormat.getDateInstance().format(calendar.getTime()));
         }
     }

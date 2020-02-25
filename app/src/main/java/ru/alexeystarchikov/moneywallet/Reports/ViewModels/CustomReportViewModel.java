@@ -8,12 +8,15 @@ import androidx.lifecycle.ViewModel;
 import android.content.Context;
 import android.os.AsyncTask;
 
+import java.util.Calendar;
 import java.util.Date;
 import java.util.List;
+import java.util.Locale;
 
 import javax.inject.Inject;
 
 import ru.alexeystarchikov.moneywallet.Dao.MoneyWalletDatabase;
+import ru.alexeystarchikov.moneywallet.DateTimeUtils;
 import ru.alexeystarchikov.moneywallet.Models.Currency;
 import ru.alexeystarchikov.moneywallet.Reports.Models.ChartItem;
 import ru.alexeystarchikov.moneywallet.Reports.Models.ConfirmStatus;
@@ -197,8 +200,16 @@ public class CustomReportViewModel extends ViewModel {
     }
 
     void getAllDateRange(Date[] dates) {
-        dates[0] = mDatabase.getTransactionDao().getMinDate();
-        dates[1] = mDatabase.getTransactionDao().getMaxDate();
+        Calendar calendar = Calendar.getInstance(Locale.getDefault());
+        calendar.setTime(mDatabase.getTransactionDao().getMinDate());
+        DateTimeUtils.resetTime(calendar);
+        dates[0] = calendar.getTime();
+
+        calendar.setTime(dates[1] = mDatabase.getTransactionDao().getMaxDate());
+        DateTimeUtils.resetTime(calendar);
+        calendar.add(Calendar.MONTH, 1);
+        calendar.add(Calendar.MILLISECOND, -1);
+        dates[1] = calendar.getTime();
     }
 
     //Settings

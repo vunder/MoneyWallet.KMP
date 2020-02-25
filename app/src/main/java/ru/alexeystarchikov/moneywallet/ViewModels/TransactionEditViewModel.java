@@ -23,6 +23,7 @@ import java.util.Calendar;
 import java.util.Date;
 import java.util.List;
 import java.util.Locale;
+import java.util.Objects;
 
 import javax.inject.Inject;
 
@@ -249,10 +250,10 @@ public class TransactionEditViewModel extends AndroidViewModel {
             transaction.setDate(Calendar.getInstance().getTime());
 
             if (arguments.containsKey(TransactionFragment.ARG_DATE)) {
-                transaction.setDate((Date) arguments.getSerializable(TransactionFragment.ARG_DATE));
+                transaction.setDate((Date) Objects.requireNonNull(arguments.getSerializable(TransactionFragment.ARG_DATE)));
             }
             if (arguments.containsKey(TransactionFragment.ARG_AMOUNT)) {
-                transaction.setAmount((BigDecimal) arguments.getSerializable(TransactionFragment.ARG_AMOUNT));
+                transaction.setAmount((BigDecimal) Objects.requireNonNull(arguments.getSerializable(TransactionFragment.ARG_AMOUNT)));
             }
 
             if (mIsScheduledTransaction) {
