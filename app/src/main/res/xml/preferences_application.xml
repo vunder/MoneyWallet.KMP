@@ -17,7 +17,7 @@
         android:entries="@array/prefs_app_theme_names"
         android:entryValues="@array/prefs_app_theme_values"
         android:key="app_theme"
-        android:defaultValue="Default"/>
+        android:defaultValue="Sytem"/>
 
     <!--<PreferenceScreen-->
         <!--android:title="location">-->

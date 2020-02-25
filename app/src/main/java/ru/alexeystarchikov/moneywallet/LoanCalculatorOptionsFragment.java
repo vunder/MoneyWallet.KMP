@@ -5,7 +5,6 @@ import androidx.annotation.NonNull;
 import androidx.annotation.Nullable;
 import androidx.fragment.app.Fragment;
 import androidx.lifecycle.ViewModelProvider;
-import androidx.lifecycle.ViewModelProviders;
 import android.view.LayoutInflater;
 import android.view.View;
 import android.view.ViewGroup;
@@ -41,7 +40,7 @@ public class LoanCalculatorOptionsFragment extends Fragment {
 
         if (getActivity() != null) {
             ((App) getActivity().getApplication()).getAppComponent().inject(this);
-            viewModel = ViewModelProviders.of(getActivity(), viewModelFactory).get(LoanCalculatorViewModel.class);
+            viewModel = new ViewModelProvider(getActivity(), viewModelFactory).get(LoanCalculatorViewModel.class);
         }
     }
 

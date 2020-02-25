@@ -32,7 +32,6 @@ import androidx.fragment.app.Fragment;
 import androidx.interpolator.view.animation.LinearOutSlowInInterpolator;
 import androidx.lifecycle.LiveData;
 import androidx.lifecycle.ViewModelProvider;
-import androidx.lifecycle.ViewModelProviders;
 import androidx.paging.LivePagedListBuilder;
 import androidx.paging.PagedList;
 import androidx.paging.PagedListAdapter;
@@ -124,7 +123,7 @@ public class AccountDetailsFragment extends Fragment {
 
         if (getActivity() != null) {
             ((App) getActivity().getApplication()).getAppComponent().inject(this);
-            mViewModel = ViewModelProviders.of(getActivity(), mViewModelFactory).get(AccountDetailsViewModel.class);
+            mViewModel = new ViewModelProvider(getActivity(), mViewModelFactory).get(AccountDetailsViewModel.class);
             if (getArguments() != null) {
                 int accountId = getArguments().getInt(ARG_ACCOUNT_ID);
                 mViewModel.setAccountId(accountId);

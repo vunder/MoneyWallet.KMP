@@ -1,7 +1,6 @@
 package ru.alexeystarchikov.moneywallet;
 
 import androidx.appcompat.app.AppCompatActivity;
-import butterknife.ButterKnife;
 
 import android.os.Bundle;
 

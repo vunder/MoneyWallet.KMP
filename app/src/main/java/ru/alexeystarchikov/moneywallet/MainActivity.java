@@ -5,7 +5,6 @@ import android.content.SharedPreferences;
 import android.content.res.Configuration;
 import android.content.res.Resources;
 import android.os.Bundle;
-import android.preference.PreferenceManager;
 import android.util.DisplayMetrics;
 import android.view.KeyEvent;
 import android.view.Menu;
@@ -24,6 +23,7 @@ import androidx.core.app.TaskStackBuilder;
 import androidx.fragment.app.Fragment;
 import androidx.fragment.app.FragmentManager;
 import androidx.fragment.app.FragmentTransaction;
+import androidx.preference.PreferenceManager;
 
 import ru.alexeystarchikov.moneywallet.Dagger.App;
 import ru.alexeystarchikov.moneywallet.Dao.MoneyWalletDatabase;
@@ -186,8 +186,8 @@ public class MainActivity extends AppCompatActivity
                 Resources res = getResources();
                 DisplayMetrics dm = res.getDisplayMetrics();
                 Configuration conf = res.getConfiguration();
-                String lang = sharedPreferences.getString(key, "Default");
-                conf.locale = lang == null || !lang.equals("Default")
+                String lang = sharedPreferences.getString(key, "System");
+                conf.locale = !lang.equals("System")
                         ? new Locale(lang)
                         : Resources.getSystem().getConfiguration().locale;
                 res.updateConfiguration(conf, dm);

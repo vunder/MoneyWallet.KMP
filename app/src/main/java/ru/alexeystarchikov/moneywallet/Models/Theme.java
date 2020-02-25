@@ -8,7 +8,7 @@ import org.jetbrains.annotations.NotNull;
 
 public enum Theme {
 
-    Default(0),
+    System(0),
     Light(1),
     Dark(2);
 
@@ -22,7 +22,7 @@ public enum Theme {
             case "Light":
                 return Theme.Light;
         }
-        return Theme.Default;
+        return Theme.System;
     }
 
 }

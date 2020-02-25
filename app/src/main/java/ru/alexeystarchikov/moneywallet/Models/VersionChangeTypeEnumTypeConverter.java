@@ -2,9 +2,6 @@ package ru.alexeystarchikov.moneywallet.Models;
 
 import androidx.room.TypeConverter;
 
-import java.text.DateFormat;
-import java.util.Date;
-
 /**
  * Created by alexe on 24.09.2017.
  */

@@ -4,12 +4,12 @@ import android.annotation.SuppressLint;
 import android.app.Activity;
 import android.content.Context;
 import android.content.SharedPreferences;
-import android.preference.PreferenceManager;
 import android.provider.Settings;
 import android.text.TextUtils;
 import android.util.Log;
 
 import androidx.fragment.app.Fragment;
+import androidx.preference.PreferenceManager;
 
 import org.w3c.dom.Document;
 import org.w3c.dom.Element;
@@ -120,15 +120,17 @@ public final class PreferencesHelper {
         File prefsDir = new File(activity.getApplicationInfo().dataDir, "shared_prefs");
         if (prefsDir.exists() && prefsDir.isDirectory()) {
             String[] list = prefsDir.list();
-            for (String reportPrefName : list) {
-                if (reportPrefName.startsWith("Report")) {
-                    reportPrefName = reportPrefName.replace(".xml", "");
-                    SharedPreferences preferences = activity.getSharedPreferences(reportPrefName, Context.MODE_PRIVATE);
-                    Log.d(TAG, reportPrefName + " size:" + preferences.getAll().size());
-                    preferences
-                            .edit()
-                            .clear()
-                            .apply();
+            if (list != null) {
+                for (String reportPrefName : list) {
+                    if (reportPrefName.startsWith("Report")) {
+                        reportPrefName = reportPrefName.replace(".xml", "");
+                        SharedPreferences preferences = activity.getSharedPreferences(reportPrefName, Context.MODE_PRIVATE);
+                        Log.d(TAG, reportPrefName + " size:" + preferences.getAll().size());
+                        preferences
+                                .edit()
+                                .clear()
+                                .apply();
+                    }
                 }
             }
         }
@@ -142,7 +144,7 @@ public final class PreferencesHelper {
                     editor.putString(APP_THEME, option.getValue());
                     break;
                 case APPLICATION_PREFIX + "currentlanguage":
-                    if (option.getValue() != null && option.getValue().length() > 0) {
+                    if (option.getValue() != null && option.getValue().length() > 0 && !option.getValue().substring(0, 2).equals("System")) {
                         editor.putString("app_language", option.getValue().substring(0, 2));
                     } else {
                         editor.remove("app_language");
@@ -430,7 +432,7 @@ public final class PreferencesHelper {
         updateOptionsValue(FILL_SPLIT_FROM_RECEIPT, preferences.getBoolean(FILL_SPLIT_FROM_RECEIPT, true), dao);
         updateOptionsValue(APPLICATION_PREFIX + "defaultlocationusage", preferences.getBoolean(USE_LOCATION_BY_DEFAULT, true), dao);
         String language = preferences.getString("app_language", null);
-        if (!StringUtils.isEmpty(language) && !language.equals("Default")) {
+        if (!StringUtils.isEmpty(language) && !language.equals("System")) {
             updateOptionsValue(APPLICATION_PREFIX + "currentlanguage", language, dao);
         } else {
             removeOptionsValue(APPLICATION_PREFIX + "currentlanguage", dao);
@@ -532,7 +534,7 @@ public final class PreferencesHelper {
                     "<ArrayOfReportInfo xmlns:i=\"http://www.w3.org/2001/XMLSchema-instance\" xmlns=\"http://schemas.datacontract.org/2004/07/MoneyWallet.Reports.Model\">");
             for (int i = 0; i < count; ++i) {
                 String reportType = preferences.getString("Class" + i, "");
-                if (reportType == null)
+                if (StringUtils.isEmpty(reportType))
                     continue;
                 if (reportType.equals(AccountBalanceViewModel.class.getName())) {
                     reportType = "MoneyWallet.Reports.ViewModel.AccountBalanceViewModel";
@@ -590,7 +592,7 @@ public final class PreferencesHelper {
                 backupCustomReportPreferences(customReportPrefs, configBuilder);
                 configBuilder.append("</ArrayOfContainerValue>");
                 //Сохраняем параметры конректного отчета
-                if (configName == null)
+                if (StringUtils.isEmpty(configName))
                     continue;
                 String containerName = String.format("container_report_%s_%s", reportType.toLowerCase(), configName.toLowerCase());
                 Option reportOptions = dao.find(containerName);

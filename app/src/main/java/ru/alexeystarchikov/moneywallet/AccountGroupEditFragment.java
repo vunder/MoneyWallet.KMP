@@ -21,7 +21,6 @@ import androidx.appcompat.app.AlertDialog;
 import androidx.appcompat.app.AppCompatActivity;
 import androidx.fragment.app.Fragment;
 import androidx.lifecycle.ViewModelProvider;
-import androidx.lifecycle.ViewModelProviders;
 import androidx.recyclerview.widget.DiffUtil;
 import androidx.recyclerview.widget.LinearLayoutManager;
 import androidx.recyclerview.widget.RecyclerView;
@@ -89,7 +88,7 @@ public class AccountGroupEditFragment extends Fragment implements OnBackPressed 
             activity.setTitle(mGroupId > 0 ? R.string.account_group_edit_title : R.string.account_group_create_title);
         }
 
-        mViewModel = ViewModelProviders.of(this, mViewModelFactory).get(AccountGroupEditViewModel.class);
+        mViewModel = new ViewModelProvider(this, mViewModelFactory).get(AccountGroupEditViewModel.class);
         mViewModel.setGroupId(mGroupId);
     }
 
@@ -183,7 +182,7 @@ public class AccountGroupEditFragment extends Fragment implements OnBackPressed 
             }
         }
         mDisposable.add(
-                AccountSelectionDialogFragment.select(getFragmentManager(), ids)
+                AccountSelectionDialogFragment.select(getParentFragmentManager(), ids)
                         .subscribe(account -> mViewModel.addAccount(account))
         );
     }

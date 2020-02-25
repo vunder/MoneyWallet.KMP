@@ -1,15 +1,16 @@
 package ru.alexeystarchikov.moneywallet.helpers;
 
 import android.content.Context;
-import android.preference.PreferenceManager;
+
+import androidx.preference.PreferenceManager;
 
 import java.util.Locale;
 
 public class AppLanguageHelper {
 
     public static void changeLanguage(Context context) {
-        String language = PreferenceManager.getDefaultSharedPreferences(context).getString("app_language", "Default");
-        if (!language.equals("Default")) {
+        String language = PreferenceManager.getDefaultSharedPreferences(context).getString("app_language", "System");
+        if (!language.equals("System")) {
             Locale myLocale = new Locale(language.substring(0, 2));//truncating language to first two chart to get
             // language only, without region information
             Locale.setDefault(myLocale);

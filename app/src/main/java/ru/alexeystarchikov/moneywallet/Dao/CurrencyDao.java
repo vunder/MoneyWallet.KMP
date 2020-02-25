@@ -9,7 +9,6 @@ import androidx.room.Update;
 
 import java.util.List;
 
-import ru.alexeystarchikov.moneywallet.Models.Account;
 import ru.alexeystarchikov.moneywallet.Models.Currency;
 import ru.alexeystarchikov.moneywallet.Models.CurrencyRate;
 

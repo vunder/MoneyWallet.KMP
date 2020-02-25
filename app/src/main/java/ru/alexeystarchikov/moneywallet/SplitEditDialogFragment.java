@@ -3,7 +3,6 @@ package ru.alexeystarchikov.moneywallet;
 import android.app.AlertDialog;
 import android.app.Dialog;
 import android.os.Bundle;
-import android.preference.PreferenceManager;
 import androidx.annotation.NonNull;
 import android.view.LayoutInflater;
 import android.view.View;
@@ -16,6 +15,8 @@ import java.math.BigDecimal;
 import javax.inject.Inject;
 
 import androidx.fragment.app.DialogFragment;
+import androidx.preference.PreferenceManager;
+
 import io.reactivex.disposables.CompositeDisposable;
 import ru.alexeystarchikov.moneywallet.Dagger.App;
 import ru.alexeystarchikov.moneywallet.Dao.MoneyWalletDatabase;
@@ -216,8 +217,8 @@ public class SplitEditDialogFragment extends DialogFragment {
 
                 }
             });
-            if (getFragmentManager() != null) {
-                fragment.show(getFragmentManager(), "Category");
+            if (getParentFragmentManager() != null) {
+                fragment.show(getParentFragmentManager(), "Category");
             }
         });
         dialogView.findViewById(R.id.split_edit_category_clear).setOnClickListener(v -> {
@@ -242,8 +243,8 @@ public class SplitEditDialogFragment extends DialogFragment {
                 mSplit.setProjectId(project.getId());
                 mHasChanged = true;
             });
-            if (getFragmentManager() != null) {
-                fragment.show(getFragmentManager(), "Project");
+            if (getParentFragmentManager() != null) {
+                fragment.show(getParentFragmentManager(), "Project");
             }
         });
         dialogView.findViewById(R.id.split_edit_project_clear).setOnClickListener(v -> {

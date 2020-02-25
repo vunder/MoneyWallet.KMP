@@ -1,32 +1,30 @@
 package ru.alexeystarchikov.moneywallet.helpers;
 
-import android.preference.PreferenceManager;
-
 import androidx.appcompat.app.AppCompatActivity;
 import androidx.appcompat.app.AppCompatDelegate;
+import androidx.preference.PreferenceManager;
+
 import ru.alexeystarchikov.moneywallet.Models.Theme;
 
 public class AppThemeHelper {
     public static void changeTheme(AppCompatActivity activity) {
         String theme = PreferenceManager.getDefaultSharedPreferences(activity).getString(PreferencesHelper.APP_THEME, "Default");
-        if (theme != null) {
-            switch (Theme.fromString(theme)) {
-                case Light:
-                    activity.getDelegate().setLocalNightMode(AppCompatDelegate.MODE_NIGHT_NO);
-                    AppCompatDelegate.setDefaultNightMode(AppCompatDelegate.MODE_NIGHT_NO);
+        switch (Theme.fromString(theme)) {
+            case Light:
+                activity.getDelegate().setLocalNightMode(AppCompatDelegate.MODE_NIGHT_NO);
+                AppCompatDelegate.setDefaultNightMode(AppCompatDelegate.MODE_NIGHT_NO);
 //                    activity.setTheme(R.style.LightTheme);
-                    break;
-                case Dark:
-                    activity.getDelegate().setLocalNightMode(AppCompatDelegate.MODE_NIGHT_YES);
-                    AppCompatDelegate.setDefaultNightMode(AppCompatDelegate.MODE_NIGHT_YES);
+                break;
+            case Dark:
+                activity.getDelegate().setLocalNightMode(AppCompatDelegate.MODE_NIGHT_YES);
+                AppCompatDelegate.setDefaultNightMode(AppCompatDelegate.MODE_NIGHT_YES);
 //                    activity.setTheme(R.style.DarkTheme);
-                    break;
-                case Default:
-                    activity.getDelegate().setLocalNightMode(AppCompatDelegate.MODE_NIGHT_FOLLOW_SYSTEM);
-                    AppCompatDelegate.setDefaultNightMode(AppCompatDelegate.MODE_NIGHT_FOLLOW_SYSTEM);
+                break;
+            case System:
+                activity.getDelegate().setLocalNightMode(AppCompatDelegate.MODE_NIGHT_FOLLOW_SYSTEM);
+                AppCompatDelegate.setDefaultNightMode(AppCompatDelegate.MODE_NIGHT_FOLLOW_SYSTEM);
 //                    activity.setTheme(R.style.AppTheme);
-                    break;
-            }
+                break;
         }
     }
 }
