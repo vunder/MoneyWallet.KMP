@@ -118,7 +118,7 @@ public class CurrencyListFragment extends Fragment {
                                 return calendar.compareTo(today) < 0;
                             })
                             .map(Currency::getISOCode)
-                            .flatMap(x -> new CurrencyListService().getRate(x, main.getISOCode()).toObservable())
+                            .flatMap(x -> new CurrencyListService().getRate(x, main.getISOCode()).toObservable().doOnError(e -> {}))
                             .filter(x -> x != null)
                             .observeOn(AndroidSchedulers.mainThread())
                             .subscribe(
@@ -286,7 +286,10 @@ public class CurrencyListFragment extends Fragment {
                                                 Toast.makeText(getContext(), "Rate for " + currency.getISOCode() + " not found", Toast.LENGTH_LONG).show();
                                             }
                                         },
-                                        error -> Toast.makeText(getContext(), "Error while getting currency rate", Toast.LENGTH_LONG).show()));
+                                        error -> {
+                                            Log.e(this.getClass().getSimpleName(), "Update currency rate (main=" + main.getISOCode() + ", currency=" + currency.getISOCode() + ")", error);
+                                            Toast.makeText(getContext(), "Error while getting currency rate", Toast.LENGTH_LONG).show();
+                                        }));
                     }
                     return true;
             }
