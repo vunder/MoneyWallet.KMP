@@ -29,7 +29,6 @@ import androidx.recyclerview.selection.SelectionPredicates;
 import androidx.recyclerview.selection.SelectionTracker;
 import androidx.recyclerview.selection.StableIdKeyProvider;
 import androidx.recyclerview.selection.StorageStrategy;
-import androidx.recyclerview.widget.DiffUtil;
 import androidx.recyclerview.widget.LinearLayoutManager;
 import androidx.recyclerview.widget.RecyclerView;
 import butterknife.ButterKnife;
@@ -49,6 +48,7 @@ import ru.alexeystarchikov.moneywallet.StringUtils;
 import ru.alexeystarchikov.moneywallet.helpers.ProjectHelper;
 
 public class ProjectsSelectionDialogFragment extends DialogFragment {
+    private static final int MAX_PARENT_LEVEL = 128;
 
     public static Maybe<Object> select(FragmentManager fragmentManager) {
         return Maybe.create(s -> {
@@ -257,7 +257,7 @@ public class ProjectsSelectionDialogFragment extends DialogFragment {
         mViewModel.getConfiguration().setConsiderEmptyProject(mIncludeEmptyProject);
     }
 
-    private class ProjectHolder extends RecyclerView.ViewHolder {
+    private static class ProjectHolder extends RecyclerView.ViewHolder {
 
         private CheckBox mCheckBox;
         private TextView mNameTextView;
@@ -300,7 +300,7 @@ public class ProjectsSelectionDialogFragment extends DialogFragment {
 
     }
 
-    private class ProjectDetailsLookup extends ItemDetailsLookup<Long> {
+    private static class ProjectDetailsLookup extends ItemDetailsLookup<Long> {
         private RecyclerView mRecyclerView;
 
         ProjectDetailsLookup(RecyclerView recyclerView) {
@@ -353,10 +353,31 @@ public class ProjectsSelectionDialogFragment extends DialogFragment {
         }
 
         void setItems(List<Project> projects) {
-            MyDiffCallback callback = new MyDiffCallback(projects, mProjects);
-            DiffUtil.DiffResult diffResult = DiffUtil.calculateDiff(callback);
-            mProjects = callback.getProjects();
-            diffResult.dispatchUpdatesTo(this);
+            List<ProjectItem> newItems = new ArrayList<>();
+            Collections.sort(projects, (p1, p2) -> {
+                String s1 = !StringUtils.isEmpty(p1.getFullName()) ? p1.getFullName() : ProjectHelper.getFullName(p1, projects);
+                String s2 = !StringUtils.isEmpty(p2.getFullName()) ? p2.getFullName() : ProjectHelper.getFullName(p2, projects);
+                return s1.compareTo(s2);
+            });
+            for (int i = 0; i < projects.size(); ++i) {
+                if (projects.get(i).getParentId() == null) {
+                    fillProjects(projects.get(i), 0, projects, newItems);
+                }
+            }
+            mProjects = newItems;
+            notifyDataSetChanged();
+        }
+
+        private void fillProjects(Project item, int level, List<Project> projects, List<ProjectItem> results) {
+            if (level > MAX_PARENT_LEVEL) {
+                return;
+            }
+            results.add(new ProjectItem(item, level));
+            for (Project subItem : projects) {
+                if (subItem.getParentId() != null && subItem.getParentId().equals(item.getId())) {
+                    fillProjects(subItem, level + 1, projects, results);
+                }
+            }
         }
 
         @Override
@@ -372,75 +393,6 @@ public class ProjectsSelectionDialogFragment extends DialogFragment {
                 this.Project = project;
                 this.Level = level;
             }
-        }
-
-        private class MyDiffCallback extends DiffUtil.Callback {
-
-            private static final int MAX_PARENT_LEVEL = 128;
-
-            List<ProjectItem> oldProjects;
-            List<ProjectItem> newProjects;
-
-            MyDiffCallback(List<Project> newProjects, List<ProjectItem> oldItems) {
-                List<ProjectItem> newItems = new ArrayList<>();
-                Collections.sort(newProjects, (p1, p2) -> {
-                    String s1 = !StringUtils.isEmpty(p1.getFullName()) ? p1.getFullName() : ProjectHelper.getFullName(p1, newProjects);
-                    String s2 = !StringUtils.isEmpty(p2.getFullName()) ? p2.getFullName() : ProjectHelper.getFullName(p2, newProjects);
-                    return s1.compareTo(s2);
-                });
-                for (int i = 0; i < newProjects.size(); ++i) {
-                    if (newProjects.get(i).getParentId() == null) {
-                        fillProjects(newProjects.get(i), 0, newProjects, newItems);
-                    }
-                }
-    
-                this.newProjects = newItems;
-                this.oldProjects = oldItems;
-            }
-
-            private void fillProjects(Project item, int level, List<Project> projects, List<ProjectItem> results) {
-                if (level > MAX_PARENT_LEVEL) {
-                    return;
-                }
-                results.add(new ProjectItem(item, level));
-                for (Project subItem : projects) {
-                    if (subItem.getParentId() != null && subItem.getParentId().equals(item.getId())) {
-                        fillProjects(subItem, level + 1, projects, results);
-                    }
-                }
-            }
-    
-                public List<ProjectItem> getProjects() {
-                return this.newProjects;
-            }
-
-            @Override
-            public int getOldListSize() {
-                return oldProjects != null ? oldProjects.size() : 0;
-            }
-
-            @Override
-            public int getNewListSize() {
-                return newProjects != null ? newProjects.size() : 0;
-            }
-
-            @Override
-            public boolean areItemsTheSame(int oldItemPosition, int newItemPosition) {
-                return oldProjects.get(oldItemPosition).Project.getId() == newProjects.get(newItemPosition).Project.getId();
-            }
-
-            @Override
-            public boolean areContentsTheSame(int oldItemPosition, int newItemPosition) {
-                return oldProjects.get(oldItemPosition).Project.getFullName().equals(newProjects.get(newItemPosition).Project.getFullName());
-            }
-
-            @Nullable
-            @Override
-            public Object getChangePayload(int oldItemPosition, int newItemPosition) {
-                //you can return particular field for changed item.
-                return super.getChangePayload(oldItemPosition, newItemPosition);
-            }
-
         }
     }
 }
