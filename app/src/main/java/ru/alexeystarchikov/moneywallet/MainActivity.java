@@ -187,7 +187,7 @@ public class MainActivity extends AppCompatActivity
                 DisplayMetrics dm = res.getDisplayMetrics();
                 Configuration conf = res.getConfiguration();
                 String lang = sharedPreferences.getString(key, "System");
-                conf.locale = !lang.equals("System")
+                conf.locale = !StringUtils.isEmpty(lang) && !lang.equals("System")
                         ? new Locale(lang)
                         : Resources.getSystem().getConfiguration().locale;
                 res.updateConfiguration(conf, dm);

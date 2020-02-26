@@ -144,8 +144,8 @@ public final class PreferencesHelper {
                     editor.putString(APP_THEME, option.getValue());
                     break;
                 case APPLICATION_PREFIX + "currentlanguage":
-                    if (option.getValue() != null && option.getValue().length() > 0 && !option.getValue().substring(0, 2).equals("System")) {
-                        editor.putString("app_language", option.getValue().substring(0, 2));
+                    if (option.getValue() != null && option.getValue().length() > 0 && !option.getValue().equals("System")) {
+                        editor.putString("app_language", option.getValue());
                     } else {
                         editor.remove("app_language");
                     }
