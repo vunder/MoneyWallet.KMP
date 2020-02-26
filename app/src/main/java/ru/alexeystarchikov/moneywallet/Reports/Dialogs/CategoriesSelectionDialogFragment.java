@@ -173,70 +173,64 @@ public class CategoriesSelectionDialogFragment extends DialogFragment {
         CategoryAdapter adapter = new CategoryAdapter();
         mRecyclerView.setAdapter(adapter);
 
-        mDatabase.getCategoryDao().hasItems().removeObservers(this);
+        if (mDatabase.getCategoryDao().hasItems()) {
+            List<Category> list = null;
+            switch (mType) {
+                case Categories:
+                case SeveralCategories:
+                    list = mDatabase.getCategoryDao().all();
+                    break;
+                case IncomeCategories:
+                    list = mDatabase.getCategoryDao().allIncome();
+                    break;
+                case ExpenseCategories:
+                    list = mDatabase.getCategoryDao().allExpense();
+                    break;
+            }
+            if (list != null) {
+                mItems = list;
+                adapter.setItems(list);
 
-        mDatabase.getCategoryDao()
-                .hasItems()
-                .observe(this, has -> {
-                    if (has) {
-                        List<Category> list = null;
-                        switch (mType) {
-                            case Categories:
-                            case SeveralCategories:
-                                list = mDatabase.getCategoryDao().all();
-                                break;
-                            case IncomeCategories:
-                                list = mDatabase.getCategoryDao().allIncome();
-                                break;
-                            case ExpenseCategories:
-                                list = mDatabase.getCategoryDao().allExpense();
-                                break;
-                        }
-                        if (list != null) {
-                            mItems = list;
-                            adapter.setItems(list);
-
-                            mTracker = new SelectionTracker.Builder<>(
-                                    "mySelection",
-                                    mRecyclerView,
-                                    new StableIdKeyProvider(mRecyclerView),
-                                    new CategoryDetailsLookup(mRecyclerView),
-                                    StorageStrategy.createLongStorage())
-                                    .withSelectionPredicate(SelectionPredicates.createSelectAnything())
-                                    .build();
-                            int[] ids = mViewModel.getConfiguration().getCategories();
-                            if (ids != null) {
-                                for (Category category : list) {
-                                    if (category != null) {
-                                        int i = 0;
-                                        while (i < ids.length) {
-                                            if (category.getId() == ids[i]) {
-                                                mTracker.select((long) list.indexOf(category));
-                                                break;
-                                            }
-                                            ++i;
-                                        }
-                                    }
+                mTracker = new SelectionTracker.Builder<>(
+                        "mySelection",
+                        mRecyclerView,
+                        new StableIdKeyProvider(mRecyclerView),
+                        new CategoryDetailsLookup(mRecyclerView),
+                        StorageStrategy.createLongStorage())
+                        .withSelectionPredicate(SelectionPredicates.createSelectAnything())
+                        .build();
+                int[] ids = mViewModel.getConfiguration().getCategories();
+                if (ids != null) {
+                    for (Category category : list) {
+                        if (category != null) {
+                            int i = 0;
+                            while (i < ids.length) {
+                                if (category.getId() == ids[i]) {
+                                    mTracker.select((long) list.indexOf(category));
+                                    break;
                                 }
-                            } else {
-                                for (long i = 0; i < list.size(); ++i) {
-                                    mTracker.select(i);
-                                }
+                                ++i;
                             }
-                            mTracker.addObserver(new SelectionTracker.SelectionObserver() {
-                                @Override
-                                public void onSelectionChanged() {
-                                    raiseNoneSelected();
-                                }
-                            });
-                            adapter.setTracker(mTracker);
                         }
-                    } else {
-                        List<Category> list = new ArrayList<>();
-                        adapter.setItems(list);
+                    }
+                } else {
+                    for (long i = 0; i < list.size(); ++i) {
+                        mTracker.select(i);
+                    }
+                }
+                mTracker.addObserver(new SelectionTracker.SelectionObserver() {
+                    @Override
+                    public void onSelectionChanged() {
                         raiseNoneSelected();
                     }
                 });
+                adapter.setTracker(mTracker);
+            }
+        } else {
+            List<Category> list = new ArrayList<>();
+            adapter.setItems(list);
+            raiseNoneSelected();
+        }
 
 //        SearchView searchView = view.findViewById(R.id.search_view);
 //        mCompositeDisposable.add(RxSearchView.queryTextChangeEvents(searchView)

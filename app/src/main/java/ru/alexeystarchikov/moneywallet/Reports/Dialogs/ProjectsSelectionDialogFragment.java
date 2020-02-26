@@ -31,6 +31,7 @@ import androidx.recyclerview.selection.StableIdKeyProvider;
 import androidx.recyclerview.selection.StorageStrategy;
 import androidx.recyclerview.widget.LinearLayoutManager;
 import androidx.recyclerview.widget.RecyclerView;
+
 import butterknife.ButterKnife;
 import butterknife.OnCheckedChanged;
 import butterknife.OnClick;
@@ -168,62 +169,52 @@ public class ProjectsSelectionDialogFragment extends DialogFragment {
         ProjectAdapter adapter = new ProjectAdapter();
         recyclerView.setAdapter(adapter);
 
-        mDatabase.getProjectDao().hasItems().removeObservers(this);
-        mDatabase.getProjectDao().getAll().removeObservers(this);
+        if (mDatabase.getProjectDao().hasItems()) {
+            List<Project> list = mDatabase.getProjectDao().all();
+            if (list != null) {
+                mItems = list;
+                adapter.setItems(list);
 
-        mDatabase.getProjectDao()
-                .hasItems()
-                .observe(this, has -> {
-                    if (has) {
-                        mDatabase.getProjectDao()
-                                .getAll()
-                                .observe(this, list -> {
-                                    if (list != null) {
-                                        mItems = list;
-                                        adapter.setItems(list);
-
-                                        mTracker = new SelectionTracker.Builder<>(
-                                                "mySelection",
-                                                recyclerView,
-                                                new StableIdKeyProvider(recyclerView),
-                                                new ProjectDetailsLookup(recyclerView),
-                                                StorageStrategy.createLongStorage())
-                                                .withSelectionPredicate(SelectionPredicates.createSelectAnything())
-                                                .build();
-                                        int[] ids = mViewModel.getConfiguration().getProjects();
-                                        if (ids != null) {
-                                            for (Project project : list) {
-                                                if (project != null) {
-                                                    int i = 0;
-                                                    while (i < ids.length) {
-                                                        if (project.getId() == ids[i]) {
-                                                            mTracker.select((long) list.indexOf(project));
-                                                            break;
-                                                        }
-                                                        ++i;
-                                                    }
-                                                }
-                                            }
-                                        } else {
-                                            for (long i = 0; i < list.size(); ++i) {
-                                                mTracker.select(i);
-                                            }
-                                        }
-                                        mTracker.addObserver(new SelectionTracker.SelectionObserver() {
-                                            @Override
-                                            public void onSelectionChanged() {
-                                                raiseNoneSelected();
-                                            }
-                                        });
-                                        adapter.setTracker(mTracker);
-                                    }
-                                });
-                    } else {
-                        List<Project> list = new ArrayList<>();
-                        adapter.setItems(list);
+                mTracker = new SelectionTracker.Builder<>(
+                        "mySelection",
+                        recyclerView,
+                        new StableIdKeyProvider(recyclerView),
+                        new ProjectDetailsLookup(recyclerView),
+                        StorageStrategy.createLongStorage())
+                        .withSelectionPredicate(SelectionPredicates.createSelectAnything())
+                        .build();
+                int[] ids = mViewModel.getConfiguration().getProjects();
+                if (ids != null) {
+                    for (Project project : list) {
+                        if (project != null) {
+                            int i = 0;
+                            while (i < ids.length) {
+                                if (project.getId() == ids[i]) {
+                                    mTracker.select((long) list.indexOf(project));
+                                    break;
+                                }
+                                ++i;
+                            }
+                        }
+                    }
+                } else {
+                    for (long i = 0; i < list.size(); ++i) {
+                        mTracker.select(i);
+                    }
+                }
+                mTracker.addObserver(new SelectionTracker.SelectionObserver() {
+                    @Override
+                    public void onSelectionChanged() {
                         raiseNoneSelected();
                     }
                 });
+                adapter.setTracker(mTracker);
+            }
+        } else {
+            List<Project> list = new ArrayList<>();
+            adapter.setItems(list);
+            raiseNoneSelected();
+        }
 
 //        SearchView searchView = view.findViewById(R.id.search_view);
 //        mCompositeDisposable.add(RxSearchView.queryTextChangeEvents(searchView)
