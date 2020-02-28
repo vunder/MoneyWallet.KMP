@@ -27,7 +27,9 @@ public class LocationModel implements Parcelable {
         if (location.getAltitude() != null) {
             model.Altitude = Double.toString(location.getAltitude());
         }
-        model.AltitudeAccuracy = Double.toString(location.getAltitudeAccuracy());
+        if (location.getAltitudeAccuracy() != null) {
+            model.AltitudeAccuracy = Double.toString(location.getAltitudeAccuracy());
+        }
         model.Source = location.getLocationSource().toString();
         return model;
     }
