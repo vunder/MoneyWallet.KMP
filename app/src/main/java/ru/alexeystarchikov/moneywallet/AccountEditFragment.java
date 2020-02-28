@@ -520,7 +520,7 @@ public class AccountEditFragment extends Fragment {
 
         view.findViewById(R.id.account_edit_save).setOnClickListener(v -> {
             TextInputLayout til = view.findViewById(R.id.account_edit_name_layout);
-            if (mAccount.getName() == null || StringUtils.isEmpty(mAccount.getName())) {
+            if (StringUtils.isEmpty(mAccount.getName())) {
                 til.setError(getString(R.string.account_edit_name_empty_error));
                 return;
             } else {
