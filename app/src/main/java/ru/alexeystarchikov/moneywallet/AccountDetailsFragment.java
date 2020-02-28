@@ -90,7 +90,6 @@ public class AccountDetailsFragment extends Fragment {
     private static final String TAG = AccountDetailsFragment.class.getSimpleName();
 
     private static final String ARG_ACCOUNT_ID = "ACCOUNT_ID";
-    //    private static final String FILTER_FIELD = AccountDetailsFragment.class.getName() + ".FILTER";
     @Inject
     MoneyWalletDatabase mDatabase;
     @Inject
@@ -149,17 +148,12 @@ public class AccountDetailsFragment extends Fragment {
                         .get(mAccount.getCurrencyId());
             }
         }
-
-//        if (savedInstanceState != null) {
-//            mFilter = TransactionFilterModeEnum.values()[savedInstanceState.getInt(FILTER_FIELD, TransactionFilterModeEnum.None.ordinal())];
-//        }
     }
 
     @Override
     public void onSaveInstanceState(@NonNull Bundle outState) {
         super.onSaveInstanceState(outState);
 
-//        outState.putInt(FILTER_FIELD, mFilter.ordinal());
         mLastFilterState = "";
     }
 
