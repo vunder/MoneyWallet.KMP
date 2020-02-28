@@ -1153,9 +1153,11 @@ public class TransactionEditViewModel extends AndroidViewModel {
         }
         if (mIsScheduledTransaction) {
             int id = mEditAndExecute
-                    ? mTransactionId
-                    : transactionId;
+                    ? transactionId
+                    : mTransactionId;
             ScheduledTransaction scheduledTransaction = mDatabase.getScheduledTransactionDao().get(id);
+            if (scheduledTransaction == null)
+                return;
 
             if (mEditAndExecute) {
                 ScheduledTransaction otherScheduledTransaction = scheduledTransaction.getOtherTransactionId() != null
