@@ -167,7 +167,7 @@ public class TransactionEditViewModel extends AndroidViewModel {
                 transaction.setProjectId(scheduledTransaction.getProjectId());
                 transaction.setConfirmed(scheduledTransaction.isConfirmed());
                 if (scheduledTransaction.isGenerateNumber()) {
-                    transaction.setNumber(getNextNumber());
+                    transaction.setNumber(getNextNumber(transaction.getAccountId()));
                 }
                 transaction.setMemo(editAndExecute
                         ? MemoTemplatesHelper.processTemplates(getApplication(), scheduledTransaction.getMemo(), transaction.getDate())
@@ -1309,11 +1309,11 @@ public class TransactionEditViewModel extends AndroidViewModel {
     }
 
     public void generateNextNumber() {
-        setNumber(getNextNumber());
+        setNumber(getNextNumber(mAccount.getId()));
     }
 
-    private String getNextNumber() {
-        String numberText = mDatabase.getTransactionDao().getLatestNumber(mAccount.getId());
+    private String getNextNumber(int accountId) {
+        String numberText = mDatabase.getTransactionDao().getLatestNumber(accountId);
         if (numberText != null && !StringUtils.isEmpty(numberText)) {
             try {
                 int number = Integer.parseInt(numberText) + 1;
