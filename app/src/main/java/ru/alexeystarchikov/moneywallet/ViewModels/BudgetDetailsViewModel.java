@@ -128,7 +128,9 @@ public class BudgetDetailsViewModel extends AndroidViewModel {
             for (Category category : mDatabase.getBudgetDao().getCategories(budget.getId())) {
                 categoryIds += category.getId() + ",";
             }
-            categoryIds = categoryIds.substring(0, categoryIds.length() - 1);
+            if (categoryIds.length() > 0) {
+                categoryIds = categoryIds.substring(0, categoryIds.length() - 1);
+            }
 
             StringBuilder receiversBuilder = new StringBuilder();
             String receiverIds = "";
