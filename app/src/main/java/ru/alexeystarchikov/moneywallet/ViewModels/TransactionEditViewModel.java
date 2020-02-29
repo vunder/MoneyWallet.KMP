@@ -855,6 +855,8 @@ public class TransactionEditViewModel extends AndroidViewModel {
             otherTransaction = mTransactionId > 0 ?
                     mDatabase.getTransactionDao().getOther(mTransactionId) :
                     new Transaction();
+            if (otherTransaction == null)
+                otherTransaction  = new Transaction();
             otherTransaction.setReceiverId(null);
             otherTransaction.setDate(mDate);
             otherTransaction.setAccountId(mOtherAccount.getId());

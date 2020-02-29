@@ -602,6 +602,12 @@ public class AccountDetailsFragment extends Fragment {
                                 mDatabase.getAccountDao().update(account);
                                 if (transaction.getOtherTransactionId() != null) {
                                     Transaction otherTransaction = mDatabase.getTransactionDao().get(transaction.getOtherTransactionId());
+                                    if (otherTransaction == null) {
+                                        //Creating stub object
+                                        otherTransaction = new Transaction();
+                                        otherTransaction.setAccountId(mDatabase.getAccountDao().all().get(0).getId());
+                                        otherTransaction.setAmount(transaction.getAmount().negate());
+                                    }
                                     account = mDatabase.getAccountDao().get(otherTransaction.getAccountId());
                                     balance = BigDecimal.valueOf(
                                             mDatabase.getAccountDao().getBalance(otherTransaction.getAccountId())
