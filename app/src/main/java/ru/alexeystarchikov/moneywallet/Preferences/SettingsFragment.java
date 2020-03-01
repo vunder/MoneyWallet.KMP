@@ -36,6 +36,15 @@ public class SettingsFragment extends PreferenceFragmentCompat implements Billin
     }
 
     @Override
+    public void onResume() {
+        super.onResume();
+
+        if (getActivity() != null) {
+            getActivity().setTitle(R.string.prefs_activity_title);
+        }
+    }
+
+    @Override
     public boolean onPreferenceTreeClick(Preference preference) {
         if (preference.getTitle() == getString(R.string.prefs_purchase)) {
             if (getContext() != null) {

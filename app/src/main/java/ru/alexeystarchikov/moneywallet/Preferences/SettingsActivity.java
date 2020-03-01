@@ -43,6 +43,17 @@ public class SettingsActivity extends SingleFragmentActivity
                 .replace(R.id.fragment_container, fragment)
                 .addToBackStack(null)
                 .commit();
+        if (fragment instanceof ApplicationPreferenceFragment) {
+            setTitle(R.string.prefs_application);
+        } else if (fragment instanceof TransactionsPreferenceFragment) {
+            setTitle(R.string.prefs_transactions);
+        } else if (fragment instanceof DatabasePreferenceFragment) {
+            setTitle(R.string.prefs_database);
+        } else if (fragment instanceof SynchronizationPreferenceFragment) {
+            setTitle(R.string.prefs_synchronization);
+        } else {
+            setTitle(R.string.prefs_activity_title);
+        }
         return true;
     }
 
