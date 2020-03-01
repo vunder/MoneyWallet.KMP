@@ -72,7 +72,7 @@ public class DatabasePreferenceFragment extends PreferenceFragmentCompat {
 
     @Override
     public void onCreatePreferences(Bundle savedInstanceState, String rootKey) {
-        addPreferencesFromResource(R.xml.preferences_database);
+        setPreferencesFromResource(R.xml.preferences_database, rootKey);
     }
 
     @Override

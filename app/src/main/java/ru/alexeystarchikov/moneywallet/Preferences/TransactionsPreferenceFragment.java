@@ -9,6 +9,6 @@ import ru.alexeystarchikov.moneywallet.R;
 public class TransactionsPreferenceFragment extends PreferenceFragmentCompat {
     @Override
     public void onCreatePreferences(Bundle savedInstanceState, String rootKey) {
-        addPreferencesFromResource(R.xml.preferences_transactions);
+        setPreferencesFromResource(R.xml.preferences_transactions, rootKey);
     }
 }

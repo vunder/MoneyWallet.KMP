@@ -24,7 +24,7 @@ public class SynchronizationPreferenceFragment extends PreferenceFragmentCompat
         implements SharedPreferences.OnSharedPreferenceChangeListener {
     @Override
     public void onCreatePreferences(Bundle savedInstanceState, String rootKey) {
-        addPreferencesFromResource(R.xml.preferences_synchronization);
+        setPreferencesFromResource(R.xml.preferences_synchronization, rootKey);
 
         findPreference("sync_subscribers").setSummary(getPreferenceManager().getSharedPreferences().getString("sync_subscribers", ""));
     }
