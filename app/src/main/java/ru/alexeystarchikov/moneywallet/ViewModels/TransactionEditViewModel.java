@@ -834,16 +834,18 @@ public class TransactionEditViewModel extends AndroidViewModel {
             if (oldTransaction.getOtherTransactionId() != null) {
                 //Edited transfer - need to update other account balance
                 Transaction oldOtherTransaction = mDatabase.getTransactionDao().get(oldTransaction.getOtherTransactionId());
-                Account oldOtherAccount = mDatabase.getAccountDao().get(oldOtherTransaction.getAccountId());
-                if (oldOtherAccount != null) {
-                    BigDecimal oldOtherBalance = BigDecimal.valueOf(mDatabase.getAccountDao().getBalance(oldOtherAccount.getId()));
-                    oldOtherAccount.setBalance(oldOtherBalance.subtract(oldOtherTransaction.getAmount()));
-                    mDatabase.getAccountDao().update(oldOtherAccount);
-                }
-                if (mOtherAccount == null) {
-                    //removing transaction when changing transfer to transaction
-                    oldOtherTransaction.setOtherTransactionId(null); //preventing removal of initial transaction
-                    mDatabase.getTransactionDao().removeTransaction(oldOtherTransaction);
+                if (oldOtherTransaction != null) {
+                    Account oldOtherAccount = mDatabase.getAccountDao().get(oldOtherTransaction.getAccountId());
+                    if (oldOtherAccount != null) {
+                        BigDecimal oldOtherBalance = BigDecimal.valueOf(mDatabase.getAccountDao().getBalance(oldOtherAccount.getId()));
+                        oldOtherAccount.setBalance(oldOtherBalance.subtract(oldOtherTransaction.getAmount()));
+                        mDatabase.getAccountDao().update(oldOtherAccount);
+                    }
+                    if (mOtherAccount == null) {
+                        //removing transaction when changing transfer to transaction
+                        oldOtherTransaction.setOtherTransactionId(null); //preventing removal of initial transaction
+                        mDatabase.getTransactionDao().removeTransaction(oldOtherTransaction);
+                    }
                 }
             }
         }
@@ -856,7 +858,7 @@ public class TransactionEditViewModel extends AndroidViewModel {
                     mDatabase.getTransactionDao().getOther(mTransactionId) :
                     new Transaction();
             if (otherTransaction == null)
-                otherTransaction  = new Transaction();
+                otherTransaction = new Transaction();
             otherTransaction.setReceiverId(null);
             otherTransaction.setDate(mDate);
             otherTransaction.setAccountId(mOtherAccount.getId());
