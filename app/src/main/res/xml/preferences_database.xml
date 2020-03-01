@@ -24,10 +24,13 @@
         app:key="button_database_shrink"
         app:title="@string/prefs_database_shrink"/>
 
-<!--    <ru.alexeystarchikov.moneywallet.Preferences.DatabaseClearPreference-->
-<!--        app:key="clear_database"-->
-<!--        app:title="@string/prefs_database_reset"-->
-<!--        app:summary="@string/prefs_database_reset_description"-->
-<!--        />-->
+    <ru.alexeystarchikov.moneywallet.Preferences.DatabaseClearPreference
+        app:key="clear_database"
+        app:title="@string/prefs_database_reset"
+        app:summary="@string/prefs_database_reset_description"
+        app:dialogTitle="@string/prefs_database_reset"
+        app:positiveButtonText="@string/dialog_ok"
+        app:negativeButtonText="@string/dialog_cancel"
+        />
 
 </PreferenceScreen>

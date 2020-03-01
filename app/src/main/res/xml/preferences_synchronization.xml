@@ -18,18 +18,20 @@
 
         <EditTextPreference
             app:key="sync_device_name"
-            app:title="@string/sync_dialog_device_name"/>
+            app:title="@string/sync_dialog_device_name"
+            app:dependency="sync_enabled" />
 
         <ru.alexeystarchikov.moneywallet.Preferences.SyncSubscribersPreference
             app:key="sync_subscribers"
             app:title="@string/sync_dialog_subscribers"
-            />
+            app:dependency="sync_enabled" />
 
         <SwitchPreference
             app:key="sync_use_wifi_only"
             app:title="@string/sync_dialog_wifi_only"
             app:summaryOff="@string/sync_dialog_wifi_only_off"
-            app:summaryOn="@string/sync_dialog_wifi_only_on"/>
+            app:summaryOn="@string/sync_dialog_wifi_only_on"
+            app:dependency="sync_enabled" />
 
     </PreferenceCategory>
 

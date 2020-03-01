@@ -11,6 +11,7 @@ import android.widget.Toast;
 import androidx.annotation.Nullable;
 import androidx.appcompat.app.AlertDialog;
 import androidx.core.content.FileProvider;
+import androidx.fragment.app.DialogFragment;
 import androidx.preference.Preference;
 import androidx.preference.PreferenceFragmentCompat;
 
@@ -75,22 +76,44 @@ public class DatabasePreferenceFragment extends PreferenceFragmentCompat {
     }
 
     @Override
+    public void onDisplayPreferenceDialog(Preference preference) {
+        DialogFragment dialogFragment = null;
+        if (preference instanceof DatabaseClearPreference) {
+            // Create a new instance of TimePreferenceDialogFragment with the key of the related
+            // Preference
+            dialogFragment = DatabaseClearPreferenceDialogFragmentCompat.newInstance(preference.getKey());
+        }
+
+        if (dialogFragment != null) {
+            // The dialog was created (it was one of our custom Preferences), show the dialog for it
+            dialogFragment.setTargetFragment(this, 0);
+            dialogFragment.show(getParentFragmentManager(), "android.support.v7.preference" +
+                    ".PreferenceFragment.DIALOG");
+        } else {
+            // Dialog creation could not be handled here. Try with the super method.
+            super.onDisplayPreferenceDialog(preference);
+        }
+    }
+
+    @Override
     public boolean onPreferenceTreeClick(Preference preference) {
         if (preference.getKey() != null) {
             switch (preference.getKey()) {
                 case "button_database_backup":
-                    new AlertDialog.Builder(getContext())
-                            .setTitle(R.string.prefs_database_backup_select_target_title)
-                            .setSingleChoiceItems(R.array.prefs_database_backup_target, -1, (dialogInterface, what) -> {
-                                if (what == 0) {
-                                    backupToOneDrive();
-                                } else {
-                                    backupToOtherApp();
-                                }
-                                dialogInterface.dismiss();
-                            })
-                            .create()
-                            .show();
+                    if (getContext() != null) {
+                        new AlertDialog.Builder(getContext())
+                                .setTitle(R.string.prefs_database_backup_select_target_title)
+                                .setSingleChoiceItems(R.array.prefs_database_backup_target, -1, (dialogInterface, what) -> {
+                                    if (what == 0) {
+                                        backupToOneDrive();
+                                    } else {
+                                        backupToOtherApp();
+                                    }
+                                    dialogInterface.dismiss();
+                                })
+                                .create()
+                                .show();
+                    }
                     return true;
                 case "button_database_restore":
                     if (getActivity() != null) {
