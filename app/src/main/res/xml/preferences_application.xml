@@ -1,5 +1,6 @@
 <?xml version="1.0" encoding="utf-8"?>
-<PreferenceScreen xmlns:android="http://schemas.android.com/apk/res/android">
+<PreferenceScreen xmlns:android="http://schemas.android.com/apk/res/android"
+    xmlns:app="http://schemas.android.com/apk/res-auto">
 
     <!--<PreferenceScreen-->
         <!--android:title="password">-->
@@ -12,12 +13,13 @@
     <!--</PreferenceScreen>-->
 
     <ListPreference
-        android:title="@string/prefs_app_theme"
-        android:summary="@string/prefs_app_theme_description"
-        android:entries="@array/prefs_app_theme_names"
-        android:entryValues="@array/prefs_app_theme_values"
-        android:key="app_theme"
-        android:defaultValue="Sytem"/>
+        app:title="@string/prefs_app_theme"
+        app:summary="@string/prefs_app_theme_description"
+        app:entries="@array/prefs_app_theme_names"
+        app:entryValues="@array/prefs_app_theme_values"
+        app:key="app_theme"
+        app:defaultValue="System"
+        app:iconSpaceReserved="false"/>
 
     <!--<PreferenceScreen-->
         <!--android:title="location">-->
@@ -45,12 +47,13 @@
     <!--</PreferenceScreen>-->
 
     <ListPreference
-        android:title="@string/prefs_app_language"
-        android:summary="@string/prefs_app_language_description"
-        android:entries="@array/prefs_app_language_names"
-        android:entryValues="@array/prefs_app_language_values"
-        android:key="app_language"
-        android:defaultValue="Default"/>
+        app:title="@string/prefs_app_language"
+        app:summary="@string/prefs_app_language_description"
+        app:entries="@array/prefs_app_language_names"
+        app:entryValues="@array/prefs_app_language_values"
+        app:key="app_language"
+        app:defaultValue="Default"
+        app:iconSpaceReserved="false"/>
 
     <!--<CheckBoxPreference-->
         <!--android:title="check for updates"/>-->

@@ -1,33 +1,40 @@
 <?xml version="1.0" encoding="utf-8"?>
-<PreferenceScreen xmlns:android="http://schemas.android.com/apk/res/android">
+<PreferenceScreen xmlns:app="http://schemas.android.com/apk/res-auto">
 
     <Preference
-        android:key="button_database_backup"
-        android:title="@string/prefs_backup"
-        android:summary="@string/prefs_backup_description"/>
+        app:key="button_database_backup"
+        app:title="@string/prefs_backup"
+        app:summary="@string/prefs_backup_description"
+        app:iconSpaceReserved="false"/>
 
     <Preference
-        android:key="button_database_restore"
-        android:title="@string/prefs_restore"
-        android:summary="@string/prefs_restore_description"/>
+        app:key="button_database_restore"
+        app:title="@string/prefs_restore"
+        app:summary="@string/prefs_restore_description"
+        app:iconSpaceReserved="false"/>
 
     <!--<Preference-->
-        <!--android:title="import QIF"/>-->
+        <!--app:title="import QIF"/>-->
 
     <!--<Preference-->
-        <!--android:title="import CSV"/>-->
+        <!--app:title="import CSV"/>-->
 
     <!--<Preference-->
-        <!--android:title="export"/>-->
+        <!--app:title="export"/>-->
 
     <Preference
-        android:key="button_database_shrink"
-        android:title="@string/prefs_database_shrink"/>
+        app:key="button_database_shrink"
+        app:title="@string/prefs_database_shrink"
+        app:iconSpaceReserved="false"/>
 
     <ru.alexeystarchikov.moneywallet.Preferences.DatabaseClearPreference
-        android:key="clear_database"
-        android:title="@string/prefs_database_reset"
-        android:summary="@string/prefs_database_reset_description"
+        app:key="clear_database"
+        app:title="@string/prefs_database_reset"
+        app:summary="@string/prefs_database_reset_description"
+        app:dialogTitle="@string/prefs_database_reset"
+        app:positiveButtonText="@string/dialog_ok"
+        app:negativeButtonText="@string/dialog_cancel"
+        app:iconSpaceReserved="false"
         />
 
 </PreferenceScreen>

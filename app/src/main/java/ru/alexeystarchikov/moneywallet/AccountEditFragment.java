@@ -322,11 +322,11 @@ public class AccountEditFragment extends Fragment {
                     Intent.EXTRA_INITIAL_INTENTS,
                     intentList.toArray(new Parcelable[]{}));
 
-            startActivityForResult(chooserIntent, IMAGE_REQUEST);
+            getActivity().startActivityForResult(chooserIntent, IMAGE_REQUEST);
         } else if (hasStorage) {
-            startActivityForResult(pickIntent, IMAGE_REQUEST);
+            getActivity().startActivityForResult(pickIntent, IMAGE_REQUEST);
         } else {
-            startActivityForResult(takePhotoIntent, IMAGE_REQUEST);
+            getActivity().startActivityForResult(takePhotoIntent, IMAGE_REQUEST);
         }
     }
 

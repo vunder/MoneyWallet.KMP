@@ -32,9 +32,10 @@ import ru.alexeystarchikov.moneywallet.Dialogs.ReceiverSelectionDialogFragment;
 import ru.alexeystarchikov.moneywallet.LoanCalculatorChartFragment;
 import ru.alexeystarchikov.moneywallet.LoanCalculatorOptionsFragment;
 import ru.alexeystarchikov.moneywallet.MainActivity;
-import ru.alexeystarchikov.moneywallet.Preferences.DatabaseClearPreference;
-import ru.alexeystarchikov.moneywallet.Preferences.SettingsActivity;
-import ru.alexeystarchikov.moneywallet.Preferences.SyncSubscribersPreference;
+import ru.alexeystarchikov.moneywallet.Preferences.DatabaseClearPreferenceDialogFragmentCompat;
+import ru.alexeystarchikov.moneywallet.Preferences.DatabasePreferenceFragment;
+import ru.alexeystarchikov.moneywallet.Preferences.SyncSubscribersPreferenceDialogFragmentCompat;
+import ru.alexeystarchikov.moneywallet.Preferences.SynchronizationPreferenceFragment;
 import ru.alexeystarchikov.moneywallet.ProjectsCatalogFragment;
 import ru.alexeystarchikov.moneywallet.ReceiversCatalogFragment;
 import ru.alexeystarchikov.moneywallet.Reports.Dialogs.CategoriesSelectionDialogFragment;
@@ -77,11 +78,11 @@ public interface AppComponent {
     void inject(ProjectSelectionDialogFragment fragment);
     void inject(ReceiverSelectionDialogFragment fragment);
     void inject(AccountListFragment fragment);
-    void inject(SettingsActivity.DatabasePreferenceFragment fragment);
+    void inject(DatabasePreferenceFragment fragment);
     void inject(TransactionsWatcherService service);
     void inject(TransactionsSynchronizationService service);
-    void inject(SyncSubscribersPreference preference);
-    void inject(SettingsActivity.SynchronizationPreferenceFragment fragment);
+    void inject(SyncSubscribersPreferenceDialogFragmentCompat preference);
+    void inject(SynchronizationPreferenceFragment fragment);
     void inject(TransactionListFragment fragment);
     void inject(BudgetDetailsFragment fragment);
     void inject(CategoryDialogFragment fragment);
@@ -104,5 +105,5 @@ public interface AppComponent {
     void inject(CategoriesSelectionDialogFragment fragment);
     void inject(CurrencyTransferDialogFragment fragment);
     void inject(AccountGroupEditFragment fragment);
-    void inject(DatabaseClearPreference preference);
+    void inject(DatabaseClearPreferenceDialogFragmentCompat preference);
 }
