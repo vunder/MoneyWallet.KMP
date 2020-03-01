@@ -5,4 +5,26 @@
         app:title="@string/prefs_application"
         app:summary="@string/prefs_app_description"
         app:icon="@drawable/ic_settings_black_24dp" />
+
+    <Preference
+        app:fragment="ru.alexeystarchikov.moneywallet.Preferences.TransactionsPreferenceFragment"
+        app:title="@string/prefs_transactions"
+        app:summary="@string/prefs_transactions_description"
+        app:icon="@drawable/ic_receipt_black_24dp"/>
+
+    <Preference
+        app:fragment="ru.alexeystarchikov.moneywallet.Preferences.DatabasePreferenceFragment"
+        app:title="@string/prefs_database"
+        app:summary="@string/prefs_database_description"
+        app:icon="@drawable/ic_data_usage_black_24dp"/>
+    <Preference
+        app:fragment="ru.alexeystarchikov.moneywallet.Preferences.SynchronizationPreferenceFragment"
+        app:title="@string/prefs_synchronization"
+        app:summary="@string/prefs_synchronization_description"
+        app:icon="@drawable/ic_sync_black_24dp"/>
+
+    <Preference
+        app:title="@string/prefs_about"
+        app:summary="@string/short_version"
+        app:icon="@drawable/ic_info_outline_black_24dp"/>
 </PreferenceScreen>

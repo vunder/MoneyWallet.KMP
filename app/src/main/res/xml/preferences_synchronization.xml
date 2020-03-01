@@ -1,35 +1,35 @@
 <?xml version="1.0" encoding="utf-8"?>
-<PreferenceScreen xmlns:android="http://schemas.android.com/apk/res/android">
+<PreferenceScreen xmlns:app="http://schemas.android.com/apk/res-auto">
 
     <PreferenceScreen
-        android:key="button_cloud_provider"
-        android:title="@string/prefs_sync_cloud_provider"/>
+        app:key="button_cloud_provider"
+        app:title="@string/prefs_sync_cloud_provider"/>
 
     <PreferenceCategory
-        android:key="sync_category"
-        android:enabled="false"
-        android:title="@string/prefs_sync_settings"
-        android:summary="@string/prefs_sync_configure_description">
+        app:key="sync_category"
+        app:enabled="false"
+        app:title="@string/prefs_sync_settings"
+        app:summary="@string/prefs_sync_configure_description">
 
         <SwitchPreference
-            android:key="sync_enabled"
-            android:title="@string/prefs_synchronization"
-            android:enabled="false"/>
+            app:key="sync_enabled"
+            app:title="@string/prefs_synchronization"
+            app:enabled="false"/>
 
         <EditTextPreference
-            android:key="sync_device_name"
-            android:title="@string/sync_dialog_device_name"/>
+            app:key="sync_device_name"
+            app:title="@string/sync_dialog_device_name"/>
 
         <ru.alexeystarchikov.moneywallet.Preferences.SyncSubscribersPreference
-            android:key="sync_subscribers"
-            android:title="@string/sync_dialog_subscribers"
+            app:key="sync_subscribers"
+            app:title="@string/sync_dialog_subscribers"
             />
 
         <SwitchPreference
-            android:key="sync_use_wifi_only"
-            android:title="@string/sync_dialog_wifi_only"
-            android:summaryOff="@string/sync_dialog_wifi_only_off"
-            android:summaryOn="@string/sync_dialog_wifi_only_on"/>
+            app:key="sync_use_wifi_only"
+            app:title="@string/sync_dialog_wifi_only"
+            app:summaryOff="@string/sync_dialog_wifi_only_off"
+            app:summaryOn="@string/sync_dialog_wifi_only_on"/>
 
     </PreferenceCategory>
 

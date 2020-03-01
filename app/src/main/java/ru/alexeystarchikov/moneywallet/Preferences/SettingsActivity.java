@@ -28,7 +28,6 @@ import java.io.InputStream;
 import java.io.OutputStream;
 import java.text.SimpleDateFormat;
 import java.util.Calendar;
-import java.util.List;
 import java.util.Locale;
 import java.util.Objects;
 
@@ -45,8 +44,6 @@ import androidx.preference.PreferenceManager;
 
 import io.reactivex.disposables.CompositeDisposable;
 import io.reactivex.disposables.Disposable;
-import ru.alexeystarchikov.moneywallet.AppAboutActivity;
-import ru.alexeystarchikov.moneywallet.AppCompatPreferenceActivity;
 import ru.alexeystarchikov.moneywallet.BuildConfig;
 import ru.alexeystarchikov.moneywallet.Cloud.OneDriveClientWrapper;
 import ru.alexeystarchikov.moneywallet.Dagger.App;
@@ -217,16 +214,6 @@ public class SettingsActivity extends SingleFragmentActivity
 //            addPreferencesFromResource(R.xml.preferences_application);
 //        }
 //    }
-
-    public static class TransactionsPreferenceFragment extends PreferenceFragment {
-
-        @Override
-        public void onCreate(@Nullable Bundle savedInstanceState) {
-            super.onCreate(savedInstanceState);
-
-            addPreferencesFromResource(R.xml.preferences_transactions);
-        }
-    }
 
     public static class DatabasePreferenceFragment extends PreferenceFragment {
 
