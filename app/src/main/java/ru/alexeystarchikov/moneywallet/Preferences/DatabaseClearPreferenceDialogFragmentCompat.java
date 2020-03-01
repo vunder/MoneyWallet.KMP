@@ -3,10 +3,12 @@ package ru.alexeystarchikov.moneywallet.Preferences;
 import android.database.sqlite.SQLiteDatabase;
 import android.os.Bundle;
 import android.view.View;
+import android.widget.Button;
 import android.widget.CheckBox;
 import android.widget.ProgressBar;
 import android.widget.Toast;
 
+import androidx.appcompat.app.AlertDialog;
 import androidx.preference.PreferenceDialogFragmentCompat;
 import androidx.sqlite.db.SupportSQLiteDatabase;
 
@@ -262,5 +264,17 @@ public class DatabaseClearPreferenceDialogFragmentCompat extends PreferenceDialo
         boolean budgetDependencies = !mAllData.isChecked() && !mTransactionCategories.isChecked() && !mTransactionProjects.isChecked() && !mTransactionReceivers.isChecked() && !mAccounts.isChecked();
         mBudgets.setEnabled(budgetDependencies);
         mCurrencies.setEnabled(!mAllData.isChecked());
+
+        AlertDialog d = (AlertDialog) getDialog();
+        if (d != null) {
+            Button button = d.getButton(AlertDialog.BUTTON_POSITIVE);
+            if (button != null) {
+                boolean enabled = mAccounts.isEnabled() || mAccountGroups.isEnabled() || mTransactions.isEnabled()
+                        || mTransactionImages.isEnabled() || mTransactionReceivers.isEnabled() || mTransactionCategories.isEnabled()
+                        || mTransactionProjects.isEnabled() || mScheduledTransactions.isEnabled() || mBudgets.isEnabled()
+                        || mCurrencies.isEnabled();
+                button.setEnabled(enabled);
+            }
+        }
     }
 }
