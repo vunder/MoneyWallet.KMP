@@ -1,10 +1,7 @@
 package ru.alexeystarchikov.moneywallet.Preferences;
 
 import android.content.Context;
-import android.content.Intent;
 import android.content.SharedPreferences;
-import android.database.sqlite.SQLiteDatabase;
-import android.net.Uri;
 import android.os.Build;
 import android.os.Bundle;
 import android.preference.EditTextPreference;
@@ -12,48 +9,24 @@ import android.preference.Preference;
 import android.preference.PreferenceFragment;
 import android.preference.PreferenceScreen;
 import android.preference.SwitchPreference;
-import android.util.Log;
 import android.view.MenuItem;
 import android.widget.Toast;
 
-import com.anjlab.android.iab.v3.BillingProcessor;
-import com.anjlab.android.iab.v3.Constants;
-import com.anjlab.android.iab.v3.TransactionDetails;
-
-import java.io.File;
-import java.io.FileInputStream;
-import java.io.FileOutputStream;
-import java.io.IOException;
-import java.io.InputStream;
-import java.io.OutputStream;
-import java.text.SimpleDateFormat;
-import java.util.Calendar;
-import java.util.Locale;
 import java.util.Objects;
 
 import javax.inject.Inject;
 
 import androidx.annotation.Nullable;
 import androidx.annotation.RequiresApi;
-import androidx.appcompat.app.AlertDialog;
-import androidx.core.content.FileProvider;
 import androidx.fragment.app.Fragment;
 import androidx.fragment.app.FragmentTransaction;
 import androidx.preference.PreferenceFragmentCompat;
-import androidx.preference.PreferenceManager;
 
 import io.reactivex.disposables.CompositeDisposable;
-import io.reactivex.disposables.Disposable;
-import ru.alexeystarchikov.moneywallet.BuildConfig;
 import ru.alexeystarchikov.moneywallet.Cloud.OneDriveClientWrapper;
 import ru.alexeystarchikov.moneywallet.Dagger.App;
-import ru.alexeystarchikov.moneywallet.Dao.MoneyWalletDatabase;
-import ru.alexeystarchikov.moneywallet.Encryption;
-import ru.alexeystarchikov.moneywallet.MainActivity;
 import ru.alexeystarchikov.moneywallet.R;
 import ru.alexeystarchikov.moneywallet.SingleFragmentActivity;
-import ru.alexeystarchikov.moneywallet.helpers.AppHelper;
-import ru.alexeystarchikov.moneywallet.helpers.PreferencesHelper;
 
 public class SettingsActivity extends SingleFragmentActivity
         implements PreferenceFragmentCompat.OnPreferenceStartFragmentCallback {
@@ -71,8 +44,6 @@ public class SettingsActivity extends SingleFragmentActivity
     protected Fragment createFragment() {
         return new SettingsFragment();
     }
-
-    private static final String TAG = SettingsActivity.class.getSimpleName();
 
     @Override
     public boolean onPreferenceStartFragment(PreferenceFragmentCompat caller, androidx.preference.Preference pref) {
@@ -99,337 +70,6 @@ public class SettingsActivity extends SingleFragmentActivity
             return true;
         }
         return super.onOptionsItemSelected(item);
-    }
-
-    public static class DatabasePreferenceFragment extends PreferenceFragment {
-
-        @Inject
-        MoneyWalletDatabase mDatabase;
-        @Inject
-        OneDriveClientWrapper mWrapper;
-        private Disposable mBackupDisposable;
-        private Disposable mRestoreDisposable;
-
-        @Override
-        public void onCreate(@Nullable Bundle savedInstanceState) {
-            super.onCreate(savedInstanceState);
-
-            if (getActivity() != null) {
-                ((App) getActivity().getApplication()).getAppComponent().inject(this);
-            }
-
-            addPreferencesFromResource(R.xml.preferences_database);
-        }
-
-        @Override
-        public void onDestroy() {
-            if (mBackupDisposable != null && !mBackupDisposable.isDisposed()) {
-                mBackupDisposable.dispose();
-                mBackupDisposable = null;
-            }
-            if (mRestoreDisposable != null && !mRestoreDisposable.isDisposed()) {
-                mRestoreDisposable.dispose();
-                mRestoreDisposable = null;
-            }
-            super.onDestroy();
-        }
-
-        private static final int FILE_SELECT_CODE = 10;
-
-        @Override
-        public boolean onPreferenceTreeClick(PreferenceScreen preferenceScreen, Preference preference) {
-            if (preference.getKey() != null) {
-                switch (preference.getKey()) {
-                    case "button_database_backup":
-                        new AlertDialog.Builder(getActivity())
-                                .setTitle(R.string.prefs_database_backup_select_target_title)
-                                .setSingleChoiceItems(R.array.prefs_database_backup_target, -1, (dialogInterface, what) -> {
-                                    if (what == 0) {
-                                        backupToOneDrive();
-                                    } else {
-                                        backupToOtherApp();
-                                    }
-                                    dialogInterface.dismiss();
-                                })
-                                .create()
-                                .show();
-                        return true;
-                    case "button_database_restore":
-                        Intent intent = new Intent(Intent.ACTION_GET_CONTENT);
-                        intent.setType("*/*");
-                        intent.addCategory(Intent.CATEGORY_OPENABLE);
-                        try {
-                            startActivityForResult(
-                                    Intent.createChooser(intent, ""),
-                                    FILE_SELECT_CODE);
-                        } catch (android.content.ActivityNotFoundException ex) {
-                            // Potentially direct the user to the Market with a Dialog
-                            Toast.makeText(getActivity(),
-                                    R.string.prefs_database_restore_install_file_manager,
-                                    Toast.LENGTH_SHORT
-                            ).show();
-                        }
-                        return true;
-                    case "button_database_shrink":
-                        long oldLength = getActivity().getDatabasePath("moneywallet.sqlite").length();
-                        mDatabase.getOpenHelper().getWritableDatabase().execSQL("VACUUM;");
-                        long newLength = getActivity().getDatabasePath("moneywallet.sqlite").length();
-                        refreshShrink();
-
-                        Toast
-                                .makeText(
-                                        getActivity(),
-                                        getActivity().getString(R.string.prefs_database_shrink_complete, (oldLength - newLength) / 1024d),
-                                        Toast.LENGTH_LONG)
-                                .show();
-                        return true;
-                }
-            }
-            return false;
-        }
-
-        @Override
-        public void onActivityResult(int requestCode, int resultCode, Intent data) {
-            if (resultCode == RESULT_OK) {
-                if (requestCode == FILE_SELECT_CODE) {
-                    restoreDatabaseFromIntent(data);
-                }
-            }
-            super.onActivityResult(requestCode, resultCode, data);
-        }
-
-        @Override
-        public void onResume() {
-            super.onResume();
-            refreshShrink();
-        }
-
-        private byte[] prepareDatabaseBackup() {
-            PreferencesHelper.backupValues(getActivity(), mDatabase.getOptionDao());
-            mDatabase.getOpenHelper().getWritableDatabase().execSQL("VACUUM;");
-            InputStream is;
-            byte[] data = null;
-            try {
-                is = new FileInputStream(getActivity().getDatabasePath("moneywallet.sqlite"));
-                data = Encryption.encrypt(is);
-                is.close();
-            } catch (Exception e) {
-                e.printStackTrace();
-            }
-            return data;
-        }
-
-        private void backupToOneDrive() {
-            if (mBackupDisposable != null && !mBackupDisposable.isDisposed()) {
-                mBackupDisposable.dispose();
-                mBackupDisposable = null;
-            }
-            byte[] data = prepareDatabaseBackup();
-            if (data == null || data.length <= 0) {
-                Toast.makeText(getActivity(), "Error while decrypting backup", Toast.LENGTH_LONG).show();
-                return;
-            }
-            Toast toast = Toast.makeText(getActivity(), "Upload progress: 0%", Toast.LENGTH_SHORT);
-            mBackupDisposable = mWrapper
-                    .sendBackup(data, new SimpleDateFormat("yyyy-MM-dd-HH-mm-ss", Locale.getDefault()).format(Calendar.getInstance(Locale.getDefault()).getTime()) + ".sqlite")
-                    .subscribe(
-                            o -> {
-                                Log.d("Upload progress", o.toString());
-                                toast.setText(String.format(Locale.getDefault(), "Upload progress: %d", o));
-                                toast.show();
-                            },
-                            error -> {
-                                toast.cancel();
-                                Toast.makeText(getActivity(),
-                                        "Upload error\n" + error.getMessage(),
-                                        Toast.LENGTH_SHORT
-                                ).show();
-                            },
-                            () -> {
-                                toast.cancel();
-                                mBackupDisposable.dispose();
-                                mBackupDisposable = null;
-                                Toast.makeText(getActivity(),
-                                        R.string.prefs_backup_backup_success,
-                                        Toast.LENGTH_SHORT
-                                ).show();
-                            }
-                    );
-        }
-
-        private void backupToOtherApp() {
-            Intent shareIntent = new Intent();
-            shareIntent.setAction(Intent.ACTION_SEND);
-            String filename = new SimpleDateFormat("yyyy-MM-dd-HH-mm-ss", Locale.getDefault()).format(Calendar.getInstance(Locale.getDefault()).getTime()) + ".sqlite";
-            shareIntent.setType("application/octet-stream");
-
-            File backupFolder = new File(getActivity().getFilesDir().getPath() + "/backups");
-            if (!backupFolder.exists()) {
-                if (!backupFolder.mkdir()) {
-                    return;
-                }
-            } else {
-                for (File file : backupFolder.listFiles()) {
-                    if (!file.delete()) {
-                        Log.e(TAG, "Not able to delete file " + file.getName());
-                    }
-                }
-            }
-
-            try {
-                byte[] data = prepareDatabaseBackup();
-                FileOutputStream os = new FileOutputStream(backupFolder.getPath() + "/" + filename);
-                os.write(data, 0, data.length);
-                os.close();
-            } catch (Exception e) {
-                e.printStackTrace();
-                return;
-            }
-
-            File file = new File(backupFolder, filename);
-            shareIntent.putExtra(Intent.EXTRA_STREAM, FileProvider.getUriForFile(getActivity(), BuildConfig.APPLICATION_ID, file));
-            startActivity(Intent.createChooser(shareIntent, getResources().getText(R.string.prefs_database_backup_select_target_title)));
-        }
-
-        private void restoreDatabaseFromIntent(Intent data) {
-            // Get the Uri of the selected file
-            Uri uri = data.getData();
-            if (uri != null) {
-//                            if (mRestoreDisposable != null && !mRestoreDisposable.isDisposed()) {
-//                                mRestoreDisposable.dispose();
-//                                mRestoreDisposable = null;
-//                            }
-//                            Toast toast = Toast.makeText(getActivity(), "Restore progress: 0%", Toast.LENGTH_SHORT);
-//                            mDatabase.getOpenHelper().close();
-//                            mRestoreDisposable = Observable.fromCallable(() -> getActivity().getContentResolver().openInputStream(uri))
-//                                    .flatMap(is -> Observable.create(s -> {
-//                                        Activity activity = getActivity();
-//                                        if (activity != null) {
-//                                            OutputStream os = new FileOutputStream(activity.getDatabasePath("moneywallet.sqlite"));
-//                                            byte[] header = new byte[15];
-//                                            long offset = is.read(header, 0, header.length);
-//                                            is.skip(-offset);
-//                                            if (!new String(header).equals("SQLite format 3")) {
-//                                                //No SQLite header - decrypting
-//                                                Encryption.decrypt(is, os, s::onNext);
-//                                            } else {
-//                                                //SQLite header - coping file "as is"
-//                                                byte[] buffer = new byte[4 * 1024]; // or other buffer size
-//                                                int read;
-//                                                int written = 0;
-//                                                float lenght = is.available();
-//                                                while ((read = is.read(buffer)) != -1) {
-//                                                    s.onNext(written / lenght);
-//                                                    os.write(buffer, 0, read);
-//                                                    written += read;
-//                                                }
-//                                                s.onNext(1f);
-//                                                os.flush();
-//                                            }
-//                                            os.close();
-//                                            is.close();
-//                                            s.onComplete();
-//                                        } else {
-//                                            s.onError(new NullPointerException("Cannot get activity"));
-//                                        }
-//                                    }))
-//                                    .subscribeOn(Schedulers.io())
-//                                    .map(f -> (int) ((float) f * 100))
-//                                    .distinctUntilChanged()
-//                                    .observeOn(AndroidSchedulers.mainThread())
-//                                    .subscribe(
-//                                            o -> {
-//                                                Log.d("Restore progress", o.toString());
-//                                                toast.setText(String.format(Locale.getDefault(), "Restore progress: %d", (int) o));
-//                                                toast.show();
-//                                            },
-//                                            error -> {
-//                                                toast.cancel();
-//                                                Toast.makeText(getActivity(),
-//                                                        "Restore error\n" + error.getMessage(),
-//                                                        Toast.LENGTH_SHORT
-//                                                ).show();
-//                                            },
-//                                            () -> {
-//                                                PreferencesHelper.restoreValues(getActivity(),
-//                                                        mDatabase.getOptionDao().getAll()
-//                                                );
-//                                                toast.cancel();
-//                                                mRestoreDisposable.dispose();
-//                                                mRestoreDisposable = null;
-//                                                Toast.makeText(getActivity(),
-//                                                        R.string.prefs_restore_restore_success,
-//                                                        Toast.LENGTH_SHORT
-//                                                ).show();
-//                                            }
-//                                    );
-                InputStream is = null;
-                OutputStream os = null;
-                boolean restored = false;
-                try {
-                    mDatabase.close();
-                    is = getActivity().getContentResolver().openInputStream(uri);
-                    if (is != null) {
-                        SQLiteDatabase.deleteDatabase(getActivity().getDatabasePath("moneywallet.sqlite"));
-                        os = new FileOutputStream(getActivity().getDatabasePath("moneywallet.sqlite"));
-                        byte[] header = new byte[15];
-                        int read = is.read(header, 0, header.length);
-                        if (is.markSupported()) {
-                            is.reset();
-                        } else {
-                            is.close();
-                            is = getActivity().getContentResolver().openInputStream(uri);
-                        }
-                        if (is != null && read > 0) {
-                            if (!new String(header).equals("SQLite format 3")) {
-                                //No SQLite header - decrypting
-                                Encryption.decrypt(is, os);
-                            } else {
-                                //SQLite header - coping file "as is"
-                                os.write(header, 0, header.length);
-                                byte[] buffer = new byte[4 * 1024]; // or other buffer size
-                                while ((read = is.read(buffer)) != -1) {
-                                    os.write(buffer, 0, read);
-                                }
-                                os.flush();
-                            }
-                        }
-                    }
-                } catch (Exception e) {
-                    e.printStackTrace();
-                } finally {
-                    try {
-                        if (is != null) {
-                            is.close();
-                        }
-                    } catch (IOException e) {
-                        e.printStackTrace();
-                    }
-                    try {
-                        if (os != null) {
-                            os.close();
-                        }
-                        restored = true;
-                    } catch (IOException e) {
-                        e.printStackTrace();
-                    }
-                }
-                if (restored) {
-                    PreferencesHelper.readyToRestore(getActivity());
-
-                    Toast.makeText(getActivity(),
-                            R.string.prefs_restore_restore_success,
-                            Toast.LENGTH_LONG
-                    ).show();
-
-                    AppHelper.triggerRebirth(getActivity(), MainActivity.class);
-                }
-            }
-        }
-
-        private void refreshShrink() {
-            findPreference("button_database_shrink").setSummary(getString(R.string.prefs_database_shrink_description, getActivity().getDatabasePath("moneywallet.sqlite").length() / 1024d));
-        }
     }
 
     public static class SynchronizationPreferenceFragment extends PreferenceFragment
