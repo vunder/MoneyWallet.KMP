@@ -18,7 +18,8 @@
         app:entries="@array/prefs_app_theme_names"
         app:entryValues="@array/prefs_app_theme_values"
         app:key="app_theme"
-        app:defaultValue="System"/>
+        app:defaultValue="System"
+        app:iconSpaceReserved="false"/>
 
     <!--<PreferenceScreen-->
         <!--android:title="location">-->
@@ -51,7 +52,8 @@
         app:entries="@array/prefs_app_language_names"
         app:entryValues="@array/prefs_app_language_values"
         app:key="app_language"
-        app:defaultValue="Default"/>
+        app:defaultValue="Default"
+        app:iconSpaceReserved="false"/>
 
     <!--<CheckBoxPreference-->
         <!--android:title="check for updates"/>-->

@@ -1,68 +1,77 @@
 <?xml version="1.0" encoding="utf-8"?>
-<PreferenceScreen xmlns:android="http://schemas.android.com/apk/res/android">
+<PreferenceScreen xmlns:android="http://schemas.android.com/apk/res/android"
+    xmlns:app="http://schemas.android.com/apk/res-auto">
 
     <PreferenceCategory
-        android:title="@string/prefs_trn_editing_category">
+        app:title="@string/prefs_trn_editing_category"
+        app:iconSpaceReserved="false">
 
         <!--<Preference-->
-        <!--android:title="date format"/>-->
+        <!--app:title="date format"/>-->
 
         <SwitchPreference
-            android:title="@string/prefs_trn_auto_fill_transaction"
-            android:key="transactionautofill"
-            android:summary="@string/prefs_trn_auto_fill_transaction_summary"
-            android:defaultValue="true"/>
+            app:title="@string/prefs_trn_auto_fill_transaction"
+            app:key="transactionautofill"
+            app:summary="@string/prefs_trn_auto_fill_transaction_summary"
+            app:defaultValue="true"
+            app:iconSpaceReserved="false"/>
 
         <SwitchPreference
-            android:title="@string/prefs_trn_auto_correct_amount"
-            android:key="auto_correct_amount"
-            android:summary="@string/prefs_trn_auto_correct_amount_description"
-            android:defaultValue="true"/>
+            app:title="@string/prefs_trn_auto_correct_amount"
+            app:key="auto_correct_amount"
+            app:summary="@string/prefs_trn_auto_correct_amount_description"
+            app:defaultValue="true"
+            app:iconSpaceReserved="false"/>
 
         <SwitchPreference
-            android:summary="@string/prefs_trn_default_location_usage"
-            android:key="default_location_usage"
-            android:defaultValue="true"
-            />
+            app:summary="@string/prefs_trn_default_location_usage"
+            app:key="default_location_usage"
+            app:defaultValue="true"
+            app:iconSpaceReserved="false" />
 
         <!--<CheckBoxPreference-->
-        <!--android:title="edit amount after reconciliation"/>-->
+        <!--app:title="edit amount after reconciliation"/>-->
 
         <!--<CheckBoxPreference-->
-        <!--android:title="number in schedules"/>-->
+        <!--app:title="number in schedules"/>-->
 
         <!--<ListPreference-->
-        <!--android:title="font size"/>-->
+        <!--app:title="font size"/>-->
 
         <SwitchPreference
-            android:summary="@string/prefs_trn_activate_receiver_search"
-            android:key="activate_receiver_search"
-            android:defaultValue="true"/>
+            app:summary="@string/prefs_trn_activate_receiver_search"
+            app:key="activate_receiver_search"
+            app:defaultValue="true"
+            app:iconSpaceReserved="false"/>
 
         <SwitchPreference
-            android:summary="@string/prefs_trn_activate_category_search"
-            android:key="activate_category_search"
-            android:defaultValue="true"/>
+            app:summary="@string/prefs_trn_activate_category_search"
+            app:key="activate_category_search"
+            app:defaultValue="true"
+            app:iconSpaceReserved="false"/>
 
         <SwitchPreference
-            android:summary="@string/prefs_trn_activate_project_search"
-            android:key="activate_project_search"
-            android:defaultValue="true"/>
+            app:summary="@string/prefs_trn_activate_project_search"
+            app:key="activate_project_search"
+            app:defaultValue="true"
+            app:iconSpaceReserved="false"/>
 
     </PreferenceCategory>
 
-    <PreferenceCategory android:title="@string/prefs_trn_scan_receipt_category">
+    <PreferenceCategory app:title="@string/prefs_trn_scan_receipt_category"
+        app:iconSpaceReserved="false">
         <SwitchPreference
-            android:title="@string/prefs_trn_fill_in_split"
-            android:summary="@string/prefs_trn_fill_in_split_description"
-            android:key="scan_fill_split"
-            android:defaultValue="true"/>
+            app:title="@string/prefs_trn_fill_in_split"
+            app:summary="@string/prefs_trn_fill_in_split_description"
+            app:key="scan_fill_split"
+            app:defaultValue="true"
+            app:iconSpaceReserved="false"/>
     </PreferenceCategory>
 
     <!--<PreferenceScreen-->
-    <!--android:title="quick input"/>-->
+    <!--app:title="quick input"/>-->
 
     <!--<PreferenceScreen-->
-    <!--android:title="quick transactions"/>-->
+    <!--app:title="quick transactions"/>-->
 
 </PreferenceScreen>
