@@ -17,6 +17,7 @@
         app:title="@string/prefs_database"
         app:summary="@string/prefs_database_description"
         app:icon="@drawable/ic_data_usage_black_24dp"/>
+
     <Preference
         app:fragment="ru.alexeystarchikov.moneywallet.Preferences.SynchronizationPreferenceFragment"
         app:title="@string/prefs_synchronization"

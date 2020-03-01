@@ -56,7 +56,7 @@ import ru.alexeystarchikov.moneywallet.helpers.AppHelper;
 import ru.alexeystarchikov.moneywallet.helpers.PreferencesHelper;
 
 public class SettingsActivity extends SingleFragmentActivity
-        implements BillingProcessor.IBillingHandler, PreferenceFragmentCompat.OnPreferenceStartFragmentCallback {
+        implements PreferenceFragmentCompat.OnPreferenceStartFragmentCallback {
 
     @Override
     protected void onCreate(@Nullable Bundle savedInstanceState) {
@@ -92,110 +92,6 @@ public class SettingsActivity extends SingleFragmentActivity
         return true;
     }
 
-    //    @Override
-//    public void onBuildHeaders(List<Header> target) {
-//        loadHeadersFromResource(R.xml.preferences_headers, target);
-//        SharedPreferences preferences = PreferenceManager.getDefaultSharedPreferences(getApplicationContext());
-//        //Do not add "purchase" is case there is no info in options
-//        //It means that purchase history processing failed in the main activity
-//        if (preferences.contains(PreferencesHelper.PRO_VERSION_AVAILABILITY) &&
-//                !preferences.getBoolean(PreferencesHelper.PRO_VERSION_AVAILABILITY, false) &&
-//                BillingProcessor.isIabServiceAvailable(this)) {
-//            Header header = new Header();
-//            header.titleRes = R.string.prefs_purchase;
-//            header.summaryRes = R.string.prefs_purchase_description;
-//            header.iconRes = R.drawable.ic_shopping_cart_black_24dp;
-//            target.add(target.size() - 2, header);
-//        }
-//    }
-//
-//    @Override
-//    protected boolean isValidFragment(String fragmentName) {
-//        return PreferenceFragment.class.getName().equals(fragmentName)
-//                || ApplicationPreferenceFragment.class.getName().equals(fragmentName)
-//                || TransactionsPreferenceFragment.class.getName().equals(fragmentName)
-//                || DatabasePreferenceFragment.class.getName().equals(fragmentName)
-//                || SynchronizationPreferenceFragment.class.getName().equals(fragmentName);
-//    }
-//
-//    @Override
-//    public void onHeaderClick(Header header, int position) {
-//        if (header.titleRes == R.string.prefs_purchase) {
-//            SharedPreferences preferences = PreferenceManager.getDefaultSharedPreferences(getApplicationContext());
-//            if (preferences.getBoolean(PreferencesHelper.PRO_VERSION_AVAILABILITY, false)) {
-//                Toast.makeText(this, "Already bought this", Toast.LENGTH_SHORT).show();
-//            } else {
-//                billingProcessor = new BillingProcessor(this, BuildConfig.GooglePlayLicenseKey, this);
-//            }
-//        } else if (header.titleRes == R.string.prefs_synchronization) {
-//            SharedPreferences preferences = PreferenceManager.getDefaultSharedPreferences(getApplicationContext());
-//            if (BuildConfig.DEBUG || preferences.getBoolean(PreferencesHelper.PRO_VERSION_AVAILABILITY, false)) {
-//                super.onHeaderClick(header, position);
-//            } else {
-//                new AlertDialog.Builder(this)
-//                        .setMessage(R.string.prefs_purchase_unlock_sync)
-//                        .setTitle(R.string.prefs_purchase_unlock_title)
-//                        .setPositiveButton(R.string.dialog_purchase, (dialogInterface, what) -> billingProcessor = new BillingProcessor(this, BuildConfig.GooglePlayLicenseKey, this))
-//                        .setNegativeButton(R.string.dialog_no, null)
-//                        .show();
-//            }
-//        } else if (header.titleRes == R.string.prefs_about) {
-//            startActivity(AppAboutActivity.newIntent(this));
-//        } else {
-//            super.onHeaderClick(header, position);
-//        }
-//    }
-
-    private BillingProcessor billingProcessor;
-
-    @Override
-    protected void onDestroy() {
-        if (billingProcessor != null) {
-            billingProcessor.release();
-        }
-        super.onDestroy();
-    }
-
-    @Override
-    public void onBillingInitialized() {
-        if (!billingProcessor.purchase(this, PreferencesHelper.PRO_VERSION))
-            Toast.makeText(this, "purchase error", Toast.LENGTH_SHORT).show();
-    }
-
-    @Override
-    public void onBillingError(int errorCode, @Nullable Throwable error) {
-        if (errorCode == Constants.BILLING_RESPONSE_RESULT_ITEM_ALREADY_OWNED) {
-            SharedPreferences preferences = PreferenceManager.getDefaultSharedPreferences(getApplicationContext());
-            preferences.edit()
-                    .putBoolean(PreferencesHelper.PRO_VERSION_AVAILABILITY, true)
-                    .apply();
-        } else if (errorCode != Constants.BILLING_RESPONSE_RESULT_SERVICE_UNAVAILABLE &&
-                errorCode != Constants.BILLING_RESPONSE_RESULT_DEVELOPER_ERROR) {
-            Toast.makeText(getBaseContext(), "Purchase error " + errorCode, Toast.LENGTH_LONG).show();
-        }
-    }
-
-    @Override
-    public void onProductPurchased(String productId, TransactionDetails details) {
-        if (productId.equals(PreferencesHelper.PRO_VERSION)) {
-            SharedPreferences preferences = PreferenceManager.getDefaultSharedPreferences(getApplicationContext());
-            preferences.edit().putBoolean(PreferencesHelper.PRO_VERSION_AVAILABILITY, true).apply();
-        } else {
-            Toast.makeText(getBaseContext(), "Purchased " + productId + " product", Toast.LENGTH_LONG).show();
-        }
-    }
-
-    @Override
-    public void onPurchaseHistoryRestored() {
-    }
-
-    @Override
-    protected void onActivityResult(int requestCode, int resultCode, Intent data) {
-        if (billingProcessor == null || !billingProcessor.handleActivityResult(requestCode, resultCode, data)) {
-            super.onActivityResult(requestCode, resultCode, data);
-        }
-    }
-
     @Override
     public boolean onOptionsItemSelected(MenuItem item) {
         if (item.getItemId() == android.R.id.home) {
@@ -204,16 +100,6 @@ public class SettingsActivity extends SingleFragmentActivity
         }
         return super.onOptionsItemSelected(item);
     }
-
-//    public static class ApplicationPreferenceFragment extends PreferenceFragment {
-//
-//        @Override
-//        public void onCreate(@Nullable Bundle savedInstanceState) {
-//            super.onCreate(savedInstanceState);
-//
-//            addPreferencesFromResource(R.xml.preferences_application);
-//        }
-//    }
 
     public static class DatabasePreferenceFragment extends PreferenceFragment {
 
