@@ -59,8 +59,6 @@ public class SettingsFragment extends PreferenceFragmentCompat implements Billin
                             .show();
                 }
             }
-        } else if (preference.getTitle() == getString(R.string.prefs_about)) {
-            startActivity(AppAboutActivity.newIntent(getContext()));
         }
         return super.onPreferenceTreeClick(preference);
     }
