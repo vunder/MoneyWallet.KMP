@@ -38,6 +38,9 @@ import androidx.annotation.Nullable;
 import androidx.annotation.RequiresApi;
 import androidx.appcompat.app.AlertDialog;
 import androidx.core.content.FileProvider;
+import androidx.fragment.app.Fragment;
+import androidx.fragment.app.FragmentTransaction;
+import androidx.preference.PreferenceFragmentCompat;
 import androidx.preference.PreferenceManager;
 
 import io.reactivex.disposables.CompositeDisposable;
@@ -51,16 +54,15 @@ import ru.alexeystarchikov.moneywallet.Dao.MoneyWalletDatabase;
 import ru.alexeystarchikov.moneywallet.Encryption;
 import ru.alexeystarchikov.moneywallet.MainActivity;
 import ru.alexeystarchikov.moneywallet.R;
+import ru.alexeystarchikov.moneywallet.SingleFragmentActivity;
 import ru.alexeystarchikov.moneywallet.helpers.AppHelper;
 import ru.alexeystarchikov.moneywallet.helpers.PreferencesHelper;
 
-public class SettingsActivity extends AppCompatPreferenceActivity
-        implements BillingProcessor.IBillingHandler {
-
-    private static final String TAG = SettingsActivity.class.getSimpleName();
+public class SettingsActivity extends SingleFragmentActivity
+        implements BillingProcessor.IBillingHandler, PreferenceFragmentCompat.OnPreferenceStartFragmentCallback {
 
     @Override
-    protected void onCreate(Bundle savedInstanceState) {
+    protected void onCreate(@Nullable Bundle savedInstanceState) {
         super.onCreate(savedInstanceState);
 
         if (getSupportActionBar() != null) {
@@ -69,58 +71,83 @@ public class SettingsActivity extends AppCompatPreferenceActivity
     }
 
     @Override
-    public void onBuildHeaders(List<Header> target) {
-        loadHeadersFromResource(R.xml.preferences_headers, target);
-        SharedPreferences preferences = PreferenceManager.getDefaultSharedPreferences(getApplicationContext());
-        //Do not add "purchase" is case there is no info in options
-        //It means that purchase history processing failed in the main activity
-        if (preferences.contains(PreferencesHelper.PRO_VERSION_AVAILABILITY) &&
-                !preferences.getBoolean(PreferencesHelper.PRO_VERSION_AVAILABILITY, false) &&
-                BillingProcessor.isIabServiceAvailable(this)) {
-            Header header = new Header();
-            header.titleRes = R.string.prefs_purchase;
-            header.summaryRes = R.string.prefs_purchase_description;
-            header.iconRes = R.drawable.ic_shopping_cart_black_24dp;
-            target.add(target.size() - 2, header);
-        }
+    protected Fragment createFragment() {
+        return new SettingsFragment();
     }
 
-    @Override
-    protected boolean isValidFragment(String fragmentName) {
-        return PreferenceFragment.class.getName().equals(fragmentName)
-                || ApplicationPreferenceFragment.class.getName().equals(fragmentName)
-                || TransactionsPreferenceFragment.class.getName().equals(fragmentName)
-                || DatabasePreferenceFragment.class.getName().equals(fragmentName)
-                || SynchronizationPreferenceFragment.class.getName().equals(fragmentName);
-    }
+    private static final String TAG = SettingsActivity.class.getSimpleName();
 
     @Override
-    public void onHeaderClick(Header header, int position) {
-        if (header.titleRes == R.string.prefs_purchase) {
-            SharedPreferences preferences = PreferenceManager.getDefaultSharedPreferences(getApplicationContext());
-            if (preferences.getBoolean(PreferencesHelper.PRO_VERSION_AVAILABILITY, false)) {
-                Toast.makeText(this, "Already bought this", Toast.LENGTH_SHORT).show();
-            } else {
-                billingProcessor = new BillingProcessor(this, BuildConfig.GooglePlayLicenseKey, this);
-            }
-        } else if (header.titleRes == R.string.prefs_synchronization) {
-            SharedPreferences preferences = PreferenceManager.getDefaultSharedPreferences(getApplicationContext());
-            if (BuildConfig.DEBUG || preferences.getBoolean(PreferencesHelper.PRO_VERSION_AVAILABILITY, false)) {
-                super.onHeaderClick(header, position);
-            } else {
-                new AlertDialog.Builder(this)
-                        .setMessage(R.string.prefs_purchase_unlock_sync)
-                        .setTitle(R.string.prefs_purchase_unlock_title)
-                        .setPositiveButton(R.string.dialog_purchase, (dialogInterface, what) -> billingProcessor = new BillingProcessor(this, BuildConfig.GooglePlayLicenseKey, this))
-                        .setNegativeButton(R.string.dialog_no, null)
-                        .show();
-            }
-        } else if (header.titleRes == R.string.prefs_about) {
-            startActivity(AppAboutActivity.newIntent(this));
-        } else {
-            super.onHeaderClick(header, position);
-        }
+    public boolean onPreferenceStartFragment(PreferenceFragmentCompat caller, androidx.preference.Preference pref) {
+        // Instantiate the new Fragment
+        final Bundle args = pref.getExtras();
+        final Fragment fragment = getSupportFragmentManager().getFragmentFactory().instantiate(
+                getClassLoader(),
+                pref.getFragment());
+        fragment.setArguments(args);
+        fragment.setTargetFragment(caller, 0);
+        // Replace the existing Fragment with the new Fragment
+        getSupportFragmentManager().beginTransaction()
+                .setTransition(FragmentTransaction.TRANSIT_FRAGMENT_FADE)
+                .replace(R.id.fragment_container, fragment)
+                .addToBackStack(null)
+                .commit();
+        return true;
     }
+
+    //    @Override
+//    public void onBuildHeaders(List<Header> target) {
+//        loadHeadersFromResource(R.xml.preferences_headers, target);
+//        SharedPreferences preferences = PreferenceManager.getDefaultSharedPreferences(getApplicationContext());
+//        //Do not add "purchase" is case there is no info in options
+//        //It means that purchase history processing failed in the main activity
+//        if (preferences.contains(PreferencesHelper.PRO_VERSION_AVAILABILITY) &&
+//                !preferences.getBoolean(PreferencesHelper.PRO_VERSION_AVAILABILITY, false) &&
+//                BillingProcessor.isIabServiceAvailable(this)) {
+//            Header header = new Header();
+//            header.titleRes = R.string.prefs_purchase;
+//            header.summaryRes = R.string.prefs_purchase_description;
+//            header.iconRes = R.drawable.ic_shopping_cart_black_24dp;
+//            target.add(target.size() - 2, header);
+//        }
+//    }
+//
+//    @Override
+//    protected boolean isValidFragment(String fragmentName) {
+//        return PreferenceFragment.class.getName().equals(fragmentName)
+//                || ApplicationPreferenceFragment.class.getName().equals(fragmentName)
+//                || TransactionsPreferenceFragment.class.getName().equals(fragmentName)
+//                || DatabasePreferenceFragment.class.getName().equals(fragmentName)
+//                || SynchronizationPreferenceFragment.class.getName().equals(fragmentName);
+//    }
+//
+//    @Override
+//    public void onHeaderClick(Header header, int position) {
+//        if (header.titleRes == R.string.prefs_purchase) {
+//            SharedPreferences preferences = PreferenceManager.getDefaultSharedPreferences(getApplicationContext());
+//            if (preferences.getBoolean(PreferencesHelper.PRO_VERSION_AVAILABILITY, false)) {
+//                Toast.makeText(this, "Already bought this", Toast.LENGTH_SHORT).show();
+//            } else {
+//                billingProcessor = new BillingProcessor(this, BuildConfig.GooglePlayLicenseKey, this);
+//            }
+//        } else if (header.titleRes == R.string.prefs_synchronization) {
+//            SharedPreferences preferences = PreferenceManager.getDefaultSharedPreferences(getApplicationContext());
+//            if (BuildConfig.DEBUG || preferences.getBoolean(PreferencesHelper.PRO_VERSION_AVAILABILITY, false)) {
+//                super.onHeaderClick(header, position);
+//            } else {
+//                new AlertDialog.Builder(this)
+//                        .setMessage(R.string.prefs_purchase_unlock_sync)
+//                        .setTitle(R.string.prefs_purchase_unlock_title)
+//                        .setPositiveButton(R.string.dialog_purchase, (dialogInterface, what) -> billingProcessor = new BillingProcessor(this, BuildConfig.GooglePlayLicenseKey, this))
+//                        .setNegativeButton(R.string.dialog_no, null)
+//                        .show();
+//            }
+//        } else if (header.titleRes == R.string.prefs_about) {
+//            startActivity(AppAboutActivity.newIntent(this));
+//        } else {
+//            super.onHeaderClick(header, position);
+//        }
+//    }
 
     private BillingProcessor billingProcessor;
 
@@ -181,15 +208,15 @@ public class SettingsActivity extends AppCompatPreferenceActivity
         return super.onOptionsItemSelected(item);
     }
 
-    public static class ApplicationPreferenceFragment extends PreferenceFragment {
-
-        @Override
-        public void onCreate(@Nullable Bundle savedInstanceState) {
-            super.onCreate(savedInstanceState);
-
-            addPreferencesFromResource(R.xml.preferences_application);
-        }
-    }
+//    public static class ApplicationPreferenceFragment extends PreferenceFragment {
+//
+//        @Override
+//        public void onCreate(@Nullable Bundle savedInstanceState) {
+//            super.onCreate(savedInstanceState);
+//
+//            addPreferencesFromResource(R.xml.preferences_application);
+//        }
+//    }
 
     public static class TransactionsPreferenceFragment extends PreferenceFragment {
 
