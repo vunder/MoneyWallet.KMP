@@ -32,8 +32,10 @@ public class CurrencyConvertViewModel extends ViewModel {
         mSourceAmountText.postValue(mSourceAmount.abs().toString());
         mSourceCode.postValue(sourceCurrency.getISOCode());
         mDestCode.postValue(mDestCurrency.getISOCode());
-        double r1 = dao.getRate(sourceCurrencyId).getRate();
-        double r2 = dao.getRate(destCurrencyId).getRate();
+        Double rate1 = dao.getRate(sourceCurrencyId).getRate();
+        double r1 = rate1 != null ? rate1 : 1;
+        Double rate2 = dao.getRate(destCurrencyId).getRate();
+        double r2 = rate2 != null ? rate2 : 1;
         int digits = 2 * (!sourceCurrency.isMain() ? sourceCurrency.getDigits() : mDestCurrency.getDigits());
         if (sourceCurrency.isMain() || mDestCurrency.isMain()) {
             mCurrencyCode.postValue(!sourceCurrency.isMain() ? sourceCurrency.getISOCode() : mDestCurrency.getISOCode());
