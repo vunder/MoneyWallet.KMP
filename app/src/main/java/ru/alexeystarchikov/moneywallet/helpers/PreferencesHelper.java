@@ -193,6 +193,9 @@ public final class PreferencesHelper {
                 case "viewgroupsofaccounts":
                     editor.putBoolean(VIEW_GROUPS_OF_ACCOUNTS, Boolean.parseBoolean(option.getValue()));
                     break;
+                case FILL_SPLIT_FROM_RECEIPT:
+                    editor.putBoolean(FILL_SPLIT_FROM_RECEIPT, Boolean.parseBoolean(option.getValue()));
+                    break;
             }
         }
         //Removing review data
