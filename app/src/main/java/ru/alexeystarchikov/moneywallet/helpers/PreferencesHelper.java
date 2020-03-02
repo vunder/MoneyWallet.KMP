@@ -423,14 +423,44 @@ public final class PreferencesHelper {
         SharedPreferences preferences = PreferenceManager.getDefaultSharedPreferences(activity);
         if (preferences.contains(VIEW_GROUPS_OF_ACCOUNTS)) {
             updateOptionsValue(APPLICATION_PREFIX + "viewgroupsofaccounts", preferences.getBoolean(VIEW_GROUPS_OF_ACCOUNTS, false), dao);
+        } else {
+            removeOptionsValue(APPLICATION_PREFIX + "viewgroupsofaccounts", dao);
         }
         if (preferences.contains(APP_THEME)) {
             updateOptionsValue(APPLICATION_PREFIX + "theme", preferences.getString(APP_THEME, "System"), dao);
+        } else {
+            removeOptionsValue(APPLICATION_PREFIX + "theme", dao);
         }
         updateOptionsValue(APPLICATION_PREFIX + TRANSACTION_AUTO_FILL, preferences.getBoolean(TRANSACTION_AUTO_FILL, true), dao);
         updateOptionsValue(APPLICATION_PREFIX + TRANSACTION_AUTO_CORRECT_AMOUNT, preferences.getBoolean(TRANSACTION_AUTO_FILL, true), dao);
         updateOptionsValue(FILL_SPLIT_FROM_RECEIPT, preferences.getBoolean(FILL_SPLIT_FROM_RECEIPT, true), dao);
-        updateOptionsValue(APPLICATION_PREFIX + "defaultlocationusage", preferences.getBoolean(USE_LOCATION_BY_DEFAULT, true), dao);
+
+        updateOptionsValue(APPLICATION_PREFIX + "viewclosedaccount", preferences.getBoolean(SHOW_CLOSED_ACCOUNTS, false), dao);
+        updateOptionsValue(APPLICATION_PREFIX + "activatereceiversearch", preferences.getBoolean("activate_receiver_search", false), dao);
+        updateOptionsValue(APPLICATION_PREFIX + "activatecategorysearch", preferences.getBoolean("activate_category_search", false), dao);
+        updateOptionsValue(APPLICATION_PREFIX + "activateprojectsearch", preferences.getBoolean("activate_project_search", false), dao);
+
+        if (preferences.contains(LAST_USED_ACCOUNT_ID)) {
+            updateOptionsValue(APPLICATION_PREFIX + "lastusedaccountid", Integer.toString(preferences.getInt(LAST_USED_ACCOUNT_ID, 0)), dao);
+        } else {
+            removeOptionsValue(APPLICATION_PREFIX + "lastusedaccountid", dao);
+        }
+        if (preferences.contains("last_used_category_id")) {
+            updateOptionsValue(APPLICATION_PREFIX + "lastusedcategoryid", Integer.toString(preferences.getInt("last_used_category_id", 0)), dao);
+        } else {
+            removeOptionsValue(APPLICATION_PREFIX + "lastusedcategoryid", dao);
+        }
+        if (preferences.contains("last_used_transfer_account_id")) {
+            updateOptionsValue(APPLICATION_PREFIX + "lastusedtransferaccountid", Integer.toString(preferences.getInt("last_used_transfer_account_id", 0)), dao);
+        } else {
+            removeOptionsValue(APPLICATION_PREFIX + "lastusedtransferaccountid", dao);
+        }
+        if (preferences.contains("last_used_project_id")) {
+            updateOptionsValue(APPLICATION_PREFIX + "lastusedprojectid", Integer.toString(preferences.getInt("last_used_project_id", 0)), dao);
+        } else {
+            removeOptionsValue(APPLICATION_PREFIX + "lastusedprojectid", dao);
+        }
+
         String language = preferences.getString("app_language", null);
         if (!StringUtils.isEmpty(language) && !language.equals("System")) {
             updateOptionsValue(APPLICATION_PREFIX + "currentlanguage", language, dao);
