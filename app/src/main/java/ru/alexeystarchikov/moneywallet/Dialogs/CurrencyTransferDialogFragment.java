@@ -133,27 +133,30 @@ public class CurrencyTransferDialogFragment extends DialogFragment {
     public void onActivityCreated(@Nullable Bundle savedInstanceState) {
         super.onActivityCreated(savedInstanceState);
 
-        mViewModel.sourceCurrencyTitle().observe(this, x -> mFromTextView.setText(x));
-        mViewModel.destCurrencyTitle().observe(this, x -> mToTextView.setText(x));
+        if (getActivity() == null)
+            return;
 
-        mViewModel.currencyCode().observe(this, x -> mOneTextView.setText(x));
-        mViewModel.rateText().observe(this, text -> {
+        mViewModel.sourceCurrencyTitle().observe(getActivity(), x -> mFromTextView.setText(x));
+        mViewModel.destCurrencyTitle().observe(getActivity(), x -> mToTextView.setText(x));
+
+        mViewModel.currencyCode().observe(getActivity(), x -> mOneTextView.setText(x));
+        mViewModel.rateText().observe(getActivity(), text -> {
             String oldText = mRateTextView.getText() != null ? mRateTextView.getText().toString() : null;
             if (StringUtils.textChanged(text, oldText)) {
                 mRateTextView.setText(text);
             }
         });
-        mViewModel.rateCode().observe(this, x -> mRateCodeTextView.setText(x));
+        mViewModel.rateCode().observe(getActivity(), x -> mRateCodeTextView.setText(x));
 
-        mViewModel.sourceAmountText().observe(this, x -> mSecondValueTextView.setText(x));
-        mViewModel.sourceCode().observe(this, x -> mSecondCodeTextView.setText(x));
-        mViewModel.destAmountText().observe(this, text -> {
+        mViewModel.sourceAmountText().observe(getActivity(), x -> mSecondValueTextView.setText(x));
+        mViewModel.sourceCode().observe(getActivity(), x -> mSecondCodeTextView.setText(x));
+        mViewModel.destAmountText().observe(getActivity(), text -> {
             String oldText = mSecondDestValueTextView.getText() != null ? mSecondDestValueTextView.getText().toString() : null;
             if (StringUtils.textChanged(text, oldText)) {
                 mSecondDestValueTextView.setText(text);
             }
         });
-        mViewModel.destCode().observe(this, x -> mSecondDestCodeTextView.setText(x));
+        mViewModel.destCode().observe(getActivity(), x -> mSecondDestCodeTextView.setText(x));
     }
 
     @Override
