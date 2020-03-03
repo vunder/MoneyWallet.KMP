@@ -9,6 +9,8 @@ import androidx.annotation.Nullable;
 import androidx.appcompat.app.AppCompatActivity;
 import androidx.fragment.app.Fragment;
 import androidx.fragment.app.FragmentManager;
+
+import ru.alexeystarchikov.moneywallet.helpers.AppLanguageHelper;
 import ru.alexeystarchikov.moneywallet.helpers.AppThemeHelper;
 import ru.alexeystarchikov.moneywallet.helpers.PermissionsHelper;
 
@@ -38,7 +40,10 @@ public abstract class SingleFragmentActivity extends AppCompatActivity {
     @Override
     protected void onCreate(@Nullable Bundle savedInstanceState) {
         super.onCreate(savedInstanceState);
+
         AppThemeHelper.changeTheme(this);
+        AppLanguageHelper.changeLanguage(this);
+
         setContentView(R.layout.activity_fragment);
 
         FragmentManager fm = getSupportFragmentManager();

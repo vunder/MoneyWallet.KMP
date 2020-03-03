@@ -8,6 +8,8 @@ import android.view.MenuItem;
 
 import androidx.appcompat.app.AppCompatActivity;
 import androidx.fragment.app.FragmentManager;
+
+import ru.alexeystarchikov.moneywallet.helpers.AppLanguageHelper;
 import ru.alexeystarchikov.moneywallet.helpers.AppThemeHelper;
 
 public class LoanCalculatorActivity extends AppCompatActivity {
@@ -20,7 +22,10 @@ public class LoanCalculatorActivity extends AppCompatActivity {
     @Override
     protected void onCreate(@Nullable Bundle savedInstanceState) {
         super.onCreate(savedInstanceState);
+
         AppThemeHelper.changeTheme(this);
+        AppLanguageHelper.changeLanguage(this);
+
         setContentView(R.layout.activity_loan_calculator);
 
         if (getSupportActionBar() != null) {

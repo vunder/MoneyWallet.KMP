@@ -214,7 +214,7 @@ public abstract class TransactionDao {
         if (reviewType != ReviewType.Total) {
             if (conditionsBuilder.length() > 0)
                 conditionsBuilder.append(" AND ");
-            conditionsBuilder.append("((date(`Transaction`.Date)>=date(?)) AND (date(`Transaction`.Date)<=date(?)))");
+            conditionsBuilder.append("((date(`Transaction`.Date)>=date(?)) AND (date(`Transaction`.Date)<date(?)))");
 
             ReviewHelper reviewHelper = new ReviewHelper();
             Date dateStart, dateEnd;

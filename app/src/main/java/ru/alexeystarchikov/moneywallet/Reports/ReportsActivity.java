@@ -19,6 +19,7 @@ import ru.alexeystarchikov.moneywallet.Dagger.App;
 import ru.alexeystarchikov.moneywallet.OnBackPressed;
 import ru.alexeystarchikov.moneywallet.R;
 import ru.alexeystarchikov.moneywallet.Reports.ViewModels.ReportsViewModel;
+import ru.alexeystarchikov.moneywallet.helpers.AppLanguageHelper;
 import ru.alexeystarchikov.moneywallet.helpers.AppThemeHelper;
 import ru.alexeystarchikov.moneywallet.helpers.PermissionsHelper;
 
@@ -46,6 +47,8 @@ public class ReportsActivity extends AppCompatActivity {
         }
 
         AppThemeHelper.changeTheme(this);
+        AppLanguageHelper.changeLanguage(this);
+
         setContentView(R.layout.activity_reports);
 
         ((App) getApplication()).getAppComponent().inject(this);

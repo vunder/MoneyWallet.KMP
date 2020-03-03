@@ -4,11 +4,17 @@ import androidx.appcompat.app.AppCompatActivity;
 
 import android.os.Bundle;
 
+import ru.alexeystarchikov.moneywallet.helpers.AppLanguageHelper;
+import ru.alexeystarchikov.moneywallet.helpers.AppThemeHelper;
+
 public class ScanQRCodeActivity extends AppCompatActivity {
 
     @Override
     protected void onCreate(Bundle savedInstanceState) {
         super.onCreate(savedInstanceState);
+
+        AppThemeHelper.changeTheme(this);
+        AppLanguageHelper.changeLanguage(this);
 
         setContentView(R.layout.activity_scan_qrcode);
 
