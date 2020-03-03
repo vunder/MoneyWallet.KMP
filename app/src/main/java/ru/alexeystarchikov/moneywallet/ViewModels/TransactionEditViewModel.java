@@ -805,15 +805,13 @@ public class TransactionEditViewModel extends AndroidViewModel {
         //updating balance
         if (mAccount != null) {
             mAccount.setBalance(BigDecimal.valueOf(mDatabase.getAccountDao().getBalance(mAccount.getId())));
-            mDatabase.getAccountDao().update(mAccount);
         } else {
             return 0;
         }
         if (mOtherAccount != null) {
             mOtherAccount.setBalance(BigDecimal.valueOf(mDatabase.getAccountDao().getBalance(mOtherAccount.getId())));
-            mDatabase.getAccountDao().update(mOtherAccount);
         }
-        if (mTransactionId > 0) {
+        if (mTransactionId > 0 && !mEditAndExecute) {
             Transaction oldTransaction = mDatabase.getTransactionDao().get(mTransactionId);
             if (oldTransaction.getAccountId() != mAccount.getId()) {
                 //Changed transaction account
@@ -850,7 +848,7 @@ public class TransactionEditViewModel extends AndroidViewModel {
 
         Transaction otherTransaction = null;
         if (mOtherAccount != null) {
-            otherTransaction = mTransactionId > 0 ?
+            otherTransaction = mTransactionId > 0 && !mEditAndExecute ?
                     mDatabase.getTransactionDao().getOther(mTransactionId) :
                     new Transaction();
             if (otherTransaction == null)
@@ -874,7 +872,7 @@ public class TransactionEditViewModel extends AndroidViewModel {
             mDatabase.getAccountDao().update(mOtherAccount);
         }
         //Saving transaction
-        Transaction transaction = mTransactionId > 0 ? mDatabase.getTransactionDao().get(mTransactionId) : new Transaction();
+        Transaction transaction = mTransactionId > 0 && !mEditAndExecute ? mDatabase.getTransactionDao().get(mTransactionId) : new Transaction();
         transaction.setDate(mDate);
         transaction.setReceiverId(mReceiver != null ? mReceiver.getId() : null);
         transaction.setAmount(mAmount);
@@ -886,7 +884,7 @@ public class TransactionEditViewModel extends AndroidViewModel {
         transaction.setMemo(mMemo);
         transaction.setContact(mContact);
         int transactionId;
-        if (mTransactionId > 0) {
+        if (transaction.getId() > 0) {
             transactionId = mTransactionId;
             mDatabase.getTransactionDao().update(transaction);
         } else {
