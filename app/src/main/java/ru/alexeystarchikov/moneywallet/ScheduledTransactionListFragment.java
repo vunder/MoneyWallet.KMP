@@ -37,6 +37,7 @@ import androidx.annotation.NonNull;
 import androidx.appcompat.app.AlertDialog;
 import androidx.fragment.app.Fragment;
 import androidx.recyclerview.widget.RecyclerView;
+
 import ru.alexeystarchikov.moneywallet.Dagger.App;
 import ru.alexeystarchikov.moneywallet.Dao.HistoryScheduledTransactionDao;
 import ru.alexeystarchikov.moneywallet.Dao.MoneyWalletDatabase;
@@ -120,11 +121,13 @@ public class ScheduledTransactionListFragment extends Fragment {
         speedDialView.inflate(R.menu.menu_scheduled_transaction_add_action);
         speedDialView.setOnActionSelectedListener(actionItem -> {
             if (!mDatabase.getAccountDao().hasItems()) {
-                new AlertDialog.Builder(getContext())
-                        .setTitle(R.string.transaction_create_title)
-                        .setMessage(R.string.transaction_cannot_create_without_accounts)
-                        .setPositiveButton(R.string.dialog_ok, null)
-                        .show();
+                if (getContext() != null) {
+                    new AlertDialog.Builder(getContext())
+                            .setTitle(R.string.transaction_create_title)
+                            .setMessage(R.string.transaction_cannot_create_without_accounts)
+                            .setPositiveButton(R.string.dialog_ok, null)
+                            .show();
+                }
                 return false;
             }
 
@@ -162,7 +165,7 @@ public class ScheduledTransactionListFragment extends Fragment {
 
         mDatabase.getScheduledTransactionDao()
                 .getLiveSchedule()
-                .observe(this, scheduledTransactions -> {
+                .observe(getViewLifecycleOwner(), scheduledTransactions -> {
                     mAdapter.setItems(scheduledTransactions);
                     mAdapter.notifyDataSetChanged();
                 });
@@ -406,10 +409,10 @@ public class ScheduledTransactionListFragment extends Fragment {
     }
 
     public static void updateScheduledHistory(MoneyWalletDatabase database,
-                                       ScheduledTransaction model,
-                                       ScheduledTransaction otherModel,
-                                       List<ScheduledSplit> scheduledSplits,
-                                       ScheduleEditHistory editMode) {
+                                              ScheduledTransaction model,
+                                              ScheduledTransaction otherModel,
+                                              List<ScheduledSplit> scheduledSplits,
+                                              ScheduleEditHistory editMode) {
         HistoryScheduledTransactionDao dao = database.getHistoryScheduledTransactionDao();
         HistoryScheduledTransaction historyScheduledTransaction = HistoryScheduledTransactionFactory.fromScheduledTransaction(model, editMode);
         if (historyScheduledTransaction != null) {
@@ -439,12 +442,12 @@ public class ScheduledTransactionListFragment extends Fragment {
         ScannerHelper.processScanResult(this, requestCode, resultCode, data);
     }
 
-    private class ScheduleItem {
+    private static class ScheduleItem {
         public ScheduledTransaction Transaction;
         boolean IsHeader;
     }
 
-    private class ScheduleHeader extends ScheduleItem
+    private static class ScheduleHeader extends ScheduleItem
             implements StickyHeader {
         private String GroupTitle;
         public BigDecimal Amount;
@@ -456,7 +459,7 @@ public class ScheduledTransactionListFragment extends Fragment {
         }
     }
 
-    private class ScheduledTransferItem extends ScheduleItem {
+    private static class ScheduledTransferItem extends ScheduleItem {
         private ScheduledTransaction OtherTransaction;
 
         private ScheduledTransferItem(ScheduledTransaction transaction, ScheduledTransaction otherTransaction) {
@@ -682,7 +685,7 @@ public class ScheduledTransactionListFragment extends Fragment {
 
     }
 
-    private class ScheduledTransactionGroupHolder extends RecyclerView.ViewHolder {
+    private static class ScheduledTransactionGroupHolder extends RecyclerView.ViewHolder {
 
         private TextView mTitleTextView;
         private TextView mAmountTextView;
@@ -789,7 +792,8 @@ public class ScheduledTransactionListFragment extends Fragment {
                     } else if (header != null) {
                         Currency currency = mDatabase.getCurrencyDao().getForAccount(item.Transaction.getAccountId());
                         CurrencyRate rate = mDatabase.getCurrencyDao().getRate(currency.getId());
-                        ((ScheduleHeader) header).Amount = ((ScheduleHeader) header).Amount.add(item.Transaction.getAmount().multiply(BigDecimal.valueOf(rate.getRate())));
+                        double r = rate != null && rate.getRate() != null ? rate.getRate() : 1;
+                        ((ScheduleHeader) header).Amount = ((ScheduleHeader) header).Amount.add(item.Transaction.getAmount().multiply(BigDecimal.valueOf(r)));
                     }
                 }
             }
@@ -898,7 +902,7 @@ public class ScheduledTransactionListFragment extends Fragment {
             RecyclerView.ViewHolder viewHolder;
             switch (viewType) {
                 case 0:
-                    viewHolder = new ScheduledTransactionListFragment.ScheduledTransactionGroupHolder(layoutInflater, parent);
+                    viewHolder = new ScheduledTransactionGroupHolder(layoutInflater, parent);
                     break;
                 case 2:
                     viewHolder = new ScheduledTransactionListFragment.ScheduledTransferHolder(layoutInflater, parent);
