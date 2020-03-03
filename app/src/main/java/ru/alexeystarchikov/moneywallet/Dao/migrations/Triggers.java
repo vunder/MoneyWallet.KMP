@@ -92,5 +92,6 @@ public class Triggers {
                 db.execSQL("DROP INDEX `" + triggerNames[i] + "`");
             }
         }
+        cursor.close();
     }
 }

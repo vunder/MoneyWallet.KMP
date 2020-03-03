@@ -65,5 +65,6 @@ public class Indices {
                 db.execSQL("DROP INDEX `" + indexNames[i] + "`");
             }
         }
+        cursor.close();
     }
 }

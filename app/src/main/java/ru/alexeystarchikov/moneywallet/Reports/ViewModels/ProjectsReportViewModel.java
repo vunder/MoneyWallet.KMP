@@ -137,6 +137,7 @@ public class ProjectsReportViewModel extends CustomReportViewModel implements Re
                 if (cursor.moveToNext()) {
                     sum = sum.add(BigDecimal.valueOf(cursor.getDouble(0)));
                 }
+                cursor.close();
                 //Splits
                 if (!StringUtils.isEmpty(splitsQuery)) {
                     try {
@@ -160,6 +161,7 @@ public class ProjectsReportViewModel extends CustomReportViewModel implements Re
                     if (cursor.moveToNext()) {
                         sum = sum.add(BigDecimal.valueOf(cursor.getDouble(0)));
                     }
+                    cursor.close();
                 }
 
                 ProjectChartItem item = new ProjectChartItem(project.getId());

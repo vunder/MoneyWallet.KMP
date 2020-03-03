@@ -99,6 +99,7 @@ public class BudgetBalanceHelper {
         if (cursor.moveToNext()) {
             sum = cursor.getDouble(0);
         }
+        cursor.close();
         //Summing splits
         queryBuilder = new StringBuilder(String.format("SELECT total(Split.Amount * (%s)) FROM Split JOIN \"Transaction\" ON Split.ParentTransactionTransactionID=\"Transaction\".TransactionID JOIN Account ON (\"Transaction\".AccountAccountID=Account.AccountID)", SQLQueryHelper.getCurrencyRateStatement()));
         queryBuilder.append(" WHERE (\"Transaction\".Date>=?) AND (\"Transaction\".Date<?) AND (Account.ConsiderBalance=1)");
@@ -148,6 +149,7 @@ public class BudgetBalanceHelper {
         if (cursor.moveToNext()) {
             sum += cursor.getDouble(0);
         }
+        cursor.close();
 
         return BigDecimal.valueOf(sum);
     }

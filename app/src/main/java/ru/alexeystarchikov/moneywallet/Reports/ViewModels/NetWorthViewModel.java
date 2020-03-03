@@ -76,6 +76,7 @@ public class NetWorthViewModel extends CustomReportViewModel {
         if (cursor.moveToNext()) {
             sum = BigDecimal.valueOf(cursor.getDouble(0));
         }
+        cursor.close();
 
         if (hasCategories || hasProjects) {
             applyAccountsFilter(splitsConditions);
@@ -92,6 +93,7 @@ public class NetWorthViewModel extends CustomReportViewModel {
             if (cursor.moveToNext()) {
                 sum = sum.add(BigDecimal.valueOf(cursor.getDouble(0)));
             }
+            cursor.close();
         }
         List<ChartItem> items = new ArrayList<>();
         double total = dates[1].getTime() - dates[0].getTime();
@@ -136,6 +138,7 @@ public class NetWorthViewModel extends CustomReportViewModel {
             if (cursor.moveToNext()) {
                 sum = sum.add(BigDecimal.valueOf(cursor.getDouble(0)));
             }
+            cursor.close();
             //Splits
             if (hasCategories || hasProjects) {
                 cursor = mDatabase.getOpenHelper().getReadableDatabase().query(
@@ -147,6 +150,7 @@ public class NetWorthViewModel extends CustomReportViewModel {
                 if (cursor.moveToNext()) {
                     sum = sum.add(BigDecimal.valueOf(cursor.getDouble(0)));
                 }
+                cursor.close();
             }
             //Creating chart item
             if (sum.compareTo(BigDecimal.ZERO) != 0) {

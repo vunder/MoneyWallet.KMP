@@ -94,6 +94,7 @@ public class TransactionsWatcherService {
                     amount = amount.multiply(BigDecimal.valueOf(rate));
                 }
             }
+            cursor.close();
         }
         boolean positiveAmount = amount.compareTo(BigDecimal.ZERO) > 0;
 
@@ -227,8 +228,11 @@ public class TransactionsWatcherService {
         Currency currency = mDatabase.getCurrencyDao().get(transaction.Account.getCurrencyId());
         Cursor cursor = mDatabase.query(SQLQueryHelper.getCurrencyRateStatementForCurrency("?", "'now'"), new Object[] { currency.getId() });
         BigDecimal rate = BigDecimal.ONE;
-        if (cursor != null && cursor.moveToNext()) {
-            rate = BigDecimal.valueOf(cursor.getDouble(0));
+        if (cursor != null) {
+            if (cursor.moveToNext()) {
+                rate = BigDecimal.valueOf(cursor.getDouble(0));
+            }
+            cursor.close();
         }
         if (!hasSplits) {
             balance = negative ? balance.subtract(transaction.Amount.multiply(rate)) : balance.add(transaction.Amount.multiply(rate));

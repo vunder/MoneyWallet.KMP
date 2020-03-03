@@ -103,6 +103,7 @@ public class CategoriesReportBase extends CustomReportViewModel implements Repor
                 if (cursor.moveToNext()) {
                     sum = sum.add(BigDecimal.valueOf(cursor.getDouble(0)));
                 }
+                cursor.close();
                 //Splits
                 if (!StringUtils.isEmpty(splitsQuery)) {
                     cursor = mDatabase.getOpenHelper().getReadableDatabase().query(
@@ -111,6 +112,7 @@ public class CategoriesReportBase extends CustomReportViewModel implements Repor
                     if (cursor.moveToNext()) {
                         sum = sum.add(BigDecimal.valueOf(cursor.getDouble(0)));
                     }
+                    cursor.close();
                 }
 
                 CategoryChartItem item = new CategoryChartItem(category.getId());

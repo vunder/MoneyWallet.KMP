@@ -115,6 +115,7 @@ public class DailyExpensesViewModels extends CustomReportViewModel implements Re
             if (cursor.moveToNext()) {
                 sum = sum.add(BigDecimal.valueOf(cursor.getDouble(0)));
             }
+            cursor.close();
             //Splits
             if (!StringUtils.isEmpty(splitsQuery)) {
                 cursor = mDatabase.getOpenHelper().getReadableDatabase().query(
@@ -123,6 +124,7 @@ public class DailyExpensesViewModels extends CustomReportViewModel implements Re
                 if (cursor.moveToNext()) {
                     sum = sum.add(BigDecimal.valueOf(cursor.getDouble(0)));
                 }
+                cursor.close();
             }
             //Creating chart item
             if (sum.compareTo(BigDecimal.ZERO) != 0) {
