@@ -176,7 +176,6 @@ public class AccountListFragment extends Fragment implements OnBackPressed {
             mGroupsAdapter.notifyDataSetChanged();
         });
 
-        SharedPreferences preferences = PreferenceManager.getDefaultSharedPreferences(getContext());
         mDatabase
                 .getAccountDao()
                 .getAll()
@@ -312,8 +311,10 @@ public class AccountListFragment extends Fragment implements OnBackPressed {
 
     private void switchToGroups() {
         mViewGroups = true;
-        SharedPreferences preferences = PreferenceManager.getDefaultSharedPreferences(getContext());
-        preferences.edit().putBoolean(PreferencesHelper.VIEW_GROUPS_OF_ACCOUNTS, mViewGroups).apply();
+        if (getContext() != null) {
+            SharedPreferences preferences = PreferenceManager.getDefaultSharedPreferences(getContext());
+            preferences.edit().putBoolean(PreferencesHelper.VIEW_GROUPS_OF_ACCOUNTS, mViewGroups).apply();
+        }
         //Changing layout and adapter
         StickyLayoutManager layoutManager = new StickyLayoutManager(getContext(), () -> mGroupsAdapter.getAdapterData());
         layoutManager.elevateHeaders(true);
@@ -334,8 +335,10 @@ public class AccountListFragment extends Fragment implements OnBackPressed {
 
     private void switchToAccounts() {
         mViewGroups = false;
-        SharedPreferences preferences = PreferenceManager.getDefaultSharedPreferences(getContext());
-        preferences.edit().putBoolean(PreferencesHelper.VIEW_GROUPS_OF_ACCOUNTS, mViewGroups).apply();
+        if (getContext() != null) {
+            SharedPreferences preferences = PreferenceManager.getDefaultSharedPreferences(getContext());
+            preferences.edit().putBoolean(PreferencesHelper.VIEW_GROUPS_OF_ACCOUNTS, mViewGroups).apply();
+        }
         //Changing layout and adapter
         mRecyclerView.setLayoutManager(new LinearLayoutManager(getContext()));
         mRecyclerView.setAdapter(mAdapter);
@@ -363,8 +366,10 @@ public class AccountListFragment extends Fragment implements OnBackPressed {
                 for (int i = 0; i < mAdapter.mAccounts.size(); ++i) {
                     ids[i] = String.format(Locale.getDefault(), "%d", mAdapter.mAccounts.get(i).getId());
                 }
-                SharedPreferences preferences = PreferenceManager.getDefaultSharedPreferences(getContext());
-                preferences.edit().putString(PreferencesHelper.ACCOUNTS_ORDER, TextUtils.join(",", ids)).apply();
+                if (getContext() != null) {
+                    SharedPreferences preferences = PreferenceManager.getDefaultSharedPreferences(getContext());
+                    preferences.edit().putString(PreferencesHelper.ACCOUNTS_ORDER, TextUtils.join(",", ids)).apply();
+                }
             }
 
             mAdapter.setReorderMode(false);
