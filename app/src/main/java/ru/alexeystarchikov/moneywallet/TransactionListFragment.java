@@ -254,9 +254,11 @@ public class TransactionListFragment extends Fragment {
                                 mDatabase.getAccountDao().update(account);
                                 if (transaction.getOtherTransactionId() != null) {
                                     Transaction otherTransaction = mDatabase.getTransactionDao().get(transaction.getOtherTransactionId());
-                                    account = mDatabase.getAccountDao().get(otherTransaction.getAccountId());
-                                    account.setBalance(account.getBalance().subtract(otherTransaction.getAmount()));
-                                    mDatabase.getAccountDao().update(account);
+                                    if (otherTransaction != null) {
+                                        account = mDatabase.getAccountDao().get(otherTransaction.getAccountId());
+                                        account.setBalance(account.getBalance().subtract(otherTransaction.getAmount()));
+                                        mDatabase.getAccountDao().update(account);
+                                    }
                                 }
                                 mDatabase.getTransactionDao().removeTransaction(transaction);
                                 mAdapter.notifyDataSetChanged();
@@ -307,7 +309,7 @@ public class TransactionListFragment extends Fragment {
         mLastFilterState = filterState;
         //Getting list of transactions and initializing RecyclerView
         if (mAdapter != null && mAdapter.mTransactionsList != null) {
-            mAdapter.mTransactionsList.removeObservers(this);
+            mAdapter.mTransactionsList.removeObservers(getViewLifecycleOwner());
         }
         mAdapter = new TransactionAdapter(
                 getActivity(),
@@ -316,7 +318,7 @@ public class TransactionListFragment extends Fragment {
                 true,
                 true
         );
-        mAdapter.mTransactionsList.observe(this, pagedList ->
+        mAdapter.mTransactionsList.observe(getViewLifecycleOwner(), pagedList ->
         {
             mAdapter.submitList(pagedList);
             //TODO: Add "No transactions" text in case there is no transactions

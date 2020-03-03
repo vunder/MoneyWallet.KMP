@@ -252,9 +252,9 @@ public class AccountDetailsFragment extends Fragment {
                 mAccount.getType() == AccountType.CreditCard ||
                 mAccount.getType() == AccountType.DebitCard) {
             mConfirmedBalanceLayout.setVisibility(View.VISIBLE);
-            mDatabase.getAccountDao().getConfirmedBalance(mAccount.getId()).removeObservers(this);
+            mDatabase.getAccountDao().getConfirmedBalance(mAccount.getId()).removeObservers(getViewLifecycleOwner());
             mDatabase.getAccountDao().getConfirmedBalance(mAccount.getId()).observe(
-                    this,
+                    getViewLifecycleOwner(),
                     confirmedBalance -> {
                         TextView confirmedBalanceTextView = view.findViewById(R.id.account_confirmed_balance);
                         confirmedBalanceTextView.setText(mCurrency.amountToText(BigDecimal.valueOf(confirmedBalance)));
@@ -264,9 +264,9 @@ public class AccountDetailsFragment extends Fragment {
             mConfirmedBalanceLayout.setVisibility(View.GONE);
         }
 
-        mDatabase.getAccountDao().getLive(mAccount.getId()).removeObservers(this);
+        mDatabase.getAccountDao().getLive(mAccount.getId()).removeObservers(getViewLifecycleOwner());
         mDatabase.getAccountDao().getLive(mAccount.getId())
-                .observe(this, account ->
+                .observe(getViewLifecycleOwner(), account ->
                 {
                     if (account == null)
                         return;
@@ -371,10 +371,10 @@ public class AccountDetailsFragment extends Fragment {
         //Getting list of transactions and initializing RecyclerView
         TransactionDao transactionsDao = mDatabase.getTransactionDao();
         if (mAdapter != null && mAdapter.transactionsList != null) {
-            mAdapter.transactionsList.removeObservers(this);
+            mAdapter.transactionsList.removeObservers(getViewLifecycleOwner());
         }
         mAdapter = new TransactionAdapter(transactionsDao, searchText, filter);
-        mAdapter.transactionsList.observe(this, pagedList -> {
+        mAdapter.transactionsList.observe(getViewLifecycleOwner(), pagedList -> {
             mAdapter.submitList(pagedList);
             int count = mDatabase.getTransactionDao().getCountForAccount(mAccount.getId());
             view.findViewById(R.id.account_details_no_transactions).setVisibility(
@@ -415,6 +415,7 @@ public class AccountDetailsFragment extends Fragment {
                         }
                 ));
 
+        mViewModel.filter().removeObservers(this);
         mViewModel.filter().observe(this, filter -> {
             switch (filter) {
                 case None:
@@ -1326,9 +1327,7 @@ public class AccountDetailsFragment extends Fragment {
             String receiver = mReceivers.get(receiverId);
             if (receiver == null) {
                 receiver = db.getReceiverDao().get(receiverId).getName();
-                if (receiver != null) {
-                    mReceivers.put(receiverId, receiver);
-                }
+                mReceivers.put(receiverId, receiver);
             }
         }
 
