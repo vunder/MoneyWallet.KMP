@@ -71,9 +71,12 @@ public class OneDriveClientWrapper {
         mRegistered = sharedPreferences.getBoolean(FIELD_REGISTERED, false);
     }
 
+    private boolean mInitialising = false;
+
     public Single<Boolean> init() {
         Log("init");
-        return Single.create(source -> {
+        mInitialising = true;
+        Single<Boolean> single = Single.create(source -> {
             Log("init -> Single.create");
             if (mClient == null) {
                 new OneDriveClient.Builder()
@@ -118,6 +121,9 @@ public class OneDriveClientWrapper {
                 }
             }
         });
+        return single
+                .doOnSuccess(x -> mInitialising = false)
+                .doOnError(x -> mInitialising = false);
     }
 
     public Observable<String> getSubscribers() {
@@ -427,7 +433,7 @@ public class OneDriveClientWrapper {
             unregister(mDeviceName, (success) -> {
                 if (success) {
                     doRegister(deviceName, registerListener);
-                } else  {
+                } else {
                     registerListener.onRegister(false);
                 }
             });
@@ -705,7 +711,7 @@ public class OneDriveClientWrapper {
                 .observeOn(Schedulers.io())
                 .concatMap(itemId -> Observable.create(o -> mClient
                         .getDrive()
-                        .getItems(((Item)itemId).id)
+                        .getItems(((Item) itemId).id)
                         .getContent()
                         .buildRequest()
                         .get(new ICallback<InputStream>() {
@@ -723,8 +729,8 @@ public class OneDriveClientWrapper {
                             }
                         })))
                 .concatMap(pair -> Observable.create(o -> {
-                    String itemId = ((Pair<String, InputStream>)pair).first;
-                    InputStream inputStream = ((Pair<String, InputStream>)pair).second;
+                    String itemId = ((Pair<String, InputStream>) pair).first;
+                    InputStream inputStream = ((Pair<String, InputStream>) pair).second;
                     Log("getTransactions (" + subscriber + ") -> Observable.create -> concatMap (read stream)");
                     new ReadStreamTask(subscriber, itemId).execute(new Pair<>(inputStream, o));
 //                    ByteArrayOutputStream buffer = new ByteArrayOutputStream();
@@ -744,8 +750,8 @@ public class OneDriveClientWrapper {
 //                    }
                 }))
                 .concatMap(pair -> Observable.create(o -> {
-                    String itemId = ((Pair<String, byte[]>)pair).first;
-                    byte[] bytes = ((Pair<String, byte[]>)pair).second;
+                    String itemId = ((Pair<String, byte[]>) pair).first;
+                    byte[] bytes = ((Pair<String, byte[]>) pair).second;
                     Log("getTransactions (" + subscriber + ") -> Observable.create -> concatMap (delete item)");
                     mClient.getDrive().getItems(itemId).buildRequest().delete(new ICallback<Void>() {
                         @Override
@@ -766,7 +772,7 @@ public class OneDriveClientWrapper {
     }
 
     public boolean isNetworkEnabled() {
-        ConnectivityManager cm = (ConnectivityManager)mApp.getActivity().getSystemService(Context.CONNECTIVITY_SERVICE);
+        ConnectivityManager cm = (ConnectivityManager) mApp.getActivity().getSystemService(Context.CONNECTIVITY_SERVICE);
         if (cm != null) {
             boolean useWiFi = PreferenceManager.getDefaultSharedPreferences(mApp.getActivity()).getBoolean("sync_use_wifi_only", false);
             NetworkInfo activeNetwork = cm.getActiveNetworkInfo();
@@ -776,6 +782,9 @@ public class OneDriveClientWrapper {
     }
 
     public Single<Boolean> isInitialized() {
+        if (mInitialising)
+            return Single.just(false);
+
         ILogger logger = new DefaultLogger();
         IExecutors executors = new DefaultExecutors(logger);
         mMsaAuthenticator.init(
@@ -800,17 +809,15 @@ public class OneDriveClientWrapper {
                     }
                 });
             }
-        }).subscribeOn(Schedulers.io()).observeOn(AndroidSchedulers.mainThread()).map(x -> (Boolean)x);
+        }).subscribeOn(Schedulers.io()).observeOn(AndroidSchedulers.mainThread()).map(x -> (Boolean) x);
     }
 
     public boolean isSyncEnabled() {
         Activity activity = mApp.getActivity();
         if (activity != null) {
-            if (activity != null) {
-                SharedPreferences preferences = PreferenceManager.getDefaultSharedPreferences(activity);
-                if (preferences != null) {
-                    return preferences.getBoolean("sync_enabled", false);
-                }
+            SharedPreferences preferences = PreferenceManager.getDefaultSharedPreferences(activity);
+            if (preferences != null) {
+                return preferences.getBoolean("sync_enabled", false);
             }
         }
         return false;
@@ -820,12 +827,10 @@ public class OneDriveClientWrapper {
 
     /**
      * Send database backup file
-     * @param content
-     * Bytes to end
-     * @param filename
-     * Desired filename
-     * @return
-     * Upload progress 0-100
+     *
+     * @param content  Bytes to end
+     * @param filename Desired filename
+     * @return Upload progress 0-100
      */
     public Observable<Integer> sendBackup(byte[] content, String filename) {
         return Observable.<Integer>create(o -> {
@@ -843,7 +848,7 @@ public class OneDriveClientWrapper {
                             .put(content, new IProgressCallback<Item>() {
                                 @Override
                                 public void progress(long current, long max) {
-                                    o.onNext((int)(current / (double)max * 100));
+                                    o.onNext((int) (current / (double) max * 100));
                                 }
 
                                 @Override
@@ -896,7 +901,7 @@ public class OneDriveClientWrapper {
 
         @Override
         public String[] getScopes() {
-            return new String[] { "offline_access", "onedrive.readwrite" };
+            return new String[]{"offline_access", "onedrive.readwrite"};
         }
     };
 
