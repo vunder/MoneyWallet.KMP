@@ -20,7 +20,7 @@ public class TransactionActivity extends SingleFragmentActivity {
     private static final String EXTRA_DATE = TransactionActivity.class.getName() + ".DATE";
     private static final String EXTRA_AMOUNT = TransactionActivity.class.getName() + ".AMOUNT";
     private static final String EXTRA_ACCOUNT_ID = TransactionActivity.class.getName() + ".ACCOUNT_ID";
-    private static final String EXTRA_RECEIPT_INFO = TransactionActivity.class.getName() + ".RECEIPT_INFO";
+    static final String EXTRA_RECEIPT_INFO = TransactionActivity.class.getName() + ".RECEIPT_INFO";
 
     public static Intent newIntent(Context packageContext) {
         return newIntent(packageContext, 0);
