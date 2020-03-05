@@ -7,16 +7,15 @@ import android.widget.Toast;
 
 import androidx.annotation.NonNull;
 import androidx.appcompat.app.AlertDialog;
+import androidx.preference.PreferenceManager;
 
 import com.microsoft.appcenter.AppCenter;
 import com.microsoft.appcenter.analytics.Analytics;
 import com.microsoft.appcenter.crashes.AbstractCrashesListener;
 import com.microsoft.appcenter.crashes.Crashes;
-import com.microsoft.appcenter.crashes.ingestion.models.ErrorAttachmentLog;
 import com.microsoft.appcenter.crashes.model.ErrorReport;
 
 import java.lang.ref.WeakReference;
-import java.util.Collections;
 
 import ru.alexeystarchikov.moneywallet.BuildConfig;
 import ru.alexeystarchikov.moneywallet.Dagger.Components.AppComponent;
@@ -137,29 +136,38 @@ public class App extends Application implements Application.ActivityLifecycleCal
                 builder
                         .setTitle(R.string.crash_confirmation_dialog_title)
                         .setMessage(R.string.crash_confirmation_dialog_message)
-                        .setPositiveButton(R.string.crash_confirmation_dialog_send_button, (dialog, which) -> Crashes.notifyUserConfirmation(Crashes.SEND))
-                        .setNegativeButton(R.string.crash_confirmation_dialog_not_send_button, (dialog, which) -> Crashes.notifyUserConfirmation(Crashes.DONT_SEND))
-                        .setNeutralButton(R.string.crash_confirmation_dialog_always_send_button, (dialog, which) -> Crashes.notifyUserConfirmation(Crashes.ALWAYS_SEND));
+                        .setPositiveButton(R.string.crash_confirmation_dialog_send_button, (dialog, which) -> {
+                            PreferenceManager.getDefaultSharedPreferences(App.this).edit().putBoolean("crash_reports_auto_send", false).apply();
+                            Crashes.notifyUserConfirmation(Crashes.SEND);
+                        })
+                        .setNegativeButton(R.string.crash_confirmation_dialog_not_send_button, (dialog, which) -> {
+                            PreferenceManager.getDefaultSharedPreferences(App.this).edit().putBoolean("crash_reports_auto_send", false).apply();
+                            Crashes.notifyUserConfirmation(Crashes.DONT_SEND);
+                        })
+                        .setNeutralButton(R.string.crash_confirmation_dialog_always_send_button, (dialog, which) -> {
+                            PreferenceManager.getDefaultSharedPreferences(App.this).edit().putBoolean("crash_reports_auto_send", true).apply();
+                            Crashes.notifyUserConfirmation(Crashes.ALWAYS_SEND);
+                        });
                 builder.create().show();
                 return true;
             }
 
-            @Override
-            public Iterable<ErrorAttachmentLog> getErrorAttachments(ErrorReport report) {
-
-//                /* Attach some text. */
-//                ErrorAttachmentLog textLog = ErrorAttachmentLog.attachmentWithText("This is a text attachment.", "text.txt");
+//            @Override
+//            public Iterable<ErrorAttachmentLog> getErrorAttachments(ErrorReport report) {
 //
-//                /* Attach app icon to test binary. */
+////                /* Attach some text. */
+//                ErrorAttachmentLog textLog = ErrorAttachmentLog.attachmentWithText("This is a text attachment.", "text.txt");
+////
+////                /* Attach app icon to test binary. */
 //                Bitmap bitmap = BitmapFactory.decodeResource(getResources(), R.mipmap.ic_launcher);
 //                ByteArrayOutputStream stream = new ByteArrayOutputStream();
 //                bitmap.compress(Bitmap.CompressFormat.JPEG, 100, stream);
 //                byte[] bitMapData = stream.toByteArray();
 //                ErrorAttachmentLog binaryLog = ErrorAttachmentLog.attachmentWithBinary(bitMapData, "icon.jpeg", "image/jpeg");
-
-                /* Return attachments as list. */
-                return Collections.emptyList();
-            }
+//
+//                /* Return attachments as list. */
+//                return Arrays.asList(textLog, binaryLog);
+//            }
 
             @Override
             public void onBeforeSending(ErrorReport report) {

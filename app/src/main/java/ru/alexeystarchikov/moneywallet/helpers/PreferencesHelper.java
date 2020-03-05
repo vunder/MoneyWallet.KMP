@@ -74,6 +74,8 @@ public final class PreferencesHelper {
         PreferenceManager.setDefaultValues(context, R.xml.preferences_transactions, false);
         PreferenceManager.setDefaultValues(context, R.xml.preferences_database, false);
         PreferenceManager.setDefaultValues(context, R.xml.preferences_synchronization, false);
+        PreferenceManager.setDefaultValues(context, R.xml.preferences_analytics, false);
+
         SharedPreferences sharedPreferences = PreferenceManager.getDefaultSharedPreferences(context);
         if (!sharedPreferences.contains("sync_device_name") ||
                 sharedPreferences.getString("sync_device_name", null) == null) {
@@ -195,6 +197,12 @@ public final class PreferencesHelper {
                     break;
                 case FILL_SPLIT_FROM_RECEIPT:
                     editor.putBoolean(FILL_SPLIT_FROM_RECEIPT, Boolean.parseBoolean(option.getValue()));
+                    break;
+                case "crash_reports_enabled":
+                    editor.putBoolean("crash_reports_enabled", Boolean.parseBoolean(option.getValue()));
+                    break;
+                case "crash_reports_auto_send":
+                    editor.putBoolean("crash_reports_auto_send", Boolean.parseBoolean(option.getValue()));
                     break;
             }
         }
@@ -444,24 +452,36 @@ public final class PreferencesHelper {
         updateOptionsValue(APPLICATION_PREFIX + "activateprojectsearch", preferences.getBoolean("activate_project_search", false), dao);
 
         if (preferences.contains(LAST_USED_ACCOUNT_ID)) {
-            updateOptionsValue(APPLICATION_PREFIX + "lastusedaccountid", Integer.toString(preferences.getInt(LAST_USED_ACCOUNT_ID, 0)), dao);
+            updateOptionsValue(APPLICATION_PREFIX + "lastusedaccountid", preferences.getInt(LAST_USED_ACCOUNT_ID, 0), dao);
         } else {
             removeOptionsValue(APPLICATION_PREFIX + "lastusedaccountid", dao);
         }
         if (preferences.contains("last_used_category_id")) {
-            updateOptionsValue(APPLICATION_PREFIX + "lastusedcategoryid", Integer.toString(preferences.getInt("last_used_category_id", 0)), dao);
+            updateOptionsValue(APPLICATION_PREFIX + "lastusedcategoryid", preferences.getInt("last_used_category_id", 0), dao);
         } else {
             removeOptionsValue(APPLICATION_PREFIX + "lastusedcategoryid", dao);
         }
         if (preferences.contains("last_used_transfer_account_id")) {
-            updateOptionsValue(APPLICATION_PREFIX + "lastusedtransferaccountid", Integer.toString(preferences.getInt("last_used_transfer_account_id", 0)), dao);
+            updateOptionsValue(APPLICATION_PREFIX + "lastusedtransferaccountid", preferences.getInt("last_used_transfer_account_id", 0), dao);
         } else {
             removeOptionsValue(APPLICATION_PREFIX + "lastusedtransferaccountid", dao);
         }
         if (preferences.contains("last_used_project_id")) {
-            updateOptionsValue(APPLICATION_PREFIX + "lastusedprojectid", Integer.toString(preferences.getInt("last_used_project_id", 0)), dao);
+            updateOptionsValue(APPLICATION_PREFIX + "lastusedprojectid", preferences.getInt("last_used_project_id", 0), dao);
         } else {
             removeOptionsValue(APPLICATION_PREFIX + "lastusedprojectid", dao);
+        }
+
+        //AppCenter
+        if (preferences.contains("crash_reports_enabled")) {
+            updateOptionsValue("crash_reports_enabled", preferences.getBoolean("crash_reports_enabled", true), dao);
+        } else {
+            removeOptionsValue("crash_reports_enabled", dao);
+        }
+        if (preferences.contains("crash_reports_auto_send")) {
+            updateOptionsValue("crash_reports_auto_send", preferences.getBoolean("crash_reports_auto_send", false), dao);
+        } else {
+            removeOptionsValue("crash_reports_auto_send", dao);
         }
 
         String language = preferences.getString("app_language", null);
@@ -489,6 +509,10 @@ public final class PreferencesHelper {
 
     private static void updateOptionsValue(String name, boolean value, OptionDao dao) {
         updateOptionsValue(name, Boolean.toString(value), dao);
+    }
+
+    private static void updateOptionsValue(String name, int value, OptionDao dao) {
+        updateOptionsValue(name, Integer.toString(value), dao);
     }
 
     private static void updateOptionsValue(String name, String value, OptionDao dao) {

@@ -1,5 +1,6 @@
 package ru.alexeystarchikov.moneywallet;
 
+import android.annotation.SuppressLint;
 import android.content.Intent;
 import android.content.SharedPreferences;
 import android.content.res.Configuration;
@@ -11,6 +12,7 @@ import android.view.Menu;
 import android.view.MenuItem;
 
 import com.google.android.material.bottomnavigation.BottomNavigationView;
+import com.microsoft.appcenter.crashes.Crashes;
 
 import java.util.List;
 import java.util.Locale;
@@ -172,6 +174,7 @@ public class MainActivity extends AppCompatActivity
         }
     }
 
+    @SuppressLint("VisibleForTests")
     @Override
     public void onSharedPreferenceChanged(SharedPreferences sharedPreferences, String key) {
         switch (key) {
@@ -195,6 +198,17 @@ public class MainActivity extends AppCompatActivity
                         .addNextIntent(new Intent(this, MainActivity.class))
                         .addNextIntent(this.getIntent())
                         .startActivities();
+                break;
+            case "crash_reports_enabled":
+                Crashes.setEnabled(sharedPreferences.getBoolean(key, true));
+                break;
+            case "crash_reports_auto_send":
+                boolean autoSend = sharedPreferences.getBoolean(key, false);
+                if (autoSend) {
+                    Crashes.notifyUserConfirmation(Crashes.ALWAYS_SEND);
+                } else {
+                    getSharedPreferences("AppCenter", MODE_PRIVATE).edit().remove(Crashes.PREF_KEY_ALWAYS_SEND).apply();
+                }
                 break;
         }
     }

@@ -1,0 +1,20 @@
+<?xml version="1.0" encoding="utf-8"?>
+<PreferenceScreen xmlns:android="http://schemas.android.com/apk/res/android"
+    xmlns:app="http://schemas.android.com/apk/res-auto">
+    <PreferenceCategory
+        app:title="Crash Reports"
+        app:icon="@drawable/ic_bug_report_24dp">
+
+        <SwitchPreference
+            app:title="Send crash reports"
+            app:key="crash_reports_enabled"
+            app:defaultValue="true"/>
+
+        <SwitchPreference
+            app:title="@string/prefs_app_analytics_auto_send"
+            app:key="crash_reports_auto_send"
+            app:defaultValue="false"
+            app:dependency="crash_reports_enabled"/>
+
+    </PreferenceCategory>
+</PreferenceScreen>
