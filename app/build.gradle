@@ -198,4 +198,6 @@ dependencies {
     //AppCenter
     implementation 'com.microsoft.appcenter:appcenter-analytics:1.11.2'
     implementation 'com.microsoft.appcenter:appcenter-crashes:1.11.2'
+
+    implementation 'com.simplecityapps:recyclerview-fastscroll:2.0.0'
 }

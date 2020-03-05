@@ -40,6 +40,7 @@ import androidx.recyclerview.widget.LinearLayoutManager;
 import androidx.recyclerview.widget.RecyclerView;
 
 import com.google.android.material.floatingactionbutton.FloatingActionButton;
+import com.simplecityapps.recyclerview_fastscroll.views.FastScrollRecyclerView;
 
 import org.greenrobot.eventbus.EventBus;
 
@@ -760,6 +761,7 @@ public class AccountDetailsFragment extends Fragment {
         private ImageView mLocationIcon;
         private ImageView mImagesIcon;
         private ImageView mConfirmIcon;
+        private SimpleDateFormat mDateFormat = new SimpleDateFormat("dd.MM", Locale.getDefault());
 
         TransactionHolder(LayoutInflater inflater, ViewGroup parent) {
             super(inflater.inflate(R.layout.list_item_transaction, parent, false));
@@ -807,8 +809,7 @@ public class AccountDetailsFragment extends Fragment {
             } else {
                 mYearTextView.setVisibility(View.GONE);
             }
-            SimpleDateFormat dateFormat = new SimpleDateFormat("dd.MM", Locale.getDefault());
-            mDateTextView.setText(dateFormat.format(mTransaction.getDate()));
+            mDateTextView.setText(mDateFormat.format(mTransaction.getDate()));
             if (mTransaction.getNumber() != null && mTransaction.getNumber().trim().length() > 0) {
                 mNumberTextView.setVisibility(View.VISIBLE);
                 mNumberTextView.setText(mTransaction.getNumber().trim());
@@ -900,6 +901,7 @@ public class AccountDetailsFragment extends Fragment {
         private ImageView mLocationIcon;
         private ImageView mImagesIcon;
         private ImageView mConfirmIcon;
+        private SimpleDateFormat mDateFormat = new SimpleDateFormat("dd.MM", Locale.getDefault());
 
         TransferHolder(LayoutInflater inflater, ViewGroup parent) {
             super(inflater.inflate(R.layout.list_item_transaction_transfer, parent, false));
@@ -942,8 +944,7 @@ public class AccountDetailsFragment extends Fragment {
             } else {
                 mYearTextView.setVisibility(View.GONE);
             }
-            SimpleDateFormat dateFormat = new SimpleDateFormat("dd.MM", Locale.getDefault());
-            mDateTextView.setText(dateFormat.format(mTransaction.getDate()));
+            mDateTextView.setText(mDateFormat.format(mTransaction.getDate()));
             if (mTransaction.getNumber() != null && mTransaction.getNumber().trim().length() > 0) {
                 mNumberTextView.setVisibility(View.VISIBLE);
                 mNumberTextView.setText(mTransaction.getNumber().trim());
@@ -1048,7 +1049,8 @@ public class AccountDetailsFragment extends Fragment {
 
     }
 
-    private class TransactionAdapter extends PagedListAdapter<Transaction, RecyclerView.ViewHolder> {
+    private class TransactionAdapter extends PagedListAdapter<Transaction, RecyclerView.ViewHolder>
+            implements FastScrollRecyclerView.SectionedAdapter {
 
         final LiveData<PagedList<Transaction>> transactionsList;
         private TransactionDao mTransactionsDao;
@@ -1060,6 +1062,7 @@ public class AccountDetailsFragment extends Fragment {
         private int mPosition;
         private List<BalanceItem> mBalanceList = new ArrayList<>();
         private boolean mNewList = true;
+        private SimpleDateFormat mSectionDateFormat = new SimpleDateFormat("dd MMM yyyy", Locale.getDefault());
 
         TransactionAdapter(TransactionDao transactionsDao, String searchText,
                            TransactionFilterModeEnum filter) {
@@ -1120,6 +1123,13 @@ public class AccountDetailsFragment extends Fragment {
                         }
                     })
                     .build();
+        }
+
+        @NonNull
+        @Override
+        public String getSectionName(int position) {
+            Transaction transaction = getItem(position);
+            return transaction != null ? mSectionDateFormat.format(transaction.getDate()) : "";
         }
 
         private class BalanceItem {
