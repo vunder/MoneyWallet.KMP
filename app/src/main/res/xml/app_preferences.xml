@@ -26,6 +26,12 @@
         app:icon="@drawable/ic_sync_black_24dp"/>
 
     <Preference
+        app:fragment="ru.alexeystarchikov.moneywallet.Preferences.AnalyticsPreferenceFragment"
+        app:title="@string/prefs_app_analytics"
+        app:summary="@string/prefs_app_analytics_description"
+        app:icon="@drawable/ic_bug_report_24dp"/>
+
+    <Preference
         app:title="@string/prefs_about"
         app:summary="@string/short_version"
         app:icon="@drawable/ic_info_outline_black_24dp">
