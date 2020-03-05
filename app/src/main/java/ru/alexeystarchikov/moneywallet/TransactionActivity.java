@@ -1,5 +1,6 @@
 package ru.alexeystarchikov.moneywallet;
 
+import android.app.Activity;
 import android.content.Context;
 import android.content.Intent;
 import android.os.Bundle;
@@ -71,6 +72,7 @@ public class TransactionActivity extends SingleFragmentActivity {
 
     @Override
     protected Fragment createFragment() {
+        setResult(Activity.RESULT_OK);
         int transactionId = 0;
         boolean isSchedule = false;
         boolean isDuplicate = false;

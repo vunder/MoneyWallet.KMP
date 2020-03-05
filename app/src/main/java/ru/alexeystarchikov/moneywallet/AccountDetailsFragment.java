@@ -88,8 +88,9 @@ import static ru.alexeystarchikov.moneywallet.Settings.SEARCH_DELAY;
 public class AccountDetailsFragment extends Fragment {
 
     private static final String TAG = AccountDetailsFragment.class.getSimpleName();
-
     private static final String ARG_ACCOUNT_ID = "ACCOUNT_ID";
+    private static final int TRANSACTION_EDIT_CODE = 1;
+
     @Inject
     MoneyWalletDatabase mDatabase;
     @Inject
@@ -210,6 +211,15 @@ public class AccountDetailsFragment extends Fragment {
             compositeDisposable.dispose();
         }
         super.onDestroy();
+    }
+
+    @Override
+    public void onActivityResult(int requestCode, int resultCode, @Nullable Intent data) {
+        if (requestCode == TRANSACTION_EDIT_CODE) {
+            mAdapter.mBalanceList.clear();
+            mAdapter.notifyDataSetChanged();
+        }
+        super.onActivityResult(requestCode, resultCode, data);
     }
 
     private void bindView(View view) {
@@ -572,8 +582,10 @@ public class AccountDetailsFragment extends Fragment {
         if (transaction != null && getContext() != null) {
             switch (item.getItemId()) {
                 case R.id.transaction_item_menu_edit:
-                    Intent transactionIntent = TransactionActivity.newIntent(getContext(), transaction.getId());
-                    startActivity(transactionIntent);
+                    if (getActivity() != null) {
+                        Intent transactionIntent = TransactionActivity.newIntent(getContext(), transaction.getId());
+                        getActivity().startActivityForResult(transactionIntent, TRANSACTION_EDIT_CODE);
+                    }
                     return true;
                 case R.id.transaction_item_menu_delete:
                     Currency currency = mDatabase.getCurrencyDao().getForAccount(transaction.getAccountId());
@@ -641,7 +653,7 @@ public class AccountDetailsFragment extends Fragment {
                     mAdapter.notifyItemChanged(position);
                     return true;
                 case R.id.transaction_item_menu_duplicate:
-                    transactionIntent = TransactionActivity.newIntent(getContext(), transaction.getId(), true);
+                    Intent transactionIntent = TransactionActivity.newIntent(getContext(), transaction.getId(), true);
                     startActivity(transactionIntent);
                     return true;
 //                case R.id.transaction_item_menu_schedule:
