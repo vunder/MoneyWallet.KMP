@@ -26,6 +26,8 @@ import androidx.paging.PagedListAdapter;
 import androidx.recyclerview.widget.DiffUtil;
 import androidx.recyclerview.widget.RecyclerView;
 
+import com.simplecityapps.recyclerview_fastscroll.views.FastScrollRecyclerView;
+
 import ru.alexeystarchikov.moneywallet.Dao.MoneyWalletDatabase;
 import ru.alexeystarchikov.moneywallet.Dao.TransactionDao;
 import ru.alexeystarchikov.moneywallet.Models.Account;
@@ -37,7 +39,8 @@ import ru.alexeystarchikov.moneywallet.helpers.MemoTemplatesHelper;
 
 import static androidx.core.content.ContextCompat.getColor;
 
-public class TransactionAdapter extends PagedListAdapter<Transaction, RecyclerView.ViewHolder> {
+public class TransactionAdapter extends PagedListAdapter<Transaction, RecyclerView.ViewHolder>
+        implements FastScrollRecyclerView.SectionedAdapter {
     private Activity mActivity;
     private MoneyWalletDatabase mDatabase;
     private TransactionDao mTransactionsDao;
@@ -48,13 +51,12 @@ public class TransactionAdapter extends PagedListAdapter<Transaction, RecyclerVi
     private Dictionary<Integer, String> mReceivers = new Hashtable<>();
     private Dictionary<Integer, String> mCategories = new Hashtable<>();
     private Dictionary<Integer, String> mProjects = new Hashtable<>();
+    private SimpleDateFormat mSectionDateFormat = new SimpleDateFormat("dd MMM yyyy", Locale.getDefault());
 
     private int mPosition;
-
     public int getPosition() {
         return mPosition;
     }
-
     public void setPosition(int value) {
         mPosition = value;
     }
@@ -121,9 +123,7 @@ public class TransactionAdapter extends PagedListAdapter<Transaction, RecyclerVi
         String receiver = mReceivers.get(receiverId);
         if (receiver == null) {
             receiver = db.getReceiverDao().get(receiverId).getName();
-            if (receiver != null) {
-                mReceivers.put(receiverId, receiver);
-            }
+            mReceivers.put(receiverId, receiver);
         }
     }
 
@@ -216,6 +216,13 @@ public class TransactionAdapter extends PagedListAdapter<Transaction, RecyclerVi
         return 0;
     }
 
+    @NonNull
+    @Override
+    public String getSectionName(int position) {
+        Transaction transaction = getItem(position);
+        return transaction != null ? mSectionDateFormat.format(transaction.getDate()) : "";
+    }
+
     private class TransactionHolder extends RecyclerView.ViewHolder
             implements View.OnClickListener, View.OnCreateContextMenuListener {
 
@@ -233,6 +240,7 @@ public class TransactionAdapter extends PagedListAdapter<Transaction, RecyclerVi
         private ImageView mLocationIcon;
         private ImageView mImagesIcon;
         private ImageView mConfirmIcon;
+        private SimpleDateFormat mDateFormat = new SimpleDateFormat("dd.MM", Locale.getDefault());
 
         TransactionHolder(LayoutInflater inflater, ViewGroup parent) {
             super(inflater.inflate(R.layout.list_item_transaction, parent, false));
@@ -284,8 +292,7 @@ public class TransactionAdapter extends PagedListAdapter<Transaction, RecyclerVi
             } else {
                 mYearTextView.setVisibility(View.GONE);
             }
-            SimpleDateFormat dateFormat = new SimpleDateFormat("dd.MM", Locale.getDefault());
-            mDateTextView.setText(dateFormat.format(mTransaction.getDate()));
+            mDateTextView.setText(mDateFormat.format(mTransaction.getDate()));
             if (mTransaction.getNumber() != null && mTransaction.getNumber().trim().length() > 0) {
                 mNumberTextView.setVisibility(View.VISIBLE);
                 mNumberTextView.setText(mTransaction.getNumber().trim());
@@ -372,6 +379,7 @@ public class TransactionAdapter extends PagedListAdapter<Transaction, RecyclerVi
         private ImageView mLocationIcon;
         private ImageView mImagesIcon;
         private ImageView mConfirmIcon;
+        private SimpleDateFormat mDateFormat = new SimpleDateFormat("dd.MM", Locale.getDefault());
 
         TransferHolder(LayoutInflater inflater, ViewGroup parent) {
             super(inflater.inflate(R.layout.list_item_transaction_transfer, parent, false));
@@ -417,8 +425,7 @@ public class TransactionAdapter extends PagedListAdapter<Transaction, RecyclerVi
             } else {
                 mYearTextView.setVisibility(View.GONE);
             }
-            SimpleDateFormat dateFormat = new SimpleDateFormat("dd.MM", Locale.getDefault());
-            mDateTextView.setText(dateFormat.format(mTransaction.getDate()));
+            mDateTextView.setText(mDateFormat.format(mTransaction.getDate()));
             if (mTransaction.getNumber() != null && mTransaction.getNumber().trim().length() > 0) {
                 mNumberTextView.setVisibility(View.VISIBLE);
                 mNumberTextView.setText(mTransaction.getNumber().trim());
