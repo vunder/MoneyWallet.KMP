@@ -17,5 +17,6 @@
 
     <string name="prefs_app_analytics">Anonymous statistics</string>
     <string name="prefs_app_analytics_description">Crash report and analytics statistics sending preferences</string>
-    <string name="prefs_app_analytics_auto_send">Automatically send reports</string>
+    <string name="prefs_app_analytics_crashes_enabled">Create crash reports</string>
+    <string name="prefs_app_analytics_crashes_auto_send">Automatically send reports</string>
 </resources>

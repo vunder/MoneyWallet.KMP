@@ -11,7 +11,7 @@
             app:defaultValue="true"/>
 
         <SwitchPreference
-            app:title="@string/prefs_app_analytics_auto_send"
+            app:title="@string/prefs_app_analytics_crashes_auto_send"
             app:key="crash_reports_auto_send"
             app:defaultValue="false"
             app:dependency="crash_reports_enabled"/>

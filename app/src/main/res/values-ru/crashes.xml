@@ -17,5 +17,6 @@
 
     <string name="prefs_app_analytics">Анонимная статистика</string>
     <string name="prefs_app_analytics_description">Параметры отправки отчетов об ошибках и статистики использования приложения</string>
-    <string name="prefs_app_analytics_auto_send">Автоматически отправлять отчеты</string>
+    <string name="prefs_app_analytics_crashes_enabled">Формировать отчеты об ошибках</string>
+    <string name="prefs_app_analytics_crashes_auto_send">Автоматически отправлять отчеты</string>
 </resources>
