@@ -204,6 +204,9 @@ public final class PreferencesHelper {
                 case "crash_reports_auto_send":
                     editor.putBoolean("crash_reports_auto_send", Boolean.parseBoolean(option.getValue()));
                     break;
+                case "analytics_enabled":
+                    editor.putBoolean("analytics_enabled", Boolean.parseBoolean(option.getValue()));
+                    break;
             }
         }
         //Removing review data
@@ -482,6 +485,11 @@ public final class PreferencesHelper {
             updateOptionsValue("crash_reports_auto_send", preferences.getBoolean("crash_reports_auto_send", false), dao);
         } else {
             removeOptionsValue("crash_reports_auto_send", dao);
+        }
+        if (preferences.contains("analytics_enabled")) {
+            updateOptionsValue("analytics_enabled", preferences.getBoolean("analytics_enabled", true), dao);
+        } else {
+            removeOptionsValue("analytics_enabled", dao);
         }
 
         String language = preferences.getString("app_language", null);

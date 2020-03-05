@@ -12,6 +12,7 @@ import android.view.Menu;
 import android.view.MenuItem;
 
 import com.google.android.material.bottomnavigation.BottomNavigationView;
+import com.microsoft.appcenter.analytics.Analytics;
 import com.microsoft.appcenter.crashes.Crashes;
 
 import java.util.List;
@@ -209,6 +210,9 @@ public class MainActivity extends AppCompatActivity
                 } else {
                     getSharedPreferences("AppCenter", MODE_PRIVATE).edit().remove(Crashes.PREF_KEY_ALWAYS_SEND).apply();
                 }
+                break;
+            case "analytics_enabled":
+                Analytics.setEnabled(sharedPreferences.getBoolean(key, true));
                 break;
         }
     }
