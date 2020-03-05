@@ -27,7 +27,6 @@ import androidx.lifecycle.ViewModelProvider;
 import androidx.recyclerview.selection.ItemDetailsLookup;
 import androidx.recyclerview.selection.SelectionPredicates;
 import androidx.recyclerview.selection.SelectionTracker;
-import androidx.recyclerview.selection.StableIdKeyProvider;
 import androidx.recyclerview.selection.StorageStrategy;
 import androidx.recyclerview.widget.LinearLayoutManager;
 import androidx.recyclerview.widget.RecyclerView;
@@ -194,7 +193,7 @@ public class CategoriesSelectionDialogFragment extends DialogFragment {
                 mTracker = new SelectionTracker.Builder<>(
                         "mySelection",
                         mRecyclerView,
-                        new StableIdKeyProvider(mRecyclerView),
+                        new MyStableIdKeyProvider(mRecyclerView),
                         new CategoryDetailsLookup(mRecyclerView),
                         StorageStrategy.createLongStorage())
                         .withSelectionPredicate(SelectionPredicates.createSelectAnything())
