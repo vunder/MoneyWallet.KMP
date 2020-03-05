@@ -76,6 +76,7 @@ android {
             buildConfigField 'String', "MapsApiKey", GOOGLE_MAPS_API_KEY
             buildConfigField 'String', "GooglePlayLicenseKey", GOOGLE_PLAY_LICENSE_KEY
             buildConfigField 'String', "ShortVersion", getVersionTag()
+            buildConfigField 'String', "AppCenterSecret", APP_CENTER_SECRET
             resValue 'string', "maps_api_key", GOOGLE_MAPS_API_KEY
             resValue 'string', "full_version", getFullVersion()
             resValue 'string', "short_version", getVersionTag()
