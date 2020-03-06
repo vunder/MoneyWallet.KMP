@@ -26,8 +26,6 @@ import androidx.paging.PagedListAdapter;
 import androidx.recyclerview.widget.DiffUtil;
 import androidx.recyclerview.widget.RecyclerView;
 
-import com.simplecityapps.recyclerview_fastscroll.views.FastScrollRecyclerView;
-
 import ru.alexeystarchikov.moneywallet.Dao.MoneyWalletDatabase;
 import ru.alexeystarchikov.moneywallet.Dao.TransactionDao;
 import ru.alexeystarchikov.moneywallet.Models.Account;
@@ -39,8 +37,7 @@ import ru.alexeystarchikov.moneywallet.helpers.MemoTemplatesHelper;
 
 import static androidx.core.content.ContextCompat.getColor;
 
-public class TransactionAdapter extends PagedListAdapter<Transaction, RecyclerView.ViewHolder>
-        implements FastScrollRecyclerView.SectionedAdapter {
+public class TransactionAdapter extends PagedListAdapter<Transaction, RecyclerView.ViewHolder> {
     private Activity mActivity;
     private MoneyWalletDatabase mDatabase;
     private TransactionDao mTransactionsDao;
@@ -51,7 +48,6 @@ public class TransactionAdapter extends PagedListAdapter<Transaction, RecyclerVi
     private Dictionary<Integer, String> mReceivers = new Hashtable<>();
     private Dictionary<Integer, String> mCategories = new Hashtable<>();
     private Dictionary<Integer, String> mProjects = new Hashtable<>();
-    private SimpleDateFormat mSectionDateFormat = new SimpleDateFormat("dd MMM yyyy", Locale.getDefault());
 
     private int mPosition;
     public int getPosition() {
@@ -214,13 +210,6 @@ public class TransactionAdapter extends PagedListAdapter<Transaction, RecyclerVi
             return 1;
         }
         return 0;
-    }
-
-    @NonNull
-    @Override
-    public String getSectionName(int position) {
-        Transaction transaction = getItem(position);
-        return transaction != null ? mSectionDateFormat.format(transaction.getDate()) : "";
     }
 
     private class TransactionHolder extends RecyclerView.ViewHolder

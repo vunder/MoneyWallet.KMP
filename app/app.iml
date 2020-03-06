@@ -219,6 +219,5 @@
     <orderEntry type="library" name="Gradle: com.microsoft.appcenter:appcenter-analytics:1.11.2@aar" level="project" />
     <orderEntry type="library" name="Gradle: com.microsoft.appcenter:appcenter-crashes:1.11.2@aar" level="project" />
     <orderEntry type="library" name="Gradle: com.microsoft.appcenter:appcenter:1.11.2@aar" level="project" />
-    <orderEntry type="library" name="Gradle: com.simplecityapps:recyclerview-fastscroll:2.0.0@aar" level="project" />
   </component>
 </module>

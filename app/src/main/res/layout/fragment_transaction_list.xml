@@ -4,15 +4,13 @@
     android:layout_width="match_parent"
     android:layout_height="match_parent">
 
-    <com.simplecityapps.recyclerview_fastscroll.views.FastScrollRecyclerView
+    <androidx.recyclerview.widget.RecyclerView
         android:id="@+id/transaction_recycler_view"
         android:layout_width="match_parent"
         android:layout_height="match_parent"
         android:layout_marginLeft="8dp"
         android:layout_marginRight="8dp"
-        android:contentDescription="@string/prefs_transactions"
-        app:fastScrollPopupBgColor="#af808080"
-        app:fastScrollPopupTextSize="24sp" />
+        android:contentDescription="@string/prefs_transactions" />
 
     <com.google.android.material.floatingactionbutton.FloatingActionButton
         android:id="@+id/transactions_add_transaction"
