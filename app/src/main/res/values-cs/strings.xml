@@ -12,6 +12,7 @@
     <string name="currency_maincurrency">Hlavní měna</string>
     <string name="currency_name">Název měny</string>
     <string name="currency_iso_code">ISO kód</string>
+    <string name="currency_suffix">Suffix</string>
     <string name="currency_suffix_or_prefix">Přípona nebo předpona</string>
     <string name="currency_use_suffix">Přípona</string>
     <string name="currency_use_prefix">Předpona</string>
