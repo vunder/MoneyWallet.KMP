@@ -28,6 +28,7 @@ import java.util.Locale;
 
 import javax.inject.Inject;
 
+import androidx.preference.PreferenceManager;
 import androidx.recyclerview.widget.DiffUtil;
 import androidx.recyclerview.widget.LinearLayoutManager;
 import androidx.recyclerview.widget.RecyclerView;
@@ -47,6 +48,7 @@ import ru.alexeystarchikov.moneywallet.RxExtentions.RxView;
 import ru.alexeystarchikov.moneywallet.ViewModels.BudgetDetailsViewModel;
 import ru.alexeystarchikov.moneywallet.helpers.DateTimeHelper;
 import ru.alexeystarchikov.moneywallet.helpers.MemoTemplatesHelper;
+import ru.alexeystarchikov.moneywallet.helpers.PreferencesHelper;
 
 import static androidx.core.content.ContextCompat.getColor;
 
@@ -120,7 +122,7 @@ public class BudgetDetailsFragment extends Fragment {
         mUnbinder = ButterKnife.bind(this, view);
 
         if (getArguments() != null) {
-            mDatabase.getBudgetDao().getLive(getArguments().getInt(ARG_BUDGET_ID)).observe(this, budget -> {
+            mDatabase.getBudgetDao().getLive(getArguments().getInt(ARG_BUDGET_ID)).observe(getViewLifecycleOwner(), budget -> {
                 if (budget != null) {
                     mViewModel.setBudget(budget);
                     if (getActivity() != null) {
@@ -200,6 +202,7 @@ public class BudgetDetailsFragment extends Fragment {
             implements View.OnClickListener {
 
         private TextView mDateTextView;
+        private TextView mTimeTextView;
         private TextView mYearTextView;
         private TextView mNumberTextView;
         private TextView mAmountTextView;
@@ -212,13 +215,16 @@ public class BudgetDetailsFragment extends Fragment {
         private ImageView mLocationIcon;
         private ImageView mImagesIcon;
         private ImageView mConfirmIcon;
+        private SimpleDateFormat mTimeFormat = new SimpleDateFormat("HH:mm", Locale.getDefault());
+        private boolean mShowTime;
 
-        TransactionHolder(LayoutInflater inflater, ViewGroup parent) {
+        TransactionHolder(LayoutInflater inflater, ViewGroup parent, boolean showTime) {
             super(inflater.inflate(R.layout.list_item_transaction, parent, false));
 
             itemView.setOnClickListener(this);
             //mIconTextView = itemView.findViewById(R.id.transaction_icon);
             mDateTextView = itemView.findViewById(R.id.transaction_date);
+            mTimeTextView = itemView.findViewById(R.id.transaction_time);
             mYearTextView = itemView.findViewById(R.id.transaction_date_year);
             mNumberTextView = itemView.findViewById(R.id.transaction_number);
             mAmountTextView = itemView.findViewById(R.id.transaction_amount);
@@ -231,6 +237,8 @@ public class BudgetDetailsFragment extends Fragment {
             mLocationIcon = itemView.findViewById(R.id.transaction_icon_location);
             mImagesIcon = itemView.findViewById(R.id.transaction_icon_images);
             mConfirmIcon = itemView.findViewById(R.id.transaction_icon_confirm);
+            mShowTime = showTime;
+            mTimeTextView.setVisibility(mShowTime ? View.VISIBLE : View.GONE);
         }
 
         public void bind(Transaction transaction,
@@ -259,6 +267,9 @@ public class BudgetDetailsFragment extends Fragment {
             }
             SimpleDateFormat dateFormat = new SimpleDateFormat("dd.MM", Locale.getDefault());
             mDateTextView.setText(dateFormat.format(transaction.getDate()));
+            if (mShowTime) {
+                mTimeTextView.setText(mTimeFormat.format(transaction.getDate()));
+            }
             if (transaction.getNumber() != null && transaction.getNumber().trim().length() > 0) {
                 mNumberTextView.setVisibility(View.VISIBLE);
                 mNumberTextView.setText(transaction.getNumber().trim());
@@ -328,6 +339,7 @@ public class BudgetDetailsFragment extends Fragment {
         private Dictionary<Integer, String> mReceivers = new Hashtable<>();
         private Dictionary<Integer, String> mCategories = new Hashtable<>();
         private Dictionary<Integer, String> mProjects = new Hashtable<>();
+        private boolean showTime;
 
         private int mPosition;
 
@@ -341,6 +353,11 @@ public class BudgetDetailsFragment extends Fragment {
 
         BudgetTransactionsAdapter(TransactionDao transactionsDao) {
             mTransactionsDao = transactionsDao;
+            if (getActivity() != null) {
+                this.showTime = PreferenceManager.getDefaultSharedPreferences(getActivity()).getBoolean(PreferencesHelper.SHOW_TRANSACTION_TIME, false);
+            } else {
+                this.showTime = false;
+            }
         }
 
         @Override
@@ -383,7 +400,7 @@ public class BudgetDetailsFragment extends Fragment {
         @Override
         public TransactionHolder onCreateViewHolder(@NonNull ViewGroup parent, int viewType) {
             LayoutInflater layoutInflater = LayoutInflater.from(getContext());
-            return new TransactionHolder(layoutInflater, parent);
+            return new TransactionHolder(layoutInflater, parent, showTime);
         }
 
         public void setData(List<Transaction> transactions) {
