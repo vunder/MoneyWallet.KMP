@@ -209,6 +209,9 @@
     <string name="prefs_about">About</string>
     <string name="prefs_about_version">Current version</string>
     <string name="prefs_about_donations">Donate</string>
+    <string name="prefs_trn_view_category">List of transactions</string>
+    <string name="prefs_trn_view_show_time">Show time</string>
+    <string name="prefs_trn_view_show_time_description">Show transaction time in the list of transactions</string>
     <string name="prefs_trn_editing_category">Transaction editing</string>
     <string name="prefs_trn_auto_fill_transaction">Autofill transaction</string>
     <string name="prefs_trn_auto_fill_transaction_summary">Automatically fill transaction fields when selecting receiver</string>

@@ -35,6 +35,7 @@ import androidx.lifecycle.ViewModelProvider;
 import androidx.paging.LivePagedListBuilder;
 import androidx.paging.PagedList;
 import androidx.paging.PagedListAdapter;
+import androidx.preference.PreferenceManager;
 import androidx.recyclerview.widget.DiffUtil;
 import androidx.recyclerview.widget.LinearLayoutManager;
 import androidx.recyclerview.widget.RecyclerView;
@@ -748,6 +749,7 @@ public class AccountDetailsFragment extends Fragment {
 
         private Transaction mTransaction;
         private TextView mDateTextView;
+        private TextView mTimeTextView;
         private TextView mYearTextView;
         private TextView mNumberTextView;
         private TextView mAmountTextView;
@@ -761,14 +763,17 @@ public class AccountDetailsFragment extends Fragment {
         private ImageView mImagesIcon;
         private ImageView mConfirmIcon;
         private SimpleDateFormat mDateFormat = new SimpleDateFormat("dd.MM", Locale.getDefault());
+        private SimpleDateFormat mTimeFormat = new SimpleDateFormat("HH:mm", Locale.getDefault());
+        private boolean mShowTime;
 
-        TransactionHolder(LayoutInflater inflater, ViewGroup parent) {
+        TransactionHolder(LayoutInflater inflater, ViewGroup parent, boolean showTime) {
             super(inflater.inflate(R.layout.list_item_transaction, parent, false));
 
             itemView.setOnClickListener(this);
             itemView.setOnCreateContextMenuListener(this);
             //mIconTextView = itemView.findViewById(R.id.transaction_icon);
             mDateTextView = itemView.findViewById(R.id.transaction_date);
+            mTimeTextView = itemView.findViewById(R.id.transaction_time);
             mYearTextView = itemView.findViewById(R.id.transaction_date_year);
             mNumberTextView = itemView.findViewById(R.id.transaction_number);
             mAmountTextView = itemView.findViewById(R.id.transaction_amount);
@@ -781,6 +786,8 @@ public class AccountDetailsFragment extends Fragment {
             mLocationIcon = itemView.findViewById(R.id.transaction_icon_location);
             mImagesIcon = itemView.findViewById(R.id.transaction_icon_images);
             mConfirmIcon = itemView.findViewById(R.id.transaction_icon_confirm);
+            mShowTime = showTime;
+            mTimeTextView.setVisibility(mShowTime ? View.VISIBLE : View.GONE);
         }
 
         public void bind(Transaction transaction,
@@ -809,6 +816,9 @@ public class AccountDetailsFragment extends Fragment {
                 mYearTextView.setVisibility(View.GONE);
             }
             mDateTextView.setText(mDateFormat.format(mTransaction.getDate()));
+            if (mShowTime) {
+                mTimeTextView.setText(mTimeFormat.format(mTransaction.getDate()));
+            }
             if (mTransaction.getNumber() != null && mTransaction.getNumber().trim().length() > 0) {
                 mNumberTextView.setVisibility(View.VISIBLE);
                 mNumberTextView.setText(mTransaction.getNumber().trim());
@@ -889,6 +899,7 @@ public class AccountDetailsFragment extends Fragment {
 
         private Transaction mTransaction;
         private TextView mDateTextView;
+        private TextView mTimeTextView;
         private TextView mYearTextView;
         private TextView mNumberTextView;
         private TextView mAmountTextView;
@@ -901,14 +912,17 @@ public class AccountDetailsFragment extends Fragment {
         private ImageView mImagesIcon;
         private ImageView mConfirmIcon;
         private SimpleDateFormat mDateFormat = new SimpleDateFormat("dd.MM", Locale.getDefault());
+        private SimpleDateFormat mTimeFormat = new SimpleDateFormat("HH:mm", Locale.getDefault());
+        private boolean mShowTime;
 
-        TransferHolder(LayoutInflater inflater, ViewGroup parent) {
+        TransferHolder(LayoutInflater inflater, ViewGroup parent, boolean showTime) {
             super(inflater.inflate(R.layout.list_item_transaction_transfer, parent, false));
 
             itemView.setOnClickListener(this);
             itemView.setOnCreateContextMenuListener(this);
             //mIconTextView = itemView.findViewById(R.id.transaction_icon);
             mDateTextView = itemView.findViewById(R.id.transfer_date);
+            mTimeTextView = itemView.findViewById(R.id.transfer_time);
             mYearTextView = itemView.findViewById(R.id.transfer_date_year);
             mNumberTextView = itemView.findViewById(R.id.transfer_number);
             mAmountTextView = itemView.findViewById(R.id.transfer_amount);
@@ -920,6 +934,8 @@ public class AccountDetailsFragment extends Fragment {
             mLocationIcon = itemView.findViewById(R.id.transfer_icon_location);
             mImagesIcon = itemView.findViewById(R.id.transfer_icon_images);
             mConfirmIcon = itemView.findViewById(R.id.transfer_icon_confirm);
+            mShowTime = showTime;
+            mTimeTextView.setVisibility(mShowTime ? View.VISIBLE : View.GONE);
         }
 
         public void bind(Transaction transaction,
@@ -944,6 +960,9 @@ public class AccountDetailsFragment extends Fragment {
                 mYearTextView.setVisibility(View.GONE);
             }
             mDateTextView.setText(mDateFormat.format(mTransaction.getDate()));
+            if (mShowTime) {
+                mTimeTextView.setText(mTimeFormat.format(mTransaction.getDate()));
+            }
             if (mTransaction.getNumber() != null && mTransaction.getNumber().trim().length() > 0) {
                 mNumberTextView.setVisibility(View.VISIBLE);
                 mNumberTextView.setText(mTransaction.getNumber().trim());
@@ -1060,6 +1079,7 @@ public class AccountDetailsFragment extends Fragment {
         private int mPosition;
         private List<BalanceItem> mBalanceList = new ArrayList<>();
         private boolean mNewList = true;
+        private boolean showTime;
 
         TransactionAdapter(TransactionDao transactionsDao, String searchText,
                            TransactionFilterModeEnum filter) {
@@ -1120,6 +1140,11 @@ public class AccountDetailsFragment extends Fragment {
                         }
                     })
                     .build();
+            if (getActivity() != null) {
+                this.showTime = PreferenceManager.getDefaultSharedPreferences(getActivity()).getBoolean(PreferencesHelper.SHOW_TRANSACTION_TIME, false);
+            } else {
+                this.showTime = false;
+            }
         }
 
         private class BalanceItem {
@@ -1412,9 +1437,9 @@ public class AccountDetailsFragment extends Fragment {
             LayoutInflater layoutInflater = LayoutInflater.from(getContext());
             RecyclerView.ViewHolder viewHolder;
             if (viewType == 1) {
-                viewHolder = new TransferHolder(layoutInflater, parent);
+                viewHolder = new TransferHolder(layoutInflater, parent, showTime);
             } else {
-                viewHolder = new TransactionHolder(layoutInflater, parent);
+                viewHolder = new TransactionHolder(layoutInflater, parent, showTime);
             }
             viewHolder.itemView.setOnLongClickListener(v -> {
                 setPosition(viewHolder.getAdapterPosition());

@@ -23,6 +23,7 @@ import androidx.paging.DataSource;
 import androidx.paging.LivePagedListBuilder;
 import androidx.paging.PagedList;
 import androidx.paging.PagedListAdapter;
+import androidx.preference.PreferenceManager;
 import androidx.recyclerview.widget.DiffUtil;
 import androidx.recyclerview.widget.RecyclerView;
 
@@ -34,6 +35,7 @@ import ru.alexeystarchikov.moneywallet.Models.Currency;
 import ru.alexeystarchikov.moneywallet.Models.Transaction;
 import ru.alexeystarchikov.moneywallet.helpers.DateTimeHelper;
 import ru.alexeystarchikov.moneywallet.helpers.MemoTemplatesHelper;
+import ru.alexeystarchikov.moneywallet.helpers.PreferencesHelper;
 
 import static androidx.core.content.ContextCompat.getColor;
 
@@ -48,6 +50,7 @@ public class TransactionAdapter extends PagedListAdapter<Transaction, RecyclerVi
     private Dictionary<Integer, String> mReceivers = new Hashtable<>();
     private Dictionary<Integer, String> mCategories = new Hashtable<>();
     private Dictionary<Integer, String> mProjects = new Hashtable<>();
+    private boolean showTime;
 
     private int mPosition;
     public int getPosition() {
@@ -83,6 +86,7 @@ public class TransactionAdapter extends PagedListAdapter<Transaction, RecyclerVi
         mTransactionsDao = database.getTransactionDao();
         mCanEditTransactions = canEditTransactions;
         mHasContextMenu = hasContextMenu;
+        this.showTime = PreferenceManager.getDefaultSharedPreferences(activity).getBoolean(PreferencesHelper.SHOW_TRANSACTION_TIME, false);
 
         PagedList.Config pagedListConfig =
                 (new PagedList.Config.Builder())
@@ -192,9 +196,9 @@ public class TransactionAdapter extends PagedListAdapter<Transaction, RecyclerVi
         LayoutInflater layoutInflater = LayoutInflater.from(mActivity);
         RecyclerView.ViewHolder viewHolder;
         if (viewType == 1) {
-            viewHolder = new TransferHolder(layoutInflater, parent);
+            viewHolder = new TransferHolder(layoutInflater, parent, showTime);
         } else {
-            viewHolder = new TransactionHolder(layoutInflater, parent);
+            viewHolder = new TransactionHolder(layoutInflater, parent, showTime);
         }
         viewHolder.itemView.setOnLongClickListener(v -> {
             setPosition(viewHolder.getAdapterPosition());
@@ -217,6 +221,7 @@ public class TransactionAdapter extends PagedListAdapter<Transaction, RecyclerVi
 
         private Transaction mTransaction;
         private TextView mDateTextView;
+        private TextView mTimeTextView;
         private TextView mYearTextView;
         private TextView mNumberTextView;
         private TextView mAmountTextView;
@@ -230,8 +235,10 @@ public class TransactionAdapter extends PagedListAdapter<Transaction, RecyclerVi
         private ImageView mImagesIcon;
         private ImageView mConfirmIcon;
         private SimpleDateFormat mDateFormat = new SimpleDateFormat("dd.MM", Locale.getDefault());
+        private SimpleDateFormat mTimeFormat = new SimpleDateFormat("HH:mm", Locale.getDefault());
+        private boolean mShowTime;
 
-        TransactionHolder(LayoutInflater inflater, ViewGroup parent) {
+        TransactionHolder(LayoutInflater inflater, ViewGroup parent, boolean showTime) {
             super(inflater.inflate(R.layout.list_item_transaction, parent, false));
 
             if (mCanEditTransactions) {
@@ -242,6 +249,7 @@ public class TransactionAdapter extends PagedListAdapter<Transaction, RecyclerVi
             }
             //mIconTextView = itemView.findViewById(R.id.transaction_icon);
             mDateTextView = itemView.findViewById(R.id.transaction_date);
+            mTimeTextView = itemView.findViewById(R.id.transaction_time);
             mYearTextView = itemView.findViewById(R.id.transaction_date_year);
             mNumberTextView = itemView.findViewById(R.id.transaction_number);
             mAmountTextView = itemView.findViewById(R.id.transaction_amount);
@@ -254,6 +262,8 @@ public class TransactionAdapter extends PagedListAdapter<Transaction, RecyclerVi
             mLocationIcon = itemView.findViewById(R.id.transaction_icon_location);
             mImagesIcon = itemView.findViewById(R.id.transaction_icon_images);
             mConfirmIcon = itemView.findViewById(R.id.transaction_icon_confirm);
+            mShowTime = showTime;
+            mTimeTextView.setVisibility(mShowTime ? View.VISIBLE : View.GONE);
         }
 
         public void bind(Transaction transaction,
@@ -282,6 +292,9 @@ public class TransactionAdapter extends PagedListAdapter<Transaction, RecyclerVi
                 mYearTextView.setVisibility(View.GONE);
             }
             mDateTextView.setText(mDateFormat.format(mTransaction.getDate()));
+            if (mShowTime) {
+                mTimeTextView.setText(mTimeFormat.format(mTransaction.getDate()));
+            }
             if (mTransaction.getNumber() != null && mTransaction.getNumber().trim().length() > 0) {
                 mNumberTextView.setVisibility(View.VISIBLE);
                 mNumberTextView.setText(mTransaction.getNumber().trim());
@@ -357,6 +370,7 @@ public class TransactionAdapter extends PagedListAdapter<Transaction, RecyclerVi
 
         private Transaction mTransaction;
         private TextView mDateTextView;
+        private TextView mTimeTextView;
         private TextView mYearTextView;
         private TextView mNumberTextView;
         private TextView mAmountTextView;
@@ -369,8 +383,10 @@ public class TransactionAdapter extends PagedListAdapter<Transaction, RecyclerVi
         private ImageView mImagesIcon;
         private ImageView mConfirmIcon;
         private SimpleDateFormat mDateFormat = new SimpleDateFormat("dd.MM", Locale.getDefault());
+        private SimpleDateFormat mTimeFormat = new SimpleDateFormat("HH:mm", Locale.getDefault());
+        private boolean mShowTime;
 
-        TransferHolder(LayoutInflater inflater, ViewGroup parent) {
+        TransferHolder(LayoutInflater inflater, ViewGroup parent, boolean showTime) {
             super(inflater.inflate(R.layout.list_item_transaction_transfer, parent, false));
 
             if (mCanEditTransactions) {
@@ -381,6 +397,7 @@ public class TransactionAdapter extends PagedListAdapter<Transaction, RecyclerVi
             }
             //mIconTextView = itemView.findViewById(R.id.transaction_icon);
             mDateTextView = itemView.findViewById(R.id.transfer_date);
+            mTimeTextView = itemView.findViewById(R.id.transfer_time);
             mYearTextView = itemView.findViewById(R.id.transfer_date_year);
             mNumberTextView = itemView.findViewById(R.id.transfer_number);
             mAmountTextView = itemView.findViewById(R.id.transfer_amount);
@@ -392,6 +409,8 @@ public class TransactionAdapter extends PagedListAdapter<Transaction, RecyclerVi
             mLocationIcon = itemView.findViewById(R.id.transfer_icon_location);
             mImagesIcon = itemView.findViewById(R.id.transfer_icon_images);
             mConfirmIcon = itemView.findViewById(R.id.transfer_icon_confirm);
+            mShowTime = showTime;
+            mTimeTextView.setVisibility(mShowTime ? View.VISIBLE : View.GONE);
         }
 
         public void bind(Transaction transaction,
@@ -415,6 +434,9 @@ public class TransactionAdapter extends PagedListAdapter<Transaction, RecyclerVi
                 mYearTextView.setVisibility(View.GONE);
             }
             mDateTextView.setText(mDateFormat.format(mTransaction.getDate()));
+            if (mShowTime) {
+                mTimeTextView.setText(mTimeFormat.format(mTransaction.getDate()));
+            }
             if (mTransaction.getNumber() != null && mTransaction.getNumber().trim().length() > 0) {
                 mNumberTextView.setVisibility(View.VISIBLE);
                 mNumberTextView.setText(mTransaction.getNumber().trim());
