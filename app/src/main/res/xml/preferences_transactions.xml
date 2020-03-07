@@ -2,6 +2,18 @@
 <PreferenceScreen xmlns:app="http://schemas.android.com/apk/res-auto">
 
     <PreferenceCategory
+        app:title="@string/prefs_trn_view_category"
+        app:iconSpaceReserved="false">
+
+        <SwitchPreference
+            app:title="@string/prefs_trn_view_show_time"
+            app:summary="@string/prefs_trn_view_show_time_description"
+            app:key="show_transaction_time"
+            app:iconSpaceReserved="false" />
+
+    </PreferenceCategory>
+
+    <PreferenceCategory
         app:title="@string/prefs_trn_editing_category"
         app:iconSpaceReserved="false">
 

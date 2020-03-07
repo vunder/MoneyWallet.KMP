@@ -83,6 +83,14 @@
             tools:text="20.11"
             android:textColor="@color/primary_text"
             android:textSize="12sp"/>
+        <TextView
+            android:id="@+id/transaction_time"
+            android:layout_width="wrap_content"
+            android:layout_height="wrap_content"
+            tools:text="08:53"
+            android:textColor="@color/primary_text"
+            android:textSize="9sp"
+            android:visibility="gone" />
 
         <TextView
             android:id="@+id/transaction_number"
