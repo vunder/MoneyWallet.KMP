@@ -10,6 +10,7 @@
             app:title="@string/prefs_trn_view_show_time"
             app:summary="@string/prefs_trn_view_show_time_description"
             app:key="show_transaction_time"
+            app:defaultValue="false"
             app:iconSpaceReserved="false" />
 
     </PreferenceCategory>
