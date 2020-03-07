@@ -462,7 +462,7 @@ public final class PreferencesHelper {
         updateOrRemoveOptionsValue(APPLICATION_PREFIX + "crashesautosend", "crash_reports_auto_send", false, preferences, dao);
         updateOrRemoveOptionsValue(APPLICATION_PREFIX + "analyticsenabled", "analytics_enabled", true, preferences, dao);
 
-        updateOrRemoveOptionsValue(APPLICATION_PREFIX + SHOW_TRANSACTION_TIME, SHOW_TRANSACTION_TIME, false, preferences, dao);
+        updateOrRemoveOptionsValue(APPLICATION_PREFIX + "showtransactiontime", SHOW_TRANSACTION_TIME, false, preferences, dao);
 
         String language = preferences.getString("app_language", null);
         if (!StringUtils.isEmpty(language) && !language.equals("System")) {
