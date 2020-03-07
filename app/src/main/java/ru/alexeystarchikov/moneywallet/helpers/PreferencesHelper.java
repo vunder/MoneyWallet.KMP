@@ -63,6 +63,8 @@ public final class PreferencesHelper {
     public static final String ACCOUNTS_ORDER = "accounts_order";
     public static final String SHOW_CLOSED_ACCOUNTS = "show_closed_accounts";
     public static final String USE_LOCATION_BY_DEFAULT = "default_location_usage";
+    public static final String SHOW_TRANSACTION_TIME = "show_transaction_time";
+
     public static final String TRANSACTION_AUTO_FILL = "transactionautofill";
     private static final String TRANSACTION_AUTO_CORRECT_AMOUNT = "autocorrectamount";
 
@@ -198,14 +200,17 @@ public final class PreferencesHelper {
                 case FILL_SPLIT_FROM_RECEIPT:
                     editor.putBoolean(FILL_SPLIT_FROM_RECEIPT, Boolean.parseBoolean(option.getValue()));
                     break;
-                case "crash_reports_enabled":
+                case APPLICATION_PREFIX + "crashesenabled":
                     editor.putBoolean("crash_reports_enabled", Boolean.parseBoolean(option.getValue()));
                     break;
-                case "crash_reports_auto_send":
+                case APPLICATION_PREFIX + "crashesautosend":
                     editor.putBoolean("crash_reports_auto_send", Boolean.parseBoolean(option.getValue()));
                     break;
-                case "analytics_enabled":
+                case APPLICATION_PREFIX + "analyticsenabled":
                     editor.putBoolean("analytics_enabled", Boolean.parseBoolean(option.getValue()));
+                    break;
+                case APPLICATION_PREFIX + "SHOW_TRANSACTION_TIME":
+                    editor.putBoolean(SHOW_TRANSACTION_TIME, Boolean.parseBoolean(option.getValue()));
                     break;
             }
         }
@@ -435,16 +440,9 @@ public final class PreferencesHelper {
 
     public static void backupValues(Activity activity, OptionDao dao) {
         SharedPreferences preferences = PreferenceManager.getDefaultSharedPreferences(activity);
-        if (preferences.contains(VIEW_GROUPS_OF_ACCOUNTS)) {
-            updateOptionsValue(APPLICATION_PREFIX + "viewgroupsofaccounts", preferences.getBoolean(VIEW_GROUPS_OF_ACCOUNTS, false), dao);
-        } else {
-            removeOptionsValue(APPLICATION_PREFIX + "viewgroupsofaccounts", dao);
-        }
-        if (preferences.contains(APP_THEME)) {
-            updateOptionsValue(APPLICATION_PREFIX + "theme", preferences.getString(APP_THEME, "System"), dao);
-        } else {
-            removeOptionsValue(APPLICATION_PREFIX + "theme", dao);
-        }
+        updateOrRemoveOptionsValue(APPLICATION_PREFIX + "viewgroupsofaccounts", VIEW_GROUPS_OF_ACCOUNTS, false, preferences, dao);
+        updateOrRemoveOptionsValue(APPLICATION_PREFIX + "theme", APP_THEME, "System", preferences, dao);
+
         updateOptionsValue(APPLICATION_PREFIX + TRANSACTION_AUTO_FILL, preferences.getBoolean(TRANSACTION_AUTO_FILL, true), dao);
         updateOptionsValue(APPLICATION_PREFIX + TRANSACTION_AUTO_CORRECT_AMOUNT, preferences.getBoolean(TRANSACTION_AUTO_FILL, true), dao);
         updateOptionsValue(FILL_SPLIT_FROM_RECEIPT, preferences.getBoolean(FILL_SPLIT_FROM_RECEIPT, true), dao);
@@ -454,43 +452,17 @@ public final class PreferencesHelper {
         updateOptionsValue(APPLICATION_PREFIX + "activatecategorysearch", preferences.getBoolean("activate_category_search", false), dao);
         updateOptionsValue(APPLICATION_PREFIX + "activateprojectsearch", preferences.getBoolean("activate_project_search", false), dao);
 
-        if (preferences.contains(LAST_USED_ACCOUNT_ID)) {
-            updateOptionsValue(APPLICATION_PREFIX + "lastusedaccountid", preferences.getInt(LAST_USED_ACCOUNT_ID, 0), dao);
-        } else {
-            removeOptionsValue(APPLICATION_PREFIX + "lastusedaccountid", dao);
-        }
-        if (preferences.contains("last_used_category_id")) {
-            updateOptionsValue(APPLICATION_PREFIX + "lastusedcategoryid", preferences.getInt("last_used_category_id", 0), dao);
-        } else {
-            removeOptionsValue(APPLICATION_PREFIX + "lastusedcategoryid", dao);
-        }
-        if (preferences.contains("last_used_transfer_account_id")) {
-            updateOptionsValue(APPLICATION_PREFIX + "lastusedtransferaccountid", preferences.getInt("last_used_transfer_account_id", 0), dao);
-        } else {
-            removeOptionsValue(APPLICATION_PREFIX + "lastusedtransferaccountid", dao);
-        }
-        if (preferences.contains("last_used_project_id")) {
-            updateOptionsValue(APPLICATION_PREFIX + "lastusedprojectid", preferences.getInt("last_used_project_id", 0), dao);
-        } else {
-            removeOptionsValue(APPLICATION_PREFIX + "lastusedprojectid", dao);
-        }
+        updateOrRemoveOptionsValue(APPLICATION_PREFIX + "lastusedaccountid", LAST_USED_ACCOUNT_ID, 0, preferences, dao);
+        updateOrRemoveOptionsValue(APPLICATION_PREFIX + "lastusedcategoryid", "last_used_category_id", 0, preferences, dao);
+        updateOrRemoveOptionsValue(APPLICATION_PREFIX + "lastusedtransferaccountid", "last_used_transfer_account_id", 0, preferences, dao);
+        updateOrRemoveOptionsValue(APPLICATION_PREFIX + "lastusedprojectid", "last_used_project_id", 0, preferences, dao);
 
         //AppCenter
-        if (preferences.contains("crash_reports_enabled")) {
-            updateOptionsValue("crash_reports_enabled", preferences.getBoolean("crash_reports_enabled", true), dao);
-        } else {
-            removeOptionsValue("crash_reports_enabled", dao);
-        }
-        if (preferences.contains("crash_reports_auto_send")) {
-            updateOptionsValue("crash_reports_auto_send", preferences.getBoolean("crash_reports_auto_send", false), dao);
-        } else {
-            removeOptionsValue("crash_reports_auto_send", dao);
-        }
-        if (preferences.contains("analytics_enabled")) {
-            updateOptionsValue("analytics_enabled", preferences.getBoolean("analytics_enabled", true), dao);
-        } else {
-            removeOptionsValue("analytics_enabled", dao);
-        }
+        updateOrRemoveOptionsValue(APPLICATION_PREFIX + "crashesenabled", "crash_reports_enabled", true, preferences, dao);
+        updateOrRemoveOptionsValue(APPLICATION_PREFIX + "crashesautosend", "crash_reports_auto_send", false, preferences, dao);
+        updateOrRemoveOptionsValue(APPLICATION_PREFIX + "analyticsenabled", "analytics_enabled", true, preferences, dao);
+
+        updateOrRemoveOptionsValue(APPLICATION_PREFIX + SHOW_TRANSACTION_TIME, SHOW_TRANSACTION_TIME, false, preferences, dao);
 
         String language = preferences.getString("app_language", null);
         if (!StringUtils.isEmpty(language) && !language.equals("System")) {
@@ -515,12 +487,32 @@ public final class PreferencesHelper {
         backupReportSettings(activity, dao);
     }
 
-    private static void updateOptionsValue(String name, boolean value, OptionDao dao) {
-        updateOptionsValue(name, Boolean.toString(value), dao);
+    private static void updateOrRemoveOptionsValue(String externalName, String internalName, String defaultValue, SharedPreferences preferences, OptionDao dao) {
+        if (preferences.contains(internalName)) {
+            updateOptionsValue(externalName, preferences.getString(internalName, defaultValue), dao);
+        } else {
+            removeOptionsValue(externalName, dao);
+        }
     }
 
-    private static void updateOptionsValue(String name, int value, OptionDao dao) {
-        updateOptionsValue(name, Integer.toString(value), dao);
+    private static void updateOrRemoveOptionsValue(String externalName, String internalName, int defaultValue, SharedPreferences preferences, OptionDao dao) {
+        if (preferences.contains(internalName)) {
+            updateOptionsValue(externalName, Integer.toString(preferences.getInt(internalName, defaultValue)), dao);
+        } else {
+            removeOptionsValue(externalName, dao);
+        }
+    }
+
+    private static void updateOrRemoveOptionsValue(String externalName, String internalName, boolean defaultValue, SharedPreferences preferences, OptionDao dao) {
+        if (preferences.contains(internalName)) {
+            updateOptionsValue(externalName, Boolean.toString(preferences.getBoolean(internalName, defaultValue)), dao);
+        } else {
+            removeOptionsValue(externalName, dao);
+        }
+    }
+
+    private static void updateOptionsValue(String name, boolean value, OptionDao dao) {
+        updateOptionsValue(name, Boolean.toString(value), dao);
     }
 
     private static void updateOptionsValue(String name, String value, OptionDao dao) {
