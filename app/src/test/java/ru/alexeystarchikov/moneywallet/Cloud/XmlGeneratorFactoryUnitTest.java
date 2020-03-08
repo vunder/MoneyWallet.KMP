@@ -1,7 +1,6 @@
 package ru.alexeystarchikov.moneywallet.Cloud;
 
-import junit.framework.Assert;
-
+import org.junit.Assert;
 import org.junit.Test;
 
 import ru.alexeystarchikov.moneywallet.Cloud.Models.LocationModel;
