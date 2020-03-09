@@ -40,6 +40,8 @@ public class TransactionImagesFragment extends TransactionFragmentBase {
     @Override
     public void onActivityCreated(@Nullable Bundle savedInstanceState) {
         super.onActivityCreated(savedInstanceState);
+
+        mViewModel.images().observe(getViewLifecycleOwner(), adapter::setItems);
     }
 
     @Nullable
@@ -109,6 +111,12 @@ public class TransactionImagesFragment extends TransactionFragmentBase {
         @Override
         public int getItemCount() {
             return images.size();
+        }
+
+        void setItems(List<TransactionImage> images) {
+            this.images.clear();
+            this.images.addAll(images);
+            notifyDataSetChanged();
         }
     }
 }

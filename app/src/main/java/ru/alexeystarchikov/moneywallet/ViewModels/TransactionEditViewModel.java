@@ -46,6 +46,7 @@ import ru.alexeystarchikov.moneywallet.Models.ScheduledSplit;
 import ru.alexeystarchikov.moneywallet.Models.ScheduledTransaction;
 import ru.alexeystarchikov.moneywallet.Models.Split;
 import ru.alexeystarchikov.moneywallet.Models.Transaction;
+import ru.alexeystarchikov.moneywallet.Models.TransactionImage;
 import ru.alexeystarchikov.moneywallet.Models.TransactionLocation;
 import ru.alexeystarchikov.moneywallet.R;
 import ru.alexeystarchikov.moneywallet.ScheduledTransactionListFragment;
@@ -78,6 +79,7 @@ public class TransactionEditViewModel extends AndroidViewModel {
     private MutableLiveData<Boolean> mIsConfirmedData = new MutableLiveData<>();
     private MutableLiveData<Boolean> mHasChangedData = new MutableLiveData<>();
     private MutableLiveData<List<Split>> mSplitsData = new MutableLiveData<>();
+    private MutableLiveData<List<TransactionImage>> mImagesData = new MutableLiveData<>();
     private MutableLiveData<String> mSplitsSumData = new MutableLiveData<>();
     private MutableLiveData<String> mSplitsExtraData = new MutableLiveData<>();
     private MutableLiveData<Boolean> mSplitsExceededData = new MutableLiveData<>();
@@ -110,6 +112,9 @@ public class TransactionEditViewModel extends AndroidViewModel {
     private List<Split> mSplitsToAdd = new ArrayList<>();
     private List<Split> mSplitsToEdit = new ArrayList<>();
     private List<Split> mSplitsToDelete = new ArrayList<>();
+    private List<TransactionImage> images;
+    private List<TransactionImage> images2Add = new ArrayList<>();
+    private List<TransactionImage> images2Delete = new ArrayList<>();
 
     @Inject
     TransactionEditViewModel(Application application, MoneyWalletDatabase database) {
@@ -129,6 +134,8 @@ public class TransactionEditViewModel extends AndroidViewModel {
         mSplitsToAdd.clear();
         mSplitsToEdit.clear();
         mSplitsToDelete.clear();
+        images2Add.clear();
+        images2Delete.clear();
 
         Transaction transaction;
 
@@ -148,6 +155,7 @@ public class TransactionEditViewModel extends AndroidViewModel {
                         mOtherAccount = mDatabase.getAccountDao().all().get(0);
                     }
                 }
+                images = mDatabase.getTransactionDao().getImages(mTransactionId);
             } else {
                 ScheduledTransaction scheduledTransaction = mDatabase.getScheduledTransactionDao().get(mTransactionId);
                 transaction = new Transaction();
@@ -194,6 +202,7 @@ public class TransactionEditViewModel extends AndroidViewModel {
                         mSplitsToAdd.add(split);
                     }
                 }
+                images = new ArrayList<>();
                 //Recurring options
                 mScheduleType = scheduledTransaction.getType();
                 mRepeatPeriod = scheduledTransaction.getRepeatPeriod();
@@ -214,6 +223,11 @@ public class TransactionEditViewModel extends AndroidViewModel {
                     split.setId(0);
                     split.setTransactionId(0);
                     mSplitsToAdd.add(split);
+                }
+                for (TransactionImage image :images) {
+                    image.setId(0);
+                    image.setTransactionId(0);
+                    images2Add.add(image);
                 }
                 if (mIsScheduledTransaction) {
                     mPayedCount = 0;
@@ -243,6 +257,7 @@ public class TransactionEditViewModel extends AndroidViewModel {
                 }
             }
             mSplits = new ArrayList<>();
+            images = new ArrayList<>();
             transaction.setAmount(BigDecimal.ZERO);
             transaction.setDate(Calendar.getInstance().getTime());
 
@@ -297,6 +312,7 @@ public class TransactionEditViewModel extends AndroidViewModel {
         raiseConfirmed();
         raiseContact();
         raiseSplits();
+        raiseImages();
         if (mIsScheduledTransaction) {
             raiseScheduleType();
             raiseRepeatCount();
@@ -407,6 +423,10 @@ public class TransactionEditViewModel extends AndroidViewModel {
 
     public LiveData<List<Split>> splits() {
         return mSplitsData;
+    }
+
+    public LiveData<List<TransactionImage>> images() {
+        return mImagesData;
     }
 
     public Currency getCurrency() {
@@ -1277,6 +1297,10 @@ public class TransactionEditViewModel extends AndroidViewModel {
         raiseSplitsSum();
     }
 
+    private void raiseImages() {
+        mImagesData.postValue(images);
+    }
+
     public void generateNextNumber() {
         setNumber(getNextNumber(mAccount.getId()));
     }
@@ -1352,6 +1376,15 @@ public class TransactionEditViewModel extends AndroidViewModel {
                     if (transaction.getContact() != null && !StringUtils.isEmpty(transaction.getContact())) {
                         setContact(transaction.getContact());
                     }
+                    //Images
+                    List<TransactionImage> localImages = mDatabase.getTransactionDao().getImages(transaction.getId());
+                    for (TransactionImage image : localImages) {
+                        image.setId(0);
+                        image.setTransactionId(0);
+                        images2Add.add(image);
+                    }
+                    images.addAll(localImages);
+                    raiseImages();
                 }
             }
         }
