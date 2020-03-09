@@ -753,6 +753,14 @@ public class TransactionEditViewModel extends AndroidViewModel {
         raiseChanged();
     }
 
+    public void addImage(byte[] bytes) {
+        TransactionImage image = new TransactionImage();
+        image.setImage(bytes);
+        images.add(image);
+        images2Add.add(image);
+        raiseImages();
+    }
+
     public Single<Boolean> save() {
         //checking canSave
         if (!canSave()) {

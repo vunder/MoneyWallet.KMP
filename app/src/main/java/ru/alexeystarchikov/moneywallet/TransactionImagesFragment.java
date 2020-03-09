@@ -1,9 +1,19 @@
 package ru.alexeystarchikov.moneywallet;
 
+import android.Manifest;
+import android.app.Activity;
+import android.content.Context;
+import android.content.Intent;
+import android.content.pm.PackageManager;
+import android.content.pm.ResolveInfo;
 import android.content.res.Configuration;
+import android.database.Cursor;
 import android.graphics.Bitmap;
 import android.graphics.BitmapFactory;
+import android.net.Uri;
 import android.os.Bundle;
+import android.os.Parcelable;
+import android.provider.MediaStore;
 import android.view.LayoutInflater;
 import android.view.Menu;
 import android.view.MenuInflater;
@@ -14,11 +24,14 @@ import android.view.ViewGroup;
 import androidx.annotation.NonNull;
 import androidx.annotation.Nullable;
 import androidx.appcompat.app.AppCompatActivity;
+import androidx.core.app.ActivityCompat;
 import androidx.fragment.app.Fragment;
 import androidx.lifecycle.ViewModelProvider;
 import androidx.recyclerview.widget.GridLayoutManager;
 import androidx.recyclerview.widget.RecyclerView;
 
+import java.io.ByteArrayOutputStream;
+import java.io.IOException;
 import java.util.ArrayList;
 import java.util.List;
 
@@ -32,6 +45,9 @@ import ru.alexeystarchikov.moneywallet.Models.TransactionImage;
 import ru.alexeystarchikov.moneywallet.ViewModels.TransactionEditViewModel;
 
 public class TransactionImagesFragment extends Fragment {
+    private static final int PERMISSIONS_REQUEST = 1;
+    private static final int IMAGE_REQUEST = 2;
+
     public static TransactionImagesFragment newInstance() {
         return new TransactionImagesFragment();
     }
@@ -111,28 +127,142 @@ public class TransactionImagesFragment extends Fragment {
                 }
                 return true;
             case R.id.menu_image_add:
-//            ImageEditDialogFragment fragment = ImageEditDialogFragment.newInstance(null, null,
-//                    mViewModel.getNewSplitAmount(), null, mViewModel.getCurrency().getId());
-//            fragment.setDialogListener(split -> mViewModel.addSplit(split));
-//            fragment.show(getChildFragmentManager(), "AddImage");
+                selectImage();
                 return true;
         }
         return super.onOptionsItemSelected(item);
+    }
+
+    private void selectImage() {
+        Activity activity = getActivity();
+        if (activity == null) {
+            return;
+        }
+
+        boolean hasCamera = ActivityCompat.checkSelfPermission(activity, Manifest.permission.CAMERA) == PackageManager.PERMISSION_GRANTED;
+        boolean hasStorage = ActivityCompat.checkSelfPermission(activity, Manifest.permission.READ_EXTERNAL_STORAGE) == PackageManager.PERMISSION_GRANTED;
+        if (!hasCamera || !hasStorage) {
+            requestPermissions(new String[]{Manifest.permission.CAMERA, Manifest.permission.READ_EXTERNAL_STORAGE}, PERMISSIONS_REQUEST);
+        } else {
+            doSelectImage();
+        }
+    }
+
+    @Override
+    public void onRequestPermissionsResult(int requestCode, @NonNull String[] permissions, @NonNull int[] grantResults) {
+        if (requestCode == PERMISSIONS_REQUEST) {
+            boolean granted = false;
+            for (int res : grantResults) {
+                granted = granted || res == PackageManager.PERMISSION_GRANTED;
+            }
+            if (grantResults.length > 0 && granted) {
+                doSelectImage();
+            }
+        } else {
+            super.onRequestPermissionsResult(requestCode, permissions, grantResults);
+        }
+    }
+
+    @Override
+    public void onActivityResult(int requestCode, int resultCode, Intent data) {
+        if (requestCode == IMAGE_REQUEST && resultCode == Activity.RESULT_OK) {
+            Bundle extras = data.getExtras();
+            if (extras != null && extras.containsKey("data")) {
+                Bitmap selectedImage = (Bitmap) data.getExtras().get("data");
+                if (selectedImage != null) {
+                    addBitmap(selectedImage);
+                }
+            } else if (getContext() != null) {
+                Uri uri = data.getData();
+                if (uri != null) {
+                    String[] filePathColumn = {MediaStore.Images.Media.DATA};
+                    Cursor cursor = getContext().getContentResolver().query(uri,
+                            filePathColumn, null, null, null);
+                    if (cursor != null) {
+                        cursor.moveToFirst();
+
+                        int columnIndex = cursor.getColumnIndex(filePathColumn[0]);
+                        String picturePath = cursor.getString(columnIndex);
+                        Bitmap bitmap = BitmapFactory.decodeFile(picturePath);
+                        if (bitmap != null) {
+                            addBitmap(bitmap);
+                            bitmap.recycle();
+                        }
+                        cursor.close();
+                    }
+                }
+            }
+        }
+        super.onActivityResult(requestCode, resultCode, data);
+    }
+
+    private void doSelectImage() {
+        Activity activity = getActivity();
+        if (activity == null) {
+            return;
+        }
+
+        boolean hasCamera = ActivityCompat.checkSelfPermission(activity, Manifest.permission.CAMERA) == PackageManager.PERMISSION_GRANTED;
+        boolean hasStorage = ActivityCompat.checkSelfPermission(activity, Manifest.permission.READ_EXTERNAL_STORAGE) == PackageManager.PERMISSION_GRANTED;
+
+        List<Intent> intentList = new ArrayList<>();
+
+        Intent pickIntent = new Intent(Intent.ACTION_PICK,
+                android.provider.MediaStore.Images.Media.EXTERNAL_CONTENT_URI);
+        Intent takePhotoIntent = new Intent(MediaStore.ACTION_IMAGE_CAPTURE);
+
+        if (hasStorage && hasCamera) {
+            addIntentsToList(activity, intentList, pickIntent);
+            addIntentsToList(activity, intentList, takePhotoIntent);
+
+            Intent chooserIntent = Intent.createChooser(
+                    intentList.remove(intentList.size() - 1),
+                    getString(R.string.account_edit_pick_image));
+
+            chooserIntent.putExtra(
+                    Intent.EXTRA_INITIAL_INTENTS,
+                    intentList.toArray(new Parcelable[]{}));
+
+             getActivity().startActivityForResult(chooserIntent, IMAGE_REQUEST);
+        } else if (hasStorage) {
+            getActivity().startActivityForResult(pickIntent, IMAGE_REQUEST);
+        } else {
+            getActivity().startActivityForResult(takePhotoIntent, IMAGE_REQUEST);
+        }
+    }
+
+    private void addIntentsToList(Context context, List<Intent> list, Intent intent) {
+        List<ResolveInfo> resInfo = context.getPackageManager().queryIntentActivities(intent, 0);
+        for (ResolveInfo resolveInfo : resInfo) {
+            String packageName = resolveInfo.activityInfo.packageName;
+            Intent targetedIntent = new Intent(intent);
+            targetedIntent.setPackage(packageName);
+            list.add(targetedIntent);
+        }
+    }
+
+    private void addBitmap(Bitmap bitmap) {
+        ByteArrayOutputStream stream = new ByteArrayOutputStream();
+        bitmap.compress(Bitmap.CompressFormat.PNG, 100, stream);
+        mViewModel.addImage(stream.toByteArray());
+        try {
+            stream.close();
+        } catch (IOException e) {
+            e.printStackTrace();
+        }
     }
 
     private static class ImageViewHolder extends RecyclerView.ViewHolder {
         private SquaredImageView siv;
 
         ImageViewHolder(@NonNull LayoutInflater inflater, ViewGroup parent) {
-            super(inflater.inflate(R.layout.list_item_transaction_image, parent));
+            super(inflater.inflate(R.layout.list_item_transaction_image, parent, false));
 
             siv = itemView.findViewById(R.id.image);
         }
 
         void bind(@NonNull TransactionImage image) {
-            BitmapFactory.Options options = new BitmapFactory.Options();
-            options.inJustDecodeBounds = true;
-            Bitmap bitmap = BitmapFactory.decodeByteArray(image.getImage(), 0, image.getImage().length, options);
+            Bitmap bitmap = BitmapFactory.decodeByteArray(image.getImage(), 0, image.getImage().length);
             siv.setImageBitmap(bitmap);
         }
     }

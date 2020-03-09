@@ -142,7 +142,10 @@ public class AccountEditFragment extends Fragment {
                     mAccount.setType(AccountType.fromInt(savedInstanceState.getInt(FIELD_TYPE)));
                 }
                 if (savedInstanceState.containsKey(FIELD_NAME)) {
-                    mAccount.setName(savedInstanceState.getString(FIELD_NAME));
+                    String value = savedInstanceState.getString(FIELD_NAME);
+                    if (value != null) {
+                        mAccount.setName(value);
+                    }
                 }
                 if (savedInstanceState.containsKey(FIELD_CURRENCY_ID)) {
                     mCurrency = mDatabase.getCurrencyDao().get(savedInstanceState.getInt(FIELD_CURRENCY_ID));
@@ -264,7 +267,7 @@ public class AccountEditFragment extends Fragment {
 
     @Override
     public void onActivityResult(int requestCode, int resultCode, Intent data) {
-        if (/*requestCode == IMAGE_REQUEST && */resultCode == Activity.RESULT_OK) {
+        if (requestCode == IMAGE_REQUEST && resultCode == Activity.RESULT_OK) {
             Bundle extras = data.getExtras();
             if (extras != null && extras.containsKey("data")) {
                 Bitmap selectedImage = (Bitmap) data.getExtras().get("data");
