@@ -192,6 +192,7 @@
 	<string name="transaction_editor_confirm_cancel">Закрыть редактор</string>
 	<string name="transaction_editor_no_accounts_title">Нет счетов</string>
 	<string name="transaction_editor_no_accounts_message">В приложении нет счетов. Необходимо создать хотя бы один, чтобы добавлять платежи</string>
+	<string name="images_text">Images</string>
 
 	<string name="dialog_ok">OK</string>
 	<string name="dialog_cancel">Отмена</string>

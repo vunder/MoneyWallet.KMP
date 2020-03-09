@@ -205,7 +205,7 @@ public class TransactionFragment extends Fragment {
                 } else {
                     mLocationObserver.removeObserver(mLocationObserverOwner);
                 }
-                mLocationObserver.observe(this, mLocationObserverOwner);
+                mLocationObserver.observe(getViewLifecycleOwner(), mLocationObserverOwner);
             }
         }
     }
@@ -327,16 +327,19 @@ public class TransactionFragment extends Fragment {
         if (requestCode == ScannerHelper.SCAN_QR_CODE_REQUEST && resultCode == Activity.RESULT_OK && data != null) {
             String format = data.getStringExtra("SCAN_RESULT_FORMAT");
             if (!StringUtils.isEmpty(format) && format.toUpperCase().compareTo("QR_CODE") == 0) {
-                String contents = data.getStringExtra("SCAN_RESULT").trim().replace("\u0000", "");
-                ReceiptInfo receiptInfo = ScannerHelper.parseReceipt(contents);
-                if (receiptInfo != null) {
-                    //Transaction
-                    int sign = receiptInfo.type == 1 ? -1 : 1;
-                    BigDecimal amount = BigDecimal.valueOf(receiptInfo.amount * sign);
-                    mViewModel.setDate(receiptInfo.date);
-                    mViewModel.setAmount(amount);
-                    //Splits
-                    scanSplits(receiptInfo);
+                String scanResult = data.getStringExtra("SCAN_RESULT");
+                if (scanResult != null) {
+                    String contents = scanResult.trim().replace("\u0000", "");
+                    ReceiptInfo receiptInfo = ScannerHelper.parseReceipt(contents);
+                    if (receiptInfo != null) {
+                        //Transaction
+                        int sign = receiptInfo.type == 1 ? -1 : 1;
+                        BigDecimal amount = BigDecimal.valueOf(receiptInfo.amount * sign);
+                        mViewModel.setDate(receiptInfo.date);
+                        mViewModel.setAmount(amount);
+                        //Splits
+                        scanSplits(receiptInfo);
+                    }
                 }
             }
         }
@@ -426,6 +429,7 @@ public class TransactionFragment extends Fragment {
         TransactionTransactionFragment transactionFragment = null;
         TransactionSplitsFragment splitsFragment = null;
         TransactionRecurringFragment recurringFragment = null;
+        TransactionImagesFragment imagesFragment = null;
         List<Fragment> fragments = this.getChildFragmentManager().getFragments();
         if (fragments.isEmpty()) {
             if (getArguments() != null) {
@@ -434,13 +438,19 @@ public class TransactionFragment extends Fragment {
                 if (mViewModel.isScheduledMode()) {
                     recurringFragment =
                             TransactionRecurringFragment.newInstance();
+                } else {
+                    imagesFragment = TransactionImagesFragment.newInstance();
                 }
             }
         } else {
             transactionFragment = (TransactionTransactionFragment) fragments.get(0);
             splitsFragment = (TransactionSplitsFragment) fragments.get(1);
-            if (mViewModel.isScheduledMode() && fragments.size() > 2) {
-                recurringFragment = (TransactionRecurringFragment) fragments.get(2);
+            if (mViewModel.isScheduledMode()) {
+                if (fragments.size() > 2) {
+                    recurringFragment = (TransactionRecurringFragment) fragments.get(2);
+                }
+            } else {
+                imagesFragment = (TransactionImagesFragment) fragments.get(fragments.size() - 1);
             }
         }
         if (transactionFragment != null) {
@@ -455,6 +465,9 @@ public class TransactionFragment extends Fragment {
                     getString(R.string.splits_text)
             );
         }
+        if (imagesFragment != null) {
+            adapter.addFragment(imagesFragment, getString(R.string.images_text));
+        }
         if (mViewModel.isScheduledMode() && recurringFragment != null) {
             adapter.addFragment(
                     recurringFragment,
@@ -464,7 +477,7 @@ public class TransactionFragment extends Fragment {
         viewPager.setAdapter(adapter);
     }
 
-    private class ViewPagerAdapter extends FragmentPagerAdapter {
+    private static class ViewPagerAdapter extends FragmentPagerAdapter {
         private final List<Fragment> mFragmentList = new ArrayList<>();
         private final List<String> mFragmentTitleList = new ArrayList<>();
 

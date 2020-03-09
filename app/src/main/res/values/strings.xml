@@ -167,6 +167,7 @@
     <string name="transaction_editor_confirm_cancel">Close editor</string>
     <string name="transaction_editor_no_accounts_title">No accounts</string>
     <string name="transaction_editor_no_accounts_message">Application has no accounts. You need to create at least one to create transactions</string>
+    <string name="images_text">Images</string>
 
     <string name="dialog_ok">OK</string>
     <string name="dialog_cancel">Cancel</string>

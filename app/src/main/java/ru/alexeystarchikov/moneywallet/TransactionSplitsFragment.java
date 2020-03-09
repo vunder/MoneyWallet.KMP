@@ -79,6 +79,8 @@ public class TransactionSplitsFragment extends TransactionFragmentBase {
     LinearLayout mExtraLayout1;
     @BindView(R.id.extra_values_layout)
     LinearLayout mExtraLayout2;
+    @BindView(R.id.recycler_view)
+    RecyclerView recyclerView;
 
     @Override
     public View onCreateView(@NonNull LayoutInflater inflater, @Nullable ViewGroup container,
@@ -88,7 +90,6 @@ public class TransactionSplitsFragment extends TransactionFragmentBase {
         mUnbinder = ButterKnife.bind(this, view);
 
         if (getContext() != null) {
-            RecyclerView recyclerView = view.findViewById(R.id.recycler_view);
             recyclerView.setLayoutManager(new LinearLayoutManager(getContext()));
             mSplitsAdapter = new SplitsAdapter(mViewModel.getCurrency());
             recyclerView.setAdapter(mSplitsAdapter);
