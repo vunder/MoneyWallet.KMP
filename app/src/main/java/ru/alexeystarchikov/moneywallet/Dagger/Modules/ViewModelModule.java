@@ -3,6 +3,8 @@ package ru.alexeystarchikov.moneywallet.Dagger.Modules;
 import androidx.lifecycle.ViewModel;
 import androidx.lifecycle.ViewModelProvider;
 
+import javax.inject.Singleton;
+
 import dagger.Binds;
 import dagger.Module;
 import dagger.multibindings.IntoMap;
@@ -137,6 +139,7 @@ public abstract class ViewModelModule {
 
     @Binds
     @IntoMap
+    @Singleton
     @ViewModelKey(ru.alexeystarchikov.moneywallet.ViewModels.TransactionEditViewModel.class)
     abstract ViewModel bindTransactionEditViewModel(ru.alexeystarchikov.moneywallet.ViewModels.TransactionEditViewModel viewModel);
 }
