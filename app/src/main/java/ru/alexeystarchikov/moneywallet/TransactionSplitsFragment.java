@@ -21,20 +21,15 @@ import java.util.Dictionary;
 import java.util.Hashtable;
 import java.util.List;
 
-import androidx.lifecycle.ViewModelProvider;
 import androidx.recyclerview.widget.LinearLayoutManager;
 import androidx.recyclerview.widget.RecyclerView;
-
-import javax.inject.Inject;
 
 import butterknife.BindView;
 import butterknife.ButterKnife;
 import butterknife.Unbinder;
 import io.reactivex.disposables.CompositeDisposable;
-import ru.alexeystarchikov.moneywallet.Dagger.App;
 import ru.alexeystarchikov.moneywallet.Models.Currency;
 import ru.alexeystarchikov.moneywallet.Models.Split;
-import ru.alexeystarchikov.moneywallet.ViewModels.TransactionEditViewModel;
 
 
 public class TransactionSplitsFragment extends TransactionFragmentBase {
@@ -47,21 +42,6 @@ public class TransactionSplitsFragment extends TransactionFragmentBase {
 
     private SplitsAdapter mSplitsAdapter;
     private CompositeDisposable mCompositeDisposable = new CompositeDisposable();
-
-    @Inject
-    ViewModelProvider.Factory mViewModelFactory;
-
-    private TransactionEditViewModel mViewModel;
-
-    @Override
-    public void onCreate(@Nullable Bundle savedInstanceState) {
-        super.onCreate(savedInstanceState);
-
-        if (getActivity() != null) {
-            ((App) getActivity().getApplication()).getAppComponent().inject(this);
-            mViewModel = new ViewModelProvider(getActivity(), mViewModelFactory).get(TransactionEditViewModel.class);
-        }
-    }
 
     @Override
     public void onActivityCreated(@Nullable Bundle savedInstanceState) {
