@@ -1,6 +1,8 @@
 package ru.alexeystarchikov.moneywallet;
 
 import android.content.res.Configuration;
+import android.graphics.Bitmap;
+import android.graphics.BitmapFactory;
 import android.os.Bundle;
 import android.view.LayoutInflater;
 import android.view.Menu;
@@ -119,10 +121,19 @@ public class TransactionImagesFragment extends Fragment {
     }
 
     private static class ImageViewHolder extends RecyclerView.ViewHolder {
-//        private SquaredImageView siv;
+        private SquaredImageView siv;
 
-        ImageViewHolder(LayoutInflater inflater, ViewGroup parent) {
+        ImageViewHolder(@NonNull LayoutInflater inflater, ViewGroup parent) {
             super(inflater.inflate(R.layout.list_item_transaction_image, parent));
+
+            siv = itemView.findViewById(R.id.image);
+        }
+
+        void bind(@NonNull TransactionImage image) {
+            BitmapFactory.Options options = new BitmapFactory.Options();
+            options.inJustDecodeBounds = true;
+            Bitmap bitmap = BitmapFactory.decodeByteArray(image.getImage(), 0, image.getImage().length, options);
+            siv.setImageBitmap(bitmap);
         }
     }
 
@@ -139,7 +150,7 @@ public class TransactionImagesFragment extends Fragment {
 
         @Override
         public void onBindViewHolder(@NonNull ImageViewHolder holder, int position) {
-
+            holder.bind(images.get(position));
         }
 
         @Override
