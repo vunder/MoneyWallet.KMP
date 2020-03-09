@@ -11,22 +11,33 @@ import android.view.ViewGroup;
 
 import androidx.annotation.NonNull;
 import androidx.annotation.Nullable;
+import androidx.appcompat.app.AppCompatActivity;
+import androidx.fragment.app.Fragment;
+import androidx.lifecycle.ViewModelProvider;
 import androidx.recyclerview.widget.GridLayoutManager;
 import androidx.recyclerview.widget.RecyclerView;
 
 import java.util.ArrayList;
 import java.util.List;
 
+import javax.inject.Inject;
+
 import butterknife.BindView;
 import butterknife.ButterKnife;
 import butterknife.Unbinder;
+import ru.alexeystarchikov.moneywallet.Dagger.App;
 import ru.alexeystarchikov.moneywallet.Models.TransactionImage;
+import ru.alexeystarchikov.moneywallet.ViewModels.TransactionEditViewModel;
 
-public class TransactionImagesFragment extends TransactionFragmentBase {
+public class TransactionImagesFragment extends Fragment {
     public static TransactionImagesFragment newInstance() {
         return new TransactionImagesFragment();
     }
 
+    @Inject
+    ViewModelProvider.Factory mViewModelFactory;
+
+    private TransactionEditViewModel mViewModel;
     private Unbinder mUnbinder;
     @BindView(R.id.recycler_view)
     RecyclerView recyclerView;
@@ -35,6 +46,22 @@ public class TransactionImagesFragment extends TransactionFragmentBase {
     @Override
     public void onCreate(Bundle savedInstanceState) {
         super.onCreate(savedInstanceState);
+
+        AppCompatActivity activity = (AppCompatActivity) getActivity();
+        if (activity != null) {
+            if (activity.getSupportActionBar() != null) {
+                activity.getSupportActionBar().setDisplayHomeAsUpEnabled(true);
+            }
+
+            activity.setTitle(R.string.images_text);
+
+            ((App) activity.getApplication()).getAppComponent().inject(this);
+            if (mViewModelFactory != null) {
+                mViewModel = new ViewModelProvider(activity, mViewModelFactory).get(TransactionEditViewModel.class);
+            } else {
+                mViewModel = new ViewModelProvider(activity).get(TransactionEditViewModel.class);
+            }
+        }
     }
 
     @Override
@@ -75,17 +102,24 @@ public class TransactionImagesFragment extends TransactionFragmentBase {
 
     @Override
     public boolean onOptionsItemSelected(MenuItem item) {
-        if (item.getItemId() == R.id.menu_image_add) {
+        switch (item.getItemId()) {
+            case android.R.id.home:
+                if (getActivity() != null) {
+                    getActivity().onBackPressed();
+                }
+                return true;
+            case R.id.menu_image_add:
 //            ImageEditDialogFragment fragment = ImageEditDialogFragment.newInstance(null, null,
 //                    mViewModel.getNewSplitAmount(), null, mViewModel.getCurrency().getId());
 //            fragment.setDialogListener(split -> mViewModel.addSplit(split));
 //            fragment.show(getChildFragmentManager(), "AddImage");
-            return true;
+                return true;
         }
         return super.onOptionsItemSelected(item);
     }
 
     private static class ImageViewHolder extends RecyclerView.ViewHolder {
+//        private SquaredImageView siv;
 
         ImageViewHolder(LayoutInflater inflater, ViewGroup parent) {
             super(inflater.inflate(R.layout.list_item_transaction_image, parent));

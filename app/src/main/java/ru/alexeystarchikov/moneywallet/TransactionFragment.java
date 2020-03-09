@@ -232,6 +232,8 @@ public class TransactionFragment extends Fragment {
         mViewModel.hasLocation().observe(this, flag -> mOptionsMenu.findItem(R.id.menu_transaction_remove_location).setVisible(flag));
         mViewModel.useLocation().removeObservers(this);
         mViewModel.useLocation().observe(this, flag -> mOptionsMenu.findItem(R.id.menu_transaction_location).setVisible(flag));
+
+        mOptionsMenu.findItem(R.id.menu_transaction_images).setVisible(!mViewModel.isScheduledMode());
 //        mViewModel.canSetLocation().removeObservers(this);
 //        mViewModel.canSetLocation().observe(this, flag -> {
 ////            mOptionsMenu.findItem(R.id.menu_transaction_location).setVisible(flag);
@@ -245,6 +247,9 @@ public class TransactionFragment extends Fragment {
                 if (this.onBackPressed() && getActivity() != null) {
                     getActivity().onBackPressed();
                 }
+                return true;
+            case R.id.menu_transaction_images:
+                getActivity().startActivity(TransactionImagesActivity.newIntent(getContext()));
                 return true;
             case R.id.menu_transaction_location:
                 if (getActivity() != null) {
@@ -429,7 +434,6 @@ public class TransactionFragment extends Fragment {
         TransactionTransactionFragment transactionFragment = null;
         TransactionSplitsFragment splitsFragment = null;
         TransactionRecurringFragment recurringFragment = null;
-        TransactionImagesFragment imagesFragment = null;
         List<Fragment> fragments = this.getChildFragmentManager().getFragments();
         if (fragments.isEmpty()) {
             if (getArguments() != null) {
@@ -438,8 +442,6 @@ public class TransactionFragment extends Fragment {
                 if (mViewModel.isScheduledMode()) {
                     recurringFragment =
                             TransactionRecurringFragment.newInstance();
-                } else {
-                    imagesFragment = TransactionImagesFragment.newInstance();
                 }
             }
         } else {
@@ -449,8 +451,6 @@ public class TransactionFragment extends Fragment {
                 if (fragments.size() > 2) {
                     recurringFragment = (TransactionRecurringFragment) fragments.get(2);
                 }
-            } else {
-                imagesFragment = (TransactionImagesFragment) fragments.get(fragments.size() - 1);
             }
         }
         if (transactionFragment != null) {
@@ -464,9 +464,6 @@ public class TransactionFragment extends Fragment {
                     splitsFragment,
                     getString(R.string.splits_text)
             );
-        }
-        if (imagesFragment != null) {
-            adapter.addFragment(imagesFragment, getString(R.string.images_text));
         }
         if (mViewModel.isScheduledMode() && recurringFragment != null) {
             adapter.addFragment(

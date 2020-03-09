@@ -9,6 +9,11 @@
         app:showAsAction="ifRoom|collapseActionView" />
 
     <item
+        android:id="@+id/menu_transaction_images"
+        android:title="@string/images_text"
+        app:showAsAction="collapseActionView" />
+
+    <item
         android:id="@+id/menu_transaction_remove_location"
         android:title="@string/transaction_remove_location"
         app:showAsAction="collapseActionView" />

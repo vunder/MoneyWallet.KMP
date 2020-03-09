@@ -53,6 +53,7 @@ import ru.alexeystarchikov.moneywallet.Services.TransactionsWatcherService;
 import ru.alexeystarchikov.moneywallet.SplitEditDialogFragment;
 import ru.alexeystarchikov.moneywallet.TransactionFragment;
 import ru.alexeystarchikov.moneywallet.TransactionFragmentBase;
+import ru.alexeystarchikov.moneywallet.TransactionImagesFragment;
 import ru.alexeystarchikov.moneywallet.TransactionListFragment;
 
 @Component(modules = { AppModule.class, DatabaseModule.class, InternalInfrastructureModule.class })
@@ -106,4 +107,5 @@ public interface AppComponent {
     void inject(CurrencyTransferDialogFragment fragment);
     void inject(AccountGroupEditFragment fragment);
     void inject(DatabaseClearPreferenceDialogFragmentCompat preference);
+    void inject(TransactionImagesFragment fragment);
 }
