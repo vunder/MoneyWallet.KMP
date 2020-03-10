@@ -72,9 +72,16 @@ public class TransactionEditViewModel extends AndroidViewModel {
     private MutableLiveData<String> mMemoData = new MutableLiveData<>();
     private MutableLiveData<String> mNumberData = new MutableLiveData<>();
     private MutableLiveData<String> mContactData = new MutableLiveData<>();
-    private MutableLiveData<Boolean> mUseLocationData = new MutableLiveData<>();
-    private MutableLiveData<Boolean> mLocationAvailableData = new MutableLiveData<>();
-    private MutableLiveData<Boolean> mHasLocationData = new MutableLiveData<>();
+
+    //Should start GPS tracking
+    private MutableLiveData<Boolean> canTrackLocationData = new MutableLiveData<>();
+    //Transaction location switch state
+    private MutableLiveData<Boolean> transactionLocationData = new MutableLiveData<>();
+    //Does transaction have location data or not
+    private MutableLiveData<Boolean> hasLocationData = new MutableLiveData<>();
+    //Able to change location manually
+    private MutableLiveData<Boolean> canChangeLocationData = new MutableLiveData<>();
+
     private MutableLiveData<Date> mDateData = new MutableLiveData<>();
     private MutableLiveData<Boolean> mIsConfirmedData = new MutableLiveData<>();
     private MutableLiveData<Boolean> mHasChangedData = new MutableLiveData<>();
@@ -86,6 +93,7 @@ public class TransactionEditViewModel extends AndroidViewModel {
     private MutableLiveData<Boolean> mSplitsHasExtraData = new MutableLiveData<>();
 
     private MoneyWalletDatabase mDatabase;
+    private boolean isEditMode;
     private int mTransactionId;
     private Date mDate;
     private BigDecimal mAmount;
@@ -128,8 +136,8 @@ public class TransactionEditViewModel extends AndroidViewModel {
         mIsScheduledTransaction = isScheduledTransaction;
         mIsDuplicate = isDuplicate;
         mEditAndExecute = editAndExecute;
-        boolean editMode = transactionId > 0 && !isDuplicate && !editAndExecute;
-        mEditModeData.postValue(editMode);
+        isEditMode = transactionId > 0 && !isDuplicate && !editAndExecute;
+        mEditModeData.postValue(isEditMode);
 
         mSplitsToAdd.clear();
         mSplitsToEdit.clear();
@@ -324,9 +332,11 @@ public class TransactionEditViewModel extends AndroidViewModel {
         }
 
         boolean useLocationByDefault = preferences.getBoolean(PreferencesHelper.USE_LOCATION_BY_DEFAULT, true);
-        mUseLocationData.postValue(useLocationByDefault);
-        mHasLocationData.postValue(editMode && mTransactionLocation != null && mTransactionLocation.getId() > 0);
-        mLocationAvailableData.postValue((!mIsScheduledTransaction && mTransactionId == 0) || mEditAndExecute);
+        canTrackLocationData.postValue(useLocationByDefault && !isEditMode);
+        transactionLocationData.postValue(!isEditMode);
+        boolean hasLocation = mTransactionLocation != null && mTransactionLocation.getId() > 0;
+        hasLocationData.postValue(isEditMode && hasLocation);
+        canChangeLocationData.postValue(!isEditMode ? useLocationByDefault : hasLocation);
     }
 
     public Account getAccount() {
@@ -381,8 +391,20 @@ public class TransactionEditViewModel extends AndroidViewModel {
         return mContactData;
     }
 
-    public LiveData<Boolean> useLocation() {
-        return mUseLocationData;
+    public LiveData<Boolean> canTrackLocation() {
+        return canTrackLocationData;
+    }
+
+    public LiveData<Boolean> transactionLocation() {
+        return transactionLocationData;
+    }
+
+    public LiveData<Boolean> hasLocation() {
+        return hasLocationData;
+    }
+
+    public LiveData<Boolean> canChangeLocation() {
+        return canChangeLocationData;
     }
 
     public LiveData<String> memo() {
@@ -395,14 +417,6 @@ public class TransactionEditViewModel extends AndroidViewModel {
 
     public LiveData<Boolean> confirmed() {
         return mIsConfirmedData;
-    }
-
-    public LiveData<Boolean> hasLocation() {
-        return mHasLocationData;
-    }
-
-    public LiveData<Boolean> locationAvailable() {
-        return mLocationAvailableData;
     }
 
     public LiveData<String> splitsSum() {
@@ -602,8 +616,12 @@ public class TransactionEditViewModel extends AndroidViewModel {
         }
     }
 
-    public void setUseLocation(boolean useLocation) {
-        mUseLocationData.postValue(useLocation);
+    public void setTransactionLocation(boolean useLocation) {
+        transactionLocationData.postValue(useLocation);
+        canTrackLocationData.postValue(!isEditMode && useLocation);
+        if (!isEditMode) {
+            canChangeLocationData.postValue(useLocation);
+        }
     }
 
     public void setOtherAccount(Account otherAccount) {
@@ -643,7 +661,7 @@ public class TransactionEditViewModel extends AndroidViewModel {
         mTransactionLocation.setLatitude(latitude);
         mTransactionLocation.setLongitude(longitude);
         mTransactionLocation.setLocationSource(LocationSourceEnum.Manual);
-        mHasLocationData.postValue(true);
+        hasLocationData.postValue(true);
         raiseChanged();
     }
 
@@ -663,7 +681,7 @@ public class TransactionEditViewModel extends AndroidViewModel {
 
     public void removeLocation() {
         mTransactionLocation = null;
-        mHasLocationData.postValue(false);
+        hasLocationData.postValue(false);
         raiseChanged();
     }
 
@@ -1094,7 +1112,7 @@ public class TransactionEditViewModel extends AndroidViewModel {
         TransactionNotification oldTransactionNotification = ModelFactory.toNotification(mDatabase, oldTransaction);
 
         int transactionId;
-        boolean flag = mUseLocationData.getValue() != null && mUseLocationData.getValue();
+        boolean flag = transactionLocationData.getValue() != null && transactionLocationData.getValue();
         boolean useLocation = (mEditAndExecute && flag) || (!mIsScheduledTransaction && (flag || (mEditModeData.getValue() != null && mEditModeData.getValue())));
 
         if (mCategory != null) {

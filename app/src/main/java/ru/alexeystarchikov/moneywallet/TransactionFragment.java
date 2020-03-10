@@ -148,8 +148,8 @@ public class TransactionFragment extends Fragment {
             }
         });
         mViewModel.hasChanged().observe(getViewLifecycleOwner(), flag -> hasChanged = flag);
-        mViewModel.useLocation().observe(getViewLifecycleOwner(), useLocation -> {
-            if (useLocation) {
+        mViewModel.canTrackLocation().observe(getViewLifecycleOwner(), trackLocation -> {
+            if (trackLocation) {
                 lookupForLocation();
             } else {
                 stopLocation();
@@ -182,26 +182,28 @@ public class TransactionFragment extends Fragment {
     private static final int LOCATION_PERMISSION_REQUEST = 1;
 
     private void lookupForLocation() {
-        Context context = getContext();
-        if (context != null) {
-            SharedPreferences preferences = PreferenceManager.getDefaultSharedPreferences(context);
+        Activity activity = getActivity();
+        if (activity != null) {
+            SharedPreferences preferences = PreferenceManager.getDefaultSharedPreferences(activity);
             List<String> permissions = new ArrayList<>();
             if (ActivityCompat.checkSelfPermission(
-                    context,
+                    activity,
                     Manifest.permission.ACCESS_FINE_LOCATION) != PackageManager.PERMISSION_GRANTED)
                 permissions.add(Manifest.permission.ACCESS_FINE_LOCATION);
             if (ActivityCompat.checkSelfPermission(
-                    context,
+                    activity,
                     Manifest.permission.ACCESS_COARSE_LOCATION) != PackageManager.PERMISSION_GRANTED)
                 permissions.add(Manifest.permission.ACCESS_COARSE_LOCATION);
             if (!preferences.getBoolean("asked_for_location_permissions", false) && !permissions.isEmpty()) {
                 preferences.edit().putBoolean("asked_for_location_permissions", true).apply();
-                requestPermissions(permissions.toArray(new String[0]), LOCATION_PERMISSION_REQUEST);
+                ActivityCompat.shouldShowRequestPermissionRationale(activity, Manifest.permission.ACCESS_FINE_LOCATION);
+                ActivityCompat.shouldShowRequestPermissionRationale(activity, Manifest.permission.ACCESS_COARSE_LOCATION);
+                ActivityCompat.requestPermissions(activity, permissions.toArray(new String[0]), LOCATION_PERMISSION_REQUEST);
                 return;
             }
             if (permissions.isEmpty()) {
                 if (mLocationObserver == null) {
-                    mLocationObserver = new LocationObserver(context, null);
+                    mLocationObserver = new LocationObserver(activity, null);
                 } else {
                     mLocationObserver.removeObserver(mLocationObserverOwner);
                 }
@@ -230,8 +232,8 @@ public class TransactionFragment extends Fragment {
 
         mViewModel.hasLocation().removeObservers(this);
         mViewModel.hasLocation().observe(this, flag -> mOptionsMenu.findItem(R.id.menu_transaction_remove_location).setVisible(flag));
-        mViewModel.useLocation().removeObservers(this);
-        mViewModel.useLocation().observe(this, flag -> mOptionsMenu.findItem(R.id.menu_transaction_location).setVisible(flag));
+        mViewModel.canChangeLocation().removeObservers(this);
+        mViewModel.canChangeLocation().observe(this, flag -> mOptionsMenu.findItem(R.id.menu_transaction_location).setVisible(flag));
 
         mOptionsMenu.findItem(R.id.menu_transaction_images).setVisible(!mViewModel.isScheduledMode());
 //        mViewModel.canSetLocation().removeObservers(this);
@@ -249,7 +251,9 @@ public class TransactionFragment extends Fragment {
                 }
                 return true;
             case R.id.menu_transaction_images:
-                getActivity().startActivity(TransactionImagesActivity.newIntent(getContext()));
+                if (getActivity() != null) {
+                    getActivity().startActivity(TransactionImagesActivity.newIntent(getContext()));
+                }
                 return true;
             case R.id.menu_transaction_location:
                 if (getActivity() != null) {
