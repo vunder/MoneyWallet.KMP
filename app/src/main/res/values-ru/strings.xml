@@ -198,6 +198,8 @@
     <string name="transaction_editor_images_need_to_resize_resize">Уменьшить</string>
     <string name="transaction_editor_images_need_to_resize_reject">Не добавлять</string>
     <string name="transaction_editor_images_need_to_resize_resized">Изображение уменьшено до %.2fМб</string>
+	<string name="transaction_editor_images_delete_title">Удалить изображения</string>
+	<string name="transaction_editor_images_delete_message">Удалить %d выбранных изображений?</string>
 
 	<string name="dialog_ok">OK</string>
 	<string name="dialog_cancel">Отмена</string>

@@ -786,6 +786,17 @@ public class TransactionEditViewModel extends AndroidViewModel {
         raiseChanged();
     }
 
+    public void deleteImages(List<TransactionImage> images) {
+        for (TransactionImage image : images) {
+            this.images.remove(image);
+            images2Add.remove(image);
+            if (image.getId() > 0) {
+                images2Delete.add(image);
+            }
+        }
+        raiseImages();
+    }
+
     public Single<Boolean> save() {
         //checking canSave
         if (!canSave()) {

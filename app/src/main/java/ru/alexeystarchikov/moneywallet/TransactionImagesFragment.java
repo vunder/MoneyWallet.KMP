@@ -79,6 +79,7 @@ public class TransactionImagesFragment extends Fragment implements OnBackPressed
     private CompositeDisposable compositeDisposable = new CompositeDisposable();
     private SelectionTracker<Long> tracker;
     private boolean selectionMode = false;
+    private Menu menu;
 
     @Override
     public void onCreate(Bundle savedInstanceState) {
@@ -145,16 +146,20 @@ public class TransactionImagesFragment extends Fragment implements OnBackPressed
                     return true;
                 }
             }).build();
+            tracker.addObserver(new SelectionTracker.SelectionObserver() {
+                @Override
+                public void onItemStateChanged(@NonNull Object key, boolean selected) {
+                    if (!tracker.hasSelection()) {
+                        selectionMode = false;
+                        updateSelectionMode();
+                    }
+                }
+            });
             adapter.setTracker(tracker);
             adapter.setOnLongClickListener(pos -> {
                 if (!selectionMode) {
                     selectionMode = true;
-                    AppCompatActivity activity = (AppCompatActivity) getActivity();
-                    if (activity != null) {
-                        if (activity.getSupportActionBar() != null) {
-                            activity.getSupportActionBar().setDisplayHomeAsUpEnabled(false);
-                        }
-                    }
+                    updateSelectionMode();
                     tracker.select(pos);
                 }
             });
@@ -178,6 +183,7 @@ public class TransactionImagesFragment extends Fragment implements OnBackPressed
     @Override
     public void onCreateOptionsMenu(@NonNull Menu menu, MenuInflater inflater) {
         inflater.inflate(R.menu.menu_transaction_images, menu);
+        this.menu = menu;
     }
 
     @Override
@@ -191,25 +197,25 @@ public class TransactionImagesFragment extends Fragment implements OnBackPressed
             case R.id.menu_image_add:
                 selectImage();
                 return true;
+            case R.id.menu_image_delete:
+                if (tracker.hasSelection() && getContext() != null) {
+                    new AlertDialog.Builder(getContext())
+                            .setTitle(R.string.transaction_editor_images_delete_title)
+                            .setMessage(getString(R.string.transaction_editor_images_delete_message, tracker.getSelection().size()))
+                            .setNegativeButton(R.string.dialog_no, null)
+                            .setPositiveButton(R.string.budget_delete, (di, w) -> {
+                                List<TransactionImage> images = new ArrayList<>();
+                                for (long pos : tracker.getSelection()) {
+                                    images.add(adapter.images.get((int)pos));
+                                }
+                                tracker.clearSelection();
+                                mViewModel.deleteImages(images);
+                            })
+                            .show();
+                }
+                return true;
         }
         return super.onOptionsItemSelected(item);
-    }
-
-    private void selectImage() {
-        Activity activity = getActivity();
-        if (activity == null) {
-            return;
-        }
-
-        boolean hasCamera = ActivityCompat.checkSelfPermission(activity, Manifest.permission.CAMERA) == PackageManager.PERMISSION_GRANTED;
-        boolean hasStorage = ActivityCompat.checkSelfPermission(activity, Manifest.permission.READ_EXTERNAL_STORAGE) == PackageManager.PERMISSION_GRANTED;
-        if (!hasCamera || !hasStorage) {
-            ActivityCompat.shouldShowRequestPermissionRationale(activity, Manifest.permission.CAMERA);
-            ActivityCompat.shouldShowRequestPermissionRationale(activity, Manifest.permission.READ_EXTERNAL_STORAGE);
-            ActivityCompat.requestPermissions(activity, new String[]{Manifest.permission.CAMERA, Manifest.permission.READ_EXTERNAL_STORAGE}, PERMISSIONS_REQUEST);
-        } else {
-            doSelectImage();
-        }
     }
 
     @Override
@@ -264,16 +270,40 @@ public class TransactionImagesFragment extends Fragment implements OnBackPressed
         if (selectionMode) {
             tracker.clearSelection();
             selectionMode = false;
-
-            AppCompatActivity activity = (AppCompatActivity) getActivity();
-            if (activity != null) {
-                if (activity.getSupportActionBar() != null) {
-                    activity.getSupportActionBar().setDisplayHomeAsUpEnabled(true);
-                }
-            }
+            updateSelectionMode();
             return false;
         }
         return true;
+    }
+
+    private void updateSelectionMode() {
+        AppCompatActivity activity = (AppCompatActivity) getActivity();
+        if (activity != null) {
+            if (activity.getSupportActionBar() != null) {
+                activity.getSupportActionBar().setDisplayHomeAsUpEnabled(!selectionMode);
+            }
+        }
+        if (menu != null) {
+            menu.findItem(R.id.menu_image_add).setVisible(!selectionMode);
+            menu.findItem(R.id.menu_image_delete).setVisible(selectionMode);
+        }
+    }
+
+    private void selectImage() {
+        Activity activity = getActivity();
+        if (activity == null) {
+            return;
+        }
+
+        boolean hasCamera = ActivityCompat.checkSelfPermission(activity, Manifest.permission.CAMERA) == PackageManager.PERMISSION_GRANTED;
+        boolean hasStorage = ActivityCompat.checkSelfPermission(activity, Manifest.permission.READ_EXTERNAL_STORAGE) == PackageManager.PERMISSION_GRANTED;
+        if (!hasCamera || !hasStorage) {
+            ActivityCompat.shouldShowRequestPermissionRationale(activity, Manifest.permission.CAMERA);
+            ActivityCompat.shouldShowRequestPermissionRationale(activity, Manifest.permission.READ_EXTERNAL_STORAGE);
+            ActivityCompat.requestPermissions(activity, new String[]{Manifest.permission.CAMERA, Manifest.permission.READ_EXTERNAL_STORAGE}, PERMISSIONS_REQUEST);
+        } else {
+            doSelectImage();
+        }
     }
 
     private void doSelectImage() {
