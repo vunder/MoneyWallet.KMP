@@ -320,7 +320,7 @@ public class AccountEditFragment extends Fragment {
             addIntentsToList(activity, intentList, takePhotoIntent);
 
             Intent chooserIntent = Intent.createChooser(
-                    intentList.remove(intentList.size() - 1),
+                    takePhotoIntent,
                     getString(R.string.account_edit_pick_image));
 
             chooserIntent.putExtra(
