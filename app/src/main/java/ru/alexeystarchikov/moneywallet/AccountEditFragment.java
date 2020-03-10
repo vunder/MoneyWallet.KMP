@@ -238,7 +238,9 @@ public class AccountEditFragment extends Fragment {
         boolean hasCamera = ActivityCompat.checkSelfPermission(activity, Manifest.permission.CAMERA) == PackageManager.PERMISSION_GRANTED;
         boolean hasStorage = ActivityCompat.checkSelfPermission(activity, Manifest.permission.READ_EXTERNAL_STORAGE) == PackageManager.PERMISSION_GRANTED;
         if (!hasCamera || !hasStorage) {
-            requestPermissions(new String[]{Manifest.permission.CAMERA, Manifest.permission.READ_EXTERNAL_STORAGE}, PERMISSIONS_REQUEST);
+            ActivityCompat.shouldShowRequestPermissionRationale(activity, Manifest.permission.CAMERA);
+            ActivityCompat.shouldShowRequestPermissionRationale(activity, Manifest.permission.READ_EXTERNAL_STORAGE);
+            ActivityCompat.requestPermissions(activity, new String[]{Manifest.permission.CAMERA, Manifest.permission.READ_EXTERNAL_STORAGE}, PERMISSIONS_REQUEST);
         } else {
             doSelectImage();
         }
@@ -573,8 +575,6 @@ public class AccountEditFragment extends Fragment {
                 mImageView.setImageResource(R.drawable.account_type_bankloan);
                 break;
             case CreditCard:
-                mImageView.setImageResource(R.drawable.account_type_card);
-                break;
             case DebitCard:
                 mImageView.setImageResource(R.drawable.account_type_card);
                 break;

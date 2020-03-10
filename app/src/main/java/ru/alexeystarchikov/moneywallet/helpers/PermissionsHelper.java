@@ -17,6 +17,7 @@ public class PermissionsHelper {
                 Manifest.permission.INTERNET) == PackageManager.PERMISSION_GRANTED;
         if (!hasInternetPermission && !preferences.getBoolean("asked_for_internet_permissions", false)) {
             preferences.edit().putBoolean("asked_for_internet_permissions", true).apply();
+            ActivityCompat.shouldShowRequestPermissionRationale(activity, Manifest.permission.INTERNET);
             ActivityCompat.requestPermissions(activity, new String[]{Manifest.permission.INTERNET}, 0);
         }
     }
