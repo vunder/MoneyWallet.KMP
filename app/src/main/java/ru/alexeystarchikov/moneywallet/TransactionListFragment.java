@@ -59,7 +59,6 @@ import static ru.alexeystarchikov.moneywallet.Settings.SEARCH_DELAY;
 public class TransactionListFragment extends Fragment {
 
     private static final String ARG_REVIEW_TYPE = TransactionListFragment.class.getName() + ".REVIEW_TYPE";
-//    private static final String FILTER_FIELD = TransactionListFragment.class.getName() + ".FILTER";
 
     public static TransactionListFragment newInstance(ReviewType reviewType) {
         TransactionListFragment fragment = new TransactionListFragment();
