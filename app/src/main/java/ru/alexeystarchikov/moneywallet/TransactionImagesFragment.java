@@ -22,11 +22,13 @@ import android.view.MenuInflater;
 import android.view.MenuItem;
 import android.view.View;
 import android.view.ViewGroup;
+import android.widget.TextView;
 
 import androidx.annotation.NonNull;
 import androidx.annotation.Nullable;
 import androidx.appcompat.app.AlertDialog;
 import androidx.appcompat.app.AppCompatActivity;
+import androidx.appcompat.widget.AppCompatImageView;
 import androidx.core.app.ActivityCompat;
 import androidx.fragment.app.Fragment;
 import androidx.lifecycle.ViewModelProvider;
@@ -39,6 +41,7 @@ import java.io.ByteArrayOutputStream;
 import java.io.IOException;
 import java.util.ArrayList;
 import java.util.List;
+import java.util.Locale;
 
 import javax.inject.Inject;
 
@@ -108,7 +111,8 @@ public class TransactionImagesFragment extends Fragment {
 
         if (getContext() != null) {
             int orientation = getResources().getConfiguration().orientation;
-            recyclerView.setLayoutManager(new GridLayoutManager(getContext(), orientation == Configuration.ORIENTATION_PORTRAIT ? 2 : 4));
+            GridLayoutManager layout = new GridLayoutManager(getContext(), orientation == Configuration.ORIENTATION_PORTRAIT ? 2 : 4);
+            recyclerView.setLayoutManager(layout);
             adapter = new ImagesAdapter();
             recyclerView.setAdapter(adapter);
         }
@@ -294,17 +298,20 @@ public class TransactionImagesFragment extends Fragment {
     }
 
     private static class ImageViewHolder extends RecyclerView.ViewHolder {
-        private SquaredImageView siv;
+        private AppCompatImageView iv;
+        private TextView tv;
 
         ImageViewHolder(@NonNull LayoutInflater inflater, ViewGroup parent) {
             super(inflater.inflate(R.layout.list_item_transaction_image, parent, false));
 
-            siv = itemView.findViewById(R.id.image);
+            iv = itemView.findViewById(R.id.image);
+            tv = itemView.findViewById(R.id.image_text);
         }
 
         void bind(@NonNull TransactionImage image) {
             Bitmap bitmap = BitmapFactory.decodeByteArray(image.getImage(), 0, image.getImage().length);
-            siv.setImageBitmap(bitmap);
+            iv.setImageBitmap(bitmap);
+            tv.setText(String.format(Locale.getDefault(), "Width=%d Height=%d", bitmap.getWidth(), bitmap.getHeight()));
         }
     }
 
