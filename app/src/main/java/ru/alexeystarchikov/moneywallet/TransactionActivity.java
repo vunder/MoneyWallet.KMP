@@ -116,9 +116,9 @@ public class TransactionActivity extends SingleFragmentActivity {
     public boolean onKeyDown(int keyCode, KeyEvent event) {
         if (keyCode == KeyEvent.KEYCODE_BACK) {
             FragmentManager fm = getSupportFragmentManager();
-            TransactionFragment fragment = (TransactionFragment) fm.findFragmentById(R.id.fragment_container);
-            if (fragment != null) {
-                if (!fragment.onBackPressed())
+            Fragment fragment = fm.findFragmentById(R.id.fragment_container);
+            if (fragment instanceof TransactionFragment) {
+                if (!((TransactionFragment) fragment).onBackPressed())
                     return true;
             }
         }
