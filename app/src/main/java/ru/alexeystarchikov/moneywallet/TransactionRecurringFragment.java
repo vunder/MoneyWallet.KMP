@@ -4,7 +4,6 @@ import android.os.Bundle;
 
 import androidx.annotation.NonNull;
 import androidx.annotation.Nullable;
-import androidx.lifecycle.ViewModelProvider;
 
 import android.view.LayoutInflater;
 import android.view.View;
@@ -23,8 +22,6 @@ import java.util.Calendar;
 import java.util.Locale;
 import java.util.concurrent.TimeUnit;
 
-import javax.inject.Inject;
-
 import butterknife.BindView;
 import butterknife.ButterKnife;
 import butterknife.OnCheckedChanged;
@@ -32,10 +29,8 @@ import butterknife.OnItemSelected;
 import butterknife.Unbinder;
 import io.apptik.widget.multiselectspinner.MultiSelectSpinner;
 import io.reactivex.disposables.CompositeDisposable;
-import ru.alexeystarchikov.moneywallet.Dagger.App;
 import ru.alexeystarchikov.moneywallet.Models.ScheduleType;
 import ru.alexeystarchikov.moneywallet.RxExtentions.RxTextView;
-import ru.alexeystarchikov.moneywallet.ViewModels.TransactionEditViewModel;
 
 
 public class TransactionRecurringFragment extends TransactionFragmentBase {
@@ -44,22 +39,8 @@ public class TransactionRecurringFragment extends TransactionFragmentBase {
         return new TransactionRecurringFragment();
     }
 
-    @Inject
-    ViewModelProvider.Factory mViewModelFactory;
-
-    private TransactionEditViewModel mViewModel;
     private CompositeDisposable compositeDisposable = new CompositeDisposable();
     private Unbinder mUnbinder;
-
-    @Override
-    public void onCreate(@Nullable Bundle savedInstanceState) {
-        super.onCreate(savedInstanceState);
-
-        if (getActivity() != null) {
-            ((App) getActivity().getApplication()).getAppComponent().inject(this);
-            mViewModel = new ViewModelProvider(getActivity(), mViewModelFactory).get(TransactionEditViewModel.class);
-        }
-    }
 
     @Override
     public void onActivityCreated(@Nullable Bundle savedInstanceState) {

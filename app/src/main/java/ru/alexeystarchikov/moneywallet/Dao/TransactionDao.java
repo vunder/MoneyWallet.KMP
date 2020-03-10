@@ -42,6 +42,9 @@ public abstract class TransactionDao {
     @Insert
     public abstract long add(Split split);
 
+    @Insert
+    public abstract long add(TransactionImage image);
+
     @Update
     public abstract void update(Transaction transaction);
 
@@ -68,6 +71,9 @@ public abstract class TransactionDao {
 
     @Delete
     public abstract void remove(Split split);
+
+    @Delete
+    public abstract void remove(TransactionImage image);
 
     @Query("DELETE FROM `Transaction` WHERE TransactionID=:transactionId")
     public abstract void removeTransaction(int transactionId);

@@ -142,7 +142,10 @@ public class AccountEditFragment extends Fragment {
                     mAccount.setType(AccountType.fromInt(savedInstanceState.getInt(FIELD_TYPE)));
                 }
                 if (savedInstanceState.containsKey(FIELD_NAME)) {
-                    mAccount.setName(savedInstanceState.getString(FIELD_NAME));
+                    String value = savedInstanceState.getString(FIELD_NAME);
+                    if (value != null) {
+                        mAccount.setName(value);
+                    }
                 }
                 if (savedInstanceState.containsKey(FIELD_CURRENCY_ID)) {
                     mCurrency = mDatabase.getCurrencyDao().get(savedInstanceState.getInt(FIELD_CURRENCY_ID));
@@ -234,8 +237,10 @@ public class AccountEditFragment extends Fragment {
 
         boolean hasCamera = ActivityCompat.checkSelfPermission(activity, Manifest.permission.CAMERA) == PackageManager.PERMISSION_GRANTED;
         boolean hasStorage = ActivityCompat.checkSelfPermission(activity, Manifest.permission.READ_EXTERNAL_STORAGE) == PackageManager.PERMISSION_GRANTED;
-        if (!hasCamera || !hasStorage) {
-            requestPermissions(new String[]{Manifest.permission.CAMERA, Manifest.permission.READ_EXTERNAL_STORAGE}, PERMISSIONS_REQUEST);
+        if (!hasCamera && !hasStorage) {
+            ActivityCompat.shouldShowRequestPermissionRationale(activity, Manifest.permission.CAMERA);
+            ActivityCompat.shouldShowRequestPermissionRationale(activity, Manifest.permission.READ_EXTERNAL_STORAGE);
+            ActivityCompat.requestPermissions(activity, new String[]{Manifest.permission.CAMERA, Manifest.permission.READ_EXTERNAL_STORAGE}, PERMISSIONS_REQUEST);
         } else {
             doSelectImage();
         }
@@ -264,7 +269,7 @@ public class AccountEditFragment extends Fragment {
 
     @Override
     public void onActivityResult(int requestCode, int resultCode, Intent data) {
-        if (/*requestCode == IMAGE_REQUEST && */resultCode == Activity.RESULT_OK) {
+        if (requestCode == IMAGE_REQUEST && resultCode == Activity.RESULT_OK) {
             Bundle extras = data.getExtras();
             if (extras != null && extras.containsKey("data")) {
                 Bitmap selectedImage = (Bitmap) data.getExtras().get("data");
@@ -315,7 +320,7 @@ public class AccountEditFragment extends Fragment {
             addIntentsToList(activity, intentList, takePhotoIntent);
 
             Intent chooserIntent = Intent.createChooser(
-                    intentList.remove(intentList.size() - 1),
+                    takePhotoIntent,
                     getString(R.string.account_edit_pick_image));
 
             chooserIntent.putExtra(
@@ -570,8 +575,6 @@ public class AccountEditFragment extends Fragment {
                 mImageView.setImageResource(R.drawable.account_type_bankloan);
                 break;
             case CreditCard:
-                mImageView.setImageResource(R.drawable.account_type_card);
-                break;
             case DebitCard:
                 mImageView.setImageResource(R.drawable.account_type_card);
                 break;

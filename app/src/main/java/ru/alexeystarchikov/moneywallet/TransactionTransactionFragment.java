@@ -36,10 +36,7 @@ import androidx.annotation.Nullable;
 import androidx.appcompat.app.AlertDialog;
 import androidx.appcompat.widget.AppCompatAutoCompleteTextView;
 import androidx.core.app.ActivityCompat;
-import androidx.lifecycle.ViewModelProvider;
 import androidx.preference.PreferenceManager;
-
-import javax.inject.Inject;
 
 import butterknife.BindView;
 import butterknife.ButterKnife;
@@ -49,7 +46,6 @@ import butterknife.OnTouch;
 import butterknife.Unbinder;
 import io.reactivex.android.schedulers.AndroidSchedulers;
 import io.reactivex.disposables.CompositeDisposable;
-import ru.alexeystarchikov.moneywallet.Dagger.App;
 import ru.alexeystarchikov.moneywallet.Dialogs.AccountSelectionDialogFragment;
 import ru.alexeystarchikov.moneywallet.Dialogs.AmountDialogFragment;
 import ru.alexeystarchikov.moneywallet.Dialogs.CategorySelectionDialogFragment;
@@ -58,7 +54,6 @@ import ru.alexeystarchikov.moneywallet.Dialogs.ReceiverSelectionDialogFragment;
 import ru.alexeystarchikov.moneywallet.Models.Account;
 import ru.alexeystarchikov.moneywallet.Models.Category;
 import ru.alexeystarchikov.moneywallet.RxExtentions.RxTextView;
-import ru.alexeystarchikov.moneywallet.ViewModels.TransactionEditViewModel;
 
 
 public class TransactionTransactionFragment extends TransactionFragmentBase {
@@ -69,25 +64,6 @@ public class TransactionTransactionFragment extends TransactionFragmentBase {
 
     private static final int CONTACTS_PERMISSION_REQUEST = 1;
     private Unbinder mUnbinder;
-
-    @Inject
-    ViewModelProvider.Factory mViewModelFactory;
-
-    private TransactionEditViewModel mViewModel;
-
-    @Override
-    public void onCreate(Bundle savedInstanceState) {
-        super.onCreate(savedInstanceState);
-
-        if (getActivity() != null) {
-            ((App) getActivity().getApplication()).getAppComponent().inject(this);
-            if (mViewModelFactory != null) {
-                mViewModel = new ViewModelProvider(getActivity(), mViewModelFactory).get(TransactionEditViewModel.class);
-            } else {
-                mViewModel = new ViewModelProvider(getActivity()).get(TransactionEditViewModel.class);
-            }
-        }
-    }
 
     @Override
     public void onActivityCreated(@Nullable Bundle savedInstanceState) {
@@ -100,8 +76,8 @@ public class TransactionTransactionFragment extends TransactionFragmentBase {
         mViewModel.categoryText().observe(getViewLifecycleOwner(), mCategoryButton::setText);
         mViewModel.receiverText().observe(getViewLifecycleOwner(), mReceiverButton::setText);
         mViewModel.projectText().observe(getViewLifecycleOwner(), mProjectButton::setText);
-        mViewModel.useLocation().observe(getViewLifecycleOwner(), mUseLocationSwitch::setChecked);
-        mViewModel.locationAvailable().observe(getViewLifecycleOwner(), x -> mUseLocationSwitch.setVisibility(x ? View.VISIBLE : View.GONE));
+        mViewModel.transactionLocation().observe(getViewLifecycleOwner(), mUseLocationSwitch::setChecked);
+        mViewModel.editMode().observe(getViewLifecycleOwner(), x -> mUseLocationSwitch.setVisibility(!x ? View.VISIBLE : View.GONE));
         mViewModel.memo().observe(getViewLifecycleOwner(), text -> {
             String oldText = mMemoEditText.getText() != null ? mMemoEditText.getText().toString() : null;
             if (StringUtils.textChanged(text, oldText)) {
@@ -208,7 +184,8 @@ public class TransactionTransactionFragment extends TransactionFragmentBase {
                                         createContactsAdapter();
                                     } else if (!preferences.getBoolean("asked_for_contact_permissions", false)) {
                                         preferences.edit().putBoolean("asked_for_contact_permissions", true).apply();
-                                        requestPermissions(new String[]{Manifest.permission.READ_CONTACTS}, CONTACTS_PERMISSION_REQUEST);
+                                        ActivityCompat.shouldShowRequestPermissionRationale(getActivity(), Manifest.permission.READ_CONTACTS);
+                                        ActivityCompat.requestPermissions(getActivity(), new String[]{Manifest.permission.READ_CONTACTS}, CONTACTS_PERMISSION_REQUEST);
                                     }
                                 }
                                 mViewModel.setContact(text);
@@ -361,7 +338,7 @@ public class TransactionTransactionFragment extends TransactionFragmentBase {
 
     @OnCheckedChanged(R.id.transaction_edit_use_location)
     void locationChange(boolean flag) {
-        mViewModel.setUseLocation(flag);
+        mViewModel.setTransactionLocation(flag);
     }
 
     @OnClick(R.id.transaction_edit_project)

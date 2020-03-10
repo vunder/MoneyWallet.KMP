@@ -148,8 +148,8 @@ public class TransactionFragment extends Fragment {
             }
         });
         mViewModel.hasChanged().observe(getViewLifecycleOwner(), flag -> hasChanged = flag);
-        mViewModel.useLocation().observe(getViewLifecycleOwner(), useLocation -> {
-            if (useLocation) {
+        mViewModel.canTrackLocation().observe(getViewLifecycleOwner(), trackLocation -> {
+            if (trackLocation) {
                 lookupForLocation();
             } else {
                 stopLocation();
@@ -182,30 +182,32 @@ public class TransactionFragment extends Fragment {
     private static final int LOCATION_PERMISSION_REQUEST = 1;
 
     private void lookupForLocation() {
-        Context context = getContext();
-        if (context != null) {
-            SharedPreferences preferences = PreferenceManager.getDefaultSharedPreferences(context);
+        Activity activity = getActivity();
+        if (activity != null) {
+            SharedPreferences preferences = PreferenceManager.getDefaultSharedPreferences(activity);
             List<String> permissions = new ArrayList<>();
             if (ActivityCompat.checkSelfPermission(
-                    context,
+                    activity,
                     Manifest.permission.ACCESS_FINE_LOCATION) != PackageManager.PERMISSION_GRANTED)
                 permissions.add(Manifest.permission.ACCESS_FINE_LOCATION);
             if (ActivityCompat.checkSelfPermission(
-                    context,
+                    activity,
                     Manifest.permission.ACCESS_COARSE_LOCATION) != PackageManager.PERMISSION_GRANTED)
                 permissions.add(Manifest.permission.ACCESS_COARSE_LOCATION);
             if (!preferences.getBoolean("asked_for_location_permissions", false) && !permissions.isEmpty()) {
                 preferences.edit().putBoolean("asked_for_location_permissions", true).apply();
-                requestPermissions(permissions.toArray(new String[0]), LOCATION_PERMISSION_REQUEST);
+                ActivityCompat.shouldShowRequestPermissionRationale(activity, Manifest.permission.ACCESS_FINE_LOCATION);
+                ActivityCompat.shouldShowRequestPermissionRationale(activity, Manifest.permission.ACCESS_COARSE_LOCATION);
+                ActivityCompat.requestPermissions(activity, permissions.toArray(new String[0]), LOCATION_PERMISSION_REQUEST);
                 return;
             }
             if (permissions.isEmpty()) {
                 if (mLocationObserver == null) {
-                    mLocationObserver = new LocationObserver(context, null);
+                    mLocationObserver = new LocationObserver(activity, null);
                 } else {
                     mLocationObserver.removeObserver(mLocationObserverOwner);
                 }
-                mLocationObserver.observe(this, mLocationObserverOwner);
+                mLocationObserver.observe(getViewLifecycleOwner(), mLocationObserverOwner);
             }
         }
     }
@@ -230,8 +232,10 @@ public class TransactionFragment extends Fragment {
 
         mViewModel.hasLocation().removeObservers(this);
         mViewModel.hasLocation().observe(this, flag -> mOptionsMenu.findItem(R.id.menu_transaction_remove_location).setVisible(flag));
-        mViewModel.useLocation().removeObservers(this);
-        mViewModel.useLocation().observe(this, flag -> mOptionsMenu.findItem(R.id.menu_transaction_location).setVisible(flag));
+        mViewModel.canChangeLocation().removeObservers(this);
+        mViewModel.canChangeLocation().observe(this, flag -> mOptionsMenu.findItem(R.id.menu_transaction_location).setVisible(flag));
+
+        mOptionsMenu.findItem(R.id.menu_transaction_images).setVisible(!mViewModel.isScheduledMode());
 //        mViewModel.canSetLocation().removeObservers(this);
 //        mViewModel.canSetLocation().observe(this, flag -> {
 ////            mOptionsMenu.findItem(R.id.menu_transaction_location).setVisible(flag);
@@ -244,6 +248,11 @@ public class TransactionFragment extends Fragment {
             case android.R.id.home:
                 if (this.onBackPressed() && getActivity() != null) {
                     getActivity().onBackPressed();
+                }
+                return true;
+            case R.id.menu_transaction_images:
+                if (getActivity() != null) {
+                    getActivity().startActivity(TransactionImagesActivity.newIntent(getContext()));
                 }
                 return true;
             case R.id.menu_transaction_location:
@@ -327,16 +336,19 @@ public class TransactionFragment extends Fragment {
         if (requestCode == ScannerHelper.SCAN_QR_CODE_REQUEST && resultCode == Activity.RESULT_OK && data != null) {
             String format = data.getStringExtra("SCAN_RESULT_FORMAT");
             if (!StringUtils.isEmpty(format) && format.toUpperCase().compareTo("QR_CODE") == 0) {
-                String contents = data.getStringExtra("SCAN_RESULT").trim().replace("\u0000", "");
-                ReceiptInfo receiptInfo = ScannerHelper.parseReceipt(contents);
-                if (receiptInfo != null) {
-                    //Transaction
-                    int sign = receiptInfo.type == 1 ? -1 : 1;
-                    BigDecimal amount = BigDecimal.valueOf(receiptInfo.amount * sign);
-                    mViewModel.setDate(receiptInfo.date);
-                    mViewModel.setAmount(amount);
-                    //Splits
-                    scanSplits(receiptInfo);
+                String scanResult = data.getStringExtra("SCAN_RESULT");
+                if (scanResult != null) {
+                    String contents = scanResult.trim().replace("\u0000", "");
+                    ReceiptInfo receiptInfo = ScannerHelper.parseReceipt(contents);
+                    if (receiptInfo != null) {
+                        //Transaction
+                        int sign = receiptInfo.type == 1 ? -1 : 1;
+                        BigDecimal amount = BigDecimal.valueOf(receiptInfo.amount * sign);
+                        mViewModel.setDate(receiptInfo.date);
+                        mViewModel.setAmount(amount);
+                        //Splits
+                        scanSplits(receiptInfo);
+                    }
                 }
             }
         }
@@ -439,8 +451,10 @@ public class TransactionFragment extends Fragment {
         } else {
             transactionFragment = (TransactionTransactionFragment) fragments.get(0);
             splitsFragment = (TransactionSplitsFragment) fragments.get(1);
-            if (mViewModel.isScheduledMode() && fragments.size() > 2) {
-                recurringFragment = (TransactionRecurringFragment) fragments.get(2);
+            if (mViewModel.isScheduledMode()) {
+                if (fragments.size() > 2) {
+                    recurringFragment = (TransactionRecurringFragment) fragments.get(2);
+                }
             }
         }
         if (transactionFragment != null) {
@@ -464,7 +478,7 @@ public class TransactionFragment extends Fragment {
         viewPager.setAdapter(adapter);
     }
 
-    private class ViewPagerAdapter extends FragmentPagerAdapter {
+    private static class ViewPagerAdapter extends FragmentPagerAdapter {
         private final List<Fragment> mFragmentList = new ArrayList<>();
         private final List<String> mFragmentTitleList = new ArrayList<>();
 
