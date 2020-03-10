@@ -20,6 +20,7 @@ import android.view.LayoutInflater;
 import android.view.Menu;
 import android.view.MenuInflater;
 import android.view.MenuItem;
+import android.view.MotionEvent;
 import android.view.View;
 import android.view.ViewGroup;
 import android.widget.TextView;
@@ -32,6 +33,9 @@ import androidx.appcompat.widget.AppCompatImageView;
 import androidx.core.app.ActivityCompat;
 import androidx.fragment.app.Fragment;
 import androidx.lifecycle.ViewModelProvider;
+import androidx.recyclerview.selection.ItemDetailsLookup;
+import androidx.recyclerview.selection.SelectionTracker;
+import androidx.recyclerview.selection.StorageStrategy;
 import androidx.recyclerview.widget.GridLayoutManager;
 import androidx.recyclerview.widget.RecyclerView;
 
@@ -52,9 +56,10 @@ import io.reactivex.Maybe;
 import io.reactivex.disposables.CompositeDisposable;
 import ru.alexeystarchikov.moneywallet.Dagger.App;
 import ru.alexeystarchikov.moneywallet.Models.TransactionImage;
+import ru.alexeystarchikov.moneywallet.Reports.Dialogs.MyStableIdKeyProvider;
 import ru.alexeystarchikov.moneywallet.ViewModels.TransactionEditViewModel;
 
-public class TransactionImagesFragment extends Fragment {
+public class TransactionImagesFragment extends Fragment implements OnBackPressed {
     private static final int PERMISSIONS_REQUEST = 1;
     private static final int IMAGE_REQUEST = 2;
     private static final int IMAGE_MAX_SIZE = 1024 * 1024;//1Mb
@@ -72,6 +77,8 @@ public class TransactionImagesFragment extends Fragment {
     RecyclerView recyclerView;
     private ImagesAdapter adapter;
     private CompositeDisposable compositeDisposable = new CompositeDisposable();
+    private SelectionTracker<Long> tracker;
+    private boolean selectionMode = false;
 
     @Override
     public void onCreate(Bundle savedInstanceState) {
@@ -115,6 +122,42 @@ public class TransactionImagesFragment extends Fragment {
             recyclerView.setLayoutManager(layout);
             adapter = new ImagesAdapter();
             recyclerView.setAdapter(adapter);
+
+            tracker = new SelectionTracker.Builder<>(
+                    "mySelection",
+                    recyclerView,
+                    new MyStableIdKeyProvider(recyclerView),
+                    new ImageDetailsLookup(recyclerView),
+                    StorageStrategy.createLongStorage()
+            ).withSelectionPredicate(new SelectionTracker.SelectionPredicate<Long>() {
+                @Override
+                public boolean canSetStateForKey(@NonNull Long key, boolean nextState) {
+                    return selectionMode;
+                }
+
+                @Override
+                public boolean canSetStateAtPosition(int position, boolean nextState) {
+                    return selectionMode;
+                }
+
+                @Override
+                public boolean canSelectMultiple() {
+                    return true;
+                }
+            }).build();
+            adapter.setTracker(tracker);
+            adapter.setOnLongClickListener(pos -> {
+                if (!selectionMode) {
+                    selectionMode = true;
+                    AppCompatActivity activity = (AppCompatActivity) getActivity();
+                    if (activity != null) {
+                        if (activity.getSupportActionBar() != null) {
+                            activity.getSupportActionBar().setDisplayHomeAsUpEnabled(false);
+                        }
+                    }
+                    tracker.select(pos);
+                }
+            });
         }
 
         return view;
@@ -216,6 +259,23 @@ public class TransactionImagesFragment extends Fragment {
         super.onActivityResult(requestCode, resultCode, data);
     }
 
+    @Override
+    public boolean onBackPressed() {
+        if (selectionMode) {
+            tracker.clearSelection();
+            selectionMode = false;
+
+            AppCompatActivity activity = (AppCompatActivity) getActivity();
+            if (activity != null) {
+                if (activity.getSupportActionBar() != null) {
+                    activity.getSupportActionBar().setDisplayHomeAsUpEnabled(true);
+                }
+            }
+            return false;
+        }
+        return true;
+    }
+
     private void doSelectImage() {
         Activity activity = getActivity();
         if (activity == null) {
@@ -298,42 +358,94 @@ public class TransactionImagesFragment extends Fragment {
     }
 
     private static class ImageViewHolder extends RecyclerView.ViewHolder {
+        interface OnLongClick {
+            void onLongClick(long pos);
+        }
+
         private AppCompatImageView iv;
         private TextView tv;
 
-        ImageViewHolder(@NonNull LayoutInflater inflater, ViewGroup parent) {
+        ImageViewHolder(@NonNull LayoutInflater inflater, ViewGroup parent, OnLongClick longClickListener) {
             super(inflater.inflate(R.layout.list_item_transaction_image, parent, false));
+
+            itemView.setOnLongClickListener(v -> {
+                longClickListener.onLongClick(getAdapterPosition());
+                return true;
+            });
 
             iv = itemView.findViewById(R.id.image);
             tv = itemView.findViewById(R.id.image_text);
         }
 
-        void bind(@NonNull TransactionImage image) {
+        void bind(@NonNull TransactionImage image, boolean active) {
             Bitmap bitmap = BitmapFactory.decodeByteArray(image.getImage(), 0, image.getImage().length);
             iv.setImageBitmap(bitmap);
             tv.setText(String.format(Locale.getDefault(), "Width=%d Height=%d", bitmap.getWidth(), bitmap.getHeight()));
+            itemView.setActivated(active);
+        }
+
+        ItemDetailsLookup.ItemDetails<Long> getItemDetails() {
+            return new ItemDetailsLookup.ItemDetails<Long>() {
+                @Override
+                public int getPosition() {
+                    return getAdapterPosition();
+                }
+
+                @Override
+                public Long getSelectionKey() {
+                    return (long) getAdapterPosition();
+                }
+
+                @Override
+                public boolean inSelectionHotspot(@NonNull MotionEvent e) {
+                    return true;
+                }
+
+                @Override
+                public boolean inDragRegion(@NonNull MotionEvent e) {
+                    return false;
+                }
+            };
         }
     }
 
     private class ImagesAdapter extends RecyclerView.Adapter<ImageViewHolder> {
-
         private List<TransactionImage> images = new ArrayList<>();
+        private SelectionTracker<Long> mTracker;
+        private ImageViewHolder.OnLongClick longClickListener;
+
+        ImagesAdapter() {
+            setHasStableIds(true);
+        }
+
+        void setTracker(SelectionTracker<Long> tracker) {
+            mTracker = tracker;
+        }
+
+        void setOnLongClickListener(ImageViewHolder.OnLongClick listener) {
+            longClickListener = listener;
+        }
 
         @NonNull
         @Override
         public ImageViewHolder onCreateViewHolder(@NonNull ViewGroup parent, int viewType) {
             LayoutInflater layoutInflater = LayoutInflater.from(getContext());
-            return new ImageViewHolder(layoutInflater, parent);
+            return new ImageViewHolder(layoutInflater, parent, longClickListener);
         }
 
         @Override
         public void onBindViewHolder(@NonNull ImageViewHolder holder, int position) {
-            holder.bind(images.get(position));
+            holder.bind(images.get(position), mTracker != null && mTracker.isSelected((long) position));
         }
 
         @Override
         public int getItemCount() {
             return images.size();
+        }
+
+        @Override
+        public long getItemId(int position) {
+            return position;
         }
 
         void setItems(List<TransactionImage> images) {
@@ -410,6 +522,27 @@ public class TransactionImagesFragment extends Fragment {
                 e.printStackTrace();
             }
             return bytes;
+        }
+    }
+
+    private static class ImageDetailsLookup extends ItemDetailsLookup<Long> {
+        private RecyclerView mRecyclerView;
+
+        ImageDetailsLookup(RecyclerView recyclerView) {
+            mRecyclerView = recyclerView;
+        }
+
+        @Nullable
+        @Override
+        public ItemDetails<Long> getItemDetails(@NonNull MotionEvent e) {
+            View view = mRecyclerView.findChildViewUnder(e.getX(), e.getY());
+            if (view != null) {
+                RecyclerView.ViewHolder vh = mRecyclerView.getChildViewHolder(view);
+                if (vh != null) {
+                    return ((ImageViewHolder) vh).getItemDetails();
+                }
+            }
+            return null;
         }
     }
 }

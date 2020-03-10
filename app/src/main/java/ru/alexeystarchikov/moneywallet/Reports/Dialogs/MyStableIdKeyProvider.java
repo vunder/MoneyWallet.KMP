@@ -10,7 +10,7 @@ import java.util.Objects;
 public class MyStableIdKeyProvider extends ItemKeyProvider<Long> {
     private RecyclerView recyclerView;
 
-    MyStableIdKeyProvider(@NonNull RecyclerView recyclerView) {
+    public MyStableIdKeyProvider(@NonNull RecyclerView recyclerView) {
         super(ItemKeyProvider.SCOPE_MAPPED);
         this.recyclerView = recyclerView;
     }
