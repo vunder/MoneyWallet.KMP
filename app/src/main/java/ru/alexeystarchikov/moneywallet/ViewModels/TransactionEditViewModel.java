@@ -777,6 +777,7 @@ public class TransactionEditViewModel extends AndroidViewModel {
         images.add(image);
         images2Add.add(image);
         raiseImages();
+        raiseChanged();
     }
 
     public Single<Boolean> save() {
@@ -1105,6 +1106,16 @@ public class TransactionEditViewModel extends AndroidViewModel {
         }
     }
 
+    private void saveImages(int transactionId) {
+        for (TransactionImage image : images2Add) {
+            image.setTransactionId(transactionId);
+            mDatabase.getTransactionDao().add(image);
+        }
+        for (TransactionImage image : images2Delete) {
+            mDatabase.getTransactionDao().remove(image);
+        }
+    }
+
     private void processSave() {
         Transaction oldTransaction = mTransactionId > 0 && !mIsDuplicate && !mEditAndExecute ?
                 mDatabase.getTransactionDao().get(mTransactionId) :
@@ -1191,6 +1202,12 @@ public class TransactionEditViewModel extends AndroidViewModel {
                 }
             } else if (mTransactionId > 0 && mDatabase.getTransactionDao().getLocation(mTransactionId) != null) {
                 mDatabase.getTransactionDao().removeLocation(mTransactionId);
+            }
+
+            //Updating images
+            saveImages(transaction.getId());
+            if (transaction.getOtherTransactionId() != null) {
+                saveImages(transaction.getOtherTransactionId());
             }
 
             TransactionNotification newTransactionNotification = ModelFactory.toNotification(mDatabase, transaction);
