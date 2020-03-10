@@ -21,6 +21,7 @@ public class SquaredImageView extends androidx.appcompat.widget.AppCompatImageVi
     protected void onMeasure(int widthMeasureSpec, int heightMeasureSpec) {
         super.onMeasure(widthMeasureSpec, heightMeasureSpec);
 
-        setMeasuredDimension(getMeasuredWidth(), getMeasuredWidth());
+        int size = Math.max(getMeasuredWidth(), getMeasuredHeight());
+        setMeasuredDimension(size, size);
     }
 }

@@ -153,7 +153,9 @@ public class TransactionImagesFragment extends Fragment {
         boolean hasCamera = ActivityCompat.checkSelfPermission(activity, Manifest.permission.CAMERA) == PackageManager.PERMISSION_GRANTED;
         boolean hasStorage = ActivityCompat.checkSelfPermission(activity, Manifest.permission.READ_EXTERNAL_STORAGE) == PackageManager.PERMISSION_GRANTED;
         if (!hasCamera || !hasStorage) {
-            requestPermissions(new String[]{Manifest.permission.CAMERA, Manifest.permission.READ_EXTERNAL_STORAGE}, PERMISSIONS_REQUEST);
+            ActivityCompat.shouldShowRequestPermissionRationale(activity, Manifest.permission.CAMERA);
+            ActivityCompat.shouldShowRequestPermissionRationale(activity, Manifest.permission.READ_EXTERNAL_STORAGE);
+            ActivityCompat.requestPermissions(activity, new String[]{Manifest.permission.CAMERA, Manifest.permission.READ_EXTERNAL_STORAGE}, PERMISSIONS_REQUEST);
         } else {
             doSelectImage();
         }
@@ -227,18 +229,18 @@ public class TransactionImagesFragment extends Fragment {
             addIntentsToList(activity, intentList, takePhotoIntent);
 
             Intent chooserIntent = Intent.createChooser(
-                    intentList.remove(intentList.size() - 1),
+                    takePhotoIntent,
                     getString(R.string.account_edit_pick_image));
 
             chooserIntent.putExtra(
                     Intent.EXTRA_INITIAL_INTENTS,
                     intentList.toArray(new Parcelable[]{}));
 
-            getActivity().startActivityForResult(chooserIntent, IMAGE_REQUEST);
+            activity.startActivityForResult(chooserIntent, IMAGE_REQUEST);
         } else if (hasStorage) {
-            getActivity().startActivityForResult(pickIntent, IMAGE_REQUEST);
+            activity.startActivityForResult(pickIntent, IMAGE_REQUEST);
         } else {
-            getActivity().startActivityForResult(takePhotoIntent, IMAGE_REQUEST);
+            activity.startActivityForResult(takePhotoIntent, IMAGE_REQUEST);
         }
     }
 
@@ -258,7 +260,7 @@ public class TransactionImagesFragment extends Fragment {
         if (bytes != null) {
             if (bytes.length > IMAGE_MAX_SIZE) {
                 //Need to reduce size
-                compositeDisposable.add(reduceImageSize(bitmap, bytes.length).subscribe(mViewModel::addImage));
+                compositeDisposable.add(reduceImageSize(bitmap).subscribe(mViewModel::addImage));
             } else {
                 mViewModel.addImage(bytes);
             }
@@ -267,7 +269,7 @@ public class TransactionImagesFragment extends Fragment {
 
     private byte[] bitmapToPNGByteArray(Bitmap bitmap) {
         ByteArrayOutputStream stream = new ByteArrayOutputStream();
-        bitmap.compress(Bitmap.CompressFormat.PNG, 100, stream);
+        bitmap.compress(Bitmap.CompressFormat.JPEG, 100, stream);
         byte[] bytes = stream.toByteArray();
         try {
             stream.close();
@@ -278,38 +280,27 @@ public class TransactionImagesFragment extends Fragment {
         return bytes;
     }
 
-    private Maybe<byte[]> reduceImageSize(Bitmap bitmap, int currentSize) {
+    private Maybe<byte[]> reduceImageSize(Bitmap bitmap) {
         return Maybe.create(source -> {
-            //First - big resize to make size closer to IMAGE_MAX_SIZE limit
-            Bitmap resized = genericResize(bitmap, currentSize);
-            byte[] bytes = bitmapToPNGByteArray(resized);
-            while (bytes.length > IMAGE_MAX_SIZE) {
-                //Reducing by 5% until we'd fix image size limit
-                Bitmap reduced = reduceSize(resized, 0.95f);
-                resized.recycle();
-                resized = reduced;
-                bytes = bitmapToPNGByteArray(resized);
-            }
-            resized.recycle();
+            Bitmap reducedBitmap;
+            byte[] bytes;
+            float scale = 0.9f;
+            do {
+                //Reducing by 10% until we'd fix image size limit
+                reducedBitmap = reduceSize(bitmap, scale);
+                bytes = bitmapToPNGByteArray(reducedBitmap);
+                reducedBitmap.recycle();
+                scale *= 0.9;
+            } while (bytes.length > IMAGE_MAX_SIZE);
             source.onSuccess(bytes);
         });
     }
 
     /**
-     * Generic resize. Scaling factor is array size divided by 2 because scale applies to width and height separate
-     * @param bitmap Source bitmap
-     * @param currentSize Source encoded array size
-     * @return Resized bitmap
-     */
-    private Bitmap genericResize(Bitmap bitmap, int currentSize) {
-        float scale = ((float) IMAGE_MAX_SIZE) / currentSize / 2;
-        return reduceSize(bitmap, scale);
-    }
-
-    /**
      * Scaled resize
+     *
      * @param bitmap Source bitmap
-     * @param scale Desired scale: <1 - reduce size, >1 - enlarge size
+     * @param scale  Desired scale: <1 - reduce size, >1 - enlarge size
      * @return Resized bitmap
      */
     private Bitmap reduceSize(Bitmap bitmap, float scale) {
@@ -319,6 +310,7 @@ public class TransactionImagesFragment extends Fragment {
         Matrix matrix = new Matrix();
         // RESIZE THE BIT MAP
         matrix.postScale(scale, scale);
+        matrix.postRotate(90);
 
         // "RECREATE" THE NEW BITMAP
         return Bitmap.createBitmap(bitmap, 0, 0, width, height, matrix, false);
