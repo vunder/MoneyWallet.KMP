@@ -12,6 +12,7 @@ import android.graphics.Bitmap;
 import android.graphics.BitmapFactory;
 import android.graphics.Matrix;
 import android.net.Uri;
+import android.os.AsyncTask;
 import android.os.Bundle;
 import android.os.Parcelable;
 import android.provider.MediaStore;
@@ -31,6 +32,8 @@ import androidx.fragment.app.Fragment;
 import androidx.lifecycle.ViewModelProvider;
 import androidx.recyclerview.widget.GridLayoutManager;
 import androidx.recyclerview.widget.RecyclerView;
+
+import org.jetbrains.annotations.NotNull;
 
 import java.io.ByteArrayOutputStream;
 import java.io.IOException;
@@ -255,7 +258,7 @@ public class TransactionImagesFragment extends Fragment {
     }
 
     private void addBitmap(Bitmap bitmap) {
-        byte[] bytes = bitmapToPNGByteArray(bitmap);
+        byte[] bytes = ImageResizeTask.bitmapToPNGByteArray(bitmap);
 
         if (bytes != null) {
             if (bytes.length > IMAGE_MAX_SIZE) {
@@ -268,19 +271,6 @@ public class TransactionImagesFragment extends Fragment {
         }
     }
 
-    private byte[] bitmapToPNGByteArray(Bitmap bitmap) {
-        ByteArrayOutputStream stream = new ByteArrayOutputStream();
-        bitmap.compress(Bitmap.CompressFormat.JPEG, 100, stream);
-        byte[] bytes = stream.toByteArray();
-        try {
-            stream.close();
-        } catch (IOException e) {
-            bytes = null;
-            e.printStackTrace();
-        }
-        return bytes;
-    }
-
     private Maybe<byte[]> reduceImageSize(Bitmap bitmap, int currentSize) {
         return Maybe.create(source -> {
             if (getContext() != null) {
@@ -289,52 +279,18 @@ public class TransactionImagesFragment extends Fragment {
                         .setMessage(getString(R.string.transaction_editor_images_need_to_resize_message, currentSize / 1024f / 1024f, IMAGE_MAX_SIZE / 1024f / 1024f))
                         .setNegativeButton(R.string.transaction_editor_images_need_to_resize_reject, (dialogInterface, what) -> source.onComplete())
                         .setPositiveButton(R.string.transaction_editor_images_need_to_resize_resize, (dialogInterface, what) -> {
-                            byte[] bytes = doResize(bitmap);
-                            new AlertDialog.Builder(getContext())
-                                    .setTitle(getString(R.string.transaction_editor_images_need_to_resize_resized, bytes.length / 1024f / 1024f))
-                                    .setPositiveButton(R.string.dialog_ok, (d, w) -> source.onSuccess(bytes))
-                                    .show();
+                            ImageResizeTask task = new ImageResizeTask(x -> new AlertDialog.Builder(getContext())
+                                    .setTitle(getString(R.string.transaction_editor_images_need_to_resize_resized, x.length / 1024f / 1024f))
+                                    .setPositiveButton(R.string.dialog_ok, (d, w) -> source.onSuccess(x))
+                                    .show());
+                            task.execute(bitmap);
                         })
                         .setCancelable(true)
                         .show();
             } else {
-                source.onSuccess(doResize(bitmap));
+                new ImageResizeTask(source::onSuccess).execute(bitmap);
             }
         });
-    }
-
-    private byte[] doResize(Bitmap bitmap) {
-        byte[] bytes;
-        float scale = 0.9f;
-        do {
-            //Reducing by 10% until we'd fix image size limit
-            Bitmap reducedBitmap = reduceSize(bitmap, scale);
-            bytes = bitmapToPNGByteArray(reducedBitmap);
-            reducedBitmap.recycle();
-            scale *= 0.9;
-        } while (bytes.length > IMAGE_MAX_SIZE);
-        bitmap.recycle();
-        return bytes;
-    }
-
-    /**
-     * Scaled resize
-     *
-     * @param bitmap Source bitmap
-     * @param scale  Desired scale: <1 - reduce size, >1 - enlarge size
-     * @return Resized bitmap
-     */
-    private Bitmap reduceSize(Bitmap bitmap, float scale) {
-        int width = bitmap.getWidth();
-        int height = bitmap.getHeight();
-        // CREATE A MATRIX FOR THE MANIPULATION
-        Matrix matrix = new Matrix();
-        // RESIZE THE BIT MAP
-        matrix.postScale(scale, scale);
-        matrix.postRotate(90);
-
-        // "RECREATE" THE NEW BITMAP
-        return Bitmap.createBitmap(bitmap, 0, 0, width, height, matrix, false);
     }
 
     private static class ImageViewHolder extends RecyclerView.ViewHolder {
@@ -377,6 +333,76 @@ public class TransactionImagesFragment extends Fragment {
             this.images.clear();
             this.images.addAll(images);
             notifyDataSetChanged();
+        }
+    }
+
+    static class ImageResizeTask extends AsyncTask<Bitmap, Void, byte[]> {
+        interface OnResizeListener {
+            void onResize(byte[] bytes);
+        }
+
+        private OnResizeListener listener;
+
+        ImageResizeTask(@NotNull OnResizeListener listener) {
+            this.listener = listener;
+        }
+
+        @Override
+        protected byte[] doInBackground(Bitmap... bitmaps) {
+            return doResize(bitmaps[0]);
+        }
+
+        @Override
+        protected void onPostExecute(byte[] bytes) {
+            super.onPostExecute(bytes);
+            this.listener.onResize(bytes);
+        }
+
+        private byte[] doResize(Bitmap bitmap) {
+            byte[] bytes;
+            float scale = 0.9f;
+            do {
+                //Reducing by 10% until we'd fix image size limit
+                Bitmap reducedBitmap = reduceSize(bitmap, scale);
+                bytes = bitmapToPNGByteArray(reducedBitmap);
+                reducedBitmap.recycle();
+                scale *= 0.9;
+            } while (bytes.length > IMAGE_MAX_SIZE);
+            bitmap.recycle();
+            return bytes;
+        }
+
+        /**
+         * Scaled resize
+         *
+         * @param bitmap Source bitmap
+         * @param scale  Desired scale: <1 - reduce size, >1 - enlarge size
+         * @return Resized bitmap
+         */
+        private Bitmap reduceSize(Bitmap bitmap, float scale) {
+            int width = bitmap.getWidth();
+            int height = bitmap.getHeight();
+            // CREATE A MATRIX FOR THE MANIPULATION
+            Matrix matrix = new Matrix();
+            // RESIZE THE BIT MAP
+            matrix.postScale(scale, scale);
+            matrix.postRotate(90);
+
+            // "RECREATE" THE NEW BITMAP
+            return Bitmap.createBitmap(bitmap, 0, 0, width, height, matrix, false);
+        }
+
+        static byte[] bitmapToPNGByteArray(Bitmap bitmap) {
+            ByteArrayOutputStream stream = new ByteArrayOutputStream();
+            bitmap.compress(Bitmap.CompressFormat.JPEG, 100, stream);
+            byte[] bytes = stream.toByteArray();
+            try {
+                stream.close();
+            } catch (IOException e) {
+                bytes = null;
+                e.printStackTrace();
+            }
+            return bytes;
         }
     }
 }
