@@ -131,6 +131,7 @@ public class TransactionEditViewModel extends AndroidViewModel {
     }
 
     public void init(int transactionId, boolean isDuplicate, boolean isScheduledTransaction, boolean editAndExecute, Bundle arguments) {
+        mHasChangedData.postValue(false);
         mAccountChanged = false;
         mTransactionId = transactionId;
         mIsScheduledTransaction = isScheduledTransaction;
@@ -232,7 +233,7 @@ public class TransactionEditViewModel extends AndroidViewModel {
                     split.setTransactionId(0);
                     mSplitsToAdd.add(split);
                 }
-                for (TransactionImage image :images) {
+                for (TransactionImage image : images) {
                     image.setId(0);
                     image.setTransactionId(0);
                     images2Add.add(image);
