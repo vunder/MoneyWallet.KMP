@@ -10,6 +10,7 @@ import android.content.res.Configuration;
 import android.database.Cursor;
 import android.graphics.Bitmap;
 import android.graphics.BitmapFactory;
+import android.graphics.Matrix;
 import android.net.Uri;
 import android.os.Bundle;
 import android.os.Parcelable;
@@ -40,6 +41,8 @@ import javax.inject.Inject;
 import butterknife.BindView;
 import butterknife.ButterKnife;
 import butterknife.Unbinder;
+import io.reactivex.Maybe;
+import io.reactivex.disposables.CompositeDisposable;
 import ru.alexeystarchikov.moneywallet.Dagger.App;
 import ru.alexeystarchikov.moneywallet.Models.TransactionImage;
 import ru.alexeystarchikov.moneywallet.ViewModels.TransactionEditViewModel;
@@ -47,6 +50,7 @@ import ru.alexeystarchikov.moneywallet.ViewModels.TransactionEditViewModel;
 public class TransactionImagesFragment extends Fragment {
     private static final int PERMISSIONS_REQUEST = 1;
     private static final int IMAGE_REQUEST = 2;
+    private static final int IMAGE_MAX_SIZE = 1024 * 1024;//1Mb
 
     public static TransactionImagesFragment newInstance() {
         return new TransactionImagesFragment();
@@ -60,6 +64,7 @@ public class TransactionImagesFragment extends Fragment {
     @BindView(R.id.recycler_view)
     RecyclerView recyclerView;
     private ImagesAdapter adapter;
+    private CompositeDisposable compositeDisposable = new CompositeDisposable();
 
     @Override
     public void onCreate(Bundle savedInstanceState) {
@@ -111,6 +116,12 @@ public class TransactionImagesFragment extends Fragment {
     public void onDestroyView() {
         mUnbinder.unbind();
         super.onDestroyView();
+    }
+
+    @Override
+    public void onDestroy() {
+        compositeDisposable.dispose();
+        super.onDestroy();
     }
 
     @Override
@@ -223,7 +234,7 @@ public class TransactionImagesFragment extends Fragment {
                     Intent.EXTRA_INITIAL_INTENTS,
                     intentList.toArray(new Parcelable[]{}));
 
-             getActivity().startActivityForResult(chooserIntent, IMAGE_REQUEST);
+            getActivity().startActivityForResult(chooserIntent, IMAGE_REQUEST);
         } else if (hasStorage) {
             getActivity().startActivityForResult(pickIntent, IMAGE_REQUEST);
         } else {
@@ -242,14 +253,75 @@ public class TransactionImagesFragment extends Fragment {
     }
 
     private void addBitmap(Bitmap bitmap) {
+        byte[] bytes = bitmapToPNGByteArray(bitmap);
+
+        if (bytes != null) {
+            if (bytes.length > IMAGE_MAX_SIZE) {
+                //Need to reduce size
+                compositeDisposable.add(reduceImageSize(bitmap, bytes.length).subscribe(mViewModel::addImage));
+            } else {
+                mViewModel.addImage(bytes);
+            }
+        }
+    }
+
+    private byte[] bitmapToPNGByteArray(Bitmap bitmap) {
         ByteArrayOutputStream stream = new ByteArrayOutputStream();
         bitmap.compress(Bitmap.CompressFormat.PNG, 100, stream);
-        mViewModel.addImage(stream.toByteArray());
+        byte[] bytes = stream.toByteArray();
         try {
             stream.close();
         } catch (IOException e) {
+            bytes = null;
             e.printStackTrace();
         }
+        return bytes;
+    }
+
+    private Maybe<byte[]> reduceImageSize(Bitmap bitmap, int currentSize) {
+        return Maybe.create(source -> {
+            //First - big resize to make size closer to IMAGE_MAX_SIZE limit
+            Bitmap resized = genericResize(bitmap, currentSize);
+            byte[] bytes = bitmapToPNGByteArray(resized);
+            while (bytes.length > IMAGE_MAX_SIZE) {
+                //Reducing by 5% until we'd fix image size limit
+                Bitmap reduced = reduceSize(resized, 0.95f);
+                resized.recycle();
+                resized = reduced;
+                bytes = bitmapToPNGByteArray(resized);
+            }
+            resized.recycle();
+            source.onSuccess(bytes);
+        });
+    }
+
+    /**
+     * Generic resize. Scaling factor is array size divided by 2 because scale applies to width and height separate
+     * @param bitmap Source bitmap
+     * @param currentSize Source encoded array size
+     * @return Resized bitmap
+     */
+    private Bitmap genericResize(Bitmap bitmap, int currentSize) {
+        float scale = ((float) IMAGE_MAX_SIZE) / currentSize / 2;
+        return reduceSize(bitmap, scale);
+    }
+
+    /**
+     * Scaled resize
+     * @param bitmap Source bitmap
+     * @param scale Desired scale: <1 - reduce size, >1 - enlarge size
+     * @return Resized bitmap
+     */
+    private Bitmap reduceSize(Bitmap bitmap, float scale) {
+        int width = bitmap.getWidth();
+        int height = bitmap.getHeight();
+        // CREATE A MATRIX FOR THE MANIPULATION
+        Matrix matrix = new Matrix();
+        // RESIZE THE BIT MAP
+        matrix.postScale(scale, scale);
+
+        // "RECREATE" THE NEW BITMAP
+        return Bitmap.createBitmap(bitmap, 0, 0, width, height, matrix, false);
     }
 
     private static class ImageViewHolder extends RecyclerView.ViewHolder {
