@@ -24,6 +24,7 @@ import android.view.ViewGroup;
 
 import androidx.annotation.NonNull;
 import androidx.annotation.Nullable;
+import androidx.appcompat.app.AlertDialog;
 import androidx.appcompat.app.AppCompatActivity;
 import androidx.core.app.ActivityCompat;
 import androidx.fragment.app.Fragment;
@@ -76,7 +77,7 @@ public class TransactionImagesFragment extends Fragment {
                 activity.getSupportActionBar().setDisplayHomeAsUpEnabled(true);
             }
 
-            activity.setTitle(R.string.images_text);
+            activity.setTitle(R.string.transaction_editor_images);
 
             ((App) activity.getApplication()).getAppComponent().inject(this);
             if (mViewModelFactory != null) {
@@ -199,7 +200,6 @@ public class TransactionImagesFragment extends Fragment {
                         Bitmap bitmap = BitmapFactory.decodeFile(picturePath);
                         if (bitmap != null) {
                             addBitmap(bitmap);
-                            bitmap.recycle();
                         }
                         cursor.close();
                     }
@@ -260,9 +260,10 @@ public class TransactionImagesFragment extends Fragment {
         if (bytes != null) {
             if (bytes.length > IMAGE_MAX_SIZE) {
                 //Need to reduce size
-                compositeDisposable.add(reduceImageSize(bitmap).subscribe(mViewModel::addImage));
+                compositeDisposable.add(reduceImageSize(bitmap, bytes.length).subscribe(mViewModel::addImage));
             } else {
                 mViewModel.addImage(bytes);
+                bitmap.recycle();
             }
         }
     }
@@ -280,20 +281,40 @@ public class TransactionImagesFragment extends Fragment {
         return bytes;
     }
 
-    private Maybe<byte[]> reduceImageSize(Bitmap bitmap) {
+    private Maybe<byte[]> reduceImageSize(Bitmap bitmap, int currentSize) {
         return Maybe.create(source -> {
-            Bitmap reducedBitmap;
-            byte[] bytes;
-            float scale = 0.9f;
-            do {
-                //Reducing by 10% until we'd fix image size limit
-                reducedBitmap = reduceSize(bitmap, scale);
-                bytes = bitmapToPNGByteArray(reducedBitmap);
-                reducedBitmap.recycle();
-                scale *= 0.9;
-            } while (bytes.length > IMAGE_MAX_SIZE);
-            source.onSuccess(bytes);
+            if (getContext() != null) {
+                new AlertDialog.Builder(getContext())
+                        .setTitle(R.string.transaction_editor_images_need_to_resize_title)
+                        .setMessage(getString(R.string.transaction_editor_images_need_to_resize_message, currentSize / 1024f / 1024f, IMAGE_MAX_SIZE / 1024f / 1024f))
+                        .setNegativeButton(R.string.transaction_editor_images_need_to_resize_reject, (dialogInterface, what) -> source.onComplete())
+                        .setPositiveButton(R.string.transaction_editor_images_need_to_resize_resize, (dialogInterface, what) -> {
+                            byte[] bytes = doResize(bitmap);
+                            new AlertDialog.Builder(getContext())
+                                    .setTitle(getString(R.string.transaction_editor_images_need_to_resize_resized, bytes.length / 1024f / 1024f))
+                                    .setPositiveButton(R.string.dialog_ok, (d, w) -> source.onSuccess(bytes))
+                                    .show();
+                        })
+                        .setCancelable(true)
+                        .show();
+            } else {
+                source.onSuccess(doResize(bitmap));
+            }
         });
+    }
+
+    private byte[] doResize(Bitmap bitmap) {
+        byte[] bytes;
+        float scale = 0.9f;
+        do {
+            //Reducing by 10% until we'd fix image size limit
+            Bitmap reducedBitmap = reduceSize(bitmap, scale);
+            bytes = bitmapToPNGByteArray(reducedBitmap);
+            reducedBitmap.recycle();
+            scale *= 0.9;
+        } while (bytes.length > IMAGE_MAX_SIZE);
+        bitmap.recycle();
+        return bytes;
     }
 
     /**

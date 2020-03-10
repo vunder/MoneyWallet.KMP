@@ -10,7 +10,7 @@
 
     <item
         android:id="@+id/menu_transaction_images"
-        android:title="@string/images_text"
+        android:title="@string/transaction_editor_images"
         app:showAsAction="collapseActionView" />
 
     <item

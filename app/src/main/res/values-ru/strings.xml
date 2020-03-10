@@ -192,7 +192,12 @@
 	<string name="transaction_editor_confirm_cancel">Закрыть редактор</string>
 	<string name="transaction_editor_no_accounts_title">Нет счетов</string>
 	<string name="transaction_editor_no_accounts_message">В приложении нет счетов. Необходимо создать хотя бы один, чтобы добавлять платежи</string>
-	<string name="images_text">Картинки</string>
+	<string name="transaction_editor_images">Картинки</string>
+    <string name="transaction_editor_images_need_to_resize_title">Изображение слишком большое</string>
+    <string name="transaction_editor_images_need_to_resize_message">Размер текущего изображения %.2fМб. Это превышет максимальный размер в %.2fМб</string>
+    <string name="transaction_editor_images_need_to_resize_resize">Уменьшить</string>
+    <string name="transaction_editor_images_need_to_resize_reject">Не добавлять</string>
+    <string name="transaction_editor_images_need_to_resize_resized">Изображение уменьшено до %.2fМб</string>
 
 	<string name="dialog_ok">OK</string>
 	<string name="dialog_cancel">Отмена</string>

@@ -167,7 +167,12 @@
     <string name="transaction_editor_confirm_cancel">Close editor</string>
     <string name="transaction_editor_no_accounts_title">No accounts</string>
     <string name="transaction_editor_no_accounts_message">Application has no accounts. You need to create at least one to create transactions</string>
-    <string name="images_text">Images</string>
+    <string name="transaction_editor_images">Images</string>
+    <string name="transaction_editor_images_need_to_resize_title">Current image is too big</string>
+    <string name="transaction_editor_images_need_to_resize_message">Current image is %.2fMb. It is more that maximum limit %.2fMb</string>
+    <string name="transaction_editor_images_need_to_resize_resize">Resize</string>
+    <string name="transaction_editor_images_need_to_resize_reject">Do not add</string>
+    <string name="transaction_editor_images_need_to_resize_resized">Image was resized to %.2fMb</string>
 
     <string name="dialog_ok">OK</string>
     <string name="dialog_cancel">Cancel</string>
