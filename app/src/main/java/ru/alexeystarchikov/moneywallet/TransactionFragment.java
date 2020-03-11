@@ -5,6 +5,7 @@ import androidx.appcompat.app.AppCompatActivity;
 import androidx.appcompat.widget.Toolbar;
 import androidx.core.app.ActivityCompat;
 import androidx.fragment.app.Fragment;
+import androidx.fragment.app.FragmentActivity;
 import androidx.fragment.app.FragmentManager;
 import androidx.fragment.app.FragmentPagerAdapter;
 import androidx.lifecycle.Observer;
@@ -54,6 +55,7 @@ import ru.alexeystarchikov.moneywallet.Dialogs.LocationSelectionDialogFragment;
 import ru.alexeystarchikov.moneywallet.Models.Split;
 import ru.alexeystarchikov.moneywallet.Services.ReceiptInfoService;
 import ru.alexeystarchikov.moneywallet.ViewModels.TransactionEditViewModel;
+import ru.alexeystarchikov.moneywallet.ViewModels.ViewModelFactory;
 import ru.alexeystarchikov.moneywallet.helpers.LocationObserver;
 import ru.alexeystarchikov.moneywallet.helpers.PreferencesHelper;
 import ru.alexeystarchikov.moneywallet.helpers.ReceiptInfo;
@@ -116,9 +118,13 @@ public class TransactionFragment extends Fragment {
     public void onCreate(@Nullable Bundle savedInstanceState) {
         super.onCreate(savedInstanceState);
 
-        if (getActivity() != null) {
-            ((App) getActivity().getApplication()).getAppComponent().inject(this);
-            mViewModel = new ViewModelProvider(getActivity(), mViewModelFactory).get(TransactionEditViewModel.class);
+        FragmentActivity activity = getActivity();
+        if (activity != null) {
+            ((App) activity.getApplication()).getAppComponent().inject(this);
+            if (mViewModelFactory instanceof ViewModelFactory) {
+                ((ViewModelFactory) mViewModelFactory).clear();
+            }
+            mViewModel = new ViewModelProvider(activity, mViewModelFactory).get(TransactionEditViewModel.class);
         }
 
         if (getArguments() != null) {
