@@ -44,7 +44,8 @@
             android:id="@+id/transaction_icon_images"
             android:layout_width="10dp"
             android:layout_height="10dp"
-            android:layout_marginTop="4dp"
+            android:layout_marginTop="1dp"
+            tools:layout_editor_absoluteX="-3dp"
             app:layout_constraintTop_toTopOf="parent"
             app:srcCompat="@drawable/ic_attach_file_black_24dp" />
 
