@@ -224,56 +224,58 @@ public class TransactionsSynchronizationService
             if (folder.exists() && !mSending) {
                 mSending = true;
                 File[] files = folder.listFiles();
-                mCompositeDisposable.add(Observable.fromArray(files)
-                        .<File>concatMap(file -> {
-                            FileInputStream inputStream = new FileInputStream(file);
-                            Transformer transformer = TransformerFactory.newInstance().newTransformer();
-                            ByteArrayOutputStream byteArrayOutputStream = new ByteArrayOutputStream();
-                            Result output = new StreamResult(byteArrayOutputStream);
-                            Source input = new StreamSource(inputStream);
-                            transformer.transform(input, output);
+                if (files != null) {
+                    mCompositeDisposable.add(Observable.fromArray(files)
+                            .<File>concatMap(file -> {
+                                FileInputStream inputStream = new FileInputStream(file);
+                                Transformer transformer = TransformerFactory.newInstance().newTransformer();
+                                ByteArrayOutputStream byteArrayOutputStream = new ByteArrayOutputStream();
+                                Result output = new StreamResult(byteArrayOutputStream);
+                                Source input = new StreamSource(inputStream);
+                                transformer.transform(input, output);
 
-                            String text = new String(byteArrayOutputStream.toByteArray());
-                            String subscriber = text.substring(
-                                    text.indexOf("<Dest>") + 6,
-                                    text.indexOf("</Dest>")
-                            );
+                                String text = new String(byteArrayOutputStream.toByteArray());
+                                String subscriber = text.substring(
+                                        text.indexOf("<Dest>") + 6,
+                                        text.indexOf("</Dest>")
+                                );
 
-                            byte[] bytes = byteArrayOutputStream.toByteArray();
-                            inputStream.close();
-                            byteArrayOutputStream.close();
+                                byte[] bytes = byteArrayOutputStream.toByteArray();
+                                inputStream.close();
+                                byteArrayOutputStream.close();
 
-                            return Observable.create(
-                                    o -> mWrapper.sendTransaction(
-                                            subscriber,
-                                            file.getName(),
-                                            bytes
-                                    ).subscribe(
-                                            () -> {
-                                                o.onNext(file);
-                                                o.onComplete();
-                                            },
-                                            o::onError)
-                            );
-                        })
-                        .subscribe(
-                                file -> {
-                                    if (!file.delete()) {
-                                        throw new IOException("Cannot delete file " + file.getName());
+                                return Observable.create(
+                                        o -> mWrapper.sendTransaction(
+                                                subscriber,
+                                                file.getName(),
+                                                bytes
+                                        ).subscribe(
+                                                () -> {
+                                                    o.onNext(file);
+                                                    o.onComplete();
+                                                },
+                                                o::onError)
+                                );
+                            })
+                            .subscribe(
+                                    file -> {
+                                        if (!file.delete()) {
+                                            throw new IOException("Cannot delete file " + file.getName());
+                                        }
+                                    },
+                                    error -> {
+                                        error.printStackTrace();
+                                        mCalendarForSend = Calendar.getInstance(Locale.getDefault());
+                                        mSending = false;
+                                        querySend();
+                                    },
+                                    () -> {
+                                        mCalendarForSend = Calendar.getInstance(Locale.getDefault());
+                                        mSending = false;
+                                        querySend();
                                     }
-                                },
-                                error -> {
-                                    error.printStackTrace();
-                                    mCalendarForSend = Calendar.getInstance(Locale.getDefault());
-                                    mSending = false;
-                                    querySend();
-                                },
-                                () -> {
-                                    mCalendarForSend = Calendar.getInstance(Locale.getDefault());
-                                    mSending = false;
-                                    querySend();
-                                }
-                        ));
+                            ));
+                }
             } else {
                 mCalendarForSend = Calendar.getInstance(Locale.getDefault());
                 querySend();
@@ -293,9 +295,12 @@ public class TransactionsSynchronizationService
             } else {
                 File folder = new File(mApp.getFilesDir().getPath() + "/SyncSend");
                 if (folder.exists()) {
-                    for (File file : folder.listFiles()) {
-                        if (!file.delete()) {
-                            Log.d("", file.getName());
+                    File[] files = folder.listFiles();
+                    if (files != null) {
+                        for (File file : files) {
+                            if (!file.delete()) {
+                                Log.d("", file.getName());
+                            }
                         }
                     }
                 }

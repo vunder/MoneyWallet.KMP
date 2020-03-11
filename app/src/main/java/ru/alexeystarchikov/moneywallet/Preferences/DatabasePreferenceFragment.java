@@ -234,9 +234,12 @@ public class DatabasePreferenceFragment extends PreferenceFragmentCompat {
                 return;
             }
         } else {
-            for (File file : backupFolder.listFiles()) {
-                if (!file.delete()) {
-                    Log.e(this.getClass().getSimpleName(), "Not able to delete file " + file.getName());
+            File[] files = backupFolder.listFiles();
+            if (files != null) {
+                for (File file : files) {
+                    if (!file.delete()) {
+                        Log.e(this.getClass().getSimpleName(), "Not able to delete file " + file.getName());
+                    }
                 }
             }
         }

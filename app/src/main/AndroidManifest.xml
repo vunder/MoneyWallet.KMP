@@ -93,7 +93,7 @@
             android:name=".AccountGroupEditActivity"/>
 
         <provider
-            android:authorities="ru.alexeystarchikov.moneywallet"
+            android:authorities="${applicationId}"
             android:name="androidx.core.content.FileProvider"
             android:exported="false"
             android:grantUriPermissions="true">

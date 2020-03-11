@@ -16,6 +16,7 @@ import android.os.AsyncTask;
 import android.os.Bundle;
 import android.os.Parcelable;
 import android.provider.MediaStore;
+import android.util.Log;
 import android.view.LayoutInflater;
 import android.view.Menu;
 import android.view.MenuInflater;
@@ -32,6 +33,7 @@ import androidx.appcompat.app.AppCompatActivity;
 import androidx.appcompat.widget.AppCompatImageView;
 import androidx.appcompat.widget.Toolbar;
 import androidx.core.app.ActivityCompat;
+import androidx.core.content.FileProvider;
 import androidx.fragment.app.Fragment;
 import androidx.lifecycle.ViewModelProvider;
 import androidx.recyclerview.selection.ItemDetailsLookup;
@@ -43,6 +45,8 @@ import androidx.recyclerview.widget.RecyclerView;
 import org.jetbrains.annotations.NotNull;
 
 import java.io.ByteArrayOutputStream;
+import java.io.File;
+import java.io.FileOutputStream;
 import java.io.IOException;
 import java.util.ArrayList;
 import java.util.List;
@@ -386,13 +390,52 @@ public class TransactionImagesFragment extends Fragment implements OnBackPressed
         });
     }
 
-    private static class ImageViewHolder extends RecyclerView.ViewHolder {
+    private static class ImageViewHolder extends RecyclerView.ViewHolder implements View.OnClickListener {
+        @Override
+        public void onClick(View v) {
+            String filename = transactionImage.getId() + ".jpg";
+
+            File backupFolder = new File(v.getContext().getFilesDir().getPath() + "/images");
+            if (!backupFolder.exists()) {
+                if (!backupFolder.mkdir()) {
+                    return;
+                }
+            } else {
+                File[] files = backupFolder.listFiles();
+                if (files != null) {
+                    for (File file : files) {
+                        if (!file.delete()) {
+                            Log.e(this.getClass().getSimpleName(), "Not able to delete file " + file.getName());
+                        }
+                    }
+                }
+            }
+
+            try {
+                FileOutputStream os = new FileOutputStream(backupFolder.getPath() + "/" + filename);
+                os.write(transactionImage.getImage(), 0, transactionImage.getImage().length);
+                os.close();
+            } catch (Exception e) {
+                e.printStackTrace();
+                return;
+            }
+
+            File file = new File(backupFolder, filename);
+            Uri uri = FileProvider.getUriForFile(v.getContext(), BuildConfig.APPLICATION_ID, file);
+            Intent shareIntent = new Intent()
+                    .setAction(Intent.ACTION_VIEW)
+                    .setDataAndType(uri, "image/*")
+                    .addFlags(Intent.FLAG_GRANT_READ_URI_PERMISSION);
+            v.getContext().startActivity(shareIntent);
+        }
+
         interface OnLongClick {
             void onLongClick(long pos);
         }
 
         private AppCompatImageView iv;
         private TextView tv;
+        private TransactionImage transactionImage;
 
         ImageViewHolder(@NonNull LayoutInflater inflater, ViewGroup parent, OnLongClick longClickListener) {
             super(inflater.inflate(R.layout.list_item_transaction_image, parent, false));
@@ -404,9 +447,12 @@ public class TransactionImagesFragment extends Fragment implements OnBackPressed
 
             iv = itemView.findViewById(R.id.image);
             tv = itemView.findViewById(R.id.image_text);
+
+            itemView.setOnClickListener(this);
         }
 
         void bind(@NonNull TransactionImage image, boolean active) {
+            this.transactionImage = image;
             Bitmap bitmap = BitmapFactory.decodeByteArray(image.getImage(), 0, image.getImage().length);
             iv.setImageBitmap(bitmap);
             tv.setText(String.format(Locale.getDefault(), "Width=%d Height=%d", bitmap.getWidth(), bitmap.getHeight()));
