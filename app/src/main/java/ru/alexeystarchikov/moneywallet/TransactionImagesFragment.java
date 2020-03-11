@@ -164,6 +164,45 @@ public class TransactionImagesFragment extends Fragment implements OnBackPressed
                 }
             });
             adapter.setTracker(tracker);
+            adapter.setOnClickListener(pos -> {
+                if (!selectionMode) {
+                    TransactionImage transactionImage = adapter.images.get((int)pos);
+                    String filename = transactionImage.getId() + ".jpg";
+
+                    File backupFolder = new File(activity.getFilesDir().getPath() + "/images");
+                    if (!backupFolder.exists()) {
+                        if (!backupFolder.mkdir()) {
+                            return;
+                        }
+                    } else {
+                        File[] files = backupFolder.listFiles();
+                        if (files != null) {
+                            for (File file : files) {
+                                if (!file.delete()) {
+                                    Log.e(this.getClass().getSimpleName(), "Not able to delete file " + file.getName());
+                                }
+                            }
+                        }
+                    }
+
+                    try {
+                        FileOutputStream os = new FileOutputStream(backupFolder.getPath() + "/" + filename);
+                        os.write(transactionImage.getImage(), 0, transactionImage.getImage().length);
+                        os.close();
+                    } catch (Exception e) {
+                        e.printStackTrace();
+                        return;
+                    }
+
+                    File file = new File(backupFolder, filename);
+                    Uri uri = FileProvider.getUriForFile(activity, BuildConfig.APPLICATION_ID, file);
+                    Intent shareIntent = new Intent()
+                            .setAction(Intent.ACTION_VIEW)
+                            .setDataAndType(uri, "image/*")
+                            .addFlags(Intent.FLAG_GRANT_READ_URI_PERMISSION);
+                    activity.startActivity(shareIntent);
+                }
+            });
             adapter.setOnLongClickListener(pos -> {
                 if (!selectionMode) {
                     selectionMode = true;
@@ -399,69 +438,28 @@ public class TransactionImagesFragment extends Fragment implements OnBackPressed
         });
     }
 
-    private static class ImageViewHolder extends RecyclerView.ViewHolder implements View.OnClickListener {
-        @Override
-        public void onClick(View v) {
-            String filename = transactionImage.getId() + ".jpg";
-
-            File backupFolder = new File(v.getContext().getFilesDir().getPath() + "/images");
-            if (!backupFolder.exists()) {
-                if (!backupFolder.mkdir()) {
-                    return;
-                }
-            } else {
-                File[] files = backupFolder.listFiles();
-                if (files != null) {
-                    for (File file : files) {
-                        if (!file.delete()) {
-                            Log.e(this.getClass().getSimpleName(), "Not able to delete file " + file.getName());
-                        }
-                    }
-                }
-            }
-
-            try {
-                FileOutputStream os = new FileOutputStream(backupFolder.getPath() + "/" + filename);
-                os.write(transactionImage.getImage(), 0, transactionImage.getImage().length);
-                os.close();
-            } catch (Exception e) {
-                e.printStackTrace();
-                return;
-            }
-
-            File file = new File(backupFolder, filename);
-            Uri uri = FileProvider.getUriForFile(v.getContext(), BuildConfig.APPLICATION_ID, file);
-            Intent shareIntent = new Intent()
-                    .setAction(Intent.ACTION_VIEW)
-                    .setDataAndType(uri, "image/*")
-                    .addFlags(Intent.FLAG_GRANT_READ_URI_PERMISSION);
-            v.getContext().startActivity(shareIntent);
-        }
-
-        interface OnLongClick {
-            void onLongClick(long pos);
+    private static class ImageViewHolder extends RecyclerView.ViewHolder {
+        interface OnClick {
+            void onClick(long pos);
         }
 
         private AppCompatImageView iv;
         private TextView tv;
-        private TransactionImage transactionImage;
 
-        ImageViewHolder(@NonNull LayoutInflater inflater, ViewGroup parent, OnLongClick longClickListener) {
+        ImageViewHolder(@NonNull LayoutInflater inflater, ViewGroup parent, OnClick clickListener, OnClick longClickListener) {
             super(inflater.inflate(R.layout.list_item_transaction_image, parent, false));
 
+            itemView.setOnClickListener(v -> clickListener.onClick(getAdapterPosition()));
             itemView.setOnLongClickListener(v -> {
-                longClickListener.onLongClick(getAdapterPosition());
+                longClickListener.onClick(getAdapterPosition());
                 return true;
             });
 
             iv = itemView.findViewById(R.id.image);
             tv = itemView.findViewById(R.id.image_text);
-
-            itemView.setOnClickListener(this);
         }
 
         void bind(@NonNull TransactionImage image, boolean active) {
-            this.transactionImage = image;
             Bitmap bitmap = BitmapFactory.decodeByteArray(image.getImage(), 0, image.getImage().length);
             iv.setImageBitmap(bitmap);
             tv.setText(String.format(Locale.getDefault(), "Width=%d Height=%d", bitmap.getWidth(), bitmap.getHeight()));
@@ -496,7 +494,8 @@ public class TransactionImagesFragment extends Fragment implements OnBackPressed
     private class ImagesAdapter extends RecyclerView.Adapter<ImageViewHolder> {
         private List<TransactionImage> images = new ArrayList<>();
         private SelectionTracker<Long> mTracker;
-        private ImageViewHolder.OnLongClick longClickListener;
+        private ImageViewHolder.OnClick clickListener;
+        private ImageViewHolder.OnClick longClickListener;
 
         ImagesAdapter() {
             setHasStableIds(true);
@@ -506,7 +505,11 @@ public class TransactionImagesFragment extends Fragment implements OnBackPressed
             mTracker = tracker;
         }
 
-        void setOnLongClickListener(ImageViewHolder.OnLongClick listener) {
+        void setOnClickListener(ImageViewHolder.OnClick listener) {
+            clickListener = listener;
+        }
+
+        void setOnLongClickListener(ImageViewHolder.OnClick listener) {
             longClickListener = listener;
         }
 
@@ -514,7 +517,7 @@ public class TransactionImagesFragment extends Fragment implements OnBackPressed
         @Override
         public ImageViewHolder onCreateViewHolder(@NonNull ViewGroup parent, int viewType) {
             LayoutInflater layoutInflater = LayoutInflater.from(getContext());
-            return new ImageViewHolder(layoutInflater, parent, longClickListener);
+            return new ImageViewHolder(layoutInflater, parent, clickListener, longClickListener);
         }
 
         @Override
