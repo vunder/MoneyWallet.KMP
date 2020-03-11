@@ -276,9 +276,18 @@ public class TransactionImagesFragment extends Fragment implements OnBackPressed
     @Override
     public boolean onBackPressed() {
         if (selectionMode) {
+            int[] positions = new int[tracker.getSelection().size()];
+            int i = 0;
+            for (long pos : tracker.getSelection()) {
+                positions[i++] = (int) pos;
+            }
             tracker.clearSelection();
             selectionMode = false;
             updateSelectionMode();
+            for (int pos : positions) {
+                adapter.notifyItemChanged(pos);
+            }
+
             return false;
         }
         return true;
