@@ -15,7 +15,8 @@
         app:layout_constraintEnd_toEndOf="parent"
         app:layout_constraintStart_toStartOf="parent"
         app:layout_constraintTop_toTopOf="parent"
-        app:layout_constraintBottom_toTopOf="@id/image_text" />
+        app:layout_constraintBottom_toTopOf="@id/image_text"
+        android:stateListAnimator="@drawable/transaction_image_selector_scale" />
 
     <androidx.appcompat.widget.AppCompatImageView
         android:id="@+id/selection_icon"
@@ -23,7 +24,7 @@
         android:layout_height="wrap_content"
         app:layout_constraintStart_toStartOf="@+id/image"
         app:layout_constraintTop_toTopOf="@+id/image"
-        android:src="@drawable/transaction_image_selector" />
+        android:src="@drawable/transaction_image_selector_icon" />
 
     <TextView
         android:id="@+id/image_text"
