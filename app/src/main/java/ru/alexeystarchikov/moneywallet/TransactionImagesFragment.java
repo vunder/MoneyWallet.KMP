@@ -125,14 +125,62 @@ public class TransactionImagesFragment extends Fragment implements OnBackPressed
             int orientation = getResources().getConfiguration().orientation;
             GridLayoutManager layout = new GridLayoutManager(activity, orientation == Configuration.ORIENTATION_PORTRAIT ? 2 : 4);
             recyclerView.setLayoutManager(layout);
-            adapter = new ImagesAdapter();
+            adapter = new ImagesAdapter(
+                    pos -> {
+                        TransactionImage transactionImage = adapter.images.get((int) pos);
+                        if (!selectionMode) {
+                            viewImage(transactionImage, activity);
+                        }
+                    },
+                    pos -> {
+                        if (!selectionMode) {
+                            selectionMode = true;
+                            updateSelectionMode();
+                            tracker.select(pos);
+                        }
+                    }
+            );
             recyclerView.setAdapter(adapter);
 
             tracker = new SelectionTracker.Builder<>(
                     "mySelection",
                     recyclerView,
                     new MyStableIdKeyProvider(recyclerView),
-                    new ImageDetailsLookup(recyclerView),
+                    new ItemDetailsLookup<Long>() {
+                        @Nullable
+                        @Override
+                        public ItemDetails<Long> getItemDetails(@NonNull MotionEvent e) {
+                            View view = recyclerView.findChildViewUnder(e.getX(), e.getY());
+                            if (view != null) {
+                                RecyclerView.ViewHolder vh = recyclerView.getChildViewHolder(view);
+                                if (vh != null) {
+                                    return new ItemDetailsLookup.ItemDetails<Long>() {
+                                        @Override
+                                        public int getPosition() {
+                                            return vh.getAdapterPosition();
+                                        }
+
+                                        @Override
+                                        public Long getSelectionKey() {
+                                            return (long) vh.getAdapterPosition();
+                                        }
+
+                                        @Override
+                                        public boolean inSelectionHotspot(@NonNull MotionEvent e) {
+                                            return selectionMode;
+                                        }
+
+                                        @Override
+                                        public boolean inDragRegion(@NonNull MotionEvent e) {
+                                            return false;
+                                        }
+                                    };
+                                }
+                            }
+                            return null;
+                        }
+                    }
+                    ,
                     StorageStrategy.createLongStorage()
             ).withSelectionPredicate(new SelectionTracker.SelectionPredicate<Long>() {
                 @Override
@@ -164,52 +212,6 @@ public class TransactionImagesFragment extends Fragment implements OnBackPressed
                 }
             });
             adapter.setTracker(tracker);
-            adapter.setOnClickListener(pos -> {
-                if (!selectionMode) {
-                    TransactionImage transactionImage = adapter.images.get((int)pos);
-                    String filename = transactionImage.getId() + ".jpg";
-
-                    File backupFolder = new File(activity.getFilesDir().getPath() + "/images");
-                    if (!backupFolder.exists()) {
-                        if (!backupFolder.mkdir()) {
-                            return;
-                        }
-                    } else {
-                        File[] files = backupFolder.listFiles();
-                        if (files != null) {
-                            for (File file : files) {
-                                if (!file.delete()) {
-                                    Log.e(this.getClass().getSimpleName(), "Not able to delete file " + file.getName());
-                                }
-                            }
-                        }
-                    }
-
-                    try {
-                        FileOutputStream os = new FileOutputStream(backupFolder.getPath() + "/" + filename);
-                        os.write(transactionImage.getImage(), 0, transactionImage.getImage().length);
-                        os.close();
-                    } catch (Exception e) {
-                        e.printStackTrace();
-                        return;
-                    }
-
-                    File file = new File(backupFolder, filename);
-                    Uri uri = FileProvider.getUriForFile(activity, BuildConfig.APPLICATION_ID, file);
-                    Intent shareIntent = new Intent()
-                            .setAction(Intent.ACTION_VIEW)
-                            .setDataAndType(uri, "image/*")
-                            .addFlags(Intent.FLAG_GRANT_READ_URI_PERMISSION);
-                    activity.startActivity(shareIntent);
-                }
-            });
-            adapter.setOnLongClickListener(pos -> {
-                if (!selectionMode) {
-                    selectionMode = true;
-                    updateSelectionMode();
-                    tracker.select(pos);
-                }
-            });
         }
 
         return view;
@@ -438,6 +440,43 @@ public class TransactionImagesFragment extends Fragment implements OnBackPressed
         });
     }
 
+    private void viewImage(TransactionImage transactionImage, Activity activity) {
+        String filename = transactionImage.getId() + ".jpg";
+
+        File backupFolder = new File(activity.getFilesDir().getPath() + "/images");
+        if (!backupFolder.exists()) {
+            if (!backupFolder.mkdir()) {
+                return;
+            }
+        } else {
+            File[] files = backupFolder.listFiles();
+            if (files != null) {
+                for (File file : files) {
+                    if (!file.delete()) {
+                        Log.e(this.getClass().getSimpleName(), "Not able to delete file " + file.getName());
+                    }
+                }
+            }
+        }
+
+        try {
+            FileOutputStream os = new FileOutputStream(backupFolder.getPath() + "/" + filename);
+            os.write(transactionImage.getImage(), 0, transactionImage.getImage().length);
+            os.close();
+        } catch (Exception e) {
+            e.printStackTrace();
+            return;
+        }
+
+        File file = new File(backupFolder, filename);
+        Uri uri = FileProvider.getUriForFile(activity, BuildConfig.APPLICATION_ID, file);
+        Intent shareIntent = new Intent()
+                .setAction(Intent.ACTION_VIEW)
+                .setDataAndType(uri, "image/*")
+                .addFlags(Intent.FLAG_GRANT_READ_URI_PERMISSION);
+        activity.startActivity(shareIntent);
+    }
+
     private static class ImageViewHolder extends RecyclerView.ViewHolder {
         interface OnClick {
             void onClick(long pos);
@@ -465,30 +504,6 @@ public class TransactionImagesFragment extends Fragment implements OnBackPressed
             tv.setText(String.format(Locale.getDefault(), "Width=%d Height=%d", bitmap.getWidth(), bitmap.getHeight()));
             itemView.setActivated(active);
         }
-
-        ItemDetailsLookup.ItemDetails<Long> getItemDetails() {
-            return new ItemDetailsLookup.ItemDetails<Long>() {
-                @Override
-                public int getPosition() {
-                    return getAdapterPosition();
-                }
-
-                @Override
-                public Long getSelectionKey() {
-                    return (long) getAdapterPosition();
-                }
-
-                @Override
-                public boolean inSelectionHotspot(@NonNull MotionEvent e) {
-                    return true;
-                }
-
-                @Override
-                public boolean inDragRegion(@NonNull MotionEvent e) {
-                    return false;
-                }
-            };
-        }
     }
 
     private class ImagesAdapter extends RecyclerView.Adapter<ImageViewHolder> {
@@ -497,20 +512,14 @@ public class TransactionImagesFragment extends Fragment implements OnBackPressed
         private ImageViewHolder.OnClick clickListener;
         private ImageViewHolder.OnClick longClickListener;
 
-        ImagesAdapter() {
+        ImagesAdapter(ImageViewHolder.OnClick clickListener, ImageViewHolder.OnClick longClickListener) {
+            this.clickListener = clickListener;
+            this.longClickListener = longClickListener;
             setHasStableIds(true);
         }
 
         void setTracker(SelectionTracker<Long> tracker) {
             mTracker = tracker;
-        }
-
-        void setOnClickListener(ImageViewHolder.OnClick listener) {
-            clickListener = listener;
-        }
-
-        void setOnLongClickListener(ImageViewHolder.OnClick listener) {
-            longClickListener = listener;
         }
 
         @NonNull
@@ -609,27 +618,6 @@ public class TransactionImagesFragment extends Fragment implements OnBackPressed
                 e.printStackTrace();
             }
             return bytes;
-        }
-    }
-
-    private static class ImageDetailsLookup extends ItemDetailsLookup<Long> {
-        private RecyclerView mRecyclerView;
-
-        ImageDetailsLookup(RecyclerView recyclerView) {
-            mRecyclerView = recyclerView;
-        }
-
-        @Nullable
-        @Override
-        public ItemDetails<Long> getItemDetails(@NonNull MotionEvent e) {
-            View view = mRecyclerView.findChildViewUnder(e.getX(), e.getY());
-            if (view != null) {
-                RecyclerView.ViewHolder vh = mRecyclerView.getChildViewHolder(view);
-                if (vh != null) {
-                    return ((ImageViewHolder) vh).getItemDetails();
-                }
-            }
-            return null;
         }
     }
 }
