@@ -795,6 +795,7 @@ public class TransactionEditViewModel extends AndroidViewModel {
             }
         }
         raiseImages();
+        raiseChanged();
     }
 
     public Single<Boolean> save() {

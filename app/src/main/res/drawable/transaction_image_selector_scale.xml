@@ -3,13 +3,13 @@
     <item android:state_activated="true">
         <set>
             <objectAnimator
-                android:duration="200"
+                android:duration="100"
                 android:propertyName="scaleX"
                 android:valueTo="0.75"
                 android:valueType="floatType" />
 
             <objectAnimator
-                android:duration="200"
+                android:duration="100"
                 android:propertyName="scaleY"
                 android:valueTo="0.75"
                 android:valueType="floatType" />
@@ -17,16 +17,16 @@
         </set>
     </item>
 
-    <item>
+    <item android:state_activated="false">
         <set>
             <objectAnimator
-                android:duration="200"
+                android:duration="100"
                 android:propertyName="scaleX"
                 android:valueTo="1"
                 android:valueType="floatType" />
 
             <objectAnimator
-                android:duration="200"
+                android:duration="100"
                 android:propertyName="scaleY"
                 android:valueTo="1"
                 android:valueType="floatType" />

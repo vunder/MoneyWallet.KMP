@@ -30,6 +30,7 @@ import androidx.annotation.Nullable;
 import androidx.appcompat.app.AlertDialog;
 import androidx.appcompat.app.AppCompatActivity;
 import androidx.appcompat.widget.AppCompatImageView;
+import androidx.appcompat.widget.Toolbar;
 import androidx.core.app.ActivityCompat;
 import androidx.fragment.app.Fragment;
 import androidx.lifecycle.ViewModelProvider;
@@ -75,6 +76,8 @@ public class TransactionImagesFragment extends Fragment implements OnBackPressed
     private Unbinder mUnbinder;
     @BindView(R.id.recycler_view)
     RecyclerView recyclerView;
+    @BindView(R.id.toolbar)
+    Toolbar toolbar;
     private ImagesAdapter adapter;
     private CompositeDisposable compositeDisposable = new CompositeDisposable();
     private SelectionTracker<Long> tracker;
@@ -87,12 +90,6 @@ public class TransactionImagesFragment extends Fragment implements OnBackPressed
 
         AppCompatActivity activity = (AppCompatActivity) getActivity();
         if (activity != null) {
-            if (activity.getSupportActionBar() != null) {
-                activity.getSupportActionBar().setDisplayHomeAsUpEnabled(true);
-            }
-
-            activity.setTitle(R.string.transaction_editor_images);
-
             ((App) activity.getApplication()).getAppComponent().inject(this);
             if (mViewModelFactory != null) {
                 mViewModel = new ViewModelProvider(activity, mViewModelFactory).get(TransactionEditViewModel.class);
@@ -117,9 +114,12 @@ public class TransactionImagesFragment extends Fragment implements OnBackPressed
 
         mUnbinder = ButterKnife.bind(this, view);
 
-        if (getContext() != null) {
+        AppCompatActivity activity = (AppCompatActivity) getActivity();
+        if (activity != null) {
+            activity.setSupportActionBar(toolbar);
+
             int orientation = getResources().getConfiguration().orientation;
-            GridLayoutManager layout = new GridLayoutManager(getContext(), orientation == Configuration.ORIENTATION_PORTRAIT ? 2 : 4);
+            GridLayoutManager layout = new GridLayoutManager(activity, orientation == Configuration.ORIENTATION_PORTRAIT ? 2 : 4);
             recyclerView.setLayoutManager(layout);
             adapter = new ImagesAdapter();
             recyclerView.setAdapter(adapter);
@@ -153,6 +153,10 @@ public class TransactionImagesFragment extends Fragment implements OnBackPressed
                         selectionMode = false;
                         updateSelectionMode();
                     }
+                    toolbar.setTitle(!selectionMode
+                            ? getString(R.string.transaction_editor_images)
+                            : Integer.toString(tracker.getSelection().size())
+                    );
                 }
             });
             adapter.setTracker(tracker);
@@ -206,7 +210,7 @@ public class TransactionImagesFragment extends Fragment implements OnBackPressed
                             .setPositiveButton(R.string.budget_delete, (di, w) -> {
                                 List<TransactionImage> images = new ArrayList<>();
                                 for (long pos : tracker.getSelection()) {
-                                    images.add(adapter.images.get((int)pos));
+                                    images.add(adapter.images.get((int) pos));
                                 }
                                 tracker.clearSelection();
                                 mViewModel.deleteImages(images);
@@ -277,12 +281,7 @@ public class TransactionImagesFragment extends Fragment implements OnBackPressed
     }
 
     private void updateSelectionMode() {
-        AppCompatActivity activity = (AppCompatActivity) getActivity();
-        if (activity != null) {
-            if (activity.getSupportActionBar() != null) {
-                activity.getSupportActionBar().setDisplayHomeAsUpEnabled(!selectionMode);
-            }
-        }
+        toolbar.setNavigationIcon(!selectionMode ? R.drawable.ic_arrow_back_black_24dp : R.drawable.ic_clear_black_24dp);
         if (menu != null) {
             menu.findItem(R.id.menu_image_add).setVisible(!selectionMode);
             menu.findItem(R.id.menu_image_delete).setVisible(selectionMode);
