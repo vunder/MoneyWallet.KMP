@@ -18,6 +18,7 @@ import android.view.LayoutInflater;
 import android.view.Menu;
 import android.view.MenuInflater;
 import android.view.MenuItem;
+import android.view.MotionEvent;
 import android.view.View;
 import android.view.ViewGroup;
 
@@ -31,6 +32,9 @@ import java.util.concurrent.TimeUnit;
 
 import javax.inject.Inject;
 
+import androidx.recyclerview.selection.ItemDetailsLookup;
+import androidx.recyclerview.selection.SelectionTracker;
+import androidx.recyclerview.selection.StorageStrategy;
 import androidx.recyclerview.widget.LinearLayoutManager;
 import androidx.recyclerview.widget.RecyclerView;
 
@@ -46,6 +50,7 @@ import ru.alexeystarchikov.moneywallet.Models.ReviewType;
 import ru.alexeystarchikov.moneywallet.Models.Transaction;
 import ru.alexeystarchikov.moneywallet.Models.TransactionFilterModeEnum;
 import ru.alexeystarchikov.moneywallet.RecyclerView.TransactionAdapter;
+import ru.alexeystarchikov.moneywallet.Reports.Dialogs.MyStableIdKeyProvider;
 import ru.alexeystarchikov.moneywallet.RxExtentions.RxSearchView;
 import ru.alexeystarchikov.moneywallet.RxExtentions.RxView;
 import ru.alexeystarchikov.moneywallet.Services.Notifications.ModelFactory;
@@ -57,7 +62,7 @@ import ru.alexeystarchikov.moneywallet.helpers.WidgetHelper;
 
 import static ru.alexeystarchikov.moneywallet.Settings.SEARCH_DELAY;
 
-public class TransactionListFragment extends Fragment {
+public class TransactionListFragment extends Fragment implements OnBackPressed {
 
     private static final String ARG_REVIEW_TYPE = TransactionListFragment.class.getName() + ".REVIEW_TYPE";
 
@@ -77,9 +82,11 @@ public class TransactionListFragment extends Fragment {
 
     private ReviewType mReviewType;
     private RecyclerView mTransactionRecyclerView;
-    private TransactionAdapter mAdapter;
+    private TransactionAdapter adapter;
     private CompositeDisposable compositeDisposable = new CompositeDisposable();
     private Menu mOptionsMenu;
+    private SelectionTracker<Long> tracker;
+    private boolean selectionMode = false;
 
     @Override
     public void onCreate(@Nullable Bundle savedInstanceState) {
@@ -218,12 +225,12 @@ public class TransactionListFragment extends Fragment {
     public boolean onContextItemSelected(@NonNull MenuItem item) {
         int position;
         try {
-            position = mAdapter.getPosition();
+            position = adapter.getPosition();
         } catch (Exception e) {
             e.printStackTrace();
             return super.onContextItemSelected(item);
         }
-        Transaction transaction = mAdapter.getCurrentList() != null ? mAdapter.getCurrentList().get(position) : null;
+        Transaction transaction = adapter.getCurrentList() != null ? adapter.getCurrentList().get(position) : null;
         if (transaction != null) {
             switch (item.getItemId()) {
                 case R.id.transaction_item_menu_edit:
@@ -261,7 +268,7 @@ public class TransactionListFragment extends Fragment {
                                     }
                                 }
                                 mDatabase.getTransactionDao().removeTransaction(transaction);
-                                mAdapter.notifyDataSetChanged();
+                                adapter.notifyDataSetChanged();
 
                                 Activity activity = getActivity();
                                 if (activity != null) {
@@ -286,7 +293,7 @@ public class TransactionListFragment extends Fragment {
                     }
                     TransactionNotification newTransactionNotification = ModelFactory.toNotification(mDatabase, transaction);
                     EventBus.getDefault().post(new TransactionNotificationPair(oldTransactionNotification, newTransactionNotification));
-                    mAdapter.notifyDataSetChanged();
+                    adapter.notifyDataSetChanged();
                     return true;
                 case R.id.transaction_item_menu_duplicate:
                     transactionIntent = TransactionActivity.newIntent(getContext(), transaction.getId(), true);
@@ -308,21 +315,30 @@ public class TransactionListFragment extends Fragment {
         }
         mLastFilterState = filterState;
         //Getting list of transactions and initializing RecyclerView
-        if (mAdapter != null && mAdapter.mTransactionsList != null) {
-            mAdapter.mTransactionsList.removeObservers(getViewLifecycleOwner());
+        if (adapter != null && adapter.mTransactionsList != null) {
+            adapter.mTransactionsList.removeObservers(getViewLifecycleOwner());
         }
-        mAdapter = new TransactionAdapter(
+        adapter = new TransactionAdapter(
                 getActivity(),
                 mDatabase,
                 mDatabase.getTransactionDao().getReviewTransactions(mReviewType, searchText, filter),
                 true,
                 true,
-                null,
-                null
+                id -> {
+                    if (!selectionMode) {
+                        editTransaction((int) id);
+                    }
+                },
+                id -> {
+                    if (!selectionMode) {
+                        selectionMode = true;
+                        tracker.select(id);
+                    }
+                }
         );
-        mAdapter.mTransactionsList.observe(getViewLifecycleOwner(), pagedList ->
+        adapter.mTransactionsList.observe(getViewLifecycleOwner(), pagedList ->
         {
-            mAdapter.submitList(pagedList);
+            adapter.submitList(pagedList);
             //TODO: Add "No transactions" text in case there is no transactions
 //            view.findViewById(R.id.account_details_no_transactions).setVisibility(
 //                    mDatabase.getTransactionDao()
@@ -331,7 +347,73 @@ public class TransactionListFragment extends Fragment {
 //                            View.GONE
 //            );
         });
-        mTransactionRecyclerView.setAdapter(mAdapter);
+        mTransactionRecyclerView.setAdapter(adapter);
+
+        tracker = new SelectionTracker.Builder<>(
+                "mySelection",
+                mTransactionRecyclerView,
+                new MyStableIdKeyProvider(mTransactionRecyclerView),
+                new ItemDetailsLookup<Long>() {
+                    @Nullable
+                    @Override
+                    public ItemDetails<Long> getItemDetails(@NonNull MotionEvent e) {
+                        View view = mTransactionRecyclerView.findChildViewUnder(e.getX(), e.getY());
+                        if (view != null) {
+                            RecyclerView.ViewHolder vh = mTransactionRecyclerView.getChildViewHolder(view);
+                            if (vh != null) {
+                                return new ItemDetailsLookup.ItemDetails<Long>() {
+                                    @Override
+                                    public int getPosition() {
+                                        return vh.getAdapterPosition();
+                                    }
+
+                                    @Override
+                                    public Long getSelectionKey() {
+                                        return vh.getItemId(); //(long) adapter.getCurrentList().get(vh.getAdapterPosition()).getId();
+                                    }
+
+                                    @Override
+                                    public boolean inSelectionHotspot(@NonNull MotionEvent e) {
+                                        return selectionMode;
+                                    }
+
+                                    @Override
+                                    public boolean inDragRegion(@NonNull MotionEvent e) {
+                                        return false;
+                                    }
+                                };
+                            }
+                        }
+                        return null;
+                    }
+                },
+                StorageStrategy.createLongStorage()
+        ).withSelectionPredicate(new SelectionTracker.SelectionPredicate<Long>() {
+            @Override
+            public boolean canSetStateForKey(@NonNull Long key, boolean nextState) {
+                return selectionMode;
+            }
+
+            @Override
+            public boolean canSetStateAtPosition(int position, boolean nextState) {
+                return selectionMode;
+            }
+
+            @Override
+            public boolean canSelectMultiple() {
+                return true;
+            }
+        }).build();
+        tracker.addObserver(new SelectionTracker.SelectionObserver() {
+            @Override
+            public void onItemStateChanged(@NonNull Object key, boolean selected) {
+                if (!tracker.hasSelection()) {
+                    selectionMode = false;
+                }
+                updateSelectionMode();
+            }
+        });
+        adapter.setTracker(tracker);
     }
 
     @Override
@@ -385,4 +467,66 @@ public class TransactionListFragment extends Fragment {
         });
     }
 
+    @Override
+    public boolean onBackPressed() {
+        if (selectionMode) {
+            int[] positions = new int[tracker.getSelection().size()];
+            int i = 0;
+            for (long pos : tracker.getSelection()) {
+                positions[i++] = (int) pos;
+            }
+            selectionMode = false;
+            tracker.clearSelection();
+            for (int pos : positions) {
+                adapter.notifyItemChanged(pos);
+            }
+
+            return false;
+        }
+        return true;
+    }
+
+    private void editTransaction(int id) {
+        Intent transactionIntent = TransactionActivity.newIntent(getContext(), id);
+        startActivity(transactionIntent);
+    }
+
+    private void updateSelectionMode() {
+        if (getActivity() != null) {
+            ActionBar actionBar = ((SingleFragmentActivity) getActivity()).getSupportActionBar();
+            if (actionBar != null) {
+                if (!selectionMode) {
+                    if (mReviewType == ReviewType.DayIncome) {
+                        actionBar.setTitle(R.string.review_title_day_incomes);
+                    } else if (mReviewType == ReviewType.DayExpense) {
+                        actionBar.setTitle(R.string.review_title_day_expenses);
+                    } else if (mReviewType == ReviewType.WeekIncome) {
+                        actionBar.setTitle(R.string.review_title_week_incomes);
+                    } else if (mReviewType == ReviewType.WeekExpense) {
+                        actionBar.setTitle(R.string.review_title_week_expenses);
+                    } else if (mReviewType == ReviewType.MonthIncome) {
+                        actionBar.setTitle(R.string.review_title_month_incomes);
+                    } else if (mReviewType == ReviewType.MonthExpense) {
+                        actionBar.setTitle(R.string.review_title_month_expenses);
+                    } else if (mReviewType == ReviewType.Total) {
+                        actionBar.setTitle(R.string.review_title_all_transactions);
+                    }
+                } else {
+                    actionBar.setTitle(Integer.toString(tracker.getSelection().size()));
+                }
+                actionBar.setHomeAsUpIndicator(!selectionMode ? R.drawable.ic_arrow_back_black_24dp : R.drawable.ic_clear_black_24dp);
+            }
+        }
+//        if (optionsMenu != null) {
+//            optionsMenu.findItem(R.id.list_transaction_menu_filter).setVisible(!selectionMode);
+//            optionsMenu.findItem(R.id.account_details_menu_search).setVisible(!selectionMode);
+//            optionsMenu.findItem(R.id.account_details_match_balance).setVisible(!selectionMode);
+//            optionsMenu.findItem(R.id.account_details_menu_edit).setVisible(!selectionMode);
+//            optionsMenu.findItem(R.id.account_details_menu_delete).setVisible(!selectionMode);
+//
+//            optionsMenu.findItem(R.id.delete_transaction).setVisible(selectionMode);
+//            optionsMenu.findItem(R.id.confirm_transaction).setVisible(selectionMode);
+//            optionsMenu.findItem(R.id.duplicate_transaction).setVisible(tracker.getSelection().size() == 1);
+//        }
+    }
 }

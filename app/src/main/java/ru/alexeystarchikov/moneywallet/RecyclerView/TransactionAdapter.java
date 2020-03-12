@@ -111,7 +111,7 @@ public class TransactionAdapter extends PagedListAdapter<Transaction, RecyclerVi
         setHasStableIds(true);
     }
 
-    void setTracker(SelectionTracker<Long> tracker) {
+    public void setTracker(SelectionTracker<Long> tracker) {
         this.tracker = tracker;
     }
 

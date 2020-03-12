@@ -382,7 +382,7 @@ public class AccountDetailsFragment extends Fragment implements OnBackPressed {
         }
         adapter = new TransactionAdapter(getActivity(), mDatabase, searchText, filter,
                 id -> {
-                    if (!selectionMode && adapter.getCurrentList() != null) {
+                    if (!selectionMode) {
                         editTransaction((int) id);
                     }
                 },
@@ -754,12 +754,10 @@ public class AccountDetailsFragment extends Fragment implements OnBackPressed {
                 : mAccount.getName()
         );
         BigDecimal selectedAmount = BigDecimal.ZERO;
-        if (adapter.getCurrentList() != null) {
-            for (long pos : tracker.getSelection()) {
-                Transaction transaction = mDatabase.getTransactionDao().get((int) pos);
-                if (transaction != null) {
-                    selectedAmount = selectedAmount.add(transaction.getAmount());
-                }
+        for (long pos : tracker.getSelection()) {
+            Transaction transaction = mDatabase.getTransactionDao().get((int) pos);
+            if (transaction != null) {
+                selectedAmount = selectedAmount.add(transaction.getAmount());
             }
         }
         balanceTextView.setText(selectionMode
