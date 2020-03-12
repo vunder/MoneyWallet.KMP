@@ -78,6 +78,7 @@ import ru.alexeystarchikov.moneywallet.Models.AccountType;
 import ru.alexeystarchikov.moneywallet.Models.Currency;
 import ru.alexeystarchikov.moneywallet.Models.Transaction;
 import ru.alexeystarchikov.moneywallet.Models.TransactionFilterModeEnum;
+import ru.alexeystarchikov.moneywallet.RecyclerView.OnIdClickListener;
 import ru.alexeystarchikov.moneywallet.Reports.Dialogs.MyStableIdKeyProvider;
 import ru.alexeystarchikov.moneywallet.RxExtentions.RxSearchView;
 import ru.alexeystarchikov.moneywallet.Services.Notifications.ModelFactory;
@@ -381,7 +382,7 @@ public class AccountDetailsFragment extends Fragment implements OnBackPressed {
         }
         adapter = new TransactionAdapter(getActivity(), mDatabase, searchText, filter,
                 id -> {
-                    if (!selectionMode && adapter.getCurrentList() != null) {
+                    if (!selectionMode) {
                         editTransaction((int) id);
                     }
                 },
@@ -753,12 +754,10 @@ public class AccountDetailsFragment extends Fragment implements OnBackPressed {
                 : mAccount.getName()
         );
         BigDecimal selectedAmount = BigDecimal.ZERO;
-        if (adapter.getCurrentList() != null) {
-            for (long pos : tracker.getSelection()) {
-                Transaction transaction = mDatabase.getTransactionDao().get((int) pos);
-                if (transaction != null) {
-                    selectedAmount = selectedAmount.add(transaction.getAmount());
-                }
+        for (long pos : tracker.getSelection()) {
+            Transaction transaction = mDatabase.getTransactionDao().get((int) pos);
+            if (transaction != null) {
+                selectedAmount = selectedAmount.add(transaction.getAmount());
             }
         }
         balanceTextView.setText(selectionMode
@@ -1043,15 +1042,20 @@ public class AccountDetailsFragment extends Fragment implements OnBackPressed {
         private SimpleDateFormat mTimeFormat = new SimpleDateFormat("HH:mm", Locale.getDefault());
         private boolean mShowTime;
 
-        TransferHolder(LayoutInflater inflater, ViewGroup parent, boolean showTime, OnIdClickListener clickListener,
-                       OnIdClickListener longClickListener) {
+        TransferHolder(LayoutInflater inflater, ViewGroup parent, boolean showTime,
+                       @Nullable OnIdClickListener clickListener,
+                       @Nullable OnIdClickListener longClickListener) {
             super(inflater.inflate(R.layout.list_item_transaction_transfer, parent, false));
 
-            itemView.setOnClickListener(v -> clickListener.onClick(transaction.getId()));
-            itemView.setOnLongClickListener(v -> {
-                longClickListener.onClick(transaction.getId());
-                return true;
-            });
+            if (clickListener != null) {
+                itemView.setOnClickListener(v -> clickListener.onClick(transaction.getId()));
+            }
+            if (longClickListener != null) {
+                itemView.setOnLongClickListener(v -> {
+                    longClickListener.onClick(transaction.getId());
+                    return true;
+                });
+            }
 
             //mIconTextView = itemView.findViewById(R.id.transaction_icon);
             selectionImageView = itemView.findViewById(R.id.selection_icon);
@@ -1182,10 +1186,6 @@ public class AccountDetailsFragment extends Fragment implements OnBackPressed {
             itemView.setActivated(isActive);
             selectionImageView.setVisibility(isActive ? View.VISIBLE : View.GONE);
         }
-    }
-
-    interface OnIdClickListener {
-        void onClick(long id);
     }
 
     private class TransactionAdapter extends PagedListAdapter<Transaction, RecyclerView.ViewHolder> {
