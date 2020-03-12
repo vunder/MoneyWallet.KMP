@@ -45,6 +45,7 @@ import ru.alexeystarchikov.moneywallet.Models.Currency;
 import ru.alexeystarchikov.moneywallet.Models.ReviewType;
 import ru.alexeystarchikov.moneywallet.Models.Transaction;
 import ru.alexeystarchikov.moneywallet.Models.TransactionFilterModeEnum;
+import ru.alexeystarchikov.moneywallet.RecyclerView.TransactionAdapter;
 import ru.alexeystarchikov.moneywallet.RxExtentions.RxSearchView;
 import ru.alexeystarchikov.moneywallet.RxExtentions.RxView;
 import ru.alexeystarchikov.moneywallet.Services.Notifications.ModelFactory;

@@ -78,6 +78,7 @@ import ru.alexeystarchikov.moneywallet.Models.AccountType;
 import ru.alexeystarchikov.moneywallet.Models.Currency;
 import ru.alexeystarchikov.moneywallet.Models.Transaction;
 import ru.alexeystarchikov.moneywallet.Models.TransactionFilterModeEnum;
+import ru.alexeystarchikov.moneywallet.RecyclerView.OnIdClickListener;
 import ru.alexeystarchikov.moneywallet.Reports.Dialogs.MyStableIdKeyProvider;
 import ru.alexeystarchikov.moneywallet.RxExtentions.RxSearchView;
 import ru.alexeystarchikov.moneywallet.Services.Notifications.ModelFactory;
@@ -1182,10 +1183,6 @@ public class AccountDetailsFragment extends Fragment implements OnBackPressed {
             itemView.setActivated(isActive);
             selectionImageView.setVisibility(isActive ? View.VISIBLE : View.GONE);
         }
-    }
-
-    interface OnIdClickListener {
-        void onClick(long id);
     }
 
     private class TransactionAdapter extends PagedListAdapter<Transaction, RecyclerView.ViewHolder> {
