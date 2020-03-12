@@ -137,7 +137,6 @@ public class TransactionImagesFragment extends Fragment implements OnBackPressed
                             selectionMode = true;
                             tracker.select(pos);
                         }
-                        updateSelectionMode();
                     }
             );
             recyclerView.setAdapter(adapter);
@@ -318,9 +317,8 @@ public class TransactionImagesFragment extends Fragment implements OnBackPressed
             for (long pos : tracker.getSelection()) {
                 positions[i++] = (int) pos;
             }
-            tracker.clearSelection();
             selectionMode = false;
-            updateSelectionMode();
+            tracker.clearSelection();
             for (int pos : positions) {
                 adapter.notifyItemChanged(pos);
             }
