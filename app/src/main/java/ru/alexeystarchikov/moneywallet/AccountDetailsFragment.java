@@ -687,35 +687,14 @@ public class AccountDetailsFragment extends Fragment implements OnBackPressed {
                                 .show();
                     }
                     return true;
+                case R.id.duplicate_transaction:
+                    Intent transactionIntent = TransactionActivity.newIntent(getContext(), tracker.getSelection().iterator().next().intValue(), true);
+                    startActivity(transactionIntent);
+                    tracker.clearSelection();
+                    return true;
             }
         }
         return super.onOptionsItemSelected(item);
-    }
-
-    @Override
-    public boolean onContextItemSelected(@NonNull MenuItem item) {
-        int position;
-        try {
-            position = adapter.getPosition();
-        } catch (Exception e) {
-            Log.d(TAG, e.getLocalizedMessage(), e);
-            return super.onContextItemSelected(item);
-        }
-        if (adapter.getCurrentList() == null)
-            return super.onContextItemSelected(item);
-
-        Transaction transaction = adapter.getCurrentList().get(position);
-        if (transaction != null && getContext() != null) {
-            switch (item.getItemId()) {
-                case R.id.transaction_item_menu_duplicate:
-                    Intent transactionIntent = TransactionActivity.newIntent(getContext(), transaction.getId(), true);
-                    startActivity(transactionIntent);
-                    return true;
-//                case R.id.transaction_item_menu_schedule:
-//                    return true;
-            }
-        }
-        return super.onContextItemSelected(item);
     }
 
     private void deleteTransaction(Transaction transaction) {
@@ -797,6 +776,7 @@ public class AccountDetailsFragment extends Fragment implements OnBackPressed {
 
             optionsMenu.findItem(R.id.delete_transaction).setVisible(selectionMode);
             optionsMenu.findItem(R.id.confirm_transaction).setVisible(selectionMode);
+            optionsMenu.findItem(R.id.duplicate_transaction).setVisible(tracker.getSelection().size() == 1);
         }
     }
 
@@ -1501,14 +1481,6 @@ public class AccountDetailsFragment extends Fragment implements OnBackPressed {
                         () -> notifyItemRangeChanged(0, position),
                         100);
             }
-        }
-
-        public int getPosition() {
-            return mPosition;
-        }
-
-        public void setPosition(int value) {
-            mPosition = value;
         }
 
         private void processCurrencyForAccount(int accountId, MoneyWalletDatabase db) {
