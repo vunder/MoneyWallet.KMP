@@ -880,6 +880,7 @@ public class AccountDetailsFragment extends Fragment implements OnBackPressed {
             implements View.OnCreateContextMenuListener {
 
         private Transaction mTransaction;
+        private ImageView selectionImageView;
         private TextView mDateTextView;
         private TextView mTimeTextView;
         private TextView mYearTextView;
@@ -915,6 +916,7 @@ public class AccountDetailsFragment extends Fragment implements OnBackPressed {
 
 //            itemView.setOnCreateContextMenuListener(this);
             //mIconTextView = itemView.findViewById(R.id.transaction_icon);
+            selectionImageView = itemView.findViewById(R.id.selection_icon);
             mDateTextView = itemView.findViewById(R.id.transaction_date);
             mTimeTextView = itemView.findViewById(R.id.transaction_time);
             mYearTextView = itemView.findViewById(R.id.transaction_date_year);
@@ -1016,6 +1018,7 @@ public class AccountDetailsFragment extends Fragment implements OnBackPressed {
                 mMemoTextView.setVisibility(View.GONE);
             }
             itemView.setActivated(isActive);
+            selectionImageView.setVisibility(isActive ? View.VISIBLE : View.GONE);
         }
 
         @Override
@@ -1037,6 +1040,7 @@ public class AccountDetailsFragment extends Fragment implements OnBackPressed {
             implements View.OnCreateContextMenuListener {
 
         private Transaction mTransaction;
+        private ImageView selectionImageView;
         private TextView mDateTextView;
         private TextView mTimeTextView;
         private TextView mYearTextView;
@@ -1066,6 +1070,7 @@ public class AccountDetailsFragment extends Fragment implements OnBackPressed {
 
 //            itemView.setOnCreateContextMenuListener(this);
             //mIconTextView = itemView.findViewById(R.id.transaction_icon);
+            selectionImageView = itemView.findViewById(R.id.selection_icon);
             mDateTextView = itemView.findViewById(R.id.transfer_date);
             mTimeTextView = itemView.findViewById(R.id.transfer_time);
             mYearTextView = itemView.findViewById(R.id.transfer_date_year);
@@ -1191,6 +1196,7 @@ public class AccountDetailsFragment extends Fragment implements OnBackPressed {
                 mMemoTextView.setVisibility(View.GONE);
             }
             itemView.setActivated(isActive);
+            selectionImageView.setVisibility(isActive ? View.VISIBLE : View.GONE);
         }
 
         @Override
