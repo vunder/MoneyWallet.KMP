@@ -1,5 +1,6 @@
 package ru.alexeystarchikov.moneywallet.ViewModels;
 
+import android.app.Activity;
 import android.app.Application;
 import android.content.SharedPreferences;
 import android.location.Location;
@@ -1283,7 +1284,7 @@ public class TransactionEditViewModel extends AndroidViewModel {
         if (mReceiver != null) {
             mReceiverTextData.postValue(mReceiver.getName());
         } else {
-            mReceiverTextData.postValue(getApplication().getString(R.string.EmptyText));
+            mReceiverTextData.postValue(getString(R.string.EmptyText));
         }
     }
 
@@ -1293,9 +1294,9 @@ public class TransactionEditViewModel extends AndroidViewModel {
         } else if (mOtherAccount != null) {
             mCategoryTextData.postValue(String.format("[%s]", mOtherAccount.getName()));
         } else if (!mSplits.isEmpty()) {
-            mCategoryTextData.postValue(getApplication().getString(R.string.SplitText));
+            mCategoryTextData.postValue(getString(R.string.SplitText));
         } else {
-            mCategoryTextData.postValue(getApplication().getString(R.string.EmptyText));
+            mCategoryTextData.postValue(getString(R.string.EmptyText));
         }
     }
 
@@ -1303,9 +1304,9 @@ public class TransactionEditViewModel extends AndroidViewModel {
         if (mProject != null) {
             mProjectTextData.postValue(mProject.getFullName());
         } else if (!mSplits.isEmpty()) {
-            mProjectTextData.postValue(getApplication().getString(R.string.SplitText));
+            mProjectTextData.postValue(getString(R.string.SplitText));
         } else {
-            mProjectTextData.postValue(getApplication().getString(R.string.EmptyText));
+            mProjectTextData.postValue(getString(R.string.EmptyText));
         }
     }
 
@@ -1605,5 +1606,10 @@ public class TransactionEditViewModel extends AndroidViewModel {
                 mRepeatPeriod,
                 mBusinessDaysOnly
         );
+    }
+
+    private String getString(int resourceId) {
+        Activity activity = ((App) getApplication()).getActivity();
+        return activity.getString(resourceId);
     }
 }
