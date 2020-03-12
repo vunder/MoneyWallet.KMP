@@ -11,7 +11,6 @@ import android.os.Bundle;
 import android.os.Handler;
 import android.util.Log;
 import android.util.TypedValue;
-import android.view.ContextMenu;
 import android.view.Display;
 import android.view.LayoutInflater;
 import android.view.Menu;
@@ -912,8 +911,6 @@ public class AccountDetailsFragment extends Fragment implements OnBackPressed {
     }
 
     private class TransactionHolder extends RecyclerView.ViewHolder {
-
-        private Transaction mTransaction;
         private ImageView selectionImageView;
         private TextView mDateTextView;
         private TextView mTimeTextView;
@@ -978,7 +975,6 @@ public class AccountDetailsFragment extends Fragment implements OnBackPressed {
                          boolean hasLocation,
                          boolean hasImages,
                          boolean isActive) {
-            mTransaction = transaction;
 
             mTypeIcon.setImageResource(
                     transaction.getAmount().compareTo(BigDecimal.ZERO) > 0 ?
@@ -987,45 +983,45 @@ public class AccountDetailsFragment extends Fragment implements OnBackPressed {
             mLocationIcon.setVisibility(hasLocation ? View.VISIBLE : View.GONE);
             mImagesIcon.setVisibility(hasImages ? View.VISIBLE : View.GONE);
             mConfirmIcon.setVisibility(transaction.isConfirmed() ? View.VISIBLE : View.GONE);
-            int year = DateTimeHelper.getYear(mTransaction.getDate());
+            int year = DateTimeHelper.getYear(transaction.getDate());
             if (year != DateTimeHelper.getYear()) {
                 mYearTextView.setText(String.format(Locale.getDefault(), "%d", year));//Integer.toString(year));
                 mYearTextView.setVisibility(View.VISIBLE);
             } else {
                 mYearTextView.setVisibility(View.GONE);
             }
-            mDateTextView.setText(mDateFormat.format(mTransaction.getDate()));
+            mDateTextView.setText(mDateFormat.format(transaction.getDate()));
             if (mShowTime) {
-                mTimeTextView.setText(mTimeFormat.format(mTransaction.getDate()));
+                mTimeTextView.setText(mTimeFormat.format(transaction.getDate()));
             }
-            if (mTransaction.getNumber() != null && mTransaction.getNumber().trim().length() > 0) {
+            if (transaction.getNumber() != null && transaction.getNumber().trim().length() > 0) {
                 mNumberTextView.setVisibility(View.VISIBLE);
-                mNumberTextView.setText(mTransaction.getNumber().trim());
+                mNumberTextView.setText(transaction.getNumber().trim());
             } else {
                 mNumberTextView.setVisibility(View.GONE);
             }
-            mAmountTextView.setText(currencies.get(mTransaction.getAccountId()).amountToText(mTransaction.getAmount()));
+            mAmountTextView.setText(currencies.get(transaction.getAccountId()).amountToText(transaction.getAmount()));
             if (getContext() != null) {
-                if (mTransaction.getAmount().compareTo(BigDecimal.ZERO) < 0) {
+                if (transaction.getAmount().compareTo(BigDecimal.ZERO) < 0) {
                     mAmountTextView.setTextColor(getColor(getContext(), R.color.amountNegative));
                 } else {
                     mAmountTextView.setTextColor(getColor(getContext(), R.color.amountPositive));
                 }
             }
             if (balance != null) {
-                mAccountTextView.setText(currencies.get(mTransaction.getAccountId()).amountToText(balance));
+                mAccountTextView.setText(currencies.get(transaction.getAccountId()).amountToText(balance));
                 mAccountTextView.setVisibility(View.VISIBLE);
             } else {
                 mAccountTextView.setVisibility(View.GONE);
             }
-            if (mTransaction.getReceiverId() != null) {
-                mReceiverTextView.setText(receivers.get(mTransaction.getReceiverId()));
+            if (transaction.getReceiverId() != null) {
+                mReceiverTextView.setText(receivers.get(transaction.getReceiverId()));
                 mReceiverTextView.setVisibility(View.VISIBLE);
             } else {
                 mReceiverTextView.setVisibility(View.GONE);
             }
-            if (mTransaction.getCategoryId() != null) {
-                mCategoryTextView.setText(categories.get(mTransaction.getCategoryId()));
+            if (transaction.getCategoryId() != null) {
+                mCategoryTextView.setText(categories.get(transaction.getCategoryId()));
                 mCategoryTextView.setVisibility(View.VISIBLE);
             } else {
                 if (hasSplits) {
@@ -1035,16 +1031,16 @@ public class AccountDetailsFragment extends Fragment implements OnBackPressed {
                     mCategoryTextView.setVisibility(View.GONE);
                 }
             }
-            if (mTransaction.getProjectId() != null) {
-                mProjectTextView.setText(projects.get(mTransaction.getProjectId()));
+            if (transaction.getProjectId() != null) {
+                mProjectTextView.setText(projects.get(transaction.getProjectId()));
                 mProjectTextView.setVisibility(View.VISIBLE);
             } else {
                 mProjectTextView.setVisibility(View.GONE);
             }
-            String memo = mTransaction.getMemo() != null ? mTransaction.getMemo().trim().replace("\r", "\r\n").replace("\r\n\n", "\r\n") : "";
+            String memo = transaction.getMemo() != null ? transaction.getMemo().trim().replace("\r", "\r\n").replace("\r\n\n", "\r\n") : "";
             if (memo.length() > 0) {
                 memo = MemoTemplatesHelper.processTemplates(getContext(), memo,
-                        mTransaction.getDate());
+                        transaction.getDate());
                 mMemoTextView.setText(memo);
                 mMemoTextView.setVisibility(View.VISIBLE);
             } else {
@@ -1053,19 +1049,6 @@ public class AccountDetailsFragment extends Fragment implements OnBackPressed {
             itemView.setActivated(isActive);
             selectionImageView.setVisibility(isActive ? View.VISIBLE : View.GONE);
         }
-
-        public void onCreateContextMenu(ContextMenu contextMenu, View view,
-                                        ContextMenu.ContextMenuInfo contextMenuInfo) {
-            if (getActivity() != null) {
-                MenuInflater inflater = getActivity().getMenuInflater();
-                inflater.inflate(R.menu.context_menu_transaction_item, contextMenu);
-                MenuItem confirmMenuItem = contextMenu.findItem(R.id.transaction_item_menu_confirm);
-                if (confirmMenuItem != null) {
-                    confirmMenuItem.setVisible(!mTransaction.isConfirmed());
-                }
-            }
-        }
-
     }
 
     private class TransferHolder extends RecyclerView.ViewHolder {
