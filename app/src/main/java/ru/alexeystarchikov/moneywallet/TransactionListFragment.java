@@ -84,7 +84,7 @@ public class TransactionListFragment extends Fragment implements OnBackPressed {
     private RecyclerView mTransactionRecyclerView;
     private TransactionAdapter adapter;
     private CompositeDisposable compositeDisposable = new CompositeDisposable();
-    private Menu mOptionsMenu;
+    private Menu optionsMenu;
     private SelectionTracker<Long> tracker;
     private boolean selectionMode = false;
 
@@ -178,8 +178,8 @@ public class TransactionListFragment extends Fragment implements OnBackPressed {
 
         mViewModel.filter().observe(getViewLifecycleOwner(), filter -> {
             String query = "";
-            if (mOptionsMenu != null) {
-                MenuItem item = mOptionsMenu.findItem(R.id.list_transaction_menu_search);
+            if (optionsMenu != null) {
+                MenuItem item = optionsMenu.findItem(R.id.list_transaction_menu_search);
                 if (item != null) {
                     SearchView searchView = (SearchView) item.getActionView();
                     if (searchView != null) {
@@ -419,7 +419,7 @@ public class TransactionListFragment extends Fragment implements OnBackPressed {
     @Override
     public void onCreateOptionsMenu(@NonNull Menu menu, MenuInflater inflater) {
         inflater.inflate(R.menu.menu_list_transaction, menu);
-        mOptionsMenu = menu;
+        optionsMenu = menu;
 
         MenuItem menuItem = menu.findItem(R.id.list_transaction_menu_search);
 //        menuItem.setOnActionExpandListener(new MenuItem.OnActionExpandListener() {
@@ -448,20 +448,20 @@ public class TransactionListFragment extends Fragment implements OnBackPressed {
         mViewModel.filter().observe(getViewLifecycleOwner(), filter -> {
             switch (filter) {
                 case None:
-                    mOptionsMenu.findItem(R.id.list_transaction_menu_filter).setIcon(R.drawable.ic_filter_none_white_24dp);
-                    mOptionsMenu.findItem(R.id.menu_filter_none).setChecked(true);
+                    optionsMenu.findItem(R.id.list_transaction_menu_filter).setIcon(R.drawable.ic_filter_none_white_24dp);
+                    optionsMenu.findItem(R.id.menu_filter_none).setChecked(true);
                     break;
                 case NotConfirmedOnly:
-                    mOptionsMenu.findItem(R.id.list_transaction_menu_filter).setIcon(R.drawable.ic_filter_not_confirmed_white_24dp);
-                    mOptionsMenu.findItem(R.id.menu_filter_not_confirmed).setChecked(true);
+                    optionsMenu.findItem(R.id.list_transaction_menu_filter).setIcon(R.drawable.ic_filter_not_confirmed_white_24dp);
+                    optionsMenu.findItem(R.id.menu_filter_not_confirmed).setChecked(true);
                     break;
                 case ConfirmedOnly:
-                    mOptionsMenu.findItem(R.id.list_transaction_menu_filter).setIcon(R.drawable.ic_filter_confirmed_white_24dp);
-                    mOptionsMenu.findItem(R.id.menu_filter_confirmed).setChecked(true);
+                    optionsMenu.findItem(R.id.list_transaction_menu_filter).setIcon(R.drawable.ic_filter_confirmed_white_24dp);
+                    optionsMenu.findItem(R.id.menu_filter_confirmed).setChecked(true);
                     break;
                 case ExcludeTransfers:
-                    mOptionsMenu.findItem(R.id.list_transaction_menu_filter).setIcon(R.drawable.ic_filter_no_transfers_white_24dp);
-                    mOptionsMenu.findItem(R.id.menu_filter_no_transfers).setChecked(true);
+                    optionsMenu.findItem(R.id.list_transaction_menu_filter).setIcon(R.drawable.ic_filter_no_transfers_white_24dp);
+                    optionsMenu.findItem(R.id.menu_filter_no_transfers).setChecked(true);
                     break;
             }
         });
@@ -517,9 +517,9 @@ public class TransactionListFragment extends Fragment implements OnBackPressed {
                 actionBar.setHomeAsUpIndicator(!selectionMode ? R.drawable.ic_arrow_back_black_24dp : R.drawable.ic_clear_black_24dp);
             }
         }
-//        if (optionsMenu != null) {
-//            optionsMenu.findItem(R.id.list_transaction_menu_filter).setVisible(!selectionMode);
-//            optionsMenu.findItem(R.id.account_details_menu_search).setVisible(!selectionMode);
+        if (optionsMenu != null) {
+            optionsMenu.findItem(R.id.list_transaction_menu_filter).setVisible(!selectionMode);
+            optionsMenu.findItem(R.id.list_transaction_menu_search).setVisible(!selectionMode);
 //            optionsMenu.findItem(R.id.account_details_match_balance).setVisible(!selectionMode);
 //            optionsMenu.findItem(R.id.account_details_menu_edit).setVisible(!selectionMode);
 //            optionsMenu.findItem(R.id.account_details_menu_delete).setVisible(!selectionMode);
@@ -527,6 +527,6 @@ public class TransactionListFragment extends Fragment implements OnBackPressed {
 //            optionsMenu.findItem(R.id.delete_transaction).setVisible(selectionMode);
 //            optionsMenu.findItem(R.id.confirm_transaction).setVisible(selectionMode);
 //            optionsMenu.findItem(R.id.duplicate_transaction).setVisible(tracker.getSelection().size() == 1);
-//        }
+        }
     }
 }
