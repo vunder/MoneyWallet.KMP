@@ -265,10 +265,13 @@
     <string name="transaction_remove_location_message">Transaction location removal would not affect any other fields</string>
 
     <string name="transaction_confirm">Confirm</string>
+    <string name="transaction_confirm_title">Confirm transaction</string>
+    <string name="transaction_confirm_several_message">Confirm %d selected transaction(s)</string>
     <string name="transaction_duplicate">Duplicate</string>
     <string name="transaction_schedule">Schedule</string>
     <string name="transaction_delete_title">Confirm transaction removal</string>
     <string name="transaction_delete_message">Remove transaction with amount %s made on %s</string>
+    <string name="transaction_delete_several_message">Delete selected %d transaction(s)</string>
     <string name="transaction_create_title">Create transaction</string>
     <string name="transaction_edit_title">Edit transaction</string>
     <string name="transaction_cannot_create_without_accounts">Cannot create transaction when there are no accounts</string>

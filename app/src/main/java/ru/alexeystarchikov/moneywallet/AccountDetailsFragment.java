@@ -641,6 +641,61 @@ public class AccountDetailsFragment extends Fragment implements OnBackPressed {
                 case R.id.menu_filter_no_transfers:
                     mViewModel.setFilter(TransactionFilterModeEnum.ExcludeTransfers);
                     return true;
+                case R.id.delete_transaction:
+                    if (tracker.hasSelection() && getContext() != null) {
+                        new AlertDialog.Builder(getContext())
+                                .setTitle(R.string.transaction_delete_title)
+                                .setMessage(getString(R.string.transaction_delete_several_message, tracker.getSelection().size()))
+                                .setNegativeButton(R.string.dialog_no, null)
+                                .setPositiveButton(R.string.budget_delete, (di, w) -> {
+                                    if (adapter.getCurrentList() != null) {
+                                        int maxPosition = 0;
+                                        for (long pos : tracker.getSelection()) {
+                                            maxPosition = Math.max(maxPosition, (int) pos);
+                                            deleteTransaction(adapter.getCurrentList().get((int) pos));
+                                        }
+                                        final int finalMaxPosition = maxPosition;
+                                        new Handler().postDelayed(
+                                                () -> adapter.notifyItemRangeChanged(0, finalMaxPosition + 1),
+                                                100);
+                                    }
+                                    tracker.clearSelection();
+                                })
+                                .show();
+                    }
+                    return true;
+                case R.id.confirm_transaction:
+                    if (tracker.hasSelection() && getContext() != null) {
+                        new AlertDialog.Builder(getContext())
+                                .setTitle(R.string.transaction_confirm_title)
+                                .setMessage(getString(R.string.transaction_confirm_several_message, tracker.getSelection().size()))
+                                .setNegativeButton(R.string.dialog_no, null)
+                                .setPositiveButton(R.string.transaction_confirm, (di, w) -> {
+                                    if (adapter.getCurrentList() != null) {
+                                        TransactionDao transactionDao = mDatabase.getTransactionDao();
+                                        for (long pos : tracker.getSelection()) {
+                                            Transaction transaction = adapter.getCurrentList().get((int) pos);
+                                            if (transaction != null) {
+                                                TransactionNotification oldTransactionNotification = ModelFactory.toNotification(mDatabase, transaction);
+                                                transaction.setConfirmed(true);
+                                                transactionDao.update(transaction);
+                                                if (transaction.getOtherTransactionId() != null) {
+                                                    Transaction otherTransaction = transactionDao.get(transaction.getOtherTransactionId());
+                                                    if (otherTransaction != null) {
+                                                        otherTransaction.setConfirmed(true);
+                                                        transactionDao.update(otherTransaction);
+                                                    }
+                                                }
+                                                TransactionNotification newTransactionNotification = ModelFactory.toNotification(mDatabase, transaction);
+                                                EventBus.getDefault().post(new TransactionNotificationPair(oldTransactionNotification, newTransactionNotification));
+                                            }
+                                        }
+                                    }
+                                    tracker.clearSelection();
+                                })
+                                .show();
+                    }
+                    return true;
             }
         }
         return super.onOptionsItemSelected(item);
@@ -661,77 +716,6 @@ public class AccountDetailsFragment extends Fragment implements OnBackPressed {
         Transaction transaction = adapter.getCurrentList().get(position);
         if (transaction != null && getContext() != null) {
             switch (item.getItemId()) {
-                case R.id.transaction_item_menu_edit:
-                    if (getActivity() != null) {
-                        Intent transactionIntent = TransactionActivity.newIntent(getContext(), transaction.getId());
-                        getActivity().startActivityForResult(transactionIntent, TRANSACTION_EDIT_CODE);
-                    }
-                    return true;
-                case R.id.transaction_item_menu_delete:
-                    Currency currency = mDatabase.getCurrencyDao().getForAccount(transaction.getAccountId());
-                    new AlertDialog.Builder(getContext())
-                            .setTitle(R.string.transaction_delete_title)
-                            .setMessage(
-                                    String.format(
-                                            getString(R.string.transaction_delete_message),
-                                            currency.amountToText(transaction.getAmount()),
-                                            new SimpleDateFormat(
-                                                    "dd.MM.yyyy",
-                                                    Locale.getDefault()
-                                            ).format(transaction.getDate())
-                                    )
-                            )
-                            .setCancelable(true)
-                            .setPositiveButton(R.string.dialog_yes, (d, w) ->
-                            {
-                                adapter.itemDeleted(transaction);
-                                TransactionNotification oldTransactionNotification = ModelFactory.toNotification(mDatabase, transaction);
-                                EventBus.getDefault().post(new TransactionNotificationPair(oldTransactionNotification, null));
-                                Account account = mDatabase.getAccountDao().get(transaction.getAccountId());
-                                BigDecimal balance = BigDecimal.valueOf(
-                                        mDatabase.getAccountDao().getBalance(transaction.getAccountId())
-                                ).subtract(transaction.getAmount());
-                                account.setBalance(balance);
-                                mDatabase.getAccountDao().update(account);
-                                if (transaction.getOtherTransactionId() != null) {
-                                    Transaction otherTransaction = mDatabase.getTransactionDao().get(transaction.getOtherTransactionId());
-                                    if (otherTransaction == null) {
-                                        //Creating stub object
-                                        otherTransaction = new Transaction();
-                                        otherTransaction.setAccountId(mDatabase.getAccountDao().all().get(0).getId());
-                                        otherTransaction.setAmount(transaction.getAmount().negate());
-                                    }
-                                    account = mDatabase.getAccountDao().get(otherTransaction.getAccountId());
-                                    balance = BigDecimal.valueOf(
-                                            mDatabase.getAccountDao().getBalance(otherTransaction.getAccountId())
-                                    ).subtract(otherTransaction.getAmount());
-                                    account.setBalance(balance);
-                                    mDatabase.getAccountDao().update(account);
-                                }
-                                mDatabase.getTransactionDao().removeTransaction(transaction);
-                                new Handler().postDelayed(
-                                        () -> adapter.notifyItemRangeChanged(0, position + 1),
-                                        100);
-                            })
-                            .setNegativeButton(R.string.dialog_no, null)
-                            .show();
-                    return true;
-                case R.id.transaction_item_menu_confirm:
-                    TransactionNotification oldTransactionNotification = ModelFactory.toNotification(mDatabase, transaction);
-                    transaction.setConfirmed(true);
-                    TransactionDao transactionDao = mDatabase.getTransactionDao();
-                    transactionDao.update(transaction);
-                    if (transaction.getOtherTransactionId() != null) {
-                        Transaction otherTransaction = transactionDao.get(transaction.getOtherTransactionId());
-                        if (otherTransaction != null) {
-                            otherTransaction.setConfirmed(true);
-                            transactionDao.update(otherTransaction);
-                        }
-                    }
-                    TransactionNotification newTransactionNotification = ModelFactory.toNotification(mDatabase, transaction);
-                    EventBus.getDefault().post(new TransactionNotificationPair(oldTransactionNotification, newTransactionNotification));
-                    adapter.notifyItemChanged(position);
-                    return true;
                 case R.id.transaction_item_menu_duplicate:
                     Intent transactionIntent = TransactionActivity.newIntent(getContext(), transaction.getId(), true);
                     startActivity(transactionIntent);
@@ -741,6 +725,34 @@ public class AccountDetailsFragment extends Fragment implements OnBackPressed {
             }
         }
         return super.onContextItemSelected(item);
+    }
+
+    private void deleteTransaction(Transaction transaction) {
+        adapter.itemDeleted(transaction);
+        TransactionNotification oldTransactionNotification = ModelFactory.toNotification(mDatabase, transaction);
+        EventBus.getDefault().post(new TransactionNotificationPair(oldTransactionNotification, null));
+        Account account = mDatabase.getAccountDao().get(transaction.getAccountId());
+        BigDecimal balance = BigDecimal.valueOf(
+                mDatabase.getAccountDao().getBalance(transaction.getAccountId())
+        ).subtract(transaction.getAmount());
+        account.setBalance(balance);
+        mDatabase.getAccountDao().update(account);
+        if (transaction.getOtherTransactionId() != null) {
+            Transaction otherTransaction = mDatabase.getTransactionDao().get(transaction.getOtherTransactionId());
+            if (otherTransaction == null) {
+                //Creating stub object
+                otherTransaction = new Transaction();
+                otherTransaction.setAccountId(mDatabase.getAccountDao().all().get(0).getId());
+                otherTransaction.setAmount(transaction.getAmount().negate());
+            }
+            account = mDatabase.getAccountDao().get(otherTransaction.getAccountId());
+            balance = BigDecimal.valueOf(
+                    mDatabase.getAccountDao().getBalance(otherTransaction.getAccountId())
+            ).subtract(otherTransaction.getAmount());
+            account.setBalance(balance);
+            mDatabase.getAccountDao().update(account);
+        }
+        mDatabase.getTransactionDao().removeTransaction(transaction);
     }
 
     @Override
@@ -785,10 +797,16 @@ public class AccountDetailsFragment extends Fragment implements OnBackPressed {
                 ? mCurrency.amountToText(selectedAmount)
                 : getBalanceText());
         toolbar.setNavigationIcon(!selectionMode ? R.drawable.ic_arrow_back_black_24dp : R.drawable.ic_clear_black_24dp);
-//        if (optionsMenu != null) {
-//            optionsMenu.findItem(R.id.menu_image_add).setVisible(!selectionMode);
-//            optionsMenu.findItem(R.id.menu_image_delete).setVisible(selectionMode);
-//        }
+        if (optionsMenu != null) {
+            optionsMenu.findItem(R.id.list_transaction_menu_filter).setVisible(!selectionMode);
+            optionsMenu.findItem(R.id.account_details_menu_search).setVisible(!selectionMode);
+            optionsMenu.findItem(R.id.account_details_match_balance).setVisible(!selectionMode);
+            optionsMenu.findItem(R.id.account_details_menu_edit).setVisible(!selectionMode);
+            optionsMenu.findItem(R.id.account_details_menu_delete).setVisible(!selectionMode);
+
+            optionsMenu.findItem(R.id.delete_transaction).setVisible(selectionMode);
+            optionsMenu.findItem(R.id.confirm_transaction).setVisible(selectionMode);
+        }
     }
 
     private void showFAB(FloatingActionButton fab) {
@@ -893,8 +911,7 @@ public class AccountDetailsFragment extends Fragment implements OnBackPressed {
         return amountText;
     }
 
-    private class TransactionHolder extends RecyclerView.ViewHolder
-            implements View.OnCreateContextMenuListener {
+    private class TransactionHolder extends RecyclerView.ViewHolder {
 
         private Transaction mTransaction;
         private ImageView selectionImageView;
@@ -931,7 +948,6 @@ public class AccountDetailsFragment extends Fragment implements OnBackPressed {
                 });
             }
 
-//            itemView.setOnCreateContextMenuListener(this);
             //mIconTextView = itemView.findViewById(R.id.transaction_icon);
             selectionImageView = itemView.findViewById(R.id.selection_icon);
             mDateTextView = itemView.findViewById(R.id.transaction_date);
@@ -1038,7 +1054,6 @@ public class AccountDetailsFragment extends Fragment implements OnBackPressed {
             selectionImageView.setVisibility(isActive ? View.VISIBLE : View.GONE);
         }
 
-        @Override
         public void onCreateContextMenu(ContextMenu contextMenu, View view,
                                         ContextMenu.ContextMenuInfo contextMenuInfo) {
             if (getActivity() != null) {
@@ -1053,10 +1068,7 @@ public class AccountDetailsFragment extends Fragment implements OnBackPressed {
 
     }
 
-    private class TransferHolder extends RecyclerView.ViewHolder
-            implements View.OnCreateContextMenuListener {
-
-        private Transaction mTransaction;
+    private class TransferHolder extends RecyclerView.ViewHolder {
         private ImageView selectionImageView;
         private TextView mDateTextView;
         private TextView mTimeTextView;
@@ -1085,7 +1097,6 @@ public class AccountDetailsFragment extends Fragment implements OnBackPressed {
                 return true;
             });
 
-//            itemView.setOnCreateContextMenuListener(this);
             //mIconTextView = itemView.findViewById(R.id.transaction_icon);
             selectionImageView = itemView.findViewById(R.id.selection_icon);
             mDateTextView = itemView.findViewById(R.id.transfer_date);
@@ -1115,37 +1126,36 @@ public class AccountDetailsFragment extends Fragment implements OnBackPressed {
                          boolean hasLocation,
                          boolean hasImages,
                          boolean isActive) {
-            mTransaction = transaction;
 
             mLocationIcon.setVisibility(hasLocation ? View.VISIBLE : View.GONE);
             mImagesIcon.setVisibility(hasImages ? View.VISIBLE : View.GONE);
             mConfirmIcon.setVisibility(transaction.isConfirmed() ? View.VISIBLE : View.GONE);
-            int year = DateTimeHelper.getYear(mTransaction.getDate());
+            int year = DateTimeHelper.getYear(transaction.getDate());
             if (year != DateTimeHelper.getYear()) {
                 mYearTextView.setText(String.format(Locale.getDefault(), "%d", year));//Integer.toString(year));
                 mYearTextView.setVisibility(View.VISIBLE);
             } else {
                 mYearTextView.setVisibility(View.GONE);
             }
-            mDateTextView.setText(mDateFormat.format(mTransaction.getDate()));
+            mDateTextView.setText(mDateFormat.format(transaction.getDate()));
             if (mShowTime) {
-                mTimeTextView.setText(mTimeFormat.format(mTransaction.getDate()));
+                mTimeTextView.setText(mTimeFormat.format(transaction.getDate()));
             }
-            if (mTransaction.getNumber() != null && mTransaction.getNumber().trim().length() > 0) {
+            if (transaction.getNumber() != null && transaction.getNumber().trim().length() > 0) {
                 mNumberTextView.setVisibility(View.VISIBLE);
-                mNumberTextView.setText(mTransaction.getNumber().trim());
+                mNumberTextView.setText(transaction.getNumber().trim());
             } else {
                 mNumberTextView.setVisibility(View.GONE);
             }
-            mAmountTextView.setText(currencies.get(mTransaction.getAccountId()).amountToText(mTransaction.getAmount()));
+            mAmountTextView.setText(currencies.get(transaction.getAccountId()).amountToText(transaction.getAmount()));
             if (balance != null) {
-                mAccountTextView.setText(currencies.get(mTransaction.getAccountId()).amountToText(balance));
+                mAccountTextView.setText(currencies.get(transaction.getAccountId()).amountToText(balance));
                 mAccountTextView.setVisibility(View.VISIBLE);
             } else {
                 mAccountTextView.setVisibility(View.GONE);
             }
             if (mAccount.getType() == AccountType.Loan) {
-                if (mTransaction.getAmount().compareTo(BigDecimal.ZERO) > 0) {
+                if (transaction.getAmount().compareTo(BigDecimal.ZERO) > 0) {
                     mSourceTextView.setText(
                             getString(R.string.transfer_from_debt_to_account_positive)
                     );
@@ -1165,7 +1175,7 @@ public class AccountDetailsFragment extends Fragment implements OnBackPressed {
             } else if (otherTransaction != null) {
                 if (db.getTransactionDao().getTransactionAccountType(otherTransaction.getAccountId())
                         == AccountType.Loan) {
-                    if (mTransaction.getAmount().compareTo(BigDecimal.ZERO) > 0) {
+                    if (transaction.getAmount().compareTo(BigDecimal.ZERO) > 0) {
                         mSourceTextView.setText(
                                 getString(R.string.transfer_from_account_to_debt_positive)
                         );
@@ -1184,28 +1194,28 @@ public class AccountDetailsFragment extends Fragment implements OnBackPressed {
                     mDestTextView.setText(
                             String.format(
                                     getString(R.string.transfer_dest),
-                                    accounts.get(mTransaction.getAmount().compareTo(BigDecimal.ZERO) < 0 ? otherTransaction.getAccountId() : mTransaction.getAccountId())
+                                    accounts.get(transaction.getAmount().compareTo(BigDecimal.ZERO) < 0 ? otherTransaction.getAccountId() : transaction.getAccountId())
                             )
                     );
                     mSourceTextView.setText(
                             String.format(
                                     getString(R.string.transfer_source),
-                                    accounts.get(mTransaction.getAmount().compareTo(BigDecimal.ZERO) < 0 ? mTransaction.getAccountId() : otherTransaction.getAccountId())
+                                    accounts.get(transaction.getAmount().compareTo(BigDecimal.ZERO) < 0 ? transaction.getAccountId() : otherTransaction.getAccountId())
                             )
                     );
                 }
             }
-            if (mTransaction.getProjectId() != null) {
-                mProjectTextView.setText(projects.get(mTransaction.getProjectId()));
+            if (transaction.getProjectId() != null) {
+                mProjectTextView.setText(projects.get(transaction.getProjectId()));
                 mProjectTextView.setVisibility(View.VISIBLE);
             } else {
                 mProjectTextView.setVisibility(View.GONE);
             }
-            String memo = mTransaction.getMemo() != null ? mTransaction.getMemo().trim().replace("\r", "\r\n").replace("\r\n\n", "\r\n") : "";
+            String memo = transaction.getMemo() != null ? transaction.getMemo().trim().replace("\r", "\r\n").replace("\r\n\n", "\r\n") : "";
             if (memo.length() > 0) {
                 if (getContext() != null) {
                     memo = MemoTemplatesHelper.processTemplates(getContext(), memo,
-                            mTransaction.getDate());
+                            transaction.getDate());
                 }
                 mMemoTextView.setText(memo);
                 mMemoTextView.setVisibility(View.VISIBLE);
@@ -1215,20 +1225,6 @@ public class AccountDetailsFragment extends Fragment implements OnBackPressed {
             itemView.setActivated(isActive);
             selectionImageView.setVisibility(isActive ? View.VISIBLE : View.GONE);
         }
-
-        @Override
-        public void onCreateContextMenu(ContextMenu contextMenu, View view,
-                                        ContextMenu.ContextMenuInfo contextMenuInfo) {
-            if (getActivity() != null) {
-                MenuInflater inflater = getActivity().getMenuInflater();
-                inflater.inflate(R.menu.context_menu_transaction_item, contextMenu);
-                MenuItem confirmMenuItem = contextMenu.findItem(R.id.transaction_item_menu_confirm);
-                if (confirmMenuItem != null) {
-                    confirmMenuItem.setVisible(!mTransaction.isConfirmed());
-                }
-            }
-        }
-
     }
 
     interface OnPositionClickListener {
