@@ -127,15 +127,14 @@ public class TransactionImagesFragment extends Fragment implements OnBackPressed
             recyclerView.setLayoutManager(layout);
             adapter = new ImagesAdapter(
                     pos -> {
-                        TransactionImage transactionImage = adapter.images.get((int) pos);
                         if (!selectionMode) {
+                            TransactionImage transactionImage = adapter.images.get((int) pos);
                             viewImage(transactionImage, activity);
                         }
                     },
                     pos -> {
                         if (!selectionMode) {
                             selectionMode = true;
-                            updateSelectionMode();
                             tracker.select(pos);
                         }
                     }
@@ -203,12 +202,8 @@ public class TransactionImagesFragment extends Fragment implements OnBackPressed
                 public void onItemStateChanged(@NonNull Object key, boolean selected) {
                     if (!tracker.hasSelection()) {
                         selectionMode = false;
-                        updateSelectionMode();
                     }
-                    toolbar.setTitle(!selectionMode
-                            ? getString(R.string.transaction_editor_images)
-                            : Integer.toString(tracker.getSelection().size())
-                    );
+                    updateSelectionMode();
                 }
             });
             adapter.setTracker(tracker);
@@ -322,9 +317,8 @@ public class TransactionImagesFragment extends Fragment implements OnBackPressed
             for (long pos : tracker.getSelection()) {
                 positions[i++] = (int) pos;
             }
-            tracker.clearSelection();
             selectionMode = false;
-            updateSelectionMode();
+            tracker.clearSelection();
             for (int pos : positions) {
                 adapter.notifyItemChanged(pos);
             }
@@ -335,6 +329,10 @@ public class TransactionImagesFragment extends Fragment implements OnBackPressed
     }
 
     private void updateSelectionMode() {
+        toolbar.setTitle(!selectionMode
+                ? getString(R.string.transaction_editor_images)
+                : Integer.toString(tracker.getSelection().size())
+        );
         toolbar.setNavigationIcon(!selectionMode ? R.drawable.ic_arrow_back_black_24dp : R.drawable.ic_clear_black_24dp);
         if (menu != null) {
             menu.findItem(R.id.menu_image_add).setVisible(!selectionMode);
