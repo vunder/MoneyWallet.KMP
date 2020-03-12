@@ -641,8 +641,8 @@ public class TransactionEditViewModel extends AndroidViewModel {
     }
 
     public void setMemo(String memo) {
-        if (StringUtils.textChanged(mMemo, memo)) {
-            mMemo = memo != null ? removeLineBreaks(memo) : null;
+        if (StringUtils.textChanged(mMemo, removeLineBreaks(memo))) {
+            mMemo = removeLineBreaks(memo);
             raiseMemo();
             raiseChanged();
         }
