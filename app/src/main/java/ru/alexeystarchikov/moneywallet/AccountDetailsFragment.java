@@ -354,20 +354,7 @@ public class AccountDetailsFragment extends Fragment implements OnBackPressed {
                         mDatabase.getAccountDao().update(mAccount);
                         return;
                     }
-                    String amountText;
-                    if (account.getType() == AccountType.Loan) {
-                        amountText = mCurrency.amountToText(balance.abs());
-                        if (balance.compareTo(BigDecimal.ZERO) > 0) {
-                            amountText = getString(R.string.account_loan_owes_you) + " " + amountText;
-                        } else if (balance.compareTo(BigDecimal.ZERO) < 0) {
-                            amountText = getString(R.string.account_loan_you_owe) + " " + amountText;
-                        } else {
-                            amountText = getString(R.string.dialog_ok);
-                        }
-                    } else {
-                        amountText = mCurrency.amountToText(balance);
-                    }
-                    balanceTextView.setText(amountText);
+                    balanceTextView.setText(getBalanceText());
 
                     if (account.getDescription() != null && account.getDescription().trim().length() > 0) {
                         memoTextView.setVisibility(View.VISIBLE);
@@ -785,6 +772,18 @@ public class AccountDetailsFragment extends Fragment implements OnBackPressed {
                 ? Integer.toString(tracker.getSelection().size())
                 : mAccount.getName()
         );
+        BigDecimal selectedAmount = BigDecimal.ZERO;
+        if (adapter.getCurrentList() != null) {
+            for (long pos : tracker.getSelection()) {
+                Transaction transaction = adapter.getCurrentList().get((int) pos);
+                if (transaction != null) {
+                    selectedAmount = selectedAmount.add(transaction.getAmount());
+                }
+            }
+        }
+        balanceTextView.setText(selectionMode
+                ? mCurrency.amountToText(selectedAmount)
+                : getBalanceText());
         toolbar.setNavigationIcon(!selectionMode ? R.drawable.ic_arrow_back_black_24dp : R.drawable.ic_clear_black_24dp);
 //        if (optionsMenu != null) {
 //            optionsMenu.findItem(R.id.menu_image_add).setVisible(!selectionMode);
@@ -874,6 +873,24 @@ public class AccountDetailsFragment extends Fragment implements OnBackPressed {
         if (confirmedBalanceLayout.getVisibility() != View.GONE) {
             confirmedBalanceLayout.setVisibility(View.VISIBLE);
         }
+    }
+
+    private String getBalanceText() {
+        String amountText;
+        BigDecimal balance = mAccount.getBalance();
+        if (mAccount.getType() == AccountType.Loan) {
+            amountText = mCurrency.amountToText(balance.abs());
+            if (balance.compareTo(BigDecimal.ZERO) > 0) {
+                amountText = getString(R.string.account_loan_owes_you) + " " + amountText;
+            } else if (balance.compareTo(BigDecimal.ZERO) < 0) {
+                amountText = getString(R.string.account_loan_you_owe) + " " + amountText;
+            } else {
+                amountText = getString(R.string.dialog_ok);
+            }
+        } else {
+            amountText = mCurrency.amountToText(balance);
+        }
+        return amountText;
     }
 
     private class TransactionHolder extends RecyclerView.ViewHolder
