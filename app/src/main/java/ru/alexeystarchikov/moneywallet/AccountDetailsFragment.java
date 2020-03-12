@@ -9,7 +9,6 @@ import android.graphics.BitmapFactory;
 import android.graphics.Point;
 import android.os.Bundle;
 import android.os.Handler;
-import android.util.Log;
 import android.util.TypedValue;
 import android.view.Display;
 import android.view.LayoutInflater;
@@ -95,7 +94,6 @@ import static ru.alexeystarchikov.moneywallet.Settings.SEARCH_DELAY;
 
 public class AccountDetailsFragment extends Fragment implements OnBackPressed {
 
-    private static final String TAG = AccountDetailsFragment.class.getSimpleName();
     private static final String ARG_ACCOUNT_ID = "ACCOUNT_ID";
     private static final int TRANSACTION_EDIT_CODE = 1;
 
@@ -1198,7 +1196,6 @@ public class AccountDetailsFragment extends Fragment implements OnBackPressed {
         private Dictionary<Integer, String> mReceivers = new Hashtable<>();
         private Dictionary<Integer, String> mCategories = new Hashtable<>();
         private Dictionary<Integer, String> mProjects = new Hashtable<>();
-        private int mPosition;
         private List<BalanceItem> mBalanceList = new ArrayList<>();
         private boolean mNewList = true;
         private boolean showTime;
