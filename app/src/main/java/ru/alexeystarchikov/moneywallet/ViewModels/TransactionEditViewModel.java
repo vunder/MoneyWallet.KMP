@@ -339,7 +339,7 @@ public class TransactionEditViewModel extends AndroidViewModel {
 
         boolean useLocationByDefault = preferences.getBoolean(PreferencesHelper.USE_LOCATION_BY_DEFAULT, true);
         canTrackLocationData.postValue(useLocationByDefault && !isEditMode);
-        transactionLocationData.postValue(!isEditMode);
+        transactionLocationData.postValue(!isEditMode && useLocationByDefault);
         boolean hasLocation = mTransactionLocation != null && mTransactionLocation.getId() > 0;
         hasLocationData.postValue(isEditMode && hasLocation);
         canChangeLocationData.postValue(!isEditMode ? useLocationByDefault : hasLocation);
@@ -623,10 +623,13 @@ public class TransactionEditViewModel extends AndroidViewModel {
     }
 
     public void setTransactionLocation(boolean useLocation) {
-        transactionLocationData.postValue(useLocation);
-        canTrackLocationData.postValue(!isEditMode && useLocation);
-        if (!isEditMode) {
-            canChangeLocationData.postValue(useLocation);
+        boolean prevValue = transactionLocationData.getValue() != null && transactionLocationData.getValue();
+        if (prevValue != useLocation) {
+            transactionLocationData.postValue(useLocation);
+            canTrackLocationData.postValue(!isEditMode && useLocation);
+            if (!isEditMode) {
+                canChangeLocationData.postValue(useLocation);
+            }
         }
     }
 
