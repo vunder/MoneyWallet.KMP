@@ -1044,15 +1044,20 @@ public class AccountDetailsFragment extends Fragment implements OnBackPressed {
         private SimpleDateFormat mTimeFormat = new SimpleDateFormat("HH:mm", Locale.getDefault());
         private boolean mShowTime;
 
-        TransferHolder(LayoutInflater inflater, ViewGroup parent, boolean showTime, OnIdClickListener clickListener,
-                       OnIdClickListener longClickListener) {
+        TransferHolder(LayoutInflater inflater, ViewGroup parent, boolean showTime,
+                       @Nullable OnIdClickListener clickListener,
+                       @Nullable OnIdClickListener longClickListener) {
             super(inflater.inflate(R.layout.list_item_transaction_transfer, parent, false));
 
-            itemView.setOnClickListener(v -> clickListener.onClick(transaction.getId()));
-            itemView.setOnLongClickListener(v -> {
-                longClickListener.onClick(transaction.getId());
-                return true;
-            });
+            if (clickListener != null) {
+                itemView.setOnClickListener(v -> clickListener.onClick(transaction.getId()));
+            }
+            if (longClickListener != null) {
+                itemView.setOnLongClickListener(v -> {
+                    longClickListener.onClick(transaction.getId());
+                    return true;
+                });
+            }
 
             //mIconTextView = itemView.findViewById(R.id.transaction_icon);
             selectionImageView = itemView.findViewById(R.id.selection_icon);

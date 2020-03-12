@@ -316,7 +316,9 @@ public class TransactionListFragment extends Fragment {
                 mDatabase,
                 mDatabase.getTransactionDao().getReviewTransactions(mReviewType, searchText, filter),
                 true,
-                true
+                true,
+                null,
+                null
         );
         mAdapter.mTransactionsList.observe(getViewLifecycleOwner(), pagedList ->
         {
