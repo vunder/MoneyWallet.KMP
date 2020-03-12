@@ -1,7 +1,6 @@
 package ru.alexeystarchikov.moneywallet.RecyclerView;
 
 import android.app.Activity;
-import android.content.Intent;
 import android.view.ContextMenu;
 import android.view.LayoutInflater;
 import android.view.MenuInflater;
@@ -48,7 +47,6 @@ public class TransactionAdapter extends PagedListAdapter<Transaction, RecyclerVi
     private Activity mActivity;
     private MoneyWalletDatabase mDatabase;
     private TransactionDao mTransactionsDao;
-    private boolean mCanEditTransactions;
     private boolean mHasContextMenu;
     private Dictionary<Integer, Currency> mCurrencies = new Hashtable<>();
     private Dictionary<Integer, String> mAccounts = new Hashtable<>();
@@ -72,7 +70,6 @@ public class TransactionAdapter extends PagedListAdapter<Transaction, RecyclerVi
 
     public TransactionAdapter(Activity activity, MoneyWalletDatabase database,
                               DataSource.Factory<Integer, Transaction> dataSourceFactory,
-                              boolean canEditTransactions,
                               boolean hasContextMenu, OnIdClickListener clickListener,
                               OnIdClickListener longClickListener) {
         super(new DiffUtil.ItemCallback<Transaction>() {
@@ -93,7 +90,6 @@ public class TransactionAdapter extends PagedListAdapter<Transaction, RecyclerVi
         mActivity = activity;
         mDatabase = database;
         mTransactionsDao = database.getTransactionDao();
-        mCanEditTransactions = canEditTransactions;
         mHasContextMenu = hasContextMenu;
         this.showTime = PreferenceManager.getDefaultSharedPreferences(activity).getBoolean(PreferencesHelper.SHOW_TRANSACTION_TIME, false);
 
@@ -369,13 +365,6 @@ public class TransactionAdapter extends PagedListAdapter<Transaction, RecyclerVi
             selectionImageView.setVisibility(isActive ? View.VISIBLE : View.GONE);
         }
 
-        public void onClick(View view) {
-            if (mCanEditTransactions) {
-                Intent transactionIntent = TransactionActivity.newIntent(mActivity, transaction.getId());
-                mActivity.startActivity(transactionIntent);
-            }
-        }
-
         public void onCreateContextMenu(ContextMenu contextMenu, View view,
                                         ContextMenu.ContextMenuInfo contextMenuInfo) {
             if (mHasContextMenu) {
@@ -545,13 +534,6 @@ public class TransactionAdapter extends PagedListAdapter<Transaction, RecyclerVi
             }
             itemView.setActivated(isActive);
             selectionImageView.setVisibility(isActive ? View.VISIBLE : View.GONE);
-        }
-
-        public void onClick(View view) {
-            if (mCanEditTransactions) {
-                Intent transactionIntent = TransactionActivity.newIntent(mActivity, transaction.getId());
-                mActivity.startActivity(transactionIntent);
-            }
         }
 
         public void onCreateContextMenu(ContextMenu contextMenu, View view,

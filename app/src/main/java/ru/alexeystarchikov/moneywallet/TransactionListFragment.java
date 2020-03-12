@@ -323,7 +323,6 @@ public class TransactionListFragment extends Fragment implements OnBackPressed {
                 mDatabase,
                 mDatabase.getTransactionDao().getReviewTransactions(mReviewType, searchText, filter),
                 true,
-                true,
                 id -> {
                     if (!selectionMode) {
                         editTransaction((int) id);
