@@ -381,18 +381,15 @@ public class AccountDetailsFragment extends Fragment implements OnBackPressed {
             adapter.transactionsList.removeObservers(getViewLifecycleOwner());
         }
         adapter = new TransactionAdapter(getActivity(), mDatabase, searchText, filter,
-                position -> {
+                id -> {
                     if (!selectionMode && adapter.getCurrentList() != null) {
-                        Transaction transaction = adapter.getCurrentList().get((int) position);
-                        if (transaction != null) {
-                            editTransaction(transaction);
-                        }
+                        editTransaction((int) id);
                     }
                 },
-                position -> {
+                id -> {
                     if (!selectionMode) {
                         selectionMode = true;
-                        tracker.select(position);
+                        tracker.select(id);
                     }
                 }
         );
@@ -427,7 +424,7 @@ public class AccountDetailsFragment extends Fragment implements OnBackPressed {
 
                                     @Override
                                     public Long getSelectionKey() {
-                                        return (long) vh.getAdapterPosition();
+                                        return vh.getItemId(); //(long) adapter.getCurrentList().get(vh.getAdapterPosition()).getId();
                                     }
 
                                     @Override
@@ -444,8 +441,7 @@ public class AccountDetailsFragment extends Fragment implements OnBackPressed {
                         }
                         return null;
                     }
-                }
-                ,
+                },
                 StorageStrategy.createLongStorage()
         ).withSelectionPredicate(new SelectionTracker.SelectionPredicate<Long>() {
             @Override
@@ -647,17 +643,15 @@ public class AccountDetailsFragment extends Fragment implements OnBackPressed {
                                 .setMessage(getString(R.string.transaction_delete_several_message, tracker.getSelection().size()))
                                 .setNegativeButton(R.string.dialog_no, null)
                                 .setPositiveButton(R.string.budget_delete, (di, w) -> {
-                                    if (adapter.getCurrentList() != null) {
-                                        int maxPosition = 0;
-                                        for (long pos : tracker.getSelection()) {
-                                            maxPosition = Math.max(maxPosition, (int) pos);
-                                            deleteTransaction(adapter.getCurrentList().get((int) pos));
-                                        }
-                                        final int finalMaxPosition = maxPosition;
-                                        new Handler().postDelayed(
-                                                () -> adapter.notifyItemRangeChanged(0, finalMaxPosition + 1),
-                                                100);
+                                    int maxPosition = 0;
+                                    for (long pos : tracker.getSelection()) {
+                                        maxPosition = Math.max(maxPosition, (int) pos);
+                                        deleteTransaction(mDatabase.getTransactionDao().get((int) pos));
                                     }
+                                    final int finalMaxPosition = maxPosition;
+//                                        new Handler().postDelayed(
+//                                                () -> adapter.notifyItemRangeChanged(0, finalMaxPosition + 1),
+//                                                100);
                                     tracker.clearSelection();
                                 })
                                 .show();
@@ -773,8 +767,8 @@ public class AccountDetailsFragment extends Fragment implements OnBackPressed {
         return true;
     }
 
-    private void editTransaction(Transaction transaction) {
-        Intent transactionIntent = TransactionActivity.newIntent(getContext(), transaction.getId());
+    private void editTransaction(int id) {
+        Intent transactionIntent = TransactionActivity.newIntent(getContext(), id);
         startActivity(transactionIntent);
     }
 
@@ -786,7 +780,7 @@ public class AccountDetailsFragment extends Fragment implements OnBackPressed {
         BigDecimal selectedAmount = BigDecimal.ZERO;
         if (adapter.getCurrentList() != null) {
             for (long pos : tracker.getSelection()) {
-                Transaction transaction = adapter.getCurrentList().get((int) pos);
+                Transaction transaction = mDatabase.getTransactionDao().get((int) pos);
                 if (transaction != null) {
                     selectedAmount = selectedAmount.add(transaction.getAmount());
                 }
@@ -911,6 +905,7 @@ public class AccountDetailsFragment extends Fragment implements OnBackPressed {
     }
 
     private class TransactionHolder extends RecyclerView.ViewHolder {
+        private Transaction transaction;
         private ImageView selectionImageView;
         private TextView mDateTextView;
         private TextView mTimeTextView;
@@ -931,16 +926,16 @@ public class AccountDetailsFragment extends Fragment implements OnBackPressed {
         private boolean mShowTime;
 
         TransactionHolder(LayoutInflater inflater, ViewGroup parent, boolean showTime,
-                          @Nullable OnPositionClickListener clickListener,
-                          @Nullable OnPositionClickListener longClickListener) {
+                          @Nullable OnIdClickListener clickListener,
+                          @Nullable OnIdClickListener longClickListener) {
             super(inflater.inflate(R.layout.list_item_transaction, parent, false));
 
             if (clickListener != null) {
-                itemView.setOnClickListener(v -> clickListener.onClick(getAdapterPosition()));
+                itemView.setOnClickListener(v -> clickListener.onClick(transaction.getId()));
             }
             if (longClickListener != null) {
                 itemView.setOnLongClickListener(v -> {
-                    longClickListener.onClick(getAdapterPosition());
+                    longClickListener.onClick(transaction.getId());
                     return false;
                 });
             }
@@ -976,6 +971,7 @@ public class AccountDetailsFragment extends Fragment implements OnBackPressed {
                          boolean hasImages,
                          boolean isActive) {
 
+            this.transaction = transaction;
             mTypeIcon.setImageResource(
                     transaction.getAmount().compareTo(BigDecimal.ZERO) > 0 ?
                             R.drawable.ic_arrow_income_24dp :
@@ -1052,6 +1048,7 @@ public class AccountDetailsFragment extends Fragment implements OnBackPressed {
     }
 
     private class TransferHolder extends RecyclerView.ViewHolder {
+        private Transaction transaction;
         private ImageView selectionImageView;
         private TextView mDateTextView;
         private TextView mTimeTextView;
@@ -1070,13 +1067,13 @@ public class AccountDetailsFragment extends Fragment implements OnBackPressed {
         private SimpleDateFormat mTimeFormat = new SimpleDateFormat("HH:mm", Locale.getDefault());
         private boolean mShowTime;
 
-        TransferHolder(LayoutInflater inflater, ViewGroup parent, boolean showTime, OnPositionClickListener clickListener,
-                       OnPositionClickListener longClickListener) {
+        TransferHolder(LayoutInflater inflater, ViewGroup parent, boolean showTime, OnIdClickListener clickListener,
+                       OnIdClickListener longClickListener) {
             super(inflater.inflate(R.layout.list_item_transaction_transfer, parent, false));
 
-            itemView.setOnClickListener(v -> clickListener.onClick(getAdapterPosition()));
+            itemView.setOnClickListener(v -> clickListener.onClick(transaction.getId()));
             itemView.setOnLongClickListener(v -> {
-                longClickListener.onClick(getAdapterPosition());
+                longClickListener.onClick(transaction.getId());
                 return true;
             });
 
@@ -1110,6 +1107,7 @@ public class AccountDetailsFragment extends Fragment implements OnBackPressed {
                          boolean hasImages,
                          boolean isActive) {
 
+            this.transaction = transaction;
             mLocationIcon.setVisibility(hasLocation ? View.VISIBLE : View.GONE);
             mImagesIcon.setVisibility(hasImages ? View.VISIBLE : View.GONE);
             mConfirmIcon.setVisibility(transaction.isConfirmed() ? View.VISIBLE : View.GONE);
@@ -1210,8 +1208,8 @@ public class AccountDetailsFragment extends Fragment implements OnBackPressed {
         }
     }
 
-    interface OnPositionClickListener {
-        void onClick(long position);
+    interface OnIdClickListener {
+        void onClick(long id);
     }
 
     private class TransactionAdapter extends PagedListAdapter<Transaction, RecyclerView.ViewHolder> {
@@ -1227,13 +1225,13 @@ public class AccountDetailsFragment extends Fragment implements OnBackPressed {
         private boolean mNewList = true;
         private boolean showTime;
         private SelectionTracker<Long> tracker;
-        private OnPositionClickListener clickListener;
-        private OnPositionClickListener longClickListener;
+        private OnIdClickListener clickListener;
+        private OnIdClickListener longClickListener;
         private MoneyWalletDatabase database;
 
         TransactionAdapter(Activity activity, MoneyWalletDatabase database, String searchText,
-                           TransactionFilterModeEnum filter, OnPositionClickListener clickListener,
-                           OnPositionClickListener longClickListener) {
+                           TransactionFilterModeEnum filter, OnIdClickListener clickListener,
+                           OnIdClickListener longClickListener) {
             super(new DiffUtil.ItemCallback<Transaction>() {
                 @Override
                 public boolean areItemsTheSame(@NonNull Transaction oldUser, @NonNull Transaction newUser) {
@@ -1579,10 +1577,10 @@ public class AccountDetailsFragment extends Fragment implements OnBackPressed {
             }
             if (holder instanceof TransactionHolder) {
                 ((TransactionHolder) holder).bind(transaction, getBalance(database, position, transaction.getId()), mCurrencies,
-                        mReceivers, mCategories, mProjects, hasSplits, hasLocation, hasImages, tracker != null && tracker.isSelected((long) position));
+                        mReceivers, mCategories, mProjects, hasSplits, hasLocation, hasImages, tracker != null && tracker.isSelected((long) transaction.getId()));
             } else {
                 ((TransferHolder) holder).bind(transaction, otherTransaction, getBalance(database, position, transaction.getId()),
-                        database, mCurrencies, mAccounts, mProjects, hasLocation, hasImages, tracker != null && tracker.isSelected((long) position));
+                        database, mCurrencies, mAccounts, mProjects, hasLocation, hasImages, tracker != null && tracker.isSelected((long) transaction.getId()));
             }
         }
 
@@ -1596,10 +1594,6 @@ public class AccountDetailsFragment extends Fragment implements OnBackPressed {
             } else {
                 viewHolder = new TransactionHolder(layoutInflater, parent, showTime, clickListener, longClickListener);
             }
-//            viewHolder.itemView.setOnLongClickListener(v -> {
-//                setPosition(viewHolder.getAdapterPosition());
-//                return true;
-//            });
             return viewHolder;
         }
 
@@ -1614,7 +1608,7 @@ public class AccountDetailsFragment extends Fragment implements OnBackPressed {
 
         @Override
         public long getItemId(int position) {
-            return position;
+            return getCurrentList().get(position).getId();
         }
     }
 }
