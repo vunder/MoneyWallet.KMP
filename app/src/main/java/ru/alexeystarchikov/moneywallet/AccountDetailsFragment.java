@@ -58,6 +58,7 @@ import java.util.Dictionary;
 import java.util.Hashtable;
 import java.util.List;
 import java.util.Locale;
+import java.util.Objects;
 import java.util.concurrent.TimeUnit;
 
 import javax.inject.Inject;
@@ -394,7 +395,7 @@ public class AccountDetailsFragment extends Fragment implements OnBackPressed {
                 }
         );
         adapter.transactionsList.observe(getViewLifecycleOwner(), pagedList -> {
-            adapter.submitList(pagedList);
+            adapter.setPagedList(pagedList);
             int count = mDatabase.getTransactionDao().getCountForAccount(mAccount.getId());
             view.findViewById(R.id.account_details_no_transactions).setVisibility(
                     count == 0 ?
@@ -648,10 +649,7 @@ public class AccountDetailsFragment extends Fragment implements OnBackPressed {
                                         maxPosition = Math.max(maxPosition, (int) pos);
                                         deleteTransaction(mDatabase.getTransactionDao().get((int) pos));
                                     }
-                                    final int finalMaxPosition = maxPosition;
-//                                        new Handler().postDelayed(
-//                                                () -> adapter.notifyItemRangeChanged(0, finalMaxPosition + 1),
-//                                                100);
+                                    adapter.waitForList(maxPosition + 1);
                                     tracker.clearSelection();
                                 })
                                 .show();
@@ -1228,6 +1226,8 @@ public class AccountDetailsFragment extends Fragment implements OnBackPressed {
         private OnIdClickListener clickListener;
         private OnIdClickListener longClickListener;
         private MoneyWalletDatabase database;
+        private boolean waitingForData = false;
+        private int endUpdatePosition;
 
         TransactionAdapter(Activity activity, MoneyWalletDatabase database, String searchText,
                            TransactionFilterModeEnum filter, OnIdClickListener clickListener,
@@ -1300,6 +1300,21 @@ public class AccountDetailsFragment extends Fragment implements OnBackPressed {
             this.tracker = tracker;
         }
 
+        void setPagedList(PagedList<Transaction> pagedList) {
+            boolean refresh = waitingForData;
+            waitingForData = false;
+            this.submitList(pagedList, () -> {
+                if (refresh) {
+                    notifyItemRangeChanged(0, endUpdatePosition);
+                }
+            });
+        }
+
+        void waitForList(int end) {
+            waitingForData = true;
+            this.endUpdatePosition = end;
+        }
+
         private class BalanceItem {
             int Id;
             BigDecimal Balance;
@@ -1321,7 +1336,7 @@ public class AccountDetailsFragment extends Fragment implements OnBackPressed {
         }
 
         private BigDecimal getBalance(MoneyWalletDatabase db, int position, int id) {
-            if (hasSearch || hasFilter) {
+            if (hasSearch || hasFilter || waitingForData) {
                 mNewList = false;
                 return null;
             }
@@ -1608,7 +1623,7 @@ public class AccountDetailsFragment extends Fragment implements OnBackPressed {
 
         @Override
         public long getItemId(int position) {
-            return getCurrentList().get(position).getId();
+            return Objects.requireNonNull(Objects.requireNonNull(getCurrentList()).get(position)).getId();
         }
     }
 }
