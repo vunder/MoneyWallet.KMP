@@ -17,6 +17,7 @@ import android.view.LayoutInflater;
 import android.view.Menu;
 import android.view.MenuInflater;
 import android.view.MenuItem;
+import android.view.MotionEvent;
 import android.view.View;
 import android.view.ViewGroup;
 import android.widget.ImageView;
@@ -26,6 +27,7 @@ import android.widget.TextView;
 import androidx.annotation.NonNull;
 import androidx.annotation.Nullable;
 import androidx.appcompat.app.ActionBar;
+import androidx.appcompat.app.AppCompatActivity;
 import androidx.appcompat.widget.SearchView;
 import androidx.appcompat.widget.Toolbar;
 import androidx.fragment.app.Fragment;
@@ -36,6 +38,9 @@ import androidx.paging.LivePagedListBuilder;
 import androidx.paging.PagedList;
 import androidx.paging.PagedListAdapter;
 import androidx.preference.PreferenceManager;
+import androidx.recyclerview.selection.ItemDetailsLookup;
+import androidx.recyclerview.selection.SelectionTracker;
+import androidx.recyclerview.selection.StorageStrategy;
 import androidx.recyclerview.widget.DiffUtil;
 import androidx.recyclerview.widget.LinearLayoutManager;
 import androidx.recyclerview.widget.RecyclerView;
@@ -60,6 +65,7 @@ import javax.inject.Inject;
 
 import butterknife.BindView;
 import butterknife.ButterKnife;
+import butterknife.OnClick;
 import butterknife.Unbinder;
 import io.reactivex.android.schedulers.AndroidSchedulers;
 import io.reactivex.disposables.CompositeDisposable;
@@ -73,6 +79,7 @@ import ru.alexeystarchikov.moneywallet.Models.AccountType;
 import ru.alexeystarchikov.moneywallet.Models.Currency;
 import ru.alexeystarchikov.moneywallet.Models.Transaction;
 import ru.alexeystarchikov.moneywallet.Models.TransactionFilterModeEnum;
+import ru.alexeystarchikov.moneywallet.Reports.Dialogs.MyStableIdKeyProvider;
 import ru.alexeystarchikov.moneywallet.RxExtentions.RxSearchView;
 import ru.alexeystarchikov.moneywallet.Services.Notifications.ModelFactory;
 import ru.alexeystarchikov.moneywallet.Services.Notifications.Models.TransactionNotification;
@@ -86,7 +93,7 @@ import ru.alexeystarchikov.moneywallet.helpers.WidgetHelper;
 import static androidx.core.content.ContextCompat.getColor;
 import static ru.alexeystarchikov.moneywallet.Settings.SEARCH_DELAY;
 
-public class AccountDetailsFragment extends Fragment {
+public class AccountDetailsFragment extends Fragment implements OnBackPressed {
 
     private static final String TAG = AccountDetailsFragment.class.getSimpleName();
     private static final String ARG_ACCOUNT_ID = "ACCOUNT_ID";
@@ -96,15 +103,22 @@ public class AccountDetailsFragment extends Fragment {
     MoneyWalletDatabase mDatabase;
     @Inject
     ViewModelProvider.Factory mViewModelFactory;
-    private RecyclerView mTransactionRecyclerView;
-    private TransactionAdapter mAdapter;
+    @BindView(R.id.account_details_transaction_recycler_view)
+    RecyclerView recyclerView;
+    @BindView(R.id.account_details_toolbar)
+    Toolbar toolbar;
+    @BindView(R.id.account_details_new_transaction)
+    FloatingActionButton fab;
+    private TransactionAdapter adapter;
     private Account mAccount;
     private Currency mCurrency;
     private CompositeDisposable compositeDisposable = new CompositeDisposable();
     private boolean hasSearch;
     private boolean hasFilter;
-    private Menu mOptionsMenu;
+    private Menu optionsMenu;
     private AccountDetailsViewModel mViewModel;
+    private SelectionTracker<Long> tracker;
+    private boolean selectionMode = false;
 
     public AccountDetailsFragment() {
         // Required empty public constructor
@@ -161,11 +175,15 @@ public class AccountDetailsFragment extends Fragment {
 
     private Unbinder mUnbinder;
     @BindView(R.id.account_details_name)
-    TextView mNameTextView;
+    TextView accountNameTextView;
     @BindView(R.id.account_details_balance)
-    TextView mBalanceTextView;
+    TextView balanceTextView;
     @BindView(R.id.account_details_confirmed_balance_layout)
-    LinearLayout mConfirmedBalanceLayout;
+    LinearLayout confirmedBalanceLayout;
+    @BindView(R.id.account_confirmed_balance)
+    TextView confirmedBalanceTextView;
+    @BindView(R.id.account_details_memo)
+    TextView memoTextView;
 
     @Override
     public View onCreateView(@NonNull LayoutInflater inflater, ViewGroup container,
@@ -186,8 +204,8 @@ public class AccountDetailsFragment extends Fragment {
 
         mViewModel.filter().observe(getViewLifecycleOwner(), filter -> {
             String query = "";
-            if (mOptionsMenu != null) {
-                MenuItem item = mOptionsMenu.findItem(R.id.account_details_menu_search);
+            if (optionsMenu != null) {
+                MenuItem item = optionsMenu.findItem(R.id.account_details_menu_search);
                 if (item != null) {
                     SearchView searchView = (SearchView) item.getActionView();
                     if (searchView != null) {
@@ -217,29 +235,33 @@ public class AccountDetailsFragment extends Fragment {
     @Override
     public void onActivityResult(int requestCode, int resultCode, @Nullable Intent data) {
         if (requestCode == TRANSACTION_EDIT_CODE) {
-            mAdapter.mBalanceList.clear();
-            mAdapter.notifyDataSetChanged();
+            adapter.mBalanceList.clear();
+            adapter.notifyDataSetChanged();
         }
         super.onActivityResult(requestCode, resultCode, data);
     }
 
+    @OnClick(R.id.account_details_new_transaction)
+    void newTransactionClick() {
+        Intent transactionIntent = TransactionActivity.newIntentForAccount(getContext(), mAccount.getId());
+        startActivity(transactionIntent);
+    }
+
     private void bindView(View view) {
         //Setting toolbar
-        if (getActivity() != null) {
-            Toolbar toolbar = view.findViewById(R.id.account_details_toolbar);
-            ((SingleFragmentActivity) getActivity()).setSupportActionBar(toolbar);
+        final AppCompatActivity activity = (AppCompatActivity) getActivity();
+        if (activity != null) {
+            activity.setSupportActionBar(toolbar);
 
-            final ActionBar actionBar = ((SingleFragmentActivity) getActivity()).getSupportActionBar();
+            final ActionBar actionBar = activity.getSupportActionBar();
             if (actionBar != null) {
                 actionBar.setDisplayHomeAsUpEnabled(true);
             }
         }
 
-        mTransactionRecyclerView = view.findViewById(R.id.account_details_transaction_recycler_view);
-        mTransactionRecyclerView.setLayoutManager(new LinearLayoutManager(getContext()));
+        recyclerView.setLayoutManager(new LinearLayoutManager(activity));
 
-        FloatingActionButton fab = view.findViewById(R.id.account_details_new_transaction);
-        mTransactionRecyclerView.addOnScrollListener(new RecyclerView.OnScrollListener() {
+        recyclerView.addOnScrollListener(new RecyclerView.OnScrollListener() {
             @Override
             public void onScrollStateChanged(@NonNull RecyclerView recyclerView, int newState) {
                 if (newState == RecyclerView.SCROLL_STATE_IDLE)
@@ -254,25 +276,17 @@ public class AccountDetailsFragment extends Fragment {
             }
         });
 
-        view.findViewById(R.id.account_details_new_transaction).setOnClickListener(v -> {
-            Intent transactionIntent = TransactionActivity.newIntentForAccount(getContext(), mAccount.getId());
-            startActivity(transactionIntent);
-        });
-
         if (mAccount.getType() == AccountType.BankAccount ||
                 mAccount.getType() == AccountType.CreditCard ||
                 mAccount.getType() == AccountType.DebitCard) {
-            mConfirmedBalanceLayout.setVisibility(View.VISIBLE);
+            confirmedBalanceLayout.setVisibility(View.VISIBLE);
             mDatabase.getAccountDao().getConfirmedBalance(mAccount.getId()).removeObservers(getViewLifecycleOwner());
             mDatabase.getAccountDao().getConfirmedBalance(mAccount.getId()).observe(
                     getViewLifecycleOwner(),
-                    confirmedBalance -> {
-                        TextView confirmedBalanceTextView = view.findViewById(R.id.account_confirmed_balance);
-                        confirmedBalanceTextView.setText(mCurrency.amountToText(BigDecimal.valueOf(confirmedBalance)));
-                    }
+                    confirmedBalance -> confirmedBalanceTextView.setText(mCurrency.amountToText(BigDecimal.valueOf(confirmedBalance)))
             );
         } else {
-            mConfirmedBalanceLayout.setVisibility(View.GONE);
+            confirmedBalanceLayout.setVisibility(View.GONE);
         }
 
         mDatabase.getAccountDao().getLive(mAccount.getId()).removeObservers(getViewLifecycleOwner());
@@ -320,7 +334,6 @@ public class AccountDetailsFragment extends Fragment {
                         }
                     }
 
-                    TextView accountName = view.findViewById(R.id.account_details_name);
                     Display display = getActivity().getWindowManager().getDefaultDisplay();
                     Point size = new Point();
                     display.getSize(size);
@@ -329,13 +342,12 @@ public class AccountDetailsFragment extends Fragment {
                             24 * 4 + 8 * 6 + 24 + 8 + 4 + 44,
                             getResources().getDisplayMetrics()
                     );
-                    accountName.setMaxWidth(size.x - px);
-                    accountName.setText(mAccount.getName());
+                    accountNameTextView.setMaxWidth(size.x - px);
+                    accountNameTextView.setText(mAccount.getName());
 
                     if (mAccount.getBalance() == null) {
                         mAccount.setBalance(BigDecimal.valueOf(mDatabase.getAccountDao().getBalance(mAccount.getId())));
                     }
-                    TextView balanceTextView = view.findViewById(R.id.account_details_balance);
                     BigDecimal balance = BigDecimal.valueOf(mDatabase.getAccountDao().getBalance(mAccount.getId()));
                     if (mAccount.getBalance() == null || mAccount.getBalance().compareTo(balance) != 0) {
                         mAccount.setBalance(balance);
@@ -357,7 +369,6 @@ public class AccountDetailsFragment extends Fragment {
                     }
                     balanceTextView.setText(amountText);
 
-                    TextView memoTextView = view.findViewById(R.id.account_details_memo);
                     if (account.getDescription() != null && account.getDescription().trim().length() > 0) {
                         memoTextView.setVisibility(View.VISIBLE);
                         memoTextView.setText(account.getDescription().trim());
@@ -380,13 +391,27 @@ public class AccountDetailsFragment extends Fragment {
         mLastFilterState = filterState;
 
         //Getting list of transactions and initializing RecyclerView
-        TransactionDao transactionsDao = mDatabase.getTransactionDao();
-        if (mAdapter != null && mAdapter.transactionsList != null) {
-            mAdapter.transactionsList.removeObservers(getViewLifecycleOwner());
+        if (adapter != null && adapter.transactionsList != null) {
+            adapter.transactionsList.removeObservers(getViewLifecycleOwner());
         }
-        mAdapter = new TransactionAdapter(transactionsDao, searchText, filter);
-        mAdapter.transactionsList.observe(getViewLifecycleOwner(), pagedList -> {
-            mAdapter.submitList(pagedList);
+        adapter = new TransactionAdapter(getActivity(), mDatabase, searchText, filter,
+                position -> {
+                    if (!selectionMode && adapter.getCurrentList() != null) {
+                        Transaction transaction = adapter.getCurrentList().get((int) position);
+                        if (transaction != null) {
+                            editTransaction(transaction);
+                        }
+                    }
+                },
+                position -> {
+                    if (!selectionMode) {
+                        selectionMode = true;
+                        tracker.select(position);
+                    }
+                }
+        );
+        adapter.transactionsList.observe(getViewLifecycleOwner(), pagedList -> {
+            adapter.submitList(pagedList);
             int count = mDatabase.getTransactionDao().getCountForAccount(mAccount.getId());
             view.findViewById(R.id.account_details_no_transactions).setVisibility(
                     count == 0 ?
@@ -394,13 +419,80 @@ public class AccountDetailsFragment extends Fragment {
                             View.GONE
             );
         });
-        mTransactionRecyclerView.setAdapter(mAdapter);
+        recyclerView.setAdapter(adapter);
+
+        tracker = new SelectionTracker.Builder<>(
+                "mySelection",
+                recyclerView,
+                new MyStableIdKeyProvider(recyclerView),
+                new ItemDetailsLookup<Long>() {
+                    @Nullable
+                    @Override
+                    public ItemDetails<Long> getItemDetails(@NonNull MotionEvent e) {
+                        View view = recyclerView.findChildViewUnder(e.getX(), e.getY());
+                        if (view != null) {
+                            RecyclerView.ViewHolder vh = recyclerView.getChildViewHolder(view);
+                            if (vh != null) {
+                                return new ItemDetailsLookup.ItemDetails<Long>() {
+                                    @Override
+                                    public int getPosition() {
+                                        return vh.getAdapterPosition();
+                                    }
+
+                                    @Override
+                                    public Long getSelectionKey() {
+                                        return (long) vh.getAdapterPosition();
+                                    }
+
+                                    @Override
+                                    public boolean inSelectionHotspot(@NonNull MotionEvent e) {
+                                        return selectionMode;
+                                    }
+
+                                    @Override
+                                    public boolean inDragRegion(@NonNull MotionEvent e) {
+                                        return false;
+                                    }
+                                };
+                            }
+                        }
+                        return null;
+                    }
+                }
+                ,
+                StorageStrategy.createLongStorage()
+        ).withSelectionPredicate(new SelectionTracker.SelectionPredicate<Long>() {
+            @Override
+            public boolean canSetStateForKey(@NonNull Long key, boolean nextState) {
+                return selectionMode;
+            }
+
+            @Override
+            public boolean canSetStateAtPosition(int position, boolean nextState) {
+                return selectionMode;
+            }
+
+            @Override
+            public boolean canSelectMultiple() {
+                return true;
+            }
+        }).build();
+        tracker.addObserver(new SelectionTracker.SelectionObserver() {
+            @Override
+            public void onItemStateChanged(@NonNull Object key, boolean selected) {
+                if (!tracker.hasSelection()) {
+                    selectionMode = false;
+                }
+                updateSelectionMode();
+            }
+        });
+        adapter.setTracker(tracker);
     }
 
     @Override
     public void onCreateOptionsMenu(@NonNull Menu menu, MenuInflater inflater) {
         inflater.inflate(R.menu.menu_account_details, menu);
-        mOptionsMenu = menu;
+        optionsMenu = menu;
 
         SearchView searchView = (SearchView) menu.findItem(R.id.account_details_menu_search).getActionView();
         searchView.setOnSearchClickListener(v -> hideHeaders());
@@ -430,20 +522,20 @@ public class AccountDetailsFragment extends Fragment {
         mViewModel.filter().observe(this, filter -> {
             switch (filter) {
                 case None:
-                    mOptionsMenu.findItem(R.id.list_transaction_menu_filter).setIcon(R.drawable.ic_filter_none_white_24dp);
-                    mOptionsMenu.findItem(R.id.menu_filter_none).setChecked(true);
+                    optionsMenu.findItem(R.id.list_transaction_menu_filter).setIcon(R.drawable.ic_filter_none_white_24dp);
+                    optionsMenu.findItem(R.id.menu_filter_none).setChecked(true);
                     break;
                 case NotConfirmedOnly:
-                    mOptionsMenu.findItem(R.id.list_transaction_menu_filter).setIcon(R.drawable.ic_filter_not_confirmed_white_24dp);
-                    mOptionsMenu.findItem(R.id.menu_filter_not_confirmed).setChecked(true);
+                    optionsMenu.findItem(R.id.list_transaction_menu_filter).setIcon(R.drawable.ic_filter_not_confirmed_white_24dp);
+                    optionsMenu.findItem(R.id.menu_filter_not_confirmed).setChecked(true);
                     break;
                 case ConfirmedOnly:
-                    mOptionsMenu.findItem(R.id.list_transaction_menu_filter).setIcon(R.drawable.ic_filter_confirmed_white_24dp);
-                    mOptionsMenu.findItem(R.id.menu_filter_confirmed).setChecked(true);
+                    optionsMenu.findItem(R.id.list_transaction_menu_filter).setIcon(R.drawable.ic_filter_confirmed_white_24dp);
+                    optionsMenu.findItem(R.id.menu_filter_confirmed).setChecked(true);
                     break;
                 case ExcludeTransfers:
-                    mOptionsMenu.findItem(R.id.list_transaction_menu_filter).setIcon(R.drawable.ic_filter_no_transfers_white_24dp);
-                    mOptionsMenu.findItem(R.id.menu_filter_no_transfers).setChecked(true);
+                    optionsMenu.findItem(R.id.list_transaction_menu_filter).setIcon(R.drawable.ic_filter_no_transfers_white_24dp);
+                    optionsMenu.findItem(R.id.menu_filter_no_transfers).setChecked(true);
                     break;
             }
         });
@@ -571,15 +663,15 @@ public class AccountDetailsFragment extends Fragment {
     public boolean onContextItemSelected(@NonNull MenuItem item) {
         int position;
         try {
-            position = mAdapter.getPosition();
+            position = adapter.getPosition();
         } catch (Exception e) {
             Log.d(TAG, e.getLocalizedMessage(), e);
             return super.onContextItemSelected(item);
         }
-        if (mAdapter.getCurrentList() == null)
+        if (adapter.getCurrentList() == null)
             return super.onContextItemSelected(item);
 
-        Transaction transaction = mAdapter.getCurrentList().get(position);
+        Transaction transaction = adapter.getCurrentList().get(position);
         if (transaction != null && getContext() != null) {
             switch (item.getItemId()) {
                 case R.id.transaction_item_menu_edit:
@@ -605,7 +697,7 @@ public class AccountDetailsFragment extends Fragment {
                             .setCancelable(true)
                             .setPositiveButton(R.string.dialog_yes, (d, w) ->
                             {
-                                mAdapter.itemDeleted(transaction);
+                                adapter.itemDeleted(transaction);
                                 TransactionNotification oldTransactionNotification = ModelFactory.toNotification(mDatabase, transaction);
                                 EventBus.getDefault().post(new TransactionNotificationPair(oldTransactionNotification, null));
                                 Account account = mDatabase.getAccountDao().get(transaction.getAccountId());
@@ -631,7 +723,7 @@ public class AccountDetailsFragment extends Fragment {
                                 }
                                 mDatabase.getTransactionDao().removeTransaction(transaction);
                                 new Handler().postDelayed(
-                                        () -> mAdapter.notifyItemRangeChanged(0, position + 1),
+                                        () -> adapter.notifyItemRangeChanged(0, position + 1),
                                         100);
                             })
                             .setNegativeButton(R.string.dialog_no, null)
@@ -651,7 +743,7 @@ public class AccountDetailsFragment extends Fragment {
                     }
                     TransactionNotification newTransactionNotification = ModelFactory.toNotification(mDatabase, transaction);
                     EventBus.getDefault().post(new TransactionNotificationPair(oldTransactionNotification, newTransactionNotification));
-                    mAdapter.notifyItemChanged(position);
+                    adapter.notifyItemChanged(position);
                     return true;
                 case R.id.transaction_item_menu_duplicate:
                     Intent transactionIntent = TransactionActivity.newIntent(getContext(), transaction.getId(), true);
@@ -662,6 +754,42 @@ public class AccountDetailsFragment extends Fragment {
             }
         }
         return super.onContextItemSelected(item);
+    }
+
+    @Override
+    public boolean onBackPressed() {
+        if (selectionMode) {
+            int[] positions = new int[tracker.getSelection().size()];
+            int i = 0;
+            for (long pos : tracker.getSelection()) {
+                positions[i++] = (int) pos;
+            }
+            selectionMode = false;
+            tracker.clearSelection();
+            for (int pos : positions) {
+                adapter.notifyItemChanged(pos);
+            }
+
+            return false;
+        }
+        return true;
+    }
+
+    private void editTransaction(Transaction transaction) {
+        Intent transactionIntent = TransactionActivity.newIntent(getContext(), transaction.getId());
+        startActivity(transactionIntent);
+    }
+
+    private void updateSelectionMode() {
+        accountNameTextView.setText(selectionMode
+                ? Integer.toString(tracker.getSelection().size())
+                : mAccount.getName()
+        );
+        toolbar.setNavigationIcon(!selectionMode ? R.drawable.ic_arrow_back_black_24dp : R.drawable.ic_clear_black_24dp);
+//        if (optionsMenu != null) {
+//            optionsMenu.findItem(R.id.menu_image_add).setVisible(!selectionMode);
+//            optionsMenu.findItem(R.id.menu_image_delete).setVisible(selectionMode);
+//        }
     }
 
     private void showFAB(FloatingActionButton fab) {
@@ -733,19 +861,23 @@ public class AccountDetailsFragment extends Fragment {
     }
 
     private void hideHeaders() {
-        mNameTextView.setVisibility(View.INVISIBLE);
-        mBalanceTextView.setVisibility(View.INVISIBLE);
-        mConfirmedBalanceLayout.setVisibility(View.INVISIBLE);
+        accountNameTextView.setVisibility(View.INVISIBLE);
+        balanceTextView.setVisibility(View.INVISIBLE);
+        if (confirmedBalanceLayout.getVisibility() != View.GONE) {
+            confirmedBalanceLayout.setVisibility(View.INVISIBLE);
+        }
     }
 
     private void showHeaders() {
-        mNameTextView.setVisibility(View.VISIBLE);
-        mBalanceTextView.setVisibility(View.VISIBLE);
-        mConfirmedBalanceLayout.setVisibility(View.VISIBLE);
+        accountNameTextView.setVisibility(View.VISIBLE);
+        balanceTextView.setVisibility(View.VISIBLE);
+        if (confirmedBalanceLayout.getVisibility() != View.GONE) {
+            confirmedBalanceLayout.setVisibility(View.VISIBLE);
+        }
     }
 
     private class TransactionHolder extends RecyclerView.ViewHolder
-            implements View.OnClickListener, View.OnCreateContextMenuListener {
+            implements View.OnCreateContextMenuListener {
 
         private Transaction mTransaction;
         private TextView mDateTextView;
@@ -766,11 +898,22 @@ public class AccountDetailsFragment extends Fragment {
         private SimpleDateFormat mTimeFormat = new SimpleDateFormat("HH:mm", Locale.getDefault());
         private boolean mShowTime;
 
-        TransactionHolder(LayoutInflater inflater, ViewGroup parent, boolean showTime) {
+        TransactionHolder(LayoutInflater inflater, ViewGroup parent, boolean showTime,
+                          @Nullable OnPositionClickListener clickListener,
+                          @Nullable OnPositionClickListener longClickListener) {
             super(inflater.inflate(R.layout.list_item_transaction, parent, false));
 
-            itemView.setOnClickListener(this);
-            itemView.setOnCreateContextMenuListener(this);
+            if (clickListener != null) {
+                itemView.setOnClickListener(v -> clickListener.onClick(getAdapterPosition()));
+            }
+            if (longClickListener != null) {
+                itemView.setOnLongClickListener(v -> {
+                    longClickListener.onClick(getAdapterPosition());
+                    return false;
+                });
+            }
+
+//            itemView.setOnCreateContextMenuListener(this);
             //mIconTextView = itemView.findViewById(R.id.transaction_icon);
             mDateTextView = itemView.findViewById(R.id.transaction_date);
             mTimeTextView = itemView.findViewById(R.id.transaction_time);
@@ -798,7 +941,8 @@ public class AccountDetailsFragment extends Fragment {
                          Dictionary<Integer, String> projects,
                          boolean hasSplits,
                          boolean hasLocation,
-                         boolean hasImages) {
+                         boolean hasImages,
+                         boolean isActive) {
             mTransaction = transaction;
 
             mTypeIcon.setImageResource(
@@ -871,12 +1015,7 @@ public class AccountDetailsFragment extends Fragment {
             } else {
                 mMemoTextView.setVisibility(View.GONE);
             }
-        }
-
-        @Override
-        public void onClick(View view) {
-            Intent transactionIntent = TransactionActivity.newIntent(getContext(), mTransaction.getId());
-            startActivity(transactionIntent);
+            itemView.setActivated(isActive);
         }
 
         @Override
@@ -895,7 +1034,7 @@ public class AccountDetailsFragment extends Fragment {
     }
 
     private class TransferHolder extends RecyclerView.ViewHolder
-            implements View.OnClickListener, View.OnCreateContextMenuListener {
+            implements View.OnCreateContextMenuListener {
 
         private Transaction mTransaction;
         private TextView mDateTextView;
@@ -915,11 +1054,17 @@ public class AccountDetailsFragment extends Fragment {
         private SimpleDateFormat mTimeFormat = new SimpleDateFormat("HH:mm", Locale.getDefault());
         private boolean mShowTime;
 
-        TransferHolder(LayoutInflater inflater, ViewGroup parent, boolean showTime) {
+        TransferHolder(LayoutInflater inflater, ViewGroup parent, boolean showTime, OnPositionClickListener clickListener,
+                       OnPositionClickListener longClickListener) {
             super(inflater.inflate(R.layout.list_item_transaction_transfer, parent, false));
 
-            itemView.setOnClickListener(this);
-            itemView.setOnCreateContextMenuListener(this);
+            itemView.setOnClickListener(v -> clickListener.onClick(getAdapterPosition()));
+            itemView.setOnLongClickListener(v -> {
+                longClickListener.onClick(getAdapterPosition());
+                return true;
+            });
+
+//            itemView.setOnCreateContextMenuListener(this);
             //mIconTextView = itemView.findViewById(R.id.transaction_icon);
             mDateTextView = itemView.findViewById(R.id.transfer_date);
             mTimeTextView = itemView.findViewById(R.id.transfer_time);
@@ -946,7 +1091,8 @@ public class AccountDetailsFragment extends Fragment {
                          Dictionary<Integer, String> accounts,
                          Dictionary<Integer, String> projects,
                          boolean hasLocation,
-                         boolean hasImages) {
+                         boolean hasImages,
+                         boolean isActive) {
             mTransaction = transaction;
 
             mLocationIcon.setVisibility(hasLocation ? View.VISIBLE : View.GONE);
@@ -1044,12 +1190,7 @@ public class AccountDetailsFragment extends Fragment {
             } else {
                 mMemoTextView.setVisibility(View.GONE);
             }
-        }
-
-        @Override
-        public void onClick(View view) {
-            Intent transactionIntent = TransactionActivity.newIntent(getContext(), mTransaction.getId());
-            startActivity(transactionIntent);
+            itemView.setActivated(isActive);
         }
 
         @Override
@@ -1067,8 +1208,11 @@ public class AccountDetailsFragment extends Fragment {
 
     }
 
-    private class TransactionAdapter extends PagedListAdapter<Transaction, RecyclerView.ViewHolder> {
+    interface OnPositionClickListener {
+        void onClick(long position);
+    }
 
+    private class TransactionAdapter extends PagedListAdapter<Transaction, RecyclerView.ViewHolder> {
         final LiveData<PagedList<Transaction>> transactionsList;
         private TransactionDao mTransactionsDao;
         private Dictionary<Integer, Currency> mCurrencies = new Hashtable<>();
@@ -1080,9 +1224,14 @@ public class AccountDetailsFragment extends Fragment {
         private List<BalanceItem> mBalanceList = new ArrayList<>();
         private boolean mNewList = true;
         private boolean showTime;
+        private SelectionTracker<Long> tracker;
+        private OnPositionClickListener clickListener;
+        private OnPositionClickListener longClickListener;
+        private MoneyWalletDatabase database;
 
-        TransactionAdapter(TransactionDao transactionsDao, String searchText,
-                           TransactionFilterModeEnum filter) {
+        TransactionAdapter(Activity activity, MoneyWalletDatabase database, String searchText,
+                           TransactionFilterModeEnum filter, OnPositionClickListener clickListener,
+                           OnPositionClickListener longClickListener) {
             super(new DiffUtil.ItemCallback<Transaction>() {
                 @Override
                 public boolean areItemsTheSame(@NonNull Transaction oldUser, @NonNull Transaction newUser) {
@@ -1098,7 +1247,8 @@ public class AccountDetailsFragment extends Fragment {
                 }
             });
 
-            mTransactionsDao = transactionsDao;
+            this.database = database;
+            mTransactionsDao = database.getTransactionDao();
             PagedList.Config pagedListConfig =
                     (new PagedList.Config.Builder())
                             .setEnablePlaceholders(true)
@@ -1140,11 +1290,14 @@ public class AccountDetailsFragment extends Fragment {
                         }
                     })
                     .build();
-            if (getActivity() != null) {
-                this.showTime = PreferenceManager.getDefaultSharedPreferences(getActivity()).getBoolean(PreferencesHelper.SHOW_TRANSACTION_TIME, false);
-            } else {
-                this.showTime = false;
-            }
+            this.showTime = PreferenceManager.getDefaultSharedPreferences(activity).getBoolean(PreferencesHelper.SHOW_TRANSACTION_TIME, false);
+            this.clickListener = clickListener;
+            this.longClickListener = longClickListener;
+            setHasStableIds(true);
+        }
+
+        void setTracker(SelectionTracker<Long> tracker) {
+            this.tracker = tracker;
         }
 
         private class BalanceItem {
@@ -1398,36 +1551,36 @@ public class AccountDetailsFragment extends Fragment {
             boolean hasSplits = false;
             boolean hasLocation = mTransactionsDao.hasLocation(transaction.getId());
             boolean hasImages = mTransactionsDao.hasImages(transaction.getId());
-            processCurrencyForAccount(transaction.getAccountId(), mDatabase);
-            processAccount(transaction.getAccountId(), mDatabase);
+            processCurrencyForAccount(transaction.getAccountId(), database);
+            processAccount(transaction.getAccountId(), database);
             if (transaction.getOtherTransactionId() != null) {
                 otherTransaction = mTransactionsDao.get(transaction.getOtherTransactionId());
                 if (otherTransaction != null) {
-                    processCurrencyForAccount(otherTransaction.getAccountId(), mDatabase);
-                    processAccount(otherTransaction.getAccountId(), mDatabase);
+                    processCurrencyForAccount(otherTransaction.getAccountId(), database);
+                    processAccount(otherTransaction.getAccountId(), database);
                     if (otherTransaction.getProjectId() != null) {
-                        processProject(otherTransaction.getProjectId(), mDatabase);
+                        processProject(otherTransaction.getProjectId(), database);
                     }
                 }
             } else {
                 if (transaction.getReceiverId() != null) {
-                    processReceiver(transaction.getReceiverId(), mDatabase);
+                    processReceiver(transaction.getReceiverId(), database);
                 }
                 if (transaction.getCategoryId() != null) {
-                    processCategory(transaction.getCategoryId(), mDatabase);
+                    processCategory(transaction.getCategoryId(), database);
                 } else {
                     hasSplits = mTransactionsDao.hasSplits(transaction.getId());
                 }
             }
             if (transaction.getProjectId() != null) {
-                processProject(transaction.getProjectId(), mDatabase);
+                processProject(transaction.getProjectId(), database);
             }
             if (holder instanceof TransactionHolder) {
-                ((TransactionHolder) holder).bind(transaction, getBalance(mDatabase, position, transaction.getId()), mCurrencies,
-                        mReceivers, mCategories, mProjects, hasSplits, hasLocation, hasImages);
+                ((TransactionHolder) holder).bind(transaction, getBalance(database, position, transaction.getId()), mCurrencies,
+                        mReceivers, mCategories, mProjects, hasSplits, hasLocation, hasImages, tracker != null && tracker.isSelected((long) position));
             } else {
-                ((TransferHolder) holder).bind(transaction, otherTransaction, getBalance(mDatabase, position, transaction.getId()),
-                        mDatabase, mCurrencies, mAccounts, mProjects, hasLocation, hasImages);
+                ((TransferHolder) holder).bind(transaction, otherTransaction, getBalance(database, position, transaction.getId()),
+                        database, mCurrencies, mAccounts, mProjects, hasLocation, hasImages, tracker != null && tracker.isSelected((long) position));
             }
         }
 
@@ -1437,14 +1590,14 @@ public class AccountDetailsFragment extends Fragment {
             LayoutInflater layoutInflater = LayoutInflater.from(getContext());
             RecyclerView.ViewHolder viewHolder;
             if (viewType == 1) {
-                viewHolder = new TransferHolder(layoutInflater, parent, showTime);
+                viewHolder = new TransferHolder(layoutInflater, parent, showTime, clickListener, longClickListener);
             } else {
-                viewHolder = new TransactionHolder(layoutInflater, parent, showTime);
+                viewHolder = new TransactionHolder(layoutInflater, parent, showTime, clickListener, longClickListener);
             }
-            viewHolder.itemView.setOnLongClickListener(v -> {
-                setPosition(viewHolder.getAdapterPosition());
-                return false;
-            });
+//            viewHolder.itemView.setOnLongClickListener(v -> {
+//                setPosition(viewHolder.getAdapterPosition());
+//                return true;
+//            });
             return viewHolder;
         }
 
@@ -1455,6 +1608,11 @@ public class AccountDetailsFragment extends Fragment {
                 return 1;
             }
             return 0;
+        }
+
+        @Override
+        public long getItemId(int position) {
+            return position;
         }
     }
 }
