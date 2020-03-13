@@ -529,7 +529,7 @@ public class TransactionEditViewModel extends AndroidViewModel {
 
     public void clearCategory() {
         resetSplits();
-        if (mCategory == null)
+        if (mCategory == null && mOtherAccount == null)
             return;
         mCategory = null;
         mOtherAccount = null;
