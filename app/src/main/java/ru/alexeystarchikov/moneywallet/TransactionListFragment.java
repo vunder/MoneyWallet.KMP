@@ -26,8 +26,6 @@ import com.google.android.material.floatingactionbutton.FloatingActionButton;
 
 import org.greenrobot.eventbus.EventBus;
 
-import java.text.SimpleDateFormat;
-import java.util.Locale;
 import java.util.concurrent.TimeUnit;
 
 import javax.inject.Inject;
@@ -38,21 +36,22 @@ import androidx.recyclerview.selection.StorageStrategy;
 import androidx.recyclerview.widget.LinearLayoutManager;
 import androidx.recyclerview.widget.RecyclerView;
 
+import butterknife.BindView;
+import butterknife.ButterKnife;
+import butterknife.OnClick;
+import butterknife.Unbinder;
 import io.reactivex.android.schedulers.AndroidSchedulers;
 import io.reactivex.disposables.CompositeDisposable;
 import io.reactivex.schedulers.Schedulers;
 import ru.alexeystarchikov.moneywallet.Dagger.App;
 import ru.alexeystarchikov.moneywallet.Dao.MoneyWalletDatabase;
-import ru.alexeystarchikov.moneywallet.Dao.TransactionDao;
 import ru.alexeystarchikov.moneywallet.Models.Account;
-import ru.alexeystarchikov.moneywallet.Models.Currency;
 import ru.alexeystarchikov.moneywallet.Models.ReviewType;
 import ru.alexeystarchikov.moneywallet.Models.Transaction;
 import ru.alexeystarchikov.moneywallet.Models.TransactionFilterModeEnum;
 import ru.alexeystarchikov.moneywallet.RecyclerView.TransactionAdapter;
 import ru.alexeystarchikov.moneywallet.Reports.Dialogs.MyStableIdKeyProvider;
 import ru.alexeystarchikov.moneywallet.RxExtentions.RxSearchView;
-import ru.alexeystarchikov.moneywallet.RxExtentions.RxView;
 import ru.alexeystarchikov.moneywallet.Services.Notifications.ModelFactory;
 import ru.alexeystarchikov.moneywallet.Services.Notifications.Models.TransactionNotification;
 import ru.alexeystarchikov.moneywallet.Services.Notifications.Models.TransactionNotificationPair;
@@ -78,10 +77,14 @@ public class TransactionListFragment extends Fragment implements OnBackPressed {
     MoneyWalletDatabase mDatabase;
     @Inject
     ViewModelProvider.Factory mViewModelFactory;
+    @BindView(R.id.transactions_add_transaction)
+    FloatingActionButton fab;
     private TransactionsListViewModel mViewModel;
+    @BindView(R.id.transaction_recycler_view)
+    RecyclerView mTransactionRecyclerView;
+    private Unbinder unbinder;
 
     private ReviewType mReviewType;
-    private RecyclerView mTransactionRecyclerView;
     private TransactionAdapter adapter;
     private CompositeDisposable compositeDisposable = new CompositeDisposable();
     private Menu optionsMenu;
@@ -125,19 +128,12 @@ public class TransactionListFragment extends Fragment implements OnBackPressed {
                 }
             }
         }
-
-//        if (savedInstanceState != null) {
-//            mViewModel.setFilter(
-//                    TransactionFilterModeEnum.values()[savedInstanceState.getInt(FILTER_FIELD, TransactionFilterModeEnum.None.ordinal())]
-//            );
-//        }
     }
 
     @Override
     public void onSaveInstanceState(@NonNull Bundle outState) {
         super.onSaveInstanceState(outState);
 
-        //outState.putInt(FILTER_FIELD, mFilter.ordinal());
         mLastFilterState = "";
     }
 
@@ -146,9 +142,10 @@ public class TransactionListFragment extends Fragment implements OnBackPressed {
     public View onCreateView(@NonNull LayoutInflater inflater, @Nullable ViewGroup container,
                              @Nullable Bundle savedInstanceState) {
         View view = inflater.inflate(R.layout.fragment_transaction_list, container, false);
-        mTransactionRecyclerView = view.findViewById(R.id.transaction_recycler_view);
+
+        unbinder = ButterKnife.bind(this, view);
+
         mTransactionRecyclerView.setLayoutManager(new LinearLayoutManager(getContext()));
-        FloatingActionButton fab = view.findViewById(R.id.transactions_add_transaction);
         mTransactionRecyclerView.addOnScrollListener(new RecyclerView.OnScrollListener() {
             @Override
             public void onScrollStateChanged(@NonNull RecyclerView recyclerView, int newState) {
@@ -163,13 +160,14 @@ public class TransactionListFragment extends Fragment implements OnBackPressed {
                     fab.hide();
             }
         });
-        compositeDisposable.add(RxView.clickEvents(view.findViewById(R.id.transactions_add_transaction))
-                .subscribe(o -> {
-                    Intent transactionIntent = TransactionActivity.newIntent(getContext());
-                    startActivity(transactionIntent);
-                }));
 
         return view;
+    }
+
+    @Override
+    public void onDestroyView() {
+        unbinder.unbind();
+        super.onDestroyView();
     }
 
     @Override
@@ -217,58 +215,17 @@ public class TransactionListFragment extends Fragment implements OnBackPressed {
             case R.id.menu_filter_no_transfers:
                 mViewModel.setFilter(TransactionFilterModeEnum.ExcludeTransfers);
                 return true;
-        }
-        return super.onOptionsItemSelected(item);
-    }
-
-    @Override
-    public boolean onContextItemSelected(@NonNull MenuItem item) {
-        int position;
-        try {
-            position = adapter.getPosition();
-        } catch (Exception e) {
-            e.printStackTrace();
-            return super.onContextItemSelected(item);
-        }
-        Transaction transaction = adapter.getCurrentList() != null ? adapter.getCurrentList().get(position) : null;
-        if (transaction != null) {
-            switch (item.getItemId()) {
-                case R.id.transaction_item_menu_edit:
-                    Intent transactionIntent = TransactionActivity.newIntent(getContext(), transaction.getId());
-                    startActivity(transactionIntent);
-                    return true;
-                case R.id.transaction_item_menu_delete:
-                    Currency currency = mDatabase.getCurrencyDao().getForAccount(transaction.getAccountId());
+            case R.id.delete_transaction:
+                if (tracker.hasSelection() && getContext() != null) {
                     new AlertDialog.Builder(getContext())
                             .setTitle(R.string.transaction_delete_title)
-                            .setMessage(
-                                    String.format(
-                                            getString(R.string.transaction_delete_message),
-                                            currency.amountToText(transaction.getAmount()),
-                                            new SimpleDateFormat(
-                                                    "dd.MM.yyyy",
-                                                    Locale.getDefault()
-                                            ).format(transaction.getDate())
-                                    )
-                            )
-                            .setCancelable(true)
-                            .setPositiveButton(R.string.dialog_yes, (d, w) ->
-                            {
-                                TransactionNotification oldTransactionNotification = ModelFactory.toNotification(mDatabase, transaction);
-                                EventBus.getDefault().post(new TransactionNotificationPair(oldTransactionNotification, null));
-                                Account account = mDatabase.getAccountDao().get(transaction.getAccountId());
-                                account.setBalance(account.getBalance().subtract(transaction.getAmount()));
-                                mDatabase.getAccountDao().update(account);
-                                if (transaction.getOtherTransactionId() != null) {
-                                    Transaction otherTransaction = mDatabase.getTransactionDao().get(transaction.getOtherTransactionId());
-                                    if (otherTransaction != null) {
-                                        account = mDatabase.getAccountDao().get(otherTransaction.getAccountId());
-                                        account.setBalance(account.getBalance().subtract(otherTransaction.getAmount()));
-                                        mDatabase.getAccountDao().update(account);
-                                    }
+                            .setMessage(getString(R.string.transaction_delete_several_message, tracker.getSelection().size()))
+                            .setNegativeButton(R.string.dialog_no, null)
+                            .setPositiveButton(R.string.budget_delete, (di, w) -> {
+                                for (long id : tracker.getSelection()) {
+                                    deleteTransaction(mDatabase.getTransactionDao().get((int) id));
                                 }
-                                mDatabase.getTransactionDao().removeTransaction(transaction);
-                                adapter.notifyDataSetChanged();
+                                tracker.clearSelection();
 
                                 Activity activity = getActivity();
                                 if (activity != null) {
@@ -276,34 +233,87 @@ public class TransactionListFragment extends Fragment implements OnBackPressed {
                                     WidgetHelper.updateWidgets(activity);
                                 }
                             })
-                            .setNegativeButton(R.string.dialog_no, null)
                             .show();
-                    return true;
-                case R.id.transaction_item_menu_confirm:
-                    TransactionNotification oldTransactionNotification = ModelFactory.toNotification(mDatabase, transaction);
-                    transaction.setConfirmed(true);
-                    TransactionDao transactionDao = mDatabase.getTransactionDao();
-                    transactionDao.update(transaction);
-                    if (transaction.getOtherTransactionId() != null) {
-                        Transaction otherTransaction = transactionDao.get(transaction.getOtherTransactionId());
-                        if (otherTransaction != null) {
-                            otherTransaction.setConfirmed(true);
-                            transactionDao.update(otherTransaction);
-                        }
-                    }
-                    TransactionNotification newTransactionNotification = ModelFactory.toNotification(mDatabase, transaction);
-                    EventBus.getDefault().post(new TransactionNotificationPair(oldTransactionNotification, newTransactionNotification));
-                    adapter.notifyDataSetChanged();
-                    return true;
-                case R.id.transaction_item_menu_duplicate:
-                    transactionIntent = TransactionActivity.newIntent(getContext(), transaction.getId(), true);
-                    startActivity(transactionIntent);
-                    return true;
-//                case R.id.transaction_item_menu_schedule:
-//                    return true;
-            }
+                }
+                return true;
+//            case R.id.confirm_transaction:
+//                if (tracker.hasSelection() && getContext() != null) {
+//                    new AlertDialog.Builder(getContext())
+//                            .setTitle(R.string.transaction_confirm_title)
+//                            .setMessage(getString(R.string.transaction_confirm_several_message, tracker.getSelection().size()))
+//                            .setNegativeButton(R.string.dialog_no, null)
+//                            .setPositiveButton(R.string.transaction_confirm, (di, w) -> {
+//                                if (adapter.getCurrentList() != null) {
+//                                    TransactionDao transactionDao = mDatabase.getTransactionDao();
+//                                    for (long pos : tracker.getSelection()) {
+//                                        Transaction transaction = adapter.getCurrentList().get((int) pos);
+//                                        if (transaction != null) {
+//                                            TransactionNotification oldTransactionNotification = ModelFactory.toNotification(mDatabase, transaction);
+//                                            transaction.setConfirmed(true);
+//                                            transactionDao.update(transaction);
+//                                            if (transaction.getOtherTransactionId() != null) {
+//                                                Transaction otherTransaction = transactionDao.get(transaction.getOtherTransactionId());
+//                                                if (otherTransaction != null) {
+//                                                    otherTransaction.setConfirmed(true);
+//                                                    transactionDao.update(otherTransaction);
+//                                                }
+//                                            }
+//                                            TransactionNotification newTransactionNotification = ModelFactory.toNotification(mDatabase, transaction);
+//                                            EventBus.getDefault().post(new TransactionNotificationPair(oldTransactionNotification, newTransactionNotification));
+//                                        }
+//                                    }
+//                                }
+//                                tracker.clearSelection();
+//                            })
+//                            .show();
+//                }
+//                return true;
+//            case R.id.duplicate_transaction:
+//                Intent transactionIntent = TransactionActivity.newIntent(getContext(), tracker.getSelection().iterator().next().intValue(), true);
+//                startActivity(transactionIntent);
+//                tracker.clearSelection();
+//                return true;
         }
-        return super.onContextItemSelected(item);
+        return super.onOptionsItemSelected(item);
+    }
+
+//    @Override
+//    public boolean onContextItemSelected(@NonNull MenuItem item) {
+//        int position;
+//        try {
+//            position = adapter.getPosition();
+//        } catch (Exception e) {
+//            e.printStackTrace();
+//            return super.onContextItemSelected(item);
+//        }
+//        Transaction transaction = adapter.getCurrentList() != null ? adapter.getCurrentList().get(position) : null;
+//        if (transaction != null) {
+//            switch (item.getItemId()) {
+//                case R.id.transaction_item_menu_confirm:
+//                    TransactionNotification oldTransactionNotification = ModelFactory.toNotification(mDatabase, transaction);
+//                    transaction.setConfirmed(true);
+//                    TransactionDao transactionDao = mDatabase.getTransactionDao();
+//                    transactionDao.update(transaction);
+//                    if (transaction.getOtherTransactionId() != null) {
+//                        Transaction otherTransaction = transactionDao.get(transaction.getOtherTransactionId());
+//                        if (otherTransaction != null) {
+//                            otherTransaction.setConfirmed(true);
+//                            transactionDao.update(otherTransaction);
+//                        }
+//                    }
+//                    TransactionNotification newTransactionNotification = ModelFactory.toNotification(mDatabase, transaction);
+//                    EventBus.getDefault().post(new TransactionNotificationPair(oldTransactionNotification, newTransactionNotification));
+//                    adapter.notifyDataSetChanged();
+//                    return true;
+//            }
+//        }
+//        return super.onContextItemSelected(item);
+//    }
+
+    @OnClick(R.id.transactions_add_transaction)
+    void addTransactionClick() {
+        Intent transactionIntent = TransactionActivity.newIntent(getContext());
+        startActivity(transactionIntent);
     }
 
     private String mLastFilterState;
@@ -322,7 +332,6 @@ public class TransactionListFragment extends Fragment implements OnBackPressed {
                 getActivity(),
                 mDatabase,
                 mDatabase.getTransactionDao().getReviewTransactions(mReviewType, searchText, filter),
-                true,
                 id -> {
                     if (!selectionMode) {
                         editTransaction((int) id);
@@ -490,6 +499,23 @@ public class TransactionListFragment extends Fragment implements OnBackPressed {
         startActivity(transactionIntent);
     }
 
+    private void deleteTransaction(Transaction transaction) {
+        TransactionNotification oldTransactionNotification = ModelFactory.toNotification(mDatabase, transaction);
+        EventBus.getDefault().post(new TransactionNotificationPair(oldTransactionNotification, null));
+        Account account = mDatabase.getAccountDao().get(transaction.getAccountId());
+        account.setBalance(account.getBalance().subtract(transaction.getAmount()));
+        mDatabase.getAccountDao().update(account);
+        if (transaction.getOtherTransactionId() != null) {
+            Transaction otherTransaction = mDatabase.getTransactionDao().get(transaction.getOtherTransactionId());
+            if (otherTransaction != null) {
+                account = mDatabase.getAccountDao().get(otherTransaction.getAccountId());
+                account.setBalance(account.getBalance().subtract(otherTransaction.getAmount()));
+                mDatabase.getAccountDao().update(account);
+            }
+        }
+        mDatabase.getTransactionDao().removeTransaction(transaction);
+    }
+
     private void updateSelectionMode() {
         if (getActivity() != null) {
             ActionBar actionBar = ((SingleFragmentActivity) getActivity()).getSupportActionBar();
@@ -519,11 +545,8 @@ public class TransactionListFragment extends Fragment implements OnBackPressed {
         if (optionsMenu != null) {
             optionsMenu.findItem(R.id.list_transaction_menu_filter).setVisible(!selectionMode);
             optionsMenu.findItem(R.id.list_transaction_menu_search).setVisible(!selectionMode);
-//            optionsMenu.findItem(R.id.account_details_match_balance).setVisible(!selectionMode);
-//            optionsMenu.findItem(R.id.account_details_menu_edit).setVisible(!selectionMode);
-//            optionsMenu.findItem(R.id.account_details_menu_delete).setVisible(!selectionMode);
-//
-//            optionsMenu.findItem(R.id.delete_transaction).setVisible(selectionMode);
+
+            optionsMenu.findItem(R.id.delete_transaction).setVisible(selectionMode);
 //            optionsMenu.findItem(R.id.confirm_transaction).setVisible(selectionMode);
 //            optionsMenu.findItem(R.id.duplicate_transaction).setVisible(tracker.getSelection().size() == 1);
         }

@@ -54,7 +54,7 @@
         android:title="@string/budget_delete"
         android:icon="@drawable/ic_delete_white_24dp"
         app:showAsAction="ifRoom"
-        android:visible="true" />
+        android:visible="false" />
     <item
         android:id="@+id/confirm_transaction"
         android:title="@string/transaction_confirm"
