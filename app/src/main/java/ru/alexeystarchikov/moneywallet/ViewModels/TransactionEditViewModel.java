@@ -3,6 +3,7 @@ package ru.alexeystarchikov.moneywallet.ViewModels;
 import android.app.Activity;
 import android.app.Application;
 import android.content.SharedPreferences;
+import android.database.Cursor;
 import android.location.Location;
 import android.location.LocationManager;
 import android.os.Build;
@@ -164,7 +165,7 @@ public class TransactionEditViewModel extends AndroidViewModel {
                         mOtherAccount = mDatabase.getAccountDao().all().get(0);
                     }
                 }
-                images = mDatabase.getTransactionDao().getImages(mTransactionId);
+                images = readImages(mTransactionId);
             } else {
                 ScheduledTransaction scheduledTransaction = mDatabase.getScheduledTransactionDao().get(mTransactionId);
                 transaction = new Transaction();
@@ -1442,7 +1443,7 @@ public class TransactionEditViewModel extends AndroidViewModel {
                         setContact(transaction.getContact());
                     }
                     //Images
-                    List<TransactionImage> localImages = mDatabase.getTransactionDao().getImages(transaction.getId());
+                    List<TransactionImage> localImages = readImages(transaction.getId());
                     for (TransactionImage image : localImages) {
                         image.setId(0);
                         image.setTransactionId(0);
@@ -1611,5 +1612,35 @@ public class TransactionEditViewModel extends AndroidViewModel {
     private String getString(int resourceId) {
         Activity activity = ((App) getApplication()).getActivity();
         return activity.getString(resourceId);
+    }
+
+    private List<TransactionImage> readImages(int transactionId) {
+        List<TransactionImage> images = new ArrayList<>();
+        Cursor cursor = mDatabase.query("SELECT TransactionImageID, Note, length(Image) FROM TransactionImage WHERE ParentTransactionTransactionID=?", new Object[]{transactionId});
+        while (cursor.moveToNext()) {
+            TransactionImage image = new TransactionImage();
+            image.setId(cursor.getInt(0));
+            image.setTransactionId(transactionId);
+            image.setNote(cursor.getString(1));
+            int size = cursor.getInt(2);
+            image.setImage(readImage(image.getId(), size));
+            images.add(image);
+        }
+        return images;
+    }
+
+    private byte[] readImage(int imageId, int size) {
+        //Reading with 1Mb buffer
+        byte[] image = new byte[size];
+        int start = 0;
+        while (start < size) {
+            int length = Math.min(1024 * 1024, size - start);
+            Cursor cursor = mDatabase.query("SELECT substr(Image,?,?) FROM TransactionImage WHERE TransactionImageID=?", new Object[]{start + 1, length, imageId});
+            cursor.moveToNext();
+            byte[] blob = cursor.getBlob(0);
+            System.arraycopy(blob, 0, image, start, blob.length);
+            start += length;
+        }
+        return image;
     }
 }
