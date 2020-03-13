@@ -643,12 +643,11 @@ public class AccountDetailsFragment extends Fragment implements OnBackPressed {
                                 .setMessage(getString(R.string.transaction_delete_several_message, tracker.getSelection().size()))
                                 .setNegativeButton(R.string.dialog_no, null)
                                 .setPositiveButton(R.string.budget_delete, (di, w) -> {
-                                    int maxPosition = 0;
+                                    int maxPosition = -1;
                                     for (long id : tracker.getSelection()) {
-//                                        maxPosition = Math.max(maxPosition, (int) pos);
-                                        deleteTransaction(mDatabase.getTransactionDao().get((int) id));
+                                        maxPosition = Math.max(maxPosition, deleteTransaction(mDatabase.getTransactionDao().get((int) id)));
                                     }
-                                    adapter.waitForList(maxPosition + 1);
+                                    adapter.waitForList(maxPosition - tracker.getSelection().size());
                                     tracker.clearSelection();
 
                                     Activity activity = getActivity();
@@ -706,8 +705,7 @@ public class AccountDetailsFragment extends Fragment implements OnBackPressed {
         startActivity(transactionIntent);
     }
 
-    private void deleteTransaction(Transaction transaction) {
-        adapter.itemDeleted(transaction);
+    private int deleteTransaction(Transaction transaction) {
         TransactionDao transactionDao = mDatabase.getTransactionDao();
         TransactionNotification oldTransactionNotification = ModelFactory.toNotification(mDatabase, transaction);
         EventBus.getDefault().post(new TransactionNotificationPair(oldTransactionNotification, null));
@@ -733,6 +731,7 @@ public class AccountDetailsFragment extends Fragment implements OnBackPressed {
             mDatabase.getAccountDao().update(account);
         }
         transactionDao.removeTransaction(transaction);
+        return adapter.itemDeleted(transaction);
     }
 
     private void confirmTransaction(Transaction transaction) {
@@ -1275,7 +1274,7 @@ public class AccountDetailsFragment extends Fragment implements OnBackPressed {
         }
 
         void setPagedList(PagedList<Transaction> pagedList) {
-            boolean refresh = waitingForData;
+            boolean refresh = waitingForData && endUpdatePosition >= 0;
             waitingForData = false;
             this.submitList(pagedList, () -> {
                 if (refresh) {
@@ -1446,7 +1445,7 @@ public class AccountDetailsFragment extends Fragment implements OnBackPressed {
             }
         }
 
-        void itemDeleted(Transaction transaction) {
+        int itemDeleted(Transaction transaction) {
             for (int i = 0; i < mBalanceList.size(); ++i) {
                 BalanceItem item = mBalanceList.get(i);
                 if (item.Id == transaction.getId()) {
@@ -1455,9 +1454,10 @@ public class AccountDetailsFragment extends Fragment implements OnBackPressed {
                         item = mBalanceList.get(j);
                         item.Balance = item.Balance.subtract(transaction.getAmount());
                     }
-                    break;
+                    return i;
                 }
             }
+            return -1;
         }
 
         private void updateAmount(int position, BigDecimal newAmount) {
