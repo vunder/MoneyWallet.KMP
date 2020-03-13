@@ -644,12 +644,18 @@ public class AccountDetailsFragment extends Fragment implements OnBackPressed {
                                 .setNegativeButton(R.string.dialog_no, null)
                                 .setPositiveButton(R.string.budget_delete, (di, w) -> {
                                     int maxPosition = 0;
-                                    for (long pos : tracker.getSelection()) {
-                                        maxPosition = Math.max(maxPosition, (int) pos);
-                                        deleteTransaction(mDatabase.getTransactionDao().get((int) pos));
+                                    for (long id : tracker.getSelection()) {
+//                                        maxPosition = Math.max(maxPosition, (int) pos);
+                                        deleteTransaction(mDatabase.getTransactionDao().get((int) id));
                                     }
                                     adapter.waitForList(maxPosition + 1);
                                     tracker.clearSelection();
+
+                                    Activity activity = getActivity();
+                                    if (activity != null) {
+                                        PreferencesHelper.resetReview(activity);
+                                        WidgetHelper.updateWidgets(activity);
+                                    }
                                 })
                                 .show();
                     }
@@ -663,21 +669,10 @@ public class AccountDetailsFragment extends Fragment implements OnBackPressed {
                                 .setPositiveButton(R.string.transaction_confirm, (di, w) -> {
                                     if (adapter.getCurrentList() != null) {
                                         TransactionDao transactionDao = mDatabase.getTransactionDao();
-                                        for (long pos : tracker.getSelection()) {
-                                            Transaction transaction = adapter.getCurrentList().get((int) pos);
+                                        for (long id : tracker.getSelection()) {
+                                            Transaction transaction = transactionDao.get((int) id);
                                             if (transaction != null) {
-                                                TransactionNotification oldTransactionNotification = ModelFactory.toNotification(mDatabase, transaction);
-                                                transaction.setConfirmed(true);
-                                                transactionDao.update(transaction);
-                                                if (transaction.getOtherTransactionId() != null) {
-                                                    Transaction otherTransaction = transactionDao.get(transaction.getOtherTransactionId());
-                                                    if (otherTransaction != null) {
-                                                        otherTransaction.setConfirmed(true);
-                                                        transactionDao.update(otherTransaction);
-                                                    }
-                                                }
-                                                TransactionNotification newTransactionNotification = ModelFactory.toNotification(mDatabase, transaction);
-                                                EventBus.getDefault().post(new TransactionNotificationPair(oldTransactionNotification, newTransactionNotification));
+                                                confirmTransaction(transaction);
                                             }
                                         }
                                     }
@@ -696,8 +691,24 @@ public class AccountDetailsFragment extends Fragment implements OnBackPressed {
         return super.onOptionsItemSelected(item);
     }
 
+    @Override
+    public boolean onBackPressed() {
+        if (selectionMode) {
+            selectionMode = false;
+            tracker.clearSelection();
+            return false;
+        }
+        return true;
+    }
+
+    private void editTransaction(int id) {
+        Intent transactionIntent = TransactionActivity.newIntent(getContext(), id);
+        startActivity(transactionIntent);
+    }
+
     private void deleteTransaction(Transaction transaction) {
         adapter.itemDeleted(transaction);
+        TransactionDao transactionDao = mDatabase.getTransactionDao();
         TransactionNotification oldTransactionNotification = ModelFactory.toNotification(mDatabase, transaction);
         EventBus.getDefault().post(new TransactionNotificationPair(oldTransactionNotification, null));
         Account account = mDatabase.getAccountDao().get(transaction.getAccountId());
@@ -707,7 +718,7 @@ public class AccountDetailsFragment extends Fragment implements OnBackPressed {
         account.setBalance(balance);
         mDatabase.getAccountDao().update(account);
         if (transaction.getOtherTransactionId() != null) {
-            Transaction otherTransaction = mDatabase.getTransactionDao().get(transaction.getOtherTransactionId());
+            Transaction otherTransaction = transactionDao.get(transaction.getOtherTransactionId());
             if (otherTransaction == null) {
                 //Creating stub object
                 otherTransaction = new Transaction();
@@ -721,31 +732,23 @@ public class AccountDetailsFragment extends Fragment implements OnBackPressed {
             account.setBalance(balance);
             mDatabase.getAccountDao().update(account);
         }
-        mDatabase.getTransactionDao().removeTransaction(transaction);
+        transactionDao.removeTransaction(transaction);
     }
 
-    @Override
-    public boolean onBackPressed() {
-        if (selectionMode) {
-            int[] positions = new int[tracker.getSelection().size()];
-            int i = 0;
-            for (long pos : tracker.getSelection()) {
-                positions[i++] = (int) pos;
+    private void confirmTransaction(Transaction transaction) {
+        TransactionDao transactionDao = mDatabase.getTransactionDao();
+        TransactionNotification oldTransactionNotification = ModelFactory.toNotification(mDatabase, transaction);
+        transaction.setConfirmed(true);
+        transactionDao.update(transaction);
+        if (transaction.getOtherTransactionId() != null) {
+            Transaction otherTransaction = transactionDao.get(transaction.getOtherTransactionId());
+            if (otherTransaction != null) {
+                otherTransaction.setConfirmed(true);
+                transactionDao.update(otherTransaction);
             }
-            selectionMode = false;
-            tracker.clearSelection();
-            for (int pos : positions) {
-                adapter.notifyItemChanged(pos);
-            }
-
-            return false;
         }
-        return true;
-    }
-
-    private void editTransaction(int id) {
-        Intent transactionIntent = TransactionActivity.newIntent(getContext(), id);
-        startActivity(transactionIntent);
+        TransactionNotification newTransactionNotification = ModelFactory.toNotification(mDatabase, transaction);
+        EventBus.getDefault().post(new TransactionNotificationPair(oldTransactionNotification, newTransactionNotification));
     }
 
     private void updateSelectionMode() {
@@ -753,17 +756,11 @@ public class AccountDetailsFragment extends Fragment implements OnBackPressed {
                 ? Integer.toString(tracker.getSelection().size())
                 : mAccount.getName()
         );
-        BigDecimal selectedAmount = BigDecimal.ZERO;
-        for (long pos : tracker.getSelection()) {
-            Transaction transaction = mDatabase.getTransactionDao().get((int) pos);
-            if (transaction != null) {
-                selectedAmount = selectedAmount.add(transaction.getAmount());
-            }
-        }
         balanceTextView.setText(selectionMode
-                ? mCurrency.amountToText(selectedAmount)
-                : getBalanceText());
-        toolbar.setNavigationIcon(!selectionMode ? R.drawable.ic_arrow_back_black_24dp : R.drawable.ic_clear_black_24dp);
+                ? mCurrency.amountToText(mDatabase.getTransactionDao().sumTransactions(tracker.getSelection()))
+                : getBalanceText()
+        );
+        toolbar.setNavigationIcon(selectionMode ? R.drawable.ic_clear_black_24dp : R.drawable.ic_arrow_back_black_24dp);
         if (optionsMenu != null) {
             optionsMenu.findItem(R.id.list_transaction_menu_filter).setVisible(!selectionMode);
             optionsMenu.findItem(R.id.account_details_menu_search).setVisible(!selectionMode);
