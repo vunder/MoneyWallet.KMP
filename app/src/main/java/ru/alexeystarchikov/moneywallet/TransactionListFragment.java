@@ -45,6 +45,7 @@ import io.reactivex.disposables.CompositeDisposable;
 import io.reactivex.schedulers.Schedulers;
 import ru.alexeystarchikov.moneywallet.Dagger.App;
 import ru.alexeystarchikov.moneywallet.Dao.MoneyWalletDatabase;
+import ru.alexeystarchikov.moneywallet.Dao.TransactionDao;
 import ru.alexeystarchikov.moneywallet.Models.Account;
 import ru.alexeystarchikov.moneywallet.Models.ReviewType;
 import ru.alexeystarchikov.moneywallet.Models.Transaction;
@@ -236,38 +237,27 @@ public class TransactionListFragment extends Fragment implements OnBackPressed {
                             .show();
                 }
                 return true;
-//            case R.id.confirm_transaction:
-//                if (tracker.hasSelection() && getContext() != null) {
-//                    new AlertDialog.Builder(getContext())
-//                            .setTitle(R.string.transaction_confirm_title)
-//                            .setMessage(getString(R.string.transaction_confirm_several_message, tracker.getSelection().size()))
-//                            .setNegativeButton(R.string.dialog_no, null)
-//                            .setPositiveButton(R.string.transaction_confirm, (di, w) -> {
-//                                if (adapter.getCurrentList() != null) {
-//                                    TransactionDao transactionDao = mDatabase.getTransactionDao();
-//                                    for (long pos : tracker.getSelection()) {
-//                                        Transaction transaction = adapter.getCurrentList().get((int) pos);
-//                                        if (transaction != null) {
-//                                            TransactionNotification oldTransactionNotification = ModelFactory.toNotification(mDatabase, transaction);
-//                                            transaction.setConfirmed(true);
-//                                            transactionDao.update(transaction);
-//                                            if (transaction.getOtherTransactionId() != null) {
-//                                                Transaction otherTransaction = transactionDao.get(transaction.getOtherTransactionId());
-//                                                if (otherTransaction != null) {
-//                                                    otherTransaction.setConfirmed(true);
-//                                                    transactionDao.update(otherTransaction);
-//                                                }
-//                                            }
-//                                            TransactionNotification newTransactionNotification = ModelFactory.toNotification(mDatabase, transaction);
-//                                            EventBus.getDefault().post(new TransactionNotificationPair(oldTransactionNotification, newTransactionNotification));
-//                                        }
-//                                    }
-//                                }
-//                                tracker.clearSelection();
-//                            })
-//                            .show();
-//                }
-//                return true;
+            case R.id.confirm_transaction:
+                if (tracker.hasSelection() && getContext() != null) {
+                    new AlertDialog.Builder(getContext())
+                            .setTitle(R.string.transaction_confirm_title)
+                            .setMessage(getString(R.string.transaction_confirm_several_message, tracker.getSelection().size()))
+                            .setNegativeButton(R.string.dialog_no, null)
+                            .setPositiveButton(R.string.transaction_confirm, (di, w) -> {
+                                if (adapter.getCurrentList() != null) {
+                                    TransactionDao transactionDao = mDatabase.getTransactionDao();
+                                    for (long id : tracker.getSelection()) {
+                                        Transaction transaction = transactionDao.get((int) id);
+                                        if (transaction != null) {
+                                            confirmTransaction(transaction);
+                                        }
+                                    }
+                                }
+                                tracker.clearSelection();
+                            })
+                            .show();
+                }
+                return true;
 //            case R.id.duplicate_transaction:
 //                Intent transactionIntent = TransactionActivity.newIntent(getContext(), tracker.getSelection().iterator().next().intValue(), true);
 //                startActivity(transactionIntent);
@@ -514,6 +504,22 @@ public class TransactionListFragment extends Fragment implements OnBackPressed {
             }
         }
         mDatabase.getTransactionDao().removeTransaction(transaction);
+    }
+
+    private void confirmTransaction(Transaction transaction) {
+        TransactionDao transactionDao = mDatabase.getTransactionDao();
+        TransactionNotification oldTransactionNotification = ModelFactory.toNotification(mDatabase, transaction);
+        transaction.setConfirmed(true);
+        transactionDao.update(transaction);
+        if (transaction.getOtherTransactionId() != null) {
+            Transaction otherTransaction = transactionDao.get(transaction.getOtherTransactionId());
+            if (otherTransaction != null) {
+                otherTransaction.setConfirmed(true);
+                transactionDao.update(otherTransaction);
+            }
+        }
+        TransactionNotification newTransactionNotification = ModelFactory.toNotification(mDatabase, transaction);
+        EventBus.getDefault().post(new TransactionNotificationPair(oldTransactionNotification, newTransactionNotification));
     }
 
     private void updateSelectionMode() {
