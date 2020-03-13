@@ -423,17 +423,8 @@ public class TransactionListFragment extends Fragment implements OnBackPressed {
     @Override
     public boolean onBackPressed() {
         if (selectionMode) {
-            int[] positions = new int[tracker.getSelection().size()];
-            int i = 0;
-            for (long pos : tracker.getSelection()) {
-                positions[i++] = (int) pos;
-            }
             selectionMode = false;
             tracker.clearSelection();
-            for (int pos : positions) {
-                adapter.notifyItemChanged(pos);
-            }
-
             return false;
         }
         return true;
@@ -506,13 +497,7 @@ public class TransactionListFragment extends Fragment implements OnBackPressed {
                         : getTitle());
                 if (selectionMode) {
                     Currency currency = mDatabase.getCurrencyDao().getMainCurrency();
-                    BigDecimal selectedAmount = BigDecimal.ZERO;
-                    for (long pos : tracker.getSelection()) {
-                        Transaction transaction = mDatabase.getTransactionDao().get((int) pos);
-                        if (transaction != null) {
-                            selectedAmount = selectedAmount.add(transaction.getAmount());
-                        }
-                    }
+                    BigDecimal selectedAmount = mDatabase.getTransactionDao().sumTransactions(tracker.getSelection());
                     actionBar.setSubtitle(currency.amountToText(selectedAmount));
                 } else {
                     actionBar.setSubtitle(null);
