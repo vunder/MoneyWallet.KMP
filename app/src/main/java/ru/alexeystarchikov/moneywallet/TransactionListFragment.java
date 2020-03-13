@@ -112,21 +112,7 @@ public class TransactionListFragment extends Fragment implements OnBackPressed {
             ActionBar actionBar = ((SingleFragmentActivity) getActivity()).getSupportActionBar();
             if (actionBar != null) {
                 actionBar.setDisplayHomeAsUpEnabled(true);
-                if (mReviewType == ReviewType.DayIncome) {
-                    actionBar.setTitle(R.string.review_title_day_incomes);
-                } else if (mReviewType == ReviewType.DayExpense) {
-                    actionBar.setTitle(R.string.review_title_day_expenses);
-                } else if (mReviewType == ReviewType.WeekIncome) {
-                    actionBar.setTitle(R.string.review_title_week_incomes);
-                } else if (mReviewType == ReviewType.WeekExpense) {
-                    actionBar.setTitle(R.string.review_title_week_expenses);
-                } else if (mReviewType == ReviewType.MonthIncome) {
-                    actionBar.setTitle(R.string.review_title_month_incomes);
-                } else if (mReviewType == ReviewType.MonthExpense) {
-                    actionBar.setTitle(R.string.review_title_month_expenses);
-                } else if (mReviewType == ReviewType.Total) {
-                    actionBar.setTitle(R.string.review_title_all_transactions);
-                }
+                actionBar.setTitle(getTitle());
             }
         }
     }
@@ -258,47 +244,14 @@ public class TransactionListFragment extends Fragment implements OnBackPressed {
                             .show();
                 }
                 return true;
-//            case R.id.duplicate_transaction:
-//                Intent transactionIntent = TransactionActivity.newIntent(getContext(), tracker.getSelection().iterator().next().intValue(), true);
-//                startActivity(transactionIntent);
-//                tracker.clearSelection();
-//                return true;
+            case R.id.duplicate_transaction:
+                Intent transactionIntent = TransactionActivity.newIntent(getContext(), tracker.getSelection().iterator().next().intValue(), true);
+                startActivity(transactionIntent);
+                tracker.clearSelection();
+                return true;
         }
         return super.onOptionsItemSelected(item);
     }
-
-//    @Override
-//    public boolean onContextItemSelected(@NonNull MenuItem item) {
-//        int position;
-//        try {
-//            position = adapter.getPosition();
-//        } catch (Exception e) {
-//            e.printStackTrace();
-//            return super.onContextItemSelected(item);
-//        }
-//        Transaction transaction = adapter.getCurrentList() != null ? adapter.getCurrentList().get(position) : null;
-//        if (transaction != null) {
-//            switch (item.getItemId()) {
-//                case R.id.transaction_item_menu_confirm:
-//                    TransactionNotification oldTransactionNotification = ModelFactory.toNotification(mDatabase, transaction);
-//                    transaction.setConfirmed(true);
-//                    TransactionDao transactionDao = mDatabase.getTransactionDao();
-//                    transactionDao.update(transaction);
-//                    if (transaction.getOtherTransactionId() != null) {
-//                        Transaction otherTransaction = transactionDao.get(transaction.getOtherTransactionId());
-//                        if (otherTransaction != null) {
-//                            otherTransaction.setConfirmed(true);
-//                            transactionDao.update(otherTransaction);
-//                        }
-//                    }
-//                    TransactionNotification newTransactionNotification = ModelFactory.toNotification(mDatabase, transaction);
-//                    EventBus.getDefault().post(new TransactionNotificationPair(oldTransactionNotification, newTransactionNotification));
-//                    adapter.notifyDataSetChanged();
-//                    return true;
-//            }
-//        }
-//        return super.onContextItemSelected(item);
-//    }
 
     @OnClick(R.id.transactions_add_transaction)
     void addTransactionClick() {
@@ -484,6 +437,26 @@ public class TransactionListFragment extends Fragment implements OnBackPressed {
         return true;
     }
 
+    private String getTitle() {
+        String title = null;
+        if (mReviewType == ReviewType.DayIncome) {
+            title = getString(R.string.review_title_day_incomes);
+        } else if (mReviewType == ReviewType.DayExpense) {
+            title = getString(R.string.review_title_day_expenses);
+        } else if (mReviewType == ReviewType.WeekIncome) {
+            title = getString(R.string.review_title_week_incomes);
+        } else if (mReviewType == ReviewType.WeekExpense) {
+            title = getString(R.string.review_title_week_expenses);
+        } else if (mReviewType == ReviewType.MonthIncome) {
+            title = getString(R.string.review_title_month_incomes);
+        } else if (mReviewType == ReviewType.MonthExpense) {
+            title = getString(R.string.review_title_month_expenses);
+        } else if (mReviewType == ReviewType.Total) {
+            title = getString(R.string.review_title_all_transactions);
+        }
+        return title;
+    }
+
     private void editTransaction(int id) {
         Intent transactionIntent = TransactionActivity.newIntent(getContext(), id);
         startActivity(transactionIntent);
@@ -526,25 +499,9 @@ public class TransactionListFragment extends Fragment implements OnBackPressed {
         if (getActivity() != null) {
             ActionBar actionBar = ((SingleFragmentActivity) getActivity()).getSupportActionBar();
             if (actionBar != null) {
-                if (!selectionMode) {
-                    if (mReviewType == ReviewType.DayIncome) {
-                        actionBar.setTitle(R.string.review_title_day_incomes);
-                    } else if (mReviewType == ReviewType.DayExpense) {
-                        actionBar.setTitle(R.string.review_title_day_expenses);
-                    } else if (mReviewType == ReviewType.WeekIncome) {
-                        actionBar.setTitle(R.string.review_title_week_incomes);
-                    } else if (mReviewType == ReviewType.WeekExpense) {
-                        actionBar.setTitle(R.string.review_title_week_expenses);
-                    } else if (mReviewType == ReviewType.MonthIncome) {
-                        actionBar.setTitle(R.string.review_title_month_incomes);
-                    } else if (mReviewType == ReviewType.MonthExpense) {
-                        actionBar.setTitle(R.string.review_title_month_expenses);
-                    } else if (mReviewType == ReviewType.Total) {
-                        actionBar.setTitle(R.string.review_title_all_transactions);
-                    }
-                } else {
-                    actionBar.setTitle(Integer.toString(tracker.getSelection().size()));
-                }
+                actionBar.setTitle(selectionMode
+                        ? getTitle()
+                        : Integer.toString(tracker.getSelection().size()));
                 actionBar.setHomeAsUpIndicator(!selectionMode ? R.drawable.ic_arrow_back_black_24dp : R.drawable.ic_clear_black_24dp);
             }
         }
@@ -553,8 +510,8 @@ public class TransactionListFragment extends Fragment implements OnBackPressed {
             optionsMenu.findItem(R.id.list_transaction_menu_search).setVisible(!selectionMode);
 
             optionsMenu.findItem(R.id.delete_transaction).setVisible(selectionMode);
-//            optionsMenu.findItem(R.id.confirm_transaction).setVisible(selectionMode);
-//            optionsMenu.findItem(R.id.duplicate_transaction).setVisible(tracker.getSelection().size() == 1);
+            optionsMenu.findItem(R.id.confirm_transaction).setVisible(selectionMode);
+            optionsMenu.findItem(R.id.duplicate_transaction).setVisible(tracker != null && tracker.getSelection().size() == 1);
         }
     }
 }

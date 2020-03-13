@@ -49,11 +49,11 @@
         android:icon="@drawable/ic_confirmed_black_24dp"
         app:showAsAction="always"
         android:visible="false" />
-<!--    <item-->
-<!--        android:id="@+id/duplicate_transaction"-->
-<!--        android:title="@string/transaction_duplicate"-->
-<!--        android:icon="@drawable/ic_content_copy_white_24dp"-->
-<!--        app:showAsAction="always"-->
-<!--        android:visible="false" />-->
+    <item
+        android:id="@+id/duplicate_transaction"
+        android:title="@string/transaction_duplicate"
+        android:icon="@drawable/ic_content_copy_white_24dp"
+        app:showAsAction="always"
+        android:visible="false" />
 
 </menu>
