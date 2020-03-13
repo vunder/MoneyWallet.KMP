@@ -545,11 +545,8 @@ public class TransactionListFragment extends Fragment implements OnBackPressed {
         if (optionsMenu != null) {
             optionsMenu.findItem(R.id.list_transaction_menu_filter).setVisible(!selectionMode);
             optionsMenu.findItem(R.id.list_transaction_menu_search).setVisible(!selectionMode);
-//            optionsMenu.findItem(R.id.account_details_match_balance).setVisible(!selectionMode);
-//            optionsMenu.findItem(R.id.account_details_menu_edit).setVisible(!selectionMode);
-//            optionsMenu.findItem(R.id.account_details_menu_delete).setVisible(!selectionMode);
-//
-//            optionsMenu.findItem(R.id.delete_transaction).setVisible(selectionMode);
+
+            optionsMenu.findItem(R.id.delete_transaction).setVisible(selectionMode);
 //            optionsMenu.findItem(R.id.confirm_transaction).setVisible(selectionMode);
 //            optionsMenu.findItem(R.id.duplicate_transaction).setVisible(tracker.getSelection().size() == 1);
         }
