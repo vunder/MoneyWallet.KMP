@@ -1,6 +1,9 @@
 package ru.alexeystarchikov.moneywallet.Dao;
 
+import android.text.TextUtils;
+
 import androidx.paging.DataSource;
+import androidx.recyclerview.selection.Selection;
 import androidx.room.Dao;
 import androidx.room.Delete;
 import androidx.room.Insert;
@@ -19,7 +22,9 @@ import java.util.Locale;
 
 import androidx.sqlite.db.SimpleSQLiteQuery;
 import androidx.sqlite.db.SupportSQLiteQuery;
+
 import ru.alexeystarchikov.moneywallet.Models.AccountType;
+import ru.alexeystarchikov.moneywallet.Models.BigDecimalTypeConverter;
 import ru.alexeystarchikov.moneywallet.Models.DateTypeConverter;
 import ru.alexeystarchikov.moneywallet.Models.ReviewType;
 import ru.alexeystarchikov.moneywallet.Models.Split;
@@ -29,6 +34,7 @@ import ru.alexeystarchikov.moneywallet.Models.TransactionImage;
 import ru.alexeystarchikov.moneywallet.Models.TransactionLocation;
 import ru.alexeystarchikov.moneywallet.StringUtils;
 import ru.alexeystarchikov.moneywallet.helpers.ReviewHelper;
+import ru.alexeystarchikov.moneywallet.helpers.SQLQueryHelper;
 
 @Dao
 public abstract class TransactionDao {
@@ -194,7 +200,7 @@ public abstract class TransactionDao {
 
     @Query("SELECT Number FROM `Transaction` WHERE (AccountAccountID=:accountId) AND Number ORDER BY Date DESC LIMIT 1")
     public abstract String getLatestNumber(int accountId);
-    
+
     @Query("SELECT * FROM `Transaction` WHERE ReceiverReceiverID=:receiverId ORDER BY Date DESC LIMIT 1")
     public abstract Transaction getLatestTransactionForReceiver(int receiverId);
 
@@ -318,14 +324,31 @@ public abstract class TransactionDao {
     public abstract boolean noTransactions();
 
     @Query("SELECT min(Date) FROM `Transaction` LIMIT 1")
-    @TypeConverters({ DateTypeConverter.class })
+    @TypeConverters({DateTypeConverter.class})
     public abstract Date getMinDate();
 
     @Query("SELECT max(Date) FROM `Transaction` LIMIT 1")
-    @TypeConverters({ DateTypeConverter.class })
+    @TypeConverters({DateTypeConverter.class})
     public abstract Date getMaxDate();
 
     @RawQuery(observedEntities = Transaction.class)
     public abstract DataSource.Factory<Integer, Transaction> getTransactions(SupportSQLiteQuery query);
 
+    public BigDecimal sumTransactions(Selection<Long> ids) {
+        String[] idStrings = new String[ids.size()];
+        int i = 0;
+        for (long id : ids) {
+            idStrings[i++] = Long.toString(id);
+        }
+        String query = String.format(
+                "SELECT total(`Transaction`.Amount * (%s)) FROM `Transaction` JOIN Account ON Account.AccountID=`Transaction`.AccountAccountID WHERE `Transaction`.TransactionID IN (%s)",
+                SQLQueryHelper.getCurrencyRateStatement(),
+                TextUtils.join(",", idStrings)
+        );
+        return sumTransactions(new SimpleSQLiteQuery(query));
+    }
+
+    @RawQuery
+    @TypeConverters({BigDecimalTypeConverter.class})
+    public abstract BigDecimal sumTransactions(SupportSQLiteQuery query);
 }
