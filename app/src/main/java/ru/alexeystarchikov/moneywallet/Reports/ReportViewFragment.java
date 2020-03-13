@@ -1,6 +1,7 @@
 package ru.alexeystarchikov.moneywallet.Reports;
 
 import android.content.Context;
+import android.content.Intent;
 import android.content.SharedPreferences;
 import android.content.res.Configuration;
 import android.graphics.Color;
@@ -60,7 +61,8 @@ import ru.alexeystarchikov.moneywallet.Reports.Models.ReportPresenter;
 import ru.alexeystarchikov.moneywallet.Reports.ViewModels.CustomReportViewModel;
 import ru.alexeystarchikov.moneywallet.Reports.ViewModels.ReportItemTransaction;
 import ru.alexeystarchikov.moneywallet.Reports.ViewModels.ReportsViewModel;
-import ru.alexeystarchikov.moneywallet.TransactionAdapter;
+import ru.alexeystarchikov.moneywallet.RecyclerView.TransactionAdapter;
+import ru.alexeystarchikov.moneywallet.TransactionActivity;
 
 import static androidx.core.content.ContextCompat.getColor;
 
@@ -421,8 +423,11 @@ public class ReportViewFragment extends Fragment implements OnBackPressed {
                         getActivity(),
                         mDatabase,
                         mDatabase.getTransactionDao().getTransactions(query),
-                        true,
-                        false
+                        id -> {
+                            Intent transactionIntent = TransactionActivity.newIntent(getContext(), (int) id);
+                            startActivity(transactionIntent);
+                        },
+                        null
                 );
                 mAdapter.mTransactionsList.observe(this, pagedList ->
                 {
