@@ -60,7 +60,7 @@ public class ModelFactory {
                 model.Splits.add(toNotificationModel(split, db));
             }
         }
-        model.Images = db.getTransactionDao().getImages(transaction.getId());
+//        model.Images = db.getTransactionDao().getImages(transaction.getId());
 
         return model;
     }

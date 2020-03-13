@@ -21,6 +21,7 @@ import android.view.MenuItem;
 import android.view.MotionEvent;
 import android.view.View;
 import android.view.ViewGroup;
+import android.widget.TextView;
 
 import com.google.android.material.floatingactionbutton.FloatingActionButton;
 
@@ -85,6 +86,8 @@ public class TransactionListFragment extends Fragment implements OnBackPressed {
     private TransactionsListViewModel mViewModel;
     @BindView(R.id.transaction_recycler_view)
     RecyclerView mTransactionRecyclerView;
+    @BindView(R.id.no_transactions)
+    TextView noTransactionTextView;
     private Unbinder unbinder;
 
     private ReviewType mReviewType;
@@ -292,13 +295,10 @@ public class TransactionListFragment extends Fragment implements OnBackPressed {
         adapter.mTransactionsList.observe(getViewLifecycleOwner(), pagedList ->
         {
             adapter.submitList(pagedList);
-            //TODO: Add "No transactions" text in case there is no transactions
-//            view.findViewById(R.id.account_details_no_transactions).setVisibility(
-//                    mDatabase.getTransactionDao()
-//                            .getCountForAccount(mAccount.getId()) == 0 ?
-//                            View.VISIBLE :
-//                            View.GONE
-//            );
+            noTransactionTextView.setVisibility(pagedList.size() <= 0
+                    ? View.VISIBLE
+                    : View.GONE
+            );
         });
         mTransactionRecyclerView.setAdapter(adapter);
 

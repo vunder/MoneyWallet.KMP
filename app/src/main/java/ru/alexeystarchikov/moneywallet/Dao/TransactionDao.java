@@ -210,8 +210,8 @@ public abstract class TransactionDao {
     @Query("SELECT count() > 0 FROM TransactionImage WHERE ParentTransactionTransactionID=:transactionId")
     public abstract boolean hasImages(int transactionId);
 
-    @Query("SELECT * FROM TransactionImage WHERE ParentTransactionTransactionID=:transactionId")
-    public abstract List<TransactionImage> getImages(int transactionId);
+//    @Query("SELECT * FROM TransactionImage WHERE ParentTransactionTransactionID=:transactionId")
+//    public abstract List<TransactionImage> getImages(int transactionId);
 
     public DataSource.Factory<Integer, Transaction> getReviewTransactions(ReviewType reviewType, String filter, TransactionFilterModeEnum filterMode) {
         StringBuilder queryBuilder = new StringBuilder();

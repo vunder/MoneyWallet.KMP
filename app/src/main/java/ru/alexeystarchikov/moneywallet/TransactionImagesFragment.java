@@ -68,6 +68,7 @@ public class TransactionImagesFragment extends Fragment implements OnBackPressed
     private static final int PERMISSIONS_REQUEST = 1;
     private static final int IMAGE_REQUEST = 2;
     private static final int IMAGE_MAX_SIZE = 1024 * 1024;//1Mb
+    private static final int IMAGE_RECOMMENDED_SIZE = 200 * 1024;//200Kb
 
     public static TransactionImagesFragment newInstance() {
         return new TransactionImagesFragment();
@@ -406,7 +407,7 @@ public class TransactionImagesFragment extends Fragment implements OnBackPressed
         byte[] bytes = ImageResizeTask.bitmapToPNGByteArray(bitmap);
 
         if (bytes != null) {
-            if (bytes.length > IMAGE_MAX_SIZE) {
+            if (bytes.length > IMAGE_RECOMMENDED_SIZE) {
                 //Need to reduce size
                 compositeDisposable.add(reduceImageSize(bitmap, bytes.length).subscribe(mViewModel::addImage));
             } else {
@@ -421,10 +422,17 @@ public class TransactionImagesFragment extends Fragment implements OnBackPressed
             if (getContext() != null) {
                 new AlertDialog.Builder(getContext())
                         .setTitle(R.string.transaction_editor_images_need_to_resize_title)
-                        .setMessage(getString(R.string.transaction_editor_images_need_to_resize_message, currentSize / 1024f / 1024f, IMAGE_MAX_SIZE / 1024f / 1024f))
+                        .setMessage(getString(R.string.transaction_editor_images_need_to_resize_message, currentSize / 1024f / 1024f, IMAGE_RECOMMENDED_SIZE / 1024f, IMAGE_MAX_SIZE / 1024f / 1024f))
                         .setNegativeButton(R.string.transaction_editor_images_need_to_resize_reject, (dialogInterface, what) -> source.onComplete())
-                        .setPositiveButton(R.string.transaction_editor_images_need_to_resize_resize, (dialogInterface, what) -> {
-                            ImageResizeTask task = new ImageResizeTask(x -> new AlertDialog.Builder(getContext())
+                        .setPositiveButton(getString(R.string.transaction_editor_images_need_to_resize_resize_max, IMAGE_MAX_SIZE / 1024f / 1024f), (dialogInterface, what) -> {
+                            ImageResizeTask task = new ImageResizeTask(IMAGE_MAX_SIZE, x -> new AlertDialog.Builder(getContext())
+                                    .setTitle(getString(R.string.transaction_editor_images_need_to_resize_resized, x.length / 1024f / 1024f))
+                                    .setPositiveButton(R.string.dialog_ok, (d, w) -> source.onSuccess(x))
+                                    .show());
+                            task.execute(bitmap);
+                        })
+                        .setNeutralButton(getString(R.string.transaction_editor_images_need_to_resize_resize_rec, IMAGE_RECOMMENDED_SIZE / 1024f), (dialogInterface, what) -> {
+                            ImageResizeTask task = new ImageResizeTask(IMAGE_RECOMMENDED_SIZE, x -> new AlertDialog.Builder(getContext())
                                     .setTitle(getString(R.string.transaction_editor_images_need_to_resize_resized, x.length / 1024f / 1024f))
                                     .setPositiveButton(R.string.dialog_ok, (d, w) -> source.onSuccess(x))
                                     .show());
@@ -433,7 +441,7 @@ public class TransactionImagesFragment extends Fragment implements OnBackPressed
                         .setCancelable(true)
                         .show();
             } else {
-                new ImageResizeTask(source::onSuccess).execute(bitmap);
+                new ImageResizeTask(IMAGE_MAX_SIZE, source::onSuccess).execute(bitmap);
             }
         });
     }
@@ -554,9 +562,10 @@ public class TransactionImagesFragment extends Fragment implements OnBackPressed
             void onResize(byte[] bytes);
         }
 
+        private int desiredSize;
         private OnResizeListener listener;
 
-        ImageResizeTask(@NotNull OnResizeListener listener) {
+        ImageResizeTask(int desiredSize, @NotNull OnResizeListener listener) {
             this.listener = listener;
         }
 
@@ -580,7 +589,7 @@ public class TransactionImagesFragment extends Fragment implements OnBackPressed
                 bytes = bitmapToPNGByteArray(reducedBitmap);
                 reducedBitmap.recycle();
                 scale *= 0.9;
-            } while (bytes.length > IMAGE_MAX_SIZE);
+            } while (bytes.length > desiredSize);
             bitmap.recycle();
             return bytes;
         }

@@ -108,6 +108,8 @@ public class AccountDetailsFragment extends Fragment implements OnBackPressed {
     Toolbar toolbar;
     @BindView(R.id.account_details_new_transaction)
     FloatingActionButton fab;
+    @BindView(R.id.account_details_no_transactions)
+    TextView noTransactionTextView;
     private TransactionAdapter adapter;
     private Account mAccount;
     private Currency mCurrency;
@@ -395,11 +397,9 @@ public class AccountDetailsFragment extends Fragment implements OnBackPressed {
         );
         adapter.transactionsList.observe(getViewLifecycleOwner(), pagedList -> {
             adapter.setPagedList(pagedList);
-            int count = mDatabase.getTransactionDao().getCountForAccount(mAccount.getId());
-            view.findViewById(R.id.account_details_no_transactions).setVisibility(
-                    count == 0 ?
-                            View.VISIBLE :
-                            View.GONE
+            noTransactionTextView.setVisibility(pagedList.size() <= 0
+                    ? View.VISIBLE
+                    : View.GONE
             );
         });
         recyclerView.setAdapter(adapter);
