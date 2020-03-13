@@ -194,8 +194,9 @@
 	<string name="transaction_editor_no_accounts_message">В приложении нет счетов. Необходимо создать хотя бы один, чтобы добавлять платежи</string>
 	<string name="transaction_editor_images">Картинки</string>
     <string name="transaction_editor_images_need_to_resize_title">Изображение слишком большое</string>
-    <string name="transaction_editor_images_need_to_resize_message">Размер текущего изображения %.2fМб. Это превышет максимальный размер в %.2fМб</string>
-    <string name="transaction_editor_images_need_to_resize_resize">Уменьшить</string>
+    <string name="transaction_editor_images_need_to_resize_message">Размер текущего изображения %.2fМб. Это превышает рекомендуемый размер в %.0fКб (максимально допустимый размер - %.0fМб)</string>
+    <string name="transaction_editor_images_need_to_resize_resize_max">Уменьшить до %.0fМб</string>
+    <string name="transaction_editor_images_need_to_resize_resize_rec">Уменьшить до %.0fКб</string>
     <string name="transaction_editor_images_need_to_resize_reject">Не добавлять</string>
     <string name="transaction_editor_images_need_to_resize_resized">Изображение уменьшено до %.2fМб</string>
 	<string name="transaction_editor_images_delete_title">Удалить изображения</string>
@@ -266,10 +267,13 @@
 	<string name="transaction_remove_location_message">Удалени координат платежа не повлияет на другие поля</string>
 
 	<string name="transaction_confirm">Согласовать</string>
+	<string name="transaction_confirm_title">Согласовать платеж</string>
+	<string name="transaction_confirm_several_message">Согласовать %d выбранных платежей?</string>
 	<string name="transaction_duplicate">Дублировать</string>
 	<string name="transaction_schedule">Запланировать</string>
 	<string name="transaction_delete_title">Подтверждение удаления платежа</string>
 	<string name="transaction_delete_message">Удалить платеж с суммой %s, выполненный %s</string>
+	<string name="transaction_delete_several_message">Удалить %d выбранных платежей?</string>
 	<string name="transaction_create_title">Создать платеж</string>
 	<string name="transaction_edit_title">Изменить платеж</string>
     <string name="transaction_cannot_create_without_accounts">Невозможно создать платеж, если не существует ни одного счета</string>
