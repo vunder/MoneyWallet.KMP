@@ -1,10 +1,7 @@
 package ru.alexeystarchikov.moneywallet.RecyclerView;
 
 import android.app.Activity;
-import android.view.ContextMenu;
 import android.view.LayoutInflater;
-import android.view.MenuInflater;
-import android.view.MenuItem;
 import android.view.View;
 import android.view.ViewGroup;
 import android.widget.ImageView;
@@ -36,7 +33,6 @@ import ru.alexeystarchikov.moneywallet.Models.AccountType;
 import ru.alexeystarchikov.moneywallet.Models.Currency;
 import ru.alexeystarchikov.moneywallet.Models.Transaction;
 import ru.alexeystarchikov.moneywallet.R;
-import ru.alexeystarchikov.moneywallet.TransactionActivity;
 import ru.alexeystarchikov.moneywallet.helpers.DateTimeHelper;
 import ru.alexeystarchikov.moneywallet.helpers.MemoTemplatesHelper;
 import ru.alexeystarchikov.moneywallet.helpers.PreferencesHelper;
@@ -47,7 +43,6 @@ public class TransactionAdapter extends PagedListAdapter<Transaction, RecyclerVi
     private Activity mActivity;
     private MoneyWalletDatabase mDatabase;
     private TransactionDao mTransactionsDao;
-    private boolean mHasContextMenu;
     private Dictionary<Integer, Currency> mCurrencies = new Hashtable<>();
     private Dictionary<Integer, String> mAccounts = new Hashtable<>();
     private Dictionary<Integer, String> mReceivers = new Hashtable<>();
@@ -58,20 +53,12 @@ public class TransactionAdapter extends PagedListAdapter<Transaction, RecyclerVi
     private OnIdClickListener clickListener;
     private OnIdClickListener longClickListener;
 
-    private int mPosition;
-    public int getPosition() {
-        return mPosition;
-    }
-    public void setPosition(int value) {
-        mPosition = value;
-    }
-
     public final LiveData<PagedList<Transaction>> mTransactionsList;
 
     public TransactionAdapter(Activity activity, MoneyWalletDatabase database,
                               DataSource.Factory<Integer, Transaction> dataSourceFactory,
-                              boolean hasContextMenu, OnIdClickListener clickListener,
-                              OnIdClickListener longClickListener) {
+                              @Nullable OnIdClickListener clickListener,
+                              @Nullable OnIdClickListener longClickListener) {
         super(new DiffUtil.ItemCallback<Transaction>() {
             @Override
             public boolean areItemsTheSame(@NonNull Transaction oldUser, @NonNull Transaction newUser) {
@@ -90,7 +77,6 @@ public class TransactionAdapter extends PagedListAdapter<Transaction, RecyclerVi
         mActivity = activity;
         mDatabase = database;
         mTransactionsDao = database.getTransactionDao();
-        mHasContextMenu = hasContextMenu;
         this.showTime = PreferenceManager.getDefaultSharedPreferences(activity).getBoolean(PreferencesHelper.SHOW_TRANSACTION_TIME, false);
 
         PagedList.Config pagedListConfig =
@@ -364,19 +350,6 @@ public class TransactionAdapter extends PagedListAdapter<Transaction, RecyclerVi
             itemView.setActivated(isActive);
             selectionImageView.setVisibility(isActive ? View.VISIBLE : View.GONE);
         }
-
-        public void onCreateContextMenu(ContextMenu contextMenu, View view,
-                                        ContextMenu.ContextMenuInfo contextMenuInfo) {
-            if (mHasContextMenu) {
-                MenuInflater inflater = mActivity.getMenuInflater();
-                inflater.inflate(R.menu.context_menu_transaction_item, contextMenu);
-                MenuItem confirmMenuItem = contextMenu.findItem(R.id.transaction_item_menu_confirm);
-                if (confirmMenuItem != null) {
-                    confirmMenuItem.setVisible(!transaction.isConfirmed());
-                }
-            }
-        }
-
     }
 
     private class TransferHolder extends RecyclerView.ViewHolder {
@@ -535,18 +508,5 @@ public class TransactionAdapter extends PagedListAdapter<Transaction, RecyclerVi
             itemView.setActivated(isActive);
             selectionImageView.setVisibility(isActive ? View.VISIBLE : View.GONE);
         }
-
-        public void onCreateContextMenu(ContextMenu contextMenu, View view,
-                                        ContextMenu.ContextMenuInfo contextMenuInfo) {
-            if (mHasContextMenu) {
-                MenuInflater inflater = mActivity.getMenuInflater();
-                inflater.inflate(R.menu.context_menu_transaction_item, contextMenu);
-                MenuItem confirmMenuItem = contextMenu.findItem(R.id.transaction_item_menu_confirm);
-                if (confirmMenuItem != null) {
-                    confirmMenuItem.setVisible(!transaction.isConfirmed());
-                }
-            }
-        }
-
     }
 }

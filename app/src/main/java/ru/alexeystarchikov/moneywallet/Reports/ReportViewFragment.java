@@ -423,7 +423,6 @@ public class ReportViewFragment extends Fragment implements OnBackPressed {
                         getActivity(),
                         mDatabase,
                         mDatabase.getTransactionDao().getTransactions(query),
-                        false,
                         id -> {
                             Intent transactionIntent = TransactionActivity.newIntent(getContext(), (int) id);
                             startActivity(transactionIntent);

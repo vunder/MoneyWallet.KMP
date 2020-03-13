@@ -37,4 +37,23 @@
         app:showAsAction="ifRoom|collapseActionView"
         app:actionViewClass="androidx.appcompat.widget.SearchView"/>
 
+    <item
+        android:id="@+id/delete_transaction"
+        android:title="@string/budget_delete"
+        android:icon="@drawable/ic_delete_white_24dp"
+        app:showAsAction="ifRoom"
+        android:visible="true" />
+<!--    <item-->
+<!--        android:id="@+id/confirm_transaction"-->
+<!--        android:title="@string/transaction_confirm"-->
+<!--        android:icon="@drawable/ic_confirmed_white_24dp"-->
+<!--        app:showAsAction="always"-->
+<!--        android:visible="false" />-->
+<!--    <item-->
+<!--        android:id="@+id/duplicate_transaction"-->
+<!--        android:title="@string/transaction_duplicate"-->
+<!--        android:icon="@drawable/ic_content_copy_white_24dp"-->
+<!--        app:showAsAction="always"-->
+<!--        android:visible="false" />-->
+
 </menu>
