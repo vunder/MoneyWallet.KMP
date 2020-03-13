@@ -26,6 +26,7 @@ import com.google.android.material.floatingactionbutton.FloatingActionButton;
 
 import org.greenrobot.eventbus.EventBus;
 
+import java.math.BigDecimal;
 import java.util.concurrent.TimeUnit;
 
 import javax.inject.Inject;
@@ -47,6 +48,7 @@ import ru.alexeystarchikov.moneywallet.Dagger.App;
 import ru.alexeystarchikov.moneywallet.Dao.MoneyWalletDatabase;
 import ru.alexeystarchikov.moneywallet.Dao.TransactionDao;
 import ru.alexeystarchikov.moneywallet.Models.Account;
+import ru.alexeystarchikov.moneywallet.Models.Currency;
 import ru.alexeystarchikov.moneywallet.Models.ReviewType;
 import ru.alexeystarchikov.moneywallet.Models.Transaction;
 import ru.alexeystarchikov.moneywallet.Models.TransactionFilterModeEnum;
@@ -500,9 +502,22 @@ public class TransactionListFragment extends Fragment implements OnBackPressed {
             ActionBar actionBar = ((SingleFragmentActivity) getActivity()).getSupportActionBar();
             if (actionBar != null) {
                 actionBar.setTitle(selectionMode
-                        ? getTitle()
-                        : Integer.toString(tracker.getSelection().size()));
-                actionBar.setHomeAsUpIndicator(!selectionMode ? R.drawable.ic_arrow_back_black_24dp : R.drawable.ic_clear_black_24dp);
+                        ? Integer.toString(tracker.getSelection().size())
+                        : getTitle());
+                if (selectionMode) {
+                    Currency currency = mDatabase.getCurrencyDao().getMainCurrency();
+                    BigDecimal selectedAmount = BigDecimal.ZERO;
+                    for (long pos : tracker.getSelection()) {
+                        Transaction transaction = mDatabase.getTransactionDao().get((int) pos);
+                        if (transaction != null) {
+                            selectedAmount = selectedAmount.add(transaction.getAmount());
+                        }
+                    }
+                    actionBar.setSubtitle(currency.amountToText(selectedAmount));
+                } else {
+                    actionBar.setSubtitle(null);
+                }
+                actionBar.setHomeAsUpIndicator(selectionMode ? R.drawable.ic_clear_black_24dp : R.drawable.ic_arrow_back_black_24dp);
             }
         }
         if (optionsMenu != null) {
