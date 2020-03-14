@@ -281,6 +281,8 @@
     <string name="transaction_change_receiver_title">Changing receiver</string>
     <string name="transaction_change_receiver_message">Change receiver to \"%s\" for %d transaction(s)</string>
     <string name="transaction_change_category">Change category</string>
+    <string name="transaction_change_category_title">Changing category</string>
+    <string name="transaction_change_category_message">Change category to \"%s\" for %d transaction(s)\nIn case transaction has splits all splits would get this category</string>
     <string name="transaction_change_project">Change project</string>
     <string name="transaction_change_project_title">Changing project</string>
     <string name="transaction_change_project_message">Change project to \"%s\" for %d transaction(s)\nIn case transaction has splits all splits would get this project</string>

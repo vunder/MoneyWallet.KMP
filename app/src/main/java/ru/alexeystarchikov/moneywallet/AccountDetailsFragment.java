@@ -73,10 +73,12 @@ import ru.alexeystarchikov.moneywallet.Dagger.App;
 import ru.alexeystarchikov.moneywallet.Dao.MoneyWalletDatabase;
 import ru.alexeystarchikov.moneywallet.Dao.TransactionDao;
 import ru.alexeystarchikov.moneywallet.Dialogs.AmountDialogFragment;
+import ru.alexeystarchikov.moneywallet.Dialogs.CategorySelectionDialogFragment;
 import ru.alexeystarchikov.moneywallet.Dialogs.ProjectSelectionDialogFragment;
 import ru.alexeystarchikov.moneywallet.Dialogs.ReceiverSelectionDialogFragment;
 import ru.alexeystarchikov.moneywallet.Models.Account;
 import ru.alexeystarchikov.moneywallet.Models.AccountType;
+import ru.alexeystarchikov.moneywallet.Models.Category;
 import ru.alexeystarchikov.moneywallet.Models.Currency;
 import ru.alexeystarchikov.moneywallet.Models.Project;
 import ru.alexeystarchikov.moneywallet.Models.Receiver;
@@ -717,8 +719,43 @@ public class AccountDetailsFragment extends Fragment implements OnBackPressed {
                                             }
                                             tracker.clearSelection();
                                         })
-                                        .show());
+                                        .show()
+                        );
                         fragment.show(activity.getSupportFragmentManager(), "ChangeReceiver");
+                    }
+                    return true;
+                case R.id.change_category:
+                    activity = (AppCompatActivity) getActivity();
+                    if (activity != null) {
+                        CategorySelectionDialogFragment fragment = CategorySelectionDialogFragment.newInstance(0);
+                        fragment.setOnCategorySelectionDialogListener(
+                                new CategorySelectionDialogFragment.CategorySelectionDialogListener() {
+                                    @Override
+                                    public void onCategorySelected(Category category) {
+                                        new AlertDialog.Builder(activity)
+                                                .setTitle(R.string.transaction_change_category_title)
+                                                .setMessage(getString(R.string.transaction_change_category_message, category.getFullName(), tracker.getSelection().size()))
+                                                .setNegativeButton(R.string.dialog_cancel, null)
+                                                .setPositiveButton(R.string.transaction_change_category, (di, w) -> {
+                                                    TransactionDao transactionDao = mDatabase.getTransactionDao();
+                                                    for (long id : tracker.getSelection()) {
+                                                        Transaction transaction = transactionDao.get((int) id);
+                                                        if (transaction != null) {
+                                                            changeCategoryTransaction(transaction, category);
+                                                        }
+                                                    }
+                                                    tracker.clearSelection();
+                                                })
+                                                .show();
+                                    }
+
+                                    @Override
+                                    public void onAccountSelected(Account account) {
+
+                                    }
+                                }
+                        );
+                        fragment.show(activity.getSupportFragmentManager(), "ChangeCategory");
                     }
                     return true;
                 case R.id.change_project:
@@ -740,7 +777,8 @@ public class AccountDetailsFragment extends Fragment implements OnBackPressed {
                                             }
                                             tracker.clearSelection();
                                         })
-                                        .show());
+                                        .show()
+                        );
                         fragment.show(activity.getSupportFragmentManager(), "ChangeProject");
                     }
                     return true;
@@ -820,6 +858,27 @@ public class AccountDetailsFragment extends Fragment implements OnBackPressed {
         }
     }
 
+    private void changeCategoryTransaction(Transaction transaction, Category category) {
+        if (transaction.getOtherTransactionId() != null) {
+            TransactionNotification oldTransactionNotification = ModelFactory.toNotification(mDatabase, transaction);
+
+            TransactionDao dao = mDatabase.getTransactionDao();
+            if (dao.hasSplits(transaction.getId())) {
+                //Updating split's project
+                for (Split split : dao.getSplits(transaction.getId())) {
+                    split.setCategoryId(category.getId());
+                    dao.update(split);
+                }
+            } else {
+                transaction.setCategoryId(category.getId());
+                dao.update(transaction);
+            }
+
+            TransactionNotification newTransactionNotification = ModelFactory.toNotification(mDatabase, transaction);
+            EventBus.getDefault().post(new TransactionNotificationPair(oldTransactionNotification, newTransactionNotification));
+        }
+    }
+
     private void changeProjectTransaction(Transaction transaction, Project project) {
         if (transaction.getOtherTransactionId() != null) {
             TransactionNotification oldTransactionNotification = ModelFactory.toNotification(mDatabase, transaction);
@@ -862,9 +921,9 @@ public class AccountDetailsFragment extends Fragment implements OnBackPressed {
             optionsMenu.findItem(R.id.confirm_transaction).setVisible(selectionMode);
             optionsMenu.findItem(R.id.duplicate_transaction).setVisible(tracker.getSelection().size() == 1);
             optionsMenu.findItem(R.id.change_receiver).setVisible(selectionMode);
-//            optionsMenu.findItem(R.id.change_category).setVisible(selectionMode);
+            optionsMenu.findItem(R.id.change_category).setVisible(selectionMode);
             optionsMenu.findItem(R.id.change_project).setVisible(selectionMode);
-//            optionsMenu.findItem(R.id.remove_location).setVisible(selectionMode);
+            optionsMenu.findItem(R.id.remove_location).setVisible(selectionMode);
         }
     }
 
