@@ -124,7 +124,7 @@ public class ReceiversReportViewModel extends CustomReportViewModel implements R
 
                 ChartItem item = new ChartItem();
                 item.Id = receiver.getId();
-                item.Title = mDatabase.getProjectDao().get(receiver.getId()).getName();
+                item.Title = mDatabase.getReceiverDao().get(receiver.getId()).getName();
                 item.Value = sum;
                 item.ValueText = currency.amountToText(item.Value);
                 items.add(item);
