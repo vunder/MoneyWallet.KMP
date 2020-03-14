@@ -595,7 +595,7 @@ public class TransactionListFragment extends Fragment implements OnBackPressed {
     }
 
     private void changeReceiverTransaction(Transaction transaction, Receiver receiver) {
-        if (transaction.getOtherTransactionId() != null) {
+        if (transaction.getOtherTransactionId() == null) {
             TransactionNotification oldTransactionNotification = ModelFactory.toNotification(mDatabase, transaction);
             transaction.setReceiverId(receiver.getId());
             mDatabase.getTransactionDao().update(transaction);
@@ -606,7 +606,7 @@ public class TransactionListFragment extends Fragment implements OnBackPressed {
     }
 
     private void changeCategoryTransaction(Transaction transaction, Category category) {
-        if (transaction.getOtherTransactionId() != null) {
+        if (transaction.getOtherTransactionId() == null) {
             TransactionNotification oldTransactionNotification = ModelFactory.toNotification(mDatabase, transaction);
 
             TransactionDao dao = mDatabase.getTransactionDao();
@@ -627,7 +627,7 @@ public class TransactionListFragment extends Fragment implements OnBackPressed {
     }
 
     private void changeProjectTransaction(Transaction transaction, Project project) {
-        if (transaction.getOtherTransactionId() != null) {
+        if (transaction.getOtherTransactionId() == null) {
             TransactionNotification oldTransactionNotification = ModelFactory.toNotification(mDatabase, transaction);
 
             TransactionDao dao = mDatabase.getTransactionDao();
