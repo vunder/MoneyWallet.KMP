@@ -69,11 +69,11 @@ public class ReportsViewModel extends AndroidViewModel {
                 new ReportPresenter(
                         DailyExpensesViewModels.class,
                         activity.getString(R.string.report_daily_expenses),
-                        activity.getString(R.string.report_daily_expenses_description))
-//                new ReportPresenter(
-//                        ReceiversViewModel.class,
-//                        activity.getString(R.string.report_receivers),
-//                        activity.getString(R.string.report_receivers_description))
+                        activity.getString(R.string.report_daily_expenses_description)),
+                new ReportPresenter(
+                        ReceiversReportViewModel.class,
+                        activity.getString(R.string.report_receivers),
+                        activity.getString(R.string.report_receivers_description))
         );
         SharedPreferences preferences = application.getSharedPreferences("CustomReports", Context.MODE_PRIVATE);
         for (int i = 0; i < preferences.getInt("Count", 0); ++i) {
