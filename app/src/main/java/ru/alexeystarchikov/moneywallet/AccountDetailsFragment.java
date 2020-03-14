@@ -73,9 +73,11 @@ import ru.alexeystarchikov.moneywallet.Dagger.App;
 import ru.alexeystarchikov.moneywallet.Dao.MoneyWalletDatabase;
 import ru.alexeystarchikov.moneywallet.Dao.TransactionDao;
 import ru.alexeystarchikov.moneywallet.Dialogs.AmountDialogFragment;
+import ru.alexeystarchikov.moneywallet.Dialogs.ReceiverSelectionDialogFragment;
 import ru.alexeystarchikov.moneywallet.Models.Account;
 import ru.alexeystarchikov.moneywallet.Models.AccountType;
 import ru.alexeystarchikov.moneywallet.Models.Currency;
+import ru.alexeystarchikov.moneywallet.Models.Receiver;
 import ru.alexeystarchikov.moneywallet.Models.Transaction;
 import ru.alexeystarchikov.moneywallet.Models.TransactionFilterModeEnum;
 import ru.alexeystarchikov.moneywallet.RecyclerView.OnIdClickListener;
@@ -214,7 +216,7 @@ public class AccountDetailsFragment extends Fragment implements OnBackPressed {
                     }
                 }
             }
-            updateUI(getView(), query, filter);
+            updateUI(query, filter);
         });
     }
 
@@ -368,7 +370,7 @@ public class AccountDetailsFragment extends Fragment implements OnBackPressed {
 
     private String mLastFilterState;
 
-    private void updateUI(View view, String searchText, TransactionFilterModeEnum filter) {
+    private void updateUI(String searchText, TransactionFilterModeEnum filter) {
         hasSearch = !StringUtils.isEmpty(searchText);
         hasFilter = filter != TransactionFilterModeEnum.None;
 
@@ -490,13 +492,13 @@ public class AccountDetailsFragment extends Fragment implements OnBackPressed {
                 .subscribe(
                         searchText -> {
                             TransactionFilterModeEnum filterMode = mViewModel.filter().getValue();
-                            updateUI(getView(), searchText, filterMode != null ? filterMode : TransactionFilterModeEnum.None);
+                            updateUI(searchText, filterMode != null ? filterMode : TransactionFilterModeEnum.None);
                         },
                         error -> {
                         },
                         () -> {
                             TransactionFilterModeEnum filterMode = mViewModel.filter().getValue();
-                            updateUI(getView(), "", filterMode != null ? filterMode : TransactionFilterModeEnum.None);
+                            updateUI("", filterMode != null ? filterMode : TransactionFilterModeEnum.None);
                         }
                 ));
 
@@ -666,13 +668,11 @@ public class AccountDetailsFragment extends Fragment implements OnBackPressed {
                                 .setMessage(getString(R.string.transaction_confirm_several_message, tracker.getSelection().size()))
                                 .setNegativeButton(R.string.dialog_no, null)
                                 .setPositiveButton(R.string.transaction_confirm, (di, w) -> {
-                                    if (adapter.getCurrentList() != null) {
-                                        TransactionDao transactionDao = mDatabase.getTransactionDao();
-                                        for (long id : tracker.getSelection()) {
-                                            Transaction transaction = transactionDao.get((int) id);
-                                            if (transaction != null) {
-                                                confirmTransaction(transaction);
-                                            }
+                                    TransactionDao transactionDao = mDatabase.getTransactionDao();
+                                    for (long id : tracker.getSelection()) {
+                                        Transaction transaction = transactionDao.get((int) id);
+                                        if (transaction != null) {
+                                            confirmTransaction(transaction);
                                         }
                                     }
                                     tracker.clearSelection();
@@ -684,6 +684,29 @@ public class AccountDetailsFragment extends Fragment implements OnBackPressed {
                     Intent transactionIntent = TransactionActivity.newIntent(getContext(), tracker.getSelection().iterator().next().intValue(), true);
                     startActivity(transactionIntent);
                     tracker.clearSelection();
+                    return true;
+                case R.id.change_receiver:
+                    AppCompatActivity activity = (AppCompatActivity) getActivity();
+                    if (activity != null) {
+                        ReceiverSelectionDialogFragment fragment = ReceiverSelectionDialogFragment.newInstance(0);
+                        fragment.setOnReceiverSelectionDialogListener(receiver ->
+                                new AlertDialog.Builder(activity)
+                                        .setTitle(R.string.transaction_change_receiver_title)
+                                        .setMessage(getString(R.string.transaction_change_receiver_message, receiver.getName(), tracker.getSelection().size()))
+                                        .setNegativeButton(R.string.dialog_cancel, null)
+                                        .setPositiveButton(R.string.transaction_change_receiver, (di, w) -> {
+                                            TransactionDao transactionDao = mDatabase.getTransactionDao();
+                                            for (long id : tracker.getSelection()) {
+                                                Transaction transaction = transactionDao.get((int) id);
+                                                if (transaction != null) {
+                                                    changeReceiverTransaction(transaction, receiver);
+                                                }
+                                            }
+                                            tracker.clearSelection();
+                                        })
+                                        .show());
+                        fragment.show(activity.getSupportFragmentManager(), "ChangeReceiver");
+                    }
                     return true;
             }
         }
@@ -750,6 +773,17 @@ public class AccountDetailsFragment extends Fragment implements OnBackPressed {
         EventBus.getDefault().post(new TransactionNotificationPair(oldTransactionNotification, newTransactionNotification));
     }
 
+    private void changeReceiverTransaction(Transaction transaction, Receiver receiver) {
+        if (transaction.getOtherTransactionId() != null) {
+            TransactionNotification oldTransactionNotification = ModelFactory.toNotification(mDatabase, transaction);
+            transaction.setReceiverId(receiver.getId());
+            mDatabase.getTransactionDao().update(transaction);
+
+            TransactionNotification newTransactionNotification = ModelFactory.toNotification(mDatabase, transaction);
+            EventBus.getDefault().post(new TransactionNotificationPair(oldTransactionNotification, newTransactionNotification));
+        }
+    }
+
     private void updateSelectionMode() {
         accountNameTextView.setText(selectionMode
                 ? Integer.toString(tracker.getSelection().size())
@@ -770,6 +804,10 @@ public class AccountDetailsFragment extends Fragment implements OnBackPressed {
             optionsMenu.findItem(R.id.delete_transaction).setVisible(selectionMode);
             optionsMenu.findItem(R.id.confirm_transaction).setVisible(selectionMode);
             optionsMenu.findItem(R.id.duplicate_transaction).setVisible(tracker.getSelection().size() == 1);
+            optionsMenu.findItem(R.id.change_receiver).setVisible(selectionMode);
+//            optionsMenu.findItem(R.id.change_category).setVisible(selectionMode);
+//            optionsMenu.findItem(R.id.change_project).setVisible(selectionMode);
+//            optionsMenu.findItem(R.id.remove_location).setVisible(selectionMode);
         }
     }
 

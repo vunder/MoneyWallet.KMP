@@ -4,6 +4,7 @@ import android.app.Activity;
 import android.app.AlertDialog;
 
 import androidx.appcompat.app.ActionBar;
+import androidx.appcompat.app.AppCompatActivity;
 import androidx.appcompat.widget.SearchView;
 import androidx.fragment.app.Fragment;
 import androidx.lifecycle.ViewModelProvider;
@@ -48,8 +49,10 @@ import io.reactivex.schedulers.Schedulers;
 import ru.alexeystarchikov.moneywallet.Dagger.App;
 import ru.alexeystarchikov.moneywallet.Dao.MoneyWalletDatabase;
 import ru.alexeystarchikov.moneywallet.Dao.TransactionDao;
+import ru.alexeystarchikov.moneywallet.Dialogs.ReceiverSelectionDialogFragment;
 import ru.alexeystarchikov.moneywallet.Models.Account;
 import ru.alexeystarchikov.moneywallet.Models.Currency;
+import ru.alexeystarchikov.moneywallet.Models.Receiver;
 import ru.alexeystarchikov.moneywallet.Models.ReviewType;
 import ru.alexeystarchikov.moneywallet.Models.Transaction;
 import ru.alexeystarchikov.moneywallet.Models.TransactionFilterModeEnum;
@@ -253,6 +256,29 @@ public class TransactionListFragment extends Fragment implements OnBackPressed {
                 Intent transactionIntent = TransactionActivity.newIntent(getContext(), tracker.getSelection().iterator().next().intValue(), true);
                 startActivity(transactionIntent);
                 tracker.clearSelection();
+                return true;
+            case R.id.change_receiver:
+                AppCompatActivity activity = (AppCompatActivity) getActivity();
+                if (activity != null) {
+                    ReceiverSelectionDialogFragment fragment = ReceiverSelectionDialogFragment.newInstance(0);
+                    fragment.setOnReceiverSelectionDialogListener(receiver ->
+                            new AlertDialog.Builder(activity)
+                                    .setTitle(R.string.transaction_change_receiver_title)
+                                    .setMessage(getString(R.string.transaction_change_receiver_message, receiver.getName(), tracker.getSelection().size()))
+                                    .setNegativeButton(R.string.dialog_cancel, null)
+                                    .setPositiveButton(R.string.transaction_change_receiver, (di, w) -> {
+                                        TransactionDao transactionDao = mDatabase.getTransactionDao();
+                                        for (long id : tracker.getSelection()) {
+                                            Transaction transaction = transactionDao.get((int) id);
+                                            if (transaction != null) {
+                                                changeReceiverTransaction(transaction, receiver);
+                                            }
+                                        }
+                                        tracker.clearSelection();
+                                    })
+                                    .show());
+                    fragment.show(activity.getSupportFragmentManager(), "ChangeReceiver");
+                }
                 return true;
         }
         return super.onOptionsItemSelected(item);
@@ -488,6 +514,17 @@ public class TransactionListFragment extends Fragment implements OnBackPressed {
         EventBus.getDefault().post(new TransactionNotificationPair(oldTransactionNotification, newTransactionNotification));
     }
 
+    private void changeReceiverTransaction(Transaction transaction, Receiver receiver) {
+        if (transaction.getOtherTransactionId() != null) {
+            TransactionNotification oldTransactionNotification = ModelFactory.toNotification(mDatabase, transaction);
+            transaction.setReceiverId(receiver.getId());
+            mDatabase.getTransactionDao().update(transaction);
+
+            TransactionNotification newTransactionNotification = ModelFactory.toNotification(mDatabase, transaction);
+            EventBus.getDefault().post(new TransactionNotificationPair(oldTransactionNotification, newTransactionNotification));
+        }
+    }
+
     private void updateSelectionMode() {
         if (getActivity() != null) {
             ActionBar actionBar = ((SingleFragmentActivity) getActivity()).getSupportActionBar();
@@ -512,6 +549,7 @@ public class TransactionListFragment extends Fragment implements OnBackPressed {
             optionsMenu.findItem(R.id.delete_transaction).setVisible(selectionMode);
             optionsMenu.findItem(R.id.confirm_transaction).setVisible(selectionMode);
             optionsMenu.findItem(R.id.duplicate_transaction).setVisible(tracker != null && tracker.getSelection().size() == 1);
+            optionsMenu.findItem(R.id.change_receiver).setVisible(selectionMode);
         }
     }
 }

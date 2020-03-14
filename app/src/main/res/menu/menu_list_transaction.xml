@@ -41,7 +41,7 @@
         android:id="@+id/delete_transaction"
         android:title="@string/budget_delete"
         android:icon="@drawable/ic_delete_black_24dp"
-        app:showAsAction="ifRoom"
+        app:showAsAction="always"
         android:visible="false" />
     <item
         android:id="@+id/confirm_transaction"
@@ -52,8 +52,13 @@
     <item
         android:id="@+id/duplicate_transaction"
         android:title="@string/transaction_duplicate"
-        android:icon="@drawable/ic_content_copy_white_24dp"
+        android:icon="@drawable/ic_content_copy_black_24dp"
         app:showAsAction="always"
+        android:visible="false" />
+    <item
+        android:id="@+id/change_receiver"
+        android:title="@string/transaction_change_receiver"
+        app:showAsAction="never"
         android:visible="false" />
 
 </menu>

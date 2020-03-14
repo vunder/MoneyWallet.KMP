@@ -129,8 +129,9 @@ public class ReceiverSelectionDialogFragment extends DialogFragment {
 
     @Override
     public void onDestroy() {
-        super.onDestroy();
+        mReceiverSelectionDialogListener = null;
         mDisposable.dispose();
+        super.onDestroy();
     }
 
     private void queryReceivers(String searchText) {

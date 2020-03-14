@@ -277,6 +277,11 @@
     <string name="transaction_create_title">Create transaction</string>
     <string name="transaction_edit_title">Edit transaction</string>
     <string name="transaction_cannot_create_without_accounts">Cannot create transaction when there are no accounts</string>
+    <string name="transaction_change_receiver">Change receiver</string>
+    <string name="transaction_change_receiver_title">Changing receiver</string>
+    <string name="transaction_change_receiver_message">Change receiver to \"%s\" for %d transaction(s)</string>
+    <string name="transaction_change_category">Change category</string>
+    <string name="transaction_change_project">Change project</string>
 
     <string name="sync_dialog_device_name">Device name</string>
     <string name="sync_dialog_subscribers">Subscribers</string>
