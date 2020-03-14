@@ -214,7 +214,7 @@ public class AccountDetailsFragment extends Fragment implements OnBackPressed {
                     }
                 }
             }
-            updateUI(getView(), query, filter);
+            updateUI(query, filter);
         });
     }
 
@@ -368,7 +368,7 @@ public class AccountDetailsFragment extends Fragment implements OnBackPressed {
 
     private String mLastFilterState;
 
-    private void updateUI(View view, String searchText, TransactionFilterModeEnum filter) {
+    private void updateUI(String searchText, TransactionFilterModeEnum filter) {
         hasSearch = !StringUtils.isEmpty(searchText);
         hasFilter = filter != TransactionFilterModeEnum.None;
 
@@ -490,13 +490,13 @@ public class AccountDetailsFragment extends Fragment implements OnBackPressed {
                 .subscribe(
                         searchText -> {
                             TransactionFilterModeEnum filterMode = mViewModel.filter().getValue();
-                            updateUI(getView(), searchText, filterMode != null ? filterMode : TransactionFilterModeEnum.None);
+                            updateUI(searchText, filterMode != null ? filterMode : TransactionFilterModeEnum.None);
                         },
                         error -> {
                         },
                         () -> {
                             TransactionFilterModeEnum filterMode = mViewModel.filter().getValue();
-                            updateUI(getView(), "", filterMode != null ? filterMode : TransactionFilterModeEnum.None);
+                            updateUI("", filterMode != null ? filterMode : TransactionFilterModeEnum.None);
                         }
                 ));
 
@@ -770,6 +770,10 @@ public class AccountDetailsFragment extends Fragment implements OnBackPressed {
             optionsMenu.findItem(R.id.delete_transaction).setVisible(selectionMode);
             optionsMenu.findItem(R.id.confirm_transaction).setVisible(selectionMode);
             optionsMenu.findItem(R.id.duplicate_transaction).setVisible(tracker.getSelection().size() == 1);
+            optionsMenu.findItem(R.id.change_receiver).setVisible(selectionMode);
+//            optionsMenu.findItem(R.id.change_category).setVisible(selectionMode);
+//            optionsMenu.findItem(R.id.change_project).setVisible(selectionMode);
+//            optionsMenu.findItem(R.id.remove_location).setVisible(selectionMode);
         }
     }
 

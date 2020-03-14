@@ -14,10 +14,7 @@
         android:layout_height="200dp"
         android:background="?attr/colorPrimary"
         app:layout_constraintEnd_toEndOf="parent"
-        app:layout_constraintStart_toStartOf="parent"
-        android:theme="@style/AppTheme.AppBarOverlay">
-
-    </androidx.appcompat.widget.Toolbar>
+        app:layout_constraintStart_toStartOf="parent" />
 
     <TextView
         android:id="@+id/account_details_name"
