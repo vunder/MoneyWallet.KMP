@@ -18,7 +18,6 @@ import ru.alexeystarchikov.moneywallet.Models.DateTypeConverter;
 import ru.alexeystarchikov.moneywallet.Models.Receiver;
 import ru.alexeystarchikov.moneywallet.Reports.Models.ChartItem;
 import ru.alexeystarchikov.moneywallet.Reports.Models.ReportSettings;
-import ru.alexeystarchikov.moneywallet.StringUtils;
 import ru.alexeystarchikov.moneywallet.helpers.SQLQueryHelper;
 
 public class ReceiversReportViewModel extends CustomReportViewModel implements ReportItemTransaction {
@@ -78,14 +77,6 @@ public class ReceiversReportViewModel extends CustomReportViewModel implements R
         applyConfirmationFilter(transactionsConditions);
         transactionsConditions.append(" AND ((SELECT count(*) FROM Split WHERE ParentTransactionTransactionID=TransactionID)=0)");
 
-        StringBuilder splitsConditions = new StringBuilder("(`Transaction`.ReceiverReceiverID=?)");
-        splitsConditions.append(" AND (`Transaction`.Date>=?) AND (`Transaction`.Date<?)");
-        splitsConditions.append(" AND (`Transaction`.OtherTransactionTransactionID IS NULL)");
-        applyAccountsFilter(splitsConditions);
-        applyCategoriesFilter(splitsConditions);
-        applyProjectsFilter(splitsConditions);
-        applyConfirmationFilter(splitsConditions);
-
         String currencyStatement = currency.isMain()
                 ? SQLQueryHelper.getCurrencyRateStatement()
                 : String.format(
@@ -94,7 +85,6 @@ public class ReceiversReportViewModel extends CustomReportViewModel implements R
                 SQLQueryHelper.getCurrencyRateStatementForCurrency(Integer.toString(currency.getId())));
 
         String transactionsQuery = String.format("SELECT total(`Transaction`.Amount * (%s)) FROM `Transaction` JOIN Account ON Account.AccountID=`Transaction`.AccountAccountID WHERE %s", currencyStatement, transactionsConditions);
-        String splitsQuery = String.format("SELECT total(Split.Amount * (%s)) FROM Split JOIN `Transaction` ON `Transaction`.TransactionID=Split.ParentTransactionTransactionID JOIN Account ON Account.AccountID=`Transaction`.AccountAccountID WHERE %s", currencyStatement, splitsConditions);
 
         List<ChartItem> items = new ArrayList<>();
         for (int i = 0; i < receivers.size(); ++i) {
@@ -110,17 +100,6 @@ public class ReceiversReportViewModel extends CustomReportViewModel implements R
                     sum = sum.add(BigDecimal.valueOf(cursor.getDouble(0)));
                 }
                 cursor.close();
-                //Splits
-                if (!StringUtils.isEmpty(splitsQuery)) {
-                    cursor = mDatabase.query(
-                            splitsQuery,
-                            new Object[]{receiver.getId(), DateTypeConverter.toString(dates[0]), DateTypeConverter.toString(dates[1])}
-                    );
-                    if (cursor.moveToNext()) {
-                        sum = sum.add(BigDecimal.valueOf(cursor.getDouble(0)));
-                    }
-                    cursor.close();
-                }
 
                 ChartItem item = new ChartItem();
                 item.Id = receiver.getId();
@@ -176,16 +155,7 @@ public class ReceiversReportViewModel extends CustomReportViewModel implements R
         applyConfirmationFilter(transactionsConditions);
         transactionsConditions.append("AND ((SELECT count(*) FROM Split WHERE ParentTransactionTransactionID=TransactionID)=0)");
 
-        StringBuilder splitsConditions = new StringBuilder("(`Transaction`.ReceiverReceiverID=?)");
-        splitsConditions.append(" (`Transaction`.Date>=?) AND (`Transaction`.Date<?)");
-        splitsConditions.append(" AND (`Transaction`.OtherTransactionTransactionID IS NULL)");
-        applyAccountsFilter(splitsConditions);
-        applyCategoriesFilter(splitsConditions);
-        applyProjectsFilter(splitsConditions);
-        applyConfirmationFilter(splitsConditions);
-
         String transactionsQuery = String.format("SELECT `Transaction`.* FROM `Transaction` JOIN Account ON Account.AccountID=`Transaction`.AccountAccountID WHERE %s", transactionsConditions);
-        String splitsQuery = String.format("SELECT `Transaction`.* FROM Split JOIN `Transaction` ON `Transaction`.TransactionID=Split.ParentTransactionTransactionID JOIN Account ON Account.AccountID=`Transaction`.AccountAccountID WHERE %s", splitsConditions);
 
         //Date range
         Date[] dates = new Date[2];
@@ -196,13 +166,8 @@ public class ReceiversReportViewModel extends CustomReportViewModel implements R
         }
 
         return new SimpleSQLiteQuery(
-                String.format("SELECT * FROM (%s UNION %s) GROUP BY TransactionID ORDER BY Date DESC",
-                        transactionsQuery,
-                        splitsQuery),
+                transactionsQuery,
                 new Object[]{
-                        chartItem.Id,
-                        DateTypeConverter.toString(dates[0]),
-                        DateTypeConverter.toString(dates[1]),
                         chartItem.Id,
                         DateTypeConverter.toString(dates[0]),
                         DateTypeConverter.toString(dates[1])
