@@ -57,17 +57,17 @@
         android:visible="false" />
     <item
         android:id="@+id/change_receiver"
-        android:title="@string/transaction_change_receiver"
+        android:title="@string/transactions_change_receiver"
         app:showAsAction="never"
         android:visible="false" />
     <item
         android:id="@+id/change_category"
-        android:title="@string/transaction_change_category"
+        android:title="@string/transactions_change_category"
         app:showAsAction="never"
         android:visible="false" />
     <item
         android:id="@+id/change_project"
-        android:title="@string/transaction_change_project"
+        android:title="@string/transactions_change_project"
         app:showAsAction="never"
         android:visible="false" />
     <item

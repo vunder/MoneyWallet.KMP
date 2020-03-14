@@ -268,10 +268,10 @@ public class TransactionListFragment extends Fragment implements OnBackPressed {
                     ReceiverSelectionDialogFragment fragment = ReceiverSelectionDialogFragment.newInstance(0);
                     fragment.setOnReceiverSelectionDialogListener(receiver ->
                             new AlertDialog.Builder(activity)
-                                    .setTitle(R.string.transaction_change_receiver_title)
-                                    .setMessage(getString(R.string.transaction_change_receiver_message, receiver.getName(), tracker.getSelection().size()))
+                                    .setTitle(R.string.transactions_change_receiver_title)
+                                    .setMessage(getString(R.string.transactions_change_receiver_message, receiver.getName(), tracker.getSelection().size()))
                                     .setNegativeButton(R.string.dialog_cancel, null)
-                                    .setPositiveButton(R.string.transaction_change_receiver, (di, w) -> {
+                                    .setPositiveButton(R.string.transactions_change_receiver, (di, w) -> {
                                         TransactionDao transactionDao = mDatabase.getTransactionDao();
                                         for (long id : tracker.getSelection()) {
                                             Transaction transaction = transactionDao.get((int) id);
@@ -295,10 +295,10 @@ public class TransactionListFragment extends Fragment implements OnBackPressed {
                                 @Override
                                 public void onCategorySelected(Category category) {
                                     new AlertDialog.Builder(activity)
-                                            .setTitle(R.string.transaction_change_category_title)
-                                            .setMessage(getString(R.string.transaction_change_category_message, category.getFullName(), tracker.getSelection().size()))
+                                            .setTitle(R.string.transactions_change_category_title)
+                                            .setMessage(getString(R.string.transactions_change_category_message, category.getFullName(), tracker.getSelection().size()))
                                             .setNegativeButton(R.string.dialog_cancel, null)
-                                            .setPositiveButton(R.string.transaction_change_category, (di, w) -> {
+                                            .setPositiveButton(R.string.transactions_change_category, (di, w) -> {
                                                 TransactionDao transactionDao = mDatabase.getTransactionDao();
                                                 for (long id : tracker.getSelection()) {
                                                     Transaction transaction = transactionDao.get((int) id);
@@ -326,10 +326,10 @@ public class TransactionListFragment extends Fragment implements OnBackPressed {
                     ProjectSelectionDialogFragment fragment = ProjectSelectionDialogFragment.newInstance(0);
                     fragment.setOnProjectSelectionDialogListener(project ->
                             new AlertDialog.Builder(activity)
-                                    .setTitle(R.string.transaction_change_project_title)
-                                    .setMessage(getString(R.string.transaction_change_project_message, project.getFullName(), tracker.getSelection().size()))
+                                    .setTitle(R.string.transactions_change_project_title)
+                                    .setMessage(getString(R.string.transactions_change_project_message, project.getFullName(), tracker.getSelection().size()))
                                     .setNegativeButton(R.string.dialog_cancel, null)
-                                    .setPositiveButton(R.string.transaction_change_project, (di, w) -> {
+                                    .setPositiveButton(R.string.transactions_change_project, (di, w) -> {
                                         TransactionDao transactionDao = mDatabase.getTransactionDao();
                                         for (long id : tracker.getSelection()) {
                                             Transaction transaction = transactionDao.get((int) id);
@@ -342,6 +342,22 @@ public class TransactionListFragment extends Fragment implements OnBackPressed {
                                     .show()
                     );
                     fragment.show(activity.getSupportFragmentManager(), "ChangeProject");
+                }
+                return true;
+            case R.id.remove_location:
+                activity = (AppCompatActivity) getActivity();
+                if (activity != null) {
+                    new AlertDialog.Builder(activity)
+                            .setTitle(R.string.transactions_remove_location_title)
+                            .setMessage(getString(R.string.transactions_remove_location_message, tracker.getSelection().size()))
+                            .setNegativeButton(R.string.dialog_cancel, null)
+                            .setPositiveButton(R.string.transaction_remove_location, (di, w) -> {
+                                for (long id : tracker.getSelection()) {
+                                    removeTransactionLocation((int) id);
+                                }
+                                tracker.clearSelection();
+                            })
+                            .show();
                 }
                 return true;
         }
@@ -625,6 +641,19 @@ public class TransactionListFragment extends Fragment implements OnBackPressed {
                 transaction.setProjectId(project.getId());
                 dao.update(transaction);
             }
+
+            TransactionNotification newTransactionNotification = ModelFactory.toNotification(mDatabase, transaction);
+            EventBus.getDefault().post(new TransactionNotificationPair(oldTransactionNotification, newTransactionNotification));
+        }
+    }
+
+    private void removeTransactionLocation(int transactionId) {
+        TransactionDao dao = mDatabase.getTransactionDao();
+        if (dao.hasLocation(transactionId)) {
+            Transaction transaction = dao.get(transactionId);
+            TransactionNotification oldTransactionNotification = ModelFactory.toNotification(mDatabase, transaction);
+
+            dao.removeLocation(transactionId);
 
             TransactionNotification newTransactionNotification = ModelFactory.toNotification(mDatabase, transaction);
             EventBus.getDefault().post(new TransactionNotificationPair(oldTransactionNotification, newTransactionNotification));
