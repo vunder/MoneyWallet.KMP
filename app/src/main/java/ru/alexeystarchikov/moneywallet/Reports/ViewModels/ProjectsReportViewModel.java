@@ -116,7 +116,7 @@ public class ProjectsReportViewModel extends CustomReportViewModel implements Re
                 //Transactions
                 Cursor cursor;
                 try {
-                    cursor = mDatabase.getOpenHelper().getReadableDatabase().query(
+                    cursor = mDatabase.query(
                             transactionsQuery,
                             new Object[]{project.getId(), DateTypeConverter.toString(dates[0]), DateTypeConverter.toString(dates[1])});
                 } catch (Exception e) {
@@ -141,7 +141,7 @@ public class ProjectsReportViewModel extends CustomReportViewModel implements Re
                 //Splits
                 if (!StringUtils.isEmpty(splitsQuery)) {
                     try {
-                        cursor = mDatabase.getOpenHelper().getReadableDatabase().query(
+                        cursor = mDatabase.query(
                                 splitsQuery,
                                 new Object[]{project.getId(), DateTypeConverter.toString(dates[0]), DateTypeConverter.toString(dates[1])});
                     } catch (Exception e) {
@@ -176,10 +176,10 @@ public class ProjectsReportViewModel extends CustomReportViewModel implements Re
         //Summing subprojects
         for (int i = 0; i < items.size(); ++i) {
             ProjectChartItem item = items.get(i);
-            item.ValueWithChilds = sumSubprojects(projects.get(i), items, projects, 0);
+            item.ValueWithChildren = sumSubprojects(projects.get(i), items, projects, 0);
             if (!splitProjects) {
                 //Only root projects. To view sum with children reassigning value
-                item.Value = item.ValueWithChilds;
+                item.Value = item.ValueWithChildren;
             }
             item.ValueText = currency.amountToText(item.Value);
         }
@@ -188,7 +188,7 @@ public class ProjectsReportViewModel extends CustomReportViewModel implements Re
         int i = 0;
         while (i < items.size()) {
             ProjectChartItem item = items.get(i);
-            if (item.Value.compareTo(BigDecimal.ZERO) == 0 && (!splitProjects || item.ValueWithChilds.compareTo(BigDecimal.ZERO) == 0)) {
+            if (item.Value.compareTo(BigDecimal.ZERO) == 0 && (!splitProjects || item.ValueWithChildren.compareTo(BigDecimal.ZERO) == 0)) {
                 items.remove(i);
                 projects.remove(i);
             } else {

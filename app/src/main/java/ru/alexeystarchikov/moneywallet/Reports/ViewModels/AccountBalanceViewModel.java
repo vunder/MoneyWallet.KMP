@@ -78,7 +78,7 @@ public class AccountBalanceViewModel extends CustomReportViewModel {
                 SQLQueryHelper.getCurrencyRateStatementForCurrency(Integer.toString(currency.getId())));
 
         BigDecimal sum = BigDecimal.ZERO;
-        Cursor cursor = mDatabase.getOpenHelper().getReadableDatabase().query(
+        Cursor cursor = mDatabase.query(
                 String.format(
                         "SELECT total(\"Transaction\".Amount * (%s)) FROM \"Transaction\" JOIN Account ON Account.AccountID=\"Transaction\".AccountAccountID WHERE (AccountAccountID=?) AND (Date<?) %s",
                         currencyStatement,
@@ -89,7 +89,7 @@ public class AccountBalanceViewModel extends CustomReportViewModel {
             sum = BigDecimal.valueOf(cursor.getDouble(0));
         }
         if (hasCategories || hasProjects) {
-            cursor = mDatabase.getOpenHelper().getReadableDatabase().query(
+            cursor = mDatabase.query(
                     String.format(
                             "SELECT total(Split.Amount * (%s)) FROM Split JOIN \"Transaction\" ON \"Transaction\".TransactionID=Split.ParentTransactionTransactionID JOIN Account ON Account.AccountID=\"Transaction\".AccountAccountID WHERE (\"Transaction\".AccountAccountID=?) AND (Date<?) %s",
                             currencyStatement,
@@ -135,7 +135,7 @@ public class AccountBalanceViewModel extends CustomReportViewModel {
             }
             Date date = calendar.getTime();
             //Transactions
-            cursor = mDatabase.getOpenHelper().getReadableDatabase().query(
+            cursor = mDatabase.query(
                     String.format(
                             "SELECT total(\"Transaction\".Amount * (%s)) FROM \"Transaction\" JOIN Account ON Account.AccountID=\"Transaction\".AccountAccountID WHERE (AccountAccountID=?) AND (Date>=?) AND (Date<?) %s",
                             currencyStatement,
@@ -147,7 +147,7 @@ public class AccountBalanceViewModel extends CustomReportViewModel {
             }
             //Splits
             if (hasCategories || hasProjects) {
-                cursor = mDatabase.getOpenHelper().getReadableDatabase().query(
+                cursor = mDatabase.query(
                         String.format(
                                 "SELECT total(Split.Amount * (%s)) FROM Split JOIN \"Transaction\" ON \"Transaction\".TransactionID=Split.ParentTransactionTransactionID JOIN Account ON Account.AccountID=\"Transaction\".AccountAccountID WHERE (\"Transaction\".AccountAccountID=?) AND (Date>=?) AND (Date<?) %s",
                                 currencyStatement,

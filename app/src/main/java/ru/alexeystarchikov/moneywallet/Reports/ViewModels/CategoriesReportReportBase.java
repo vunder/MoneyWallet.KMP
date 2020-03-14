@@ -96,7 +96,7 @@ public class CategoriesReportReportBase extends CustomReportViewModel implements
             Category category = categories.get(i);
             if (category != null) {
                 //Transactions
-                Cursor cursor = mDatabase.getOpenHelper().getReadableDatabase().query(
+                Cursor cursor = mDatabase.query(
                         transactionsQuery,
                         new Object[]{category.getId(), DateTypeConverter.toString(dates[0]), DateTypeConverter.toString(dates[1])});
                 BigDecimal sum = BigDecimal.ZERO;
@@ -106,7 +106,7 @@ public class CategoriesReportReportBase extends CustomReportViewModel implements
                 cursor.close();
                 //Splits
                 if (!StringUtils.isEmpty(splitsQuery)) {
-                    cursor = mDatabase.getOpenHelper().getReadableDatabase().query(
+                    cursor = mDatabase.query(
                             splitsQuery,
                             new Object[]{category.getId(), DateTypeConverter.toString(dates[0]), DateTypeConverter.toString(dates[1])});
                     if (cursor.moveToNext()) {

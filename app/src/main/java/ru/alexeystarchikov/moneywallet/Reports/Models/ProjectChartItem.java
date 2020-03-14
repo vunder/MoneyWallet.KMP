@@ -7,10 +7,10 @@ public class ProjectChartItem extends ChartItem implements ISecondaryValue {
         this.Id = id;
     }
 
-    public BigDecimal ValueWithChilds;
+    public BigDecimal ValueWithChildren;
 
     @Override
     public BigDecimal getSecondaryValue() {
-        return ValueWithChilds;
+        return ValueWithChildren;
     }
 }
