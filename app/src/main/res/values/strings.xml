@@ -282,6 +282,8 @@
     <string name="transaction_change_receiver_message">Change receiver to \"%s\" for %d transaction(s)</string>
     <string name="transaction_change_category">Change category</string>
     <string name="transaction_change_project">Change project</string>
+    <string name="transaction_change_project_title">Changing project</string>
+    <string name="transaction_change_project_message">Change project to \"%s\" for %d transaction(s)\nIn case transaction has splits all splits would get this project</string>
 
     <string name="sync_dialog_device_name">Device name</string>
     <string name="sync_dialog_subscribers">Subscribers</string>

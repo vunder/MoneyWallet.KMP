@@ -279,10 +279,12 @@
 	<string name="transaction_edit_title">Изменить платеж</string>
     <string name="transaction_cannot_create_without_accounts">Невозможно создать платеж, если не существует ни одного счета</string>
 	<string name="transaction_change_receiver">Изменить получателя</string>
-	<string name="transaction_change_receiver_title">Changing receiver</string>
+	<string name="transaction_change_receiver_title">Изменение получателя</string>
 	<string name="transaction_change_receiver_message">Изменить получателя на \"%s\" у %d платежей</string>
 	<string name="transaction_change_category">Изменить категорию</string>
 	<string name="transaction_change_project">Изменить проект</string>
+	<string name="transaction_change_project_title">Изменение проекта</string>
+	<string name="transaction_change_project_message">Изменить проект на \"%s\" у %d платежей\nВ случае если у платежа есть сплиты, этот проект будет установлен для каждого сплита</string>
 
 	<string name="sync_dialog_device_name">Наименование устройства</string>
 	<string name="sync_dialog_subscribers">Подписчики</string>
