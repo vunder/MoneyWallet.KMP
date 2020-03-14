@@ -49,11 +49,14 @@ import io.reactivex.schedulers.Schedulers;
 import ru.alexeystarchikov.moneywallet.Dagger.App;
 import ru.alexeystarchikov.moneywallet.Dao.MoneyWalletDatabase;
 import ru.alexeystarchikov.moneywallet.Dao.TransactionDao;
+import ru.alexeystarchikov.moneywallet.Dialogs.ProjectSelectionDialogFragment;
 import ru.alexeystarchikov.moneywallet.Dialogs.ReceiverSelectionDialogFragment;
 import ru.alexeystarchikov.moneywallet.Models.Account;
 import ru.alexeystarchikov.moneywallet.Models.Currency;
+import ru.alexeystarchikov.moneywallet.Models.Project;
 import ru.alexeystarchikov.moneywallet.Models.Receiver;
 import ru.alexeystarchikov.moneywallet.Models.ReviewType;
+import ru.alexeystarchikov.moneywallet.Models.Split;
 import ru.alexeystarchikov.moneywallet.Models.Transaction;
 import ru.alexeystarchikov.moneywallet.Models.TransactionFilterModeEnum;
 import ru.alexeystarchikov.moneywallet.RecyclerView.TransactionAdapter;
@@ -278,6 +281,29 @@ public class TransactionListFragment extends Fragment implements OnBackPressed {
                                     })
                                     .show());
                     fragment.show(activity.getSupportFragmentManager(), "ChangeReceiver");
+                }
+                return true;
+            case R.id.change_project:
+                activity = (AppCompatActivity) getActivity();
+                if (activity != null) {
+                    ProjectSelectionDialogFragment fragment = ProjectSelectionDialogFragment.newInstance(0);
+                    fragment.setOnProjectSelectionDialogListener(project ->
+                            new AlertDialog.Builder(activity)
+                                    .setTitle(R.string.transaction_change_project_title)
+                                    .setMessage(getString(R.string.transaction_change_project_message, project.getFullName(), tracker.getSelection().size()))
+                                    .setNegativeButton(R.string.dialog_cancel, null)
+                                    .setPositiveButton(R.string.transaction_change_project, (di, w) -> {
+                                        TransactionDao transactionDao = mDatabase.getTransactionDao();
+                                        for (long id : tracker.getSelection()) {
+                                            Transaction transaction = transactionDao.get((int) id);
+                                            if (transaction != null) {
+                                                changeProjectTransaction(transaction, project);
+                                            }
+                                        }
+                                        tracker.clearSelection();
+                                    })
+                                    .show());
+                    fragment.show(activity.getSupportFragmentManager(), "ChangeProject");
                 }
                 return true;
         }
@@ -525,6 +551,27 @@ public class TransactionListFragment extends Fragment implements OnBackPressed {
         }
     }
 
+    private void changeProjectTransaction(Transaction transaction, Project project) {
+        if (transaction.getOtherTransactionId() != null) {
+            TransactionNotification oldTransactionNotification = ModelFactory.toNotification(mDatabase, transaction);
+
+            TransactionDao dao = mDatabase.getTransactionDao();
+            if (dao.hasSplits(transaction.getId())) {
+                //Updating split's project
+                for (Split split : dao.getSplits(transaction.getId())) {
+                    split.setProjectId(project.getId());
+                    dao.update(split);
+                }
+            } else {
+                transaction.setProjectId(project.getId());
+                dao.update(transaction);
+            }
+
+            TransactionNotification newTransactionNotification = ModelFactory.toNotification(mDatabase, transaction);
+            EventBus.getDefault().post(new TransactionNotificationPair(oldTransactionNotification, newTransactionNotification));
+        }
+    }
+
     private void updateSelectionMode() {
         if (getActivity() != null) {
             ActionBar actionBar = ((SingleFragmentActivity) getActivity()).getSupportActionBar();
@@ -550,6 +597,9 @@ public class TransactionListFragment extends Fragment implements OnBackPressed {
             optionsMenu.findItem(R.id.confirm_transaction).setVisible(selectionMode);
             optionsMenu.findItem(R.id.duplicate_transaction).setVisible(tracker != null && tracker.getSelection().size() == 1);
             optionsMenu.findItem(R.id.change_receiver).setVisible(selectionMode);
+//            optionsMenu.findItem(R.id.change_category).setVisible(selectionMode);
+            optionsMenu.findItem(R.id.change_project).setVisible(selectionMode);
+//            optionsMenu.findItem(R.id.remove_location).setVisible(selectionMode);
         }
     }
 }
