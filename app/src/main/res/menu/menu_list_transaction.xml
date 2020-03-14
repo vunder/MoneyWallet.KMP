@@ -52,7 +52,7 @@
     <item
         android:id="@+id/duplicate_transaction"
         android:title="@string/transaction_duplicate"
-        android:icon="@drawable/ic_content_copy_white_24dp"
+        android:icon="@drawable/ic_content_copy_black_24dp"
         app:showAsAction="always"
         android:visible="false" />
     <item
