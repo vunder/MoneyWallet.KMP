@@ -39,7 +39,7 @@ public class ReportsViewModel extends AndroidViewModel {
         Activity activity = ((App) application).getActivity();
         List<ReportPresenter> standardPresenters = Arrays.asList(
                 new ReportPresenter(
-                        NetWorthViewModel.class,
+                        NetWorthReportViewModel.class,
                         activity.getString(R.string.report_net_worth),
                         activity.getString(R.string.report_net_worth_description)),
                 new ReportPresenter(

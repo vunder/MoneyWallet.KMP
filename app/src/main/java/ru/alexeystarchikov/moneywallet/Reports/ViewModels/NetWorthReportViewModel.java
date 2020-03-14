@@ -21,10 +21,10 @@ import ru.alexeystarchikov.moneywallet.Reports.Models.ReportDateRange;
 import ru.alexeystarchikov.moneywallet.Reports.Models.ReportSettings;
 import ru.alexeystarchikov.moneywallet.helpers.SQLQueryHelper;
 
-public class NetWorthViewModel extends CustomReportViewModel {
+public class NetWorthReportViewModel extends CustomReportViewModel {
 
     @Inject
-    NetWorthViewModel(MoneyWalletDatabase database) {
+    NetWorthReportViewModel(MoneyWalletDatabase database) {
         super(database);
     }
 

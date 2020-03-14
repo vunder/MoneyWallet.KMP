@@ -43,7 +43,7 @@ import ru.alexeystarchikov.moneywallet.Reports.ViewModels.DailyExpensesViewModel
 import ru.alexeystarchikov.moneywallet.Reports.ViewModels.DynamicsInCategoriesViewModel;
 import ru.alexeystarchikov.moneywallet.Reports.ViewModels.ExpenseCategoriesViewModel;
 import ru.alexeystarchikov.moneywallet.Reports.ViewModels.IncomeCategoriesViewModel;
-import ru.alexeystarchikov.moneywallet.Reports.ViewModels.NetWorthViewModel;
+import ru.alexeystarchikov.moneywallet.Reports.ViewModels.NetWorthReportViewModel;
 import ru.alexeystarchikov.moneywallet.Reports.ViewModels.ProfitAndLossViewModel;
 import ru.alexeystarchikov.moneywallet.Reports.ViewModels.ProjectsReportViewModel;
 import ru.alexeystarchikov.moneywallet.Reports.ViewModels.ReceiversReportViewModel;
@@ -302,7 +302,7 @@ public final class PreferencesHelper {
                                     className = IncomeCategoriesViewModel.class.getName();
                                     break;
                                 case "MoneyWallet.Reports.ViewModel.NetWorthViewModel":
-                                    className = NetWorthViewModel.class.getName();
+                                    className = NetWorthReportViewModel.class.getName();
                                     break;
                                 case "MoneyWallet.Reports.ViewModel.ProfitAndLossViewModel":
                                     className = ProfitAndLossViewModel.class.getName();
@@ -603,7 +603,7 @@ public final class PreferencesHelper {
                     reportType = "MoneyWallet.Reports.ViewModel.ExpenseCategoriesViewModel";
                 } else if (reportType.equals(IncomeCategoriesViewModel.class.getName())) {
                     reportType = "MoneyWallet.Reports.ViewModel.IncomeCategoriesViewModel";
-                } else if (reportType.equals(NetWorthViewModel.class.getName())) {
+                } else if (reportType.equals(NetWorthReportViewModel.class.getName())) {
                     reportType = "MoneyWallet.Reports.ViewModel.NetWorthViewModel";
                 } else if (reportType.equals(ProfitAndLossViewModel.class.getName())) {
                     reportType = "MoneyWallet.Reports.ViewModel.ProfitAndLossViewModel";
