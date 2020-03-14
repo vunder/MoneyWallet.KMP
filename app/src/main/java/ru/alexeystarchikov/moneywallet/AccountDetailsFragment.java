@@ -691,7 +691,7 @@ public class AccountDetailsFragment extends Fragment implements OnBackPressed {
                         ReceiverSelectionDialogFragment fragment = ReceiverSelectionDialogFragment.newInstance(0);
                         fragment.setOnReceiverSelectionDialogListener(receiver ->
                                 new AlertDialog.Builder(activity)
-                                        .setTitle(R.string.transaction_change_receiver)
+                                        .setTitle(R.string.transaction_change_receiver_title)
                                         .setMessage(getString(R.string.transaction_change_receiver_message, receiver.getName(), tracker.getSelection().size()))
                                         .setNegativeButton(R.string.dialog_cancel, null)
                                         .setPositiveButton(R.string.transaction_change_receiver, (di, w) -> {
