@@ -24,10 +24,10 @@ import ru.alexeystarchikov.moneywallet.Reports.Models.ChartItem;
 import ru.alexeystarchikov.moneywallet.StringUtils;
 import ru.alexeystarchikov.moneywallet.helpers.SQLQueryHelper;
 
-public class CategoriesReportBase extends CustomReportViewModel implements ReportItemTransaction {
+public class CategoriesReportReportBase extends CustomReportViewModel implements ReportItemTransaction {
 
     @Inject
-    CategoriesReportBase(MoneyWalletDatabase database) {
+    CategoriesReportReportBase(MoneyWalletDatabase database) {
         super(database);
     }
 
@@ -96,7 +96,7 @@ public class CategoriesReportBase extends CustomReportViewModel implements Repor
             Category category = categories.get(i);
             if (category != null) {
                 //Transactions
-                Cursor cursor = mDatabase.getOpenHelper().getReadableDatabase().query(
+                Cursor cursor = mDatabase.query(
                         transactionsQuery,
                         new Object[]{category.getId(), DateTypeConverter.toString(dates[0]), DateTypeConverter.toString(dates[1])});
                 BigDecimal sum = BigDecimal.ZERO;
@@ -106,7 +106,7 @@ public class CategoriesReportBase extends CustomReportViewModel implements Repor
                 cursor.close();
                 //Splits
                 if (!StringUtils.isEmpty(splitsQuery)) {
-                    cursor = mDatabase.getOpenHelper().getReadableDatabase().query(
+                    cursor = mDatabase.query(
                             splitsQuery,
                             new Object[]{category.getId(), DateTypeConverter.toString(dates[0]), DateTypeConverter.toString(dates[1])});
                     if (cursor.moveToNext()) {
@@ -116,7 +116,7 @@ public class CategoriesReportBase extends CustomReportViewModel implements Repor
                 }
 
                 CategoryChartItem item = new CategoryChartItem(category.getId());
-                item.Title = mDatabase.getCategoryDao().get(category.getId()).getName();
+                item.Title = category.getName();
                 item.Value = sum;
                 items.add(item);
             }

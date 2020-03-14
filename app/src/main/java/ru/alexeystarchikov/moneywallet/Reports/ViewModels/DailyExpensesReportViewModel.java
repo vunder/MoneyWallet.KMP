@@ -24,10 +24,10 @@ import ru.alexeystarchikov.moneywallet.Reports.Models.ReportSettings;
 import ru.alexeystarchikov.moneywallet.StringUtils;
 import ru.alexeystarchikov.moneywallet.helpers.SQLQueryHelper;
 
-public class DailyExpensesViewModels extends CustomReportViewModel implements ReportItemTransaction {
+public class DailyExpensesReportViewModel extends CustomReportViewModel implements ReportItemTransaction {
 
     @Inject
-    DailyExpensesViewModels(MoneyWalletDatabase database) {
+    DailyExpensesReportViewModel(MoneyWalletDatabase database) {
         super(database);
     }
 
@@ -108,7 +108,7 @@ public class DailyExpensesViewModels extends CustomReportViewModel implements Re
             }
             Date date = calendar.getTime();
             //Transactions
-            Cursor cursor = mDatabase.getOpenHelper().getReadableDatabase().query(
+            Cursor cursor = mDatabase.query(
                     transactionsQuery,
                     new Object[]{DateTypeConverter.toString(dates[0]), DateTypeConverter.toString(date)});
             BigDecimal sum = BigDecimal.ZERO;
@@ -118,7 +118,7 @@ public class DailyExpensesViewModels extends CustomReportViewModel implements Re
             cursor.close();
             //Splits
             if (!StringUtils.isEmpty(splitsQuery)) {
-                cursor = mDatabase.getOpenHelper().getReadableDatabase().query(
+                cursor = mDatabase.query(
                         splitsQuery,
                         new Object[]{DateTypeConverter.toString(dates[0]), DateTypeConverter.toString(date)});
                 if (cursor.moveToNext()) {

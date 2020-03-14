@@ -39,14 +39,14 @@ import ru.alexeystarchikov.moneywallet.Reports.Models.ReportDateRange;
 import ru.alexeystarchikov.moneywallet.Reports.Models.ReportFrequency;
 import ru.alexeystarchikov.moneywallet.Reports.ReportConfiguration;
 import ru.alexeystarchikov.moneywallet.Reports.ViewModels.AccountBalanceViewModel;
-import ru.alexeystarchikov.moneywallet.Reports.ViewModels.DailyExpensesViewModels;
-import ru.alexeystarchikov.moneywallet.Reports.ViewModels.DynamicsInCategoriesViewModel;
-import ru.alexeystarchikov.moneywallet.Reports.ViewModels.ExpenseCategoriesViewModel;
-import ru.alexeystarchikov.moneywallet.Reports.ViewModels.IncomeCategoriesViewModel;
-import ru.alexeystarchikov.moneywallet.Reports.ViewModels.NetWorthViewModel;
-import ru.alexeystarchikov.moneywallet.Reports.ViewModels.ProfitAndLossViewModel;
+import ru.alexeystarchikov.moneywallet.Reports.ViewModels.DailyExpensesReportViewModel;
+import ru.alexeystarchikov.moneywallet.Reports.ViewModels.DynamicsInCategoriesReportViewModel;
+import ru.alexeystarchikov.moneywallet.Reports.ViewModels.ExpenseCategoriesReportReportViewModel;
+import ru.alexeystarchikov.moneywallet.Reports.ViewModels.IncomeCategoriesReportReportViewModel;
+import ru.alexeystarchikov.moneywallet.Reports.ViewModels.NetWorthReportViewModel;
+import ru.alexeystarchikov.moneywallet.Reports.ViewModels.ProfitAndLossReportViewModel;
 import ru.alexeystarchikov.moneywallet.Reports.ViewModels.ProjectsReportViewModel;
-import ru.alexeystarchikov.moneywallet.Reports.ViewModels.ReceiversViewModel;
+import ru.alexeystarchikov.moneywallet.Reports.ViewModels.ReceiversReportViewModel;
 import ru.alexeystarchikov.moneywallet.StringUtils;
 
 public final class PreferencesHelper {
@@ -86,6 +86,22 @@ public final class PreferencesHelper {
                     Settings.Secure.getString(context.getContentResolver(),
                             Settings.Secure.ANDROID_ID)).apply();
         }
+
+        //Updating preferences
+        int version = sharedPreferences.getInt("prefs_version", 0);
+        if (version < 1) {
+            SharedPreferences reportPrefs = context.getSharedPreferences("CustomReports", Context.MODE_PRIVATE);
+            for (int i = 0; i < reportPrefs.getInt("Count", 0); ++i) {
+                String className = reportPrefs.getString("Class" + i, "");
+                if (!className.endsWith("ReportViewModel")) {
+                    int idx = className.lastIndexOf("ViewModel");
+                    className = className.substring(0, idx) + "ReportViewModel";
+                    className = className.replace("ViewModel", "ReportViewModel");
+                    reportPrefs.edit().putString("Class" + i, className).apply();
+                }
+            }
+        }
+        sharedPreferences.edit().putInt("prefs_version", 1).apply();
     }
 
     public static void readyToRestore(Context context) {
@@ -290,28 +306,28 @@ public final class PreferencesHelper {
                                     className = AccountBalanceViewModel.class.getName();
                                     break;
                                 case "MoneyWallet.Reports.ViewModel.DailyExpensesViewModel":
-                                    className = DailyExpensesViewModels.class.getName();
+                                    className = DailyExpensesReportViewModel.class.getName();
                                     break;
                                 case "MoneyWallet.Reports.ViewModel.DynamicsInCategoriesViewModel":
-                                    className = DynamicsInCategoriesViewModel.class.getName();
+                                    className = DynamicsInCategoriesReportViewModel.class.getName();
                                     break;
                                 case "MoneyWallet.Reports.ViewModel.ExpenseCategoriesViewModel":
-                                    className = ExpenseCategoriesViewModel.class.getName();
+                                    className = ExpenseCategoriesReportReportViewModel.class.getName();
                                     break;
                                 case "MoneyWallet.Reports.ViewModel.IncomeCategoriesViewModel":
-                                    className = IncomeCategoriesViewModel.class.getName();
+                                    className = IncomeCategoriesReportReportViewModel.class.getName();
                                     break;
                                 case "MoneyWallet.Reports.ViewModel.NetWorthViewModel":
-                                    className = NetWorthViewModel.class.getName();
+                                    className = NetWorthReportViewModel.class.getName();
                                     break;
                                 case "MoneyWallet.Reports.ViewModel.ProfitAndLossViewModel":
-                                    className = ProfitAndLossViewModel.class.getName();
+                                    className = ProfitAndLossReportViewModel.class.getName();
                                     break;
                                 case "MoneyWallet.Reports.ViewModel.ProjectsReportViewModel":
                                     className = ProjectsReportViewModel.class.getName();
                                     break;
                                 case "MoneyWallet.Reports.ViewModel.ReceiversViewModel":
-                                    className = ReceiversViewModel.class.getName();
+                                    className = ReceiversReportViewModel.class.getName();
                                     break;
                             }
                             break;
@@ -595,21 +611,21 @@ public final class PreferencesHelper {
                     continue;
                 if (reportType.equals(AccountBalanceViewModel.class.getName())) {
                     reportType = "MoneyWallet.Reports.ViewModel.AccountBalanceViewModel";
-                } else if (reportType.equals(DailyExpensesViewModels.class.getName())) {
+                } else if (reportType.equals(DailyExpensesReportViewModel.class.getName())) {
                     reportType = "MoneyWallet.Reports.ViewModel.DailyExpensesViewModel";
-                } else if (reportType.equals(DynamicsInCategoriesViewModel.class.getName())) {
+                } else if (reportType.equals(DynamicsInCategoriesReportViewModel.class.getName())) {
                     reportType = "MoneyWallet.Reports.ViewModel.DynamicsInCategoriesViewModel";
-                } else if (reportType.equals(ExpenseCategoriesViewModel.class.getName())) {
+                } else if (reportType.equals(ExpenseCategoriesReportReportViewModel.class.getName())) {
                     reportType = "MoneyWallet.Reports.ViewModel.ExpenseCategoriesViewModel";
-                } else if (reportType.equals(IncomeCategoriesViewModel.class.getName())) {
+                } else if (reportType.equals(IncomeCategoriesReportReportViewModel.class.getName())) {
                     reportType = "MoneyWallet.Reports.ViewModel.IncomeCategoriesViewModel";
-                } else if (reportType.equals(NetWorthViewModel.class.getName())) {
+                } else if (reportType.equals(NetWorthReportViewModel.class.getName())) {
                     reportType = "MoneyWallet.Reports.ViewModel.NetWorthViewModel";
-                } else if (reportType.equals(ProfitAndLossViewModel.class.getName())) {
+                } else if (reportType.equals(ProfitAndLossReportViewModel.class.getName())) {
                     reportType = "MoneyWallet.Reports.ViewModel.ProfitAndLossViewModel";
                 } else if (reportType.equals(ProjectsReportViewModel.class.getName())) {
                     reportType = "MoneyWallet.Reports.ViewModel.ProjectsReportViewModel";
-                } else if (reportType.equals(ReceiversViewModel.class.getName())) {
+                } else if (reportType.equals(ReceiversReportViewModel.class.getName())) {
                     reportType = "MoneyWallet.Reports.ViewModel.ReceiversViewModel";
                 } else {
                     continue;

@@ -39,7 +39,7 @@ public class ReportsViewModel extends AndroidViewModel {
         Activity activity = ((App) application).getActivity();
         List<ReportPresenter> standardPresenters = Arrays.asList(
                 new ReportPresenter(
-                        NetWorthViewModel.class,
+                        NetWorthReportViewModel.class,
                         activity.getString(R.string.report_net_worth),
                         activity.getString(R.string.report_net_worth_description)),
                 new ReportPresenter(
@@ -55,11 +55,11 @@ public class ReportsViewModel extends AndroidViewModel {
                         activity.getString(R.string.report_projects),
                         activity.getString(R.string.report_projects_description)),
                 new ReportPresenter(
-                        IncomeCategoriesViewModel.class,
+                        IncomeCategoriesReportReportViewModel.class,
                         activity.getString(R.string.report_income_categories),
                         activity.getString(R.string.report_income_categories_description)),
                 new ReportPresenter(
-                        ExpenseCategoriesViewModel.class,
+                        ExpenseCategoriesReportReportViewModel.class,
                         activity.getString(R.string.report_expense_categories),
                         activity.getString(R.string.report_expense_categories_description)),
 //                new ReportPresenter(
@@ -67,13 +67,13 @@ public class ReportsViewModel extends AndroidViewModel {
 //                        activity.getString(R.string.report_dynamics_in_categories),
 //                        activity.getString(R.string.report_dynamics_in_categories_description)),
                 new ReportPresenter(
-                        DailyExpensesViewModels.class,
+                        DailyExpensesReportViewModel.class,
                         activity.getString(R.string.report_daily_expenses),
-                        activity.getString(R.string.report_daily_expenses_description))
-//                new ReportPresenter(
-//                        ReceiversViewModel.class,
-//                        activity.getString(R.string.report_receivers),
-//                        activity.getString(R.string.report_receivers_description))
+                        activity.getString(R.string.report_daily_expenses_description)),
+                new ReportPresenter(
+                        ReceiversReportViewModel.class,
+                        activity.getString(R.string.report_receivers),
+                        activity.getString(R.string.report_receivers_description))
         );
         SharedPreferences preferences = application.getSharedPreferences("CustomReports", Context.MODE_PRIVATE);
         for (int i = 0; i < preferences.getInt("Count", 0); ++i) {

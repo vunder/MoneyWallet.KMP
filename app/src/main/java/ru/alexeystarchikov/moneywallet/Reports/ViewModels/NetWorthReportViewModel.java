@@ -21,10 +21,10 @@ import ru.alexeystarchikov.moneywallet.Reports.Models.ReportDateRange;
 import ru.alexeystarchikov.moneywallet.Reports.Models.ReportSettings;
 import ru.alexeystarchikov.moneywallet.helpers.SQLQueryHelper;
 
-public class NetWorthViewModel extends CustomReportViewModel {
+public class NetWorthReportViewModel extends CustomReportViewModel {
 
     @Inject
-    NetWorthViewModel(MoneyWalletDatabase database) {
+    NetWorthReportViewModel(MoneyWalletDatabase database) {
         super(database);
     }
 
@@ -66,7 +66,7 @@ public class NetWorthViewModel extends CustomReportViewModel {
                         SQLQueryHelper.getCurrencyRateStatementForCurrency(Integer.toString(currency.getId())));
 
         //Getting initial value
-        Cursor cursor = mDatabase.getOpenHelper().getReadableDatabase().query(
+        Cursor cursor = mDatabase.query(
                 String.format(
                         "SELECT total(\"Transaction\".Amount * (%s)) FROM \"Transaction\" JOIN Account ON Account.AccountID=\"Transaction\".AccountAccountID WHERE (Date<?) %s",
                         currencyStatement,
@@ -84,7 +84,7 @@ public class NetWorthViewModel extends CustomReportViewModel {
             applyCategoriesFilter(splitsConditions);
             applyProjectsFilter(splitsConditions);
             applyConfirmationFilter(splitsConditions);
-            cursor = mDatabase.getOpenHelper().getReadableDatabase().query(
+            cursor = mDatabase.query(
                     String.format(
                             "SELECT total(Split.Amount * (%s)) FROM Split JOIN \"Transaction\" ON \"Transaction\".TransactionID=Split.ParentTransactionTransactionID JOIN Account ON Account.AccountID=\"Transaction\".AccountAccountID WHERE (Date<?) %s",
                             currencyStatement,
@@ -129,7 +129,7 @@ public class NetWorthViewModel extends CustomReportViewModel {
             }
             Date date = calendar.getTime();
             //Transactions
-            cursor = mDatabase.getOpenHelper().getReadableDatabase().query(
+            cursor = mDatabase.query(
                     String.format(
                             "SELECT total(\"Transaction\".Amount * (%s)) FROM \"Transaction\" JOIN Account ON Account.AccountID=\"Transaction\".AccountAccountID WHERE (Date>=?) AND (Date<?) %s",
                             currencyStatement,
@@ -141,7 +141,7 @@ public class NetWorthViewModel extends CustomReportViewModel {
             cursor.close();
             //Splits
             if (hasCategories || hasProjects) {
-                cursor = mDatabase.getOpenHelper().getReadableDatabase().query(
+                cursor = mDatabase.query(
                         String.format(
                                 "SELECT total(Split.Amount * (%s)) FROM Split JOIN \"Transaction\" ON \"Transaction\".TransactionID=Split.ParentTransactionTransactionID JOIN Account ON Account.AccountID=\"Transaction\".AccountAccountID WHERE (Date>=?) AND (Date<?) %s",
                                 currencyStatement,
