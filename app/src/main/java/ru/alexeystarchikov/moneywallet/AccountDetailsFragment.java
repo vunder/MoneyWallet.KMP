@@ -479,10 +479,20 @@ public class AccountDetailsFragment extends Fragment implements OnBackPressed {
         optionsMenu = menu;
 
         SearchView searchView = (SearchView) menu.findItem(R.id.account_details_menu_search).getActionView();
-        searchView.setOnSearchClickListener(v -> hideHeaders());
-        searchView.setOnCloseListener(() -> {
-            showHeaders();
-            return true;
+        menu.findItem(R.id.account_details_menu_search).setOnActionExpandListener(new MenuItem.OnActionExpandListener() {
+            @Override
+            public boolean onMenuItemActionExpand(MenuItem item) {
+                accountNameTextView.setText(null);
+                balanceTextView.setText(null);
+                return true;
+            }
+
+            @Override
+            public boolean onMenuItemActionCollapse(MenuItem item) {
+                accountNameTextView.setText(mAccount.getName());
+                balanceTextView.setText(getBalanceText());
+                return true;
+            }
         });
         compositeDisposable.add(RxSearchView.queryTextChangeEvents(searchView)
                 .debounce(SEARCH_DELAY, TimeUnit.MILLISECONDS)
@@ -876,22 +886,6 @@ public class AccountDetailsFragment extends Fragment implements OnBackPressed {
 
                         }
                     });
-        }
-    }
-
-    private void hideHeaders() {
-        accountNameTextView.setVisibility(View.INVISIBLE);
-        balanceTextView.setVisibility(View.INVISIBLE);
-        if (confirmedBalanceLayout.getVisibility() != View.GONE) {
-            confirmedBalanceLayout.setVisibility(View.INVISIBLE);
-        }
-    }
-
-    private void showHeaders() {
-        accountNameTextView.setVisibility(View.VISIBLE);
-        balanceTextView.setVisibility(View.VISIBLE);
-        if (confirmedBalanceLayout.getVisibility() != View.GONE) {
-            confirmedBalanceLayout.setVisibility(View.VISIBLE);
         }
     }
 
