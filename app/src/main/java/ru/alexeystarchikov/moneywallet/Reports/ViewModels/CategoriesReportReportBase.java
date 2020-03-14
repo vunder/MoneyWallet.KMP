@@ -24,10 +24,10 @@ import ru.alexeystarchikov.moneywallet.Reports.Models.ChartItem;
 import ru.alexeystarchikov.moneywallet.StringUtils;
 import ru.alexeystarchikov.moneywallet.helpers.SQLQueryHelper;
 
-public class CategoriesReportBase extends CustomReportViewModel implements ReportItemTransaction {
+public class CategoriesReportReportBase extends CustomReportViewModel implements ReportItemTransaction {
 
     @Inject
-    CategoriesReportBase(MoneyWalletDatabase database) {
+    CategoriesReportReportBase(MoneyWalletDatabase database) {
         super(database);
     }
 

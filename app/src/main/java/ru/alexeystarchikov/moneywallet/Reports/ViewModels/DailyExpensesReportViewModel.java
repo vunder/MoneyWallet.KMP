@@ -24,10 +24,10 @@ import ru.alexeystarchikov.moneywallet.Reports.Models.ReportSettings;
 import ru.alexeystarchikov.moneywallet.StringUtils;
 import ru.alexeystarchikov.moneywallet.helpers.SQLQueryHelper;
 
-public class DailyExpensesViewModels extends CustomReportViewModel implements ReportItemTransaction {
+public class DailyExpensesReportViewModel extends CustomReportViewModel implements ReportItemTransaction {
 
     @Inject
-    DailyExpensesViewModels(MoneyWalletDatabase database) {
+    DailyExpensesReportViewModel(MoneyWalletDatabase database) {
         super(database);
     }
 

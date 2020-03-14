@@ -8,12 +8,12 @@ import dagger.Module;
 import dagger.multibindings.IntoMap;
 import ru.alexeystarchikov.moneywallet.Dagger.ViewModelKey;
 import ru.alexeystarchikov.moneywallet.Reports.ViewModels.AccountBalanceViewModel;
-import ru.alexeystarchikov.moneywallet.Reports.ViewModels.DailyExpensesViewModels;
-import ru.alexeystarchikov.moneywallet.Reports.ViewModels.DynamicsInCategoriesViewModel;
-import ru.alexeystarchikov.moneywallet.Reports.ViewModels.ExpenseCategoriesViewModel;
-import ru.alexeystarchikov.moneywallet.Reports.ViewModels.IncomeCategoriesViewModel;
+import ru.alexeystarchikov.moneywallet.Reports.ViewModels.DailyExpensesReportViewModel;
+import ru.alexeystarchikov.moneywallet.Reports.ViewModels.DynamicsInCategoriesReportViewModel;
+import ru.alexeystarchikov.moneywallet.Reports.ViewModels.ExpenseCategoriesReportReportViewModel;
+import ru.alexeystarchikov.moneywallet.Reports.ViewModels.IncomeCategoriesReportReportViewModel;
 import ru.alexeystarchikov.moneywallet.Reports.ViewModels.NetWorthReportViewModel;
-import ru.alexeystarchikov.moneywallet.Reports.ViewModels.ProfitAndLossViewModel;
+import ru.alexeystarchikov.moneywallet.Reports.ViewModels.ProfitAndLossReportViewModel;
 import ru.alexeystarchikov.moneywallet.Reports.ViewModels.ProjectsReportViewModel;
 import ru.alexeystarchikov.moneywallet.Reports.ViewModels.ReceiversReportViewModel;
 import ru.alexeystarchikov.moneywallet.ViewModels.AccountDetailsViewModel;
@@ -62,8 +62,8 @@ public abstract class ViewModelModule {
 
     @Binds
     @IntoMap
-    @ViewModelKey(ProfitAndLossViewModel.class)
-    abstract ViewModel bindProfitAndLossReportViewModel(ProfitAndLossViewModel viewModel);
+    @ViewModelKey(ProfitAndLossReportViewModel.class)
+    abstract ViewModel bindProfitAndLossReportViewModel(ProfitAndLossReportViewModel viewModel);
 
     @Binds
     @IntoMap
@@ -72,23 +72,23 @@ public abstract class ViewModelModule {
 
     @Binds
     @IntoMap
-    @ViewModelKey(IncomeCategoriesViewModel.class)
-    abstract ViewModel bindIncomeCategoriesReportViewModel(IncomeCategoriesViewModel viewModel);
+    @ViewModelKey(IncomeCategoriesReportReportViewModel.class)
+    abstract ViewModel bindIncomeCategoriesReportViewModel(IncomeCategoriesReportReportViewModel viewModel);
 
     @Binds
     @IntoMap
-    @ViewModelKey(ExpenseCategoriesViewModel.class)
-    abstract ViewModel bindExpenseCategoriesReportViewModel(ExpenseCategoriesViewModel viewModel);
+    @ViewModelKey(ExpenseCategoriesReportReportViewModel.class)
+    abstract ViewModel bindExpenseCategoriesReportViewModel(ExpenseCategoriesReportReportViewModel viewModel);
 
     @Binds
     @IntoMap
-    @ViewModelKey(DynamicsInCategoriesViewModel.class)
-    abstract ViewModel bindDynamicsInCategoriesReportViewModel(DynamicsInCategoriesViewModel viewModel);
+    @ViewModelKey(DynamicsInCategoriesReportViewModel.class)
+    abstract ViewModel bindDynamicsInCategoriesReportViewModel(DynamicsInCategoriesReportViewModel viewModel);
 
     @Binds
     @IntoMap
-    @ViewModelKey(DailyExpensesViewModels.class)
-    abstract ViewModel bindDailyExpensesReportViewModel(DailyExpensesViewModels viewModel);
+    @ViewModelKey(DailyExpensesReportViewModel.class)
+    abstract ViewModel bindDailyExpensesReportViewModel(DailyExpensesReportViewModel viewModel);
 
     @Binds
     @IntoMap
