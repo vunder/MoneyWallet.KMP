@@ -116,7 +116,7 @@ public class CategoriesReportReportBase extends CustomReportViewModel implements
                 }
 
                 CategoryChartItem item = new CategoryChartItem(category.getId());
-                item.Title = mDatabase.getCategoryDao().get(category.getId()).getName();
+                item.Title = category.getName();
                 item.Value = sum;
                 items.add(item);
             }

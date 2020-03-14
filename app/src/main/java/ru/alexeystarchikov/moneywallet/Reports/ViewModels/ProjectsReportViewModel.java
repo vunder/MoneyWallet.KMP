@@ -165,7 +165,7 @@ public class ProjectsReportViewModel extends CustomReportViewModel implements Re
                 }
 
                 ProjectChartItem item = new ProjectChartItem(project.getId());
-                item.Title = mDatabase.getProjectDao().get(project.getId()).getName();
+                item.Title = project.getName();
                 item.Value = sum;
                 items.add(item);
             }
