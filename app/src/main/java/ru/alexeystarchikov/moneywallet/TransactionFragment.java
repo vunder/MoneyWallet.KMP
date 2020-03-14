@@ -280,7 +280,6 @@ public class TransactionFragment extends Fragment {
                             .setMessage(R.string.transaction_remove_location_message)
                             .setNegativeButton(R.string.dialog_cancel, null)
                             .setPositiveButton(R.string.transaction_remove_location, (di, what) -> mViewModel.removeLocation())
-                            .create()
                             .show();
                 }
                 break;
