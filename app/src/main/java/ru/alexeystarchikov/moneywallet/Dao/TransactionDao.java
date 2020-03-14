@@ -348,6 +348,19 @@ public abstract class TransactionDao {
         return sumTransactions(new SimpleSQLiteQuery(query));
     }
 
+    public BigDecimal sumTransactionsForAccount(Selection<Long> ids) {
+        String[] idStrings = new String[ids.size()];
+        int i = 0;
+        for (long id : ids) {
+            idStrings[i++] = Long.toString(id);
+        }
+        String query = String.format(
+                "SELECT total(Amount) FROM `Transaction` WHERE TransactionID IN (%s)",
+                TextUtils.join(",", idStrings)
+        );
+        return sumTransactions(new SimpleSQLiteQuery(query));
+    }
+
     @RawQuery
     @TypeConverters({BigDecimalTypeConverter.class})
     public abstract BigDecimal sumTransactions(SupportSQLiteQuery query);

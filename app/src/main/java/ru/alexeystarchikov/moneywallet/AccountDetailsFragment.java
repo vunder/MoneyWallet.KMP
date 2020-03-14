@@ -756,7 +756,7 @@ public class AccountDetailsFragment extends Fragment implements OnBackPressed {
                 : mAccount.getName()
         );
         balanceTextView.setText(selectionMode
-                ? mCurrency.amountToText(mDatabase.getTransactionDao().sumTransactions(tracker.getSelection()))
+                ? mCurrency.amountToText(mDatabase.getTransactionDao().sumTransactionsForAccount(tracker.getSelection()))
                 : getBalanceText()
         );
         toolbar.setNavigationIcon(selectionMode ? R.drawable.ic_clear_black_24dp : R.drawable.ic_arrow_back_black_24dp);
