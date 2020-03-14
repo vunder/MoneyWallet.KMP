@@ -3,13 +3,16 @@ package ru.alexeystarchikov.moneywallet;
 import android.content.Intent;
 import android.net.Uri;
 import android.os.Bundle;
+
 import androidx.annotation.NonNull;
 import androidx.annotation.Nullable;
+
 import android.view.LayoutInflater;
 import android.view.MenuItem;
 import android.view.View;
 import android.view.ViewGroup;
 import android.widget.Button;
+import android.widget.ImageView;
 import android.widget.Toast;
 
 import com.anjlab.android.iab.v3.BillingProcessor;
@@ -21,11 +24,15 @@ import java.util.ArrayList;
 import java.util.Arrays;
 import java.util.HashMap;
 import java.util.List;
+import java.util.Locale;
 
 import androidx.appcompat.app.AppCompatActivity;
 import androidx.fragment.app.Fragment;
-import io.reactivex.disposables.CompositeDisposable;
-import ru.alexeystarchikov.moneywallet.RxExtentions.RxView;
+
+import butterknife.BindView;
+import butterknife.ButterKnife;
+import butterknife.OnClick;
+import butterknife.Unbinder;
 import ru.alexeystarchikov.moneywallet.helpers.PreferencesHelper;
 
 public class AppAboutFragment extends Fragment
@@ -44,7 +51,6 @@ public class AppAboutFragment extends Fragment
 
     private BillingProcessor billingProcessor;
     private HashMap<String, SkuDetails> donationsDetails = new HashMap<>();
-    private CompositeDisposable compositeDisposable = new CompositeDisposable();
     private ArrayList<String> donationProducts = new ArrayList<>(
             Arrays.asList(
                     PreferencesHelper.SMALL_DONATION,
@@ -52,6 +58,7 @@ public class AppAboutFragment extends Fragment
                     PreferencesHelper.BIG_DONATION
             )
     );
+    private Unbinder unbinder;
 
     @Override
     public void onCreate(@Nullable Bundle savedInstanceState) {
@@ -62,6 +69,15 @@ public class AppAboutFragment extends Fragment
         }
     }
 
+    @BindView(R.id.button_small_donation)
+    Button smallDonationButton;
+    @BindView(R.id.button_medium_donation)
+    Button mediumDonationButton;
+    @BindView(R.id.button_big_donation)
+    Button bigDonationButton;
+    @BindView(R.id.vk_image)
+    ImageView vkImageView;
+
     @Nullable
     @Override
     public View onCreateView(@NonNull LayoutInflater inflater, @Nullable ViewGroup container, Bundle savedInstanceState) {
@@ -70,16 +86,11 @@ public class AppAboutFragment extends Fragment
         // Inflate the layout for this fragment
         View view = inflater.inflate(R.layout.fragment_application_about, container, false);
 
-        if (getContext() != null && !BillingProcessor.isIabServiceAvailable(getContext())) {
-            view.findViewById(R.id.donations_layout).setVisibility(View.GONE);
+        unbinder = ButterKnife.bind(this, view);
+
+        if (!Locale.getDefault().getLanguage().equals("ru")) {
+            vkImageView.setVisibility(View.GONE);
         }
-
-        updateDonations(view);
-
-        compositeDisposable.add(RxView.clickEvents(view.findViewById(R.id.imageView2)).subscribe(o -> {
-            Intent browserIntent = new Intent(Intent.ACTION_VIEW, Uri.parse(getString(R.string.prefs_app_web_site)));
-            startActivity(browserIntent);
-        }));
 
         AppCompatActivity activity = (AppCompatActivity) getActivity();
         if (activity != null) {
@@ -87,9 +98,20 @@ public class AppAboutFragment extends Fragment
             if (activity.getSupportActionBar() != null) {
                 activity.getSupportActionBar().setDisplayHomeAsUpEnabled(true);
             }
+
+            if (!BillingProcessor.isIabServiceAvailable(activity)) {
+                view.findViewById(R.id.android_donations).setVisibility(View.GONE);
+            }
         }
+        updateDonations();
 
         return view;
+    }
+
+    @Override
+    public void onDestroyView() {
+        unbinder.unbind();
+        super.onDestroyView();
     }
 
     @Override
@@ -97,7 +119,6 @@ public class AppAboutFragment extends Fragment
         if (billingProcessor != null) {
             billingProcessor.release();
         }
-        compositeDisposable.dispose();
         super.onDestroy();
     }
 
@@ -106,7 +127,8 @@ public class AppAboutFragment extends Fragment
         if (donationProducts.contains(productId)) {
             if (billingProcessor.consumePurchase(productId)) {
                 if (donationsDetails.containsKey(productId)) {
-                    Toast.makeText(getContext(), String.format("Donation %s purchased", donationsDetails.get(productId).priceText), Toast.LENGTH_LONG).show();
+                    SkuDetails skuDetails = donationsDetails.get(productId);
+                    Toast.makeText(getContext(), String.format("Donation %s purchased", skuDetails != null ? skuDetails.priceText : "<unknown>"), Toast.LENGTH_LONG).show();
                 } else {
                     Toast.makeText(getContext(), String.format("Product %s purchased", productId), Toast.LENGTH_LONG).show();
                 }
@@ -137,7 +159,7 @@ public class AppAboutFragment extends Fragment
             for (SkuDetails skuDetails : details) {
                 donationsDetails.put(skuDetails.productId, skuDetails);
             }
-            updateDonations(getView());
+            updateDonations();
         } else {
             View view = getView();
             if (view != null)
@@ -147,12 +169,11 @@ public class AppAboutFragment extends Fragment
 
     @Override
     public boolean onOptionsItemSelected(MenuItem item) {
-        switch (item.getItemId()) {
-            case android.R.id.home:
-                if (getActivity() != null) {
-                    getActivity().onBackPressed();
-                }
-                return true;
+        if (item.getItemId() == android.R.id.home) {
+            if (getActivity() != null) {
+                getActivity().onBackPressed();
+            }
+            return true;
         }
         return super.onOptionsItemSelected(item);
     }
@@ -164,27 +185,51 @@ public class AppAboutFragment extends Fragment
         }
     }
 
-    private void updateDonations(View view) {
-        if (donationsDetails != null && donationsDetails.size() == 3 && view != null) {
-            compositeDisposable.clear();
+    @OnClick(R.id.button_small_donation)
+    void smallDonationClick() {
+        billingProcessor.purchase(getActivity(), PreferencesHelper.SMALL_DONATION);
+    }
 
-            Button button = view.findViewById(R.id.button_small_donation);
-            button.setText(donationsDetails.get(PreferencesHelper.SMALL_DONATION).priceText);
-            compositeDisposable.add(RxView.clickEvents(button).subscribe(o ->
-                    billingProcessor.purchase(getActivity(), PreferencesHelper.SMALL_DONATION)
-            ));
+    @OnClick(R.id.button_medium_donation)
+    void mediumDonationClick() {
+        billingProcessor.purchase(getActivity(), PreferencesHelper.MEDIUM_DONATION);
+    }
 
-            button = view.findViewById(R.id.button_medium_donation);
-            button.setText(donationsDetails.get(PreferencesHelper.MEDIUM_DONATION).priceText);
-            compositeDisposable.add(RxView.clickEvents(button).subscribe(o ->
-                    billingProcessor.purchase(getActivity(), PreferencesHelper.MEDIUM_DONATION)
-            ));
+    @OnClick(R.id.button_big_donation)
+    void bigDonationClick() {
+        billingProcessor.purchase(getActivity(), PreferencesHelper.BIG_DONATION);
+    }
 
-            button = view.findViewById(R.id.button_big_donation);
-            button.setText(donationsDetails.get(PreferencesHelper.BIG_DONATION).priceText);
-            compositeDisposable.add(RxView.clickEvents(button).subscribe(o ->
-                    billingProcessor.purchase(getActivity(), PreferencesHelper.BIG_DONATION)
-            ));
+    @OnClick(R.id.payPal)
+    void payPalClick() {
+        Intent browserIntent = new Intent(Intent.ACTION_VIEW, Uri.parse("https://www.paypal.me/moneywallet"));
+        startActivity(browserIntent);
+    }
+
+    @OnClick(R.id.vk_image)
+    void vkClick() {
+        Intent browserIntent = new Intent(Intent.ACTION_VIEW, Uri.parse(getString(R.string.prefs_app_web_site_vk)));
+        startActivity(browserIntent);
+    }
+
+    @OnClick(R.id.fb_image)
+    void fbClick() {
+        Intent browserIntent = new Intent(Intent.ACTION_VIEW, Uri.parse(getString(R.string.prefs_app_web_site_fb)));
+        startActivity(browserIntent);
+    }
+
+    private void updateDonations() {
+        SkuDetails smallDetails = donationsDetails.get(PreferencesHelper.SMALL_DONATION);
+        if (smallDetails != null) {
+            smallDonationButton.setText(smallDetails.priceText);
+        }
+        SkuDetails mediumDetails = donationsDetails.get(PreferencesHelper.MEDIUM_DONATION);
+        if (mediumDetails != null) {
+            mediumDonationButton.setText(mediumDetails.priceText);
+        }
+        SkuDetails bigDetails = donationsDetails.get(PreferencesHelper.BIG_DONATION);
+        if (bigDetails != null) {
+            bigDonationButton.setText(bigDetails.priceText);
         }
     }
 }

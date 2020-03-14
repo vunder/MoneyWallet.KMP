@@ -70,6 +70,7 @@
             android:text="@string/prefs_about_donations"/>
 
         <androidx.constraintlayout.widget.ConstraintLayout
+            android:id="@+id/android_donations"
             android:layout_width="match_parent"
             android:layout_height="wrap_content">
 
@@ -102,16 +103,33 @@
 
         </androidx.constraintlayout.widget.ConstraintLayout>
 
+        <ImageView
+            android:id="@+id/payPal"
+            android:layout_width="80dp"
+            android:layout_height="80dp"
+            android:layout_marginTop="8dp"
+            android:src="@drawable/paypal" />
+
     </LinearLayout>
 
     <ImageView
-        android:id="@+id/imageView2"
+        android:id="@+id/vk_image"
+        android:layout_width="80dp"
+        android:layout_height="80dp"
+        android:layout_marginEnd="8dp"
+        android:layout_marginTop="8dp"
+        app:layout_constraintEnd_toStartOf="@id/fb_image"
+        app:layout_constraintTop_toBottomOf="@+id/donations_layout"
+        app:srcCompat="@drawable/social_vk"/>
+
+    <ImageView
+        android:id="@+id/fb_image"
         android:layout_width="80dp"
         android:layout_height="80dp"
         android:layout_marginEnd="8dp"
         android:layout_marginTop="8dp"
         app:layout_constraintEnd_toEndOf="parent"
         app:layout_constraintTop_toBottomOf="@+id/donations_layout"
-        app:srcCompat="@drawable/social_network"/>
+        app:srcCompat="@drawable/social_fb"/>
 
 </androidx.constraintlayout.widget.ConstraintLayout>

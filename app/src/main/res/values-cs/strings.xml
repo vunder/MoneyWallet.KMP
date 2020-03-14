@@ -214,7 +214,8 @@
     <string name="prefs_app_language">Language</string>
     <string name="prefs_app_language_description">Application\'s language (%s)</string>
     <string name="prefs_app_app_version">Application\'s version</string>
-    <string name="prefs_app_web_site">http://facebook.com/MoneyWallet.en</string>
+    <string name="prefs_app_web_site_fb">http://facebook.com/MoneyWallet.en</string>
+    <string name="prefs_app_web_site_vk">http://vk.com/MoneyWallet</string>
     <string name="prefs_about">o</string>
     <string name="prefs_about_version">Current version</string>
     <string name="prefs_about_donations">Podpořte vývojáře !</string>
