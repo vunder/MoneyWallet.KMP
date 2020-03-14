@@ -55,5 +55,10 @@
         android:icon="@drawable/ic_content_copy_white_24dp"
         app:showAsAction="always"
         android:visible="false" />
+    <item
+        android:id="@+id/change_receiver"
+        android:title="@string/transaction_change_receiver"
+        app:showAsAction="never"
+        android:visible="false" />
 
 </menu>
