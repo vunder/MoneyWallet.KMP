@@ -941,7 +941,7 @@ public class AccountDetailsFragment extends Fragment implements OnBackPressed {
                 ? mCurrency.amountToText(mDatabase.getTransactionDao().sumTransactionsForAccount(tracker.getSelection()))
                 : getBalanceText()
         );
-        toolbar.setNavigationIcon(selectionMode ? R.drawable.ic_clear_black_24dp : R.drawable.ic_arrow_back_black_24dp);
+        toolbar.setNavigationIcon(selectionMode ? R.drawable.ic_clear_white_24dp : R.drawable.ic_arrow_back_black_24dp);
         if (optionsMenu != null) {
             optionsMenu.findItem(R.id.list_transaction_menu_filter).setVisible(!selectionMode);
             optionsMenu.findItem(R.id.account_details_menu_search).setVisible(!selectionMode);
