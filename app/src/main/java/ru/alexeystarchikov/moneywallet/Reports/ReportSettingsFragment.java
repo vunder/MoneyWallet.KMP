@@ -26,6 +26,7 @@ import javax.inject.Inject;
 
 import androidx.recyclerview.widget.LinearLayoutManager;
 import androidx.recyclerview.widget.RecyclerView;
+
 import butterknife.BindView;
 import butterknife.ButterKnife;
 import butterknife.Unbinder;
@@ -399,7 +400,7 @@ public class ReportSettingsFragment extends Fragment {
                     mTitle.setText(R.string.report_settings_at_least_one_receiver);
                     receivers = configuration.getReceivers();
                     if (receivers == null) {
-                        mValue.setText(R.string.report_settings_receivers_all_not_empty_receiver);
+                        mValue.setText(R.string.report_settings_receivers_any_receiver);
                     } else {
                         Arrays.sort(receivers);
                         String[] receiverNames = new String[Math.min(receivers.length, 3)];
@@ -555,7 +556,9 @@ public class ReportSettingsFragment extends Fragment {
                 case Receivers:
                     if (getActivity() != null) {
                         mCompositeDisposable.add(ReceiversSelectionDialogFragment.select(
-                                getActivity().getSupportFragmentManager())
+                                getActivity().getSupportFragmentManager(),
+                                true
+                        )
                                 .subscribe(x -> refresh()));
                     }
                     break;
@@ -658,6 +661,13 @@ public class ReportSettingsFragment extends Fragment {
                             .show();
                     break;
                 case AtLeastOneReceiver:
+                    if (getActivity() != null) {
+                        mCompositeDisposable.add(ReceiversSelectionDialogFragment.select(
+                                getActivity().getSupportFragmentManager(),
+                                false
+                        )
+                                .subscribe(x -> refresh()));
+                    }
                     break;
                 case SplitCategories:
                     items = new CharSequence[2];

@@ -1,5 +1,6 @@
 package ru.alexeystarchikov.moneywallet.Reports.Dialogs;
 
+import android.annotation.SuppressLint;
 import android.app.AlertDialog;
 import android.app.Dialog;
 import android.os.Bundle;
@@ -27,6 +28,8 @@ import androidx.recyclerview.selection.SelectionTracker;
 import androidx.recyclerview.selection.StorageStrategy;
 import androidx.recyclerview.widget.LinearLayoutManager;
 import androidx.recyclerview.widget.RecyclerView;
+
+import butterknife.BindView;
 import butterknife.ButterKnife;
 import butterknife.OnCheckedChanged;
 import butterknife.OnClick;
@@ -43,10 +46,11 @@ import ru.alexeystarchikov.moneywallet.Reports.ViewModels.ReportsViewModel;
 
 public class ReceiversSelectionDialogFragment extends DialogFragment {
 
-    public static Maybe<Object> select(FragmentManager fragmentManager) {
+    public static Maybe<Object> select(FragmentManager fragmentManager, boolean canHasEmptyReceiver) {
         return Maybe.create(s -> {
             ReceiversSelectionDialogFragment dialog = new ReceiversSelectionDialogFragment();
             Bundle args = new Bundle();
+            args.putBoolean(CAN_HAS_EMPTY_RECEIVER, canHasEmptyReceiver);
             dialog.setArguments(args);
             dialog.mOkListener = v -> {
                 dialog.saveState();
@@ -65,6 +69,8 @@ public class ReceiversSelectionDialogFragment extends DialogFragment {
         });
     }
 
+    private static final String CAN_HAS_EMPTY_RECEIVER = "CAN_HAS_EMPTY_RECEIVER";
+
     private interface NoneSelected {
         void noneSelected(boolean none);
     }
@@ -79,11 +85,14 @@ public class ReceiversSelectionDialogFragment extends DialogFragment {
     @Inject
     ViewModelProvider.Factory mViewModelFactory;
     private CustomReportViewModel mViewModel;
+    private boolean canHasEmptyReceiver;
     private boolean mIncludeEmptyReceiver;
     private SelectionTracker<Long> mTracker;
     private List<Receiver> mItems;
     private CompositeDisposable mCompositeDisposable = new CompositeDisposable();
     private Unbinder mUnbinder;
+    @BindView(R.id.includeEmptyReceiver)
+    CheckBox includeEmptyReceiverCheckBox;
 
     @Override
     public void onCreate(@Nullable Bundle savedInstanceState) {
@@ -99,12 +108,17 @@ public class ReceiversSelectionDialogFragment extends DialogFragment {
                 mIncludeEmptyReceiver = mViewModel.getConfiguration().considerEmptyReceiver();
             }
         }
+        if (getArguments() != null) {
+            canHasEmptyReceiver = getArguments().getBoolean(CAN_HAS_EMPTY_RECEIVER, true);
+        } else {
+            canHasEmptyReceiver = true;
+        }
     }
 
     @NonNull
     @Override
     public Dialog onCreateDialog(@Nullable Bundle savedInstanceState) {
-        View view = LayoutInflater.from(getContext()).inflate(R.layout.dialog_report_receiver_selection, null);
+        @SuppressLint("InflateParams") View view = LayoutInflater.from(getContext()).inflate(R.layout.dialog_report_receiver_selection, null, false);
         mUnbinder = ButterKnife.bind(this, view);
         setupDialog(view);
 
@@ -147,13 +161,13 @@ public class ReceiversSelectionDialogFragment extends DialogFragment {
 
     private void raiseNoneSelected() {
         if (mNoneSelected != null) {
-            mNoneSelected.noneSelected(!mIncludeEmptyReceiver && (mTracker == null || !mTracker.hasSelection()));
+            mNoneSelected.noneSelected((!canHasEmptyReceiver || !mIncludeEmptyReceiver) && (mTracker == null || !mTracker.hasSelection()));
         }
     }
 
     private void setupDialog(View view) {
-        CheckBox checkBox = view.findViewById(R.id.includeEmptyReceiver);
-        checkBox.setChecked(mIncludeEmptyReceiver);
+        includeEmptyReceiverCheckBox.setChecked(mIncludeEmptyReceiver);
+        includeEmptyReceiverCheckBox.setVisibility(canHasEmptyReceiver ? View.VISIBLE : View.GONE);
 
         RecyclerView recyclerView = view.findViewById(R.id.recycler_view);
         recyclerView.setLayoutManager(new LinearLayoutManager(getContext()));
@@ -241,7 +255,9 @@ public class ReceiversSelectionDialogFragment extends DialogFragment {
             }
         }
 
-        mViewModel.getConfiguration().setConsiderEmptyReceiver(mIncludeEmptyReceiver);
+        if (canHasEmptyReceiver) {
+            mViewModel.getConfiguration().setConsiderEmptyReceiver(mIncludeEmptyReceiver);
+        }
     }
 
     //    private class ReceiverKeyProvider extends ItemKeyProvider<Long> {
@@ -274,7 +290,7 @@ public class ReceiversSelectionDialogFragment extends DialogFragment {
 //        }
 //    }
 
-    private class ReceiverHolder extends RecyclerView.ViewHolder {
+    private static class ReceiverHolder extends RecyclerView.ViewHolder {
 
         private CheckBox mCheckBox;
         private TextView mNameTextView;
@@ -317,7 +333,7 @@ public class ReceiversSelectionDialogFragment extends DialogFragment {
 
     }
 
-    private class ReceiverDetailsLookup extends ItemDetailsLookup<Long> {
+    private static class ReceiverDetailsLookup extends ItemDetailsLookup<Long> {
         private RecyclerView mRecyclerView;
 
         ReceiverDetailsLookup(RecyclerView recyclerView) {
