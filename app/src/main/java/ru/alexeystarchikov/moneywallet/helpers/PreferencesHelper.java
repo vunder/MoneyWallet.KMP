@@ -50,7 +50,8 @@ import ru.alexeystarchikov.moneywallet.Reports.ViewModels.ReceiversReportViewMod
 import ru.alexeystarchikov.moneywallet.StringUtils;
 
 public final class PreferencesHelper {
-
+    private static final String PREFS_VERSION = "prefs_version";
+    
     public static final String PRO_VERSION = "pro_version";
     public static final String SMALL_DONATION = "small_donation";
     public static final String MEDIUM_DONATION = "medium_donation";
@@ -88,7 +89,7 @@ public final class PreferencesHelper {
         }
 
         //Updating preferences
-        int version = sharedPreferences.getInt("prefs_version", 0);
+        int version = sharedPreferences.getInt(PREFS_VERSION, 0);
         if (version < 1) {
             SharedPreferences reportPrefs = context.getSharedPreferences("CustomReports", Context.MODE_PRIVATE);
             SharedPreferences.Editor editor = reportPrefs.edit();
@@ -114,7 +115,7 @@ public final class PreferencesHelper {
             }
             editor.apply();
         }
-        sharedPreferences.edit().putInt("prefs_version", 2).apply();
+        sharedPreferences.edit().putInt(PREFS_VERSION, 2).apply();
     }
 
     public static void readyToRestore(Context context) {
