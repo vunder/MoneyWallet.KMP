@@ -70,12 +70,10 @@ public class ReceiversReportViewModel extends CustomReportViewModel implements R
 
         StringBuilder transactionsConditions = new StringBuilder("`Transaction`.ReceiverReceiverID=?");
         transactionsConditions.append(" AND (`Transaction`.Date>=?) AND (`Transaction`.Date<?)");
-        transactionsConditions.append(" AND (`Transaction`.OtherTransactionTransactionID IS NULL)");
         applyAccountsFilter(transactionsConditions);
         applyCategoriesFilter(transactionsConditions);
         applyProjectsFilter(transactionsConditions);
         applyConfirmationFilter(transactionsConditions);
-        transactionsConditions.append(" AND ((SELECT count(*) FROM Split WHERE ParentTransactionTransactionID=TransactionID)=0)");
 
         String currencyStatement = currency.isMain()
                 ? SQLQueryHelper.getCurrencyRateStatement()
@@ -148,12 +146,10 @@ public class ReceiversReportViewModel extends CustomReportViewModel implements R
     public SupportSQLiteQuery createTransactionsQuery(ChartItem chartItem) {
         StringBuilder transactionsConditions = new StringBuilder("(`Transaction`.ReceiverReceiverID=?)");
         transactionsConditions.append(" AND (`Transaction`.Date>=?) AND (`Transaction`.Date<?)");
-        transactionsConditions.append(" AND (`Transaction`.OtherTransactionTransactionID IS NULL)");
         applyAccountsFilter(transactionsConditions);
         applyCategoriesFilter(transactionsConditions);
         applyProjectsFilter(transactionsConditions);
         applyConfirmationFilter(transactionsConditions);
-        transactionsConditions.append("AND ((SELECT count(*) FROM Split WHERE ParentTransactionTransactionID=TransactionID)=0)");
 
         String transactionsQuery = String.format("SELECT `Transaction`.* FROM `Transaction` JOIN Account ON Account.AccountID=`Transaction`.AccountAccountID WHERE %s", transactionsConditions);
 
