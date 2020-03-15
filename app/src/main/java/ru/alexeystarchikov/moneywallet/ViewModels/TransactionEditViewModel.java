@@ -1611,7 +1611,7 @@ public class TransactionEditViewModel extends AndroidViewModel {
 
     private String getString(int resourceId) {
         Activity activity = ((App) getApplication()).getActivity();
-        return activity.getString(resourceId);
+        return activity != null ? activity.getString(resourceId) : "";
     }
 
     private List<TransactionImage> readImages(int transactionId) {
