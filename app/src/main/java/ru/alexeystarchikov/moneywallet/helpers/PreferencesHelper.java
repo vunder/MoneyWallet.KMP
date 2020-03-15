@@ -91,17 +91,30 @@ public final class PreferencesHelper {
         int version = sharedPreferences.getInt("prefs_version", 0);
         if (version < 1) {
             SharedPreferences reportPrefs = context.getSharedPreferences("CustomReports", Context.MODE_PRIVATE);
+            SharedPreferences.Editor editor = reportPrefs.edit();
             for (int i = 0; i < reportPrefs.getInt("Count", 0); ++i) {
                 String className = reportPrefs.getString("Class" + i, "");
                 if (!className.endsWith("ReportViewModel")) {
                     int idx = className.lastIndexOf("ViewModel");
                     className = className.substring(0, idx) + "ReportViewModel";
-                    className = className.replace("ViewModel", "ReportViewModel");
-                    reportPrefs.edit().putString("Class" + i, className).apply();
+                    editor.putString("Class" + i, className);
                 }
             }
+            editor.apply();
         }
-        sharedPreferences.edit().putInt("prefs_version", 1).apply();
+        if (version < 2) {
+            SharedPreferences reportPrefs = context.getSharedPreferences("CustomReports", Context.MODE_PRIVATE);
+            SharedPreferences.Editor editor = reportPrefs.edit();
+            for (int i = 0; i < reportPrefs.getInt("Count", 0); ++i) {
+                String className = reportPrefs.getString("Class" + i, "");
+                className = className
+                        .replace(".Reports.ReportViewModels.", ".Reports.ViewModels.")
+                        .replace("ReportReportViewModel", "ReportViewModel");
+                editor.putString("Class" + i, className);
+            }
+            editor.apply();
+        }
+        sharedPreferences.edit().putInt("prefs_version", 2).apply();
     }
 
     public static void readyToRestore(Context context) {
