@@ -171,20 +171,16 @@ public class AccountListFragment extends Fragment implements OnBackPressed {
         if (getContext() == null)
             return;
 
-        mDatabase.getAccountDao().getGroups().observe(this, list -> {
-            mGroupsAdapter.setItems(list);
-            mGroupsAdapter.notifyDataSetChanged();
-        });
+        mDatabase.getAccountDao().getGroups().removeObservers(this);
+        mDatabase.getAccountDao().getGroups().observe(this, list -> mGroupsAdapter.setItems(list));
 
-        mDatabase
-                .getAccountDao()
-                .getAll()
-                .observe(this, list -> {
-                    if (list != null) {
-                        PreferencesHelper.reorderAccountList(list, getContext());
-                        mAdapter.setItems(list);
-                    }
-                });
+        mDatabase.getAccountDao().getAll().removeObservers(this);
+        mDatabase.getAccountDao().getAll().observe(this, list -> {
+            if (list != null) {
+                PreferencesHelper.reorderAccountList(list, getContext());
+                mAdapter.setItems(list);
+            }
+        });
     }
 
     @Override
@@ -378,6 +374,7 @@ public class AccountListFragment extends Fragment implements OnBackPressed {
             ((View) button).setVisibility(View.GONE);
             getView().findViewById(R.id.button_add).setVisibility(View.VISIBLE);
         }
+        updateList();
     }
 
     @Override

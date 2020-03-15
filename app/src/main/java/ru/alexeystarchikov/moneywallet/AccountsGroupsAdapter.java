@@ -128,7 +128,7 @@ public class AccountsGroupsAdapter extends RecyclerView.Adapter<RecyclerView.Vie
                     mCurrencies.put(currency.getId(), currency);
                 }
                 CurrencyRate currencyRate = mDatabase.getCurrencyDao().getRate(currency.getId());
-                double rate = currency.isMain() || currencyRate == null
+                double rate = currency.isMain() || currencyRate == null || currencyRate.getRate() == null
                         ? 1d
                         : currencyRate.getRate();
                 balance = balance.add(account.getBalance() != null
@@ -139,13 +139,14 @@ public class AccountsGroupsAdapter extends RecyclerView.Adapter<RecyclerView.Vie
             }
             item.Amount = balance;
         }
+        notifyDataSetChanged();
     }
 
-    private class ListItem {
+    private static class ListItem {
         boolean IsHeader;
     }
 
-    private class HeaderItem extends ListItem implements StickyHeader {
+    private static class HeaderItem extends ListItem implements StickyHeader {
         private AccountsGroup Group;
         public BigDecimal Amount;
 
@@ -156,7 +157,7 @@ public class AccountsGroupsAdapter extends RecyclerView.Adapter<RecyclerView.Vie
         }
     }
 
-    private class AccountItem extends ListItem {
+    private static class AccountItem extends ListItem {
         Account Account;
         Currency Currency;
 
@@ -249,8 +250,6 @@ public class AccountsGroupsAdapter extends RecyclerView.Adapter<RecyclerView.Vie
                         mImageView.setImageResource(R.drawable.account_type_bankloan);
                         break;
                     case CreditCard:
-                        mImageView.setImageResource(R.drawable.account_type_card);
-                        break;
                     case DebitCard:
                         mImageView.setImageResource(R.drawable.account_type_card);
                         break;
