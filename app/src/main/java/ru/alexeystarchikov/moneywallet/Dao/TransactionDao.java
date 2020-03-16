@@ -98,6 +98,10 @@ public abstract class TransactionDao {
             conditionsBuilder.append(String.format(Locale.getDefault(), " AND (`Transaction`.IsConfirmed=%d)", (filterMode == TransactionFilterModeEnum.NotConfirmedOnly) ? 0 : 1));
         } else if (filterMode == TransactionFilterModeEnum.ExcludeTransfers) {
             conditionsBuilder.append(" AND (`Transaction`.OtherTransactionTransactionID IS NULL)");
+        } else  if (filterMode == TransactionFilterModeEnum.Incomes) {
+            conditionsBuilder.append(" AND (`Transaction`.Amount>0)");
+        } else  if (filterMode == TransactionFilterModeEnum.Expenses) {
+            conditionsBuilder.append(" AND (`Transaction`.Amount<=0)");
         }
         parameters.add(accountId);
         if (!StringUtils.isEmpty(filter)) {
@@ -165,9 +169,6 @@ public abstract class TransactionDao {
         SimpleSQLiteQuery query = new SimpleSQLiteQuery("SELECT `Transaction`.* FROM `Transaction` " + queryBuilder + " " + conditionsBuilder + " GROUP BY `Transaction`.TransactionID ORDER BY Date DESC", parameters.toArray());
         return getTransactions(query);
     }
-
-    @Query("SELECT COUNT(*) FROM `Transaction` WHERE AccountAccountID=:accountId")
-    public abstract int getCountForAccount(int accountId);
 
     @Query("SELECT * FROM `Transaction` WHERE TransactionID=:id LIMIT 1")
     public abstract Transaction get(int id);

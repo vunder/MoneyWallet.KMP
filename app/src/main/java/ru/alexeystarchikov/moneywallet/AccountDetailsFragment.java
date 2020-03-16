@@ -536,6 +536,14 @@ public class AccountDetailsFragment extends Fragment implements OnBackPressed {
                     optionsMenu.findItem(R.id.list_transaction_menu_filter).setIcon(R.drawable.ic_filter_no_transfers_white_24dp);
                     optionsMenu.findItem(R.id.menu_filter_no_transfers).setChecked(true);
                     break;
+                case Incomes:
+                    optionsMenu.findItem(R.id.list_transaction_menu_filter).setIcon(R.drawable.ic_arrow_income_24dp);
+                    optionsMenu.findItem(R.id.menu_filter_incomes).setChecked(true);
+                    break;
+                case Expenses:
+                    optionsMenu.findItem(R.id.list_transaction_menu_filter).setIcon(R.drawable.ic_arrow_expense_24dp);
+                    optionsMenu.findItem(R.id.menu_filter_expenses).setChecked(true);
+                    break;
             }
         });
     }
@@ -652,6 +660,12 @@ public class AccountDetailsFragment extends Fragment implements OnBackPressed {
                     return true;
                 case R.id.menu_filter_no_transfers:
                     mViewModel.setFilter(TransactionFilterModeEnum.ExcludeTransfers);
+                    return true;
+                case R.id.menu_filter_incomes:
+                    mViewModel.setFilter(TransactionFilterModeEnum.Incomes);
+                    return true;
+                case R.id.menu_filter_expenses:
+                    mViewModel.setFilter(TransactionFilterModeEnum.Expenses);
                     return true;
                 case R.id.delete_transaction:
                     if (tracker.hasSelection() && getContext() != null) {
