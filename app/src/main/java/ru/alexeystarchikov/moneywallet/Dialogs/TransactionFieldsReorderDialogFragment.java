@@ -1,16 +1,21 @@
 package ru.alexeystarchikov.moneywallet.Dialogs;
 
+import android.annotation.SuppressLint;
 import android.app.AlertDialog;
 import android.app.Dialog;
+import android.graphics.Canvas;
 import android.os.Bundle;
 import android.view.LayoutInflater;
+import android.view.MotionEvent;
 import android.view.View;
 import android.view.ViewGroup;
+import android.widget.ImageView;
 import android.widget.LinearLayout;
 
 import androidx.annotation.NonNull;
 import androidx.annotation.Nullable;
 import androidx.fragment.app.DialogFragment;
+import androidx.recyclerview.widget.ItemTouchHelper;
 import androidx.recyclerview.widget.LinearLayoutManager;
 import androidx.recyclerview.widget.RecyclerView;
 
@@ -35,8 +40,14 @@ public class TransactionFieldsReorderDialogFragment extends DialogFragment {
         View view = LayoutInflater.from(getContext()).inflate(R.layout.dialog_transaction_fields_reorder, null, false);
 
         unbinder = ButterKnife.bind(this, view);
-        recyclerView.setLayoutManager(new LinearLayoutManager(getContext()));
+
         Adapter adapter = new Adapter();
+        TouchHelper helper = new TouchHelper(adapter);
+        ItemTouchHelper touchHelper = new ItemTouchHelper(helper);
+        adapter.setTouchHelper(touchHelper);
+        touchHelper.attachToRecyclerView(recyclerView);
+
+        recyclerView.setLayoutManager(new LinearLayoutManager(getContext()));
         recyclerView.setAdapter(adapter);
 
         return new AlertDialog.Builder(getContext())
@@ -55,15 +66,18 @@ public class TransactionFieldsReorderDialogFragment extends DialogFragment {
     }
 
     private static class LayoutHolder extends RecyclerView.ViewHolder {
+        ImageView imageView;
+
         LayoutHolder(LayoutInflater inflater, ViewGroup parent, int layoutId) {
             super(inflater.inflate(R.layout.list_item_transaction_fields_reorder, parent, false));
 
+            imageView = itemView.findViewById(R.id.reorder_icon);
             LinearLayout container = itemView.findViewById(R.id.container_layout);
             inflater.inflate(layoutId, container, true);
         }
     }
 
-    private class Adapter extends RecyclerView.Adapter<LayoutHolder> {
+    private class Adapter extends RecyclerView.Adapter<LayoutHolder> implements TouchHelper.ActionCompletionContract {
         private int[] layouts = new int[]{
                 R.layout.transaction_field_date_time,
                 R.layout.transaction_field_amount,
@@ -77,6 +91,7 @@ public class TransactionFieldsReorderDialogFragment extends DialogFragment {
                 R.layout.transaction_field_contact
         };
         private List<Integer> items;
+        private ItemTouchHelper touchHelper;
 
         Adapter() {
             items = new ArrayList<>(10);
@@ -96,8 +111,15 @@ public class TransactionFieldsReorderDialogFragment extends DialogFragment {
         }
 
         @Override
+        @SuppressLint("ClickableViewAccessibility")
         public void onBindViewHolder(@NonNull LayoutHolder holder, int position) {
-
+            holder.imageView.setOnLongClickListener(v -> true);
+            holder.imageView.setOnTouchListener((view, motionEvent) -> {
+                if (motionEvent.getActionMasked() == MotionEvent.ACTION_DOWN) {
+                    touchHelper.startDrag(holder);
+                }
+                return false;
+            });
         }
 
         @Override
@@ -109,5 +131,79 @@ public class TransactionFieldsReorderDialogFragment extends DialogFragment {
         public int getItemCount() {
             return items.size();
         }
+
+        void setTouchHelper(ItemTouchHelper touchHelper) {
+            this.touchHelper = touchHelper;
+        }
+
+        @Override
+        public void onViewMoved(int oldPosition, int newPosition) {
+            Integer target = items.get(oldPosition);
+            items.remove(oldPosition);
+            items.add(newPosition, target);
+            notifyItemMoved(oldPosition, newPosition);
+        }
+
+        @Override
+        public void onViewSwiped(int position) {
+
+        }
+    }
+
+    private static class TouchHelper extends ItemTouchHelper.Callback {
+
+        private ActionCompletionContract contract;
+
+        TouchHelper(ActionCompletionContract contract) {
+            this.contract = contract;
+        }
+
+        @Override
+        public int getMovementFlags(@NonNull RecyclerView recyclerView,
+                                    @NonNull RecyclerView.ViewHolder viewHolder) {
+            int dragFlags = ItemTouchHelper.UP | ItemTouchHelper.DOWN;
+            int swipeFlags = 0;//ItemTouchHelper.LEFT | ItemTouchHelper.RIGHT;
+            return makeMovementFlags(dragFlags, swipeFlags);
+        }
+
+        @Override
+        public boolean onMove(@NonNull RecyclerView recyclerView,
+                              @NonNull RecyclerView.ViewHolder viewHolder,
+                              @NonNull RecyclerView.ViewHolder target) {
+            contract.onViewMoved(viewHolder.getAdapterPosition(), target.getAdapterPosition());
+            return true;
+        }
+
+        @Override
+        public void onSwiped(@NonNull RecyclerView.ViewHolder viewHolder, int direction) {
+            contract.onViewSwiped(viewHolder.getAdapterPosition());
+        }
+
+        @Override
+        public boolean isLongPressDragEnabled() {
+            return false;
+        }
+
+        @Override
+        public void onChildDraw(@NonNull Canvas canvas,
+                                @NonNull RecyclerView recyclerView,
+                                @NonNull RecyclerView.ViewHolder viewHolder,
+                                float dX,
+                                float dY,
+                                int actionState,
+                                boolean isCurrentlyActive) {
+            if (actionState == ItemTouchHelper.ACTION_STATE_SWIPE) {
+                float alpha = 1 - (Math.abs(dX) / recyclerView.getWidth());
+                viewHolder.itemView.setAlpha(alpha);
+            }
+            super.onChildDraw(canvas, recyclerView, viewHolder, dX, dY, actionState, isCurrentlyActive);
+        }
+
+        public interface ActionCompletionContract {
+            void onViewMoved(int oldPosition, int newPosition);
+
+            void onViewSwiped(int position);
+        }
+
     }
 }
