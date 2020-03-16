@@ -1,0 +1,43 @@
+<?xml version="1.0" encoding="utf-8"?>
+<androidx.constraintlayout.widget.ConstraintLayout
+    xmlns:android="http://schemas.android.com/apk/res/android"
+    xmlns:app="http://schemas.android.com/apk/res-auto"
+    xmlns:tools="http://schemas.android.com/tools"
+    android:id="@+id/category_layout"
+    android:layout_width="match_parent"
+    android:layout_height="wrap_content"
+    android:layout_marginBottom="8dp"
+    android:tag="CategorySelect">
+
+    <TextView
+        android:id="@+id/transaction_edit_category_header"
+        android:layout_width="0dp"
+        android:layout_height="wrap_content"
+        android:layout_marginStart="4dp"
+        android:text="@string/CategoryText"
+        app:layout_constraintEnd_toEndOf="parent"
+        app:layout_constraintStart_toStartOf="parent"
+        app:layout_constraintTop_toTopOf="parent" />
+
+    <Button
+        android:id="@+id/transaction_edit_category"
+        android:layout_width="0dp"
+        android:layout_height="wrap_content"
+        android:text="@string/EmptyText"
+        android:textAlignment="textStart"
+        app:layout_constraintEnd_toStartOf="@id/transaction_edit_category_clear"
+        app:layout_constraintStart_toStartOf="parent"
+        app:layout_constraintTop_toBottomOf="@+id/transaction_edit_category_header" />
+
+    <ImageButton
+        android:id="@+id/transaction_edit_category_clear"
+        android:layout_width="wrap_content"
+        android:layout_height="48dp"
+        android:contentDescription="@string/clear_category"
+        app:layout_constraintBottom_toBottomOf="@id/transaction_edit_category"
+        app:layout_constraintEnd_toEndOf="parent"
+        app:layout_constraintStart_toEndOf="@id/transaction_edit_category"
+        app:layout_constraintTop_toBottomOf="@+id/transaction_edit_category_header"
+        app:srcCompat="@drawable/ic_clear_black_24dp" />
+
+</androidx.constraintlayout.widget.ConstraintLayout>
