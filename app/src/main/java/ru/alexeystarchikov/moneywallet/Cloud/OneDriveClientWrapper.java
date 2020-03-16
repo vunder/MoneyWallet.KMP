@@ -37,6 +37,7 @@ import org.jetbrains.annotations.NotNull;
 import java.io.ByteArrayOutputStream;
 import java.io.IOException;
 import java.io.InputStream;
+import java.lang.ref.WeakReference;
 
 import io.reactivex.Completable;
 import io.reactivex.Observable;
@@ -52,7 +53,7 @@ public class OneDriveClientWrapper {
         void onRegister(boolean success);
     }
 
-    private App mApp;
+    private WeakReference<App> mApp;
     private boolean mRegistered;
     private IOneDriveClient mClient;
     private String mDeviceName;
@@ -65,8 +66,8 @@ public class OneDriveClientWrapper {
     }
 
     public OneDriveClientWrapper(App app) {
-        mApp = app;
-        SharedPreferences sharedPreferences = PreferenceManager.getDefaultSharedPreferences(mApp.getActivity());
+        mApp = new WeakReference<>(app);
+        SharedPreferences sharedPreferences = PreferenceManager.getDefaultSharedPreferences(app.getActivity());
         mDeviceName = sharedPreferences.getString(FIELD_DEVICE_NAME, sharedPreferences.getString("sync_device_name", ""));
         mRegistered = sharedPreferences.getBoolean(FIELD_REGISTERED, false);
     }
@@ -81,7 +82,7 @@ public class OneDriveClientWrapper {
             if (mClient == null) {
                 new OneDriveClient.Builder()
                         .fromConfig(mOneDriveConfig)
-                        .loginAndBuildClient(mApp.getActivity(), new ICallback<IOneDriveClient>() {
+                        .loginAndBuildClient(mApp.get().getActivity(), new ICallback<IOneDriveClient>() {
                             @Override
                             public void success(IOneDriveClient oneDriveClient) {
                                 Log("init -> Single.create -> new client -> success");
@@ -208,7 +209,7 @@ public class OneDriveClientWrapper {
                 Log("getSubscribers -> Observable.create -> new client");
                 new OneDriveClient.Builder()
                         .fromConfig(mOneDriveConfig)
-                        .loginAndBuildClient(mApp.getActivity(), new ICallback<IOneDriveClient>() {
+                        .loginAndBuildClient(mApp.get().getActivity(), new ICallback<IOneDriveClient>() {
                             @Override
                             public void success(IOneDriveClient oneDriveClient) {
                                 Log("getSubscribers -> Observable.create -> new client -> success (get mw folder)");
@@ -252,7 +253,7 @@ public class OneDriveClientWrapper {
                                                     @Override
                                                     public void success(Void aVoid) {
                                                         mRegistered = false;
-                                                        PreferenceManager.getDefaultSharedPreferences(mApp.getActivity())
+                                                        PreferenceManager.getDefaultSharedPreferences(mApp.get().getActivity())
                                                                 .edit()
                                                                 .putBoolean(FIELD_REGISTERED, mRegistered)
                                                                 .apply();
@@ -269,7 +270,7 @@ public class OneDriveClientWrapper {
                                 }
                                 if (!hasFolder) {
                                     mRegistered = false;
-                                    PreferenceManager.getDefaultSharedPreferences(mApp.getActivity())
+                                    PreferenceManager.getDefaultSharedPreferences(mApp.get().getActivity())
                                             .edit()
                                             .putBoolean(FIELD_REGISTERED, mRegistered)
                                             .apply();
@@ -323,7 +324,7 @@ public class OneDriveClientWrapper {
         if (mClient == null) {
             new OneDriveClient.Builder()
                     .fromConfig(mOneDriveConfig)
-                    .loginAndBuildClient(mApp.getActivity(), new ICallback<IOneDriveClient>() {
+                    .loginAndBuildClient(mApp.get().getActivity(), new ICallback<IOneDriveClient>() {
                         @Override
                         public void success(IOneDriveClient oneDriveClient) {
                             mClient = oneDriveClient;
@@ -357,7 +358,7 @@ public class OneDriveClientWrapper {
                             public void success(Item item) {
                                 mDeviceName = deviceName;
                                 mRegistered = true;
-                                PreferenceManager.getDefaultSharedPreferences(mApp.getActivity())
+                                PreferenceManager.getDefaultSharedPreferences(mApp.get().getActivity())
                                         .edit()
                                         .putString(FIELD_DEVICE_NAME, mDeviceName)
                                         .putBoolean(FIELD_REGISTERED, mRegistered)
@@ -411,7 +412,7 @@ public class OneDriveClientWrapper {
         if (mClient == null) {
             new OneDriveClient.Builder()
                     .fromConfig(mOneDriveConfig)
-                    .loginAndBuildClient(mApp.getActivity(), new ICallback<IOneDriveClient>() {
+                    .loginAndBuildClient(mApp.get().getActivity(), new ICallback<IOneDriveClient>() {
                         @Override
                         public void success(IOneDriveClient oneDriveClient) {
                             mClient = oneDriveClient;
@@ -593,7 +594,7 @@ public class OneDriveClientWrapper {
                 Log("sendTransaction -> Completable.create -> new client");
                 new OneDriveClient.Builder()
                         .fromConfig(mOneDriveConfig)
-                        .loginAndBuildClient(mApp.getActivity(), new ICallback<IOneDriveClient>() {
+                        .loginAndBuildClient(mApp.get().getActivity(), new ICallback<IOneDriveClient>() {
                             @Override
                             public void success(IOneDriveClient oneDriveClient) {
                                 Log("sendTransaction -> Completable.create -> new client -> success (get folder)");
@@ -677,7 +678,7 @@ public class OneDriveClientWrapper {
                 Log("getTransactions (" + subscriber + ") -> Observable.create -> new client");
                 new OneDriveClient.Builder()
                         .fromConfig(mOneDriveConfig)
-                        .loginAndBuildClient(mApp.getActivity(), new ICallback<IOneDriveClient>() {
+                        .loginAndBuildClient(mApp.get().getActivity(), new ICallback<IOneDriveClient>() {
                             @Override
                             public void success(IOneDriveClient oneDriveClient) {
                                 Log("getTransactions (" + subscriber + ") -> Observable.create -> new client -> success (get item)");
@@ -776,9 +777,9 @@ public class OneDriveClientWrapper {
     }
 
     public boolean isNetworkEnabled() {
-        ConnectivityManager cm = (ConnectivityManager) mApp.getActivity().getSystemService(Context.CONNECTIVITY_SERVICE);
+        ConnectivityManager cm = (ConnectivityManager) mApp.get().getActivity().getSystemService(Context.CONNECTIVITY_SERVICE);
         if (cm != null) {
-            boolean useWiFi = PreferenceManager.getDefaultSharedPreferences(mApp.getActivity()).getBoolean("sync_use_wifi_only", false);
+            boolean useWiFi = PreferenceManager.getDefaultSharedPreferences(mApp.get().getActivity()).getBoolean("sync_use_wifi_only", false);
             NetworkInfo activeNetwork = cm.getActiveNetworkInfo();
             return activeNetwork != null && activeNetwork.isConnected() && (!useWiFi || activeNetwork.getType() == ConnectivityManager.TYPE_WIFI);
         }
@@ -794,7 +795,7 @@ public class OneDriveClientWrapper {
         mMsaAuthenticator.init(
                 executors,
                 new DefaultHttpProvider(new DefaultSerializer(logger), new AuthorizationInterceptor(mMsaAuthenticator, logger), executors, logger),
-                mApp.getActivity(),
+                mApp.get().getActivity(),
                 logger
         );
         return Single.create(source -> {
@@ -817,7 +818,7 @@ public class OneDriveClientWrapper {
     }
 
     public boolean isSyncEnabled() {
-        Activity activity = mApp.getActivity();
+        Activity activity = mApp.get().getActivity();
         if (activity != null) {
             SharedPreferences preferences = PreferenceManager.getDefaultSharedPreferences(activity);
             if (preferences != null) {
@@ -825,7 +826,7 @@ public class OneDriveClientWrapper {
             }
         }
         return false;
-//        return PreferenceManager.getDefaultSharedPreferences(mApp.getActivity())
+//        return PreferenceManager.getDefaultSharedPreferences(mApp.get().getActivity())
 //                .getBoolean("sync_enabled", false);
     }
 
@@ -879,7 +880,7 @@ public class OneDriveClientWrapper {
             if (mClient == null) {
                 new OneDriveClient.Builder()
                         .fromConfig(mOneDriveConfig)
-                        .loginAndBuildClient(mApp.getActivity(), new ICallback<IOneDriveClient>() {
+                        .loginAndBuildClient(mApp.get().getActivity(), new ICallback<IOneDriveClient>() {
                             @Override
                             public void success(IOneDriveClient oneDriveClient) {
                                 mClient = oneDriveClient;
