@@ -647,6 +647,7 @@ public class OneDriveClientWrapper {
         }
     }
 
+//    @SuppressWarnings("unchecked")
     public Observable<byte[]> getTransactions(String subscriber) {
         Log("getTransactions (" + subscriber + ")");
         return Observable.create(o -> {
@@ -707,18 +708,19 @@ public class OneDriveClientWrapper {
                         .get(itemsCallback);
             }
         })
+                .cast(Item.class)
                 .subscribeOn(Schedulers.io())
                 .observeOn(Schedulers.io())
                 .concatMap(itemId -> Observable.create(o -> mClient
                         .getDrive()
-                        .getItems(((Item) itemId).id)
+                        .getItems(itemId.id)
                         .getContent()
                         .buildRequest()
                         .get(new ICallback<InputStream>() {
                             @Override
                             public void success(InputStream inputStream) {
-                                Log("getTransactions (" + subscriber + ") -> Observable.create -> concatMap (get stream) -> success with " + ((Item) itemId).name);
-                                o.onNext(new Pair<>(((Item) itemId).id, inputStream));
+                                Log("getTransactions (" + subscriber + ") -> Observable.create -> concatMap (get stream) -> success with " + itemId.name);
+                                o.onNext(new Pair<>(itemId.id, inputStream));
                                 o.onComplete();
                             }
 
@@ -733,7 +735,7 @@ public class OneDriveClientWrapper {
                     String itemId = pair.first;
                     InputStream inputStream = ((Pair<String, InputStream>) pair).second;
                     Log("getTransactions (" + subscriber + ") -> Observable.create -> concatMap (read stream)");
-                    new ReadStreamTask(subscriber, itemId).execute(new Pair<>(inputStream, o));
+                    new ReadStreamTask(subscriber, itemId).execute(Pair.create(inputStream, o));
 //                    ByteArrayOutputStream buffer = new ByteArrayOutputStream();
 //                    int nRead;
 //                    byte[] data = new byte[16384];
