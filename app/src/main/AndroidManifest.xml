@@ -46,7 +46,7 @@
         <activity android:name=".CurrencyActivity" />
         <activity
             android:name=".AccountDetailsActivity"
-            android:theme="@style/AppTheme.NoActionBar1" />
+            android:theme="@style/AppTheme.NoActionBar" />
         <activity
             android:name=".Preferences.SettingsActivity"
             android:label="@string/prefs_activity_title" />

@@ -14,7 +14,8 @@
         android:layout_height="200dp"
         android:background="?attr/colorPrimary"
         app:layout_constraintEnd_toEndOf="parent"
-        app:layout_constraintStart_toStartOf="parent" />
+        app:layout_constraintStart_toStartOf="parent"
+        app:theme="@style/ToolbarColoredBackArrow" />
 
     <TextView
         android:id="@+id/account_details_name"
