@@ -18,6 +18,7 @@ import android.view.ViewGroup;
 import android.widget.ArrayAdapter;
 import android.widget.Button;
 import android.widget.CheckBox;
+import android.widget.LinearLayout;
 import android.widget.Switch;
 import android.widget.TextView;
 
@@ -124,6 +125,8 @@ public class TransactionTransactionFragment extends TransactionFragmentBase {
         }
     }
 
+    @BindView(R.id.items_layout)
+    LinearLayout itemsLayout;
     @BindView(R.id.transaction_edit_date)
     TextView mDateTextView;
     @BindView(R.id.transaction_edit_time)
@@ -150,6 +153,12 @@ public class TransactionTransactionFragment extends TransactionFragmentBase {
     AppCompatAutoCompleteTextView mContactTextView;
     @BindView(R.id.transaction_edit_confirmation)
     CheckBox mConfirmedCheckBox;
+
+    @BindView(R.id.date_time_layout)
+    View dateTimeLayout;
+    @BindView(R.id.category_layout)
+    View categoryLayout;
+
     private CompositeDisposable mDisposable = new CompositeDisposable();
 
     @SuppressLint("ClickableViewAccessibility")
@@ -160,6 +169,9 @@ public class TransactionTransactionFragment extends TransactionFragmentBase {
         View view = inflater.inflate(R.layout.fragment_transaction_transaction, container, false);
 
         mUnbinder = ButterKnife.bind(this, view);
+//        View v = itemsLayout.getChildAt(0);
+//        ViewGroup.LayoutParams params = v.getLayoutParams();
+//        params.set
 
 //        DisplayMetrics metrics = getContext().getResources().getDisplayMetrics();
 //        lp.setMargins(0, 0, 0,
