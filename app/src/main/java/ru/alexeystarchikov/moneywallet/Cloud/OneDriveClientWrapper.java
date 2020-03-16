@@ -582,7 +582,7 @@ public class OneDriveClientWrapper {
                     Log("sendTransaction -> Completable.create -> folderCallback -> failure");
                     if (ex.isError(OneDriveErrorCodes.ItemNotFound)) {
                         Log("sendTransaction -> Completable.create -> folderCallback -> failure (create folder)");
-                        createSubscriberFolder(subscriber).subscribe(this::success);
+                        createSubscriberFolder(subscriber).doOnSuccess(this::success).subscribe();
                     } else {
                         Log("sendTransaction -> Completable.create -> folderCallback -> failure (error)");
                         o.onError(ex);
@@ -728,8 +728,9 @@ public class OneDriveClientWrapper {
                                 o.onError(ex);
                             }
                         })))
+                .map(x -> (Pair<String, InputStream>)x)
                 .concatMap(pair -> Observable.create(o -> {
-                    String itemId = ((Pair<String, InputStream>) pair).first;
+                    String itemId = pair.first;
                     InputStream inputStream = ((Pair<String, InputStream>) pair).second;
                     Log("getTransactions (" + subscriber + ") -> Observable.create -> concatMap (read stream)");
                     new ReadStreamTask(subscriber, itemId).execute(new Pair<>(inputStream, o));
@@ -749,24 +750,25 @@ public class OneDriveClientWrapper {
 //                        o.onError(e);
 //                    }
                 }))
+                .map(x -> (Pair<String, byte[]>)x)
                 .concatMap(pair -> Observable.create(o -> {
-                    String itemId = ((Pair<String, byte[]>) pair).first;
-                    byte[] bytes = ((Pair<String, byte[]>) pair).second;
-                    Log("getTransactions (" + subscriber + ") -> Observable.create -> concatMap (delete item)");
-                    mClient.getDrive().getItems(itemId).buildRequest().delete(new ICallback<Void>() {
-                        @Override
-                        public void success(Void aVoid) {
-                            Log("getTransactions (" + subscriber + ") -> Observable.create -> concatMap (delete item) -> success");
-                            o.onNext(bytes);
-                            o.onComplete();
-                        }
+                        String itemId = pair.first;
+                        byte[] bytes = pair.second;
+                        Log("getTransactions (" + subscriber + ") -> Observable.create -> concatMap (delete item)");
+                        mClient.getDrive().getItems(itemId).buildRequest().delete(new ICallback<Void>() {
+                            @Override
+                            public void success(Void aVoid) {
+                                Log("getTransactions (" + subscriber + ") -> Observable.create -> concatMap (delete item) -> success");
+                                o.onNext(bytes);
+                                o.onComplete();
+                            }
 
-                        @Override
-                        public void failure(ClientException ex) {
-                            Log("getTransactions (" + subscriber + ") -> Observable.create -> concatMap (delete item) -> failure");
-                            o.onError(ex);
-                        }
-                    });
+                            @Override
+                            public void failure(ClientException ex) {
+                                Log("getTransactions (" + subscriber + ") -> Observable.create -> concatMap (delete item) -> failure");
+                                o.onError(ex);
+                            }
+                        });
                 }))
                 .subscribeOn(Schedulers.io()).observeOn(Schedulers.io()).cast(byte[].class);
     }
@@ -866,7 +868,7 @@ public class OneDriveClientWrapper {
                 @Override
                 public void failure(ClientException ex) {
                     if (ex.isError(OneDriveErrorCodes.ItemNotFound)) {
-                        createBackupFolder().subscribe(this::success);
+                        createBackupFolder().doOnSuccess(this::success).subscribe();
                     } else {
                         o.onError(ex);
                     }
