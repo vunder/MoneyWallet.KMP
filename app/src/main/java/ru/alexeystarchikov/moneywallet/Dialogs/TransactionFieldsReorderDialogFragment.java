@@ -11,6 +11,7 @@ import android.view.View;
 import android.view.ViewGroup;
 import android.widget.ImageView;
 import android.widget.LinearLayout;
+import android.widget.TextView;
 
 import androidx.annotation.NonNull;
 import androidx.annotation.Nullable;
@@ -19,7 +20,9 @@ import androidx.recyclerview.widget.ItemTouchHelper;
 import androidx.recyclerview.widget.LinearLayoutManager;
 import androidx.recyclerview.widget.RecyclerView;
 
+import java.text.DateFormat;
 import java.util.ArrayList;
+import java.util.Calendar;
 import java.util.List;
 
 import butterknife.BindView;
@@ -113,6 +116,17 @@ public class TransactionFieldsReorderDialogFragment extends DialogFragment {
         @Override
         @SuppressLint("ClickableViewAccessibility")
         public void onBindViewHolder(@NonNull LayoutHolder holder, int position) {
+            TextView dateView = holder.itemView.findViewById(R.id.transaction_edit_date);
+            if (dateView != null) {
+                DateFormat dateFormat = android.text.format.DateFormat.getDateFormat(getContext());
+                dateView.setText(dateFormat.format(Calendar.getInstance().getTime()));
+            }
+            TextView timeView = holder.itemView.findViewById(R.id.transaction_edit_time);
+            if (timeView != null) {
+                DateFormat dateFormat = android.text.format.DateFormat.getTimeFormat(getContext());
+                timeView.setText(dateFormat.format(Calendar.getInstance().getTime()));
+            }
+
             holder.imageView.setOnLongClickListener(v -> true);
             holder.imageView.setOnTouchListener((view, motionEvent) -> {
                 if (motionEvent.getActionMasked() == MotionEvent.ACTION_DOWN) {
