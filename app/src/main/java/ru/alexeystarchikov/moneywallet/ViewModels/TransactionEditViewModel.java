@@ -923,7 +923,8 @@ public class TransactionEditViewModel extends AndroidViewModel {
                     new Transaction();
             if (otherTransaction == null)
                 otherTransaction = new Transaction();
-            otherTransaction.setReceiverId(null);
+//            otherTransaction.setReceiverId(null);
+            otherTransaction.setReceiverId(mReceiver != null ? mReceiver.getId() : null);
             otherTransaction.setDate(mDate);
             otherTransaction.setAccountId(mOtherAccount.getId());
             if (mOtherAccount.getCurrencyId() != mCurrency.getId()) {
@@ -1018,7 +1019,8 @@ public class TransactionEditViewModel extends AndroidViewModel {
                     ? mDatabase.getScheduledTransactionDao().getOther(mTransactionId)
                     : new ScheduledTransaction();
             otherScheduledTransaction.setType(ScheduleType.None);
-            otherScheduledTransaction.setReceiverId(null);
+//            otherScheduledTransaction.setReceiverId(null);
+            otherScheduledTransaction.setReceiverId(mReceiver != null ? mReceiver.getId() : null);
             otherScheduledTransaction.setDate(mDate);
             otherScheduledTransaction.setAccountId(mOtherAccount.getId());
             Account otherAccount = mDatabase.getAccountDao().get(mOtherAccount.getId());
