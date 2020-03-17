@@ -744,7 +744,7 @@ public final class PreferencesHelper {
                 //Сохраняем параметры конректного отчета
                 if (StringUtils.isEmpty(configName))
                     continue;
-                String containerName = String.format("container_report_%s_%s", reportType.toLowerCase(), configName.toLowerCase());
+                String containerName = String.format("Container_Report_%s_%s", reportType, configName.toLowerCase());
                 Option reportOptions = dao.find(containerName);
                 if (reportOptions == null) {
                     reportOptions = new Option();
@@ -920,13 +920,13 @@ public final class PreferencesHelper {
 
     private static void backupTransactionFieldsOrder(Activity activity, OptionDao dao) {
         SharedPreferences preferences = activity.getSharedPreferences(TRANSACTION_FIELDS_ORDER_CONTAINER, Context.MODE_PRIVATE);
-        Option fieldsOrder = dao.find("container_transactiobeditfieldsorder");
+        Option fieldsOrder = dao.find("Container_TransactiobEditFieldsOrder");
         Map<String, ?> all = preferences.getAll();
         int count = all.size();
         if (count > 0) {
             if (fieldsOrder == null) {
                 fieldsOrder = new Option();
-                fieldsOrder.setName("container_transactiobeditfieldsorder");
+                fieldsOrder.setName("Container_TransactiobEditFieldsOrder");
             }
             //
             StringBuilder builder = new StringBuilder("<?xml version=\"1.0\" encoding=\"utf-16\"?>" +
