@@ -24,6 +24,7 @@ import java.util.Arrays;
 import java.util.HashMap;
 import java.util.List;
 import java.util.Locale;
+import java.util.Map;
 
 import javax.xml.parsers.DocumentBuilder;
 import javax.xml.parsers.DocumentBuilderFactory;
@@ -573,6 +574,8 @@ public final class PreferencesHelper {
         }
         //Reports
         backupReportSettings(activity, dao);
+        //Transaction fields order
+        backupTransactionFieldsOrder(activity, dao);
     }
 
     private static void updateOrRemoveOptionsValue(String externalName, String internalName, String defaultValue, SharedPreferences preferences, OptionDao dao) {
@@ -915,7 +918,36 @@ public final class PreferencesHelper {
 
     private static void backupTransactionFieldsOrder(Activity activity, OptionDao dao) {
         SharedPreferences preferences = activity.getSharedPreferences(TRANSACTION_FIELDS_ORDER_CONTAINER, Context.MODE_PRIVATE);
-
+        Option fieldsOrder = dao.find("container_transactiobeditfieldsorder");
+        Map<String, ?> all = preferences.getAll();
+        int count = all.size();
+        if (count > 0) {
+            if (fieldsOrder == null) {
+                fieldsOrder = new Option();
+                fieldsOrder.setName("container_transactiobeditfieldsorder");
+            }
+            //
+            StringBuilder builder = new StringBuilder("<?xml version=\"1.0\" encoding=\"utf-16\"?>" +
+                    "<ArrayOfContainerValue xmlns:i=\"http://www.w3.org/2001/XMLSchema-instance\" xmlns=\"http://schemas.datacontract.org/2004/07/MoneyWallet.Reports.Model\">");
+            for (String fieldName : all.keySet()) {
+                fillContainer(
+                        builder,
+                        fieldName,
+                        "&lt;?xml version=\"1.0\" encoding=\"utf-16\"?&gt;" +
+                                "&lt;int&gt;" + all.get(fieldName) + "&lt;/int&gt;",
+                        "System.Int32");
+            }
+            builder.append("</ArrayOfContainerValue>");
+            //
+            fieldsOrder.setValue(builder.toString());
+            if (fieldsOrder.getId() == 0) {
+                dao.add(fieldsOrder);
+            } else {
+                dao.update(fieldsOrder);
+            }
+        } else if (fieldsOrder != null) {
+            dao.remove(fieldsOrder);
+        }
     }
 
     private static void fillContainer(StringBuilder builder, String name, String value, String type) {
