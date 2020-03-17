@@ -194,13 +194,13 @@ public class DatabasePreferenceFragment extends PreferenceFragmentCompat {
             Toast.makeText(getActivity(), "Error while decrypting backup", Toast.LENGTH_LONG).show();
             return;
         }
-        Toast toast = Toast.makeText(getActivity(), "Upload progress: 0%", Toast.LENGTH_SHORT);
+        Toast toast = Toast.makeText(getActivity(), "Upload progress: 0%%", Toast.LENGTH_SHORT);
         mBackupDisposable = mWrapper
                 .sendBackup(data, new SimpleDateFormat("yyyy-MM-dd-HH-mm-ss", Locale.getDefault()).format(Calendar.getInstance(Locale.getDefault()).getTime()) + ".sqlite")
                 .subscribe(
                         o -> {
                             Log.d("Upload progress", o.toString());
-                            toast.setText(String.format(Locale.getDefault(), "Upload progress: %d", o));
+                            toast.setText(String.format(Locale.getDefault(), "Upload progress: %d%%", o));
                             toast.show();
                         },
                         error -> {
