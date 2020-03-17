@@ -4,6 +4,7 @@ import android.annotation.SuppressLint;
 import android.app.AlertDialog;
 import android.app.Dialog;
 import android.content.Context;
+import android.content.DialogInterface;
 import android.content.SharedPreferences;
 import android.graphics.Canvas;
 import android.os.Bundle;
@@ -38,6 +39,11 @@ public class TransactionFieldsReorderDialogFragment extends DialogFragment {
     RecyclerView recyclerView;
 
     private Unbinder unbinder;
+    private DialogInterface.OnClickListener onApplyListener;
+
+    public void setOnApplyListener(DialogInterface.OnClickListener listener) {
+        this.onApplyListener = listener;
+    }
 
     @NonNull
     @Override
@@ -58,8 +64,13 @@ public class TransactionFieldsReorderDialogFragment extends DialogFragment {
 
         return new AlertDialog.Builder(getContext())
                 .setCancelable(true)
-                .setTitle("reorder fields")
-                .setPositiveButton(R.string.dialog_ok, null)
+                .setTitle(R.string.transaction_editor_reordering_fields)
+                .setPositiveButton(R.string.dialog_ok, (di, w) -> {
+                    adapter.saveOrder(getContext());
+                    if (onApplyListener != null) {
+                        onApplyListener.onClick(di, w);
+                    }
+                })
                 .setNegativeButton(R.string.dialog_cancel, null)
                 .setView(view)
                 .create();
