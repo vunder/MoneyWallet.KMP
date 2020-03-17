@@ -744,7 +744,7 @@ public final class PreferencesHelper {
                 //Сохраняем параметры конректного отчета
                 if (StringUtils.isEmpty(configName))
                     continue;
-                String containerName = String.format("Container_Report_%s_%s", reportType, configName.toLowerCase());
+                String containerName = String.format("container_report_%s_%s", reportType.toLowerCase(), configName.toLowerCase());
                 Option reportOptions = dao.find(containerName);
                 if (reportOptions == null) {
                     reportOptions = new Option();
@@ -920,23 +920,23 @@ public final class PreferencesHelper {
 
     private static void backupTransactionFieldsOrder(Activity activity, OptionDao dao) {
         SharedPreferences preferences = activity.getSharedPreferences(TRANSACTION_FIELDS_ORDER_CONTAINER, Context.MODE_PRIVATE);
-        Option fieldsOrder = dao.find("Container_TransactiobEditFieldsOrder");
+        Option fieldsOrder = dao.find("container_transactiobeditfieldsorder");
         Map<String, ?> all = preferences.getAll();
         int count = all.size();
         if (count > 0) {
             if (fieldsOrder == null) {
                 fieldsOrder = new Option();
-                fieldsOrder.setName("Container_TransactiobEditFieldsOrder");
+                fieldsOrder.setName("container_transactiobeditfieldsorder");
             }
             //
             StringBuilder builder = new StringBuilder("<?xml version=\"1.0\" encoding=\"utf-16\"?>" +
-                    "<ArrayOfContainerValue xmlns:i=\"http://www.w3.org/2001/XMLSchema-instance\" xmlns=\"http://schemas.datacontract.org/2004/07/MoneyWallet.Reports.Model\">");
+                    "<ArrayOfContainerValue xmlns:xsi=\"http://www.w3.org/2001/XMLSchema-instance\" xmlns:xsd=\"http://www.w3.org/2001/XMLSchema\">");
             for (String fieldName : all.keySet()) {
                 fillContainer(
                         builder,
                         fieldName,
                         "&lt;?xml version=\"1.0\" encoding=\"utf-16\"?&gt;" +
-                                "&lt;int&gt;" + all.get(fieldName) + "&lt;/int&gt;",
+                                "&lt;int&gt;" + preferences.getInt(fieldName, 0) + "&lt;/int&gt;",
                         "System.Int32");
             }
             builder.append("</ArrayOfContainerValue>");
@@ -980,6 +980,12 @@ public final class PreferencesHelper {
     private static void backupContainers(Activity activity, OptionDao dao) {
         List<String> containers = new ArrayList<>();
         Option option = dao.find("containers");
+
+        //Transaction fields order
+        SharedPreferences fieldsOrderPrefs = activity.getSharedPreferences(TRANSACTION_FIELDS_ORDER_CONTAINER, Context.MODE_PRIVATE);
+        if (!fieldsOrderPrefs.getAll().isEmpty()) {
+            containers.add("TransactiobEditFieldsOrder");
+        }
         //Custom reports
         SharedPreferences customReportsPrefs = activity.getSharedPreferences(PreferencesHelper.CUSTOM_REPORTS_CONTAINER, Context.MODE_PRIVATE);
         for (int i = 0; i < customReportsPrefs.getInt("Count", 0); ++i) {
@@ -1004,13 +1010,8 @@ public final class PreferencesHelper {
                 reportType = "MoneyWallet.Reports.ViewModel.ReceiversViewModel";
             }
 
-            String customReportContainer = "report_" + reportType.toLowerCase() + "_" + customReportsPrefs.getString("ConfigName" + i, "").toLowerCase();
+            String customReportContainer = "Report_" + reportType + "_" + customReportsPrefs.getString("ConfigName" + i, "");
             containers.add(customReportContainer);
-        }
-        //Transaction fields order
-        SharedPreferences fieldsOrderPrefs = activity.getSharedPreferences(TRANSACTION_FIELDS_ORDER_CONTAINER, Context.MODE_PRIVATE);
-        if (!fieldsOrderPrefs.getAll().isEmpty()) {
-            containers.add("transactiobeditfieldsorder");
         }
         if (!containers.isEmpty()) {
             if (option == null) {
