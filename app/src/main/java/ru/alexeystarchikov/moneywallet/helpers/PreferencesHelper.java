@@ -74,7 +74,7 @@ public final class PreferencesHelper {
 
     //Containers
     public static final String CUSTOM_REPORTS_CONTAINER = "CustomReports";
-    private static final String TRANSACTION_FIELDS_ORDER_CONTAINER = "TransactionFieldsOrder";
+    public static final String TRANSACTION_FIELDS_ORDER_CONTAINER = "TransactionFieldsOrder";
 
     @SuppressLint("HardwareIds")
     public static void fillDefaultValues(Context context) {

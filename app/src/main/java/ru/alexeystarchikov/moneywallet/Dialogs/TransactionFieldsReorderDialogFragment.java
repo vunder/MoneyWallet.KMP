@@ -3,6 +3,8 @@ package ru.alexeystarchikov.moneywallet.Dialogs;
 import android.annotation.SuppressLint;
 import android.app.AlertDialog;
 import android.app.Dialog;
+import android.content.Context;
+import android.content.SharedPreferences;
 import android.graphics.Canvas;
 import android.os.Bundle;
 import android.view.LayoutInflater;
@@ -21,14 +23,15 @@ import androidx.recyclerview.widget.LinearLayoutManager;
 import androidx.recyclerview.widget.RecyclerView;
 
 import java.text.DateFormat;
-import java.util.ArrayList;
 import java.util.Calendar;
-import java.util.List;
+import java.util.HashMap;
+import java.util.Map;
 
 import butterknife.BindView;
 import butterknife.ButterKnife;
 import butterknife.Unbinder;
 import ru.alexeystarchikov.moneywallet.R;
+import ru.alexeystarchikov.moneywallet.helpers.PreferencesHelper;
 
 public class TransactionFieldsReorderDialogFragment extends DialogFragment {
     @BindView(R.id.recycler_view)
@@ -44,7 +47,7 @@ public class TransactionFieldsReorderDialogFragment extends DialogFragment {
 
         unbinder = ButterKnife.bind(this, view);
 
-        Adapter adapter = new Adapter();
+        Adapter adapter = new Adapter(getContext());
         TouchHelper helper = new TouchHelper(adapter);
         ItemTouchHelper touchHelper = new ItemTouchHelper(helper);
         adapter.setTouchHelper(touchHelper);
@@ -93,13 +96,30 @@ public class TransactionFieldsReorderDialogFragment extends DialogFragment {
                 R.layout.transaction_field_number,
                 R.layout.transaction_field_contact
         };
-        private List<Integer> items;
+        private Map<String, Integer> map = new HashMap<String, Integer>() {{
+            put("DatePicker", R.layout.transaction_field_date_time);
+            put("AmountTextBox", R.layout.transaction_field_amount);
+            put("CategorySelect", R.layout.transaction_field_category);
+            put("ReceiverSelect", R.layout.transaction_field_receiver);
+            put("AccountSelect", R.layout.transaction_field_account);
+            put("ConfirmationAndLocation", R.layout.transaction_field_confirmation_and_location);
+            put("MemoEdit", R.layout.transaction_field_memo);
+            put("ProjectSelect", R.layout.transaction_field_project);
+            put("NumberEdit", R.layout.transaction_field_number);
+            put("ContactEdit", R.layout.transaction_field_contact);
+        }};
         private ItemTouchHelper touchHelper;
 
-        Adapter() {
-            items = new ArrayList<>(10);
-            for (int i = 0; i < 10; ++i) {
-                items.add(i);
+        Adapter(Context context) {
+            if (context != null) {
+                SharedPreferences orderPrefs = context.getSharedPreferences(PreferencesHelper.TRANSACTION_FIELDS_ORDER_CONTAINER, Context.MODE_PRIVATE);
+                for (String key : map.keySet()) {
+                    int position = orderPrefs.getInt(key, -1);
+                    Integer id = map.get(key);
+                    if (position >= 0 && id != null) {
+                        layouts[position] = id;
+                    }
+                }
             }
         }
 
@@ -109,7 +129,7 @@ public class TransactionFieldsReorderDialogFragment extends DialogFragment {
             return new LayoutHolder(
                     LayoutInflater.from(getContext()),
                     parent,
-                    layouts[viewType]
+                    viewType
             );
         }
 
@@ -138,12 +158,12 @@ public class TransactionFieldsReorderDialogFragment extends DialogFragment {
 
         @Override
         public int getItemViewType(int position) {
-            return items.get(position);
+            return layouts[position];
         }
 
         @Override
         public int getItemCount() {
-            return items.size();
+            return layouts.length;
         }
 
         void setTouchHelper(ItemTouchHelper touchHelper) {
@@ -152,15 +172,31 @@ public class TransactionFieldsReorderDialogFragment extends DialogFragment {
 
         @Override
         public void onViewMoved(int oldPosition, int newPosition) {
-            Integer target = items.get(oldPosition);
-            items.remove(oldPosition);
-            items.add(newPosition, target);
+            int x = layouts[oldPosition];
+            layouts[oldPosition] = layouts[newPosition];
+            layouts[newPosition] = x;
             notifyItemMoved(oldPosition, newPosition);
         }
 
         @Override
         public void onViewSwiped(int position) {
 
+        }
+
+        void saveOrder(Context context) {
+            if (context == null)
+                return;
+            Map<Integer, String> reversedMap = new HashMap<>();
+            for (String key : map.keySet()) {
+                reversedMap.put(map.get(key), key);
+            }
+            SharedPreferences orderPrefs = context.getSharedPreferences(PreferencesHelper.TRANSACTION_FIELDS_ORDER_CONTAINER, Context.MODE_PRIVATE);
+            SharedPreferences.Editor editor = orderPrefs.edit();
+            editor.clear();
+            for (int i = 0; i < layouts.length; ++i) {
+                editor.putInt(reversedMap.get(layouts[i]), i);
+            }
+            editor.apply();
         }
     }
 
