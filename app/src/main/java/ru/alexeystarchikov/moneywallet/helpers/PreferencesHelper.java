@@ -174,6 +174,9 @@ public final class PreferencesHelper {
             }
         }
 
+        activity.getSharedPreferences(CUSTOM_REPORTS_CONTAINER, Context.MODE_PRIVATE).edit().clear().apply();
+        activity.getSharedPreferences(TRANSACTION_FIELDS_ORDER_CONTAINER, Context.MODE_PRIVATE).edit().clear().apply();
+
         SharedPreferences preferences = PreferenceManager.getDefaultSharedPreferences(activity);
         SharedPreferences.Editor editor = preferences.edit();
 //        editor.clear();
