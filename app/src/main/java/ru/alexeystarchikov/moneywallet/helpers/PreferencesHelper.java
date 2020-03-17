@@ -24,6 +24,7 @@ import java.util.Arrays;
 import java.util.HashMap;
 import java.util.List;
 import java.util.Locale;
+import java.util.Map;
 
 import javax.xml.parsers.DocumentBuilder;
 import javax.xml.parsers.DocumentBuilderFactory;
@@ -51,7 +52,7 @@ import ru.alexeystarchikov.moneywallet.StringUtils;
 
 public final class PreferencesHelper {
     private static final String PREFS_VERSION = "prefs_version";
-    
+
     public static final String PRO_VERSION = "pro_version";
     public static final String SMALL_DONATION = "small_donation";
     public static final String MEDIUM_DONATION = "medium_donation";
@@ -70,6 +71,10 @@ public final class PreferencesHelper {
     private static final String TRANSACTION_AUTO_CORRECT_AMOUNT = "autocorrectamount";
 
     private static final String NEED_RELOAD_KEY = BuildConfig.APPLICATION_ID + "_needReload";
+
+    //Containers
+    public static final String CUSTOM_REPORTS_CONTAINER = "CustomReports";
+    public static final String TRANSACTION_FIELDS_ORDER_CONTAINER = "TransactionFieldsOrder";
 
     @SuppressLint("HardwareIds")
     public static void fillDefaultValues(Context context) {
@@ -91,7 +96,7 @@ public final class PreferencesHelper {
         //Updating preferences
         int version = sharedPreferences.getInt(PREFS_VERSION, 0);
         if (version < 1) {
-            SharedPreferences reportPrefs = context.getSharedPreferences("CustomReports", Context.MODE_PRIVATE);
+            SharedPreferences reportPrefs = context.getSharedPreferences(CUSTOM_REPORTS_CONTAINER, Context.MODE_PRIVATE);
             SharedPreferences.Editor editor = reportPrefs.edit();
             for (int i = 0; i < reportPrefs.getInt("Count", 0); ++i) {
                 String className = reportPrefs.getString("Class" + i, "");
@@ -104,7 +109,7 @@ public final class PreferencesHelper {
             editor.apply();
         }
         if (version < 2) {
-            SharedPreferences reportPrefs = context.getSharedPreferences("CustomReports", Context.MODE_PRIVATE);
+            SharedPreferences reportPrefs = context.getSharedPreferences(CUSTOM_REPORTS_CONTAINER, Context.MODE_PRIVATE);
             SharedPreferences.Editor editor = reportPrefs.edit();
             for (int i = 0; i < reportPrefs.getInt("Count", 0); ++i) {
                 String className = reportPrefs.getString("Class" + i, "");
@@ -145,7 +150,7 @@ public final class PreferencesHelper {
 
     public static void restoreValues(Activity activity, List<Option> options) {
         //Removing custom reports
-        activity.getSharedPreferences("CustomReports", Context.MODE_PRIVATE)
+        activity.getSharedPreferences(CUSTOM_REPORTS_CONTAINER, Context.MODE_PRIVATE)
                 .edit()
                 .clear()
                 .apply();
@@ -168,6 +173,9 @@ public final class PreferencesHelper {
                 }
             }
         }
+
+        activity.getSharedPreferences(CUSTOM_REPORTS_CONTAINER, Context.MODE_PRIVATE).edit().clear().apply();
+        activity.getSharedPreferences(TRANSACTION_FIELDS_ORDER_CONTAINER, Context.MODE_PRIVATE).edit().clear().apply();
 
         SharedPreferences preferences = PreferenceManager.getDefaultSharedPreferences(activity);
         SharedPreferences.Editor editor = preferences.edit();
@@ -242,6 +250,9 @@ public final class PreferencesHelper {
                 case APPLICATION_PREFIX + "SHOW_TRANSACTION_TIME":
                     editor.putBoolean(SHOW_TRANSACTION_TIME, Boolean.parseBoolean(option.getValue()));
                     break;
+                case "container_transactiobeditfieldsorder":
+                    restoreTransactionFieldsOrder(activity, option.getValue());
+                    break;
             }
         }
         //Removing review data
@@ -290,7 +301,7 @@ public final class PreferencesHelper {
             Document dom = builder.parse(new InputSource(new StringReader(xmlString)));
             Element root = dom.getDocumentElement();
             NodeList parentNodes = root.getChildNodes();
-            SharedPreferences prefs = activity.getSharedPreferences("CustomReports", Context.MODE_PRIVATE);
+            SharedPreferences prefs = activity.getSharedPreferences(CUSTOM_REPORTS_CONTAINER, Context.MODE_PRIVATE);
             SharedPreferences.Editor prefsEditor = prefs.edit();
             prefsEditor.clear();
             int index = 0;
@@ -459,6 +470,57 @@ public final class PreferencesHelper {
         editor.apply();
     }
 
+    private static void restoreTransactionFieldsOrder(Activity activity, String xmlString) {
+        DocumentBuilderFactory factory = DocumentBuilderFactory.newInstance();
+        try {
+            DocumentBuilder builder = factory.newDocumentBuilder();
+            Document dom = builder.parse(new InputSource(new StringReader(xmlString)));
+            Element root = dom.getDocumentElement();
+            NodeList valueNodes = root.getElementsByTagName("ContainerValue");
+            SharedPreferences prefs = activity.getSharedPreferences(TRANSACTION_FIELDS_ORDER_CONTAINER, Context.MODE_PRIVATE);
+            SharedPreferences.Editor prefsEditor = prefs.edit();
+            prefsEditor.clear();
+            for (int i = 0; i < valueNodes.getLength(); ++i) {
+                Node valueNode = valueNodes.item(i);
+                NodeList subNodes = valueNode.getChildNodes();
+                String fieldName = "";
+                int fieldPosition = -1;
+                for (int j = 0; j < subNodes.getLength(); ++j) {
+                    Node childNode = subNodes.item(j);
+                    String value = childNode.getTextContent();
+                    switch (childNode.getNodeName()) {
+                        case "Name":
+                            fieldName = value;
+                            break;
+                        case "Value":
+                            fieldPosition = extractIntFromXml(value);
+                            break;
+                    }
+                }
+                if (!StringUtils.isEmpty(fieldName) && fieldPosition >= 0) {
+                    prefsEditor.putInt(fieldName, fieldPosition);
+                }
+            }
+            prefsEditor.apply();
+        } catch (Exception e) {
+            e.printStackTrace();
+        }
+    }
+
+    private static int extractIntFromXml(String xmlString) {
+        DocumentBuilderFactory factory = DocumentBuilderFactory.newInstance();
+        try {
+            DocumentBuilder builder = factory.newDocumentBuilder();
+            Document dom = builder.parse(new InputSource(new StringReader(xmlString)));
+            Element root = dom.getDocumentElement();
+            return Integer.parseInt(root.getTextContent());
+        } catch (Exception e) {
+            Log.e(TAG, "extractIntFromXml", e);
+            e.printStackTrace();
+            return -1;
+        }
+    }
+
     public static int getLastUsedAccountId(SharedPreferences preferences, MoneyWalletDatabase db) {
         int accountId = preferences.getInt(LAST_USED_ACCOUNT_ID, 0);
         if (accountId > 0 && db.getAccountDao().get(accountId) == null) {
@@ -515,6 +577,10 @@ public final class PreferencesHelper {
         }
         //Reports
         backupReportSettings(activity, dao);
+        //Transaction fields order
+        backupTransactionFieldsOrder(activity, dao);
+        //Containers
+        backupContainers(activity, dao);
     }
 
     private static void updateOrRemoveOptionsValue(String externalName, String internalName, String defaultValue, SharedPreferences preferences, OptionDao dao) {
@@ -608,7 +674,7 @@ public final class PreferencesHelper {
     }
 
     private static void backupReportSettings(Activity activity, OptionDao dao) {
-        SharedPreferences preferences = activity.getSharedPreferences("CustomReports", Context.MODE_PRIVATE);
+        SharedPreferences preferences = activity.getSharedPreferences(CUSTOM_REPORTS_CONTAINER, Context.MODE_PRIVATE);
         Option reports = dao.find("customreports");
         if (!preferences.getAll().isEmpty()) {
             if (reports == null) {
@@ -855,6 +921,40 @@ public final class PreferencesHelper {
         }
     }
 
+    private static void backupTransactionFieldsOrder(Activity activity, OptionDao dao) {
+        SharedPreferences preferences = activity.getSharedPreferences(TRANSACTION_FIELDS_ORDER_CONTAINER, Context.MODE_PRIVATE);
+        Option fieldsOrder = dao.find("container_transactiobeditfieldsorder");
+        Map<String, ?> all = preferences.getAll();
+        int count = all.size();
+        if (count > 0) {
+            if (fieldsOrder == null) {
+                fieldsOrder = new Option();
+                fieldsOrder.setName("container_transactiobeditfieldsorder");
+            }
+            //
+            StringBuilder builder = new StringBuilder("<?xml version=\"1.0\" encoding=\"utf-16\"?>" +
+                    "<ArrayOfContainerValue xmlns:xsi=\"http://www.w3.org/2001/XMLSchema-instance\" xmlns:xsd=\"http://www.w3.org/2001/XMLSchema\">");
+            for (String fieldName : all.keySet()) {
+                fillContainer(
+                        builder,
+                        fieldName,
+                        "&lt;?xml version=\"1.0\" encoding=\"utf-16\"?&gt;" +
+                                "&lt;int&gt;" + preferences.getInt(fieldName, 0) + "&lt;/int&gt;",
+                        "System.Int32");
+            }
+            builder.append("</ArrayOfContainerValue>");
+            //
+            fieldsOrder.setValue(builder.toString());
+            if (fieldsOrder.getId() == 0) {
+                dao.add(fieldsOrder);
+            } else {
+                dao.update(fieldsOrder);
+            }
+        } else if (fieldsOrder != null) {
+            dao.remove(fieldsOrder);
+        }
+    }
+
     private static void fillContainer(StringBuilder builder, String name, String value, String type) {
         builder.append("<ContainerValue>")
                 .append(tagValue("Name", name))
@@ -880,4 +980,52 @@ public final class PreferencesHelper {
         return sb.toString();
     }
 
+    private static void backupContainers(Activity activity, OptionDao dao) {
+        List<String> containers = new ArrayList<>();
+        Option option = dao.find("containers");
+
+        //Transaction fields order
+        SharedPreferences fieldsOrderPrefs = activity.getSharedPreferences(TRANSACTION_FIELDS_ORDER_CONTAINER, Context.MODE_PRIVATE);
+        if (!fieldsOrderPrefs.getAll().isEmpty()) {
+            containers.add("TransactiobEditFieldsOrder");
+        }
+        //Custom reports
+        SharedPreferences customReportsPrefs = activity.getSharedPreferences(PreferencesHelper.CUSTOM_REPORTS_CONTAINER, Context.MODE_PRIVATE);
+        for (int i = 0; i < customReportsPrefs.getInt("Count", 0); ++i) {
+            String reportType = customReportsPrefs.getString("Class" + i, "");
+            if (reportType.equals(AccountBalanceViewModel.class.getName())) {
+                reportType = "MoneyWallet.Reports.ViewModel.AccountBalanceViewModel";
+            } else if (reportType.equals(DailyExpensesReportViewModel.class.getName())) {
+                reportType = "MoneyWallet.Reports.ViewModel.DailyExpensesViewModel";
+            } else if (reportType.equals(DynamicsInCategoriesReportViewModel.class.getName())) {
+                reportType = "MoneyWallet.Reports.ViewModel.DynamicsInCategoriesViewModel";
+            } else if (reportType.equals(ExpenseCategoriesReportReportViewModel.class.getName())) {
+                reportType = "MoneyWallet.Reports.ViewModel.ExpenseCategoriesViewModel";
+            } else if (reportType.equals(IncomeCategoriesReportReportViewModel.class.getName())) {
+                reportType = "MoneyWallet.Reports.ViewModel.IncomeCategoriesViewModel";
+            } else if (reportType.equals(NetWorthReportViewModel.class.getName())) {
+                reportType = "MoneyWallet.Reports.ViewModel.NetWorthViewModel";
+            } else if (reportType.equals(ProfitAndLossReportViewModel.class.getName())) {
+                reportType = "MoneyWallet.Reports.ViewModel.ProfitAndLossViewModel";
+            } else if (reportType.equals(ProjectsReportViewModel.class.getName())) {
+                reportType = "MoneyWallet.Reports.ViewModel.ProjectsReportViewModel";
+            } else if (reportType.equals(ReceiversReportViewModel.class.getName())) {
+                reportType = "MoneyWallet.Reports.ViewModel.ReceiversViewModel";
+            }
+
+            String customReportContainer = "Report_" + reportType + "_" + customReportsPrefs.getString("ConfigName" + i, "");
+            containers.add(customReportContainer);
+        }
+        if (!containers.isEmpty()) {
+            if (option == null) {
+                option = new Option("containers", TextUtils.join(",", containers));
+                dao.add(option);
+            } else {
+                option.setValue(TextUtils.join(",", containers));
+                dao.update(option);
+            }
+        } else if (option != null) {
+            dao.remove(option);
+        }
+    }
 }

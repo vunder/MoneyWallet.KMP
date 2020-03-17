@@ -1,0 +1,22 @@
+<?xml version="1.0" encoding="utf-8"?>
+<com.google.android.material.textfield.TextInputLayout
+    xmlns:android="http://schemas.android.com/apk/res/android"
+    xmlns:app="http://schemas.android.com/apk/res-auto"
+    xmlns:tools="http://schemas.android.com/tools"
+    android:id="@+id/number_layout"
+    android:layout_width="match_parent"
+    android:layout_height="wrap_content"
+    android:layout_marginBottom="8dp"
+    android:tag="NumberEdit">
+
+    <com.google.android.material.textfield.TextInputEditText
+        android:id="@+id/transaction_edit_number"
+        android:layout_width="match_parent"
+        android:layout_height="wrap_content"
+        android:drawableEnd="@drawable/ic_sync_black_24dp"
+        android:hint="@string/NumberText"
+        android:inputType="number"
+        android:maxLines="1"
+        tools:text="3202" />
+
+</com.google.android.material.textfield.TextInputLayout>

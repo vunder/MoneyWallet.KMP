@@ -5,6 +5,7 @@ import android.annotation.SuppressLint;
 import android.app.DatePickerDialog;
 import android.app.TimePickerDialog;
 import android.content.ContentResolver;
+import android.content.Context;
 import android.content.SharedPreferences;
 import android.content.pm.PackageManager;
 import android.database.Cursor;
@@ -12,12 +13,16 @@ import android.graphics.drawable.Drawable;
 import android.os.Bundle;
 import android.provider.ContactsContract;
 import android.view.LayoutInflater;
+import android.view.Menu;
+import android.view.MenuInflater;
+import android.view.MenuItem;
 import android.view.MotionEvent;
 import android.view.View;
 import android.view.ViewGroup;
 import android.widget.ArrayAdapter;
 import android.widget.Button;
 import android.widget.CheckBox;
+import android.widget.LinearLayout;
 import android.widget.Switch;
 import android.widget.TextView;
 
@@ -51,9 +56,11 @@ import ru.alexeystarchikov.moneywallet.Dialogs.AmountDialogFragment;
 import ru.alexeystarchikov.moneywallet.Dialogs.CategorySelectionDialogFragment;
 import ru.alexeystarchikov.moneywallet.Dialogs.ProjectSelectionDialogFragment;
 import ru.alexeystarchikov.moneywallet.Dialogs.ReceiverSelectionDialogFragment;
+import ru.alexeystarchikov.moneywallet.Dialogs.TransactionFieldsReorderDialogFragment;
 import ru.alexeystarchikov.moneywallet.Models.Account;
 import ru.alexeystarchikov.moneywallet.Models.Category;
 import ru.alexeystarchikov.moneywallet.RxExtentions.RxTextView;
+import ru.alexeystarchikov.moneywallet.helpers.PreferencesHelper;
 
 
 public class TransactionTransactionFragment extends TransactionFragmentBase {
@@ -124,6 +131,8 @@ public class TransactionTransactionFragment extends TransactionFragmentBase {
         }
     }
 
+    @BindView(R.id.items_layout)
+    LinearLayout itemsLayout;
     @BindView(R.id.transaction_edit_date)
     TextView mDateTextView;
     @BindView(R.id.transaction_edit_time)
@@ -150,16 +159,25 @@ public class TransactionTransactionFragment extends TransactionFragmentBase {
     AppCompatAutoCompleteTextView mContactTextView;
     @BindView(R.id.transaction_edit_confirmation)
     CheckBox mConfirmedCheckBox;
+
+    @BindView(R.id.date_time_layout)
+    View dateTimeLayout;
+    @BindView(R.id.category_layout)
+    View categoryLayout;
+
     private CompositeDisposable mDisposable = new CompositeDisposable();
 
     @SuppressLint("ClickableViewAccessibility")
     @Override
     public View onCreateView(@NonNull LayoutInflater inflater, ViewGroup container,
                              Bundle savedInstanceState) {
+        setHasOptionsMenu(true);
         // Inflate the layout for this fragment
         View view = inflater.inflate(R.layout.fragment_transaction_transaction, container, false);
 
         mUnbinder = ButterKnife.bind(this, view);
+
+        reorderFields();
 
 //        DisplayMetrics metrics = getContext().getResources().getDisplayMetrics();
 //        lp.setMargins(0, 0, 0,
@@ -193,6 +211,21 @@ public class TransactionTransactionFragment extends TransactionFragmentBase {
         }
 
         return view;
+    }
+
+    @Override
+    public void onCreateOptionsMenu(@NonNull Menu menu, MenuInflater inflater) {
+        inflater.inflate(R.menu.menu_transaction_transaction, menu);
+    }
+
+    @Override
+    public boolean onOptionsItemSelected(@NonNull MenuItem item) {
+        if (item.getItemId() == R.id.menu_reorder_fields && getActivity() != null) {
+            TransactionFieldsReorderDialogFragment reorderDialogFragment = new TransactionFieldsReorderDialogFragment();
+            reorderDialogFragment.setOnApplyListener((di, w) -> reorderFields());
+            reorderDialogFragment.show(getActivity().getSupportFragmentManager(), "ReorderFields");
+        }
+        return super.onOptionsItemSelected(item);
     }
 
     @Override
@@ -458,6 +491,27 @@ public class TransactionTransactionFragment extends TransactionFragmentBase {
         if (mTimeTextView != null) {
             DateFormat timeFormat = android.text.format.DateFormat.getTimeFormat(getActivity());
             mTimeTextView.setText(timeFormat.format(date));
+        }
+    }
+
+    private void reorderFields() {
+        if (getContext() != null) {
+            List<View> views = new ArrayList<>(itemsLayout.getChildCount());
+            for (int i = 0; i < itemsLayout.getChildCount(); ++i) {
+                View child = itemsLayout.getChildAt(i);
+                if (child.getTag() != null) {
+                    views.add(child);
+                }
+            }
+            SharedPreferences orderPrefs = getContext().getSharedPreferences(PreferencesHelper.TRANSACTION_FIELDS_ORDER_CONTAINER, Context.MODE_PRIVATE);
+            for (int i = 0; i < views.size(); ++i) {
+                View child = views.get(i);
+                int position = orderPrefs.getInt(child.getTag().toString(), -1);
+                if (position >= 0) {
+                    itemsLayout.removeView(child);
+                    itemsLayout.addView(child, position);
+                }
+            }
         }
     }
 }
