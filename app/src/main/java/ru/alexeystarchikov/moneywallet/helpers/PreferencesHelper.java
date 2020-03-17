@@ -576,6 +576,8 @@ public final class PreferencesHelper {
         backupReportSettings(activity, dao);
         //Transaction fields order
         backupTransactionFieldsOrder(activity, dao);
+        //Containers
+        backupContainers(activity, dao);
     }
 
     private static void updateOrRemoveOptionsValue(String externalName, String internalName, String defaultValue, SharedPreferences preferences, OptionDao dao) {
@@ -975,4 +977,51 @@ public final class PreferencesHelper {
         return sb.toString();
     }
 
+    private static void backupContainers(Activity activity, OptionDao dao) {
+        List<String> containers = new ArrayList<>();
+        Option option = dao.find("containers");
+        //Custom reports
+        SharedPreferences customReportsPrefs = activity.getSharedPreferences(PreferencesHelper.CUSTOM_REPORTS_CONTAINER, Context.MODE_PRIVATE);
+        for (int i = 0; i < customReportsPrefs.getInt("Count", 0); ++i) {
+            String reportType = customReportsPrefs.getString("Class" + i, "");
+            if (reportType.equals(AccountBalanceViewModel.class.getName())) {
+                reportType = "MoneyWallet.Reports.ViewModel.AccountBalanceViewModel";
+            } else if (reportType.equals(DailyExpensesReportViewModel.class.getName())) {
+                reportType = "MoneyWallet.Reports.ViewModel.DailyExpensesViewModel";
+            } else if (reportType.equals(DynamicsInCategoriesReportViewModel.class.getName())) {
+                reportType = "MoneyWallet.Reports.ViewModel.DynamicsInCategoriesViewModel";
+            } else if (reportType.equals(ExpenseCategoriesReportReportViewModel.class.getName())) {
+                reportType = "MoneyWallet.Reports.ViewModel.ExpenseCategoriesViewModel";
+            } else if (reportType.equals(IncomeCategoriesReportReportViewModel.class.getName())) {
+                reportType = "MoneyWallet.Reports.ViewModel.IncomeCategoriesViewModel";
+            } else if (reportType.equals(NetWorthReportViewModel.class.getName())) {
+                reportType = "MoneyWallet.Reports.ViewModel.NetWorthViewModel";
+            } else if (reportType.equals(ProfitAndLossReportViewModel.class.getName())) {
+                reportType = "MoneyWallet.Reports.ViewModel.ProfitAndLossViewModel";
+            } else if (reportType.equals(ProjectsReportViewModel.class.getName())) {
+                reportType = "MoneyWallet.Reports.ViewModel.ProjectsReportViewModel";
+            } else if (reportType.equals(ReceiversReportViewModel.class.getName())) {
+                reportType = "MoneyWallet.Reports.ViewModel.ReceiversViewModel";
+            }
+
+            String customReportContainer = "report_" + reportType.toLowerCase() + "_" + customReportsPrefs.getString("ConfigName" + i, "").toLowerCase();
+            containers.add(customReportContainer);
+        }
+        //Transaction fields order
+        SharedPreferences fieldsOrderPrefs = activity.getSharedPreferences(TRANSACTION_FIELDS_ORDER_CONTAINER, Context.MODE_PRIVATE);
+        if (!fieldsOrderPrefs.getAll().isEmpty()) {
+            containers.add("transactiobeditfieldsorder");
+        }
+        if (!containers.isEmpty()) {
+            if (option == null) {
+                option = new Option("containers", TextUtils.join(",", containers));
+                dao.add(option);
+            } else {
+                option.setValue(TextUtils.join(",", containers));
+                dao.update(option);
+            }
+        } else if (option != null) {
+            dao.remove(option);
+        }
+    }
 }
