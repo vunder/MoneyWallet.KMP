@@ -5,6 +5,7 @@ import android.annotation.SuppressLint;
 import android.app.DatePickerDialog;
 import android.app.TimePickerDialog;
 import android.content.ContentResolver;
+import android.content.Context;
 import android.content.SharedPreferences;
 import android.content.pm.PackageManager;
 import android.database.Cursor;
@@ -55,6 +56,7 @@ import ru.alexeystarchikov.moneywallet.Dialogs.ReceiverSelectionDialogFragment;
 import ru.alexeystarchikov.moneywallet.Models.Account;
 import ru.alexeystarchikov.moneywallet.Models.Category;
 import ru.alexeystarchikov.moneywallet.RxExtentions.RxTextView;
+import ru.alexeystarchikov.moneywallet.helpers.PreferencesHelper;
 
 
 public class TransactionTransactionFragment extends TransactionFragmentBase {
@@ -169,9 +171,25 @@ public class TransactionTransactionFragment extends TransactionFragmentBase {
         View view = inflater.inflate(R.layout.fragment_transaction_transaction, container, false);
 
         mUnbinder = ButterKnife.bind(this, view);
-//        View v = itemsLayout.getChildAt(0);
-//        ViewGroup.LayoutParams params = v.getLayoutParams();
-//        params.set
+
+        if (getContext() != null) {
+            List<View> views = new ArrayList<>(itemsLayout.getChildCount());
+            for (int i = 0; i < itemsLayout.getChildCount(); ++i) {
+                View child = itemsLayout.getChildAt(i);
+                if (child.getTag() != null) {
+                    views.add(child);
+                }
+            }
+            SharedPreferences orderPrefs = getContext().getSharedPreferences(PreferencesHelper.TRANSACTION_FIELDS_ORDER_CONTAINER, Context.MODE_PRIVATE);
+            for (int i = 0; i < views.size(); ++i) {
+                View child = views.get(i);
+                int position = orderPrefs.getInt(child.getTag().toString(), -1);
+                if (position >= 0) {
+                    itemsLayout.removeView(child);
+                    itemsLayout.addView(child, position);
+                }
+            }
+        }
 
 //        DisplayMetrics metrics = getContext().getResources().getDisplayMetrics();
 //        lp.setMargins(0, 0, 0,
