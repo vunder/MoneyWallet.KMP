@@ -23,6 +23,7 @@ import androidx.lifecycle.MutableLiveData;
 import ru.alexeystarchikov.moneywallet.Dagger.App;
 import ru.alexeystarchikov.moneywallet.R;
 import ru.alexeystarchikov.moneywallet.Reports.Models.ReportPresenter;
+import ru.alexeystarchikov.moneywallet.helpers.PreferencesHelper;
 
 public class ReportsViewModel extends AndroidViewModel {
 
@@ -75,7 +76,7 @@ public class ReportsViewModel extends AndroidViewModel {
                         activity.getString(R.string.report_receivers),
                         activity.getString(R.string.report_receivers_description))
         );
-        SharedPreferences preferences = application.getSharedPreferences("CustomReports", Context.MODE_PRIVATE);
+        SharedPreferences preferences = application.getSharedPreferences(PreferencesHelper.CUSTOM_REPORTS_CONTAINER, Context.MODE_PRIVATE);
         for (int i = 0; i < preferences.getInt("Count", 0); ++i) {
             try {
                 mCustomReports.add(new ReportPresenter(
@@ -106,7 +107,7 @@ public class ReportsViewModel extends AndroidViewModel {
     }
 
     public void deleteCustomReport(ReportPresenter presenter) {
-        SharedPreferences preferences = getApplication().getSharedPreferences("CustomReports", Context.MODE_PRIVATE);
+        SharedPreferences preferences = getApplication().getSharedPreferences(PreferencesHelper.CUSTOM_REPORTS_CONTAINER, Context.MODE_PRIVATE);
         int oldCount = preferences.getInt("Count", 0);
         mCustomReports.remove(presenter);
         mReports.remove(presenter);
