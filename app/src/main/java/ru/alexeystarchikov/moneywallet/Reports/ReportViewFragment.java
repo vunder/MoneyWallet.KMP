@@ -197,7 +197,7 @@ public class ReportViewFragment extends Fragment implements OnBackPressed {
         }
 
         Fragment fragment = null;
-        String prefix = viewModel.getClass().getSimpleName().replace("ReportViewModel", "");
+        String prefix = "ru.alexeystarchikov.moneywallet.Reports." + viewModel.getClass().getSimpleName().replace("ReportViewModel", "");
         switch (id) {
             case R.id.report_view_line:
                 try {
@@ -253,6 +253,7 @@ public class ReportViewFragment extends Fragment implements OnBackPressed {
             Fragment fragment = fragmentManager.findFragmentByTag("reportView");
             return (id == R.id.report_view_list && fragment instanceof ReportViewListFragment) ||
                     (id == R.id.report_view_line && fragment instanceof ReportViewLineFragment) ||
+                    (id == R.id.report_view_bar && fragment instanceof ReportBarView) ||
                     (id == R.id.report_view_pie && fragment instanceof ReportViewPieFragment);
         }
         return true;
