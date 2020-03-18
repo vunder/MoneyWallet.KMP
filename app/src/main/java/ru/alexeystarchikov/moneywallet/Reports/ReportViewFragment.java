@@ -20,6 +20,7 @@ import androidx.annotation.Nullable;
 import androidx.appcompat.app.ActionBar;
 import androidx.fragment.app.Fragment;
 import androidx.fragment.app.FragmentManager;
+import androidx.fragment.app.FragmentTransaction;
 import androidx.lifecycle.ViewModelProvider;
 
 import butterknife.BindView;
@@ -159,6 +160,7 @@ public class ReportViewFragment extends Fragment implements OnBackPressed {
                 FragmentManager fragmentManager = getActivity().getSupportFragmentManager();
                 fragmentManager
                         .beginTransaction()
+                        .setTransition(FragmentTransaction.TRANSIT_FRAGMENT_OPEN)
                         .replace(R.id.report_view_container, new ReportViewTransactionsFragment(), "reportView")
                         .addToBackStack("transactions")
                         .commit();
@@ -215,8 +217,13 @@ public class ReportViewFragment extends Fragment implements OnBackPressed {
 
         if (fragment != null && getActivity() != null) {
             FragmentManager fragmentManager = getActivity().getSupportFragmentManager();
+            Fragment currentFragment = fragmentManager.findFragmentByTag("reportView");
+            if (currentFragment instanceof ReportViewTransactionsFragment) {
+                fragmentManager.popBackStack();
+            }
             fragmentManager
                     .beginTransaction()
+                    .setTransition(FragmentTransaction.TRANSIT_FRAGMENT_OPEN)
                     .replace(R.id.report_view_container, fragment, "reportView")
                     .commit();
         }
