@@ -194,7 +194,6 @@ public class ReportViewFragment extends Fragment {
         }
 
         Fragment fragment = null;
-        String fragmentClassName = "";
         String prefix = viewModel.getClass().getSimpleName().replace("ReportViewModel", "");
         switch (id) {
             case R.id.report_view_line:
