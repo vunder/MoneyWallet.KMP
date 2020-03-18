@@ -28,13 +28,12 @@ import butterknife.ButterKnife;
 import butterknife.Unbinder;
 import ru.alexeystarchikov.moneywallet.Dagger.App;
 import ru.alexeystarchikov.moneywallet.Dao.MoneyWalletDatabase;
-import ru.alexeystarchikov.moneywallet.OnBackPressed;
 import ru.alexeystarchikov.moneywallet.R;
 import ru.alexeystarchikov.moneywallet.Reports.Models.ReportPresenter;
 import ru.alexeystarchikov.moneywallet.Reports.ViewModels.CustomReportViewModel;
 import ru.alexeystarchikov.moneywallet.Reports.ViewModels.ReportsViewModel;
 
-public class ReportViewFragment extends Fragment implements OnBackPressed {
+public class ReportViewFragment extends Fragment {
 
     private static final String PrefsName = "ReportPrefs";
 
@@ -183,11 +182,6 @@ public class ReportViewFragment extends Fragment implements OnBackPressed {
     @Override
     public void onCreateOptionsMenu(@NonNull Menu menu, MenuInflater inflater) {
         inflater.inflate(R.menu.menu_report, menu);
-    }
-
-    @Override
-    public boolean onBackPressed() {
-        return true;
     }
 
     private void changeCurrentView(int id) {
