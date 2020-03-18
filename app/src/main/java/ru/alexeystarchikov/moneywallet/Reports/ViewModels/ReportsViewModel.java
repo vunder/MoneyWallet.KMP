@@ -47,10 +47,10 @@ public class ReportsViewModel extends AndroidViewModel {
                         AccountBalanceViewModel.class,
                         activity.getString(R.string.report_account_balance),
                         activity.getString(R.string.report_account_balance_description)),
-//                new ReportPresenter(
-//                        ProfitAndLossViewModel.class,
-//                        activity.getString(R.string.report_profit_and_loss),
-//                        activity.getString(R.string.report_profit_and_loss_description)),
+                new ReportPresenter(
+                        ProfitAndLossReportViewModel.class,
+                        activity.getString(R.string.report_profit_and_loss),
+                        activity.getString(R.string.report_profit_and_loss_description)),
                 new ReportPresenter(
                         ProjectsReportViewModel.class,
                         activity.getString(R.string.report_projects),

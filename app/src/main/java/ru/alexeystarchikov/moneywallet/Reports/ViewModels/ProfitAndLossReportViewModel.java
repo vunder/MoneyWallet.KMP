@@ -21,4 +21,8 @@ public class ProfitAndLossReportViewModel extends CustomReportViewModel {
         };
     }
 
+    @Override
+    public boolean hasBarView() {
+        return true;
+    }
 }
