@@ -82,21 +82,21 @@ public class ProjectsReportViewModel extends CustomReportViewModel implements Re
                 ? mDatabase.getCurrencyDao().get(currencyId)
                 : mDatabase.getCurrencyDao().getMainCurrency();
 
-        StringBuilder transactionsConditions = new StringBuilder("\"Transaction\".ProjectProjectID=?");
-        transactionsConditions.append(" AND (\"Transaction\".Date>=?) AND (\"Transaction\".Date<?)");
-        transactionsConditions.append(" AND (\"Transaction\".OtherTransactionTransactionID IS NULL)");
+        StringBuilder transactionsConditions = new StringBuilder("`Transaction`.ProjectProjectID=?");
+        transactionsConditions.append(" AND (`Transaction`.Date>=?) AND (`Transaction`.Date<?)");
+        transactionsConditions.append(" AND (`Transaction`.OtherTransactionTransactionID IS NULL)");
         applyAccountsFilter(transactionsConditions);
         applyReceiversFilter(transactionsConditions);
-        applyCategoriesFilter(transactionsConditions);
+        applyCategoriesFilter(transactionsConditions, "Transaction");
         applyConfirmationFilter(transactionsConditions);
         transactionsConditions.append(" AND ((SELECT count(*) FROM Split WHERE ParentTransactionTransactionID=TransactionID)=0)");
 
         StringBuilder splitsConditions = new StringBuilder("(Split.ProjectProjectID=?)");
-        splitsConditions.append(" AND (\"Transaction\".Date>=?) AND (\"Transaction\".Date<?)");
-        splitsConditions.append(" AND (\"Transaction\".OtherTransactionTransactionID IS NULL)");
+        splitsConditions.append(" AND (`Transaction`.Date>=?) AND (`Transaction`.Date<?)");
+        splitsConditions.append(" AND (`Transaction`.OtherTransactionTransactionID IS NULL)");
         applyAccountsFilter(splitsConditions);
         applyReceiversFilter(splitsConditions);
-        applyCategoriesFilter(splitsConditions);
+        applyCategoriesFilter(splitsConditions, "Split");
         applyConfirmationFilter(splitsConditions);
 
         String currencyStatement = currency.isMain()
@@ -106,8 +106,8 @@ public class ProjectsReportViewModel extends CustomReportViewModel implements Re
                 SQLQueryHelper.getCurrencyRateStatement(),
                 SQLQueryHelper.getCurrencyRateStatementForCurrency(Integer.toString(currency.getId())));
 
-        String transactionsQuery = String.format("SELECT total(\"Transaction\".Amount * (%s)) FROM \"Transaction\" JOIN Account ON Account.AccountID=\"Transaction\".AccountAccountID WHERE %s", currencyStatement, transactionsConditions);
-        String splitsQuery = String.format("SELECT total(Split.Amount * (%s)) FROM Split JOIN \"Transaction\" ON \"Transaction\".TransactionID=Split.ParentTransactionTransactionID JOIN Account ON Account.AccountID=\"Transaction\".AccountAccountID WHERE %s", currencyStatement, splitsConditions);
+        String transactionsQuery = String.format("SELECT total(`Transaction`.Amount * (%s)) FROM `Transaction` JOIN Account ON Account.AccountID=`Transaction`.AccountAccountID WHERE %s", currencyStatement, transactionsConditions);
+        String splitsQuery = String.format("SELECT total(Split.Amount * (%s)) FROM Split JOIN `Transaction` ON `Transaction`.TransactionID=Split.ParentTransactionTransactionID JOIN Account ON Account.AccountID=`Transaction`.AccountAccountID WHERE %s", currencyStatement, splitsConditions);
 
         List<ProjectChartItem> items = new ArrayList<>();
         for (int i = 0; i < projects.size(); ++i) {
@@ -298,25 +298,25 @@ public class ProjectsReportViewModel extends CustomReportViewModel implements Re
         }
         String formatted = Arrays.toString(projects).replace("[", "").replace("]", "");
 
-        StringBuilder transactionsConditions = new StringBuilder(String.format("(\"Transaction\".ProjectProjectID IN (%s))", formatted));
-        transactionsConditions.append(" AND (\"Transaction\".Date>=?) AND (\"Transaction\".Date<?)");
-        transactionsConditions.append(" AND (\"Transaction\".OtherTransactionTransactionID IS NULL)");
+        StringBuilder transactionsConditions = new StringBuilder(String.format("(`Transaction`.ProjectProjectID IN (%s))", formatted));
+        transactionsConditions.append(" AND (`Transaction`.Date>=?) AND (`Transaction`.Date<?)");
+        transactionsConditions.append(" AND (`Transaction`.OtherTransactionTransactionID IS NULL)");
         applyAccountsFilter(transactionsConditions);
         applyReceiversFilter(transactionsConditions);
-        applyCategoriesFilter(transactionsConditions);
+        applyCategoriesFilter(transactionsConditions, "Transaction");
         applyConfirmationFilter(transactionsConditions);
         transactionsConditions.append("AND ((SELECT count(*) FROM Split WHERE ParentTransactionTransactionID=TransactionID)=0)");
 
         StringBuilder splitsConditions = new StringBuilder(String.format("(Split.ProjectProjectID IN (%s))", formatted));
-        splitsConditions.append(" AND (\"Transaction\".Date>=?) AND (\"Transaction\".Date<?)");
-        splitsConditions.append(" AND (\"Transaction\".OtherTransactionTransactionID IS NULL)");
+        splitsConditions.append(" AND (`Transaction`.Date>=?) AND (`Transaction`.Date<?)");
+        splitsConditions.append(" AND (`Transaction`.OtherTransactionTransactionID IS NULL)");
         applyAccountsFilter(splitsConditions);
         applyReceiversFilter(splitsConditions);
-        applyCategoriesFilter(splitsConditions);
+        applyCategoriesFilter(splitsConditions, "Split");
         applyConfirmationFilter(splitsConditions);
 
-        String transactionsQuery = String.format("SELECT \"Transaction\".* FROM \"Transaction\" JOIN Account ON Account.AccountID=\"Transaction\".AccountAccountID WHERE %s", transactionsConditions);
-        String splitsQuery = String.format("SELECT \"Transaction\".* FROM Split JOIN \"Transaction\" ON \"Transaction\".TransactionID=Split.ParentTransactionTransactionID JOIN Account ON Account.AccountID=\"Transaction\".AccountAccountID WHERE %s", splitsConditions);
+        String transactionsQuery = String.format("SELECT `Transaction`.* FROM `Transaction` JOIN Account ON Account.AccountID=`Transaction`.AccountAccountID WHERE %s", transactionsConditions);
+        String splitsQuery = String.format("SELECT `Transaction`.* FROM Split JOIN `Transaction` ON `Transaction`.TransactionID=Split.ParentTransactionTransactionID JOIN Account ON Account.AccountID=`Transaction`.AccountAccountID WHERE %s", splitsConditions);
 
         //Date range
         Date[] dates = new Date[2];

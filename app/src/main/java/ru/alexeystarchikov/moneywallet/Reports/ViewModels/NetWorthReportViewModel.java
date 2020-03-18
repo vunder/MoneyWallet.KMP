@@ -49,8 +49,8 @@ public class NetWorthReportViewModel extends CustomReportViewModel {
         StringBuilder conditions = new StringBuilder();
         applyAccountsFilter(conditions);
         applyReceiversFilter(conditions);
-        boolean hasCategories = applyCategoriesFilter(conditions);
-        boolean hasProjects = applyProjectsFilter(conditions);
+        boolean hasCategories = applyCategoriesFilter(conditions, "Transaction");
+        boolean hasProjects = applyProjectsFilter(conditions, "Transaction");
         applyConfirmationFilter(conditions);
 
         StringBuilder transactionsConditions = new StringBuilder(conditions);
@@ -81,8 +81,8 @@ public class NetWorthReportViewModel extends CustomReportViewModel {
         if (hasCategories || hasProjects) {
             applyAccountsFilter(splitsConditions);
             applyReceiversFilter(splitsConditions);
-            applyCategoriesFilter(splitsConditions);
-            applyProjectsFilter(splitsConditions);
+            applyCategoriesFilter(splitsConditions, "Split");
+            applyProjectsFilter(splitsConditions, "Split");
             applyConfirmationFilter(splitsConditions);
             cursor = mDatabase.query(
                     String.format(
