@@ -50,13 +50,13 @@ public class ReportViewFragment extends Fragment implements OnBackPressed {
     }
 
     @Inject
-    ViewModelProvider.Factory mViewModelFactory;
+    ViewModelProvider.Factory viewModelFactory;
     @Inject
-    MoneyWalletDatabase mDatabase;
+    MoneyWalletDatabase database;
     private CustomReportViewModel viewModel;
-    private Unbinder mUnbinder;
+    private Unbinder unbinder;
     @BindView(R.id.progressBar)
-    NumberProgressBar mProgressBar;
+    NumberProgressBar progressBar;
     @BindView(R.id.report_selection)
     BottomNavigationView navigationBar;
 
@@ -66,10 +66,10 @@ public class ReportViewFragment extends Fragment implements OnBackPressed {
 
         if (getActivity() != null) {
             ((App) getActivity().getApplication()).getAppComponent().inject(this);
-            ReportsViewModel reportsViewModel = new ViewModelProvider(getActivity(), mViewModelFactory).get(ReportsViewModel.class);
+            ReportsViewModel reportsViewModel = new ViewModelProvider(getActivity(), viewModelFactory).get(ReportsViewModel.class);
             ReportPresenter presenter = reportsViewModel.getSelectedReport().getValue();
             if (presenter != null) {
-                viewModel = new ViewModelProvider(getActivity(), mViewModelFactory).get(presenter.ReportType);
+                viewModel = new ViewModelProvider(getActivity(), viewModelFactory).get(presenter.ReportType);
                 viewModel.setPresenter(presenter, getActivity());
             }
             if (viewModel == null) {
@@ -83,7 +83,7 @@ public class ReportViewFragment extends Fragment implements OnBackPressed {
     public View onCreateView(@NonNull LayoutInflater inflater, @Nullable ViewGroup container, @Nullable Bundle savedInstanceState) {
         setHasOptionsMenu(true);
         View view = inflater.inflate(R.layout.fragment_report_view, container, false);
-        mUnbinder = ButterKnife.bind(this, view);
+        unbinder = ButterKnife.bind(this, view);
 
         if (viewModel == null) {
             return view;
@@ -149,10 +149,10 @@ public class ReportViewFragment extends Fragment implements OnBackPressed {
         });
         viewModel.progress().observe(getViewLifecycleOwner(), progress -> {
             if (progress != null && progress > 0) {
-                mProgressBar.setVisibility(View.VISIBLE);
-                mProgressBar.setProgress(progress);
+                progressBar.setVisibility(View.VISIBLE);
+                progressBar.setProgress(progress);
             } else {
-                mProgressBar.setVisibility(View.INVISIBLE);
+                progressBar.setVisibility(View.INVISIBLE);
             }
         });
         viewModel.selectedChartItem().observe(getViewLifecycleOwner(), chartItem -> {
@@ -174,8 +174,8 @@ public class ReportViewFragment extends Fragment implements OnBackPressed {
             SharedPreferences prefs = getContext().getSharedPreferences(PrefsName, Context.MODE_PRIVATE);
             prefs.edit().clear().apply();
         }
-        if (mUnbinder != null) {
-            mUnbinder.unbind();
+        if (unbinder != null) {
+            unbinder.unbind();
         }
         super.onDestroy();
     }
