@@ -194,18 +194,40 @@ public class ReportViewFragment extends Fragment {
         }
 
         Fragment fragment = null;
+        String fragmentClassName = "";
+        String prefix = viewModel.getClass().getSimpleName().replace("ReportViewModel", "");
         switch (id) {
             case R.id.report_view_line:
-                fragment = new ReportViewLineFragment();
+                try {
+                    Class<? extends Fragment> klass = Class.forName(prefix + ReportViewLineFragment.class.getSimpleName()).asSubclass(Fragment.class);
+                    fragment = klass.newInstance();
+                } catch (Exception e) {
+                    fragment = new ReportViewLineFragment();
+                }
                 break;
             case R.id.report_view_bar:
-                fragment = new ReportViewBarFragment();
+                try {
+                    Class<? extends Fragment> klass = Class.forName(prefix + ReportViewBarFragment.class.getSimpleName()).asSubclass(Fragment.class);
+                    fragment = klass.newInstance();
+                } catch (Exception e) {
+                    fragment = new ReportViewBarFragment();
+                }
                 break;
             case R.id.report_view_pie:
-                fragment = new ReportViewPieFragment();
+                try {
+                    Class<? extends Fragment> klass = Class.forName(prefix + ReportViewPieFragment.class.getSimpleName()).asSubclass(Fragment.class);
+                    fragment = klass.newInstance();
+                } catch (Exception e) {
+                    fragment = new ReportViewPieFragment();
+                }
                 break;
             case R.id.report_view_list:
-                fragment = new ReportViewListFragment();
+                try {
+                    Class<? extends Fragment> klass = Class.forName(prefix + ReportViewListFragment.class.getSimpleName()).asSubclass(Fragment.class);
+                    fragment = klass.newInstance();
+                } catch (Exception e) {
+                    fragment = new ReportViewListFragment();
+                }
                 break;
         }
 
