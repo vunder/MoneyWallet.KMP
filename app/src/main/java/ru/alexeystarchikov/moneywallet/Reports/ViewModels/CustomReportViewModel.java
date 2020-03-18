@@ -2,9 +2,11 @@ package ru.alexeystarchikov.moneywallet.Reports.ViewModels;
 
 import android.annotation.SuppressLint;
 import android.app.Activity;
+
 import androidx.lifecycle.LiveData;
 import androidx.lifecycle.MutableLiveData;
 import androidx.lifecycle.ViewModel;
+
 import android.content.Context;
 import android.os.AsyncTask;
 
@@ -37,6 +39,7 @@ public class CustomReportViewModel extends ViewModel {
     MutableLiveData<Integer> mProgress = new MutableLiveData<>();
     ReportConfiguration mConfiguration;
     private MutableLiveData<String> mTotalValueText = new MutableLiveData<>();
+    private MutableLiveData<ChartItem> selectedChartItemData = new MutableLiveData<>();
 
     @Inject
     public CustomReportViewModel(MoneyWalletDatabase database) {
@@ -72,6 +75,10 @@ public class CustomReportViewModel extends ViewModel {
 
     public LiveData<Integer> progress() {
         return mProgress;
+    }
+
+    public LiveData<ChartItem> selectedChartItem() {
+        return selectedChartItemData;
     }
 
     void updateInternal() {
@@ -161,8 +168,7 @@ public class CustomReportViewModel extends ViewModel {
     }
 
     private boolean applyListCondition(StringBuilder query, int[] ids, boolean includeEmpty, String field) {
-        if (includeEmpty && (ids == null || ids.length == 0))
-        {
+        if (includeEmpty && (ids == null || ids.length == 0)) {
             return false;
         }
         query.append(" AND (");
@@ -179,7 +185,7 @@ public class CustomReportViewModel extends ViewModel {
 //            if (includeEmpty) {
 //                query.append("(").append(field).append(" IS NULL)");
 //            } else {
-                query.append("(NOT ").append(field).append(" IS NULL)");
+            query.append("(NOT ").append(field).append(" IS NULL)");
 //            }
         }
         query.append(")\n");
@@ -267,5 +273,11 @@ public class CustomReportViewModel extends ViewModel {
 
     public boolean hasListView() {
         return false;
+    }
+
+    public void setChartItem(ChartItem chartItem) {
+        if (this instanceof ReportItemTransaction) {
+            selectedChartItemData.postValue(chartItem);
+        }
     }
 }

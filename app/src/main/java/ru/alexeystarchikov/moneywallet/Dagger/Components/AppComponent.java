@@ -44,6 +44,7 @@ import ru.alexeystarchikov.moneywallet.Reports.Dialogs.ReceiversSelectionDialogF
 import ru.alexeystarchikov.moneywallet.Reports.Dialogs.ReportDateRangeDialogFragment;
 import ru.alexeystarchikov.moneywallet.Reports.ReportSettingsFragment;
 import ru.alexeystarchikov.moneywallet.Reports.ReportViewFragment;
+import ru.alexeystarchikov.moneywallet.Reports.ReportViewFragmentBase;
 import ru.alexeystarchikov.moneywallet.Reports.ReportsActivity;
 import ru.alexeystarchikov.moneywallet.Reports.ReportsListFragment;
 import ru.alexeystarchikov.moneywallet.ReviewFragment;
@@ -108,4 +109,5 @@ public interface AppComponent {
     void inject(AccountGroupEditFragment fragment);
     void inject(DatabaseClearPreferenceDialogFragmentCompat preference);
     void inject(TransactionImagesFragment fragment);
+    void inject(ReportViewFragmentBase fragment);
 }
