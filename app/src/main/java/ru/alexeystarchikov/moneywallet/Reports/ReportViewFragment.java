@@ -19,6 +19,7 @@ import androidx.annotation.NonNull;
 import androidx.annotation.Nullable;
 import androidx.appcompat.app.ActionBar;
 import androidx.fragment.app.Fragment;
+import androidx.fragment.app.FragmentActivity;
 import androidx.fragment.app.FragmentManager;
 import androidx.fragment.app.FragmentTransaction;
 import androidx.lifecycle.ViewModelProvider;
@@ -28,12 +29,13 @@ import butterknife.ButterKnife;
 import butterknife.Unbinder;
 import ru.alexeystarchikov.moneywallet.Dagger.App;
 import ru.alexeystarchikov.moneywallet.Dao.MoneyWalletDatabase;
+import ru.alexeystarchikov.moneywallet.OnBackPressed;
 import ru.alexeystarchikov.moneywallet.R;
 import ru.alexeystarchikov.moneywallet.Reports.Models.ReportPresenter;
 import ru.alexeystarchikov.moneywallet.Reports.ViewModels.CustomReportViewModel;
 import ru.alexeystarchikov.moneywallet.Reports.ViewModels.ReportsViewModel;
 
-public class ReportViewFragment extends Fragment {
+public class ReportViewFragment extends Fragment implements OnBackPressed {
 
     private static final String PrefsName = "ReportPrefs";
 
@@ -115,8 +117,9 @@ public class ReportViewFragment extends Fragment {
         menu.findItem(R.id.report_view_bar).setVisible(viewModel.hasBarView());
         menu.findItem(R.id.report_view_pie).setVisible(viewModel.hasPieView());
         menu.findItem(R.id.report_view_list).setVisible(viewModel.hasListView());
-        if (getContext() != null) {
-            SharedPreferences prefs = getContext().getSharedPreferences(PrefsName, Context.MODE_PRIVATE);
+        FragmentActivity activity = getActivity();
+        if (activity != null) {
+            SharedPreferences prefs = activity.getSharedPreferences(PrefsName, Context.MODE_PRIVATE);
             int id = prefs.getInt("id", 0);
             for (int i = 0; i < menu.size(); ++i) {
                 MenuItem menuItem = menu.getItem(i);
@@ -251,6 +254,23 @@ public class ReportViewFragment extends Fragment {
             return (id == R.id.report_view_list && fragment instanceof ReportViewListFragment) ||
                     (id == R.id.report_view_line && fragment instanceof ReportViewLineFragment) ||
                     (id == R.id.report_view_pie && fragment instanceof ReportViewPieFragment);
+        }
+        return true;
+    }
+
+    @Override
+    public boolean onBackPressed() {
+        if (getActivity() != null) {
+            FragmentManager fragmentManager = getActivity().getSupportFragmentManager();
+            if (fragmentManager.getBackStackEntryCount() < 2) {
+                // When going back from non-transactions view, we need to remove report-view fragment.
+                // Otherwise initial report-view set will not work since fragment would exists and
+                // IsCurrentView would always return true
+                Fragment fragment = fragmentManager.findFragmentByTag("reportView");
+                if (fragment != null) {
+                    fragmentManager.beginTransaction().remove(fragment).commit();
+                }
+            }
         }
         return true;
     }
