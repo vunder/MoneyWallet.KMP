@@ -35,6 +35,11 @@ import ru.alexeystarchikov.moneywallet.Reports.Models.ChartItem;
 import ru.alexeystarchikov.moneywallet.Reports.Models.ProfitAndLossChartItem;
 
 public class ProfitAndLossReportViewBarFragment extends ReportViewFragmentBase implements ReportBarView {
+    private static final int LOSS_COLOR = Color.argb(0xCF, 0xFF, 0, 0);
+    private static final int PROFIT_COLOR = Color.argb(0xCF, 0,0x80,0);
+    private static final int DIFF_ALPHA = 0xCF;
+    private static final int DIFF_COLOR = Color.argb(DIFF_ALPHA, 0,0,0xFF);
+
     private Unbinder unbinder;
 
     @BindView(R.id.chart)
@@ -71,7 +76,7 @@ public class ProfitAndLossReportViewBarFragment extends ReportViewFragmentBase i
 
                 //Profit & Loss
                 BarDataSet set = new BarDataSet(plEntries, "Profit & Loss");
-                set.setColors(Color.argb(0xCF, 0,0x80,0), Color.argb(0xCF, 0xFF, 0, 0));
+                set.setColors(LOSS_COLOR, PROFIT_COLOR);
 
                 BarData barData = new BarData(set);
 
@@ -83,9 +88,9 @@ public class ProfitAndLossReportViewBarFragment extends ReportViewFragmentBase i
                 // Diff
                 LineDataSet dSet = new LineDataSet(dEntries, "Diff");
 //                dSet.setMode(LineDataSet.Mode.CUBIC_BEZIER);
-                dSet.setColor(Color.argb(0x94, 0, 0, 0xFF));
-                dSet.setFillColor(Color.argb(0x94, 0, 0, 0xFF));
-                dSet.setFillAlpha(0x94);
+                dSet.setColor(DIFF_COLOR);
+                dSet.setFillColor(DIFF_COLOR);
+                dSet.setFillAlpha(DIFF_ALPHA);
                 dSet.setDrawFilled(true);
                 dSet.setFillFormatter((ds, dp) -> 0);
                 LineData lineData = new LineData(dSet);
