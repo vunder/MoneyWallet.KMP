@@ -82,10 +82,11 @@ public class ProfitAndLossReportViewBarFragment extends ReportViewFragmentBase i
 
                 // Diff
                 LineDataSet dSet = new LineDataSet(dEntries, "Diff");
+//                dSet.setMode(LineDataSet.Mode.CUBIC_BEZIER);
                 dSet.setColor(Color.argb(0x94, 0, 0, 0xFF));
                 dSet.setFillColor(Color.argb(0x94, 0, 0, 0xFF));
-                dSet.setFillAlpha(110);
-                dSet.setMode(LineDataSet.Mode.CUBIC_BEZIER);
+                dSet.setFillAlpha(0x94);
+                dSet.setDrawFilled(true);
                 LineData lineData = new LineData(dSet);
                 if (getContext() != null) {
                     lineData.setValueTextColor(getTextColor(getContext()));
