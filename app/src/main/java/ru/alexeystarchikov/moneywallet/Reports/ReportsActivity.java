@@ -89,7 +89,7 @@ public class ReportsActivity extends AppCompatActivity {
             if (findViewById(R.id.fragment_container) != null) {
                 getSupportFragmentManager()
                         .beginTransaction()
-                        .add(R.id.fragment_container, ReportsListFragment.newInstance())
+                        .replace(R.id.fragment_container, ReportsListFragment.newInstance())
                         .commit();
             } else {
                 viewModel.getReports().observe(this, reports -> viewModel.selectReport(reports.get(0)));

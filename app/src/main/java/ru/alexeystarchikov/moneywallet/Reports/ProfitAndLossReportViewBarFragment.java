@@ -75,7 +75,7 @@ public class ProfitAndLossReportViewBarFragment extends ReportViewFragmentBase i
 
                 BarData barData = new BarData(set);
 
-                long l = list.get(1).Date.getTime() - list.get(0).Date.getTime();
+//                long l = list.get(1).Date.getTime() - list.get(0).Date.getTime();
                 float f = 30 * 24 * 60 * 60 * 1000f;
                 barData.setBarWidth(0.9f * f);
                 data.setData(barData);
@@ -87,6 +87,7 @@ public class ProfitAndLossReportViewBarFragment extends ReportViewFragmentBase i
                 dSet.setFillColor(Color.argb(0x94, 0, 0, 0xFF));
                 dSet.setFillAlpha(0x94);
                 dSet.setDrawFilled(true);
+                dSet.setFillFormatter((ds, dp) -> 0);
                 LineData lineData = new LineData(dSet);
                 if (getContext() != null) {
                     lineData.setValueTextColor(getTextColor(getContext()));

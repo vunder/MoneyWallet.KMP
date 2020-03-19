@@ -125,7 +125,7 @@ public class ReportViewFragment extends Fragment implements OnBackPressed {
                 MenuItem menuItem = menu.getItem(i);
                 if (menuItem.isVisible() && (menuItem.getItemId() == id || id == 0)) {
                     menuItem.setChecked(true);
-                    changeCurrentView(menuItem.getItemId());
+                    changeCurrentView(menuItem.getItemId(), true);
                     break;
                 }
             }
@@ -188,7 +188,11 @@ public class ReportViewFragment extends Fragment implements OnBackPressed {
     }
 
     private void changeCurrentView(int id) {
-        if (isCurrentView(id)) {
+        changeCurrentView(id, false);
+    }
+
+    private void changeCurrentView(int id, boolean override) {
+        if (!override && isCurrentView(id)) {
             return;
         }
         if (getContext() != null) {
