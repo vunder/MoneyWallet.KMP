@@ -10,6 +10,7 @@ import androidx.annotation.NonNull;
 import androidx.annotation.Nullable;
 
 import com.github.mikephil.charting.charts.CombinedChart;
+import com.github.mikephil.charting.components.YAxis;
 import com.github.mikephil.charting.data.BarData;
 import com.github.mikephil.charting.data.BarDataSet;
 import com.github.mikephil.charting.data.BarEntry;
@@ -61,43 +62,42 @@ public class ProfitAndLossReportViewBarFragment extends ReportViewFragmentBase i
             if (list != null && !list.isEmpty()) {
                 CombinedData data = new CombinedData();
 
-                //Profit & Loss
                 List<BarEntry> pEntries = new ArrayList<>();
                 List<BarEntry> lEntries = new ArrayList<>();
+                List<Entry> dEntries = new ArrayList<>();
                 for (ChartItem item : list) {
-                    pEntries.add(new BarEntry(item.Date.getTime(), ((ProfitAndLossChartItem)item).Profit.floatValue()));
-                    lEntries.add(new BarEntry(item.Date.getTime(), ((ProfitAndLossChartItem)item).Loss.floatValue()));
+                    ProfitAndLossChartItem plItem = (ProfitAndLossChartItem) item;
+                    pEntries.add(new BarEntry(plItem.Date.getTime(), plItem.Profit.floatValue()));
+                    lEntries.add(new BarEntry(plItem.Date.getTime(), plItem.Loss.floatValue()));
+                    dEntries.add(new Entry(plItem.Date.getTime(), plItem.Value.floatValue()));
                 }
+
+                //Profit & Loss
                 BarDataSet pSet = new BarDataSet(pEntries, "Profit");
                 pSet.setColor(Color.GREEN);
                 BarDataSet lSet = new BarDataSet(lEntries, "Loss");
-                pSet.setColor(Color.RED);
+                lSet.setColor(Color.RED);
 
                 float groupSpace = 0.06f;
                 float barSpace = 0.02f; // x2 dataset
                 float barWidth = 0.45f; // x2 dataset
-                // (0.45 + 0.02) * 2 + 0.06 = 1.00 -> interval per "group"
-                BarData d1 = new BarData(pSet);
-                BarData d2 = new BarData(lSet);
-                data.setData(d1);
-                data.setData(d2);
-                d1.setBarWidth(barWidth);
-                d2.setBarWidth(barWidth);
+                // (0.02 + 0.45) * 2 + 0.06 = 1.00 -> interval per "group"
+                BarData barData = new BarData(pSet, lSet);
+//                barData.setBarWidth(barWidth);
+//                barData.groupBars(list.get(0).Date.getTime(), groupSpace, barSpace);
+                data.setData(barData);
 
                 // Diff
-                List<Entry> dEntries = new ArrayList<>();
-                for (ChartItem item : list) {
-                    dEntries.add(new Entry(item.Date.getTime(), item.Value.floatValue()));
-                }
-                LineDataSet lineDataSet = new LineDataSet(dEntries, viewModel.reportTitle().getValue());
-                lineDataSet.setColor(Color.rgb(107, 212, 224));
-//                lineDataSet.setFillColor(Color.rgb(107, 212, 224));
-                LineData lineData = new LineData(lineDataSet);
-                lineData.setValueFormatter((value, entry, dataSetIndex, viewPortHandler) -> currency.amountToText(BigDecimal.valueOf(value)));
+                LineDataSet dSet = new LineDataSet(dEntries, viewModel.reportTitle().getValue());
+                dSet.setColor(Color.rgb(107, 212, 224));
+                dSet.setMode(LineDataSet.Mode.CUBIC_BEZIER);
+                LineData lineData = new LineData(dSet);
                 if (getContext() != null) {
                     lineData.setValueTextColor(getTextColor(getContext()));
                 }
                 data.setData(lineData);
+
+                data.setValueFormatter((value, entry, dataSetIndex, viewPortHandler) -> currency.amountToText(BigDecimal.valueOf(value)));
 
 
                 chart.setData(data);
