@@ -710,9 +710,11 @@ public class AccountDetailsFragment extends Fragment implements OnBackPressed {
                     }
                     return true;
                 case R.id.duplicate_transaction:
-                    Intent transactionIntent = TransactionActivity.newIntent(getContext(), tracker.getSelection().iterator().next().intValue(), true);
-                    startActivity(transactionIntent);
-                    tracker.clearSelection();
+                    if (!tracker.getSelection().isEmpty()) {
+                        Intent transactionIntent = TransactionActivity.newIntent(getContext(), tracker.getSelection().iterator().next().intValue(), true);
+                        startActivity(transactionIntent);
+                        tracker.clearSelection();
+                    }
                     return true;
                 case R.id.change_receiver:
                     AppCompatActivity activity = (AppCompatActivity) getActivity();
