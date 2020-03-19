@@ -13,7 +13,9 @@ import android.graphics.BitmapFactory;
 import android.graphics.Matrix;
 import android.net.Uri;
 import android.os.AsyncTask;
+import android.os.Build;
 import android.os.Bundle;
+import android.os.ParcelFileDescriptor;
 import android.os.Parcelable;
 import android.provider.MediaStore;
 import android.util.Log;
@@ -290,19 +292,27 @@ public class TransactionImagesFragment extends Fragment implements OnBackPressed
             } else if (getContext() != null) {
                 Uri uri = data.getData();
                 if (uri != null) {
-                    String[] filePathColumn = {MediaStore.Images.Media.DATA};
-                    Cursor cursor = getContext().getContentResolver().query(uri,
-                            filePathColumn, null, null, null);
-                    if (cursor != null) {
-                        cursor.moveToFirst();
-
-                        int columnIndex = cursor.getColumnIndex(filePathColumn[0]);
-                        String picturePath = cursor.getString(columnIndex);
-                        Bitmap bitmap = BitmapFactory.decodeFile(picturePath);
-                        if (bitmap != null) {
-                            addBitmap(bitmap);
+                    Bitmap bitmap = null;
+                    if (Build.VERSION.SDK_INT >= Build.VERSION_CODES.Q) {
+                        try (ParcelFileDescriptor pfd = getContext().getContentResolver().openFileDescriptor(uri, "r")) {
+                            if (pfd != null) {
+                                bitmap = BitmapFactory.decodeFileDescriptor(pfd.getFileDescriptor());
+                            }
+                        } catch (IOException ex) {
+                            bitmap = null;
                         }
-                        cursor.close();
+                    } else {
+                        String[] filePathColumn = {MediaStore.Images.Media.DATA};
+                        Cursor cursor = getContext().getContentResolver().query(uri,
+                                filePathColumn, null, null, null);
+                        if (cursor != null && cursor.moveToFirst()) {
+                            String picturePath = cursor.getString(0);
+                            cursor.close();
+                            bitmap = BitmapFactory.decodeFile(picturePath);
+                        }
+                    }
+                    if (bitmap != null) {
+                        addBitmap(bitmap);
                     }
                 }
             }
@@ -566,6 +576,7 @@ public class TransactionImagesFragment extends Fragment implements OnBackPressed
         private OnResizeListener listener;
 
         ImageResizeTask(int desiredSize, @NotNull OnResizeListener listener) {
+            this.desiredSize = desiredSize;
             this.listener = listener;
         }
 
@@ -608,7 +619,7 @@ public class TransactionImagesFragment extends Fragment implements OnBackPressed
             Matrix matrix = new Matrix();
             // RESIZE THE BIT MAP
             matrix.postScale(scale, scale);
-            matrix.postRotate(90);
+//            matrix.postRotate(90);
 
             // "RECREATE" THE NEW BITMAP
             return Bitmap.createBitmap(bitmap, 0, 0, width, height, matrix, false);

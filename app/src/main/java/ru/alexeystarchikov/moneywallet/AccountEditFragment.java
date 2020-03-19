@@ -11,10 +11,12 @@ import android.graphics.Bitmap;
 import android.graphics.BitmapFactory;
 import android.graphics.Matrix;
 import android.net.Uri;
+import android.os.Build;
 import android.os.Bundle;
 
 import androidx.annotation.NonNull;
 
+import android.os.ParcelFileDescriptor;
 import android.os.Parcelable;
 import android.provider.MediaStore;
 import android.view.LayoutInflater;
@@ -279,20 +281,28 @@ public class AccountEditFragment extends Fragment {
             } else if (getContext() != null) {
                 Uri uri = data.getData();
                 if (uri != null) {
-                    String[] filePathColumn = {MediaStore.Images.Media.DATA};
-                    Cursor cursor = getContext().getContentResolver().query(uri,
-                            filePathColumn, null, null, null);
-                    if (cursor != null) {
-                        cursor.moveToFirst();
-
-                        int columnIndex = cursor.getColumnIndex(filePathColumn[0]);
-                        String picturePath = cursor.getString(columnIndex);
-                        Bitmap bitmap = BitmapFactory.decodeFile(picturePath);
-                        if (bitmap != null) {
-                            setAccountBitmap(bitmap);
-                            bitmap.recycle();
+                    Bitmap bitmap = null;
+                    if (Build.VERSION.SDK_INT >= Build.VERSION_CODES.Q) {
+                        try (ParcelFileDescriptor pfd = getContext().getContentResolver().openFileDescriptor(uri, "r")) {
+                            if (pfd != null) {
+                                bitmap = BitmapFactory.decodeFileDescriptor(pfd.getFileDescriptor());
+                            }
+                        } catch (IOException ex) {
+                            bitmap = null;
                         }
-                        cursor.close();
+                    } else {
+                        String[] filePathColumn = {MediaStore.Images.Media.DATA};
+                        Cursor cursor = getContext().getContentResolver().query(uri,
+                                filePathColumn, null, null, null);
+                        if (cursor != null) {
+                            cursor.moveToFirst();
+                            String picturePath = cursor.getString(0);
+                            bitmap = BitmapFactory.decodeFile(picturePath);
+                            cursor.close();
+                        }
+                    }
+                    if (bitmap != null) {
+                        setAccountBitmap(bitmap);
                     }
                 }
             }
