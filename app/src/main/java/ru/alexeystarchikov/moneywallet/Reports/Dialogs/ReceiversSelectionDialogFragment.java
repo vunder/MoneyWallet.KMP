@@ -319,15 +319,15 @@ public class ReceiversSelectionDialogFragment extends DialogFragment {
                     return (long) getAdapterPosition();
                 }
 
-                @Override
-                public boolean inSelectionHotspot(@NonNull MotionEvent e) {
-                    return true;
-                }
-
-                @Override
-                public boolean inDragRegion(@NonNull MotionEvent e) {
-                    return false;
-                }
+//                @Override
+//                public boolean inSelectionHotspot(@NonNull MotionEvent e) {
+//                    return true;
+//                }
+//
+//                @Override
+//                public boolean inDragRegion(@NonNull MotionEvent e) {
+//                    return false;
+//                }
             };
         }
 
