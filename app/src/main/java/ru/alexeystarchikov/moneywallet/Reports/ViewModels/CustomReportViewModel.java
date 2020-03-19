@@ -124,7 +124,7 @@ public class CustomReportViewModel extends ViewModel {
     void applyAccountsFilter(StringBuilder query) {
         int[] accounts = mConfiguration.getAccounts();
         if (accounts != null && accounts.length > 0) {
-            query.append("AND (\"Transaction\".AccountAccountID IN (");
+            query.append("AND (`Transaction`.AccountAccountID IN (");
             for (int i = 0; i < accounts.length - 1; ++i) {
                 query.append(accounts[i]).append(", ");
             }
@@ -137,33 +137,25 @@ public class CustomReportViewModel extends ViewModel {
                 query,
                 mConfiguration.getReceivers(),
                 mConfiguration.considerEmptyReceiver(),
-                "\"Transaction\".ReceiverReceiverID"
+                "`Transaction`.ReceiverReceiverID"
         );
     }
 
-    boolean applyCategoriesFilter(StringBuilder query) {
-        return applyCategoriesFilter(query, "\"Transaction\".CategoryCategoryID");
-    }
-
-    private boolean applyCategoriesFilter(StringBuilder query, String field) {
+    boolean applyCategoriesFilter(StringBuilder query, String table) {
         return applyListCondition(
                 query,
                 mConfiguration.getCategories(),
                 mConfiguration.considerEmptyCategory(),
-                field
+                "`" + table + "`.CategoryCategoryID"
         );
     }
 
-    boolean applyProjectsFilter(StringBuilder query) {
-        return applyProjectsFilter(query, "\"Transaction\".ProjectProjectID");
-    }
-
-    private boolean applyProjectsFilter(StringBuilder query, String field) {
+    boolean applyProjectsFilter(StringBuilder query, String table) {
         return applyListCondition(
                 query,
                 mConfiguration.getProjects(),
                 mConfiguration.considerEmptyProject(),
-                field
+                "`" + table + "`.ProjectProjectID"
         );
     }
 

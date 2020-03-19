@@ -71,8 +71,8 @@ public class ReceiversReportViewModel extends CustomReportViewModel implements R
         StringBuilder transactionsConditions = new StringBuilder("`Transaction`.ReceiverReceiverID=?");
         transactionsConditions.append(" AND (`Transaction`.Date>=?) AND (`Transaction`.Date<?)");
         applyAccountsFilter(transactionsConditions);
-        applyCategoriesFilter(transactionsConditions);
-        applyProjectsFilter(transactionsConditions);
+        applyCategoriesFilter(transactionsConditions, "Transaction");
+        applyProjectsFilter(transactionsConditions, "Transaction");
         applyConfirmationFilter(transactionsConditions);
 
         String currencyStatement = currency.isMain()
@@ -147,8 +147,8 @@ public class ReceiversReportViewModel extends CustomReportViewModel implements R
         StringBuilder transactionsConditions = new StringBuilder("(`Transaction`.ReceiverReceiverID=?)");
         transactionsConditions.append(" AND (`Transaction`.Date>=?) AND (`Transaction`.Date<?)");
         applyAccountsFilter(transactionsConditions);
-        applyCategoriesFilter(transactionsConditions);
-        applyProjectsFilter(transactionsConditions);
+        applyCategoriesFilter(transactionsConditions, "Transaction");
+        applyProjectsFilter(transactionsConditions, "Transaction");
         applyConfirmationFilter(transactionsConditions);
 
         String transactionsQuery = String.format("SELECT `Transaction`.* FROM `Transaction` JOIN Account ON Account.AccountID=`Transaction`.AccountAccountID WHERE %s", transactionsConditions);

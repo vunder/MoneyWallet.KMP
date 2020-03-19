@@ -58,15 +58,15 @@ public class AccountBalanceViewModel extends CustomReportViewModel {
         StringBuilder transactionsConditions = new StringBuilder();
         StringBuilder splitsConditions = new StringBuilder();
         applyReceiversFilter(transactionsConditions);
-        boolean hasCategories = applyCategoriesFilter(transactionsConditions);
-        boolean hasProjects = applyProjectsFilter(transactionsConditions);
+        boolean hasCategories = applyCategoriesFilter(transactionsConditions, "Transaction");
+        boolean hasProjects = applyProjectsFilter(transactionsConditions, "Transaction");
         applyConfirmationFilter(transactionsConditions);
 
         if (hasCategories || hasProjects) {
             transactionsConditions.append("AND ((SELECT count(*) FROM Split WHERE ParentTransactionTransactionID=TransactionID)=0)").append("\n");
             applyReceiversFilter(splitsConditions);
-            applyCategoriesFilter(splitsConditions);
-            applyProjectsFilter(splitsConditions);
+            applyCategoriesFilter(splitsConditions, "Split");
+            applyProjectsFilter(splitsConditions, "Split");
             applyConfirmationFilter(splitsConditions);
         }
 
@@ -80,7 +80,7 @@ public class AccountBalanceViewModel extends CustomReportViewModel {
         BigDecimal sum = BigDecimal.ZERO;
         Cursor cursor = mDatabase.query(
                 String.format(
-                        "SELECT total(\"Transaction\".Amount * (%s)) FROM \"Transaction\" JOIN Account ON Account.AccountID=\"Transaction\".AccountAccountID WHERE (AccountAccountID=?) AND (Date<?) %s",
+                        "SELECT total(`Transaction`.Amount * (%s)) FROM `Transaction` JOIN Account ON Account.AccountID=`Transaction`.AccountAccountID WHERE (AccountAccountID=?) AND (Date<?) %s",
                         currencyStatement,
                         transactionsConditions),
                 new Object[] { accountId, DateTypeConverter.toString(dates[0]) }
@@ -91,7 +91,7 @@ public class AccountBalanceViewModel extends CustomReportViewModel {
         if (hasCategories || hasProjects) {
             cursor = mDatabase.query(
                     String.format(
-                            "SELECT total(Split.Amount * (%s)) FROM Split JOIN \"Transaction\" ON \"Transaction\".TransactionID=Split.ParentTransactionTransactionID JOIN Account ON Account.AccountID=\"Transaction\".AccountAccountID WHERE (\"Transaction\".AccountAccountID=?) AND (Date<?) %s",
+                            "SELECT total(Split.Amount * (%s)) FROM Split JOIN `Transaction` ON `Transaction`.TransactionID=Split.ParentTransactionTransactionID JOIN Account ON Account.AccountID=`Transaction`.AccountAccountID WHERE (`Transaction`.AccountAccountID=?) AND (Date<?) %s",
                             currencyStatement,
                             splitsConditions),
                     new Object[] { accountId, DateTypeConverter.toString(dates[0]) }
@@ -137,7 +137,7 @@ public class AccountBalanceViewModel extends CustomReportViewModel {
             //Transactions
             cursor = mDatabase.query(
                     String.format(
-                            "SELECT total(\"Transaction\".Amount * (%s)) FROM \"Transaction\" JOIN Account ON Account.AccountID=\"Transaction\".AccountAccountID WHERE (AccountAccountID=?) AND (Date>=?) AND (Date<?) %s",
+                            "SELECT total(`Transaction`.Amount * (%s)) FROM `Transaction` JOIN Account ON Account.AccountID=`Transaction`.AccountAccountID WHERE (AccountAccountID=?) AND (Date>=?) AND (Date<?) %s",
                             currencyStatement,
                             transactionsConditions),
                             new Object[] { accountId, DateTypeConverter.toString(dates[0]), DateTypeConverter.toString(date) }
@@ -149,7 +149,7 @@ public class AccountBalanceViewModel extends CustomReportViewModel {
             if (hasCategories || hasProjects) {
                 cursor = mDatabase.query(
                         String.format(
-                                "SELECT total(Split.Amount * (%s)) FROM Split JOIN \"Transaction\" ON \"Transaction\".TransactionID=Split.ParentTransactionTransactionID JOIN Account ON Account.AccountID=\"Transaction\".AccountAccountID WHERE (\"Transaction\".AccountAccountID=?) AND (Date>=?) AND (Date<?) %s",
+                                "SELECT total(Split.Amount * (%s)) FROM Split JOIN `Transaction` ON `Transaction`.TransactionID=Split.ParentTransactionTransactionID JOIN Account ON Account.AccountID=`Transaction`.AccountAccountID WHERE (`Transaction`.AccountAccountID=?) AND (Date>=?) AND (Date<?) %s",
                                 currencyStatement,
                                 splitsConditions),
                         new Object[] { accountId, DateTypeConverter.toString(dates[0]), DateTypeConverter.toString(date) }

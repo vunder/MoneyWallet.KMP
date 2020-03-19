@@ -38,60 +38,62 @@ public class ReportsViewModel extends AndroidViewModel {
         super(application);
 
         Activity activity = ((App) application).getActivity();
-        List<ReportPresenter> standardPresenters = Arrays.asList(
-                new ReportPresenter(
-                        NetWorthReportViewModel.class,
-                        activity.getString(R.string.report_net_worth),
-                        activity.getString(R.string.report_net_worth_description)),
-                new ReportPresenter(
-                        AccountBalanceViewModel.class,
-                        activity.getString(R.string.report_account_balance),
-                        activity.getString(R.string.report_account_balance_description)),
-//                new ReportPresenter(
-//                        ProfitAndLossViewModel.class,
-//                        activity.getString(R.string.report_profit_and_loss),
-//                        activity.getString(R.string.report_profit_and_loss_description)),
-                new ReportPresenter(
-                        ProjectsReportViewModel.class,
-                        activity.getString(R.string.report_projects),
-                        activity.getString(R.string.report_projects_description)),
-                new ReportPresenter(
-                        IncomeCategoriesReportReportViewModel.class,
-                        activity.getString(R.string.report_income_categories),
-                        activity.getString(R.string.report_income_categories_description)),
-                new ReportPresenter(
-                        ExpenseCategoriesReportReportViewModel.class,
-                        activity.getString(R.string.report_expense_categories),
-                        activity.getString(R.string.report_expense_categories_description)),
+        if (activity != null) {
+            List<ReportPresenter> standardPresenters = Arrays.asList(
+                    new ReportPresenter(
+                            NetWorthReportViewModel.class,
+                            activity.getString(R.string.report_net_worth),
+                            activity.getString(R.string.report_net_worth_description)),
+                    new ReportPresenter(
+                            AccountBalanceViewModel.class,
+                            activity.getString(R.string.report_account_balance),
+                            activity.getString(R.string.report_account_balance_description)),
+                    new ReportPresenter(
+                            ProfitAndLossReportViewModel.class,
+                            activity.getString(R.string.report_profit_and_loss),
+                            activity.getString(R.string.report_profit_and_loss_description)),
+                    new ReportPresenter(
+                            ProjectsReportViewModel.class,
+                            activity.getString(R.string.report_projects),
+                            activity.getString(R.string.report_projects_description)),
+                    new ReportPresenter(
+                            IncomeCategoriesReportReportViewModel.class,
+                            activity.getString(R.string.report_income_categories),
+                            activity.getString(R.string.report_income_categories_description)),
+                    new ReportPresenter(
+                            ExpenseCategoriesReportReportViewModel.class,
+                            activity.getString(R.string.report_expense_categories),
+                            activity.getString(R.string.report_expense_categories_description)),
 //                new ReportPresenter(
 //                        DynamicsInCategoriesViewModel.class,
 //                        activity.getString(R.string.report_dynamics_in_categories),
 //                        activity.getString(R.string.report_dynamics_in_categories_description)),
-                new ReportPresenter(
-                        DailyExpensesReportViewModel.class,
-                        activity.getString(R.string.report_daily_expenses),
-                        activity.getString(R.string.report_daily_expenses_description)),
-                new ReportPresenter(
-                        ReceiversReportViewModel.class,
-                        activity.getString(R.string.report_receivers),
-                        activity.getString(R.string.report_receivers_description))
-        );
-        SharedPreferences preferences = application.getSharedPreferences(PreferencesHelper.CUSTOM_REPORTS_CONTAINER, Context.MODE_PRIVATE);
-        for (int i = 0; i < preferences.getInt("Count", 0); ++i) {
-            try {
-                mCustomReports.add(new ReportPresenter(
-                        Class.forName(Objects.requireNonNull(preferences.getString(String.format(Locale.getDefault(), "Class%d", i), ""))).asSubclass(CustomReportViewModel.class),
-                        preferences.getString(String.format(Locale.getDefault(), "Name%d", i), null),
-                        preferences.getString(String.format(Locale.getDefault(), "Description%d", i), null),
-                        preferences.getString(String.format(Locale.getDefault(), "ConfigName%d", i), null)
-                ));
-            } catch (ClassNotFoundException e) {
-                e.printStackTrace();
+                    new ReportPresenter(
+                            DailyExpensesReportViewModel.class,
+                            activity.getString(R.string.report_daily_expenses),
+                            activity.getString(R.string.report_daily_expenses_description)),
+                    new ReportPresenter(
+                            ReceiversReportViewModel.class,
+                            activity.getString(R.string.report_receivers),
+                            activity.getString(R.string.report_receivers_description))
+            );
+            SharedPreferences preferences = application.getSharedPreferences(PreferencesHelper.CUSTOM_REPORTS_CONTAINER, Context.MODE_PRIVATE);
+            for (int i = 0; i < preferences.getInt("Count", 0); ++i) {
+                try {
+                    mCustomReports.add(new ReportPresenter(
+                            Class.forName(Objects.requireNonNull(preferences.getString(String.format(Locale.getDefault(), "Class%d", i), ""))).asSubclass(CustomReportViewModel.class),
+                            preferences.getString(String.format(Locale.getDefault(), "Name%d", i), null),
+                            preferences.getString(String.format(Locale.getDefault(), "Description%d", i), null),
+                            preferences.getString(String.format(Locale.getDefault(), "ConfigName%d", i), null)
+                    ));
+                } catch (ClassNotFoundException e) {
+                    e.printStackTrace();
+                }
             }
+            mReports.addAll(standardPresenters);
+            mReports.addAll(mCustomReports);
+            mReportsData.postValue(mReports);
         }
-        mReports.addAll(standardPresenters);
-        mReports.addAll(mCustomReports);
-        mReportsData.postValue(mReports);
     }
 
     public LiveData<List<ReportPresenter>> getReports() {

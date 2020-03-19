@@ -19,6 +19,7 @@ import androidx.annotation.NonNull;
 import androidx.annotation.Nullable;
 import androidx.appcompat.app.ActionBar;
 import androidx.fragment.app.Fragment;
+import androidx.fragment.app.FragmentActivity;
 import androidx.fragment.app.FragmentManager;
 import androidx.fragment.app.FragmentTransaction;
 import androidx.lifecycle.ViewModelProvider;
@@ -50,13 +51,13 @@ public class ReportViewFragment extends Fragment implements OnBackPressed {
     }
 
     @Inject
-    ViewModelProvider.Factory mViewModelFactory;
+    ViewModelProvider.Factory viewModelFactory;
     @Inject
-    MoneyWalletDatabase mDatabase;
+    MoneyWalletDatabase database;
     private CustomReportViewModel viewModel;
-    private Unbinder mUnbinder;
+    private Unbinder unbinder;
     @BindView(R.id.progressBar)
-    NumberProgressBar mProgressBar;
+    NumberProgressBar progressBar;
     @BindView(R.id.report_selection)
     BottomNavigationView navigationBar;
 
@@ -66,10 +67,10 @@ public class ReportViewFragment extends Fragment implements OnBackPressed {
 
         if (getActivity() != null) {
             ((App) getActivity().getApplication()).getAppComponent().inject(this);
-            ReportsViewModel reportsViewModel = new ViewModelProvider(getActivity(), mViewModelFactory).get(ReportsViewModel.class);
+            ReportsViewModel reportsViewModel = new ViewModelProvider(getActivity(), viewModelFactory).get(ReportsViewModel.class);
             ReportPresenter presenter = reportsViewModel.getSelectedReport().getValue();
             if (presenter != null) {
-                viewModel = new ViewModelProvider(getActivity(), mViewModelFactory).get(presenter.ReportType);
+                viewModel = new ViewModelProvider(getActivity(), viewModelFactory).get(presenter.ReportType);
                 viewModel.setPresenter(presenter, getActivity());
             }
             if (viewModel == null) {
@@ -83,7 +84,7 @@ public class ReportViewFragment extends Fragment implements OnBackPressed {
     public View onCreateView(@NonNull LayoutInflater inflater, @Nullable ViewGroup container, @Nullable Bundle savedInstanceState) {
         setHasOptionsMenu(true);
         View view = inflater.inflate(R.layout.fragment_report_view, container, false);
-        mUnbinder = ButterKnife.bind(this, view);
+        unbinder = ButterKnife.bind(this, view);
 
         if (viewModel == null) {
             return view;
@@ -116,14 +117,15 @@ public class ReportViewFragment extends Fragment implements OnBackPressed {
         menu.findItem(R.id.report_view_bar).setVisible(viewModel.hasBarView());
         menu.findItem(R.id.report_view_pie).setVisible(viewModel.hasPieView());
         menu.findItem(R.id.report_view_list).setVisible(viewModel.hasListView());
-        if (getContext() != null) {
-            SharedPreferences prefs = getContext().getSharedPreferences(PrefsName, Context.MODE_PRIVATE);
+        FragmentActivity activity = getActivity();
+        if (activity != null) {
+            SharedPreferences prefs = activity.getSharedPreferences(PrefsName, Context.MODE_PRIVATE);
             int id = prefs.getInt("id", 0);
             for (int i = 0; i < menu.size(); ++i) {
                 MenuItem menuItem = menu.getItem(i);
                 if (menuItem.isVisible() && (menuItem.getItemId() == id || id == 0)) {
                     menuItem.setChecked(true);
-                    changeCurrentView(menuItem.getItemId());
+                    changeCurrentView(menuItem.getItemId(), true);
                     break;
                 }
             }
@@ -149,10 +151,10 @@ public class ReportViewFragment extends Fragment implements OnBackPressed {
         });
         viewModel.progress().observe(getViewLifecycleOwner(), progress -> {
             if (progress != null && progress > 0) {
-                mProgressBar.setVisibility(View.VISIBLE);
-                mProgressBar.setProgress(progress);
+                progressBar.setVisibility(View.VISIBLE);
+                progressBar.setProgress(progress);
             } else {
-                mProgressBar.setVisibility(View.INVISIBLE);
+                progressBar.setVisibility(View.INVISIBLE);
             }
         });
         viewModel.selectedChartItem().observe(getViewLifecycleOwner(), chartItem -> {
@@ -174,8 +176,8 @@ public class ReportViewFragment extends Fragment implements OnBackPressed {
             SharedPreferences prefs = getContext().getSharedPreferences(PrefsName, Context.MODE_PRIVATE);
             prefs.edit().clear().apply();
         }
-        if (mUnbinder != null) {
-            mUnbinder.unbind();
+        if (unbinder != null) {
+            unbinder.unbind();
         }
         super.onDestroy();
     }
@@ -185,13 +187,12 @@ public class ReportViewFragment extends Fragment implements OnBackPressed {
         inflater.inflate(R.menu.menu_report, menu);
     }
 
-    @Override
-    public boolean onBackPressed() {
-        return true;
+    private void changeCurrentView(int id) {
+        changeCurrentView(id, false);
     }
 
-    private void changeCurrentView(int id) {
-        if (isCurrentView(id)) {
+    private void changeCurrentView(int id, boolean override) {
+        if (!override && isCurrentView(id)) {
             return;
         }
         if (getContext() != null) {
@@ -200,18 +201,39 @@ public class ReportViewFragment extends Fragment implements OnBackPressed {
         }
 
         Fragment fragment = null;
+        String prefix = "ru.alexeystarchikov.moneywallet.Reports." + viewModel.getClass().getSimpleName().replace("ReportViewModel", "");
         switch (id) {
             case R.id.report_view_line:
-                fragment = new ReportViewLineFragment();
+                try {
+                    Class<? extends Fragment> klass = Class.forName(prefix + ReportViewLineFragment.class.getSimpleName()).asSubclass(Fragment.class);
+                    fragment = klass.newInstance();
+                } catch (Exception e) {
+                    fragment = new ReportViewLineFragment();
+                }
                 break;
             case R.id.report_view_bar:
-                fragment = new ReportViewBarFragment();
+                try {
+                    Class<? extends Fragment> klass = Class.forName(prefix + ReportViewBarFragment.class.getSimpleName()).asSubclass(Fragment.class);
+                    fragment = klass.newInstance();
+                } catch (Exception e) {
+                    fragment = new ReportViewBarFragment();
+                }
                 break;
             case R.id.report_view_pie:
-                fragment = new ReportViewPieFragment();
+                try {
+                    Class<? extends Fragment> klass = Class.forName(prefix + ReportViewPieFragment.class.getSimpleName()).asSubclass(Fragment.class);
+                    fragment = klass.newInstance();
+                } catch (Exception e) {
+                    fragment = new ReportViewPieFragment();
+                }
                 break;
             case R.id.report_view_list:
-                fragment = new ReportViewListFragment();
+                try {
+                    Class<? extends Fragment> klass = Class.forName(prefix + ReportViewListFragment.class.getSimpleName()).asSubclass(Fragment.class);
+                    fragment = klass.newInstance();
+                } catch (Exception e) {
+                    fragment = new ReportViewListFragment();
+                }
                 break;
         }
 
@@ -235,7 +257,25 @@ public class ReportViewFragment extends Fragment implements OnBackPressed {
             Fragment fragment = fragmentManager.findFragmentByTag("reportView");
             return (id == R.id.report_view_list && fragment instanceof ReportViewListFragment) ||
                     (id == R.id.report_view_line && fragment instanceof ReportViewLineFragment) ||
+                    (id == R.id.report_view_bar && fragment instanceof ReportBarView) ||
                     (id == R.id.report_view_pie && fragment instanceof ReportViewPieFragment);
+        }
+        return true;
+    }
+
+    @Override
+    public boolean onBackPressed() {
+        if (getActivity() != null) {
+            FragmentManager fragmentManager = getActivity().getSupportFragmentManager();
+            if (fragmentManager.getBackStackEntryCount() < 2) {
+                // When going back from non-transactions view, we need to remove report-view fragment.
+                // Otherwise initial report-view set will not work since fragment would exists and
+                // IsCurrentView would always return true
+                Fragment fragment = fragmentManager.findFragmentByTag("reportView");
+                if (fragment != null) {
+                    fragmentManager.beginTransaction().remove(fragment).commit();
+                }
+            }
         }
         return true;
     }
