@@ -6,17 +6,14 @@ import android.content.Context;
 import android.content.Intent;
 import android.content.pm.PackageManager;
 import android.content.pm.ResolveInfo;
-import android.database.Cursor;
 import android.graphics.Bitmap;
 import android.graphics.BitmapFactory;
 import android.graphics.Matrix;
 import android.net.Uri;
-import android.os.Build;
 import android.os.Bundle;
 
 import androidx.annotation.NonNull;
 
-import android.os.ParcelFileDescriptor;
 import android.os.Parcelable;
 import android.provider.MediaStore;
 import android.view.LayoutInflater;
@@ -37,6 +34,7 @@ import com.google.android.material.textfield.TextInputLayout;
 
 import java.io.ByteArrayOutputStream;
 import java.io.IOException;
+import java.io.InputStream;
 import java.math.BigDecimal;
 import java.util.ArrayList;
 import java.util.List;
@@ -46,6 +44,7 @@ import javax.inject.Inject;
 import androidx.appcompat.app.ActionBar;
 import androidx.appcompat.app.AppCompatActivity;
 import androidx.core.app.ActivityCompat;
+import androidx.exifinterface.media.ExifInterface;
 import androidx.fragment.app.Fragment;
 import androidx.lifecycle.ViewModelProvider;
 
@@ -276,38 +275,48 @@ public class AccountEditFragment extends Fragment {
             if (extras != null && extras.containsKey("data")) {
                 Bitmap selectedImage = (Bitmap) data.getExtras().get("data");
                 if (selectedImage != null) {
-                    setAccountBitmap(selectedImage);
+                    setAccountBitmap(selectedImage, 0);
                 }
             } else if (getContext() != null) {
                 Uri uri = data.getData();
                 if (uri != null) {
                     Bitmap bitmap = null;
-                    if (Build.VERSION.SDK_INT >= Build.VERSION_CODES.Q) {
-                        try (ParcelFileDescriptor pfd = getContext().getContentResolver().openFileDescriptor(uri, "r")) {
-                            if (pfd != null) {
-                                bitmap = BitmapFactory.decodeFileDescriptor(pfd.getFileDescriptor());
-                            }
-                        } catch (IOException ex) {
-                            bitmap = null;
+                    int rotation = 0;
+                    try {
+                        InputStream inputStream = getContext().getContentResolver().openInputStream(uri);
+                        if (inputStream != null) {
+                            bitmap = BitmapFactory.decodeStream(inputStream);
+                            inputStream.close();
                         }
-                    } else {
-                        String[] filePathColumn = {MediaStore.Images.Media.DATA};
-                        Cursor cursor = getContext().getContentResolver().query(uri,
-                                filePathColumn, null, null, null);
-                        if (cursor != null) {
-                            cursor.moveToFirst();
-                            String picturePath = cursor.getString(0);
-                            bitmap = BitmapFactory.decodeFile(picturePath);
-                            cursor.close();
+                        inputStream = getContext().getContentResolver().openInputStream(uri);
+                        if (inputStream != null) {
+                            ExifInterface exif = new ExifInterface(inputStream);
+                            int exifRotation = exif.getAttributeInt(ExifInterface.TAG_ORIENTATION, ExifInterface.ORIENTATION_NORMAL);
+                            rotation = exifToDegrees(exifRotation);
+                            inputStream.close();
                         }
+                    } catch (IOException e) {
+                        e.printStackTrace();
+                        rotation = 0;
                     }
                     if (bitmap != null) {
-                        setAccountBitmap(bitmap);
+                        setAccountBitmap(bitmap, rotation);
                     }
                 }
             }
         }
         super.onActivityResult(requestCode, resultCode, data);
+    }
+
+    private int exifToDegrees(int exifOrientation) {
+        if (exifOrientation == ExifInterface.ORIENTATION_ROTATE_90) {
+            return 90;
+        } else if (exifOrientation == ExifInterface.ORIENTATION_ROTATE_180) {
+            return 180;
+        } else if (exifOrientation == ExifInterface.ORIENTATION_ROTATE_270) {
+            return 270;
+        }
+        return 0;
     }
 
     private void doSelectImage() {
@@ -345,7 +354,7 @@ public class AccountEditFragment extends Fragment {
         }
     }
 
-    private Bitmap getResizedBitmap(Bitmap bm, int newWidth, int newHeight) {
+    private Bitmap getResizedBitmap(Bitmap bm, int newWidth, int newHeight, int rotation) {
         int width = bm.getWidth();
         int height = bm.getHeight();
         float scaleWidth = ((float) newWidth) / width;
@@ -354,6 +363,9 @@ public class AccountEditFragment extends Fragment {
         Matrix matrix = new Matrix();
         // RESIZE THE BIT MAP
         matrix.postScale(scaleWidth, scaleHeight);
+        if (rotation != 0) {
+            matrix.postRotate(rotation);
+        }
 
         // "RECREATE" THE NEW BITMAP
         return Bitmap.createBitmap(
@@ -362,7 +374,7 @@ public class AccountEditFragment extends Fragment {
 
     private final static int IMAGE_MAX_SIZE = 400;
 
-    private void setAccountBitmap(Bitmap bitmap) {
+    private void setAccountBitmap(Bitmap bitmap, int rotation) {
         if (bitmap.getWidth() > IMAGE_MAX_SIZE || bitmap.getHeight() > IMAGE_MAX_SIZE) {
             int width, height;
             if (bitmap.getWidth() > bitmap.getHeight()) {
@@ -372,7 +384,7 @@ public class AccountEditFragment extends Fragment {
                 height = IMAGE_MAX_SIZE;
                 width = bitmap.getWidth() * IMAGE_MAX_SIZE / bitmap.getHeight();
             }
-            Bitmap resizedBitmap = getResizedBitmap(bitmap, width, height);
+            Bitmap resizedBitmap = getResizedBitmap(bitmap, width, height, rotation);
             bitmap.recycle();
             bitmap = resizedBitmap;
         }

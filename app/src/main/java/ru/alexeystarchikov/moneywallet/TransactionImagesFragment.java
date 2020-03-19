@@ -7,15 +7,15 @@ import android.content.Intent;
 import android.content.pm.PackageManager;
 import android.content.pm.ResolveInfo;
 import android.content.res.Configuration;
-import android.database.Cursor;
 import android.graphics.Bitmap;
 import android.graphics.BitmapFactory;
 import android.graphics.Matrix;
+
+import androidx.exifinterface.media.ExifInterface;
+
 import android.net.Uri;
 import android.os.AsyncTask;
-import android.os.Build;
 import android.os.Bundle;
-import android.os.ParcelFileDescriptor;
 import android.os.Parcelable;
 import android.provider.MediaStore;
 import android.util.Log;
@@ -50,6 +50,7 @@ import java.io.ByteArrayOutputStream;
 import java.io.File;
 import java.io.FileOutputStream;
 import java.io.IOException;
+import java.io.InputStream;
 import java.util.ArrayList;
 import java.util.List;
 import java.util.Locale;
@@ -287,32 +288,32 @@ public class TransactionImagesFragment extends Fragment implements OnBackPressed
             if (extras != null && extras.containsKey("data")) {
                 Bitmap selectedImage = (Bitmap) data.getExtras().get("data");
                 if (selectedImage != null) {
-                    addBitmap(selectedImage);
+                    addBitmap(selectedImage, 0);
                 }
             } else if (getContext() != null) {
                 Uri uri = data.getData();
                 if (uri != null) {
                     Bitmap bitmap = null;
-                    if (Build.VERSION.SDK_INT >= Build.VERSION_CODES.Q) {
-                        try (ParcelFileDescriptor pfd = getContext().getContentResolver().openFileDescriptor(uri, "r")) {
-                            if (pfd != null) {
-                                bitmap = BitmapFactory.decodeFileDescriptor(pfd.getFileDescriptor());
-                            }
-                        } catch (IOException ex) {
-                            bitmap = null;
+                    int rotation = 0;
+                    try {
+                        InputStream inputStream = getContext().getContentResolver().openInputStream(uri);
+                        if (inputStream != null) {
+                            bitmap = BitmapFactory.decodeStream(inputStream);
+                            inputStream.close();
                         }
-                    } else {
-                        String[] filePathColumn = {MediaStore.Images.Media.DATA};
-                        Cursor cursor = getContext().getContentResolver().query(uri,
-                                filePathColumn, null, null, null);
-                        if (cursor != null && cursor.moveToFirst()) {
-                            String picturePath = cursor.getString(0);
-                            cursor.close();
-                            bitmap = BitmapFactory.decodeFile(picturePath);
+                        inputStream = getContext().getContentResolver().openInputStream(uri);
+                        if (inputStream != null) {
+                            ExifInterface exif = new ExifInterface(inputStream);
+                            int exifRotation = exif.getAttributeInt(ExifInterface.TAG_ORIENTATION, ExifInterface.ORIENTATION_NORMAL);
+                            rotation = exifToDegrees(exifRotation);
+                            inputStream.close();
                         }
+                    } catch (IOException e) {
+                        e.printStackTrace();
+                        rotation = 0;
                     }
                     if (bitmap != null) {
-                        addBitmap(bitmap);
+                        addBitmap(bitmap, rotation);
                     }
                 }
             }
@@ -413,13 +414,13 @@ public class TransactionImagesFragment extends Fragment implements OnBackPressed
         }
     }
 
-    private void addBitmap(Bitmap bitmap) {
+    private void addBitmap(Bitmap bitmap, int rotation) {
         byte[] bytes = ImageResizeTask.bitmapToPNGByteArray(bitmap);
 
         if (bytes != null) {
             if (bytes.length > IMAGE_RECOMMENDED_SIZE) {
                 //Need to reduce size
-                compositeDisposable.add(reduceImageSize(bitmap, bytes.length).subscribe(mViewModel::addImage));
+                compositeDisposable.add(reduceImageSize(bitmap, bytes.length, rotation).subscribe(mViewModel::addImage));
             } else {
                 mViewModel.addImage(bytes);
                 bitmap.recycle();
@@ -427,7 +428,18 @@ public class TransactionImagesFragment extends Fragment implements OnBackPressed
         }
     }
 
-    private Maybe<byte[]> reduceImageSize(Bitmap bitmap, int currentSize) {
+    private int exifToDegrees(int exifOrientation) {
+        if (exifOrientation == ExifInterface.ORIENTATION_ROTATE_90) {
+            return 90;
+        } else if (exifOrientation == ExifInterface.ORIENTATION_ROTATE_180) {
+            return 180;
+        } else if (exifOrientation == ExifInterface.ORIENTATION_ROTATE_270) {
+            return 270;
+        }
+        return 0;
+    }
+
+    private Maybe<byte[]> reduceImageSize(Bitmap bitmap, int currentSize, int rotation) {
         return Maybe.create(source -> {
             if (getContext() != null) {
                 new AlertDialog.Builder(getContext())
@@ -435,14 +447,14 @@ public class TransactionImagesFragment extends Fragment implements OnBackPressed
                         .setMessage(getString(R.string.transaction_editor_images_need_to_resize_message, currentSize / 1024f / 1024f, IMAGE_RECOMMENDED_SIZE / 1024f, IMAGE_MAX_SIZE / 1024f / 1024f))
                         .setNegativeButton(R.string.transaction_editor_images_need_to_resize_reject, (dialogInterface, what) -> source.onComplete())
                         .setPositiveButton(getString(R.string.transaction_editor_images_need_to_resize_resize_max, IMAGE_MAX_SIZE / 1024f / 1024f), (dialogInterface, what) -> {
-                            ImageResizeTask task = new ImageResizeTask(IMAGE_MAX_SIZE, x -> new AlertDialog.Builder(getContext())
+                            ImageResizeTask task = new ImageResizeTask(IMAGE_MAX_SIZE, rotation, x -> new AlertDialog.Builder(getContext())
                                     .setTitle(getString(R.string.transaction_editor_images_need_to_resize_resized, x.length / 1024f / 1024f))
                                     .setPositiveButton(R.string.dialog_ok, (d, w) -> source.onSuccess(x))
                                     .show());
                             task.execute(bitmap);
                         })
                         .setNeutralButton(getString(R.string.transaction_editor_images_need_to_resize_resize_rec, IMAGE_RECOMMENDED_SIZE / 1024f), (dialogInterface, what) -> {
-                            ImageResizeTask task = new ImageResizeTask(IMAGE_RECOMMENDED_SIZE, x -> new AlertDialog.Builder(getContext())
+                            ImageResizeTask task = new ImageResizeTask(IMAGE_RECOMMENDED_SIZE, rotation, x -> new AlertDialog.Builder(getContext())
                                     .setTitle(getString(R.string.transaction_editor_images_need_to_resize_resized, x.length / 1024f / 1024f))
                                     .setPositiveButton(R.string.dialog_ok, (d, w) -> source.onSuccess(x))
                                     .show());
@@ -451,7 +463,7 @@ public class TransactionImagesFragment extends Fragment implements OnBackPressed
                         .setCancelable(true)
                         .show();
             } else {
-                new ImageResizeTask(IMAGE_MAX_SIZE, source::onSuccess).execute(bitmap);
+                new ImageResizeTask(IMAGE_MAX_SIZE, rotation, source::onSuccess).execute(bitmap);
             }
         });
     }
@@ -573,10 +585,12 @@ public class TransactionImagesFragment extends Fragment implements OnBackPressed
         }
 
         private int desiredSize;
+        private int rotation;
         private OnResizeListener listener;
 
-        ImageResizeTask(int desiredSize, @NotNull OnResizeListener listener) {
+        ImageResizeTask(int desiredSize, int rotation, @NotNull OnResizeListener listener) {
             this.desiredSize = desiredSize;
+            this.rotation = rotation;
             this.listener = listener;
         }
 
@@ -619,7 +633,8 @@ public class TransactionImagesFragment extends Fragment implements OnBackPressed
             Matrix matrix = new Matrix();
             // RESIZE THE BIT MAP
             matrix.postScale(scale, scale);
-//            matrix.postRotate(90);
+            if (rotation != 0)
+                matrix.postRotate(rotation);
 
             // "RECREATE" THE NEW BITMAP
             return Bitmap.createBitmap(bitmap, 0, 0, width, height, matrix, false);
