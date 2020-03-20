@@ -16,6 +16,26 @@ public class InMemorySharedPreferences implements SharedPreferences {
     private Map<String, Boolean> booleanMap = new HashMap<>();
     private Map<String, Float> floatMap = new HashMap<>();
 
+    InMemorySharedPreferences(SharedPreferences source) {
+        Map<String, ?> all = source.getAll();
+        for (String key : all.keySet()) {
+            Object value = all.get(key);
+            if (value instanceof Integer) {
+                intMap.put(key, (Integer) value);
+            } else if (value instanceof Long) {
+                longMap.put(key, (Long) value);
+            } else if (value instanceof String) {
+                stringMap.put(key, (String) value);
+//            } else if (value instanceof Set<String>) {
+//                stringSetMap.put(key, (Set<String>) value);
+            } else if (value instanceof Boolean) {
+                booleanMap.put(key, (Boolean) value);
+            } else if (value instanceof Float) {
+                floatMap.put(key, (Float) value);
+            }
+        }
+    }
+
     @Override
     public Map<String, ?> getAll() {
         return null;
