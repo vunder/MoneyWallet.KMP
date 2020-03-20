@@ -1,4 +1,4 @@
-package ru.alexeystarchikov.moneywallet.Reports;
+package ru.alexeystarchikov.moneywallet.Reports.Views;
 
 import android.graphics.Color;
 import android.os.Bundle;

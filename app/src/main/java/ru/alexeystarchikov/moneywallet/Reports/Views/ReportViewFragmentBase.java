@@ -1,4 +1,4 @@
-package ru.alexeystarchikov.moneywallet.Reports;
+package ru.alexeystarchikov.moneywallet.Reports.Views;
 
 import android.content.Context;
 import android.content.res.Configuration;
@@ -44,7 +44,7 @@ public class ReportViewFragmentBase extends Fragment {
         }
     }
 
-    protected int getTextColor(Context context) {
+    int getTextColor(Context context) {
         int currentNightMode = getResources().getConfiguration().uiMode
                 & Configuration.UI_MODE_NIGHT_MASK;
         return getColor(context, currentNightMode == Configuration.UI_MODE_NIGHT_YES ? android.R.color.primary_text_dark : android.R.color.primary_text_light);

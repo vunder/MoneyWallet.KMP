@@ -34,6 +34,11 @@ import ru.alexeystarchikov.moneywallet.R;
 import ru.alexeystarchikov.moneywallet.Reports.Models.ReportPresenter;
 import ru.alexeystarchikov.moneywallet.Reports.ViewModels.CustomReportViewModel;
 import ru.alexeystarchikov.moneywallet.Reports.ViewModels.ReportsViewModel;
+import ru.alexeystarchikov.moneywallet.Reports.Views.ReportViewBarFragment;
+import ru.alexeystarchikov.moneywallet.Reports.Views.ReportViewLineFragment;
+import ru.alexeystarchikov.moneywallet.Reports.Views.ReportViewListFragment;
+import ru.alexeystarchikov.moneywallet.Reports.Views.ReportViewPieFragment;
+import ru.alexeystarchikov.moneywallet.Reports.Views.ReportViewTransactionsFragment;
 
 public class ReportViewFragment extends Fragment implements OnBackPressed {
 
@@ -201,7 +206,7 @@ public class ReportViewFragment extends Fragment implements OnBackPressed {
         }
 
         Fragment fragment = null;
-        String prefix = "ru.alexeystarchikov.moneywallet.Reports." + viewModel.getClass().getSimpleName().replace("ReportViewModel", "");
+        String prefix = viewModel.getClass().getName().replace("ReportViewModel", "").replace(".ViewModels.", ".Views.");
         switch (id) {
             case R.id.report_view_line:
                 try {
