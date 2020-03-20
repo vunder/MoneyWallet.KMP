@@ -34,6 +34,11 @@ import ru.alexeystarchikov.moneywallet.R;
 import ru.alexeystarchikov.moneywallet.Reports.Models.ReportPresenter;
 import ru.alexeystarchikov.moneywallet.Reports.ViewModels.CustomReportViewModel;
 import ru.alexeystarchikov.moneywallet.Reports.ViewModels.ReportsViewModel;
+import ru.alexeystarchikov.moneywallet.Reports.Views.ReportViewBarFragment;
+import ru.alexeystarchikov.moneywallet.Reports.Views.ReportViewLineFragment;
+import ru.alexeystarchikov.moneywallet.Reports.Views.ReportViewListFragment;
+import ru.alexeystarchikov.moneywallet.Reports.Views.ReportViewPieFragment;
+import ru.alexeystarchikov.moneywallet.Reports.Views.ReportViewTransactionsFragment;
 
 public class ReportViewFragment extends Fragment implements OnBackPressed {
 
