@@ -83,7 +83,7 @@ public class InMemorySharedPreferences implements SharedPreferences {
 
     @Override
     public Editor edit() {
-        return null;
+        return new InMemoryEditor(this);
     }
 
     @Override
@@ -94,5 +94,92 @@ public class InMemorySharedPreferences implements SharedPreferences {
     @Override
     public void unregisterOnSharedPreferenceChangeListener(OnSharedPreferenceChangeListener listener) {
 
+    }
+
+    class InMemoryEditor implements Editor {
+        private InMemorySharedPreferences preferences;
+        private Map<String, Integer> intMap = new HashMap<>();
+        private Map<String, Long> longMap = new HashMap<>();
+        private Map<String, String> stringMap = new HashMap<>();
+        private Map<String, Set<String>> stringSetMap = new HashMap<>();
+        private Map<String, Boolean> booleanMap = new HashMap<>();
+        private Map<String, Float> floatMap = new HashMap<>();
+
+        InMemoryEditor(InMemorySharedPreferences preferences) {
+            this.preferences = preferences;
+            intMap.putAll(preferences.intMap);
+            longMap.putAll(preferences.longMap);
+            stringMap.putAll(preferences.stringMap);
+            stringSetMap.putAll(preferences.stringSetMap);
+            booleanMap.putAll(preferences.booleanMap);
+            floatMap.putAll(preferences.floatMap);
+        }
+
+        @Override
+        public Editor putString(String key, @Nullable String value) {
+            stringMap.put(key, value);
+            return this;
+        }
+
+        @Override
+        public Editor putStringSet(String key, @Nullable Set<String> values) {
+            stringSetMap.put(key, values);
+            return this;
+        }
+
+        @Override
+        public Editor putInt(String key, int value) {
+            intMap.put(key, value);
+            return this;
+        }
+
+        @Override
+        public Editor putLong(String key, long value) {
+            longMap.put(key, value);
+            return this;
+        }
+
+        @Override
+        public Editor putFloat(String key, float value) {
+            floatMap.put(key, value);
+            return this;
+        }
+
+        @Override
+        public Editor putBoolean(String key, boolean value) {
+            booleanMap.put(key, value);
+            return this;
+        }
+
+        @Override
+        public Editor remove(String key) {
+            intMap.remove(key);
+            longMap.remove(key);
+            stringMap.remove(key);
+            stringSetMap.remove(key);
+            booleanMap.remove(key);
+            floatMap.remove(key);
+            return this;
+        }
+
+        @Override
+        public Editor clear() {
+            intMap.clear();
+            longMap.clear();
+            stringMap.clear();
+            booleanMap.clear();
+            floatMap.clear();
+            return this;
+        }
+
+        @Override
+        public boolean commit() {
+            return false;
+        }
+
+        @Override
+        public void apply() {
+            this.commit();
+        }
     }
 }
