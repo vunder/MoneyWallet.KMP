@@ -49,8 +49,12 @@ public class CustomReportViewModel extends ViewModel {
     }
 
     public void setPresenter(ReportPresenter presenter, Activity activity) {
+        setPresenter(presenter, activity, false);
+    }
+
+    public void setPresenter(ReportPresenter presenter, Activity activity, boolean reCreate) {
         mReportTitle.postValue(presenter.Name);
-        if (mConfiguration == null) {
+        if (mConfiguration == null || reCreate) {
             SharedPreferences preferences = InMemorySharedPreferences.fromSharedPreferences(
                     activity.getSharedPreferences(
                             String.format(
