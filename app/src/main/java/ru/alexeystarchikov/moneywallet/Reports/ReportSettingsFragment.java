@@ -459,14 +459,15 @@ public class ReportSettingsFragment extends Fragment {
 
         @Override
         public void onClick(View view) {
+            if (getActivity() == null)
+                return;
+
             ReportConfiguration configuration = mViewModel.getConfiguration();
             switch (mReportSettings) {
                 case Dates:
-                    if (getActivity() != null) {
-                        ReportDateRangeDialogFragment dialog = new ReportDateRangeDialogFragment();
-                        dialog.setOnApply(this::refresh);
-                        dialog.show(getActivity().getSupportFragmentManager(), "ReportDateRangeEditDialog");
-                    }
+                    ReportDateRangeDialogFragment dialog = new ReportDateRangeDialogFragment();
+                    dialog.setOnApply(this::refresh);
+                    dialog.show(getActivity().getSupportFragmentManager(), "ReportDateRangeEditDialog");
                     break;
                 case Accounts:
                     List<Account> accounts = mDatabase.getAccountDao().all();
@@ -540,27 +541,24 @@ public class ReportSettingsFragment extends Fragment {
                 case IncomeCategories:
                 case ExpenseCategories:
                 case SeveralCategories:
-                    if (getActivity() != null) {
-                        mCompositeDisposable.add(CategoriesSelectionDialogFragment
-                                .select(getActivity().getSupportFragmentManager(), mReportSettings)
-                                .subscribe(x -> refresh()));
-                    }
+                    CategoriesSelectionDialogFragment
+                            .select(getActivity().getSupportFragmentManager(), mReportSettings)
+                            .doOnSuccess(x -> refresh())
+                            .subscribe();
                     break;
                 case Projects:
-                    if (getActivity() != null) {
-                        mCompositeDisposable.add(ProjectsSelectionDialogFragment.select(
-                                getActivity().getSupportFragmentManager())
-                                .subscribe(x -> refresh()));
-                    }
+                    ProjectsSelectionDialogFragment.select(
+                            getActivity().getSupportFragmentManager())
+                            .doOnSuccess(x -> refresh())
+                            .subscribe();
                     break;
                 case Receivers:
-                    if (getActivity() != null) {
-                        mCompositeDisposable.add(ReceiversSelectionDialogFragment.select(
-                                getActivity().getSupportFragmentManager(),
-                                true
-                        )
-                                .subscribe(x -> refresh()));
-                    }
+                    ReceiversSelectionDialogFragment.select(
+                            getActivity().getSupportFragmentManager(),
+                            true
+                    )
+                            .doOnSuccess(x -> refresh())
+                            .subscribe();
                     break;
                 case AtLeastOneProject:
                     List<Project> projects = mDatabase.getProjectDao().all();
@@ -661,13 +659,12 @@ public class ReportSettingsFragment extends Fragment {
                             .show();
                     break;
                 case AtLeastOneReceiver:
-                    if (getActivity() != null) {
-                        mCompositeDisposable.add(ReceiversSelectionDialogFragment.select(
-                                getActivity().getSupportFragmentManager(),
-                                false
-                        )
-                                .subscribe(x -> refresh()));
-                    }
+                    ReceiversSelectionDialogFragment.select(
+                            getActivity().getSupportFragmentManager(),
+                            false
+                    )
+                            .doOnSuccess(x -> refresh())
+                            .subscribe();
                     break;
                 case SplitCategories:
                     items = new CharSequence[2];
