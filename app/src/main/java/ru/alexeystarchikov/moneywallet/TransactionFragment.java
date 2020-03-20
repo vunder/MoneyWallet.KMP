@@ -127,7 +127,7 @@ public class TransactionFragment extends Fragment {
             mViewModel = new ViewModelProvider(activity, mViewModelFactory).get(TransactionEditViewModel.class);
         }
 
-        if (getArguments() != null) {
+        if (getArguments() != null && savedInstanceState == null) {
             int transactionId = getArguments().getInt(ARG_TRANSACTION_ID, 0);
             boolean duplicate = getArguments().getBoolean(ARG_DUPLICATE, false);
             boolean scheduleMode = getArguments().getBoolean(ARG_SCHEDULE_FLAG, false);
