@@ -96,7 +96,7 @@ public class InMemorySharedPreferences implements SharedPreferences {
 
     }
 
-    class InMemoryEditor implements Editor {
+    static class InMemoryEditor implements Editor {
         private InMemorySharedPreferences preferences;
         private Map<String, Integer> intMap = new HashMap<>();
         private Map<String, Long> longMap = new HashMap<>();
@@ -174,7 +174,20 @@ public class InMemorySharedPreferences implements SharedPreferences {
 
         @Override
         public boolean commit() {
-            return false;
+            preferences.intMap.clear();
+            preferences.intMap.putAll(intMap);
+            preferences.longMap.clear();
+            preferences.longMap.putAll(longMap);
+            preferences.stringMap.clear();
+            preferences.stringMap.putAll(stringMap);
+            preferences.stringSetMap.clear();
+            preferences.stringSetMap.putAll(stringSetMap);
+            preferences.booleanMap.clear();
+            preferences.booleanMap.putAll(booleanMap);
+            preferences.floatMap.clear();
+            preferences.floatMap.putAll(floatMap);
+
+            return true;
         }
 
         @Override
