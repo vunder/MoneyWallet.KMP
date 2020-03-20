@@ -431,15 +431,15 @@ public class TransactionListFragment extends Fragment implements OnBackPressed {
                                         return vh.getItemId(); //(long) adapter.getCurrentList().get(vh.getAdapterPosition()).getId();
                                     }
 
-                                    @Override
-                                    public boolean inSelectionHotspot(@NonNull MotionEvent e) {
-                                        return selectionMode;
-                                    }
-
-                                    @Override
-                                    public boolean inDragRegion(@NonNull MotionEvent e) {
-                                        return false;
-                                    }
+//                                    @Override
+//                                    public boolean inSelectionHotspot(@NonNull MotionEvent e) {
+//                                        return selectionMode;
+//                                    }
+//
+//                                    @Override
+//                                    public boolean inDragRegion(@NonNull MotionEvent e) {
+//                                        return false;
+//                                    }
                                 };
                             }
                         }

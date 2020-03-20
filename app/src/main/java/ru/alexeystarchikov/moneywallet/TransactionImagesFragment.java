@@ -168,15 +168,15 @@ public class TransactionImagesFragment extends Fragment implements OnBackPressed
                                             return (long) vh.getAdapterPosition();
                                         }
 
-                                        @Override
-                                        public boolean inSelectionHotspot(@NonNull MotionEvent e) {
-                                            return selectionMode;
-                                        }
-
-                                        @Override
-                                        public boolean inDragRegion(@NonNull MotionEvent e) {
-                                            return false;
-                                        }
+//                                        @Override
+//                                        public boolean inSelectionHotspot(@NonNull MotionEvent e) {
+//                                            return selectionMode;
+//                                        }
+//
+//                                        @Override
+//                                        public boolean inDragRegion(@NonNull MotionEvent e) {
+//                                            return false;
+//                                        }
                                     };
                                 }
                             }
