@@ -4,18 +4,12 @@ import android.content.SharedPreferences;
 
 import androidx.annotation.Nullable;
 
-import java.lang.reflect.Type;
 import java.util.HashMap;
 import java.util.Map;
 import java.util.Set;
 
 public class InMemorySharedPreferences implements SharedPreferences {
-    private Map<String, Integer> intMap = new HashMap<>();
-    private Map<String, Long> longMap = new HashMap<>();
-    private Map<String, String> stringMap = new HashMap<>();
-    private Map<String, Set<String>> stringSetMap = new HashMap<>();
-    private Map<String, Boolean> booleanMap = new HashMap<>();
-    private Map<String, Float> floatMap = new HashMap<>();
+    private Map<String, Object> map = new HashMap<>();
 
     public static SharedPreferences fromSharedPreferences(SharedPreferences preferencesSource) {
         InMemorySharedPreferences preferences = new InMemorySharedPreferences();
@@ -27,93 +21,67 @@ public class InMemorySharedPreferences implements SharedPreferences {
     }
 
     private void copyFrom(SharedPreferences source) {
-        Map<String, ?> all = source.getAll();
-        for (String key : all.keySet()) {
-            Object value = all.get(key);
-            if (value instanceof Integer) {
-                intMap.put(key, (Integer) value);
-            } else if (value instanceof Long) {
-                longMap.put(key, (Long) value);
-            } else if (value instanceof String) {
-                stringMap.put(key, (String) value);
-            } else if (value instanceof Boolean) {
-                booleanMap.put(key, (Boolean) value);
-            } else if (value instanceof Float) {
-                floatMap.put(key, (Float) value);
-            } else if (value != null) {
-                for (Type type : value.getClass().getGenericInterfaces()) {
-                    if (type.toString().equals("java.util.Set<E>")) {
-                        stringSetMap.put(key, (Set<String>) value);
-                        break;
-                    }
-                }
-            }
-        }
+        this.map.putAll(source.getAll());
     }
 
     @Override
     public Map<String, ?> getAll() {
-        return null;
+        return new HashMap<>(map);
     }
 
     @Nullable
     @Override
     public String getString(String key, @Nullable String defValue) {
-        String value = stringMap.get(key);
+        Object value = map.get(key);
         if (value != null)
-            return value;
+            return (String) value;
         return defValue;
     }
 
     @Nullable
     @Override
     public Set<String> getStringSet(String key, @Nullable Set<String> defValues) {
-        Set<String> value = stringSetMap.get(key);
+        Object value = map.get(key);
         if (value != null)
-            return value;
+            return (Set<String>) value;
         return defValues;
     }
 
     @Override
     public int getInt(String key, int defValue) {
-        Integer value = intMap.get(key);
+        Object value = map.get(key);
         if (value != null)
-            return value;
+            return (int) value;
         return defValue;
     }
 
     @Override
     public long getLong(String key, long defValue) {
-        Long value = longMap.get(key);
+        Object value = map.get(key);
         if (value != null)
-            return value;
+            return (long) value;
         return defValue;
     }
 
     @Override
     public float getFloat(String key, float defValue) {
-        Float value = floatMap.get(key);
+        Object value = map.get(key);
         if (value != null)
-            return value;
+            return (float) value;
         return defValue;
     }
 
     @Override
     public boolean getBoolean(String key, boolean defValue) {
-        Boolean value = booleanMap.get(key);
+        Object value = map.get(key);
         if (value != null)
-            return value;
+            return (boolean) value;
         return defValue;
     }
 
     @Override
     public boolean contains(String key) {
-        return intMap.containsKey(key) ||
-                longMap.containsKey(key) ||
-                stringMap.containsKey(key) ||
-                stringSetMap.containsKey(key) ||
-                booleanMap.containsKey(key) ||
-                floatMap.containsKey(key);
+        return map.containsKey(key);
     }
 
     @Override
@@ -133,77 +101,58 @@ public class InMemorySharedPreferences implements SharedPreferences {
 
     static class InMemoryEditor implements Editor {
         private InMemorySharedPreferences preferences;
-        private Map<String, Integer> intMap = new HashMap<>();
-        private Map<String, Long> longMap = new HashMap<>();
-        private Map<String, String> stringMap = new HashMap<>();
-        private Map<String, Set<String>> stringSetMap = new HashMap<>();
-        private Map<String, Boolean> booleanMap = new HashMap<>();
-        private Map<String, Float> floatMap = new HashMap<>();
+        private Map<String, Object> map = new HashMap<>();
 
         InMemoryEditor(InMemorySharedPreferences preferences) {
             this.preferences = preferences;
-            intMap.putAll(preferences.intMap);
-            longMap.putAll(preferences.longMap);
-            stringMap.putAll(preferences.stringMap);
-            stringSetMap.putAll(preferences.stringSetMap);
-            booleanMap.putAll(preferences.booleanMap);
-            floatMap.putAll(preferences.floatMap);
+            map.putAll(preferences.map);
         }
 
         @Override
         public Editor putString(String key, @Nullable String value) {
-            stringMap.put(key, value);
+            map.put(key, value);
             return this;
         }
 
         @Override
         public Editor putStringSet(String key, @Nullable Set<String> values) {
-            stringSetMap.put(key, values);
+            map.put(key, values);
             return this;
         }
 
         @Override
         public Editor putInt(String key, int value) {
-            intMap.put(key, value);
+            map.put(key, value);
             return this;
         }
 
         @Override
         public Editor putLong(String key, long value) {
-            longMap.put(key, value);
+            map.put(key, value);
             return this;
         }
 
         @Override
         public Editor putFloat(String key, float value) {
-            floatMap.put(key, value);
+            map.put(key, value);
             return this;
         }
 
         @Override
         public Editor putBoolean(String key, boolean value) {
-            booleanMap.put(key, value);
+            map.put(key, value);
             return this;
         }
 
         @Override
         public Editor remove(String key) {
-            intMap.remove(key);
-            longMap.remove(key);
-            stringMap.remove(key);
-            stringSetMap.remove(key);
-            booleanMap.remove(key);
-            floatMap.remove(key);
+            map.remove(key);
             return this;
         }
 
         @Override
         public Editor clear() {
-            intMap.clear();
-            longMap.clear();
-            stringMap.clear();
-            booleanMap.clear();
-            floatMap.clear();
+            map.clear();
             return this;
         }
 
@@ -215,18 +164,8 @@ public class InMemorySharedPreferences implements SharedPreferences {
 
         @Override
         public void apply() {
-            preferences.intMap.clear();
-            preferences.intMap.putAll(intMap);
-            preferences.longMap.clear();
-            preferences.longMap.putAll(longMap);
-            preferences.stringMap.clear();
-            preferences.stringMap.putAll(stringMap);
-            preferences.stringSetMap.clear();
-            preferences.stringSetMap.putAll(stringSetMap);
-            preferences.booleanMap.clear();
-            preferences.booleanMap.putAll(booleanMap);
-            preferences.floatMap.clear();
-            preferences.floatMap.putAll(floatMap);
+            preferences.map.clear();
+            preferences.map.putAll(map);
         }
     }
 }
