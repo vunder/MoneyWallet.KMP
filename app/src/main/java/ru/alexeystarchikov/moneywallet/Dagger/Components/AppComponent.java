@@ -38,6 +38,7 @@ import ru.alexeystarchikov.moneywallet.Preferences.SyncSubscribersPreferenceDial
 import ru.alexeystarchikov.moneywallet.Preferences.SynchronizationPreferenceFragment;
 import ru.alexeystarchikov.moneywallet.ProjectsCatalogFragment;
 import ru.alexeystarchikov.moneywallet.ReceiversCatalogFragment;
+import ru.alexeystarchikov.moneywallet.Reports.Dialogs.AccountsSelectionDialogFragment;
 import ru.alexeystarchikov.moneywallet.Reports.Dialogs.CategoriesSelectionDialogFragment;
 import ru.alexeystarchikov.moneywallet.Reports.Dialogs.ProjectsSelectionDialogFragment;
 import ru.alexeystarchikov.moneywallet.Reports.Dialogs.ReceiversSelectionDialogFragment;
@@ -110,4 +111,5 @@ public interface AppComponent {
     void inject(DatabaseClearPreferenceDialogFragmentCompat preference);
     void inject(TransactionImagesFragment fragment);
     void inject(ReportViewFragmentBase fragment);
+    void inject(AccountsSelectionDialogFragment fragment);
 }

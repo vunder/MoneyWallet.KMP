@@ -38,6 +38,7 @@ import ru.alexeystarchikov.moneywallet.Models.Category;
 import ru.alexeystarchikov.moneywallet.Models.Currency;
 import ru.alexeystarchikov.moneywallet.Models.Project;
 import ru.alexeystarchikov.moneywallet.R;
+import ru.alexeystarchikov.moneywallet.Reports.Dialogs.AccountsSelectionDialogFragment;
 import ru.alexeystarchikov.moneywallet.Reports.Dialogs.CategoriesSelectionDialogFragment;
 import ru.alexeystarchikov.moneywallet.Reports.Dialogs.ProjectsSelectionDialogFragment;
 import ru.alexeystarchikov.moneywallet.Reports.Dialogs.ReceiversSelectionDialogFragment;
@@ -470,52 +471,57 @@ public class ReportSettingsFragment extends Fragment {
                     dialog.show(getActivity().getSupportFragmentManager(), "ReportDateRangeEditDialog");
                     break;
                 case Accounts:
-                    List<Account> accounts = mDatabase.getAccountDao().all();
-                    boolean[] checked = new boolean[accounts.size()];
-                    String[] titles = new String[accounts.size()];
-                    int[] ids = configuration.getAccounts();
-                    List<Integer> accountIds = new ArrayList<>();
-                    for (int i = 0; i < accounts.size(); ++i) {
-                        titles[i] = accounts.get(i).getName();
-                    }
-                    if (ids != null) {
-                        for (int id : ids) {
-                            accountIds.add(id);
-                        }
-                    }
-                    for (int i = 0; i < accounts.size(); ++i) {
-                        checked[i] = accountIds.isEmpty() || accountIds.contains(accounts.get(i).getId());
-                    }
-                    new AlertDialog.Builder(getActivity())
-                            .setTitle(mTitle.getText())
-                            .setMultiChoiceItems(titles, checked, (dialogInterface, idx, state) -> checked[idx] = state)
-                            .setNegativeButton(R.string.dialog_cancel, null)
-                            .setPositiveButton(R.string.dialog_ok, ((dialogInterface, i) -> {
-                                List<Integer> items = new ArrayList<>();
-                                boolean all = true;
-                                for (int j = 0; j < accounts.size(); ++j) {
-                                    if (checked[j]) {
-                                        items.add(accounts.get(j).getId());
-                                    } else {
-                                        all = false;
-                                    }
-                                }
-                                int[] newIds = null;
-                                if (!all) {
-                                    newIds = new int[items.size()];
-                                    for (int j = 0; j < items.size(); ++j) {
-                                        newIds[j] = items.get(j);
-                                    }
-                                }
-                                configuration.setAccounts(newIds);
-                                dialogInterface.dismiss();
-                                refresh();
-                            }))
-                            .show();
+                    AccountsSelectionDialogFragment
+                            .select(getActivity().getSupportFragmentManager())
+                            .doOnSuccess(x -> refresh())
+                            .subscribe();
                     break;
+//                List<Account> accounts = mDatabase.getAccountDao().all();
+//                boolean[] checked = new boolean[accounts.size()];
+//                String[] titles = new String[accounts.size()];
+//                int[] ids = configuration.getAccounts();
+//                List<Integer> accountIds = new ArrayList<>();
+//                for (int i = 0; i < accounts.size(); ++i) {
+//                    titles[i] = accounts.get(i).getName();
+//                }
+//                if (ids != null) {
+//                    for (int id : ids) {
+//                        accountIds.add(id);
+//                    }
+//                }
+//                for (int i = 0; i < accounts.size(); ++i) {
+//                    checked[i] = accountIds.isEmpty() || accountIds.contains(accounts.get(i).getId());
+//                }
+//                new AlertDialog.Builder(getActivity())
+//                        .setTitle(mTitle.getText())
+//                        .setMultiChoiceItems(titles, checked, (dialogInterface, idx, state) -> checked[idx] = state)
+//                        .setNegativeButton(R.string.dialog_cancel, null)
+//                        .setPositiveButton(R.string.dialog_ok, ((dialogInterface, i) -> {
+//                            List<Integer> items = new ArrayList<>();
+//                            boolean all = true;
+//                            for (int j = 0; j < accounts.size(); ++j) {
+//                                if (checked[j]) {
+//                                    items.add(accounts.get(j).getId());
+//                                } else {
+//                                    all = false;
+//                                }
+//                            }
+//                            int[] newIds = null;
+//                            if (!all) {
+//                                newIds = new int[items.size()];
+//                                for (int j = 0; j < items.size(); ++j) {
+//                                    newIds[j] = items.get(j);
+//                                }
+//                            }
+//                            configuration.setAccounts(newIds);
+//                            dialogInterface.dismiss();
+//                            refresh();
+//                        }))
+//                        .show();
+//                break;
                 case SingleAccount:
-                    accounts = mDatabase.getAccountDao().all();
-                    titles = new String[accounts.size()];
+                    List<Account> accounts = mDatabase.getAccountDao().all();
+                    String[] titles = new String[accounts.size()];
                     int index = 0;
                     int accountId = configuration.getAccountId();
                     if (accountId <= 0) {
@@ -562,9 +568,9 @@ public class ReportSettingsFragment extends Fragment {
                     break;
                 case AtLeastOneProject:
                     List<Project> projects = mDatabase.getProjectDao().all();
-                    checked = new boolean[projects.size()];
+                    boolean[] checked = new boolean[projects.size()];
                     titles = new String[projects.size()];
-                    ids = configuration.getProjects();
+                    int[] ids = configuration.getProjects();
                     List<Integer> projectIds = new ArrayList<>();
                     for (int i = 0; i < projects.size(); ++i) {
                         titles[i] = projects.get(i).getFullName();
