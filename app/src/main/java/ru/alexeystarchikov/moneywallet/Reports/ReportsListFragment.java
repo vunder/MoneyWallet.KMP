@@ -33,7 +33,6 @@ import butterknife.Unbinder;
 import ru.alexeystarchikov.moneywallet.Dagger.App;
 import ru.alexeystarchikov.moneywallet.R;
 import ru.alexeystarchikov.moneywallet.Reports.Models.ReportPresenter;
-import ru.alexeystarchikov.moneywallet.Reports.ViewModels.CustomReportViewModel;
 import ru.alexeystarchikov.moneywallet.Reports.ViewModels.ReportsViewModel;
 import ru.alexeystarchikov.moneywallet.StringUtils;
 
@@ -176,10 +175,6 @@ public class ReportsListFragment extends Fragment {
         @Override
         public void onClick(View view) {
             mViewModel.selectReport(mPresenter);
-            if (getActivity() != null) {
-                CustomReportViewModel viewModel = new ViewModelProvider(getActivity(), mViewModelFactory).get(mPresenter.ReportType);
-                viewModel.setPresenter(mPresenter, getActivity(), true);
-            }
         }
 
         public void onCreateContextMenu(ContextMenu contextMenu, View view,
