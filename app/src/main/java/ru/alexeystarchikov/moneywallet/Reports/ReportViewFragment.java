@@ -206,7 +206,7 @@ public class ReportViewFragment extends Fragment implements OnBackPressed {
         }
 
         Fragment fragment = null;
-        String prefix = "ru.alexeystarchikov.moneywallet.Reports." + viewModel.getClass().getSimpleName().replace("ReportViewModel", "");
+        String prefix = viewModel.getClass().getName().replace("ReportViewModel", "").replace(".ViewModels.", ".Views.");
         switch (id) {
             case R.id.report_view_line:
                 try {
