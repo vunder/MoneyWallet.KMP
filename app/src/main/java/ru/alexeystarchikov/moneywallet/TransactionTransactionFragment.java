@@ -160,11 +160,6 @@ public class TransactionTransactionFragment extends TransactionFragmentBase {
     @BindView(R.id.transaction_edit_confirmation)
     CheckBox mConfirmedCheckBox;
 
-    @BindView(R.id.date_time_layout)
-    View dateTimeLayout;
-    @BindView(R.id.category_layout)
-    View categoryLayout;
-
     private CompositeDisposable mDisposable = new CompositeDisposable();
 
     @SuppressLint("ClickableViewAccessibility")

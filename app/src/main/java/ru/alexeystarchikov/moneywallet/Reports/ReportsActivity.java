@@ -14,10 +14,12 @@ import androidx.fragment.app.Fragment;
 import androidx.fragment.app.FragmentManager;
 import androidx.fragment.app.FragmentTransaction;
 import androidx.lifecycle.ViewModelProvider;
+
 import io.reactivex.disposables.CompositeDisposable;
 import ru.alexeystarchikov.moneywallet.Dagger.App;
 import ru.alexeystarchikov.moneywallet.OnBackPressed;
 import ru.alexeystarchikov.moneywallet.R;
+import ru.alexeystarchikov.moneywallet.Reports.ViewModels.CustomReportViewModel;
 import ru.alexeystarchikov.moneywallet.Reports.ViewModels.ReportsViewModel;
 import ru.alexeystarchikov.moneywallet.helpers.AppLanguageHelper;
 import ru.alexeystarchikov.moneywallet.helpers.AppThemeHelper;
@@ -56,6 +58,9 @@ public class ReportsActivity extends AppCompatActivity {
 
         viewModel.getSelectedReport().observe(this, presenter -> {
             if (presenter != null) {
+                CustomReportViewModel vm = new ViewModelProvider(this, mViewModelFactory).get(presenter.ReportType);
+                vm.setPresenter(presenter, this, true);
+
                 if (findViewById(R.id.fragment_container) != null) {
                     getSupportFragmentManager()
                             .beginTransaction()
@@ -150,7 +155,7 @@ public class ReportsActivity extends AppCompatActivity {
 
         Fragment fragment = fm.getFragments().get(0);
         if (fragment instanceof OnBackPressed) {
-            return ((OnBackPressed)fragment).onBackPressed();
+            return ((OnBackPressed) fragment).onBackPressed();
         }
         return true;
     }

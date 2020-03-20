@@ -129,11 +129,11 @@ public class ReportsListFragment extends Fragment {
         mReportRecyclerView.setAdapter(adapter);
     }
 
-    private class CustomReportItem {
+    private static class CustomReportItem {
         boolean IsHeader;
     }
 
-    private class ReportGroup extends CustomReportItem
+    private static class ReportGroup extends CustomReportItem
             implements StickyHeader {
         private boolean IsCustom;
 
@@ -143,7 +143,7 @@ public class ReportsListFragment extends Fragment {
         }
     }
 
-    private class ReportItem extends CustomReportItem {
+    private static class ReportItem extends CustomReportItem {
         private ReportPresenter Presenter;
 
         private ReportItem(ReportPresenter presenter) {

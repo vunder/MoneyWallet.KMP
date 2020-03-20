@@ -8,6 +8,7 @@ import androidx.lifecycle.MutableLiveData;
 import androidx.lifecycle.ViewModel;
 
 import android.content.Context;
+import android.content.SharedPreferences;
 import android.os.AsyncTask;
 
 import java.util.Calendar;
@@ -20,6 +21,7 @@ import javax.inject.Inject;
 import ru.alexeystarchikov.moneywallet.Dao.MoneyWalletDatabase;
 import ru.alexeystarchikov.moneywallet.DateTimeUtils;
 import ru.alexeystarchikov.moneywallet.Models.Currency;
+import ru.alexeystarchikov.moneywallet.Reports.InMemorySharedPreferences;
 import ru.alexeystarchikov.moneywallet.Reports.Models.ChartItem;
 import ru.alexeystarchikov.moneywallet.Reports.Models.ConfirmStatus;
 import ru.alexeystarchikov.moneywallet.Reports.Models.ReportDateRange;
@@ -47,18 +49,25 @@ public class CustomReportViewModel extends ViewModel {
     }
 
     public void setPresenter(ReportPresenter presenter, Activity activity) {
+        setPresenter(presenter, activity, false);
+    }
+
+    public void setPresenter(ReportPresenter presenter, Activity activity, boolean reCreate) {
         mReportTitle.postValue(presenter.Name);
-        mConfiguration = new ReportConfiguration(
-                activity.getSharedPreferences(
-                        String.format(
-                                "Report_%s_%s",
-                                this.getClass().getName(),
-                                (StringUtils.isEmpty(presenter.ConfigName)
-                                        ? "Default"
-                                        : presenter.ConfigName)
-                        ),
-                        Context.MODE_PRIVATE)
-        );
+        if (mConfiguration == null || reCreate) {
+            SharedPreferences preferences = InMemorySharedPreferences.fromSharedPreferences(
+                    activity.getSharedPreferences(
+                            String.format(
+                                    "Report_%s_%s",
+                                    this.getClass().getName(),
+                                    (StringUtils.isEmpty(presenter.ConfigName)
+                                            ? "Default"
+                                            : presenter.ConfigName)
+                            ),
+                            Context.MODE_PRIVATE)
+            );
+            mConfiguration = new ReportConfiguration(preferences);
+        }
     }
 
     public LiveData<List<? extends ChartItem>> data() {
