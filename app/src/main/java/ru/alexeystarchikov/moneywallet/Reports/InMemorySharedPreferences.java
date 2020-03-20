@@ -4,6 +4,7 @@ import android.content.SharedPreferences;
 
 import androidx.annotation.Nullable;
 
+import java.lang.reflect.Type;
 import java.util.HashMap;
 import java.util.Map;
 import java.util.Set;
@@ -16,7 +17,16 @@ public class InMemorySharedPreferences implements SharedPreferences {
     private Map<String, Boolean> booleanMap = new HashMap<>();
     private Map<String, Float> floatMap = new HashMap<>();
 
-    InMemorySharedPreferences(SharedPreferences source) {
+    public static SharedPreferences fromSharedPreferences(SharedPreferences preferencesSource) {
+        InMemorySharedPreferences preferences = new InMemorySharedPreferences();
+        preferences.copyFrom(preferencesSource);
+        return preferences;
+    }
+
+    private InMemorySharedPreferences() {
+    }
+
+    private void copyFrom(SharedPreferences source) {
         Map<String, ?> all = source.getAll();
         for (String key : all.keySet()) {
             Object value = all.get(key);
@@ -26,12 +36,17 @@ public class InMemorySharedPreferences implements SharedPreferences {
                 longMap.put(key, (Long) value);
             } else if (value instanceof String) {
                 stringMap.put(key, (String) value);
-//            } else if (value instanceof Set<String>) {
-//                stringSetMap.put(key, (Set<String>) value);
             } else if (value instanceof Boolean) {
                 booleanMap.put(key, (Boolean) value);
             } else if (value instanceof Float) {
                 floatMap.put(key, (Float) value);
+            } else if (value != null) {
+                for (Type type : value.getClass().getGenericInterfaces()) {
+                    if (type.toString().equals("java.util.Set<E>")) {
+                        stringSetMap.put(key, (Set<String>) value);
+                        break;
+                    }
+                }
             }
         }
     }
@@ -194,6 +209,12 @@ public class InMemorySharedPreferences implements SharedPreferences {
 
         @Override
         public boolean commit() {
+            apply();
+            return true;
+        }
+
+        @Override
+        public void apply() {
             preferences.intMap.clear();
             preferences.intMap.putAll(intMap);
             preferences.longMap.clear();
@@ -206,13 +227,6 @@ public class InMemorySharedPreferences implements SharedPreferences {
             preferences.booleanMap.putAll(booleanMap);
             preferences.floatMap.clear();
             preferences.floatMap.putAll(floatMap);
-
-            return true;
-        }
-
-        @Override
-        public void apply() {
-            this.commit();
         }
     }
 }
