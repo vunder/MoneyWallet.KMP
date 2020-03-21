@@ -510,64 +510,22 @@ public class ReportSettingsFragment extends Fragment {
                             .subscribe();
                     break;
                 case Projects:
+                case AtLeastOneProject:
                     ProjectsSelectionDialogFragment.select(
-                            getActivity().getSupportFragmentManager())
-                            .doOnSuccess(x -> refresh())
-                            .subscribe();
-                    break;
-                case Receivers:
-                    ReceiversSelectionDialogFragment.select(
                             getActivity().getSupportFragmentManager(),
-                            true
+                            mReportSettings == ReportSettings.Projects
                     )
                             .doOnSuccess(x -> refresh())
                             .subscribe();
                     break;
-                case AtLeastOneProject:
-                    List<Project> projects = mDatabase.getProjectDao().all();
-                    boolean[] checked = new boolean[projects.size()];
-                    titles = new String[projects.size()];
-                    int[] ids = configuration.getProjects();
-                    List<Integer> projectIds = new ArrayList<>();
-                    for (int i = 0; i < projects.size(); ++i) {
-                        titles[i] = projects.get(i).getFullName();
-                    }
-                    if (ids != null) {
-                        for (int id : ids) {
-                            projectIds.add(id);
-                        }
-                    }
-                    for (int i = 0; i < projects.size(); ++i) {
-                        checked[i] = projectIds.isEmpty() || projectIds.contains(projects.get(i).getId());
-                    }
-                    new AlertDialog.Builder(getActivity())
-                            .setTitle(mTitle.getText())
-                            .setMultiChoiceItems(titles, checked, (dialogInterface, idx, state) -> checked[idx] = state)
-                            .setNegativeButton(R.string.dialog_cancel, null)
-                            .setPositiveButton(R.string.dialog_ok, ((dialogInterface, i) -> {
-                                List<Integer> localItems = new ArrayList<>();
-                                boolean all = true;
-                                for (int j = 0; j < projects.size(); ++j) {
-                                    if (checked[j]) {
-                                        localItems.add(projects.get(j).getId());
-                                    } else {
-                                        all = false;
-                                    }
-                                }
-                                if (localItems.isEmpty())
-                                    return;
-                                int[] newIds = null;
-                                if (!all) {
-                                    newIds = new int[localItems.size()];
-                                    for (int j = 0; j < localItems.size(); ++j) {
-                                        newIds[j] = localItems.get(j);
-                                    }
-                                }
-                                configuration.setCategories(newIds);
-                                dialogInterface.dismiss();
-                                refresh();
-                            }))
-                            .show();
+                case Receivers:
+                case AtLeastOneReceiver:
+                    ReceiversSelectionDialogFragment.select(
+                            getActivity().getSupportFragmentManager(),
+                            mReportSettings == ReportSettings.Receivers
+                    )
+                            .doOnSuccess(x -> refresh())
+                            .subscribe();
                     break;
                 case TransactionConfirmStatus:
                     CharSequence[] items = new CharSequence[3];
@@ -620,14 +578,6 @@ public class ReportSettingsFragment extends Fragment {
                                 refresh();
                             })
                             .show();
-                    break;
-                case AtLeastOneReceiver:
-                    ReceiversSelectionDialogFragment.select(
-                            getActivity().getSupportFragmentManager(),
-                            false
-                    )
-                            .doOnSuccess(x -> refresh())
-                            .subscribe();
                     break;
                 case SplitCategories:
                     items = new CharSequence[2];

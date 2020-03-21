@@ -31,6 +31,7 @@ import androidx.recyclerview.selection.StorageStrategy;
 import androidx.recyclerview.widget.LinearLayoutManager;
 import androidx.recyclerview.widget.RecyclerView;
 
+import butterknife.BindView;
 import butterknife.ButterKnife;
 import butterknife.OnCheckedChanged;
 import butterknife.OnClick;
@@ -48,19 +49,21 @@ import ru.alexeystarchikov.moneywallet.StringUtils;
 import ru.alexeystarchikov.moneywallet.helpers.ProjectHelper;
 
 public class ProjectsSelectionDialogFragment extends DialogFragment {
+    private static final String CAN_HAS_EMPTY_PROJECT = "CAN_HAS_EMPTY_PROJECT";
     private static final int MAX_PARENT_LEVEL = 128;
 
-    public static Maybe<Object> select(FragmentManager fragmentManager) {
+    public static Maybe<Object> select(FragmentManager fragmentManager, boolean canHasEmptyProject) {
         return Maybe.create(s -> {
             ProjectsSelectionDialogFragment dialog = new ProjectsSelectionDialogFragment();
             Bundle args = new Bundle();
+            args.putBoolean(CAN_HAS_EMPTY_PROJECT, canHasEmptyProject);
             dialog.setArguments(args);
-            dialog.mOkListener = v -> {
+            dialog.okListener = v -> {
                 dialog.saveState();
                 s.onSuccess(new Object());
             };
-            dialog.mCancelListener = v -> s.onComplete();
-            dialog.mNoneSelected = none -> {
+            dialog.cancelListener = v -> s.onComplete();
+            dialog.noneSelected = none -> {
                 if (dialog.getDialog() != null) {
                     Button button = ((AlertDialog) dialog.getDialog()).getButton(AlertDialog.BUTTON_POSITIVE);
                     if (button != null) {
@@ -76,21 +79,27 @@ public class ProjectsSelectionDialogFragment extends DialogFragment {
         void noneSelected(boolean none);
     }
 
-    private NoneSelected mNoneSelected;
+    private NoneSelected noneSelected;
 
-    private View.OnClickListener mOkListener;
-    private View.OnClickListener mCancelListener;
+    private View.OnClickListener okListener;
+    private View.OnClickListener cancelListener;
 
     @Inject
-    MoneyWalletDatabase mDatabase;
+    MoneyWalletDatabase database;
     @Inject
-    ViewModelProvider.Factory mViewModelFactory;
-    private CustomReportViewModel mViewModel;
-    private boolean mIncludeEmptyProject;
-    private SelectionTracker<Long> mTracker;
-    private List<Project> mItems;
-    private CompositeDisposable mCompositeDisposable = new CompositeDisposable();
-    private Unbinder mUnbinder;
+    ViewModelProvider.Factory viewModelFactory;
+    private CustomReportViewModel viewModel;
+    private boolean canHasEmptyProject;
+    private boolean includeEmptyProject;
+    private SelectionTracker<Long> tracker;
+    private List<Project> items;
+    private CompositeDisposable compositeDisposable = new CompositeDisposable();
+    private Unbinder unbinder;
+
+    @BindView(R.id.includeEmptyProject)
+    CheckBox includeEmptyProjectCheckBox;
+    @BindView(R.id.recycler_view)
+    RecyclerView recyclerView;
 
     @Override
     public void onCreate(@Nullable Bundle savedInstanceState) {
@@ -98,13 +107,18 @@ public class ProjectsSelectionDialogFragment extends DialogFragment {
 
         if (getActivity() != null) {
             ((App) getActivity().getApplication()).getAppComponent().inject(this);
-            ReportsViewModel reportsViewModel = new ViewModelProvider(getActivity(), mViewModelFactory).get(ReportsViewModel.class);
+            ReportsViewModel reportsViewModel = new ViewModelProvider(getActivity(), viewModelFactory).get(ReportsViewModel.class);
             ReportPresenter presenter = reportsViewModel.getSelectedReport().getValue();
             if (presenter != null) {
-                mViewModel = new ViewModelProvider(getActivity(), mViewModelFactory).get(presenter.ReportType);
-                mViewModel.setPresenter(presenter, getActivity());
-                mIncludeEmptyProject = mViewModel.getConfiguration().considerEmptyProject();
+                viewModel = new ViewModelProvider(getActivity(), viewModelFactory).get(presenter.ReportType);
+                viewModel.setPresenter(presenter, getActivity());
+                includeEmptyProject = viewModel.getConfiguration().considerEmptyProject();
             }
+        }
+        if (getArguments() != null) {
+            canHasEmptyProject = getArguments().getBoolean(CAN_HAS_EMPTY_PROJECT, true);
+        } else {
+            canHasEmptyProject = true;
         }
     }
 
@@ -113,40 +127,40 @@ public class ProjectsSelectionDialogFragment extends DialogFragment {
     @SuppressLint("InflateParams")
     public Dialog onCreateDialog(@Nullable Bundle savedInstanceState) {
         View view = LayoutInflater.from(getContext()).inflate(R.layout.dialog_report_project_selection, null);
-        mUnbinder = ButterKnife.bind(this, view);
-        setupDialog(view);
+        unbinder = ButterKnife.bind(this, view);
+        setupDialog();
 
         AlertDialog.Builder builder = new AlertDialog.Builder(getContext())
                 .setCancelable(true)
                 .setView(view)
                 .setTitle(R.string.report_settings_projects)
-                .setNegativeButton(R.string.dialog_cancel, (di, what) -> mCancelListener.onClick(null))
-                .setPositiveButton(R.string.dialog_ok, (di, what) -> mOkListener.onClick(null));
+                .setNegativeButton(R.string.dialog_cancel, (di, what) -> cancelListener.onClick(null))
+                .setPositiveButton(R.string.dialog_ok, (di, what) -> okListener.onClick(null));
 
         return builder.create();
     }
 
     @Override
     public void onDestroyView() {
-        mUnbinder.unbind();
-        mCompositeDisposable.dispose();
+        unbinder.unbind();
+        compositeDisposable.dispose();
         super.onDestroyView();
     }
 
     @OnCheckedChanged(R.id.includeEmptyProject)
     void includeEmptyProjectChecked(boolean checked) {
-        mIncludeEmptyProject = checked;
+        includeEmptyProject = checked;
         raiseNoneSelected();
     }
 
     @OnClick({R.id.checkAll, R.id.uncheckAll})
     void checkUncheckAll(Button button) {
-        if (mTracker != null) {
+        if (tracker != null) {
             if (button.getId() == R.id.uncheckAll) {
-                mTracker.clearSelection();
+                tracker.clearSelection();
             } else if (button.getId() == R.id.checkAll) {
-                for (int i = 0; i < mItems.size(); ++i) {
-                    mTracker.select((long) i);
+                for (int i = 0; i < items.size(); ++i) {
+                    tracker.select((long) i);
                 }
             }
         }
@@ -154,42 +168,42 @@ public class ProjectsSelectionDialogFragment extends DialogFragment {
     }
 
     private void raiseNoneSelected() {
-        if (mNoneSelected != null) {
-            mNoneSelected.noneSelected(!mIncludeEmptyProject && (mTracker == null || !mTracker.hasSelection()));
+        if (noneSelected != null) {
+            noneSelected.noneSelected((!canHasEmptyProject || !includeEmptyProject) && (tracker == null || !tracker.hasSelection()));
         }
     }
 
-    private void setupDialog(View view) {
-        CheckBox checkBox = view.findViewById(R.id.includeEmptyProject);
-        checkBox.setChecked(mIncludeEmptyProject);
+    private void setupDialog() {
+        includeEmptyProjectCheckBox.setChecked(includeEmptyProject);
+        includeEmptyProjectCheckBox.setVisibility(canHasEmptyProject ? View.VISIBLE : View.GONE);
 
-        RecyclerView recyclerView = view.findViewById(R.id.recycler_view);
         recyclerView.setLayoutManager(new LinearLayoutManager(getContext()));
         ProjectAdapter adapter = new ProjectAdapter();
         recyclerView.setAdapter(adapter);
 
-        if (mDatabase.getProjectDao().hasItems()) {
-            List<Project> list = mDatabase.getProjectDao().all();
+        if (database.getProjectDao().hasItems()) {
+            List<Project> list = database.getProjectDao().all();
             if (list != null) {
-                mItems = list;
+                items = list;
                 adapter.setItems(list);
 
-                mTracker = new SelectionTracker.Builder<>(
+                tracker = new SelectionTracker.Builder<>(
                         "mySelection",
                         recyclerView,
                         new MyStableIdKeyProvider(recyclerView),
                         new ProjectDetailsLookup(recyclerView),
-                        StorageStrategy.createLongStorage())
+                        StorageStrategy.createLongStorage()
+                )
                         .withSelectionPredicate(SelectionPredicates.createSelectAnything())
                         .build();
-                int[] ids = mViewModel.getConfiguration().getProjects();
+                int[] ids = viewModel.getConfiguration().getProjects();
                 if (ids != null) {
                     for (Project project : list) {
                         if (project != null) {
                             int i = 0;
                             while (i < ids.length) {
                                 if (project.getId() == ids[i]) {
-                                    mTracker.select((long) list.indexOf(project));
+                                    tracker.select((long) list.indexOf(project));
                                     break;
                                 }
                                 ++i;
@@ -198,16 +212,16 @@ public class ProjectsSelectionDialogFragment extends DialogFragment {
                     }
                 } else {
                     for (long i = 0; i < list.size(); ++i) {
-                        mTracker.select(i);
+                        tracker.select(i);
                     }
                 }
-                mTracker.addObserver(new SelectionTracker.SelectionObserver() {
+                tracker.addObserver(new SelectionTracker.SelectionObserver() {
                     @Override
                     public void onSelectionChanged() {
                         raiseNoneSelected();
                     }
                 });
-                adapter.setTracker(mTracker);
+                adapter.setTracker(tracker);
             }
         } else {
             List<Project> list = new ArrayList<>();
@@ -225,26 +239,28 @@ public class ProjectsSelectionDialogFragment extends DialogFragment {
     }
 
     private void saveState() {
-        if (mTracker != null) {
+        if (tracker != null) {
             ArrayList<Integer> ids = new ArrayList<>();
 
-            for (long pos : mTracker.getSelection()) {
-                ids.add(mItems.get((int) pos).getId());
+            for (long pos : tracker.getSelection()) {
+                ids.add(items.get((int) pos).getId());
             }
-            if (ids.size() != mItems.size()) {
+            if (ids.size() != items.size()) {
                 //Selected some projects
                 int[] ids_array = new int[ids.size()];
                 for (int i = 0; i < ids.size(); ++i) {
                     ids_array[i] = ids.get(i);
                 }
-                mViewModel.getConfiguration().setProjects(ids_array);
+                viewModel.getConfiguration().setProjects(ids_array);
             } else {
                 //Selected all projects
-                mViewModel.getConfiguration().setProjects(null);
+                viewModel.getConfiguration().setProjects(null);
             }
         }
 
-        mViewModel.getConfiguration().setConsiderEmptyProject(mIncludeEmptyProject);
+        if (canHasEmptyProject) {
+            viewModel.getConfiguration().setConsiderEmptyProject(includeEmptyProject);
+        }
     }
 
     private static class ProjectHolder extends RecyclerView.ViewHolder {

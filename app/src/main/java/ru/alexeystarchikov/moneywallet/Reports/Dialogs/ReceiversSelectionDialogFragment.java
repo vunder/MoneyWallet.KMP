@@ -45,6 +45,7 @@ import ru.alexeystarchikov.moneywallet.Reports.ViewModels.CustomReportViewModel;
 import ru.alexeystarchikov.moneywallet.Reports.ViewModels.ReportsViewModel;
 
 public class ReceiversSelectionDialogFragment extends DialogFragment {
+    private static final String CAN_HAS_EMPTY_RECEIVER = "CAN_HAS_EMPTY_RECEIVER";
 
     public static Maybe<Object> select(FragmentManager fragmentManager, boolean canHasEmptyReceiver) {
         return Maybe.create(s -> {
@@ -52,12 +53,12 @@ public class ReceiversSelectionDialogFragment extends DialogFragment {
             Bundle args = new Bundle();
             args.putBoolean(CAN_HAS_EMPTY_RECEIVER, canHasEmptyReceiver);
             dialog.setArguments(args);
-            dialog.mOkListener = v -> {
+            dialog.okListener = v -> {
                 dialog.saveState();
                 s.onSuccess(new Object());
             };
-            dialog.mCancelListener = v -> s.onComplete();
-            dialog.mNoneSelected = none -> {
+            dialog.cancelListener = v -> s.onComplete();
+            dialog.noneSelected = none -> {
                 if (dialog.getDialog() != null) {
                     Button button = ((AlertDialog) dialog.getDialog()).getButton(AlertDialog.BUTTON_POSITIVE);
                     if (button != null) {
@@ -69,30 +70,32 @@ public class ReceiversSelectionDialogFragment extends DialogFragment {
         });
     }
 
-    private static final String CAN_HAS_EMPTY_RECEIVER = "CAN_HAS_EMPTY_RECEIVER";
-
     private interface NoneSelected {
         void noneSelected(boolean none);
     }
 
-    private NoneSelected mNoneSelected;
+    private NoneSelected noneSelected;
 
-    private View.OnClickListener mOkListener;
-    private View.OnClickListener mCancelListener;
+    private View.OnClickListener okListener;
+    private View.OnClickListener cancelListener;
 
     @Inject
-    MoneyWalletDatabase mDatabase;
+    MoneyWalletDatabase database;
     @Inject
-    ViewModelProvider.Factory mViewModelFactory;
-    private CustomReportViewModel mViewModel;
+    ViewModelProvider.Factory viewModelFactory;
+
+    private CustomReportViewModel viewModel;
     private boolean canHasEmptyReceiver;
-    private boolean mIncludeEmptyReceiver;
-    private SelectionTracker<Long> mTracker;
-    private List<Receiver> mItems;
-    private CompositeDisposable mCompositeDisposable = new CompositeDisposable();
-    private Unbinder mUnbinder;
+    private boolean includeEmptyReceiver;
+    private SelectionTracker<Long> tracker;
+    private List<Receiver> items;
+    private CompositeDisposable compositeDisposable = new CompositeDisposable();
+    private Unbinder unbinder;
+
     @BindView(R.id.includeEmptyReceiver)
     CheckBox includeEmptyReceiverCheckBox;
+    @BindView(R.id.recycler_view)
+    RecyclerView recyclerView;
 
     @Override
     public void onCreate(@Nullable Bundle savedInstanceState) {
@@ -100,12 +103,12 @@ public class ReceiversSelectionDialogFragment extends DialogFragment {
 
         if (getActivity() != null) {
             ((App) getActivity().getApplication()).getAppComponent().inject(this);
-            ReportsViewModel reportsViewModel = new ViewModelProvider(getActivity(), mViewModelFactory).get(ReportsViewModel.class);
+            ReportsViewModel reportsViewModel = new ViewModelProvider(getActivity(), viewModelFactory).get(ReportsViewModel.class);
             ReportPresenter presenter = reportsViewModel.getSelectedReport().getValue();
             if (presenter != null) {
-                mViewModel = new ViewModelProvider(getActivity(), mViewModelFactory).get(presenter.ReportType);
-                mViewModel.setPresenter(presenter, getActivity());
-                mIncludeEmptyReceiver = mViewModel.getConfiguration().considerEmptyReceiver();
+                viewModel = new ViewModelProvider(getActivity(), viewModelFactory).get(presenter.ReportType);
+                viewModel.setPresenter(presenter, getActivity());
+                includeEmptyReceiver = viewModel.getConfiguration().considerEmptyReceiver();
             }
         }
         if (getArguments() != null) {
@@ -119,40 +122,40 @@ public class ReceiversSelectionDialogFragment extends DialogFragment {
     @Override
     public Dialog onCreateDialog(@Nullable Bundle savedInstanceState) {
         @SuppressLint("InflateParams") View view = LayoutInflater.from(getContext()).inflate(R.layout.dialog_report_receiver_selection, null, false);
-        mUnbinder = ButterKnife.bind(this, view);
-        setupDialog(view);
+        unbinder = ButterKnife.bind(this, view);
+        setupDialog();
 
         AlertDialog.Builder builder = new AlertDialog.Builder(getContext())
                 .setCancelable(true)
                 .setView(view)
                 .setTitle(R.string.report_settings_receivers)
-                .setNegativeButton(R.string.dialog_cancel, (di, what) -> mCancelListener.onClick(null))
-                .setPositiveButton(R.string.dialog_ok, (di, what) -> mOkListener.onClick(null));
+                .setNegativeButton(R.string.dialog_cancel, (di, what) -> cancelListener.onClick(null))
+                .setPositiveButton(R.string.dialog_ok, (di, what) -> okListener.onClick(null));
 
         return builder.create();
     }
 
     @Override
     public void onDestroyView() {
-        mUnbinder.unbind();
-        mCompositeDisposable.dispose();
+        unbinder.unbind();
+        compositeDisposable.dispose();
         super.onDestroyView();
     }
 
     @OnCheckedChanged(R.id.includeEmptyReceiver)
     void includeEmptyReceiverChecked(boolean checked) {
-        mIncludeEmptyReceiver = checked;
+        includeEmptyReceiver = checked;
         raiseNoneSelected();
     }
 
     @OnClick({R.id.checkAll, R.id.uncheckAll})
     void checkUncheckAll(Button button) {
-        if (mTracker != null) {
+        if (tracker != null) {
             if (button.getId() == R.id.uncheckAll) {
-                mTracker.clearSelection();
+                tracker.clearSelection();
             } else if (button.getId() == R.id.checkAll) {
-                for (int i = 0; i < mItems.size(); ++i) {
-                    mTracker.select((long) i);
+                for (int i = 0; i < items.size(); ++i) {
+                    tracker.select((long) i);
                 }
             }
         }
@@ -160,46 +163,47 @@ public class ReceiversSelectionDialogFragment extends DialogFragment {
     }
 
     private void raiseNoneSelected() {
-        if (mNoneSelected != null) {
-            mNoneSelected.noneSelected((!canHasEmptyReceiver || !mIncludeEmptyReceiver) && (mTracker == null || !mTracker.hasSelection()));
+        if (noneSelected != null) {
+            noneSelected.noneSelected((!canHasEmptyReceiver || !includeEmptyReceiver) && (tracker == null || !tracker.hasSelection()));
         }
     }
 
-    private void setupDialog(View view) {
-        includeEmptyReceiverCheckBox.setChecked(mIncludeEmptyReceiver);
+    private void setupDialog() {
+        includeEmptyReceiverCheckBox.setChecked(includeEmptyReceiver);
         includeEmptyReceiverCheckBox.setVisibility(canHasEmptyReceiver ? View.VISIBLE : View.GONE);
 
-        RecyclerView recyclerView = view.findViewById(R.id.recycler_view);
         recyclerView.setLayoutManager(new LinearLayoutManager(getContext()));
         ReceiverAdapter adapter = new ReceiverAdapter();
         recyclerView.setAdapter(adapter);
-        mDatabase.getReceiverDao()
+
+        database.getReceiverDao()
                 .hasItems()
                 .observe(this, has -> {
                     if (has) {
-                        mDatabase.getReceiverDao()
+                        database.getReceiverDao()
                                 .getAll()
                                 .observe(this, list -> {
                                     if (list != null) {
-                                        mItems = list;
+                                        items = list;
                                         adapter.setItems(list);
 
-                                        mTracker = new SelectionTracker.Builder<>(
+                                        tracker = new SelectionTracker.Builder<>(
                                                 "mySelection",
                                                 recyclerView,
                                                 new MyStableIdKeyProvider(recyclerView),
                                                 new ReceiverDetailsLookup(recyclerView),
-                                                StorageStrategy.createLongStorage())
+                                                StorageStrategy.createLongStorage()
+                                        )
                                                 .withSelectionPredicate(SelectionPredicates.createSelectAnything())
                                                 .build();
-                                        int[] ids = mViewModel.getConfiguration().getReceivers();
+                                        int[] ids = viewModel.getConfiguration().getReceivers();
                                         if (ids != null) {
                                             for (Receiver receiver : list) {
                                                 if (receiver != null) {
                                                     int i = 0;
                                                     while (i < ids.length) {
                                                         if (receiver.getId() == ids[i]) {
-                                                            mTracker.select((long) list.indexOf(receiver));
+                                                            tracker.select((long) list.indexOf(receiver));
                                                             break;
                                                         }
                                                         ++i;
@@ -208,16 +212,16 @@ public class ReceiversSelectionDialogFragment extends DialogFragment {
                                             }
                                         } else {
                                             for (long i = 0; i < list.size(); ++i) {
-                                                mTracker.select(i);
+                                                tracker.select(i);
                                             }
                                         }
-                                        mTracker.addObserver(new SelectionTracker.SelectionObserver() {
+                                        tracker.addObserver(new SelectionTracker.SelectionObserver() {
                                             @Override
                                             public void onSelectionChanged() {
                                                 raiseNoneSelected();
                                             }
                                         });
-                                        adapter.setTracker(mTracker);
+                                        adapter.setTracker(tracker);
                                     }
                                 });
                     } else {
@@ -237,26 +241,26 @@ public class ReceiversSelectionDialogFragment extends DialogFragment {
     }
 
     private void saveState() {
-        if (mTracker != null) {
+        if (tracker != null) {
             ArrayList<Integer> ids = new ArrayList<>();
-            for (long pos : mTracker.getSelection()) {
-                ids.add(mItems.get((int) pos).getId());
+            for (long pos : tracker.getSelection()) {
+                ids.add(items.get((int) pos).getId());
             }
-            if (ids.size() != mItems.size()) {
+            if (ids.size() != items.size()) {
                 //Selected some receivers
                 int[] ids_array = new int[ids.size()];
                 for (int i = 0; i < ids.size(); ++i) {
                     ids_array[i] = ids.get(i);
                 }
-                mViewModel.getConfiguration().setReceivers(ids_array);
+                viewModel.getConfiguration().setReceivers(ids_array);
             } else {
                 //Selected all receivers
-                mViewModel.getConfiguration().setReceivers(null);
+                viewModel.getConfiguration().setReceivers(null);
             }
         }
 
         if (canHasEmptyReceiver) {
-            mViewModel.getConfiguration().setConsiderEmptyReceiver(mIncludeEmptyReceiver);
+            viewModel.getConfiguration().setConsiderEmptyReceiver(includeEmptyReceiver);
         }
     }
 
