@@ -401,7 +401,7 @@ public class ReportSettingsFragment extends Fragment {
                     mTitle.setText(R.string.report_settings_at_least_one_receiver);
                     receivers = configuration.getReceivers();
                     if (receivers == null) {
-                        mValue.setText(R.string.report_settings_receivers_any_receiver);
+                        mValue.setText(R.string.report_settings_receivers_all_not_empty_receiver);
                     } else {
                         Arrays.sort(receivers);
                         String[] receiverNames = new String[Math.min(receivers.length, 3)];

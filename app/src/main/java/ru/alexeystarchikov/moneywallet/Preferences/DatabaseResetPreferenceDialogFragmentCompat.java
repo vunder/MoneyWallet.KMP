@@ -2,6 +2,7 @@ package ru.alexeystarchikov.moneywallet.Preferences;
 
 import android.database.sqlite.SQLiteDatabase;
 import android.os.Bundle;
+import android.text.TextUtils;
 import android.view.View;
 import android.widget.Button;
 import android.widget.CheckBox;
@@ -9,8 +10,13 @@ import android.widget.ProgressBar;
 import android.widget.Toast;
 
 import androidx.appcompat.app.AlertDialog;
+import androidx.preference.DialogPreference;
 import androidx.preference.PreferenceDialogFragmentCompat;
 import androidx.sqlite.db.SupportSQLiteDatabase;
+
+import java.util.Arrays;
+import java.util.HashSet;
+import java.util.Set;
 
 import javax.inject.Inject;
 
@@ -25,9 +31,9 @@ import ru.alexeystarchikov.moneywallet.R;
 import ru.alexeystarchikov.moneywallet.helpers.AppHelper;
 import ru.alexeystarchikov.moneywallet.helpers.PreferencesHelper;
 
-public class DatabaseClearPreferenceDialogFragmentCompat extends PreferenceDialogFragmentCompat {
-    static DatabaseClearPreferenceDialogFragmentCompat newInstance(String key) {
-        final DatabaseClearPreferenceDialogFragmentCompat fragment = new DatabaseClearPreferenceDialogFragmentCompat();
+public class DatabaseResetPreferenceDialogFragmentCompat extends PreferenceDialogFragmentCompat {
+    static DatabaseResetPreferenceDialogFragmentCompat newInstance(String key) {
+        final DatabaseResetPreferenceDialogFragmentCompat fragment = new DatabaseResetPreferenceDialogFragmentCompat();
         final Bundle b = new Bundle(1);
         b.putString(ARG_KEY, key);
         fragment.setArguments(b);
@@ -79,6 +85,12 @@ public class DatabaseClearPreferenceDialogFragmentCompat extends PreferenceDialo
         super.onBindDialogView(view);
 
         unbinder = ButterKnife.bind(this, view);
+
+        DialogPreference preference = getPreference();
+        if (preference instanceof DatabaseResetPreference) {
+            DatabaseResetPreference dbResetPreference = (DatabaseResetPreference) preference;
+            setCurrentState(dbResetPreference.getValue());
+        }
     }
 
     @Override
@@ -210,6 +222,14 @@ public class DatabaseClearPreferenceDialogFragmentCompat extends PreferenceDialo
                     R.string.prefs_database_reset_complete,
                     Toast.LENGTH_LONG
             ).show();
+            DialogPreference preference = getPreference();
+            if (preference instanceof DatabaseResetPreference) {
+                DatabaseResetPreference dbResetPreference = (DatabaseResetPreference) preference;
+                String value = getCurrentState();
+                if (dbResetPreference.callChangeListener(value)) {
+                    dbResetPreference.setValue(value);
+                }
+            }
         }
     }
 
@@ -276,5 +296,48 @@ public class DatabaseClearPreferenceDialogFragmentCompat extends PreferenceDialo
                 button.setEnabled(enabled);
             }
         }
+    }
+
+    private String getCurrentState() {
+        Set<String> checked = new HashSet<>();
+        if (mAllData.isChecked())
+            checked.add("DeleteAllData");
+        if (mAccounts.isChecked())
+            checked.add("DeleteAccounts");
+        if (mAccountGroups.isChecked())
+            checked.add("DeleteGroupOfAccounts");
+        if (mTransactions.isChecked())
+            checked.add("DeleteTransactions");
+        if (mTransactionImages.isChecked())
+            checked.add("DeleteTransactionImages");
+        if (mTransactionReceivers.isChecked())
+            checked.add("DeleteReceivers");
+        if (mTransactionCategories.isChecked())
+            checked.add("DeleteCategories");
+        if (mTransactionProjects.isChecked())
+            checked.add("DeleteProjects");
+        if (mScheduledTransactions.isChecked())
+            checked.add("DeleteScheduledTransactions");
+        if (mBudgets.isChecked())
+            checked.add("DeleteBudgets");
+        if (mCurrencies.isChecked())
+            checked.add("DeleteCurrencies");
+
+        return TextUtils.join(",", checked);
+    }
+
+    private void setCurrentState(String value) {
+        Set<String> checked = new HashSet<>(Arrays.asList(value.split(",")));
+        mAllData.setChecked(checked.isEmpty() || checked.contains("DeleteAllData"));
+        mAccounts.setChecked(checked.isEmpty() || checked.contains("DeleteAccounts"));
+        mAccountGroups.setChecked(checked.isEmpty() || checked.contains("DeleteGroupOfAccounts"));
+        mTransactions.setChecked(checked.isEmpty() || checked.contains("DeleteTransactions"));
+        mTransactionImages.setChecked(checked.isEmpty() || checked.contains("DeleteTransactionImages"));
+        mTransactionReceivers.setChecked(checked.isEmpty() || checked.contains("DeleteReceivers"));
+        mTransactionCategories.setChecked(checked.isEmpty() || checked.contains("DeleteCategories"));
+        mTransactionProjects.setChecked(checked.isEmpty() || checked.contains("DeleteProjects"));
+        mScheduledTransactions.setChecked(checked.isEmpty() || checked.contains("DeleteScheduledTransactions"));
+        mBudgets.setChecked(checked.isEmpty() || checked.contains("DeleteBudgets"));
+        mCurrencies.setChecked(checked.isEmpty() || checked.contains("DeleteCurrencies"));
     }
 }
