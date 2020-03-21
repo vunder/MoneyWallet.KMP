@@ -494,7 +494,7 @@
 	<string name="report_settings_categories_include_empty_category">Учитывать платежи без категории</string>
 	<string name="report_settings_projects">Проекты</string>
 	<string name="report_settings_projects_any_project">Любой проект</string>
-	<string name="report_settings_projects_all_not_empty_project">Любой проект, кроме пустого</string>
+	<string name="report_settings_projects_all_not_empty_project">Любой проект, но не пустой</string>
 	<string name="report_settings_projects_empty_project">Пустой проект</string>
 	<string name="report_settings_projects_include_empty_project">Учитывать платежи без проекта</string>
 	<string name="report_settings_receivers">Получатели</string>
