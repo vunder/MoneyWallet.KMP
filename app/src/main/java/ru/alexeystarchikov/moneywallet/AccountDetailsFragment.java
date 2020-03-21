@@ -4,6 +4,7 @@ import android.animation.Animator;
 import android.app.Activity;
 import android.app.AlertDialog;
 import android.content.Intent;
+import android.content.res.TypedArray;
 import android.graphics.Bitmap;
 import android.graphics.BitmapFactory;
 import android.graphics.Point;
@@ -484,6 +485,7 @@ public class AccountDetailsFragment extends Fragment implements OnBackPressed {
         optionsMenu = menu;
 
         SearchView searchView = (SearchView) menu.findItem(R.id.account_details_menu_search).getActionView();
+        changeSearchViewTextColor(searchView);
         menu.findItem(R.id.account_details_menu_search).setOnActionExpandListener(new MenuItem.OnActionExpandListener() {
             @Override
             public boolean onMenuItemActionExpand(MenuItem item) {
@@ -546,6 +548,27 @@ public class AccountDetailsFragment extends Fragment implements OnBackPressed {
                     break;
             }
         });
+    }
+
+    private void changeSearchViewTextColor(View view) {
+        if (view != null) {
+            if (view instanceof TextView && getContext() != null) {
+                TypedArray themeArray = getContext().getTheme().obtainStyledAttributes(new int[]{android.R.attr.textColorPrimaryInverse});
+                try {
+                    int index = 0;
+                    int defaultColourValue = 0;
+                    int editTextColour = themeArray.getColor(index, defaultColourValue);
+                    ((TextView) view).setTextColor(editTextColour);
+                } finally {
+                    themeArray.recycle();
+                }
+            } else if (view instanceof ViewGroup) {
+                ViewGroup viewGroup = (ViewGroup) view;
+                for (int i = 0; i < viewGroup.getChildCount(); i++) {
+                    changeSearchViewTextColor(viewGroup.getChildAt(i));
+                }
+            }
+        }
     }
 
     @Override
