@@ -27,6 +27,16 @@
                     android:id="@+id/menu_filter_no_transfers"
                     android:title="@string/filter_no_transfers"
                     android:icon="@drawable/ic_filter_no_transfers_black_24dp"/>
+                <item
+                    android:id="@+id/menu_filter_incomes"
+                    android:title="@string/review_incomes"
+                    android:icon="@drawable/ic_arrow_income_24dp"
+                    android:visible="false"/>
+                <item
+                    android:id="@+id/menu_filter_expenses"
+                    android:title="@string/review_expenses"
+                    android:icon="@drawable/ic_arrow_expense_24dp"
+                    android:visible="false"/>
             </group>
         </menu>
     </item>
