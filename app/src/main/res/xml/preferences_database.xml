@@ -27,7 +27,7 @@
         app:title="@string/prefs_database_shrink"
         app:iconSpaceReserved="false"/>
 
-    <ru.alexeystarchikov.moneywallet.Preferences.DatabaseClearPreference
+    <ru.alexeystarchikov.moneywallet.Preferences.DatabaseResetPreference
         app:key="clear_database"
         app:title="@string/prefs_database_reset"
         app:summary="@string/prefs_database_reset_description"

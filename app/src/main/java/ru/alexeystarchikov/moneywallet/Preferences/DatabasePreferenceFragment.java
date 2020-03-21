@@ -78,10 +78,10 @@ public class DatabasePreferenceFragment extends PreferenceFragmentCompat {
     @Override
     public void onDisplayPreferenceDialog(Preference preference) {
         DialogFragment dialogFragment = null;
-        if (preference instanceof DatabaseClearPreference) {
+        if (preference instanceof DatabaseResetPreference) {
             // Create a new instance of TimePreferenceDialogFragment with the key of the related
             // Preference
-            dialogFragment = DatabaseClearPreferenceDialogFragmentCompat.newInstance(preference.getKey());
+            dialogFragment = DatabaseResetPreferenceDialogFragmentCompat.newInstance(preference.getKey());
         }
 
         if (dialogFragment != null) {

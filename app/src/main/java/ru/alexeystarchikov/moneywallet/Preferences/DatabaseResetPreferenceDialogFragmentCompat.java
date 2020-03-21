@@ -25,9 +25,9 @@ import ru.alexeystarchikov.moneywallet.R;
 import ru.alexeystarchikov.moneywallet.helpers.AppHelper;
 import ru.alexeystarchikov.moneywallet.helpers.PreferencesHelper;
 
-public class DatabaseClearPreferenceDialogFragmentCompat extends PreferenceDialogFragmentCompat {
-    static DatabaseClearPreferenceDialogFragmentCompat newInstance(String key) {
-        final DatabaseClearPreferenceDialogFragmentCompat fragment = new DatabaseClearPreferenceDialogFragmentCompat();
+public class DatabaseResetPreferenceDialogFragmentCompat extends PreferenceDialogFragmentCompat {
+    static DatabaseResetPreferenceDialogFragmentCompat newInstance(String key) {
+        final DatabaseResetPreferenceDialogFragmentCompat fragment = new DatabaseResetPreferenceDialogFragmentCompat();
         final Bundle b = new Bundle(1);
         b.putString(ARG_KEY, key);
         fragment.setArguments(b);
