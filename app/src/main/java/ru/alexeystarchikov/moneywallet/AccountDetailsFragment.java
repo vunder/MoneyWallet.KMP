@@ -342,6 +342,12 @@ public class AccountDetailsFragment extends Fragment implements OnBackPressed {
                         }
                     }
 
+                    boolean searchModeActive = false;
+                    if (optionsMenu != null) {
+                        SearchView searchView = (SearchView) optionsMenu.findItem(R.id.account_details_menu_search).getActionView();
+                        searchModeActive = !searchView.isIconified();
+                    }
+
                     Display display = getActivity().getWindowManager().getDefaultDisplay();
                     Point size = new Point();
                     display.getSize(size);
@@ -351,7 +357,7 @@ public class AccountDetailsFragment extends Fragment implements OnBackPressed {
                             getResources().getDisplayMetrics()
                     );
                     accountNameTextView.setMaxWidth(size.x - px);
-                    accountNameTextView.setText(mAccount.getName());
+                    accountNameTextView.setText(searchModeActive ? null : mAccount.getName());
 
                     if (mAccount.getBalance() == null) {
                         mAccount.setBalance(BigDecimal.valueOf(mDatabase.getAccountDao().getBalance(mAccount.getId())));
@@ -362,7 +368,7 @@ public class AccountDetailsFragment extends Fragment implements OnBackPressed {
                         mDatabase.getAccountDao().update(mAccount);
                         return;
                     }
-                    balanceTextView.setText(getBalanceText());
+                    balanceTextView.setText(searchModeActive ? null : getBalanceText());
 
                     if (account.getDescription() != null && account.getDescription().trim().length() > 0) {
                         memoTextView.setVisibility(View.VISIBLE);
