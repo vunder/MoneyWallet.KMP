@@ -5,11 +5,13 @@ import android.content.SharedPreferences;
 import androidx.annotation.Nullable;
 
 import java.util.HashMap;
+import java.util.HashSet;
 import java.util.Map;
 import java.util.Set;
 
 public class InMemorySharedPreferences implements SharedPreferences {
     private Map<String, Object> map = new HashMap<>();
+    private HashSet<OnSharedPreferenceChangeListener> listeners = new HashSet<>();
 
     public static SharedPreferences fromSharedPreferences(SharedPreferences preferencesSource) {
         InMemorySharedPreferences preferences = new InMemorySharedPreferences();
@@ -91,67 +93,88 @@ public class InMemorySharedPreferences implements SharedPreferences {
 
     @Override
     public void registerOnSharedPreferenceChangeListener(OnSharedPreferenceChangeListener listener) {
-
+        listeners.add(listener);
     }
 
     @Override
     public void unregisterOnSharedPreferenceChangeListener(OnSharedPreferenceChangeListener listener) {
-
+        listeners.remove(listener);
     }
 
     static class InMemoryEditor implements Editor {
         private InMemorySharedPreferences preferences;
-        private Map<String, Object> map = new HashMap<>();
+        private Map<String, Object> map;
+        private Set<String> changes = new HashSet<>();
+        private boolean changed;
 
         InMemoryEditor(InMemorySharedPreferences preferences) {
             this.preferences = preferences;
-            map.putAll(preferences.map);
+            map = new HashMap<>(preferences.map);
+            changed = false;
         }
 
         @Override
         public Editor putString(String key, @Nullable String value) {
             map.put(key, value);
+            changes.add(key);
+            changed = true;
             return this;
         }
 
         @Override
         public Editor putStringSet(String key, @Nullable Set<String> values) {
             map.put(key, values);
+            changes.add(key);
+            changed = true;
             return this;
         }
 
         @Override
         public Editor putInt(String key, int value) {
             map.put(key, value);
+            changes.add(key);
+            changed = true;
             return this;
         }
 
         @Override
         public Editor putLong(String key, long value) {
             map.put(key, value);
+            changes.add(key);
+            changed = true;
             return this;
         }
 
         @Override
         public Editor putFloat(String key, float value) {
             map.put(key, value);
+            changes.add(key);
+            changed = true;
             return this;
         }
 
         @Override
         public Editor putBoolean(String key, boolean value) {
             map.put(key, value);
+            changes.add(key);
+            changed = true;
             return this;
         }
 
         @Override
         public Editor remove(String key) {
+            if (map.containsKey(key))
+                changed = true;
             map.remove(key);
+            changes.add(key);
             return this;
         }
 
         @Override
         public Editor clear() {
+            if (!map.isEmpty())
+                changed = true;
+            changes.addAll(map.keySet());
             map.clear();
             return this;
         }
@@ -164,8 +187,18 @@ public class InMemorySharedPreferences implements SharedPreferences {
 
         @Override
         public void apply() {
+            if (!changed)
+                return;
+
             preferences.map.clear();
             preferences.map.putAll(map);
+            for (String key : changes) {
+                for (OnSharedPreferenceChangeListener listener : preferences.listeners) {
+                    listener.onSharedPreferenceChanged(preferences, key);
+                }
+            }
+            changed = false;
+            changes.clear();
         }
     }
 }
