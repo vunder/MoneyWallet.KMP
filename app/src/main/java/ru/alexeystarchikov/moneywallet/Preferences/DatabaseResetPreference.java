@@ -29,4 +29,12 @@ public class DatabaseResetPreference extends DialogPreference {
     public int getDialogLayoutResource() {
         return R.layout.dialog_pref_clear_database;
     }
+
+    String getValue() {
+        return getPersistedString(null);
+    }
+
+    void setValue(String value) {
+        persistString(value);
+    }
 }

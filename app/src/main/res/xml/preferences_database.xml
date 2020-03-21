@@ -34,7 +34,6 @@
         app:dialogTitle="@string/prefs_database_reset"
         app:positiveButtonText="@string/dialog_ok"
         app:negativeButtonText="@string/dialog_cancel"
-        app:iconSpaceReserved="false"
-        />
+        app:iconSpaceReserved="false" />
 
 </PreferenceScreen>

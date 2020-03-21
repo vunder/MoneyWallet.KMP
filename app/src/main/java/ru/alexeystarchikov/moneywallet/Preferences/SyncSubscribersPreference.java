@@ -18,7 +18,6 @@ public class SyncSubscribersPreference extends DialogPreference {
         return R.layout.dialog_pref_sync;
     }
 
-
     String getValue() {
         return getPersistedString("");
     }

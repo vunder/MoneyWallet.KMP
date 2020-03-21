@@ -66,6 +66,7 @@ public final class PreferencesHelper {
     public static final String SHOW_CLOSED_ACCOUNTS = "show_closed_accounts";
     public static final String USE_LOCATION_BY_DEFAULT = "default_location_usage";
     public static final String SHOW_TRANSACTION_TIME = "show_transaction_time";
+    public static final String RESET_DATABASE_SETTINGS = "clear_database";
 
     public static final String TRANSACTION_AUTO_FILL = "transactionautofill";
     private static final String TRANSACTION_AUTO_CORRECT_AMOUNT = "autocorrectamount";
@@ -252,6 +253,9 @@ public final class PreferencesHelper {
                     break;
                 case "container_transactiobeditfieldsorder":
                     restoreTransactionFieldsOrder(activity, option.getValue());
+                    break;
+                case APPLICATION_PREFIX + "resetdatabasesettings":
+                    editor.putString(RESET_DATABASE_SETTINGS, option.getValue());
                     break;
             }
         }
@@ -555,6 +559,7 @@ public final class PreferencesHelper {
         updateOrRemoveOptionsValue(APPLICATION_PREFIX + "analyticsenabled", "analytics_enabled", true, preferences, dao);
 
         updateOrRemoveOptionsValue(APPLICATION_PREFIX + "showtransactiontime", SHOW_TRANSACTION_TIME, false, preferences, dao);
+        updateOrRemoveOptionsValue(APPLICATION_PREFIX + "resetdatabasesettings", RESET_DATABASE_SETTINGS, "", preferences, dao);
 
         String language = preferences.getString("app_language", null);
         if (!StringUtils.isEmpty(language) && !language.equals("System")) {
