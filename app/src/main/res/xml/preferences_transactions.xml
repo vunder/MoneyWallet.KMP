@@ -29,6 +29,11 @@
             app:defaultValue="true"
             app:iconSpaceReserved="false"/>
 
+        <ru.alexeystarchikov.moneywallet.Preferences.AutoFillingFieldsPreference
+            android:key="auto_filling_fields"
+            app:title="auto_filling_fields"
+            app:dependency="transactionautofill" />
+
         <SwitchPreference
             app:title="@string/prefs_trn_auto_correct_amount"
             app:key="auto_correct_amount"
