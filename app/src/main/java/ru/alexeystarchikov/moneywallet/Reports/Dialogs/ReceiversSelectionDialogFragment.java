@@ -94,6 +94,8 @@ public class ReceiversSelectionDialogFragment extends DialogFragment {
 
     @BindView(R.id.includeEmptyReceiver)
     CheckBox includeEmptyReceiverCheckBox;
+    @BindView(R.id.recycler_view)
+    RecyclerView recyclerView;
 
     @Override
     public void onCreate(@Nullable Bundle savedInstanceState) {
@@ -121,7 +123,7 @@ public class ReceiversSelectionDialogFragment extends DialogFragment {
     public Dialog onCreateDialog(@Nullable Bundle savedInstanceState) {
         @SuppressLint("InflateParams") View view = LayoutInflater.from(getContext()).inflate(R.layout.dialog_report_receiver_selection, null, false);
         unbinder = ButterKnife.bind(this, view);
-        setupDialog(view);
+        setupDialog();
 
         AlertDialog.Builder builder = new AlertDialog.Builder(getContext())
                 .setCancelable(true)
@@ -166,14 +168,14 @@ public class ReceiversSelectionDialogFragment extends DialogFragment {
         }
     }
 
-    private void setupDialog(View view) {
+    private void setupDialog() {
         includeEmptyReceiverCheckBox.setChecked(includeEmptyReceiver);
         includeEmptyReceiverCheckBox.setVisibility(canHasEmptyReceiver ? View.VISIBLE : View.GONE);
 
-        RecyclerView recyclerView = view.findViewById(R.id.recycler_view);
         recyclerView.setLayoutManager(new LinearLayoutManager(getContext()));
         ReceiverAdapter adapter = new ReceiverAdapter();
         recyclerView.setAdapter(adapter);
+
         database.getReceiverDao()
                 .hasItems()
                 .observe(this, has -> {
@@ -190,7 +192,8 @@ public class ReceiversSelectionDialogFragment extends DialogFragment {
                                                 recyclerView,
                                                 new MyStableIdKeyProvider(recyclerView),
                                                 new ReceiverDetailsLookup(recyclerView),
-                                                StorageStrategy.createLongStorage())
+                                                StorageStrategy.createLongStorage()
+                                        )
                                                 .withSelectionPredicate(SelectionPredicates.createSelectAnything())
                                                 .build();
                                         int[] ids = viewModel.getConfiguration().getReceivers();
