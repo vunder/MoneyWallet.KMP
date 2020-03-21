@@ -215,6 +215,12 @@ public class TransactionListFragment extends Fragment implements OnBackPressed {
             case R.id.menu_filter_no_transfers:
                 mViewModel.setFilter(TransactionFilterModeEnum.ExcludeTransfers);
                 return true;
+            case R.id.menu_filter_incomes:
+                mViewModel.setFilter(TransactionFilterModeEnum.Incomes);
+                return true;
+            case R.id.menu_filter_expenses:
+                mViewModel.setFilter(TransactionFilterModeEnum.Expenses);
+                return true;
             case R.id.delete_transaction:
                 if (tracker.hasSelection() && getContext() != null) {
                     new AlertDialog.Builder(getContext())
@@ -503,6 +509,8 @@ public class TransactionListFragment extends Fragment implements OnBackPressed {
                     TransactionFilterModeEnum filterMode = mViewModel.filter().getValue();
                     updateUI(text, filterMode != null ? filterMode : TransactionFilterModeEnum.None);
                 }));
+        menu.findItem(R.id.menu_filter_incomes).setVisible(mReviewType == ReviewType.Total);
+        menu.findItem(R.id.menu_filter_expenses).setVisible(mReviewType == ReviewType.Total);
 
         mViewModel.filter().observe(getViewLifecycleOwner(), filter -> {
             switch (filter) {
@@ -521,6 +529,14 @@ public class TransactionListFragment extends Fragment implements OnBackPressed {
                 case ExcludeTransfers:
                     optionsMenu.findItem(R.id.list_transaction_menu_filter).setIcon(R.drawable.ic_filter_no_transfers_white_24dp);
                     optionsMenu.findItem(R.id.menu_filter_no_transfers).setChecked(true);
+                    break;
+                case Incomes:
+                    optionsMenu.findItem(R.id.list_transaction_menu_filter).setIcon(R.drawable.ic_arrow_income_24dp);
+                    optionsMenu.findItem(R.id.menu_filter_incomes).setChecked(true);
+                    break;
+                case Expenses:
+                    optionsMenu.findItem(R.id.list_transaction_menu_filter).setIcon(R.drawable.ic_arrow_expense_24dp);
+                    optionsMenu.findItem(R.id.menu_filter_expenses).setChecked(true);
                     break;
             }
         });

@@ -222,6 +222,10 @@ public abstract class TransactionDao {
             conditionsBuilder.append(String.format(Locale.getDefault(), "(`Transaction`.IsConfirmed=%d)", (filterMode == TransactionFilterModeEnum.NotConfirmedOnly) ? 0 : 1));
         } else if (filterMode == TransactionFilterModeEnum.ExcludeTransfers) {
             conditionsBuilder.append("(`Transaction`.OtherTransactionTransactionID IS NULL)");
+        } else  if (filterMode == TransactionFilterModeEnum.Incomes) {
+            conditionsBuilder.append("(`Transaction`.Amount>0)");
+        } else  if (filterMode == TransactionFilterModeEnum.Expenses) {
+            conditionsBuilder.append("(`Transaction`.Amount<=0)");
         }
 
         if (reviewType != ReviewType.Total) {
