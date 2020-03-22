@@ -16,31 +16,37 @@
     </PreferenceCategory>
 
     <PreferenceCategory
-        app:title="@string/prefs_trn_editing_category"
-        app:iconSpaceReserved="false">
+        app:iconSpaceReserved="false"
+        app:title="@string/prefs_trn_editing_category">
 
         <!--<Preference-->
         <!--app:title="date format"/>-->
 
         <SwitchPreference
-            app:title="@string/prefs_trn_auto_fill_transaction"
+            app:defaultValue="true"
+            app:iconSpaceReserved="false"
             app:key="transactionautofill"
             app:summary="@string/prefs_trn_auto_fill_transaction_summary"
-            app:defaultValue="true"
+            app:title="@string/prefs_trn_auto_fill_transaction" />
+
+        <ru.alexeystarchikov.moneywallet.Preferences.AutoFillingFieldsPreference
+            android:key="auto_filling_fields"
+            app:dependency="transactionautofill"
+            app:title="@string/prefs_trn_auto_fill_fields"
             app:iconSpaceReserved="false"/>
 
         <SwitchPreference
-            app:title="@string/prefs_trn_auto_correct_amount"
+            app:defaultValue="true"
+            app:iconSpaceReserved="false"
             app:key="auto_correct_amount"
             app:summary="@string/prefs_trn_auto_correct_amount_description"
-            app:defaultValue="true"
-            app:iconSpaceReserved="false"/>
+            app:title="@string/prefs_trn_auto_correct_amount" />
 
         <SwitchPreference
-            app:summary="@string/prefs_trn_default_location_usage"
-            app:key="default_location_usage"
             app:defaultValue="true"
-            app:iconSpaceReserved="false" />
+            app:iconSpaceReserved="false"
+            app:key="default_location_usage"
+            app:summary="@string/prefs_trn_default_location_usage" />
 
         <!--<CheckBoxPreference-->
         <!--app:title="edit amount after reconciliation"/>-->
@@ -52,22 +58,22 @@
         <!--app:title="font size"/>-->
 
         <SwitchPreference
-            app:summary="@string/prefs_trn_activate_receiver_search"
+            app:defaultValue="true"
+            app:iconSpaceReserved="false"
             app:key="activate_receiver_search"
-            app:defaultValue="true"
-            app:iconSpaceReserved="false"/>
+            app:summary="@string/prefs_trn_activate_receiver_search" />
 
         <SwitchPreference
-            app:summary="@string/prefs_trn_activate_category_search"
+            app:defaultValue="true"
+            app:iconSpaceReserved="false"
             app:key="activate_category_search"
-            app:defaultValue="true"
-            app:iconSpaceReserved="false"/>
+            app:summary="@string/prefs_trn_activate_category_search" />
 
         <SwitchPreference
-            app:summary="@string/prefs_trn_activate_project_search"
-            app:key="activate_project_search"
             app:defaultValue="true"
-            app:iconSpaceReserved="false"/>
+            app:iconSpaceReserved="false"
+            app:key="activate_project_search"
+            app:summary="@string/prefs_trn_activate_project_search" />
 
     </PreferenceCategory>
 

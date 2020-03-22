@@ -57,6 +57,7 @@ import ru.alexeystarchikov.moneywallet.Services.Notifications.Models.Transaction
 import ru.alexeystarchikov.moneywallet.Services.ScheduledTransactionFactory;
 import ru.alexeystarchikov.moneywallet.StringUtils;
 import ru.alexeystarchikov.moneywallet.TransactionFragment;
+import ru.alexeystarchikov.moneywallet.helpers.AutoFillingFieldsHelper;
 import ru.alexeystarchikov.moneywallet.helpers.MemoTemplatesHelper;
 import ru.alexeystarchikov.moneywallet.helpers.PreferencesHelper;
 import ru.alexeystarchikov.moneywallet.helpers.WidgetHelper;
@@ -1390,8 +1391,9 @@ public class TransactionEditViewModel extends AndroidViewModel {
                 && mReceiver == null && mTransactionId == 0 && !mIsScheduledTransaction) {
             Transaction transaction = mDatabase.getTransactionDao().getLatestTransactionForReceiver(receiver.getId());
             if (transaction != null) {
+                AutoFillingFieldsHelper helper = new AutoFillingFieldsHelper(PreferenceManager.getDefaultSharedPreferences(getApplication()).getString(PreferencesHelper.AUTO_FILLING_FIELDS, null));
                 //Account
-                if (!mAccountChanged) {
+                if (!mAccountChanged && (helper.allFields() || helper.account())) {
                     Account account = mDatabase.getAccountDao().get(transaction.getAccountId());
                     if (mAccount.getId() != account.getId()) {
                         setNumber("");
@@ -1400,7 +1402,7 @@ public class TransactionEditViewModel extends AndroidViewModel {
                     raiseAccount();
                 }
                 //Amount
-                if (mAmount.compareTo(BigDecimal.ZERO) == 0) {
+                if ((mAmount.compareTo(BigDecimal.ZERO) == 0) && (helper.allFields() || helper.amount())) {
                     setAmount(transaction.getAmount());
                 }
 
@@ -1408,51 +1410,55 @@ public class TransactionEditViewModel extends AndroidViewModel {
                 if (!interrupt) {
                     if (!hasSplits()) {
                         //Category
-                        if (transaction.getCategoryId() != null && mCategory == null) {
-                            Category category = mDatabase.getCategoryDao().get(transaction.getCategoryId());
-                            setCategory(category);
-                            if (PreferenceManager.getDefaultSharedPreferences(getApplication())
-                                    .getBoolean("auto_correct_amount", true)) {
-                                if (category.isIncome()) {
-                                    setAmount(mAmount.abs());
-                                } else {
-                                    setAmount(mAmount.abs().negate());
+                        if (helper.allFields() || helper.category()) {
+                            if (transaction.getCategoryId() != null && mCategory == null) {
+                                Category category = mDatabase.getCategoryDao().get(transaction.getCategoryId());
+                                setCategory(category);
+                                if (PreferenceManager.getDefaultSharedPreferences(getApplication())
+                                        .getBoolean("auto_correct_amount", true)) {
+                                    if (category.isIncome()) {
+                                        setAmount(mAmount.abs());
+                                    } else {
+                                        setAmount(mAmount.abs().negate());
+                                    }
                                 }
+                            } else if (transaction.getOtherTransactionId() != null && mOtherAccount == null) {
+                                Transaction otherTransaction = mDatabase.getTransactionDao().get(transaction.getOtherTransactionId());
+                                Account account = mDatabase.getAccountDao().get(otherTransaction.getAccountId());
+                                setOtherAccount(account);
                             }
-                        } else if (transaction.getOtherTransactionId() != null && mOtherAccount == null) {
-                            Transaction otherTransaction = mDatabase.getTransactionDao().get(transaction.getOtherTransactionId());
-                            Account account = mDatabase.getAccountDao().get(otherTransaction.getAccountId());
-                            setOtherAccount(account);
                         }
                         //Project
-                        if (mProject == null && transaction.getProjectId() != null) {
+                        if (mProject == null && transaction.getProjectId() != null && (helper.allFields() || helper.project())) {
                             Project project = mDatabase.getProjectDao().get(transaction.getProjectId());
                             setProject(project);
                         }
                         //Splits
-                        List<Split> splits = mDatabase.getTransactionDao().getSplits(transaction.getId());
-                        if (!splits.isEmpty()) {
-                            resetSplits();
-                            addSplits(splits);
+                        if (helper.allFields() || helper.splits()) {
+                            List<Split> splits = mDatabase.getTransactionDao().getSplits(transaction.getId());
+                            if (!splits.isEmpty()) {
+                                resetSplits();
+                                addSplits(splits);
+                            }
                         }
                     }
                     //Memo
-                    if (transaction.getMemo() != null && !StringUtils.isEmpty(transaction.getMemo())) {
+                    if (transaction.getMemo() != null && !StringUtils.isEmpty(transaction.getMemo()) && (helper.allFields() || helper.memo())) {
                         setMemo(transaction.getMemo());
                     }
                     //Contact
-                    if (transaction.getContact() != null && !StringUtils.isEmpty(transaction.getContact())) {
+                    if (transaction.getContact() != null && !StringUtils.isEmpty(transaction.getContact()) && (helper.allFields() || helper.contact())) {
                         setContact(transaction.getContact());
                     }
                     //Images
-                    List<TransactionImage> localImages = readImages(transaction.getId());
-                    for (TransactionImage image : localImages) {
-                        image.setId(0);
-                        image.setTransactionId(0);
-                        images2Add.add(image);
-                    }
-                    images.addAll(localImages);
-                    raiseImages();
+//                    List<TransactionImage> localImages = readImages(transaction.getId());
+//                    for (TransactionImage image : localImages) {
+//                        image.setId(0);
+//                        image.setTransactionId(0);
+//                        images2Add.add(image);
+//                    }
+//                    images.addAll(localImages);
+//                    raiseImages();
                 }
             }
         }
