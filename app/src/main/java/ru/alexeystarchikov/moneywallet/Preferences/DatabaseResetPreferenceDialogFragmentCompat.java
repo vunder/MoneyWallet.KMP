@@ -32,6 +32,18 @@ import ru.alexeystarchikov.moneywallet.helpers.AppHelper;
 import ru.alexeystarchikov.moneywallet.helpers.PreferencesHelper;
 
 public class DatabaseResetPreferenceDialogFragmentCompat extends PreferenceDialogFragmentCompat {
+    private static final String DELETE_ALL_DATA = "DeleteAllData";
+    private static final String DELETE_ACCOUNTS = "DeleteAccounts";
+    private static final String DELETE_GROUP_OF_ACCOUNTS = "DeleteGroupOfAccounts";
+    private static final String DELETE_TRANSACTIONS = "DeleteTransactions";
+    private static final String DELETE_RECEIVERS = "DeleteReceivers";
+    private static final String DELETE_CATEGORIES = "DeleteCategories";
+    private static final String DELETE_PROJECTS = "DeleteProjects";
+    private static final String DELETE_SCHEDULED_TRANSACTION = "DeleteScheduledTransactions";
+    private static final String DELETE_BUDGETS = "DeleteBudgets";
+    private static final String DELETE_CURRENCIES = "DeleteCurrencies";
+    private static final String DELETE_IMAGES = "DeleteImages";
+
     static DatabaseResetPreferenceDialogFragmentCompat newInstance(String key) {
         final DatabaseResetPreferenceDialogFragmentCompat fragment = new DatabaseResetPreferenceDialogFragmentCompat();
         final Bundle b = new Bundle(1);
@@ -301,43 +313,45 @@ public class DatabaseResetPreferenceDialogFragmentCompat extends PreferenceDialo
     private String getCurrentState() {
         Set<String> checked = new HashSet<>();
         if (mAllData.isChecked())
-            checked.add("DeleteAllData");
+            checked.add(DELETE_ALL_DATA);
         if (mAccounts.isChecked())
-            checked.add("DeleteAccounts");
+            checked.add(DELETE_ACCOUNTS);
         if (mAccountGroups.isChecked())
-            checked.add("DeleteGroupOfAccounts");
+            checked.add(DELETE_GROUP_OF_ACCOUNTS);
         if (mTransactions.isChecked())
-            checked.add("DeleteTransactions");
+            checked.add(DELETE_TRANSACTIONS);
         if (mTransactionImages.isChecked())
-            checked.add("DeleteTransactionImages");
+            checked.add(DELETE_IMAGES);
         if (mTransactionReceivers.isChecked())
-            checked.add("DeleteReceivers");
+            checked.add(DELETE_RECEIVERS);
         if (mTransactionCategories.isChecked())
-            checked.add("DeleteCategories");
+            checked.add(DELETE_CATEGORIES);
         if (mTransactionProjects.isChecked())
-            checked.add("DeleteProjects");
+            checked.add(DELETE_PROJECTS);
         if (mScheduledTransactions.isChecked())
-            checked.add("DeleteScheduledTransactions");
+            checked.add(DELETE_SCHEDULED_TRANSACTION);
         if (mBudgets.isChecked())
-            checked.add("DeleteBudgets");
+            checked.add(DELETE_BUDGETS);
         if (mCurrencies.isChecked())
-            checked.add("DeleteCurrencies");
+            checked.add(DELETE_CURRENCIES);
 
         return TextUtils.join(",", checked);
     }
 
     private void setCurrentState(String value) {
-        Set<String> checked = new HashSet<>(Arrays.asList(value.split(",")));
-        mAllData.setChecked(checked.isEmpty() || checked.contains("DeleteAllData"));
-        mAccounts.setChecked(checked.isEmpty() || checked.contains("DeleteAccounts"));
-        mAccountGroups.setChecked(checked.isEmpty() || checked.contains("DeleteGroupOfAccounts"));
-        mTransactions.setChecked(checked.isEmpty() || checked.contains("DeleteTransactions"));
-        mTransactionImages.setChecked(checked.isEmpty() || checked.contains("DeleteTransactionImages"));
-        mTransactionReceivers.setChecked(checked.isEmpty() || checked.contains("DeleteReceivers"));
-        mTransactionCategories.setChecked(checked.isEmpty() || checked.contains("DeleteCategories"));
-        mTransactionProjects.setChecked(checked.isEmpty() || checked.contains("DeleteProjects"));
-        mScheduledTransactions.setChecked(checked.isEmpty() || checked.contains("DeleteScheduledTransactions"));
-        mBudgets.setChecked(checked.isEmpty() || checked.contains("DeleteBudgets"));
-        mCurrencies.setChecked(checked.isEmpty() || checked.contains("DeleteCurrencies"));
+        Set<String> checked = value != null
+                ? new HashSet<>(Arrays.asList(value.split(",")))
+                : new HashSet<>();
+        mAllData.setChecked(checked.isEmpty() || checked.contains(DELETE_ALL_DATA));
+        mAccounts.setChecked(checked.isEmpty() || checked.contains(DELETE_ACCOUNTS));
+        mAccountGroups.setChecked(checked.isEmpty() || checked.contains(DELETE_GROUP_OF_ACCOUNTS));
+        mTransactions.setChecked(checked.isEmpty() || checked.contains(DELETE_TRANSACTIONS));
+        mTransactionImages.setChecked(checked.isEmpty() || checked.contains(DELETE_IMAGES));
+        mTransactionReceivers.setChecked(checked.isEmpty() || checked.contains(DELETE_RECEIVERS));
+        mTransactionCategories.setChecked(checked.isEmpty() || checked.contains(DELETE_CATEGORIES));
+        mTransactionProjects.setChecked(checked.isEmpty() || checked.contains(DELETE_PROJECTS));
+        mScheduledTransactions.setChecked(checked.isEmpty() || checked.contains(DELETE_SCHEDULED_TRANSACTION));
+        mBudgets.setChecked(checked.isEmpty() || checked.contains(DELETE_BUDGETS));
+        mCurrencies.setChecked(checked.isEmpty() || checked.contains(DELETE_CURRENCIES));
     }
 }
