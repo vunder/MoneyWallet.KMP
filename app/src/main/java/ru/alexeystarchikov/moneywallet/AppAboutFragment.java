@@ -163,7 +163,7 @@ public class AppAboutFragment extends Fragment
         } else {
             View view = getView();
             if (view != null)
-                view.findViewById(R.id.donations_layout).setVisibility(View.GONE);
+                view.findViewById(R.id.android_donations).setVisibility(View.GONE);
         }
     }
 
