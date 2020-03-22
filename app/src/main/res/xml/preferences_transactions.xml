@@ -3,15 +3,15 @@
     xmlns:app="http://schemas.android.com/apk/res-auto">
 
     <PreferenceCategory
-        app:iconSpaceReserved="false"
-        app:title="@string/prefs_trn_view_category">
+        app:title="@string/prefs_trn_view_category"
+        app:iconSpaceReserved="false">
 
         <SwitchPreference
-            app:defaultValue="false"
-            app:iconSpaceReserved="false"
-            app:key="show_transaction_time"
+            app:title="@string/prefs_trn_view_show_time"
             app:summary="@string/prefs_trn_view_show_time_description"
-            app:title="@string/prefs_trn_view_show_time" />
+            app:key="show_transaction_time"
+            app:defaultValue="false"
+            app:iconSpaceReserved="false" />
 
     </PreferenceCategory>
 
@@ -32,7 +32,8 @@
         <ru.alexeystarchikov.moneywallet.Preferences.AutoFillingFieldsPreference
             android:key="auto_filling_fields"
             app:dependency="transactionautofill"
-            app:title="auto_filling_fields" />
+            app:title="@string/prefs_trn_auto_fill_fields"
+            app:iconSpaceReserved="false"/>
 
         <SwitchPreference
             app:defaultValue="true"

@@ -227,7 +227,8 @@
     <string name="prefs_trn_editing_category">Transaction editing</string>
     <string name="prefs_trn_auto_fill_transaction">Autofill transaction</string>
     <string name="prefs_trn_auto_fill_transaction_summary">Automatically fill transaction fields when selecting receiver</string>
-    <string name="prefs_trn_auto_fill_all_fields">All fields</string>
+    <string name="prefs_trn_auto_fill_fields">Výběr autom.doplňovaných políček transakce</string>
+    <string name="prefs_trn_auto_fill_all_fields">Všechna pole</string>
     <string name="prefs_trn_auto_correct_amount">Auto korekce částky</string>
     <string name="prefs_trn_auto_correct_amount_description">Autom.korekce částky vzhledem k transakční kategorii: Pouze plusová částka pro příjmy  a pouze záporná částka pro výdaje</string>
     <string name="prefs_trn_default_location_usage">Use location services by default</string>

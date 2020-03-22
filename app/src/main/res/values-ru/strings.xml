@@ -231,6 +231,7 @@
 	<string name="prefs_trn_editing_category">Редактирование платежа</string>
 	<string name="prefs_trn_auto_fill_transaction">Автозаполнение платежа</string>
 	<string name="prefs_trn_auto_fill_transaction_summary">Автоматическое заполнение полей платежа при выборе получателя</string>
+	<string name="prefs_trn_auto_fill_fields">Автозаполняемые поля</string>
 	<string name="prefs_trn_auto_fill_all_fields">Все поля</string>
 	<string name="prefs_trn_auto_correct_amount">Автоматическая коррекция суммы платежа</string>
 	<string name="prefs_trn_auto_correct_amount_description">Автоматически корректировать сумму платежа в зависимости от выбранной категории: только положительное значение суммы для доходных категорий, и только отрицательное значение суммы для расходных категорий</string>
