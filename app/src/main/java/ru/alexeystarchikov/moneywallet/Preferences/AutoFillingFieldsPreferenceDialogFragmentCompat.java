@@ -1,33 +1,20 @@
 package ru.alexeystarchikov.moneywallet.Preferences;
 
 import android.os.Bundle;
-import android.text.TextUtils;
 import android.view.View;
 import android.widget.CheckBox;
 
 import androidx.preference.DialogPreference;
 import androidx.preference.PreferenceDialogFragmentCompat;
 
-import java.util.Arrays;
-import java.util.HashSet;
-import java.util.Set;
-
 import butterknife.BindView;
 import butterknife.ButterKnife;
 import butterknife.OnCheckedChanged;
 import butterknife.Unbinder;
 import ru.alexeystarchikov.moneywallet.R;
+import ru.alexeystarchikov.moneywallet.helpers.AutoFillingFieldsHelper;
 
 public class AutoFillingFieldsPreferenceDialogFragmentCompat extends PreferenceDialogFragmentCompat {
-    private static final String ALL_FIELDS = "AllFields";
-    private static final String ACCOUNT_FIELD = "Account";
-    private static final String AMOUNT_FIELD = "Amount";
-    private static final String CATEGORY_FIELD = "Category";
-    private static final String PROJECT_FIELD = "Project";
-    private static final String CONTACT_FIELD = "Constact";
-    private static final String MEMO_FIELD = "Memo";
-    private static final String SPLITS_FIELD = "Splits";
-
     static AutoFillingFieldsPreferenceDialogFragmentCompat newInstance(String key) {
         final AutoFillingFieldsPreferenceDialogFragmentCompat fragment = new AutoFillingFieldsPreferenceDialogFragmentCompat();
         final Bundle b = new Bundle(1);
@@ -100,39 +87,29 @@ public class AutoFillingFieldsPreferenceDialogFragmentCompat extends PreferenceD
         splitsCheckBox.setEnabled(!checked);
     }
 
-    private String getCurrentState() {
-        Set<String> checked = new HashSet<>();
-        if (allCheckBox.isChecked())
-            checked.add(ALL_FIELDS);
-        if (accountCheckBox.isChecked())
-            checked.add(ACCOUNT_FIELD);
-        if (amountCheckBox.isChecked())
-            checked.add(AMOUNT_FIELD);
-        if (categoryCheckBox.isChecked())
-            checked.add(CATEGORY_FIELD);
-        if (projectCheckBox.isChecked())
-            checked.add(PROJECT_FIELD);
-        if (contactCheckBox.isChecked())
-            checked.add(CONTACT_FIELD);
-        if (memoCheckBox.isChecked())
-            checked.add(MEMO_FIELD);
-        if (splitsCheckBox.isChecked())
-            checked.add(SPLITS_FIELD);
-
-        return TextUtils.join(",", checked);
+    private void setCurrentState(String value) {
+        AutoFillingFieldsHelper helper = new AutoFillingFieldsHelper(value);
+        allCheckBox.setChecked(helper.allFields());
+        accountCheckBox.setChecked(helper.account());
+        amountCheckBox.setChecked(helper.amount());
+        categoryCheckBox.setChecked(helper.category());
+        projectCheckBox.setChecked(helper.project());
+        contactCheckBox.setChecked(helper.contact());
+        memoCheckBox.setChecked(helper.memo());
+        splitsCheckBox.setChecked(helper.splits());
     }
 
-    private void setCurrentState(String value) {
-        Set<String> checked = value != null
-                ? new HashSet<>(Arrays.asList(value.split(",")))
-                : new HashSet<>();
-        allCheckBox.setChecked(checked.isEmpty() || checked.contains(ALL_FIELDS));
-        accountCheckBox.setChecked(checked.isEmpty() || checked.contains(ACCOUNT_FIELD));
-        amountCheckBox.setChecked(checked.isEmpty() || checked.contains(AMOUNT_FIELD));
-        categoryCheckBox.setChecked(checked.isEmpty() || checked.contains(CATEGORY_FIELD));
-        projectCheckBox.setChecked(checked.isEmpty() || checked.contains(PROJECT_FIELD));
-        contactCheckBox.setChecked(checked.isEmpty() || checked.contains(CONTACT_FIELD));
-        memoCheckBox.setChecked(checked.isEmpty() || checked.contains(MEMO_FIELD));
-        splitsCheckBox.setChecked(checked.isEmpty() || checked.contains(SPLITS_FIELD));
+    private String getCurrentState() {
+        AutoFillingFieldsHelper helper = new AutoFillingFieldsHelper();
+        helper.setAllFields(allCheckBox.isChecked());
+        helper.setAccount(accountCheckBox.isChecked());
+        helper.setAmount(amountCheckBox.isChecked());
+        helper.setCategory(categoryCheckBox.isChecked());
+        helper.setProject(projectCheckBox.isChecked());
+        helper.setContact(contactCheckBox.isChecked());
+        helper.setMemo(memoCheckBox.isChecked());
+        helper.setSplits(splitsCheckBox.isChecked());
+
+        return helper.getState();
     }
 }
