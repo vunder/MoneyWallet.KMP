@@ -576,7 +576,7 @@ Inputed value %s is equals to "%s" account balance %s</string>
 
     <!-- Receipt info -->
     <string name="receipt_not_found_title">Receipt not found</string>
-    <string name="receipt_not_found_message">There no receipt with sunc data</string>
+    <string name="receipt_not_found_message">There no receipt with such data</string>
     <string name="receipt_no_data_title">No receipt data</string>
     <string name="receipt_no_data_message">Receipt confirmed however information was not found\nIt takes up to three days to process new receipt</string>
     <string name="receipt_error_title">Error getting receipt details</string>
