@@ -475,6 +475,8 @@ Inputed value %s is equals to "%s" account balance %s</string>
     <string name="report_delete_title">Delete report</string>
     <string name="report_delete_message">Delete custom report "%s"</string>
     <!-- Report settings -->
+    <string name="report_settings_save_new_report">Save new report</string>
+    <string name="report_settings_replace_existing_report">Replace existing report</string>
     <string name="report_settings_dates">Date range</string>
     <string name="report_settings_dates_month1">This month</string>
     <string name="report_settings_dates_prev_month">Previous month</string>

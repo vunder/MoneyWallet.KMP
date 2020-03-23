@@ -474,6 +474,8 @@
     <string name="report_delete_title">Delete report</string>
     <string name="report_delete_message">Delete custom report "%s"</string>
     <!-- Report settings -->
+    <string name="report_settings_save_new_report">Ulož nové hlášení</string>
+    <string name="report_settings_replace_existing_report">Nahraď stávající hlášení</string>
     <string name="report_settings_dates">Rozsah dní</string>
     <string name="report_settings_dates_month1">Tento měsíc</string>
     <string name="report_settings_dates_prev_month">Minulý měsíc</string>

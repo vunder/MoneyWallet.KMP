@@ -476,6 +476,8 @@
 	<string name="report_delete_title">Удалить отчет</string>
 	<string name="report_delete_message">Удалить пользовательский отчет "%s"</string>
 	<!-- Report settings -->
+	<string name="report_settings_save_new_report">Сохранить новый отчет</string>
+	<string name="report_settings_replace_existing_report">Заменить существующий отчет</string>
 	<string name="report_settings_dates">Диапазон дат</string>
 	<string name="report_settings_dates_month1">Этот месяц</string>
 	<string name="report_settings_dates_prev_month">Прошлый месяц</string>
