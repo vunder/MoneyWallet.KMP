@@ -2,6 +2,7 @@ package ru.alexeystarchikov.moneywallet.Reports;
 
 import android.app.AlertDialog;
 
+import androidx.appcompat.app.AppCompatActivity;
 import androidx.fragment.app.Fragment;
 import androidx.lifecycle.ViewModelProvider;
 
@@ -12,6 +13,8 @@ import androidx.annotation.Nullable;
 
 import android.text.TextUtils;
 import android.view.LayoutInflater;
+import android.view.Menu;
+import android.view.MenuInflater;
 import android.view.View;
 import android.view.ViewGroup;
 import android.widget.TextView;
@@ -70,19 +73,20 @@ public class ReportSettingsFragment extends Fragment {
     public void onCreate(@Nullable Bundle savedInstanceState) {
         super.onCreate(savedInstanceState);
 
-        if (getActivity() != null) {
-            ((App) getActivity().getApplication()).getAppComponent().inject(this);
-            ReportsViewModel reportsViewModel = new ViewModelProvider(getActivity(), viewModelFactory)
-                    .get(ReportsViewModel.class);
+        AppCompatActivity activity = (AppCompatActivity) getActivity();
+        if (activity != null) {
+            ((App) activity.getApplication()).getAppComponent().inject(this);
+            ReportsViewModel reportsViewModel = new ViewModelProvider(activity, viewModelFactory).get(ReportsViewModel.class);
             ReportPresenter presenter = reportsViewModel.getSelectedReport().getValue();
             if (presenter != null) {
-                viewModel = new ViewModelProvider(getActivity(), viewModelFactory)
-                        .get(presenter.ReportType);
+                viewModel = new ViewModelProvider(activity, viewModelFactory).get(presenter.ReportType);
             }
         }
+        setHasOptionsMenu(true);
     }
 
     private Unbinder unbinder;
+    private Menu optionsMenu;
 
     @BindView(R.id.report_settings_recycler_view)
     RecyclerView recyclerView;
@@ -97,6 +101,13 @@ public class ReportSettingsFragment extends Fragment {
         updateUI();
 
         return view;
+    }
+
+    @Override
+    public void onCreateOptionsMenu(@NonNull Menu menu, @NonNull MenuInflater inflater) {
+        super.onCreateOptionsMenu(menu, inflater);
+        inflater.inflate(R.menu.menu_report_settings, menu);
+        optionsMenu = menu;
     }
 
     @Override
@@ -625,6 +636,9 @@ public class ReportSettingsFragment extends Fragment {
                     break;
                 }
             }
+
+            optionsMenu.findItem(R.id.save_new_report).setEnabled(viewModel.getConfiguration().changed());
+            optionsMenu.findItem(R.id.replace_existing_report).setEnabled(viewModel.getConfiguration().changed());
         }
     }
 

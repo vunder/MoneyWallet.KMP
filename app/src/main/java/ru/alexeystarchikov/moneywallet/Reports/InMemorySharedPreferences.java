@@ -4,6 +4,7 @@ import android.content.SharedPreferences;
 
 import androidx.annotation.Nullable;
 
+import java.lang.reflect.Type;
 import java.util.HashMap;
 import java.util.HashSet;
 import java.util.Map;
@@ -13,7 +14,7 @@ public class InMemorySharedPreferences implements SharedPreferences {
     private Map<String, Object> map = new HashMap<>();
     private HashSet<OnSharedPreferenceChangeListener> listeners = new HashSet<>();
 
-    public static SharedPreferences fromSharedPreferences(SharedPreferences preferencesSource) {
+    public static InMemorySharedPreferences fromSharedPreferences(SharedPreferences preferencesSource) {
         InMemorySharedPreferences preferences = new InMemorySharedPreferences();
         preferences.copyFrom(preferencesSource);
         return preferences;
@@ -24,6 +25,32 @@ public class InMemorySharedPreferences implements SharedPreferences {
 
     private void copyFrom(SharedPreferences source) {
         this.map.putAll(source.getAll());
+    }
+
+    public void copyTo(SharedPreferences source) {
+        Editor editor = source.edit();
+        editor.clear();
+        for (String key : map.keySet()) {
+            Object value = map.get(key);
+            if (value instanceof Integer) {
+                editor.putInt(key, (int) value);
+            } else if (value instanceof Long) {
+                editor.putLong(key, (long) value);
+            } else if (value instanceof Float) {
+                editor.putFloat(key, (float) value);
+            } else if (value instanceof Boolean) {
+                editor.putBoolean(key, (boolean) value);
+            } else if (value instanceof String) {
+                editor.putString(key, (String) value);
+            } else if (value != null) {
+                for (Type type : value.getClass().getGenericInterfaces()) {
+                    if (type.toString().equals("java.util.Set<E>")) {
+                        editor.putStringSet(key, (Set<String>) value);
+                    }
+                }
+            }
+        }
+        editor.apply();
     }
 
     @Override
