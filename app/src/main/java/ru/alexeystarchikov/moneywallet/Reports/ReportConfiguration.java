@@ -39,7 +39,8 @@ public class ReportConfiguration implements SharedPreferences.OnSharedPreference
         return changed;
     }
 
-    public void saved() {
+    public void saveTo(SharedPreferences preferences) {
+        this.preferences.copyTo(preferences);
         changed = false;
     }
 

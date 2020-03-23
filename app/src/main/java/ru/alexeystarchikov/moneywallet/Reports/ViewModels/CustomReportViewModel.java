@@ -8,6 +8,7 @@ import androidx.lifecycle.MutableLiveData;
 import androidx.lifecycle.ViewModel;
 
 import android.content.Context;
+import android.content.SharedPreferences;
 import android.os.AsyncTask;
 
 import java.util.Calendar;
@@ -35,9 +36,11 @@ public class CustomReportViewModel extends ViewModel {
 
     MutableLiveData<List<? extends ChartItem>> reportItemsData = new MutableLiveData<>();
     MutableLiveData<Integer> progressData = new MutableLiveData<>();
-    ReportConfiguration configuration;
 
+    protected ReportConfiguration configuration;
     protected MoneyWalletDatabase database;
+
+    private ReportPresenter presenter;
 
     private MutableLiveData<String> reportTitleData = new MutableLiveData<>();
     private MutableLiveData<String> totalValueTextData = new MutableLiveData<>();
@@ -53,6 +56,7 @@ public class CustomReportViewModel extends ViewModel {
     }
 
     public void setPresenter(ReportPresenter presenter, Activity activity, boolean reCreate) {
+        this.presenter = presenter;
         reportTitleData.postValue(presenter.Name);
         if (configuration == null || reCreate) {
             configuration = new ReportConfiguration(
@@ -232,6 +236,20 @@ public class CustomReportViewModel extends ViewModel {
 
     public ReportConfiguration getConfiguration() {
         return configuration;
+    }
+
+    public void saveConfiguration(Context context) {
+        SharedPreferences preferences = context.getSharedPreferences(
+                String.format(
+                        "Report_%s_%s",
+                        this.getClass().getName(),
+                        (StringUtils.isEmpty(presenter.ConfigName)
+                                ? "Default"
+                                : presenter.ConfigName)
+                ),
+                Context.MODE_PRIVATE
+        );
+        configuration.saveTo(preferences);
     }
 
     ReportDateRange getDefaultDateRange() {

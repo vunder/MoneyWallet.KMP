@@ -15,6 +15,7 @@ import android.text.TextUtils;
 import android.view.LayoutInflater;
 import android.view.Menu;
 import android.view.MenuInflater;
+import android.view.MenuItem;
 import android.view.View;
 import android.view.ViewGroup;
 import android.widget.TextView;
@@ -111,6 +112,22 @@ public class ReportSettingsFragment extends Fragment {
     }
 
     @Override
+    public boolean onOptionsItemSelected(@NonNull MenuItem item) {
+        switch (item.getItemId()) {
+            case R.id.save_new_report:
+//                updateMenu();
+                return true;
+            case R.id.replace_existing_report:
+                if (getContext() != null) {
+                    viewModel.saveConfiguration(getContext());
+                    updateMenu();
+                }
+                return true;
+        }
+        return super.onOptionsItemSelected(item);
+    }
+
+    @Override
     public void onDestroyView() {
         unbinder.unbind();
 
@@ -123,6 +140,11 @@ public class ReportSettingsFragment extends Fragment {
             recyclerView.setLayoutManager(new LinearLayoutManager(getContext()));
             recyclerView.setAdapter(adapter);
         }
+    }
+
+    private void updateMenu() {
+        optionsMenu.findItem(R.id.save_new_report).setEnabled(viewModel.getConfiguration().changed());
+        optionsMenu.findItem(R.id.replace_existing_report).setEnabled(viewModel.getConfiguration().changed());
     }
 
     private class ReportSettingsHolder extends RecyclerView.ViewHolder
@@ -636,9 +658,7 @@ public class ReportSettingsFragment extends Fragment {
                     break;
                 }
             }
-
-            optionsMenu.findItem(R.id.save_new_report).setEnabled(viewModel.getConfiguration().changed());
-            optionsMenu.findItem(R.id.replace_existing_report).setEnabled(viewModel.getConfiguration().changed());
+            updateMenu();
         }
     }
 
