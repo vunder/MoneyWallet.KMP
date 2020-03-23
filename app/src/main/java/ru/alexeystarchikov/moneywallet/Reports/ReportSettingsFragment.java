@@ -88,9 +88,10 @@ public class ReportSettingsFragment extends Fragment {
         }
     }
 
-    private Unbinder mUnbinder;
+    private Unbinder unbinder;
+
     @BindView(R.id.report_settings_recycler_view)
-    RecyclerView mRecyclerView;
+    RecyclerView recyclerView;
 
     @Nullable
     @Override
@@ -98,7 +99,7 @@ public class ReportSettingsFragment extends Fragment {
                              @Nullable Bundle savedInstanceState) {
         View view = inflater.inflate(R.layout.fragment_report_settings, container, false);
 
-        mUnbinder = ButterKnife.bind(this, view);
+        unbinder = ButterKnife.bind(this, view);
         updateUI();
 
         return view;
@@ -106,7 +107,7 @@ public class ReportSettingsFragment extends Fragment {
 
     @Override
     public void onDestroyView() {
-        mUnbinder.unbind();
+        unbinder.unbind();
         mCompositeDisposable.dispose();
 
         super.onDestroyView();
@@ -115,8 +116,8 @@ public class ReportSettingsFragment extends Fragment {
     private void updateUI() {
         if (mViewModel != null) {
             ReportSettingsAdapter adapter = new ReportSettingsAdapter(mViewModel.GetReportSettings());
-            mRecyclerView.setLayoutManager(new LinearLayoutManager(getContext()));
-            mRecyclerView.setAdapter(adapter);
+            recyclerView.setLayoutManager(new LinearLayoutManager(getContext()));
+            recyclerView.setAdapter(adapter);
         }
     }
 
@@ -626,8 +627,8 @@ public class ReportSettingsFragment extends Fragment {
         private void refresh() {
             ReportSettings[] settings = mViewModel.GetReportSettings();
             for (int i = 0; i < settings.length; ++i) {
-                if (settings[i] == mReportSettings && mRecyclerView.getAdapter() != null) {
-                    mRecyclerView.getAdapter().notifyItemChanged(i);
+                if (settings[i] == mReportSettings && recyclerView.getAdapter() != null) {
+                    recyclerView.getAdapter().notifyItemChanged(i);
                     break;
                 }
             }
