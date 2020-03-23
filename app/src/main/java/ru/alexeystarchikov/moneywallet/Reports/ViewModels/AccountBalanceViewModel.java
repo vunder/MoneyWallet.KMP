@@ -31,29 +31,29 @@ public class AccountBalanceViewModel extends CustomReportViewModel {
 
     @Override
     void updateInternal() {
-        if (mDatabase.getTransactionDao().noTransactions())
+        if (database.getTransactionDao().noTransactions())
             return;
 
         //Date range
         Date[] dates = new Date[2];
-        if (!mConfiguration.isAllTheTime(this.getDateRange())) {
-            mConfiguration.getDateRange(dates, this.getDateRange());
+        if (!configuration.isAllTheTime(this.getDateRange())) {
+            configuration.getDateRange(dates, this.getDateRange());
         } else {
             getAllDateRange(dates);
         }
         //Account
-        int accountId = mConfiguration.getAccountId();
+        int accountId = configuration.getAccountId();
         if (accountId <= 0) {
-            Account account = mDatabase.getAccountDao().first();
+            Account account = database.getAccountDao().first();
             if (account == null)
                 return;
             accountId = account.getId();
         }
         //Currency
-        int currencyId = mConfiguration.getCurrencyId();
+        int currencyId = configuration.getCurrencyId();
         Currency currency = currencyId > -1
-                ? mDatabase.getCurrencyDao().get(currencyId)
-                : mDatabase.getCurrencyDao().getMainCurrency();
+                ? database.getCurrencyDao().get(currencyId)
+                : database.getCurrencyDao().getMainCurrency();
 
         StringBuilder transactionsConditions = new StringBuilder();
         StringBuilder splitsConditions = new StringBuilder();
@@ -78,7 +78,7 @@ public class AccountBalanceViewModel extends CustomReportViewModel {
                 SQLQueryHelper.getCurrencyRateStatementForCurrency(Integer.toString(currency.getId())));
 
         BigDecimal sum = BigDecimal.ZERO;
-        Cursor cursor = mDatabase.query(
+        Cursor cursor = database.query(
                 String.format(
                         "SELECT total(`Transaction`.Amount * (%s)) FROM `Transaction` JOIN Account ON Account.AccountID=`Transaction`.AccountAccountID WHERE (AccountAccountID=?) AND (Date<?) %s",
                         currencyStatement,
@@ -89,7 +89,7 @@ public class AccountBalanceViewModel extends CustomReportViewModel {
             sum = BigDecimal.valueOf(cursor.getDouble(0));
         }
         if (hasCategories || hasProjects) {
-            cursor = mDatabase.query(
+            cursor = database.query(
                     String.format(
                             "SELECT total(Split.Amount * (%s)) FROM Split JOIN `Transaction` ON `Transaction`.TransactionID=Split.ParentTransactionTransactionID JOIN Account ON Account.AccountID=`Transaction`.AccountAccountID WHERE (`Transaction`.AccountAccountID=?) AND (Date<?) %s",
                             currencyStatement,
@@ -135,7 +135,7 @@ public class AccountBalanceViewModel extends CustomReportViewModel {
             }
             Date date = calendar.getTime();
             //Transactions
-            cursor = mDatabase.query(
+            cursor = database.query(
                     String.format(
                             "SELECT total(`Transaction`.Amount * (%s)) FROM `Transaction` JOIN Account ON Account.AccountID=`Transaction`.AccountAccountID WHERE (AccountAccountID=?) AND (Date>=?) AND (Date<?) %s",
                             currencyStatement,
@@ -147,7 +147,7 @@ public class AccountBalanceViewModel extends CustomReportViewModel {
             }
             //Splits
             if (hasCategories || hasProjects) {
-                cursor = mDatabase.query(
+                cursor = database.query(
                         String.format(
                                 "SELECT total(Split.Amount * (%s)) FROM Split JOIN `Transaction` ON `Transaction`.TransactionID=Split.ParentTransactionTransactionID JOIN Account ON Account.AccountID=`Transaction`.AccountAccountID WHERE (`Transaction`.AccountAccountID=?) AND (Date>=?) AND (Date<?) %s",
                                 currencyStatement,
@@ -174,11 +174,11 @@ public class AccountBalanceViewModel extends CustomReportViewModel {
                 }
             }
 
-            mProgress.postValue(100 - (int)((dates[1].getTime() - date.getTime()) / total * 100));
+            progressData.postValue(100 - (int)((dates[1].getTime() - date.getTime()) / total * 100));
 
             dates[0] = date;
         }
-        mData.postValue(items);
+        reportItemsData.postValue(items);
     }
 
     @Override

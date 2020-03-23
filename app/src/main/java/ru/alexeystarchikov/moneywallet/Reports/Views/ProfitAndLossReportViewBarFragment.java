@@ -61,7 +61,7 @@ public class ProfitAndLossReportViewBarFragment extends ReportViewFragmentBase i
     public void onActivityCreated(@Nullable Bundle savedInstanceState) {
         super.onActivityCreated(savedInstanceState);
 
-        viewModel.data().observe(getViewLifecycleOwner(), list -> {
+        viewModel.chartItems().observe(getViewLifecycleOwner(), list -> {
             chart.clear();
             Currency currency = viewModel.reportCurrency();
             if (list != null && !list.isEmpty()) {

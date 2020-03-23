@@ -50,7 +50,7 @@ public class ReportViewLineFragment extends ReportViewFragmentBase {
     public void onActivityCreated(@Nullable Bundle savedInstanceState) {
         super.onActivityCreated(savedInstanceState);
 
-        viewModel.data().observe(getViewLifecycleOwner(), list -> {
+        viewModel.chartItems().observe(getViewLifecycleOwner(), list -> {
             mLineChart.clear();
             Currency currency = viewModel.reportCurrency();
             if (list != null && !list.isEmpty()) {

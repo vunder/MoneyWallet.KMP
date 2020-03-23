@@ -51,36 +51,36 @@ public class ProjectsReportViewModel extends CustomReportViewModel implements Re
 
     @Override
     void updateInternal() {
-        if (mDatabase.getTransactionDao().noTransactions())
+        if (database.getTransactionDao().noTransactions())
             return;
 
         //Projects
-        int[] projectIds = mConfiguration.getProjects();
+        int[] projectIds = configuration.getProjects();
         List<Project> projects;
         if (projectIds == null) {
-            projects = mDatabase.getProjectDao().all();
+            projects = database.getProjectDao().all();
         } else {
             projects = new ArrayList<>();
             for (int projectId : projectIds) {
-                Project project = mDatabase.getProjectDao().get(projectId);
+                Project project = database.getProjectDao().get(projectId);
                 if (project != null) {
                     projects.add(project);
                 }
             }
         }
-        boolean splitProjects = mConfiguration.splitProjects();
+        boolean splitProjects = configuration.splitProjects();
         //Date range
         Date[] dates = new Date[2];
-        if (!mConfiguration.isAllTheTime(this.getDateRange())) {
-            mConfiguration.getDateRange(dates, this.getDateRange());
+        if (!configuration.isAllTheTime(this.getDateRange())) {
+            configuration.getDateRange(dates, this.getDateRange());
         } else {
             getAllDateRange(dates);
         }
         //Currency
-        int currencyId = mConfiguration.getCurrencyId();
+        int currencyId = configuration.getCurrencyId();
         Currency currency = currencyId > -1
-                ? mDatabase.getCurrencyDao().get(currencyId)
-                : mDatabase.getCurrencyDao().getMainCurrency();
+                ? database.getCurrencyDao().get(currencyId)
+                : database.getCurrencyDao().getMainCurrency();
 
         StringBuilder transactionsConditions = new StringBuilder("`Transaction`.ProjectProjectID=?");
         transactionsConditions.append(" AND (`Transaction`.Date>=?) AND (`Transaction`.Date<?)");
@@ -116,7 +116,7 @@ public class ProjectsReportViewModel extends CustomReportViewModel implements Re
                 //Transactions
                 Cursor cursor;
                 try {
-                    cursor = mDatabase.query(
+                    cursor = database.query(
                             transactionsQuery,
                             new Object[]{project.getId(), DateTypeConverter.toString(dates[0]), DateTypeConverter.toString(dates[1])});
                 } catch (Exception e) {
@@ -141,7 +141,7 @@ public class ProjectsReportViewModel extends CustomReportViewModel implements Re
                 //Splits
                 if (!StringUtils.isEmpty(splitsQuery)) {
                     try {
-                        cursor = mDatabase.query(
+                        cursor = database.query(
                                 splitsQuery,
                                 new Object[]{project.getId(), DateTypeConverter.toString(dates[0]), DateTypeConverter.toString(dates[1])});
                     } catch (Exception e) {
@@ -170,7 +170,7 @@ public class ProjectsReportViewModel extends CustomReportViewModel implements Re
                 items.add(item);
             }
 
-            mProgress.postValue((int) ((double) i / projects.size() * 100));
+            progressData.postValue((int) ((double) i / projects.size() * 100));
         }
 
         //Summing subprojects
@@ -222,7 +222,7 @@ public class ProjectsReportViewModel extends CustomReportViewModel implements Re
             reorderProject(project, index, items, 0);
         }
 
-        mData.postValue(items);
+        reportItemsData.postValue(items);
 
         //Calculating total value
         BigDecimal totalValue = BigDecimal.ZERO;
@@ -276,7 +276,7 @@ public class ProjectsReportViewModel extends CustomReportViewModel implements Re
             char[] prefix = new char[5 * level];
             Arrays.fill(prefix, ' ');
             item.Title = new String(prefix) + item.Title;
-            List<Project> subProjects = mDatabase.getProjectDao().getSubProjects(project.getId());
+            List<Project> subProjects = database.getProjectDao().getSubProjects(project.getId());
             for (Project subProject : subProjects) {
                 reorderProject(subProject, index, list, level + 1);
             }
@@ -286,7 +286,7 @@ public class ProjectsReportViewModel extends CustomReportViewModel implements Re
     @Override
     public SupportSQLiteQuery createTransactionsQuery(ChartItem chartItem) {
         int[] projects;
-        if (mConfiguration.splitProjects()) {
+        if (configuration.splitProjects()) {
             projects = new int[]{chartItem.Id};
         } else {
             List<Integer> ids = new ArrayList<>();
@@ -320,8 +320,8 @@ public class ProjectsReportViewModel extends CustomReportViewModel implements Re
 
         //Date range
         Date[] dates = new Date[2];
-        if (!mConfiguration.isAllTheTime(this.getDateRange())) {
-            mConfiguration.getDateRange(dates, this.getDateRange());
+        if (!configuration.isAllTheTime(this.getDateRange())) {
+            configuration.getDateRange(dates, this.getDateRange());
         } else {
             getAllDateRange(dates);
         }
@@ -341,7 +341,7 @@ public class ProjectsReportViewModel extends CustomReportViewModel implements Re
 
     private void fillProjects(int parentId, List<Integer> ids) {
         ids.add(parentId);
-        List<Project> projects = mDatabase.getProjectDao().getSubProjects(parentId);
+        List<Project> projects = database.getProjectDao().getSubProjects(parentId);
         for (Project project : projects) {
             fillProjects(project.getId(), ids);
         }

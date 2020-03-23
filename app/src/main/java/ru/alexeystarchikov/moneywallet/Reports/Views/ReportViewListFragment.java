@@ -49,7 +49,7 @@ public class ReportViewListFragment extends ReportViewFragmentBase {
 
         ReportListAdapter adapter = (ReportListAdapter) mListView.getAdapter();
         if (adapter != null) {
-            viewModel.data().observe(getViewLifecycleOwner(), adapter::setItems);
+            viewModel.chartItems().observe(getViewLifecycleOwner(), adapter::setItems);
         }
         viewModel.totalValueText().observe(getViewLifecycleOwner(), value -> mTotalValueTextView.setText(value));
     }

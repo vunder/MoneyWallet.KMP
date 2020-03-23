@@ -33,21 +33,21 @@ public class DailyExpensesReportViewModel extends CustomReportViewModel implemen
 
     @Override
     void updateInternal() {
-        if (mDatabase.getTransactionDao().noTransactions())
+        if (database.getTransactionDao().noTransactions())
             return;
 
         //Date range
         Date[] dates = new Date[2];
-        if (!mConfiguration.isAllTheTime(this.getDateRange())) {
-            mConfiguration.getDateRange(dates, this.getDateRange());
+        if (!configuration.isAllTheTime(this.getDateRange())) {
+            configuration.getDateRange(dates, this.getDateRange());
         } else {
             getAllDateRange(dates);
         }
         //Currency
-        int currencyId = mConfiguration.getCurrencyId();
+        int currencyId = configuration.getCurrencyId();
         Currency currency = currencyId > -1
-                ? mDatabase.getCurrencyDao().get(currencyId)
-                : mDatabase.getCurrencyDao().getMainCurrency();
+                ? database.getCurrencyDao().get(currencyId)
+                : database.getCurrencyDao().getMainCurrency();
 
         StringBuilder transactionsConditions = new StringBuilder("(`Transaction`.Date>=?) AND (`Transaction`.Date<?) AND (`Transaction`.OtherTransactionTransactionID IS NULL) AND (`Transaction`.Amount<0)");
         applyAccountsFilter(transactionsConditions);
@@ -108,7 +108,7 @@ public class DailyExpensesReportViewModel extends CustomReportViewModel implemen
             }
             Date date = calendar.getTime();
             //Transactions
-            Cursor cursor = mDatabase.query(
+            Cursor cursor = database.query(
                     transactionsQuery,
                     new Object[]{DateTypeConverter.toString(dates[0]), DateTypeConverter.toString(date)});
             BigDecimal sum = BigDecimal.ZERO;
@@ -118,7 +118,7 @@ public class DailyExpensesReportViewModel extends CustomReportViewModel implemen
             cursor.close();
             //Splits
             if (!StringUtils.isEmpty(splitsQuery)) {
-                cursor = mDatabase.query(
+                cursor = database.query(
                         splitsQuery,
                         new Object[]{DateTypeConverter.toString(dates[0]), DateTypeConverter.toString(date)});
                 if (cursor.moveToNext()) {
@@ -143,12 +143,12 @@ public class DailyExpensesReportViewModel extends CustomReportViewModel implemen
             }
 
             if (total > 0) {
-                mProgress.postValue(100 - (int) ((dates[1].getTime() - date.getTime()) / total * 100));
+                progressData.postValue(100 - (int) ((dates[1].getTime() - date.getTime()) / total * 100));
             }
 
             dates[0] = date;
         }
-        mData.postValue(items);
+        reportItemsData.postValue(items);
 
         //Calculating total value
         BigDecimal totalValue = BigDecimal.ZERO;

@@ -60,10 +60,6 @@ public class ReportSettingsFragment extends Fragment {
         return fragment;
     }
 
-    public ReportSettingsFragment() {
-        // Required empty public constructor
-    }
-
     @Inject
     ViewModelProvider.Factory viewModelFactory;
     @Inject

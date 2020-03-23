@@ -47,7 +47,7 @@ public class ReportViewPieFragment extends ReportViewFragmentBase {
     public void onActivityCreated(@Nullable Bundle savedInstanceState) {
         super.onActivityCreated(savedInstanceState);
 
-        viewModel.data().observe(getViewLifecycleOwner(), list -> {
+        viewModel.chartItems().observe(getViewLifecycleOwner(), list -> {
             mPieChart.clear();
             if (list != null && !list.isEmpty()) {
                 Currency currency = viewModel.reportCurrency();
