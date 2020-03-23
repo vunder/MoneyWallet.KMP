@@ -229,7 +229,10 @@ public class TransactionListFragment extends Fragment implements OnBackPressed {
                             .setNegativeButton(R.string.dialog_no, null)
                             .setPositiveButton(R.string.budget_delete, (di, w) -> {
                                 for (long id : tracker.getSelection()) {
-                                    deleteTransaction(mDatabase.getTransactionDao().get((int) id));
+                                    Transaction transaction = mDatabase.getTransactionDao().get((int) id);
+                                    if (transaction != null) { //Could be null since deleting transfers delete both transactions
+                                        deleteTransaction(transaction);
+                                    }
                                 }
                                 tracker.clearSelection();
 
