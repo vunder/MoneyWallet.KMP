@@ -24,11 +24,10 @@ import ru.alexeystarchikov.moneywallet.Models.Currency;
  */
 public class AccountBalanceWidget extends AppWidgetProvider {
 
-    static void updateAppWidget(Context context, AppWidgetManager appWidgetManager,
+    static void updateAppWidget(Context context, MoneyWalletDatabase db, AppWidgetManager appWidgetManager,
                                 int appWidgetId) {
 
         int[] accountIds = AccountBalanceWidgetConfigureActivity.loadAccounts(context, appWidgetId);
-        MoneyWalletDatabase db = MoneyWalletDatabase.createInstance(context);
 
         //Construct the RemoteViews object
         RemoteViews views = new RemoteViews(context.getPackageName(), R.layout.account_balance_widget);
@@ -126,9 +125,11 @@ public class AccountBalanceWidget extends AppWidgetProvider {
     @Override
     public void onUpdate(Context context, AppWidgetManager appWidgetManager, int[] appWidgetIds) {
         // There may be multiple widgets active, so update all of them
+        MoneyWalletDatabase db = MoneyWalletDatabase.createInstance(context);
         for (int appWidgetId : appWidgetIds) {
-            updateAppWidget(context, appWidgetManager, appWidgetId);
+            updateAppWidget(context, db, appWidgetManager, appWidgetId);
         }
+        db.close();
     }
 
     @Override
