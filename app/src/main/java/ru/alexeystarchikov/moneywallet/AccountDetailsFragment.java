@@ -705,7 +705,10 @@ public class AccountDetailsFragment extends Fragment implements OnBackPressed {
                                 .setPositiveButton(R.string.budget_delete, (di, w) -> {
                                     int maxPosition = -1;
                                     for (long id : tracker.getSelection()) {
-                                        maxPosition = Math.max(maxPosition, deleteTransaction(mDatabase.getTransactionDao().get((int) id)));
+                                        Transaction transaction = mDatabase.getTransactionDao().get((int) id);
+                                        if (transaction != null) { //Could be null since deleting transfers delete both transactions
+                                            maxPosition = Math.max(maxPosition, deleteTransaction(transaction));
+                                        }
                                     }
                                     adapter.waitForList(maxPosition - tracker.getSelection().size());
                                     tracker.clearSelection();
