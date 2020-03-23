@@ -357,7 +357,7 @@ public class AccountBalanceWidgetConfigureActivity extends AppCompatActivity
 
             // It is the responsibility of the configuration activity to update the app widget
             AppWidgetManager appWidgetManager = AppWidgetManager.getInstance(context);
-            AccountBalanceWidget.updateAppWidget(context, appWidgetManager, mAppWidgetId);
+            AccountBalanceWidget.updateAppWidget(context, mDatabase, appWidgetManager, mAppWidgetId);
 
             // Make sure we pass back the original appWidgetId
             Intent resultValue = new Intent();
