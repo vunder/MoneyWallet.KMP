@@ -15,7 +15,6 @@ import com.google.android.material.bottomnavigation.BottomNavigationView;
 import com.microsoft.appcenter.analytics.Analytics;
 import com.microsoft.appcenter.crashes.Crashes;
 
-import java.util.List;
 import java.util.Locale;
 
 import javax.inject.Inject;
@@ -25,8 +24,8 @@ import androidx.appcompat.app.AppCompatActivity;
 import androidx.core.app.TaskStackBuilder;
 import androidx.fragment.app.Fragment;
 import androidx.fragment.app.FragmentManager;
-import androidx.fragment.app.FragmentTransaction;
 import androidx.preference.PreferenceManager;
+import androidx.viewpager.widget.ViewPager;
 
 import ru.alexeystarchikov.moneywallet.Dagger.App;
 import ru.alexeystarchikov.moneywallet.Dao.MoneyWalletDatabase;
@@ -46,35 +45,22 @@ public class MainActivity extends AppCompatActivity
     @Inject
     MoneyWalletDatabase mDatabase;
 
+    private ViewPager viewPager;
+    private MenuItem prevMenuItem;
+
     private boolean changeCurrentTab(int id) {
         switch (id) {
             case R.id.main_navigation_review:
-                getSupportFragmentManager()
-                        .beginTransaction()
-                        .setTransition(FragmentTransaction.TRANSIT_FRAGMENT_FADE)
-                        .replace(R.id.fragment_container_main, ReviewFragment.newInstance())
-                        .commit();
+                viewPager.setCurrentItem(0);
                 return true;
             case R.id.main_navigation_accounts:
-                getSupportFragmentManager()
-                        .beginTransaction()
-                        .setTransition(FragmentTransaction.TRANSIT_FRAGMENT_FADE)
-                        .replace(R.id.fragment_container_main, AccountListFragment.newInstance())
-                        .commit();
-                return true;
-            case R.id.main_navigation_budgets:
-                getSupportFragmentManager()
-                        .beginTransaction()
-                        .setTransition(FragmentTransaction.TRANSIT_FRAGMENT_FADE)
-                        .replace(R.id.fragment_container_main, BudgetListFragment.newInstance())
-                        .commit();
+                viewPager.setCurrentItem(1);
                 return true;
             case R.id.main_navigation_schedule:
-                getSupportFragmentManager()
-                        .beginTransaction()
-                        .setTransition(FragmentTransaction.TRANSIT_FRAGMENT_FADE)
-                        .replace(R.id.fragment_container_main, ScheduledTransactionListFragment.newInstance())
-                        .commit();
+                viewPager.setCurrentItem(2);
+                return true;
+            case R.id.main_navigation_budgets:
+                viewPager.setCurrentItem(3);
                 return true;
         }
         return false;
@@ -106,38 +92,44 @@ public class MainActivity extends AppCompatActivity
 
         BottomNavigationView navigation = findViewById(R.id.main_navigation);
         navigation.setOnNavigationItemSelectedListener(menuItem -> changeCurrentTab(menuItem.getItemId()));
+        viewPager = findViewById(R.id.fragment_container_main);
+        viewPager.addOnPageChangeListener(new ViewPager.OnPageChangeListener() {
+            @Override
+            public void onPageScrolled(int position, float positionOffset, int positionOffsetPixels) {
+
+            }
+
+            @Override
+            public void onPageSelected(int position) {
+                if (prevMenuItem != null)
+                    prevMenuItem.setChecked(false);
+                else
+                    navigation.getMenu().getItem(0).setChecked(false);
+
+                navigation.getMenu().getItem(position).setChecked(true);
+                prevMenuItem = navigation.getMenu().getItem(position);
+            }
+
+            @Override
+            public void onPageScrollStateChanged(int state) {
+
+            }
+        });
 
         if (savedInstanceState != null) {
             if (savedInstanceState.containsKey(SELECTED_TAB_ID)) {
                 changeCurrentTab(savedInstanceState.getInt(SELECTED_TAB_ID));
             }
         }
-        if (getSupportFragmentManager().getFragments().size() == 0) {
-            getSupportFragmentManager()
-                    .beginTransaction()
-                    .add(R.id.fragment_container_main, ReviewFragment.newInstance())
-                    .commit();
-        }
+
+        setupViewPager();
     }
 
     @Override
     protected void onSaveInstanceState(@NonNull Bundle outState) {
         super.onSaveInstanceState(outState);
 
-        FragmentManager fragmentManager = getSupportFragmentManager();
-        List<Fragment> fragments = fragmentManager.getFragments();
-        if (fragments.size() > 0) {
-            Class fragmentClass = fragments.get(0).getClass();
-            if (fragmentClass == ReviewFragment.class) {
-                outState.putInt(SELECTED_TAB_ID, R.id.main_navigation_review);
-            } else if (fragmentClass == AccountListFragment.class) {
-                outState.putInt(SELECTED_TAB_ID, R.id.main_navigation_accounts);
-            } else if (fragmentClass == BudgetListFragment.class) {
-                outState.putInt(SELECTED_TAB_ID, R.id.main_navigation_budgets);
-            } else if (fragmentClass == ScheduledTransactionListFragment.class) {
-                outState.putInt(SELECTED_TAB_ID, R.id.main_navigation_schedule);
-            }
-        }
+        outState.putInt(SELECTED_TAB_ID, viewPager.getCurrentItem());
     }
 
     @Override
@@ -226,17 +218,6 @@ public class MainActivity extends AppCompatActivity
         super.onResume();
 
         PermissionsHelper.requestPermissions(this);
-
-//        GoogleApiAvailability apiAvailability = GoogleApiAvailability.getInstance();
-//        int errorCode = apiAvailability.isGooglePlayServicesAvailable(this);
-//        if (errorCode != ConnectionResult.SUCCESS) {
-//            Dialog errorDialog = apiAvailability
-//                    .getErrorDialog(this, errorCode, REQUEST_ERROR,
-//                            dialogInterface -> {
-//                                finish();
-//                            });
-//            errorDialog.show();
-//        }
     }
 
     @Override
@@ -263,5 +244,14 @@ public class MainActivity extends AppCompatActivity
         } else {
             super.onActivityResult(requestCode, resultCode, data);
         }
+    }
+
+    private void setupViewPager() {
+        MainPageViewPagerAdapter adapter = new MainPageViewPagerAdapter(getSupportFragmentManager());
+        adapter.addFragment(ReviewFragment.newInstance());
+        adapter.addFragment(AccountListFragment.newInstance());
+        adapter.addFragment(ScheduledTransactionListFragment.newInstance());
+        adapter.addFragment(BudgetListFragment.newInstance());
+        viewPager.setAdapter(adapter);
     }
 }
