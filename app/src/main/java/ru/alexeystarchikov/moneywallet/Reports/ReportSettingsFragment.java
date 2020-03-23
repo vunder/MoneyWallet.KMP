@@ -30,7 +30,6 @@ import androidx.recyclerview.widget.RecyclerView;
 import butterknife.BindView;
 import butterknife.ButterKnife;
 import butterknife.Unbinder;
-import io.reactivex.disposables.CompositeDisposable;
 import ru.alexeystarchikov.moneywallet.Dagger.App;
 import ru.alexeystarchikov.moneywallet.Dao.MoneyWalletDatabase;
 import ru.alexeystarchikov.moneywallet.Models.Account;
@@ -66,11 +65,10 @@ public class ReportSettingsFragment extends Fragment {
     }
 
     @Inject
-    ViewModelProvider.Factory mViewModelFactory;
+    ViewModelProvider.Factory viewModelFactory;
     @Inject
-    MoneyWalletDatabase mDatabase;
-    private CustomReportViewModel mViewModel;
-    private CompositeDisposable mCompositeDisposable = new CompositeDisposable();
+    MoneyWalletDatabase database;
+    private CustomReportViewModel viewModel;
 
     @Override
     public void onCreate(@Nullable Bundle savedInstanceState) {
@@ -78,11 +76,11 @@ public class ReportSettingsFragment extends Fragment {
 
         if (getActivity() != null) {
             ((App) getActivity().getApplication()).getAppComponent().inject(this);
-            ReportsViewModel reportsViewModel = new ViewModelProvider(getActivity(), mViewModelFactory)
+            ReportsViewModel reportsViewModel = new ViewModelProvider(getActivity(), viewModelFactory)
                     .get(ReportsViewModel.class);
             ReportPresenter presenter = reportsViewModel.getSelectedReport().getValue();
             if (presenter != null) {
-                mViewModel = new ViewModelProvider(getActivity(), mViewModelFactory)
+                viewModel = new ViewModelProvider(getActivity(), viewModelFactory)
                         .get(presenter.ReportType);
             }
         }
@@ -108,14 +106,13 @@ public class ReportSettingsFragment extends Fragment {
     @Override
     public void onDestroyView() {
         unbinder.unbind();
-        mCompositeDisposable.dispose();
 
         super.onDestroyView();
     }
 
     private void updateUI() {
-        if (mViewModel != null) {
-            ReportSettingsAdapter adapter = new ReportSettingsAdapter(mViewModel.GetReportSettings());
+        if (viewModel != null) {
+            ReportSettingsAdapter adapter = new ReportSettingsAdapter(viewModel.GetReportSettings());
             recyclerView.setLayoutManager(new LinearLayoutManager(getContext()));
             recyclerView.setAdapter(adapter);
         }
@@ -138,11 +135,11 @@ public class ReportSettingsFragment extends Fragment {
 
         private void bind(ReportSettings reportSettings) {
             mReportSettings = reportSettings;
-            ReportConfiguration configuration = mViewModel.getConfiguration();
+            ReportConfiguration configuration = viewModel.getConfiguration();
             switch (mReportSettings) {
                 case Dates:
                     mTitle.setText(R.string.report_settings_dates);
-                    ReportDateRange dateRange = mViewModel.getDateRange();
+                    ReportDateRange dateRange = viewModel.getDateRange();
                     switch (dateRange) {
                         case Months1:
                             mValue.setText(R.string.report_settings_dates_month1);
@@ -180,7 +177,7 @@ public class ReportSettingsFragment extends Fragment {
                         List<String> names = new ArrayList<>();
                         int i = 0;
                         while (i < accounts.length && names.size() < 3) {
-                            Account account = mDatabase.getAccountDao().get(accounts[i]);
+                            Account account = database.getAccountDao().get(accounts[i]);
                             if (account != null) {
                                 names.add(account.getName());
                             }
@@ -197,8 +194,8 @@ public class ReportSettingsFragment extends Fragment {
                     mTitle.setText(R.string.report_settings_single_account);
                     int accountId = configuration.getAccountId();
                     Account account = accountId > 0 ?
-                            mDatabase.getAccountDao().get(accountId) :
-                            mDatabase.getAccountDao().first();
+                            database.getAccountDao().get(accountId) :
+                            database.getAccountDao().first();
                     mValue.setText(account.getName());
                     break;
                 case Categories:
@@ -218,7 +215,7 @@ public class ReportSettingsFragment extends Fragment {
                         }
                         Arrays.sort(categories);
                         for (int id : categories) {
-                            Category category = mDatabase.getCategoryDao().get(id);
+                            Category category = database.getCategoryDao().get(id);
                             if (category != null) {
                                 categoryNames.add(category.getName());
                             }
@@ -249,7 +246,7 @@ public class ReportSettingsFragment extends Fragment {
                         }
                         Arrays.sort(projects);
                         for (int id : projects) {
-                            projectNames.add(mDatabase.getProjectDao().get(id).getName());
+                            projectNames.add(database.getProjectDao().get(id).getName());
                         }
                         int idx = Math.min(2, projectNames.size() - (!includeEmpty ? 1 : 0));
                         idx = Math.max(0, idx);
@@ -277,7 +274,7 @@ public class ReportSettingsFragment extends Fragment {
                         }
                         Arrays.sort(receivers);
                         for (int id : receivers) {
-                            receiverNames.add(mDatabase.getReceiverDao().get(id).getName());
+                            receiverNames.add(database.getReceiverDao().get(id).getName());
                         }
                         int idx = Math.min(2, receiverNames.size() - (!includeEmpty ? 1 : 0));
                         idx = Math.max(0, idx);
@@ -298,7 +295,7 @@ public class ReportSettingsFragment extends Fragment {
                         List<String> names = new ArrayList<>();
                         int i = 0;
                         while (i < projects.length && names.size() < 3) {
-                            Project project = mDatabase.getProjectDao().get(projects[i]);
+                            Project project = database.getProjectDao().get(projects[i]);
                             if (project != null) {
                                 names.add(project.getName());
                             }
@@ -321,7 +318,7 @@ public class ReportSettingsFragment extends Fragment {
                         List<String> names = new ArrayList<>();
                         int i = 0;
                         while (i < categories.length && names.size() < 3) {
-                            Category category = mDatabase.getCategoryDao().get(categories[i]);
+                            Category category = database.getCategoryDao().get(categories[i]);
                             if (category != null) {
                                 names.add(category.getName());
                             }
@@ -344,7 +341,7 @@ public class ReportSettingsFragment extends Fragment {
                         List<String> names = new ArrayList<>();
                         int i = 0;
                         while (i < categories.length && names.size() < 3) {
-                            Category category = mDatabase.getCategoryDao().get(categories[i]);
+                            Category category = database.getCategoryDao().get(categories[i]);
                             if (category != null) {
                                 names.add(category.getName());
                             }
@@ -374,16 +371,16 @@ public class ReportSettingsFragment extends Fragment {
                 case ReportCurrency:
                     mTitle.setText(R.string.report_settings_report_currency);
                     int currencyId = configuration.getCurrencyId();
-                    if (currencyId <= 0 || currencyId == mDatabase.getCurrencyDao().getMainCurrency().getId()) {
+                    if (currencyId <= 0 || currencyId == database.getCurrencyDao().getMainCurrency().getId()) {
                         mValue.setText(R.string.currency_maincurrency);
                     } else {
-                        Currency currency = mDatabase.getCurrencyDao().get(currencyId);
+                        Currency currency = database.getCurrencyDao().get(currencyId);
                         mValue.setText(String.format("%s, %s", currency.getName(), currency.getSuffix()));
                     }
                     break;
                 case ReportFrequency:
                     mTitle.setText(R.string.report_settings_report_frequency);
-                    switch (mViewModel.getFrequency()) {
+                    switch (viewModel.getFrequency()) {
                         case Day:
                             mValue.setText(R.string.report_settings_report_frequency_day);
                             break;
@@ -407,7 +404,7 @@ public class ReportSettingsFragment extends Fragment {
                         Arrays.sort(receivers);
                         String[] receiverNames = new String[Math.min(receivers.length, 3)];
                         for (int i = 0; i < receiverNames.length; ++i) {
-                            receiverNames[i] = mDatabase.getReceiverDao().get(receivers[i]).getName();
+                            receiverNames[i] = database.getReceiverDao().get(receivers[i]).getName();
                         }
                         String value = TextUtils.join(", ", receiverNames);
                         if (receivers.length > 3) {
@@ -433,7 +430,7 @@ public class ReportSettingsFragment extends Fragment {
                         Arrays.sort(categories);
                         String[] categoryNames = new String[Math.min(categories.length, 3)];
                         for (int i = 0; i < categoryNames.length; ++i) {
-                            categoryNames[i] = mDatabase.getCategoryDao().get(categories[i]).getName();
+                            categoryNames[i] = database.getCategoryDao().get(categories[i]).getName();
                         }
                         String value = TextUtils.join(", ", categoryNames);
                         if (categories.length > 3) {
@@ -444,7 +441,7 @@ public class ReportSettingsFragment extends Fragment {
                     break;
                 case IncludeSubcategories:
                     mTitle.setText(R.string.report_settings_include_subcategories);
-                    mValue.setText(mViewModel.getConfiguration().includeSubcategories() ?
+                    mValue.setText(viewModel.getConfiguration().includeSubcategories() ?
                             R.string.report_settings_include_subcategories_true :
                             R.string.report_settings_include_subcategories_false);
                     break;
@@ -464,7 +461,7 @@ public class ReportSettingsFragment extends Fragment {
             if (getActivity() == null)
                 return;
 
-            ReportConfiguration configuration = mViewModel.getConfiguration();
+            ReportConfiguration configuration = viewModel.getConfiguration();
             switch (mReportSettings) {
                 case Dates:
                     ReportDateRangeDialogFragment dialog = new ReportDateRangeDialogFragment();
@@ -478,12 +475,12 @@ public class ReportSettingsFragment extends Fragment {
                             .subscribe();
                     break;
                 case SingleAccount:
-                    List<Account> accounts = mDatabase.getAccountDao().all();
+                    List<Account> accounts = database.getAccountDao().all();
                     String[] titles = new String[accounts.size()];
                     int index = 0;
                     int accountId = configuration.getAccountId();
                     if (accountId <= 0) {
-                        accountId = mDatabase.getAccountDao().first().getId();
+                        accountId = database.getAccountDao().first().getId();
                     }
                     for (int i = 0; i < accounts.size(); ++i) {
                         titles[i] = accounts.get(i).getName();
@@ -544,7 +541,7 @@ public class ReportSettingsFragment extends Fragment {
                             .show();
                     break;
                 case ReportCurrency:
-                    List<Currency> currencies = mDatabase.getCurrencyDao().getAll();
+                    List<Currency> currencies = database.getCurrencyDao().getAll();
                     titles = new String[currencies.size()];
                     index = -1;
                     int currentId = configuration.getCurrencyId();
@@ -573,7 +570,7 @@ public class ReportSettingsFragment extends Fragment {
                     //Arrays.asList().toArray(new CharSequence[4]);
                     new AlertDialog.Builder(getActivity())
                             .setTitle(mTitle.getText())
-                            .setSingleChoiceItems(items, mViewModel.getFrequency().ordinal(), (dialogInterface, what) -> {
+                            .setSingleChoiceItems(items, viewModel.getFrequency().ordinal(), (dialogInterface, what) -> {
                                 configuration.setReportFrequency(ReportFrequency.values()[what]);
                                 dialogInterface.dismiss();
                                 refresh();
@@ -625,7 +622,7 @@ public class ReportSettingsFragment extends Fragment {
         }
 
         private void refresh() {
-            ReportSettings[] settings = mViewModel.GetReportSettings();
+            ReportSettings[] settings = viewModel.GetReportSettings();
             for (int i = 0; i < settings.length; ++i) {
                 if (settings[i] == mReportSettings && recyclerView.getAdapter() != null) {
                     recyclerView.getAdapter().notifyItemChanged(i);
