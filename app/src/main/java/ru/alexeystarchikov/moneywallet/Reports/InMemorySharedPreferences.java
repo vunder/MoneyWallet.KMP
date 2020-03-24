@@ -27,32 +27,6 @@ public class InMemorySharedPreferences implements SharedPreferences {
         this.map.putAll(source.getAll());
     }
 
-    public void copyTo(SharedPreferences source) {
-        Editor editor = source.edit();
-        editor.clear();
-        for (String key : map.keySet()) {
-            Object value = map.get(key);
-            if (value instanceof Integer) {
-                editor.putInt(key, (int) value);
-            } else if (value instanceof Long) {
-                editor.putLong(key, (long) value);
-            } else if (value instanceof Float) {
-                editor.putFloat(key, (float) value);
-            } else if (value instanceof Boolean) {
-                editor.putBoolean(key, (boolean) value);
-            } else if (value instanceof String) {
-                editor.putString(key, (String) value);
-            } else if (value != null) {
-                for (Type type : value.getClass().getGenericInterfaces()) {
-                    if (type.toString().equals("java.util.Set<E>")) {
-                        editor.putStringSet(key, (Set<String>) value);
-                    }
-                }
-            }
-        }
-        editor.apply();
-    }
-
     @Override
     public Map<String, ?> getAll() {
         return new HashMap<>(map);

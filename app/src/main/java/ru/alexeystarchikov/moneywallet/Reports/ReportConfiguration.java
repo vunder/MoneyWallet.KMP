@@ -3,6 +3,7 @@ package ru.alexeystarchikov.moneywallet.Reports;
 import android.content.SharedPreferences;
 import android.text.TextUtils;
 
+import java.lang.reflect.Type;
 import java.text.ParseException;
 import java.text.SimpleDateFormat;
 import java.util.ArrayList;
@@ -10,6 +11,8 @@ import java.util.Calendar;
 import java.util.Date;
 import java.util.List;
 import java.util.Locale;
+import java.util.Map;
+import java.util.Set;
 
 import ru.alexeystarchikov.moneywallet.Reports.Models.ConfirmStatus;
 import ru.alexeystarchikov.moneywallet.Reports.Models.ReportDateRange;
@@ -19,11 +22,11 @@ import ru.alexeystarchikov.moneywallet.StringUtils;
 public class ReportConfiguration implements SharedPreferences.OnSharedPreferenceChangeListener {
 
     public ReportConfiguration(SharedPreferences preferences) {
-        this.preferences = InMemorySharedPreferences.fromSharedPreferences(preferences);
+        this.preferences = preferences;
         this.preferences.registerOnSharedPreferenceChangeListener(this);
     }
 
-    private InMemorySharedPreferences preferences;
+    private SharedPreferences preferences;
     private boolean changed;
 
     public ReportDateRange getDateRange(ReportDateRange defaultRange) {
@@ -40,7 +43,30 @@ public class ReportConfiguration implements SharedPreferences.OnSharedPreference
     }
 
     public void saveTo(SharedPreferences preferences) {
-        this.preferences.copyTo(preferences);
+        SharedPreferences.Editor editor = preferences.edit();
+        editor.clear();
+        Map<String, ?> map = this.preferences.getAll();
+        for (String key : map.keySet()) {
+            Object value = map.get(key);
+            if (value instanceof Integer) {
+                editor.putInt(key, (int) value);
+            } else if (value instanceof Long) {
+                editor.putLong(key, (long) value);
+            } else if (value instanceof Float) {
+                editor.putFloat(key, (float) value);
+            } else if (value instanceof Boolean) {
+                editor.putBoolean(key, (boolean) value);
+            } else if (value instanceof String) {
+                editor.putString(key, (String) value);
+            } else if (value != null) {
+                for (Type type : value.getClass().getGenericInterfaces()) {
+                    if (type.toString().equals("java.util.Set<E>")) {
+                        editor.putStringSet(key, (Set<String>) value);
+                    }
+                }
+            }
+        }
+        editor.apply();
         changed = false;
     }
 
