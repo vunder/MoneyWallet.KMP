@@ -109,8 +109,8 @@ public class ReportsViewModel extends AndroidViewModel {
     }
 
     public void addCustomReport(ReportPresenter presenter) {
+        mReports.add(mCustomReports.size(), presenter);
         mCustomReports.add(presenter);
-        mReports.add(presenter);
         mReportsData.postValue(mReports);
     }
 
