@@ -1583,6 +1583,24 @@ public class AccountDetailsFragment extends Fragment implements OnBackPressed {
                                     for (int i = 0; i < mBalanceList.size(); ++i) {
                                         BalanceItem bi = mBalanceList.get(i);
                                         if (bi.Id == id) {
+                                            if (i != position) {
+                                                //Exchanging items
+                                                mBalanceList.remove(i);
+                                                mBalanceList.add(position, bi);
+                                                //Updating balance between items
+                                                int max = Math.min(Math.max(i, position) + 1, mBalanceList.size() - 1);
+                                                int min = Math.min(i, position);
+                                                BigDecimal balance = min > 0
+                                                        ? mBalanceList.get(min - 1).Balance.subtract(mBalanceList.get(min - 1).Amount)
+                                                        : mAccount.getBalance();
+                                                for (int j = min; j <= max; ++j) {
+                                                    mBalanceList.get(j).Balance = balance;
+                                                    balance = balance.subtract(mBalanceList.get(j).Amount);
+                                                }
+                                                new Handler().postDelayed(
+                                                        () -> notifyItemRangeChanged(min, max - min),
+                                                        100);
+                                            }
                                             return bi.Balance;
                                         }
                                     }
