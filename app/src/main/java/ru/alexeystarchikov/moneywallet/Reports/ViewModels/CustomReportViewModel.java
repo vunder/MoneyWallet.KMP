@@ -55,12 +55,12 @@ public class CustomReportViewModel extends ViewModel {
         setPresenter(presenter, activity, false);
     }
 
-    public void setPresenter(ReportPresenter presenter, Activity activity, boolean reCreate) {
+    public void setPresenter(ReportPresenter presenter, Context context, boolean reCreate) {
         this.presenter = presenter;
         reportTitleData.postValue(presenter.Name);
         if (configuration == null || reCreate) {
             configuration = new ReportConfiguration(
-                    activity.getSharedPreferences(
+                    context.getSharedPreferences(
                             String.format(
                                     "Report_%s_%s",
                                     this.getClass().getName(),
@@ -91,6 +91,10 @@ public class CustomReportViewModel extends ViewModel {
 
     public LiveData<ChartItem> selectedChartItem() {
         return selectedChartItemData;
+    }
+
+    public ReportPresenter getPresenter() {
+        return presenter;
     }
 
     void updateInternal() {
@@ -236,6 +240,12 @@ public class CustomReportViewModel extends ViewModel {
 
     public ReportConfiguration getConfiguration() {
         return configuration;
+    }
+
+    public void saveNewReport(Context context, ReportPresenter presenter) {
+        this.presenter = presenter;
+        saveCurrentConfiguration(context);
+        setPresenter(presenter, context, true);
     }
 
     public void saveCurrentConfiguration(Context context) {

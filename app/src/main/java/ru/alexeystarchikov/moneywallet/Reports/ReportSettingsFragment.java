@@ -43,6 +43,7 @@ import ru.alexeystarchikov.moneywallet.Models.Project;
 import ru.alexeystarchikov.moneywallet.R;
 import ru.alexeystarchikov.moneywallet.Reports.Dialogs.AccountsSelectionDialogFragment;
 import ru.alexeystarchikov.moneywallet.Reports.Dialogs.CategoriesSelectionDialogFragment;
+import ru.alexeystarchikov.moneywallet.Reports.Dialogs.NewCustomReportDialogFragment;
 import ru.alexeystarchikov.moneywallet.Reports.Dialogs.ProjectsSelectionDialogFragment;
 import ru.alexeystarchikov.moneywallet.Reports.Dialogs.ReceiversSelectionDialogFragment;
 import ru.alexeystarchikov.moneywallet.Reports.Dialogs.ReportDateRangeDialogFragment;
@@ -115,7 +116,15 @@ public class ReportSettingsFragment extends Fragment {
     public boolean onOptionsItemSelected(@NonNull MenuItem item) {
         switch (item.getItemId()) {
             case R.id.save_new_report:
-//                updateMenu();
+                if (getActivity() != null) {
+                    NewCustomReportDialogFragment.createCustomReport(getActivity().getSupportFragmentManager())
+                            .doOnSuccess(presenter -> {
+                                viewModel.saveNewReport(getActivity(), presenter);
+                                new ViewModelProvider(getActivity(), viewModelFactory).get(ReportsViewModel.class).addCustomReport(viewModel.getPresenter());
+                                updateMenu();
+                            })
+                            .subscribe();
+                }
                 return true;
             case R.id.replace_existing_report:
                 if (getContext() != null) {

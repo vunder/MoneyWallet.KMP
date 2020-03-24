@@ -531,6 +531,8 @@ Inputed value %s is equals to "%s" account balance %s</string>
     <string name="report_settings_include_subcategories_true">Show tree of subcategories</string>
     <string name="report_settings_check_all">Check all</string>
     <string name="report_settings_uncheck_all">Uncheck all</string>
+    <string name="report_settings_new_report_name">Name</string>
+    <string name="report_settings_new_report_description">Description</string>
     <!-- report view -->
     <string name="report_view_line">line graph</string>
     <string name="report_view_bar">bar graph</string>

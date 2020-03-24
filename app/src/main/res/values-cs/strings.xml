@@ -530,6 +530,8 @@
     <string name="report_settings_include_subcategories_true">Show tree of subcategories</string>
     <string name="report_settings_check_all">Ověř vše</string>
     <string name="report_settings_uncheck_all">Zruš še</string>
+    <string name="report_settings_new_report_name">Jméno</string>
+    <string name="report_settings_new_report_description">Rozdíly</string>
     <!-- report view -->
     <string name="report_view_line">čárový diagram</string>
     <string name="report_view_bar">sloupečkový diagram</string>
