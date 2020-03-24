@@ -119,7 +119,7 @@ public class ReportSettingsFragment extends Fragment {
                 return true;
             case R.id.replace_existing_report:
                 if (getContext() != null) {
-                    viewModel.saveConfiguration(getContext());
+                    viewModel.saveCurrentConfiguration(getContext());
                     updateMenu();
                 }
                 return true;

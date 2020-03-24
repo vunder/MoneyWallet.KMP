@@ -29,6 +29,7 @@ import ru.alexeystarchikov.moneywallet.Reports.Models.ReportPresenter;
 import ru.alexeystarchikov.moneywallet.Reports.Models.ReportSettings;
 import ru.alexeystarchikov.moneywallet.Reports.ReportConfiguration;
 import ru.alexeystarchikov.moneywallet.StringUtils;
+import ru.alexeystarchikov.moneywallet.helpers.PreferencesHelper;
 
 public class CustomReportViewModel extends ViewModel {
 
@@ -238,18 +239,45 @@ public class CustomReportViewModel extends ViewModel {
         return configuration;
     }
 
-    public void saveConfiguration(Context context) {
+    public void saveCurrentConfiguration(Context context) {
+        String reportKey = String.format(
+                "Report_%s_%s",
+                this.getClass().getName(),
+                (StringUtils.isEmpty(presenter.ConfigName)
+                        ? "Default"
+                        : presenter.ConfigName)
+        );
         SharedPreferences preferences = context.getSharedPreferences(
-                String.format(
-                        "Report_%s_%s",
-                        this.getClass().getName(),
-                        (StringUtils.isEmpty(presenter.ConfigName)
-                                ? "Default"
-                                : presenter.ConfigName)
-                ),
+                reportKey,
                 Context.MODE_PRIVATE
         );
         configuration.saveTo(preferences);
+        updateContainer(context);
+    }
+
+    private void updateContainer(Context context) {
+//        SharedPreferences customReportsPrefs = context.getSharedPreferences(PreferencesHelper.CUSTOM_REPORTS_CONTAINER, Context.MODE_PRIVATE);
+//        String configName = StringUtils.isEmpty(presenter.ConfigName)
+//                ? "Default"
+//                : presenter.ConfigName;
+//        String className = this.getClass().getName();
+//        boolean found = false;
+//        int count = customReportsPrefs.getInt("Count", 0);
+//        for (int i = 0; i < count; ++i) {
+//            if (customReportsPrefs.getString("ConfigName" + i, "").equals(configName)
+//                    && customReportsPrefs.getString("Class" + i, "").equals(className)) {
+//                found = true;
+//                break;
+//            }
+//        }
+//        if (!found) {
+//            customReportsPrefs.edit()
+//                    .putString("ConfigName" + count, configName)
+//                    .putString("Name" + count, presenter.Name)
+//                    .putString("Class" + count, className)
+//                    .putInt("Count", count + 1)
+//                    .apply();
+//        }
     }
 
     ReportDateRange getDefaultDateRange() {

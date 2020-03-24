@@ -365,17 +365,17 @@ public final class PreferencesHelper {
                             }
                             break;
                     }
-                    if (!StringUtils.isEmpty(name) && !StringUtils.isEmpty(configName)
-                            && !StringUtils.isEmpty(className)) {
-                        prefsEditor.putString(String.format(Locale.getDefault(), "ConfigName%d", index), configName);
-                        if (!StringUtils.isEmpty(description)) {
-                            prefsEditor.putString(String.format(Locale.getDefault(), "Description%d", index), description);
-                        }
-                        prefsEditor.putString(String.format(Locale.getDefault(), "Name%d", index), name);
-                        prefsEditor.putString(String.format(Locale.getDefault(), "Class%d", index), className);
-                        configs.put(configName, className);
-                        ++index;
+                }
+                if (!StringUtils.isEmpty(name) && !StringUtils.isEmpty(configName)
+                        && !StringUtils.isEmpty(className)) {
+                    prefsEditor.putString(String.format(Locale.getDefault(), "ConfigName%d", index), configName);
+                    if (!StringUtils.isEmpty(description)) {
+                        prefsEditor.putString(String.format(Locale.getDefault(), "Description%d", index), description);
                     }
+                    prefsEditor.putString(String.format(Locale.getDefault(), "Name%d", index), name);
+                    prefsEditor.putString(String.format(Locale.getDefault(), "Class%d", index), className);
+                    configs.put(configName, className);
+                    ++index;
                 }
             }
             if (index > 0) {
