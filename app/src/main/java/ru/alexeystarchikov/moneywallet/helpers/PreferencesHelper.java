@@ -261,6 +261,9 @@ public final class PreferencesHelper {
                 case APPLICATION_PREFIX + "autofillingfields":
                     editor.putString(AUTO_FILLING_FIELDS, option.getValue());
                     break;
+                case APPLICATION_PREFIX + "containers":
+                    restoreDefaultReports(activity, option.getValue(), options);
+                    break;
             }
         }
         //Removing review data
@@ -334,35 +337,7 @@ public final class PreferencesHelper {
                             name = value;
                             break;
                         case "ReportType":
-                            switch (value) {
-                                case "MoneyWallet.Reports.ViewModel.AccountBalanceViewModel":
-                                    className = AccountBalanceViewModel.class.getName();
-                                    break;
-                                case "MoneyWallet.Reports.ViewModel.DailyExpensesViewModel":
-                                    className = DailyExpensesReportViewModel.class.getName();
-                                    break;
-                                case "MoneyWallet.Reports.ViewModel.DynamicsInCategoriesViewModel":
-                                    className = DynamicsInCategoriesReportViewModel.class.getName();
-                                    break;
-                                case "MoneyWallet.Reports.ViewModel.ExpenseCategoriesViewModel":
-                                    className = ExpenseCategoriesReportReportViewModel.class.getName();
-                                    break;
-                                case "MoneyWallet.Reports.ViewModel.IncomeCategoriesViewModel":
-                                    className = IncomeCategoriesReportReportViewModel.class.getName();
-                                    break;
-                                case "MoneyWallet.Reports.ViewModel.NetWorthViewModel":
-                                    className = NetWorthReportViewModel.class.getName();
-                                    break;
-                                case "MoneyWallet.Reports.ViewModel.ProfitAndLossViewModel":
-                                    className = ProfitAndLossReportViewModel.class.getName();
-                                    break;
-                                case "MoneyWallet.Reports.ViewModel.ProjectsReportViewModel":
-                                    className = ProjectsReportViewModel.class.getName();
-                                    break;
-                                case "MoneyWallet.Reports.ViewModel.ReceiversViewModel":
-                                    className = ReceiversReportViewModel.class.getName();
-                                    break;
-                            }
+                            className = getReportClassName(value);
                             break;
                     }
                 }
@@ -389,10 +364,11 @@ public final class PreferencesHelper {
             for (String config : configs.keySet()) {
                 for (Option opt : options) {
                     if (opt.getName().startsWith("container_report_") && opt.getName().endsWith(config)) {
+                        String className = configs.get(config);
                         SharedPreferences prefs = activity.getSharedPreferences(
                                 String.format(
                                         "Report_%s_%s",
-                                        configs.get(config),
+                                        className,
                                         config),
                                 Context.MODE_PRIVATE);
                         processReportConfiguration(prefs, opt.getValue());
@@ -527,6 +503,54 @@ public final class PreferencesHelper {
             e.printStackTrace();
             return -1;
         }
+    }
+
+    private static void restoreDefaultReports(Activity activity, String containers, List<Option> options) {
+        for (String containerName : containers.split(",")) {
+            if (containerName.startsWith("Report_") && containerName.endsWith("_Default")) {
+                for (Option opt : options) {
+                    if (opt.getName().startsWith("container_" + containerName.toLowerCase())) {
+                        String className = getReportClassName(
+                                containerName.replace("Report_", "").replace("_Default", "")
+                        );
+                        if (!StringUtils.isEmpty(className)) {
+                            SharedPreferences prefs = activity.getSharedPreferences(
+                                    String.format(
+                                            "Report_%s_%s",
+                                            className,
+                                            "Default"),
+                                    Context.MODE_PRIVATE);
+                            processReportConfiguration(prefs, opt.getValue());
+                            break;
+                        }
+                    }
+                }
+            }
+        }
+    }
+
+    private static String getReportClassName(String className) {
+        switch (className) {
+            case "MoneyWallet.Reports.ViewModel.AccountBalanceViewModel":
+                return AccountBalanceViewModel.class.getName();
+            case "MoneyWallet.Reports.ViewModel.DailyExpensesViewModel":
+                return  DailyExpensesReportViewModel.class.getName();
+            case "MoneyWallet.Reports.ViewModel.DynamicsInCategoriesViewModel":
+                return  DynamicsInCategoriesReportViewModel.class.getName();
+            case "MoneyWallet.Reports.ViewModel.ExpenseCategoriesViewModel":
+                return  ExpenseCategoriesReportReportViewModel.class.getName();
+            case "MoneyWallet.Reports.ViewModel.IncomeCategoriesViewModel":
+                return  IncomeCategoriesReportReportViewModel.class.getName();
+            case "MoneyWallet.Reports.ViewModel.NetWorthViewModel":
+                return  NetWorthReportViewModel.class.getName();
+            case "MoneyWallet.Reports.ViewModel.ProfitAndLossViewModel":
+                return  ProfitAndLossReportViewModel.class.getName();
+            case "MoneyWallet.Reports.ViewModel.ProjectsReportViewModel":
+                return  ProjectsReportViewModel.class.getName();
+            case "MoneyWallet.Reports.ViewModel.ReceiversViewModel":
+                return  ReceiversReportViewModel.class.getName();
+        }
+        return null;
     }
 
     public static int getLastUsedAccountId(SharedPreferences preferences, MoneyWalletDatabase db) {
