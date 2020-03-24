@@ -4,6 +4,7 @@ import android.annotation.SuppressLint;
 import android.app.AlertDialog;
 import android.app.Dialog;
 import android.content.SharedPreferences;
+import android.graphics.Typeface;
 import android.os.Bundle;
 
 import androidx.annotation.NonNull;
@@ -17,10 +18,12 @@ import android.widget.TextView;
 
 import java.math.BigDecimal;
 import java.util.ArrayList;
+import java.util.Calendar;
 import java.util.Collections;
 import java.util.Dictionary;
 import java.util.Hashtable;
 import java.util.List;
+import java.util.Locale;
 import java.util.concurrent.TimeUnit;
 
 import javax.inject.Inject;
@@ -41,6 +44,7 @@ import ru.alexeystarchikov.moneywallet.Dao.MoneyWalletDatabase;
 import ru.alexeystarchikov.moneywallet.Models.Account;
 import ru.alexeystarchikov.moneywallet.Models.Category;
 import ru.alexeystarchikov.moneywallet.Models.Currency;
+import ru.alexeystarchikov.moneywallet.Models.DateTypeConverter;
 import ru.alexeystarchikov.moneywallet.R;
 import ru.alexeystarchikov.moneywallet.RxExtentions.RxSearchView;
 import ru.alexeystarchikov.moneywallet.StringUtils;
@@ -57,11 +61,12 @@ public class CategorySelectionDialogFragment extends DialogFragment {
     private static final String ARG_SHOW_ACCOUNTS = CategorySelectionDialogFragment.class.getName() + ".SHOW_ACCOUNTS";
     private static final int MAX_PARENT_LEVEL = 128;
 
-    private CategorySelectionDialogFragment.CategorySelectionDialogListener mCategorySelectionDialogListener;
-    private RecyclerView mCategoryRecyclerView;
-    private CategorySelectionDialogFragment.CategoryAdapter mAdapter;
+    private CategorySelectionDialogFragment.CategorySelectionDialogListener categorySelectionDialogListener;
+    private RecyclerView recyclerView;
+    private CategorySelectionDialogFragment.CategoryAdapter adapter;
+
     @Inject
-    MoneyWalletDatabase mDatabase;
+    MoneyWalletDatabase database;
 
     public interface CategorySelectionDialogListener {
         void onCategorySelected(Category category);
@@ -70,7 +75,7 @@ public class CategorySelectionDialogFragment extends DialogFragment {
     }
 
     public void setOnCategorySelectionDialogListener(CategorySelectionDialogFragment.CategorySelectionDialogListener listener) {
-        mCategorySelectionDialogListener = listener;
+        categorySelectionDialogListener = listener;
     }
 
     public CategorySelectionDialogFragment() {
@@ -131,17 +136,17 @@ public class CategorySelectionDialogFragment extends DialogFragment {
     private CompositeDisposable mCompositeDisposable = new CompositeDisposable();
 
     private void setupDialog(View dialogView, Bundle bundle) {
-        mCategoryRecyclerView = dialogView.findViewById(R.id.recycler_view);
-        mCategoryRecyclerView.setLayoutManager(new LinearLayoutManager(getContext()));
-        mAdapter = new CategorySelectionDialogFragment.CategoryAdapter();
-        mCategoryRecyclerView.setAdapter(mAdapter);
+        recyclerView = dialogView.findViewById(R.id.recycler_view);
+        recyclerView.setLayoutManager(new LinearLayoutManager(getContext()));
+        adapter = new CategorySelectionDialogFragment.CategoryAdapter();
+        recyclerView.setAdapter(adapter);
         if (getContext() != null) {
             SharedPreferences preferences = PreferenceManager.getDefaultSharedPreferences(getContext());
-            mDatabase
+            database
                     .getCategoryDao()
                     .getAll()
                     .observe(this, categories -> {
-                        mAdapter.setCategories(categories, getFrequentCategories(), "");
+                        adapter.setCategories(categories, getFrequentCategories(), "");
                         if (categories != null) {
                             int categoryId = 0;
                             if (bundle.containsKey(ARG_CATEGORY_ID)) {
@@ -152,20 +157,20 @@ public class CategorySelectionDialogFragment extends DialogFragment {
                             if (categoryId > 0) {
                                 for (int i = 0; i < categories.size(); ++i) {
                                     if (categories.get(i).getId() == categoryId) {
-                                        mCategoryRecyclerView.scrollToPosition(i);
+                                        recyclerView.scrollToPosition(i);
                                         break;
                                     }
                                 }
                             }
                             if (bundle.getBoolean(ARG_SHOW_ACCOUNTS, false)) {
                                 int finalCategoryId = categoryId;
-                                mDatabase
+                                database
                                         .getAccountDao()
                                         .getAll()
                                         .observe(this, accounts -> {
                                             if (accounts != null) {
                                                 PreferencesHelper.reorderAccountList(accounts, getContext());
-                                                mAdapter.setAccounts(accounts, mDatabase.getCurrencyDao().getAll());
+                                                adapter.setAccounts(accounts, database.getCurrencyDao().getAll());
                                                 if (finalCategoryId == 0) {
                                                     int accountId = 0;
                                                     if (bundle.containsKey(ARG_ACCOUNT_ID)) {
@@ -176,7 +181,7 @@ public class CategorySelectionDialogFragment extends DialogFragment {
                                                     if (accountId > 0) {
                                                         for (int i = 0; i < accounts.size(); ++i) {
                                                             if (accounts.get(i).getId() == accountId) {
-                                                                mCategoryRecyclerView.scrollToPosition(categories.size() + i);
+                                                                recyclerView.scrollToPosition(categories.size() + i);
                                                                 break;
                                                             }
                                                         }
@@ -220,13 +225,13 @@ public class CategorySelectionDialogFragment extends DialogFragment {
 
     private void queryCategories(String searchText) {
         if (getContext() != null) {
-            mDatabase
+            database
                     .getCategoryDao()
                     .getAll()
                     .observe(this, categories -> {
-                        mAdapter.setCategories(categories, getFrequentCategories(), searchText);
+                        adapter.setCategories(categories, getFrequentCategories(), searchText);
                         if (getArguments() != null && getArguments().getBoolean(ARG_SHOW_ACCOUNTS, false)) {
-                            mDatabase
+                            database
                                     .getAccountDao()
                                     .getAll()
                                     .observe(this, accounts -> {
@@ -241,7 +246,7 @@ public class CategorySelectionDialogFragment extends DialogFragment {
                                                     ++i;
                                                 }
                                             }
-                                            mAdapter.setAccounts(accounts, mDatabase.getCurrencyDao().getAll());
+                                            adapter.setAccounts(accounts, database.getCurrencyDao().getAll());
                                         }
                                     });
                         }
@@ -263,7 +268,9 @@ public class CategorySelectionDialogFragment extends DialogFragment {
                 ") " +
                 "INNER JOIN Category ON Category.CategoryID=category " +
                 "LIMIT 5 ";
-        return mDatabase.getCategoryDao().query(new SimpleSQLiteQuery(query));
+        Calendar calendar = Calendar.getInstance(Locale.getDefault());
+        calendar.add(Calendar.DATE, -90);
+        return database.getCategoryDao().query(new SimpleSQLiteQuery(query, new Object[]{DateTypeConverter.toString(calendar.getTime())}));
     }
 
     private void setSelectedCategory(Category category) {
@@ -274,8 +281,8 @@ public class CategorySelectionDialogFragment extends DialogFragment {
                     .remove("last_used_transfer_account_id")
                     .apply();
         }
-        if (mCategorySelectionDialogListener != null) {
-            mCategorySelectionDialogListener.onCategorySelected(category);
+        if (categorySelectionDialogListener != null) {
+            categorySelectionDialogListener.onCategorySelected(category);
             dismiss();
         }
     }
@@ -288,8 +295,8 @@ public class CategorySelectionDialogFragment extends DialogFragment {
                     .putInt("last_used_transfer_account_id", account.getId())
                     .apply();
         }
-        if (mCategorySelectionDialogListener != null) {
-            mCategorySelectionDialogListener.onAccountSelected(account);
+        if (categorySelectionDialogListener != null) {
+            categorySelectionDialogListener.onAccountSelected(account);
             dismiss();
         }
     }
@@ -300,6 +307,10 @@ public class CategorySelectionDialogFragment extends DialogFragment {
         private TextView mNameTextView;
         private TextView mTypeTextView;
         private Category mCategory;
+        private float nameRegular;
+        private float nameBold;
+        private float typeRegular;
+        private float typeBold;
 
         private CategoryHolder(LayoutInflater inflater, ViewGroup parent) {
             super(inflater.inflate(R.layout.list_item_simple_category, parent, false));
@@ -307,9 +318,15 @@ public class CategorySelectionDialogFragment extends DialogFragment {
             itemView.setOnClickListener(this);
             mNameTextView = itemView.findViewById(R.id.category_name);
             mTypeTextView = itemView.findViewById(R.id.category_type);
+
+            nameRegular = mNameTextView.getTextSize() / getResources().getDisplayMetrics().density;
+            nameBold = mNameTextView.getTextSize() / getResources().getDisplayMetrics().density * 1.2f;
+            typeRegular = mTypeTextView.getTextSize() / getResources().getDisplayMetrics().density;
+            typeBold = mTypeTextView.getTextSize() / getResources().getDisplayMetrics().density * 1.2f;
         }
 
-        public void bind(Category category, int level) {
+        public void bind(Category category, int level, boolean highlight) {
+            itemView.setActivated(highlight);
             mCategory = category;
             mNameTextView.setText(String.format("%s%s", new String(new char[level * 5]).replace('\0', ' '), mCategory.getName()));
             if (getContext() != null) {
@@ -321,6 +338,10 @@ public class CategorySelectionDialogFragment extends DialogFragment {
                     mTypeTextView.setTextColor(getColor(getContext(), android.R.color.holo_red_light));
                 }
             }
+            mNameTextView.setTextSize(highlight ? nameBold : nameRegular);
+            mNameTextView.setTypeface(highlight ? Typeface.DEFAULT_BOLD : Typeface.DEFAULT);
+            mTypeTextView.setTextSize(highlight ? typeBold : typeRegular);
+            mTypeTextView.setTypeface(highlight ? Typeface.DEFAULT_BOLD : Typeface.DEFAULT);
         }
 
         @Override
@@ -351,9 +372,9 @@ public class CategorySelectionDialogFragment extends DialogFragment {
             if (getContext() != null) {
                 if (mAccount.getBalance() == null) {
                     mAccount.setBalance(BigDecimal.valueOf(
-                            mDatabase.getAccountDao().getBalance(mAccount.getId())
+                            database.getAccountDao().getBalance(mAccount.getId())
                     ));
-                    mDatabase.getAccountDao().update(mAccount);
+                    database.getAccountDao().update(mAccount);
                 }
                 mBalanceTextView.setText(currency.amountToText(mAccount.getBalance()));
                 if (mAccount.getBalance().compareTo(BigDecimal.ZERO) < 0) {
@@ -377,6 +398,7 @@ public class CategorySelectionDialogFragment extends DialogFragment {
         int Level;
         public Account Account;
         public Currency Currency;
+        boolean highlight;
 
         private CategoryItem(Category category, int level, List<Category> subs) {
             this(category, level, subs, null, null);
@@ -411,7 +433,7 @@ public class CategorySelectionDialogFragment extends DialogFragment {
         public void onBindViewHolder(@NonNull RecyclerView.ViewHolder holder, int position) {
             CategoryItem category = mCategories.get(position);
             if (category.Category != null) {
-                ((CategorySelectionDialogFragment.CategoryHolder) holder).bind(category.Category, category.Level);
+                ((CategorySelectionDialogFragment.CategoryHolder) holder).bind(category.Category, category.Level, category.highlight);
             } else if (category.Account != null) {
                 ((CategorySelectionDialogFragment.AccountHolder) holder).bind(category.Account, category.Currency);
             }
@@ -451,8 +473,11 @@ public class CategorySelectionDialogFragment extends DialogFragment {
             int index = 0;
             if (!filter.isEmpty()) {
                 filter = filter.toLowerCase();
+            } else {
                 for (Category category : topCategories) {
-                    mCategories.add(index++, new CategoryItem(category, 0, new ArrayList<>()));
+                    CategoryItem categoryItem = new CategoryItem(category, 0, new ArrayList<>());
+                    categoryItem.highlight = true;
+                    mCategories.add(index++, categoryItem);
                 }
             }
             for (int i = 0; i < result.size(); ++i) {
