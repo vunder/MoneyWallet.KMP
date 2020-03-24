@@ -81,10 +81,10 @@ public class ReportsViewModel extends AndroidViewModel {
             for (int i = 0; i < preferences.getInt("Count", 0); ++i) {
                 try {
                     mCustomReports.add(new ReportPresenter(
-                            Class.forName(Objects.requireNonNull(preferences.getString(String.format(Locale.getDefault(), "Class%d", i), ""))).asSubclass(CustomReportViewModel.class),
-                            preferences.getString(String.format(Locale.getDefault(), "Name%d", i), null),
-                            preferences.getString(String.format(Locale.getDefault(), "Description%d", i), null),
-                            preferences.getString(String.format(Locale.getDefault(), "ConfigName%d", i), null)
+                            Class.forName(Objects.requireNonNull(preferences.getString("Class" + i, ""))).asSubclass(CustomReportViewModel.class),
+                            preferences.getString("Name" + i, null),
+                            preferences.getString("Description" + i, null),
+                            preferences.getString("ConfigName" + i, null)
                     ));
                 } catch (ClassNotFoundException e) {
                     e.printStackTrace();
