@@ -249,7 +249,7 @@ public class CategorySelectionDialogFragment extends DialogFragment {
     }
 
     private void setSelectedCategory(Category category) {
-        if (category != null) {
+        if (category != null && getContext() != null) {
             SharedPreferences preferences = PreferenceManager.getDefaultSharedPreferences(getContext());
             preferences.edit()
                     .putInt("last_used_category_id", category.getId())
@@ -263,7 +263,7 @@ public class CategorySelectionDialogFragment extends DialogFragment {
     }
 
     private void setSelectedAccount(Account account) {
-        if (account != null) {
+        if (account != null && getContext() != null) {
             SharedPreferences preferences = PreferenceManager.getDefaultSharedPreferences(getContext());
             preferences.edit()
                     .remove("last_used_category_id")
@@ -353,7 +353,7 @@ public class CategorySelectionDialogFragment extends DialogFragment {
 
     }
 
-    class CategoryItem {
+    static class CategoryItem {
         public Category Category;
         List<Category> Subcategories;
         int Level;
