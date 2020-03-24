@@ -31,6 +31,7 @@ import androidx.fragment.app.DialogFragment;
 import androidx.preference.PreferenceManager;
 import androidx.recyclerview.widget.LinearLayoutManager;
 import androidx.recyclerview.widget.RecyclerView;
+import androidx.sqlite.db.SimpleSQLiteQuery;
 
 import io.reactivex.android.schedulers.AndroidSchedulers;
 import io.reactivex.disposables.CompositeDisposable;
@@ -140,7 +141,7 @@ public class CategorySelectionDialogFragment extends DialogFragment {
                     .getCategoryDao()
                     .getAll()
                     .observe(this, categories -> {
-                        mAdapter.setCategories(categories, "");
+                        mAdapter.setCategories(categories, getFrequentCategories(), "");
                         if (categories != null) {
                             int categoryId = 0;
                             if (bundle.containsKey(ARG_CATEGORY_ID)) {
@@ -223,7 +224,7 @@ public class CategorySelectionDialogFragment extends DialogFragment {
                     .getCategoryDao()
                     .getAll()
                     .observe(this, categories -> {
-                        mAdapter.setCategories(categories, searchText);
+                        mAdapter.setCategories(categories, getFrequentCategories(), searchText);
                         if (getArguments() != null && getArguments().getBoolean(ARG_SHOW_ACCOUNTS, false)) {
                             mDatabase
                                     .getAccountDao()
@@ -246,6 +247,23 @@ public class CategorySelectionDialogFragment extends DialogFragment {
                         }
                     });
         }
+    }
+
+    private List<Category> getFrequentCategories() {
+        String query = "SELECT Category.* FROM " +
+                "(" +
+                "SELECT category, SUM(count) AS count FROM " +
+                "(" +
+                "SELECT CategoryCategoryID AS category, COUNT() AS count FROM `Transaction` WHERE (Date > ?) AND (NOT category IS NULL) GROUP BY category " +
+                "UNION ALL " +
+                "SELECT Split.CategoryCategoryID AS category, COUNT() AS count FROM Split INNER JOIN `Transaction` ON (`Transaction`.TransactionID=Split.ParentTransactionTransactionID) AND (`Transaction`.Date > ?) WHERE (NOT category IS NULL) GROUP BY category " +
+                ") " +
+                "GROUP BY category " +
+                "ORDER BY count DESC " +
+                ") " +
+                "INNER JOIN Category ON Category.CategoryID=category " +
+                "LIMIT 5 ";
+        return mDatabase.getCategoryDao().query(new SimpleSQLiteQuery(query));
     }
 
     private void setSelectedCategory(Category category) {
@@ -413,7 +431,7 @@ public class CategorySelectionDialogFragment extends DialogFragment {
             return new CategorySelectionDialogFragment.CategoryHolder(layoutInflater, parent);
         }
 
-        private void setCategories(List<Category> categories, String filter) {
+        private void setCategories(List<Category> categories, List<Category> topCategories, String filter) {
             while (mCategories.size() > 0 && mCategories.get(0).Category != null) {
                 mCategories.remove(0);
             }
@@ -433,6 +451,9 @@ public class CategorySelectionDialogFragment extends DialogFragment {
             int index = 0;
             if (!filter.isEmpty()) {
                 filter = filter.toLowerCase();
+                for (Category category : topCategories) {
+                    mCategories.add(index++, new CategoryItem(category, 0, new ArrayList<>()));
+                }
             }
             for (int i = 0; i < result.size(); ++i) {
                 boolean has = categoryHasText(result.get(i), filter, result);
