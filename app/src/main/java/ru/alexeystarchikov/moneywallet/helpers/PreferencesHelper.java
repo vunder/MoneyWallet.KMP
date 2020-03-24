@@ -521,8 +521,8 @@ public final class PreferencesHelper {
                                             "Default"),
                                     Context.MODE_PRIVATE);
                             processReportConfiguration(prefs, opt.getValue());
-                            break;
                         }
+                        break;
                     }
                 }
             }
