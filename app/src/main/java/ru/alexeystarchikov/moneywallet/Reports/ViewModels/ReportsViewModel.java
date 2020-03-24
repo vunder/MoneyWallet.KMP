@@ -4,14 +4,13 @@ import android.app.Activity;
 import android.app.Application;
 import android.content.Context;
 import android.content.SharedPreferences;
-import android.os.Build;
 
 import androidx.annotation.NonNull;
 
+import java.io.File;
 import java.util.ArrayList;
 import java.util.Arrays;
 import java.util.List;
-import java.util.Locale;
 import java.util.Objects;
 
 import javax.inject.Inject;
@@ -109,6 +108,17 @@ public class ReportsViewModel extends AndroidViewModel {
     }
 
     public void addCustomReport(ReportPresenter presenter) {
+        SharedPreferences preferences = getApplication().getSharedPreferences(PreferencesHelper.CUSTOM_REPORTS_CONTAINER, Context.MODE_PRIVATE);
+        int oldCount = preferences.getInt("Count", 0);
+        preferences.edit()
+                .putString("Class" + oldCount, presenter.ReportType.getName())
+                .putString("Name" + oldCount, presenter.Name)
+                .putString("Description" + oldCount, presenter.Description)
+                .putString("ConfigName" + oldCount, presenter.ConfigName)
+                .putInt("Count", oldCount + 1)
+                .apply();
+
+        this.selectReport(presenter);
         mReports.add(mCustomReports.size(), presenter);
         mCustomReports.add(presenter);
         mReportsData.postValue(mReports);
@@ -122,31 +132,35 @@ public class ReportsViewModel extends AndroidViewModel {
         for (int i = 0; i < mCustomReports.size(); ++i) {
             ReportPresenter p = mCustomReports.get(i);
             preferences.edit()
-                    .putString(String.format(Locale.getDefault(), "Class%d", oldCount - 1), p.ReportType.getName())
-                    .putString(String.format(Locale.getDefault(), "Name%d", oldCount - 1), p.Name)
-                    .putString(String.format(Locale.getDefault(), "Description%d", oldCount - 1), p.Description)
-                    .putString(String.format(Locale.getDefault(), "ConfigName%d", oldCount - 1), p.ConfigName)
+                    .putString("Class" + (oldCount - 1), p.ReportType.getName())
+                    .putString("Name" + (oldCount - 1), p.Name)
+                    .putString("Description" + (oldCount - 1), p.Description)
+                    .putString("ConfigName" + (oldCount - 1), p.ConfigName)
                     .apply();
         }
         for (int i = mCustomReports.size(); i < oldCount; ++i) {
             preferences.edit()
-                    .remove(String.format(Locale.getDefault(), "Class%d", i))
-                    .remove(String.format(Locale.getDefault(), "Name%d", i))
-                    .remove(String.format(Locale.getDefault(), "Description%d", i))
-                    .remove(String.format(Locale.getDefault(), "ConfigName%d", i))
+                    .remove("Class" + i)
+                    .remove("Name" + i)
+                    .remove("Description" + i)
+                    .remove("ConfigName" + i)
                     .apply();
         }
+        preferences.edit().putInt("Count", mCustomReports.size()).apply();
         String pn = String.format(
                 "Report_%s_%s",
-                this.getClass().getName(),
+                presenter.ReportType.getName(),
                 presenter.ConfigName
         );
-        if (Build.VERSION.SDK_INT >= Build.VERSION_CODES.N) {
-            getApplication().deleteSharedPreferences(pn);
-        } else {
-            getApplication().getSharedPreferences(pn, Context.MODE_PRIVATE).edit().clear().apply();
+        File prefsDir = new File(getApplication().getApplicationInfo().dataDir, "shared_prefs");
+        if (prefsDir.exists() && prefsDir.isDirectory()) {
+            File prefsFile = new File(prefsDir.getPath(), pn + ".xml");
+            if (prefsFile.exists()) {
+                if (!prefsFile.delete()) {
+                    getApplication().getSharedPreferences(pn, Context.MODE_PRIVATE).edit().clear().apply();
+                }
+            }
         }
-
         mReportsData.postValue(mReports);
     }
 }

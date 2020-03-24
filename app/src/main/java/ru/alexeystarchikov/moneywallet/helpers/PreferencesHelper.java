@@ -717,9 +717,12 @@ public final class PreferencesHelper {
             for (String prefsFileName : list) {
                 prefsFileName = prefsFileName.substring(0, prefsFileName.lastIndexOf(".xml") - 1);
                 if (prefsFileName.startsWith("Report_") && prefsFileName.endsWith("_Default")) {
+                    SharedPreferences customReportPrefs = activity.getSharedPreferences(prefsFileName, Context.MODE_PRIVATE);
+                    if (customReportPrefs.getAll().isEmpty())
+                        continue;
+
                     StringBuilder configBuilder = new StringBuilder("<?xml version=\"1.0\" encoding=\"utf-16\"?>\n" +
                             "<ArrayOfContainerValue xmlns:xsi=\"http://www.w3.org/2001/XMLSchema-instance\" xmlns:xsd=\"http://www.w3.org/2001/XMLSchema\">");
-                    SharedPreferences customReportPrefs = activity.getSharedPreferences(prefsFileName, Context.MODE_PRIVATE);
                     backupCustomReportPreferences(customReportPrefs, configBuilder);
                     configBuilder.append("</ArrayOfContainerValue>");
                     //Сохраняем параметры конректного отчета

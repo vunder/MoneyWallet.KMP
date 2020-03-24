@@ -21,6 +21,7 @@ import javax.inject.Inject;
 import ru.alexeystarchikov.moneywallet.Dao.MoneyWalletDatabase;
 import ru.alexeystarchikov.moneywallet.DateTimeUtils;
 import ru.alexeystarchikov.moneywallet.Models.Currency;
+import ru.alexeystarchikov.moneywallet.Reports.InMemorySharedPreferences;
 import ru.alexeystarchikov.moneywallet.Reports.Models.ChartItem;
 import ru.alexeystarchikov.moneywallet.Reports.Models.ConfirmStatus;
 import ru.alexeystarchikov.moneywallet.Reports.Models.ReportDateRange;
@@ -60,15 +61,17 @@ public class CustomReportViewModel extends ViewModel {
         reportTitleData.postValue(presenter.Name);
         if (configuration == null || reCreate) {
             configuration = new ReportConfiguration(
-                    context.getSharedPreferences(
-                            String.format(
-                                    "Report_%s_%s",
-                                    this.getClass().getName(),
-                                    (StringUtils.isEmpty(presenter.ConfigName)
-                                            ? "Default"
-                                            : presenter.ConfigName)
-                            ),
-                            Context.MODE_PRIVATE)
+                    InMemorySharedPreferences.fromSharedPreferences(
+                            context.getSharedPreferences(
+                                    String.format(
+                                            "Report_%s_%s",
+                                            this.getClass().getName(),
+                                            (StringUtils.isEmpty(presenter.ConfigName)
+                                                    ? "Default"
+                                                    : presenter.ConfigName)
+                                    ),
+                                    Context.MODE_PRIVATE)
+                    )
             );
         }
     }
