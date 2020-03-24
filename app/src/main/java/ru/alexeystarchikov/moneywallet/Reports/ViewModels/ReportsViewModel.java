@@ -108,6 +108,12 @@ public class ReportsViewModel extends AndroidViewModel {
         mSelectedReport.postValue(selected);
     }
 
+    public void addCustomReport(ReportPresenter presenter) {
+        mCustomReports.add(presenter);
+        mReports.add(presenter);
+        mReportsData.postValue(mReports);
+    }
+
     public void deleteCustomReport(ReportPresenter presenter) {
         SharedPreferences preferences = getApplication().getSharedPreferences(PreferencesHelper.CUSTOM_REPORTS_CONTAINER, Context.MODE_PRIVATE);
         int oldCount = preferences.getInt("Count", 0);
