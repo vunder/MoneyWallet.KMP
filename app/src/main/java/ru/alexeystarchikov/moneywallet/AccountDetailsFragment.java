@@ -1464,6 +1464,21 @@ public class AccountDetailsFragment extends Fragment implements OnBackPressed {
 //                                    mBalanceList.add(0, new BalanceItem(itemAtFront.getId(), amount));
 //                                }
 //                            }
+                            for (int i = 0; i < mBalanceList.size(); ++i) {
+                                if (mBalanceList.get(i).Id == itemAtFront.getId()) {
+                                    //Edited existing item
+                                    BigDecimal balance = mAccount.getBalance();
+                                    int position = Math.min(i + 1, mBalanceList.size() - 1);
+                                    for (int j = 0; j <= position; ++j) {
+                                        mBalanceList.get(j).Balance = balance;
+                                        balance = balance.subtract(mBalanceList.get(j).Amount);
+                                    }
+                                    new Handler().postDelayed(
+                                            () -> notifyItemRangeChanged(0, position + 1),
+                                            100);
+                                    break;
+                                }
+                            }
                             super.onItemAtFrontLoaded(itemAtFront);
                         }
 
