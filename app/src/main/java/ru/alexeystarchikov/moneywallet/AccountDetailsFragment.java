@@ -411,10 +411,9 @@ public class AccountDetailsFragment extends Fragment implements OnBackPressed {
         );
         adapter.transactionsList.observe(getViewLifecycleOwner(), pagedList -> {
             adapter.setPagedList(pagedList);
-            noTransactionTextView.setVisibility(pagedList.size() <= 0
-                    ? View.VISIBLE
-                    : View.GONE
-            );
+//            noTransactionTextView.setVisibility(pagedList.isEmpty()
+//                    ? View.VISIBLE
+//                    : View.GONE);
         });
         recyclerView.setAdapter(adapter);
 
