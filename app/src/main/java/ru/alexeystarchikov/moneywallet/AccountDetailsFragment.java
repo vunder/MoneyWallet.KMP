@@ -709,7 +709,7 @@ public class AccountDetailsFragment extends Fragment implements OnBackPressed {
                                             maxPosition = Math.max(maxPosition, deleteTransaction(transaction));
                                         }
                                     }
-                                    adapter.waitForList(maxPosition - tracker.getSelection().size());
+                                    adapter.waitForList(maxPosition - tracker.getSelection().size() + 1);
                                     tracker.clearSelection();
 
                                     Activity activity = getActivity();
@@ -1417,7 +1417,7 @@ public class AccountDetailsFragment extends Fragment implements OnBackPressed {
         private OnIdClickListener longClickListener;
         private MoneyWalletDatabase database;
         private boolean waitingForData = false;
-        private int endUpdatePosition;
+        private int firstItemsToUpdate;
 
         TransactionAdapter(Activity activity, MoneyWalletDatabase database, String searchText,
                            TransactionFilterModeEnum filter, OnIdClickListener clickListener,
@@ -1506,18 +1506,18 @@ public class AccountDetailsFragment extends Fragment implements OnBackPressed {
         }
 
         void setPagedList(PagedList<Transaction> pagedList) {
-            boolean refresh = waitingForData && endUpdatePosition >= 0;
+            boolean refresh = waitingForData && firstItemsToUpdate >= 0;
             waitingForData = false;
             this.submitList(pagedList, () -> {
                 if (refresh) {
-                    notifyItemRangeChanged(0, endUpdatePosition);
+                    notifyItemRangeChanged(0, firstItemsToUpdate);
                 }
             });
         }
 
-        void waitForList(int end) {
+        void waitForList(int firstItemsToUpdate) {
             waitingForData = true;
-            this.endUpdatePosition = end;
+            this.firstItemsToUpdate = firstItemsToUpdate;
         }
 
         private class BalanceItem {
