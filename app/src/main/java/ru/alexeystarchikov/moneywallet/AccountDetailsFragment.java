@@ -58,7 +58,6 @@ import java.util.Dictionary;
 import java.util.Hashtable;
 import java.util.List;
 import java.util.Locale;
-import java.util.Objects;
 import java.util.concurrent.TimeUnit;
 
 import javax.inject.Inject;
@@ -1839,7 +1838,8 @@ public class AccountDetailsFragment extends Fragment implements OnBackPressed {
 
         @Override
         public long getItemId(int position) {
-            return Objects.requireNonNull(Objects.requireNonNull(getCurrentList()).get(position)).getId();
+            Transaction transaction = getItem(position);
+            return transaction != null ? transaction.getId() : -1;
         }
     }
 }
