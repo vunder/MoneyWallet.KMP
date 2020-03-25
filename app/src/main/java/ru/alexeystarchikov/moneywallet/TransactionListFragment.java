@@ -409,8 +409,10 @@ public class TransactionListFragment extends Fragment implements OnBackPressed {
         );
         adapter.mTransactionsList.observe(getViewLifecycleOwner(), pagedList ->
         {
+            selectionMode = false;
+            updateSelectionMode();
             adapter.submitList(pagedList);
-            noTransactionTextView.setVisibility(pagedList.size() <= 0
+            noTransactionTextView.setVisibility(pagedList.isEmpty()
                     ? View.VISIBLE
                     : View.GONE
             );
