@@ -12,7 +12,6 @@ import java.text.SimpleDateFormat;
 import java.util.Dictionary;
 import java.util.Hashtable;
 import java.util.Locale;
-import java.util.Objects;
 
 import androidx.annotation.NonNull;
 import androidx.annotation.Nullable;
@@ -213,7 +212,8 @@ public class TransactionAdapter extends PagedListAdapter<Transaction, RecyclerVi
 
     @Override
     public long getItemId(int position) {
-        return Objects.requireNonNull(Objects.requireNonNull(getCurrentList()).get(position)).getId();
+        Transaction transaction = getItem(position);
+        return transaction != null ? transaction.getId() : -1;
     }
 
     private class TransactionHolder extends RecyclerView.ViewHolder {
