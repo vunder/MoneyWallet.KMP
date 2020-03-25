@@ -5,7 +5,9 @@ import androidx.room.Dao;
 import androidx.room.Delete;
 import androidx.room.Insert;
 import androidx.room.Query;
+import androidx.room.RawQuery;
 import androidx.room.Update;
+import androidx.sqlite.db.SupportSQLiteQuery;
 
 import java.util.List;
 
@@ -66,4 +68,6 @@ public interface CategoryDao {
     @Query("SELECT * FROM Category WHERE ParentCategoryCategoryID=:categoryId ORDER BY Name")
     List<Category> getSubcategories(int categoryId);
 
+    @RawQuery(observedEntities = Category.class)
+    List<Category> query(SupportSQLiteQuery query);
 }
