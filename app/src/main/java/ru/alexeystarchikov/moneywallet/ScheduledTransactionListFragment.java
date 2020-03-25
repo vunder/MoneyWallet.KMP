@@ -191,6 +191,7 @@ public class ScheduledTransactionListFragment extends Fragment {
         if (getContext() == null) {
             return super.onContextItemSelected(item);
         }
+
         int position;
         try {
             position = mAdapter.getPosition();
@@ -198,6 +199,9 @@ public class ScheduledTransactionListFragment extends Fragment {
             Log.d(TAG, e.getLocalizedMessage(), e);
             return super.onContextItemSelected(item);
         }
+        if (position >= mAdapter.mItems.size())
+            return super.onContextItemSelected(item);
+
         ScheduledTransaction transaction = mAdapter.mItems.get(position).Transaction;
         if (transaction == null)
             return false;
