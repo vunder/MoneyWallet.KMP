@@ -1,5 +1,7 @@
 package ru.alexeystarchikov.moneywallet.Reports.ViewModels;
 
+import android.database.Cursor;
+
 import java.math.BigDecimal;
 import java.text.DateFormat;
 import java.text.SimpleDateFormat;
@@ -14,8 +16,10 @@ import javax.inject.Inject;
 import ru.alexeystarchikov.moneywallet.Dao.MoneyWalletDatabase;
 import ru.alexeystarchikov.moneywallet.Models.Category;
 import ru.alexeystarchikov.moneywallet.Models.Currency;
+import ru.alexeystarchikov.moneywallet.Models.DateTypeConverter;
 import ru.alexeystarchikov.moneywallet.Reports.Models.ChartItem;
 import ru.alexeystarchikov.moneywallet.Reports.Models.ReportSettings;
+import ru.alexeystarchikov.moneywallet.helpers.SQLQueryHelper;
 
 public class DynamicsInCategoriesReportViewModel extends CustomReportViewModel {
 
@@ -54,6 +58,33 @@ public class DynamicsInCategoriesReportViewModel extends CustomReportViewModel {
                 ? database.getCurrencyDao().get(currencyId)
                 : database.getCurrencyDao().getMainCurrency();
 
+        String currencyStatement = currency.isMain()
+                ? SQLQueryHelper.getCurrencyRateStatement()
+                : String.format(
+                "(%s) / (%s)",
+                SQLQueryHelper.getCurrencyRateStatement(),
+                SQLQueryHelper.getCurrencyRateStatementForCurrency(Integer.toString(currency.getId())));
+
+        StringBuilder transactionsConditions = new StringBuilder();
+        transactionsConditions.append("(`Transaction`.CategoryCategoryID IN (%s))");
+        transactionsConditions.append(" AND (`Transaction`.Date>=?) AND (`Transaction`.Date<?)");
+        transactionsConditions.append(" AND (`Transaction`.OtherTransactionTransactionID IS NULL)");
+        applyAccountsFilter(transactionsConditions);
+        applyReceiversFilter(transactionsConditions);
+        applyProjectsFilter(transactionsConditions, "Transaction");
+        applyConfirmationFilter(transactionsConditions);
+        transactionsConditions.append(" AND ((SELECT count(*) FROM Split WHERE ParentTransactionTransactionID=TransactionID)=0)");
+        String transactionsQuery = String.format("SELECT total(`Transaction`.Amount * (%s)) FROM `Transaction` JOIN Account ON Account.AccountID=`Transaction`.AccountAccountID WHERE %s", currencyStatement, transactionsConditions);
+
+        StringBuilder splitConditions = new StringBuilder();
+        splitConditions.append("(Split.CategoryCategoryID IN (%s))");
+            splitConditions.append(" AND (`Transaction`.Date>=?) AND (`Transaction`.Date<?)");
+        splitConditions.append(" AND (`Transaction`.OtherTransactionTransactionID IS NULL)");
+        applyAccountsFilter(splitConditions);
+        applyReceiversFilter(splitConditions);
+        applyProjectsFilter(splitConditions, "Split.ProjectProjectID");
+        applyConfirmationFilter(splitConditions);
+        String splitsQuery = String.format("SELECT total(Split.Amount * (%s)) FROM Split JOIN `Transaction` ON `Transaction`.TransactionID=Split.ParentTransactionTransactionID JOIN Account ON Account.AccountID=`Transaction`.AccountAccountID WHERE %s", currencyStatement, splitConditions);
 
         List<ChartItem> items = new ArrayList<>();
         double total = dates[1].getTime() - dates[0].getTime();
@@ -89,7 +120,34 @@ public class DynamicsInCategoriesReportViewModel extends CustomReportViewModel {
             }
             Date date = calendar.getTime();
 
-            progressData.postValue(100 - (int)((dates[1].getTime() - date.getTime()) / total * 100));
+            for (Category category : categories) {
+                BigDecimal sum = BigDecimal.ZERO;
+                Cursor cursor = database.query(
+                        String.format(transactionsQuery, "[" + category.getId() + "]"),
+                        new Object[] {DateTypeConverter.toString(dates[0]), DateTypeConverter.toString(date)}
+                );
+                if (cursor.moveToNext()) {
+                    sum = sum.add(BigDecimal.valueOf(cursor.getDouble(0)));
+                }
+                cursor.close();
+
+                cursor = database.query(
+                        String.format(splitsQuery, "[" + category.getId() + "]"),
+                        new Object[] {DateTypeConverter.toString(dates[0]), DateTypeConverter.toString(date)}
+                );
+                if (cursor.moveToNext()) {
+                    sum = sum.add(BigDecimal.valueOf(cursor.getDouble(0)));
+                }
+                cursor.close();
+
+//                CategoryChartItem item = new CategoryChartItem(category.getId());
+//                item.Title = sdf.format(item.Date);
+//                item.Title = category.getName();
+//                item.Value = sum;
+//                items.add(item);
+            }
+
+            progressData.postValue(100 - (int) ((dates[1].getTime() - date.getTime()) / total * 100));
 
             dates[0] = date;
         }
