@@ -35,66 +35,76 @@ public class CustomReportViewModel extends ViewModel {
 
     static final int MAX_PARENT_LEVEL = 128;
 
-    protected MoneyWalletDatabase mDatabase;
-    MutableLiveData<List<? extends ChartItem>> mData = new MutableLiveData<>();
-    private MutableLiveData<String> mReportTitle = new MutableLiveData<>();
-    MutableLiveData<Integer> mProgress = new MutableLiveData<>();
-    ReportConfiguration mConfiguration;
-    private MutableLiveData<String> mTotalValueText = new MutableLiveData<>();
+    MutableLiveData<List<? extends ChartItem>> reportItemsData = new MutableLiveData<>();
+    MutableLiveData<Integer> progressData = new MutableLiveData<>();
+
+    protected ReportConfiguration configuration;
+    protected MoneyWalletDatabase database;
+
+    private ReportPresenter presenter;
+
+    private MutableLiveData<String> reportTitleData = new MutableLiveData<>();
+    private MutableLiveData<String> totalValueTextData = new MutableLiveData<>();
     private MutableLiveData<ChartItem> selectedChartItemData = new MutableLiveData<>();
 
     @Inject
     public CustomReportViewModel(MoneyWalletDatabase database) {
-        mDatabase = database;
+        this.database = database;
     }
 
     public void setPresenter(ReportPresenter presenter, Activity activity) {
         setPresenter(presenter, activity, false);
     }
 
-    public void setPresenter(ReportPresenter presenter, Activity activity, boolean reCreate) {
-        mReportTitle.postValue(presenter.Name);
-        if (mConfiguration == null || reCreate) {
-            SharedPreferences preferences = InMemorySharedPreferences.fromSharedPreferences(
-                    activity.getSharedPreferences(
-                            String.format(
-                                    "Report_%s_%s",
-                                    this.getClass().getName(),
-                                    (StringUtils.isEmpty(presenter.ConfigName)
-                                            ? "Default"
-                                            : presenter.ConfigName)
-                            ),
-                            Context.MODE_PRIVATE)
+    public void setPresenter(ReportPresenter presenter, Context context, boolean reCreate) {
+        this.presenter = presenter;
+        reportTitleData.postValue(presenter.Name);
+        if (configuration == null || reCreate) {
+            configuration = new ReportConfiguration(
+                    InMemorySharedPreferences.fromSharedPreferences(
+                            context.getSharedPreferences(
+                                    String.format(
+                                            "Report_%s_%s",
+                                            this.getClass().getName(),
+                                            (StringUtils.isEmpty(presenter.ConfigName)
+                                                    ? "Default"
+                                                    : presenter.ConfigName)
+                                    ),
+                                    Context.MODE_PRIVATE)
+                    )
             );
-            mConfiguration = new ReportConfiguration(preferences);
         }
     }
 
-    public LiveData<List<? extends ChartItem>> data() {
-        return mData;
+    public LiveData<List<? extends ChartItem>> chartItems() {
+        return reportItemsData;
     }
 
     public LiveData<String> totalValueText() {
-        return mTotalValueText;
+        return totalValueTextData;
     }
 
     public LiveData<String> reportTitle() {
-        return mReportTitle;
+        return reportTitleData;
     }
 
     public LiveData<Integer> progress() {
-        return mProgress;
+        return progressData;
     }
 
     public LiveData<ChartItem> selectedChartItem() {
         return selectedChartItemData;
     }
 
+    public ReportPresenter getPresenter() {
+        return presenter;
+    }
+
     void updateInternal() {
     }
 
     void updateTotalValueText(String value) {
-        mTotalValueText.postValue(value);
+        totalValueTextData.postValue(value);
     }
 
     @SuppressLint("StaticFieldLeak")
@@ -103,7 +113,7 @@ public class CustomReportViewModel extends ViewModel {
         @Override
         protected void onPreExecute() {
             super.onPreExecute();
-            mProgress.postValue(0);
+            progressData.postValue(0);
         }
 
         @Override
@@ -115,13 +125,13 @@ public class CustomReportViewModel extends ViewModel {
         @Override
         protected void onPostExecute(Void result) {
             super.onPostExecute(result);
-            mProgress.postValue(null);
+            progressData.postValue(null);
         }
 
         @Override
         protected void onCancelled() {
             super.onCancelled();
-            mProgress.postValue(null);
+            progressData.postValue(null);
         }
     }
 
@@ -131,7 +141,7 @@ public class CustomReportViewModel extends ViewModel {
 
     //Filters
     void applyAccountsFilter(StringBuilder query) {
-        int[] accounts = mConfiguration.getAccounts();
+        int[] accounts = configuration.getAccounts();
         if (accounts != null && accounts.length > 0) {
             query.append("AND (`Transaction`.AccountAccountID IN (");
             for (int i = 0; i < accounts.length - 1; ++i) {
@@ -144,8 +154,8 @@ public class CustomReportViewModel extends ViewModel {
     void applyReceiversFilter(StringBuilder query) {
         applyListCondition(
                 query,
-                mConfiguration.getReceivers(),
-                mConfiguration.considerEmptyReceiver(),
+                configuration.getReceivers(),
+                configuration.considerEmptyReceiver(),
                 "`Transaction`.ReceiverReceiverID"
         );
     }
@@ -153,8 +163,8 @@ public class CustomReportViewModel extends ViewModel {
     boolean applyCategoriesFilter(StringBuilder query, String table) {
         return applyListCondition(
                 query,
-                mConfiguration.getCategories(),
-                mConfiguration.considerEmptyCategory(),
+                configuration.getCategories(),
+                configuration.considerEmptyCategory(),
                 "`" + table + "`.CategoryCategoryID"
         );
     }
@@ -162,8 +172,8 @@ public class CustomReportViewModel extends ViewModel {
     boolean applyProjectsFilter(StringBuilder query, String table) {
         return applyListCondition(
                 query,
-                mConfiguration.getProjects(),
-                mConfiguration.considerEmptyProject(),
+                configuration.getProjects(),
+                configuration.considerEmptyProject(),
                 "`" + table + "`.ProjectProjectID"
         );
     }
@@ -194,7 +204,7 @@ public class CustomReportViewModel extends ViewModel {
     }
 
     void applyConfirmationFilter(StringBuilder query) {
-        ConfirmStatus status = mConfiguration.confirmation();
+        ConfirmStatus status = configuration.confirmation();
         if (status != ConfirmStatus.AnyTransaction) {
             query.append(" AND (\"Transaction\".IsConfirmed=");
             if (status == ConfirmStatus.ConfirmedTransactions) {
@@ -208,11 +218,11 @@ public class CustomReportViewModel extends ViewModel {
 
     void getAllDateRange(Date[] dates) {
         Calendar calendar = Calendar.getInstance(Locale.getDefault());
-        calendar.setTime(mDatabase.getTransactionDao().getMinDate());
+        calendar.setTime(database.getTransactionDao().getMinDate());
         DateTimeUtils.resetTime(calendar);
         dates[0] = calendar.getTime();
 
-        calendar.setTime(dates[1] = mDatabase.getTransactionDao().getMaxDate());
+        calendar.setTime(dates[1] = database.getTransactionDao().getMaxDate());
         DateTimeUtils.resetTime(calendar);
         calendar.add(Calendar.MONTH, 1);
         calendar.add(Calendar.MILLISECOND, -1);
@@ -225,14 +235,35 @@ public class CustomReportViewModel extends ViewModel {
     }
 
     public Currency reportCurrency() {
-        int currencyId = mConfiguration.getCurrencyId();
+        int currencyId = configuration.getCurrencyId();
         return (currencyId > 0)
-                ? mDatabase.getCurrencyDao().get(currencyId)
-                : mDatabase.getCurrencyDao().getMainCurrency();
+                ? database.getCurrencyDao().get(currencyId)
+                : database.getCurrencyDao().getMainCurrency();
     }
 
     public ReportConfiguration getConfiguration() {
-        return mConfiguration;
+        return configuration;
+    }
+
+    public void saveNewReport(Context context, ReportPresenter presenter) {
+        this.presenter = presenter;
+        saveCurrentConfiguration(context);
+        setPresenter(presenter, context, true);
+    }
+
+    public void saveCurrentConfiguration(Context context) {
+        String reportKey = String.format(
+                "Report_%s_%s",
+                this.getClass().getName(),
+                (StringUtils.isEmpty(presenter.ConfigName)
+                        ? "Default"
+                        : presenter.ConfigName)
+        );
+        SharedPreferences preferences = context.getSharedPreferences(
+                reportKey,
+                Context.MODE_PRIVATE
+        );
+        configuration.saveTo(preferences);
     }
 
     ReportDateRange getDefaultDateRange() {
@@ -240,15 +271,15 @@ public class CustomReportViewModel extends ViewModel {
     }
 
     public ReportDateRange getDateRange() {
-        return mConfiguration.getDateRange(getDefaultDateRange());
+        return configuration.getDateRange(getDefaultDateRange());
     }
 
     public void setDateRange(ReportDateRange value) {
-        mConfiguration.setDateRange(value, getDefaultDateRange());
+        configuration.setDateRange(value, getDefaultDateRange());
     }
 
     public void getDates(Date[] dates) {
-        mConfiguration.getDateRange(dates, getDefaultDateRange());
+        configuration.getDateRange(dates, getDefaultDateRange());
     }
 
     private ReportFrequency getDefaultFrequency() {
@@ -256,7 +287,7 @@ public class CustomReportViewModel extends ViewModel {
     }
 
     public ReportFrequency getFrequency() {
-        return mConfiguration.reportFrequency(getDefaultFrequency());
+        return configuration.reportFrequency(getDefaultFrequency());
     }
 
     //View settings

@@ -3,6 +3,7 @@ package ru.alexeystarchikov.moneywallet.Reports;
 import android.content.SharedPreferences;
 import android.text.TextUtils;
 
+import java.lang.reflect.Type;
 import java.text.ParseException;
 import java.text.SimpleDateFormat;
 import java.util.ArrayList;
@@ -10,27 +11,63 @@ import java.util.Calendar;
 import java.util.Date;
 import java.util.List;
 import java.util.Locale;
+import java.util.Map;
+import java.util.Set;
 
 import ru.alexeystarchikov.moneywallet.Reports.Models.ConfirmStatus;
 import ru.alexeystarchikov.moneywallet.Reports.Models.ReportDateRange;
 import ru.alexeystarchikov.moneywallet.Reports.Models.ReportFrequency;
 import ru.alexeystarchikov.moneywallet.StringUtils;
 
-public class ReportConfiguration {
+public class ReportConfiguration implements SharedPreferences.OnSharedPreferenceChangeListener {
 
     public ReportConfiguration(SharedPreferences preferences) {
-        mPreferences = preferences;
+        this.preferences = preferences;
+        this.preferences.registerOnSharedPreferenceChangeListener(this);
     }
 
-    private SharedPreferences mPreferences;
+    private SharedPreferences preferences;
+    private boolean changed;
 
     public ReportDateRange getDateRange(ReportDateRange defaultRange) {
-        ReportDateRange range = ReportDateRange.values()[mPreferences.getInt(DateRangeName, defaultRange.ordinal())];
+        ReportDateRange range = ReportDateRange.values()[preferences.getInt(DateRangeName, defaultRange.ordinal())];
         if (range == ReportDateRange.Custom &&
-                (!mPreferences.contains(DateRangeStartName) || !mPreferences.contains(DateRangeEndName))) {
+                (!preferences.contains(DateRangeStartName) || !preferences.contains(DateRangeEndName))) {
             return defaultRange;
         }
         return range;
+    }
+
+    public boolean changed() {
+        return changed;
+    }
+
+    public void saveTo(SharedPreferences preferences) {
+        SharedPreferences.Editor editor = preferences.edit();
+        editor.clear();
+        Map<String, ?> map = this.preferences.getAll();
+        for (String key : map.keySet()) {
+            Object value = map.get(key);
+            if (value instanceof Integer) {
+                editor.putInt(key, (int) value);
+            } else if (value instanceof Long) {
+                editor.putLong(key, (long) value);
+            } else if (value instanceof Float) {
+                editor.putFloat(key, (float) value);
+            } else if (value instanceof Boolean) {
+                editor.putBoolean(key, (boolean) value);
+            } else if (value instanceof String) {
+                editor.putString(key, (String) value);
+            } else if (value != null) {
+                for (Type type : value.getClass().getGenericInterfaces()) {
+                    if (type.toString().equals("java.util.Set<E>")) {
+                        editor.putStringSet(key, (Set<String>) value);
+                    }
+                }
+            }
+        }
+        editor.apply();
+        changed = false;
     }
 
 //    public ReportDateRange getDateRange() {
@@ -47,10 +84,10 @@ public class ReportConfiguration {
 
     public void getDateRange(Date[] dates, ReportDateRange defaultRange) {
         ReportDateRange range = getDateRange(defaultRange);
-        if (range == ReportDateRange.Custom && mPreferences.contains(DateRangeStartName) && mPreferences.contains(DateRangeEndName)) {
+        if (range == ReportDateRange.Custom && preferences.contains(DateRangeStartName) && preferences.contains(DateRangeEndName)) {
             try {
-                dates[0] = parseDate(mPreferences.getString(DateRangeStartName, ""));
-                dates[1] = parseDate(mPreferences.getString(DateRangeEndName, ""));
+                dates[0] = parseDate(preferences.getString(DateRangeStartName, ""));
+                dates[1] = parseDate(preferences.getString(DateRangeEndName, ""));
             } catch (ParseException e) {
                 e.printStackTrace();
             }
@@ -73,7 +110,7 @@ public class ReportConfiguration {
     }
 
     public void setDateRange(ReportDateRange value, ReportDateRange defaultValue) {
-        SharedPreferences.Editor editor = mPreferences.edit();
+        SharedPreferences.Editor editor = preferences.edit();
         if (value == defaultValue) {
             editor.remove(DateRangeName);
         } else {
@@ -87,7 +124,7 @@ public class ReportConfiguration {
 
     public void setDates(Date[] value) {
         if (value.length == 2 && value[0] != null && value[1] != null) {
-            mPreferences.edit()
+            preferences.edit()
                     .putString(
                             DateRangeStartName,
                             new SimpleDateFormat(fullPattern, Locale.getDefault()).format(value[0])
@@ -101,43 +138,42 @@ public class ReportConfiguration {
     }
 
     public int getCurrencyId() {
-        return mPreferences.getInt(CurrencyIdName, -1);
+        return preferences.getInt(CurrencyIdName, -1);
     }
 
     public void setCurrencyId(int value) {
-        mPreferences.edit().putInt(CurrencyIdName, value).apply();
+        preferences.edit().putInt(CurrencyIdName, value).apply();
     }
 
     private int[] getArray(String name) {
-        if (mPreferences.contains(name)) {
-            String value = mPreferences.getString(name, "");
-            if (value != null) {// !StringUtils.isEmpty(value)) {
-                if (value.isEmpty()) {
-                    return new int[0];
-                }
-                String[] set = value.split(",");
-                int[] accounts = new int[set.length];
-                if (set.length > 0) {
-                    int index = 0;
-                    for (String string : set) {
-                        accounts[index++] = Integer.parseInt(string);
-                    }
-                }
-                return accounts;
+        if (preferences.contains(name)) {
+            String value = preferences.getString(name, "");
+            // !StringUtils.isEmpty(value)) {
+            if (value.isEmpty()) {
+                return new int[0];
             }
+            String[] set = value.split(",");
+            int[] accounts = new int[set.length];
+            if (set.length > 0) {
+                int index = 0;
+                for (String string : set) {
+                    accounts[index++] = Integer.parseInt(string);
+                }
+            }
+            return accounts;
         }
         return null;
     }
 
     private void setArray(String name, int[] value) {
         if (value == null) {// || value.length == 0) {
-            mPreferences.edit().remove(name).apply();
+            preferences.edit().remove(name).apply();
         } else {
             List<String> items = new ArrayList<>();
             for (int val : value) {
                 items.add(Integer.toString(val));
             }
-            mPreferences.edit().putString(name, TextUtils.join(",", items)).apply();
+            preferences.edit().putString(name, TextUtils.join(",", items)).apply();
         }
     }
 
@@ -158,11 +194,11 @@ public class ReportConfiguration {
     }
 
     public boolean considerEmptyReceiver() {
-        return mPreferences.getBoolean(IncludeEmptyReceiverName, true);
+        return preferences.getBoolean(IncludeEmptyReceiverName, true);
     }
 
     public void setConsiderEmptyReceiver(boolean value) {
-        mPreferences.edit().putBoolean(IncludeEmptyReceiverName, value).apply();
+        preferences.edit().putBoolean(IncludeEmptyReceiverName, value).apply();
     }
 
     public int[] getCategories() {
@@ -174,11 +210,11 @@ public class ReportConfiguration {
     }
 
     public boolean considerEmptyCategory() {
-        return mPreferences.getBoolean(IncludeEmptyCategoryName, true);
+        return preferences.getBoolean(IncludeEmptyCategoryName, true);
     }
 
     public void setConsiderEmptyCategory(boolean value) {
-        mPreferences.edit().putBoolean(IncludeEmptyCategoryName, value).apply();
+        preferences.edit().putBoolean(IncludeEmptyCategoryName, value).apply();
     }
 
     public int[] getProjects() {
@@ -190,11 +226,11 @@ public class ReportConfiguration {
     }
 
     public boolean considerEmptyProject() {
-        return mPreferences.getBoolean(IncludeEmptyProjectName, true);
+        return preferences.getBoolean(IncludeEmptyProjectName, true);
     }
 
     public void setConsiderEmptyProject(Boolean value) {
-        SharedPreferences.Editor editor = mPreferences.edit();
+        SharedPreferences.Editor editor = preferences.edit();
         if (value != null) {
             editor.putBoolean(IncludeEmptyProjectName, value);
         } else {
@@ -204,55 +240,55 @@ public class ReportConfiguration {
     }
 
     public ConfirmStatus confirmation() {
-        return ConfirmStatus.values()[mPreferences.getInt(ConfirmStatusName, 0)];
+        return ConfirmStatus.values()[preferences.getInt(ConfirmStatusName, 0)];
     }
 
     void setConfirmStatus(ConfirmStatus value) {
-        mPreferences.edit().putInt(ConfirmStatusName, value.ordinal()).apply();
+        preferences.edit().putInt(ConfirmStatusName, value.ordinal()).apply();
     }
 
     public ReportFrequency reportFrequency(ReportFrequency defaultFrequency) {
-        return ReportFrequency.values()[mPreferences.getInt(ReportFrequencyName, defaultFrequency.ordinal())];
+        return ReportFrequency.values()[preferences.getInt(ReportFrequencyName, defaultFrequency.ordinal())];
     }
 
     void setReportFrequency(ReportFrequency reportFrequency) {
-        mPreferences.edit().putInt(ReportFrequencyName, reportFrequency.ordinal()).apply();
+        preferences.edit().putInt(ReportFrequencyName, reportFrequency.ordinal()).apply();
     }
 
     public int getAccountId() {
-        return mPreferences.getInt(AccountIdName, 0);
+        return preferences.getInt(AccountIdName, 0);
     }
 
     public void setAccountId(int value) {
-        mPreferences.edit().putInt(AccountIdName, value).apply();
+        preferences.edit().putInt(AccountIdName, value).apply();
     }
 
     public boolean includeSubcategories() {
-        return mPreferences.getBoolean(IncludeSubcategoriesName, false);
+        return preferences.getBoolean(IncludeSubcategoriesName, false);
     }
 
     void setIncludeSubcategories(boolean value) {
-        mPreferences.edit().putBoolean(IncludeSubcategoriesName, value).apply();
+        preferences.edit().putBoolean(IncludeSubcategoriesName, value).apply();
     }
 
     public boolean splitCategories() {
-        return mPreferences.getBoolean(SplitCategoriesName, false);
+        return preferences.getBoolean(SplitCategoriesName, false);
     }
 
     void setSplitCategories(boolean value) {
-        mPreferences.edit().putBoolean(SplitCategoriesName, value).apply();
+        preferences.edit().putBoolean(SplitCategoriesName, value).apply();
     }
 
     public boolean splitProjects() {
-        return mPreferences.getBoolean(SplitProjectsName, false);
+        return preferences.getBoolean(SplitProjectsName, false);
     }
 
     public void setSplitProjects(boolean value) {
-        mPreferences.edit().putBoolean(SplitProjectsName, value).apply();
+        preferences.edit().putBoolean(SplitProjectsName, value).apply();
     }
 
     public SharedPreferences getPreferences() {
-        return mPreferences;
+        return preferences;
     }
 
     public static final String DateRangeName = "DateRangeType";
@@ -273,4 +309,8 @@ public class ReportConfiguration {
     public static final String SplitCategoriesName = "SplitCategories";
     public static final String SplitProjectsName = "SplitProjects";
 
+    @Override
+    public void onSharedPreferenceChanged(SharedPreferences sharedPreferences, String key) {
+        changed = true;
+    }
 }

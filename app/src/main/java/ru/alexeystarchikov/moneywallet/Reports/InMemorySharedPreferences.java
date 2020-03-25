@@ -4,6 +4,7 @@ import android.content.SharedPreferences;
 
 import androidx.annotation.Nullable;
 
+import java.lang.reflect.Type;
 import java.util.HashMap;
 import java.util.HashSet;
 import java.util.Map;
@@ -13,7 +14,7 @@ public class InMemorySharedPreferences implements SharedPreferences {
     private Map<String, Object> map = new HashMap<>();
     private HashSet<OnSharedPreferenceChangeListener> listeners = new HashSet<>();
 
-    public static SharedPreferences fromSharedPreferences(SharedPreferences preferencesSource) {
+    public static InMemorySharedPreferences fromSharedPreferences(SharedPreferences preferencesSource) {
         InMemorySharedPreferences preferences = new InMemorySharedPreferences();
         preferences.copyFrom(preferencesSource);
         return preferences;

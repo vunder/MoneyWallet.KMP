@@ -38,18 +38,18 @@ public class ReceiversReportViewModel extends CustomReportViewModel implements R
 
     @Override
     void updateInternal() {
-        if (mDatabase.getTransactionDao().noTransactions())
+        if (database.getTransactionDao().noTransactions())
             return;
 
         //Receivers
-        int[] receiverIds = mConfiguration.getReceivers();
+        int[] receiverIds = configuration.getReceivers();
         List<Receiver> receivers;
         if (receiverIds == null) {
-            receivers = mDatabase.getReceiverDao().all();
+            receivers = database.getReceiverDao().all();
         } else {
             receivers = new ArrayList<>();
             for (int receiverId : receiverIds) {
-                Receiver receiver = mDatabase.getReceiverDao().get(receiverId);
+                Receiver receiver = database.getReceiverDao().get(receiverId);
                 if (receiver != null) {
                     receivers.add(receiver);
                 }
@@ -57,16 +57,16 @@ public class ReceiversReportViewModel extends CustomReportViewModel implements R
         }
         //Date range
         Date[] dates = new Date[2];
-        if (!mConfiguration.isAllTheTime(this.getDateRange())) {
-            mConfiguration.getDateRange(dates, this.getDateRange());
+        if (!configuration.isAllTheTime(this.getDateRange())) {
+            configuration.getDateRange(dates, this.getDateRange());
         } else {
             getAllDateRange(dates);
         }
         //Currency
-        int currencyId = mConfiguration.getCurrencyId();
+        int currencyId = configuration.getCurrencyId();
         Currency currency = currencyId > -1
-                ? mDatabase.getCurrencyDao().get(currencyId)
-                : mDatabase.getCurrencyDao().getMainCurrency();
+                ? database.getCurrencyDao().get(currencyId)
+                : database.getCurrencyDao().getMainCurrency();
 
         StringBuilder transactionsConditions = new StringBuilder("`Transaction`.ReceiverReceiverID=?");
         transactionsConditions.append(" AND (`Transaction`.Date>=?) AND (`Transaction`.Date<?)");
@@ -89,7 +89,7 @@ public class ReceiversReportViewModel extends CustomReportViewModel implements R
             Receiver receiver = receivers.get(i);
             if (receiver != null) {
                 //Transactions
-                Cursor cursor = mDatabase.query(
+                Cursor cursor = database.query(
                         transactionsQuery,
                         new Object[]{receiver.getId(), DateTypeConverter.toString(dates[0]), DateTypeConverter.toString(dates[1])}
                 );
@@ -107,7 +107,7 @@ public class ReceiversReportViewModel extends CustomReportViewModel implements R
                 items.add(item);
             }
 
-            mProgress.postValue((int) ((double) i / receivers.size() * 100));
+            progressData.postValue((int) ((double) i / receivers.size() * 100));
         }
 
         //Removing items with zero values
@@ -122,7 +122,7 @@ public class ReceiversReportViewModel extends CustomReportViewModel implements R
             }
         }
 
-        mData.postValue(items);
+        reportItemsData.postValue(items);
 
         //Calculating total value
         BigDecimal totalValue = BigDecimal.ZERO;
@@ -155,8 +155,8 @@ public class ReceiversReportViewModel extends CustomReportViewModel implements R
 
         //Date range
         Date[] dates = new Date[2];
-        if (!mConfiguration.isAllTheTime(this.getDateRange())) {
-            mConfiguration.getDateRange(dates, this.getDateRange());
+        if (!configuration.isAllTheTime(this.getDateRange())) {
+            configuration.getDateRange(dates, this.getDateRange());
         } else {
             getAllDateRange(dates);
         }

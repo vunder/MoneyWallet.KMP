@@ -38,21 +38,21 @@ public class ProfitAndLossReportViewModel extends CustomReportViewModel {
 
     @Override
     void updateInternal() {
-        if (mDatabase.getTransactionDao().noTransactions())
+        if (database.getTransactionDao().noTransactions())
             return;
 
         //Date range
         Date[] dates = new Date[2];
-        if (!mConfiguration.isAllTheTime(this.getDateRange())) {
-            mConfiguration.getDateRange(dates, this.getDateRange());
+        if (!configuration.isAllTheTime(this.getDateRange())) {
+            configuration.getDateRange(dates, this.getDateRange());
         } else {
             getAllDateRange(dates);
         }
         //Currency
-        int currencyId = mConfiguration.getCurrencyId();
+        int currencyId = configuration.getCurrencyId();
         Currency currency = currencyId > -1
-                ? mDatabase.getCurrencyDao().get(currencyId)
-                : mDatabase.getCurrencyDao().getMainCurrency();
+                ? database.getCurrencyDao().get(currencyId)
+                : database.getCurrencyDao().getMainCurrency();
 
         StringBuilder transactionsConditions = new StringBuilder();
         applyAccountsFilter(transactionsConditions);
@@ -113,25 +113,25 @@ public class ProfitAndLossReportViewModel extends CustomReportViewModel {
             }
             Date date = calendar.getTime();
             //Profit
-            Cursor cursor = mDatabase.query(String.format("SELECT total(`Transaction`.Amount * (%s)) FROM `Transaction` JOIN Account ON Account.AccountID=`Transaction`.AccountAccountID WHERE (`Transaction`.Date>=?) AND (`Transaction`.Date<?) AND (`Transaction`.Amount>0) %s", currencyStatement, transactionsConditions), new Object[]{DateTypeConverter.toString(dates[0]), DateTypeConverter.toString(date)});
+            Cursor cursor = database.query(String.format("SELECT total(`Transaction`.Amount * (%s)) FROM `Transaction` JOIN Account ON Account.AccountID=`Transaction`.AccountAccountID WHERE (`Transaction`.Date>=?) AND (`Transaction`.Date<?) AND (`Transaction`.Amount>0) %s", currencyStatement, transactionsConditions), new Object[]{DateTypeConverter.toString(dates[0]), DateTypeConverter.toString(date)});
             BigDecimal psum = BigDecimal.ZERO;
             if(cursor.moveToNext()) {
                 psum = psum.add(BigDecimal.valueOf(cursor.getDouble(0)));
             }
             cursor.close();
-            cursor = mDatabase.query(String.format("SELECT total(Split.Amount * (%s)) FROM Split JOIN `Transaction` ON `Transaction`.TransactionID=Split.ParentTransactionTransactionID JOIN Account ON Account.AccountID=`Transaction`.AccountAccountID WHERE (`Transaction`.Date>=?) AND (\"Transaction\".Date<?) AND (Split.Amount>0) %s", currencyStatement, splitsConditions), new Object[]{DateTypeConverter.toString(dates[0]), DateTypeConverter.toString(date)});
+            cursor = database.query(String.format("SELECT total(Split.Amount * (%s)) FROM Split JOIN `Transaction` ON `Transaction`.TransactionID=Split.ParentTransactionTransactionID JOIN Account ON Account.AccountID=`Transaction`.AccountAccountID WHERE (`Transaction`.Date>=?) AND (\"Transaction\".Date<?) AND (Split.Amount>0) %s", currencyStatement, splitsConditions), new Object[]{DateTypeConverter.toString(dates[0]), DateTypeConverter.toString(date)});
             if(cursor.moveToNext()) {
                 psum = psum.add(BigDecimal.valueOf(cursor.getDouble(0)));
             }
             cursor.close();
             //Loss
-            cursor = mDatabase.query(String.format("SELECT total(`Transaction`.Amount * (%s)) FROM `Transaction` JOIN Account ON Account.AccountID=`Transaction`.AccountAccountID WHERE (`Transaction`.Date>=?) AND (`Transaction`.Date<?) AND (`Transaction`.Amount<0) %s", currencyStatement, transactionsConditions), new Object[]{DateTypeConverter.toString(dates[0]), DateTypeConverter.toString(date)});
+            cursor = database.query(String.format("SELECT total(`Transaction`.Amount * (%s)) FROM `Transaction` JOIN Account ON Account.AccountID=`Transaction`.AccountAccountID WHERE (`Transaction`.Date>=?) AND (`Transaction`.Date<?) AND (`Transaction`.Amount<0) %s", currencyStatement, transactionsConditions), new Object[]{DateTypeConverter.toString(dates[0]), DateTypeConverter.toString(date)});
             BigDecimal lsum = BigDecimal.ZERO;
             if(cursor.moveToNext()) {
                 lsum = lsum.add(BigDecimal.valueOf(cursor.getDouble(0)));
             }
             cursor.close();
-            cursor = mDatabase.query(String.format("SELECT total(Split.Amount * (%s)) FROM Split JOIN `Transaction` ON `Transaction`.TransactionID=Split.ParentTransactionTransactionID JOIN Account ON Account.AccountID=`Transaction`.AccountAccountID WHERE (`Transaction`.Date>=?) AND (\"Transaction\".Date<?) AND (Split.Amount<0) %s", currencyStatement, splitsConditions), new Object[]{DateTypeConverter.toString(dates[0]), DateTypeConverter.toString(date)});
+            cursor = database.query(String.format("SELECT total(Split.Amount * (%s)) FROM Split JOIN `Transaction` ON `Transaction`.TransactionID=Split.ParentTransactionTransactionID JOIN Account ON Account.AccountID=`Transaction`.AccountAccountID WHERE (`Transaction`.Date>=?) AND (\"Transaction\".Date<?) AND (Split.Amount<0) %s", currencyStatement, splitsConditions), new Object[]{DateTypeConverter.toString(dates[0]), DateTypeConverter.toString(date)});
             if(cursor.moveToNext()) {
                 lsum = lsum.add(BigDecimal.valueOf(cursor.getDouble(0)));
             }
@@ -149,11 +149,11 @@ public class ProfitAndLossReportViewModel extends CustomReportViewModel {
                 items.add(item);
             }
 
-            mProgress.postValue(100 - (int)((dates[1].getTime() - date.getTime()) / total * 100));
+            progressData.postValue(100 - (int)((dates[1].getTime() - date.getTime()) / total * 100));
 
             dates[0] = date;
         }
-        mData.postValue(items);
+        reportItemsData.postValue(items);
 
         //Calculating total value
         BigDecimal totalValue = BigDecimal.ZERO;

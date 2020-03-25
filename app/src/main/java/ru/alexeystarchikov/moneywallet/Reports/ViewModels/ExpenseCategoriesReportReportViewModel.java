@@ -27,6 +27,6 @@ public class ExpenseCategoriesReportReportViewModel extends CategoriesReportRepo
 
     @Override
     protected List<Category> getDefaultCategories() {
-        return mDatabase.getCategoryDao().allExpense();
+        return database.getCategoryDao().allExpense();
     }
 }

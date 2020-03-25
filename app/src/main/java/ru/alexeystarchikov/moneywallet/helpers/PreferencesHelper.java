@@ -261,6 +261,9 @@ public final class PreferencesHelper {
                 case APPLICATION_PREFIX + "autofillingfields":
                     editor.putString(AUTO_FILLING_FIELDS, option.getValue());
                     break;
+                case APPLICATION_PREFIX + "containers":
+                    restoreDefaultReports(activity, option.getValue(), options);
+                    break;
             }
         }
         //Removing review data
@@ -334,48 +337,20 @@ public final class PreferencesHelper {
                             name = value;
                             break;
                         case "ReportType":
-                            switch (value) {
-                                case "MoneyWallet.Reports.ViewModel.AccountBalanceViewModel":
-                                    className = AccountBalanceViewModel.class.getName();
-                                    break;
-                                case "MoneyWallet.Reports.ViewModel.DailyExpensesViewModel":
-                                    className = DailyExpensesReportViewModel.class.getName();
-                                    break;
-                                case "MoneyWallet.Reports.ViewModel.DynamicsInCategoriesViewModel":
-                                    className = DynamicsInCategoriesReportViewModel.class.getName();
-                                    break;
-                                case "MoneyWallet.Reports.ViewModel.ExpenseCategoriesViewModel":
-                                    className = ExpenseCategoriesReportReportViewModel.class.getName();
-                                    break;
-                                case "MoneyWallet.Reports.ViewModel.IncomeCategoriesViewModel":
-                                    className = IncomeCategoriesReportReportViewModel.class.getName();
-                                    break;
-                                case "MoneyWallet.Reports.ViewModel.NetWorthViewModel":
-                                    className = NetWorthReportViewModel.class.getName();
-                                    break;
-                                case "MoneyWallet.Reports.ViewModel.ProfitAndLossViewModel":
-                                    className = ProfitAndLossReportViewModel.class.getName();
-                                    break;
-                                case "MoneyWallet.Reports.ViewModel.ProjectsReportViewModel":
-                                    className = ProjectsReportViewModel.class.getName();
-                                    break;
-                                case "MoneyWallet.Reports.ViewModel.ReceiversViewModel":
-                                    className = ReceiversReportViewModel.class.getName();
-                                    break;
-                            }
+                            className = getReportClassName(value);
                             break;
                     }
-                    if (!StringUtils.isEmpty(name) && !StringUtils.isEmpty(configName)
-                            && !StringUtils.isEmpty(className)) {
-                        prefsEditor.putString(String.format(Locale.getDefault(), "ConfigName%d", index), configName);
-                        if (!StringUtils.isEmpty(description)) {
-                            prefsEditor.putString(String.format(Locale.getDefault(), "Description%d", index), description);
-                        }
-                        prefsEditor.putString(String.format(Locale.getDefault(), "Name%d", index), name);
-                        prefsEditor.putString(String.format(Locale.getDefault(), "Class%d", index), className);
-                        configs.put(configName, className);
-                        ++index;
+                }
+                if (!StringUtils.isEmpty(name) && !StringUtils.isEmpty(configName)
+                        && !StringUtils.isEmpty(className)) {
+                    prefsEditor.putString(String.format(Locale.getDefault(), "ConfigName%d", index), configName);
+                    if (!StringUtils.isEmpty(description)) {
+                        prefsEditor.putString(String.format(Locale.getDefault(), "Description%d", index), description);
                     }
+                    prefsEditor.putString(String.format(Locale.getDefault(), "Name%d", index), name);
+                    prefsEditor.putString(String.format(Locale.getDefault(), "Class%d", index), className);
+                    configs.put(configName, className);
+                    ++index;
                 }
             }
             if (index > 0) {
@@ -389,10 +364,11 @@ public final class PreferencesHelper {
             for (String config : configs.keySet()) {
                 for (Option opt : options) {
                     if (opt.getName().startsWith("container_report_") && opt.getName().endsWith(config)) {
+                        String className = configs.get(config);
                         SharedPreferences prefs = activity.getSharedPreferences(
                                 String.format(
                                         "Report_%s_%s",
-                                        configs.get(config),
+                                        className,
                                         config),
                                 Context.MODE_PRIVATE);
                         processReportConfiguration(prefs, opt.getValue());
@@ -529,6 +505,54 @@ public final class PreferencesHelper {
         }
     }
 
+    private static void restoreDefaultReports(Activity activity, String containers, List<Option> options) {
+        for (String containerName : containers.split(",")) {
+            if (containerName.startsWith("Report_") && containerName.endsWith("_Default")) {
+                for (Option opt : options) {
+                    if (opt.getName().startsWith("container_" + containerName.toLowerCase())) {
+                        String className = getReportClassName(
+                                containerName.replace("Report_", "").replace("_Default", "")
+                        );
+                        if (!StringUtils.isEmpty(className)) {
+                            SharedPreferences prefs = activity.getSharedPreferences(
+                                    String.format(
+                                            "Report_%s_%s",
+                                            className,
+                                            "Default"),
+                                    Context.MODE_PRIVATE);
+                            processReportConfiguration(prefs, opt.getValue());
+                        }
+                        break;
+                    }
+                }
+            }
+        }
+    }
+
+    private static String getReportClassName(String className) {
+        switch (className) {
+            case "MoneyWallet.Reports.ViewModel.AccountBalanceViewModel":
+                return AccountBalanceViewModel.class.getName();
+            case "MoneyWallet.Reports.ViewModel.DailyExpensesViewModel":
+                return DailyExpensesReportViewModel.class.getName();
+            case "MoneyWallet.Reports.ViewModel.DynamicsInCategoriesViewModel":
+                return DynamicsInCategoriesReportViewModel.class.getName();
+            case "MoneyWallet.Reports.ViewModel.ExpenseCategoriesViewModel":
+                return ExpenseCategoriesReportReportViewModel.class.getName();
+            case "MoneyWallet.Reports.ViewModel.IncomeCategoriesViewModel":
+                return IncomeCategoriesReportReportViewModel.class.getName();
+            case "MoneyWallet.Reports.ViewModel.NetWorthViewModel":
+                return NetWorthReportViewModel.class.getName();
+            case "MoneyWallet.Reports.ViewModel.ProfitAndLossViewModel":
+                return ProfitAndLossReportViewModel.class.getName();
+            case "MoneyWallet.Reports.ViewModel.ProjectsReportViewModel":
+                return ProjectsReportViewModel.class.getName();
+            case "MoneyWallet.Reports.ViewModel.ReceiversViewModel":
+                return ReceiversReportViewModel.class.getName();
+        }
+        return null;
+    }
+
     public static int getLastUsedAccountId(SharedPreferences preferences, MoneyWalletDatabase db) {
         int accountId = preferences.getInt(LAST_USED_ACCOUNT_ID, 0);
         if (accountId > 0 && db.getAccountDao().get(accountId) == null) {
@@ -586,7 +610,8 @@ public final class PreferencesHelper {
             removeOptionsValue(APPLICATION_PREFIX + "accountsorder", dao);
         }
         //Reports
-        backupReportSettings(activity, dao);
+        backupStandardReportSettings(activity, dao);
+        backupCustomReportSettings(activity, dao);
         //Transaction fields order
         backupTransactionFieldsOrder(activity, dao);
         //Containers
@@ -683,7 +708,42 @@ public final class PreferencesHelper {
         }
     }
 
-    private static void backupReportSettings(Activity activity, OptionDao dao) {
+    private static void backupStandardReportSettings(Activity activity, OptionDao dao) {
+        File prefsDir = new File(activity.getApplicationInfo().dataDir, "shared_prefs");
+        if (prefsDir.exists() && prefsDir.isDirectory()) {
+            String[] list = prefsDir.list();
+            if (list == null)
+                return;
+            for (String prefsFileName : list) {
+                prefsFileName = prefsFileName.substring(0, prefsFileName.lastIndexOf(".xml") - 1);
+                if (prefsFileName.startsWith("Report_") && prefsFileName.endsWith("_Default")) {
+                    SharedPreferences customReportPrefs = activity.getSharedPreferences(prefsFileName, Context.MODE_PRIVATE);
+                    if (customReportPrefs.getAll().isEmpty())
+                        continue;
+
+                    StringBuilder configBuilder = new StringBuilder("<?xml version=\"1.0\" encoding=\"utf-16\"?>\n" +
+                            "<ArrayOfContainerValue xmlns:xsi=\"http://www.w3.org/2001/XMLSchema-instance\" xmlns:xsd=\"http://www.w3.org/2001/XMLSchema\">");
+                    backupCustomReportPreferences(customReportPrefs, configBuilder);
+                    configBuilder.append("</ArrayOfContainerValue>");
+                    //Сохраняем параметры конректного отчета
+                    String containerName = "container_" + prefsFileName.toLowerCase();
+                    Option reportOptions = dao.find(containerName);
+                    if (reportOptions == null) {
+                        reportOptions = new Option();
+                        reportOptions.setName(containerName);
+                    }
+                    reportOptions.setValue(configBuilder.toString());
+                    if (reportOptions.getId() == 0) {
+                        dao.add(reportOptions);
+                    } else {
+                        dao.update(reportOptions);
+                    }
+                }
+            }
+        }
+    }
+
+    private static void backupCustomReportSettings(Activity activity, OptionDao dao) {
         SharedPreferences preferences = activity.getSharedPreferences(CUSTOM_REPORTS_CONTAINER, Context.MODE_PRIVATE);
         Option reports = dao.find("customreports");
         if (!preferences.getAll().isEmpty()) {
@@ -998,6 +1058,19 @@ public final class PreferencesHelper {
         SharedPreferences fieldsOrderPrefs = activity.getSharedPreferences(TRANSACTION_FIELDS_ORDER_CONTAINER, Context.MODE_PRIVATE);
         if (!fieldsOrderPrefs.getAll().isEmpty()) {
             containers.add("TransactiobEditFieldsOrder");
+        }
+        //Standard reports
+        File prefsDir = new File(activity.getApplicationInfo().dataDir, "shared_prefs");
+        if (prefsDir.exists() && prefsDir.isDirectory()) {
+            String[] list = prefsDir.list();
+            if (list != null) {
+                for (String prefsFileName : list) {
+                    prefsFileName = prefsFileName.substring(0, prefsFileName.lastIndexOf(".xml") - 1);
+                    if (prefsFileName.startsWith("Report_") && prefsFileName.endsWith("_Default")) {
+                        containers.add(prefsFileName);
+                    }
+                }
+            }
         }
         //Custom reports
         SharedPreferences customReportsPrefs = activity.getSharedPreferences(PreferencesHelper.CUSTOM_REPORTS_CONTAINER, Context.MODE_PRIVATE);
