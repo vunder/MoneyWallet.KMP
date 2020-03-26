@@ -1,6 +1,7 @@
 package ru.alexeystarchikov.moneywallet.Reports.ViewModels;
 
 import android.database.Cursor;
+import android.util.Log;
 
 import java.math.BigDecimal;
 import java.text.DateFormat;
@@ -114,24 +115,24 @@ public class DynamicsInCategoriesReportViewModel extends CustomReportViewModel {
             String transactionsQuery = String.format(
                     "SELECT total(`Transaction`.Amount * (%s)) FROM `Transaction` JOIN Account ON Account.AccountID=`Transaction`.AccountAccountID WHERE %s",
                     currencyStatement,
-                    String.format(transactionsConditions.toString(), "[" + category.getId() + "]")
+                    String.format(transactionsConditions.toString(), category.getId())
             );
             String splitsQuery = String.format(
                     "SELECT total(Split.Amount * (%s)) FROM Split JOIN `Transaction` ON `Transaction`.TransactionID=Split.ParentTransactionTransactionID JOIN Account ON Account.AccountID=`Transaction`.AccountAccountID WHERE %s",
                     currencyStatement,
-                    String.format(splitConditions.toString(), "[" + category.getId() + "]")
+                    String.format(splitConditions.toString(), category.getId())
             );
 
-            while (dates[0].compareTo(dates[1]) < 0) {
-                if (!configuration.isAllTheTime(this.getDateRange())) {
-                    configuration.getDateRange(dates, this.getDateRange());
-                } else {
-                    getAllDateRange(dates);
-                }
-                double totalDate = dates[1].getTime() - dates[0].getTime();
-                Calendar calendar = Calendar.getInstance(Locale.getDefault());
-                calendar.setTime(dates[0]);
+            if (!configuration.isAllTheTime(this.getDateRange())) {
+                configuration.getDateRange(dates, this.getDateRange());
+            } else {
+                getAllDateRange(dates);
+            }
+            float totalDate = (float) dates[1].getTime() - dates[0].getTime();
+            Calendar calendar = Calendar.getInstance(Locale.getDefault());
+            calendar.setTime(dates[0]);
 
+            while (dates[0].compareTo(dates[1]) < 0) {
                 switch (getFrequency()) {
                     case Day:
                         calendar.add(Calendar.DATE, 1);
@@ -159,7 +160,7 @@ public class DynamicsInCategoriesReportViewModel extends CustomReportViewModel {
                 cursor.close();
 
                 cursor = database.query(
-                        String.format(splitsQuery, "[" + category.getId() + "]"),
+                        splitsQuery,
                         new Object[]{DateTypeConverter.toString(dates[0]), DateTypeConverter.toString(date)}
                 );
                 if (cursor.moveToNext()) {
@@ -174,10 +175,9 @@ public class DynamicsInCategoriesReportViewModel extends CustomReportViewModel {
 //                items.add(item);
                 dates[0] = date;
 
-                float dateProgress = 1 - (int) ((dates[1].getTime() - date.getTime()) / totalDate);
+                float dateProgress = 1 - ((dates[1].getTime() - date.getTime()) / totalDate);
                 float categoryProgress = (float) i / categories.size();
-                int p = (int) (100 * (categoryProgress * totalDate + dateProgress));
-                progressData.postValue(p);
+                progressData.postValue((int) (100 * (categoryProgress + dateProgress / categories.size())));
             }
 
             items.add(chartItem);
