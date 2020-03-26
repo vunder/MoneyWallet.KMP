@@ -1,5 +1,6 @@
 package ru.alexeystarchikov.moneywallet.Reports.Views;
 
+import android.graphics.Color;
 import android.os.Bundle;
 import android.view.LayoutInflater;
 import android.view.View;
@@ -13,7 +14,6 @@ import com.github.mikephil.charting.data.BarData;
 import com.github.mikephil.charting.data.BarDataSet;
 import com.github.mikephil.charting.data.BarEntry;
 import com.github.mikephil.charting.formatter.LargeValueFormatter;
-import com.github.mikephil.charting.utils.ColorTemplate;
 
 import java.text.DateFormat;
 import java.text.SimpleDateFormat;
@@ -54,6 +54,13 @@ public class DynamicsInCategoriesReportViewBarFragment extends ReportViewFragmen
             chart.clear();
             if (list != null && !list.isEmpty()) {
                 BarData barData = new BarData();
+                int[] colors = {
+                        Color.parseColor("#f44336"), Color.parseColor("#3F51B5"), Color.parseColor("#009688"),
+                        Color.parseColor("#FFEB3B"), Color.parseColor("#795548"), Color.parseColor("#E91E63"),
+                        Color.parseColor("#2196F3"), Color.parseColor("#4CAF50"), Color.parseColor("#FFC107"),
+                        Color.parseColor("#9E9E9E"), Color.parseColor("#9C27B0"), Color.parseColor("#03A9F4"),
+                        Color.parseColor("#8BC34A"), Color.parseColor("#FF9800")
+                };
                 for (ChartItem item : list) {
                     DynamicsInCategoryChartItem dcItem = (DynamicsInCategoryChartItem) item;
                     List<BarEntry> entries = new ArrayList<>();
@@ -61,7 +68,7 @@ public class DynamicsInCategoriesReportViewBarFragment extends ReportViewFragmen
                         entries.add(new BarEntry(dcItem.months.get(i).Date.getTime(), dcItem.months.get(i).Value.floatValue() + 1));
                     }
                     BarDataSet dataSet = new BarDataSet(entries, dcItem.Title);
-                    dataSet.setColor(ColorTemplate.COLORFUL_COLORS[barData.getDataSetCount() % (ColorTemplate.COLORFUL_COLORS.length + 1)]);
+                    dataSet.setColor(colors[barData.getDataSetCount() % colors.length]);
                     barData.addDataSet(dataSet);
                 }
 
