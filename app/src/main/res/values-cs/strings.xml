@@ -465,7 +465,7 @@
     <string name="report_income_categories_description">Income summary based on categories</string>
     <string name="report_expense_categories">Výdajové kategorie</string>
     <string name="report_expense_categories_description">Souhrn výdajů po kategoriích</string>
-    <string name="report_dynamics_in_categories">Dynamics in categories</string>
+    <string name="report_dynamics_in_categories">Dynamics in Categories</string>
     <string name="report_dynamics_in_categories_description">Compare categories spending’s within selected date range</string>
     <string name="report_daily_expenses">Denní výdaje</string>
     <string name="report_daily_expenses_description">Hlášení o výdajích pro vybrané období</string>
