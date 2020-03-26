@@ -88,7 +88,9 @@ public class DynamicsInCategoriesReportViewBarFragment extends ReportViewFragmen
 
                 chart.setData(barData);
                 DynamicsInCategoryChartItem di = (DynamicsInCategoryChartItem) list.get(0);
-                chart.groupBars(di.months.get(0).Date.getTime(), 0.1f * f, 0);
+                if (list.size() > 1) {
+                    chart.groupBars(di.months.get(0).Date.getTime(), 0.1f * f, 0);
+                }
 //                chart.getXAxis().setAxisMinimum(di.months.get(0).Date.getTime());
                 chart.getXAxis().setAxisMaximum(di.months.get(di.months.size() - 1).Date.getTime() + f);
                 chart.invalidate(); // refresh

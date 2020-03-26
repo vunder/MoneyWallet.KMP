@@ -41,6 +41,8 @@ public class DynamicsInCategoriesReportViewModel extends CustomReportViewModel {
         if (categoryIds == null) {
             //Getting top frequent categories
             categories = CategoryHelper.getTopFrequentCategories(5, database);
+            if (categories.isEmpty())
+                return;
         } else {
             categories = new ArrayList<>();
             for (int categoryId : categoryIds) {
