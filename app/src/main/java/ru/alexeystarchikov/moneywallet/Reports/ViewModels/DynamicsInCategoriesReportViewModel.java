@@ -1,7 +1,6 @@
 package ru.alexeystarchikov.moneywallet.Reports.ViewModels;
 
 import android.database.Cursor;
-import android.util.Log;
 
 import java.math.BigDecimal;
 import java.text.DateFormat;
@@ -108,10 +107,6 @@ public class DynamicsInCategoriesReportViewModel extends CustomReportViewModel {
         for (int i = 0; i < categories.size(); ++i) {
             Category category = categories.get(i);
 
-            DynamicsInCategoryChartItem chartItem = new DynamicsInCategoryChartItem();
-            chartItem.Id = category.getId();
-            chartItem.Title = category.getName();
-
             String transactionsQuery = String.format(
                     "SELECT total(`Transaction`.Amount * (%s)) FROM `Transaction` JOIN Account ON Account.AccountID=`Transaction`.AccountAccountID WHERE %s",
                     currencyStatement,
@@ -131,6 +126,10 @@ public class DynamicsInCategoriesReportViewModel extends CustomReportViewModel {
             float totalDate = (float) dates[1].getTime() - dates[0].getTime();
             Calendar calendar = Calendar.getInstance(Locale.getDefault());
             calendar.setTime(dates[0]);
+
+            DynamicsInCategoryChartItem chartItem = new DynamicsInCategoryChartItem();
+            chartItem.Id = category.getId();
+            chartItem.Title = sdf.format(dates[0]);
 
             while (dates[0].compareTo(dates[1]) < 0) {
                 switch (getFrequency()) {
@@ -168,11 +167,13 @@ public class DynamicsInCategoriesReportViewModel extends CustomReportViewModel {
                 }
                 cursor.close();
 
-//                CategoryChartItem item = new CategoryChartItem(category.getId());
-//                item.Title = sdf.format(item.Date);
-//                item.Title = category.getName();
-//                item.Value = sum;
-//                items.add(item);
+                ChartItem item = new ChartItem();
+                item.Id = chartItem.months.size() + 1;
+                item.Date = dates[0];
+                item.Value = sum;
+                item.Title = category.getName();
+                chartItem.months.add(item);
+
                 dates[0] = date;
 
                 float dateProgress = 1 - ((dates[1].getTime() - date.getTime()) / totalDate);
