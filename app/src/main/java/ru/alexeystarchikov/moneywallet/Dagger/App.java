@@ -132,7 +132,11 @@ public class App extends Application implements Application.ActivityLifecycleCal
 
             @Override
             public boolean shouldAwaitUserConfirmation() {
-                AlertDialog.Builder builder = new AlertDialog.Builder(mActivity.get());
+                Activity activity = getActivity();
+                if (activity == null)
+                    return true;
+
+                AlertDialog.Builder builder = new AlertDialog.Builder(activity);
                 builder
                         .setTitle(R.string.crash_confirmation_dialog_title)
                         .setMessage(R.string.crash_confirmation_dialog_message)
@@ -171,27 +175,30 @@ public class App extends Application implements Application.ActivityLifecycleCal
 
             @Override
             public void onBeforeSending(ErrorReport report) {
-                if (mActivity.get() != null) {
-                    Toast.makeText(mActivity.get(), R.string.crash_before_sending, Toast.LENGTH_SHORT).show();
+                Activity activity = getActivity();
+                if (activity != null) {
+                    Toast.makeText(activity, R.string.crash_before_sending, Toast.LENGTH_SHORT).show();
                 }
             }
 
             @Override
             public void onSendingFailed(ErrorReport report, Exception e) {
-                if (mActivity.get() != null) {
-                    Toast.makeText(mActivity.get(), R.string.crash_sent_failed, Toast.LENGTH_SHORT).show();
+                Activity activity = getActivity();
+                if (activity != null) {
+                    Toast.makeText(activity, R.string.crash_sent_failed, Toast.LENGTH_SHORT).show();
                 }
             }
 
             @SuppressWarnings("ThrowableResultOfMethodCallIgnored")
             @Override
             public void onSendingSucceeded(ErrorReport report) {
-                if (mActivity.get() != null) {
+                Activity activity = getActivity();
+                if (activity != null) {
                     String message = String.format("%s\nCrash ID: %s", getString(R.string.crash_sent_succeeded), report.getId());
                     if (report.getThrowable() != null) {
                         message += String.format("\nThrowable: %s", report.getThrowable().toString());
                     }
-                    Toast.makeText(mActivity.get(), message, Toast.LENGTH_SHORT).show();
+                    Toast.makeText(activity, message, Toast.LENGTH_SHORT).show();
                 }
             }
         };
