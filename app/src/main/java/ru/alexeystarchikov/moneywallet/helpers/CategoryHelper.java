@@ -45,7 +45,7 @@ public final class CategoryHelper {
         return getTopFrequentCategories(5, database);
     }
 
-    private static List<Category> getTopFrequentCategories(int topLimit, MoneyWalletDatabase database) {
+    public static List<Category> getTopFrequentCategories(int topLimit, MoneyWalletDatabase database) {
         String query = "SELECT Category.* FROM " +
                 "(" +
                 "SELECT category, SUM(count) AS count FROM " +

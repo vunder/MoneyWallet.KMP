@@ -40,7 +40,7 @@ public class DynamicsInCategoriesReportViewModel extends CustomReportViewModel {
         List<Category> categories;
         if (categoryIds == null) {
             //Getting top frequent categories
-            categories = CategoryHelper.getTopFrequentCategories(database);
+            categories = CategoryHelper.getTopFrequentCategories(3, database);
         } else {
             categories = new ArrayList<>();
             for (int categoryId : categoryIds) {
@@ -129,7 +129,7 @@ public class DynamicsInCategoriesReportViewModel extends CustomReportViewModel {
 
             DynamicsInCategoryChartItem chartItem = new DynamicsInCategoryChartItem();
             chartItem.Id = category.getId();
-            chartItem.Title = sdf.format(dates[0]);
+            chartItem.Title = category.getName();
 
             while (dates[0].compareTo(dates[1]) < 0) {
                 switch (getFrequency()) {
@@ -171,7 +171,7 @@ public class DynamicsInCategoriesReportViewModel extends CustomReportViewModel {
                 item.Id = chartItem.months.size() + 1;
                 item.Date = dates[0];
                 item.Value = sum;
-                item.Title = category.getName();
+                item.Title = sdf.format(dates[0]);
                 chartItem.months.add(item);
 
                 dates[0] = date;
