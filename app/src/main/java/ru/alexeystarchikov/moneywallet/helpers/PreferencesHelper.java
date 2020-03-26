@@ -259,7 +259,16 @@ public final class PreferencesHelper {
                     editor.putString(RESET_DATABASE_SETTINGS, option.getValue());
                     break;
                 case APPLICATION_PREFIX + "autofillingfields":
-                    editor.putString(AUTO_FILLING_FIELDS, option.getValue());
+                    if (!StringUtils.isEmpty(option.getValue())) {
+                        List<String> values = new ArrayList<>();
+                        for (String pair : option.getValue().split("&")) {
+                            String[] items = pair.split("=");
+                            if (items.length > 1 && items[1].equals("True")) {
+                                values.add(items[0]);
+                            }
+                        }
+                        editor.putString(AUTO_FILLING_FIELDS, TextUtils.join(",", values));
+                    }
                     break;
                 case APPLICATION_PREFIX + "containers":
                     restoreDefaultReports(activity, option.getValue(), options);
@@ -588,7 +597,14 @@ public final class PreferencesHelper {
 
         updateOrRemoveOptionsValue(APPLICATION_PREFIX + "showtransactiontime", SHOW_TRANSACTION_TIME, false, preferences, dao);
         updateOrRemoveOptionsValue(APPLICATION_PREFIX + "resetdatabasesettings", RESET_DATABASE_SETTINGS, "", preferences, dao);
-        updateOrRemoveOptionsValue(APPLICATION_PREFIX + "autofillingfields", AUTO_FILLING_FIELDS, "", preferences, dao);
+        if (preferences.contains(APPLICATION_PREFIX + "autofillingfields")) {
+            String[] values = preferences.getString(APPLICATION_PREFIX + "autofillingfields", "").split(",");
+            for (int i = 0; i <values.length; ++i) {
+                values[i] = values[i] + "=True";
+            }
+            updateOptionsValue(APPLICATION_PREFIX + "autofillingfields", TextUtils.join("&", values), dao);
+        } else
+            removeOptionsValue(APPLICATION_PREFIX + "autofillingfields", dao);
 
         String language = preferences.getString("app_language", null);
         if (!StringUtils.isEmpty(language) && !language.equals("System")) {
