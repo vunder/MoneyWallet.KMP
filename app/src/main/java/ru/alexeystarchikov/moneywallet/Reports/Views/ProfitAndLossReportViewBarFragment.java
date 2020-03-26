@@ -82,7 +82,18 @@ public class ProfitAndLossReportViewBarFragment extends ReportViewFragmentBase i
                 BarData barData = new BarData(set);
 
 //                long l = list.get(1).Date.getTime() - list.get(0).Date.getTime();
-                float f = 30 * 24 * 60 * 60 * 1000f;
+                float f = 24 * 60 * 60 * 1000f;
+                switch (viewModel.getFrequency()) {
+                    case Week:
+                        f *= 7;
+                        break;
+                    case Month:
+                        f *= 30;
+                        break;
+                    case Year:
+                        f *= 365;
+                        break;
+                }
                 barData.setBarWidth(0.9f * f);
                 data.setData(barData);
 

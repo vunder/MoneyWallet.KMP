@@ -18,12 +18,10 @@ import android.widget.TextView;
 
 import java.math.BigDecimal;
 import java.util.ArrayList;
-import java.util.Calendar;
 import java.util.Collections;
 import java.util.Dictionary;
 import java.util.Hashtable;
 import java.util.List;
-import java.util.Locale;
 import java.util.concurrent.TimeUnit;
 
 import javax.inject.Inject;
@@ -34,7 +32,6 @@ import androidx.fragment.app.DialogFragment;
 import androidx.preference.PreferenceManager;
 import androidx.recyclerview.widget.LinearLayoutManager;
 import androidx.recyclerview.widget.RecyclerView;
-import androidx.sqlite.db.SimpleSQLiteQuery;
 
 import io.reactivex.android.schedulers.AndroidSchedulers;
 import io.reactivex.disposables.CompositeDisposable;
@@ -44,7 +41,6 @@ import ru.alexeystarchikov.moneywallet.Dao.MoneyWalletDatabase;
 import ru.alexeystarchikov.moneywallet.Models.Account;
 import ru.alexeystarchikov.moneywallet.Models.Category;
 import ru.alexeystarchikov.moneywallet.Models.Currency;
-import ru.alexeystarchikov.moneywallet.Models.DateTypeConverter;
 import ru.alexeystarchikov.moneywallet.R;
 import ru.alexeystarchikov.moneywallet.RxExtentions.RxSearchView;
 import ru.alexeystarchikov.moneywallet.StringUtils;
@@ -146,7 +142,7 @@ public class CategorySelectionDialogFragment extends DialogFragment {
                     .getCategoryDao()
                     .getAll()
                     .observe(this, categories -> {
-                        adapter.setCategories(categories, getFrequentCategories(), "");
+                        adapter.setCategories(categories, CategoryHelper.getTopFrequentCategories(database), "");
                         if (categories != null) {
                             int categoryId = 0;
                             if (bundle.containsKey(ARG_CATEGORY_ID)) {
@@ -229,7 +225,7 @@ public class CategorySelectionDialogFragment extends DialogFragment {
                     .getCategoryDao()
                     .getAll()
                     .observe(this, categories -> {
-                        adapter.setCategories(categories, getFrequentCategories(), searchText);
+                        adapter.setCategories(categories, CategoryHelper.getTopFrequentCategories(database), searchText);
                         if (getArguments() != null && getArguments().getBoolean(ARG_SHOW_ACCOUNTS, false)) {
                             database
                                     .getAccountDao()
@@ -252,25 +248,6 @@ public class CategorySelectionDialogFragment extends DialogFragment {
                         }
                     });
         }
-    }
-
-    private List<Category> getFrequentCategories() {
-        String query = "SELECT Category.* FROM " +
-                "(" +
-                "SELECT category, SUM(count) AS count FROM " +
-                "(" +
-                "SELECT CategoryCategoryID AS category, COUNT() AS count FROM `Transaction` WHERE (Date > ?) AND (NOT category IS NULL) GROUP BY category " +
-                "UNION ALL " +
-                "SELECT Split.CategoryCategoryID AS category, COUNT() AS count FROM Split INNER JOIN `Transaction` ON (`Transaction`.TransactionID=Split.ParentTransactionTransactionID) AND (`Transaction`.Date > ?) WHERE (NOT category IS NULL) GROUP BY category " +
-                ") " +
-                "GROUP BY category " +
-                "ORDER BY count DESC " +
-                ") " +
-                "INNER JOIN Category ON Category.CategoryID=category " +
-                "LIMIT 5 ";
-        Calendar calendar = Calendar.getInstance(Locale.getDefault());
-        calendar.add(Calendar.DATE, -90);
-        return database.getCategoryDao().query(new SimpleSQLiteQuery(query, new Object[]{DateTypeConverter.toString(calendar.getTime())}));
     }
 
     private void setSelectedCategory(Category category) {

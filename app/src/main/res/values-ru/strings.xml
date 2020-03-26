@@ -467,7 +467,7 @@
 	<string name="report_income_categories_description">Суммарный Доход по категориям</string>
 	<string name="report_expense_categories">Расходные Категории</string>
 	<string name="report_expense_categories_description">Суммарный Расход по категориям</string>
-	<string name="report_dynamics_in_categories">Динамика категорий</string>
+	<string name="report_dynamics_in_categories">Динамика Категорий</string>
 	<string name="report_dynamics_in_categories_description">Сравнить динамику изменений категорий за выбранный период времени</string>
 	<string name="report_daily_expenses">Текущие Расходы</string>
 	<string name="report_daily_expenses_description">График расходов за выбранный период</string>

@@ -2,9 +2,15 @@ package ru.alexeystarchikov.moneywallet.helpers;
 
 import android.util.Log;
 
-import java.util.List;
+import androidx.sqlite.db.SimpleSQLiteQuery;
 
+import java.util.Calendar;
+import java.util.List;
+import java.util.Locale;
+
+import ru.alexeystarchikov.moneywallet.Dao.MoneyWalletDatabase;
 import ru.alexeystarchikov.moneywallet.Models.Category;
+import ru.alexeystarchikov.moneywallet.Models.DateTypeConverter;
 
 public final class CategoryHelper {
     private static final String TAG = CategoryHelper.class.getSimpleName();
@@ -33,5 +39,28 @@ public final class CategoryHelper {
             }
         }
         return builder.toString();
+    }
+
+    public static List<Category> getTopFrequentCategories(MoneyWalletDatabase database) {
+        return getTopFrequentCategories(5, database);
+    }
+
+    public static List<Category> getTopFrequentCategories(int topLimit, MoneyWalletDatabase database) {
+        String query = "SELECT Category.* FROM " +
+                "(" +
+                "SELECT category, SUM(count) AS count FROM " +
+                "(" +
+                "SELECT CategoryCategoryID AS category, COUNT() AS count FROM `Transaction` WHERE (Date > ?) AND (NOT category IS NULL) GROUP BY category " +
+                "UNION ALL " +
+                "SELECT Split.CategoryCategoryID AS category, COUNT() AS count FROM Split INNER JOIN `Transaction` ON (`Transaction`.TransactionID=Split.ParentTransactionTransactionID) AND (`Transaction`.Date > ?) WHERE (NOT category IS NULL) GROUP BY category " +
+                ") " +
+                "GROUP BY category " +
+                "ORDER BY count DESC " +
+                ") " +
+                "INNER JOIN Category ON Category.CategoryID=category " +
+                "LIMIT " + topLimit;
+        Calendar calendar = Calendar.getInstance(Locale.getDefault());
+        calendar.add(Calendar.DATE, -90);
+        return database.getCategoryDao().query(new SimpleSQLiteQuery(query, new Object[]{DateTypeConverter.toString(calendar.getTime())}));
     }
 }
