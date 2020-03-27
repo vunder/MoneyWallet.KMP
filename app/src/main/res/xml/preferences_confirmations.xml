@@ -9,4 +9,10 @@
         app:summary="@string/prefs_confirmations_app_exit_description"
         app:iconSpaceReserved="false" />
 
+    <SwitchPreference
+        app:key="schedule_execution_confirmation"
+        app:defaultValue="true"
+        app:title="@string/prefs_confirmations_schedule_execution"
+        app:iconSpaceReserved="false" />
+
 </PreferenceScreen>

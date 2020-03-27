@@ -220,30 +220,19 @@ public class ScheduledTransactionListFragment extends Fragment {
                 return true;
             case R.id.schedule_item_menu_execute:
                 if (getContext() != null) {
-                    new AlertDialog.Builder(getContext())
-                            .setTitle(R.string.schedule_execute_title)
-                            .setMessage(String.format(getString(R.string.schedule_execute_message), sdf.format(transaction.getNextPayDate()), currency.amountToText(transaction.getAmount())))
-                            .setNegativeButton(R.string.dialog_no, null)
-                            .setPositiveButton(R.string.schedule_execute, (dialogInterface, what) -> {
-                                //Executing item
-                                List<ScheduledSplit> scheduledSplits = mDatabase.getScheduledTransactionDao().getSplits(transaction.getId());
-                                ScheduledTransaction otherTransaction = transaction.getOtherTransactionId() != null ?
-                                        mDatabase.getScheduledTransactionDao().get(transaction.getOtherTransactionId()) :
-                                        null;
-                                executeScheduledTransaction(getActivity(), transaction, otherTransaction);
-                                //Updating history
-                                updateScheduledHistory(mDatabase, transaction, otherTransaction, scheduledSplits, ScheduleEditHistory.Execute);
-                                if (ScheduledTransactionFactory.isNothingToExecute(transaction)) {
-                                    updateScheduledHistory(mDatabase, transaction, otherTransaction, scheduledSplits, ScheduleEditHistory.NothingToExecute);
-                                }
-                                //Updating UI
-                                mAdapter.setItems(mDatabase.getScheduledTransactionDao().getSchedule());
-                                mAdapter.notifyDataSetChanged();
-                            })
-                            .show();
-                    return true;
+                    boolean confirmExecution = PreferenceManager.getDefaultSharedPreferences(getContext()).getBoolean(PreferencesHelper.SCHEDULE_EXECUTION_CONFIRMATION, true);
+                    if (confirmExecution) {
+                        new AlertDialog.Builder(getContext())
+                                .setTitle(R.string.schedule_execute_title)
+                                .setMessage(String.format(getString(R.string.schedule_execute_message), sdf.format(transaction.getNextPayDate()), currency.amountToText(transaction.getAmount())))
+                                .setNegativeButton(R.string.dialog_no, null)
+                                .setPositiveButton(R.string.schedule_execute, (dialogInterface, what) -> executeScheduledTransaction(transaction))
+                                .show();
+                    } else {
+                        executeScheduledTransaction(transaction);
+                    }
                 }
-                break;
+                return true;
             case R.id.schedule_item_menu_edit_and_execute:
                 Intent transactionIntent = TransactionActivity.newScheduleExecuteIntent(getContext(), transaction.getId());
                 startActivity(transactionIntent);
@@ -331,8 +320,25 @@ public class ScheduledTransactionListFragment extends Fragment {
         return super.onContextItemSelected(item);
     }
 
-    private void executeScheduledTransaction(Activity activity, ScheduledTransaction model,
-                                             ScheduledTransaction otherModel) {
+    private void executeScheduledTransaction(ScheduledTransaction transaction) {
+        //Executing item
+        List<ScheduledSplit> scheduledSplits = mDatabase.getScheduledTransactionDao().getSplits(transaction.getId());
+        ScheduledTransaction otherTransaction = transaction.getOtherTransactionId() != null ?
+                mDatabase.getScheduledTransactionDao().get(transaction.getOtherTransactionId()) :
+                null;
+        doExecuteScheduledTransaction(getActivity(), transaction, otherTransaction);
+        //Updating history
+        updateScheduledHistory(mDatabase, transaction, otherTransaction, scheduledSplits, ScheduleEditHistory.Execute);
+        if (ScheduledTransactionFactory.isNothingToExecute(transaction)) {
+            updateScheduledHistory(mDatabase, transaction, otherTransaction, scheduledSplits, ScheduleEditHistory.NothingToExecute);
+        }
+        //Updating UI
+        mAdapter.setItems(mDatabase.getScheduledTransactionDao().getSchedule());
+        mAdapter.notifyDataSetChanged();
+    }
+
+    private void doExecuteScheduledTransaction(Activity activity, ScheduledTransaction model,
+                                               ScheduledTransaction otherModel) {
         //Adding new transaction
         Account account = mDatabase.getAccountDao().get(model.getAccountId());
         if (account.getBalance() == null) {

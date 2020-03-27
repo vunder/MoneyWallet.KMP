@@ -125,6 +125,7 @@
 	<string name="prefs_confirmations_app_exit">Выход из приложения</string>
 	<string name="prefs_confirmations_app_exit_description">Дважды нажать "назад", чтобы выйти из приложения</string>
 	<string name="prefs_confirmations_app_exit_toast">Нажмите "назад" еще раз, чтобы выйти</string>
+	<string name="prefs_confirmations_schedule_execution">Выполнение запланированного платежа</string>
     <string name="prefs_database_description">Операции с базой данных</string>
     <string name="prefs_synchronization_description">Облачная синхронизация данных</string>
     <string name="prefs_app_description">Общие настройки приложений</string>
