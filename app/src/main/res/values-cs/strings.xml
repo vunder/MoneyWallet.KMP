@@ -191,6 +191,13 @@
     <string name="prefs_app_description">Application settings</string>
     <string name="prefs_transactions">Transakce</string>
     <string name="prefs_transactions_description">Transactions settings</string>
+    <string name="prefs_confirmations">Potvrzení</string>
+    <string name="prefs_confirmations_description">Povolit nebo zamítnout potvrzení</string>
+    <string name="prefs_confirmations_app_exit">Opustit aplikaci</string>
+    <string name="prefs_confirmations_app_exit_description">Press "back" twice to exit from app</string>
+    <string name="prefs_confirmations_app_exit_toast">Press "back" again to exit</string>
+    <string name="prefs_confirmations_schedule_execution">Provedení naplánované transakce</string>
+    <string name="prefs_confirmations_transaction_changes_cancellation">Potvrzení zrušení změn v transakci</string>
     <string name="prefs_database">Database</string>
     <string name="prefs_database_description">Application\'s database settings</string>
     <string name="prefs_database_reset">Reset database</string>

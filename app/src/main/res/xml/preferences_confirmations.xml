@@ -1,0 +1,24 @@
+<?xml version="1.0" encoding="utf-8"?>
+<PreferenceScreen xmlns:android="http://schemas.android.com/apk/res/android"
+    xmlns:app="http://schemas.android.com/apk/res-auto">
+
+    <SwitchPreference
+        app:key="app_exit_confirmation"
+        app:defaultValue="true"
+        app:title="@string/prefs_confirmations_app_exit"
+        app:summary="@string/prefs_confirmations_app_exit_description"
+        app:iconSpaceReserved="false" />
+
+    <SwitchPreference
+        app:key="schedule_execution_confirmation"
+        app:defaultValue="true"
+        app:title="@string/prefs_confirmations_schedule_execution"
+        app:iconSpaceReserved="false" />
+
+    <SwitchPreference
+        app:key="transaction_changes_cancellation_confirmation"
+        app:defaultValue="true"
+        app:title="@string/prefs_confirmations_transaction_changes_cancellation"
+        app:iconSpaceReserved="false" />
+
+</PreferenceScreen>

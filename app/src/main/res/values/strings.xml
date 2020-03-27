@@ -191,6 +191,13 @@
     <string name="prefs_app_description">Application settings</string>
     <string name="prefs_transactions">Transactions</string>
     <string name="prefs_transactions_description">Transactions settings</string>
+    <string name="prefs_confirmations">Confirmations</string>
+    <string name="prefs_confirmations_description">Enable or disable confirmations</string>
+    <string name="prefs_confirmations_app_exit">Exit from app</string>
+    <string name="prefs_confirmations_app_exit_description">Press "back" twice to exit from app</string>
+    <string name="prefs_confirmations_app_exit_toast">Press "back" again to exit</string>
+    <string name="prefs_confirmations_schedule_execution">Scheduled transaction execution</string>
+    <string name="prefs_confirmations_transaction_changes_cancellation">Confirm cancellation of changes in transaction</string>
     <string name="prefs_database">Database</string>
     <string name="prefs_database_description">Application\'s database settings</string>
     <string name="prefs_synchronization">Synchronization</string>

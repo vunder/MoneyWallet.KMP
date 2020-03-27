@@ -10,6 +10,7 @@ import android.util.DisplayMetrics;
 import android.view.KeyEvent;
 import android.view.Menu;
 import android.view.MenuItem;
+import android.widget.Toast;
 
 import com.google.android.material.bottomnavigation.BottomNavigationView;
 import com.microsoft.appcenter.analytics.Analytics;
@@ -232,6 +233,28 @@ public class MainActivity extends AppCompatActivity
             }
         }
         return super.onKeyDown(keyCode, event);
+    }
+
+    private long lastPress;
+    private Toast backpressToast;
+
+    @Override
+    public void onBackPressed() {
+        boolean appExitConfirmation = PreferenceManager.getDefaultSharedPreferences(this).getBoolean(PreferencesHelper.APP_EXIT_CONFIRMATION, true);
+        if (appExitConfirmation) {
+            long currentTime = System.currentTimeMillis();
+            if (currentTime - lastPress > 5000) {
+                backpressToast = Toast.makeText(getBaseContext(), R.string.prefs_confirmations_app_exit_toast, Toast.LENGTH_LONG);
+                backpressToast.show();
+                lastPress = currentTime;
+            } else {
+                if (backpressToast != null)
+                    backpressToast.cancel();
+                super.onBackPressed();
+            }
+        } else {
+            super.onBackPressed();
+        }
     }
 
     @Override
