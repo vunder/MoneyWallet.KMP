@@ -69,6 +69,7 @@ public final class PreferencesHelper {
     private static final String RESET_DATABASE_SETTINGS = "clear_database";
     public static final String AUTO_FILLING_FIELDS = "auto_filling_fields";
     public static final String PRESERVE_DECIMALS = "preserve_decimals";
+    public static final String APP_EXIT_CONFIRMATION = "app_exit_confirmation";
 
     public static final String TRANSACTION_AUTO_FILL = "transactionautofill";
     private static final String TRANSACTION_AUTO_CORRECT_AMOUNT = "autocorrectamount";
@@ -276,6 +277,9 @@ public final class PreferencesHelper {
                     break;
                 case APPLICATION_PREFIX + "preservedecimals":
                     editor.putBoolean(PRESERVE_DECIMALS, Boolean.parseBoolean(option.getValue()));
+                    break;
+                case APPLICATION_PREFIX + "appexitconfirmation":
+                    editor.putBoolean(APP_EXIT_CONFIRMATION, Boolean.parseBoolean(option.getValue()));
                     break;
             }
         }
@@ -584,6 +588,7 @@ public final class PreferencesHelper {
         updateOptionsValue(APPLICATION_PREFIX + TRANSACTION_AUTO_CORRECT_AMOUNT, preferences.getBoolean(TRANSACTION_AUTO_FILL, true), dao);
         updateOptionsValue(FILL_SPLIT_FROM_RECEIPT, preferences.getBoolean(FILL_SPLIT_FROM_RECEIPT, true), dao);
         updateOptionsValue(APPLICATION_PREFIX + "preservedecimals", preferences.getBoolean(PRESERVE_DECIMALS, false), dao);
+        updateOptionsValue(APPLICATION_PREFIX + "appexitconfirmation", preferences.getBoolean(APP_EXIT_CONFIRMATION, false), dao);
 
         updateOptionsValue(APPLICATION_PREFIX + "viewclosedaccount", preferences.getBoolean(SHOW_CLOSED_ACCOUNTS, false), dao);
         updateOptionsValue(APPLICATION_PREFIX + "activatereceiversearch", preferences.getBoolean("activate_receiver_search", false), dao);
@@ -604,7 +609,7 @@ public final class PreferencesHelper {
         updateOrRemoveOptionsValue(APPLICATION_PREFIX + "resetdatabasesettings", RESET_DATABASE_SETTINGS, "", preferences, dao);
         if (preferences.contains(APPLICATION_PREFIX + "autofillingfields")) {
             String[] values = preferences.getString(APPLICATION_PREFIX + "autofillingfields", "").split(",");
-            for (int i = 0; i <values.length; ++i) {
+            for (int i = 0; i < values.length; ++i) {
                 values[i] = values[i] + "=True";
             }
             updateOptionsValue(APPLICATION_PREFIX + "autofillingfields", TextUtils.join("&", values), dao);

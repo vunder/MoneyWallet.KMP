@@ -14,6 +14,12 @@
         app:icon="@drawable/ic_receipt_black_24dp"/>
 
     <Preference
+        app:fragment="ru.alexeystarchikov.moneywallet.Preferences.ConfirmationsPreferenceFragment"
+        app:title="@string/prefs_confirmations"
+        app:summary="@string/prefs_confirmations_description"
+        app:icon="@drawable/ic_confirmed_black_24dp"/>
+
+    <Preference
         app:fragment="ru.alexeystarchikov.moneywallet.Preferences.DatabasePreferenceFragment"
         app:title="@string/prefs_database"
         app:summary="@string/prefs_database_description"
