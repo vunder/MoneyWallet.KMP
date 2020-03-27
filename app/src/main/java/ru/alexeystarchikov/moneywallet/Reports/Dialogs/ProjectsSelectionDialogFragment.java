@@ -10,7 +10,7 @@ import android.view.View;
 import android.view.ViewGroup;
 import android.widget.Button;
 import android.widget.CheckBox;
-import android.widget.TextView;
+import android.widget.CompoundButton;
 
 import java.util.ArrayList;
 import java.util.Collections;
@@ -191,7 +191,6 @@ public class ProjectsSelectionDialogFragment extends DialogFragment {
                         new ProjectDetailsLookup(recyclerView),
                         StorageStrategy.createLongStorage()
                 )
-                        .withSelectionPredicate(SelectionPredicates.createSelectAnything())
                         .build();
                 int[] ids = viewModel.getConfiguration().getProjects();
                 if (ids != null) {
@@ -260,20 +259,18 @@ public class ProjectsSelectionDialogFragment extends DialogFragment {
         }
     }
 
-    private static class ProjectHolder extends RecyclerView.ViewHolder {
+    private class ProjectHolder extends RecyclerView.ViewHolder implements CompoundButton.OnCheckedChangeListener {
 
         private CheckBox mCheckBox;
-        private TextView mNameTextView;
 
         ProjectHolder(LayoutInflater inflater, ViewGroup parent) {
             super(inflater.inflate(R.layout.list_item_report_project, parent, false));
 
             mCheckBox = itemView.findViewById(R.id.checkBox);
-            mNameTextView = itemView.findViewById(R.id.project_name);
         }
 
         public void bind(Project project, int level, boolean isActivated) {
-            mNameTextView.setText(String.format("%s%s", new String(new char[level * 5]).replace('\0', ' '), project.getName()));
+            mCheckBox.setText(String.format("%s%s", new String(new char[level * 5]).replace('\0', ' '), project.getName()));
             mCheckBox.setChecked(isActivated);
         }
 
@@ -301,6 +298,14 @@ public class ProjectsSelectionDialogFragment extends DialogFragment {
             };
         }
 
+        @Override
+        public void onCheckedChanged(CompoundButton buttonView, boolean isChecked) {
+            long key = getAdapterPosition();
+            if (isChecked)
+                tracker.select(key);
+            else
+                tracker.deselect(key);
+        }
     }
 
     private static class ProjectDetailsLookup extends ItemDetailsLookup<Long> {

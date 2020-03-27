@@ -10,7 +10,7 @@ import android.view.View;
 import android.view.ViewGroup;
 import android.widget.Button;
 import android.widget.CheckBox;
-import android.widget.TextView;
+import android.widget.CompoundButton;
 
 import java.util.ArrayList;
 import java.util.List;
@@ -194,7 +194,6 @@ public class ReceiversSelectionDialogFragment extends DialogFragment {
                                                 new ReceiverDetailsLookup(recyclerView),
                                                 StorageStrategy.createLongStorage()
                                         )
-                                                .withSelectionPredicate(SelectionPredicates.createSelectAnything())
                                                 .build();
                                         int[] ids = viewModel.getConfiguration().getReceivers();
                                         if (ids != null) {
@@ -294,20 +293,19 @@ public class ReceiversSelectionDialogFragment extends DialogFragment {
 //        }
 //    }
 
-    private static class ReceiverHolder extends RecyclerView.ViewHolder {
+    private class ReceiverHolder extends RecyclerView.ViewHolder implements CompoundButton.OnCheckedChangeListener {
 
         private CheckBox mCheckBox;
-        private TextView mNameTextView;
 
         ReceiverHolder(LayoutInflater inflater, ViewGroup parent) {
             super(inflater.inflate(R.layout.list_item_report_receiver, parent, false));
 
             mCheckBox = itemView.findViewById(R.id.checkBox);
-            mNameTextView = itemView.findViewById(R.id.receiver_name);
+            mCheckBox.setOnCheckedChangeListener(this);
         }
 
         public void bind(Receiver receiver, boolean isActivated) {
-            mNameTextView.setText(receiver.getName());
+            mCheckBox.setText(receiver.getName());
             mCheckBox.setChecked(isActivated);
         }
 
@@ -335,6 +333,14 @@ public class ReceiversSelectionDialogFragment extends DialogFragment {
             };
         }
 
+        @Override
+        public void onCheckedChanged(CompoundButton buttonView, boolean isChecked) {
+            long key = getAdapterPosition();
+            if (isChecked)
+                tracker.select(key);
+            else
+                tracker.deselect(key);
+        }
     }
 
     private static class ReceiverDetailsLookup extends ItemDetailsLookup<Long> {
