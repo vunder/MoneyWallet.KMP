@@ -116,7 +116,11 @@ public class AccountListFragment extends Fragment implements OnBackPressed {
         mAdapter.setTouchHelper(touchHelper);
         touchHelper.attachToRecyclerView(mRecyclerView);
 
-        mGroupsAdapter = new AccountsGroupsAdapter(mDatabase, null);
+        boolean preserveDecimals = false;
+        if (getContext() != null) {
+            preserveDecimals = PreferenceManager.getDefaultSharedPreferences(getContext()).getBoolean(PreferencesHelper.PRESERVE_DECIMALS, false);
+        }
+        mGroupsAdapter = new AccountsGroupsAdapter(mDatabase, null, preserveDecimals);
 
         if (mViewGroups) {
             StickyLayoutManager layoutManager = new StickyLayoutManager(getContext(), () -> mGroupsAdapter.getAdapterData());
@@ -172,7 +176,10 @@ public class AccountListFragment extends Fragment implements OnBackPressed {
             return;
 
         mDatabase.getAccountDao().getGroups().removeObservers(this);
-        mDatabase.getAccountDao().getGroups().observe(this, list -> mGroupsAdapter.setItems(list));
+        mDatabase.getAccountDao().getGroups().observe(this, list -> {
+            boolean preserveDecimals = PreferenceManager.getDefaultSharedPreferences(getContext()).getBoolean(PreferencesHelper.PRESERVE_DECIMALS, false);
+            mGroupsAdapter.setItems(list, preserveDecimals);
+        });
 
         mDatabase.getAccountDao().getAll().removeObservers(this);
         mDatabase.getAccountDao().getAll().observe(this, list -> {
@@ -632,6 +639,10 @@ public class AccountListFragment extends Fragment implements OnBackPressed {
                 currency = mDatabase.getCurrencyDao().get(account.getCurrencyId());
                 if (currency == null) {
                     currency = mDatabase.getCurrencyDao().getMainCurrency();
+                }
+                if (getContext() != null) {
+                    boolean preserveDecimals = PreferenceManager.getDefaultSharedPreferences(getContext()).getBoolean(PreferencesHelper.PRESERVE_DECIMALS, false);
+                    currency.setPreserveDecimals(preserveDecimals);
                 }
                 mCurrencies.put(account.getCurrencyId(), currency);
             }

@@ -235,6 +235,8 @@
     <string name="prefs_trn_activate_receiver_search">Activate search when selecting receiver</string>
     <string name="prefs_trn_activate_category_search">Activate search when selecting category</string>
     <string name="prefs_trn_activate_project_search">Activate search when selecting project</string>
+    <string name="prefs_trn_preserve_decimals">Preserve decimals</string>
+    <string name="prefs_trn_preserve_decimals_summary">Always preserve decimal places for amount values</string>
     <string name="prefs_backup">Back up</string>
     <string name="prefs_backup_description">Back up current database</string>
     <string name="prefs_backup_backup_success">Backup successfully completed</string>

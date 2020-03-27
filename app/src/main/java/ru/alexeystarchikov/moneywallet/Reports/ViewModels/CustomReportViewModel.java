@@ -3,10 +3,12 @@ package ru.alexeystarchikov.moneywallet.Reports.ViewModels;
 import android.annotation.SuppressLint;
 import android.app.Activity;
 
+import androidx.lifecycle.AndroidViewModel;
 import androidx.lifecycle.LiveData;
 import androidx.lifecycle.MutableLiveData;
-import androidx.lifecycle.ViewModel;
+import androidx.preference.PreferenceManager;
 
+import android.app.Application;
 import android.content.Context;
 import android.content.SharedPreferences;
 import android.os.AsyncTask;
@@ -30,8 +32,9 @@ import ru.alexeystarchikov.moneywallet.Reports.Models.ReportPresenter;
 import ru.alexeystarchikov.moneywallet.Reports.Models.ReportSettings;
 import ru.alexeystarchikov.moneywallet.Reports.ReportConfiguration;
 import ru.alexeystarchikov.moneywallet.StringUtils;
+import ru.alexeystarchikov.moneywallet.helpers.PreferencesHelper;
 
-public class CustomReportViewModel extends ViewModel {
+public class CustomReportViewModel extends AndroidViewModel {
 
     static final int MAX_PARENT_LEVEL = 128;
 
@@ -48,7 +51,8 @@ public class CustomReportViewModel extends ViewModel {
     private MutableLiveData<ChartItem> selectedChartItemData = new MutableLiveData<>();
 
     @Inject
-    public CustomReportViewModel(MoneyWalletDatabase database) {
+    public CustomReportViewModel(Application application, MoneyWalletDatabase database) {
+        super(application);
         this.database = database;
     }
 
@@ -236,9 +240,12 @@ public class CustomReportViewModel extends ViewModel {
 
     public Currency reportCurrency() {
         int currencyId = configuration.getCurrencyId();
-        return (currencyId > 0)
+        boolean preserveDecimals = PreferenceManager.getDefaultSharedPreferences(getApplication()).getBoolean(PreferencesHelper.PRESERVE_DECIMALS, false);
+        Currency currency = (currencyId > 0)
                 ? database.getCurrencyDao().get(currencyId)
                 : database.getCurrencyDao().getMainCurrency();
+        currency.setPreserveDecimals(preserveDecimals);
+        return currency;
     }
 
     public ReportConfiguration getConfiguration() {

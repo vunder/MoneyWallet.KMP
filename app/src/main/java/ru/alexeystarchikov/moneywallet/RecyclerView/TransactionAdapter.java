@@ -104,6 +104,8 @@ public class TransactionAdapter extends PagedListAdapter<Transaction, RecyclerVi
         Currency currency = mCurrencies.get(accountId);
         if (currency == null) {
             currency = db.getCurrencyDao().getForAccount(accountId);
+            boolean preserveDecimals = PreferenceManager.getDefaultSharedPreferences(mActivity).getBoolean(PreferencesHelper.PRESERVE_DECIMALS, false);
+            currency.setPreserveDecimals(preserveDecimals);
             mCurrencies.put(accountId, currency);
         }
     }

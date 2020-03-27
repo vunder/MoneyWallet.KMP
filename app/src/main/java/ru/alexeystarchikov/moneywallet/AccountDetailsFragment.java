@@ -170,6 +170,8 @@ public class AccountDetailsFragment extends Fragment implements OnBackPressed {
                 mCurrency = mDatabase
                         .getCurrencyDao()
                         .get(mAccount.getCurrencyId());
+                boolean preserveDecimals = PreferenceManager.getDefaultSharedPreferences(activity).getBoolean(PreferencesHelper.PRESERVE_DECIMALS, false);
+                mCurrency.setPreserveDecimals(preserveDecimals);
             }
         }
     }
@@ -306,6 +308,10 @@ public class AccountDetailsFragment extends Fragment implements OnBackPressed {
 
                     mAccount = account;
                     mCurrency = mDatabase.getCurrencyDao().get(mAccount.getCurrencyId());
+                    if (getContext() != null) {
+                        boolean preserveDecimals = PreferenceManager.getDefaultSharedPreferences(getContext()).getBoolean(PreferencesHelper.PRESERVE_DECIMALS, false);
+                        mCurrency.setPreserveDecimals(preserveDecimals);
+                    }
 
                     ImageView imageView = view.findViewById(R.id.account_details_image);
                     if (mAccount.hasImage() && mAccount.getImage() != null) {

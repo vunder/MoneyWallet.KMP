@@ -41,6 +41,8 @@ public final class Currency {
     private boolean mMain = false;
     @Ignore
     private List<CurrencyRate> mRates = new ArrayList<>();
+    @Ignore
+    private boolean preserveDecimals = true;
 
     public Currency() {
         mDigits = 2;
@@ -63,10 +65,12 @@ public final class Currency {
         if (amount == null) {
             amount = BigDecimal.ZERO;
         }
+        NumberFormat numberFormat = NumberFormat.getInstance();
+        if (preserveDecimals)
+            numberFormat.setMinimumFractionDigits(getDigits());
         StringBuilder stringAmount = new StringBuilder(
-                NumberFormat.getInstance().format(
-                        amount.setScale(getDigits(),
-                        RoundingMode.HALF_EVEN)
+                numberFormat.format(
+                        amount.setScale(getDigits(), RoundingMode.HALF_EVEN).doubleValue()
                 )
         );
         if (addSuffix) {
@@ -139,6 +143,10 @@ public final class Currency {
 
     public void setExchangeRate(double rate) {
         mRates.add(new CurrencyRate(rate, this));
+    }
+
+    public void setPreserveDecimals(boolean value) {
+        this.preserveDecimals = value;
     }
 
     public List<CurrencyRate> getRates() {

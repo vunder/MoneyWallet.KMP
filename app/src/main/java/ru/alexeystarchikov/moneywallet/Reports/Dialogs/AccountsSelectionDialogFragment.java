@@ -10,7 +10,7 @@ import android.view.View;
 import android.view.ViewGroup;
 import android.widget.Button;
 import android.widget.CheckBox;
-import android.widget.TextView;
+import android.widget.CompoundButton;
 
 import androidx.annotation.NonNull;
 import androidx.annotation.Nullable;
@@ -18,7 +18,6 @@ import androidx.fragment.app.DialogFragment;
 import androidx.fragment.app.FragmentManager;
 import androidx.lifecycle.ViewModelProvider;
 import androidx.recyclerview.selection.ItemDetailsLookup;
-import androidx.recyclerview.selection.SelectionPredicates;
 import androidx.recyclerview.selection.SelectionTracker;
 import androidx.recyclerview.selection.StorageStrategy;
 import androidx.recyclerview.widget.LinearLayoutManager;
@@ -166,7 +165,6 @@ public class AccountsSelectionDialogFragment extends DialogFragment {
                                 new MyStableIdKeyProvider(recyclerView),
                                 new AccountDetailsLookup(recyclerView),
                                 StorageStrategy.createLongStorage())
-                                .withSelectionPredicate(SelectionPredicates.createSelectAnything())
                                 .build();
                         int[] ids = viewModel.getConfiguration().getAccounts();
                         if (ids != null) {
@@ -226,20 +224,19 @@ public class AccountsSelectionDialogFragment extends DialogFragment {
         }
     }
 
-    private static class AccountHolder extends RecyclerView.ViewHolder {
+    private class AccountHolder extends RecyclerView.ViewHolder implements CompoundButton.OnCheckedChangeListener {
 
         private CheckBox mCheckBox;
-        private TextView mNameTextView;
 
         AccountHolder(LayoutInflater inflater, ViewGroup parent) {
             super(inflater.inflate(R.layout.list_item_report_receiver, parent, false));
 
             mCheckBox = itemView.findViewById(R.id.checkBox);
-            mNameTextView = itemView.findViewById(R.id.receiver_name);
+            mCheckBox.setOnCheckedChangeListener(this);
         }
 
         public void bind(Account account, boolean isActivated) {
-            mNameTextView.setText(account.getName());
+            mCheckBox.setText(account.getName());
             mCheckBox.setChecked(isActivated);
         }
 
@@ -267,6 +264,14 @@ public class AccountsSelectionDialogFragment extends DialogFragment {
             };
         }
 
+        @Override
+        public void onCheckedChanged(CompoundButton buttonView, boolean isChecked) {
+            long key = getAdapterPosition();
+            if (isChecked)
+                tracker.select(key);
+            else
+                tracker.deselect(key);
+        }
     }
 
     private static class AccountDetailsLookup extends ItemDetailsLookup<Long> {

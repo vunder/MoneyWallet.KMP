@@ -1,6 +1,9 @@
 package ru.alexeystarchikov.moneywallet.Reports.ViewModels;
 
+import android.app.Application;
 import android.database.Cursor;
+
+import androidx.preference.PreferenceManager;
 
 import java.math.BigDecimal;
 import java.text.DateFormat;
@@ -21,13 +24,14 @@ import ru.alexeystarchikov.moneywallet.Reports.Models.ChartItem;
 import ru.alexeystarchikov.moneywallet.Reports.Models.DynamicsInCategoryChartItem;
 import ru.alexeystarchikov.moneywallet.Reports.Models.ReportSettings;
 import ru.alexeystarchikov.moneywallet.helpers.CategoryHelper;
+import ru.alexeystarchikov.moneywallet.helpers.PreferencesHelper;
 import ru.alexeystarchikov.moneywallet.helpers.SQLQueryHelper;
 
 public class DynamicsInCategoriesReportViewModel extends CustomReportViewModel {
 
     @Inject
-    DynamicsInCategoriesReportViewModel(MoneyWalletDatabase database) {
-        super(database);
+    DynamicsInCategoriesReportViewModel(Application application, MoneyWalletDatabase database) {
+        super(application, database);
     }
 
     @Override
@@ -64,6 +68,8 @@ public class DynamicsInCategoriesReportViewModel extends CustomReportViewModel {
         Currency currency = currencyId > -1
                 ? database.getCurrencyDao().get(currencyId)
                 : database.getCurrencyDao().getMainCurrency();
+        boolean preserveDecimals = PreferenceManager.getDefaultSharedPreferences(getApplication()).getBoolean(PreferencesHelper.PRESERVE_DECIMALS, false);
+        currency.setPreserveDecimals(preserveDecimals);
 
         String currencyStatement = currency.isMain()
                 ? SQLQueryHelper.getCurrencyRateStatement()

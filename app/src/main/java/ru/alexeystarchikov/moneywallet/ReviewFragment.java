@@ -35,6 +35,7 @@ import ru.alexeystarchikov.moneywallet.Dao.MoneyWalletDatabase;
 import ru.alexeystarchikov.moneywallet.Models.Currency;
 import ru.alexeystarchikov.moneywallet.Models.DateTypeConverter;
 import ru.alexeystarchikov.moneywallet.Models.ReviewType;
+import ru.alexeystarchikov.moneywallet.helpers.PreferencesHelper;
 import ru.alexeystarchikov.moneywallet.helpers.ReviewHelper;
 import ru.alexeystarchikov.moneywallet.helpers.SQLQueryHelper;
 import ru.alexeystarchikov.moneywallet.helpers.ScannerHelper;
@@ -123,6 +124,8 @@ public class ReviewFragment extends Fragment
         if (getContext() != null) {
             mCurrency = mDatabase.getCurrencyDao().getMainCurrency();
             SharedPreferences preferences = PreferenceManager.getDefaultSharedPreferences(getContext());
+            boolean preserveDecimals = preferences.getBoolean(PreferencesHelper.PRESERVE_DECIMALS, false);
+            mCurrency.setPreserveDecimals(preserveDecimals);
             Calendar calendar = Calendar.getInstance(Locale.getDefault());
             if (preferences.contains("review_last_update_date")) {
                 calendar.setTimeInMillis(preferences.getLong("review_last_update_date", 0));
@@ -244,6 +247,10 @@ public class ReviewFragment extends Fragment
         if (view != null) {
             if (mCurrency == null) {
                 mCurrency = mDatabase.getCurrencyDao().getMainCurrency();
+                if (getContext() != null) {
+                    boolean preserveDecimals = PreferenceManager.getDefaultSharedPreferences(getContext()).getBoolean(PreferencesHelper.PRESERVE_DECIMALS, false);
+                    mCurrency.setPreserveDecimals(preserveDecimals);
+                }
             }
             if (mCurrency == null) {
                 return;

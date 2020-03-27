@@ -17,6 +17,7 @@ import androidx.annotation.NonNull;
 import androidx.annotation.Nullable;
 import androidx.appcompat.app.AppCompatActivity;
 import androidx.fragment.app.Fragment;
+import androidx.preference.PreferenceManager;
 
 import com.google.android.material.textfield.TextInputEditText;
 
@@ -57,6 +58,7 @@ import ru.alexeystarchikov.moneywallet.Models.Project;
 import ru.alexeystarchikov.moneywallet.Models.Receiver;
 import ru.alexeystarchikov.moneywallet.RxExtentions.RxTextView;
 import ru.alexeystarchikov.moneywallet.helpers.BudgetBalanceHelper;
+import ru.alexeystarchikov.moneywallet.helpers.PreferencesHelper;
 
 import static ru.alexeystarchikov.moneywallet.Settings.SEARCH_DELAY;
 
@@ -112,6 +114,8 @@ public class BudgetFragment extends Fragment {
         if (getContext() != null) {
             mBudget = budgetId > 0 ? mDatabase.getBudgetDao().get(budgetId) : new Budget();
             mCurrency = mDatabase.getCurrencyDao().getMainCurrency();
+            boolean preserveDecimals = PreferenceManager.getDefaultSharedPreferences(getContext()).getBoolean(PreferencesHelper.PRESERVE_DECIMALS, false);
+            mCurrency.setPreserveDecimals(preserveDecimals);
             if (budgetId > 0) {
                 mBudgetCategories = mDatabase.getBudgetDao().getCategories(budgetId);
                 mBudgetProjects = mDatabase.getBudgetDao().getProjects(budgetId);
@@ -130,7 +134,7 @@ public class BudgetFragment extends Fragment {
         }
 
         if (savedInstanceState != null) {
-            mBudget.setName(savedInstanceState.getString(FIELD_NAME));
+            mBudget.setName(savedInstanceState.getString(FIELD_NAME, ""));
             mBudget.setType(BudgetTypeTypeConverter.toEnum(savedInstanceState.getInt(FIELD_TYPE)));
             mBudget.setLimit((BigDecimal) savedInstanceState.getSerializable(FIELD_LIMIT));
             if (getContext() != null) {
@@ -516,7 +520,7 @@ public class BudgetFragment extends Fragment {
             return;
         }
 
-        if (mBudget.getName() == null || mBudget.getName().isEmpty()) {
+        if (mBudget.getName().isEmpty()) {
             nameInput.setError(getString(R.string.budget_name_empty));
             return;
         } else {

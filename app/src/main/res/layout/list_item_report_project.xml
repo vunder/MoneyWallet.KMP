@@ -14,19 +14,8 @@
         android:id="@+id/checkBox"
         android:layout_width="wrap_content"
         android:layout_height="wrap_content"
-        android:clickable="false"
         app:layout_constraintStart_toStartOf="parent"
-        app:layout_constraintTop_toTopOf="parent" />
-
-    <TextView
-        android:id="@+id/project_name"
-        android:layout_width="0dp"
-        android:layout_height="wrap_content"
-        android:layout_marginStart="8dp"
-        app:layout_constraintBottom_toBottomOf="@+id/checkBox"
-        app:layout_constraintLeft_toRightOf="parent"
-        app:layout_constraintStart_toEndOf="@+id/checkBox"
-        app:layout_constraintTop_toTopOf="@+id/checkBox"
-        tools:text="Project1:Project2" />
+        app:layout_constraintTop_toTopOf="parent"
+        tools:text="Project1:Project2"/>
 
 </androidx.constraintlayout.widget.ConstraintLayout>

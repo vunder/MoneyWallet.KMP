@@ -63,10 +63,10 @@ public class AccountsGroupsAdapter extends RecyclerView.Adapter<RecyclerView.Vie
         return null;
     }
 
-    AccountsGroupsAdapter(MoneyWalletDatabase database, List<AccountsGroup> groups) {
+    AccountsGroupsAdapter(MoneyWalletDatabase database, List<AccountsGroup> groups, boolean preserveDecimals) {
         mDatabase = database;
         if (groups != null) {
-            setItems(groups);
+            setItems(groups, preserveDecimals);
         }
     }
 
@@ -110,9 +110,10 @@ public class AccountsGroupsAdapter extends RecyclerView.Adapter<RecyclerView.Vie
         return mItems;
     }
 
-    void setItems(List<AccountsGroup> items) {
+    void setItems(List<AccountsGroup> items, boolean preserveDecimals) {
         mMainCurrency = mDatabase.getCurrencyDao().getMainCurrency();
         if (mMainCurrency != null) {
+            mMainCurrency.setPreserveDecimals(preserveDecimals);
             mCurrencies.put(mMainCurrency.getId(), mMainCurrency);
         }
         mItems.clear();
@@ -125,6 +126,7 @@ public class AccountsGroupsAdapter extends RecyclerView.Adapter<RecyclerView.Vie
                 Currency currency = mCurrencies.get(account.getCurrencyId());
                 if (currency == null) {
                     currency = mDatabase.getCurrencyDao().get(account.getCurrencyId());
+                    currency.setPreserveDecimals(preserveDecimals);
                     mCurrencies.put(currency.getId(), currency);
                 }
                 CurrencyRate currencyRate = mDatabase.getCurrencyDao().getRate(currency.getId());

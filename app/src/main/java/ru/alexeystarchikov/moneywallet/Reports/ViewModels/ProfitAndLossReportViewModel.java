@@ -1,6 +1,9 @@
 package ru.alexeystarchikov.moneywallet.Reports.ViewModels;
 
+import android.app.Application;
 import android.database.Cursor;
+
+import androidx.preference.PreferenceManager;
 
 import java.math.BigDecimal;
 import java.text.DateFormat;
@@ -18,13 +21,14 @@ import ru.alexeystarchikov.moneywallet.Models.Currency;
 import ru.alexeystarchikov.moneywallet.Models.DateTypeConverter;
 import ru.alexeystarchikov.moneywallet.Reports.Models.ProfitAndLossChartItem;
 import ru.alexeystarchikov.moneywallet.Reports.Models.ReportSettings;
+import ru.alexeystarchikov.moneywallet.helpers.PreferencesHelper;
 import ru.alexeystarchikov.moneywallet.helpers.SQLQueryHelper;
 
 public class ProfitAndLossReportViewModel extends CustomReportViewModel {
 
     @Inject
-    ProfitAndLossReportViewModel(MoneyWalletDatabase database) {
-        super(database);
+    ProfitAndLossReportViewModel(Application application, MoneyWalletDatabase database) {
+        super(application, database);
     }
 
     @Override
@@ -53,6 +57,8 @@ public class ProfitAndLossReportViewModel extends CustomReportViewModel {
         Currency currency = currencyId > -1
                 ? database.getCurrencyDao().get(currencyId)
                 : database.getCurrencyDao().getMainCurrency();
+            boolean preserveDecimals = PreferenceManager.getDefaultSharedPreferences(getApplication()).getBoolean(PreferencesHelper.PRESERVE_DECIMALS, false);
+            currency.setPreserveDecimals(preserveDecimals);
 
         StringBuilder transactionsConditions = new StringBuilder();
         applyAccountsFilter(transactionsConditions);
