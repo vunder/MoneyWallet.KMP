@@ -2,6 +2,13 @@
 <PreferenceScreen xmlns:android="http://schemas.android.com/apk/res/android"
     xmlns:app="http://schemas.android.com/apk/res-auto">
 
+    <SwitchPreference
+        app:key="preserve_decimals"
+        app:title="@string/prefs_trn_preserve_decimals"
+        app:summary="@string/prefs_trn_preserve_decimals_summary"
+        app:defaultValue="false"
+        app:iconSpaceReserved="false" />
+
     <PreferenceCategory
         app:title="@string/prefs_trn_view_category"
         app:iconSpaceReserved="false">

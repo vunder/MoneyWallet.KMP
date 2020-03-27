@@ -1333,6 +1333,8 @@ public class TransactionEditViewModel extends AndroidViewModel {
             mDatabase.getAccountDao().update(mAccount);
         }
         if (mCurrency != null) {
+            boolean preserveDecimals = PreferenceManager.getDefaultSharedPreferences(getApplication()).getBoolean(PreferencesHelper.PRESERVE_DECIMALS, false);
+            mCurrency.setPreserveDecimals(preserveDecimals);
             mAccountBalanceTextData.postValue(mCurrency.amountToText(mAccount.getBalance()));
         }
     }

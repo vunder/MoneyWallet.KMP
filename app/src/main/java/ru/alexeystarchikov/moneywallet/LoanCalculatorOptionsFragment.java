@@ -5,6 +5,8 @@ import androidx.annotation.NonNull;
 import androidx.annotation.Nullable;
 import androidx.fragment.app.Fragment;
 import androidx.lifecycle.ViewModelProvider;
+import androidx.preference.PreferenceManager;
+
 import android.view.LayoutInflater;
 import android.view.View;
 import android.view.ViewGroup;
@@ -25,6 +27,7 @@ import ru.alexeystarchikov.moneywallet.Dao.MoneyWalletDatabase;
 import ru.alexeystarchikov.moneywallet.Models.Currency;
 import ru.alexeystarchikov.moneywallet.RxExtentions.RxTextView;
 import ru.alexeystarchikov.moneywallet.ViewModels.LoanCalculatorViewModel;
+import ru.alexeystarchikov.moneywallet.helpers.PreferencesHelper;
 
 public class LoanCalculatorOptionsFragment extends Fragment {
 
@@ -90,6 +93,10 @@ public class LoanCalculatorOptionsFragment extends Fragment {
             if (payment != null) {
                 Currency currency = database.getCurrencyDao().getMainCurrency();
                 if (currency != null) {
+                    if (getContext() != null) {
+                        boolean preserveDecimals = PreferenceManager.getDefaultSharedPreferences(getContext()).getBoolean(PreferencesHelper.PRESERVE_DECIMALS, false);
+                        currency.setPreserveDecimals(preserveDecimals);
+                    }
                     paymentText.setText(currency.amountToText(BigDecimal.valueOf(payment)));
                 }
             }

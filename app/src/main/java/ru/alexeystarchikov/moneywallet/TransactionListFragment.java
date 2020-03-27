@@ -33,6 +33,7 @@ import java.util.concurrent.TimeUnit;
 
 import javax.inject.Inject;
 
+import androidx.preference.PreferenceManager;
 import androidx.recyclerview.selection.ItemDetailsLookup;
 import androidx.recyclerview.selection.SelectionTracker;
 import androidx.recyclerview.selection.StorageStrategy;
@@ -690,6 +691,8 @@ public class TransactionListFragment extends Fragment implements OnBackPressed {
                         : getTitle());
                 if (selectionMode) {
                     Currency currency = mDatabase.getCurrencyDao().getMainCurrency();
+                    boolean preserveDecimals = PreferenceManager.getDefaultSharedPreferences(getActivity()).getBoolean(PreferencesHelper.PRESERVE_DECIMALS, false);
+                    currency.setPreserveDecimals(preserveDecimals);
                     BigDecimal selectedAmount = mDatabase.getTransactionDao().sumTransactions(tracker.getSelection());
                     actionBar.setSubtitle(currency.amountToText(selectedAmount));
                 } else {

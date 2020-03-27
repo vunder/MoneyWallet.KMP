@@ -518,6 +518,12 @@ public class CategorySelectionDialogFragment extends DialogFragment {
         }
 
         private void setAccounts(List<Account> accounts, List<Currency> currencies) {
+            if (getContext() != null) {
+                boolean preserveDecimals = PreferenceManager.getDefaultSharedPreferences(getContext()).getBoolean(PreferencesHelper.PRESERVE_DECIMALS, false);
+                for (int i = 0; i < currencies.size(); ++i) {
+                    currencies.get(i).setPreserveDecimals(preserveDecimals);
+                }
+            }
             while (mCategories.size() > 0 && mCategories.get(mCategories.size() - 1).Account != null) {
                 mCategories.remove(mCategories.size() - 1);
             }

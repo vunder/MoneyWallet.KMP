@@ -413,6 +413,10 @@ public class BudgetDetailsFragment extends Fragment {
             Currency currency = mCurrencies.get(accountId);
             if (currency == null) {
                 currency = db.getCurrencyDao().getForAccount(accountId);
+                if (getContext() != null) {
+                    boolean preserveDecimals = PreferenceManager.getDefaultSharedPreferences(getContext()).getBoolean(PreferencesHelper.PRESERVE_DECIMALS, false);
+                    currency.setPreserveDecimals(preserveDecimals);
+                }
                 mCurrencies.put(accountId, currency);
             }
         }

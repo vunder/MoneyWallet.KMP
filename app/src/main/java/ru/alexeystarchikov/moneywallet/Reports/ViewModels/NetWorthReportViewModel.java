@@ -1,6 +1,9 @@
 package ru.alexeystarchikov.moneywallet.Reports.ViewModels;
 
+import android.app.Application;
 import android.database.Cursor;
+
+import androidx.preference.PreferenceManager;
 
 import java.math.BigDecimal;
 import java.text.DateFormat;
@@ -19,13 +22,14 @@ import ru.alexeystarchikov.moneywallet.Models.DateTypeConverter;
 import ru.alexeystarchikov.moneywallet.Reports.Models.ChartItem;
 import ru.alexeystarchikov.moneywallet.Reports.Models.ReportDateRange;
 import ru.alexeystarchikov.moneywallet.Reports.Models.ReportSettings;
+import ru.alexeystarchikov.moneywallet.helpers.PreferencesHelper;
 import ru.alexeystarchikov.moneywallet.helpers.SQLQueryHelper;
 
 public class NetWorthReportViewModel extends CustomReportViewModel {
 
     @Inject
-    NetWorthReportViewModel(MoneyWalletDatabase database) {
-        super(database);
+    NetWorthReportViewModel(Application application, MoneyWalletDatabase database) {
+        super(application, database);
     }
 
     @Override
@@ -45,6 +49,8 @@ public class NetWorthReportViewModel extends CustomReportViewModel {
         Currency currency = currencyId > -1
                 ? database.getCurrencyDao().get(currencyId)
                 : database.getCurrencyDao().getMainCurrency();
+        boolean preserveDecimals = PreferenceManager.getDefaultSharedPreferences(getApplication()).getBoolean(PreferencesHelper.PRESERVE_DECIMALS, false);
+        currency.setPreserveDecimals(preserveDecimals);
 
         StringBuilder conditions = new StringBuilder();
         applyAccountsFilter(conditions);
@@ -61,9 +67,9 @@ public class NetWorthReportViewModel extends CustomReportViewModel {
         String currencyStatement = currency.isMain()
                 ? SQLQueryHelper.getCurrencyRateStatement()
                 : String.format(
-                        "(%s) / (%s)",
-                        SQLQueryHelper.getCurrencyRateStatement(),
-                        SQLQueryHelper.getCurrencyRateStatementForCurrency(Integer.toString(currency.getId())));
+                "(%s) / (%s)",
+                SQLQueryHelper.getCurrencyRateStatement(),
+                SQLQueryHelper.getCurrencyRateStatementForCurrency(Integer.toString(currency.getId())));
 
         //Getting initial value
         Cursor cursor = database.query(
@@ -71,7 +77,7 @@ public class NetWorthReportViewModel extends CustomReportViewModel {
                         "SELECT total(\"Transaction\".Amount * (%s)) FROM \"Transaction\" JOIN Account ON Account.AccountID=\"Transaction\".AccountAccountID WHERE (Date<?) %s",
                         currencyStatement,
                         transactionsConditions),
-                new Object[] { DateTypeConverter.toString(dates[0]) });
+                new Object[]{DateTypeConverter.toString(dates[0])});
         BigDecimal sum = BigDecimal.ZERO;
         if (cursor.moveToNext()) {
             sum = BigDecimal.valueOf(cursor.getDouble(0));
@@ -89,7 +95,7 @@ public class NetWorthReportViewModel extends CustomReportViewModel {
                             "SELECT total(Split.Amount * (%s)) FROM Split JOIN \"Transaction\" ON \"Transaction\".TransactionID=Split.ParentTransactionTransactionID JOIN Account ON Account.AccountID=\"Transaction\".AccountAccountID WHERE (Date<?) %s",
                             currencyStatement,
                             splitsConditions),
-                    new Object[] { DateTypeConverter.toString(dates[0]) });
+                    new Object[]{DateTypeConverter.toString(dates[0])});
             if (cursor.moveToNext()) {
                 sum = sum.add(BigDecimal.valueOf(cursor.getDouble(0)));
             }
@@ -134,7 +140,7 @@ public class NetWorthReportViewModel extends CustomReportViewModel {
                             "SELECT total(\"Transaction\".Amount * (%s)) FROM \"Transaction\" JOIN Account ON Account.AccountID=\"Transaction\".AccountAccountID WHERE (Date>=?) AND (Date<?) %s",
                             currencyStatement,
                             transactionsConditions),
-                    new Object[] { DateTypeConverter.toString(dates[0]), DateTypeConverter.toString(date) });
+                    new Object[]{DateTypeConverter.toString(dates[0]), DateTypeConverter.toString(date)});
             if (cursor.moveToNext()) {
                 sum = sum.add(BigDecimal.valueOf(cursor.getDouble(0)));
             }
@@ -169,7 +175,7 @@ public class NetWorthReportViewModel extends CustomReportViewModel {
                 }
             }
 
-            progressData.postValue(100 - (int)((dates[1].getTime() - date.getTime()) / total * 100));
+            progressData.postValue(100 - (int) ((dates[1].getTime() - date.getTime()) / total * 100));
 
             dates[0] = date;
         }
@@ -185,7 +191,7 @@ public class NetWorthReportViewModel extends CustomReportViewModel {
 
     @Override
     public ReportSettings[] GetReportSettings() {
-        return new ReportSettings[] {
+        return new ReportSettings[]{
                 ReportSettings.Dates, ReportSettings.ReportFrequency, ReportSettings.Accounts,
                 ReportSettings.Receivers, ReportSettings.Categories, ReportSettings.Projects,
                 ReportSettings.TransactionConfirmStatus, ReportSettings.ReportCurrency

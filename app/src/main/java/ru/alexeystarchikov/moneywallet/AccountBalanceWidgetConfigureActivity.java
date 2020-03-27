@@ -32,6 +32,8 @@ import java.util.List;
 import javax.inject.Inject;
 
 import androidx.appcompat.app.AppCompatActivity;
+import androidx.preference.PreferenceManager;
+
 import butterknife.BindView;
 import butterknife.ButterKnife;
 import ru.alexeystarchikov.moneywallet.Dagger.App;
@@ -330,6 +332,8 @@ public class AccountBalanceWidgetConfigureActivity extends AppCompatActivity
                     balance = BigDecimal.valueOf(mDatabase.getAccountDao().getBalance(account.getId()));
                 }
                 Currency currency = mDatabase.getCurrencyDao().get(account.getCurrencyId());
+                boolean preserveDecimals = PreferenceManager.getDefaultSharedPreferences(AccountBalanceWidgetConfigureActivity.this).getBoolean(PreferencesHelper.PRESERVE_DECIMALS, false);
+                currency.setPreserveDecimals(preserveDecimals);
                 int index = Arrays.binarySearch(ids, account.getId());
                 items.add(new Item(account, currency.amountToText(balance), index >= 0 || (ids.length <= 0 && count++ < 3)));
             }

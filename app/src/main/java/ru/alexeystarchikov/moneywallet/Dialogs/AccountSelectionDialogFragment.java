@@ -215,8 +215,10 @@ public class AccountSelectionDialogFragment extends DialogFragment {
 
     private void setSelectedAccount(Account account) {
         if (mAccountSelectionDialogListener != null) {
-            SharedPreferences preferences = PreferenceManager.getDefaultSharedPreferences(getContext());
-            preferences.edit().putInt(PreferencesHelper.LAST_USED_ACCOUNT_ID, account.getId()).apply();
+            if (getContext() != null) {
+                SharedPreferences preferences = PreferenceManager.getDefaultSharedPreferences(getContext());
+                preferences.edit().putInt(PreferencesHelper.LAST_USED_ACCOUNT_ID, account.getId()).apply();
+            }
             mAccountSelectionDialogListener.onAccountSelected(account);
             dismiss();
         }
@@ -321,6 +323,10 @@ public class AccountSelectionDialogFragment extends DialogFragment {
                 currency = mDatabase
                         .getCurrencyDao()
                         .get(account.getCurrencyId());
+                if (getContext() != null) {
+                    boolean preserveDecimals = PreferenceManager.getDefaultSharedPreferences(getContext()).getBoolean(PreferencesHelper.PRESERVE_DECIMALS, false);
+                    currency.setPreserveDecimals(preserveDecimals);
+                }
                 mCurrencies.put(account.getCurrencyId(), currency);
             }
             holder.bind(account, currency);

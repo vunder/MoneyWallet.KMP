@@ -57,7 +57,7 @@ public class ReceiverDialogFragment extends DialogFragment {
 
     private OnReceiverDialogListener mListener;
 
-    void setOnReceiverDialogListener(OnReceiverDialogListener listener) {
+    private void setOnReceiverDialogListener(OnReceiverDialogListener listener) {
         mListener = listener;
     }
 

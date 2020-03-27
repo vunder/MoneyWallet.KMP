@@ -12,11 +12,14 @@ import android.os.Bundle;
 import android.view.View;
 import android.widget.RemoteViews;
 
+import androidx.preference.PreferenceManager;
+
 import java.math.BigDecimal;
 
 import ru.alexeystarchikov.moneywallet.Dao.MoneyWalletDatabase;
 import ru.alexeystarchikov.moneywallet.Models.Account;
 import ru.alexeystarchikov.moneywallet.Models.Currency;
+import ru.alexeystarchikov.moneywallet.helpers.PreferencesHelper;
 
 /**
  * Implementation of App Widget functionality.
@@ -82,8 +85,6 @@ public class AccountBalanceWidget extends AppWidgetProvider {
                         views.setImageViewResource(imageId, R.drawable.account_type_bankloan);
                         break;
                     case CreditCard:
-                        views.setImageViewResource(imageId, R.drawable.account_type_card);
-                        break;
                     case DebitCard:
                         views.setImageViewResource(imageId, R.drawable.account_type_card);
                         break;
@@ -103,6 +104,8 @@ public class AccountBalanceWidget extends AppWidgetProvider {
             }
             views.setTextViewText(nameId, account.getName());
             Currency currency = db.getCurrencyDao().get(account.getCurrencyId());
+            boolean preserveDecimals = PreferenceManager.getDefaultSharedPreferences(context).getBoolean(PreferencesHelper.PRESERVE_DECIMALS, false);
+            currency.setPreserveDecimals(preserveDecimals);
             BigDecimal balance = account.getBalance();
             if (balance == null) {
                 balance = BigDecimal.valueOf(db.getAccountDao().getBalance(account.getId()));

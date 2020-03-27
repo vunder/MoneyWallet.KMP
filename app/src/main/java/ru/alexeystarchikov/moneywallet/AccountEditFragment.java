@@ -47,6 +47,7 @@ import androidx.core.app.ActivityCompat;
 import androidx.exifinterface.media.ExifInterface;
 import androidx.fragment.app.Fragment;
 import androidx.lifecycle.ViewModelProvider;
+import androidx.preference.PreferenceManager;
 
 import butterknife.BindView;
 import butterknife.ButterKnife;
@@ -137,6 +138,8 @@ public class AccountEditFragment extends Fragment {
                 }
                 mAccount = new Account("", AccountType.Cash, mCurrency);
             }
+            boolean preserveDecimals = PreferenceManager.getDefaultSharedPreferences(getContext()).getBoolean(PreferencesHelper.PRESERVE_DECIMALS, false);
+            mCurrency.setPreserveDecimals(preserveDecimals);
 
             if (savedInstanceState != null) {
                 if (savedInstanceState.containsKey(FIELD_TYPE)) {
@@ -467,8 +470,10 @@ public class AccountEditFragment extends Fragment {
                     .getCurrencyDao()
                     .getAll();
             ArrayAdapter<String> adapter = new ArrayAdapter<>(getContext(), android.R.layout.simple_list_item_1);
+            boolean preserveDecimals = PreferenceManager.getDefaultSharedPreferences(getContext()).getBoolean(PreferencesHelper.PRESERVE_DECIMALS, false);
             for (int i = 0; i < currencies.size(); ++i) {
                 adapter.add(String.format("%s, %s", currencies.get(i).getISOCode(), currencies.get(i).getSuffix()));
+                currencies.get(i).setPreserveDecimals(preserveDecimals);
             }
             currencySpinner.setAdapter(adapter);
             if (mCurrency != null) {

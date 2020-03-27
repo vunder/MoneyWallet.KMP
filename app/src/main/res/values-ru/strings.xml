@@ -239,6 +239,8 @@
 	<string name="prefs_trn_activate_receiver_search">Активировать поиск при выборе получателя</string>
 	<string name="prefs_trn_activate_category_search">Активировать поиск при выборе категории</string>
 	<string name="prefs_trn_activate_project_search">Активировать поиск при выборе проекта</string>
+	<string name="prefs_trn_preserve_decimals">Отображать дроби</string>
+	<string name="prefs_trn_preserve_decimals_summary">Всегда полностью отображать десятичные дроби в суммах</string>
 	<string name="prefs_backup">Архивация</string>
 	<string name="prefs_backup_description">Создать архивную копию базы данных</string>
 	<string name="prefs_backup_backup_success">Архивация завершена успешно</string>

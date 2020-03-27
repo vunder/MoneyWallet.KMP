@@ -36,6 +36,7 @@ import javax.inject.Inject;
 import androidx.annotation.NonNull;
 import androidx.appcompat.app.AlertDialog;
 import androidx.fragment.app.Fragment;
+import androidx.preference.PreferenceManager;
 import androidx.recyclerview.widget.RecyclerView;
 
 import ru.alexeystarchikov.moneywallet.Dagger.App;
@@ -61,6 +62,7 @@ import ru.alexeystarchikov.moneywallet.Services.ScheduledTransactionFactory;
 import ru.alexeystarchikov.moneywallet.Services.TransactionFactory;
 import ru.alexeystarchikov.moneywallet.helpers.DateTimeHelper;
 import ru.alexeystarchikov.moneywallet.helpers.MemoTemplatesHelper;
+import ru.alexeystarchikov.moneywallet.helpers.PreferencesHelper;
 import ru.alexeystarchikov.moneywallet.helpers.ScannerHelper;
 
 import static androidx.core.content.ContextCompat.getColor;
@@ -206,6 +208,10 @@ public class ScheduledTransactionListFragment extends Fragment {
         if (transaction == null)
             return false;
         Currency currency = mDatabase.getCurrencyDao().getForAccount(transaction.getAccountId());
+        if (getContext() != null) {
+            boolean preserveDecimals = PreferenceManager.getDefaultSharedPreferences(getContext()).getBoolean(PreferencesHelper.PRESERVE_DECIMALS, false);
+            currency.setPreserveDecimals(preserveDecimals);
+        }
         SimpleDateFormat sdf = new SimpleDateFormat("dd.MM", Locale.getDefault());
         switch (item.getItemId()) {
             case R.id.schedule_item_menu_edit:
@@ -770,6 +776,10 @@ public class ScheduledTransactionListFragment extends Fragment {
         void setItems(List<ScheduledTransaction> scheduledTransactions) {
             if (getContext() != null) {
                 mMainCurrency = mDatabase.getCurrencyDao().getMainCurrency();
+                if (getContext() != null) {
+                    boolean preserveDecimals = PreferenceManager.getDefaultSharedPreferences(getContext()).getBoolean(PreferencesHelper.PRESERVE_DECIMALS, false);
+                    mMainCurrency.setPreserveDecimals(preserveDecimals);
+                }
                 mItems.clear();
                 String title = "";
                 ScheduledTransactionDao scheduleDao = mDatabase.getScheduledTransactionDao();

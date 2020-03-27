@@ -34,6 +34,7 @@ import ru.alexeystarchikov.moneywallet.R;
 import ru.alexeystarchikov.moneywallet.Reports.Models.ChartItem;
 import ru.alexeystarchikov.moneywallet.Reports.Models.ProfitAndLossChartItem;
 import ru.alexeystarchikov.moneywallet.Reports.ReportBarView;
+import ru.alexeystarchikov.moneywallet.helpers.PreferencesHelper;
 
 public class ProfitAndLossReportViewBarFragment extends ReportViewFragmentBase implements ReportBarView {
     private static final int LOSS_COLOR = Color.argb(0xCF, 0xFF, 0, 0);
