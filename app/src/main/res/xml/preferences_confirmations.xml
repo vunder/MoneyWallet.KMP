@@ -4,8 +4,9 @@
 
     <SwitchPreference
         app:key="app_exit_confirmation"
-        app:defaultValue="false"
+        app:defaultValue="true"
         app:title="@string/prefs_confirmations_app_exit"
+        app:summary="@string/prefs_confirmations_app_exit_description"
         app:iconSpaceReserved="false" />
 
 </PreferenceScreen>
