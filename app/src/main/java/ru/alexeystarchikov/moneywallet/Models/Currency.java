@@ -63,10 +63,11 @@ public final class Currency {
         if (amount == null) {
             amount = BigDecimal.ZERO;
         }
+        NumberFormat numberFormat = NumberFormat.getInstance();
+        numberFormat.setMinimumFractionDigits(getDigits());
         StringBuilder stringAmount = new StringBuilder(
-                NumberFormat.getInstance().format(
-                        amount.setScale(getDigits(),
-                        RoundingMode.HALF_EVEN)
+                numberFormat.format(
+                        amount.setScale(getDigits(), RoundingMode.HALF_EVEN).doubleValue()
                 )
         );
         if (addSuffix) {
