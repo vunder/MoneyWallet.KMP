@@ -520,7 +520,7 @@ public class BudgetFragment extends Fragment {
             return;
         }
 
-        if (mBudget.getName().isEmpty()) {
+        if (StringUtils.isEmpty(mBudget.getName())) {
             nameInput.setError(getString(R.string.budget_name_empty));
             return;
         } else {
