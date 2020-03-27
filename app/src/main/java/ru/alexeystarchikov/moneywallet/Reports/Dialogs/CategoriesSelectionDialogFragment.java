@@ -10,7 +10,7 @@ import android.view.View;
 import android.view.ViewGroup;
 import android.widget.Button;
 import android.widget.CheckBox;
-import android.widget.TextView;
+import android.widget.CompoundButton;
 
 import java.util.ArrayList;
 import java.util.Collections;
@@ -25,7 +25,6 @@ import androidx.fragment.app.DialogFragment;
 import androidx.fragment.app.FragmentManager;
 import androidx.lifecycle.ViewModelProvider;
 import androidx.recyclerview.selection.ItemDetailsLookup;
-import androidx.recyclerview.selection.SelectionPredicates;
 import androidx.recyclerview.selection.SelectionTracker;
 import androidx.recyclerview.selection.StorageStrategy;
 import androidx.recyclerview.widget.LinearLayoutManager;
@@ -79,7 +78,7 @@ public class CategoriesSelectionDialogFragment extends DialogFragment {
     private boolean mIncludeEmptyCategory;
     private boolean mCanIncludeEmptyCategory;
     private ReportSettings mType;
-    private SelectionTracker<Long> mTracker;
+    private SelectionTracker<Long> tracker;
     private List<Category> mItems;
     private CompositeDisposable mCompositeDisposable = new CompositeDisposable();
     private Unbinder mUnbinder;
@@ -142,12 +141,12 @@ public class CategoriesSelectionDialogFragment extends DialogFragment {
 
     @OnClick({R.id.checkAll, R.id.uncheckAll})
     void checkUncheckAll(Button button) {
-        if (mTracker != null) {
+        if (tracker != null) {
             if (button.getId() == R.id.uncheckAll) {
-                mTracker.clearSelection();
+                tracker.clearSelection();
             } else if (button.getId() == R.id.checkAll) {
                 for (int i = 0; i < mItems.size(); ++i) {
-                    mTracker.select((long) i);
+                    tracker.select((long) i);
                 }
             }
         }
@@ -155,7 +154,7 @@ public class CategoriesSelectionDialogFragment extends DialogFragment {
     }
 
     private void raiseNoneSelected() {
-        boolean none = (!mCanIncludeEmptyCategory || !mIncludeEmptyCategory) && (mTracker == null || !mTracker.hasSelection());
+        boolean none = (!mCanIncludeEmptyCategory || !mIncludeEmptyCategory) && (tracker == null || !tracker.hasSelection());
         if (getDialog() != null && mType != ReportSettings.Categories) {
             Button button = ((AlertDialog) getDialog()).getButton(AlertDialog.BUTTON_POSITIVE);
             if (button != null) {
@@ -190,13 +189,12 @@ public class CategoriesSelectionDialogFragment extends DialogFragment {
                 mItems = list;
                 adapter.setItems(list);
 
-                mTracker = new SelectionTracker.Builder<>(
+                tracker = new SelectionTracker.Builder<>(
                         "mySelection",
                         mRecyclerView,
                         new MyStableIdKeyProvider(mRecyclerView),
                         new CategoryDetailsLookup(mRecyclerView),
                         StorageStrategy.createLongStorage())
-                        .withSelectionPredicate(SelectionPredicates.createSelectAnything())
                         .build();
                 int[] ids = mViewModel.getConfiguration().getCategories();
                 if (ids != null) {
@@ -205,7 +203,7 @@ public class CategoriesSelectionDialogFragment extends DialogFragment {
                             int i = 0;
                             while (i < ids.length) {
                                 if (category.getId() == ids[i]) {
-                                    mTracker.select((long) list.indexOf(category));
+                                    tracker.select((long) list.indexOf(category));
                                     break;
                                 }
                                 ++i;
@@ -214,16 +212,16 @@ public class CategoriesSelectionDialogFragment extends DialogFragment {
                     }
                 } else {
                     for (long i = 0; i < list.size(); ++i) {
-                        mTracker.select(i);
+                        tracker.select(i);
                     }
                 }
-                mTracker.addObserver(new SelectionTracker.SelectionObserver() {
+                tracker.addObserver(new SelectionTracker.SelectionObserver() {
                     @Override
                     public void onSelectionChanged() {
                         raiseNoneSelected();
                     }
                 });
-                adapter.setTracker(mTracker);
+                adapter.setTracker(tracker);
             }
         } else {
             List<Category> list = new ArrayList<>();
@@ -241,9 +239,9 @@ public class CategoriesSelectionDialogFragment extends DialogFragment {
     }
 
     private void saveState() {
-        if (mTracker != null) {
+        if (tracker != null) {
             ArrayList<Integer> ids = new ArrayList<>();
-            for (long pos : mTracker.getSelection()) {
+            for (long pos : tracker.getSelection()) {
                 ids.add(mItems.get((int) pos).getId());
             }
             if (ids.size() != mItems.size()) {
@@ -268,20 +266,18 @@ public class CategoriesSelectionDialogFragment extends DialogFragment {
         }
     }
 
-    private static class CategoryHolder extends RecyclerView.ViewHolder {
+    private class CategoryHolder extends RecyclerView.ViewHolder implements CompoundButton.OnCheckedChangeListener {
 
         private CheckBox mCheckBox;
-        private TextView mNameTextView;
 
         CategoryHolder(LayoutInflater inflater, ViewGroup parent) {
             super(inflater.inflate(R.layout.list_item_report_category, parent, false));
 
             mCheckBox = itemView.findViewById(R.id.checkBox);
-            mNameTextView = itemView.findViewById(R.id.category_name);
         }
 
         public void bind(Category category, int level, boolean isActivated) {
-            mNameTextView.setText(String.format("%s%s", new String(new char[level * 5]).replace('\0', ' '), category.getName()));
+            mCheckBox.setText(String.format("%s%s", new String(new char[level * 5]).replace('\0', ' '), category.getName()));
             mCheckBox.setChecked(isActivated);
         }
 
@@ -309,6 +305,14 @@ public class CategoriesSelectionDialogFragment extends DialogFragment {
             };
         }
 
+        @Override
+        public void onCheckedChanged(CompoundButton buttonView, boolean isChecked) {
+            long key = getAdapterPosition();
+            if (isChecked)
+                tracker.select(key);
+            else
+                tracker.deselect(key);
+        }
     }
 
     private static class CategoryDetailsLookup extends ItemDetailsLookup<Long> {
@@ -335,14 +339,14 @@ public class CategoriesSelectionDialogFragment extends DialogFragment {
     private class CategoryAdapter extends RecyclerView.Adapter<CategoryHolder> {
 
         private List<CategoryItem> mCategories = new ArrayList<>();
-        private SelectionTracker<Long> mTracker;
+        private SelectionTracker<Long> tracker;
 
         CategoryAdapter() {
             setHasStableIds(true);
         }
 
         void setTracker(SelectionTracker<Long> tracker) {
-            mTracker = tracker;
+            this.tracker = tracker;
         }
 
         @Override
@@ -354,8 +358,8 @@ public class CategoriesSelectionDialogFragment extends DialogFragment {
         public void onBindViewHolder(@NonNull CategoryHolder holder, int position) {
             CategoryItem category = mCategories.get(position);
 
-            if (mTracker != null) {
-                holder.bind(category.Category, category.Level, mTracker.isSelected((long) position));
+            if (tracker != null) {
+                holder.bind(category.Category, category.Level, tracker.isSelected((long) position));
             }
         }
 
