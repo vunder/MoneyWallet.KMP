@@ -71,6 +71,7 @@ public final class PreferencesHelper {
     public static final String PRESERVE_DECIMALS = "preserve_decimals";
     public static final String APP_EXIT_CONFIRMATION = "app_exit_confirmation";
     public static final String SCHEDULE_EXECUTION_CONFIRMATION = "schedule_execution_confirmation";
+    public static final String TRANSACTION_CHANGES_CANCELLATION_CONFIRMATION = "transaction_changes_cancellation_confirmation";
 
     public static final String TRANSACTION_AUTO_FILL = "transactionautofill";
     private static final String TRANSACTION_AUTO_CORRECT_AMOUNT = "autocorrectamount";
@@ -284,6 +285,9 @@ public final class PreferencesHelper {
                     break;
                 case APPLICATION_PREFIX + "scheduleexecuteconfirmation":
                     editor.putBoolean(SCHEDULE_EXECUTION_CONFIRMATION, Boolean.parseBoolean(option.getValue()));
+                    break;
+                case APPLICATION_PREFIX + "transactionchangescancellationconfirmation":
+                    editor.putBoolean(TRANSACTION_CHANGES_CANCELLATION_CONFIRMATION, Boolean.parseBoolean(option.getValue()));
                     break;
             }
         }
@@ -594,6 +598,7 @@ public final class PreferencesHelper {
         updateOptionsValue(APPLICATION_PREFIX + "preservedecimals", preferences.getBoolean(PRESERVE_DECIMALS, false), dao);
         updateOptionsValue(APPLICATION_PREFIX + "appexitconfirmation", preferences.getBoolean(APP_EXIT_CONFIRMATION, true), dao);
         updateOptionsValue(APPLICATION_PREFIX + "scheduleexecuteconfirmation", preferences.getBoolean(SCHEDULE_EXECUTION_CONFIRMATION, true), dao);
+        updateOptionsValue(APPLICATION_PREFIX + "transactionchangescancellationconfirmation", preferences.getBoolean(TRANSACTION_CHANGES_CANCELLATION_CONFIRMATION, true), dao);
 
         updateOptionsValue(APPLICATION_PREFIX + "viewclosedaccount", preferences.getBoolean(SHOW_CLOSED_ACCOUNTS, false), dao);
         updateOptionsValue(APPLICATION_PREFIX + "activatereceiversearch", preferences.getBoolean("activate_receiver_search", false), dao);

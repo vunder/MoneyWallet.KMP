@@ -52,6 +52,7 @@ import io.reactivex.schedulers.Schedulers;
 import ru.alexeystarchikov.moneywallet.Dagger.App;
 import ru.alexeystarchikov.moneywallet.Dao.MoneyWalletDatabase;
 import ru.alexeystarchikov.moneywallet.Dialogs.LocationSelectionDialogFragment;
+import ru.alexeystarchikov.moneywallet.Models.Account;
 import ru.alexeystarchikov.moneywallet.Models.Split;
 import ru.alexeystarchikov.moneywallet.Services.ReceiptInfoService;
 import ru.alexeystarchikov.moneywallet.ViewModels.TransactionEditViewModel;
@@ -291,17 +292,24 @@ public class TransactionFragment extends Fragment {
     }
 
     public boolean onBackPressed() {
-        if (hasChanged) {
-            if (getActivity() != null) {
-                new AlertDialog.Builder(getActivity())
-                        .setTitle(R.string.transaction_editor_has_changed)
-                        .setMessage(R.string.transaction_editor_cancel_changes)
-                        .setPositiveButton(R.string.transaction_editor_confirm_cancel,
-                                (dialogInterface, what) -> getActivity().onBackPressed())
-                        .setNegativeButton(R.string.dialog_no, null)
-                        .show();
-                return false;
-            }
+        Activity activity = getActivity();
+        if (activity == null)
+            return true;
+
+        boolean confirmCancellation = PreferenceManager.getDefaultSharedPreferences(activity)
+                .getBoolean(
+                        PreferencesHelper.TRANSACTION_CHANGES_CANCELLATION_CONFIRMATION,
+                        true
+                );
+        if (hasChanged && confirmCancellation) {
+            new AlertDialog.Builder(activity)
+                    .setTitle(R.string.transaction_editor_has_changed)
+                    .setMessage(R.string.transaction_editor_cancel_changes)
+                    .setPositiveButton(R.string.transaction_editor_confirm_cancel,
+                            (dialogInterface, what) -> getActivity().onBackPressed())
+                    .setNegativeButton(R.string.dialog_no, null)
+                    .show();
+            return false;
         }
         return true;
     }

@@ -15,4 +15,10 @@
         app:title="@string/prefs_confirmations_schedule_execution"
         app:iconSpaceReserved="false" />
 
+    <SwitchPreference
+        app:key="transaction_changes_cancellation_confirmation"
+        app:defaultValue="true"
+        app:title="@string/prefs_confirmations_transaction_changes_cancellation"
+        app:iconSpaceReserved="false" />
+
 </PreferenceScreen>
