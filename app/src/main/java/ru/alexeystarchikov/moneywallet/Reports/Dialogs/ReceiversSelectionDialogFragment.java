@@ -339,6 +339,7 @@ public class ReceiversSelectionDialogFragment extends DialogFragment {
                 tracker.select(key);
             else
                 tracker.deselect(key);
+            raiseNoneSelected();
         }
     }
 

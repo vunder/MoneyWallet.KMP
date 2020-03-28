@@ -266,6 +266,7 @@ public class ProjectsSelectionDialogFragment extends DialogFragment {
             super(inflater.inflate(R.layout.list_item_report_project, parent, false));
 
             mCheckBox = itemView.findViewById(R.id.checkBox);
+            mCheckBox.setOnCheckedChangeListener(this);
         }
 
         public void bind(Project project, int level, boolean isActivated) {
@@ -304,6 +305,7 @@ public class ProjectsSelectionDialogFragment extends DialogFragment {
                 tracker.select(key);
             else
                 tracker.deselect(key);
+            raiseNoneSelected();
         }
     }
 
