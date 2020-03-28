@@ -170,6 +170,9 @@ public class DatabasePreferenceFragment extends PreferenceFragmentCompat {
     }
 
     private byte[] prepareDatabaseBackup() {
+        if (getActivity() == null)
+            return null;
+
         PreferencesHelper.backupValues(getActivity(), mDatabase.getOptionDao());
         mDatabase.getOpenHelper().getWritableDatabase().execSQL("VACUUM;");
         InputStream is;
@@ -228,6 +231,9 @@ public class DatabasePreferenceFragment extends PreferenceFragmentCompat {
         String filename = new SimpleDateFormat("yyyy-MM-dd-HH-mm-ss", Locale.getDefault()).format(Calendar.getInstance(Locale.getDefault()).getTime()) + ".sqlite";
         shareIntent.setType("application/octet-stream");
 
+        if (getActivity() == null)
+            return;
+
         File backupFolder = new File(getActivity().getFilesDir().getPath() + "/backups");
         if (!backupFolder.exists()) {
             if (!backupFolder.mkdir()) {
@@ -246,6 +252,8 @@ public class DatabasePreferenceFragment extends PreferenceFragmentCompat {
 
         try {
             byte[] data = prepareDatabaseBackup();
+            if (data == null)
+                return;
             FileOutputStream os = new FileOutputStream(backupFolder.getPath() + "/" + filename);
             os.write(data, 0, data.length);
             os.close();
@@ -262,7 +270,7 @@ public class DatabasePreferenceFragment extends PreferenceFragmentCompat {
     private void restoreDatabaseFromIntent(Intent data) {
         // Get the Uri of the selected file
         Uri uri = data.getData();
-        if (uri != null) {
+        if (uri != null && getActivity() != null) {
 //                            if (mRestoreDisposable != null && !mRestoreDisposable.isDisposed()) {
 //                                mRestoreDisposable.dispose();
 //                                mRestoreDisposable = null;
@@ -396,6 +404,8 @@ public class DatabasePreferenceFragment extends PreferenceFragmentCompat {
     }
 
     private void refreshShrink() {
-        findPreference("button_database_shrink").setSummary(getString(R.string.prefs_database_shrink_description, getActivity().getDatabasePath("moneywallet.sqlite").length() / 1024d));
+        Preference preference = findPreference("button_database_shrink");
+        if (preference != null && getActivity() != null)
+            preference.setSummary(getString(R.string.prefs_database_shrink_description, getActivity().getDatabasePath("moneywallet.sqlite").length() / 1024d));
     }
 }
