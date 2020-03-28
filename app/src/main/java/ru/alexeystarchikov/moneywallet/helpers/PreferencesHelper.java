@@ -587,8 +587,8 @@ public final class PreferencesHelper {
         return accountId;
     }
 
-    public static void backupValues(Activity activity, OptionDao dao) {
-        SharedPreferences preferences = PreferenceManager.getDefaultSharedPreferences(activity);
+    public static void backupValues(Context context, OptionDao dao) {
+        SharedPreferences preferences = PreferenceManager.getDefaultSharedPreferences(context);
         updateOrRemoveOptionsValue(APPLICATION_PREFIX + "viewgroupsofaccounts", VIEW_GROUPS_OF_ACCOUNTS, false, preferences, dao);
         updateOrRemoveOptionsValue(APPLICATION_PREFIX + "theme", APP_THEME, "System", preferences, dao);
 
@@ -646,12 +646,12 @@ public final class PreferencesHelper {
             removeOptionsValue(APPLICATION_PREFIX + "accountsorder", dao);
         }
         //Reports
-        backupStandardReportSettings(activity, dao);
-        backupCustomReportSettings(activity, dao);
+        backupStandardReportSettings(context, dao);
+        backupCustomReportSettings(context, dao);
         //Transaction fields order
-        backupTransactionFieldsOrder(activity, dao);
+        backupTransactionFieldsOrder(context, dao);
         //Containers
-        backupContainers(activity, dao);
+        backupContainers(context, dao);
     }
 
     private static void updateOrRemoveOptionsValue(String externalName, String internalName, String defaultValue, SharedPreferences preferences, OptionDao dao) {
@@ -744,8 +744,8 @@ public final class PreferencesHelper {
         }
     }
 
-    private static void backupStandardReportSettings(Activity activity, OptionDao dao) {
-        File prefsDir = new File(activity.getApplicationInfo().dataDir, "shared_prefs");
+    private static void backupStandardReportSettings(Context context, OptionDao dao) {
+        File prefsDir = new File(context.getApplicationInfo().dataDir, "shared_prefs");
         if (prefsDir.exists() && prefsDir.isDirectory()) {
             String[] list = prefsDir.list();
             if (list == null)
@@ -753,7 +753,7 @@ public final class PreferencesHelper {
             for (String prefsFileName : list) {
                 prefsFileName = prefsFileName.substring(0, prefsFileName.lastIndexOf(".xml") - 1);
                 if (prefsFileName.startsWith("Report_") && prefsFileName.endsWith("_Default")) {
-                    SharedPreferences customReportPrefs = activity.getSharedPreferences(prefsFileName, Context.MODE_PRIVATE);
+                    SharedPreferences customReportPrefs = context.getSharedPreferences(prefsFileName, Context.MODE_PRIVATE);
                     if (customReportPrefs.getAll().isEmpty())
                         continue;
 
@@ -779,8 +779,8 @@ public final class PreferencesHelper {
         }
     }
 
-    private static void backupCustomReportSettings(Activity activity, OptionDao dao) {
-        SharedPreferences preferences = activity.getSharedPreferences(CUSTOM_REPORTS_CONTAINER, Context.MODE_PRIVATE);
+    private static void backupCustomReportSettings(Context context, OptionDao dao) {
+        SharedPreferences preferences = context.getSharedPreferences(CUSTOM_REPORTS_CONTAINER, Context.MODE_PRIVATE);
         Option reports = dao.find("customreports");
         if (!preferences.getAll().isEmpty()) {
             if (reports == null) {
@@ -842,7 +842,7 @@ public final class PreferencesHelper {
                 //Записываем параметры конкретного отчета
                 StringBuilder configBuilder = new StringBuilder("<?xml version=\"1.0\" encoding=\"utf-16\"?>\n" +
                         "<ArrayOfContainerValue xmlns:xsi=\"http://www.w3.org/2001/XMLSchema-instance\" xmlns:xsd=\"http://www.w3.org/2001/XMLSchema\">");
-                SharedPreferences customReportPrefs = activity.getSharedPreferences(
+                SharedPreferences customReportPrefs = context.getSharedPreferences(
                         String.format(
                                 "Report_%s_%s",
                                 preferences.getString("Class" + i, ""),
@@ -1027,8 +1027,8 @@ public final class PreferencesHelper {
         }
     }
 
-    private static void backupTransactionFieldsOrder(Activity activity, OptionDao dao) {
-        SharedPreferences preferences = activity.getSharedPreferences(TRANSACTION_FIELDS_ORDER_CONTAINER, Context.MODE_PRIVATE);
+    private static void backupTransactionFieldsOrder(Context context, OptionDao dao) {
+        SharedPreferences preferences = context.getSharedPreferences(TRANSACTION_FIELDS_ORDER_CONTAINER, Context.MODE_PRIVATE);
         Option fieldsOrder = dao.find("container_transactiobeditfieldsorder");
         Map<String, ?> all = preferences.getAll();
         int count = all.size();
@@ -1086,17 +1086,17 @@ public final class PreferencesHelper {
         return sb.toString();
     }
 
-    private static void backupContainers(Activity activity, OptionDao dao) {
+    private static void backupContainers(Context context, OptionDao dao) {
         List<String> containers = new ArrayList<>();
         Option option = dao.find("containers");
 
         //Transaction fields order
-        SharedPreferences fieldsOrderPrefs = activity.getSharedPreferences(TRANSACTION_FIELDS_ORDER_CONTAINER, Context.MODE_PRIVATE);
+        SharedPreferences fieldsOrderPrefs = context.getSharedPreferences(TRANSACTION_FIELDS_ORDER_CONTAINER, Context.MODE_PRIVATE);
         if (!fieldsOrderPrefs.getAll().isEmpty()) {
             containers.add("TransactiobEditFieldsOrder");
         }
         //Standard reports
-        File prefsDir = new File(activity.getApplicationInfo().dataDir, "shared_prefs");
+        File prefsDir = new File(context.getApplicationInfo().dataDir, "shared_prefs");
         if (prefsDir.exists() && prefsDir.isDirectory()) {
             String[] list = prefsDir.list();
             if (list != null) {
@@ -1109,7 +1109,7 @@ public final class PreferencesHelper {
             }
         }
         //Custom reports
-        SharedPreferences customReportsPrefs = activity.getSharedPreferences(PreferencesHelper.CUSTOM_REPORTS_CONTAINER, Context.MODE_PRIVATE);
+        SharedPreferences customReportsPrefs = context.getSharedPreferences(PreferencesHelper.CUSTOM_REPORTS_CONTAINER, Context.MODE_PRIVATE);
         for (int i = 0; i < customReportsPrefs.getInt("Count", 0); ++i) {
             String reportType = customReportsPrefs.getString("Class" + i, "");
             if (reportType.equals(AccountBalanceViewModel.class.getName())) {
