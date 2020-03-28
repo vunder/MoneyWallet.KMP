@@ -194,7 +194,7 @@ public class DatabasePreferenceFragment extends PreferenceFragmentCompat {
         }
         byte[] data = prepareDatabaseBackup();
         if (data == null || data.length <= 0) {
-            Toast.makeText(getActivity(), "Error while decrypting backup", Toast.LENGTH_LONG).show();
+            Toast.makeText(getActivity(), "Error while preparing database backup for OneDrive", Toast.LENGTH_LONG).show();
             return;
         }
         Toast toast = Toast.makeText(getActivity(), "Upload progress: 0%%", Toast.LENGTH_SHORT);
@@ -252,8 +252,10 @@ public class DatabasePreferenceFragment extends PreferenceFragmentCompat {
 
         try {
             byte[] data = prepareDatabaseBackup();
-            if (data == null)
+            if (data == null || data.length <= 0) {
+                Toast.makeText(getActivity(), "Error while preparing database backup for other app", Toast.LENGTH_LONG).show();
                 return;
+            }
             FileOutputStream os = new FileOutputStream(backupFolder.getPath() + "/" + filename);
             os.write(data, 0, data.length);
             os.close();
