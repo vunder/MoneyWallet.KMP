@@ -214,6 +214,8 @@ public class TransactionAdapter extends PagedListAdapter<Transaction, RecyclerVi
 
     @Override
     public long getItemId(int position) {
+        if (position >= this.getItemCount())
+            return -1;
         Transaction transaction = getItem(position);
         return transaction != null ? transaction.getId() : -1;
     }

@@ -1846,6 +1846,8 @@ public class AccountDetailsFragment extends Fragment implements OnBackPressed {
 
         @Override
         public long getItemId(int position) {
+            if (position >= this.getItemCount())
+                return -1;
             Transaction transaction = getItem(position);
             return transaction != null ? transaction.getId() : -1;
         }
