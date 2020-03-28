@@ -99,10 +99,11 @@ public class SynchronizationPreferenceFragment extends PreferenceFragmentCompat
     @Override
     public void onSharedPreferenceChanged(SharedPreferences sharedPreferences, String key) {
         final String deviceName = sharedPreferences.getString("sync_device_name", "");
-//        SyncSubscribersPreference ssp = (SyncSubscribersPreference) findPreference("sync_subscribers");
+        Preference key_preference = findPreference(key);
         switch (key) {
             case "sync_enabled":
-                findPreference(key).setEnabled(false);
+                if (key_preference != null)
+                    key_preference.setEnabled(false);
                 if (sharedPreferences.getBoolean(key, false)) {
                     Toast.makeText(
                             getActivity(),
@@ -111,7 +112,9 @@ public class SynchronizationPreferenceFragment extends PreferenceFragmentCompat
                     ).show();
                     mWrapper
                             .register(deviceName, (success) -> {
-                                findPreference(key).setEnabled(true);
+                                Preference key_preference1 = findPreference(key);
+                                if (key_preference1 != null)
+                                    key_preference1.setEnabled(true);
                                 Toast.makeText(
                                         getActivity(),
                                         success
@@ -120,7 +123,8 @@ public class SynchronizationPreferenceFragment extends PreferenceFragmentCompat
                                         Toast.LENGTH_SHORT
                                 ).show();
                                 if (!success) {
-                                    ((SwitchPreference) findPreference(key)).setChecked(false);
+                                    if (key_preference1 instanceof SwitchPreference)
+                                        ((SwitchPreference) key_preference1).setChecked(false);
                                     sharedPreferences.edit().putBoolean("sync_enabled", false).apply();
                                 }
                             });
@@ -132,7 +136,9 @@ public class SynchronizationPreferenceFragment extends PreferenceFragmentCompat
                     ).show();
                     mWrapper
                             .unregister(deviceName, (success) -> {
-                                findPreference(key).setEnabled(true);
+                                Preference key_preference1 = findPreference(key);
+                                if (key_preference1 != null)
+                                    key_preference1.setEnabled(true);
                                 Context context = this.getContext();
                                 if (context == null) {
                                     context = getActivity();
@@ -148,13 +154,16 @@ public class SynchronizationPreferenceFragment extends PreferenceFragmentCompat
                 }
                 break;
             case "sync_device_name":
-//                EditTextPreference etp = (EditTextPreference) findPreference(key);
-//                etp.setSummary(deviceName);
+                Preference sync_preference = findPreference("sync_enabled");
                 if (sharedPreferences.getBoolean("sync_enabled", false)) {
-                    findPreference("sync_enabled").setEnabled(false);
+                    if (sync_preference != null) {
+                        sync_preference.setEnabled(false);
+                    }
                     mWrapper
                             .register(deviceName, (success) -> {
-                                findPreference("sync_enabled").setEnabled(true);
+                                Preference sync_preference1 = findPreference("sync_enabled");
+                                if (sync_preference1 != null)
+                                    sync_preference1.setEnabled(true);
                                 Toast.makeText(
                                         getActivity(),
                                         success
@@ -164,14 +173,18 @@ public class SynchronizationPreferenceFragment extends PreferenceFragmentCompat
                                 ).show();
                                 if (!success) {
                                     sharedPreferences.edit().putBoolean("sync_enabled", false).apply();
-                                    ((SwitchPreference) findPreference(key)).setChecked(false);
+                                    Preference key_preference1 = findPreference(key);
+                                    if (key_preference1 instanceof SwitchPreference) {
+                                        ((SwitchPreference) key_preference1).setChecked(false);
+                                    }
                                 }
                             });
                 }
 //                ssp.setDeviceName(deviceName);
                 break;
             case "sync_subscribers":
-                findPreference(key).setSummary(sharedPreferences.getString(key, ""));
+                if (key_preference != null)
+                    key_preference.setSummary(sharedPreferences.getString(key, ""));
                 break;
         }
         updateAvailability();
