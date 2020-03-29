@@ -1,5 +1,6 @@
 package ru.alexeystarchikov.moneywallet.Preferences;
 
+import android.content.SharedPreferences;
 import android.os.Bundle;
 import android.view.MenuItem;
 
@@ -7,12 +8,18 @@ import androidx.annotation.Nullable;
 import androidx.fragment.app.Fragment;
 import androidx.fragment.app.FragmentTransaction;
 import androidx.preference.PreferenceFragmentCompat;
+import androidx.work.PeriodicWorkRequest;
+import androidx.work.WorkManager;
+
+import java.util.concurrent.TimeUnit;
 
 import ru.alexeystarchikov.moneywallet.R;
+import ru.alexeystarchikov.moneywallet.Services.BackupWorker;
 import ru.alexeystarchikov.moneywallet.SingleFragmentActivity;
 
 public class SettingsActivity extends SingleFragmentActivity
-        implements PreferenceFragmentCompat.OnPreferenceStartFragmentCallback {
+        implements PreferenceFragmentCompat.OnPreferenceStartFragmentCallback,
+        SharedPreferences.OnSharedPreferenceChangeListener {
 
     @Override
     protected void onCreate(@Nullable Bundle savedInstanceState) {
@@ -66,5 +73,39 @@ public class SettingsActivity extends SingleFragmentActivity
             return true;
         }
         return super.onOptionsItemSelected(item);
+    }
+
+    @Override
+    public void onSharedPreferenceChanged(SharedPreferences sharedPreferences, String key) {
+        if (key.equals("auto_backup") || key.equals("auto_backup_period")) {
+            configureAutoBackup(
+                    sharedPreferences.getBoolean("auto_backup", false),
+                    sharedPreferences.getString("auto_backup_period", "1day")
+            );
+        }
+    }
+
+    private void configureAutoBackup(boolean enabled, String period) {
+        if (enabled) {
+            PeriodicWorkRequest backupWorkRequest = new PeriodicWorkRequest.Builder(BackupWorker.class, getDays(period), TimeUnit.DAYS)
+                    .setInitialDelay(1, TimeUnit.DAYS)
+                    .addTag("autoBackup")
+                    .build();
+            WorkManager.getInstance(this).enqueue(backupWorkRequest);
+        } else {
+            WorkManager.getInstance(this).cancelAllWorkByTag("autoBackup");
+        }
+    }
+
+    private int getDays(String value) {
+        switch (value) {
+            case "1day":
+                return 1;
+            case "3days":
+                return 3;
+            case "7days":
+                return 7;
+        }
+        return 1;
     }
 }
