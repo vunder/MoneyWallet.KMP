@@ -51,7 +51,7 @@ public class BackupWorker extends Worker {
                         ? new Notification.Builder(getApplicationContext(), CHANNEL_ID)
                         : new Notification.Builder(getApplicationContext())
         )
-                .setSmallIcon(R.drawable.ic_icon)
+                .setSmallIcon(R.drawable.ic_stat_tile)
                 .setContentTitle("Creating database backup")
                 .setContentText("Preparing")
                 .setPriority(Notification.PRIORITY_DEFAULT)
