@@ -6,6 +6,7 @@ import android.app.NotificationManager;
 import android.content.Context;
 import android.content.SharedPreferences;
 import android.os.Build;
+import android.util.Log;
 
 import androidx.annotation.NonNull;
 import androidx.core.app.NotificationManagerCompat;
@@ -19,6 +20,7 @@ import java.io.FileInputStream;
 import java.io.IOException;
 import java.io.InputStream;
 import java.text.SimpleDateFormat;
+import java.util.Arrays;
 import java.util.Calendar;
 import java.util.Locale;
 
@@ -32,10 +34,12 @@ import ru.alexeystarchikov.moneywallet.Dao.MoneyWalletDatabase;
 import ru.alexeystarchikov.moneywallet.Encryption;
 import ru.alexeystarchikov.moneywallet.R;
 import ru.alexeystarchikov.moneywallet.Services.Models.Token;
+import ru.alexeystarchikov.moneywallet.Services.Models.UploadSession;
 import ru.alexeystarchikov.moneywallet.helpers.PreferencesHelper;
 
 public class BackupWorker extends Worker {
     private static final String CHANNEL_ID = "database_backup_channel";
+    private static final int SESSION_PART_SIZE = 327680;
 
     public BackupWorker(@NonNull Context context, @NonNull WorkerParameters workerParams) {
         super(context, workerParams);
@@ -73,6 +77,7 @@ public class BackupWorker extends Worker {
 
         OkHttpClient client = new OkHttpClient.Builder()
                 .build();
+        Gson gson = new GsonBuilder().create();
 
         //Refreshing token
         RequestBody tokenBody = new FormBody.Builder()
@@ -96,9 +101,7 @@ public class BackupWorker extends Worker {
                 notificationManager.notify(1, builder.build());
                 return Result.failure();
             }
-            Gson tokenGson = new GsonBuilder()
-                    .create();
-            token = tokenGson.fromJson(tokenResponse.body().charStream(), Token.class);
+            token = gson.fromJson(tokenResponse.body().charStream(), Token.class);
             livePreferences.edit().putString("refresh_token", token.refreshToken).apply();
         } catch (IOException e) {
             e.printStackTrace();
@@ -114,16 +117,20 @@ public class BackupWorker extends Worker {
         notificationManager.notify(1, builder.build());
         SimpleDateFormat sdf = new SimpleDateFormat("yyyy-MM-dd-HH-mm-ss", Locale.getDefault());
         String filename = String.format("%s-auto.sqlite", sdf.format(Calendar.getInstance(Locale.getDefault()).getTime()));
-        Request uploadRequest = new Request.Builder()
-                .url("https://api.onedrive.com/v1.0/drive/root:/MoneyWallet/Backup/" + filename + ":/content")
+        //Creating upload session
+        Request sessionRequest = new Request.Builder()
+                .url("https://api.onedrive.com/v1.0/drive/root:/MoneyWallet/Backup/" + filename + ":/createUploadSession")
                 .addHeader("Authorization", "bearer " + token.accessToken)
-                .put(RequestBody.create(MediaType.get("application/x-binary"), prepareDatabaseBackup()))
+                .post(RequestBody.create(MediaType.get("application/json"), "{\"item\": {\"name\": \"" + filename + "\"}}"))
                 .build();
+
+        Response sessionResponse;
         try {
-            Response uploadResponse = client.newCall(uploadRequest).execute();
-            if (uploadResponse.code() != 201 || uploadResponse.body() == null) {
+            sessionResponse = client.newCall(sessionRequest).execute();
+            if (sessionResponse.code() != 200 || sessionResponse.body() == null) {
+                Log.d(getClass().getSimpleName(), sessionResponse.body().string());
                 builder
-                        .setContentText("Error while uploading file")
+                        .setContentText("Error while session request")
                         .setProgress(0, 0, false);
                 notificationManager.notify(1, builder.build());
                 return Result.failure();
@@ -131,11 +138,65 @@ public class BackupWorker extends Worker {
         } catch (IOException e) {
             e.printStackTrace();
             builder
-                    .setContentText("Error sending uploading request")
+                    .setContentText("Error sending session request")
                     .setProgress(0, 0, false);
             notificationManager.notify(1, builder.build());
             return Result.failure();
         }
+        UploadSession uploadSession = gson.fromJson(sessionResponse.body().charStream(), UploadSession.class);
+        byte[] bytes = prepareDatabaseBackup();
+        //Uploading data by SESSION_PART_SIZE
+        int position = 0;
+        while (position < bytes.length) {
+            int endPosition = Math.min(position + SESSION_PART_SIZE, bytes.length);
+            byte[] part = Arrays.copyOfRange(bytes, position, endPosition);
+            Request partRequest = new Request.Builder()
+                    .url(uploadSession.uploadUrl)
+                    .addHeader("Authorization", "bearer " + token.accessToken)
+                    .addHeader("Content-Length", Integer.toString(part.length))
+                    .addHeader("Content-Range", "bytes " + position + "-" + (endPosition - 1) + "/" + bytes.length)
+                    .put(RequestBody.create(MediaType.get("application/x-binary"), part))
+                    .build();
+            Response partResponse;
+            try {
+                partResponse = client.newCall(partRequest).execute();
+                position += SESSION_PART_SIZE;
+                builder
+                        .setProgress(bytes.length, position, false);
+                notificationManager.notify(1, builder.build());
+                Log.d(getClass().getSimpleName(), partResponse.body().string());
+                if (!partResponse.isSuccessful()) {
+                    return Result.failure();
+                }
+            } catch (IOException e) {
+                e.printStackTrace();
+                return Result.failure();
+            }
+        }
+
+
+//        Request uploadRequest = new Request.Builder()
+//                .url("https://api.onedrive.com/v1.0/drive/root:/MoneyWallet/Backup/" + filename + ":/content")
+//                .addHeader("Authorization", "bearer " + token.accessToken)
+//                .put(RequestBody.create(MediaType.get("application/x-binary"), prepareDatabaseBackup()))
+//                .build();
+//        try {
+//            Response uploadResponse = client.newCall(uploadRequest).execute();
+//            if (uploadResponse.code() != 201 || uploadResponse.body() == null) {
+//                builder
+//                        .setContentText("Error while uploading file")
+//                        .setProgress(0, 0, false);
+//                notificationManager.notify(1, builder.build());
+//                return Result.failure();
+//            }
+//        } catch (IOException e) {
+//            e.printStackTrace();
+//            builder
+//                    .setContentText("Error sending uploading request")
+//                    .setProgress(0, 0, false);
+//            notificationManager.notify(1, builder.build());
+//            return Result.failure();
+//        }
 
         builder
                 .setContentText("Done!")
