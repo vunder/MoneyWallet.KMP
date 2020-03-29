@@ -1,16 +1,31 @@
 package ru.alexeystarchikov.moneywallet.Services;
 
 import android.content.Context;
+import android.content.SharedPreferences;
 
 import androidx.annotation.NonNull;
 import androidx.work.Worker;
 import androidx.work.WorkerParameters;
 
-import java.io.FileInputStream;
-import java.io.InputStream;
+import com.google.gson.Gson;
+import com.google.gson.GsonBuilder;
 
+import java.io.FileInputStream;
+import java.io.IOException;
+import java.io.InputStream;
+import java.text.SimpleDateFormat;
+import java.util.Calendar;
+import java.util.Locale;
+
+import okhttp3.FormBody;
+import okhttp3.MediaType;
+import okhttp3.OkHttpClient;
+import okhttp3.Request;
+import okhttp3.RequestBody;
+import okhttp3.Response;
 import ru.alexeystarchikov.moneywallet.Dao.MoneyWalletDatabase;
 import ru.alexeystarchikov.moneywallet.Encryption;
+import ru.alexeystarchikov.moneywallet.Services.Models.Token;
 import ru.alexeystarchikov.moneywallet.helpers.PreferencesHelper;
 
 public class BackupWorker extends Worker {
@@ -21,6 +36,60 @@ public class BackupWorker extends Worker {
     @NonNull
     @Override
     public Result doWork() {
+        //Getting refresh token
+        SharedPreferences livePreferences = getApplicationContext().getSharedPreferences("com.microsoft.live", Context.MODE_PRIVATE);
+        String refreshToken = livePreferences.getString("refresh_token", "");
+        if (refreshToken.isEmpty())
+            //No refresh token
+            //Need to show notification
+            return Result.success();
+
+        OkHttpClient client = new OkHttpClient.Builder()
+                .build();
+
+        //Refreshing token
+        RequestBody tokenBody = new FormBody.Builder()
+                .add("client_id", "000000004C0CA55A")
+                .add("client_secret", "A1XEAyjRx3MqfuJUSIehurW93XL7QX2j")
+                .add("redirect_uri", "https://login.live.com/oauth20_desktop.srf")
+                .add("refresh_token", refreshToken)
+                .build();
+        Request tokenRequest = new Request.Builder()
+                .url("https://login.live.com/oauth20_token.srf")
+                .post(tokenBody)
+                .build();
+        Token token;
+        try {
+            Response tokenResponse = client.newCall(tokenRequest).execute();
+            if (tokenResponse.code() != 200 || tokenResponse.body() == null)
+                return Result.failure();
+            Gson tokenGson = new GsonBuilder()
+//                    .registerTypeAdapter(Token.class, new CurrencyListService.ListDeserializer())
+                    .create();
+            token = tokenGson.fromJson(tokenResponse.body().charStream(), Token.class);
+//            livePreferences.edit().putString("refresh_token", token.refreshToken).apply();
+        } catch (IOException e) {
+            e.printStackTrace();
+            return Result.failure();
+        }
+
+        //Uploading file
+        SimpleDateFormat sdf = new SimpleDateFormat("yyyy-MM-dd-HH-mm-ss", Locale.getDefault());
+        String filename = String.format("%s-auto.sqlite", sdf.format(Calendar.getInstance(Locale.getDefault()).getTime()));
+        Request uploadRequest = new Request.Builder()
+                .url("https://api.onedrive.com/v1.0/drive/root:/MoneyWallet/Backup/" + filename + ":/content")
+                .addHeader("Authorization", "bearer " + token.accessToken)
+                .put(RequestBody.create(MediaType.get("application/x-binary"), prepareDatabaseBackup()))
+                .build();
+        try {
+            Response uploadResponse = client.newCall(uploadRequest).execute();
+            if (uploadResponse.code() != 201 || uploadResponse.body() == null)
+                return Result.failure();
+        } catch (IOException e) {
+            e.printStackTrace();
+            return Result.failure();
+        }
+
         return Result.success();
     }
 
