@@ -1,9 +1,14 @@
 package ru.alexeystarchikov.moneywallet.Services;
 
+import android.app.Notification;
+import android.app.NotificationChannel;
+import android.app.NotificationManager;
 import android.content.Context;
 import android.content.SharedPreferences;
+import android.os.Build;
 
 import androidx.annotation.NonNull;
+import androidx.core.app.NotificationManagerCompat;
 import androidx.work.Worker;
 import androidx.work.WorkerParameters;
 
@@ -25,10 +30,13 @@ import okhttp3.RequestBody;
 import okhttp3.Response;
 import ru.alexeystarchikov.moneywallet.Dao.MoneyWalletDatabase;
 import ru.alexeystarchikov.moneywallet.Encryption;
+import ru.alexeystarchikov.moneywallet.R;
 import ru.alexeystarchikov.moneywallet.Services.Models.Token;
 import ru.alexeystarchikov.moneywallet.helpers.PreferencesHelper;
 
 public class BackupWorker extends Worker {
+    private static final String CHANNEL_ID = "database_backup_channel";
+
     public BackupWorker(@NonNull Context context, @NonNull WorkerParameters workerParams) {
         super(context, workerParams);
     }
@@ -36,13 +44,32 @@ public class BackupWorker extends Worker {
     @NonNull
     @Override
     public Result doWork() {
+        //Creating notification
+        createNotificationChannel();
+        Notification.Builder builder = (
+                Build.VERSION.SDK_INT >= Build.VERSION_CODES.O
+                        ? new Notification.Builder(getApplicationContext(), CHANNEL_ID)
+                        : new Notification.Builder(getApplicationContext())
+        )
+                .setSmallIcon(R.drawable.ic_icon)
+                .setContentTitle("Creating database backup")
+                .setContentText("Preparing")
+                .setPriority(Notification.PRIORITY_DEFAULT)
+                .setProgress(0, 0, true);
+        NotificationManagerCompat notificationManager = NotificationManagerCompat.from(getApplicationContext());
+        notificationManager.notify(1, builder.build());
+
         //Getting refresh token
         SharedPreferences livePreferences = getApplicationContext().getSharedPreferences("com.microsoft.live", Context.MODE_PRIVATE);
         String refreshToken = livePreferences.getString("refresh_token", "");
-        if (refreshToken.isEmpty())
+        if (refreshToken.isEmpty()) {
             //No refresh token
-            //Need to show notification
+            builder
+                    .setContentText("Need to sign in to OneDrive")
+                    .setProgress(0, 0, false);
+            notificationManager.notify(1, builder.build());
             return Result.success();
+        }
 
         OkHttpClient client = new OkHttpClient.Builder()
                 .build();
@@ -62,18 +89,29 @@ public class BackupWorker extends Worker {
         Token token;
         try {
             Response tokenResponse = client.newCall(tokenRequest).execute();
-            if (tokenResponse.code() != 200 || tokenResponse.body() == null)
+            if (tokenResponse.code() != 200 || tokenResponse.body() == null) {
+                builder
+                        .setContentText("Error while signing in to OneDrive")
+                        .setProgress(0, 0, false);
+                notificationManager.notify(1, builder.build());
                 return Result.failure();
+            }
             Gson tokenGson = new GsonBuilder()
                     .create();
             token = tokenGson.fromJson(tokenResponse.body().charStream(), Token.class);
             livePreferences.edit().putString("refresh_token", token.refreshToken).apply();
         } catch (IOException e) {
             e.printStackTrace();
+            builder
+                    .setContentText("Error while sending sing in request")
+                    .setProgress(0, 0, false);
+            notificationManager.notify(1, builder.build());
             return Result.failure();
         }
 
         //Uploading file
+        builder.setContentText("Sending file...");
+        notificationManager.notify(1, builder.build());
         SimpleDateFormat sdf = new SimpleDateFormat("yyyy-MM-dd-HH-mm-ss", Locale.getDefault());
         String filename = String.format("%s-auto.sqlite", sdf.format(Calendar.getInstance(Locale.getDefault()).getTime()));
         Request uploadRequest = new Request.Builder()
@@ -83,14 +121,42 @@ public class BackupWorker extends Worker {
                 .build();
         try {
             Response uploadResponse = client.newCall(uploadRequest).execute();
-            if (uploadResponse.code() != 201 || uploadResponse.body() == null)
+            if (uploadResponse.code() != 201 || uploadResponse.body() == null) {
+                builder
+                        .setContentText("Error while uploading file")
+                        .setProgress(0, 0, false);
+                notificationManager.notify(1, builder.build());
                 return Result.failure();
+            }
         } catch (IOException e) {
             e.printStackTrace();
+            builder
+                    .setContentText("Error sending uploading request")
+                    .setProgress(0, 0, false);
+            notificationManager.notify(1, builder.build());
             return Result.failure();
         }
 
+        builder
+                .setContentText("Done!")
+                .setProgress(0, 0, false);
+        notificationManager.notify(1, builder.build());
         return Result.success();
+    }
+
+    private void createNotificationChannel() {
+        if (Build.VERSION.SDK_INT >= Build.VERSION_CODES.O) {
+            String name = "Database backup";//getApplicationContext().getString(R.string.database_backup_channel_name);
+            String descriptionText = "Automatic database backup notifications";//getApplicationContext().getString(R.string.database_backup_channel_description);
+            int importance = NotificationManager.IMPORTANCE_DEFAULT;
+            NotificationChannel channel = new NotificationChannel(CHANNEL_ID, name, importance);
+            channel.setDescription(descriptionText);
+            // Register the channel with the system
+            NotificationManager notificationManager =
+                    (NotificationManager) getApplicationContext().getSystemService(Context.NOTIFICATION_SERVICE);
+            if (notificationManager != null)
+                notificationManager.createNotificationChannel(channel);
+        }
     }
 
     private byte[] prepareDatabaseBackup() {
