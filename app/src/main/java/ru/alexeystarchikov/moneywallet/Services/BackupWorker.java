@@ -53,6 +53,7 @@ public class BackupWorker extends Worker {
                 .add("client_secret", "A1XEAyjRx3MqfuJUSIehurW93XL7QX2j")
                 .add("redirect_uri", "https://login.live.com/oauth20_desktop.srf")
                 .add("refresh_token", refreshToken)
+                .add("grant_type", "refresh_token")
                 .build();
         Request tokenRequest = new Request.Builder()
                 .url("https://login.live.com/oauth20_token.srf")
@@ -64,10 +65,9 @@ public class BackupWorker extends Worker {
             if (tokenResponse.code() != 200 || tokenResponse.body() == null)
                 return Result.failure();
             Gson tokenGson = new GsonBuilder()
-//                    .registerTypeAdapter(Token.class, new CurrencyListService.ListDeserializer())
                     .create();
             token = tokenGson.fromJson(tokenResponse.body().charStream(), Token.class);
-//            livePreferences.edit().putString("refresh_token", token.refreshToken).apply();
+            livePreferences.edit().putString("refresh_token", token.refreshToken).apply();
         } catch (IOException e) {
             e.printStackTrace();
             return Result.failure();
