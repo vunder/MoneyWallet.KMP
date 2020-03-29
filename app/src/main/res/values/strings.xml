@@ -207,7 +207,7 @@
         <item>OneDrive</item>
         <item>other application…</item>
     </string-array>
-    <string name="prefs_database_backup_auto_backup">Automatically backup</string>
+    <string name="prefs_database_backup_auto_backup">Automatically back up</string>
     <string name="prefs_database_backup_period">Backup period</string>
     <string-array name="prefs_database_backup_period_titles">
         <item>Day</item>
