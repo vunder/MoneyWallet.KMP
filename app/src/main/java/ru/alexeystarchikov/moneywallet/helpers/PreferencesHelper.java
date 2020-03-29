@@ -72,6 +72,8 @@ public final class PreferencesHelper {
     public static final String APP_EXIT_CONFIRMATION = "app_exit_confirmation";
     public static final String SCHEDULE_EXECUTION_CONFIRMATION = "schedule_execution_confirmation";
     public static final String TRANSACTION_CHANGES_CANCELLATION_CONFIRMATION = "transaction_changes_cancellation_confirmation";
+    public static final String DATABASE_AUTO_BACKUP = "auto_backup";
+    public static final String DATABASE_AUTO_BACKUP_PERIOD = "auto_backup_period";
 
     public static final String TRANSACTION_AUTO_FILL = "transactionautofill";
     private static final String TRANSACTION_AUTO_CORRECT_AMOUNT = "autocorrectamount";
@@ -288,6 +290,18 @@ public final class PreferencesHelper {
                     break;
                 case APPLICATION_PREFIX + "transactionchangescancellationconfirmation":
                     editor.putBoolean(TRANSACTION_CHANGES_CANCELLATION_CONFIRMATION, Boolean.parseBoolean(option.getValue()));
+                    break;
+                case APPLICATION_PREFIX + "automaticallybackupdatabase":
+                    editor.putBoolean(DATABASE_AUTO_BACKUP, Boolean.parseBoolean(option.getValue()));
+                    break;
+                case APPLICATION_PREFIX + "halfhourscountautomaticalbackupperiod":
+                    int period = Integer.parseInt(option.getValue()) / 2 / 24;
+                    if (period == 1)
+                        editor.putString(DATABASE_AUTO_BACKUP_PERIOD, "1day");
+                    else if (period == 3)
+                        editor.putString(DATABASE_AUTO_BACKUP_PERIOD, "3days");
+                    else if (period == 7)
+                        editor.putString(DATABASE_AUTO_BACKUP_PERIOD, "7days");
                     break;
             }
         }
@@ -599,6 +613,28 @@ public final class PreferencesHelper {
         updateOptionsValue(APPLICATION_PREFIX + "appexitconfirmation", preferences.getBoolean(APP_EXIT_CONFIRMATION, true), dao);
         updateOptionsValue(APPLICATION_PREFIX + "scheduleexecuteconfirmation", preferences.getBoolean(SCHEDULE_EXECUTION_CONFIRMATION, true), dao);
         updateOptionsValue(APPLICATION_PREFIX + "transactionchangescancellationconfirmation", preferences.getBoolean(TRANSACTION_CHANGES_CANCELLATION_CONFIRMATION, true), dao);
+        updateOptionsValue(APPLICATION_PREFIX + "automaticallybackupdatabase", preferences.getBoolean(DATABASE_AUTO_BACKUP, false), dao);
+        if (preferences.contains(DATABASE_AUTO_BACKUP_PERIOD)) {
+            String value = preferences.getString(DATABASE_AUTO_BACKUP_PERIOD, "");
+            switch (value) {
+                case "1day":
+                    value = "48";
+                    break;
+                case "3days":
+                    value = "144";
+                    break;
+                case "7days":
+                    value = "336";
+                    break;
+                default:
+                    value = "";
+                    break;
+            }
+            if (!value.isEmpty())
+                updateOptionsValue(APPLICATION_PREFIX + "halfhourscountautomaticalbackupperiod", value, dao);
+        } else {
+            removeOptionsValue(APPLICATION_PREFIX + "halfhourscountautomaticalbackupperiod", dao);
+        }
 
         updateOptionsValue(APPLICATION_PREFIX + "viewclosedaccount", preferences.getBoolean(SHOW_CLOSED_ACCOUNTS, false), dao);
         updateOptionsValue(APPLICATION_PREFIX + "activatereceiversearch", preferences.getBoolean("activate_receiver_search", false), dao);
@@ -617,8 +653,8 @@ public final class PreferencesHelper {
 
         updateOrRemoveOptionsValue(APPLICATION_PREFIX + "showtransactiontime", SHOW_TRANSACTION_TIME, false, preferences, dao);
         updateOrRemoveOptionsValue(APPLICATION_PREFIX + "resetdatabasesettings", RESET_DATABASE_SETTINGS, "", preferences, dao);
-        if (preferences.contains(APPLICATION_PREFIX + "autofillingfields")) {
-            String[] values = preferences.getString(APPLICATION_PREFIX + "autofillingfields", "").split(",");
+        if (preferences.contains(AUTO_FILLING_FIELDS)) {
+            String[] values = preferences.getString(AUTO_FILLING_FIELDS, "").split(",");
             for (int i = 0; i < values.length; ++i) {
                 values[i] = values[i] + "=True";
             }

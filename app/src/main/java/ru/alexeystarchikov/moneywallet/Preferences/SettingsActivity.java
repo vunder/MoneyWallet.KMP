@@ -16,6 +16,7 @@ import java.util.concurrent.TimeUnit;
 import ru.alexeystarchikov.moneywallet.R;
 import ru.alexeystarchikov.moneywallet.Services.BackupWorker;
 import ru.alexeystarchikov.moneywallet.SingleFragmentActivity;
+import ru.alexeystarchikov.moneywallet.helpers.PreferencesHelper;
 
 public class SettingsActivity extends SingleFragmentActivity
         implements PreferenceFragmentCompat.OnPreferenceStartFragmentCallback,
@@ -77,10 +78,10 @@ public class SettingsActivity extends SingleFragmentActivity
 
     @Override
     public void onSharedPreferenceChanged(SharedPreferences sharedPreferences, String key) {
-        if (key.equals("auto_backup") || key.equals("auto_backup_period")) {
+        if (key.equals(PreferencesHelper.DATABASE_AUTO_BACKUP) || key.equals(PreferencesHelper.DATABASE_AUTO_BACKUP_PERIOD)) {
             configureAutoBackup(
-                    sharedPreferences.getBoolean("auto_backup", false),
-                    sharedPreferences.getString("auto_backup_period", "1day")
+                    sharedPreferences.getBoolean(PreferencesHelper.DATABASE_AUTO_BACKUP, false),
+                    sharedPreferences.getString(PreferencesHelper.DATABASE_AUTO_BACKUP_PERIOD, "3days")
             );
         }
     }
