@@ -135,6 +135,13 @@
 		<item>OneDrive</item>
 		<item>другое приложение…</item>
 	</string-array>
+	<string name="prefs_database_backup_auto_backup">Автоматическая архивация</string>
+	<string name="prefs_database_backup_period">Период архивации</string>
+	<string-array name="prefs_database_backup_period_titles">
+		<item>Один день</item>
+		<item>Три дня</item>
+		<item>Неделя</item>
+	</string-array>
     <string name="prefs_database_restore_choose_file">Выберите файл для восстановления базы данных</string>
 	<string name="prefs_database_restore_install_file_manager">Для работы приложения необходимо установить файловый менеджер</string>
 	<string name="prefs_database_shrink">Сжать данные</string>

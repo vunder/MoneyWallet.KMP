@@ -212,6 +212,13 @@
         <item>OneDrive</item>
         <item>other application…</item>
     </string-array>
+    <string name="prefs_database_backup_auto_backup">Automatically backup</string>
+    <string name="prefs_database_backup_period">Backup period</string>
+    <string-array name="prefs_database_backup_period_titles">
+        <item>Day</item>
+        <item>Three days</item>
+        <item>Week</item>
+    </string-array>
     <string name="prefs_database_restore_choose_file">Vybrat soubory k obnovení</string>
     <string name="prefs_database_restore_install_file_manager">Please install a File Manager</string>
     <string name="prefs_purchase">Purchase</string>
