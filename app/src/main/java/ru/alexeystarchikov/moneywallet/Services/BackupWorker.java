@@ -35,6 +35,7 @@ import ru.alexeystarchikov.moneywallet.Encryption;
 import ru.alexeystarchikov.moneywallet.R;
 import ru.alexeystarchikov.moneywallet.Services.Models.Token;
 import ru.alexeystarchikov.moneywallet.Services.Models.UploadSession;
+import ru.alexeystarchikov.moneywallet.StringUtils;
 import ru.alexeystarchikov.moneywallet.helpers.PreferencesHelper;
 
 public class BackupWorker extends Worker {
@@ -199,7 +200,7 @@ public class BackupWorker extends Worker {
 //            return Result.failure();
 //        }
 
-        updateNotification("Done!");
+        finishNotification("Done!");
         return Result.success();
     }
 
@@ -207,8 +208,9 @@ public class BackupWorker extends Worker {
         if (Build.VERSION.SDK_INT >= Build.VERSION_CODES.O) {
             String name = "Database backup";//getApplicationContext().getString(R.string.database_backup_channel_name);
             String descriptionText = "Automatic database backup notifications";//getApplicationContext().getString(R.string.database_backup_channel_description);
-            int importance = NotificationManager.IMPORTANCE_DEFAULT;
+            int importance = NotificationManager.IMPORTANCE_LOW;
             NotificationChannel channel = new NotificationChannel(CHANNEL_ID, name, importance);
+            channel.setShowBadge(false);
             channel.setDescription(descriptionText);
             // Register the channel with the system
             NotificationManager notificationManager =
@@ -245,10 +247,20 @@ public class BackupWorker extends Worker {
         notificationManager.notify(1, builder.build());
     }
 
+    private void finishNotification(String message) {
+        if (!StringUtils.isEmpty(message))
+            builder.setContentText(message);
+        builder
+                .setProgress(0, 0, false)
+                .setAutoCancel(true);
+        notificationManager.notify(1, builder.build());
+    }
+
     private void errorNotification(String message) {
         builder
                 .setContentText(message)
-                .setProgress(0, 0, false);
+                .setProgress(0, 0, false)
+                .setAutoCancel(true);
         notificationManager.notify(1, builder.build());
     }
 
@@ -260,7 +272,7 @@ public class BackupWorker extends Worker {
                 .build();
 
         try {
-             client.newCall(request).execute();
+            client.newCall(request).execute();
         } catch (IOException e) {
             Log.e(TAG, "removeSession error", e);
         }
