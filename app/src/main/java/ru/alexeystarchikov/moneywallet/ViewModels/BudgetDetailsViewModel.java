@@ -210,7 +210,7 @@ public class BudgetDetailsViewModel extends AndroidViewModel {
 
             //Transactions query
             builder
-                    .append("SELECT \"Transaction\".* FROM \"Transaction\"")
+                    .append("SELECT `Transaction`.* FROM `Transaction`")
                     .append(" JOIN Account ON (Account.AccountID=AccountAccountID)")
                     .append(" WHERE (Date>=?) AND (Date<?) AND (CategoryCategoryID IN (")
                     .append(categoryIds)
@@ -228,8 +228,8 @@ public class BudgetDetailsViewModel extends AndroidViewModel {
             //Splits query
             builder
                     .append(" UNION")
-                    .append(" SELECT \"Transaction\".* FROM \"Transaction\"")
-                    .append(" JOIN Split ON Split.ParentTransactionTransactionID=\"Transaction\".TransactionID")
+                    .append(" SELECT `Transaction`.* FROM `Transaction`")
+                    .append(" JOIN Split ON Split.ParentTransactionTransactionID=`Transaction`.TransactionID")
                     .append(" JOIN Account ON (Account.AccountID=AccountAccountID)")
                     .append(" WHERE (Date>=?) AND (Date<?) AND (Split.CategoryCategoryID IN (")
                     .append(categoryIds)
@@ -245,8 +245,8 @@ public class BudgetDetailsViewModel extends AndroidViewModel {
 
             //Grouping to get rid of duplicates
             builder
-                    .append(" GROUP BY \"Transaction\".TransactionID")
-                    .append(" ORDER BY \"Transaction\".Date DESC");
+                    .append(" GROUP BY `Transaction`.TransactionID")
+                    .append(" ORDER BY `Transaction`.Date DESC");
 
             return mDatabase.getBudgetDao().getBudgetTransactions(
                     new SimpleSQLiteQuery(builder.toString(),
