@@ -259,6 +259,7 @@
 	<string name="prefs_backup">Архивация</string>
 	<string name="prefs_backup_description">Создать архивную копию базы данных</string>
 	<string name="prefs_backup_backup_success">Архивация завершена успешно</string>
+	<string name="prefs_restoring">Восстановление</string>
 	<string name="prefs_restore">Восстановить</string>
 	<string name="prefs_restore_description">Восстановить базу данных из файла архива</string>
 	<string name="prefs_restore_restore_success">Восстановление успешно завершено</string>
