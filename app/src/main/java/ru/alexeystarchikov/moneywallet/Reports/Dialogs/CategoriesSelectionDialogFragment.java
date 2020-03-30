@@ -193,7 +193,40 @@ public class CategoriesSelectionDialogFragment extends DialogFragment {
                         "mySelection",
                         mRecyclerView,
                         new MyStableIdKeyProvider(mRecyclerView),
-                        new CategoryDetailsLookup(mRecyclerView),
+                        new ItemDetailsLookup<Long>() {
+                            @Nullable
+                            @Override
+                            public ItemDetails<Long> getItemDetails(@NonNull MotionEvent e) {
+                                View view = mRecyclerView.findChildViewUnder(e.getX(), e.getY());
+                                if (view != null) {
+                                    RecyclerView.ViewHolder vh = mRecyclerView.getChildViewHolder(view);
+                                    if (vh != null) {
+                                        return new ItemDetailsLookup.ItemDetails<Long>() {
+                                            @Override
+                                            public int getPosition() {
+                                                return vh.getAdapterPosition();
+                                            }
+
+                                            @Override
+                                            public Long getSelectionKey() {
+                                                return (long) vh.getAdapterPosition();
+                                            }
+
+//                                        @Override
+//                                        public boolean inSelectionHotspot(@NonNull MotionEvent e) {
+//                                            return selectionMode;
+//                                        }
+//
+//                                        @Override
+//                                        public boolean inDragRegion(@NonNull MotionEvent e) {
+//                                            return false;
+//                                        }
+                                        };
+                                    }
+                                }
+                                return null;
+                            }
+                        },
                         StorageStrategy.createLongStorage())
                         .build();
                 int[] ids = mViewModel.getConfiguration().getCategories();
@@ -282,30 +315,6 @@ public class CategoriesSelectionDialogFragment extends DialogFragment {
             mCheckBox.setChecked(isActivated);
         }
 
-        ItemDetailsLookup.ItemDetails<Long> getItemDetails() {
-            return new ItemDetailsLookup.ItemDetails<Long>() {
-                @Override
-                public int getPosition() {
-                    return getAdapterPosition();
-                }
-
-                @Override
-                public Long getSelectionKey() {
-                    return (long) getAdapterPosition();
-                }
-
-//                @Override
-//                public boolean inSelectionHotspot(@NonNull MotionEvent e) {
-//                    return true;
-//                }
-//
-//                @Override
-//                public boolean inDragRegion(@NonNull MotionEvent e) {
-//                    return false;
-//                }
-            };
-        }
-
         @Override
         public void onCheckedChanged(CompoundButton buttonView, boolean isChecked) {
             long key = getAdapterPosition();
@@ -314,27 +323,6 @@ public class CategoriesSelectionDialogFragment extends DialogFragment {
             else
                 tracker.deselect(key);
             raiseNoneSelected();
-        }
-    }
-
-    private static class CategoryDetailsLookup extends ItemDetailsLookup<Long> {
-        private RecyclerView mRecyclerView;
-
-        CategoryDetailsLookup(RecyclerView recyclerView) {
-            mRecyclerView = recyclerView;
-        }
-
-        @Nullable
-        @Override
-        public ItemDetails<Long> getItemDetails(@NonNull MotionEvent e) {
-            View view = mRecyclerView.findChildViewUnder(e.getX(), e.getY());
-            if (view != null) {
-                RecyclerView.ViewHolder vh = mRecyclerView.getChildViewHolder(view);
-                if (vh != null) {
-                    return ((CategoryHolder) vh).getItemDetails();
-                }
-            }
-            return null;
         }
     }
 
