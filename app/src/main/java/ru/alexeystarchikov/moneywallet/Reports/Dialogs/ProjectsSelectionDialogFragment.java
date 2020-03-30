@@ -61,23 +61,9 @@ public class ProjectsSelectionDialogFragment extends DialogFragment {
                 s.onSuccess(new Object());
             };
             dialog.cancelListener = v -> s.onComplete();
-            dialog.noneSelected = none -> {
-                if (dialog.getDialog() != null) {
-                    Button button = ((AlertDialog) dialog.getDialog()).getButton(AlertDialog.BUTTON_POSITIVE);
-                    if (button != null) {
-                        button.setEnabled(!none);
-                    }
-                }
-            };
             dialog.show(fragmentManager, "ReportProjectsEditDialog" + new Date().getTime());
         });
     }
-
-    private interface NoneSelected {
-        void noneSelected(boolean none);
-    }
-
-    private NoneSelected noneSelected;
 
     private View.OnClickListener okListener;
     private View.OnClickListener cancelListener;
@@ -155,17 +141,22 @@ public class ProjectsSelectionDialogFragment extends DialogFragment {
             if (button.getId() == R.id.uncheckAll) {
                 tracker.clearSelection();
             } else if (button.getId() == R.id.checkAll) {
+                List<Long> ids = new ArrayList<>(items.size());
                 for (int i = 0; i < items.size(); ++i) {
-                    tracker.select((long) i);
+                    ids.add((long) i);
                 }
+                tracker.setItemsSelected(ids, true);
             }
         }
-        raiseNoneSelected();
     }
 
     private void raiseNoneSelected() {
-        if (noneSelected != null) {
-            noneSelected.noneSelected((!canHasEmptyProject || !includeEmptyProject) && (tracker == null || !tracker.hasSelection()));
+        boolean none = (!canHasEmptyProject || !includeEmptyProject) && (tracker == null || !tracker.hasSelection());
+        if (getDialog() != null) {
+            Button button = ((AlertDialog) getDialog()).getButton(AlertDialog.BUTTON_POSITIVE);
+            if (button != null) {
+                button.setEnabled(!none);
+            }
         }
     }
 
@@ -187,7 +178,40 @@ public class ProjectsSelectionDialogFragment extends DialogFragment {
                         "mySelection",
                         recyclerView,
                         new MyStableIdKeyProvider(recyclerView),
-                        new ProjectDetailsLookup(recyclerView),
+                        new ItemDetailsLookup<Long>() {
+                            @Nullable
+                            @Override
+                            public ItemDetails<Long> getItemDetails(@NonNull MotionEvent e) {
+                                View view = recyclerView.findChildViewUnder(e.getX(), e.getY());
+                                if (view != null) {
+                                    RecyclerView.ViewHolder vh = recyclerView.getChildViewHolder(view);
+                                    if (vh != null) {
+                                        return new ItemDetailsLookup.ItemDetails<Long>() {
+                                            @Override
+                                            public int getPosition() {
+                                                return vh.getAdapterPosition();
+                                            }
+
+                                            @Override
+                                            public Long getSelectionKey() {
+                                                return (long) vh.getAdapterPosition();
+                                            }
+
+//                                        @Override
+//                                        public boolean inSelectionHotspot(@NonNull MotionEvent e) {
+//                                            return selectionMode;
+//                                        }
+//
+//                                        @Override
+//                                        public boolean inDragRegion(@NonNull MotionEvent e) {
+//                                            return false;
+//                                        }
+                                        };
+                                    }
+                                }
+                                return null;
+                            }
+                        },
                         StorageStrategy.createLongStorage()
                 )
                         .build();
@@ -274,30 +298,6 @@ public class ProjectsSelectionDialogFragment extends DialogFragment {
             mCheckBox.setChecked(isActivated);
         }
 
-        ItemDetailsLookup.ItemDetails<Long> getItemDetails() {
-            return new ItemDetailsLookup.ItemDetails<Long>() {
-                @Override
-                public int getPosition() {
-                    return getAdapterPosition();
-                }
-
-                @Override
-                public Long getSelectionKey() {
-                    return (long) getAdapterPosition();
-                }
-
-//                @Override
-//                public boolean inSelectionHotspot(@NonNull MotionEvent e) {
-//                    return true;
-//                }
-//
-//                @Override
-//                public boolean inDragRegion(@NonNull MotionEvent e) {
-//                    return false;
-//                }
-            };
-        }
-
         @Override
         public void onCheckedChanged(CompoundButton buttonView, boolean isChecked) {
             long key = getAdapterPosition();
@@ -305,25 +305,6 @@ public class ProjectsSelectionDialogFragment extends DialogFragment {
                 tracker.select(key);
             else
                 tracker.deselect(key);
-            raiseNoneSelected();
-        }
-    }
-
-    private static class ProjectDetailsLookup extends ItemDetailsLookup<Long> {
-        private RecyclerView mRecyclerView;
-
-        ProjectDetailsLookup(RecyclerView recyclerView) {
-            mRecyclerView = recyclerView;
-        }
-
-        @Nullable
-        @Override
-        public ItemDetails<Long> getItemDetails(@NonNull MotionEvent e) {
-            View view = mRecyclerView.findChildViewUnder(e.getX(), e.getY());
-            if (view != null) {
-                return ((ProjectHolder) mRecyclerView.getChildViewHolder(view)).getItemDetails();
-            }
-            return null;
         }
     }
 
