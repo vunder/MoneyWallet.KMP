@@ -50,36 +50,45 @@ import ru.alexeystarchikov.moneywallet.helpers.CategoryHelper;
 
 public class CategoriesSelectionDialogFragment extends DialogFragment {
     private static final String ARG_TYPE = "CATEGORIES_TYPE";
+    private static final String ARG_MAX_COUNT = "CATEGORIES_MAX_COUNT";
     private static final int MAX_PARENT_LEVEL = 128;
 
     public static Maybe<Object> select(FragmentManager fragmentManager, ReportSettings settings) {
+        return select(fragmentManager, settings, null);
+    }
+
+    public static Maybe<Object> select(FragmentManager fragmentManager, ReportSettings settings, Integer maxCount) {
         return Maybe.create(s -> {
             CategoriesSelectionDialogFragment dialog = new CategoriesSelectionDialogFragment();
             Bundle args = new Bundle();
             args.putInt(ARG_TYPE, settings.getInt());
+            if (maxCount != null && maxCount > 0) {
+                args.putInt(ARG_MAX_COUNT, maxCount);
+            }
             dialog.setArguments(args);
-            dialog.mOkListener = v -> {
+            dialog.okListener = v -> {
                 dialog.saveState();
                 s.onSuccess(new Object());
             };
-            dialog.mCancelListener = v -> s.onComplete();
+            dialog.cancelListener = v -> s.onComplete();
             dialog.show(fragmentManager, "ReportCategoriesEditDialog" + new Date().getTime());
         });
     }
 
-    private View.OnClickListener mOkListener;
-    private View.OnClickListener mCancelListener;
+    private View.OnClickListener okListener;
+    private View.OnClickListener cancelListener;
 
     @Inject
-    MoneyWalletDatabase mDatabase;
+    MoneyWalletDatabase database;
     @Inject
-    ViewModelProvider.Factory mViewModelFactory;
-    private CustomReportViewModel mViewModel;
-    private boolean mIncludeEmptyCategory;
-    private boolean mCanIncludeEmptyCategory;
-    private ReportSettings mType;
+    ViewModelProvider.Factory viewModelFactory;
+    private CustomReportViewModel viewModel;
+    private boolean includeEmptyCategory;
+    private boolean canIncludeEmptyCategory;
+    private ReportSettings reportSettings;
+    private int maxCount;
     private SelectionTracker<Long> tracker;
-    private List<Category> mItems;
+    private List<Category> items;
     private Unbinder unbinder;
     private boolean ignoreRecursiveSelection;
 
@@ -94,17 +103,18 @@ public class CategoriesSelectionDialogFragment extends DialogFragment {
 
         if (getActivity() != null) {
             ((App) getActivity().getApplication()).getAppComponent().inject(this);
-            ReportsViewModel reportsViewModel = new ViewModelProvider(getActivity(), mViewModelFactory).get(ReportsViewModel.class);
+            ReportsViewModel reportsViewModel = new ViewModelProvider(getActivity(), viewModelFactory).get(ReportsViewModel.class);
             ReportPresenter presenter = reportsViewModel.getSelectedReport().getValue();
             if (presenter != null) {
-                mViewModel = new ViewModelProvider(getActivity(), mViewModelFactory).get(presenter.ReportType);
-                mViewModel.setPresenter(presenter, getActivity());
-                mIncludeEmptyCategory = mViewModel.getConfiguration().considerEmptyCategory();
+                viewModel = new ViewModelProvider(getActivity(), viewModelFactory).get(presenter.ReportType);
+                viewModel.setPresenter(presenter, getActivity());
+                includeEmptyCategory = viewModel.getConfiguration().considerEmptyCategory();
             }
         }
         if (getArguments() != null) {
-            mType = ReportSettings.fromInt(getArguments().getInt(ARG_TYPE));
-            mCanIncludeEmptyCategory = mType == ReportSettings.Categories;
+            reportSettings = ReportSettings.fromInt(getArguments().getInt(ARG_TYPE));
+            maxCount = getArguments().getInt(ARG_MAX_COUNT, 0);
+            canIncludeEmptyCategory = reportSettings == ReportSettings.Categories;
         }
     }
 
@@ -120,8 +130,8 @@ public class CategoriesSelectionDialogFragment extends DialogFragment {
                 .setCancelable(true)
                 .setView(view)
                 .setTitle(R.string.report_settings_categories)
-                .setNegativeButton(R.string.dialog_cancel, (di, what) -> mCancelListener.onClick(null))
-                .setPositiveButton(R.string.dialog_ok, (di, what) -> mOkListener.onClick(null));
+                .setNegativeButton(R.string.dialog_cancel, (di, what) -> cancelListener.onClick(null))
+                .setPositiveButton(R.string.dialog_ok, (di, what) -> okListener.onClick(null));
 
         return builder.create();
     }
@@ -134,7 +144,7 @@ public class CategoriesSelectionDialogFragment extends DialogFragment {
 
     @OnCheckedChanged(R.id.includeEmptyCategory)
     void includeEmptyCategoryChecked(boolean checked) {
-        mIncludeEmptyCategory = checked;
+        includeEmptyCategory = checked;
         raiseNoneSelected();
     }
 
@@ -144,17 +154,19 @@ public class CategoriesSelectionDialogFragment extends DialogFragment {
             if (button.getId() == R.id.uncheckAll) {
                 tracker.clearSelection();
             } else if (button.getId() == R.id.checkAll) {
-                List<Long> ids = new ArrayList<>(mItems.size());
-                for (int i = 0; i < mItems.size(); ++i) {
+                List<Long> ids = new ArrayList<>(items.size());
+                ignoreRecursiveSelection = maxCount > 0;
+                for (int i = 0; i < (maxCount > 0 ? maxCount : items.size()); ++i) {
                     ids.add((long) i);
                 }
                 tracker.setItemsSelected(ids, true);
+                ignoreRecursiveSelection = false;
             }
         }
     }
 
     private void raiseNoneSelected() {
-        boolean none = (!mCanIncludeEmptyCategory || !mIncludeEmptyCategory) && (tracker == null || !tracker.hasSelection());
+        boolean none = (!canIncludeEmptyCategory || !includeEmptyCategory) && (tracker == null || !tracker.hasSelection());
         if (getDialog() != null) {
             Button button = ((AlertDialog) getDialog()).getButton(AlertDialog.BUTTON_POSITIVE);
             if (button != null) {
@@ -164,29 +176,29 @@ public class CategoriesSelectionDialogFragment extends DialogFragment {
     }
 
     private void setupDialog() {
-        mIncludeEmptyCategoryCheckBox.setVisibility(mCanIncludeEmptyCategory ? View.VISIBLE : View.GONE);
-        mIncludeEmptyCategoryCheckBox.setChecked(mIncludeEmptyCategory);
+        mIncludeEmptyCategoryCheckBox.setVisibility(canIncludeEmptyCategory ? View.VISIBLE : View.GONE);
+        mIncludeEmptyCategoryCheckBox.setChecked(includeEmptyCategory);
 
         mRecyclerView.setLayoutManager(new LinearLayoutManager(getContext()));
         CategoryAdapter adapter = new CategoryAdapter();
         mRecyclerView.setAdapter(adapter);
 
-        if (mDatabase.getCategoryDao().hasItems()) {
+        if (database.getCategoryDao().hasItems()) {
             List<Category> list = null;
-            switch (mType) {
+            switch (reportSettings) {
                 case Categories:
                 case SeveralCategories:
-                    list = mDatabase.getCategoryDao().all();
+                    list = database.getCategoryDao().all();
                     break;
                 case IncomeCategories:
-                    list = mDatabase.getCategoryDao().allIncome();
+                    list = database.getCategoryDao().allIncome();
                     break;
                 case ExpenseCategories:
-                    list = mDatabase.getCategoryDao().allExpense();
+                    list = database.getCategoryDao().allExpense();
                     break;
             }
             if (list != null) {
-                mItems = list;
+                items = list;
                 adapter.setItems(list);
 
                 tracker = new SelectionTracker.Builder<>(
@@ -228,8 +240,24 @@ public class CategoriesSelectionDialogFragment extends DialogFragment {
                             }
                         },
                         StorageStrategy.createLongStorage())
+                        .withSelectionPredicate(new SelectionTracker.SelectionPredicate<Long>() {
+                            @Override
+                            public boolean canSetStateForKey(@NonNull Long key, boolean nextState) {
+                                return !nextState || (maxCount <= 0 || tracker.getSelection().size() < maxCount);
+                            }
+
+                            @Override
+                            public boolean canSetStateAtPosition(int position, boolean nextState) {
+                                return !nextState || (maxCount <= 0 || tracker.getSelection().size() < maxCount);
+                            }
+
+                            @Override
+                            public boolean canSelectMultiple() {
+                                return true;
+                            }
+                        })
                         .build();
-                int[] ids = mViewModel.getConfiguration().getCategories();
+                int[] ids = viewModel.getConfiguration().getCategories();
                 if (ids != null) {
                     for (Category category : list) {
                         if (category != null) {
@@ -244,9 +272,11 @@ public class CategoriesSelectionDialogFragment extends DialogFragment {
                         }
                     }
                 } else {
-                    for (long i = 0; i < list.size(); ++i) {
+                    ignoreRecursiveSelection = true;
+                    for (long i = 0; i < (maxCount > 0 ? maxCount : list.size()); ++i) {
                         tracker.select(i);
                     }
+                    ignoreRecursiveSelection = false;
                 }
                 tracker.addObserver(new SelectionTracker.SelectionObserver() {
                     @Override
@@ -258,16 +288,22 @@ public class CategoriesSelectionDialogFragment extends DialogFragment {
 
                         List<Long> ids = new ArrayList<>();
                         List<Category> queue = new ArrayList<>();
-                        queue.add(mItems.get(((Long) key).intValue()));
+                        queue.add(items.get(((Long) key).intValue()));
+                        int selectedCount = tracker.getSelection().size();
                         while (!queue.isEmpty()) {
                             Category category = queue.get(0);
                             queue.remove(0);
-                            for (int i = 0; i < mItems.size(); ++i) {
-                                if (!IntegerUtils.valueChanged(mItems.get(i).getParentId(), category.getId())) {
-                                    queue.add(mItems.get(i));
+                            for (int i = 0; i < items.size(); ++i) {
+                                if (selected && maxCount > 0 && selectedCount >= maxCount)
+                                    break;
+                                if (!IntegerUtils.valueChanged(items.get(i).getParentId(), category.getId())) {
+                                    queue.add(items.get(i));
                                     ids.add((long) i);
+                                    ++selectedCount;
                                 }
                             }
+                            if (selected && maxCount > 0 && selectedCount >= maxCount)
+                                break;
                         }
                         if (!ids.isEmpty())
                             tracker.setItemsSelected(ids, selected);
@@ -293,27 +329,27 @@ public class CategoriesSelectionDialogFragment extends DialogFragment {
         if (tracker != null) {
             ArrayList<Integer> ids = new ArrayList<>();
             for (long pos : tracker.getSelection()) {
-                ids.add(mItems.get((int) pos).getId());
+                ids.add(items.get((int) pos).getId());
             }
-            if (ids.size() != mItems.size()) {
+            if (ids.size() != items.size()) {
                 //Selected some categories
                 int[] ids_array = new int[ids.size()];
                 for (int i = 0; i < ids.size(); ++i) {
                     ids_array[i] = ids.get(i);
                 }
-                if (ids_array.length == 0 && !mCanIncludeEmptyCategory) {
-                    mViewModel.getConfiguration().setCategories(null);
+                if (ids_array.length == 0 && !canIncludeEmptyCategory) {
+                    viewModel.getConfiguration().setCategories(null);
                 } else {
-                    mViewModel.getConfiguration().setCategories(ids_array);
+                    viewModel.getConfiguration().setCategories(ids_array);
                 }
             } else {
                 //Selected all categories
-                mViewModel.getConfiguration().setCategories(null);
+                viewModel.getConfiguration().setCategories(null);
             }
         }
 
-        if (mCanIncludeEmptyCategory) {
-            mViewModel.getConfiguration().setConsiderEmptyCategory(mIncludeEmptyCategory);
+        if (canIncludeEmptyCategory) {
+            viewModel.getConfiguration().setConsiderEmptyCategory(includeEmptyCategory);
         }
     }
 

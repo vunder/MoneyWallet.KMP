@@ -541,7 +541,13 @@ public class ReportSettingsFragment extends Fragment {
                 case ExpenseCategories:
                 case SeveralCategories:
                     CategoriesSelectionDialogFragment
-                            .select(getActivity().getSupportFragmentManager(), mReportSettings)
+                            .select(
+                                    getActivity().getSupportFragmentManager(),
+                                    mReportSettings,
+                                    mReportSettings == ReportSettings.SeveralCategories
+                                            ? 5
+                                            : null
+                            )
                             .doOnSuccess(x -> refresh())
                             .subscribe();
                     break;
