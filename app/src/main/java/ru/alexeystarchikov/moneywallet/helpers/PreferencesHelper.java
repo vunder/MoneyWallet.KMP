@@ -72,6 +72,8 @@ public final class PreferencesHelper {
     public static final String APP_EXIT_CONFIRMATION = "app_exit_confirmation";
     public static final String SCHEDULE_EXECUTION_CONFIRMATION = "schedule_execution_confirmation";
     public static final String TRANSACTION_CHANGES_CANCELLATION_CONFIRMATION = "transaction_changes_cancellation_confirmation";
+    public static final String DATABASE_AUTO_BACKUP = "auto_backup";
+    public static final String DATABASE_AUTO_BACKUP_PERIOD = "auto_backup_period";
 
     public static final String TRANSACTION_AUTO_FILL = "transactionautofill";
     private static final String TRANSACTION_AUTO_CORRECT_AMOUNT = "autocorrectamount";
@@ -288,6 +290,18 @@ public final class PreferencesHelper {
                     break;
                 case APPLICATION_PREFIX + "transactionchangescancellationconfirmation":
                     editor.putBoolean(TRANSACTION_CHANGES_CANCELLATION_CONFIRMATION, Boolean.parseBoolean(option.getValue()));
+                    break;
+                case APPLICATION_PREFIX + "automaticallybackupdatabase":
+                    editor.putBoolean(DATABASE_AUTO_BACKUP, Boolean.parseBoolean(option.getValue()));
+                    break;
+                case APPLICATION_PREFIX + "halfhourscountautomaticalbackupperiod":
+                    int period = Integer.parseInt(option.getValue()) / 2 / 24;
+                    if (period == 1)
+                        editor.putString(DATABASE_AUTO_BACKUP_PERIOD, "1day");
+                    else if (period == 3)
+                        editor.putString(DATABASE_AUTO_BACKUP_PERIOD, "3days");
+                    else if (period == 7)
+                        editor.putString(DATABASE_AUTO_BACKUP_PERIOD, "7days");
                     break;
             }
         }
@@ -587,8 +601,8 @@ public final class PreferencesHelper {
         return accountId;
     }
 
-    public static void backupValues(Activity activity, OptionDao dao) {
-        SharedPreferences preferences = PreferenceManager.getDefaultSharedPreferences(activity);
+    public static void backupValues(Context context, OptionDao dao) {
+        SharedPreferences preferences = PreferenceManager.getDefaultSharedPreferences(context);
         updateOrRemoveOptionsValue(APPLICATION_PREFIX + "viewgroupsofaccounts", VIEW_GROUPS_OF_ACCOUNTS, false, preferences, dao);
         updateOrRemoveOptionsValue(APPLICATION_PREFIX + "theme", APP_THEME, "System", preferences, dao);
 
@@ -599,6 +613,28 @@ public final class PreferencesHelper {
         updateOptionsValue(APPLICATION_PREFIX + "appexitconfirmation", preferences.getBoolean(APP_EXIT_CONFIRMATION, true), dao);
         updateOptionsValue(APPLICATION_PREFIX + "scheduleexecuteconfirmation", preferences.getBoolean(SCHEDULE_EXECUTION_CONFIRMATION, true), dao);
         updateOptionsValue(APPLICATION_PREFIX + "transactionchangescancellationconfirmation", preferences.getBoolean(TRANSACTION_CHANGES_CANCELLATION_CONFIRMATION, true), dao);
+        updateOptionsValue(APPLICATION_PREFIX + "automaticallybackupdatabase", preferences.getBoolean(DATABASE_AUTO_BACKUP, false), dao);
+        if (preferences.contains(DATABASE_AUTO_BACKUP_PERIOD)) {
+            String value = preferences.getString(DATABASE_AUTO_BACKUP_PERIOD, "");
+            switch (value) {
+                case "1day":
+                    value = "48";
+                    break;
+                case "3days":
+                    value = "144";
+                    break;
+                case "7days":
+                    value = "336";
+                    break;
+                default:
+                    value = "";
+                    break;
+            }
+            if (!value.isEmpty())
+                updateOptionsValue(APPLICATION_PREFIX + "halfhourscountautomaticalbackupperiod", value, dao);
+        } else {
+            removeOptionsValue(APPLICATION_PREFIX + "halfhourscountautomaticalbackupperiod", dao);
+        }
 
         updateOptionsValue(APPLICATION_PREFIX + "viewclosedaccount", preferences.getBoolean(SHOW_CLOSED_ACCOUNTS, false), dao);
         updateOptionsValue(APPLICATION_PREFIX + "activatereceiversearch", preferences.getBoolean("activate_receiver_search", false), dao);
@@ -617,8 +653,8 @@ public final class PreferencesHelper {
 
         updateOrRemoveOptionsValue(APPLICATION_PREFIX + "showtransactiontime", SHOW_TRANSACTION_TIME, false, preferences, dao);
         updateOrRemoveOptionsValue(APPLICATION_PREFIX + "resetdatabasesettings", RESET_DATABASE_SETTINGS, "", preferences, dao);
-        if (preferences.contains(APPLICATION_PREFIX + "autofillingfields")) {
-            String[] values = preferences.getString(APPLICATION_PREFIX + "autofillingfields", "").split(",");
+        if (preferences.contains(AUTO_FILLING_FIELDS)) {
+            String[] values = preferences.getString(AUTO_FILLING_FIELDS, "").split(",");
             for (int i = 0; i < values.length; ++i) {
                 values[i] = values[i] + "=True";
             }
@@ -646,12 +682,12 @@ public final class PreferencesHelper {
             removeOptionsValue(APPLICATION_PREFIX + "accountsorder", dao);
         }
         //Reports
-        backupStandardReportSettings(activity, dao);
-        backupCustomReportSettings(activity, dao);
+        backupStandardReportSettings(context, dao);
+        backupCustomReportSettings(context, dao);
         //Transaction fields order
-        backupTransactionFieldsOrder(activity, dao);
+        backupTransactionFieldsOrder(context, dao);
         //Containers
-        backupContainers(activity, dao);
+        backupContainers(context, dao);
     }
 
     private static void updateOrRemoveOptionsValue(String externalName, String internalName, String defaultValue, SharedPreferences preferences, OptionDao dao) {
@@ -744,8 +780,8 @@ public final class PreferencesHelper {
         }
     }
 
-    private static void backupStandardReportSettings(Activity activity, OptionDao dao) {
-        File prefsDir = new File(activity.getApplicationInfo().dataDir, "shared_prefs");
+    private static void backupStandardReportSettings(Context context, OptionDao dao) {
+        File prefsDir = new File(context.getApplicationInfo().dataDir, "shared_prefs");
         if (prefsDir.exists() && prefsDir.isDirectory()) {
             String[] list = prefsDir.list();
             if (list == null)
@@ -753,7 +789,7 @@ public final class PreferencesHelper {
             for (String prefsFileName : list) {
                 prefsFileName = prefsFileName.substring(0, prefsFileName.lastIndexOf(".xml") - 1);
                 if (prefsFileName.startsWith("Report_") && prefsFileName.endsWith("_Default")) {
-                    SharedPreferences customReportPrefs = activity.getSharedPreferences(prefsFileName, Context.MODE_PRIVATE);
+                    SharedPreferences customReportPrefs = context.getSharedPreferences(prefsFileName, Context.MODE_PRIVATE);
                     if (customReportPrefs.getAll().isEmpty())
                         continue;
 
@@ -779,8 +815,8 @@ public final class PreferencesHelper {
         }
     }
 
-    private static void backupCustomReportSettings(Activity activity, OptionDao dao) {
-        SharedPreferences preferences = activity.getSharedPreferences(CUSTOM_REPORTS_CONTAINER, Context.MODE_PRIVATE);
+    private static void backupCustomReportSettings(Context context, OptionDao dao) {
+        SharedPreferences preferences = context.getSharedPreferences(CUSTOM_REPORTS_CONTAINER, Context.MODE_PRIVATE);
         Option reports = dao.find("customreports");
         if (!preferences.getAll().isEmpty()) {
             if (reports == null) {
@@ -842,7 +878,7 @@ public final class PreferencesHelper {
                 //Записываем параметры конкретного отчета
                 StringBuilder configBuilder = new StringBuilder("<?xml version=\"1.0\" encoding=\"utf-16\"?>\n" +
                         "<ArrayOfContainerValue xmlns:xsi=\"http://www.w3.org/2001/XMLSchema-instance\" xmlns:xsd=\"http://www.w3.org/2001/XMLSchema\">");
-                SharedPreferences customReportPrefs = activity.getSharedPreferences(
+                SharedPreferences customReportPrefs = context.getSharedPreferences(
                         String.format(
                                 "Report_%s_%s",
                                 preferences.getString("Class" + i, ""),
@@ -1027,8 +1063,8 @@ public final class PreferencesHelper {
         }
     }
 
-    private static void backupTransactionFieldsOrder(Activity activity, OptionDao dao) {
-        SharedPreferences preferences = activity.getSharedPreferences(TRANSACTION_FIELDS_ORDER_CONTAINER, Context.MODE_PRIVATE);
+    private static void backupTransactionFieldsOrder(Context context, OptionDao dao) {
+        SharedPreferences preferences = context.getSharedPreferences(TRANSACTION_FIELDS_ORDER_CONTAINER, Context.MODE_PRIVATE);
         Option fieldsOrder = dao.find("container_transactiobeditfieldsorder");
         Map<String, ?> all = preferences.getAll();
         int count = all.size();
@@ -1086,17 +1122,17 @@ public final class PreferencesHelper {
         return sb.toString();
     }
 
-    private static void backupContainers(Activity activity, OptionDao dao) {
+    private static void backupContainers(Context context, OptionDao dao) {
         List<String> containers = new ArrayList<>();
         Option option = dao.find("containers");
 
         //Transaction fields order
-        SharedPreferences fieldsOrderPrefs = activity.getSharedPreferences(TRANSACTION_FIELDS_ORDER_CONTAINER, Context.MODE_PRIVATE);
+        SharedPreferences fieldsOrderPrefs = context.getSharedPreferences(TRANSACTION_FIELDS_ORDER_CONTAINER, Context.MODE_PRIVATE);
         if (!fieldsOrderPrefs.getAll().isEmpty()) {
             containers.add("TransactiobEditFieldsOrder");
         }
         //Standard reports
-        File prefsDir = new File(activity.getApplicationInfo().dataDir, "shared_prefs");
+        File prefsDir = new File(context.getApplicationInfo().dataDir, "shared_prefs");
         if (prefsDir.exists() && prefsDir.isDirectory()) {
             String[] list = prefsDir.list();
             if (list != null) {
@@ -1109,7 +1145,7 @@ public final class PreferencesHelper {
             }
         }
         //Custom reports
-        SharedPreferences customReportsPrefs = activity.getSharedPreferences(PreferencesHelper.CUSTOM_REPORTS_CONTAINER, Context.MODE_PRIVATE);
+        SharedPreferences customReportsPrefs = context.getSharedPreferences(PreferencesHelper.CUSTOM_REPORTS_CONTAINER, Context.MODE_PRIVATE);
         for (int i = 0; i < customReportsPrefs.getInt("Count", 0); ++i) {
             String reportType = customReportsPrefs.getString("Class" + i, "");
             if (reportType.equals(AccountBalanceViewModel.class.getName())) {

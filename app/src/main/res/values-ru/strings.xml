@@ -135,6 +135,13 @@
 		<item>OneDrive</item>
 		<item>другое приложение…</item>
 	</string-array>
+	<string name="prefs_database_backup_auto_backup">Автоматическая архивация</string>
+	<string name="prefs_database_backup_period">Период архивации</string>
+	<string-array name="prefs_database_backup_period_titles">
+		<item>Один день</item>
+		<item>Три дня</item>
+		<item>Неделя</item>
+	</string-array>
     <string name="prefs_database_restore_choose_file">Выберите файл для восстановления базы данных</string>
 	<string name="prefs_database_restore_install_file_manager">Для работы приложения необходимо установить файловый менеджер</string>
 	<string name="prefs_database_shrink">Сжать данные</string>
@@ -248,6 +255,7 @@
 	<string name="prefs_trn_activate_project_search">Активировать поиск при выборе проекта</string>
 	<string name="prefs_trn_preserve_decimals">Отображать дроби</string>
 	<string name="prefs_trn_preserve_decimals_summary">Всегда полностью отображать десятичные дроби в суммах</string>
+	<string name="prefs_backup_section">Архивация</string>
 	<string name="prefs_backup">Архивация</string>
 	<string name="prefs_backup_description">Создать архивную копию базы данных</string>
 	<string name="prefs_backup_backup_success">Архивация завершена успешно</string>
@@ -595,5 +603,19 @@
 	<string name="receipt_no_data_message">Чек подтвержден, но информация по нему не получена\nНа обработку чека может потребоваться несколько дней</string>
 	<string name="receipt_error_title">Ошибка получения данных чека</string>
 	<string name="receipt_error_message">Ошибка получения данных чека</string>
+
+	<!-- Backup notifications -->
+	<string name="notifications_backup_channel_name">Архивация базы данных</string>
+	<string name="notifications_backup_channel_description">Уведомления об автоматической архивации базы данных</string>
+	<string name="notifications_backup_title">Создание архивной копии</string>
+	<string name="notifications_backup_preparing">Подготовка</string>
+	<string name="notifications_backup_sending_file">Отправка файла…</string>
+	<string name="notifications_backup_error_need_to_sign_in">Необходимо выполнить вход в OneDrive</string>
+	<string name="notifications_backup_error_sign_in_error">Ошибка входа в OneDrive</string>
+	<string name="notifications_backup_error_sign_in_request_error">Ошибка при отправке запроса на вход в OneDrive</string>
+	<string name="notifications_backup_error_session_request_error">Ошибка при отправке запроса на инициализацию выгрузки файла</string>
+	<string name="notifications_backup_error_session_response_error">Ошибка инициализации выгрузки файла</string>
+	<string name="notifications_backup_error_send_part_request_error">Ошибка при отправке запроса на выгрузку файла</string>
+	<string name="notifications_backup_error_send_part_response_error">Ошибка выгрузки файла</string>
 
 </resources>

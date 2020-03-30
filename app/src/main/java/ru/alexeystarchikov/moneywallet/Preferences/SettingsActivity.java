@@ -1,5 +1,6 @@
 package ru.alexeystarchikov.moneywallet.Preferences;
 
+import android.content.SharedPreferences;
 import android.os.Bundle;
 import android.view.MenuItem;
 
@@ -7,16 +8,32 @@ import androidx.annotation.Nullable;
 import androidx.fragment.app.Fragment;
 import androidx.fragment.app.FragmentTransaction;
 import androidx.preference.PreferenceFragmentCompat;
+import androidx.work.PeriodicWorkRequest;
+import androidx.work.WorkManager;
 
+import java.util.concurrent.TimeUnit;
+
+import javax.inject.Inject;
+
+import ru.alexeystarchikov.moneywallet.Cloud.OneDriveClientWrapper;
+import ru.alexeystarchikov.moneywallet.Dagger.App;
 import ru.alexeystarchikov.moneywallet.R;
+import ru.alexeystarchikov.moneywallet.Services.BackupWorker;
 import ru.alexeystarchikov.moneywallet.SingleFragmentActivity;
+import ru.alexeystarchikov.moneywallet.helpers.PreferencesHelper;
 
 public class SettingsActivity extends SingleFragmentActivity
-        implements PreferenceFragmentCompat.OnPreferenceStartFragmentCallback {
+        implements PreferenceFragmentCompat.OnPreferenceStartFragmentCallback,
+        SharedPreferences.OnSharedPreferenceChangeListener {
+
+    @Inject
+    OneDriveClientWrapper oneDriveWrapper;
 
     @Override
     protected void onCreate(@Nullable Bundle savedInstanceState) {
         super.onCreate(savedInstanceState);
+
+        ((App) getApplication()).getAppComponent().inject(this);
 
         if (getSupportActionBar() != null) {
             getSupportActionBar().setDisplayHomeAsUpEnabled(true);
@@ -66,5 +83,41 @@ public class SettingsActivity extends SingleFragmentActivity
             return true;
         }
         return super.onOptionsItemSelected(item);
+    }
+
+    @Override
+    public void onSharedPreferenceChanged(SharedPreferences sharedPreferences, String key) {
+        if (key.equals(PreferencesHelper.DATABASE_AUTO_BACKUP) || key.equals(PreferencesHelper.DATABASE_AUTO_BACKUP_PERIOD)) {
+            configureAutoBackup(
+                    sharedPreferences.getBoolean(PreferencesHelper.DATABASE_AUTO_BACKUP, false),
+                    sharedPreferences.getString(PreferencesHelper.DATABASE_AUTO_BACKUP_PERIOD, "3days")
+            );
+        }
+    }
+
+    private void configureAutoBackup(boolean enabled, String period) {
+        if (enabled) {
+            oneDriveWrapper.init().filter(x -> x).doOnSuccess(x -> {
+                PeriodicWorkRequest backupWorkRequest = new PeriodicWorkRequest.Builder(BackupWorker.class, getDays(period), TimeUnit.DAYS)
+                        .setInitialDelay(1, TimeUnit.DAYS)
+                        .addTag("autoBackup")
+                        .build();
+                WorkManager.getInstance(this).enqueue(backupWorkRequest);
+            }).subscribe();
+        } else {
+            WorkManager.getInstance(this).cancelAllWorkByTag("autoBackup");
+        }
+    }
+
+    private int getDays(String value) {
+        switch (value) {
+            case "1day":
+                return 1;
+            case "3days":
+                return 3;
+            case "7days":
+                return 7;
+        }
+        return 1;
     }
 }

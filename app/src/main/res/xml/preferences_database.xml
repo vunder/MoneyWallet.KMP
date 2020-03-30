@@ -1,39 +1,68 @@
 <?xml version="1.0" encoding="utf-8"?>
-<PreferenceScreen xmlns:app="http://schemas.android.com/apk/res-auto">
+<PreferenceScreen xmlns:app="http://schemas.android.com/apk/res-auto"
+    xmlns:android="http://schemas.android.com/apk/res/android">
 
-    <Preference
-        app:key="button_database_backup"
-        app:title="@string/prefs_backup"
-        app:summary="@string/prefs_backup_description"
-        app:iconSpaceReserved="false"/>
+    <PreferenceCategory
+        app:title="@string/prefs_backup_section"
+        app:icon="@drawable/ic_backup_black_24dp">
+
+        <Preference
+            app:iconSpaceReserved="false"
+            app:key="button_database_backup"
+            app:summary="@string/prefs_backup_description"
+            app:title="@string/prefs_backup" />
+
+        <SwitchPreference
+            app:key="auto_backup"
+            app:defaultValue="false"
+            app:title="@string/prefs_database_backup_auto_backup"
+            app:iconSpaceReserved="false" />
+
+        <ListPreference
+            app:key="auto_backup_period"
+            app:title="@string/prefs_database_backup_period"
+            app:summary="%s"
+            app:dependency="auto_backup"
+            app:defaultValue="3days"
+            app:entries="@array/prefs_database_backup_period_titles"
+            app:entryValues="@array/prefs_database_backup_period_values"
+            app:iconSpaceReserved="false" />
+
+    </PreferenceCategory>
+
+    <PreferenceCategory
+        app:title="@string/prefs_restore"
+        app:icon="@drawable/ic_cloud_download_black_24dp">
 
     <Preference
         app:key="button_database_restore"
-        app:title="@string/prefs_restore"
         app:summary="@string/prefs_restore_description"
-        app:iconSpaceReserved="false"/>
+        app:title="@string/prefs_restore"
+        app:iconSpaceReserved="false" />
+
+    </PreferenceCategory>
 
     <!--<Preference-->
-        <!--app:title="import QIF"/>-->
+    <!--app:title="import QIF"/>-->
 
     <!--<Preference-->
-        <!--app:title="import CSV"/>-->
+    <!--app:title="import CSV"/>-->
 
     <!--<Preference-->
-        <!--app:title="export"/>-->
+    <!--app:title="export"/>-->
 
     <Preference
+        app:iconSpaceReserved="false"
         app:key="button_database_shrink"
-        app:title="@string/prefs_database_shrink"
-        app:iconSpaceReserved="false"/>
+        app:title="@string/prefs_database_shrink" />
 
     <ru.alexeystarchikov.moneywallet.Preferences.DatabaseResetPreference
-        app:key="clear_database"
-        app:title="@string/prefs_database_reset"
-        app:summary="@string/prefs_database_reset_description"
         app:dialogTitle="@string/prefs_database_reset"
-        app:positiveButtonText="@string/dialog_ok"
+        app:iconSpaceReserved="false"
+        app:key="clear_database"
         app:negativeButtonText="@string/dialog_cancel"
-        app:iconSpaceReserved="false" />
+        app:positiveButtonText="@string/dialog_ok"
+        app:summary="@string/prefs_database_reset_description"
+        app:title="@string/prefs_database_reset" />
 
 </PreferenceScreen>

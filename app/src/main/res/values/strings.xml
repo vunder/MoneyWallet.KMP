@@ -207,6 +207,18 @@
         <item>OneDrive</item>
         <item>other application…</item>
     </string-array>
+    <string name="prefs_database_backup_auto_backup">Automatically back up</string>
+    <string name="prefs_database_backup_period">Backup period</string>
+    <string-array name="prefs_database_backup_period_titles">
+        <item>Day</item>
+        <item>Three days</item>
+        <item>Week</item>
+    </string-array>
+    <string-array name="prefs_database_backup_period_values">
+        <item>1day</item>
+        <item>3days</item>
+        <item>7days</item>
+    </string-array>
     <string name="prefs_database_restore_choose_file">Select a File to restore database</string>
     <string name="prefs_database_restore_install_file_manager">Please install a File Manager</string>
     <string name="prefs_database_reset">Reset database</string>
@@ -244,6 +256,7 @@
     <string name="prefs_trn_activate_project_search">Activate search when selecting project</string>
     <string name="prefs_trn_preserve_decimals">Preserve decimals</string>
     <string name="prefs_trn_preserve_decimals_summary">Always preserve decimal places for amount values</string>
+    <string name="prefs_backup_section">Backup</string>
     <string name="prefs_backup">Back up</string>
     <string name="prefs_backup_description">Back up current database</string>
     <string name="prefs_backup_backup_success">Backup successfully completed</string>
@@ -594,5 +607,19 @@ Inputed value %s is equals to "%s" account balance %s</string>
     <string name="receipt_no_data_message">Receipt confirmed however information was not found\nIt takes up to three days to process new receipt</string>
     <string name="receipt_error_title">Error getting receipt details</string>
     <string name="receipt_error_message">Error getting receipt details</string>
+
+    <!-- Backup notifications -->
+    <string name="notifications_backup_channel_name">Database backup</string>
+    <string name="notifications_backup_channel_description">Automatic database backup notifications</string>
+    <string name="notifications_backup_title">Creating database backup</string>
+    <string name="notifications_backup_preparing">Preparing</string>
+    <string name="notifications_backup_sending_file">Sending file…</string>
+    <string name="notifications_backup_error_need_to_sign_in">Need to sign in to OneDrive</string>
+    <string name="notifications_backup_error_sign_in_error">Error while signing in to OneDrive</string>
+    <string name="notifications_backup_error_sign_in_request_error">Error while sending sing-in request</string>
+    <string name="notifications_backup_error_session_request_error">Error while sending initial upload request</string>
+    <string name="notifications_backup_error_session_response_error">Error while initializing upload</string>
+    <string name="notifications_backup_error_send_part_request_error">Error while sending file request</string>
+    <string name="notifications_backup_error_send_part_response_error">Error while sending file</string>
 
 </resources>
