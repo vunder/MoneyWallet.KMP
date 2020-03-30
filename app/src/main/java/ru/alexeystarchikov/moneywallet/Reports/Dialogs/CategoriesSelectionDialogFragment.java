@@ -36,9 +36,9 @@ import butterknife.OnCheckedChanged;
 import butterknife.OnClick;
 import butterknife.Unbinder;
 import io.reactivex.Maybe;
-import io.reactivex.disposables.CompositeDisposable;
 import ru.alexeystarchikov.moneywallet.Dagger.App;
 import ru.alexeystarchikov.moneywallet.Dao.MoneyWalletDatabase;
+import ru.alexeystarchikov.moneywallet.IntegerUtils;
 import ru.alexeystarchikov.moneywallet.Models.Category;
 import ru.alexeystarchikov.moneywallet.R;
 import ru.alexeystarchikov.moneywallet.Reports.Models.ReportPresenter;
@@ -80,8 +80,8 @@ public class CategoriesSelectionDialogFragment extends DialogFragment {
     private ReportSettings mType;
     private SelectionTracker<Long> tracker;
     private List<Category> mItems;
-    private CompositeDisposable mCompositeDisposable = new CompositeDisposable();
-    private Unbinder mUnbinder;
+    private Unbinder unbinder;
+    private boolean ignoreRecursiveSelection;
 
     @BindView(R.id.includeEmptyCategory)
     CheckBox mIncludeEmptyCategoryCheckBox;
@@ -113,7 +113,7 @@ public class CategoriesSelectionDialogFragment extends DialogFragment {
     @SuppressLint("InflateParams")
     public Dialog onCreateDialog(@Nullable Bundle savedInstanceState) {
         View view = LayoutInflater.from(getContext()).inflate(R.layout.dialog_report_category_selection, null);
-        mUnbinder = ButterKnife.bind(this, view);
+        unbinder = ButterKnife.bind(this, view);
         setupDialog();
 
         AlertDialog.Builder builder = new AlertDialog.Builder(getContext())
@@ -128,8 +128,7 @@ public class CategoriesSelectionDialogFragment extends DialogFragment {
 
     @Override
     public void onDestroyView() {
-        mUnbinder.unbind();
-        mCompositeDisposable.dispose();
+        unbinder.unbind();
         super.onDestroyView();
     }
 
@@ -145,17 +144,18 @@ public class CategoriesSelectionDialogFragment extends DialogFragment {
             if (button.getId() == R.id.uncheckAll) {
                 tracker.clearSelection();
             } else if (button.getId() == R.id.checkAll) {
+                List<Long> ids = new ArrayList<>(mItems.size());
                 for (int i = 0; i < mItems.size(); ++i) {
-                    tracker.select((long) i);
+                    ids.add((long) i);
                 }
+                tracker.setItemsSelected(ids, true);
             }
         }
-        raiseNoneSelected();
     }
 
     private void raiseNoneSelected() {
         boolean none = (!mCanIncludeEmptyCategory || !mIncludeEmptyCategory) && (tracker == null || !tracker.hasSelection());
-        if (getDialog() != null && mType != ReportSettings.Categories) {
+        if (getDialog() != null) {
             Button button = ((AlertDialog) getDialog()).getButton(AlertDialog.BUTTON_POSITIVE);
             if (button != null) {
                 button.setEnabled(!none);
@@ -193,7 +193,40 @@ public class CategoriesSelectionDialogFragment extends DialogFragment {
                         "mySelection",
                         mRecyclerView,
                         new MyStableIdKeyProvider(mRecyclerView),
-                        new CategoryDetailsLookup(mRecyclerView),
+                        new ItemDetailsLookup<Long>() {
+                            @Nullable
+                            @Override
+                            public ItemDetails<Long> getItemDetails(@NonNull MotionEvent e) {
+                                View view = mRecyclerView.findChildViewUnder(e.getX(), e.getY());
+                                if (view != null) {
+                                    RecyclerView.ViewHolder vh = mRecyclerView.getChildViewHolder(view);
+                                    if (vh != null) {
+                                        return new ItemDetailsLookup.ItemDetails<Long>() {
+                                            @Override
+                                            public int getPosition() {
+                                                return vh.getAdapterPosition();
+                                            }
+
+                                            @Override
+                                            public Long getSelectionKey() {
+                                                return (long) vh.getAdapterPosition();
+                                            }
+
+//                                        @Override
+//                                        public boolean inSelectionHotspot(@NonNull MotionEvent e) {
+//                                            return selectionMode;
+//                                        }
+//
+//                                        @Override
+//                                        public boolean inDragRegion(@NonNull MotionEvent e) {
+//                                            return false;
+//                                        }
+                                        };
+                                    }
+                                }
+                                return null;
+                            }
+                        },
                         StorageStrategy.createLongStorage())
                         .build();
                 int[] ids = mViewModel.getConfiguration().getCategories();
@@ -217,6 +250,32 @@ public class CategoriesSelectionDialogFragment extends DialogFragment {
                 }
                 tracker.addObserver(new SelectionTracker.SelectionObserver() {
                     @Override
+                    public void onItemStateChanged(@NonNull Object key, boolean selected) {
+                        if (ignoreRecursiveSelection)
+                            return;
+
+                        ignoreRecursiveSelection = true;
+
+                        List<Long> ids = new ArrayList<>();
+                        List<Category> queue = new ArrayList<>();
+                        queue.add(mItems.get(((Long) key).intValue()));
+                        while (!queue.isEmpty()) {
+                            Category category = queue.get(0);
+                            queue.remove(0);
+                            for (int i = 0; i < mItems.size(); ++i) {
+                                if (!IntegerUtils.valueChanged(mItems.get(i).getParentId(), category.getId())) {
+                                    queue.add(mItems.get(i));
+                                    ids.add((long) i);
+                                }
+                            }
+                        }
+                        if (!ids.isEmpty())
+                            tracker.setItemsSelected(ids, selected);
+
+                        ignoreRecursiveSelection = false;
+                    }
+
+                    @Override
                     public void onSelectionChanged() {
                         raiseNoneSelected();
                     }
@@ -228,14 +287,6 @@ public class CategoriesSelectionDialogFragment extends DialogFragment {
             adapter.setItems(list);
             raiseNoneSelected();
         }
-
-//        SearchView searchView = view.findViewById(R.id.search_view);
-//        mCompositeDisposable.add(RxSearchView.queryTextChangeEvents(searchView)
-//                .debounce(Settings.SEARCH_DELAY, TimeUnit.MILLISECONDS)
-//                .distinctUntilChanged()
-//                .subscribeOn(Schedulers.io())
-//                .observeOn(AndroidSchedulers.mainThread())
-//                .subscribe());
     }
 
     private void saveState() {
@@ -282,30 +333,6 @@ public class CategoriesSelectionDialogFragment extends DialogFragment {
             mCheckBox.setChecked(isActivated);
         }
 
-        ItemDetailsLookup.ItemDetails<Long> getItemDetails() {
-            return new ItemDetailsLookup.ItemDetails<Long>() {
-                @Override
-                public int getPosition() {
-                    return getAdapterPosition();
-                }
-
-                @Override
-                public Long getSelectionKey() {
-                    return (long) getAdapterPosition();
-                }
-
-//                @Override
-//                public boolean inSelectionHotspot(@NonNull MotionEvent e) {
-//                    return true;
-//                }
-//
-//                @Override
-//                public boolean inDragRegion(@NonNull MotionEvent e) {
-//                    return false;
-//                }
-            };
-        }
-
         @Override
         public void onCheckedChanged(CompoundButton buttonView, boolean isChecked) {
             long key = getAdapterPosition();
@@ -313,33 +340,10 @@ public class CategoriesSelectionDialogFragment extends DialogFragment {
                 tracker.select(key);
             else
                 tracker.deselect(key);
-            raiseNoneSelected();
-        }
-    }
-
-    private static class CategoryDetailsLookup extends ItemDetailsLookup<Long> {
-        private RecyclerView mRecyclerView;
-
-        CategoryDetailsLookup(RecyclerView recyclerView) {
-            mRecyclerView = recyclerView;
-        }
-
-        @Nullable
-        @Override
-        public ItemDetails<Long> getItemDetails(@NonNull MotionEvent e) {
-            View view = mRecyclerView.findChildViewUnder(e.getX(), e.getY());
-            if (view != null) {
-                RecyclerView.ViewHolder vh = mRecyclerView.getChildViewHolder(view);
-                if (vh != null) {
-                    return ((CategoryHolder) vh).getItemDetails();
-                }
-            }
-            return null;
         }
     }
 
     private class CategoryAdapter extends RecyclerView.Adapter<CategoryHolder> {
-
         private List<CategoryItem> mCategories = new ArrayList<>();
         private SelectionTracker<Long> tracker;
 
