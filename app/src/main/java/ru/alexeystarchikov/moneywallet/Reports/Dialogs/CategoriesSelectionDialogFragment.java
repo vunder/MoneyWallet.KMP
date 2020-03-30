@@ -38,6 +38,7 @@ import butterknife.Unbinder;
 import io.reactivex.Maybe;
 import ru.alexeystarchikov.moneywallet.Dagger.App;
 import ru.alexeystarchikov.moneywallet.Dao.MoneyWalletDatabase;
+import ru.alexeystarchikov.moneywallet.IntegerUtils;
 import ru.alexeystarchikov.moneywallet.Models.Category;
 import ru.alexeystarchikov.moneywallet.R;
 import ru.alexeystarchikov.moneywallet.Reports.Models.ReportPresenter;
@@ -79,7 +80,8 @@ public class CategoriesSelectionDialogFragment extends DialogFragment {
     private ReportSettings mType;
     private SelectionTracker<Long> tracker;
     private List<Category> mItems;
-    private Unbinder mUnbinder;
+    private Unbinder unbinder;
+    private boolean ignoreRecursiveSelection;
 
     @BindView(R.id.includeEmptyCategory)
     CheckBox mIncludeEmptyCategoryCheckBox;
@@ -111,7 +113,7 @@ public class CategoriesSelectionDialogFragment extends DialogFragment {
     @SuppressLint("InflateParams")
     public Dialog onCreateDialog(@Nullable Bundle savedInstanceState) {
         View view = LayoutInflater.from(getContext()).inflate(R.layout.dialog_report_category_selection, null);
-        mUnbinder = ButterKnife.bind(this, view);
+        unbinder = ButterKnife.bind(this, view);
         setupDialog();
 
         AlertDialog.Builder builder = new AlertDialog.Builder(getContext())
@@ -126,7 +128,7 @@ public class CategoriesSelectionDialogFragment extends DialogFragment {
 
     @Override
     public void onDestroyView() {
-        mUnbinder.unbind();
+        unbinder.unbind();
         super.onDestroyView();
     }
 
@@ -247,6 +249,32 @@ public class CategoriesSelectionDialogFragment extends DialogFragment {
                     }
                 }
                 tracker.addObserver(new SelectionTracker.SelectionObserver() {
+                    @Override
+                    public void onItemStateChanged(@NonNull Object key, boolean selected) {
+                        if (ignoreRecursiveSelection)
+                            return;
+
+                        ignoreRecursiveSelection = true;
+
+                        List<Long> ids = new ArrayList<>();
+                        List<Category> queue = new ArrayList<>();
+                        queue.add(mItems.get(((Long) key).intValue()));
+                        while (!queue.isEmpty()) {
+                            Category category = queue.get(0);
+                            queue.remove(0);
+                            for (int i = 0; i < mItems.size(); ++i) {
+                                if (!IntegerUtils.valueChanged(mItems.get(i).getParentId(), category.getId())) {
+                                    queue.add(mItems.get(i));
+                                    ids.add((long) i);
+                                }
+                            }
+                        }
+                        if (!ids.isEmpty())
+                            tracker.setItemsSelected(ids, selected);
+
+                        ignoreRecursiveSelection = false;
+                    }
+
                     @Override
                     public void onSelectionChanged() {
                         raiseNoneSelected();

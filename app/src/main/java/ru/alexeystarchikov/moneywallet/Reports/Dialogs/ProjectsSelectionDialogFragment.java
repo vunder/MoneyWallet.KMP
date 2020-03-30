@@ -38,6 +38,7 @@ import butterknife.Unbinder;
 import io.reactivex.Maybe;
 import ru.alexeystarchikov.moneywallet.Dagger.App;
 import ru.alexeystarchikov.moneywallet.Dao.MoneyWalletDatabase;
+import ru.alexeystarchikov.moneywallet.IntegerUtils;
 import ru.alexeystarchikov.moneywallet.Models.Project;
 import ru.alexeystarchikov.moneywallet.R;
 import ru.alexeystarchikov.moneywallet.Reports.Models.ReportPresenter;
@@ -78,6 +79,7 @@ public class ProjectsSelectionDialogFragment extends DialogFragment {
     private SelectionTracker<Long> tracker;
     private List<Project> items;
     private Unbinder unbinder;
+    private boolean ignoreRecursiveSelection;
 
     @BindView(R.id.includeEmptyProject)
     CheckBox includeEmptyProjectCheckBox;
@@ -235,6 +237,32 @@ public class ProjectsSelectionDialogFragment extends DialogFragment {
                     }
                 }
                 tracker.addObserver(new SelectionTracker.SelectionObserver() {
+                    @Override
+                    public void onItemStateChanged(@NonNull Object key, boolean selected) {
+                        if (ignoreRecursiveSelection)
+                            return;
+
+                        ignoreRecursiveSelection = true;
+
+                        List<Long> ids = new ArrayList<>();
+                        List<Project> queue = new ArrayList<>();
+                        queue.add(items.get(((Long) key).intValue()));
+                        while (!queue.isEmpty()) {
+                            Project project = queue.get(0);
+                            queue.remove(0);
+                            for (int i = 0; i < items.size(); ++i) {
+                                if (!IntegerUtils.valueChanged(items.get(i).getParentId(), project.getId())) {
+                                    queue.add(items.get(i));
+                                    ids.add((long) i);
+                                }
+                            }
+                        }
+                        if (!ids.isEmpty())
+                            tracker.setItemsSelected(ids, selected);
+
+                        ignoreRecursiveSelection = false;
+                    }
+
                     @Override
                     public void onSelectionChanged() {
                         raiseNoneSelected();
