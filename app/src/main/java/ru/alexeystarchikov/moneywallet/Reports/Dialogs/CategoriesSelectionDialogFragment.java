@@ -80,7 +80,6 @@ public class CategoriesSelectionDialogFragment extends DialogFragment {
     private ReportSettings mType;
     private SelectionTracker<Long> tracker;
     private List<Category> mItems;
-    private CompositeDisposable mCompositeDisposable = new CompositeDisposable();
     private Unbinder mUnbinder;
 
     @BindView(R.id.includeEmptyCategory)
@@ -129,7 +128,6 @@ public class CategoriesSelectionDialogFragment extends DialogFragment {
     @Override
     public void onDestroyView() {
         mUnbinder.unbind();
-        mCompositeDisposable.dispose();
         super.onDestroyView();
     }
 
@@ -155,7 +153,7 @@ public class CategoriesSelectionDialogFragment extends DialogFragment {
 
     private void raiseNoneSelected() {
         boolean none = (!mCanIncludeEmptyCategory || !mIncludeEmptyCategory) && (tracker == null || !tracker.hasSelection());
-        if (getDialog() != null && mType != ReportSettings.Categories) {
+        if (getDialog() != null) {
             Button button = ((AlertDialog) getDialog()).getButton(AlertDialog.BUTTON_POSITIVE);
             if (button != null) {
                 button.setEnabled(!none);
@@ -261,14 +259,6 @@ public class CategoriesSelectionDialogFragment extends DialogFragment {
             adapter.setItems(list);
             raiseNoneSelected();
         }
-
-//        SearchView searchView = view.findViewById(R.id.search_view);
-//        mCompositeDisposable.add(RxSearchView.queryTextChangeEvents(searchView)
-//                .debounce(Settings.SEARCH_DELAY, TimeUnit.MILLISECONDS)
-//                .distinctUntilChanged()
-//                .subscribeOn(Schedulers.io())
-//                .observeOn(AndroidSchedulers.mainThread())
-//                .subscribe());
     }
 
     private void saveState() {
@@ -322,12 +312,10 @@ public class CategoriesSelectionDialogFragment extends DialogFragment {
                 tracker.select(key);
             else
                 tracker.deselect(key);
-            raiseNoneSelected();
         }
     }
 
     private class CategoryAdapter extends RecyclerView.Adapter<CategoryHolder> {
-
         private List<CategoryItem> mCategories = new ArrayList<>();
         private SelectionTracker<Long> tracker;
 
