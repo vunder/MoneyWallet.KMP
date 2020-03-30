@@ -608,4 +608,18 @@ Inputed value %s is equals to "%s" account balance %s</string>
     <string name="receipt_error_title">Error getting receipt details</string>
     <string name="receipt_error_message">Error getting receipt details</string>
 
+    <!-- Backup notifications -->
+    <string name="notifications_backup_channel_name">Database backup</string>
+    <string name="notifications_backup_channel_description">Automatic database backup notifications</string>
+    <string name="notifications_backup_title">Creating database backup</string>
+    <string name="notifications_backup_preparing">Preparing</string>
+    <string name="notifications_backup_sending_file">Sending file…</string>
+    <string name="notifications_backup_error_need_to_sign_in">Need to sign in to OneDrive</string>
+    <string name="notifications_backup_error_sign_in_error">Error while signing in to OneDrive</string>
+    <string name="notifications_backup_error_sign_in_request_error">Error while sending sing-in request</string>
+    <string name="notifications_backup_error_session_request_error">Error while sending initial upload request</string>
+    <string name="notifications_backup_error_session_response_error">Error while initializing upload</string>
+    <string name="notifications_backup_error_send_part_request_error">Error while sending file request</string>
+    <string name="notifications_backup_error_send_part_response_error">Error while sending file</string>
+
 </resources>

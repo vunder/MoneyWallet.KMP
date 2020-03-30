@@ -35,7 +35,6 @@ import ru.alexeystarchikov.moneywallet.Encryption;
 import ru.alexeystarchikov.moneywallet.R;
 import ru.alexeystarchikov.moneywallet.Services.Models.Token;
 import ru.alexeystarchikov.moneywallet.Services.Models.UploadSession;
-import ru.alexeystarchikov.moneywallet.StringUtils;
 import ru.alexeystarchikov.moneywallet.helpers.PreferencesHelper;
 
 public class BackupWorker extends Worker {
@@ -61,19 +60,19 @@ public class BackupWorker extends Worker {
                         : new Notification.Builder(getApplicationContext())
         )
                 .setSmallIcon(R.drawable.ic_stat_tile)
-                .setContentTitle("Creating database backup")
+                .setContentTitle(getString(R.string.notifications_backup_title))
                 .setPriority(Notification.PRIORITY_DEFAULT)
                 .setProgress(0, 0, true);
         notificationManager = NotificationManagerCompat.from(getApplicationContext());
 
-        updateNotification("Preparing");
+        updateNotification(R.string.notifications_backup_preparing);
 
         //Getting refresh token
         SharedPreferences livePreferences = getApplicationContext().getSharedPreferences("com.microsoft.live", Context.MODE_PRIVATE);
         String refreshToken = livePreferences.getString("refresh_token", "");
         if (refreshToken.isEmpty()) {
             //No refresh token
-            errorNotification("Need to sign in to OneDrive");
+            errorNotification(R.string.notifications_backup_error_need_to_sign_in);
             return Result.success();
         }
 
@@ -97,7 +96,7 @@ public class BackupWorker extends Worker {
         try {
             Response tokenResponse = client.newCall(tokenRequest).execute();
             if (tokenResponse.code() != 200 || tokenResponse.body() == null) {
-                errorNotification("Error while signing in to OneDrive");
+                errorNotification(R.string.notifications_backup_error_sign_in_error);
                 return Result.failure();
             }
             token = gson.fromJson(tokenResponse.body().charStream(), Token.class);
@@ -105,12 +104,12 @@ public class BackupWorker extends Worker {
         } catch (IOException e) {
             e.printStackTrace();
             Log.e(TAG, "token refresh", e);
-            errorNotification("Error while sending sing in request");
+            errorNotification(R.string.notifications_backup_error_sign_in_request_error);
             return Result.failure();
         }
 
         //Uploading file
-        updateNotification("Sending file...");
+        updateNotification(R.string.notifications_backup_sending_file);
         SimpleDateFormat sdf = new SimpleDateFormat("yyyy-MM-dd-HH-mm-ss", Locale.getDefault());
         String filename = String.format("%s-auto.sqlite", sdf.format(Calendar.getInstance(Locale.getDefault()).getTime()));
         //Creating upload session
@@ -127,17 +126,17 @@ public class BackupWorker extends Worker {
                 if (sessionResponse.body() != null) {
                     Log.e(TAG, "Session create error:\n" + sessionResponse.body().string());
                 }
-                errorNotification("Error while session request");
+                errorNotification(R.string.notifications_backup_error_session_response_error);
                 return Result.failure();
             }
         } catch (IOException e) {
             e.printStackTrace();
             Log.e(TAG, "session create error", e);
-            errorNotification("Error sending session request");
+            errorNotification(R.string.notifications_backup_error_session_request_error);
             return Result.failure();
         }
         if (sessionResponse.body() == null) {
-            errorNotification("Error while reading session response");
+            errorNotification(R.string.notifications_backup_error_session_response_error);
             return Result.failure();
         }
         UploadSession uploadSession = gson.fromJson(sessionResponse.body().charStream(), UploadSession.class);
@@ -163,14 +162,14 @@ public class BackupWorker extends Worker {
                     if (partResponse.body() != null) {
                         Log.e(TAG, "Error uploading part\n" + partResponse.body().string());
                     }
-                    errorNotification("Error while uploading file");
+                    errorNotification(R.string.notifications_backup_error_send_part_response_error);
                     removeSession(client, uploadSession.uploadUrl, token.accessToken);
                     return Result.failure();
                 }
             } catch (IOException e) {
                 e.printStackTrace();
                 Log.e(TAG, "Part upload exception", e);
-                errorNotification("Error while uploading file");
+                errorNotification(R.string.notifications_backup_error_send_part_request_error);
                 removeSession(client, uploadSession.uploadUrl, token.accessToken);
                 return Result.failure();
             }
@@ -200,14 +199,14 @@ public class BackupWorker extends Worker {
 //            return Result.failure();
 //        }
 
-        finishNotification("Done!");
+        finishNotification();
         return Result.success();
     }
 
     private void createNotificationChannel() {
         if (Build.VERSION.SDK_INT >= Build.VERSION_CODES.O) {
-            String name = "Database backup";//getApplicationContext().getString(R.string.database_backup_channel_name);
-            String descriptionText = "Automatic database backup notifications";//getApplicationContext().getString(R.string.database_backup_channel_description);
+            String name = getString(R.string.notifications_backup_channel_name);
+            String descriptionText = getString(R.string.notifications_backup_channel_description);
             int importance = NotificationManager.IMPORTANCE_LOW;
             NotificationChannel channel = new NotificationChannel(CHANNEL_ID, name, importance);
             channel.setShowBadge(false);
@@ -237,8 +236,8 @@ public class BackupWorker extends Worker {
         return data;
     }
 
-    private void updateNotification(String message) {
-        builder.setContentText(message);
+    private void updateNotification(int messageId) {
+        builder.setContentText(getString(messageId));
         notificationManager.notify(1, builder.build());
     }
 
@@ -247,18 +246,17 @@ public class BackupWorker extends Worker {
         notificationManager.notify(1, builder.build());
     }
 
-    private void finishNotification(String message) {
-        if (!StringUtils.isEmpty(message))
-            builder.setContentText(message);
+    private void finishNotification() {
         builder
+                .setContentText("Done!")
                 .setProgress(0, 0, false)
                 .setAutoCancel(true);
         notificationManager.notify(1, builder.build());
     }
 
-    private void errorNotification(String message) {
+    private void errorNotification(int messageId) {
         builder
-                .setContentText(message)
+                .setContentText(getString(messageId))
                 .setProgress(0, 0, false)
                 .setAutoCancel(true);
         notificationManager.notify(1, builder.build());
@@ -276,5 +274,9 @@ public class BackupWorker extends Worker {
         } catch (IOException e) {
             Log.e(TAG, "removeSession error", e);
         }
+    }
+
+    private String getString(int stringId) {
+        return getApplicationContext().getString(stringId);
     }
 }
