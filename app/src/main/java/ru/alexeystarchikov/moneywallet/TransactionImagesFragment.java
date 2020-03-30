@@ -182,8 +182,7 @@ public class TransactionImagesFragment extends Fragment implements OnBackPressed
                             }
                             return null;
                         }
-                    }
-                    ,
+                    },
                     StorageStrategy.createLongStorage()
             ).withSelectionPredicate(new SelectionTracker.SelectionPredicate<Long>() {
                 @Override
