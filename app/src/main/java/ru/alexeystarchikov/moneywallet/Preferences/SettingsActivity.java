@@ -13,6 +13,10 @@ import androidx.work.WorkManager;
 
 import java.util.concurrent.TimeUnit;
 
+import javax.inject.Inject;
+
+import ru.alexeystarchikov.moneywallet.Cloud.OneDriveClientWrapper;
+import ru.alexeystarchikov.moneywallet.Dagger.App;
 import ru.alexeystarchikov.moneywallet.R;
 import ru.alexeystarchikov.moneywallet.Services.BackupWorker;
 import ru.alexeystarchikov.moneywallet.SingleFragmentActivity;
@@ -22,9 +26,14 @@ public class SettingsActivity extends SingleFragmentActivity
         implements PreferenceFragmentCompat.OnPreferenceStartFragmentCallback,
         SharedPreferences.OnSharedPreferenceChangeListener {
 
+    @Inject
+    OneDriveClientWrapper oneDriveWrapper;
+
     @Override
     protected void onCreate(@Nullable Bundle savedInstanceState) {
         super.onCreate(savedInstanceState);
+
+        ((App) getApplication()).getAppComponent().inject(this);
 
         if (getSupportActionBar() != null) {
             getSupportActionBar().setDisplayHomeAsUpEnabled(true);
@@ -88,11 +97,13 @@ public class SettingsActivity extends SingleFragmentActivity
 
     private void configureAutoBackup(boolean enabled, String period) {
         if (enabled) {
-            PeriodicWorkRequest backupWorkRequest = new PeriodicWorkRequest.Builder(BackupWorker.class, getDays(period), TimeUnit.DAYS)
-                    .setInitialDelay(1, TimeUnit.DAYS)
-                    .addTag("autoBackup")
-                    .build();
-            WorkManager.getInstance(this).enqueue(backupWorkRequest);
+            oneDriveWrapper.init().filter(x -> x).doOnSuccess(x -> {
+                PeriodicWorkRequest backupWorkRequest = new PeriodicWorkRequest.Builder(BackupWorker.class, getDays(period), TimeUnit.DAYS)
+                        .setInitialDelay(1, TimeUnit.DAYS)
+                        .addTag("autoBackup")
+                        .build();
+                WorkManager.getInstance(this).enqueue(backupWorkRequest);
+            }).subscribe();
         } else {
             WorkManager.getInstance(this).cancelAllWorkByTag("autoBackup");
         }
