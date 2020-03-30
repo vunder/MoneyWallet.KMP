@@ -174,7 +174,9 @@ public class BudgetDetailsViewModel extends AndroidViewModel {
                 projectsBuilder.append("(ProjectProjectID IS NULL)");
             }
             if (!StringUtils.isEmpty(projectIds) || (projectsBuilder.length() > 0)) {
-                projectIds = projectIds.substring(0, projectIds.length() - 1);
+                if (!StringUtils.isEmpty(projectIds)) {
+                    projectIds = projectIds.substring(0, projectIds.length() - 1);
+                }
                 boolean flag = false;
                 if (projectsBuilder.length() > 0) {
                     projectsBuilder

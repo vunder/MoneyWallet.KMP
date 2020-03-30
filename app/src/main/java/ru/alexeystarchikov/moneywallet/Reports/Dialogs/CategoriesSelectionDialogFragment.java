@@ -274,6 +274,7 @@ public class CategoriesSelectionDialogFragment extends DialogFragment {
             super(inflater.inflate(R.layout.list_item_report_category, parent, false));
 
             mCheckBox = itemView.findViewById(R.id.checkBox);
+            mCheckBox.setOnCheckedChangeListener(this);
         }
 
         public void bind(Category category, int level, boolean isActivated) {
@@ -312,6 +313,7 @@ public class CategoriesSelectionDialogFragment extends DialogFragment {
                 tracker.select(key);
             else
                 tracker.deselect(key);
+            raiseNoneSelected();
         }
     }
 

@@ -271,6 +271,7 @@ public class AccountsSelectionDialogFragment extends DialogFragment {
                 tracker.select(key);
             else
                 tracker.deselect(key);
+            raiseNoneSelected();
         }
     }
 

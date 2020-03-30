@@ -123,8 +123,8 @@
 	<string name="prefs_confirmations">Подтверждения</string>
 	<string name="prefs_confirmations_description">Включение или отключение подтверждений</string>
 	<string name="prefs_confirmations_app_exit">Выход из приложения</string>
-	<string name="prefs_confirmations_app_exit_description">Дважды нажать "назад", чтобы выйти из приложения</string>
-	<string name="prefs_confirmations_app_exit_toast">Нажмите "назад" еще раз, чтобы выйти</string>
+	<string name="prefs_confirmations_app_exit_description">Дважды нажать \"назад\", чтобы выйти из приложения</string>
+	<string name="prefs_confirmations_app_exit_toast">Нажмите \"назад\" еще раз, чтобы выйти</string>
 	<string name="prefs_confirmations_schedule_execution">Выполнение запланированного платежа</string>
 	<string name="prefs_confirmations_transaction_changes_cancellation">Подтверждать отмену изменений параметров платежа</string>
 	<string name="prefs_database_description">Операции с базой данных</string>
