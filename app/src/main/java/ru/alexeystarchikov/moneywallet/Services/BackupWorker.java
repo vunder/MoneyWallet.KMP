@@ -40,38 +40,39 @@ import ru.alexeystarchikov.moneywallet.helpers.PreferencesHelper;
 public class BackupWorker extends Worker {
     private static final String CHANNEL_ID = "database_backup_channel";
     private static final int SESSION_PART_SIZE = 327680;
+    private static final String TAG = BackupWorker.class.getSimpleName();
 
     public BackupWorker(@NonNull Context context, @NonNull WorkerParameters workerParams) {
         super(context, workerParams);
     }
+
+    private Notification.Builder builder;
+    private NotificationManagerCompat notificationManager;
 
     @NonNull
     @Override
     public Result doWork() {
         //Creating notification
         createNotificationChannel();
-        Notification.Builder builder = (
+        builder = (
                 Build.VERSION.SDK_INT >= Build.VERSION_CODES.O
                         ? new Notification.Builder(getApplicationContext(), CHANNEL_ID)
                         : new Notification.Builder(getApplicationContext())
         )
                 .setSmallIcon(R.drawable.ic_stat_tile)
                 .setContentTitle("Creating database backup")
-                .setContentText("Preparing")
                 .setPriority(Notification.PRIORITY_DEFAULT)
                 .setProgress(0, 0, true);
-        NotificationManagerCompat notificationManager = NotificationManagerCompat.from(getApplicationContext());
-        notificationManager.notify(1, builder.build());
+        notificationManager = NotificationManagerCompat.from(getApplicationContext());
+
+        updateNotification("Preparing");
 
         //Getting refresh token
         SharedPreferences livePreferences = getApplicationContext().getSharedPreferences("com.microsoft.live", Context.MODE_PRIVATE);
         String refreshToken = livePreferences.getString("refresh_token", "");
         if (refreshToken.isEmpty()) {
             //No refresh token
-            builder
-                    .setContentText("Need to sign in to OneDrive")
-                    .setProgress(0, 0, false);
-            notificationManager.notify(1, builder.build());
+            errorNotification("Need to sign in to OneDrive");
             return Result.success();
         }
 
@@ -95,26 +96,20 @@ public class BackupWorker extends Worker {
         try {
             Response tokenResponse = client.newCall(tokenRequest).execute();
             if (tokenResponse.code() != 200 || tokenResponse.body() == null) {
-                builder
-                        .setContentText("Error while signing in to OneDrive")
-                        .setProgress(0, 0, false);
-                notificationManager.notify(1, builder.build());
+                errorNotification("Error while signing in to OneDrive");
                 return Result.failure();
             }
             token = gson.fromJson(tokenResponse.body().charStream(), Token.class);
             livePreferences.edit().putString("refresh_token", token.refreshToken).apply();
         } catch (IOException e) {
             e.printStackTrace();
-            builder
-                    .setContentText("Error while sending sing in request")
-                    .setProgress(0, 0, false);
-            notificationManager.notify(1, builder.build());
+            Log.e(TAG, "token refresh", e);
+            errorNotification("Error while sending sing in request");
             return Result.failure();
         }
 
         //Uploading file
-        builder.setContentText("Sending file...");
-        notificationManager.notify(1, builder.build());
+        updateNotification("Sending file...");
         SimpleDateFormat sdf = new SimpleDateFormat("yyyy-MM-dd-HH-mm-ss", Locale.getDefault());
         String filename = String.format("%s-auto.sqlite", sdf.format(Calendar.getInstance(Locale.getDefault()).getTime()));
         //Creating upload session
@@ -127,20 +122,21 @@ public class BackupWorker extends Worker {
         Response sessionResponse;
         try {
             sessionResponse = client.newCall(sessionRequest).execute();
-            if (sessionResponse.code() != 200 || sessionResponse.body() == null) {
-                Log.d(getClass().getSimpleName(), sessionResponse.body().string());
-                builder
-                        .setContentText("Error while session request")
-                        .setProgress(0, 0, false);
-                notificationManager.notify(1, builder.build());
+            if (!sessionResponse.isSuccessful()) {
+                if (sessionResponse.body() != null) {
+                    Log.e(TAG, "Session create error:\n" + sessionResponse.body().string());
+                }
+                errorNotification("Error while session request");
                 return Result.failure();
             }
         } catch (IOException e) {
             e.printStackTrace();
-            builder
-                    .setContentText("Error sending session request")
-                    .setProgress(0, 0, false);
-            notificationManager.notify(1, builder.build());
+            Log.e(TAG, "session create error", e);
+            errorNotification("Error sending session request");
+            return Result.failure();
+        }
+        if (sessionResponse.body() == null) {
+            errorNotification("Error while reading session response");
             return Result.failure();
         }
         UploadSession uploadSession = gson.fromJson(sessionResponse.body().charStream(), UploadSession.class);
@@ -161,15 +157,20 @@ public class BackupWorker extends Worker {
             try {
                 partResponse = client.newCall(partRequest).execute();
                 position += SESSION_PART_SIZE;
-                builder
-                        .setProgress(bytes.length, position, false);
-                notificationManager.notify(1, builder.build());
-                Log.d(getClass().getSimpleName(), partResponse.body().string());
+                progressNotification(position, bytes.length);
                 if (!partResponse.isSuccessful()) {
+                    if (partResponse.body() != null) {
+                        Log.e(TAG, "Error uploading part\n" + partResponse.body().string());
+                    }
+                    errorNotification("Error while uploading file");
+                    removeSession(client, uploadSession.uploadUrl, token.accessToken);
                     return Result.failure();
                 }
             } catch (IOException e) {
                 e.printStackTrace();
+                Log.e(TAG, "Part upload exception", e);
+                errorNotification("Error while uploading file");
+                removeSession(client, uploadSession.uploadUrl, token.accessToken);
                 return Result.failure();
             }
         }
@@ -198,10 +199,7 @@ public class BackupWorker extends Worker {
 //            return Result.failure();
 //        }
 
-        builder
-                .setContentText("Done!")
-                .setProgress(0, 0, false);
-        notificationManager.notify(1, builder.build());
+        updateNotification("Done!");
         return Result.success();
     }
 
@@ -235,5 +233,36 @@ public class BackupWorker extends Worker {
             e.printStackTrace();
         }
         return data;
+    }
+
+    private void updateNotification(String message) {
+        builder.setContentText(message);
+        notificationManager.notify(1, builder.build());
+    }
+
+    private void progressNotification(int progress, int max) {
+        builder.setProgress(max, progress, false);
+        notificationManager.notify(1, builder.build());
+    }
+
+    private void errorNotification(String message) {
+        builder
+                .setContentText(message)
+                .setProgress(0, 0, false);
+        notificationManager.notify(1, builder.build());
+    }
+
+    private void removeSession(OkHttpClient client, String url, String accessToken) {
+        Request request = new Request.Builder()
+                .url(url)
+                .addHeader("Authorization", "bearer " + accessToken)
+                .delete()
+                .build();
+
+        try {
+             client.newCall(request).execute();
+        } catch (IOException e) {
+            Log.e(TAG, "removeSession error", e);
+        }
     }
 }
