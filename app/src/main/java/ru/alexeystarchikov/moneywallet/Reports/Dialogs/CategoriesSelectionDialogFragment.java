@@ -142,12 +142,13 @@ public class CategoriesSelectionDialogFragment extends DialogFragment {
             if (button.getId() == R.id.uncheckAll) {
                 tracker.clearSelection();
             } else if (button.getId() == R.id.checkAll) {
+                List<Long> ids = new ArrayList<>(mItems.size());
                 for (int i = 0; i < mItems.size(); ++i) {
-                    tracker.select((long) i);
+                    ids.add((long) i);
                 }
+                tracker.setItemsSelected(ids, true);
             }
         }
-        raiseNoneSelected();
     }
 
     private void raiseNoneSelected() {
