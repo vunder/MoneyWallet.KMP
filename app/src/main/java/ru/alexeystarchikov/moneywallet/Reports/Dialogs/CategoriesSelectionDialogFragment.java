@@ -258,6 +258,16 @@ public class CategoriesSelectionDialogFragment extends DialogFragment {
                         })
                         .build();
                 int[] ids = viewModel.getConfiguration().getCategories();
+                if (reportSettings == ReportSettings.SeveralCategories && ids == null) {
+                    //Getting top 5 most frequently used categories for Dynamics in Categories report
+                    List<Category> topCategories = database.getCategoryDao().getTopFrequentCategories(5);
+                    if (!topCategories.isEmpty()) {
+                        ids = new int[topCategories.size()];
+                        for (int i = 0; i < topCategories.size(); ++i) {
+                            ids[i] = topCategories.get(i).getId();
+                        }
+                    }
+                }
                 if (ids != null) {
                     for (Category category : list) {
                         if (category != null) {

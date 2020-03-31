@@ -22,7 +22,6 @@ import android.widget.TextView;
 
 import java.text.DateFormat;
 import java.util.ArrayList;
-import java.util.Arrays;
 import java.util.Date;
 import java.util.List;
 
@@ -211,7 +210,6 @@ public class ReportSettingsFragment extends Fragment {
                     if (accounts == null) {
                         mValue.setText(R.string.report_settings_accounts_all_accounts);
                     } else {
-                        Arrays.sort(accounts);
                         List<String> names = new ArrayList<>();
                         int i = 0;
                         while (i < accounts.length && names.size() < 3) {
@@ -251,7 +249,6 @@ public class ReportSettingsFragment extends Fragment {
                         if (includeEmpty) {
                             categoryNames.add(getString(R.string.report_settings_categories_empty_category));
                         }
-                        Arrays.sort(categories);
                         for (int id : categories) {
                             Category category = database.getCategoryDao().get(id);
                             if (category != null) {
@@ -282,7 +279,6 @@ public class ReportSettingsFragment extends Fragment {
                         if (includeEmpty) {
                             projectNames.add(getString(R.string.report_settings_projects_empty_project));
                         }
-                        Arrays.sort(projects);
                         for (int id : projects) {
                             projectNames.add(database.getProjectDao().get(id).getName());
                         }
@@ -310,7 +306,6 @@ public class ReportSettingsFragment extends Fragment {
                         if (includeEmpty) {
                             receiverNames.add(getString(R.string.report_settings_receivers_empty_receiver));
                         }
-                        Arrays.sort(receivers);
                         for (int id : receivers) {
                             receiverNames.add(database.getReceiverDao().get(id).getName());
                         }
@@ -329,7 +324,6 @@ public class ReportSettingsFragment extends Fragment {
                     if (projects == null) {
                         mValue.setText(R.string.report_settings_projects_all_not_empty_project);
                     } else {
-                        Arrays.sort(projects);
                         List<String> names = new ArrayList<>();
                         int i = 0;
                         while (i < projects.length && names.size() < 3) {
@@ -352,7 +346,6 @@ public class ReportSettingsFragment extends Fragment {
                     if (categories == null) {
                         mValue.setText(R.string.report_settings_categories_all_income_categories);
                     } else {
-                        Arrays.sort(categories);
                         List<String> names = new ArrayList<>();
                         int i = 0;
                         while (i < categories.length && names.size() < 3) {
@@ -375,7 +368,6 @@ public class ReportSettingsFragment extends Fragment {
                     if (categories == null) {
                         mValue.setText(R.string.report_settings_categories_all_expense_categories);
                     } else {
-                        Arrays.sort(categories);
                         List<String> names = new ArrayList<>();
                         int i = 0;
                         while (i < categories.length && names.size() < 3) {
@@ -439,7 +431,6 @@ public class ReportSettingsFragment extends Fragment {
                     if (receivers == null) {
                         mValue.setText(R.string.report_settings_receivers_all_not_empty_receiver);
                     } else {
-                        Arrays.sort(receivers);
                         String[] receiverNames = new String[Math.min(receivers.length, 3)];
                         for (int i = 0; i < receiverNames.length; ++i) {
                             receiverNames[i] = database.getReceiverDao().get(receivers[i]).getName();
@@ -463,9 +454,17 @@ public class ReportSettingsFragment extends Fragment {
                     mTitle.setText(R.string.report_settings_several_categories);
                     categories = configuration.getCategories();
                     if (categories == null) {
+                        List<Category> topCategories = database.getCategoryDao().getTopFrequentCategories(5);
+                        if (!topCategories.isEmpty()) {
+                            categories = new int[topCategories.size()];
+                            for (int i = 0; i < topCategories.size(); ++i) {
+                                categories[i] = topCategories.get(i).getId();
+                            }
+                        }
+                    }
+                    if (categories == null) {
                         mValue.setText("???");
                     } else {
-                        Arrays.sort(categories);
                         String[] categoryNames = new String[Math.min(categories.length, 3)];
                         for (int i = 0; i < categoryNames.length; ++i) {
                             categoryNames[i] = database.getCategoryDao().get(categories[i]).getName();
