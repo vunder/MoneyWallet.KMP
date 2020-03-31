@@ -93,6 +93,10 @@
         <activity
             android:name=".AccountGroupEditActivity"/>
 
+        <activity
+            android:name=".Preferences.LinksActivity"
+            android:label="@string/prefs_links" />
+
         <provider
             android:authorities="${applicationId}"
             android:name="androidx.core.content.FileProvider"

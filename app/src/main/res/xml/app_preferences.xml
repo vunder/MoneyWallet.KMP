@@ -18,7 +18,7 @@
         app:summary="@string/prefs_links_description"
         app:title="@string/prefs_links">
         <intent
-            android:targetClass="ru.alexeystarchikov.moneywallet.AppAboutActivity"
+            android:targetClass="ru.alexeystarchikov.moneywallet.Preferences.LinksActivity"
             android:targetPackage="ru.alexeystarchikov.moneywallet" />
     </Preference>
 
