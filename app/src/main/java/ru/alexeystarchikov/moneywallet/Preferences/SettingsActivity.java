@@ -64,6 +64,8 @@ public class SettingsActivity extends SingleFragmentActivity
             setTitle(R.string.prefs_application);
         } else if (fragment instanceof TransactionsPreferenceFragment) {
             setTitle(R.string.prefs_transactions);
+        } else if (fragment instanceof ConfirmationsPreferenceFragment) {
+            setTitle(R.string.prefs_confirmations);
         } else if (fragment instanceof DatabasePreferenceFragment) {
             setTitle(R.string.prefs_database);
         } else if (fragment instanceof SynchronizationPreferenceFragment) {
