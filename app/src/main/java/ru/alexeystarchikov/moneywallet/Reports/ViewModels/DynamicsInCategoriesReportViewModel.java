@@ -23,7 +23,6 @@ import ru.alexeystarchikov.moneywallet.Models.DateTypeConverter;
 import ru.alexeystarchikov.moneywallet.Reports.Models.ChartItem;
 import ru.alexeystarchikov.moneywallet.Reports.Models.DynamicsInCategoryChartItem;
 import ru.alexeystarchikov.moneywallet.Reports.Models.ReportSettings;
-import ru.alexeystarchikov.moneywallet.helpers.CategoryHelper;
 import ru.alexeystarchikov.moneywallet.helpers.PreferencesHelper;
 import ru.alexeystarchikov.moneywallet.helpers.SQLQueryHelper;
 
@@ -44,7 +43,7 @@ public class DynamicsInCategoriesReportViewModel extends CustomReportViewModel {
         List<Category> categories;
         if (categoryIds == null) {
             //Getting top frequent categories
-            categories = CategoryHelper.getTopFrequentCategories(5, database);
+            categories = database.getCategoryDao().getTopFrequentCategories(5);
             if (categories.isEmpty())
                 return;
         } else {
