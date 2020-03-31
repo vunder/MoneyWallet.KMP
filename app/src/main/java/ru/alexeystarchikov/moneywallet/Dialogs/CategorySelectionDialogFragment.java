@@ -142,7 +142,7 @@ public class CategorySelectionDialogFragment extends DialogFragment {
                     .getCategoryDao()
                     .getAll()
                     .observe(this, categories -> {
-                        adapter.setCategories(categories, CategoryHelper.getTopFrequentCategories(database), "");
+                        adapter.setCategories(categories, database.getCategoryDao().getTopFrequentCategories(), "");
                         if (categories != null) {
                             int categoryId = 0;
                             if (bundle.containsKey(ARG_CATEGORY_ID)) {
@@ -225,7 +225,7 @@ public class CategorySelectionDialogFragment extends DialogFragment {
                     .getCategoryDao()
                     .getAll()
                     .observe(this, categories -> {
-                        adapter.setCategories(categories, CategoryHelper.getTopFrequentCategories(database), searchText);
+                        adapter.setCategories(categories, database.getCategoryDao().getTopFrequentCategories(), searchText);
                         if (getArguments() != null && getArguments().getBoolean(ARG_SHOW_ACCOUNTS, false)) {
                             database
                                     .getAccountDao()
