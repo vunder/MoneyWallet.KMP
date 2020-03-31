@@ -11,6 +11,7 @@ import android.graphics.Bitmap;
 import android.graphics.BitmapFactory;
 import android.graphics.Matrix;
 
+import androidx.appcompat.app.ActionBar;
 import androidx.exifinterface.media.ExifInterface;
 
 import android.net.Uri;
@@ -33,7 +34,6 @@ import androidx.annotation.Nullable;
 import androidx.appcompat.app.AlertDialog;
 import androidx.appcompat.app.AppCompatActivity;
 import androidx.appcompat.widget.AppCompatImageView;
-import androidx.appcompat.widget.Toolbar;
 import androidx.core.app.ActivityCompat;
 import androidx.core.content.FileProvider;
 import androidx.fragment.app.Fragment;
@@ -61,7 +61,6 @@ import butterknife.BindView;
 import butterknife.ButterKnife;
 import butterknife.Unbinder;
 import io.reactivex.Maybe;
-import io.reactivex.disposables.CompositeDisposable;
 import ru.alexeystarchikov.moneywallet.Dagger.App;
 import ru.alexeystarchikov.moneywallet.Models.TransactionImage;
 import ru.alexeystarchikov.moneywallet.Reports.Dialogs.MyStableIdKeyProvider;
@@ -80,14 +79,12 @@ public class TransactionImagesFragment extends Fragment implements OnBackPressed
     @Inject
     ViewModelProvider.Factory mViewModelFactory;
 
-    private TransactionEditViewModel mViewModel;
-    private Unbinder mUnbinder;
     @BindView(R.id.recycler_view)
     RecyclerView recyclerView;
-    @BindView(R.id.toolbar)
-    Toolbar toolbar;
+
+    private TransactionEditViewModel viewModel;
+    private Unbinder unbinder;
     private ImagesAdapter adapter;
-    private CompositeDisposable compositeDisposable = new CompositeDisposable();
     private SelectionTracker<Long> tracker;
     private boolean selectionMode = false;
     private Menu menu;
@@ -99,10 +96,13 @@ public class TransactionImagesFragment extends Fragment implements OnBackPressed
         AppCompatActivity activity = (AppCompatActivity) getActivity();
         if (activity != null) {
             ((App) activity.getApplication()).getAppComponent().inject(this);
+            activity.setTitle(R.string.transaction_editor_images);
+            if (activity.getSupportActionBar() != null)
+                activity.getSupportActionBar().setDisplayHomeAsUpEnabled(true);
             if (mViewModelFactory != null) {
-                mViewModel = new ViewModelProvider(activity, mViewModelFactory).get(TransactionEditViewModel.class);
+                viewModel = new ViewModelProvider(activity, mViewModelFactory).get(TransactionEditViewModel.class);
             } else {
-                mViewModel = new ViewModelProvider(activity).get(TransactionEditViewModel.class);
+                viewModel = new ViewModelProvider(activity).get(TransactionEditViewModel.class);
             }
         }
     }
@@ -111,7 +111,7 @@ public class TransactionImagesFragment extends Fragment implements OnBackPressed
     public void onActivityCreated(@Nullable Bundle savedInstanceState) {
         super.onActivityCreated(savedInstanceState);
 
-        mViewModel.images().observe(getViewLifecycleOwner(), adapter::setItems);
+        viewModel.images().observe(getViewLifecycleOwner(), adapter::setItems);
     }
 
     @Nullable
@@ -120,12 +120,10 @@ public class TransactionImagesFragment extends Fragment implements OnBackPressed
         setHasOptionsMenu(true);
         View view = inflater.inflate(R.layout.fragment_transaction_images, container, false);
 
-        mUnbinder = ButterKnife.bind(this, view);
+        unbinder = ButterKnife.bind(this, view);
 
         AppCompatActivity activity = (AppCompatActivity) getActivity();
         if (activity != null) {
-            activity.setSupportActionBar(toolbar);
-
             int orientation = getResources().getConfiguration().orientation;
             GridLayoutManager layout = new GridLayoutManager(activity, orientation == Configuration.ORIENTATION_PORTRAIT ? 2 : 4);
             recyclerView.setLayoutManager(layout);
@@ -217,14 +215,8 @@ public class TransactionImagesFragment extends Fragment implements OnBackPressed
 
     @Override
     public void onDestroyView() {
-        mUnbinder.unbind();
+        unbinder.unbind();
         super.onDestroyView();
-    }
-
-    @Override
-    public void onDestroy() {
-        compositeDisposable.dispose();
-        super.onDestroy();
     }
 
     @Override
@@ -256,7 +248,7 @@ public class TransactionImagesFragment extends Fragment implements OnBackPressed
                                     images.add(adapter.images.get((int) pos));
                                 }
                                 tracker.clearSelection();
-                                mViewModel.deleteImages(images);
+                                viewModel.deleteImages(images);
                             })
                             .show();
                 }
@@ -340,11 +332,17 @@ public class TransactionImagesFragment extends Fragment implements OnBackPressed
     }
 
     private void updateSelectionMode() {
-        toolbar.setTitle(!selectionMode
+        if (getActivity() == null)
+            return;
+        ActionBar actionBar = ((SingleFragmentActivity) getActivity()).getSupportActionBar();
+        if (actionBar == null)
+            return;
+
+        actionBar.setTitle(!selectionMode
                 ? getString(R.string.transaction_editor_images)
                 : Integer.toString(tracker.getSelection().size())
         );
-        toolbar.setNavigationIcon(!selectionMode ? R.drawable.ic_arrow_back_black_24dp : R.drawable.ic_clear_black_24dp);
+        actionBar.setHomeAsUpIndicator(!selectionMode ? R.drawable.ic_arrow_back_black_24dp : R.drawable.ic_clear_black_24dp);
         if (menu != null) {
             menu.findItem(R.id.menu_image_add).setVisible(!selectionMode);
             menu.findItem(R.id.menu_image_delete).setVisible(selectionMode);
@@ -419,9 +417,9 @@ public class TransactionImagesFragment extends Fragment implements OnBackPressed
         if (bytes != null) {
             if (bytes.length > IMAGE_RECOMMENDED_SIZE) {
                 //Need to reduce size
-                compositeDisposable.add(reduceImageSize(bitmap, bytes.length, rotation).subscribe(mViewModel::addImage));
+                reduceImageSize(bitmap, bytes.length, rotation).doOnSuccess(viewModel::addImage).subscribe();
             } else {
-                mViewModel.addImage(bytes);
+                viewModel.addImage(bytes);
                 bitmap.recycle();
             }
         }

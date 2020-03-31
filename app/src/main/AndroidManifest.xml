@@ -51,11 +51,9 @@
             android:name=".Preferences.SettingsActivity"
             android:label="@string/prefs_activity_title" />
         <activity
-            android:name=".TransactionActivity"
-            android:theme="@style/AppTheme.NoActionBar" />
+            android:name=".TransactionActivity" />
         <activity
-            android:name=".TransactionImagesActivity"
-            android:theme="@style/AppTheme.NoActionBar" />
+            android:name=".TransactionImagesActivity" />
         <activity android:name=".AccountEditActivity" />
         <activity android:name=".BudgetActivity" />
         <activity android:name=".BudgetDetailsActivity" />
