@@ -139,7 +139,17 @@ public class TransactionFragment extends Fragment {
                 }
             }
         }
+    }
 
+    @Override
+    public void onViewCreated(@NonNull View view, @Nullable Bundle savedInstanceState) {
+        super.onViewCreated(view, savedInstanceState);
+
+        FragmentActivity activity = getActivity();
+        if (savedInstanceState == null && activity != null && activity.getIntent().getDataString() != null
+                && activity.getIntent().getDataString().equals("SCAN_QR_CODE")) {
+            ScannerHelper.startScanActivity(this);
+        }
     }
 
     @Override
