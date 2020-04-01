@@ -1,0 +1,34 @@
+<shortcuts xmlns:android="http://schemas.android.com/apk/res/android">
+    <shortcut
+        android:shortcutId="add_transaction"
+        android:enabled="true"
+        android:icon="@drawable/ic_add_shortcut_24dp"
+        android:shortcutShortLabel="@string/transaction_create_title"
+        android:shortcutLongLabel="@string/transaction_create_title">
+        <intent
+            android:action="android.intent.action.VIEW"
+            android:targetPackage="ru.alexeystarchikov.moneywallet"
+            android:targetClass="ru.alexeystarchikov.moneywallet.TransactionActivity" />
+        <!-- If your shortcut is associated with multiple intents, include them
+             here. The last intent in the list determines what the user sees when
+             they launch this shortcut. -->
+        <categories android:name="android.shortcut.conversation" />
+    </shortcut>
+    <shortcut
+        android:shortcutId="qrcode_scan"
+        android:enabled="true"
+        android:icon="@drawable/qrcode_scan_shortcut_24dp"
+        android:shortcutShortLabel="@string/qrcode_scan"
+        android:shortcutLongLabel="@string/qrcode_scan">
+        <intent
+            android:action="android.intent.action.VIEW"
+            android:targetPackage="ru.alexeystarchikov.moneywallet"
+            android:targetClass="ru.alexeystarchikov.moneywallet.TransactionActivity"
+            android:data="SCAN_QR_CODE" />
+        <!-- If your shortcut is associated with multiple intents, include them
+             here. The last intent in the list determines what the user sees when
+             they launch this shortcut. -->
+        <categories android:name="android.shortcut.conversation" />
+    </shortcut>
+    <!-- Specify more shortcuts here. -->
+</shortcuts>

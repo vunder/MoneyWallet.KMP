@@ -4,8 +4,7 @@
         android:enabled="true"
         android:icon="@drawable/ic_add_shortcut_24dp"
         android:shortcutShortLabel="@string/transaction_create_title"
-        android:shortcutLongLabel="@string/transaction_create_title"
-        >
+        android:shortcutLongLabel="@string/transaction_create_title">
         <intent
             android:action="android.intent.action.VIEW"
             android:targetPackage="ru.alexeystarchikov.moneywallet"
