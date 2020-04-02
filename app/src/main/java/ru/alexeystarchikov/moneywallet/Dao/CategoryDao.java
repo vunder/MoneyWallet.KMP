@@ -61,7 +61,7 @@ public  abstract class CategoryDao {
     public abstract boolean hasAny();
 
     @Query("SELECT * FROM Category WHERE CategoryID=:id")
-    public abstract Category get(int id);
+    public abstract Category get(Integer id);
 
     @Query("SELECT * FROM Category WHERE ParentCategoryCategoryID IS NULL AND Name LIKE '%' || :name || '%'")
     public abstract Category find(String name);

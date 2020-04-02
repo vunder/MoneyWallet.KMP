@@ -24,7 +24,7 @@ public interface ProjectDao {
     void delete(Project project);
 
     @Query("SELECT * FROM Project WHERE ProjectID=:id")
-    Project get(int id);
+    Project get(Integer id);
 
     @Query("SELECT * FROM Project ORDER BY FullName")
     List<Project> all();

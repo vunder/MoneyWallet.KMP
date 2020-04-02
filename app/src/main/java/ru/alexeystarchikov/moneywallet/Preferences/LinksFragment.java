@@ -9,17 +9,28 @@ import android.widget.TextView;
 
 import androidx.annotation.NonNull;
 import androidx.annotation.Nullable;
+import androidx.appcompat.app.AppCompatActivity;
 import androidx.fragment.app.Fragment;
 import androidx.recyclerview.widget.LinearLayoutManager;
 import androidx.recyclerview.widget.RecyclerView;
 
-import java.lang.reflect.Field;
-import java.util.ArrayList;
+import java.math.BigDecimal;
+import java.util.Collections;
 import java.util.List;
+
+import javax.inject.Inject;
 
 import butterknife.BindView;
 import butterknife.ButterKnife;
 import butterknife.Unbinder;
+import ru.alexeystarchikov.moneywallet.Dagger.App;
+import ru.alexeystarchikov.moneywallet.Dao.MoneyWalletDatabase;
+import ru.alexeystarchikov.moneywallet.Models.Account;
+import ru.alexeystarchikov.moneywallet.Models.Category;
+import ru.alexeystarchikov.moneywallet.Models.Currency;
+import ru.alexeystarchikov.moneywallet.Models.Project;
+import ru.alexeystarchikov.moneywallet.Models.Receiver;
+import ru.alexeystarchikov.moneywallet.Models.Transaction;
 import ru.alexeystarchikov.moneywallet.R;
 
 public class LinksFragment extends Fragment {
@@ -30,6 +41,9 @@ public class LinksFragment extends Fragment {
         return fragment;
     }
 
+    @Inject
+    MoneyWalletDatabase database;
+
     @BindView(R.id.recycler_view)
     RecyclerView recyclerView;
 
@@ -39,8 +53,10 @@ public class LinksFragment extends Fragment {
     public void onCreate(@Nullable Bundle savedInstanceState) {
         super.onCreate(savedInstanceState);
 
-//        AppCompatActivity activity = (AppCompatActivity) getActivity();
-//        if (activity != null)
+        AppCompatActivity activity = (AppCompatActivity) getActivity();
+        if (activity != null) {
+            ((App) activity.getApplication()).getAppComponent().inject(this);
+        }
     }
 
     @Nullable
@@ -50,19 +66,8 @@ public class LinksFragment extends Fragment {
 
         unbinder = ButterKnife.bind(this, view);
 
-        List<Integer> list = new ArrayList<>();
-        try {
-            Field[] fields = android.R.drawable.class.getDeclaredFields();
-            for (Field field : fields) {
-                if (java.lang.reflect.Modifier.isStatic(field.getModifiers())) {
-                    list.add(field.getInt(null));
-                }
-            }
-        } catch (IllegalAccessException e) {
-            e.printStackTrace();
-        }
         recyclerView.setLayoutManager(new LinearLayoutManager(getContext()));
-        recyclerView.setAdapter(new Adapter(list));
+        recyclerView.setAdapter(new Adapter(Collections.nCopies(10, 10)));
         return view;
     }
 
@@ -72,50 +77,91 @@ public class LinksFragment extends Fragment {
         super.onDestroyView();
     }
 
-    static class VH extends RecyclerView.ViewHolder {
+    class VH extends RecyclerView.ViewHolder {
         private Unbinder unbinder;
 
         @BindView(R.id.short_text)
-        TextView shortText;
+        TextView shortTextView;
         @BindView(R.id.long_text)
-        TextView longText;
+        TextView longTextView;
         @BindView(R.id.icon_type)
-        ImageView iconType;
+        ImageView iconImageView;
         @BindView(R.id.icon_confirm)
-        ImageView iconConfirm;
+        ImageView confirmImageView;
         @BindView(R.id.category)
-        TextView textCategory;
+        TextView categoryTextView;
         @BindView(R.id.receiver)
-        TextView textReceiver;
+        TextView receiverTextView;
         @BindView(R.id.project)
-        TextView textProject;
+        TextView projectTextView;
         @BindView(R.id.memo)
-        TextView textMemo;
+        TextView memoTextView;
         @BindView(R.id.amount)
-        TextView textAmount;
-        @BindView(R.id.account_name_or_balance)
-        TextView textAccountOrBalance;
+        TextView amountTextView;
+        @BindView(R.id.account_name)
+        TextView accountTextView;
 
         private VH(LayoutInflater inflater, ViewGroup parent) {
             super(inflater.inflate(R.layout.list_item_link, parent, false));
 
-            unbinder = ButterKnife.bind(itemView);
+            unbinder = ButterKnife.bind(this, itemView);
         }
 
-        void bind() {
-//            iconType.setImageResource(res);
-        }
-
-        void recycle() {
-            unbinder.unbind();
+        void bind(String shortText, String longText, Transaction transaction) {
+            shortTextView.setText(shortText);
+            longTextView.setText(longText);
+            if (transaction.getOtherTransactionId() != null) {
+                iconImageView.setImageResource(R.drawable.ic_arrow_transfer_24dp);
+            } else if (transaction.getAmount().compareTo(BigDecimal.ZERO) > 0) {
+                iconImageView.setImageResource(R.drawable.ic_arrow_income_24dp);
+            } else {
+                iconImageView.setImageResource(R.drawable.ic_arrow_expense_24dp);
+            }
+            confirmImageView.setVisibility(transaction.isConfirmed() ? View.VISIBLE : View.GONE);
+            Category category = database.getCategoryDao().get(transaction.getCategoryId());
+            if (category != null) {
+                categoryTextView.setVisibility(View.VISIBLE);
+                categoryTextView.setText(category.getFullName());
+            } else {
+                categoryTextView.setVisibility(View.GONE);
+            }
+            Receiver receiver = database.getReceiverDao().get(transaction.getReceiverId());
+            if (receiver != null) {
+                receiverTextView.setVisibility(View.VISIBLE);
+                receiverTextView.setText(receiver.getName());
+            } else {
+                receiverTextView.setVisibility(View.GONE);
+            }
+            Project project = database.getProjectDao().get(transaction.getProjectId());
+            if (project != null) {
+                projectTextView.setVisibility(View.VISIBLE);
+                projectTextView.setText(project.getName());
+            } else {
+                projectTextView.setVisibility(View.GONE);
+            }
+            String memo = transaction.getMemo() != null ? transaction.getMemo().trim().replace("\r", "\r\n").replace("\r\n\n", "\r\n") : "";
+            if (memo.length() > 0) {
+                memoTextView.setVisibility(View.VISIBLE);
+                memoTextView.setText(memo);
+            } else {
+                memoTextView.setVisibility(View.GONE);
+            }
+            Currency currency = database.getCurrencyDao().getForAccount(transaction.getAccountId());
+            if (currency != null) {
+                amountTextView.setText(currency.amountToText(transaction.getAmount()));
+            }
+            Account account = database.getAccountDao().get(transaction.getAccountId());
+            if (account != null) {
+                accountTextView.setText(account.getName());
+            }
         }
     }
 
     private class Adapter extends RecyclerView.Adapter<VH> {
-        private List<Integer> items;
+        private List<Transaction> items;
 
         Adapter(List<Integer> list) {
-            this.items = list;
+            this.items = database.getTransactionDao().getLast10();
         }
 
         @NonNull
@@ -126,13 +172,8 @@ public class LinksFragment extends Fragment {
         }
 
         @Override
-        public void onViewRecycled(@NonNull VH holder) {
-            holder.recycle();
-        }
-
-        @Override
         public void onBindViewHolder(@NonNull VH holder, int position) {
-            holder.bind();
+            holder.bind("ssss", "lll", items.get(position));
         }
 
         @Override
