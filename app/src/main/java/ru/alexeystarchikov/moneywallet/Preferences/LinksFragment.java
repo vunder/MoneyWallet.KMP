@@ -1,6 +1,10 @@
 package ru.alexeystarchikov.moneywallet.Preferences;
 
+import android.content.Intent;
+import android.content.pm.ShortcutInfo;
+import android.content.pm.ShortcutManager;
 import android.os.Bundle;
+import android.os.PersistableBundle;
 import android.view.LayoutInflater;
 import android.view.View;
 import android.view.ViewGroup;
@@ -15,7 +19,7 @@ import androidx.recyclerview.widget.LinearLayoutManager;
 import androidx.recyclerview.widget.RecyclerView;
 
 import java.math.BigDecimal;
-import java.util.Collections;
+import java.util.ArrayList;
 import java.util.List;
 
 import javax.inject.Inject;
@@ -23,6 +27,7 @@ import javax.inject.Inject;
 import butterknife.BindView;
 import butterknife.ButterKnife;
 import butterknife.Unbinder;
+import ru.alexeystarchikov.moneywallet.BuildConfig;
 import ru.alexeystarchikov.moneywallet.Dagger.App;
 import ru.alexeystarchikov.moneywallet.Dao.MoneyWalletDatabase;
 import ru.alexeystarchikov.moneywallet.Models.Account;
@@ -32,6 +37,7 @@ import ru.alexeystarchikov.moneywallet.Models.Project;
 import ru.alexeystarchikov.moneywallet.Models.Receiver;
 import ru.alexeystarchikov.moneywallet.Models.Transaction;
 import ru.alexeystarchikov.moneywallet.R;
+import ru.alexeystarchikov.moneywallet.TransactionActivity;
 
 public class LinksFragment extends Fragment {
     public static LinksFragment newInstance() {
@@ -66,8 +72,49 @@ public class LinksFragment extends Fragment {
 
         unbinder = ButterKnife.bind(this, view);
 
-        recyclerView.setLayoutManager(new LinearLayoutManager(getContext()));
-        recyclerView.setAdapter(new Adapter(Collections.nCopies(10, 10)));
+        recyclerView.setLayoutManager(new LinearLayoutManager(getActivity()));
+        List<LinkInfo> list = new ArrayList<>();
+        if (android.os.Build.VERSION.SDK_INT >= android.os.Build.VERSION_CODES.N_MR1 && getActivity() != null) {
+            ShortcutManager shortcutManager = getActivity().getSystemService(ShortcutManager.class);
+            if (shortcutManager != null) {
+                shortcutManager.removeAllDynamicShortcuts();
+                if (shortcutManager.getDynamicShortcuts().isEmpty()) {
+                    List<ShortcutInfo> infos = new ArrayList<>();
+                    for (Transaction transaction : database.getTransactionDao().getLast10()) {
+                        Intent intent = new Intent(Intent.ACTION_VIEW)
+                                .setPackage(BuildConfig.APPLICATION_ID)
+                                .setClass(getActivity(), TransactionActivity.class)
+                                .putExtra("confirm", transaction.isConfirmed())
+                                .putExtra("category", transaction.getCategoryId())
+                                .putExtra("receiver", transaction.getReceiverId())
+                                .putExtra("project", transaction.getProjectId())
+                                .putExtra("memo", transaction.getMemo())
+                                .putExtra("amount", transaction.getAmount())
+                                .putExtra("account", transaction.getAccountId());
+                        ShortcutInfo shortcutInfo = new ShortcutInfo.Builder(getContext(), Integer.toString(transaction.getId()))
+                                .setShortLabel("Short " + transaction.getId())
+                                .setLongLabel("Long title " + transaction.getId())
+                                .setIntent(intent)
+                                .build();
+                        infos.add(shortcutInfo);
+                    }
+                    shortcutManager.setDynamicShortcuts(infos);
+                }
+                for (ShortcutInfo shortcutInfo : shortcutManager.getDynamicShortcuts()) {
+                    LinkInfo linkInfo = new LinkInfo();
+                    linkInfo.shortText = shortcutInfo.getShortLabel() != null
+                            ? shortcutInfo.getShortLabel().toString()
+                            : null;
+                    linkInfo.longText = shortcutInfo.getLongLabel() != null
+                            ? shortcutInfo.getLongLabel().toString()
+                            : null;
+                    linkInfo.transaction = new Transaction();
+                    PersistableBundle bundle = shortcutInfo.getExtras();
+                    list.add(linkInfo);
+                }
+            }
+        }
+        recyclerView.setAdapter(new Adapter(list));
         return view;
     }
 
@@ -156,10 +203,10 @@ public class LinksFragment extends Fragment {
     }
 
     private class Adapter extends RecyclerView.Adapter<VH> {
-        private List<Transaction> items;
+        private List<LinkInfo> items;
 
-        Adapter(List<Integer> list) {
-            this.items = database.getTransactionDao().getLast10();
+        Adapter(List<LinkInfo> list) {
+            this.items = list;
         }
 
         @NonNull
@@ -171,7 +218,8 @@ public class LinksFragment extends Fragment {
 
         @Override
         public void onBindViewHolder(@NonNull VH holder, int position) {
-            holder.bind("Short " + items.get(position).getId(), "Long title " + items.get(position).getId(), items.get(position));
+            LinkInfo linkInfo = items.get(position);
+            holder.bind(linkInfo.shortText, linkInfo.longText, linkInfo.transaction);
         }
 
         @Override
