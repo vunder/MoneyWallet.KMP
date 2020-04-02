@@ -18,6 +18,7 @@ import androidx.fragment.app.Fragment;
 import androidx.recyclerview.widget.LinearLayoutManager;
 import androidx.recyclerview.widget.RecyclerView;
 
+import java.io.Serializable;
 import java.math.BigDecimal;
 import java.util.ArrayList;
 import java.util.List;
@@ -109,7 +110,14 @@ public class LinksFragment extends Fragment {
                             ? shortcutInfo.getLongLabel().toString()
                             : null;
                     linkInfo.transaction = new Transaction();
-                    PersistableBundle bundle = shortcutInfo.getExtras();
+                    Intent intent = shortcutInfo.getIntent();
+                    linkInfo.transaction.setConfirmed(intent.getBooleanExtra("confirm", false));
+                    linkInfo.transaction.setCategoryId(intent.getIntExtra("category", 0));
+                    linkInfo.transaction.setReceiverId(intent.getIntExtra("receiver", 0));
+                    linkInfo.transaction.setProjectId(intent.getIntExtra("project", 0));
+                    linkInfo.transaction.setMemo(intent.getStringExtra("memo"));
+                    linkInfo.transaction.setAmount((BigDecimal) intent.getSerializableExtra("amount"));
+                    linkInfo.transaction.setAccountId(intent.getIntExtra("account", 0));
                     list.add(linkInfo);
                 }
             }
