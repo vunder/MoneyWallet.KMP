@@ -5,6 +5,7 @@ import android.view.LayoutInflater;
 import android.view.View;
 import android.view.ViewGroup;
 import android.widget.ImageView;
+import android.widget.TextView;
 
 import androidx.annotation.NonNull;
 import androidx.annotation.Nullable;
@@ -71,17 +72,30 @@ public class LinksFragment extends Fragment {
         super.onDestroyView();
     }
 
-    private static class VH extends RecyclerView.ViewHolder {
-        private ImageView iv;
+    static class VH extends RecyclerView.ViewHolder {
+        private Unbinder unbinder;
+
+        @BindView(R.id.short_text)
+        TextView shortText;
+        @BindView(R.id.long_text)
+        TextView longText;
+        @BindView(R.id.icon_type)
+        ImageView iconType;
+        @BindView(R.id.icon_confirm)
+        ImageView iconConfirm;
 
         private VH(LayoutInflater inflater, ViewGroup parent) {
             super(inflater.inflate(R.layout.list_item_link, parent, false));
 
-            iv = itemView.findViewById(R.id.icon);
+            unbinder = ButterKnife.bind(itemView);
         }
 
-        void bind(int res) {
-            iv.setImageResource(res);
+        void bind() {
+//            iconType.setImageResource(res);
+        }
+
+        void recycle() {
+            unbinder.unbind();
         }
     }
 
@@ -100,8 +114,13 @@ public class LinksFragment extends Fragment {
         }
 
         @Override
+        public void onViewRecycled(@NonNull VH holder) {
+            holder.recycle();
+        }
+
+        @Override
         public void onBindViewHolder(@NonNull VH holder, int position) {
-            holder.bind(items.get(position));
+            holder.bind();
         }
 
         @Override
