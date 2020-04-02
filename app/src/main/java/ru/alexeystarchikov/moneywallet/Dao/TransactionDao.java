@@ -369,7 +369,4 @@ public abstract class TransactionDao {
     @RawQuery
     @TypeConverters({BigDecimalTypeConverter.class})
     public abstract BigDecimal sumTransactions(SupportSQLiteQuery query);
-
-    @Query("SELECT * FROM `Transaction` ORDER BY Date DESC LIMIT 10")
-    public abstract List<Transaction> getLast10();
 }

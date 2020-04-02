@@ -17,6 +17,8 @@ import androidx.fragment.app.Fragment;
 import androidx.recyclerview.widget.LinearLayoutManager;
 import androidx.recyclerview.widget.RecyclerView;
 
+import com.google.android.material.floatingactionbutton.FloatingActionButton;
+
 import java.math.BigDecimal;
 import java.util.ArrayList;
 import java.util.List;
@@ -27,7 +29,6 @@ import butterknife.BindView;
 import butterknife.ButterKnife;
 import butterknife.OnClick;
 import butterknife.Unbinder;
-import ru.alexeystarchikov.moneywallet.BuildConfig;
 import ru.alexeystarchikov.moneywallet.Dagger.App;
 import ru.alexeystarchikov.moneywallet.Dao.MoneyWalletDatabase;
 import ru.alexeystarchikov.moneywallet.Models.Account;
@@ -37,7 +38,6 @@ import ru.alexeystarchikov.moneywallet.Models.Project;
 import ru.alexeystarchikov.moneywallet.Models.Receiver;
 import ru.alexeystarchikov.moneywallet.Models.Transaction;
 import ru.alexeystarchikov.moneywallet.R;
-import ru.alexeystarchikov.moneywallet.TransactionActivity;
 
 public class LinksFragment extends Fragment {
     public static LinksFragment newInstance() {
@@ -52,6 +52,8 @@ public class LinksFragment extends Fragment {
 
     @BindView(R.id.recycler_view)
     RecyclerView recyclerView;
+    @BindView(R.id.add_link)
+    FloatingActionButton fab;
 
     private Unbinder unbinder;
 
@@ -63,6 +65,12 @@ public class LinksFragment extends Fragment {
         if (activity != null) {
             ((App) activity.getApplication()).getAppComponent().inject(this);
         }
+    }
+
+    @Override
+    public void onResume() {
+        super.onResume();
+        refreshAddButton();
     }
 
     @Nullable
@@ -77,35 +85,6 @@ public class LinksFragment extends Fragment {
         if (android.os.Build.VERSION.SDK_INT >= android.os.Build.VERSION_CODES.N_MR1 && getActivity() != null) {
             ShortcutManager shortcutManager = getActivity().getSystemService(ShortcutManager.class);
             if (shortcutManager != null) {
-                shortcutManager.removeAllDynamicShortcuts();
-                if (shortcutManager.getDynamicShortcuts().isEmpty()) {
-                    List<ShortcutInfo> infos = new ArrayList<>();
-                    for (Transaction transaction : database.getTransactionDao().getLast10()) {
-                        if (infos.size() >= (shortcutManager.getMaxShortcutCountPerActivity() - shortcutManager.getManifestShortcuts().size()))
-                            break;
-                        Intent intent = new Intent(Intent.ACTION_VIEW)
-                                .setPackage(BuildConfig.APPLICATION_ID)
-                                .setClass(getActivity(), TransactionActivity.class)
-                                .putExtra("shortcut_info", true);
-                        intent.putExtra("extra_confirm", transaction.isConfirmed());
-                        if (transaction.getCategoryId() != null)
-                            intent.putExtra("extra_category", transaction.getCategoryId());
-                        if (transaction.getReceiverId() != null)
-                            intent.putExtra("extra_receiver", transaction.getReceiverId());
-                        if (transaction.getProjectId() != null)
-                            intent.putExtra("extra_project", transaction.getProjectId());
-                        intent.putExtra("extra_memo", transaction.getMemo());
-                        intent.putExtra("extra_amount", transaction.getAmount().doubleValue());
-                        intent.putExtra("extra_account", transaction.getAccountId());
-                        ShortcutInfo shortcutInfo = new ShortcutInfo.Builder(getContext(), Integer.toString(transaction.getId()))
-                                .setShortLabel("Short " + transaction.getId())
-                                .setLongLabel("Long title " + transaction.getId())
-                                .setIntent(intent)
-                                .build();
-                        infos.add(shortcutInfo);
-                    }
-                    shortcutManager.setDynamicShortcuts(infos);
-                }
                 for (ShortcutInfo shortcutInfo : shortcutManager.getDynamicShortcuts()) {
                     Intent intent = shortcutInfo.getIntent();
                     if (intent == null || !intent.getBooleanExtra("shortcut_info", false))
@@ -145,6 +124,23 @@ public class LinksFragment extends Fragment {
 
     @OnClick(R.id.add_link)
     void addLinkClick() {
+    }
+
+    private void refreshAddButton() {
+        if (android.os.Build.VERSION.SDK_INT >= android.os.Build.VERSION_CODES.N_MR1 && getActivity() != null) {
+            ShortcutManager shortcutManager = getActivity().getSystemService(ShortcutManager.class);
+            if (shortcutManager != null) {
+                int staticCount = 0;
+                for (ShortcutInfo si : shortcutManager.getManifestShortcuts()) {
+                    if (si.isEnabled())
+                        ++staticCount;
+                }
+                fab.setEnabled((shortcutManager.getMaxShortcutCountPerActivity() - staticCount) < shortcutManager.getDynamicShortcuts().size());
+                return;
+            }
+        }
+
+        fab.setEnabled(true);
     }
 
     class LinkViewHolder extends RecyclerView.ViewHolder {
