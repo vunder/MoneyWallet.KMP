@@ -137,9 +137,7 @@ public class TransactionFragment extends Fragment {
                 if (extras.containsKey(TransactionActivity.EXTRA_RECEIPT_INFO)) {
                     scanSplits(extras.getString(TransactionActivity.EXTRA_RECEIPT_INFO));
                 }
-            }
-            //Initializing shortcut data
-            if (getActivity() != null && getActivity().getIntent().getBooleanExtra("shortcut_info", false)) {
+                //Initializing shortcut data
                 mViewModel.initFromIntent(getActivity().getIntent().getExtras());
             }
         }
