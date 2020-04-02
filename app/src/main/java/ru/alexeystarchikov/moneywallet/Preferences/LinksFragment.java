@@ -25,6 +25,7 @@ import javax.inject.Inject;
 
 import butterknife.BindView;
 import butterknife.ButterKnife;
+import butterknife.OnClick;
 import butterknife.Unbinder;
 import ru.alexeystarchikov.moneywallet.BuildConfig;
 import ru.alexeystarchikov.moneywallet.Dagger.App;
@@ -132,7 +133,7 @@ public class LinksFragment extends Fragment {
                 }
             }
         }
-        recyclerView.setAdapter(new Adapter(list));
+        recyclerView.setAdapter(new LinksAdapter(list));
         return view;
     }
 
@@ -142,7 +143,11 @@ public class LinksFragment extends Fragment {
         super.onDestroyView();
     }
 
-    class VH extends RecyclerView.ViewHolder {
+    @OnClick(R.id.add_link)
+    void addLinkClick() {
+    }
+
+    class LinkViewHolder extends RecyclerView.ViewHolder {
         @BindView(R.id.short_text)
         TextView shortTextView;
         @BindView(R.id.long_text)
@@ -164,7 +169,7 @@ public class LinksFragment extends Fragment {
         @BindView(R.id.account_name)
         TextView accountTextView;
 
-        private VH(LayoutInflater inflater, ViewGroup parent) {
+        private LinkViewHolder(LayoutInflater inflater, ViewGroup parent) {
             super(inflater.inflate(R.layout.list_item_link, parent, false));
 
             ButterKnife.bind(this, itemView);
@@ -220,22 +225,22 @@ public class LinksFragment extends Fragment {
         }
     }
 
-    private class Adapter extends RecyclerView.Adapter<VH> {
+    private class LinksAdapter extends RecyclerView.Adapter<LinkViewHolder> {
         private List<LinkInfo> items;
 
-        Adapter(List<LinkInfo> list) {
+        LinksAdapter(List<LinkInfo> list) {
             this.items = list;
         }
 
         @NonNull
         @Override
-        public VH onCreateViewHolder(@NonNull ViewGroup parent, int viewType) {
+        public LinkViewHolder onCreateViewHolder(@NonNull ViewGroup parent, int viewType) {
             LayoutInflater layoutInflater = LayoutInflater.from(getContext());
-            return new VH(layoutInflater, parent);
+            return new LinkViewHolder(layoutInflater, parent);
         }
 
         @Override
-        public void onBindViewHolder(@NonNull VH holder, int position) {
+        public void onBindViewHolder(@NonNull LinkViewHolder holder, int position) {
             LinkInfo linkInfo = items.get(position);
             holder.bind(linkInfo.shortText, linkInfo.longText, linkInfo.transaction);
         }
