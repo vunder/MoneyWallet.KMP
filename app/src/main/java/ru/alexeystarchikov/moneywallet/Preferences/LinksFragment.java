@@ -4,7 +4,6 @@ import android.content.Intent;
 import android.content.pm.ShortcutInfo;
 import android.content.pm.ShortcutManager;
 import android.os.Bundle;
-import android.os.PersistableBundle;
 import android.view.LayoutInflater;
 import android.view.View;
 import android.view.ViewGroup;
@@ -18,7 +17,6 @@ import androidx.fragment.app.Fragment;
 import androidx.recyclerview.widget.LinearLayoutManager;
 import androidx.recyclerview.widget.RecyclerView;
 
-import java.io.Serializable;
 import java.math.BigDecimal;
 import java.util.ArrayList;
 import java.util.List;
@@ -87,13 +85,17 @@ public class LinksFragment extends Fragment {
                         Intent intent = new Intent(Intent.ACTION_VIEW)
                                 .setPackage(BuildConfig.APPLICATION_ID)
                                 .setClass(getActivity(), TransactionActivity.class)
-                                .putExtra("confirm", transaction.isConfirmed())
-                                .putExtra("category", transaction.getCategoryId())
-                                .putExtra("receiver", transaction.getReceiverId())
-                                .putExtra("project", transaction.getProjectId())
-                                .putExtra("memo", transaction.getMemo())
-                                .putExtra("amount", transaction.getAmount().doubleValue())
-                                .putExtra("account", transaction.getAccountId());
+                                .putExtra("shortcut_info", true);
+                        intent.putExtra("extra_confirm", transaction.isConfirmed());
+                        if (transaction.getCategoryId() != null)
+                            intent.putExtra("extra_category", transaction.getCategoryId());
+                        if (transaction.getReceiverId() != null)
+                            intent.putExtra("extra_receiver", transaction.getReceiverId());
+                        if (transaction.getProjectId() != null)
+                            intent.putExtra("extra_project", transaction.getProjectId());
+                        intent.putExtra("extra_memo", transaction.getMemo());
+                        intent.putExtra("extra_amount", transaction.getAmount().doubleValue());
+                        intent.putExtra("extra_account", transaction.getAccountId());
                         ShortcutInfo shortcutInfo = new ShortcutInfo.Builder(getContext(), Integer.toString(transaction.getId()))
                                 .setShortLabel("Short " + transaction.getId())
                                 .setLongLabel("Long title " + transaction.getId())
@@ -104,6 +106,10 @@ public class LinksFragment extends Fragment {
                     shortcutManager.setDynamicShortcuts(infos);
                 }
                 for (ShortcutInfo shortcutInfo : shortcutManager.getDynamicShortcuts()) {
+                    Intent intent = shortcutInfo.getIntent();
+                    if (intent == null || !intent.getBooleanExtra("shortcut_info", false))
+                        continue;
+
                     LinkInfo linkInfo = new LinkInfo();
                     linkInfo.shortText = shortcutInfo.getShortLabel() != null
                             ? shortcutInfo.getShortLabel().toString()
@@ -112,14 +118,16 @@ public class LinksFragment extends Fragment {
                             ? shortcutInfo.getLongLabel().toString()
                             : null;
                     linkInfo.transaction = new Transaction();
-                    Intent intent = shortcutInfo.getIntent();
-                    linkInfo.transaction.setConfirmed(intent.getBooleanExtra("confirm", false));
-                    linkInfo.transaction.setCategoryId(intent.getIntExtra("category", 0));
-                    linkInfo.transaction.setReceiverId(intent.getIntExtra("receiver", 0));
-                    linkInfo.transaction.setProjectId(intent.getIntExtra("project", 0));
-                    linkInfo.transaction.setMemo(intent.getStringExtra("memo"));
-                    linkInfo.transaction.setAmount(BigDecimal.valueOf(intent.getDoubleExtra("amount", 0)));
-                    linkInfo.transaction.setAccountId(intent.getIntExtra("account", 0));
+                    linkInfo.transaction.setConfirmed(intent.getBooleanExtra("extra_confirm", false));
+                    if (intent.hasExtra("extra_category"))
+                        linkInfo.transaction.setCategoryId(intent.getIntExtra("extra_category", 0));
+                    if (intent.hasExtra("extra_receiver"))
+                        linkInfo.transaction.setReceiverId(intent.getIntExtra("extra_receiver", 0));
+                    if (intent.hasExtra("extra_project"))
+                        linkInfo.transaction.setProjectId(intent.getIntExtra("extra_project", 0));
+                    linkInfo.transaction.setMemo(intent.getStringExtra("extra_memo"));
+                    linkInfo.transaction.setAmount(BigDecimal.valueOf(intent.getDoubleExtra("extra_amount", 0)));
+                    linkInfo.transaction.setAccountId(intent.getIntExtra("extra_account", 0));
                     list.add(linkInfo);
                 }
             }
