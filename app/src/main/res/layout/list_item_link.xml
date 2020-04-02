@@ -52,7 +52,7 @@
                 android:layout_height="14dp"
                 android:layout_marginStart="4dp"
                 android:layout_marginTop="8dp"
-                app:layout_constraintBottom_toBottomOf="@+id/memo"
+                app:layout_constraintBottom_toBottomOf="parent"
                 app:layout_constraintStart_toStartOf="parent"
                 app:layout_constraintTop_toBottomOf="@+id/long_text"
                 app:srcCompat="@drawable/ic_arrow_income_24dp" />

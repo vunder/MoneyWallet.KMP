@@ -78,8 +78,6 @@ public class LinksFragment extends Fragment {
     }
 
     class VH extends RecyclerView.ViewHolder {
-        private Unbinder unbinder;
-
         @BindView(R.id.short_text)
         TextView shortTextView;
         @BindView(R.id.long_text)
@@ -104,7 +102,7 @@ public class LinksFragment extends Fragment {
         private VH(LayoutInflater inflater, ViewGroup parent) {
             super(inflater.inflate(R.layout.list_item_link, parent, false));
 
-            unbinder = ButterKnife.bind(this, itemView);
+            ButterKnife.bind(this, itemView);
         }
 
         void bind(String shortText, String longText, Transaction transaction) {
@@ -173,7 +171,7 @@ public class LinksFragment extends Fragment {
 
         @Override
         public void onBindViewHolder(@NonNull VH holder, int position) {
-            holder.bind("ssss", "lll", items.get(position));
+            holder.bind("Short " + items.get(position).getId(), "Long title " + items.get(position).getId(), items.get(position));
         }
 
         @Override

@@ -7,6 +7,7 @@ import androidx.annotation.NonNull;
 import androidx.annotation.Nullable;
 import androidx.fragment.app.Fragment;
 
+import ru.alexeystarchikov.moneywallet.R;
 import ru.alexeystarchikov.moneywallet.SingleFragmentActivity;
 
 public class LinksActivity extends SingleFragmentActivity {
@@ -21,6 +22,7 @@ public class LinksActivity extends SingleFragmentActivity {
 
         if (getSupportActionBar() != null)
             getSupportActionBar().setDisplayHomeAsUpEnabled(true);
+        setTitle(R.string.prefs_links);
     }
 
     @Override
