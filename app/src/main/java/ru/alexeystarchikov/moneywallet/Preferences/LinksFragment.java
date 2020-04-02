@@ -83,6 +83,18 @@ public class LinksFragment extends Fragment {
         ImageView iconType;
         @BindView(R.id.icon_confirm)
         ImageView iconConfirm;
+        @BindView(R.id.category)
+        TextView textCategory;
+        @BindView(R.id.receiver)
+        TextView textReceiver;
+        @BindView(R.id.project)
+        TextView textProject;
+        @BindView(R.id.memo)
+        TextView textMemo;
+        @BindView(R.id.amount)
+        TextView textAmount;
+        @BindView(R.id.account_name_or_balance)
+        TextView textAccountOrBalance;
 
         private VH(LayoutInflater inflater, ViewGroup parent) {
             super(inflater.inflate(R.layout.list_item_link, parent, false));
