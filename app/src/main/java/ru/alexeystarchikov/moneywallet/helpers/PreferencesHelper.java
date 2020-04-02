@@ -255,7 +255,7 @@ public final class PreferencesHelper {
                 case APPLICATION_PREFIX + "analyticsenabled":
                     editor.putBoolean("analytics_enabled", Boolean.parseBoolean(option.getValue()));
                     break;
-                case APPLICATION_PREFIX + "SHOW_TRANSACTION_TIME":
+                case "showtransactiontime":
                     editor.putBoolean(SHOW_TRANSACTION_TIME, Boolean.parseBoolean(option.getValue()));
                     break;
                 case "container_transactiobeditfieldsorder":
