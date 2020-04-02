@@ -348,6 +348,39 @@ public class TransactionEditViewModel extends AndroidViewModel {
         canChangeLocationData.postValue(isEditMode || useLocationByDefault);
     }
 
+    public void initFromIntent(Bundle bundle) {
+        mConfirmed = bundle.getBoolean("extra_confirm", mConfirmed);
+        raiseConfirmed();
+        if (bundle.containsKey("extra_category")) {
+            Category category = mDatabase.getCategoryDao().get(bundle.getInt("extra_category"));
+            if (category != null) {
+                mCategory = category;
+                mOtherAccount = null;
+                raiseCategory();
+            }
+        }
+        if (bundle.containsKey("extra_receiver")) {
+            Receiver receiver = mDatabase.getReceiverDao().get(bundle.getInt("extra_receiver"));
+            if (receiver != null) {
+                mReceiver = receiver;
+                raiseReceiver();
+            }
+        }
+        if (bundle.containsKey("extra_project")) {
+            Project project = mDatabase.getProjectDao().get(bundle.getInt("extra_project"));
+            if (project != null) {
+                mProject = project;
+                raiseProject();
+            }
+        }
+        mMemo = removeLineBreaks(bundle.getString("extra_memo"));
+        raiseMemo();
+        mAmount = BigDecimal.valueOf(bundle.getDouble("extra_amount"));
+        raiseAmount();
+        mAccount = mDatabase.getAccountDao().get(bundle.getInt("extra_account"));
+        raiseAccount();
+    }
+
     public Account getAccount() {
         return mAccount;
     }
@@ -1348,7 +1381,9 @@ public class TransactionEditViewModel extends AndroidViewModel {
     }
 
     private String removeLineBreaks(String string) {
-        return string.replace("\r", "\r\n").replace("\r\n\n", "\r\n");
+        return string != null
+                ? string.replace("\r", "\r\n").replace("\r\n\n", "\r\n")
+                : null;
     }
 
     private void raiseNumber() {
