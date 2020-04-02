@@ -82,6 +82,8 @@ public class LinksFragment extends Fragment {
                 if (shortcutManager.getDynamicShortcuts().isEmpty()) {
                     List<ShortcutInfo> infos = new ArrayList<>();
                     for (Transaction transaction : database.getTransactionDao().getLast10()) {
+                        if (infos.size() >= (shortcutManager.getMaxShortcutCountPerActivity() - shortcutManager.getManifestShortcuts().size()))
+                            break;
                         Intent intent = new Intent(Intent.ACTION_VIEW)
                                 .setPackage(BuildConfig.APPLICATION_ID)
                                 .setClass(getActivity(), TransactionActivity.class)
@@ -90,7 +92,7 @@ public class LinksFragment extends Fragment {
                                 .putExtra("receiver", transaction.getReceiverId())
                                 .putExtra("project", transaction.getProjectId())
                                 .putExtra("memo", transaction.getMemo())
-                                .putExtra("amount", transaction.getAmount())
+                                .putExtra("amount", transaction.getAmount().doubleValue())
                                 .putExtra("account", transaction.getAccountId());
                         ShortcutInfo shortcutInfo = new ShortcutInfo.Builder(getContext(), Integer.toString(transaction.getId()))
                                 .setShortLabel("Short " + transaction.getId())
@@ -116,7 +118,7 @@ public class LinksFragment extends Fragment {
                     linkInfo.transaction.setReceiverId(intent.getIntExtra("receiver", 0));
                     linkInfo.transaction.setProjectId(intent.getIntExtra("project", 0));
                     linkInfo.transaction.setMemo(intent.getStringExtra("memo"));
-                    linkInfo.transaction.setAmount((BigDecimal) intent.getSerializableExtra("amount"));
+                    linkInfo.transaction.setAmount(BigDecimal.valueOf(intent.getDoubleExtra("amount", 0)));
                     linkInfo.transaction.setAccountId(intent.getIntExtra("account", 0));
                     list.add(linkInfo);
                 }
