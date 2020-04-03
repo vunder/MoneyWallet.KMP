@@ -4,13 +4,19 @@ import android.os.Bundle;
 import android.view.LayoutInflater;
 import android.view.View;
 import android.view.ViewGroup;
+import android.widget.Switch;
 
 import androidx.annotation.NonNull;
 import androidx.annotation.Nullable;
 import androidx.fragment.app.Fragment;
 
+import com.google.android.material.textfield.TextInputEditText;
+
+import butterknife.BindView;
+import butterknife.ButterKnife;
+import butterknife.Unbinder;
 import ru.alexeystarchikov.moneywallet.Models.Transaction;
-import ru.alexeystarchikov.moneywallet.databinding.FragmentLinkEditBinding;
+import ru.alexeystarchikov.moneywallet.R;
 
 public class LinkEditFragment extends Fragment {
     public static LinkEditFragment newInstance() {
@@ -20,25 +26,39 @@ public class LinkEditFragment extends Fragment {
         return fragment;
     }
 
+    @BindView(R.id.short_title)
+    TextInputEditText shortTitleEditText;
+    @BindView(R.id.long_title)
+    TextInputEditText longTitleEditText;
+    @BindView(R.id.transaction_edit_use_location)
+    Switch locationSwitch;
+    @BindView(R.id.transaction_edit_memo)
+    TextInputEditText memoEditText;
+
+    private Unbinder unbinder;
     private Transaction transaction;
 
     @Nullable
     @Override
     public View onCreateView(@NonNull LayoutInflater inflater, @Nullable ViewGroup container, @Nullable Bundle savedInstanceState) {
-        FragmentLinkEditBinding binding = FragmentLinkEditBinding.inflate(inflater, container, false);
-        binding.confirmation.transactionEditUseLocation.setVisibility(View.GONE);
-        if (savedInstanceState == null && getActivity() != null && getActivity().getIntent().getExtras() != null) {
+        View view = inflater.inflate(R.layout.fragment_link_edit, container, false);
+        unbinder = ButterKnife.bind(this, view);
+        locationSwitch.setVisibility(View.GONE);
+        if (getActivity() != null) {
             Bundle bundle = getActivity().getIntent().getExtras();
-            transaction = LinksHelper.bundleToTransaction(bundle);
-            binding.shortTitle.setText(bundle.getString(LinksHelper.SHORT_TITLE));
-            binding.longTitle.setText(bundle.getString(LinksHelper.LONG_TITLE));
-            binding.memo.transactionEditMemo.setText(transaction.getMemo());
+            if (bundle != null) {
+                shortTitleEditText.setText(bundle.getString(LinksHelper.SHORT_TITLE));
+                longTitleEditText.setText(bundle.getString(LinksHelper.LONG_TITLE));
+                transaction = LinksHelper.bundleToTransaction(bundle);
+                memoEditText.setText(transaction.getMemo());
+            }
         }
-        return binding.getRoot();
+        return view;
     }
 
     @Override
     public void onDestroyView() {
+        unbinder.unbind();
         super.onDestroyView();
     }
 }
