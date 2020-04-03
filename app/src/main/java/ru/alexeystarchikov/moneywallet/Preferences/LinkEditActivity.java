@@ -5,6 +5,7 @@ import android.os.Bundle;
 import androidx.annotation.Nullable;
 import androidx.fragment.app.Fragment;
 
+import ru.alexeystarchikov.moneywallet.R;
 import ru.alexeystarchikov.moneywallet.SingleFragmentActivity;
 
 public class LinkEditActivity extends SingleFragmentActivity {
@@ -17,6 +18,9 @@ public class LinkEditActivity extends SingleFragmentActivity {
     protected void onCreate(@Nullable Bundle savedInstanceState) {
         super.onCreate(savedInstanceState);
 
-        setTitle(LinksHelper.hasData(getIntent()) ? "Edit link" : "Create link");
+        setTitle(LinksHelper.hasData(getIntent())
+                ? R.string.prefs_links_edit
+                : R.string.prefs_links_create
+        );
     }
 }

@@ -172,7 +172,7 @@ public class LinksFragment extends Fragment {
             super(inflater.inflate(R.layout.list_item_link, parent, false));
 
             ButterKnife.bind(this, itemView);
-            itemView.setOnClickListener(this);
+            itemView.findViewById(R.id.card_view).setOnClickListener(this);
         }
 
         void bind(String shortText, String longText, Transaction transaction) {
