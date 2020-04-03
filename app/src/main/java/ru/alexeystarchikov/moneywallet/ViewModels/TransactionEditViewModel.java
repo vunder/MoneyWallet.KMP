@@ -349,36 +349,27 @@ public class TransactionEditViewModel extends AndroidViewModel {
         canChangeLocationData.postValue(isEditMode || useLocationByDefault);
     }
 
-    public void initFromIntent(Bundle bundle) {
-        mConfirmed = bundle.getBoolean(LinksHelper.CONFIRM, mConfirmed);
+    public void initFromTransaction(Transaction transaction) {
+        mConfirmed = transaction.isConfirmed();
         raiseConfirmed();
-        if (bundle.containsKey(LinksHelper.CATEGORY)) {
-            Category category = mDatabase.getCategoryDao().get(bundle.getInt(LinksHelper.CATEGORY));
-            if (category != null) {
-                mCategory = category;
-                mOtherAccount = null;
-                raiseCategory();
-            }
-        }
-        if (bundle.containsKey(LinksHelper.RECEIVER)) {
-            Receiver receiver = mDatabase.getReceiverDao().get(bundle.getInt(LinksHelper.RECEIVER));
-            if (receiver != null) {
-                mReceiver = receiver;
-                raiseReceiver();
-            }
-        }
-        if (bundle.containsKey(LinksHelper.PROJECT)) {
-            Project project = mDatabase.getProjectDao().get(bundle.getInt(LinksHelper.PROJECT));
-            if (project != null) {
-                mProject = project;
-                raiseProject();
-            }
-        }
-        mMemo = removeLineBreaks(bundle.getString(LinksHelper.MEMO));
+
+        mCategory = mDatabase.getCategoryDao().get(transaction.getCategoryId());
+        mOtherAccount = null;
+        raiseCategory();
+
+        mReceiver = mDatabase.getReceiverDao().get(transaction.getReceiverId());
+        raiseReceiver();
+
+        mProject = mDatabase.getProjectDao().get(transaction.getProjectId());
+        raiseProject();
+
+        mMemo = removeLineBreaks(transaction.getMemo());
         raiseMemo();
-        mAmount = BigDecimal.valueOf(bundle.getDouble(LinksHelper.AMOUNT));
+
+        mAmount = transaction.getAmount();
         raiseAmount();
-        mAccount = mDatabase.getAccountDao().get(bundle.getInt(LinksHelper.ACCOUNT));
+
+        mAccount = mDatabase.getAccountDao().get(transaction.getAccountId());
         raiseAccount();
     }
 

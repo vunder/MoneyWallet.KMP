@@ -52,6 +52,7 @@ import ru.alexeystarchikov.moneywallet.Dagger.App;
 import ru.alexeystarchikov.moneywallet.Dao.MoneyWalletDatabase;
 import ru.alexeystarchikov.moneywallet.Dialogs.LocationSelectionDialogFragment;
 import ru.alexeystarchikov.moneywallet.Models.Split;
+import ru.alexeystarchikov.moneywallet.Preferences.LinksHelper;
 import ru.alexeystarchikov.moneywallet.Services.ReceiptInfoService;
 import ru.alexeystarchikov.moneywallet.ViewModels.TransactionEditViewModel;
 import ru.alexeystarchikov.moneywallet.ViewModels.ViewModelFactory;
@@ -138,7 +139,7 @@ public class TransactionFragment extends Fragment {
                     scanSplits(extras.getString(TransactionActivity.EXTRA_RECEIPT_INFO));
                 }
                 //Initializing shortcut data
-                mViewModel.initFromIntent(getActivity().getIntent().getExtras());
+                mViewModel.initFromTransaction(LinksHelper.bundleToTransaction(getActivity().getIntent().getExtras()));
             }
         }
     }
