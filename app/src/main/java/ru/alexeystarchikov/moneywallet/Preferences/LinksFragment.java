@@ -124,6 +124,7 @@ public class LinksFragment extends Fragment {
 
     @OnClick(R.id.add_link)
     void addLinkClick() {
+        startActivity(new Intent(getContext(), LinkEditActivity.class));
     }
 
     private void refreshAddButton() {
@@ -143,7 +144,7 @@ public class LinksFragment extends Fragment {
         fab.setEnabled(true);
     }
 
-    class LinkViewHolder extends RecyclerView.ViewHolder {
+    class LinkViewHolder extends RecyclerView.ViewHolder implements View.OnClickListener {
         @BindView(R.id.short_text)
         TextView shortTextView;
         @BindView(R.id.long_text)
@@ -165,13 +166,17 @@ public class LinksFragment extends Fragment {
         @BindView(R.id.account_name)
         TextView accountTextView;
 
+        private Transaction transaction;
+
         private LinkViewHolder(LayoutInflater inflater, ViewGroup parent) {
             super(inflater.inflate(R.layout.list_item_link, parent, false));
 
             ButterKnife.bind(this, itemView);
+            itemView.setOnClickListener(this);
         }
 
         void bind(String shortText, String longText, Transaction transaction) {
+            this.transaction = transaction;
             shortTextView.setText(shortText);
             longTextView.setText(longText);
             if (transaction.getOtherTransactionId() != null) {
@@ -218,6 +223,13 @@ public class LinksFragment extends Fragment {
             if (account != null) {
                 accountTextView.setText(account.getName());
             }
+        }
+
+        @Override
+        public void onClick(View v) {
+            Intent intent = new Intent(getContext(), LinkEditActivity.class);
+            LinksHelper.setData(intent, transaction);
+            startActivity(intent);
         }
     }
 

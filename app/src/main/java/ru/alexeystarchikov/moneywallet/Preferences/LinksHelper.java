@@ -30,9 +30,20 @@ public class LinksHelper {
     public static ShortcutInfo transactionToShortcut(Context context, Transaction transaction) {
         Intent intent = new Intent(Intent.ACTION_VIEW)
                 .setPackage(BuildConfig.APPLICATION_ID)
-                .setClass(context, TransactionActivity.class)
-                .putExtra(HAS_INFO, true);
-        intent.putExtra(CONFIRM, transaction.isConfirmed());
+                .setClass(context, TransactionActivity.class);
+        setData(intent, transaction);
+        return new ShortcutInfo.Builder(context, Integer.toString(transaction.getId()))
+                .setShortLabel("Short " + transaction.getId())
+                .setLongLabel("Long title " + transaction.getId())
+                .setIcon(Icon.createWithResource(context, R.drawable.ic_add_shortcut_24dp))
+                .setIntent(intent)
+                .build();
+    }
+
+    public static void setData(Intent intent, Transaction transaction) {
+        intent
+                .putExtra(HAS_INFO, true)
+                .putExtra(CONFIRM, transaction.isConfirmed());
         if (transaction.getCategoryId() != null)
             intent.putExtra(CATEGORY, transaction.getCategoryId());
         if (transaction.getReceiverId() != null)
@@ -42,12 +53,6 @@ public class LinksHelper {
         intent.putExtra(MEMO, transaction.getMemo());
         intent.putExtra(AMOUNT, transaction.getAmount().doubleValue());
         intent.putExtra(ACCOUNT, transaction.getAccountId());
-        return new ShortcutInfo.Builder(context, Integer.toString(transaction.getId()))
-                .setShortLabel("Short " + transaction.getId())
-                .setLongLabel("Long title " + transaction.getId())
-                .setIcon(Icon.createWithResource(context, R.drawable.ic_add_shortcut_24dp))
-                .setIntent(intent)
-                .build();
     }
 
     public static Transaction bundleToTransaction(Bundle bundle) {
@@ -66,5 +71,9 @@ public class LinksHelper {
         transaction.setAmount(BigDecimal.valueOf(bundle.getDouble(LinksHelper.AMOUNT)));
         transaction.setAccountId(bundle.getInt(LinksHelper.ACCOUNT));
         return transaction;
+    }
+
+    public static boolean hasData(Intent intent) {
+        return intent != null && intent.getExtras() != null && intent.getExtras().getBoolean(HAS_INFO);
     }
 }
