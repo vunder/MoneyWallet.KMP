@@ -10,8 +10,6 @@ import java.util.List;
 
 import androidx.room.Update;
 
-import javax.inject.Inject;
-
 import ru.alexeystarchikov.moneywallet.Models.Receiver;
 
 @Dao

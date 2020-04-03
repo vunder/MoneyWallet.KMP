@@ -2,7 +2,6 @@ package ru.alexeystarchikov.moneywallet;
 
 import android.os.Bundle;
 import android.view.LayoutInflater;
-import android.view.MenuItem;
 import android.view.View;
 import android.view.ViewGroup;
 
@@ -12,7 +11,6 @@ import javax.inject.Inject;
 
 import androidx.annotation.NonNull;
 import androidx.annotation.Nullable;
-import androidx.appcompat.app.ActionBar;
 import androidx.fragment.app.Fragment;
 import androidx.fragment.app.FragmentManager;
 import androidx.fragment.app.FragmentStatePagerAdapter;
@@ -67,8 +65,8 @@ public class CatalogsFragment extends Fragment {
     }
 
     public class ViewPagerAdapter extends FragmentStatePagerAdapter {
-        ViewPagerAdapter(FragmentManager fm) {
-            super(fm);
+        ViewPagerAdapter(FragmentManager manager) {
+            super(manager, FragmentStatePagerAdapter.BEHAVIOR_RESUME_ONLY_CURRENT_FRAGMENT);
         }
 
         @NonNull
