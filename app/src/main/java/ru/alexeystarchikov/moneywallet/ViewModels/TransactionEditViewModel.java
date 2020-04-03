@@ -49,6 +49,7 @@ import ru.alexeystarchikov.moneywallet.Models.Split;
 import ru.alexeystarchikov.moneywallet.Models.Transaction;
 import ru.alexeystarchikov.moneywallet.Models.TransactionImage;
 import ru.alexeystarchikov.moneywallet.Models.TransactionLocation;
+import ru.alexeystarchikov.moneywallet.Preferences.LinksHelper;
 import ru.alexeystarchikov.moneywallet.R;
 import ru.alexeystarchikov.moneywallet.ScheduledTransactionListFragment;
 import ru.alexeystarchikov.moneywallet.Services.Notifications.ModelFactory;
@@ -349,35 +350,35 @@ public class TransactionEditViewModel extends AndroidViewModel {
     }
 
     public void initFromIntent(Bundle bundle) {
-        mConfirmed = bundle.getBoolean("extra_confirm", mConfirmed);
+        mConfirmed = bundle.getBoolean(LinksHelper.CONFIRM, mConfirmed);
         raiseConfirmed();
-        if (bundle.containsKey("extra_category")) {
-            Category category = mDatabase.getCategoryDao().get(bundle.getInt("extra_category"));
+        if (bundle.containsKey(LinksHelper.CATEGORY)) {
+            Category category = mDatabase.getCategoryDao().get(bundle.getInt(LinksHelper.CATEGORY));
             if (category != null) {
                 mCategory = category;
                 mOtherAccount = null;
                 raiseCategory();
             }
         }
-        if (bundle.containsKey("extra_receiver")) {
-            Receiver receiver = mDatabase.getReceiverDao().get(bundle.getInt("extra_receiver"));
+        if (bundle.containsKey(LinksHelper.RECEIVER)) {
+            Receiver receiver = mDatabase.getReceiverDao().get(bundle.getInt(LinksHelper.RECEIVER));
             if (receiver != null) {
                 mReceiver = receiver;
                 raiseReceiver();
             }
         }
-        if (bundle.containsKey("extra_project")) {
-            Project project = mDatabase.getProjectDao().get(bundle.getInt("extra_project"));
+        if (bundle.containsKey(LinksHelper.PROJECT)) {
+            Project project = mDatabase.getProjectDao().get(bundle.getInt(LinksHelper.PROJECT));
             if (project != null) {
                 mProject = project;
                 raiseProject();
             }
         }
-        mMemo = removeLineBreaks(bundle.getString("extra_memo"));
+        mMemo = removeLineBreaks(bundle.getString(LinksHelper.MEMO));
         raiseMemo();
-        mAmount = BigDecimal.valueOf(bundle.getDouble("extra_amount"));
+        mAmount = BigDecimal.valueOf(bundle.getDouble(LinksHelper.AMOUNT));
         raiseAmount();
-        mAccount = mDatabase.getAccountDao().get(bundle.getInt("extra_account"));
+        mAccount = mDatabase.getAccountDao().get(bundle.getInt(LinksHelper.ACCOUNT));
         raiseAccount();
     }
 
