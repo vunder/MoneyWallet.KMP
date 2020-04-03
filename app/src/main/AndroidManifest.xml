@@ -94,8 +94,9 @@
             android:name=".AccountGroupEditActivity"/>
 
         <activity
-            android:name=".Preferences.LinksActivity"
-            android:label="@string/prefs_links" />
+            android:name=".Preferences.LinksActivity" />
+        <activity
+            android:name=".Preferences.LinkEditActivity" />
 
         <provider
             android:authorities="${applicationId}"
