@@ -126,13 +126,6 @@ public class CurrencyFragment extends Fragment {
         // Inflate the layout for this fragment
         View view = inflater.inflate(R.layout.fragment_currency, container, false);
 
-        if (getActivity() != null) {
-            ActionBar actionbar = ((AppCompatActivity) getActivity()).getSupportActionBar();
-            if (actionbar != null) {
-                actionbar.setDisplayHomeAsUpEnabled(true);
-            }
-        }
-
         unbinder = ButterKnife.bind(this, view);
 
         nameEdit.setText(mCurrency.getName());
@@ -205,17 +198,6 @@ public class CurrencyFragment extends Fragment {
     public void onDestroy() {
         compositeDisposable.dispose();
         super.onDestroy();
-    }
-
-    @Override
-    public boolean onOptionsItemSelected(MenuItem item) {
-        if (item.getItemId() == android.R.id.home) {
-            if (getActivity() != null) {
-                getActivity().onBackPressed();
-            }
-            return true;
-        }
-        return super.onOptionsItemSelected(item);
     }
 
     @OnTouch(R.id.currency_exchange_rate)

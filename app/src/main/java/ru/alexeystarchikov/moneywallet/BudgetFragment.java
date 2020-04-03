@@ -207,13 +207,6 @@ public class BudgetFragment extends Fragment {
         View view = inflater.inflate(R.layout.fragment_budget, container, false);
         unbinder = ButterKnife.bind(this, view);
 
-        AppCompatActivity activity = (AppCompatActivity) getActivity();
-        if (activity != null) {
-            if (activity.getSupportActionBar() != null) {
-                activity.getSupportActionBar().setDisplayHomeAsUpEnabled(true);
-            }
-        }
-
         nameInput.setText(mBudget.getName());
         mDisposable = RxTextView.textChanges(nameInput)
                 .debounce(SEARCH_DELAY, TimeUnit.MILLISECONDS)
@@ -414,17 +407,6 @@ public class BudgetFragment extends Fragment {
                     : "null";
         }
         outState.putString(FIELD_RECEIVERS, TextUtils.join(",", ids));
-    }
-
-    @Override
-    public boolean onOptionsItemSelected(MenuItem item) {
-        if (item.getItemId() == android.R.id.home) {
-            if (getActivity() != null) {
-                getActivity().onBackPressed();
-            }
-            return true;
-        }
-        return super.onOptionsItemSelected(item);
     }
 
     @BindView(R.id.budget_limit)

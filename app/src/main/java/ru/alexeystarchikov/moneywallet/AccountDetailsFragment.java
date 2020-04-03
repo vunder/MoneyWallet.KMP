@@ -262,11 +262,6 @@ public class AccountDetailsFragment extends Fragment implements OnBackPressed {
         final AppCompatActivity activity = (AppCompatActivity) getActivity();
         if (activity != null) {
             activity.setSupportActionBar(toolbar);
-
-            final ActionBar actionBar = activity.getSupportActionBar();
-            if (actionBar != null) {
-                actionBar.setDisplayHomeAsUpEnabled(true);
-            }
         }
 
         recyclerView.setLayoutManager(new LinearLayoutManager(activity));
@@ -587,11 +582,6 @@ public class AccountDetailsFragment extends Fragment implements OnBackPressed {
     public boolean onOptionsItemSelected(@NonNull MenuItem item) {
         if (getContext() != null && getActivity() != null) {
             switch (item.getItemId()) {
-                case android.R.id.home:
-                    if (getActivity() != null) {
-                        getActivity().onBackPressed();
-                    }
-                    return true;
                 case R.id.account_details_match_balance:
                     new AlertDialog.Builder(getContext())
                             .setTitle(R.string.account_details_match_balance)

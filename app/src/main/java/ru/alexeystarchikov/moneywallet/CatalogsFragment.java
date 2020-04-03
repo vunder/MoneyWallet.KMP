@@ -46,13 +46,6 @@ public class CatalogsFragment extends Fragment {
             ((App) getActivity().getApplication()).getAppComponent().inject(this);
 //            mViewModel = new ViewModelProvider(getActivity(), mViewModelFactory).get(AccountDetailsViewModel.class);
         }
-
-        if (getActivity() != null) {
-            ActionBar actionBar = ((SingleFragmentActivity) getActivity()).getSupportActionBar();
-            if (actionBar != null) {
-                actionBar.setDisplayHomeAsUpEnabled(true);
-            }
-        }
     }
 
     @Nullable
@@ -71,18 +64,6 @@ public class CatalogsFragment extends Fragment {
         tabLayout.setupWithViewPager(viewPager);
 
         return view;
-    }
-
-    @Override
-    public boolean onOptionsItemSelected(MenuItem item) {
-        switch (item.getItemId()) {
-            case android.R.id.home:
-                if (getActivity() != null) {
-                    getActivity().onBackPressed();
-                }
-                return true;
-        }
-        return super.onOptionsItemSelected(item);
     }
 
     public class ViewPagerAdapter extends FragmentStatePagerAdapter {

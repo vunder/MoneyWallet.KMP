@@ -112,13 +112,6 @@ public class BudgetDetailsFragment extends Fragment {
         // Inflate the layout for this fragment
         View view = inflater.inflate(R.layout.fragment_budget_details, container, false);
 
-        AppCompatActivity activity = (AppCompatActivity) getActivity();
-        if (activity != null) {
-            if (activity.getSupportActionBar() != null) {
-                activity.getSupportActionBar().setDisplayHomeAsUpEnabled(true);
-            }
-        }
-
         mUnbinder = ButterKnife.bind(this, view);
 
         if (getArguments() != null) {
@@ -185,17 +178,6 @@ public class BudgetDetailsFragment extends Fragment {
         mUnbinder.unbind();
 
         super.onDestroyView();
-    }
-
-    @Override
-    public boolean onOptionsItemSelected(MenuItem item) {
-        if (item.getItemId() == android.R.id.home) {
-            if (getActivity() != null) {
-                getActivity().onBackPressed();
-            }
-            return true;
-        }
-        return super.onOptionsItemSelected(item);
     }
 
     private class TransactionHolder extends RecyclerView.ViewHolder

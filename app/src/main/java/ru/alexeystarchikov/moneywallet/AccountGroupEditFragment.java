@@ -108,12 +108,6 @@ public class AccountGroupEditFragment extends Fragment implements OnBackPressed 
         bindView();
 
         setHasOptionsMenu(true);
-        if (getActivity() != null) {
-            ActionBar actionbar = ((AppCompatActivity) getActivity()).getSupportActionBar();
-            if (actionbar != null) {
-                actionbar.setDisplayHomeAsUpEnabled(true);
-            }
-        }
 
         return view;
     }
@@ -158,17 +152,6 @@ public class AccountGroupEditFragment extends Fragment implements OnBackPressed 
             return false;
         }
         return true;
-    }
-
-    @Override
-    public boolean onOptionsItemSelected(MenuItem item) {
-        if (item.getItemId() == android.R.id.home) {
-            if (getActivity() != null) {
-                getActivity().onBackPressed();
-            }
-            return true;
-        }
-        return super.onOptionsItemSelected(item);
     }
 
     @BindView(R.id.account_group_name)
