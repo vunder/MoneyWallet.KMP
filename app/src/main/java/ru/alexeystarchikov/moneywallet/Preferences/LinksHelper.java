@@ -17,6 +17,8 @@ import ru.alexeystarchikov.moneywallet.R;
 import ru.alexeystarchikov.moneywallet.TransactionActivity;
 
 public class LinksHelper {
+    static final String SHORT_TITLE = "short_title";
+    static final String LONG_TITLE = "long_title";
     static final String HAS_INFO = "shortcut_info";
     static final String CONFIRM = "extra_confirm";
     static final String CATEGORY = "extra_category";
@@ -27,14 +29,14 @@ public class LinksHelper {
     static final String ACCOUNT = "extra_account";
 
     @RequiresApi(api = Build.VERSION_CODES.N_MR1)
-    public static ShortcutInfo transactionToShortcut(Context context, Transaction transaction) {
+    public static ShortcutInfo transactionToShortcut(Context context, String shortText, String longText, Transaction transaction) {
         Intent intent = new Intent(Intent.ACTION_VIEW)
                 .setPackage(BuildConfig.APPLICATION_ID)
                 .setClass(context, TransactionActivity.class);
         setData(intent, transaction);
         return new ShortcutInfo.Builder(context, Integer.toString(transaction.getId()))
-                .setShortLabel("Short " + transaction.getId())
-                .setLongLabel("Long title " + transaction.getId())
+                .setShortLabel(shortText)
+                .setLongLabel(longText)
                 .setIcon(Icon.createWithResource(context, R.drawable.ic_add_shortcut_24dp))
                 .setIntent(intent)
                 .build();

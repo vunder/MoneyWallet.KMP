@@ -166,6 +166,8 @@ public class LinksFragment extends Fragment {
         @BindView(R.id.account_name)
         TextView accountTextView;
 
+        private String shortText;
+        private String longText;
         private Transaction transaction;
 
         private LinkViewHolder(LayoutInflater inflater, ViewGroup parent) {
@@ -176,6 +178,8 @@ public class LinksFragment extends Fragment {
         }
 
         void bind(String shortText, String longText, Transaction transaction) {
+            this.shortText = shortText;
+            this.longText = longText;
             this.transaction = transaction;
             shortTextView.setText(shortText);
             longTextView.setText(longText);
@@ -229,6 +233,8 @@ public class LinksFragment extends Fragment {
         public void onClick(View v) {
             Intent intent = new Intent(getContext(), LinkEditActivity.class);
             LinksHelper.setData(intent, transaction);
+            intent.putExtra(LinksHelper.SHORT_TITLE, shortText);
+            intent.putExtra(LinksHelper.LONG_TITLE, longText);
             startActivity(intent);
         }
     }
