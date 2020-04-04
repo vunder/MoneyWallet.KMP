@@ -8,7 +8,6 @@ import androidx.annotation.NonNull;
 import androidx.annotation.Nullable;
 
 import android.view.LayoutInflater;
-import android.view.MenuItem;
 import android.view.View;
 import android.view.ViewGroup;
 import android.widget.Button;
@@ -94,11 +93,6 @@ public class AppAboutFragment extends Fragment
 
         AppCompatActivity activity = (AppCompatActivity) getActivity();
         if (activity != null) {
-            //activity.setSupportActionBar(toolbar);
-            if (activity.getSupportActionBar() != null) {
-                activity.getSupportActionBar().setDisplayHomeAsUpEnabled(true);
-            }
-
             if (!BillingProcessor.isIabServiceAvailable(activity)) {
                 view.findViewById(R.id.android_donations).setVisibility(View.GONE);
             }
@@ -165,17 +159,6 @@ public class AppAboutFragment extends Fragment
             if (view != null)
                 view.findViewById(R.id.android_donations).setVisibility(View.GONE);
         }
-    }
-
-    @Override
-    public boolean onOptionsItemSelected(MenuItem item) {
-        if (item.getItemId() == android.R.id.home) {
-            if (getActivity() != null) {
-                getActivity().onBackPressed();
-            }
-            return true;
-        }
-        return super.onOptionsItemSelected(item);
     }
 
     @Override

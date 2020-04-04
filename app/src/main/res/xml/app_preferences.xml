@@ -1,48 +1,59 @@
 <?xml version="1.0" encoding="utf-8"?>
-<PreferenceScreen xmlns:app="http://schemas.android.com/apk/res-auto"
-    xmlns:android="http://schemas.android.com/apk/res/android">
+<PreferenceScreen xmlns:android="http://schemas.android.com/apk/res/android"
+    xmlns:app="http://schemas.android.com/apk/res-auto">
     <Preference
         app:fragment="ru.alexeystarchikov.moneywallet.Preferences.ApplicationPreferenceFragment"
-        app:title="@string/prefs_application"
+        app:icon="@drawable/ic_settings_black_24dp"
         app:summary="@string/prefs_app_description"
-        app:icon="@drawable/ic_settings_black_24dp" />
+        app:title="@string/prefs_application" />
 
     <Preference
         app:fragment="ru.alexeystarchikov.moneywallet.Preferences.TransactionsPreferenceFragment"
-        app:title="@string/prefs_transactions"
+        app:icon="@drawable/ic_receipt_black_24dp"
         app:summary="@string/prefs_transactions_description"
-        app:icon="@drawable/ic_receipt_black_24dp"/>
+        app:title="@string/prefs_transactions" />
+
+    <Preference
+        app:key="links_key"
+        app:icon="@drawable/ic_link_black_24dp"
+        app:summary="@string/prefs_links_description"
+        app:title="@string/prefs_links">
+        <intent
+            android:targetClass="ru.alexeystarchikov.moneywallet.Preferences.LinksActivity"
+            android:targetPackage="ru.alexeystarchikov.moneywallet" />
+    </Preference>
 
     <Preference
         app:fragment="ru.alexeystarchikov.moneywallet.Preferences.ConfirmationsPreferenceFragment"
-        app:title="@string/prefs_confirmations"
+        app:icon="@drawable/ic_confirmed_black_24dp"
         app:summary="@string/prefs_confirmations_description"
-        app:icon="@drawable/ic_confirmed_black_24dp"/>
+        app:title="@string/prefs_confirmations" />
+
 
     <Preference
         app:fragment="ru.alexeystarchikov.moneywallet.Preferences.DatabasePreferenceFragment"
-        app:title="@string/prefs_database"
+        app:icon="@drawable/ic_data_usage_black_24dp"
         app:summary="@string/prefs_database_description"
-        app:icon="@drawable/ic_data_usage_black_24dp"/>
+        app:title="@string/prefs_database" />
 
     <Preference
         app:fragment="ru.alexeystarchikov.moneywallet.Preferences.SynchronizationPreferenceFragment"
-        app:title="@string/prefs_synchronization"
+        app:icon="@drawable/ic_sync_black_24dp"
         app:summary="@string/prefs_synchronization_description"
-        app:icon="@drawable/ic_sync_black_24dp"/>
+        app:title="@string/prefs_synchronization" />
 
     <Preference
         app:fragment="ru.alexeystarchikov.moneywallet.Preferences.AnalyticsPreferenceFragment"
-        app:title="@string/prefs_app_analytics"
+        app:icon="@drawable/ic_bug_report_24dp"
         app:summary="@string/prefs_app_analytics_description"
-        app:icon="@drawable/ic_bug_report_24dp"/>
+        app:title="@string/prefs_app_analytics" />
 
     <Preference
-        app:title="@string/prefs_about"
+        app:icon="@drawable/ic_info_outline_black_24dp"
         app:summary="@string/short_version"
-        app:icon="@drawable/ic_info_outline_black_24dp">
+        app:title="@string/prefs_about">
         <intent
-            android:targetPackage="ru.alexeystarchikov.moneywallet"
-            android:targetClass="ru.alexeystarchikov.moneywallet.AppAboutActivity" />
+            android:targetClass="ru.alexeystarchikov.moneywallet.AppAboutActivity"
+            android:targetPackage="ru.alexeystarchikov.moneywallet" />
     </Preference>
 </PreferenceScreen>

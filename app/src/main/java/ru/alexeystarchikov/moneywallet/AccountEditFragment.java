@@ -17,7 +17,6 @@ import androidx.annotation.NonNull;
 import android.os.Parcelable;
 import android.provider.MediaStore;
 import android.view.LayoutInflater;
-import android.view.MenuItem;
 import android.view.View;
 import android.view.ViewGroup;
 import android.widget.AdapterView;
@@ -41,8 +40,6 @@ import java.util.List;
 
 import javax.inject.Inject;
 
-import androidx.appcompat.app.ActionBar;
-import androidx.appcompat.app.AppCompatActivity;
 import androidx.core.app.ActivityCompat;
 import androidx.exifinterface.media.ExifInterface;
 import androidx.fragment.app.Fragment;
@@ -203,12 +200,6 @@ public class AccountEditFragment extends Fragment {
         View view = inflater.inflate(R.layout.fragment_account_edit, container, false);
 
         setHasOptionsMenu(true);
-        if (getActivity() != null) {
-            ActionBar actionbar = ((AppCompatActivity) getActivity()).getSupportActionBar();
-            if (actionbar != null) {
-                actionbar.setDisplayHomeAsUpEnabled(true);
-            }
-        }
 
         bindView(view);
 
@@ -618,17 +609,6 @@ public class AccountEditFragment extends Fragment {
                 mImageView.setImageResource(android.R.color.transparent);
                 break;
         }
-    }
-
-    @Override
-    public boolean onOptionsItemSelected(MenuItem item) {
-        if (item.getItemId() == android.R.id.home) {
-            if (getActivity() != null) {
-                getActivity().onBackPressed();
-            }
-            return true;
-        }
-        return super.onOptionsItemSelected(item);
     }
 
     private void updateInitialBalance() {

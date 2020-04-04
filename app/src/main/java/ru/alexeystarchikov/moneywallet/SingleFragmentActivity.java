@@ -3,6 +3,7 @@ package ru.alexeystarchikov.moneywallet;
 import android.content.Intent;
 import android.os.Bundle;
 import android.view.KeyEvent;
+import android.view.MenuItem;
 
 import androidx.annotation.NonNull;
 import androidx.annotation.Nullable;
@@ -47,6 +48,9 @@ public abstract class SingleFragmentActivity extends AppCompatActivity {
 
         setContentView(R.layout.activity_fragment);
 
+        if (getSupportActionBar() != null)
+            getSupportActionBar().setDisplayHomeAsUpEnabled(true);
+
         FragmentManager fm = getSupportFragmentManager();
         Fragment fragment = fm.findFragmentById(R.id.fragment_container);
         if (fragment == null) {
@@ -85,7 +89,7 @@ public abstract class SingleFragmentActivity extends AppCompatActivity {
         FragmentManager fm = getSupportFragmentManager();
         Fragment fragment = fm.findFragmentById(R.id.fragment_container);
         if (fragment instanceof OnBackPressed) {
-            if (((OnBackPressed)fragment).onBackPressed()) {
+            if (((OnBackPressed) fragment).onBackPressed()) {
                 super.onBackPressed();
             }
         } else {
@@ -99,10 +103,17 @@ public abstract class SingleFragmentActivity extends AppCompatActivity {
             FragmentManager fm = getSupportFragmentManager();
             Fragment fragment = fm.findFragmentById(R.id.fragment_container);
             if (fragment instanceof OnBackPressed) {
-                if (!((OnBackPressed)fragment).onBackPressed())
+                if (!((OnBackPressed) fragment).onBackPressed())
                     return true;
             }
         }
         return super.onKeyDown(keyCode, event);
+    }
+
+    @Override
+    public boolean onOptionsItemSelected(@NonNull MenuItem item) {
+        if (item.getItemId() == android.R.id.home)
+            onBackPressed();
+        return super.onOptionsItemSelected(item);
     }
 }

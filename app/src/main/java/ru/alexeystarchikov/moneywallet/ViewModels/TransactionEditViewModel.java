@@ -348,6 +348,43 @@ public class TransactionEditViewModel extends AndroidViewModel {
         canChangeLocationData.postValue(isEditMode || useLocationByDefault);
     }
 
+    public void initFromTransaction(Transaction transaction) {
+        mConfirmed = transaction.isConfirmed();
+        raiseConfirmed();
+
+        mCategory = mDatabase.getCategoryDao().get(transaction.getCategoryId());
+        mOtherAccount = null;
+        raiseCategory();
+
+        mReceiver = mDatabase.getReceiverDao().get(transaction.getReceiverId());
+        raiseReceiver();
+
+        mProject = mDatabase.getProjectDao().get(transaction.getProjectId());
+        raiseProject();
+
+        mMemo = removeLineBreaks(transaction.getMemo());
+        raiseMemo();
+
+        mAmount = transaction.getAmount();
+        raiseAmount();
+
+        mAccount = mDatabase.getAccountDao().get(transaction.getAccountId());
+        raiseAccount();
+    }
+
+    public Transaction asTransaction() {
+        Transaction transaction = new Transaction();
+        transaction.setId(mTransactionId);
+        transaction.setAccountId(mAccount.getId());
+        transaction.setAmount(mAmount);
+        transaction.setCategoryId(mCategory != null ? mCategory.getId() : null);
+        transaction.setProjectId(mProject != null ? mProject.getId() : null);
+        transaction.setReceiverId(mReceiver != null ? mReceiver.getId() : null);
+        transaction.setMemo(mMemo);
+        transaction.setConfirmed(mConfirmed);
+        return transaction;
+    }
+
     public Account getAccount() {
         return mAccount;
     }
@@ -1348,7 +1385,9 @@ public class TransactionEditViewModel extends AndroidViewModel {
     }
 
     private String removeLineBreaks(String string) {
-        return string.replace("\r", "\r\n").replace("\r\n\n", "\r\n");
+        return string != null
+                ? string.replace("\r", "\r\n").replace("\r\n\n", "\r\n")
+                : null;
     }
 
     private void raiseNumber() {

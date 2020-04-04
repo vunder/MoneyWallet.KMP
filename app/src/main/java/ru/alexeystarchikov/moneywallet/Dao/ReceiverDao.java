@@ -9,6 +9,7 @@ import androidx.room.Query;
 import java.util.List;
 
 import androidx.room.Update;
+
 import ru.alexeystarchikov.moneywallet.Models.Receiver;
 
 @Dao
@@ -24,7 +25,7 @@ public interface ReceiverDao {
     void delete(Receiver receiver);
 
     @Query("SELECT * FROM Receiver WHERE ReceiverID=:id")
-    Receiver get(int id);
+    Receiver get(Integer id);
 
     @Query("SELECT * FROM Receiver ORDER BY Name")
     List<Receiver> all();
