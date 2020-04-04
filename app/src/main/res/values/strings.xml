@@ -206,6 +206,8 @@
     <string name="prefs_links_edit_short_title_error">Short title cannot be empty</string>
     <string name="prefs_links_edit_long_title">Long title</string>
     <string name="prefs_links_edit_long_title_error">Long title cannot be empty</string>
+    <string name="prefs_links_remove_title">Remove link</string>
+    <string name="prefs_links_remove_message">Remove link \"%s\"</string>
     <string name="prefs_database">Database</string>
     <string name="prefs_database_description">Application\'s database settings</string>
     <string name="prefs_synchronization">Synchronization</string>

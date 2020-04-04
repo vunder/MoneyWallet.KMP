@@ -1,6 +1,8 @@
 package ru.alexeystarchikov.moneywallet.Preferences;
 
 import android.annotation.SuppressLint;
+import android.app.Activity;
+import android.app.AlertDialog;
 import android.content.Intent;
 import android.content.pm.ShortcutInfo;
 import android.content.pm.ShortcutManager;
@@ -169,6 +171,39 @@ public class LinksFragment extends Fragment {
             this.binding = binding;
 
             binding.cardView.setOnClickListener(this);
+            binding.linkDelete.setOnClickListener(v -> {
+                if (android.os.Build.VERSION.SDK_INT < android.os.Build.VERSION_CODES.N_MR1)
+                    return;
+                Activity activity = getActivity();
+                if (activity == null)
+                    return;
+
+                new AlertDialog.Builder(activity)
+                        .setTitle(R.string.prefs_links_remove_title)
+                        .setMessage(getString(R.string.prefs_links_remove_message, shortText))
+                        .setNegativeButton(R.string.dialog_cancel, null)
+                        .setPositiveButton(R.string.budget_delete, (di, w) -> {
+                            ShortcutManager shortcutManager = activity.getSystemService(ShortcutManager.class);
+                            if (shortcutManager == null)
+                                return;
+                            List<ShortcutInfo> links = shortcutManager.getDynamicShortcuts();
+                            //Finding existing index
+                            int index = -1;
+                            for (int i = 0; i < links.size(); ++i) {
+                                if (links.get(i).getId().equals(id)) {
+                                    index = i;
+                                    break;
+                                }
+                            }
+                            if (index >= 0) {
+                                links.remove(index);
+                                shortcutManager.removeAllDynamicShortcuts();
+                                shortcutManager.setDynamicShortcuts(links);
+                                refreshList();
+                            }
+                        })
+                        .show();
+            });
         }
 
         void bind(String id, String shortText, String longText, Transaction transaction) {
