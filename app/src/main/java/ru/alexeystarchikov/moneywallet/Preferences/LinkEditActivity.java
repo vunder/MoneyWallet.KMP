@@ -18,7 +18,7 @@ public class LinkEditActivity extends SingleFragmentActivity {
     protected void onCreate(@Nullable Bundle savedInstanceState) {
         super.onCreate(savedInstanceState);
 
-        setTitle(LinksHelper.hasData(getIntent())
+        setTitle(LinksHelper.hasData(getIntent().getExtras())
                 ? R.string.prefs_links_edit
                 : R.string.prefs_links_create
         );

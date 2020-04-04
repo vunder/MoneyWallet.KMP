@@ -29,7 +29,7 @@ import androidx.preference.PreferenceManager;
 import androidx.recyclerview.widget.LinearLayoutManager;
 import androidx.recyclerview.widget.RecyclerView;
 
-import io.reactivex.Observable;
+import io.reactivex.Maybe;
 import io.reactivex.android.schedulers.AndroidSchedulers;
 import io.reactivex.disposables.Disposable;
 import io.reactivex.schedulers.Schedulers;
@@ -49,24 +49,24 @@ public class AccountSelectionDialogFragment extends DialogFragment {
     private static final String ARG_ACCOUNT_ID = AccountSelectionDialogFragment.class.getName() + ".ACCOUNT_ID";
     private static final String ARG_EXCLUDE = AccountSelectionDialogFragment.class.getName() + ".EXCLUDE";
 
-    public static Observable<Account> select(FragmentManager fragmentManager, @Nullable Account selected) {
+    public static Maybe<Account> select(FragmentManager fragmentManager, @Nullable Account selected) {
         return select(fragmentManager, selected != null ? selected.getId() : 0, null);
     }
 
-    public static Observable<Account> select(FragmentManager fragmentManager, int selectedId) {
+    public static Maybe<Account> select(FragmentManager fragmentManager, int selectedId) {
         return select(fragmentManager, selectedId, null);
     }
 
-    public static Observable<Account> select(FragmentManager fragmentManager, List<Integer> exclude) {
+    public static Maybe<Account> select(FragmentManager fragmentManager, List<Integer> exclude) {
         return select(fragmentManager, 0, exclude);
     }
 
-    public static Observable<Account> select(FragmentManager fragmentManager) {
+    public static Maybe<Account> select(FragmentManager fragmentManager) {
         return select(fragmentManager, 0, null);
     }
 
-    public static Observable<Account> select(FragmentManager fragmentManager, int accountId, List<Integer> exclude) {
-        return Observable.create(s -> {
+    public static Maybe<Account> select(FragmentManager fragmentManager, int accountId, List<Integer> exclude) {
+        return Maybe.create(s -> {
             AccountSelectionDialogFragment fragment = new AccountSelectionDialogFragment();
             Bundle args = new Bundle();
             if (accountId > 0) {
@@ -79,7 +79,7 @@ public class AccountSelectionDialogFragment extends DialogFragment {
             fragment.show(fragmentManager, "AccountSelectionDialog");
             fragment.setOnAccountSelectionDialogListener(account -> {
                 if (account != null) {
-                    s.onNext(account);
+                    s.onSuccess(account);
                 }
                 s.onComplete();
             });

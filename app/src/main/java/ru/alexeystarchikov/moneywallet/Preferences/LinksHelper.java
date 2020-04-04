@@ -75,7 +75,7 @@ public class LinksHelper {
         return transaction;
     }
 
-    public static boolean hasData(Intent intent) {
-        return intent != null && intent.getExtras() != null && intent.getExtras().getBoolean(HAS_INFO);
+    public static boolean hasData(Bundle bundle) {
+        return bundle != null && bundle.getBoolean(HAS_INFO);
     }
 }
