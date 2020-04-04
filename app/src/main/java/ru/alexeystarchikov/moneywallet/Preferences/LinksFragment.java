@@ -7,8 +7,6 @@ import android.os.Bundle;
 import android.view.LayoutInflater;
 import android.view.View;
 import android.view.ViewGroup;
-import android.widget.ImageView;
-import android.widget.TextView;
 
 import androidx.annotation.NonNull;
 import androidx.annotation.Nullable;
@@ -38,6 +36,7 @@ import ru.alexeystarchikov.moneywallet.Models.Project;
 import ru.alexeystarchikov.moneywallet.Models.Receiver;
 import ru.alexeystarchikov.moneywallet.Models.Transaction;
 import ru.alexeystarchikov.moneywallet.R;
+import ru.alexeystarchikov.moneywallet.databinding.ListItemLinkBinding;
 
 public class LinksFragment extends Fragment {
     public static LinksFragment newInstance() {
@@ -145,87 +144,67 @@ public class LinksFragment extends Fragment {
     }
 
     class LinkViewHolder extends RecyclerView.ViewHolder implements View.OnClickListener {
-        @BindView(R.id.short_text)
-        TextView shortTextView;
-        @BindView(R.id.long_text)
-        TextView longTextView;
-        @BindView(R.id.icon_type)
-        ImageView iconImageView;
-        @BindView(R.id.icon_confirm)
-        ImageView confirmImageView;
-        @BindView(R.id.category)
-        TextView categoryTextView;
-        @BindView(R.id.receiver)
-        TextView receiverTextView;
-        @BindView(R.id.project)
-        TextView projectTextView;
-        @BindView(R.id.memo)
-        TextView memoTextView;
-        @BindView(R.id.amount)
-        TextView amountTextView;
-        @BindView(R.id.account_name)
-        TextView accountTextView;
-
+        private ListItemLinkBinding binding;
         private String shortText;
         private String longText;
         private Transaction transaction;
 
-        private LinkViewHolder(LayoutInflater inflater, ViewGroup parent) {
-            super(inflater.inflate(R.layout.list_item_link, parent, false));
+        private LinkViewHolder(ListItemLinkBinding binding) {
+            super(binding.getRoot());
+            this.binding = binding;
 
-            ButterKnife.bind(this, itemView);
-            itemView.findViewById(R.id.card_view).setOnClickListener(this);
+            binding.cardView.setOnClickListener(this);
         }
 
         void bind(String shortText, String longText, Transaction transaction) {
             this.shortText = shortText;
             this.longText = longText;
             this.transaction = transaction;
-            shortTextView.setText(shortText);
-            longTextView.setText(longText);
+            binding.shortText.setText(shortText);
+            binding.longText.setText(longText);
             if (transaction.getOtherTransactionId() != null) {
-                iconImageView.setImageResource(R.drawable.ic_arrow_transfer_24dp);
+                binding.iconType.setImageResource(R.drawable.ic_arrow_transfer_24dp);
             } else if (transaction.getAmount().compareTo(BigDecimal.ZERO) > 0) {
-                iconImageView.setImageResource(R.drawable.ic_arrow_income_24dp);
+                binding.iconType.setImageResource(R.drawable.ic_arrow_income_24dp);
             } else {
-                iconImageView.setImageResource(R.drawable.ic_arrow_expense_24dp);
+                binding.iconType.setImageResource(R.drawable.ic_arrow_expense_24dp);
             }
-            confirmImageView.setVisibility(transaction.isConfirmed() ? View.VISIBLE : View.GONE);
+            binding.iconConfirm.setVisibility(transaction.isConfirmed() ? View.VISIBLE : View.GONE);
             Category category = database.getCategoryDao().get(transaction.getCategoryId());
             if (category != null) {
-                categoryTextView.setVisibility(View.VISIBLE);
-                categoryTextView.setText(category.getFullName());
+                binding.category.setVisibility(View.VISIBLE);
+                binding.category.setText(category.getFullName());
             } else {
-                categoryTextView.setVisibility(View.GONE);
+                binding.category.setVisibility(View.GONE);
             }
             Receiver receiver = database.getReceiverDao().get(transaction.getReceiverId());
             if (receiver != null) {
-                receiverTextView.setVisibility(View.VISIBLE);
-                receiverTextView.setText(receiver.getName());
+                binding.receiver.setVisibility(View.VISIBLE);
+                binding.receiver.setText(receiver.getName());
             } else {
-                receiverTextView.setVisibility(View.GONE);
+                binding.receiver.setVisibility(View.GONE);
             }
             Project project = database.getProjectDao().get(transaction.getProjectId());
             if (project != null) {
-                projectTextView.setVisibility(View.VISIBLE);
-                projectTextView.setText(project.getName());
+                binding.project.setVisibility(View.VISIBLE);
+                binding.project.setText(project.getName());
             } else {
-                projectTextView.setVisibility(View.GONE);
+                binding.project.setVisibility(View.GONE);
             }
             String memo = transaction.getMemo() != null ? transaction.getMemo().trim().replace("\r", "\r\n").replace("\r\n\n", "\r\n") : "";
             if (memo.length() > 0) {
-                memoTextView.setVisibility(View.VISIBLE);
-                memoTextView.setText(memo);
+                binding.memo.setVisibility(View.VISIBLE);
+                binding.memo.setText(memo);
             } else {
-                memoTextView.setVisibility(View.GONE);
+                binding.memo.setVisibility(View.GONE);
             }
             Currency currency = database.getCurrencyDao().getForAccount(transaction.getAccountId());
             if (currency != null) {
-                amountTextView.setText(currency.amountToText(transaction.getAmount()));
+                binding.amount.setText(currency.amountToText(transaction.getAmount()));
             }
             Account account = database.getAccountDao().get(transaction.getAccountId());
             if (account != null) {
-                accountTextView.setText(account.getName());
+                binding.accountName.setText(account.getName());
             }
         }
 
@@ -250,7 +229,7 @@ public class LinksFragment extends Fragment {
         @Override
         public LinkViewHolder onCreateViewHolder(@NonNull ViewGroup parent, int viewType) {
             LayoutInflater layoutInflater = LayoutInflater.from(getContext());
-            return new LinkViewHolder(layoutInflater, parent);
+            return new LinkViewHolder(ListItemLinkBinding.inflate(layoutInflater, parent, false));
         }
 
         @Override
