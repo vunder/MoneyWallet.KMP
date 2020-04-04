@@ -98,6 +98,7 @@ public class LinkEditFragment extends Fragment {
                 shortTitleEditText.setText(bundle.getString(LinksHelper.SHORT_TITLE));
                 longTitleEditText.setText(bundle.getString(LinksHelper.LONG_TITLE));
                 Transaction transaction = LinksHelper.bundleToTransaction(bundle);
+                viewModel.init(0, false, false, false, Bundle.EMPTY);
                 viewModel.initFromTransaction(transaction);
             }
         }
@@ -233,6 +234,11 @@ public class LinkEditFragment extends Fragment {
     @OnCheckedChanged(R.id.transaction_edit_confirmation)
     void confirmationChange(boolean state) {
         viewModel.setConfirmed(state);
+    }
+
+    @OnClick(R.id.save_link)
+    void saveLinkClick() {
+
     }
 
     private void selectCategory() {
