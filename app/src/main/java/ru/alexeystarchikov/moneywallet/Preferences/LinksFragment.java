@@ -1,5 +1,6 @@
 package ru.alexeystarchikov.moneywallet.Preferences;
 
+import android.annotation.SuppressLint;
 import android.content.Intent;
 import android.content.pm.ShortcutInfo;
 import android.content.pm.ShortcutManager;
@@ -19,6 +20,7 @@ import com.google.android.material.floatingactionbutton.FloatingActionButton;
 
 import java.math.BigDecimal;
 import java.util.ArrayList;
+import java.util.Collections;
 import java.util.List;
 
 import javax.inject.Inject;
@@ -55,6 +57,7 @@ public class LinksFragment extends Fragment {
     FloatingActionButton fab;
 
     private Unbinder unbinder;
+    private LinksAdapter adapter;
 
     @Override
     public void onCreate(@Nullable Bundle savedInstanceState) {
@@ -69,6 +72,7 @@ public class LinksFragment extends Fragment {
     @Override
     public void onResume() {
         super.onResume();
+        refreshList();
         refreshAddButton();
     }
 
@@ -80,13 +84,30 @@ public class LinksFragment extends Fragment {
         unbinder = ButterKnife.bind(this, view);
 
         recyclerView.setLayoutManager(new LinearLayoutManager(getActivity()));
+        adapter = new LinksAdapter();
+        recyclerView.setAdapter(adapter);
+        return view;
+    }
+
+    @Override
+    public void onDestroyView() {
+        unbinder.unbind();
+        super.onDestroyView();
+    }
+
+    @OnClick(R.id.add_link)
+    void addLinkClick() {
+        startActivity(new Intent(getContext(), LinkEditActivity.class));
+    }
+
+    private void refreshList() {
         List<LinkInfo> list = new ArrayList<>();
         if (android.os.Build.VERSION.SDK_INT >= android.os.Build.VERSION_CODES.N_MR1 && getActivity() != null) {
             ShortcutManager shortcutManager = getActivity().getSystemService(ShortcutManager.class);
             if (shortcutManager != null) {
                 for (ShortcutInfo shortcutInfo : shortcutManager.getDynamicShortcuts()) {
                     Intent intent = shortcutInfo.getIntent();
-                    if (intent == null || !intent.getBooleanExtra(LinksHelper.HAS_INFO, false))
+                    if (intent == null || !LinksHelper.hasData(intent.getExtras()))
                         continue;
 
                     LinkInfo linkInfo = new LinkInfo(
@@ -113,21 +134,10 @@ public class LinksFragment extends Fragment {
                 }
             }
         }
-        recyclerView.setAdapter(new LinksAdapter(list));
-        return view;
+        adapter.setItems(list);
     }
 
-    @Override
-    public void onDestroyView() {
-        unbinder.unbind();
-        super.onDestroyView();
-    }
-
-    @OnClick(R.id.add_link)
-    void addLinkClick() {
-        startActivity(new Intent(getContext(), LinkEditActivity.class));
-    }
-
+    @SuppressLint("RestrictedApi")
     private void refreshAddButton() {
         if (android.os.Build.VERSION.SDK_INT >= android.os.Build.VERSION_CODES.N_MR1 && getActivity() != null) {
             ShortcutManager shortcutManager = getActivity().getSystemService(ShortcutManager.class);
@@ -137,12 +147,14 @@ public class LinksFragment extends Fragment {
                     if (si.isEnabled())
                         ++staticCount;
                 }
-                fab.setEnabled((shortcutManager.getMaxShortcutCountPerActivity() - staticCount) < shortcutManager.getDynamicShortcuts().size());
+                fab.setVisibility((shortcutManager.getMaxShortcutCountPerActivity() - staticCount) > shortcutManager.getDynamicShortcuts().size()
+                        ? View.VISIBLE
+                        : View.GONE);
                 return;
             }
         }
 
-        fab.setEnabled(true);
+        fab.setVisibility(View.VISIBLE);
     }
 
     class LinkViewHolder extends RecyclerView.ViewHolder implements View.OnClickListener {
@@ -216,19 +228,18 @@ public class LinksFragment extends Fragment {
         public void onClick(View v) {
             Intent intent = new Intent(getContext(), LinkEditActivity.class);
             LinksHelper.setData(intent, transaction);
-            intent.putExtra(LinksHelper.SHORT_TITLE, shortText);
-            intent.putExtra(LinksHelper.LONG_TITLE, longText);
-            intent.putExtra(LinksHelper.ID, id);
+            Bundle bundle = intent.getExtras();
+            if (bundle != null) {
+                LinksHelper.setId(bundle, id);
+                LinksHelper.setShortTitle(bundle, shortText);
+                LinksHelper.setLongTitle(bundle, longText);
+            }
             startActivity(intent);
         }
     }
 
     private class LinksAdapter extends RecyclerView.Adapter<LinkViewHolder> {
-        private List<LinkInfo> items;
-
-        LinksAdapter(List<LinkInfo> list) {
-            this.items = list;
-        }
+        private List<LinkInfo> items = Collections.emptyList();
 
         @NonNull
         @Override
@@ -246,6 +257,11 @@ public class LinksFragment extends Fragment {
         @Override
         public int getItemCount() {
             return items.size();
+        }
+
+        void setItems(List<LinkInfo> list) {
+            this.items = list;
+            notifyDataSetChanged();
         }
     }
 }

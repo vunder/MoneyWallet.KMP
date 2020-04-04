@@ -134,6 +134,7 @@
 	<string name="prefs_links_edit_short_title">Наименование</string>
 	<string name="prefs_links_edit_short_title_error">Наименование не может быть пустым</string>
 	<string name="prefs_links_edit_long_title">Полное наименование</string>
+	<string name="prefs_links_edit_long_title_error">Полное наименование не может быть пустым</string>
 	<string name="prefs_database_description">Операции с базой данных</string>
     <string name="prefs_synchronization_description">Облачная синхронизация данных</string>
     <string name="prefs_app_description">Общие настройки приложений</string>

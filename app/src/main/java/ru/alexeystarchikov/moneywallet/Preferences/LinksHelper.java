@@ -17,10 +17,10 @@ import ru.alexeystarchikov.moneywallet.R;
 import ru.alexeystarchikov.moneywallet.TransactionActivity;
 
 public class LinksHelper {
-    static final String ID = "shortcut_ID";
-    static final String SHORT_TITLE = "short_title";
-    static final String LONG_TITLE = "long_title";
-    static final String HAS_INFO = "shortcut_info";
+    private static final String ID = "shortcut_ID";
+    private static final String SHORT_TITLE = "short_title";
+    private static final String LONG_TITLE = "long_title";
+    private static final String HAS_INFO = "shortcut_info";
     static final String CONFIRM = "extra_confirm";
     static final String CATEGORY = "extra_category";
     static final String PROJECT = "extra_project";
@@ -79,5 +79,29 @@ public class LinksHelper {
 
     public static boolean hasData(Bundle bundle) {
         return bundle != null && bundle.getBoolean(HAS_INFO);
+    }
+
+    public static String getId(Bundle bundle) {
+        return bundle.getString(ID);
+    }
+
+    public static void setId(Bundle bundle, String id) {
+        bundle.putString(ID, id);
+    }
+
+    static String getShortTitle(Bundle bundle) {
+        return bundle.getString(SHORT_TITLE);
+    }
+
+    static void setShortTitle(Bundle bundle, String title) {
+        bundle.putString(SHORT_TITLE, title);
+    }
+
+    static String getLongTitle(Bundle bundle) {
+        return bundle.getString(LONG_TITLE);
+    }
+
+    static void setLongTitle(Bundle bundle, String title) {
+        bundle.putString(LONG_TITLE, title);
     }
 }

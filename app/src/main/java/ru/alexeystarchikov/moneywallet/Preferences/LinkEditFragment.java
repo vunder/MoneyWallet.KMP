@@ -64,6 +64,8 @@ public class LinkEditFragment extends Fragment {
     TextInputLayout shortTitleLayout;
     @BindView(R.id.short_title)
     TextInputEditText shortTitleEditText;
+    @BindView(R.id.long_title_layout)
+    TextInputLayout longTitleLayout;
     @BindView(R.id.long_title)
     TextInputEditText longTitleEditText;
     @BindView(R.id.transaction_edit_amount)
@@ -103,23 +105,23 @@ public class LinkEditFragment extends Fragment {
                 ((ViewModelFactory) viewModelFactory).clear();
             }
             viewModel = new ViewModelProvider(activity, viewModelFactory).get(TransactionEditViewModel.class);
+            viewModel.init(0, false, false, false, Bundle.EMPTY);
 
             Bundle bundle = getActivity().getIntent().getExtras();
             if (bundle != null) {
-                shortTitleEditText.setText(bundle.getString(LinksHelper.SHORT_TITLE));
-                longTitleEditText.setText(bundle.getString(LinksHelper.LONG_TITLE));
+                shortTitleEditText.setText(LinksHelper.getShortTitle(bundle));
+                longTitleEditText.setText(LinksHelper.getLongTitle(bundle));
                 Transaction transaction = LinksHelper.bundleToTransaction(bundle);
-                viewModel.init(0, false, false, false, Bundle.EMPTY);
                 viewModel.initFromTransaction(transaction);
-                id = bundle.getString(LinksHelper.ID);
-                if (StringUtils.isEmpty(id)) {
-                    id = Long.toString(Calendar.getInstance(Locale.getDefault()).getTime().getTime());
-                }
+                id = LinksHelper.getId(bundle);
+            }
+            if (StringUtils.isEmpty(id)) {
+                id = Long.toString(Calendar.getInstance(Locale.getDefault()).getTime().getTime());
             }
         }
 
         if (savedInstanceState != null) {
-            id = savedInstanceState.getString(LinksHelper.ID, id);
+            id = LinksHelper.getId(savedInstanceState);
         }
         return view;
     }
@@ -145,7 +147,7 @@ public class LinkEditFragment extends Fragment {
 
     @Override
     public void onSaveInstanceState(@NonNull Bundle outState) {
-        outState.putString(LinksHelper.ID, id);
+        LinksHelper.setId(outState, id);
         super.onSaveInstanceState(outState);
     }
 
@@ -270,6 +272,12 @@ public class LinkEditFragment extends Fragment {
         }
         shortTitleLayout.setError(null);
 
+        if (StringUtils.isEmpty(longTitleEditText.getText())) {
+            longTitleLayout.setError(getString(R.string.prefs_links_edit_long_title_error));
+            return;
+        }
+        longTitleLayout.setError(null);
+
         Transaction transaction = viewModel.asTransaction();
         ShortcutInfo info = LinksHelper.transactionToShortcut(
                 getContext(),
@@ -299,6 +307,7 @@ public class LinkEditFragment extends Fragment {
         }
         shortcutManager.removeAllDynamicShortcuts();
         shortcutManager.setDynamicShortcuts(links);
+        getActivity().onBackPressed();
     }
 
     private void selectCategory() {
