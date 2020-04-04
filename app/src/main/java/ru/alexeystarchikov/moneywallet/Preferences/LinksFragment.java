@@ -120,16 +120,16 @@ public class LinksFragment extends Fragment {
                                     : null
                     );
                     linkInfo.transaction = new Transaction();
-                    linkInfo.transaction.setConfirmed(intent.getBooleanExtra(LinksHelper.CONFIRM, false));
-                    if (intent.hasExtra(LinksHelper.CATEGORY))
-                        linkInfo.transaction.setCategoryId(intent.getIntExtra(LinksHelper.CATEGORY, 0));
-                    if (intent.hasExtra(LinksHelper.RECEIVER))
-                        linkInfo.transaction.setReceiverId(intent.getIntExtra(LinksHelper.RECEIVER, 0));
-                    if (intent.hasExtra(LinksHelper.PROJECT))
-                        linkInfo.transaction.setProjectId(intent.getIntExtra(LinksHelper.PROJECT, 0));
-                    linkInfo.transaction.setMemo(intent.getStringExtra(LinksHelper.MEMO));
-                    linkInfo.transaction.setAmount(BigDecimal.valueOf(intent.getDoubleExtra(LinksHelper.AMOUNT, 0)));
-                    linkInfo.transaction.setAccountId(intent.getIntExtra(LinksHelper.ACCOUNT, 0));
+                    Bundle bundle = intent.getExtras();
+                    if (bundle != null) {
+                        linkInfo.transaction.setConfirmed(LinksHelper.getConfirmed(bundle));
+                        linkInfo.transaction.setCategoryId(LinksHelper.getCategoryId(bundle));
+                        linkInfo.transaction.setReceiverId(LinksHelper.getReceiverId(bundle));
+                        linkInfo.transaction.setProjectId(LinksHelper.getProjectId(bundle));
+                        linkInfo.transaction.setMemo(LinksHelper.getMemo(bundle));
+                        linkInfo.transaction.setAmount(LinksHelper.getAmount(bundle));
+                        linkInfo.transaction.setAccountId(LinksHelper.getAccountId(bundle));
+                    }
                     list.add(linkInfo);
                 }
             }

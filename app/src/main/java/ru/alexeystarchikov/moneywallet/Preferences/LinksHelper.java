@@ -21,13 +21,13 @@ public class LinksHelper {
     private static final String SHORT_TITLE = "short_title";
     private static final String LONG_TITLE = "long_title";
     private static final String HAS_INFO = "shortcut_info";
-    static final String CONFIRM = "extra_confirm";
-    static final String CATEGORY = "extra_category";
-    static final String PROJECT = "extra_project";
-    static final String RECEIVER = "extra_receiver";
-    static final String MEMO = "extra_memo";
-    static final String AMOUNT = "extra_amount";
-    static final String ACCOUNT = "extra_account";
+    private static final String CONFIRM = "extra_confirm";
+    private static final String CATEGORY = "extra_category";
+    private static final String PROJECT = "extra_project";
+    private static final String RECEIVER = "extra_receiver";
+    private static final String MEMO = "extra_memo";
+    private static final String AMOUNT = "extra_amount";
+    private static final String ACCOUNT = "extra_account";
 
     @RequiresApi(api = Build.VERSION_CODES.N_MR1)
     static ShortcutInfo transactionToShortcut(Context context, String id, String shortText, String longText, Transaction transaction) {
@@ -103,5 +103,33 @@ public class LinksHelper {
 
     static void setLongTitle(Bundle bundle, String title) {
         bundle.putString(LONG_TITLE, title);
+    }
+
+    static Integer getCategoryId(Bundle bundle) {
+        return bundle.containsKey(CATEGORY) ? bundle.getInt(CATEGORY) : null;
+    }
+
+    static Integer getReceiverId(Bundle bundle) {
+        return bundle.containsKey(RECEIVER) ? bundle.getInt(RECEIVER) : null;
+    }
+
+    static Integer getProjectId(Bundle bundle) {
+        return bundle.containsKey(PROJECT) ? bundle.getInt(PROJECT) : null;
+    }
+
+    static int getAccountId(Bundle bundle) {
+        return bundle.getInt(ACCOUNT, 0);
+    }
+
+    static boolean getConfirmed(Bundle bundle) {
+        return bundle.getBoolean(CONFIRM, false);
+    }
+
+    static String getMemo(Bundle bundle) {
+        return bundle.getString(MEMO, null);
+    }
+
+    static BigDecimal getAmount(Bundle bundle) {
+        return BigDecimal.valueOf(bundle.getDouble(AMOUNT, 0));
     }
 }
