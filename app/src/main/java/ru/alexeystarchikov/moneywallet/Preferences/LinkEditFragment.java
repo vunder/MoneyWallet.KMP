@@ -1,5 +1,8 @@
 package ru.alexeystarchikov.moneywallet.Preferences;
 
+import android.content.pm.ShortcutInfo;
+import android.content.pm.ShortcutManager;
+import android.os.Build;
 import android.os.Bundle;
 import android.view.LayoutInflater;
 import android.view.View;
@@ -11,14 +14,19 @@ import android.widget.TextView;
 
 import androidx.annotation.NonNull;
 import androidx.annotation.Nullable;
+import androidx.annotation.RequiresApi;
 import androidx.appcompat.app.AlertDialog;
 import androidx.fragment.app.Fragment;
 import androidx.fragment.app.FragmentActivity;
 import androidx.lifecycle.ViewModelProvider;
 
 import com.google.android.material.textfield.TextInputEditText;
+import com.google.android.material.textfield.TextInputLayout;
 
 import java.math.BigDecimal;
+import java.util.Calendar;
+import java.util.List;
+import java.util.Locale;
 
 import javax.inject.Inject;
 
@@ -52,6 +60,8 @@ public class LinkEditFragment extends Fragment {
     @Inject
     ViewModelProvider.Factory viewModelFactory;
 
+    @BindView(R.id.short_title_layout)
+    TextInputLayout shortTitleLayout;
     @BindView(R.id.short_title)
     TextInputEditText shortTitleEditText;
     @BindView(R.id.long_title)
@@ -77,6 +87,7 @@ public class LinkEditFragment extends Fragment {
 
     private TransactionEditViewModel viewModel;
     private Unbinder unbinder;
+    private String id;
 
     @Nullable
     @Override
@@ -100,7 +111,15 @@ public class LinkEditFragment extends Fragment {
                 Transaction transaction = LinksHelper.bundleToTransaction(bundle);
                 viewModel.init(0, false, false, false, Bundle.EMPTY);
                 viewModel.initFromTransaction(transaction);
+                id = bundle.getString(LinksHelper.ID);
+                if (StringUtils.isEmpty(id)) {
+                    id = Long.toString(Calendar.getInstance(Locale.getDefault()).getTime().getTime());
+                }
             }
+        }
+
+        if (savedInstanceState != null) {
+            id = savedInstanceState.getString(LinksHelper.ID, id);
         }
         return view;
     }
@@ -122,6 +141,12 @@ public class LinkEditFragment extends Fragment {
             }
         });
         viewModel.confirmed().observe(getViewLifecycleOwner(), mConfirmedCheckBox::setChecked);
+    }
+
+    @Override
+    public void onSaveInstanceState(@NonNull Bundle outState) {
+        outState.putString(LinksHelper.ID, id);
+        super.onSaveInstanceState(outState);
     }
 
     @Override
@@ -236,9 +261,44 @@ public class LinkEditFragment extends Fragment {
         viewModel.setConfirmed(state);
     }
 
+    @RequiresApi(api = Build.VERSION_CODES.N_MR1)
     @OnClick(R.id.save_link)
     void saveLinkClick() {
+        if (StringUtils.isEmpty(shortTitleEditText.getText())) {
+            shortTitleLayout.setError(getString(R.string.prefs_links_edit_short_title_error));
+            return;
+        }
+        shortTitleLayout.setError(null);
 
+        Transaction transaction = viewModel.asTransaction();
+        ShortcutInfo info = LinksHelper.transactionToShortcut(
+                getContext(),
+                id,
+                shortTitleEditText.getText() != null ? shortTitleEditText.getText().toString() : null,
+                longTitleEditText.getText() != null ? longTitleEditText.getText().toString() : null,
+                transaction
+        );
+        if (getActivity() == null)
+            return;
+        ShortcutManager shortcutManager = getActivity().getSystemService(ShortcutManager.class);
+        if (shortcutManager == null)
+            return;
+        List<ShortcutInfo> links = shortcutManager.getDynamicShortcuts();
+        //Finding existing index
+        int index = -1;
+        for (int i = 0; i < links.size(); ++i) {
+            if (links.get(i).getId().equals(id)) {
+                index = i;
+                break;
+            }
+        }
+        if (index >= 0) {
+            links.set(index, info);
+        } else {
+            links.add(info);
+        }
+        shortcutManager.removeAllDynamicShortcuts();
+        shortcutManager.setDynamicShortcuts(links);
     }
 
     private void selectCategory() {

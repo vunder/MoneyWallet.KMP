@@ -372,6 +372,19 @@ public class TransactionEditViewModel extends AndroidViewModel {
         raiseAccount();
     }
 
+    public Transaction asTransaction() {
+        Transaction transaction = new Transaction();
+        transaction.setId(mTransactionId);
+        transaction.setAccountId(mAccount.getId());
+        transaction.setAmount(mAmount);
+        transaction.setCategoryId(mCategory != null ? mCategory.getId() : null);
+        transaction.setProjectId(mProject != null ? mProject.getId() : null);
+        transaction.setReceiverId(mReceiver != null ? mReceiver.getId() : null);
+        transaction.setMemo(mMemo);
+        transaction.setConfirmed(mConfirmed);
+        return transaction;
+    }
+
     public Account getAccount() {
         return mAccount;
     }

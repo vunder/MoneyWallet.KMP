@@ -203,6 +203,7 @@
     <string name="prefs_links_create">Create link</string>
     <string name="prefs_links_edit">Edit link</string>
     <string name="prefs_links_edit_short_title">Short title</string>
+    <string name="prefs_links_edit_short_title_error">Short title cannot be empty</string>
     <string name="prefs_links_edit_long_title">Long title</string>
     <string name="prefs_database">Database</string>
     <string name="prefs_database_description">Application\'s database settings</string>

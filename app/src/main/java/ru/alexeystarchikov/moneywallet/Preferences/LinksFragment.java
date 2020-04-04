@@ -89,13 +89,15 @@ public class LinksFragment extends Fragment {
                     if (intent == null || !intent.getBooleanExtra(LinksHelper.HAS_INFO, false))
                         continue;
 
-                    LinkInfo linkInfo = new LinkInfo();
-                    linkInfo.shortText = shortcutInfo.getShortLabel() != null
-                            ? shortcutInfo.getShortLabel().toString()
-                            : null;
-                    linkInfo.longText = shortcutInfo.getLongLabel() != null
-                            ? shortcutInfo.getLongLabel().toString()
-                            : null;
+                    LinkInfo linkInfo = new LinkInfo(
+                            shortcutInfo.getId(),
+                            shortcutInfo.getShortLabel() != null
+                                    ? shortcutInfo.getShortLabel().toString()
+                                    : null,
+                            shortcutInfo.getLongLabel() != null
+                                    ? shortcutInfo.getLongLabel().toString()
+                                    : null
+                    );
                     linkInfo.transaction = new Transaction();
                     linkInfo.transaction.setConfirmed(intent.getBooleanExtra(LinksHelper.CONFIRM, false));
                     if (intent.hasExtra(LinksHelper.CATEGORY))
@@ -145,6 +147,7 @@ public class LinksFragment extends Fragment {
 
     class LinkViewHolder extends RecyclerView.ViewHolder implements View.OnClickListener {
         private ListItemLinkBinding binding;
+        private String id;
         private String shortText;
         private String longText;
         private Transaction transaction;
@@ -156,7 +159,8 @@ public class LinksFragment extends Fragment {
             binding.cardView.setOnClickListener(this);
         }
 
-        void bind(String shortText, String longText, Transaction transaction) {
+        void bind(String id, String shortText, String longText, Transaction transaction) {
+            this.id = id;
             this.shortText = shortText;
             this.longText = longText;
             this.transaction = transaction;
@@ -214,6 +218,7 @@ public class LinksFragment extends Fragment {
             LinksHelper.setData(intent, transaction);
             intent.putExtra(LinksHelper.SHORT_TITLE, shortText);
             intent.putExtra(LinksHelper.LONG_TITLE, longText);
+            intent.putExtra(LinksHelper.ID, id);
             startActivity(intent);
         }
     }
@@ -235,7 +240,7 @@ public class LinksFragment extends Fragment {
         @Override
         public void onBindViewHolder(@NonNull LinkViewHolder holder, int position) {
             LinkInfo linkInfo = items.get(position);
-            holder.bind(linkInfo.shortText, linkInfo.longText, linkInfo.transaction);
+            holder.bind(linkInfo.id, linkInfo.shortText, linkInfo.longText, linkInfo.transaction);
         }
 
         @Override
