@@ -89,20 +89,24 @@ public class LinksHelper {
         bundle.putString(ID, id);
     }
 
+    public static void setId(Intent intent, String id) {
+        intent.putExtra(ID, id);
+    }
+
     static String getShortTitle(Bundle bundle) {
         return bundle.getString(SHORT_TITLE);
     }
 
-    static void setShortTitle(Bundle bundle, String title) {
-        bundle.putString(SHORT_TITLE, title);
+    static void setShortTitle(Intent intent, String title) {
+        intent.putExtra(SHORT_TITLE, title);
     }
 
     static String getLongTitle(Bundle bundle) {
         return bundle.getString(LONG_TITLE);
     }
 
-    static void setLongTitle(Bundle bundle, String title) {
-        bundle.putString(LONG_TITLE, title);
+    static void setLongTitle(Intent intent, String title) {
+        intent.putExtra(LONG_TITLE, title);
     }
 
     static Integer getCategoryId(Bundle bundle) {

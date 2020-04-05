@@ -263,12 +263,9 @@ public class LinksFragment extends Fragment {
         public void onClick(View v) {
             Intent intent = new Intent(getContext(), LinkEditActivity.class);
             LinksHelper.setData(intent, transaction);
-            Bundle bundle = intent.getExtras();
-            if (bundle != null) {
-                LinksHelper.setId(bundle, id);
-                LinksHelper.setShortTitle(bundle, shortText);
-                LinksHelper.setLongTitle(bundle, longText);
-            }
+            LinksHelper.setId(intent, id);
+            LinksHelper.setShortTitle(intent, shortText);
+            LinksHelper.setLongTitle(intent, longText);
             startActivity(intent);
         }
     }
