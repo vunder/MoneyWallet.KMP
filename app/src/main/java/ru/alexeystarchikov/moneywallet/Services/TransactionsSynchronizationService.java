@@ -701,20 +701,21 @@ public class TransactionsSynchronizationService
         }
     }
 
-    private void saveItem(byte[] bytes, File folder) {
-        long time = Calendar.getInstance(Locale.getDefault()).getTime().getTime();
-        File file = new File(folder, time + ".xml");
-        try {
-            if (file.createNewFile()) {
-                FileOutputStream stream = new FileOutputStream(file);
-                stream.write(bytes);
-                stream.flush();
-                stream.close();
-            }
-        } catch (IOException e) {
-            e.printStackTrace();
-        }
-    }
+    //TODO: Save items in receive and then process them
+//    private void saveItem(byte[] bytes, File folder) {
+//        long time = Calendar.getInstance(Locale.getDefault()).getTime().getTime();
+//        File file = new File(folder, time + ".xml");
+//        try {
+//            if (file.createNewFile()) {
+//                FileOutputStream stream = new FileOutputStream(file);
+//                stream.write(bytes);
+//                stream.flush();
+//                stream.close();
+//            }
+//        } catch (IOException e) {
+//            e.printStackTrace();
+//        }
+//    }
 
     public interface SynchronizationInterface {
         void onAddTransaction(TransactionModel model);
