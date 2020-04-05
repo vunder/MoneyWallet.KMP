@@ -90,7 +90,9 @@ public class TransactionModel implements Parcelable {
             return null;
         Transaction transaction = new Transaction();
         transaction.setAccountId(account.getId());
-        transaction.setDate(DateTypeConverter.toDate(model.Date));
+        java.util.Date date = DateTypeConverter.toDate(model.Date);
+        if (date != null)
+        transaction.setDate(date);
         if (!StringUtils.isEmpty(model.Receiver)) {
             ru.alexeystarchikov.moneywallet.Models.Receiver receiver = db.getReceiverDao().find(model.Receiver);
             if (receiver == null) {
