@@ -24,6 +24,7 @@ import java.math.BigDecimal;
 import java.util.ArrayList;
 import java.util.Calendar;
 import java.util.Collections;
+import java.util.Date;
 import java.util.List;
 import java.util.Locale;
 import java.util.concurrent.TimeUnit;
@@ -183,9 +184,7 @@ public class TransactionsSynchronizationService
         List<String> list = new ArrayList<>();
         String value = PreferenceManager.getDefaultSharedPreferences(mApp)
                 .getString("sync_subscribers", "");
-        if (value != null) {
-            Collections.addAll(list, value.split(Pattern.quote(",")));
-        }
+        Collections.addAll(list, value.split(Pattern.quote(",")));
         return list;
     }
 
@@ -249,12 +248,13 @@ public class TransactionsSynchronizationService
                                                 subscriber,
                                                 file.getName(),
                                                 bytes
-                                        ).subscribe(
-                                                () -> {
+                                        )
+                                                .doOnEvent(x -> {
                                                     o.onNext(file);
                                                     o.onComplete();
-                                                },
-                                                o::onError)
+                                                })
+                                                .doOnError(o::onError)
+                                                .subscribe()
                                 );
                             })
                             .subscribe(
@@ -384,7 +384,9 @@ public class TransactionsSynchronizationService
                                             );
                                             TransactionNotification oldTransactionNotification = ModelFactory.toNotification(mDatabase, oldTransaction);
                                             accountToUpdate.add(oldTransaction.getAccountId());
-                                            oldTransaction.setDate(DateTypeConverter.toDate(newModel.Date));
+                                            Date date = DateTypeConverter.toDate(newModel.Date);
+                                            if (date != null)
+                                                oldTransaction.setDate(date);
                                             oldTransaction.setAccountId(mDatabase.getAccountDao().find(newModel.Account).getId());
                                             if (!StringUtils.isEmpty(newModel.Receiver)) {
                                                 Receiver receiver = mDatabase.getReceiverDao().find(newModel.Receiver);
