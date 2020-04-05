@@ -1,6 +1,7 @@
 package ru.alexeystarchikov.moneywallet.Services;
 
 import android.content.SharedPreferences;
+import android.text.TextUtils;
 import android.util.Log;
 
 import androidx.annotation.Keep;
@@ -22,6 +23,7 @@ import java.io.FileOutputStream;
 import java.io.IOException;
 import java.math.BigDecimal;
 import java.util.ArrayList;
+import java.util.Arrays;
 import java.util.Calendar;
 import java.util.Collections;
 import java.util.Date;
@@ -410,34 +412,27 @@ public class TransactionsSynchronizationService
                                                 String[] parts = newModel.Project.split(":");
                                                 project = mDatabase.getProjectDao().findFullname(newModel.Project);
                                                 if (project == null) {
-                                                    project = new Project(parts[parts.length - 1], null);
-                                                    project.setFullName(newModel.Project);
-                                                    project.setId((int) mDatabase.getProjectDao().add(project));
+                                                    if (parts.length == 1) {
+                                                        project = new Project(parts[0], null);
+                                                        project.setId((int) mDatabase.getProjectDao().add(project));
+                                                    } else {
+                                                        Integer parentId = null;
+                                                        for (int i = 0; i < parts.length; ++i) {
+                                                            project = parentId != null ? mDatabase.getProjectDao().find(parts[i], parentId) : mDatabase.getProjectDao().find(parts[i]);
+                                                            if (project == null) {
+                                                                project = new Project(parts[i], null);
+                                                                project.setParentId(parentId);
+                                                                String[] fullNameParts = Arrays.copyOfRange(parts, 0, i + 1);
+                                                                project.setFullName(TextUtils.join(":", fullNameParts));
+                                                                parentId = (int) mDatabase.getProjectDao().add(project);
+                                                            } else {
+                                                                parentId = project.getId();
+                                                            }
+                                                        }
+                                                    }
                                                 }
-                                                oldTransaction.setProjectId(project.getId());
-                                                //TODO: When projects would get parentness support use code below
-                                                //                                                Integer parentId = null;
-                                                //                                                for (int i = 0; i < parts.length; ++i) {
-                                                //                                                    project = parentId != null ? mDatabase.getProjectDao().find(parts[i], parentId) : mDatabase.getProjectDao().find(parts[i]);
-                                                //                                                    if (project == null) {
-                                                //                                                        project = new Project(parts[i], null);
-                                                //                                                        project.setParentId(parentId);
-                                                //                                                        StringBuilder name = new StringBuilder(parts[0]);
-                                                //                                                        for (int j = 1; j < i; ++j) {
-                                                //                                                            name.append(":").append(parts[j]);
-                                                //                                                        }
-                                                //                                                        if (i > 0) {
-                                                //                                                            name.append(":").append(parts[i]);
-                                                //                                                        }
-                                                //                                                        project.setFullName(name.toString());
-                                                //                                                        parentId = (int) mDatabase.getProjectDao().add(project);
-                                                //                                                    }
-                                                //                                                    else
-                                                //                                                    {
-                                                //                                                        parentId = project.getId();
-                                                //                                                    }
-                                                //                                                }
-                                                //                                                oldTransaction.setProjectId(parentId);
+                                                if (project != null)
+                                                    oldTransaction.setProjectId(project.getId());
                                             } else {
                                                 oldTransaction.setProjectId(null);
                                             }
