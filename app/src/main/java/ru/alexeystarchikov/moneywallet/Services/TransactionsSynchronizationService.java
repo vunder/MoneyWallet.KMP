@@ -152,10 +152,11 @@ public class TransactionsSynchronizationService
             if (calendar.compareTo(mCalendarForSend) > 0) {
                 sendCache();
             } else {
-                mCompositeDisposable.add(Single.create(s -> s.onSuccess(0))
+                Single.create(s -> s.onSuccess(0))
                         .observeOn(Schedulers.io())
                         .delay(30000, TimeUnit.MILLISECONDS)
-                        .subscribe(o -> querySend()));
+                        .doOnSuccess(o -> querySend())
+                        .subscribe();
                 //new Handler().postDelayed(this::querySend, 30000);
             }
         }
@@ -173,10 +174,11 @@ public class TransactionsSynchronizationService
             if (calendar.compareTo(mCalendarForReceive) > 0) {
                 receiveCache();
             } else {
-                mCompositeDisposable.add(Single.create(s -> s.onSuccess(0))
+                Single.create(s -> s.onSuccess(0))
                         .observeOn(Schedulers.io())
                         .delay(30000, TimeUnit.MILLISECONDS)
-                        .subscribe(o -> queryReceive()));
+                        .doOnSuccess(o -> queryReceive())
+                        .subscribe();
                 //new Handler().postDelayed(this::queryReceive, 30000);
             }
         }
@@ -226,7 +228,7 @@ public class TransactionsSynchronizationService
                 mSending = true;
                 File[] files = folder.listFiles();
                 if (files != null) {
-                    mCompositeDisposable.add(Observable.fromArray(files)
+                    Observable.fromArray(files)
                             .<File>concatMap(file -> {
                                 FileInputStream inputStream = new FileInputStream(file);
                                 Transformer transformer = TransformerFactory.newInstance().newTransformer();
@@ -259,24 +261,23 @@ public class TransactionsSynchronizationService
                                                 .subscribe()
                                 );
                             })
-                            .subscribe(
-                                    file -> {
-                                        if (!file.delete()) {
-                                            throw new IOException("Cannot delete file " + file.getName());
-                                        }
-                                    },
-                                    error -> {
-                                        error.printStackTrace();
-                                        mCalendarForSend = Calendar.getInstance(Locale.getDefault());
-                                        mSending = false;
-                                        querySend();
-                                    },
-                                    () -> {
-                                        mCalendarForSend = Calendar.getInstance(Locale.getDefault());
-                                        mSending = false;
-                                        querySend();
-                                    }
-                            ));
+                            .doOnNext(file -> {
+                                if (!file.delete()) {
+                                    throw new IOException("Cannot delete file " + file.getName());
+                                }
+                            })
+                            .doOnError(error -> {
+                                error.printStackTrace();
+                                mCalendarForSend = Calendar.getInstance(Locale.getDefault());
+                                mSending = false;
+                                querySend();
+                            })
+                            .doOnComplete(() -> {
+                                mCalendarForSend = Calendar.getInstance(Locale.getDefault());
+                                mSending = false;
+                                querySend();
+                            })
+                            .subscribe();
                 }
             } else {
                 mCalendarForSend = Calendar.getInstance(Locale.getDefault());
@@ -314,8 +315,10 @@ public class TransactionsSynchronizationService
         if (mWrapper.isSyncEnabled() && mWrapper.isNetworkEnabled() && !mReceiving) {
             mReceiving = true;
             Log.d(OneDriveClientWrapper.class.getSimpleName(), "Thread " + Thread.currentThread().getName() + ": receiveCache");
-            mCompositeDisposable.add(mWrapper.init().subscribeOn(Schedulers.io()).observeOn(Schedulers.io()).subscribe(
-                    initialized -> {
+            mWrapper.init()
+                    .subscribeOn(Schedulers.io())
+                    .observeOn(Schedulers.io())
+                    .doOnSuccess(initialized -> {
                         String deviceName = PreferenceManager.getDefaultSharedPreferences(mApp).getString("sync_device_name", "");
                         if (!StringUtils.isEmpty(deviceName) && initialized) {
                             File folder = new File(mApp.getFilesDir().getPath() + "/SyncReceive");
@@ -324,10 +327,13 @@ public class TransactionsSynchronizationService
                                     mReceiving = false;
                                     mCalendarForReceive = Calendar.getInstance(Locale.getDefault());
                                     queryReceive();
+                                    return;
                                 }
                             }
-                            mCompositeDisposable.add(mWrapper.getTransactions(deviceName).subscribeOn(Schedulers.io()).observeOn(Schedulers.io()).subscribe(
-                                    bytes -> receiveTransaction(bytes, new SynchronizationInterface() {
+                            mWrapper.getTransactions(deviceName)
+                                    .subscribeOn(Schedulers.io())
+                                    .observeOn(Schedulers.io())
+                                    .doOnNext(bytes -> receiveTransaction(bytes, new SynchronizationInterface() {
                                         @Override
                                         public void onAddTransaction(TransactionModel model) {
                                             Transaction transaction = TransactionModel.toTransaction(model, mDatabase);
@@ -665,33 +671,48 @@ public class TransactionsSynchronizationService
                                             EventBus.getDefault().post(new TransactionNotificationPair(transactionNotification, null, true));
                                             mSubject.onNext(0);
                                         }
-                                    }),
-                                    exception -> {
+                                    }))
+                                    .doOnError(exception -> {
                                         mCalendarForReceive = Calendar.getInstance(Locale.getDefault());
                                         mReceiving = false;
                                         queryReceive();
-                                    },
-                                    () -> {
+                                    })
+                                    .doOnComplete(() -> {
                                         mCalendarForReceive = Calendar.getInstance(Locale.getDefault());
                                         mReceiving = false;
                                         queryReceive();
-                                    }
-                            ));
+                                    })
+                                    .subscribe();
                         } else {
                             mCalendarForReceive = Calendar.getInstance(Locale.getDefault());
                             mReceiving = false;
                             queryReceive();
                         }
-                    },
-                    exception -> {
+                    })
+                    .doOnError(exception -> {
                         mCalendarForReceive = Calendar.getInstance(Locale.getDefault());
                         mReceiving = false;
                         queryReceive();
-                    }
-            ));
+                    })
+                    .subscribe();
         } else {
             mCalendarForReceive = Calendar.getInstance(Locale.getDefault());
             queryReceive();
+        }
+    }
+
+    private void saveItem(byte[] bytes, File folder) {
+        long time = Calendar.getInstance(Locale.getDefault()).getTime().getTime();
+        File file = new File(folder, time + ".xml");
+        try {
+            if (file.createNewFile()) {
+                FileOutputStream stream = new FileOutputStream(file);
+                stream.write(bytes);
+                stream.flush();
+                stream.close();
+            }
+        } catch (IOException e) {
+            e.printStackTrace();
         }
     }
 
