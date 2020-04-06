@@ -284,6 +284,15 @@
     <string name="prefs_sync_messages_not_signed_in">Not signed in</string>
     <string name="prefs_sync_messages_no_subscribers">No subscribers</string>
     <string name="prefs_sync_messages_sync_disabled">Sync disabled</string>
+    <string name="prefs_sync_dialog_device_name">Device name</string>
+    <string name="prefs_sync_dialog_subscribers">Subscribers</string>
+    <string name="prefs_sync_dialog_wifi_only">Use Wi-Fi only</string>
+    <string name="prefs_sync_dialog_wifi_only_on">Use Wi-Fi connection only to sync data</string>
+    <string name="prefs_sync_dialog_wifi_only_off">Use any connection to sync data</string>
+    <string name="prefs_sync_message_title">Sync: </string>
+    <string name="prefs_sync_sending_and_receiving_data">Sending and Receiving…</string>
+    <string name="prefs_sync_sending_data">Sending…</string>
+    <string name="prefs_sync_receiving_data">Receiving…</string>
     <!-- Scanning receipts settings -->
     <string name="prefs_trn_scan_receipt_category">Scanning receipts</string>
     <string name="prefs_trn_fill_in_split">Fill in split</string>
@@ -325,12 +334,6 @@
     <string name="transactions_change_project_message">Change project to \"%s\" for %d transaction(s)\nIn case transaction has splits all splits would get this project</string>
     <string name="transactions_remove_location_title">Removing location</string>
     <string name="transactions_remove_location_message">Remove location from %d selected transaction(s)</string>
-
-    <string name="sync_dialog_device_name">Device name</string>
-    <string name="sync_dialog_subscribers">Subscribers</string>
-    <string name="sync_dialog_wifi_only">Use Wi-Fi only</string>
-    <string name="sync_dialog_wifi_only_on">Use Wi-Fi connection only to sync data</string>
-    <string name="sync_dialog_wifi_only_off">Use any connection to sync data</string>
 
     <string name="account_list_show_all">Show all accounts</string>
     <string name="account_list_show_only_open">Show only open accounts</string>

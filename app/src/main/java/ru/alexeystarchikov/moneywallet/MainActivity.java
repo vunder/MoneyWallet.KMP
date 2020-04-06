@@ -6,6 +6,7 @@ import android.content.SharedPreferences;
 import android.content.res.Configuration;
 import android.content.res.Resources;
 import android.os.Bundle;
+import android.os.Handler;
 import android.util.DisplayMetrics;
 import android.view.KeyEvent;
 import android.view.Menu;
@@ -28,10 +29,15 @@ import androidx.fragment.app.FragmentManager;
 import androidx.preference.PreferenceManager;
 import androidx.viewpager.widget.ViewPager;
 
+import org.greenrobot.eventbus.EventBus;
+import org.greenrobot.eventbus.Subscribe;
+
 import ru.alexeystarchikov.moneywallet.Dagger.App;
 import ru.alexeystarchikov.moneywallet.Dao.MoneyWalletDatabase;
 import ru.alexeystarchikov.moneywallet.Preferences.SettingsActivity;
 import ru.alexeystarchikov.moneywallet.Reports.ReportsActivity;
+import ru.alexeystarchikov.moneywallet.Services.Notifications.SyncReceivingNotification;
+import ru.alexeystarchikov.moneywallet.Services.Notifications.SyncSendingNotification;
 import ru.alexeystarchikov.moneywallet.helpers.AppLanguageHelper;
 import ru.alexeystarchikov.moneywallet.helpers.AppThemeHelper;
 import ru.alexeystarchikov.moneywallet.helpers.PermissionsHelper;
@@ -219,6 +225,19 @@ public class MainActivity extends AppCompatActivity
         super.onResume();
 
         PermissionsHelper.requestPermissions(this);
+
+        if (!EventBus.getDefault().isRegistered(this))
+            EventBus.getDefault().register(this);
+        syncTitle = getString(R.string.prefs_sync_message_title);
+        syncSendingAndReceiving = getString(R.string.prefs_sync_sending_and_receiving_data);
+        syncSending = getString(R.string.prefs_sync_sending_data);
+        syncReceiving = getString(R.string.prefs_sync_receiving_data);
+    }
+
+    @Override
+    protected void onPause() {
+//        EventBus.getDefault().unregister(this);
+        super.onPause();
     }
 
     @Override
@@ -266,6 +285,47 @@ public class MainActivity extends AppCompatActivity
             fragment.onActivityResult(requestCode, resultCode, data);
         } else {
             super.onActivityResult(requestCode, resultCode, data);
+        }
+    }
+
+    private boolean sending;
+    private boolean receiving;
+    private String syncTitle;
+    private String syncSendingAndReceiving;
+    private String syncReceiving;
+    private String syncSending;
+
+    @Subscribe
+    public void onSyncSendingNotification(SyncSendingNotification syncNotification) {
+        if (syncNotification.active != sending) {
+            sending = syncNotification.active;
+            refreshSyncNotification();
+        }
+    }
+
+    @Subscribe
+    public void onSyncReceivingNotification(SyncReceivingNotification syncNotification) {
+        if (syncNotification.active != receiving) {
+            receiving = syncNotification.active;
+            refreshSyncNotification();
+        }
+    }
+
+    private void refreshSyncNotification() {
+        String message = "";
+        if (receiving && sending) {
+            message = syncSendingAndReceiving;
+        } else if (receiving) {
+            message += syncReceiving;
+        } else if (sending) {
+            message += syncSending;
+        }
+        if (!StringUtils.isEmpty(message)) {
+            Handler mainHandler = new Handler(getMainLooper());
+            String finalMessage = message;
+            mainHandler.post(() ->
+                    Toast.makeText(getBaseContext(), syncTitle + finalMessage, Toast.LENGTH_SHORT).show()
+            );
         }
     }
 

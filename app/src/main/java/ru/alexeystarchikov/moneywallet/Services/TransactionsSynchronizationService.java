@@ -1,6 +1,7 @@
 package ru.alexeystarchikov.moneywallet.Services;
 
 import android.content.SharedPreferences;
+import android.text.TextUtils;
 import android.util.Log;
 
 import androidx.annotation.Keep;
@@ -22,8 +23,10 @@ import java.io.FileOutputStream;
 import java.io.IOException;
 import java.math.BigDecimal;
 import java.util.ArrayList;
+import java.util.Arrays;
 import java.util.Calendar;
 import java.util.Collections;
+import java.util.Date;
 import java.util.List;
 import java.util.Locale;
 import java.util.concurrent.TimeUnit;
@@ -64,6 +67,8 @@ import ru.alexeystarchikov.moneywallet.Models.TransactionLocation;
 import ru.alexeystarchikov.moneywallet.Services.Notifications.ModelFactory;
 import ru.alexeystarchikov.moneywallet.Services.Notifications.Models.TransactionNotification;
 import ru.alexeystarchikov.moneywallet.Services.Notifications.Models.TransactionNotificationPair;
+import ru.alexeystarchikov.moneywallet.Services.Notifications.SyncReceivingNotification;
+import ru.alexeystarchikov.moneywallet.Services.Notifications.SyncSendingNotification;
 import ru.alexeystarchikov.moneywallet.StringUtils;
 import ru.alexeystarchikov.moneywallet.helpers.WidgetHelper;
 
@@ -149,10 +154,11 @@ public class TransactionsSynchronizationService
             if (calendar.compareTo(mCalendarForSend) > 0) {
                 sendCache();
             } else {
-                mCompositeDisposable.add(Single.create(s -> s.onSuccess(0))
+                Single.create(s -> s.onSuccess(0))
                         .observeOn(Schedulers.io())
                         .delay(30000, TimeUnit.MILLISECONDS)
-                        .subscribe(o -> querySend()));
+                        .doOnSuccess(o -> querySend())
+                        .subscribe();
                 //new Handler().postDelayed(this::querySend, 30000);
             }
         }
@@ -170,10 +176,11 @@ public class TransactionsSynchronizationService
             if (calendar.compareTo(mCalendarForReceive) > 0) {
                 receiveCache();
             } else {
-                mCompositeDisposable.add(Single.create(s -> s.onSuccess(0))
+                Single.create(s -> s.onSuccess(0))
                         .observeOn(Schedulers.io())
                         .delay(30000, TimeUnit.MILLISECONDS)
-                        .subscribe(o -> queryReceive()));
+                        .doOnSuccess(o -> queryReceive())
+                        .subscribe();
                 //new Handler().postDelayed(this::queryReceive, 30000);
             }
         }
@@ -183,9 +190,7 @@ public class TransactionsSynchronizationService
         List<String> list = new ArrayList<>();
         String value = PreferenceManager.getDefaultSharedPreferences(mApp)
                 .getString("sync_subscribers", "");
-        if (value != null) {
-            Collections.addAll(list, value.split(Pattern.quote(",")));
-        }
+        Collections.addAll(list, value.split(Pattern.quote(",")));
         return list;
     }
 
@@ -225,7 +230,8 @@ public class TransactionsSynchronizationService
                 mSending = true;
                 File[] files = folder.listFiles();
                 if (files != null) {
-                    mCompositeDisposable.add(Observable.fromArray(files)
+                    Observable.fromArray(files)
+                            .doOnNext(x -> EventBus.getDefault().postSticky(new SyncSendingNotification(true)))
                             .<File>concatMap(file -> {
                                 FileInputStream inputStream = new FileInputStream(file);
                                 Transformer transformer = TransformerFactory.newInstance().newTransformer();
@@ -249,32 +255,34 @@ public class TransactionsSynchronizationService
                                                 subscriber,
                                                 file.getName(),
                                                 bytes
-                                        ).subscribe(
-                                                () -> {
+                                        )
+                                                .doOnEvent(x -> {
                                                     o.onNext(file);
                                                     o.onComplete();
-                                                },
-                                                o::onError)
+                                                })
+                                                .doOnError(o::onError)
+                                                .subscribe()
                                 );
                             })
-                            .subscribe(
-                                    file -> {
-                                        if (!file.delete()) {
-                                            throw new IOException("Cannot delete file " + file.getName());
-                                        }
-                                    },
-                                    error -> {
-                                        error.printStackTrace();
-                                        mCalendarForSend = Calendar.getInstance(Locale.getDefault());
-                                        mSending = false;
-                                        querySend();
-                                    },
-                                    () -> {
-                                        mCalendarForSend = Calendar.getInstance(Locale.getDefault());
-                                        mSending = false;
-                                        querySend();
-                                    }
-                            ));
+                            .doOnNext(file -> {
+                                if (!file.delete()) {
+                                    throw new IOException("Cannot delete file " + file.getName());
+                                }
+                            })
+                            .doOnError(error -> {
+                                error.printStackTrace();
+                                mCalendarForSend = Calendar.getInstance(Locale.getDefault());
+                                EventBus.getDefault().postSticky(new SyncSendingNotification(false));
+                                mSending = false;
+                                querySend();
+                            })
+                            .doOnComplete(() -> {
+                                mCalendarForSend = Calendar.getInstance(Locale.getDefault());
+                                EventBus.getDefault().postSticky(new SyncSendingNotification(false));
+                                mSending = false;
+                                querySend();
+                            })
+                            .subscribe();
                 }
             } else {
                 mCalendarForSend = Calendar.getInstance(Locale.getDefault());
@@ -312,8 +320,10 @@ public class TransactionsSynchronizationService
         if (mWrapper.isSyncEnabled() && mWrapper.isNetworkEnabled() && !mReceiving) {
             mReceiving = true;
             Log.d(OneDriveClientWrapper.class.getSimpleName(), "Thread " + Thread.currentThread().getName() + ": receiveCache");
-            mCompositeDisposable.add(mWrapper.init().subscribeOn(Schedulers.io()).observeOn(Schedulers.io()).subscribe(
-                    initialized -> {
+            mWrapper.init()
+                    .subscribeOn(Schedulers.io())
+                    .observeOn(Schedulers.io())
+                    .doOnSuccess(initialized -> {
                         String deviceName = PreferenceManager.getDefaultSharedPreferences(mApp).getString("sync_device_name", "");
                         if (!StringUtils.isEmpty(deviceName) && initialized) {
                             File folder = new File(mApp.getFilesDir().getPath() + "/SyncReceive");
@@ -322,10 +332,14 @@ public class TransactionsSynchronizationService
                                     mReceiving = false;
                                     mCalendarForReceive = Calendar.getInstance(Locale.getDefault());
                                     queryReceive();
+                                    return;
                                 }
                             }
-                            mCompositeDisposable.add(mWrapper.getTransactions(deviceName).subscribeOn(Schedulers.io()).observeOn(Schedulers.io()).subscribe(
-                                    bytes -> receiveTransaction(bytes, new SynchronizationInterface() {
+                            mWrapper.getTransactions(deviceName)
+                                    .subscribeOn(Schedulers.io())
+                                    .observeOn(Schedulers.io())
+                                    .doOnNext(x -> EventBus.getDefault().postSticky(new SyncReceivingNotification(true)))
+                                    .doOnNext(bytes -> receiveTransaction(bytes, new SynchronizationInterface() {
                                         @Override
                                         public void onAddTransaction(TransactionModel model) {
                                             Transaction transaction = TransactionModel.toTransaction(model, mDatabase);
@@ -384,7 +398,9 @@ public class TransactionsSynchronizationService
                                             );
                                             TransactionNotification oldTransactionNotification = ModelFactory.toNotification(mDatabase, oldTransaction);
                                             accountToUpdate.add(oldTransaction.getAccountId());
-                                            oldTransaction.setDate(DateTypeConverter.toDate(newModel.Date));
+                                            Date date = DateTypeConverter.toDate(newModel.Date);
+                                            if (date != null)
+                                                oldTransaction.setDate(date);
                                             oldTransaction.setAccountId(mDatabase.getAccountDao().find(newModel.Account).getId());
                                             if (!StringUtils.isEmpty(newModel.Receiver)) {
                                                 Receiver receiver = mDatabase.getReceiverDao().find(newModel.Receiver);
@@ -408,34 +424,27 @@ public class TransactionsSynchronizationService
                                                 String[] parts = newModel.Project.split(":");
                                                 project = mDatabase.getProjectDao().findFullname(newModel.Project);
                                                 if (project == null) {
-                                                    project = new Project(parts[parts.length - 1], null);
-                                                    project.setFullName(newModel.Project);
-                                                    project.setId((int) mDatabase.getProjectDao().add(project));
+                                                    if (parts.length == 1) {
+                                                        project = new Project(parts[0], null);
+                                                        project.setId((int) mDatabase.getProjectDao().add(project));
+                                                    } else {
+                                                        Integer parentId = null;
+                                                        for (int i = 0; i < parts.length; ++i) {
+                                                            project = parentId != null ? mDatabase.getProjectDao().find(parts[i], parentId) : mDatabase.getProjectDao().find(parts[i]);
+                                                            if (project == null) {
+                                                                project = new Project(parts[i], null);
+                                                                project.setParentId(parentId);
+                                                                String[] fullNameParts = Arrays.copyOfRange(parts, 0, i + 1);
+                                                                project.setFullName(TextUtils.join(":", fullNameParts));
+                                                                parentId = (int) mDatabase.getProjectDao().add(project);
+                                                            } else {
+                                                                parentId = project.getId();
+                                                            }
+                                                        }
+                                                    }
                                                 }
-                                                oldTransaction.setProjectId(project.getId());
-                                                //TODO: When projects would get parentness support use code below
-                                                //                                                Integer parentId = null;
-                                                //                                                for (int i = 0; i < parts.length; ++i) {
-                                                //                                                    project = parentId != null ? mDatabase.getProjectDao().find(parts[i], parentId) : mDatabase.getProjectDao().find(parts[i]);
-                                                //                                                    if (project == null) {
-                                                //                                                        project = new Project(parts[i], null);
-                                                //                                                        project.setParentId(parentId);
-                                                //                                                        StringBuilder name = new StringBuilder(parts[0]);
-                                                //                                                        for (int j = 1; j < i; ++j) {
-                                                //                                                            name.append(":").append(parts[j]);
-                                                //                                                        }
-                                                //                                                        if (i > 0) {
-                                                //                                                            name.append(":").append(parts[i]);
-                                                //                                                        }
-                                                //                                                        project.setFullName(name.toString());
-                                                //                                                        parentId = (int) mDatabase.getProjectDao().add(project);
-                                                //                                                    }
-                                                //                                                    else
-                                                //                                                    {
-                                                //                                                        parentId = project.getId();
-                                                //                                                    }
-                                                //                                                }
-                                                //                                                oldTransaction.setProjectId(parentId);
+                                                if (project != null)
+                                                    oldTransaction.setProjectId(project.getId());
                                             } else {
                                                 oldTransaction.setProjectId(null);
                                             }
@@ -668,35 +677,53 @@ public class TransactionsSynchronizationService
                                             EventBus.getDefault().post(new TransactionNotificationPair(transactionNotification, null, true));
                                             mSubject.onNext(0);
                                         }
-                                    }),
-                                    exception -> {
+                                    }))
+                                    .doOnError(exception -> {
                                         mCalendarForReceive = Calendar.getInstance(Locale.getDefault());
+                                        EventBus.getDefault().postSticky(new SyncReceivingNotification(false));
                                         mReceiving = false;
                                         queryReceive();
-                                    },
-                                    () -> {
+                                    })
+                                    .doOnComplete(() -> {
                                         mCalendarForReceive = Calendar.getInstance(Locale.getDefault());
+                                        EventBus.getDefault().postSticky(new SyncReceivingNotification(false));
                                         mReceiving = false;
                                         queryReceive();
-                                    }
-                            ));
+                                    })
+                                    .subscribe();
                         } else {
                             mCalendarForReceive = Calendar.getInstance(Locale.getDefault());
                             mReceiving = false;
                             queryReceive();
                         }
-                    },
-                    exception -> {
+                    })
+                    .doOnError(exception -> {
                         mCalendarForReceive = Calendar.getInstance(Locale.getDefault());
                         mReceiving = false;
                         queryReceive();
-                    }
-            ));
+                    })
+                    .subscribe();
         } else {
             mCalendarForReceive = Calendar.getInstance(Locale.getDefault());
             queryReceive();
         }
     }
+
+    //TODO: Save items in receive and then process them
+//    private void saveItem(byte[] bytes, File folder) {
+//        long time = Calendar.getInstance(Locale.getDefault()).getTime().getTime();
+//        File file = new File(folder, time + ".xml");
+//        try {
+//            if (file.createNewFile()) {
+//                FileOutputStream stream = new FileOutputStream(file);
+//                stream.write(bytes);
+//                stream.flush();
+//                stream.close();
+//            }
+//        } catch (IOException e) {
+//            e.printStackTrace();
+//        }
+//    }
 
     public interface SynchronizationInterface {
         void onAddTransaction(TransactionModel model);
