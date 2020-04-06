@@ -67,6 +67,8 @@ import ru.alexeystarchikov.moneywallet.Models.TransactionLocation;
 import ru.alexeystarchikov.moneywallet.Services.Notifications.ModelFactory;
 import ru.alexeystarchikov.moneywallet.Services.Notifications.Models.TransactionNotification;
 import ru.alexeystarchikov.moneywallet.Services.Notifications.Models.TransactionNotificationPair;
+import ru.alexeystarchikov.moneywallet.Services.Notifications.SyncReceivingNotification;
+import ru.alexeystarchikov.moneywallet.Services.Notifications.SyncSendingNotification;
 import ru.alexeystarchikov.moneywallet.StringUtils;
 import ru.alexeystarchikov.moneywallet.helpers.WidgetHelper;
 
@@ -229,6 +231,7 @@ public class TransactionsSynchronizationService
                 File[] files = folder.listFiles();
                 if (files != null) {
                     Observable.fromArray(files)
+                            .doOnNext(x -> EventBus.getDefault().postSticky(new SyncSendingNotification(true)))
                             .<File>concatMap(file -> {
                                 FileInputStream inputStream = new FileInputStream(file);
                                 Transformer transformer = TransformerFactory.newInstance().newTransformer();
@@ -269,11 +272,13 @@ public class TransactionsSynchronizationService
                             .doOnError(error -> {
                                 error.printStackTrace();
                                 mCalendarForSend = Calendar.getInstance(Locale.getDefault());
+                                EventBus.getDefault().postSticky(new SyncSendingNotification(false));
                                 mSending = false;
                                 querySend();
                             })
                             .doOnComplete(() -> {
                                 mCalendarForSend = Calendar.getInstance(Locale.getDefault());
+                                EventBus.getDefault().postSticky(new SyncSendingNotification(false));
                                 mSending = false;
                                 querySend();
                             })
@@ -333,6 +338,7 @@ public class TransactionsSynchronizationService
                             mWrapper.getTransactions(deviceName)
                                     .subscribeOn(Schedulers.io())
                                     .observeOn(Schedulers.io())
+                                    .doOnNext(x -> EventBus.getDefault().postSticky(new SyncReceivingNotification(true)))
                                     .doOnNext(bytes -> receiveTransaction(bytes, new SynchronizationInterface() {
                                         @Override
                                         public void onAddTransaction(TransactionModel model) {
@@ -674,11 +680,13 @@ public class TransactionsSynchronizationService
                                     }))
                                     .doOnError(exception -> {
                                         mCalendarForReceive = Calendar.getInstance(Locale.getDefault());
+                                        EventBus.getDefault().postSticky(new SyncReceivingNotification(false));
                                         mReceiving = false;
                                         queryReceive();
                                     })
                                     .doOnComplete(() -> {
                                         mCalendarForReceive = Calendar.getInstance(Locale.getDefault());
+                                        EventBus.getDefault().postSticky(new SyncReceivingNotification(false));
                                         mReceiving = false;
                                         queryReceive();
                                     })
