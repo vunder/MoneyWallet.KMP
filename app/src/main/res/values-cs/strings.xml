@@ -284,7 +284,7 @@
     <string name="prefs_sync_dialog_wifi_only">Použít pouze Wi-Fi</string>
     <string name="prefs_sync_dialog_wifi_only_on">Use Wi-Fi connection only to sync data</string>
     <string name="prefs_sync_dialog_wifi_only_off">Use any connection to sync data</string>
-    <string name="prefs_sync_message_title">Sync: </string>
+    <string name="prefs_sync_message_title">Sync:</string>
     <string name="prefs_sync_sending_and_receiving_data">Sending and Receiving…</string>
     <string name="prefs_sync_sending_data">Sending…</string>
     <string name="prefs_sync_receiving_data">Receiving…</string>

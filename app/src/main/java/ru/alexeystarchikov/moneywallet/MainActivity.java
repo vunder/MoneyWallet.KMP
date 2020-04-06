@@ -324,7 +324,7 @@ public class MainActivity extends AppCompatActivity
             Handler mainHandler = new Handler(getMainLooper());
             String finalMessage = message;
             mainHandler.post(() ->
-                    Toast.makeText(getBaseContext(), syncTitle + finalMessage, Toast.LENGTH_SHORT).show()
+                    Toast.makeText(getBaseContext(), syncTitle + " " + finalMessage, Toast.LENGTH_SHORT).show()
             );
         }
     }

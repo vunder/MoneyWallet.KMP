@@ -285,7 +285,7 @@
 	<string name="prefs_sync_dialog_wifi_only">Использовать только Wi-Fi подключение</string>
 	<string name="prefs_sync_dialog_wifi_only_on">Использовать только подключение по Wi-Fi для синхронизации</string>
 	<string name="prefs_sync_dialog_wifi_only_off">Использовать любое подключение для синхронизации</string>
-	<string name="prefs_sync_message_title">Синхронизация: </string>
+	<string name="prefs_sync_message_title">Синхронизация:</string>
 	<string name="prefs_sync_sending_and_receiving_data">Отправка и Получение…</string>
 	<string name="prefs_sync_sending_data">Отправка…</string>
 	<string name="prefs_sync_receiving_data">Получение…</string>
