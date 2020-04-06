@@ -202,6 +202,8 @@ public class AppAboutFragment extends Fragment
     }
 
     private void updateDonations() {
+        if (unbinder == null)
+            return;
         SkuDetails smallDetails = donationsDetails.get(PreferencesHelper.SMALL_DONATION);
         if (smallDetails != null) {
             smallDonationButton.setText(smallDetails.priceText);
