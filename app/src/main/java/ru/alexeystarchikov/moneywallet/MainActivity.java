@@ -228,6 +228,10 @@ public class MainActivity extends AppCompatActivity
 
         if (!EventBus.getDefault().isRegistered(this))
             EventBus.getDefault().register(this);
+        syncTitle = getString(R.string.prefs_sync_message_title);
+        syncSendingAndReceiving = getString(R.string.prefs_sync_sending_and_receiving_data);
+        syncSending = getString(R.string.prefs_sync_sending_data);
+        syncReceiving = getString(R.string.prefs_sync_receiving_data);
     }
 
     @Override
@@ -286,6 +290,10 @@ public class MainActivity extends AppCompatActivity
 
     private boolean sending;
     private boolean receiving;
+    private String syncTitle;
+    private String syncSendingAndReceiving;
+    private String syncReceiving;
+    private String syncSending;
 
     @Subscribe
     public void onSyncSendingNotification(SyncSendingNotification syncNotification) {
@@ -306,17 +314,17 @@ public class MainActivity extends AppCompatActivity
     private void refreshSyncNotification() {
         String message = "";
         if (receiving && sending) {
-            message = "Sending and Receiving...";
+            message = syncSendingAndReceiving;
         } else if (receiving) {
-            message += "Receiving...";
+            message += syncReceiving;
         } else if (sending) {
-            message += "Sending...";
+            message += syncSending;
         }
         if (!StringUtils.isEmpty(message)) {
             Handler mainHandler = new Handler(getMainLooper());
             String finalMessage = message;
             mainHandler.post(() ->
-                    Toast.makeText(getBaseContext(), "Sync: " + finalMessage, Toast.LENGTH_SHORT).show()
+                    Toast.makeText(getBaseContext(), syncTitle + finalMessage, Toast.LENGTH_SHORT).show()
             );
         }
     }
