@@ -1,10 +1,10 @@
 <?xml version="1.0" encoding="utf-8"?>
-<PreferenceScreen xmlns:app="http://schemas.android.com/apk/res-auto"
-    xmlns:android="http://schemas.android.com/apk/res/android">
+<PreferenceScreen xmlns:android="http://schemas.android.com/apk/res/android"
+    xmlns:app="http://schemas.android.com/apk/res-auto">
 
     <PreferenceCategory
-        app:title="@string/prefs_backup_section"
-        app:icon="@drawable/ic_backup_black_24dp">
+        app:icon="@drawable/ic_backup_black_24dp"
+        app:title="@string/prefs_database_section_backup">
 
         <Preference
             app:iconSpaceReserved="false"
@@ -13,32 +13,32 @@
             app:title="@string/prefs_backup" />
 
         <SwitchPreference
-            app:key="auto_backup"
             app:defaultValue="false"
-            app:title="@string/prefs_database_backup_auto_backup"
-            app:iconSpaceReserved="false" />
+            app:iconSpaceReserved="false"
+            app:key="auto_backup"
+            app:title="@string/prefs_database_backup_auto_backup" />
 
         <ListPreference
-            app:key="auto_backup_period"
-            app:title="@string/prefs_database_backup_period"
-            app:summary="%s"
-            app:dependency="auto_backup"
             app:defaultValue="3days"
+            app:dependency="auto_backup"
             app:entries="@array/prefs_database_backup_period_titles"
             app:entryValues="@array/prefs_database_backup_period_values"
-            app:iconSpaceReserved="false" />
+            app:iconSpaceReserved="false"
+            app:key="auto_backup_period"
+            app:summary="%s"
+            app:title="@string/prefs_database_backup_period" />
 
     </PreferenceCategory>
 
     <PreferenceCategory
-        app:title="@string/prefs_restoring"
-        app:icon="@drawable/ic_cloud_download_black_24dp">
+        app:icon="@drawable/ic_cloud_download_black_24dp"
+        app:title="@string/prefs_database_section_restoring">
 
-    <Preference
-        app:key="button_database_restore"
-        app:summary="@string/prefs_restore_description"
-        app:title="@string/prefs_restore"
-        app:iconSpaceReserved="false" />
+        <Preference
+            app:iconSpaceReserved="false"
+            app:key="button_database_restore"
+            app:summary="@string/prefs_restore_description"
+            app:title="@string/prefs_restore" />
 
     </PreferenceCategory>
 
@@ -51,18 +51,24 @@
     <!--<Preference-->
     <!--app:title="export"/>-->
 
-    <Preference
-        app:iconSpaceReserved="false"
-        app:key="button_database_shrink"
-        app:title="@string/prefs_database_shrink" />
+    <PreferenceCategory
+        app:icon="@drawable/ic_data_usage_black_24dp"
+        app:title="@string/prefs_database_section_other">
 
-    <ru.alexeystarchikov.moneywallet.Preferences.DatabaseResetPreference
-        app:dialogTitle="@string/prefs_database_reset"
-        app:iconSpaceReserved="false"
-        app:key="clear_database"
-        app:negativeButtonText="@string/dialog_cancel"
-        app:positiveButtonText="@string/dialog_ok"
-        app:summary="@string/prefs_database_reset_description"
-        app:title="@string/prefs_database_reset" />
+        <Preference
+            app:iconSpaceReserved="false"
+            app:key="button_database_shrink"
+            app:title="@string/prefs_database_shrink" />
+
+        <ru.alexeystarchikov.moneywallet.Preferences.DatabaseResetPreference
+            app:dialogTitle="@string/prefs_database_reset"
+            app:iconSpaceReserved="false"
+            app:key="clear_database"
+            app:negativeButtonText="@string/dialog_cancel"
+            app:positiveButtonText="@string/dialog_ok"
+            app:summary="@string/prefs_database_reset_description"
+            app:title="@string/prefs_database_reset" />
+
+    </PreferenceCategory>
 
 </PreferenceScreen>

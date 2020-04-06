@@ -265,14 +265,15 @@
 	<string name="prefs_trn_activate_project_search">Активировать поиск при выборе проекта</string>
 	<string name="prefs_trn_preserve_decimals">Отображать дроби</string>
 	<string name="prefs_trn_preserve_decimals_summary">Всегда полностью отображать десятичные дроби в суммах</string>
-	<string name="prefs_backup_section">Архивация</string>
+	<string name="prefs_database_section_backup">Архивация</string>
 	<string name="prefs_backup">Архивация</string>
 	<string name="prefs_backup_description">Создать архивную копию базы данных</string>
 	<string name="prefs_backup_backup_success">Архивация завершена успешно</string>
-	<string name="prefs_restoring">Восстановление</string>
+	<string name="prefs_database_section_restoring">Восстановление</string>
 	<string name="prefs_restore">Восстановить</string>
 	<string name="prefs_restore_description">Восстановить базу данных из файла архива</string>
 	<string name="prefs_restore_restore_success">Восстановление успешно завершено</string>
+	<string name="prefs_database_section_other">Другое</string>
 	<string name="prefs_sync_cloud_provider">Провайдер</string>
 	<string name="prefs_sync_settings">Синхронизация платежей</string>
 	<string name="prefs_sync_configure">Настройка</string>

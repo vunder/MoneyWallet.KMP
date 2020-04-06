@@ -261,14 +261,15 @@
     <string name="prefs_trn_activate_project_search">Activate search when selecting project</string>
     <string name="prefs_trn_preserve_decimals">Preserve decimals</string>
     <string name="prefs_trn_preserve_decimals_summary">Always preserve decimal places for amount values</string>
-    <string name="prefs_backup_section">Zálohovat data</string>
+    <string name="prefs_database_section_backup">Zálohovat data</string>
     <string name="prefs_backup">Zálohovat data</string>
     <string name="prefs_backup_description">Vytvoření aktuální zálohy databáze</string>
     <string name="prefs_backup_backup_success">Záloha dokončena</string>
-    <string name="prefs_restoring">Obnova</string>
+    <string name="prefs_database_section_restoring">Obnova</string>
     <string name="prefs_restore">Obnova</string>
     <string name="prefs_restore_description">Obnovit databázi z existující zálohy</string>
     <string name="prefs_restore_restore_success">Obnova hotova</string>
+    <string name="prefs_database_section_other">Other</string>
     <string name="prefs_database_shrink">Shrink database</string>
     <string name="prefs_database_shrink_description">Clear database cache and cleanup unused data blocks to reduce database file size\nCurrent database size is %.2fKb</string>
     <string name="prefs_database_shrink_complete">File size reduced by %.2fKb</string>
