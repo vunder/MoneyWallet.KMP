@@ -5,16 +5,16 @@ import android.content.ComponentName;
 import android.content.Context;
 import android.content.Intent;
 
-import ru.alexeystarchikov.moneywallet.AccountBalanceWidget;
+import ru.alexeystarchikov.moneywallet.AccountsWidget.AccountsBalanceWidget;
 
 public class WidgetHelper {
     public static void updateWidgets(Context context) {
         if (context == null)
             return;
         int[] ids = AppWidgetManager.getInstance(context)
-                .getAppWidgetIds(new ComponentName(context, AccountBalanceWidget.class));
+                .getAppWidgetIds(new ComponentName(context, AccountsBalanceWidget.class));
         if (ids.length > 0) {
-            Intent intent = new Intent(context, AccountBalanceWidget.class);
+            Intent intent = new Intent(context, AccountsBalanceWidget.class);
             intent.setAction(AppWidgetManager.ACTION_APPWIDGET_UPDATE);
             intent.putExtra(AppWidgetManager.EXTRA_APPWIDGET_IDS, ids);
             context.sendBroadcast(intent);

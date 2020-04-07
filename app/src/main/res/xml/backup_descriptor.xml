@@ -12,7 +12,7 @@
 <!--        path="ReportPrefs.xml" />-->
 <!--    <exclude-->
 <!--        domain="sharedpref"-->
-<!--        path="ru.alexeystarchikov.moneywallet.AccountBalanceWidget.xml" />-->
+<!--        path="ru.alexeystarchikov.moneywallet.AccountsWidget.AccountsBalanceWidget.xml" />-->
 <!--    <exclude-->
 <!--        domain="sharedpref"-->
 <!--        path="CustomReports.xml" />-->

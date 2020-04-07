@@ -1,4 +1,4 @@
-package ru.alexeystarchikov.moneywallet;
+package ru.alexeystarchikov.moneywallet.AccountsWidget;
 
 import android.app.Activity;
 import android.appwidget.AppWidgetManager;
@@ -40,14 +40,16 @@ import ru.alexeystarchikov.moneywallet.Dagger.App;
 import ru.alexeystarchikov.moneywallet.Dao.MoneyWalletDatabase;
 import ru.alexeystarchikov.moneywallet.Models.Account;
 import ru.alexeystarchikov.moneywallet.Models.Currency;
+import ru.alexeystarchikov.moneywallet.R;
+import ru.alexeystarchikov.moneywallet.StringUtils;
 import ru.alexeystarchikov.moneywallet.helpers.AppLanguageHelper;
 import ru.alexeystarchikov.moneywallet.helpers.AppThemeHelper;
 import ru.alexeystarchikov.moneywallet.helpers.PreferencesHelper;
 
 /**
- * The configuration screen for the {@link AccountBalanceWidget AccountBalanceWidget} AppWidget.
+ * The configuration screen for the {@link AccountsBalanceWidget AccountBalanceWidget} AppWidget.
  */
-public class AccountBalanceWidgetConfigureActivity extends AppCompatActivity
+public class AccountsBalanceWidgetConfigureActivity extends AppCompatActivity
         implements ColorPickerDialogListener {
 
     public static class Item {
@@ -223,7 +225,7 @@ public class AccountBalanceWidgetConfigureActivity extends AppCompatActivity
         }
     }
 
-    private static final String PREFS_NAME = "ru.alexeystarchikov.moneywallet.AccountBalanceWidget";
+    private static final String PREFS_NAME = "ru.alexeystarchikov.moneywallet.AccountsWidget.AccountBalanceWidget";
     private static final String PREF_PREFIX_KEY = "accounts_";
     private static final String COLOR_KEY = "_color";
     private int mAppWidgetId = AppWidgetManager.INVALID_APPWIDGET_ID;
@@ -297,7 +299,7 @@ public class AccountBalanceWidgetConfigureActivity extends AppCompatActivity
         // out of the widget placement if the user presses the back button.
         setResult(RESULT_CANCELED);
 
-        setContentView(R.layout.account_balance_widget_configure);
+        setContentView(R.layout.accounts_balance_widget_configure);
         setTitle(R.string.widget_accounts_title);
         ButterKnife.bind(this);
 
@@ -332,7 +334,7 @@ public class AccountBalanceWidgetConfigureActivity extends AppCompatActivity
                     balance = BigDecimal.valueOf(mDatabase.getAccountDao().getBalance(account.getId()));
                 }
                 Currency currency = mDatabase.getCurrencyDao().get(account.getCurrencyId());
-                boolean preserveDecimals = PreferenceManager.getDefaultSharedPreferences(AccountBalanceWidgetConfigureActivity.this).getBoolean(PreferencesHelper.PRESERVE_DECIMALS, false);
+                boolean preserveDecimals = PreferenceManager.getDefaultSharedPreferences(AccountsBalanceWidgetConfigureActivity.this).getBoolean(PreferencesHelper.PRESERVE_DECIMALS, false);
                 currency.setPreserveDecimals(preserveDecimals);
                 int index = Arrays.binarySearch(ids, account.getId());
                 items.add(new Item(account, currency.amountToText(balance), index >= 0 || (ids.length <= 0 && count++ < 3)));
@@ -349,7 +351,7 @@ public class AccountBalanceWidgetConfigureActivity extends AppCompatActivity
         getMenuInflater().inflate(R.menu.menu_account_balance_widget, menu);
 
         menu.findItem(R.id.save).setOnMenuItemClickListener(menuItem -> {
-            final Context context = AccountBalanceWidgetConfigureActivity.this;
+            final Context context = AccountsBalanceWidgetConfigureActivity.this;
 
             List<Integer> ids = new ArrayList<>();
             for (int i = 0; i < myItemsListAdapter.getCount(); ++i) {
@@ -361,7 +363,7 @@ public class AccountBalanceWidgetConfigureActivity extends AppCompatActivity
 
             // It is the responsibility of the configuration activity to update the app widget
             AppWidgetManager appWidgetManager = AppWidgetManager.getInstance(context);
-            AccountBalanceWidget.updateAppWidget(context, mDatabase, appWidgetManager, mAppWidgetId);
+            AccountsBalanceWidget.updateAppWidget(context, mDatabase, appWidgetManager, mAppWidgetId);
 
             // Make sure we pass back the original appWidgetId
             Intent resultValue = new Intent();
