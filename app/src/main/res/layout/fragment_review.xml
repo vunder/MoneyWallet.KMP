@@ -70,7 +70,7 @@
             style="@style/ReviewIncomesValue"
             android:layout_width="wrap_content"
             android:layout_height="wrap_content"
-            tools:text="@string/review_sample_amount"
+            tools:text="$123.45"
             app:layout_constraintStart_toStartOf="@+id/guideline"
             app:layout_constraintTop_toBottomOf="@+id/review_day_title"/>
 
@@ -79,7 +79,7 @@
             style="@style/ReviewExpensesValue"
             android:layout_width="wrap_content"
             android:layout_height="wrap_content"
-            tools:text="@string/review_sample_amount"
+            tools:text="$123.45"
             app:layout_constraintStart_toStartOf="@+id/guideline2"
             app:layout_constraintTop_toTopOf="@+id/review_incomes_day"/>
 
@@ -98,7 +98,7 @@
             style="@style/ReviewIncomesValue"
             android:layout_width="wrap_content"
             android:layout_height="wrap_content"
-            tools:text="@string/review_sample_amount"
+            tools:text="$123.45"
             app:layout_constraintStart_toStartOf="@+id/guideline"
             app:layout_constraintTop_toBottomOf="@+id/review_week_title"/>
 
@@ -107,7 +107,7 @@
             style="@style/ReviewExpensesValue"
             android:layout_width="wrap_content"
             android:layout_height="wrap_content"
-            tools:text="@string/review_sample_amount"
+            tools:text="$123.45"
             app:layout_constraintStart_toStartOf="@+id/guideline2"
             app:layout_constraintTop_toTopOf="@+id/review_incomes_week"/>
 
@@ -126,7 +126,7 @@
             style="@style/ReviewIncomesValue"
             android:layout_width="wrap_content"
             android:layout_height="wrap_content"
-            tools:text="@string/review_sample_amount"
+            tools:text="$123.45"
             app:layout_constraintStart_toStartOf="@+id/guideline"
             app:layout_constraintTop_toBottomOf="@+id/review_month_title"/>
 
@@ -135,7 +135,7 @@
             style="@style/ReviewExpensesValue"
             android:layout_width="wrap_content"
             android:layout_height="wrap_content"
-            tools:text="@string/review_sample_amount"
+            tools:text="$123.45"
             app:layout_constraintStart_toStartOf="@+id/guideline2"
             app:layout_constraintTop_toTopOf="@+id/review_incomes_month"/>
 
@@ -154,7 +154,7 @@
             style="@style/ReviewValue"
             android:layout_width="wrap_content"
             android:layout_height="wrap_content"
-            tools:text="@string/review_sample_amount"
+            tools:text="$123.45"
             app:layout_constraintStart_toStartOf="@+id/guideline"
             app:layout_constraintTop_toBottomOf="@+id/review_total_balance_title"/>
 

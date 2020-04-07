@@ -37,7 +37,7 @@
             android:id="@+id/budget_details_limit"
             android:layout_width="wrap_content"
             android:layout_height="wrap_content"
-            android:text="@string/review_sample_amount"
+            tools:text="$123.45"
             app:layout_constraintEnd_toEndOf="parent"
             app:layout_constraintTop_toTopOf="@id/budget_details_limit_header"/>
 
@@ -54,7 +54,7 @@
             android:id="@+id/budget_details_spend"
             android:layout_width="wrap_content"
             android:layout_height="wrap_content"
-            android:text="@string/review_sample_amount"
+            tools:text="$123.45"
             app:layout_constraintEnd_toEndOf="parent"
             app:layout_constraintTop_toTopOf="@id/budget_details_spend_header"/>
 
@@ -79,7 +79,7 @@
             android:id="@+id/budget_details_left"
             android:layout_width="wrap_content"
             android:layout_height="wrap_content"
-            android:text="@string/review_sample_amount"
+            tools:text="$123.45"
             app:layout_constraintEnd_toEndOf="parent"
             app:layout_constraintTop_toTopOf="@id/budget_details_left_header"/>
 

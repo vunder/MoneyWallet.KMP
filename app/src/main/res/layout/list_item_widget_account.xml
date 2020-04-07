@@ -24,8 +24,7 @@
         android:layout_marginStart="0dp"
         app:layout_constraintLeft_toRightOf="@+id/account_checkbox"
         app:layout_constraintTop_toTopOf="parent"
-        android:layout_marginTop="0dp"
-        android:contentDescription="@string/review_sample_amount"/>
+        android:layout_marginTop="0dp" />
 
     <TextView
         android:id="@+id/account_name"

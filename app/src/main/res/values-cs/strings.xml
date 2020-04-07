@@ -436,7 +436,6 @@
     <string name="review_incomes">Příjmy</string>
     <string name="review_expenses">Výdaje</string>
     <string name="review_total_balance">Celkový zůstatek</string>
-    <string name="review_sample_amount">$123.45</string>
     <string name="review_week_text">Week %d</string>
     <string name="review_title_day_incomes">This day incomes</string>
     <string name="review_title_day_expenses">This day expenses</string>
