@@ -142,7 +142,8 @@ public class CategorySelectionDialogFragment extends DialogFragment {
                     .getCategoryDao()
                     .getAll()
                     .observe(this, categories -> {
-                        adapter.setCategories(categories, database.getCategoryDao().getTopFrequentCategories(), "");
+                        List<Category> topFrequentCategories = database.getCategoryDao().getTopFrequentCategories();
+                        adapter.setCategories(categories, topFrequentCategories, "");
                         if (categories != null) {
                             int categoryId = 0;
                             if (bundle.containsKey(ARG_CATEGORY_ID)) {
@@ -151,12 +152,21 @@ public class CategorySelectionDialogFragment extends DialogFragment {
                                 categoryId = preferences.getInt("last_used_category_id", 0);
                             }
                             if (categoryId > 0) {
-                                for (int i = 0; i < categories.size(); ++i) {
-                                    if (categories.get(i).getId() == categoryId) {
-                                        recyclerView.scrollToPosition(i);
+                                //If category in top frequent list then no scroll
+                                boolean needToScroll = true;
+                                for (Category category : topFrequentCategories) {
+                                    if (category.getId() == categoryId) {
+                                        needToScroll = false;
                                         break;
                                     }
                                 }
+                                if (needToScroll)
+                                    for (int i = 0; i < categories.size(); ++i) {
+                                        if (categories.get(i).getId() == categoryId) {
+                                            recyclerView.scrollToPosition(i);
+                                            break;
+                                        }
+                                    }
                             }
                             if (bundle.getBoolean(ARG_SHOW_ACCOUNTS, false)) {
                                 int finalCategoryId = categoryId;
@@ -225,7 +235,8 @@ public class CategorySelectionDialogFragment extends DialogFragment {
                     .getCategoryDao()
                     .getAll()
                     .observe(this, categories -> {
-                        adapter.setCategories(categories, database.getCategoryDao().getTopFrequentCategories(), searchText);
+                        List<Category> topFrequentCategories = database.getCategoryDao().getTopFrequentCategories();
+                        adapter.setCategories(categories, topFrequentCategories, searchText);
                         if (getArguments() != null && getArguments().getBoolean(ARG_SHOW_ACCOUNTS, false)) {
                             database
                                     .getAccountDao()
