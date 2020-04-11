@@ -114,6 +114,7 @@ public class SettingsActivity extends SingleFragmentActivity
                 WorkManager.getInstance(this).enqueueUniquePeriodicWork("autoBackup", ExistingPeriodicWorkPolicy.REPLACE, backupWorkRequest);
             }).subscribe();
         } else {
+            WorkManager.getInstance(this).cancelAllWorkByTag("autoBackup");
             WorkManager.getInstance(this).cancelUniqueWork("autoBackup");
         }
     }
