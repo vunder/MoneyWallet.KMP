@@ -107,7 +107,7 @@ public class SettingsActivity extends SingleFragmentActivity
         if (enabled) {
             oneDriveWrapper.init().filter(x -> x).doOnSuccess(x -> {
                 PeriodicWorkRequest backupWorkRequest = new PeriodicWorkRequest.Builder(BackupWorker.class, getDays(period), TimeUnit.DAYS)
-                        .setInitialDelay(1, TimeUnit.DAYS)
+                        .setInitialDelay(PeriodicWorkRequest.MIN_PERIODIC_FLEX_MILLIS, TimeUnit.MILLISECONDS)
                         .setBackoffCriteria(BackoffPolicy.EXPONENTIAL, PeriodicWorkRequest.MIN_PERIODIC_FLEX_MILLIS, TimeUnit.MILLISECONDS)
                         .addTag("autoBackup")
                         .build();

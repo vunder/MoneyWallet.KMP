@@ -630,5 +630,6 @@
     <string name="notifications_backup_error_session_response_error">Error while initializing upload</string>
     <string name="notifications_backup_error_send_part_request_error">Error while sending file request</string>
     <string name="notifications_backup_error_send_part_response_error">Error while sending file</string>
+    <string name="notifications_backup_done">Done!</string>
 
 </resources>

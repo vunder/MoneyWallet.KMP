@@ -40,6 +40,7 @@ import ru.alexeystarchikov.moneywallet.Encryption;
 import ru.alexeystarchikov.moneywallet.R;
 import ru.alexeystarchikov.moneywallet.Services.Models.Token;
 import ru.alexeystarchikov.moneywallet.Services.Models.UploadSession;
+import ru.alexeystarchikov.moneywallet.helpers.AppLanguageHelper;
 import ru.alexeystarchikov.moneywallet.helpers.PreferencesHelper;
 
 public class BackupWorker extends Worker {
@@ -49,6 +50,7 @@ public class BackupWorker extends Worker {
 
     public BackupWorker(@NonNull Context context, @NonNull WorkerParameters workerParams) {
         super(context, workerParams);
+        AppLanguageHelper.changeLanguage(context);
     }
 
     private Notification.Builder builder;
@@ -254,7 +256,7 @@ public class BackupWorker extends Worker {
 
     private void finishNotification() {
         builder
-                .setContentText("Done!")
+                .setContentText(getString(R.string.notifications_backup_done))
                 .setProgress(0, 0, false)
                 .setAutoCancel(true);
         notificationManager.notify(1, builder.build());
