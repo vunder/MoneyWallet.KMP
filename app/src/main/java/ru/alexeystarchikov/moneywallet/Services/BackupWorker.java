@@ -15,14 +15,19 @@ import androidx.work.WorkerParameters;
 
 import com.google.gson.Gson;
 import com.google.gson.GsonBuilder;
+import com.microsoft.appcenter.crashes.Crashes;
 
 import java.io.FileInputStream;
 import java.io.IOException;
 import java.io.InputStream;
+import java.lang.reflect.InvocationTargetException;
+import java.lang.reflect.Method;
 import java.text.SimpleDateFormat;
 import java.util.Arrays;
 import java.util.Calendar;
+import java.util.HashMap;
 import java.util.Locale;
+import java.util.Map;
 
 import okhttp3.FormBody;
 import okhttp3.MediaType;
@@ -97,15 +102,16 @@ public class BackupWorker extends Worker {
             Response tokenResponse = client.newCall(tokenRequest).execute();
             if (tokenResponse.code() != 200 || tokenResponse.body() == null) {
                 errorNotification(R.string.notifications_backup_error_sign_in_error);
-                return Result.failure();
+                logError(tokenResponse, "Getting token");
+                return Result.retry();
             }
             token = gson.fromJson(tokenResponse.body().charStream(), Token.class);
             livePreferences.edit().putString("refresh_token", token.refreshToken).apply();
         } catch (IOException e) {
             e.printStackTrace();
-            Log.e(TAG, "token refresh", e);
             errorNotification(R.string.notifications_backup_error_sign_in_request_error);
-            return Result.failure();
+            logError(e, "Getting token");
+            return Result.retry();
         }
 
         //Uploading file
@@ -127,17 +133,19 @@ public class BackupWorker extends Worker {
                     Log.e(TAG, "Session create error:\n" + sessionResponse.body().string());
                 }
                 errorNotification(R.string.notifications_backup_error_session_response_error);
-                return Result.failure();
+                logError(sessionResponse, "Create session");
+                return Result.retry();
             }
         } catch (IOException e) {
             e.printStackTrace();
-            Log.e(TAG, "session create error", e);
             errorNotification(R.string.notifications_backup_error_session_request_error);
-            return Result.failure();
+            logError(e, "Create session");
+            return Result.retry();
         }
         if (sessionResponse.body() == null) {
             errorNotification(R.string.notifications_backup_error_session_response_error);
-            return Result.failure();
+            logError(sessionResponse, "Create session");
+            return Result.retry();
         }
         UploadSession uploadSession = gson.fromJson(sessionResponse.body().charStream(), UploadSession.class);
         byte[] bytes = prepareDatabaseBackup();
@@ -159,19 +167,17 @@ public class BackupWorker extends Worker {
                 position += SESSION_PART_SIZE;
                 progressNotification(position, bytes.length);
                 if (!partResponse.isSuccessful()) {
-                    if (partResponse.body() != null) {
-                        Log.e(TAG, "Error uploading part\n" + partResponse.body().string());
-                    }
                     errorNotification(R.string.notifications_backup_error_send_part_response_error);
                     removeSession(client, uploadSession.uploadUrl, token.accessToken);
-                    return Result.failure();
+                    logError(partResponse, "Send part");
+                    return Result.retry();
                 }
             } catch (IOException e) {
                 e.printStackTrace();
-                Log.e(TAG, "Part upload exception", e);
                 errorNotification(R.string.notifications_backup_error_send_part_request_error);
                 removeSession(client, uploadSession.uploadUrl, token.accessToken);
-                return Result.failure();
+                logError(e, "Send part");
+                return Result.retry();
             }
         }
 
@@ -188,7 +194,7 @@ public class BackupWorker extends Worker {
 //                        .setContentText("Error while uploading file")
 //                        .setProgress(0, 0, false);
 //                notificationManager.notify(1, builder.build());
-//                return Result.failure();
+//                return Result.retry();
 //            }
 //        } catch (IOException e) {
 //            e.printStackTrace();
@@ -196,7 +202,7 @@ public class BackupWorker extends Worker {
 //                    .setContentText("Error sending uploading request")
 //                    .setProgress(0, 0, false);
 //            notificationManager.notify(1, builder.build());
-//            return Result.failure();
+//            return Result.retry();
 //        }
 
         finishNotification();
@@ -279,4 +285,56 @@ public class BackupWorker extends Worker {
     private String getString(int stringId) {
         return getApplicationContext().getString(stringId);
     }
+
+    private void logError(Response response, String source) {
+        Map<String, String> properties = new HashMap<>();
+        properties.put("Source", source);
+        properties.put("Url", response.request().url().toString());
+        for (String headerName : response.request().headers().names()) {
+            properties.put(
+                    "Header \"" + headerName + "\"",
+                    response.request().headers().get(headerName)
+            );
+        }
+        properties.put("Code", Integer.toString(response.code()));
+        if (response.body() != null) {
+            try {
+                properties.put("Response body", response.body().string());
+            } catch (IOException e) {
+                properties.put("Response body", "<Cannot read body>: " + e.toString());
+                e.printStackTrace();
+            }
+        }
+        call(new Exception("Request error"), properties);
+    }
+
+    private void logError(Exception exception, String source) {
+        Map<String, String> properties = new HashMap<>();
+        properties.put("Source", source);
+        call(exception, properties);
+    }
+
+    private static void call(Exception exception, Map<String, String> properties) {
+        if (trackMethod == null)
+            findMethod();
+        if (trackMethod != null) {
+            try {
+                trackMethod.invoke(null, exception, properties);
+            } catch (IllegalAccessException | InvocationTargetException e) {
+                e.printStackTrace();
+            }
+        }
+    }
+
+    private static void findMethod() {
+        for (Method method : Crashes.class.getDeclaredMethods()) {
+            if (method.getName().equals("trackException") && method.getGenericParameterTypes().length == 2) {
+                method.setAccessible(true);
+                trackMethod = method;
+                break;
+            }
+        }
+    }
+
+    private static Method trackMethod = null;
 }
