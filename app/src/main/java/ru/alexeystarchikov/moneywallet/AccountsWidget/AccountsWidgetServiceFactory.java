@@ -32,7 +32,7 @@ public class AccountsWidgetServiceFactory implements RemoteViewsService.RemoteVi
     private Map<Integer, Currency> currencies = new HashMap<>();
     private int appWidgetId;
 
-    public AccountsWidgetServiceFactory(Context context, Intent intent) {
+    AccountsWidgetServiceFactory(Context context, Intent intent) {
         this.context = context;
         appWidgetId = intent.getIntExtra(AppWidgetManager.EXTRA_APPWIDGET_ID,
                 AppWidgetManager.INVALID_APPWIDGET_ID);
@@ -77,15 +77,11 @@ public class AccountsWidgetServiceFactory implements RemoteViewsService.RemoteVi
 
         // Next, set a fill-intent, which will be used to fill in the pending intent template
         // that is set on the collection view in ListViewWidgetProvider.
-        Bundle extras = new Bundle();
-        extras.putInt(AccountsBalanceWidget.EXTRA_ITEM, position);
         Intent fillInIntent = new Intent();
-        fillInIntent.putExtra("homescreen_meeting", accounts.get(position).getId());
-        fillInIntent.putExtras(extras);
-
+        fillInIntent.putExtra(AccountDetailsActivity.EXTRA_ACCOUNT_ID, accounts.get(position).getId());
         // Make it possible to distinguish the individual on-click
         // action of a given item
-        rv.setOnClickFillInIntent(R.id.account_image, fillInIntent);
+        rv.setOnClickFillInIntent(R.id.widget_item_layout, fillInIntent);
 
         // Return the RemoteViews object.
         return rv;
