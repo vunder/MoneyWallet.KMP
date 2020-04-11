@@ -11,6 +11,7 @@ import androidx.fragment.app.FragmentTransaction;
 import androidx.preference.PreferenceFragmentCompat;
 import androidx.preference.PreferenceManager;
 import androidx.work.BackoffPolicy;
+import androidx.work.ExistingPeriodicWorkPolicy;
 import androidx.work.PeriodicWorkRequest;
 import androidx.work.WorkManager;
 
@@ -110,10 +111,10 @@ public class SettingsActivity extends SingleFragmentActivity
                         .setBackoffCriteria(BackoffPolicy.EXPONENTIAL, PeriodicWorkRequest.MIN_PERIODIC_FLEX_MILLIS, TimeUnit.MILLISECONDS)
                         .addTag("autoBackup")
                         .build();
-                WorkManager.getInstance(this).enqueue(backupWorkRequest);
+                WorkManager.getInstance(this).enqueueUniquePeriodicWork("autoBackup", ExistingPeriodicWorkPolicy.REPLACE, backupWorkRequest);
             }).subscribe();
         } else {
-            WorkManager.getInstance(this).cancelAllWorkByTag("autoBackup");
+            WorkManager.getInstance(this).cancelUniqueWork("autoBackup");
         }
     }
 
