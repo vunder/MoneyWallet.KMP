@@ -420,7 +420,7 @@ public class AccountListFragment extends Fragment implements OnBackPressed {
                             Activity activity = getActivity();
                             if (activity != null) {
                                 PreferencesHelper.resetReview(activity);
-                                WidgetHelper.updateWidgets(activity);
+                                WidgetHelper.updateAccountsBalanceWidgets(activity);
                             }
                         })
                         .setNegativeButton(R.string.dialog_cancel, null)
