@@ -7,11 +7,12 @@ import androidx.sqlite.db.SupportSQLiteDatabase;
 
 public class Triggers {
     public static void createTriggers(@NonNull SupportSQLiteDatabase db) {
-        db.execSQL("CREATE TRIGGER IF NOT EXISTS delete_transaction BEFORE DELETE ON \"Transaction\" FOR EACH ROW " +
+        db.execSQL("CREATE TRIGGER IF NOT EXISTS delete_transaction BEFORE DELETE ON `Transaction` FOR EACH ROW " +
                 "BEGIN " +
                 "  DELETE FROM Split WHERE ParentTransactionTransactionID=Old.TransactionID;" +
                 "  DELETE FROM TransactionImage WHERE ParentTransactionTransactionID=Old.TransactionID;" +
                 "  DELETE FROM TransactionLocation WHERE ParentTransactionTransactionID=Old.TransactionID;" +
+                "  DELETE FROM TagTransaction WHERE TransactionId=Old.TransactionID;" +
                 "END;");
         db.execSQL("CREATE TRIGGER IF NOT EXISTS delete_scheduledtransaction BEFORE DELETE ON ScheduledTransaction FOR EACH ROW " +
                 "BEGIN " +
@@ -30,10 +31,9 @@ public class Triggers {
 //TODO: Reset accounts group balance update it
                 "  DELETE FROM BudgetAccount WHERE AccountAccountID=Old.AccountID;" +
 //TODO: Reset budget balance to update it
-//TODO: Delete splits
 //Delete transactions
-                "  DELETE FROM \"Transaction\" WHERE OtherTransactionTransactionID IN (SELECT TransactionID FROM \"Transaction\" as source WHERE source.AccountAccountID=Old.AccountID);" +
-                "  DELETE FROM \"Transaction\" WHERE AccountAccountID=Old.AccountID;" +
+                "  DELETE FROM `Transaction` WHERE OtherTransactionTransactionID IN (SELECT TransactionID FROM `Transaction` as source WHERE source.AccountAccountID=Old.AccountID);" +
+                "  DELETE FROM `Transaction` WHERE AccountAccountID=Old.AccountID;" +
 //Delete scheduled transactions
                 "  DELETE FROM ScheduledTransaction WHERE OtherTransactionScheduleID IN (SELECT ScheduleID FROM ScheduledTransaction as source WHERE source.AccountAccountID=Old.AccountID);" +
                 "  DELETE FROM ScheduledTransaction WHERE AccountAccountID=Old.AccountID;" +
@@ -50,7 +50,7 @@ public class Triggers {
                 "  UPDATE Category SET ParentCategoryCategoryID=Old.ParentCategoryCategoryID WHERE ParentCategoryCategoryID=Old.CategoryID;" +
                 "  DELETE FROM BudgetCategory WHERE CategoryCategoryID=Old.CategoryID;" +
 //TODO: Reset budget balance to update it
-                "  UPDATE \"Transaction\" SET CategoryCategoryID=Old.ParentCategoryCategoryID WHERE CategoryCategoryID=Old.CategoryID;" +
+                "  UPDATE `Transaction` SET CategoryCategoryID=Old.ParentCategoryCategoryID WHERE CategoryCategoryID=Old.CategoryID;" +
                 "  UPDATE Split SET CategoryCategoryID=Old.ParentCategoryCategoryID WHERE CategoryCategoryID=Old.CategoryID;" +
                 "  UPDATE ScheduledTransaction SET CategoryCategoryID=Old.ParentCategoryCategoryID WHERE CategoryCategoryID=Old.CategoryID;" +
                 "  UPDATE ScheduledSplit SET CategoryCategoryID=Old.ParentCategoryCategoryID WHERE CategoryCategoryID=Old.CategoryID;" +
@@ -62,7 +62,7 @@ public class Triggers {
                 "  UPDATE Project SET ParentProjectProjectID=Old.ParentProjectProjectID WHERE ParentProjectProjectID=Old.ProjectID;" +
                 "  DELETE FROM BudgetProject WHERE ProjectProjectID=Old.ProjectID;" +
 //TODO: Reset budget balance to update it
-                "  UPDATE \"Transaction\" SET ProjectProjectID=Old.ParentProjectProjectID WHERE ProjectProjectID=Old.ProjectID;" +
+                "  UPDATE `Transaction` SET ProjectProjectID=Old.ParentProjectProjectID WHERE ProjectProjectID=Old.ProjectID;" +
                 "  UPDATE Split SET ProjectProjectID=Old.ParentProjectProjectID WHERE ProjectProjectID=Old.ProjectID;" +
                 "  UPDATE ScheduledTransaction SET ProjectProjectID=Old.ParentProjectProjectID WHERE ProjectProjectID=Old.ProjectID;" +
                 "  UPDATE ScheduledSplit SET ProjectProjectID=Old.ParentProjectProjectID WHERE ProjectProjectID=Old.ProjectID;" +
@@ -71,10 +71,14 @@ public class Triggers {
                 "END;");
         db.execSQL("CREATE TRIGGER IF NOT EXISTS delete_receiver BEFORE DELETE ON Receiver FOR EACH ROW " +
                 "BEGIN " +
-                "  UPDATE \"Transaction\" SET ReceiverReceiverID=NULL WHERE ReceiverReceiverID=Old.ReceiverID;" +
+                "  UPDATE `Transaction` SET ReceiverReceiverID=NULL WHERE ReceiverReceiverID=Old.ReceiverID;" +
                 "  UPDATE ScheduledTransaction SET ReceiverReceiverID=NULL WHERE ReceiverReceiverID=Old.ReceiverID;" +
                 "  UPDATE HistoryScheduledTransaction SET ReceiverReceiverID=NULL WHERE ReceiverReceiverID=Old.ReceiverID;" +
                 "  DELETE FROM BudgetReceiver WHERE ReceiverReceiverID=Old.ReceiverID;" +
+                "END;");
+        db.execSQL("CREATE TRIGGER IF NOT EXISTS delete_tag BEFORE DELETE ON Tags FOR EACH ROW " +
+                "BEGIN " +
+                "  DELETE FROM TagTransaction WHERE TagId=Old.Id;" +
                 "END;");
     }
 
@@ -92,6 +96,7 @@ public class Triggers {
                 db.execSQL("DROP INDEX `" + triggerNames[i] + "`");
             }
         }
-        cursor.close();
+        if (cursor != null)
+            cursor.close();
     }
 }

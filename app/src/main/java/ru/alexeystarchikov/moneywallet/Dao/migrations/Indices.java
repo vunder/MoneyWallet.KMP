@@ -49,6 +49,9 @@ public class Indices {
         //BudgetProject
         db.execSQL("CREATE INDEX IF NOT EXISTS `BudgetProjectBudgetIndex` ON `BudgetProject` (ParentBudgetBudgetID)");
         db.execSQL("CREATE INDEX IF NOT EXISTS `BudgetProjectProjectIndex` ON `BudgetProject` (ProjectProjectID)");
+        //TagTransaction
+        db.execSQL("CREATE INDEX IF NOT EXISTS `TagTransactionTagIndex` ON `TagTransaction` (TagId)");
+        db.execSQL("CREATE INDEX IF NOT EXISTS `TagTransactionTransactionIndex` ON `TagTransaction` (TransactionId)");
     }
 
     static void deleteAllIndices(@NonNull SupportSQLiteDatabase db) {
@@ -65,6 +68,7 @@ public class Indices {
                 db.execSQL("DROP INDEX `" + indexNames[i] + "`");
             }
         }
-        cursor.close();
+        if (cursor != null)
+            cursor.close();
     }
 }
