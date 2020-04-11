@@ -11,7 +11,7 @@ public class Migration_2_3 {
             database.execSQL("CREATE TABLE IF NOT EXISTS `Tags` (`Id` INTEGER PRIMARY KEY AUTOINCREMENT NOT NULL, `Name` TEXT NOT NULL)");
             database.execSQL("CREATE TABLE IF NOT EXISTS `TagTransaction` (`Id` INTEGER PRIMARY KEY AUTOINCREMENT NOT NULL, `TagId` INTEGER NOT NULL, `TransactionId` INTEGER NOT NULL)");
             //Triggers
-            database.execSQL("DROP TRIGGER `delete_transaction`");
+            database.execSQL("DROP TRIGGER IF EXISTS `delete_transaction`");
             database.execSQL("CREATE TRIGGER IF NOT EXISTS delete_transaction BEFORE DELETE ON `Transaction` FOR EACH ROW " +
                     "BEGIN " +
                     "  DELETE FROM Split WHERE ParentTransactionTransactionID=Old.TransactionID;" +

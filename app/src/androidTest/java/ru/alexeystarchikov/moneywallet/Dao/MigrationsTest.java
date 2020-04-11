@@ -50,7 +50,7 @@ public class MigrationsTest {
     }
 
     @Test
-    public void migrate2To3() throws IOException {
+    public void migrate1To3() throws IOException {
         SupportSQLiteDatabase db = helper.createDatabase(TEST_DB, 2);
 
         // db has schema version 1. insert some data using SQL queries.
