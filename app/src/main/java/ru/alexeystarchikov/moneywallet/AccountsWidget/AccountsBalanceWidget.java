@@ -84,7 +84,7 @@ public class AccountsBalanceWidget extends AppWidgetProvider {
         Intent configureIntent = new Intent(context, AccountsBalanceWidgetConfigureActivity.class);
         configureIntent.putExtra(AppWidgetManager.EXTRA_APPWIDGET_ID, appWidgetId);
         configureIntent.setData(Uri.parse(intent.toUri(Intent.URI_INTENT_SCHEME)));
-        PendingIntent pendingIntent = PendingIntent.getActivity(context, appWidgetId, configureIntent, PendingIntent.FLAG_UPDATE_CURRENT);
+        PendingIntent pendingIntent = PendingIntent.getActivity(context, appWidgetId, configureIntent, 0);
         rv.setOnClickPendingIntent(R.id.accounts_widget_configure, pendingIntent);
 
         //Setting background color

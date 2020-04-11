@@ -140,21 +140,26 @@ public class AccountsBalanceWidgetConfigureActivity extends AppCompatActivity
 
             rowView.setOnClickListener(v -> {
                 boolean newState = !isChecked(position);
-                if ((newState && selectedCount < 3) || (!newState && selectedCount > 1)) {
-                    list.get(position).Checked = newState;
-                    selectedCount = newState
-                            ? selectedCount + 1
-                            : selectedCount - 1;
-                    ItemsListAdapter.this.notifyDataSetChanged();
-                } else {
-                    Toast.makeText(
-                            context,
-                            newState
-                                    ? R.string.widget_accounts_not_more_than_tree
-                                    : R.string.widget_accounts_not_less_than_one,
-                            Toast.LENGTH_LONG)
-                            .show();
-                }
+                list.get(position).Checked = newState;
+                selectedCount = newState
+                        ? selectedCount + 1
+                        : selectedCount - 1;
+                ItemsListAdapter.this.notifyDataSetChanged();
+//                if ((newState && selectedCount < 3) || (!newState && selectedCount > 1)) {
+//                    list.get(position).Checked = newState;
+//                    selectedCount = newState
+//                            ? selectedCount + 1
+//                            : selectedCount - 1;
+//                    ItemsListAdapter.this.notifyDataSetChanged();
+//                } else {
+//                    Toast.makeText(
+//                            context,
+//                            newState
+//                                    ? R.string.widget_accounts_not_more_than_tree
+//                                    : R.string.widget_accounts_not_less_than_one,
+//                            Toast.LENGTH_LONG)
+//                            .show();
+//                }
             });
 
             Account account = list.get(position).Account;
