@@ -17,6 +17,7 @@ import java.util.Locale;
 
 import ru.alexeystarchikov.moneywallet.Dao.migrations.Indices;
 import ru.alexeystarchikov.moneywallet.Dao.migrations.Migration_1_2;
+import ru.alexeystarchikov.moneywallet.Dao.migrations.Migration_2_3;
 import ru.alexeystarchikov.moneywallet.Dao.migrations.Triggers;
 import ru.alexeystarchikov.moneywallet.Models.Account;
 import ru.alexeystarchikov.moneywallet.Models.AccountGroupPair;
@@ -38,6 +39,8 @@ import ru.alexeystarchikov.moneywallet.Models.Receiver;
 import ru.alexeystarchikov.moneywallet.Models.ScheduledSplit;
 import ru.alexeystarchikov.moneywallet.Models.ScheduledTransaction;
 import ru.alexeystarchikov.moneywallet.Models.Split;
+import ru.alexeystarchikov.moneywallet.Models.Tag;
+import ru.alexeystarchikov.moneywallet.Models.TagTransaction;
 import ru.alexeystarchikov.moneywallet.Models.Transaction;
 import ru.alexeystarchikov.moneywallet.Models.TransactionImage;
 import ru.alexeystarchikov.moneywallet.Models.TransactionLocation;
@@ -51,9 +54,10 @@ import ru.alexeystarchikov.moneywallet.R;
                 Category.class, Currency.class, CurrencyRate.class, HistoryScheduledSplit.class,
                 HistoryScheduledTransaction.class, Option.class, Project.class, Receiver.class,
                 ScheduledSplit.class, ScheduledTransaction.class, Split.class, Transaction.class,
-                TransactionImage.class, TransactionLocation.class, Version.class
+                TransactionImage.class, TransactionLocation.class, Version.class, Tag.class,
+                TagTransaction.class
         },
-        version = 2
+        version = 3
 )
 public abstract class MoneyWalletDatabaseInternal extends RoomDatabase {
     public abstract CurrencyDao getCurrencyDao();
@@ -71,11 +75,13 @@ public abstract class MoneyWalletDatabaseInternal extends RoomDatabase {
     static MoneyWalletDatabaseInternal createInstance(Context context) {
         MoneyWalletDatabaseInternal instance = Room.databaseBuilder(context, MoneyWalletDatabaseInternal.class, "moneywallet.sqlite")
                 .addMigrations(Migration_1_2.MIGRATION)
+                .addMigrations(Migration_2_3.MIGRATION)
 //                .fallbackToDestructiveMigrationOnDowngrade()
                 .addCallback(new Callback() {
                     @Override
                     public void onCreate(@NonNull SupportSQLiteDatabase db) {
                         super.onCreate(db);
+                        //todo: Fill database
                         //Creating triggers
                         Triggers.createTriggers(db);
                         Indices.createIndices(db);

@@ -14,6 +14,7 @@ import java.io.IOException;
 import java.util.Objects;
 
 import ru.alexeystarchikov.moneywallet.Dao.migrations.Migration_1_2;
+import ru.alexeystarchikov.moneywallet.Dao.migrations.Migration_2_3;
 
 @RunWith(AndroidJUnit4.class)
 public class MigrationsTest {
@@ -43,6 +44,26 @@ public class MigrationsTest {
         // Re-open the database with version 2 and provide
         // MIGRATION_1_2 as the migration process.
         db = helper.runMigrationsAndValidate(TEST_DB, 2, true, Migration_1_2.MIGRATION);
+
+        // MigrationTestHelper automatically verifies the schema changes,
+        // but you need to validate that the data was migrated properly.
+    }
+
+    @Test
+    public void migrate1To3() throws IOException {
+        SupportSQLiteDatabase db = helper.createDatabase(TEST_DB, 2);
+
+        // db has schema version 1. insert some data using SQL queries.
+        // You cannot use DAO classes because they expect the latest schema.
+//        db.execSQL("select * from Account");
+//        db.query("insert into Tags (Name) VALUES('foo')");
+
+        // Prepare for the next version.
+        db.close();
+
+        // Re-open the database with version 2 and provide
+        // MIGRATION_1_2 as the migration process.
+        db = helper.runMigrationsAndValidate(TEST_DB, 3, true, Migration_2_3.MIGRATION);
 
         // MigrationTestHelper automatically verifies the schema changes,
         // but you need to validate that the data was migrated properly.
