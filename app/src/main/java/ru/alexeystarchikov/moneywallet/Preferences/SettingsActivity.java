@@ -10,6 +10,7 @@ import androidx.fragment.app.Fragment;
 import androidx.fragment.app.FragmentTransaction;
 import androidx.preference.PreferenceFragmentCompat;
 import androidx.preference.PreferenceManager;
+import androidx.work.BackoffPolicy;
 import androidx.work.PeriodicWorkRequest;
 import androidx.work.WorkManager;
 
@@ -106,6 +107,7 @@ public class SettingsActivity extends SingleFragmentActivity
             oneDriveWrapper.init().filter(x -> x).doOnSuccess(x -> {
                 PeriodicWorkRequest backupWorkRequest = new PeriodicWorkRequest.Builder(BackupWorker.class, getDays(period), TimeUnit.DAYS)
                         .setInitialDelay(1, TimeUnit.DAYS)
+                        .setBackoffCriteria(BackoffPolicy.EXPONENTIAL, PeriodicWorkRequest.MIN_PERIODIC_FLEX_MILLIS, TimeUnit.MILLISECONDS)
                         .addTag("autoBackup")
                         .build();
                 WorkManager.getInstance(this).enqueue(backupWorkRequest);
