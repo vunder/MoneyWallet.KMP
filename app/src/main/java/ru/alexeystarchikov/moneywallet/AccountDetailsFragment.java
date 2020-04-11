@@ -624,7 +624,7 @@ public class AccountDetailsFragment extends Fragment implements OnBackPressed {
                                                     transaction.setMemo(getString(R.string.account_details_matching_balance));
                                                     mDatabase.getTransactionDao().add(transaction);
 
-                                                    WidgetHelper.updateWidgets(getActivity());
+                                                    WidgetHelper.updateAccountsBalanceWidgets(getActivity());
 
                                                     TransactionNotification newTransactionNotification = ModelFactory.toNotification(mDatabase, transaction);
                                                     EventBus.getDefault().post(new TransactionNotificationPair(null, newTransactionNotification));
@@ -713,7 +713,7 @@ public class AccountDetailsFragment extends Fragment implements OnBackPressed {
                                     Activity activity = getActivity();
                                     if (activity != null) {
                                         PreferencesHelper.resetReview(activity);
-                                        WidgetHelper.updateWidgets(activity);
+                                        WidgetHelper.updateAccountsBalanceWidgets(activity);
                                     }
                                 })
                                 .show();

@@ -88,7 +88,7 @@ public class MainActivity extends AppCompatActivity
             PreferencesHelper.restoreValues(this,
                     mDatabase.getOptionDao().getAll()
             );
-            WidgetHelper.updateWidgets(this);
+            WidgetHelper.updateAccountsBalanceWidgets(this);
             PreferencesHelper.restoreDone(this);
         }
 

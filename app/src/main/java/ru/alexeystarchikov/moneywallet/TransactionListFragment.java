@@ -240,7 +240,7 @@ public class TransactionListFragment extends Fragment implements OnBackPressed {
                                 Activity activity = getActivity();
                                 if (activity != null) {
                                     PreferencesHelper.resetReview(activity);
-                                    WidgetHelper.updateWidgets(activity);
+                                    WidgetHelper.updateAccountsBalanceWidgets(activity);
                                 }
                             })
                             .show();

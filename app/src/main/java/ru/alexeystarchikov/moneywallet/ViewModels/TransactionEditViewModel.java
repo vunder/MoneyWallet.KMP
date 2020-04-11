@@ -1015,7 +1015,7 @@ public class TransactionEditViewModel extends AndroidViewModel {
             }
         }
 
-        WidgetHelper.updateWidgets(getApplication());
+        WidgetHelper.updateAccountsBalanceWidgets(getApplication());
 
         return transaction.getId();
     }
