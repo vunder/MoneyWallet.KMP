@@ -23,7 +23,7 @@ public class AccountsBalanceWidget extends AppWidgetProvider {
         AppWidgetManager mgr = AppWidgetManager.getInstance(context);
         if (!StringUtils.textChanged(intent.getAction(), AppWidgetManager.ACTION_APPWIDGET_UPDATE)) {
             int[] appWidgetIds = mgr.getAppWidgetIds(new ComponentName(context, this.getClass()));
-            mgr.notifyAppWidgetViewDataChanged(appWidgetIds, R.id.list_view);
+            mgr.notifyAppWidgetViewDataChanged(appWidgetIds, R.id.accounts_list);
         }
         super.onReceive(context, intent);
     }
@@ -34,7 +34,7 @@ public class AccountsBalanceWidget extends AppWidgetProvider {
         for (int appWidgetId : appWidgetIds) {
             updateAppWidget(context, appWidgetManager, appWidgetId);
         }
-        super.onUpdate(context, appWidgetManager, appWidgetIds);
+//        super.onUpdate(context, appWidgetManager, appWidgetIds);
     }
 
     @Override

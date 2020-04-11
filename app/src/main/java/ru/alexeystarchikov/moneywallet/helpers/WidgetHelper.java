@@ -28,7 +28,7 @@ public class WidgetHelper {
 
         Intent intent = new Intent(context, AccountsBalanceWidget.class);
         intent.setAction(AppWidgetManager.ACTION_APPWIDGET_UPDATE);
-        intent.putExtra(AppWidgetManager.EXTRA_APPWIDGET_IDS, new int[]{widgetId});
+        intent.putExtra(AppWidgetManager.EXTRA_APPWIDGET_ID, widgetId);
         context.sendBroadcast(intent);
     }
 }
