@@ -208,21 +208,25 @@ public class AccountsBalanceWidgetConfigureActivity extends AppCompatActivity
 
             viewHolder.checkBox.setOnClickListener(view -> {
                 boolean newState = !isChecked(position);
-                if ((newState && selectedCount < 3) || (!newState && selectedCount > 1)) {
-                    list.get(position).Checked = newState;
-                    selectedCount = newState
-                            ? selectedCount + 1
-                            : selectedCount - 1;
-                } else {
-                    ((CheckBox) view).setChecked(isChecked(position));
-                    Toast.makeText(
-                            context,
-                            newState
-                                    ? R.string.widget_accounts_not_more_than_tree
-                                    : R.string.widget_accounts_not_less_than_one,
-                            Toast.LENGTH_LONG)
-                            .show();
-                }
+                list.get(position).Checked = newState;
+                selectedCount = newState
+                        ? selectedCount + 1
+                        : selectedCount - 1;
+//                if ((newState && selectedCount < 3) || (!newState && selectedCount > 1)) {
+//                    list.get(position).Checked = newState;
+//                    selectedCount = newState
+//                            ? selectedCount + 1
+//                            : selectedCount - 1;
+//                } else {
+//                    ((CheckBox) view).setChecked(isChecked(position));
+//                    Toast.makeText(
+//                            context,
+//                            newState
+//                                    ? R.string.widget_accounts_not_more_than_tree
+//                                    : R.string.widget_accounts_not_less_than_one,
+//                            Toast.LENGTH_LONG)
+//                            .show();
+//                }
             });
 
             viewHolder.checkBox.setChecked(isChecked(position));
