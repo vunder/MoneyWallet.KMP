@@ -40,6 +40,7 @@ import ru.alexeystarchikov.moneywallet.Models.ScheduledSplit;
 import ru.alexeystarchikov.moneywallet.Models.ScheduledTransaction;
 import ru.alexeystarchikov.moneywallet.Models.Split;
 import ru.alexeystarchikov.moneywallet.Models.Tag;
+import ru.alexeystarchikov.moneywallet.Models.TagTransaction;
 import ru.alexeystarchikov.moneywallet.Models.Transaction;
 import ru.alexeystarchikov.moneywallet.Models.TransactionImage;
 import ru.alexeystarchikov.moneywallet.Models.TransactionLocation;
@@ -53,7 +54,8 @@ import ru.alexeystarchikov.moneywallet.R;
                 Category.class, Currency.class, CurrencyRate.class, HistoryScheduledSplit.class,
                 HistoryScheduledTransaction.class, Option.class, Project.class, Receiver.class,
                 ScheduledSplit.class, ScheduledTransaction.class, Split.class, Transaction.class,
-                TransactionImage.class, TransactionLocation.class, Version.class, Tag.class
+                TransactionImage.class, TransactionLocation.class, Version.class, Tag.class,
+                TagTransaction.class
         },
         version = 3
 )

@@ -2,7 +2,7 @@
   "formatVersion": 1,
   "database": {
     "version": 3,
-    "identityHash": "3a802bf9fc9050d87a10759bbfc52e28",
+    "identityHash": "78f54aa53c2e923a15fd01b0499b4046",
     "entities": [
       {
         "tableName": "Account",
@@ -1512,12 +1512,61 @@
         },
         "indices": [],
         "foreignKeys": []
+      },
+      {
+        "tableName": "TagTransaction",
+        "createSql": "CREATE TABLE IF NOT EXISTS `${TABLE_NAME}` (`Id` INTEGER PRIMARY KEY AUTOINCREMENT NOT NULL, `TagId` INTEGER NOT NULL, `TransactionId` INTEGER NOT NULL)",
+        "fields": [
+          {
+            "fieldPath": "id",
+            "columnName": "Id",
+            "affinity": "INTEGER",
+            "notNull": true
+          },
+          {
+            "fieldPath": "tagId",
+            "columnName": "TagId",
+            "affinity": "INTEGER",
+            "notNull": true
+          },
+          {
+            "fieldPath": "transactionId",
+            "columnName": "TransactionId",
+            "affinity": "INTEGER",
+            "notNull": true
+          }
+        ],
+        "primaryKey": {
+          "columnNames": [
+            "Id"
+          ],
+          "autoGenerate": true
+        },
+        "indices": [
+          {
+            "name": "TagTransactionTagIndex",
+            "unique": false,
+            "columnNames": [
+              "TagId"
+            ],
+            "createSql": "CREATE INDEX IF NOT EXISTS `TagTransactionTagIndex` ON `${TABLE_NAME}` (`TagId`)"
+          },
+          {
+            "name": "TagTransactionTransactionIndex",
+            "unique": false,
+            "columnNames": [
+              "TransactionId"
+            ],
+            "createSql": "CREATE INDEX IF NOT EXISTS `TagTransactionTransactionIndex` ON `${TABLE_NAME}` (`TransactionId`)"
+          }
+        ],
+        "foreignKeys": []
       }
     ],
     "views": [],
     "setupQueries": [
       "CREATE TABLE IF NOT EXISTS room_master_table (id INTEGER PRIMARY KEY,identity_hash TEXT)",
-      "INSERT OR REPLACE INTO room_master_table (id,identity_hash) VALUES(42, '3a802bf9fc9050d87a10759bbfc52e28')"
+      "INSERT OR REPLACE INTO room_master_table (id,identity_hash) VALUES(42, '78f54aa53c2e923a15fd01b0499b4046')"
     ]
   }
 }
