@@ -45,6 +45,7 @@ import ru.alexeystarchikov.moneywallet.StringUtils;
 import ru.alexeystarchikov.moneywallet.helpers.AppLanguageHelper;
 import ru.alexeystarchikov.moneywallet.helpers.AppThemeHelper;
 import ru.alexeystarchikov.moneywallet.helpers.PreferencesHelper;
+import ru.alexeystarchikov.moneywallet.helpers.WidgetHelper;
 
 /**
  * The configuration screen for the {@link AccountsBalanceWidget AccountBalanceWidget} AppWidget.
@@ -225,15 +226,11 @@ public class AccountsBalanceWidgetConfigureActivity extends AppCompatActivity
         }
     }
 
-    private static final String PREFS_NAME = "ru.alexeystarchikov.moneywallet.AccountsWidget.AccountBalanceWidget";
+    private static final String PREFS_NAME = AccountsBalanceWidget.class.getCanonicalName();
     private static final String PREF_PREFIX_KEY = "accounts_";
     private static final String COLOR_KEY = "_color";
     private int mAppWidgetId = AppWidgetManager.INVALID_APPWIDGET_ID;
     private List<Account> mAccounts;
-
-//    public AccountBalanceWidgetConfigureActivity() {
-//        super();
-//    }
 
     static int[] loadAccounts(Context context, int appWidgetId) {
         SharedPreferences prefs = context.getSharedPreferences(PREFS_NAME, Context.MODE_PRIVATE);
@@ -287,8 +284,8 @@ public class AccountsBalanceWidgetConfigureActivity extends AppCompatActivity
     private ItemsListAdapter myItemsListAdapter;
 
     @Override
-    public void onCreate(Bundle icicle) {
-        super.onCreate(icicle);
+    public void onCreate(Bundle savedInstanceState) {
+        super.onCreate(savedInstanceState);
 
         ((App) getApplication()).getAppComponent().inject(this);
 
@@ -362,8 +359,9 @@ public class AccountsBalanceWidgetConfigureActivity extends AppCompatActivity
             saveAccounts(this, mAppWidgetId, ids);
 
             // It is the responsibility of the configuration activity to update the app widget
-            AppWidgetManager appWidgetManager = AppWidgetManager.getInstance(context);
-            AccountsBalanceWidget.updateAppWidget(context, mDatabase, appWidgetManager, mAppWidgetId);
+//            AppWidgetManager appWidgetManager = AppWidgetManager.getInstance(context);
+//            AccountsBalanceWidget.updateAppWidget(context, mDatabase, appWidgetManager, mAppWidgetId);
+            WidgetHelper.updateAccountsBalanceWidget(context, mAppWidgetId);
 
             // Make sure we pass back the original appWidgetId
             Intent resultValue = new Intent();

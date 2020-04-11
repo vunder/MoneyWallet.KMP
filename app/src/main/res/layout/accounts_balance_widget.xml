@@ -12,7 +12,18 @@
         android:layout_width="match_parent"
         android:layout_height="match_parent"
         android:layout_marginVertical="4dp"
-        tools:listitem="@layout/accounts_balance_widget_item" />
+        tools:listitem="@layout/accounts_balance_widget_item"
+        android:background="@color/transparent"/>
+
+    <TextView
+        android:id="@+id/empty_view"
+        android:layout_width="match_parent"
+        android:layout_height="match_parent"
+        style="@android:style/TextAppearance.Medium"
+        android:layout_gravity="center"
+        android:layout_margin="4dp"
+        android:text="@string/transaction_editor_no_accounts_title"
+        />
 
     <ImageView
         android:id="@+id/accounts_widget_configure"
