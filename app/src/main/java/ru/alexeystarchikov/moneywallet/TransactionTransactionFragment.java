@@ -33,6 +33,7 @@ import com.hootsuite.nachos.chip.Chip;
 import com.hootsuite.nachos.chip.ChipSpan;
 import com.hootsuite.nachos.chip.ChipSpanChipCreator;
 import com.hootsuite.nachos.terminator.ChipTerminatorHandler;
+import com.hootsuite.nachos.tokenizer.ChipTokenizer;
 import com.hootsuite.nachos.tokenizer.SpanChipTokenizer;
 
 import java.math.BigDecimal;
@@ -114,7 +115,9 @@ public class TransactionTransactionFragment extends TransactionFragmentBase {
         });
         mViewModel.tags().observe(getViewLifecycleOwner(), tags -> {
             if (!Arrays.equals(tagsTextView.getChipValues().toArray(), tags.toArray())) {
+                tagsTextView.setChipTokenizer(tempTagTokenizer);
                 tagsTextView.setText(tags);
+                tagsTextView.setChipTokenizer(tagTokenizer);
             }
         });
     }
@@ -179,6 +182,8 @@ public class TransactionTransactionFragment extends TransactionFragmentBase {
 
     private ArrayAdapter<String> tagsAdapter;
     private CompositeDisposable mDisposable = new CompositeDisposable();
+    private ChipTokenizer tempTagTokenizer;
+    private ChipTokenizer tagTokenizer;
 
     @SuppressLint("ClickableViewAccessibility")
     @Override
@@ -196,13 +201,12 @@ public class TransactionTransactionFragment extends TransactionFragmentBase {
         tagsTextView.addChipTerminator('\n', ChipTerminatorHandler.BEHAVIOR_CHIPIFY_TO_TERMINATOR);
         tagsTextView.enableEditChipOnTouch(false, true);
         if (getContext() != null) {
-            tagsAdapter = new ArrayAdapter<>(
+            tempTagTokenizer = new SpanChipTokenizer<>(
                     getContext(),
-                    android.R.layout.simple_dropdown_item_1line,
-                    mDatabase.getTransactionDao().getAllTags()
+                    new ChipSpanChipCreator(),
+                    ChipSpan.class
             );
-            tagsTextView.setAdapter(tagsAdapter);
-            tagsTextView.setChipTokenizer(new SpanChipTokenizer<ChipSpan>(
+            tagTokenizer = new SpanChipTokenizer<ChipSpan>(
                     getContext(),
                     new ChipSpanChipCreator() {
                         @Override
@@ -213,16 +217,25 @@ public class TransactionTransactionFragment extends TransactionFragmentBase {
                             mViewModel.addTag(tag);
                             return super.createChip(context, text, data);
                         }
-                    }, ChipSpan.class) {
+                    },
+                    ChipSpan.class) {
                 @Override
                 public void deleteChip(Chip chip, Editable text) {
-                    String tag = text.toString();
+                    String tag = chip.getText().toString();
                     if (tagsAdapter.getPosition(tag) < 0)
                         tagsAdapter.add(tag);
                     mViewModel.removeTag(tag);
                     super.deleteChip(chip, text);
                 }
-            });
+            };
+
+            tagsAdapter = new ArrayAdapter<>(
+                    getContext(),
+                    android.R.layout.simple_dropdown_item_1line,
+                    mDatabase.getTransactionDao().getAllTags()
+            );
+            tagsTextView.setAdapter(tagsAdapter);
+            tagsTextView.setChipTokenizer(tagTokenizer);
         }
 
         reorderFields();

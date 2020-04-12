@@ -23,8 +23,10 @@ import java.math.BigDecimal;
 import java.util.ArrayList;
 import java.util.Calendar;
 import java.util.Date;
+import java.util.HashSet;
 import java.util.List;
 import java.util.Locale;
+import java.util.Set;
 
 import javax.inject.Inject;
 
@@ -46,6 +48,7 @@ import ru.alexeystarchikov.moneywallet.Models.ScheduleType;
 import ru.alexeystarchikov.moneywallet.Models.ScheduledSplit;
 import ru.alexeystarchikov.moneywallet.Models.ScheduledTransaction;
 import ru.alexeystarchikov.moneywallet.Models.Split;
+import ru.alexeystarchikov.moneywallet.Models.Tag;
 import ru.alexeystarchikov.moneywallet.Models.Transaction;
 import ru.alexeystarchikov.moneywallet.Models.TransactionImage;
 import ru.alexeystarchikov.moneywallet.Models.TransactionLocation;
@@ -1022,6 +1025,7 @@ public class TransactionEditViewModel extends AndroidViewModel {
             transactionId = (int) mDatabase.getTransactionDao().add(transaction);
             transaction.setId(transactionId);
         }
+        processTransactionTags(transaction.getId());
         //Saving other transaction
         if (otherTransaction != null) {
             if (otherTransaction.getId() > 0) {
@@ -1035,11 +1039,32 @@ public class TransactionEditViewModel extends AndroidViewModel {
                 transaction.setOtherTransactionId(otherTransactionId);
                 mDatabase.getTransactionDao().update(transaction);
             }
+            processTransactionTags(otherTransaction.getId());
         }
 
         WidgetHelper.updateAccountsBalanceWidgets(getApplication());
 
         return transaction.getId();
+    }
+
+    private void processTransactionTags(int transactionId) {
+        Set<String> tagsToSave = new HashSet<>(tags);
+        List<String> currentTags = mDatabase.getTransactionDao().getTags(transactionId);
+        //Removing tags
+        for (String tag : currentTags) {
+            if (!tagsToSave.contains(tag)) {
+                mDatabase.getTransactionDao().removeTag(transactionId, tag);
+            }
+        }
+        //Adding new tags
+        List<String> allTags = mDatabase.getTransactionDao().getAllTags();
+        for (String tag : tagsToSave) {
+            if (!currentTags.contains(tag)) {
+                if (!allTags.contains(tag))
+                    mDatabase.getTransactionDao().insert(new Tag(tag));
+                mDatabase.getTransactionDao().addTag(transactionId, tag);
+            }
+        }
     }
 
     private int saveScheduledTransaction() {

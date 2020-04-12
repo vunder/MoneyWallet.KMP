@@ -28,6 +28,7 @@ import ru.alexeystarchikov.moneywallet.Models.BigDecimalTypeConverter;
 import ru.alexeystarchikov.moneywallet.Models.DateTypeConverter;
 import ru.alexeystarchikov.moneywallet.Models.ReviewType;
 import ru.alexeystarchikov.moneywallet.Models.Split;
+import ru.alexeystarchikov.moneywallet.Models.Tag;
 import ru.alexeystarchikov.moneywallet.Models.Transaction;
 import ru.alexeystarchikov.moneywallet.Models.TransactionFilterModeEnum;
 import ru.alexeystarchikov.moneywallet.Models.TransactionImage;
@@ -370,9 +371,18 @@ public abstract class TransactionDao {
     @TypeConverters({BigDecimalTypeConverter.class})
     public abstract BigDecimal sumTransactions(SupportSQLiteQuery query);
 
-    @Query("SELECT Name FROM Tags ORDER BY Name")
+    @Query("SELECT name FROM Tags ORDER BY name")
     public abstract List<String> getAllTags();
 
     @Query("SELECT Name FROM Tags INNER JOIN TagTransaction ON TagTransaction.TagId=Tags.Id AND TagTransaction.TransactionId=:transactionId")
     public abstract List<String> getTags(int transactionId);
+
+    @Query("DELETE FROM TagTransaction WHERE TransactionId=:transactionId AND TagId IN (SELECT Id FROM Tags WHERE name=:tag)")
+    public abstract void removeTag(int transactionId, String tag);
+
+    @Insert
+    public abstract long insert(Tag tag);
+
+    @Query("INSERT INTO TagTransaction (TransactionId, TagId) VALUES(:transactionId, (SELECT Id FROM Tags WHERE name=:tag))")
+    public abstract void addTag(int transactionId, String tag);
 }
