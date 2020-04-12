@@ -2,48 +2,22 @@ package ru.alexeystarchikov.moneywallet;
 
 import android.content.Intent;
 import android.os.Bundle;
-import android.view.MenuItem;
 
 import androidx.annotation.NonNull;
 import androidx.annotation.Nullable;
 
-import androidx.appcompat.app.AppCompatActivity;
 import androidx.fragment.app.Fragment;
 import androidx.fragment.app.FragmentManager;
 
-import ru.alexeystarchikov.moneywallet.helpers.AppLanguageHelper;
-import ru.alexeystarchikov.moneywallet.helpers.AppThemeHelper;
-import ru.alexeystarchikov.moneywallet.helpers.PermissionsHelper;
-
-public abstract class SingleFragmentActivity extends AppCompatActivity {
+public abstract class SingleFragmentActivity extends FragmentActivityBase {
 
     //private static final int REQUEST_ERROR = 0;
 
     protected abstract Fragment createFragment();
 
     @Override
-    protected void onResume() {
-        super.onResume();
-
-        PermissionsHelper.requestPermissions(this);
-//        GoogleApiAvailability apiAvailability = GoogleApiAvailability.getInstance();
-//        int errorCode = apiAvailability.isGooglePlayServicesAvailable(this);
-//        if (errorCode != ConnectionResult.SUCCESS) {
-//            Dialog errorDialog = apiAvailability
-//                    .getErrorDialog(this, errorCode, REQUEST_ERROR,
-//                            dialogInterface -> {
-//                                finish();
-//                            });
-//            errorDialog.show();
-//        }
-    }
-
-    @Override
     protected void onCreate(@Nullable Bundle savedInstanceState) {
         super.onCreate(savedInstanceState);
-
-        AppThemeHelper.changeTheme(this);
-        AppLanguageHelper.changeLanguage(this);
 
         setContentView(R.layout.activity_fragment);
 
@@ -94,12 +68,5 @@ public abstract class SingleFragmentActivity extends AppCompatActivity {
         } else {
             super.onBackPressed();
         }
-    }
-
-    @Override
-    public boolean onOptionsItemSelected(@NonNull MenuItem item) {
-        if (item.getItemId() == android.R.id.home)
-            onBackPressed();
-        return super.onOptionsItemSelected(item);
     }
 }

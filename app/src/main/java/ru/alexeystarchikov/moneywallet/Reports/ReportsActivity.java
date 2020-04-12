@@ -7,9 +7,9 @@ import android.view.MenuItem;
 
 import javax.inject.Inject;
 
+import androidx.annotation.NonNull;
 import androidx.annotation.Nullable;
 import androidx.appcompat.app.ActionBar;
-import androidx.appcompat.app.AppCompatActivity;
 import androidx.fragment.app.Fragment;
 import androidx.fragment.app.FragmentManager;
 import androidx.fragment.app.FragmentTransaction;
@@ -17,23 +17,13 @@ import androidx.lifecycle.ViewModelProvider;
 
 import io.reactivex.disposables.CompositeDisposable;
 import ru.alexeystarchikov.moneywallet.Dagger.App;
+import ru.alexeystarchikov.moneywallet.FragmentActivityBase;
 import ru.alexeystarchikov.moneywallet.OnBackPressed;
 import ru.alexeystarchikov.moneywallet.R;
 import ru.alexeystarchikov.moneywallet.Reports.ViewModels.CustomReportViewModel;
 import ru.alexeystarchikov.moneywallet.Reports.ViewModels.ReportsViewModel;
-import ru.alexeystarchikov.moneywallet.helpers.AppLanguageHelper;
-import ru.alexeystarchikov.moneywallet.helpers.AppThemeHelper;
-import ru.alexeystarchikov.moneywallet.helpers.PermissionsHelper;
 
-public class ReportsActivity extends AppCompatActivity {
-
-    @Override
-    protected void onResume() {
-        super.onResume();
-
-        PermissionsHelper.requestPermissions(this);
-    }
-
+public class ReportsActivity extends FragmentActivityBase {
     @Inject
     ViewModelProvider.Factory mViewModelFactory;
     private CompositeDisposable mCompositeDisposable = new CompositeDisposable();
@@ -47,9 +37,6 @@ public class ReportsActivity extends AppCompatActivity {
             actionBar.setDisplayHomeAsUpEnabled(true);
             actionBar.setTitle(R.string.title_activity_reports);
         }
-
-        AppThemeHelper.changeTheme(this);
-        AppLanguageHelper.changeLanguage(this);
 
         setContentView(R.layout.activity_reports);
 
@@ -109,13 +96,7 @@ public class ReportsActivity extends AppCompatActivity {
     }
 
     @Override
-    public boolean onOptionsItemSelected(MenuItem item) {
-        if (item.getItemId() == android.R.id.home) {
-            if (canGoBack()) {
-                onBackPressed();
-            }
-            return true;
-        }
+    public boolean onOptionsItemSelected(@NonNull MenuItem item) {
         if (item.getItemId() == R.id.menu_report_settings) {
             getSupportFragmentManager()
                     .beginTransaction()
@@ -159,5 +140,4 @@ public class ReportsActivity extends AppCompatActivity {
         }
         return true;
     }
-
 }
