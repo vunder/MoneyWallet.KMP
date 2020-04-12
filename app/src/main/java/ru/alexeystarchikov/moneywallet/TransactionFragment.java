@@ -61,7 +61,7 @@ import ru.alexeystarchikov.moneywallet.helpers.PreferencesHelper;
 import ru.alexeystarchikov.moneywallet.helpers.ReceiptInfo;
 import ru.alexeystarchikov.moneywallet.helpers.ScannerHelper;
 
-public class TransactionFragment extends Fragment {
+public class TransactionFragment extends Fragment implements OnBackPressed {
 
     private static final String ARG_TRANSACTION_ID = TransactionFragment.class.getName() + ".TRANSACTION_ID";
     private static final String ARG_SCHEDULE_FLAG = TransactionFragment.class.getName() + ".SCHEDULE_FLAG";
@@ -110,6 +110,7 @@ public class TransactionFragment extends Fragment {
     private LocationObserver mLocationObserver;
     private Menu mOptionsMenu;
     private boolean hasChanged;
+    private boolean forceClosure;
     private CompositeDisposable mCompositeDisposable = new CompositeDisposable();
     private TransactionEditViewModel mViewModel;
     private Unbinder mUnbinder;
@@ -118,6 +119,7 @@ public class TransactionFragment extends Fragment {
     public void onCreate(@Nullable Bundle savedInstanceState) {
         super.onCreate(savedInstanceState);
 
+        forceClosure = false;
         FragmentActivity activity = getActivity();
         if (activity != null) {
             ((App) activity.getApplication()).getAppComponent().inject(this);
@@ -264,11 +266,6 @@ public class TransactionFragment extends Fragment {
     @Override
     public boolean onOptionsItemSelected(MenuItem item) {
         switch (item.getItemId()) {
-            case android.R.id.home:
-                if (this.onBackPressed() && getActivity() != null) {
-                    getActivity().onBackPressed();
-                }
-                return true;
             case R.id.menu_transaction_images:
                 if (getActivity() != null) {
                     getActivity().startActivity(TransactionImagesActivity.newIntent(getContext()));
@@ -304,7 +301,10 @@ public class TransactionFragment extends Fragment {
         return super.onOptionsItemSelected(item);
     }
 
+    @Override
     public boolean onBackPressed() {
+        if (forceClosure)
+            return true;
         Activity activity = getActivity();
         if (activity == null)
             return true;
@@ -319,7 +319,10 @@ public class TransactionFragment extends Fragment {
                     .setTitle(R.string.transaction_editor_has_changed)
                     .setMessage(R.string.transaction_editor_cancel_changes)
                     .setPositiveButton(R.string.transaction_editor_confirm_cancel,
-                            (dialogInterface, what) -> getActivity().onBackPressed())
+                            (dialogInterface, what) -> {
+                                forceClosure = true;
+                                getActivity().onBackPressed();
+                            })
                     .setNegativeButton(R.string.dialog_no, null)
                     .show();
             return false;

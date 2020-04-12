@@ -228,11 +228,6 @@ public class TransactionImagesFragment extends Fragment implements OnBackPressed
     @Override
     public boolean onOptionsItemSelected(MenuItem item) {
         switch (item.getItemId()) {
-            case android.R.id.home:
-                if (getActivity() != null) {
-                    getActivity().onBackPressed();
-                }
-                return true;
             case R.id.menu_image_add:
                 selectImage();
                 return true;

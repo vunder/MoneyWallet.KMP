@@ -97,18 +97,18 @@ public abstract class SingleFragmentActivity extends AppCompatActivity {
         }
     }
 
-    @Override
-    public boolean onKeyDown(int keyCode, KeyEvent event) {
-        if (keyCode == KeyEvent.KEYCODE_BACK) {
-            FragmentManager fm = getSupportFragmentManager();
-            Fragment fragment = fm.findFragmentById(R.id.fragment_container);
-            if (fragment instanceof OnBackPressed) {
-                if (!((OnBackPressed) fragment).onBackPressed())
-                    return true;
-            }
-        }
-        return super.onKeyDown(keyCode, event);
-    }
+//    @Override
+//    public boolean onKeyDown(int keyCode, KeyEvent event) {
+//        if (keyCode == KeyEvent.KEYCODE_BACK) {
+//            FragmentManager fm = getSupportFragmentManager();
+//            Fragment fragment = fm.findFragmentById(R.id.fragment_container);
+//            if (fragment instanceof OnBackPressed) {
+//                if (!((OnBackPressed) fragment).onBackPressed())
+//                    return true;
+//            }
+//        }
+//        return super.onKeyDown(keyCode, event);
+//    }
 
     @Override
     public boolean onOptionsItemSelected(@NonNull MenuItem item) {

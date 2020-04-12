@@ -199,11 +199,6 @@ public class TransactionListFragment extends Fragment implements OnBackPressed {
     @Override
     public boolean onOptionsItemSelected(MenuItem item) {
         switch (item.getItemId()) {
-            case android.R.id.home:
-                if (getActivity() != null) {
-                    getActivity().onBackPressed();
-                }
-                return true;
             case R.id.menu_filter_none:
                 mViewModel.setFilter(TransactionFilterModeEnum.None);
                 return true;

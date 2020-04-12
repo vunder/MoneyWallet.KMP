@@ -106,22 +106,4 @@ public class TransactionActivity extends SingleFragmentActivity {
                 isExecute
         );
     }
-
-    @Override
-    public void onBackPressed() {
-        super.onBackPressed();
-    }
-
-    @Override
-    public boolean onKeyDown(int keyCode, KeyEvent event) {
-        if (keyCode == KeyEvent.KEYCODE_BACK) {
-            FragmentManager fm = getSupportFragmentManager();
-            Fragment fragment = fm.findFragmentById(R.id.fragment_container);
-            if (fragment instanceof TransactionFragment) {
-                if (!((TransactionFragment) fragment).onBackPressed())
-                    return true;
-            }
-        }
-        return super.onKeyDown(keyCode, event);
-    }
 }
