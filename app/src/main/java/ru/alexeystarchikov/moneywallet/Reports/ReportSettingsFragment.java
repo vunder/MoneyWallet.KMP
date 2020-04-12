@@ -490,6 +490,10 @@ public class ReportSettingsFragment extends Fragment {
                                     R.string.report_settings_split_projects_false
                     );
                     break;
+                case Tags:
+                    mTitle.setText(R.string.transaction_editor_field_tags);
+                    mValue.setText("<not implemented yet>");
+                    break;
             }
         }
 

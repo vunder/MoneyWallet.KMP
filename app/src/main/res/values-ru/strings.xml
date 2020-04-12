@@ -562,6 +562,7 @@
 	<string name="report_settings_include_subcategories">Учитывать подкатегории</string>
 	<string name="report_settings_include_subcategories_false">Отображать только родительские элементы</string>
 	<string name="report_settings_include_subcategories_true">Отображать дерево категорий</string>
+	<string name="report_settings_tags">Тэги</string>
 	<string name="report_settings_check_all">Выбрать все</string>
 	<string name="report_settings_uncheck_all">Снять все</string>
 	<string name="report_settings_new_report_name">Наименование</string>
