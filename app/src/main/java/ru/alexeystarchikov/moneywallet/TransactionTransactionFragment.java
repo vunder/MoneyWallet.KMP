@@ -12,7 +12,6 @@ import android.database.Cursor;
 import android.graphics.drawable.Drawable;
 import android.os.Bundle;
 import android.provider.ContactsContract;
-import android.text.Editable;
 import android.view.LayoutInflater;
 import android.view.Menu;
 import android.view.MenuInflater;
@@ -29,12 +28,7 @@ import android.widget.TextView;
 
 import com.google.android.material.textfield.TextInputEditText;
 import com.hootsuite.nachos.NachoTextView;
-import com.hootsuite.nachos.chip.Chip;
-import com.hootsuite.nachos.chip.ChipSpan;
-import com.hootsuite.nachos.chip.ChipSpanChipCreator;
 import com.hootsuite.nachos.terminator.ChipTerminatorHandler;
-import com.hootsuite.nachos.tokenizer.ChipTokenizer;
-import com.hootsuite.nachos.tokenizer.SpanChipTokenizer;
 
 import java.math.BigDecimal;
 import java.text.DateFormat;
@@ -115,9 +109,7 @@ public class TransactionTransactionFragment extends TransactionFragmentBase {
         });
         mViewModel.tags().observe(getViewLifecycleOwner(), tags -> {
             if (!Arrays.equals(tagsTextView.getChipValues().toArray(), tags.toArray())) {
-                tagsTextView.setChipTokenizer(tempTagTokenizer);
                 tagsTextView.setText(tags);
-                tagsTextView.setChipTokenizer(tagTokenizer);
             }
         });
     }
@@ -182,8 +174,6 @@ public class TransactionTransactionFragment extends TransactionFragmentBase {
 
     private ArrayAdapter<String> tagsAdapter;
     private CompositeDisposable mDisposable = new CompositeDisposable();
-    private ChipTokenizer tempTagTokenizer;
-    private ChipTokenizer tagTokenizer;
 
     @SuppressLint("ClickableViewAccessibility")
     @Override
@@ -200,42 +190,51 @@ public class TransactionTransactionFragment extends TransactionFragmentBase {
         tagsTextView.addChipTerminator(';', ChipTerminatorHandler.BEHAVIOR_CHIPIFY_TO_TERMINATOR);
         tagsTextView.addChipTerminator('\n', ChipTerminatorHandler.BEHAVIOR_CHIPIFY_TO_TERMINATOR);
         tagsTextView.enableEditChipOnTouch(false, true);
+        RxTextView.textChanges(tagsTextView)
+                .debounce(Settings.SEARCH_DELAY, TimeUnit.MILLISECONDS)
+                .distinctUntilChanged()
+                .observeOn(AndroidSchedulers.mainThread())
+                .doOnNext(text -> {
+                    for (String tag : tagsTextView.getChipValues()) {
+                        if (tagsAdapter.getPosition(tag) < 0)
+                            tagsAdapter.add(tag);
+                    }
+                    mViewModel.setTags(tagsTextView.getChipValues());
+                })
+                .subscribe();
         if (getContext() != null) {
-            tempTagTokenizer = new SpanChipTokenizer<>(
-                    getContext(),
-                    new ChipSpanChipCreator(),
-                    ChipSpan.class
-            );
-            tagTokenizer = new SpanChipTokenizer<ChipSpan>(
-                    getContext(),
-                    new ChipSpanChipCreator() {
-                        @Override
-                        public ChipSpan createChip(@NonNull Context context, @NonNull CharSequence text, Object data) {
-                            String tag = text.toString();
-                            if (tagsAdapter.getPosition(tag) >= 0)
-                                tagsAdapter.remove(tag);
-                            mViewModel.addTag(tag);
-                            return super.createChip(context, text, data);
-                        }
-                    },
-                    ChipSpan.class) {
-                @Override
-                public void deleteChip(Chip chip, Editable text) {
-                    String tag = chip.getText().toString();
-                    if (tagsAdapter.getPosition(tag) < 0)
-                        tagsAdapter.add(tag);
-                    mViewModel.removeTag(tag);
-                    super.deleteChip(chip, text);
-                }
-            };
-
             tagsAdapter = new ArrayAdapter<>(
                     getContext(),
                     android.R.layout.simple_dropdown_item_1line,
                     mDatabase.getTransactionDao().getAllTags()
             );
             tagsTextView.setAdapter(tagsAdapter);
-            tagsTextView.setChipTokenizer(tagTokenizer);
+//            tagsTextView.setChipTokenizer(new SpanChipTokenizer<ChipSpan>(
+//                    getContext(),
+//                    new ChipSpanChipCreator() {
+//                        @Override
+//                        public ChipSpan createChip(@NonNull Context context, @NonNull CharSequence text, Object data) {
+//                            if (!updatingTags) {
+//                                String tag = text.toString();
+//                                if (tagsAdapter.getPosition(tag) >= 0)
+//                                    tagsAdapter.remove(tag);
+//                                mViewModel.addTag(tag);
+//                            }
+//                            return super.createChip(context, text, data);
+//                        }
+//                    },
+//                    ChipSpan.class) {
+//                @Override
+//                public void deleteChip(Chip chip, Editable text) {
+//                    if (!updatingTags) {
+//                        String tag = chip.getText().toString();
+//                        if (tagsAdapter.getPosition(tag) < 0)
+//                            tagsAdapter.add(tag);
+//                        mViewModel.removeTag(tag);
+//                    }
+//                    super.deleteChip(chip, text);
+//                }
+//            });
         }
 
         reorderFields();

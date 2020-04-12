@@ -21,6 +21,7 @@ import org.greenrobot.eventbus.EventBus;
 
 import java.math.BigDecimal;
 import java.util.ArrayList;
+import java.util.Arrays;
 import java.util.Calendar;
 import java.util.Date;
 import java.util.HashSet;
@@ -854,17 +855,25 @@ public class TransactionEditViewModel extends AndroidViewModel {
         raiseChanged();
     }
 
-    public void addTag(String tag) {
-        tags.add(tag);
+    public void setTags(List<String> tags) {
+        if (Arrays.equals(this.tags.toArray(), tags.toArray()))
+            return;
+
+        this.tags = tags;
         raiseTags();
-        raiseChanged();
     }
 
-    public void removeTag(String tag) {
-        tags.remove(tag);
-        raiseTags();
-        raiseChanged();
-    }
+//    public void addTag(String tag) {
+//        tags.add(tag);
+//        raiseTags();
+//        raiseChanged();
+//    }
+//
+//    public void removeTag(String tag) {
+//        tags.remove(tag);
+//        raiseTags();
+//        raiseChanged();
+//    }
 
     public Single<Boolean> save() {
         //checking canSave
