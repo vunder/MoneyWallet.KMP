@@ -22,7 +22,7 @@ import ru.alexeystarchikov.moneywallet.Models.DateTypeConverter;
  */
 
 @Dao
-public  abstract class CategoryDao {
+public abstract class CategoryDao {
 
     @Insert
     public abstract long add(Category category);
@@ -91,7 +91,7 @@ public  abstract class CategoryDao {
                 "LIMIT " + topLimit;
         Calendar calendar = Calendar.getInstance(Locale.getDefault());
         calendar.add(Calendar.DATE, -90);
-        return query(new SimpleSQLiteQuery(query, new Object[]{DateTypeConverter.toString(calendar.getTime())}));
+        return query(new SimpleSQLiteQuery(query, new Object[]{DateTypeConverter.toString(calendar.getTime()), DateTypeConverter.toString(calendar.getTime())}));
     }
 
     public List<Category> getTopFrequentCategories() {
