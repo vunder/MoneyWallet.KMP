@@ -33,7 +33,9 @@ import com.hootsuite.nachos.chip.Chip;
 import com.hootsuite.nachos.chip.ChipSpan;
 import com.hootsuite.nachos.chip.ChipSpanChipCreator;
 import com.hootsuite.nachos.terminator.ChipTerminatorHandler;
+import com.hootsuite.nachos.tokenizer.ChipTokenizer;
 import com.hootsuite.nachos.tokenizer.SpanChipTokenizer;
+import com.hootsuite.nachos.validator.ChipifyingNachoValidator;
 
 import java.math.BigDecimal;
 import java.text.DateFormat;
@@ -93,7 +95,7 @@ public class TransactionTransactionFragment extends TransactionFragmentBase {
         mViewModel.receiverText().observe(getViewLifecycleOwner(), mReceiverButton::setText);
         mViewModel.projectText().observe(getViewLifecycleOwner(), mProjectButton::setText);
         mViewModel.transactionLocation().observe(getViewLifecycleOwner(), mUseLocationSwitch::setChecked);
-        mViewModel.editMode().observe(getViewLifecycleOwner(), x -> mUseLocationSwitch.setVisibility(!x ? View.VISIBLE : View.GONE));
+        mViewModel.editMode().observe(getViewLifecycleOwner(), x -> mUseLocationSwitch.setVisibility(x ? View.GONE : View.VISIBLE));
         mViewModel.memo().observe(getViewLifecycleOwner(), text -> {
             String oldText = mMemoEditText.getText() != null ? mMemoEditText.getText().toString() : null;
             if (StringUtils.textChanged(text, oldText)) {
@@ -175,6 +177,8 @@ public class TransactionTransactionFragment extends TransactionFragmentBase {
     CheckBox mConfirmedCheckBox;
     @BindView(R.id.tags_text_view)
     NachoTextView tagsTextView;
+    @BindView(R.id.layout_tags)
+    View tagsLayout;
 
     private ArrayAdapter<String> tagsAdapter;
     private CompositeDisposable mDisposable = new CompositeDisposable();
@@ -189,6 +193,7 @@ public class TransactionTransactionFragment extends TransactionFragmentBase {
 
         mUnbinder = ButterKnife.bind(this, view);
 
+        tagsLayout.setVisibility(mViewModel.isScheduledMode() ? View.GONE : View.VISIBLE);
         tagsTextView.addChipTerminator(',', ChipTerminatorHandler.BEHAVIOR_CHIPIFY_TO_TERMINATOR);
         tagsTextView.addChipTerminator(';', ChipTerminatorHandler.BEHAVIOR_CHIPIFY_TO_TERMINATOR);
         tagsTextView.addChipTerminator('\n', ChipTerminatorHandler.BEHAVIOR_CHIPIFY_TO_TERMINATOR);
@@ -220,7 +225,12 @@ public class TransactionTransactionFragment extends TransactionFragmentBase {
                     super.deleteChip(chip, text);
                 }
             });
-//            tagsTextView.setNachoValidator(new ChipifyingNachoValidator());
+            tagsTextView.setNachoValidator(new ChipifyingNachoValidator() {
+                @Override
+                public boolean isValid(@NonNull ChipTokenizer chipTokenizer, CharSequence text) {
+                    return super.isValid(chipTokenizer, text);
+                }
+            });
         }
 
         reorderFields();
