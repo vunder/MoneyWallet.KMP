@@ -35,7 +35,8 @@ public class ReceiversReportViewModel extends CustomReportViewModel implements R
         return new ReportSettings[]{
                 ReportSettings.AtLeastOneReceiver, ReportSettings.Dates, ReportSettings.Accounts,
                 ReportSettings.Categories, ReportSettings.Projects,
-                ReportSettings.TransactionConfirmStatus, ReportSettings.ReportCurrency
+                ReportSettings.TransactionConfirmStatus, ReportSettings.ReportCurrency,
+                ReportSettings.Tags
         };
     }
 

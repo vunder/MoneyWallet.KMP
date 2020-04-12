@@ -199,7 +199,8 @@ public class DynamicsInCategoriesReportViewModel extends CustomReportViewModel {
                 ReportSettings.SeveralCategories, ReportSettings.IncludeSubcategories,
                 ReportSettings.Dates, ReportSettings.ReportFrequency, ReportSettings.Accounts,
                 ReportSettings.Receivers, ReportSettings.Projects,
-                ReportSettings.TransactionConfirmStatus, ReportSettings.ReportCurrency
+                ReportSettings.TransactionConfirmStatus, ReportSettings.ReportCurrency,
+                ReportSettings.Tags
         };
     }
 
