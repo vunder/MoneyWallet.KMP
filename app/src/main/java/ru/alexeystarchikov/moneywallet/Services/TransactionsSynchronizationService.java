@@ -70,6 +70,7 @@ import ru.alexeystarchikov.moneywallet.Services.Notifications.Models.Transaction
 import ru.alexeystarchikov.moneywallet.Services.Notifications.SyncReceivingNotification;
 import ru.alexeystarchikov.moneywallet.Services.Notifications.SyncSendingNotification;
 import ru.alexeystarchikov.moneywallet.StringUtils;
+import ru.alexeystarchikov.moneywallet.helpers.CrashesHelper;
 import ru.alexeystarchikov.moneywallet.helpers.WidgetHelper;
 
 public class TransactionsSynchronizationService
@@ -270,7 +271,7 @@ public class TransactionsSynchronizationService
                                 }
                             })
                             .doOnError(error -> {
-                                error.printStackTrace();
+                                CrashesHelper.logError(error, "Send transaction");
                                 mCalendarForSend = Calendar.getInstance(Locale.getDefault());
                                 EventBus.getDefault().postSticky(new SyncSendingNotification(false));
                                 mSending = false;

@@ -1,0 +1,65 @@
+package ru.alexeystarchikov.moneywallet.helpers;
+
+import com.microsoft.appcenter.crashes.Crashes;
+
+import java.io.IOException;
+import java.lang.reflect.InvocationTargetException;
+import java.lang.reflect.Method;
+import java.util.HashMap;
+import java.util.Map;
+
+import okhttp3.Response;
+
+public class CrashesHelper {
+    public static void logError(Response response, String source) {
+        Map<String, String> properties = new HashMap<>();
+        properties.put("Source", source);
+        properties.put("Url", response.request().url().toString());
+        for (String headerName : response.request().headers().names()) {
+            properties.put(
+                    "Header \"" + headerName + "\"",
+                    response.request().headers().get(headerName)
+            );
+        }
+        properties.put("Code", Integer.toString(response.code()));
+        if (response.body() != null) {
+            try {
+                properties.put("Response body", response.body().string());
+            } catch (IOException e) {
+                properties.put("Response body", "<Cannot read body>: " + e.toString());
+                e.printStackTrace();
+            }
+        }
+        call(new Exception("Request error"), properties);
+    }
+
+    public static void logError(Throwable throwable, String source) {
+        Map<String, String> properties = new HashMap<>();
+        properties.put("Source", source);
+        call(throwable, properties);
+    }
+
+    private static void call(Throwable throwable, Map<String, String> properties) {
+        if (trackMethod == null)
+            findMethod();
+        if (trackMethod != null) {
+            try {
+                trackMethod.invoke(null, throwable, properties);
+            } catch (IllegalAccessException | InvocationTargetException e) {
+                e.printStackTrace();
+            }
+        }
+    }
+
+    private static void findMethod() {
+        for (Method method : Crashes.class.getDeclaredMethods()) {
+            if (method.getName().equals("trackException") && method.getGenericParameterTypes().length == 2) {
+                method.setAccessible(true);
+                trackMethod = method;
+                break;
+            }
+        }
+    }
+
+    private static Method trackMethod = null;
+}
