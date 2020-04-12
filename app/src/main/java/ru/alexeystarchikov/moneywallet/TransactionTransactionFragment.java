@@ -235,10 +235,6 @@ public class TransactionTransactionFragment extends TransactionFragmentBase {
 
         reorderFields();
 
-//        DisplayMetrics metrics = getContext().getResources().getDisplayMetrics();
-//        lp.setMargins(0, 0, 0,
-//                (int)TypedValue.applyDimension(TypedValue.COMPLEX_UNIT_DIP, 80, getResources().getDisplayMetrics()));
-
         if (getContext() != null && getActivity() != null) {
             mDisposable.add(RxTextView.textChanges(mMemoEditText).distinctUntilChanged().subscribe(mViewModel::setMemo));
 
