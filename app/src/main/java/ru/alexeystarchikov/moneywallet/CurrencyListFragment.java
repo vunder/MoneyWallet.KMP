@@ -150,12 +150,6 @@ public class CurrencyListFragment extends Fragment {
                             ));
                 });
                 return true;
-            case android.R.id.home:
-                Activity activity = getActivity();
-                if (activity != null) {
-                    activity.onBackPressed();
-                }
-                return true;
         }
         return super.onOptionsItemSelected(item);
     }

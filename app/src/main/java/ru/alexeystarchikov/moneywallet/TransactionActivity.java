@@ -4,13 +4,11 @@ import android.app.Activity;
 import android.content.Context;
 import android.content.Intent;
 import android.os.Bundle;
-import android.view.KeyEvent;
 
 import java.math.BigDecimal;
 import java.util.Date;
 
 import androidx.fragment.app.Fragment;
-import androidx.fragment.app.FragmentManager;
 
 public class TransactionActivity extends SingleFragmentActivity {
 
@@ -105,23 +103,5 @@ public class TransactionActivity extends SingleFragmentActivity {
                 accountId,
                 isExecute
         );
-    }
-
-    @Override
-    public void onBackPressed() {
-        super.onBackPressed();
-    }
-
-    @Override
-    public boolean onKeyDown(int keyCode, KeyEvent event) {
-        if (keyCode == KeyEvent.KEYCODE_BACK) {
-            FragmentManager fm = getSupportFragmentManager();
-            Fragment fragment = fm.findFragmentById(R.id.fragment_container);
-            if (fragment instanceof TransactionFragment) {
-                if (!((TransactionFragment) fragment).onBackPressed())
-                    return true;
-            }
-        }
-        return super.onKeyDown(keyCode, event);
     }
 }
