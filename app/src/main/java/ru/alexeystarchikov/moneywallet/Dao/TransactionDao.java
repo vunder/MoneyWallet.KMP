@@ -369,4 +369,10 @@ public abstract class TransactionDao {
     @RawQuery
     @TypeConverters({BigDecimalTypeConverter.class})
     public abstract BigDecimal sumTransactions(SupportSQLiteQuery query);
+
+    @Query("SELECT Name FROM Tags ORDER BY Name")
+    public abstract List<String> getAllTags();
+
+    @Query("SELECT Name FROM Tags INNER JOIN TagTransaction ON TagTransaction.TagId=Tags.Id AND TagTransaction.TransactionId=:transactionId")
+    public abstract List<String> getTags(int transactionId);
 }

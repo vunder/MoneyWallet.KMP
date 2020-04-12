@@ -89,6 +89,7 @@ public class TransactionEditViewModel extends AndroidViewModel {
     private MutableLiveData<Boolean> mHasChangedData = new MutableLiveData<>();
     private MutableLiveData<List<Split>> mSplitsData = new MutableLiveData<>();
     private MutableLiveData<List<TransactionImage>> mImagesData = new MutableLiveData<>();
+    private MutableLiveData<List<String>> tagsData = new MutableLiveData<>();
     private MutableLiveData<String> mSplitsSumData = new MutableLiveData<>();
     private MutableLiveData<String> mSplitsExtraData = new MutableLiveData<>();
     private MutableLiveData<Boolean> mSplitsExceededData = new MutableLiveData<>();
@@ -125,6 +126,7 @@ public class TransactionEditViewModel extends AndroidViewModel {
     private List<TransactionImage> images;
     private List<TransactionImage> images2Add = new ArrayList<>();
     private List<TransactionImage> images2Delete = new ArrayList<>();
+    private List<String> tags;
 
     @Inject
     TransactionEditViewModel(Application application, MoneyWalletDatabase database) {
@@ -167,6 +169,7 @@ public class TransactionEditViewModel extends AndroidViewModel {
                     }
                 }
                 images = readImages(mTransactionId);
+                tags = mDatabase.getTransactionDao().getTags(mTransactionId);
             } else {
                 ScheduledTransaction scheduledTransaction = mDatabase.getScheduledTransactionDao().get(mTransactionId);
                 transaction = new Transaction();
@@ -214,6 +217,7 @@ public class TransactionEditViewModel extends AndroidViewModel {
                     }
                 }
                 images = new ArrayList<>();
+                tags = new ArrayList<>();
                 //Recurring options
                 mScheduleType = scheduledTransaction.getType();
                 mRepeatPeriod = scheduledTransaction.getRepeatPeriod();
@@ -269,6 +273,7 @@ public class TransactionEditViewModel extends AndroidViewModel {
             }
             mSplits = new ArrayList<>();
             images = new ArrayList<>();
+            tags = new ArrayList<>();
             transaction.setAmount(BigDecimal.ZERO);
             transaction.setDate(Calendar.getInstance().getTime());
 
@@ -330,6 +335,7 @@ public class TransactionEditViewModel extends AndroidViewModel {
         raiseContact();
         raiseSplits();
         raiseImages();
+        raiseTags();
         if (mIsScheduledTransaction) {
             raiseScheduleType();
             raiseRepeatCount();
@@ -487,6 +493,10 @@ public class TransactionEditViewModel extends AndroidViewModel {
 
     public LiveData<List<TransactionImage>> images() {
         return mImagesData;
+    }
+
+    public LiveData<List<String>> tags() {
+        return tagsData;
     }
 
     public Currency getCurrency() {
@@ -838,6 +848,18 @@ public class TransactionEditViewModel extends AndroidViewModel {
             }
         }
         raiseImages();
+        raiseChanged();
+    }
+
+    public void addTag(String tag) {
+        tags.add(tag);
+        raiseTags();
+        raiseChanged();
+    }
+
+    public void removeTag(String tag) {
+        tags.remove(tag);
+        raiseTags();
         raiseChanged();
     }
 
@@ -1409,6 +1431,10 @@ public class TransactionEditViewModel extends AndroidViewModel {
 
     private void raiseImages() {
         mImagesData.postValue(images);
+    }
+
+    private void raiseTags() {
+        tagsData.postValue(tags);
     }
 
     public void generateNextNumber() {

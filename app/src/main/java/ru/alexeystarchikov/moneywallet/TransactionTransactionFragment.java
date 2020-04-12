@@ -12,6 +12,7 @@ import android.database.Cursor;
 import android.graphics.drawable.Drawable;
 import android.os.Bundle;
 import android.provider.ContactsContract;
+import android.text.Editable;
 import android.view.LayoutInflater;
 import android.view.Menu;
 import android.view.MenuInflater;
@@ -28,11 +29,16 @@ import android.widget.TextView;
 
 import com.google.android.material.textfield.TextInputEditText;
 import com.hootsuite.nachos.NachoTextView;
+import com.hootsuite.nachos.chip.Chip;
+import com.hootsuite.nachos.chip.ChipSpan;
+import com.hootsuite.nachos.chip.ChipSpanChipCreator;
 import com.hootsuite.nachos.terminator.ChipTerminatorHandler;
+import com.hootsuite.nachos.tokenizer.SpanChipTokenizer;
 
 import java.math.BigDecimal;
 import java.text.DateFormat;
 import java.util.ArrayList;
+import java.util.Arrays;
 import java.util.Calendar;
 import java.util.Date;
 import java.util.List;
@@ -49,6 +55,7 @@ import butterknife.BindView;
 import butterknife.ButterKnife;
 import butterknife.OnCheckedChanged;
 import butterknife.OnClick;
+import butterknife.OnFocusChange;
 import butterknife.OnTouch;
 import butterknife.Unbinder;
 import io.reactivex.android.schedulers.AndroidSchedulers;
@@ -104,6 +111,11 @@ public class TransactionTransactionFragment extends TransactionFragmentBase {
             String oldText = mContactTextView.getText() != null ? mContactTextView.getText().toString() : null;
             if (StringUtils.textChanged(text, oldText)) {
                 mContactTextView.setText(text);
+            }
+        });
+        mViewModel.tags().observe(getViewLifecycleOwner(), tags -> {
+            if (!Arrays.equals(tagsTextView.getTokenValues().toArray(), tags.toArray())) {
+                tagsTextView.setText(tags);
             }
         });
     }
@@ -162,8 +174,9 @@ public class TransactionTransactionFragment extends TransactionFragmentBase {
     @BindView(R.id.transaction_edit_confirmation)
     CheckBox mConfirmedCheckBox;
     @BindView(R.id.tags_text_view)
-    NachoTextView nachoTextView;
+    NachoTextView tagsTextView;
 
+    private ArrayAdapter<String> tagsAdapter;
     private CompositeDisposable mDisposable = new CompositeDisposable();
 
     @SuppressLint("ClickableViewAccessibility")
@@ -176,10 +189,39 @@ public class TransactionTransactionFragment extends TransactionFragmentBase {
 
         mUnbinder = ButterKnife.bind(this, view);
 
-        nachoTextView.addChipTerminator(',', ChipTerminatorHandler.BEHAVIOR_CHIPIFY_TO_TERMINATOR);
-        nachoTextView.addChipTerminator(';', ChipTerminatorHandler.BEHAVIOR_CHIPIFY_TO_TERMINATOR);
-        nachoTextView.addChipTerminator('\n', ChipTerminatorHandler.BEHAVIOR_CHIPIFY_TO_TERMINATOR);
-        nachoTextView.enableEditChipOnTouch(false, true);
+        tagsTextView.addChipTerminator(',', ChipTerminatorHandler.BEHAVIOR_CHIPIFY_TO_TERMINATOR);
+        tagsTextView.addChipTerminator(';', ChipTerminatorHandler.BEHAVIOR_CHIPIFY_TO_TERMINATOR);
+        tagsTextView.addChipTerminator('\n', ChipTerminatorHandler.BEHAVIOR_CHIPIFY_TO_TERMINATOR);
+        tagsTextView.enableEditChipOnTouch(false, true);
+        if (getContext() != null) {
+            tagsAdapter = new ArrayAdapter<>(
+                    getContext(),
+                    android.R.layout.simple_dropdown_item_1line,
+                    mDatabase.getTransactionDao().getAllTags()
+            );
+            tagsTextView.setAdapter(tagsAdapter);
+            tagsTextView.setChipTokenizer(new SpanChipTokenizer<ChipSpan>(
+                    getContext(),
+                    new ChipSpanChipCreator() {
+                        @Override
+                        public ChipSpan createChip(@NonNull Context context, @NonNull CharSequence text, Object data) {
+                            String tag = text.toString();
+                            tagsAdapter.remove(tag);
+                            mViewModel.addTag(tag);
+                            return super.createChip(context, text, data);
+                        }
+                    }, ChipSpan.class) {
+                @Override
+                public void deleteChip(Chip chip, Editable text) {
+                    String tag = text.toString();
+                    if (tagsAdapter.getPosition(tag) < 0)
+                        tagsAdapter.add(tag);
+                    mViewModel.removeTag(tag);
+                    super.deleteChip(chip, text);
+                }
+            });
+//            tagsTextView.setNachoValidator(new ChipifyingNachoValidator());
+        }
 
         reorderFields();
 
@@ -429,6 +471,12 @@ public class TransactionTransactionFragment extends TransactionFragmentBase {
     @OnCheckedChanged(R.id.transaction_edit_confirmation)
     void confirmationChange(boolean state) {
         mViewModel.setConfirmed(state);
+    }
+
+    @OnFocusChange(R.id.tags_text_view)
+    void tagsFocusChange(boolean focused) {
+        if (!focused)
+            tagsTextView.chipifyAllUnterminatedTokens();
     }
 
     private void selectCategory() {
