@@ -27,10 +27,13 @@ import android.widget.Switch;
 import android.widget.TextView;
 
 import com.google.android.material.textfield.TextInputEditText;
+import com.hootsuite.nachos.NachoTextView;
+import com.hootsuite.nachos.terminator.ChipTerminatorHandler;
 
 import java.math.BigDecimal;
 import java.text.DateFormat;
 import java.util.ArrayList;
+import java.util.Arrays;
 import java.util.Calendar;
 import java.util.Date;
 import java.util.List;
@@ -84,7 +87,7 @@ public class TransactionTransactionFragment extends TransactionFragmentBase {
         mViewModel.receiverText().observe(getViewLifecycleOwner(), mReceiverButton::setText);
         mViewModel.projectText().observe(getViewLifecycleOwner(), mProjectButton::setText);
         mViewModel.transactionLocation().observe(getViewLifecycleOwner(), mUseLocationSwitch::setChecked);
-        mViewModel.editMode().observe(getViewLifecycleOwner(), x -> mUseLocationSwitch.setVisibility(!x ? View.VISIBLE : View.GONE));
+        mViewModel.editMode().observe(getViewLifecycleOwner(), x -> mUseLocationSwitch.setVisibility(x ? View.GONE : View.VISIBLE));
         mViewModel.memo().observe(getViewLifecycleOwner(), text -> {
             String oldText = mMemoEditText.getText() != null ? mMemoEditText.getText().toString() : null;
             if (StringUtils.textChanged(text, oldText)) {
@@ -102,6 +105,11 @@ public class TransactionTransactionFragment extends TransactionFragmentBase {
             String oldText = mContactTextView.getText() != null ? mContactTextView.getText().toString() : null;
             if (StringUtils.textChanged(text, oldText)) {
                 mContactTextView.setText(text);
+            }
+        });
+        mViewModel.tags().observe(getViewLifecycleOwner(), tags -> {
+            if (!Arrays.equals(tagsTextView.getChipValues().toArray(), tags.toArray())) {
+                tagsTextView.setText(tags);
             }
         });
     }
@@ -159,7 +167,12 @@ public class TransactionTransactionFragment extends TransactionFragmentBase {
     AppCompatAutoCompleteTextView mContactTextView;
     @BindView(R.id.transaction_edit_confirmation)
     CheckBox mConfirmedCheckBox;
+    @BindView(R.id.tags_text_view)
+    NachoTextView tagsTextView;
+    @BindView(R.id.layout_tags)
+    View tagsLayout;
 
+    private ArrayAdapter<String> tagsAdapter;
     private CompositeDisposable mDisposable = new CompositeDisposable();
 
     @SuppressLint("ClickableViewAccessibility")
@@ -172,11 +185,59 @@ public class TransactionTransactionFragment extends TransactionFragmentBase {
 
         mUnbinder = ButterKnife.bind(this, view);
 
-        reorderFields();
+        tagsLayout.setVisibility(mViewModel.isScheduledMode() ? View.GONE : View.VISIBLE);
+        tagsTextView.addChipTerminator(',', ChipTerminatorHandler.BEHAVIOR_CHIPIFY_TO_TERMINATOR);
+        tagsTextView.addChipTerminator(';', ChipTerminatorHandler.BEHAVIOR_CHIPIFY_TO_TERMINATOR);
+        tagsTextView.addChipTerminator('\n', ChipTerminatorHandler.BEHAVIOR_CHIPIFY_TO_TERMINATOR);
+        tagsTextView.enableEditChipOnTouch(false, true);
+        RxTextView.textChanges(tagsTextView)
+                .debounce(Settings.SEARCH_DELAY, TimeUnit.MILLISECONDS)
+                .distinctUntilChanged()
+                .observeOn(AndroidSchedulers.mainThread())
+                .doOnNext(text -> {
+                    for (String tag : tagsTextView.getChipValues()) {
+                        if (tagsAdapter.getPosition(tag) < 0)
+                            tagsAdapter.add(tag);
+                    }
+                    mViewModel.setTags(tagsTextView.getChipValues());
+                })
+                .subscribe();
+        if (getContext() != null) {
+            tagsAdapter = new ArrayAdapter<>(
+                    getContext(),
+                    android.R.layout.simple_dropdown_item_1line,
+                    mDatabase.getTransactionDao().getAllTags()
+            );
+            tagsTextView.setAdapter(tagsAdapter);
+//            tagsTextView.setChipTokenizer(new SpanChipTokenizer<ChipSpan>(
+//                    getContext(),
+//                    new ChipSpanChipCreator() {
+//                        @Override
+//                        public ChipSpan createChip(@NonNull Context context, @NonNull CharSequence text, Object data) {
+//                            if (!updatingTags) {
+//                                String tag = text.toString();
+//                                if (tagsAdapter.getPosition(tag) >= 0)
+//                                    tagsAdapter.remove(tag);
+//                                mViewModel.addTag(tag);
+//                            }
+//                            return super.createChip(context, text, data);
+//                        }
+//                    },
+//                    ChipSpan.class) {
+//                @Override
+//                public void deleteChip(Chip chip, Editable text) {
+//                    if (!updatingTags) {
+//                        String tag = chip.getText().toString();
+//                        if (tagsAdapter.getPosition(tag) < 0)
+//                            tagsAdapter.add(tag);
+//                        mViewModel.removeTag(tag);
+//                    }
+//                    super.deleteChip(chip, text);
+//                }
+//            });
+        }
 
-//        DisplayMetrics metrics = getContext().getResources().getDisplayMetrics();
-//        lp.setMargins(0, 0, 0,
-//                (int)TypedValue.applyDimension(TypedValue.COMPLEX_UNIT_DIP, 80, getResources().getDisplayMetrics()));
+        reorderFields();
 
         if (getContext() != null && getActivity() != null) {
             mDisposable.add(RxTextView.textChanges(mMemoEditText).distinctUntilChanged().subscribe(mViewModel::setMemo));

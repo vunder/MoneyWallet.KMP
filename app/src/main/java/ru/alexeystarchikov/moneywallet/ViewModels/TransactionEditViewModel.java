@@ -21,10 +21,13 @@ import org.greenrobot.eventbus.EventBus;
 
 import java.math.BigDecimal;
 import java.util.ArrayList;
+import java.util.Arrays;
 import java.util.Calendar;
 import java.util.Date;
+import java.util.HashSet;
 import java.util.List;
 import java.util.Locale;
+import java.util.Set;
 
 import javax.inject.Inject;
 
@@ -46,6 +49,7 @@ import ru.alexeystarchikov.moneywallet.Models.ScheduleType;
 import ru.alexeystarchikov.moneywallet.Models.ScheduledSplit;
 import ru.alexeystarchikov.moneywallet.Models.ScheduledTransaction;
 import ru.alexeystarchikov.moneywallet.Models.Split;
+import ru.alexeystarchikov.moneywallet.Models.Tag;
 import ru.alexeystarchikov.moneywallet.Models.Transaction;
 import ru.alexeystarchikov.moneywallet.Models.TransactionImage;
 import ru.alexeystarchikov.moneywallet.Models.TransactionLocation;
@@ -89,6 +93,7 @@ public class TransactionEditViewModel extends AndroidViewModel {
     private MutableLiveData<Boolean> mHasChangedData = new MutableLiveData<>();
     private MutableLiveData<List<Split>> mSplitsData = new MutableLiveData<>();
     private MutableLiveData<List<TransactionImage>> mImagesData = new MutableLiveData<>();
+    private MutableLiveData<List<String>> tagsData = new MutableLiveData<>();
     private MutableLiveData<String> mSplitsSumData = new MutableLiveData<>();
     private MutableLiveData<String> mSplitsExtraData = new MutableLiveData<>();
     private MutableLiveData<Boolean> mSplitsExceededData = new MutableLiveData<>();
@@ -125,6 +130,7 @@ public class TransactionEditViewModel extends AndroidViewModel {
     private List<TransactionImage> images;
     private List<TransactionImage> images2Add = new ArrayList<>();
     private List<TransactionImage> images2Delete = new ArrayList<>();
+    private List<String> tags;
 
     @Inject
     TransactionEditViewModel(Application application, MoneyWalletDatabase database) {
@@ -167,6 +173,7 @@ public class TransactionEditViewModel extends AndroidViewModel {
                     }
                 }
                 images = readImages(mTransactionId);
+                tags = mDatabase.getTransactionDao().getTags(mTransactionId);
             } else {
                 ScheduledTransaction scheduledTransaction = mDatabase.getScheduledTransactionDao().get(mTransactionId);
                 transaction = new Transaction();
@@ -214,6 +221,7 @@ public class TransactionEditViewModel extends AndroidViewModel {
                     }
                 }
                 images = new ArrayList<>();
+                tags = new ArrayList<>();
                 //Recurring options
                 mScheduleType = scheduledTransaction.getType();
                 mRepeatPeriod = scheduledTransaction.getRepeatPeriod();
@@ -269,6 +277,7 @@ public class TransactionEditViewModel extends AndroidViewModel {
             }
             mSplits = new ArrayList<>();
             images = new ArrayList<>();
+            tags = new ArrayList<>();
             transaction.setAmount(BigDecimal.ZERO);
             transaction.setDate(Calendar.getInstance().getTime());
 
@@ -330,6 +339,7 @@ public class TransactionEditViewModel extends AndroidViewModel {
         raiseContact();
         raiseSplits();
         raiseImages();
+        raiseTags();
         if (mIsScheduledTransaction) {
             raiseScheduleType();
             raiseRepeatCount();
@@ -487,6 +497,10 @@ public class TransactionEditViewModel extends AndroidViewModel {
 
     public LiveData<List<TransactionImage>> images() {
         return mImagesData;
+    }
+
+    public LiveData<List<String>> tags() {
+        return tagsData;
     }
 
     public Currency getCurrency() {
@@ -841,6 +855,26 @@ public class TransactionEditViewModel extends AndroidViewModel {
         raiseChanged();
     }
 
+    public void setTags(List<String> tags) {
+        if (Arrays.equals(this.tags.toArray(), tags.toArray()))
+            return;
+
+        this.tags = tags;
+        raiseTags();
+    }
+
+//    public void addTag(String tag) {
+//        tags.add(tag);
+//        raiseTags();
+//        raiseChanged();
+//    }
+//
+//    public void removeTag(String tag) {
+//        tags.remove(tag);
+//        raiseTags();
+//        raiseChanged();
+//    }
+
     public Single<Boolean> save() {
         //checking canSave
         if (!canSave()) {
@@ -1000,6 +1034,7 @@ public class TransactionEditViewModel extends AndroidViewModel {
             transactionId = (int) mDatabase.getTransactionDao().add(transaction);
             transaction.setId(transactionId);
         }
+        processTransactionTags(transaction.getId());
         //Saving other transaction
         if (otherTransaction != null) {
             if (otherTransaction.getId() > 0) {
@@ -1013,11 +1048,32 @@ public class TransactionEditViewModel extends AndroidViewModel {
                 transaction.setOtherTransactionId(otherTransactionId);
                 mDatabase.getTransactionDao().update(transaction);
             }
+            processTransactionTags(otherTransaction.getId());
         }
 
         WidgetHelper.updateAccountsBalanceWidgets(getApplication());
 
         return transaction.getId();
+    }
+
+    private void processTransactionTags(int transactionId) {
+        Set<String> tagsToSave = new HashSet<>(tags);
+        List<String> currentTags = mDatabase.getTransactionDao().getTags(transactionId);
+        //Removing tags
+        for (String tag : currentTags) {
+            if (!tagsToSave.contains(tag)) {
+                mDatabase.getTransactionDao().removeTag(transactionId, tag);
+            }
+        }
+        //Adding new tags
+        List<String> allTags = mDatabase.getTransactionDao().getAllTags();
+        for (String tag : tagsToSave) {
+            if (!currentTags.contains(tag)) {
+                if (!allTags.contains(tag))
+                    mDatabase.getTransactionDao().insert(new Tag(tag));
+                mDatabase.getTransactionDao().addTag(transactionId, tag);
+            }
+        }
     }
 
     private int saveScheduledTransaction() {
@@ -1409,6 +1465,10 @@ public class TransactionEditViewModel extends AndroidViewModel {
 
     private void raiseImages() {
         mImagesData.postValue(images);
+    }
+
+    private void raiseTags() {
+        tagsData.postValue(tags);
     }
 
     public void generateNextNumber() {

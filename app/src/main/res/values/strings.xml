@@ -151,6 +151,7 @@
     <string name="ContactText">Contact</string>
     <string name="IsConfirmedText">Is confirmed</string>
     <string name="UseLocationText">Use location</string>
+    <string name="transaction_editor_field_tags">Tags</string>
     <string name="transfer_from_debt_to_account_positive">Debt repayment</string>
     <string name="transfer_from_debt_to_account_negative">You borrowed</string>
     <string name="transfer_from_account_to_debt_positive">You lent</string>
