@@ -33,9 +33,7 @@ import com.hootsuite.nachos.chip.Chip;
 import com.hootsuite.nachos.chip.ChipSpan;
 import com.hootsuite.nachos.chip.ChipSpanChipCreator;
 import com.hootsuite.nachos.terminator.ChipTerminatorHandler;
-import com.hootsuite.nachos.tokenizer.ChipTokenizer;
 import com.hootsuite.nachos.tokenizer.SpanChipTokenizer;
-import com.hootsuite.nachos.validator.ChipifyingNachoValidator;
 
 import java.math.BigDecimal;
 import java.text.DateFormat;
@@ -57,7 +55,6 @@ import butterknife.BindView;
 import butterknife.ButterKnife;
 import butterknife.OnCheckedChanged;
 import butterknife.OnClick;
-import butterknife.OnFocusChange;
 import butterknife.OnTouch;
 import butterknife.Unbinder;
 import io.reactivex.android.schedulers.AndroidSchedulers;
@@ -116,7 +113,7 @@ public class TransactionTransactionFragment extends TransactionFragmentBase {
             }
         });
         mViewModel.tags().observe(getViewLifecycleOwner(), tags -> {
-            if (!Arrays.equals(tagsTextView.getTokenValues().toArray(), tags.toArray())) {
+            if (!Arrays.equals(tagsTextView.getChipValues().toArray(), tags.toArray())) {
                 tagsTextView.setText(tags);
             }
         });
@@ -211,7 +208,8 @@ public class TransactionTransactionFragment extends TransactionFragmentBase {
                         @Override
                         public ChipSpan createChip(@NonNull Context context, @NonNull CharSequence text, Object data) {
                             String tag = text.toString();
-                            tagsAdapter.remove(tag);
+                            if (tagsAdapter.getPosition(tag) >= 0)
+                                tagsAdapter.remove(tag);
                             mViewModel.addTag(tag);
                             return super.createChip(context, text, data);
                         }
@@ -223,12 +221,6 @@ public class TransactionTransactionFragment extends TransactionFragmentBase {
                         tagsAdapter.add(tag);
                     mViewModel.removeTag(tag);
                     super.deleteChip(chip, text);
-                }
-            });
-            tagsTextView.setNachoValidator(new ChipifyingNachoValidator() {
-                @Override
-                public boolean isValid(@NonNull ChipTokenizer chipTokenizer, CharSequence text) {
-                    return super.isValid(chipTokenizer, text);
                 }
             });
         }
@@ -477,12 +469,6 @@ public class TransactionTransactionFragment extends TransactionFragmentBase {
     @OnCheckedChanged(R.id.transaction_edit_confirmation)
     void confirmationChange(boolean state) {
         mViewModel.setConfirmed(state);
-    }
-
-    @OnFocusChange(R.id.tags_text_view)
-    void tagsFocusChange(boolean focused) {
-        if (!focused)
-            tagsTextView.chipifyAllUnterminatedTokens();
     }
 
     private void selectCategory() {
