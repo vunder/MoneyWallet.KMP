@@ -27,6 +27,8 @@ import android.widget.Switch;
 import android.widget.TextView;
 
 import com.google.android.material.textfield.TextInputEditText;
+import com.hootsuite.nachos.NachoTextView;
+import com.hootsuite.nachos.terminator.ChipTerminatorHandler;
 
 import java.math.BigDecimal;
 import java.text.DateFormat;
@@ -159,6 +161,8 @@ public class TransactionTransactionFragment extends TransactionFragmentBase {
     AppCompatAutoCompleteTextView mContactTextView;
     @BindView(R.id.transaction_edit_confirmation)
     CheckBox mConfirmedCheckBox;
+    @BindView(R.id.tags_text_view)
+    NachoTextView nachoTextView;
 
     private CompositeDisposable mDisposable = new CompositeDisposable();
 
@@ -171,6 +175,11 @@ public class TransactionTransactionFragment extends TransactionFragmentBase {
         View view = inflater.inflate(R.layout.fragment_transaction_transaction, container, false);
 
         mUnbinder = ButterKnife.bind(this, view);
+
+        nachoTextView.addChipTerminator(',', ChipTerminatorHandler.BEHAVIOR_CHIPIFY_TO_TERMINATOR);
+        nachoTextView.addChipTerminator(';', ChipTerminatorHandler.BEHAVIOR_CHIPIFY_TO_TERMINATOR);
+        nachoTextView.addChipTerminator('\n', ChipTerminatorHandler.BEHAVIOR_CHIPIFY_TO_TERMINATOR);
+        nachoTextView.enableEditChipOnTouch(false, true);
 
         reorderFields();
 

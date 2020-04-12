@@ -200,6 +200,7 @@
 	<string name="ContactText">Контакт</string>
 	<string name="IsConfirmedText">Согласован</string>
 	<string name="UseLocationText">Местоположение</string>
+	<string name="transaction_editor_field_tags">Тэги</string>
     <string name="transfer_from_debt_to_account_positive">Возврат долга</string>
     <string name="transfer_from_debt_to_account_negative">Вы заняли</string>
     <string name="transfer_from_account_to_debt_positive">Вы одолжили</string>

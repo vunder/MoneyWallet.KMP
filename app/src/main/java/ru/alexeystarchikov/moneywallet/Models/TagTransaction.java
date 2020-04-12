@@ -2,6 +2,7 @@ package ru.alexeystarchikov.moneywallet.Models;
 
 import androidx.room.ColumnInfo;
 import androidx.room.Entity;
+import androidx.room.Ignore;
 import androidx.room.Index;
 import androidx.room.PrimaryKey;
 
@@ -23,6 +24,7 @@ public class TagTransaction {
     public TagTransaction() {
     }
 
+    @Ignore
     public TagTransaction(int tagId, int transactionId) {
         this.tagId = tagId;
         this.transactionId = transactionId;
