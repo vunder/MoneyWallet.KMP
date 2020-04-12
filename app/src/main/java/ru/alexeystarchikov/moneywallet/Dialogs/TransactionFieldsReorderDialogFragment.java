@@ -105,7 +105,8 @@ public class TransactionFieldsReorderDialogFragment extends DialogFragment {
                 R.layout.transaction_field_memo,
                 R.layout.transaction_field_project,
                 R.layout.transaction_field_number,
-                R.layout.transaction_field_contact
+                R.layout.transaction_field_contact,
+                R.layout.transaction_field_tags
         };
         private Map<String, Integer> map = new HashMap<String, Integer>() {{
             put("DatePicker", R.layout.transaction_field_date_time);
@@ -118,6 +119,7 @@ public class TransactionFieldsReorderDialogFragment extends DialogFragment {
             put("ProjectSelect", R.layout.transaction_field_project);
             put("NumberEdit", R.layout.transaction_field_number);
             put("ContactEdit", R.layout.transaction_field_contact);
+            put("TagsEdit", R.layout.transaction_field_tags);
         }};
         private ItemTouchHelper touchHelper;
 
