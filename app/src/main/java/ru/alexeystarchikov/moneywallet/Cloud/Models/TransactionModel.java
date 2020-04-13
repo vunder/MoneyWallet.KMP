@@ -34,6 +34,7 @@ public class TransactionModel implements Parcelable {
     public String Contact;
     public List<SplitModel> Splits;
     public LocationModel Position;
+    public List<String> Tags;
     public TransactionModel OtherTransaction;
 
     public static TransactionModel toTransactionModel(TransactionNotification transactionNotification) {
@@ -82,6 +83,9 @@ public class TransactionModel implements Parcelable {
         }
 
         model.Position = LocationModel.toLocationModel(transactionNotification.Location);
+        if (transactionNotification.Tags != null) {
+            model.Tags = new ArrayList<>(transactionNotification.Tags);
+        }
 
         return model;
     }

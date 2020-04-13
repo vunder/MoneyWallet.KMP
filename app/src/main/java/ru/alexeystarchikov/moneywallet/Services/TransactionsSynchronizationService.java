@@ -843,6 +843,9 @@ public class TransactionsSynchronizationService
                         }
                     }
                     break;
+                case "Tags":
+                    model.Tags = parseTags(node);
+                    break;
                 case "Position":
                     model.Position = parseLocationModel(node);
                     break;
@@ -906,6 +909,19 @@ public class TransactionsSynchronizationService
             }
         }
         return model;
+    }
+
+    private static List<String> parseTags(@NotNull Node elementNode) {
+        if (!elementNode.hasChildNodes())
+            return null;
+        List<String> tags = new ArrayList<>();
+        NodeList nodes = elementNode.getChildNodes();
+        for (int i = 0; i < nodes.getLength(); ++i) {
+            Node node = nodes.item(i);
+            if (node.getNodeName().equals("string"))
+                tags.add(node.getTextContent());
+        }
+        return tags;
     }
 
     private void updateAccount(AccountDao dao, List<Integer> accountIds) {

@@ -62,6 +62,8 @@ public class ModelFactory {
         }
 //        model.Images = db.getTransactionDao().getImages(transaction.getId());
         model.Tags = db.getTagDao().getTags(transaction.getId());
+        if (model.Tags.isEmpty())
+            model.Tags = null;
 
         return model;
     }

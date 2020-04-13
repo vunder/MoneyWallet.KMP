@@ -109,6 +109,13 @@ public class XmlGeneratorFactory {
             element.appendChild(positionElement);
             writeLocationToDOM(dom, positionElement, model.Position);
         }
+        if (model.Tags != null) {
+            Element tagsElement = dom.createElement("Tags");
+            element.appendChild(tagsElement);
+            for (String tag: model.Tags) {
+                tagsElement.appendChild(createElement(dom, "string", tag));
+            }
+        }
     }
 
     private static void writeSplitToDOM(Document dom, Element element, SplitModel model) {
