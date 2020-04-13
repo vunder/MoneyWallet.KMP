@@ -13,6 +13,7 @@ import android.content.Context;
 import android.content.SharedPreferences;
 import android.os.AsyncTask;
 
+import java.util.Arrays;
 import java.util.Calendar;
 import java.util.Date;
 import java.util.List;
@@ -188,13 +189,17 @@ public class CustomReportViewModel extends AndroidViewModel {
         }
         query.append(" AND (");
         if (ids != null && ids.length > 0) {
-            query.append("(").append(field).append(" IN (");
-            for (int i = 0; i < ids.length - 1; ++i) {
-                query.append(ids[i]).append(", ");
-            }
-            query.append(ids[ids.length - 1]).append("))");
+            query
+                    .append("(")
+                    .append(field)
+                    .append(" IN (")
+                    .append(Arrays.toString(ids).replace("[", "").replace("]", ""))
+                    .append("))");
             if (includeEmpty) {
-                query.append(" OR (").append(field).append(" IS NULL)");
+                query
+                        .append(" OR (")
+                        .append(field)
+                        .append(" IS NULL)");
             }
         } else {
 //            if (includeEmpty) {
@@ -217,6 +222,25 @@ public class CustomReportViewModel extends AndroidViewModel {
                 query.append("0");
             }
             query.append(")");
+        }
+    }
+
+    void applyTagsFilter(StringBuilder query) {
+        boolean without = configuration.withoutTags();
+        int[] ids = configuration.getTags();
+        if (!without || ids != null) {
+            query.append(" AND (");
+            query.append("(SELECT COUNT(Id) FROM TagTransaction WHERE (TagTransaction.TransactionId=`Transaction`.TransactionID)");
+            if (ids != null) {
+                query
+                        .append("AND (TagTransaction.TagId IN (")
+                        .append(Arrays.toString(ids).replace("[", "").replace("]", ""))
+                        .append("))");
+            }
+            query
+                    .append(")")
+                    .append(without ? ">=" : ">")
+                    .append("0)");
         }
     }
 
