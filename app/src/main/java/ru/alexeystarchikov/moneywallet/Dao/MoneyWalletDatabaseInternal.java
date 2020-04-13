@@ -66,6 +66,7 @@ public abstract class MoneyWalletDatabaseInternal extends RoomDatabase {
     public abstract CategoryDao getCategoryDao();
     public abstract ProjectDao getProjectDao();
     public abstract TransactionDao getTransactionDao();
+    public abstract TagDao getTagDao();
     public abstract BudgetDao getBudgetDao();
     public abstract ScheduledTransactionDao getScheduledTransactionDao();
     public abstract ReceiverDao getReceiverDao();

@@ -26,6 +26,9 @@ public class MoneyWalletDatabase {
     public TransactionDao getTransactionDao(){
         return mDatabaseInternal.getTransactionDao();
     }
+    public TagDao getTagDao(){
+        return mDatabaseInternal.getTagDao();
+    }
     public BudgetDao getBudgetDao(){
         return mDatabaseInternal.getBudgetDao();
     }
