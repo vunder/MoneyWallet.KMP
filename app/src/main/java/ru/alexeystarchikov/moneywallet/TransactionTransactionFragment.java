@@ -206,7 +206,7 @@ public class TransactionTransactionFragment extends TransactionFragmentBase {
             tagsAdapter = new ArrayAdapter<>(
                     getContext(),
                     android.R.layout.simple_dropdown_item_1line,
-                    mDatabase.getTransactionDao().getAllTags()
+                    mDatabase.getTagDao().getAllTags()
             );
             tagsTextView.setAdapter(tagsAdapter);
 //            tagsTextView.setChipTokenizer(new SpanChipTokenizer<ChipSpan>(
