@@ -8,6 +8,7 @@ import android.net.NetworkInfo;
 import android.os.AsyncTask;
 import android.util.Log;
 import android.util.Pair;
+import android.widget.Toast;
 
 import androidx.preference.PreferenceManager;
 
@@ -46,6 +47,8 @@ import io.reactivex.Single;
 import io.reactivex.android.schedulers.AndroidSchedulers;
 import io.reactivex.schedulers.Schedulers;
 import ru.alexeystarchikov.moneywallet.Dagger.App;
+import ru.alexeystarchikov.moneywallet.StringUtils;
+import ru.alexeystarchikov.moneywallet.helpers.CrashesHelper;
 
 public class OneDriveClientWrapper {
 
@@ -74,6 +77,10 @@ public class OneDriveClientWrapper {
 
     private boolean mInitialising = false;
 
+    public boolean isRegistered() {
+        return mRegistered;
+    }
+
     public Single<Boolean> init() {
         Log("init");
         mInitialising = true;
@@ -93,6 +100,7 @@ public class OneDriveClientWrapper {
                             @Override
                             public void failure(ClientException ex) {
                                 Log("init -> Single.create -> new client -> failure");
+                                CrashesHelper.logError(ex, "init new");
                                 mClient = null;
                                 //source.onError(ex);
                                 source.onSuccess(false);
@@ -111,6 +119,7 @@ public class OneDriveClientWrapper {
                         @Override
                         public void failure(ClientException ex) {
                             Log("init -> Single.create -> client -> failure");
+                            CrashesHelper.logError(ex, "init renew");
                             mClient = null;
                             //source.onError(ex);
                             source.onSuccess(false);
@@ -159,6 +168,7 @@ public class OneDriveClientWrapper {
                                 @Override
                                 public void failure(ClientException ex) {
                                     Log("getSubscribers -> Observable.create (endFolder) -> success -> getChildren -> failure");
+                                    CrashesHelper.logError(ex, "getSubscribers get children");
                                     o.onError(ex);
                                 }
                             });
@@ -167,6 +177,7 @@ public class OneDriveClientWrapper {
                 @Override
                 public void failure(ClientException ex) {
                     Log("getSubscribers -> Observable.create (endFolder) -> failure");
+                    CrashesHelper.logError(ex, "getSubscribers ");
                     o.onError(ex);
                 }
             };
@@ -219,7 +230,7 @@ public class OneDriveClientWrapper {
 
                             @Override
                             public void failure(ClientException ex) {
-
+                                CrashesHelper.logError(ex, "getSubscribers new client");
                             }
                         });
             } else {
@@ -262,6 +273,7 @@ public class OneDriveClientWrapper {
 
                                                     @Override
                                                     public void failure(ClientException ex) {
+                                                        CrashesHelper.logError(ex, "unregister folter removal");
                                                         unRegisterListener.onRegister(false);
                                                     }
                                                 });
@@ -287,6 +299,7 @@ public class OneDriveClientWrapper {
 
             @Override
             public void failure(ClientException ex) {
+                CrashesHelper.logError(ex, "unregister endFolder");
                 unRegisterListener.onRegister(false);
             }
         };
@@ -333,6 +346,7 @@ public class OneDriveClientWrapper {
 
                         @Override
                         public void failure(ClientException ex) {
+                            CrashesHelper.logError(ex, "unregister new client");
                             unRegisterListener.onRegister(false);
                         }
                     });
@@ -368,6 +382,7 @@ public class OneDriveClientWrapper {
 
                             @Override
                             public void failure(ClientException ex) {
+                                CrashesHelper.logError(ex, "doRegister creating folder");
                                 registerListener.onRegister(false);
                             }
                         });
@@ -375,6 +390,7 @@ public class OneDriveClientWrapper {
 
             @Override
             public void failure(ClientException ex) {
+                CrashesHelper.logError(ex, "doRegister endFolder");
                 registerListener.onRegister(false);
             }
         };
@@ -421,6 +437,7 @@ public class OneDriveClientWrapper {
 
                         @Override
                         public void failure(ClientException ex) {
+                            CrashesHelper.logError(ex, "doRegister new client");
                             registerListener.onRegister(false);
                         }
                     });
@@ -471,6 +488,7 @@ public class OneDriveClientWrapper {
                                     mClient.getDrive().getItems(syncItem.id).getChildren().buildRequest().post(newItem, this);
                                 } else {
                                     Log("createSubscriberFolder -> Single.create -> MoneyWallet -> success -> Synchronization -> success -> get item -> failure (error)");
+                                    CrashesHelper.logError(ex, "createSubscriberFolder Synchronization -> get item");
                                     o.onError(ex);
                                 }
                             }
@@ -488,6 +506,7 @@ public class OneDriveClientWrapper {
                             mClient.getDrive().getItems(mwItem.id).getChildren().buildRequest().post(newItem, this);
                         } else {
                             Log("createSubscriberFolder -> Single.create -> MoneyWallet -> success -> Synchronization -> failure (error)");
+                            CrashesHelper.logError(ex, "createSubscriberFolder Synchronization");
                             o.onError(ex);
                         }
                     }
@@ -505,6 +524,7 @@ public class OneDriveClientWrapper {
                     mClient.getDrive().getRoot().getChildren().buildRequest().post(newItem, this);
                 } else {
                     Log("createSubscriberFolder -> Single.create -> MoneyWallet -> failure (error)");
+                    CrashesHelper.logError(ex, "createSubscriberFolder MoneyWallet");
                     o.onError(ex);
                 }
             }
@@ -529,6 +549,7 @@ public class OneDriveClientWrapper {
                             newItem.folder = new Folder();
                             mClient.getDrive().getItems(mwItem.id).getChildren().buildRequest().post(newItem, this);
                         } else {
+                            CrashesHelper.logError(ex, "createBackupFolder MoneyWallet->Backup");
                             o.onError(ex);
                         }
                     }
@@ -543,6 +564,7 @@ public class OneDriveClientWrapper {
                     newItem.folder = new Folder();
                     mClient.getDrive().getRoot().getChildren().buildRequest().post(newItem, this);
                 } else {
+                    CrashesHelper.logError(ex, "createBackupFolder MoneyWallet");
                     o.onError(ex);
                 }
             }
@@ -573,6 +595,7 @@ public class OneDriveClientWrapper {
 
                                 @Override
                                 public void failure(ClientException ex) {
+                                    CrashesHelper.logError(ex, "sendTransaction content");
                                     o.onError(ex);
                                 }
                             });
@@ -586,6 +609,7 @@ public class OneDriveClientWrapper {
                         createSubscriberFolder(subscriber).doOnSuccess(this::success).subscribe();
                     } else {
                         Log("sendTransaction -> Completable.create -> folderCallback -> failure (error)");
+                        CrashesHelper.logError(ex, "sendTransaction folderCallback");
                         o.onError(ex);
                     }
                 }
@@ -605,6 +629,7 @@ public class OneDriveClientWrapper {
                             @Override
                             public void failure(ClientException ex) {
                                 Log("sendTransaction -> Completable.create -> new client -> failure");
+                                CrashesHelper.logError(ex, "sendTransaction new client");
                                 o.onError(ex);
                             }
                         });
@@ -648,7 +673,7 @@ public class OneDriveClientWrapper {
         }
     }
 
-//    @SuppressWarnings("unchecked")
+    //    @SuppressWarnings("unchecked")
     public Observable<byte[]> getTransactions(String subscriber) {
         Log("getTransactions (" + subscriber + ")");
         return Observable.create(o -> {
@@ -671,6 +696,17 @@ public class OneDriveClientWrapper {
                 @Override
                 public void failure(ClientException ex) {
                     Log("getTransactions (" + subscriber + ") -> Observable.create -> itemsCallback -> failure");
+                    CrashesHelper.logError(ex, "getTransactions");
+                    if (ex.isError(OneDriveErrorCodes.ItemNotFound)) {
+                        // No folder. Removing this subscriber from the list
+                        mRegistered = false;
+                        PreferenceManager.getDefaultSharedPreferences(mApp.get().getActivity())
+                                .edit()
+                                .putBoolean(FIELD_REGISTERED, mRegistered)
+                                .putBoolean("sync_enabled", false)
+                                .apply();
+                        Toast.makeText(mApp.get().getActivity(), "Error while sync. Sync stopped", Toast.LENGTH_LONG).show();
+                    }
                     o.onError(ex);
                 }
             };
@@ -695,6 +731,7 @@ public class OneDriveClientWrapper {
                             @Override
                             public void failure(ClientException ex) {
                                 Log("getTransactions (" + subscriber + ") -> Observable.create -> new client -> failure");
+                                CrashesHelper.logError(ex, "getTransactions");
                                 o.onError(ex);
                             }
                         });
@@ -709,7 +746,9 @@ public class OneDriveClientWrapper {
                         .get(itemsCallback);
             }
         })
+                .onErrorReturnItem(new Item())
                 .cast(Item.class)
+                .filter(x -> !StringUtils.isEmpty(x.id))
                 .subscribeOn(Schedulers.io())
                 .observeOn(Schedulers.io())
                 .concatMap(itemId -> Observable.create(o -> mClient
@@ -728,10 +767,13 @@ public class OneDriveClientWrapper {
                             @Override
                             public void failure(ClientException ex) {
                                 Log("getTransactions (" + subscriber + ") -> Observable.create -> concatMap (get stream) -> failure");
+                                CrashesHelper.logError(ex, "getTransactions item");
                                 o.onError(ex);
                             }
                         })))
-                .map(x -> (Pair<String, InputStream>)x)
+                .onErrorReturnItem(new Pair<String, InputStream>("", null))
+                .map(x -> (Pair<String, InputStream>) x)
+                .filter(x -> !StringUtils.isEmpty(x.first))
                 .concatMap(pair -> Observable.create(o -> {
                     String itemId = pair.first;
                     InputStream inputStream = ((Pair<String, InputStream>) pair).second;
@@ -753,25 +795,26 @@ public class OneDriveClientWrapper {
 //                        o.onError(e);
 //                    }
                 }))
-                .map(x -> (Pair<String, byte[]>)x)
+                .map(x -> (Pair<String, byte[]>) x)
                 .concatMap(pair -> Observable.create(o -> {
-                        String itemId = pair.first;
-                        byte[] bytes = pair.second;
-                        Log("getTransactions (" + subscriber + ") -> Observable.create -> concatMap (delete item)");
-                        mClient.getDrive().getItems(itemId).buildRequest().delete(new ICallback<Void>() {
-                            @Override
-                            public void success(Void aVoid) {
-                                Log("getTransactions (" + subscriber + ") -> Observable.create -> concatMap (delete item) -> success");
-                                o.onNext(bytes);
-                                o.onComplete();
-                            }
+                    String itemId = pair.first;
+                    byte[] bytes = pair.second;
+                    Log("getTransactions (" + subscriber + ") -> Observable.create -> concatMap (delete item)");
+                    mClient.getDrive().getItems(itemId).buildRequest().delete(new ICallback<Void>() {
+                        @Override
+                        public void success(Void aVoid) {
+                            Log("getTransactions (" + subscriber + ") -> Observable.create -> concatMap (delete item) -> success");
+                            o.onNext(bytes);
+                            o.onComplete();
+                        }
 
-                            @Override
-                            public void failure(ClientException ex) {
-                                Log("getTransactions (" + subscriber + ") -> Observable.create -> concatMap (delete item) -> failure");
-                                o.onError(ex);
-                            }
-                        });
+                        @Override
+                        public void failure(ClientException ex) {
+                            Log("getTransactions (" + subscriber + ") -> Observable.create -> concatMap (delete item) -> failure");
+                            CrashesHelper.logError(ex, "getTransactions delete item");
+                            o.onError(ex);
+                        }
+                    });
                 }))
                 .subscribeOn(Schedulers.io()).observeOn(Schedulers.io()).cast(byte[].class);
     }

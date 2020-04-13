@@ -132,11 +132,10 @@ public class App extends Application implements Application.ActivityLifecycleCal
 
             @Override
             public boolean shouldAwaitUserConfirmation() {
-                Activity activity = getActivity();
-                if (activity == null)
+                if (getActivity() == null)
                     return true;
 
-                AlertDialog.Builder builder = new AlertDialog.Builder(activity);
+                AlertDialog.Builder builder = new AlertDialog.Builder(getActivity());
                 builder
                         .setTitle(R.string.crash_confirmation_dialog_title)
                         .setMessage(R.string.crash_confirmation_dialog_message)
