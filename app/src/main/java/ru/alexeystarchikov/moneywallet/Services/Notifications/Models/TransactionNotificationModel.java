@@ -31,6 +31,7 @@ public class TransactionNotificationModel implements Parcelable {
     public TransactionLocation Location;
     public List<SplitNotificationModel> Splits;
     public List<TransactionImage> Images;
+    public List<String> Tags;
 
     public TransactionNotificationModel() {}
 
@@ -57,6 +58,7 @@ public class TransactionNotificationModel implements Parcelable {
         }
         in.readTypedList(Splits, SplitNotificationModel.CREATOR);
         in.readTypedList(Images, TransactionImage.CREATOR);
+        in.readStringList(Tags);
     }
 
     public static final Creator<TransactionNotificationModel> CREATOR = new Creator<TransactionNotificationModel>() {
@@ -104,5 +106,6 @@ public class TransactionNotificationModel implements Parcelable {
         }
         parcel.writeTypedList(Splits);
         parcel.writeTypedList(Images);
+        parcel.writeStringList(Tags);
     }
 }
