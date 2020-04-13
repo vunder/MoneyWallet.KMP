@@ -131,7 +131,10 @@ public class ReceiversSelectionDialogFragment extends DialogFragment {
                 .setNegativeButton(R.string.dialog_cancel, (di, what) -> cancelListener.onClick(null))
                 .setPositiveButton(R.string.dialog_ok, (di, what) -> okListener.onClick(null));
 
-        return builder.create();
+        AlertDialog dialog = builder.create();
+        dialog.setOnShowListener(di -> raiseNoneSelected());
+
+        return dialog;
     }
 
     @Override
@@ -221,6 +224,7 @@ public class ReceiversSelectionDialogFragment extends DialogFragment {
                                         });
                                         adapter.setTracker(tracker);
                                     }
+                                    raiseNoneSelected();
                                 });
                     } else {
                         List<Receiver> list = new ArrayList<>();
@@ -228,14 +232,6 @@ public class ReceiversSelectionDialogFragment extends DialogFragment {
                         raiseNoneSelected();
                     }
                 });
-
-//        SearchView searchView = view.findViewById(R.id.search_view);
-//        mCompositeDisposable.add(RxSearchView.queryTextChangeEvents(searchView)
-//                .debounce(Settings.SEARCH_DELAY, TimeUnit.MILLISECONDS)
-//                .distinctUntilChanged()
-//                .subscribeOn(Schedulers.io())
-//                .observeOn(AndroidSchedulers.mainThread())
-//                .subscribe());
     }
 
     private void saveState() {

@@ -85,6 +85,7 @@ public class DynamicsInCategoriesReportViewModel extends CustomReportViewModel {
         applyReceiversFilter(transactionsConditions);
         applyProjectsFilter(transactionsConditions, "Transaction");
         applyConfirmationFilter(transactionsConditions);
+        applyTagsFilter(transactionsConditions);
         transactionsConditions.append(" AND ((SELECT count(*) FROM Split WHERE ParentTransactionTransactionID=TransactionID)=0)");
 
         StringBuilder splitConditions = new StringBuilder();
@@ -199,7 +200,8 @@ public class DynamicsInCategoriesReportViewModel extends CustomReportViewModel {
                 ReportSettings.SeveralCategories, ReportSettings.IncludeSubcategories,
                 ReportSettings.Dates, ReportSettings.ReportFrequency, ReportSettings.Accounts,
                 ReportSettings.Receivers, ReportSettings.Projects,
-                ReportSettings.TransactionConfirmStatus, ReportSettings.ReportCurrency
+                ReportSettings.TransactionConfirmStatus, ReportSettings.ReportCurrency,
+                ReportSettings.Tags
         };
     }
 

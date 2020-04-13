@@ -47,6 +47,7 @@ import ru.alexeystarchikov.moneywallet.Reports.Dialogs.NewCustomReportDialogFrag
 import ru.alexeystarchikov.moneywallet.Reports.Dialogs.ProjectsSelectionDialogFragment;
 import ru.alexeystarchikov.moneywallet.Reports.Dialogs.ReceiversSelectionDialogFragment;
 import ru.alexeystarchikov.moneywallet.Reports.Dialogs.ReportDateRangeDialogFragment;
+import ru.alexeystarchikov.moneywallet.Reports.Dialogs.TagsSelectionDialogFragment;
 import ru.alexeystarchikov.moneywallet.Reports.ReportSettingsFragment;
 import ru.alexeystarchikov.moneywallet.Reports.ReportViewFragment;
 import ru.alexeystarchikov.moneywallet.Reports.Views.ReportViewFragmentBase;
@@ -120,4 +121,5 @@ public interface AppComponent {
     void inject(SettingsActivity activity);
     void inject(LinksFragment fragment);
     void inject(LinkEditFragment fragment);
+    void inject(TagsSelectionDialogFragment fragment);
 }

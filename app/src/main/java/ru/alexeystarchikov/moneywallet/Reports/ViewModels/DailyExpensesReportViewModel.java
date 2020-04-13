@@ -61,6 +61,7 @@ public class DailyExpensesReportViewModel extends CustomReportViewModel implemen
         applyCategoriesFilter(transactionsConditions, "Transaction");
         applyProjectsFilter(transactionsConditions, "Transaction");
         applyConfirmationFilter(transactionsConditions);
+        applyTagsFilter(transactionsConditions);
         transactionsConditions.append("AND ((SELECT count(*) FROM Split WHERE ParentTransactionTransactionID=TransactionID)=0)");
 
         StringBuilder splitsConditions = new StringBuilder("(`Transaction`.Date>=?) AND (`Transaction`.Date<?) AND (`Transaction`.OtherTransactionTransactionID IS NULL) AND (Split.Amount<0)");
@@ -169,7 +170,8 @@ public class DailyExpensesReportViewModel extends CustomReportViewModel implemen
         return new ReportSettings[]{
                 ReportSettings.Dates, ReportSettings.ReportFrequency, ReportSettings.Accounts,
                 ReportSettings.Receivers, ReportSettings.Categories, ReportSettings.Projects,
-                ReportSettings.TransactionConfirmStatus, ReportSettings.ReportCurrency
+                ReportSettings.TransactionConfirmStatus, ReportSettings.ReportCurrency,
+                ReportSettings.Tags
         };
     }
 
@@ -196,6 +198,7 @@ public class DailyExpensesReportViewModel extends CustomReportViewModel implemen
         applyCategoriesFilter(transactionsConditions, "Transaction");
         applyProjectsFilter(transactionsConditions, "Transaction");
         applyConfirmationFilter(transactionsConditions);
+        applyTagsFilter(transactionsConditions);
         transactionsConditions.append("AND ((SELECT count(*) FROM Split WHERE ParentTransactionTransactionID=TransactionID)=0)");
 
         StringBuilder splitsConditions = new StringBuilder("(`Transaction`.Date>=?) AND (`Transaction`.Date<?) AND (`Transaction`.OtherTransactionTransactionID IS NULL) AND (Split.Amount<0)");

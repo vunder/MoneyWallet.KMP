@@ -35,7 +35,8 @@ public class ReceiversReportViewModel extends CustomReportViewModel implements R
         return new ReportSettings[]{
                 ReportSettings.AtLeastOneReceiver, ReportSettings.Dates, ReportSettings.Accounts,
                 ReportSettings.Categories, ReportSettings.Projects,
-                ReportSettings.TransactionConfirmStatus, ReportSettings.ReportCurrency
+                ReportSettings.TransactionConfirmStatus, ReportSettings.ReportCurrency,
+                ReportSettings.Tags
         };
     }
 
@@ -79,6 +80,7 @@ public class ReceiversReportViewModel extends CustomReportViewModel implements R
         applyCategoriesFilter(transactionsConditions, "Transaction");
         applyProjectsFilter(transactionsConditions, "Transaction");
         applyConfirmationFilter(transactionsConditions);
+        applyTagsFilter(transactionsConditions);
 
         String currencyStatement = currency.isMain()
                 ? SQLQueryHelper.getCurrencyRateStatement()
@@ -155,6 +157,7 @@ public class ReceiversReportViewModel extends CustomReportViewModel implements R
         applyCategoriesFilter(transactionsConditions, "Transaction");
         applyProjectsFilter(transactionsConditions, "Transaction");
         applyConfirmationFilter(transactionsConditions);
+        applyTagsFilter(transactionsConditions);
 
         String transactionsQuery = String.format("SELECT `Transaction`.* FROM `Transaction` JOIN Account ON Account.AccountID=`Transaction`.AccountAccountID WHERE %s", transactionsConditions);
 

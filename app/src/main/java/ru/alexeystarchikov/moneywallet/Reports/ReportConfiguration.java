@@ -225,6 +225,22 @@ public class ReportConfiguration implements SharedPreferences.OnSharedPreference
         setArray(ProjectsName, value);
     }
 
+    public int[] getTags() {
+        return getArray(TagsName);
+    }
+
+    public void setTags(int[] value) {
+        setArray(TagsName, value);
+    }
+
+    public boolean withoutTags() {
+        return preferences.getBoolean(WithoutTagsName, true);
+    }
+
+    public void setWithoutTags(boolean value) {
+        preferences.edit().putBoolean(WithoutTagsName, value).apply();
+    }
+
     public boolean considerEmptyProject() {
         return preferences.getBoolean(IncludeEmptyProjectName, true);
     }
@@ -297,6 +313,7 @@ public class ReportConfiguration implements SharedPreferences.OnSharedPreference
     public static final String CurrencyIdName = "CurrencyID";
     public static final String AccountsName = "Accounts";
     public static final String ReceiversName = "Receivers";
+    public static final String TagsName = "Tags";
     public static final String CategoriesName = "Categories";
     public static final String ProjectsName = "Projects";
     public static final String IncludeEmptyReceiverName = "IncludeEmptyReceiver";
@@ -308,6 +325,7 @@ public class ReportConfiguration implements SharedPreferences.OnSharedPreference
     public static final String IncludeSubcategoriesName = "IncludeSubcategories";
     public static final String SplitCategoriesName = "SplitCategories";
     public static final String SplitProjectsName = "SplitProjects";
+    public static final String WithoutTagsName = "WithoutTags";
 
     @Override
     public void onSharedPreferenceChanged(SharedPreferences sharedPreferences, String key) {

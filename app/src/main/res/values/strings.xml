@@ -566,6 +566,11 @@ Inputed value %s is equals to "%s" account balance %s</string>
     <string name="report_settings_include_subcategories">Include subcategories</string>
     <string name="report_settings_include_subcategories_false">Show only root categories</string>
     <string name="report_settings_include_subcategories_true">Show tree of subcategories</string>
+    <string name="report_settings_tags">Tags</string>
+    <string name="report_settings_tags_with_or_without">With or without tags</string>
+    <string name="report_settings_tags_with_any_tag_only">With any tag only</string>
+    <string name="report_settings_tags_without_tags">Without tags</string>
+    <string name="report_settings_tags_without_tags_state">&lt;Without tags&gt;</string>
     <string name="report_settings_check_all">Check all</string>
     <string name="report_settings_uncheck_all">Uncheck all</string>
     <string name="report_settings_new_report_name">Name</string>

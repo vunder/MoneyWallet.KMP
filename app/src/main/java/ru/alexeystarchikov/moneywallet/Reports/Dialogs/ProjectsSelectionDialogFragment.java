@@ -122,7 +122,10 @@ public class ProjectsSelectionDialogFragment extends DialogFragment {
                 .setNegativeButton(R.string.dialog_cancel, (di, what) -> cancelListener.onClick(null))
                 .setPositiveButton(R.string.dialog_ok, (di, what) -> okListener.onClick(null));
 
-        return builder.create();
+        AlertDialog dialog = builder.create();
+        dialog.setOnShowListener(di -> raiseNoneSelected());
+
+        return dialog;
     }
 
     @Override
@@ -170,119 +173,96 @@ public class ProjectsSelectionDialogFragment extends DialogFragment {
         ProjectAdapter adapter = new ProjectAdapter();
         recyclerView.setAdapter(adapter);
 
-        if (database.getProjectDao().hasItems()) {
-            List<Project> list = database.getProjectDao().all();
-            if (list != null) {
-                items = list;
-                adapter.setItems(list);
+        List<Project> list = database.getProjectDao().all();
+        items = list;
+        adapter.setItems(list);
+        if (!list.isEmpty()) {
 
-                tracker = new SelectionTracker.Builder<>(
-                        "mySelection",
-                        recyclerView,
-                        new MyStableIdKeyProvider(recyclerView),
-                        new ItemDetailsLookup<Long>() {
-                            @Nullable
-                            @Override
-                            public ItemDetails<Long> getItemDetails(@NonNull MotionEvent e) {
-                                View view = recyclerView.findChildViewUnder(e.getX(), e.getY());
-                                if (view != null) {
-                                    RecyclerView.ViewHolder vh = recyclerView.getChildViewHolder(view);
-                                    if (vh != null) {
-                                        return new ItemDetailsLookup.ItemDetails<Long>() {
-                                            @Override
-                                            public int getPosition() {
-                                                return vh.getAdapterPosition();
-                                            }
+            tracker = new SelectionTracker.Builder<>(
+                    "mySelection",
+                    recyclerView,
+                    new MyStableIdKeyProvider(recyclerView),
+                    new ItemDetailsLookup<Long>() {
+                        @Nullable
+                        @Override
+                        public ItemDetails<Long> getItemDetails(@NonNull MotionEvent e) {
+                            View view = recyclerView.findChildViewUnder(e.getX(), e.getY());
+                            if (view != null) {
+                                RecyclerView.ViewHolder vh = recyclerView.getChildViewHolder(view);
+                                if (vh != null) {
+                                    return new ItemDetailsLookup.ItemDetails<Long>() {
+                                        @Override
+                                        public int getPosition() {
+                                            return vh.getAdapterPosition();
+                                        }
 
-                                            @Override
-                                            public Long getSelectionKey() {
-                                                return (long) vh.getAdapterPosition();
-                                            }
-
-//                                        @Override
-//                                        public boolean inSelectionHotspot(@NonNull MotionEvent e) {
-//                                            return selectionMode;
-//                                        }
-//
-//                                        @Override
-//                                        public boolean inDragRegion(@NonNull MotionEvent e) {
-//                                            return false;
-//                                        }
-                                        };
-                                    }
+                                        @Override
+                                        public Long getSelectionKey() {
+                                            return (long) vh.getAdapterPosition();
+                                        }
+                                    };
                                 }
-                                return null;
                             }
-                        },
-                        StorageStrategy.createLongStorage()
-                )
-                        .build();
-                int[] ids = viewModel.getConfiguration().getProjects();
-                if (ids != null) {
-                    for (Project project : list) {
-                        if (project != null) {
-                            int i = 0;
-                            while (i < ids.length) {
-                                if (project.getId() == ids[i]) {
-                                    tracker.select((long) list.indexOf(project));
-                                    break;
-                                }
-                                ++i;
-                            }
+                            return null;
                         }
-                    }
-                } else {
-                    for (long i = 0; i < list.size(); ++i) {
-                        tracker.select(i);
+                    },
+                    StorageStrategy.createLongStorage()
+            )
+                    .build();
+            int[] ids = viewModel.getConfiguration().getProjects();
+            if (ids != null) {
+                for (Project project : list) {
+                    if (project != null) {
+                        int i = 0;
+                        while (i < ids.length) {
+                            if (project.getId() == ids[i]) {
+                                tracker.select((long) list.indexOf(project));
+                                break;
+                            }
+                            ++i;
+                        }
                     }
                 }
-                tracker.addObserver(new SelectionTracker.SelectionObserver() {
-                    @Override
-                    public void onItemStateChanged(@NonNull Object key, boolean selected) {
-                        if (ignoreRecursiveSelection)
-                            return;
+            } else {
+                for (long i = 0; i < list.size(); ++i) {
+                    tracker.select(i);
+                }
+            }
+            tracker.addObserver(new SelectionTracker.SelectionObserver() {
+                @Override
+                public void onItemStateChanged(@NonNull Object key, boolean selected) {
+                    if (ignoreRecursiveSelection)
+                        return;
 
-                        ignoreRecursiveSelection = true;
+                    ignoreRecursiveSelection = true;
 
-                        List<Long> ids = new ArrayList<>();
-                        List<Project> queue = new ArrayList<>();
-                        queue.add(items.get(((Long) key).intValue()));
-                        while (!queue.isEmpty()) {
-                            Project project = queue.get(0);
-                            queue.remove(0);
-                            for (int i = 0; i < items.size(); ++i) {
-                                if (!IntegerUtils.valueChanged(items.get(i).getParentId(), project.getId())) {
-                                    queue.add(items.get(i));
-                                    ids.add((long) i);
-                                }
+                    List<Long> ids = new ArrayList<>();
+                    List<Project> queue = new ArrayList<>();
+                    queue.add(items.get(((Long) key).intValue()));
+                    while (!queue.isEmpty()) {
+                        Project project = queue.get(0);
+                        queue.remove(0);
+                        for (int i = 0; i < items.size(); ++i) {
+                            if (!IntegerUtils.valueChanged(items.get(i).getParentId(), project.getId())) {
+                                queue.add(items.get(i));
+                                ids.add((long) i);
                             }
                         }
-                        if (!ids.isEmpty())
-                            tracker.setItemsSelected(ids, selected);
-
-                        ignoreRecursiveSelection = false;
                     }
+                    if (!ids.isEmpty())
+                        tracker.setItemsSelected(ids, selected);
 
-                    @Override
-                    public void onSelectionChanged() {
-                        raiseNoneSelected();
-                    }
-                });
-                adapter.setTracker(tracker);
-            }
-        } else {
-            List<Project> list = new ArrayList<>();
-            adapter.setItems(list);
-            raiseNoneSelected();
+                    ignoreRecursiveSelection = false;
+                }
+
+                @Override
+                public void onSelectionChanged() {
+                    raiseNoneSelected();
+                }
+            });
+            adapter.setTracker(tracker);
         }
-
-//        SearchView searchView = view.findViewById(R.id.search_view);
-//        mCompositeDisposable.add(RxSearchView.queryTextChangeEvents(searchView)
-//                .debounce(Settings.SEARCH_DELAY, TimeUnit.MILLISECONDS)
-//                .distinctUntilChanged()
-//                .subscribeOn(Schedulers.io())
-//                .observeOn(AndroidSchedulers.mainThread())
-//                .subscribe());
+        raiseNoneSelected();
     }
 
     private void saveState() {

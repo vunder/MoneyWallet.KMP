@@ -46,9 +46,10 @@ public class ProjectsReportViewModel extends CustomReportViewModel implements Re
     @Override
     public ReportSettings[] GetReportSettings() {
         return new ReportSettings[]{
-                ReportSettings.AtLeastOneProject, ReportSettings.SplitProjects, ReportSettings.Dates, ReportSettings.Accounts,
-                ReportSettings.Receivers, ReportSettings.Categories,
-                ReportSettings.TransactionConfirmStatus, ReportSettings.ReportCurrency
+                ReportSettings.AtLeastOneProject, ReportSettings.SplitProjects, ReportSettings.Dates,
+                ReportSettings.Accounts, ReportSettings.Receivers, ReportSettings.Categories,
+                ReportSettings.TransactionConfirmStatus, ReportSettings.ReportCurrency,
+                ReportSettings.Tags
         };
     }
 
@@ -94,6 +95,7 @@ public class ProjectsReportViewModel extends CustomReportViewModel implements Re
         applyReceiversFilter(transactionsConditions);
         applyCategoriesFilter(transactionsConditions, "Transaction");
         applyConfirmationFilter(transactionsConditions);
+        applyTagsFilter(transactionsConditions);
         transactionsConditions.append(" AND ((SELECT count(*) FROM Split WHERE ParentTransactionTransactionID=TransactionID)=0)");
 
         StringBuilder splitsConditions = new StringBuilder("(Split.ProjectProjectID=?)");
@@ -310,6 +312,7 @@ public class ProjectsReportViewModel extends CustomReportViewModel implements Re
         applyReceiversFilter(transactionsConditions);
         applyCategoriesFilter(transactionsConditions, "Transaction");
         applyConfirmationFilter(transactionsConditions);
+        applyTagsFilter(transactionsConditions);
         transactionsConditions.append("AND ((SELECT count(*) FROM Split WHERE ParentTransactionTransactionID=TransactionID)=0)");
 
         StringBuilder splitsConditions = new StringBuilder(String.format("(Split.ProjectProjectID IN (%s))", formatted));

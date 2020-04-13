@@ -18,7 +18,8 @@ public enum ReportSettings {
     SplitCategories,
     SeveralCategories,
     IncludeSubcategories,
-    SplitProjects;
+    SplitProjects,
+    Tags;
 
     public int getInt() {
         return ordinal();

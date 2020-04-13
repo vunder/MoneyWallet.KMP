@@ -23,7 +23,7 @@ public class ExpenseCategoriesReportReportViewModel extends CategoriesReportRepo
                 ReportSettings.ExpenseCategories, ReportSettings.SplitCategories,
                 ReportSettings.Dates, ReportSettings.Accounts, ReportSettings.Receivers,
                 ReportSettings.Projects, ReportSettings.TransactionConfirmStatus,
-                ReportSettings.ReportCurrency, ReportSettings.ReportFrequency
+                ReportSettings.ReportCurrency, ReportSettings.ReportFrequency, ReportSettings.Tags
         };
     }
 

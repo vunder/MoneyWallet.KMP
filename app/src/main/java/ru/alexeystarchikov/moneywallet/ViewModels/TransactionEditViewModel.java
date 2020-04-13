@@ -173,7 +173,7 @@ public class TransactionEditViewModel extends AndroidViewModel {
                     }
                 }
                 images = readImages(mTransactionId);
-                tags = mDatabase.getTransactionDao().getTags(mTransactionId);
+                tags = mDatabase.getTagDao().getTags(mTransactionId);
             } else {
                 ScheduledTransaction scheduledTransaction = mDatabase.getScheduledTransactionDao().get(mTransactionId);
                 transaction = new Transaction();
@@ -1058,20 +1058,20 @@ public class TransactionEditViewModel extends AndroidViewModel {
 
     private void processTransactionTags(int transactionId) {
         Set<String> tagsToSave = new HashSet<>(tags);
-        List<String> currentTags = mDatabase.getTransactionDao().getTags(transactionId);
+        List<String> currentTags = mDatabase.getTagDao().getTags(transactionId);
         //Removing tags
         for (String tag : currentTags) {
             if (!tagsToSave.contains(tag)) {
-                mDatabase.getTransactionDao().removeTag(transactionId, tag);
+                mDatabase.getTagDao().removeTag(transactionId, tag);
             }
         }
         //Adding new tags
-        List<String> allTags = mDatabase.getTransactionDao().getAllTags();
+        List<String> allTags = mDatabase.getTagDao().getAllTags();
         for (String tag : tagsToSave) {
             if (!currentTags.contains(tag)) {
                 if (!allTags.contains(tag))
-                    mDatabase.getTransactionDao().insert(new Tag(tag));
-                mDatabase.getTransactionDao().addTag(transactionId, tag);
+                    mDatabase.getTagDao().insert(new Tag(tag));
+                mDatabase.getTagDao().addTag(transactionId, tag);
             }
         }
     }

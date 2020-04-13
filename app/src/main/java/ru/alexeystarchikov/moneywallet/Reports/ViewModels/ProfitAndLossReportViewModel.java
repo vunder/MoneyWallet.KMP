@@ -36,7 +36,8 @@ public class ProfitAndLossReportViewModel extends CustomReportViewModel {
         return new ReportSettings[] {
                 ReportSettings.Dates, ReportSettings.ReportFrequency, ReportSettings.Accounts,
                 ReportSettings.Receivers, ReportSettings.Categories, ReportSettings.Projects,
-                ReportSettings.TransactionConfirmStatus, ReportSettings.ReportCurrency
+                ReportSettings.TransactionConfirmStatus, ReportSettings.ReportCurrency,
+                ReportSettings.Tags
         };
     }
 
@@ -66,6 +67,7 @@ public class ProfitAndLossReportViewModel extends CustomReportViewModel {
         applyCategoriesFilter(transactionsConditions, "Transaction");
         applyProjectsFilter(transactionsConditions, "Transaction");
         applyConfirmationFilter(transactionsConditions);
+        applyTagsFilter(transactionsConditions);
         transactionsConditions.append(" AND (`Transaction`.OtherTransactionTransactionID IS NULL)");
         transactionsConditions.append(" AND ((SELECT count(*) FROM Split WHERE ParentTransactionTransactionID=TransactionID)=0)");
 

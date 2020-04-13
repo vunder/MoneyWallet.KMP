@@ -76,6 +76,7 @@ public class CategoriesReportReportBase extends CustomReportViewModel implements
         applyReceiversFilter(transactionsConditions);
         applyProjectsFilter(transactionsConditions, "Transaction");
         applyConfirmationFilter(transactionsConditions);
+        applyTagsFilter(transactionsConditions);
         transactionsConditions.append("AND ((SELECT count(*) FROM Split WHERE ParentTransactionTransactionID=TransactionID)=0)");
 
         StringBuilder splitsConditions = new StringBuilder("(Split.CategoryCategoryID=?)");
@@ -265,6 +266,7 @@ public class CategoriesReportReportBase extends CustomReportViewModel implements
         applyReceiversFilter(transactionsConditions);
         applyProjectsFilter(transactionsConditions, "Transaction");
         applyConfirmationFilter(transactionsConditions);
+        applyTagsFilter(transactionsConditions);
         transactionsConditions.append("AND ((SELECT count(*) FROM Split WHERE ParentTransactionTransactionID=TransactionID)=0)");
 
         StringBuilder splitsConditions = new StringBuilder(String.format("(Split.CategoryCategoryID IN (%s))", formatted));

@@ -454,6 +454,7 @@ public final class PreferencesHelper {
                         case ReportConfiguration.CategoriesName:
                         case ReportConfiguration.ProjectsName:
                         case ReportConfiguration.ReceiversName:
+                        case ReportConfiguration.TagsName:
                             List<String> set = new ArrayList<>();
                             NodeList nodeList = valueRoot.getChildNodes();
                             for (int k = 0; k < nodeList.getLength(); ++k) {
@@ -479,6 +480,7 @@ public final class PreferencesHelper {
                         case ReportConfiguration.IncludeEmptyReceiverName:
                         case ReportConfiguration.IncludeEmptyCategoryName:
                         case ReportConfiguration.IncludeEmptyProjectName:
+                        case ReportConfiguration.WithoutTagsName:
                             editor.putBoolean(name, Boolean.parseBoolean(valueRoot.getTextContent()));
                             break;
                         case ReportConfiguration.ConfirmStatusName:
@@ -995,6 +997,13 @@ public final class PreferencesHelper {
                     intArray(cfg.getProjects()),
                     "System.Int32[]");
         }
+        if (preferences.contains(ReportConfiguration.TagsName)) {
+            fillContainer(
+                    builder,
+                    ReportConfiguration.TagsName,
+                    intArray(cfg.getTags()),
+                    "System.Int32[]");
+        }
         if (preferences.contains(ReportConfiguration.AccountIdName)) {
             fillContainer(
                     builder,
@@ -1015,6 +1024,14 @@ public final class PreferencesHelper {
             fillContainer(
                     builder,
                     ReportConfiguration.IncludeEmptyProjectName,
+                    "&lt;?xml version=\"1.0\" encoding=\"utf-16\"?&gt;" +
+                            "&lt;boolean&gt;" + (cfg.considerEmptyProject() ? "true" : "false") + "&lt;/boolean&gt;",
+                    "System.Boolean");
+        }
+        if (preferences.contains(ReportConfiguration.WithoutTagsName)) {
+            fillContainer(
+                    builder,
+                    ReportConfiguration.WithoutTagsName,
                     "&lt;?xml version=\"1.0\" encoding=\"utf-16\"?&gt;" +
                             "&lt;boolean&gt;" + (cfg.considerEmptyProject() ? "true" : "false") + "&lt;/boolean&gt;",
                     "System.Boolean");

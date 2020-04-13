@@ -117,7 +117,10 @@ public class AccountsSelectionDialogFragment extends DialogFragment {
                 .setNegativeButton(R.string.dialog_cancel, (di, what) -> mCancelListener.onClick(null))
                 .setPositiveButton(R.string.dialog_ok, (di, what) -> mOkListener.onClick(null));
 
-        return builder.create();
+        AlertDialog dialog = builder.create();
+        dialog.setOnShowListener(di -> raiseNoneSelected());
+
+        return dialog;
     }
 
     @Override
@@ -192,16 +195,9 @@ public class AccountsSelectionDialogFragment extends DialogFragment {
                             }
                         });
                         adapter.setTracker(tracker);
+                        raiseNoneSelected();
                     }
                 });
-
-//        SearchView searchView = view.findViewById(R.id.search_view);
-//        mCompositeDisposable.add(RxSearchView.queryTextChangeEvents(searchView)
-//                .debounce(Settings.SEARCH_DELAY, TimeUnit.MILLISECONDS)
-//                .distinctUntilChanged()
-//                .subscribeOn(Schedulers.io())
-//                .observeOn(AndroidSchedulers.mainThread())
-//                .subscribe());
     }
 
     private void saveState() {

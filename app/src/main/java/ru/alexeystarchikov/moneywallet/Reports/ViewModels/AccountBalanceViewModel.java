@@ -67,6 +67,7 @@ public class AccountBalanceViewModel extends CustomReportViewModel {
         boolean hasCategories = applyCategoriesFilter(transactionsConditions, "Transaction");
         boolean hasProjects = applyProjectsFilter(transactionsConditions, "Transaction");
         applyConfirmationFilter(transactionsConditions);
+        applyTagsFilter(transactionsConditions);
 
         if (hasCategories || hasProjects) {
             transactionsConditions.append("AND ((SELECT count(*) FROM Split WHERE ParentTransactionTransactionID=TransactionID)=0)").append("\n");
@@ -192,7 +193,8 @@ public class AccountBalanceViewModel extends CustomReportViewModel {
         return new ReportSettings[]{
                 ReportSettings.Dates, ReportSettings.ReportFrequency, ReportSettings.SingleAccount,
                 ReportSettings.Receivers, ReportSettings.Categories, ReportSettings.Projects,
-                ReportSettings.TransactionConfirmStatus, ReportSettings.ReportCurrency
+                ReportSettings.TransactionConfirmStatus, ReportSettings.ReportCurrency,
+                ReportSettings.Tags
         };
     }
 

@@ -133,7 +133,10 @@ public class CategoriesSelectionDialogFragment extends DialogFragment {
                 .setNegativeButton(R.string.dialog_cancel, (di, what) -> cancelListener.onClick(null))
                 .setPositiveButton(R.string.dialog_ok, (di, what) -> okListener.onClick(null));
 
-        return builder.create();
+        AlertDialog dialog = builder.create();
+        dialog.setOnShowListener(di -> raiseNoneSelected());
+
+        return dialog;
     }
 
     @Override
@@ -223,16 +226,6 @@ public class CategoriesSelectionDialogFragment extends DialogFragment {
                                             public Long getSelectionKey() {
                                                 return (long) vh.getAdapterPosition();
                                             }
-
-//                                        @Override
-//                                        public boolean inSelectionHotspot(@NonNull MotionEvent e) {
-//                                            return selectionMode;
-//                                        }
-//
-//                                        @Override
-//                                        public boolean inDragRegion(@NonNull MotionEvent e) {
-//                                            return false;
-//                                        }
                                         };
                                     }
                                 }
@@ -331,8 +324,8 @@ public class CategoriesSelectionDialogFragment extends DialogFragment {
         } else {
             List<Category> list = new ArrayList<>();
             adapter.setItems(list);
-            raiseNoneSelected();
         }
+        raiseNoneSelected();
     }
 
     private void saveState() {
