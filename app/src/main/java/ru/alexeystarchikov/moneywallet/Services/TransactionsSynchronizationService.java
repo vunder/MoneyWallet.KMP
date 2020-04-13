@@ -62,6 +62,7 @@ import ru.alexeystarchikov.moneywallet.Models.DateTypeConverter;
 import ru.alexeystarchikov.moneywallet.Models.Project;
 import ru.alexeystarchikov.moneywallet.Models.Receiver;
 import ru.alexeystarchikov.moneywallet.Models.Split;
+import ru.alexeystarchikov.moneywallet.Models.Tag;
 import ru.alexeystarchikov.moneywallet.Models.Transaction;
 import ru.alexeystarchikov.moneywallet.Models.TransactionLocation;
 import ru.alexeystarchikov.moneywallet.Services.Notifications.ModelFactory;
@@ -376,6 +377,24 @@ public class TransactionsSynchronizationService
                                                     mDatabase.getTransactionDao().add(split);
                                                 }
                                             }
+                                            if (model.Tags != null) {
+                                                //Adding new tags
+                                                List<String> allTags = mDatabase.getTagDao().getAllTags();
+                                                for (String tag : model.Tags) {
+                                                    if (!allTags.contains(tag))
+                                                        mDatabase.getTagDao().insert(new Tag(tag));
+                                                    mDatabase.getTagDao().addTag(transaction.getId(), tag);
+                                                }
+                                            }
+                                            if (model.OtherTransaction != null && model.OtherTransaction.Tags != null) {
+                                                //Adding new tags
+                                                List<String> allTags = mDatabase.getTagDao().getAllTags();
+                                                for (String tag : model.Tags) {
+                                                    if (!allTags.contains(tag))
+                                                        mDatabase.getTagDao().insert(new Tag(tag));
+                                                    mDatabase.getTagDao().addTag(transaction.getOtherTransactionId(), tag);
+                                                }
+                                            }
 
                                             updateAccount(mDatabase.getAccountDao(), accountToUpdate);
 
@@ -629,6 +648,47 @@ public class TransactionsSynchronizationService
                                                 mDatabase.getTransactionDao().add(newLocation);
                                             }
 
+                                            //Tags
+                                            List<String> currentTags = mDatabase.getTagDao().getTags(oldTransaction.getId());
+                                            //Removing tags
+                                            for (String tag : currentTags) {
+                                                if (newModel.Tags == null || !newModel.Tags.contains(tag)) {
+                                                    mDatabase.getTagDao().removeTag(oldTransaction.getId(), tag);
+                                                }
+                                            }
+                                            //Adding new tags
+                                            if (newModel.Tags != null) {
+                                                List<String> allTags = mDatabase.getTagDao().getAllTags();
+                                                for (String tag : newModel.Tags) {
+                                                    if (!currentTags.contains(tag)) {
+                                                        if (!allTags.contains(tag))
+                                                            mDatabase.getTagDao().insert(new Tag(tag));
+                                                        mDatabase.getTagDao().addTag(oldTransaction.getId(), tag);
+                                                    }
+                                                }
+                                            }
+                                            if (newModel.OtherTransaction != null && oldTransaction.getOtherTransactionId() != null) {
+                                                //Tags
+                                                currentTags = mDatabase.getTagDao().getTags(oldTransaction.getOtherTransactionId());
+                                                //Removing tags
+                                                for (String tag : currentTags) {
+                                                    if (newModel.OtherTransaction.Tags == null || !newModel.OtherTransaction.Tags.contains(tag)) {
+                                                        mDatabase.getTagDao().removeTag(oldTransaction.getOtherTransactionId(), tag);
+                                                    }
+                                                }
+                                                //Adding new tags
+                                                if (newModel.OtherTransaction.Tags != null) {
+                                                    List<String> allTags = mDatabase.getTagDao().getAllTags();
+                                                    for (String tag : newModel.OtherTransaction.Tags) {
+                                                        if (!currentTags.contains(tag)) {
+                                                            if (!allTags.contains(tag))
+                                                                mDatabase.getTagDao().insert(new Tag(tag));
+                                                            mDatabase.getTagDao().addTag(oldTransaction.getOtherTransactionId(), tag);
+                                                        }
+                                                    }
+                                                }
+                                            }
+
                                             updateAccount(mDatabase.getAccountDao(), accountToUpdate);
 
                                             TransactionNotification newTransactionNotification = ModelFactory.toNotification(mDatabase, oldTransaction);
@@ -843,6 +903,9 @@ public class TransactionsSynchronizationService
                         }
                     }
                     break;
+                case "Tags":
+                    model.Tags = parseTags(node);
+                    break;
                 case "Position":
                     model.Position = parseLocationModel(node);
                     break;
@@ -906,6 +969,19 @@ public class TransactionsSynchronizationService
             }
         }
         return model;
+    }
+
+    private static List<String> parseTags(@NotNull Node elementNode) {
+        if (!elementNode.hasChildNodes())
+            return null;
+        List<String> tags = new ArrayList<>();
+        NodeList nodes = elementNode.getChildNodes();
+        for (int i = 0; i < nodes.getLength(); ++i) {
+            Node node = nodes.item(i);
+            if (node.getNodeName().equals("string"))
+                tags.add(node.getTextContent());
+        }
+        return tags;
     }
 
     private void updateAccount(AccountDao dao, List<Integer> accountIds) {
