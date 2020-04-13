@@ -95,6 +95,7 @@ public class ProjectsReportViewModel extends CustomReportViewModel implements Re
         applyReceiversFilter(transactionsConditions);
         applyCategoriesFilter(transactionsConditions, "Transaction");
         applyConfirmationFilter(transactionsConditions);
+        applyConfirmationFilter(transactionsConditions);
         transactionsConditions.append(" AND ((SELECT count(*) FROM Split WHERE ParentTransactionTransactionID=TransactionID)=0)");
 
         StringBuilder splitsConditions = new StringBuilder("(Split.ProjectProjectID=?)");

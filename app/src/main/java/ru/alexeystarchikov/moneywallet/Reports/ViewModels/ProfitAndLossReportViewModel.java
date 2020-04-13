@@ -67,6 +67,7 @@ public class ProfitAndLossReportViewModel extends CustomReportViewModel {
         applyCategoriesFilter(transactionsConditions, "Transaction");
         applyProjectsFilter(transactionsConditions, "Transaction");
         applyConfirmationFilter(transactionsConditions);
+        applyConfirmationFilter(transactionsConditions);
         transactionsConditions.append(" AND (`Transaction`.OtherTransactionTransactionID IS NULL)");
         transactionsConditions.append(" AND ((SELECT count(*) FROM Split WHERE ParentTransactionTransactionID=TransactionID)=0)");
 

@@ -52,18 +52,18 @@ public class NetWorthReportViewModel extends CustomReportViewModel {
         boolean preserveDecimals = PreferenceManager.getDefaultSharedPreferences(getApplication()).getBoolean(PreferencesHelper.PRESERVE_DECIMALS, false);
         currency.setPreserveDecimals(preserveDecimals);
 
-        StringBuilder conditions = new StringBuilder();
-        applyAccountsFilter(conditions);
-        applyReceiversFilter(conditions);
-        boolean hasCategories = applyCategoriesFilter(conditions, "Transaction");
-        boolean hasProjects = applyProjectsFilter(conditions, "Transaction");
-        applyConfirmationFilter(conditions);
+        StringBuilder transactionsConditions = new StringBuilder();
+        applyAccountsFilter(transactionsConditions);
+        applyReceiversFilter(transactionsConditions);
+        boolean hasCategories = applyCategoriesFilter(transactionsConditions, "Transaction");
+        boolean hasProjects = applyProjectsFilter(transactionsConditions, "Transaction");
+        applyConfirmationFilter(transactionsConditions);
 
-        StringBuilder transactionsConditions = new StringBuilder(conditions);
         StringBuilder splitsConditions = new StringBuilder();
         if (hasCategories || hasProjects) {
             transactionsConditions.append("AND ((SELECT count(*) FROM Split WHERE ParentTransactionTransactionID=TransactionID)=0)").append("\n");
         }
+        applyTagsFilter(transactionsConditions);
         String currencyStatement = currency.isMain()
                 ? SQLQueryHelper.getCurrencyRateStatement()
                 : String.format(

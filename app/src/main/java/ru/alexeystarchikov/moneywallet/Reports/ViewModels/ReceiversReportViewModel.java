@@ -80,6 +80,7 @@ public class ReceiversReportViewModel extends CustomReportViewModel implements R
         applyCategoriesFilter(transactionsConditions, "Transaction");
         applyProjectsFilter(transactionsConditions, "Transaction");
         applyConfirmationFilter(transactionsConditions);
+        applyConfirmationFilter(transactionsConditions);
 
         String currencyStatement = currency.isMain()
                 ? SQLQueryHelper.getCurrencyRateStatement()

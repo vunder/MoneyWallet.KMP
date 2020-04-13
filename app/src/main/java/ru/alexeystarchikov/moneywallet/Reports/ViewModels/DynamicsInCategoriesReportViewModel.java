@@ -85,6 +85,7 @@ public class DynamicsInCategoriesReportViewModel extends CustomReportViewModel {
         applyReceiversFilter(transactionsConditions);
         applyProjectsFilter(transactionsConditions, "Transaction");
         applyConfirmationFilter(transactionsConditions);
+        applyTagsFilter(transactionsConditions);
         transactionsConditions.append(" AND ((SELECT count(*) FROM Split WHERE ParentTransactionTransactionID=TransactionID)=0)");
 
         StringBuilder splitConditions = new StringBuilder();
