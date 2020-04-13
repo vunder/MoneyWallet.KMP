@@ -223,16 +223,6 @@ public class CategoriesSelectionDialogFragment extends DialogFragment {
                                             public Long getSelectionKey() {
                                                 return (long) vh.getAdapterPosition();
                                             }
-
-//                                        @Override
-//                                        public boolean inSelectionHotspot(@NonNull MotionEvent e) {
-//                                            return selectionMode;
-//                                        }
-//
-//                                        @Override
-//                                        public boolean inDragRegion(@NonNull MotionEvent e) {
-//                                            return false;
-//                                        }
                                         };
                                     }
                                 }
@@ -331,8 +321,8 @@ public class CategoriesSelectionDialogFragment extends DialogFragment {
         } else {
             List<Category> list = new ArrayList<>();
             adapter.setItems(list);
-            raiseNoneSelected();
         }
+        raiseNoneSelected();
     }
 
     private void saveState() {

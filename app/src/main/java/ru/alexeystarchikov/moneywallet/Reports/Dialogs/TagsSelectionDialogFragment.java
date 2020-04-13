@@ -154,75 +154,69 @@ public class TagsSelectionDialogFragment extends DialogFragment {
         TagAdapter adapter = new TagAdapter();
         recyclerView.setAdapter(adapter);
 
-        if (database.getTagDao().hasItems()) {
-            List<Tag> list = database.getTagDao().all();
-            if (list != null) {
-                items = list;
-                adapter.setItems(list);
+        List<Tag> list = database.getTagDao().all();
+        items = list;
+        adapter.setItems(list);
+        if (!list.isEmpty()) {
+            tracker = new SelectionTracker.Builder<>(
+                    "mySelection",
+                    recyclerView,
+                    new MyStableIdKeyProvider(recyclerView),
+                    new ItemDetailsLookup<Long>() {
+                        @Nullable
+                        @Override
+                        public ItemDetails<Long> getItemDetails(@NonNull MotionEvent e) {
+                            View view = recyclerView.findChildViewUnder(e.getX(), e.getY());
+                            if (view != null) {
+                                RecyclerView.ViewHolder vh = recyclerView.getChildViewHolder(view);
+                                if (vh != null) {
+                                    return new ItemDetailsLookup.ItemDetails<Long>() {
+                                        @Override
+                                        public int getPosition() {
+                                            return vh.getAdapterPosition();
+                                        }
 
-                tracker = new SelectionTracker.Builder<>(
-                        "mySelection",
-                        recyclerView,
-                        new MyStableIdKeyProvider(recyclerView),
-                        new ItemDetailsLookup<Long>() {
-                            @Nullable
-                            @Override
-                            public ItemDetails<Long> getItemDetails(@NonNull MotionEvent e) {
-                                View view = recyclerView.findChildViewUnder(e.getX(), e.getY());
-                                if (view != null) {
-                                    RecyclerView.ViewHolder vh = recyclerView.getChildViewHolder(view);
-                                    if (vh != null) {
-                                        return new ItemDetailsLookup.ItemDetails<Long>() {
-                                            @Override
-                                            public int getPosition() {
-                                                return vh.getAdapterPosition();
-                                            }
-
-                                            @Override
-                                            public Long getSelectionKey() {
-                                                return (long) vh.getAdapterPosition();
-                                            }
-                                        };
-                                    }
+                                        @Override
+                                        public Long getSelectionKey() {
+                                            return (long) vh.getAdapterPosition();
+                                        }
+                                    };
                                 }
-                                return null;
                             }
-                        },
-                        StorageStrategy.createLongStorage()
-                )
-                        .build();
-                int[] ids = viewModel.getConfiguration().getTags();
-                if (ids != null) {
-                    for (Tag tag : list) {
-                        if (tag != null) {
-                            int i = 0;
-                            while (i < ids.length) {
-                                if (tag.getId() == ids[i]) {
-                                    tracker.select((long) list.indexOf(tag));
-                                    break;
-                                }
-                                ++i;
+                            return null;
+                        }
+                    },
+                    StorageStrategy.createLongStorage()
+            )
+                    .build();
+            int[] ids = viewModel.getConfiguration().getTags();
+            if (ids != null) {
+                for (Tag tag : list) {
+                    if (tag != null) {
+                        int i = 0;
+                        while (i < ids.length) {
+                            if (tag.getId() == ids[i]) {
+                                tracker.select((long) list.indexOf(tag));
+                                break;
                             }
+                            ++i;
                         }
                     }
-                } else {
-                    for (long i = 0; i < list.size(); ++i) {
-                        tracker.select(i);
-                    }
                 }
-                tracker.addObserver(new SelectionTracker.SelectionObserver() {
-                    @Override
-                    public void onSelectionChanged() {
-                        raiseNoneSelected();
-                    }
-                });
-                adapter.setTracker(tracker);
+            } else {
+                for (long i = 0; i < list.size(); ++i) {
+                    tracker.select(i);
+                }
             }
-        } else {
-            List<Tag> list = new ArrayList<>();
-            adapter.setItems(list);
-            raiseNoneSelected();
+            tracker.addObserver(new SelectionTracker.SelectionObserver() {
+                @Override
+                public void onSelectionChanged() {
+                    raiseNoneSelected();
+                }
+            });
+            adapter.setTracker(tracker);
         }
+        raiseNoneSelected();
     }
 
     private void saveState() {

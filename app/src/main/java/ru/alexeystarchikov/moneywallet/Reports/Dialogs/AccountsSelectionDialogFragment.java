@@ -192,16 +192,9 @@ public class AccountsSelectionDialogFragment extends DialogFragment {
                             }
                         });
                         adapter.setTracker(tracker);
+                        raiseNoneSelected();
                     }
                 });
-
-//        SearchView searchView = view.findViewById(R.id.search_view);
-//        mCompositeDisposable.add(RxSearchView.queryTextChangeEvents(searchView)
-//                .debounce(Settings.SEARCH_DELAY, TimeUnit.MILLISECONDS)
-//                .distinctUntilChanged()
-//                .subscribeOn(Schedulers.io())
-//                .observeOn(AndroidSchedulers.mainThread())
-//                .subscribe());
     }
 
     private void saveState() {

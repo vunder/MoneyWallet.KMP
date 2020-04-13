@@ -221,6 +221,7 @@ public class ReceiversSelectionDialogFragment extends DialogFragment {
                                         });
                                         adapter.setTracker(tracker);
                                     }
+                                    raiseNoneSelected();
                                 });
                     } else {
                         List<Receiver> list = new ArrayList<>();
@@ -228,14 +229,6 @@ public class ReceiversSelectionDialogFragment extends DialogFragment {
                         raiseNoneSelected();
                     }
                 });
-
-//        SearchView searchView = view.findViewById(R.id.search_view);
-//        mCompositeDisposable.add(RxSearchView.queryTextChangeEvents(searchView)
-//                .debounce(Settings.SEARCH_DELAY, TimeUnit.MILLISECONDS)
-//                .distinctUntilChanged()
-//                .subscribeOn(Schedulers.io())
-//                .observeOn(AndroidSchedulers.mainThread())
-//                .subscribe());
     }
 
     private void saveState() {
