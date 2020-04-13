@@ -233,6 +233,14 @@ public class ReportConfiguration implements SharedPreferences.OnSharedPreference
         setArray(TagsName, value);
     }
 
+    public boolean withoutTags() {
+        return preferences.getBoolean(WithoutTagsName, true);
+    }
+
+    public void setWithoutTags(boolean value) {
+        preferences.edit().putBoolean(WithoutTagsName, value).apply();
+    }
+
     public boolean considerEmptyProject() {
         return preferences.getBoolean(IncludeEmptyProjectName, true);
     }

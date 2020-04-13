@@ -159,14 +159,14 @@ public class ReportSettingsFragment extends Fragment {
             implements View.OnClickListener {
 
         private ReportSettings mReportSettings;
-        private TextView mTitle;
-        private TextView mValue;
+        private TextView titleTextView;
+        private TextView valueTextView;
 
         private ReportSettingsHolder(LayoutInflater inflater, ViewGroup parent) {
             super(inflater.inflate(R.layout.list_item_report_settings, parent, false));
 
-            mTitle = itemView.findViewById(R.id.settings_title);
-            mValue = itemView.findViewById(R.id.settings_value);
+            titleTextView = itemView.findViewById(R.id.settings_title);
+            valueTextView = itemView.findViewById(R.id.settings_value);
             itemView.setOnClickListener(this);
         }
 
@@ -175,40 +175,40 @@ public class ReportSettingsFragment extends Fragment {
             ReportConfiguration configuration = viewModel.getConfiguration();
             switch (mReportSettings) {
                 case Dates:
-                    mTitle.setText(R.string.report_settings_dates);
+                    titleTextView.setText(R.string.report_settings_dates);
                     ReportDateRange dateRange = viewModel.getDateRange();
                     switch (dateRange) {
                         case Months1:
-                            mValue.setText(R.string.report_settings_dates_month1);
+                            valueTextView.setText(R.string.report_settings_dates_month1);
                             break;
                         case PrevMonth:
-                            mValue.setText(R.string.report_settings_dates_prev_month);
+                            valueTextView.setText(R.string.report_settings_dates_prev_month);
                             break;
                         case Months3:
-                            mValue.setText(R.string.report_settings_dates_months3);
+                            valueTextView.setText(R.string.report_settings_dates_months3);
                             break;
                         case HalfYear:
-                            mValue.setText(R.string.report_settings_dates_half_year);
+                            valueTextView.setText(R.string.report_settings_dates_half_year);
                             break;
                         case Year:
-                            mValue.setText(R.string.report_settings_dates_year);
+                            valueTextView.setText(R.string.report_settings_dates_year);
                             break;
                         case AllTheTime:
-                            mValue.setText(R.string.report_settings_dates_all_the_time);
+                            valueTextView.setText(R.string.report_settings_dates_all_the_time);
                             break;
                         default:
                             Date[] dates = new Date[2];
                             configuration.getDateRange(dates, dateRange);
                             DateFormat dateFormat = DateFormat.getDateInstance(DateFormat.DEFAULT);
-                            mValue.setText(String.format("%s - %s", dateFormat.format(dates[0]), dateFormat.format(dates[1])));
+                            valueTextView.setText(String.format("%s - %s", dateFormat.format(dates[0]), dateFormat.format(dates[1])));
                             break;
                     }
                     break;
                 case Accounts:
-                    mTitle.setText(R.string.report_settings_accounts);
+                    titleTextView.setText(R.string.report_settings_accounts);
                     int[] accounts = configuration.getAccounts();
                     if (accounts == null) {
-                        mValue.setText(R.string.report_settings_accounts_all_accounts);
+                        valueTextView.setText(R.string.report_settings_accounts_all_accounts);
                     } else {
                         List<String> names = new ArrayList<>();
                         int i = 0;
@@ -223,26 +223,26 @@ public class ReportSettingsFragment extends Fragment {
                         if (accounts.length > 3) {
                             value += ", ...";
                         }
-                        mValue.setText(value);
+                        valueTextView.setText(value);
                     }
                     break;
                 case SingleAccount:
-                    mTitle.setText(R.string.report_settings_single_account);
+                    titleTextView.setText(R.string.report_settings_single_account);
                     int accountId = configuration.getAccountId();
                     Account account = accountId > 0 ?
                             database.getAccountDao().get(accountId) :
                             database.getAccountDao().first();
-                    mValue.setText(account.getName());
+                    valueTextView.setText(account.getName());
                     break;
                 case Categories:
-                    mTitle.setText(R.string.report_settings_categories);
+                    titleTextView.setText(R.string.report_settings_categories);
                     int[] categories = configuration.getCategories();
                     boolean includeEmpty = configuration.considerEmptyCategory();
                     if (categories == null) {
                         if (includeEmpty) {
-                            mValue.setText(R.string.report_settings_categories_any_category);
+                            valueTextView.setText(R.string.report_settings_categories_any_category);
                         } else {
-                            mValue.setText(R.string.report_settings_categories_all_not_empty_category);
+                            valueTextView.setText(R.string.report_settings_categories_all_not_empty_category);
                         }
                     } else {
                         List<String> categoryNames = new ArrayList<>();
@@ -261,18 +261,18 @@ public class ReportSettingsFragment extends Fragment {
                         if (categories.length > Math.min((includeEmpty ? 2 : 3), categories.length)) {
                             value += ", ...";
                         }
-                        mValue.setText(value);
+                        valueTextView.setText(value);
                     }
                     break;
                 case Projects:
-                    mTitle.setText(R.string.report_settings_projects);
+                    titleTextView.setText(R.string.report_settings_projects);
                     int[] projects = configuration.getProjects();
                     includeEmpty = configuration.considerEmptyProject();
                     if (projects == null) {
                         if (includeEmpty) {
-                            mValue.setText(R.string.report_settings_projects_any_project);
+                            valueTextView.setText(R.string.report_settings_projects_any_project);
                         } else {
-                            mValue.setText(R.string.report_settings_projects_all_not_empty_project);
+                            valueTextView.setText(R.string.report_settings_projects_all_not_empty_project);
                         }
                     } else {
                         List<String> projectNames = new ArrayList<>();
@@ -288,18 +288,18 @@ public class ReportSettingsFragment extends Fragment {
                         if (projects.length > Math.min((includeEmpty ? 2 : 3), projects.length)) {
                             value += ", ...";
                         }
-                        mValue.setText(value);
+                        valueTextView.setText(value);
                     }
                     break;
                 case Receivers:
-                    mTitle.setText(R.string.report_settings_receivers);
+                    titleTextView.setText(R.string.report_settings_receivers);
                     int[] receivers = configuration.getReceivers();
                     includeEmpty = configuration.considerEmptyReceiver();
                     if (receivers == null) {
                         if (includeEmpty) {
-                            mValue.setText(R.string.report_settings_receivers_any_receiver);
+                            valueTextView.setText(R.string.report_settings_receivers_any_receiver);
                         } else {
-                            mValue.setText(R.string.report_settings_receivers_all_not_empty_receiver);
+                            valueTextView.setText(R.string.report_settings_receivers_all_not_empty_receiver);
                         }
                     } else {
                         List<String> receiverNames = new ArrayList<>();
@@ -315,14 +315,14 @@ public class ReportSettingsFragment extends Fragment {
                         if (receivers.length > Math.min((includeEmpty ? 2 : 3), receivers.length)) {
                             value += ", ...";
                         }
-                        mValue.setText(value);
+                        valueTextView.setText(value);
                     }
                     break;
                 case AtLeastOneProject:
-                    mTitle.setText(R.string.report_settings_at_least_one_project);
+                    titleTextView.setText(R.string.report_settings_at_least_one_project);
                     projects = configuration.getProjects();
                     if (projects == null) {
-                        mValue.setText(R.string.report_settings_projects_all_not_empty_project);
+                        valueTextView.setText(R.string.report_settings_projects_all_not_empty_project);
                     } else {
                         List<String> names = new ArrayList<>();
                         int i = 0;
@@ -337,14 +337,14 @@ public class ReportSettingsFragment extends Fragment {
                         if (projects.length > 3) {
                             value += ", ...";
                         }
-                        mValue.setText(value);
+                        valueTextView.setText(value);
                     }
                     break;
                 case IncomeCategories:
-                    mTitle.setText(R.string.report_settings_income_categories);
+                    titleTextView.setText(R.string.report_settings_income_categories);
                     categories = configuration.getCategories();
                     if (categories == null) {
-                        mValue.setText(R.string.report_settings_categories_all_income_categories);
+                        valueTextView.setText(R.string.report_settings_categories_all_income_categories);
                     } else {
                         List<String> names = new ArrayList<>();
                         int i = 0;
@@ -359,14 +359,14 @@ public class ReportSettingsFragment extends Fragment {
                         if (categories.length > 3) {
                             value += ", ...";
                         }
-                        mValue.setText(value);
+                        valueTextView.setText(value);
                     }
                     break;
                 case ExpenseCategories:
-                    mTitle.setText(R.string.report_settings_expense_categories);
+                    titleTextView.setText(R.string.report_settings_expense_categories);
                     categories = configuration.getCategories();
                     if (categories == null) {
-                        mValue.setText(R.string.report_settings_categories_all_expense_categories);
+                        valueTextView.setText(R.string.report_settings_categories_all_expense_categories);
                     } else {
                         List<String> names = new ArrayList<>();
                         int i = 0;
@@ -381,55 +381,55 @@ public class ReportSettingsFragment extends Fragment {
                         if (categories.length > 3) {
                             value += ", ...";
                         }
-                        mValue.setText(value);
+                        valueTextView.setText(value);
                     }
                     break;
                 case TransactionConfirmStatus:
-                    mTitle.setText(R.string.report_settings_transaction_confirmation_status);
+                    titleTextView.setText(R.string.report_settings_transaction_confirmation_status);
                     switch (configuration.confirmation()) {
                         case AnyTransaction:
-                            mValue.setText(R.string.report_settings_transaction_confirmation_status_any_transaction);
+                            valueTextView.setText(R.string.report_settings_transaction_confirmation_status_any_transaction);
                             break;
                         case ConfirmedTransactions:
-                            mValue.setText(R.string.report_settings_transaction_confirmation_status_confirmed_transactions);
+                            valueTextView.setText(R.string.report_settings_transaction_confirmation_status_confirmed_transactions);
                             break;
                         case NotConfirmedTransactions:
-                            mValue.setText(R.string.report_settings_transaction_confirmation_status_not_confirmed_transactions);
+                            valueTextView.setText(R.string.report_settings_transaction_confirmation_status_not_confirmed_transactions);
                             break;
                     }
                     break;
                 case ReportCurrency:
-                    mTitle.setText(R.string.report_settings_report_currency);
+                    titleTextView.setText(R.string.report_settings_report_currency);
                     int currencyId = configuration.getCurrencyId();
                     if (currencyId <= 0 || currencyId == database.getCurrencyDao().getMainCurrency().getId()) {
-                        mValue.setText(R.string.currency_maincurrency);
+                        valueTextView.setText(R.string.currency_maincurrency);
                     } else {
                         Currency currency = database.getCurrencyDao().get(currencyId);
-                        mValue.setText(String.format("%s, %s", currency.getName(), currency.getSuffix()));
+                        valueTextView.setText(String.format("%s, %s", currency.getName(), currency.getSuffix()));
                     }
                     break;
                 case ReportFrequency:
-                    mTitle.setText(R.string.report_settings_report_frequency);
+                    titleTextView.setText(R.string.report_settings_report_frequency);
                     switch (viewModel.getFrequency()) {
                         case Day:
-                            mValue.setText(R.string.report_settings_report_frequency_day);
+                            valueTextView.setText(R.string.report_settings_report_frequency_day);
                             break;
                         case Week:
-                            mValue.setText(R.string.report_settings_report_frequency_week);
+                            valueTextView.setText(R.string.report_settings_report_frequency_week);
                             break;
                         case Month:
-                            mValue.setText(R.string.report_settings_report_frequency_month);
+                            valueTextView.setText(R.string.report_settings_report_frequency_month);
                             break;
                         case Year:
-                            mValue.setText(R.string.report_settings_report_frequency_year);
+                            valueTextView.setText(R.string.report_settings_report_frequency_year);
                             break;
                     }
                     break;
                 case AtLeastOneReceiver:
-                    mTitle.setText(R.string.report_settings_at_least_one_receiver);
+                    titleTextView.setText(R.string.report_settings_at_least_one_receiver);
                     receivers = configuration.getReceivers();
                     if (receivers == null) {
-                        mValue.setText(R.string.report_settings_receivers_all_not_empty_receiver);
+                        valueTextView.setText(R.string.report_settings_receivers_all_not_empty_receiver);
                     } else {
                         String[] receiverNames = new String[Math.min(receivers.length, 3)];
                         for (int i = 0; i < receiverNames.length; ++i) {
@@ -439,19 +439,19 @@ public class ReportSettingsFragment extends Fragment {
                         if (receivers.length > 3) {
                             value += ", ...";
                         }
-                        mValue.setText(value);
+                        valueTextView.setText(value);
                     }
                     break;
                 case SplitCategories:
-                    mTitle.setText(R.string.report_settings_split_categories);
-                    mValue.setText(
+                    titleTextView.setText(R.string.report_settings_split_categories);
+                    valueTextView.setText(
                             configuration.splitCategories() ?
                                     R.string.report_settings_split_categories_true :
                                     R.string.report_settings_split_categories_false
                     );
                     break;
                 case SeveralCategories:
-                    mTitle.setText(R.string.report_settings_several_categories);
+                    titleTextView.setText(R.string.report_settings_several_categories);
                     categories = configuration.getCategories();
                     if (categories == null) {
                         List<Category> topCategories = database.getCategoryDao().getTopFrequentCategories(5);
@@ -463,7 +463,7 @@ public class ReportSettingsFragment extends Fragment {
                         }
                     }
                     if (categories == null) {
-                        mValue.setText("???");
+                        valueTextView.setText("???");
                     } else {
                         String[] categoryNames = new String[Math.min(categories.length, 3)];
                         for (int i = 0; i < categoryNames.length; ++i) {
@@ -473,26 +473,48 @@ public class ReportSettingsFragment extends Fragment {
                         if (categories.length > 3) {
                             value += ", ...";
                         }
-                        mValue.setText(value);
+                        valueTextView.setText(value);
                     }
                     break;
                 case IncludeSubcategories:
-                    mTitle.setText(R.string.report_settings_include_subcategories);
-                    mValue.setText(viewModel.getConfiguration().includeSubcategories() ?
+                    titleTextView.setText(R.string.report_settings_include_subcategories);
+                    valueTextView.setText(viewModel.getConfiguration().includeSubcategories() ?
                             R.string.report_settings_include_subcategories_true :
                             R.string.report_settings_include_subcategories_false);
                     break;
                 case SplitProjects:
-                    mTitle.setText(R.string.report_settings_split_projects);
-                    mValue.setText(
+                    titleTextView.setText(R.string.report_settings_split_projects);
+                    valueTextView.setText(
                             configuration.splitCategories() ?
                                     R.string.report_settings_split_projects_true :
                                     R.string.report_settings_split_projects_false
                     );
                     break;
                 case Tags:
-                    mTitle.setText(R.string.transaction_editor_field_tags);
-                    mValue.setText("<not implemented yet>");
+                    titleTextView.setText(R.string.transaction_editor_field_tags);
+                    int[] tags = configuration.getTags();
+                    if (tags == null) {
+                        valueTextView.setText(configuration.withoutTags()
+                                ? R.string.report_settings_tags_with_or_without
+                                : R.string.report_settings_tags_with_any_tag_only
+                        );
+                    } else {
+                        List<String> tagNames = new ArrayList<>();
+                        boolean withoutTags = configuration.withoutTags();
+                        if (withoutTags) {
+                            tagNames.add(getString(R.string.report_settings_tags_without_tags));
+                        }
+                        for (int id : tags) {
+                            tagNames.add(database.getTagDao().get(id).getName());
+                        }
+                        int idx = Math.min(2, tagNames.size() - (withoutTags ? 1 : 0));
+                        idx = Math.max(0, idx);
+                        String value = TextUtils.join(", ", tagNames.subList(0, idx));
+                        if (tags.length > Math.min((withoutTags ? 2 : 3), tags.length)) {
+                            value += ", ...";
+                        }
+                        valueTextView.setText(value);
+                    }
                     break;
             }
         }
@@ -530,7 +552,7 @@ public class ReportSettingsFragment extends Fragment {
                         }
                     }
                     new AlertDialog.Builder(getActivity())
-                            .setTitle(mTitle.getText())
+                            .setTitle(titleTextView.getText())
                             .setSingleChoiceItems(titles, index, (dialogInterface, what) -> {
                                 Account selectedAccount = accounts.get(what);
                                 configuration.setAccountId(selectedAccount.getId());
@@ -579,7 +601,7 @@ public class ReportSettingsFragment extends Fragment {
                     items[2] = getString(R.string.report_settings_transaction_confirmation_status_not_confirmed_transactions);
                     //Arrays.asList().toArray(new CharSequence[4]);
                     new AlertDialog.Builder(getActivity())
-                            .setTitle(mTitle.getText())
+                            .setTitle(titleTextView.getText())
                             .setSingleChoiceItems(items, configuration.confirmation().ordinal(), (dialogInterface, what) -> {
                                 configuration.setConfirmStatus(ConfirmStatus.values()[what]);
                                 dialogInterface.dismiss();
@@ -599,7 +621,7 @@ public class ReportSettingsFragment extends Fragment {
                         }
                     }
                     new AlertDialog.Builder(getActivity())
-                            .setTitle(mTitle.getText())
+                            .setTitle(titleTextView.getText())
                             .setSingleChoiceItems(titles, index, (dialogInterface, what) -> {
                                 Currency selectedCurrency = currencies.get(what);
                                 configuration.setCurrencyId(selectedCurrency.getId());
@@ -616,7 +638,7 @@ public class ReportSettingsFragment extends Fragment {
                     items[3] = getString(R.string.report_settings_report_frequency_year);
                     //Arrays.asList().toArray(new CharSequence[4]);
                     new AlertDialog.Builder(getActivity())
-                            .setTitle(mTitle.getText())
+                            .setTitle(titleTextView.getText())
                             .setSingleChoiceItems(items, viewModel.getFrequency().ordinal(), (dialogInterface, what) -> {
                                 configuration.setReportFrequency(ReportFrequency.values()[what]);
                                 dialogInterface.dismiss();
@@ -630,7 +652,7 @@ public class ReportSettingsFragment extends Fragment {
                     items[1] = getString(R.string.report_settings_split_categories_true);
                     //Arrays.asList().toArray(new CharSequence[4]);
                     new AlertDialog.Builder(getActivity())
-                            .setTitle(mTitle.getText())
+                            .setTitle(titleTextView.getText())
                             .setSingleChoiceItems(items, configuration.splitCategories() ? 1 : 0, (dialogInterface, what) -> {
                                 configuration.setSplitCategories(what == 1);
                                 dialogInterface.dismiss();
@@ -644,7 +666,7 @@ public class ReportSettingsFragment extends Fragment {
                     items[1] = getString(R.string.report_settings_include_subcategories_true);
                     //Arrays.asList().toArray(new CharSequence[4]);
                     new AlertDialog.Builder(getActivity())
-                            .setTitle(mTitle.getText())
+                            .setTitle(titleTextView.getText())
                             .setSingleChoiceItems(items, configuration.includeSubcategories() ? 1 : 0, (dialogInterface, what) -> {
                                 configuration.setIncludeSubcategories(what == 1);
                                 dialogInterface.dismiss();
@@ -657,7 +679,7 @@ public class ReportSettingsFragment extends Fragment {
                     items[0] = getString(R.string.report_settings_split_projects_false);
                     items[1] = getString(R.string.report_settings_split_projects_true);
                     new AlertDialog.Builder(getActivity())
-                            .setTitle(mTitle.getText())
+                            .setTitle(titleTextView.getText())
                             .setSingleChoiceItems(items, configuration.splitProjects() ? 1 : 0, (dialogInterface, what) -> {
                                 configuration.setSplitProjects(what == 1);
                                 dialogInterface.dismiss();
