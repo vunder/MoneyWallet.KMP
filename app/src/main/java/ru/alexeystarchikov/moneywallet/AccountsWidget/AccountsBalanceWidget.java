@@ -20,10 +20,13 @@ import ru.alexeystarchikov.moneywallet.StringUtils;
 public class AccountsBalanceWidget extends AppWidgetProvider {
     @Override
     public void onReceive(Context context, Intent intent) {
-        AppWidgetManager mgr = AppWidgetManager.getInstance(context);
+        AppWidgetManager appWidgetManager = AppWidgetManager.getInstance(context);
         if (!StringUtils.textChanged(intent.getAction(), AppWidgetManager.ACTION_APPWIDGET_UPDATE)) {
-            int[] appWidgetIds = mgr.getAppWidgetIds(new ComponentName(context, this.getClass()));
-            mgr.notifyAppWidgetViewDataChanged(appWidgetIds, R.id.accounts_list);
+            int[] appWidgetIds = appWidgetManager.getAppWidgetIds(new ComponentName(context, this.getClass()));
+            appWidgetManager.notifyAppWidgetViewDataChanged(appWidgetIds, R.id.accounts_list);
+            for (int appWidgetId : appWidgetIds) {
+                updateAppWidget(context, appWidgetManager, appWidgetId);
+            }
         }
         super.onReceive(context, intent);
     }
