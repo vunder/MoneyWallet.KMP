@@ -564,7 +564,8 @@
 	<string name="report_settings_include_subcategories_true">Отображать дерево категорий</string>
 	<string name="report_settings_tags_with_or_without">С тегами или без них</string>
 	<string name="report_settings_tags_with_any_tag_only">Только с тегами</string>
-	<string name="report_settings_tags_without_tags">&lt;Без тегов&gt;</string>
+	<string name="report_settings_tags_without_tags">Без тегов</string>
+	<string name="report_settings_tags_without_tags_state">&lt;Без тегов&gt;</string>
 	<string name="report_settings_tags">Тэги</string>
 	<string name="report_settings_check_all">Выбрать все</string>
 	<string name="report_settings_uncheck_all">Снять все</string>

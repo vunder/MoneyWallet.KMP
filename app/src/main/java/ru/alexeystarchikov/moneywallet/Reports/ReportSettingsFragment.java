@@ -46,6 +46,7 @@ import ru.alexeystarchikov.moneywallet.Reports.Dialogs.NewCustomReportDialogFrag
 import ru.alexeystarchikov.moneywallet.Reports.Dialogs.ProjectsSelectionDialogFragment;
 import ru.alexeystarchikov.moneywallet.Reports.Dialogs.ReceiversSelectionDialogFragment;
 import ru.alexeystarchikov.moneywallet.Reports.Dialogs.ReportDateRangeDialogFragment;
+import ru.alexeystarchikov.moneywallet.Reports.Dialogs.TagsSelectionDialogFragment;
 import ru.alexeystarchikov.moneywallet.Reports.Models.ConfirmStatus;
 import ru.alexeystarchikov.moneywallet.Reports.Models.ReportDateRange;
 import ru.alexeystarchikov.moneywallet.Reports.Models.ReportFrequency;
@@ -502,7 +503,7 @@ public class ReportSettingsFragment extends Fragment {
                         List<String> tagNames = new ArrayList<>();
                         boolean withoutTags = configuration.withoutTags();
                         if (withoutTags) {
-                            tagNames.add(getString(R.string.report_settings_tags_without_tags));
+                            tagNames.add(getString(R.string.report_settings_tags_without_tags_state));
                         }
                         for (int id : tags) {
                             tagNames.add(database.getTagDao().get(id).getName());
@@ -686,6 +687,11 @@ public class ReportSettingsFragment extends Fragment {
                                 refresh();
                             })
                             .show();
+                    break;
+                case Tags:
+                    TagsSelectionDialogFragment.select(getActivity().getSupportFragmentManager())
+                            .doOnSuccess(x -> refresh())
+                            .subscribe();
                     break;
             }
         }

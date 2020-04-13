@@ -16,7 +16,13 @@ public interface TagDao {
     @Query("DELETE FROM TagTransaction WHERE TransactionId=:transactionId AND TagId IN (SELECT Id FROM Tags WHERE name=:tag)")
     void removeTag(int transactionId, String tag);
 
-    @Query("SELECT name FROM Tags ORDER BY name")
+    @Query("SELECT COUNT(*) > 0 FROM Tags")
+    Boolean hasItems();
+
+    @Query("SELECT * FROM Tags ORDER BY Name")
+    List<Tag> all();
+
+    @Query("SELECT Name FROM Tags ORDER BY Name")
     List<String> getAllTags();
 
     @Query("SELECT Name FROM Tags INNER JOIN TagTransaction ON TagTransaction.TagId=Tags.Id AND TagTransaction.TransactionId=:transactionId")

@@ -563,7 +563,8 @@
     <string name="report_settings_tags">Tags</string>
     <string name="report_settings_tags_with_or_without">With or without tags</string>
     <string name="report_settings_tags_with_any_tag_only">With any tag only</string>
-    <string name="report_settings_tags_without_tags">&lt;Without tags&gt;</string>
+    <string name="report_settings_tags_without_tags">Without tags</string>
+    <string name="report_settings_tags_without_tags_state">&lt;Without tags&gt;</string>
     <string name="report_settings_check_all">Ověř vše</string>
     <string name="report_settings_uncheck_all">Zruš še</string>
     <string name="report_settings_new_report_name">Jméno</string>
