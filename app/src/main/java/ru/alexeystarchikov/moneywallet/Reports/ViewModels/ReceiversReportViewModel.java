@@ -80,7 +80,7 @@ public class ReceiversReportViewModel extends CustomReportViewModel implements R
         applyCategoriesFilter(transactionsConditions, "Transaction");
         applyProjectsFilter(transactionsConditions, "Transaction");
         applyConfirmationFilter(transactionsConditions);
-        applyConfirmationFilter(transactionsConditions);
+        applyTagsFilter(transactionsConditions);
 
         String currencyStatement = currency.isMain()
                 ? SQLQueryHelper.getCurrencyRateStatement()
@@ -157,6 +157,7 @@ public class ReceiversReportViewModel extends CustomReportViewModel implements R
         applyCategoriesFilter(transactionsConditions, "Transaction");
         applyProjectsFilter(transactionsConditions, "Transaction");
         applyConfirmationFilter(transactionsConditions);
+        applyTagsFilter(transactionsConditions);
 
         String transactionsQuery = String.format("SELECT `Transaction`.* FROM `Transaction` JOIN Account ON Account.AccountID=`Transaction`.AccountAccountID WHERE %s", transactionsConditions);
 
