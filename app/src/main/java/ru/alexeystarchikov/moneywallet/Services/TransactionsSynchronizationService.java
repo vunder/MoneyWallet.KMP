@@ -147,12 +147,12 @@ public class TransactionsSynchronizationService
         if (!mWrapper.isSyncEnabled())
             return;
 
-        if (mCalendarForSend == null) {
+        if (mCalendarForSend == null && mWrapper.isRegistered()) {
             sendCache();
         } else {
             Calendar calendar = Calendar.getInstance(Locale.getDefault());
             calendar.add(Calendar.SECOND, -30);
-            if (calendar.compareTo(mCalendarForSend) > 0) {
+            if (mCalendarForSend != null && calendar.compareTo(mCalendarForSend) > 0 && mWrapper.isRegistered()) {
                 sendCache();
             } else {
                 Single.create(s -> s.onSuccess(0))
@@ -169,12 +169,12 @@ public class TransactionsSynchronizationService
         if (!mWrapper.isSyncEnabled())
             return;
 
-        if (mCalendarForReceive == null) {
+        if (mCalendarForReceive == null && mWrapper.isRegistered()) {
             receiveCache();
         } else {
             Calendar calendar = Calendar.getInstance(Locale.getDefault());
             calendar.add(Calendar.SECOND, -30);
-            if (calendar.compareTo(mCalendarForReceive) > 0) {
+            if (mCalendarForReceive != null && calendar.compareTo(mCalendarForReceive) > 0 && mWrapper.isRegistered()) {
                 receiveCache();
             } else {
                 Single.create(s -> s.onSuccess(0))
