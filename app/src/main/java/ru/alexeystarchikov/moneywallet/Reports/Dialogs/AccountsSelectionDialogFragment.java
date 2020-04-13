@@ -117,7 +117,10 @@ public class AccountsSelectionDialogFragment extends DialogFragment {
                 .setNegativeButton(R.string.dialog_cancel, (di, what) -> mCancelListener.onClick(null))
                 .setPositiveButton(R.string.dialog_ok, (di, what) -> mOkListener.onClick(null));
 
-        return builder.create();
+        AlertDialog dialog = builder.create();
+        dialog.setOnShowListener(di -> raiseNoneSelected());
+
+        return dialog;
     }
 
     @Override
