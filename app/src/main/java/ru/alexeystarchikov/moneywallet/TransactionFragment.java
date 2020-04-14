@@ -383,11 +383,10 @@ public class TransactionFragment extends Fragment implements OnBackPressed {
 
     @OnClick(R.id.transaction_edit_save)
     void saveTransactionClick() {
-        if (getContext() == null || getActivity() == null || mViewPager == null || mViewPager.getAdapter() == null)
+        if (getActivity() == null)
             return;
 
         mViewModel.save().filter(x -> x).doOnSuccess(x -> getActivity().onBackPressed()).subscribe();
-//        mCompositeDisposable.add(mViewModel.save().filter(x -> x).subscribe(x -> getActivity().onBackPressed()));
     }
 
     private void scanSplits(String content) {

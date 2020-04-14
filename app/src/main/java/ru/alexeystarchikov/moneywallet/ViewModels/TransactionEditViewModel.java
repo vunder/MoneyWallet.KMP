@@ -1367,6 +1367,7 @@ public class TransactionEditViewModel extends AndroidViewModel {
                 ScheduledTransactionListFragment.updateScheduledHistory(mDatabase, scheduledTransaction, otherScheduledTransaction, scheduledSplits, ScheduleEditHistory.NothingToExecute);
             }
         }
+        mHasChangedData.setValue(false);
     }
 
     private void raiseChanged() {
