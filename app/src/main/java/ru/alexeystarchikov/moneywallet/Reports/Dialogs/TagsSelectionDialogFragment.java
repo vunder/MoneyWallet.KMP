@@ -319,4 +319,3 @@ public class TagsSelectionDialogFragment extends DialogFragment {
         }
     }
 }
-
