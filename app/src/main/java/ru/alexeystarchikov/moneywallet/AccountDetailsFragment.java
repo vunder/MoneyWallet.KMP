@@ -128,6 +128,7 @@ public class AccountDetailsFragment extends Fragment implements OnBackPressed {
     private AccountDetailsViewModel mViewModel;
     private SelectionTracker<Long> tracker;
     private boolean selectionMode = false;
+    private boolean searchActive = false;
 
     public AccountDetailsFragment() {
         // Required empty public constructor
@@ -497,15 +498,15 @@ public class AccountDetailsFragment extends Fragment implements OnBackPressed {
         menu.findItem(R.id.account_details_menu_search).setOnActionExpandListener(new MenuItem.OnActionExpandListener() {
             @Override
             public boolean onMenuItemActionExpand(MenuItem item) {
-                accountNameTextView.setText(null);
-                balanceTextView.setText(null);
+                searchActive = true;
+                updateSelectionMode();
                 return true;
             }
 
             @Override
             public boolean onMenuItemActionCollapse(MenuItem item) {
-                accountNameTextView.setText(mAccount.getName());
-                balanceTextView.setText(getBalanceText());
+                searchActive = false;
+                updateSelectionMode();
                 return true;
             }
         });
@@ -978,14 +979,20 @@ public class AccountDetailsFragment extends Fragment implements OnBackPressed {
     }
 
     private void updateSelectionMode() {
-        accountNameTextView.setText(selectionMode
-                ? Integer.toString(tracker.getSelection().size())
-                : mAccount.getName()
-        );
-        balanceTextView.setText(selectionMode
-                ? mCurrency.amountToText(mDatabase.getTransactionDao().sumTransactionsForAccount(tracker.getSelection()))
-                : getBalanceText()
-        );
+        if (searchActive)
+            accountNameTextView.setText(null);
+        else
+            accountNameTextView.setText(selectionMode
+                    ? Integer.toString(tracker.getSelection().size())
+                    : mAccount.getName()
+            );
+        if (searchActive)
+            balanceTextView.setText(null);
+        else
+            balanceTextView.setText(selectionMode
+                    ? mCurrency.amountToText(mDatabase.getTransactionDao().sumTransactionsForAccount(tracker.getSelection()))
+                    : getBalanceText()
+            );
         toolbar.setNavigationIcon(selectionMode ? R.drawable.ic_clear_white_24dp : R.drawable.ic_arrow_back_white_24dp);
         if (optionsMenu != null) {
             optionsMenu.findItem(R.id.list_transaction_menu_filter).setVisible(!selectionMode);
