@@ -863,18 +863,6 @@ public class TransactionEditViewModel extends AndroidViewModel {
         raiseTags();
     }
 
-//    public void addTag(String tag) {
-//        tags.add(tag);
-//        raiseTags();
-//        raiseChanged();
-//    }
-//
-//    public void removeTag(String tag) {
-//        tags.remove(tag);
-//        raiseTags();
-//        raiseChanged();
-//    }
-
     public Single<Boolean> save() {
         //checking canSave
         if (!canSave()) {

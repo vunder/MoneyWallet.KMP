@@ -13,7 +13,7 @@ public interface TagDao {
     @Insert
     long insert(Tag tag);
 
-    @Query("DELETE FROM TagTransaction WHERE TransactionId=:transactionId AND TagId IN (SELECT Id FROM Tags WHERE name=:tag)")
+    @Query("DELETE FROM TagTransaction WHERE TransactionId=:transactionId AND TagId IN (SELECT Id FROM Tags WHERE Name=:tag)")
     void removeTag(int transactionId, String tag);
 
     @Query("SELECT COUNT(*) > 0 FROM Tags")
@@ -28,7 +28,7 @@ public interface TagDao {
     @Query("SELECT Name FROM Tags INNER JOIN TagTransaction ON TagTransaction.TagId=Tags.Id AND TagTransaction.TransactionId=:transactionId")
     List<String> getTags(int transactionId);
 
-    @Query("INSERT INTO TagTransaction (TransactionId, TagId) VALUES(:transactionId, (SELECT Id FROM Tags WHERE name=:tag))")
+    @Query("INSERT INTO TagTransaction (TransactionId, TagId) VALUES(:transactionId, (SELECT Id FROM Tags WHERE Name=:tag))")
     void addTag(int transactionId, String tag);
 
     @Query("SELECT * FROM Tags WHERE Id=:tagId")
