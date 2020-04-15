@@ -316,6 +316,10 @@ public abstract class TransactionDao {
                 parameters.add(amount.doubleValue() * 0.95);
                 parameters.add(amount.doubleValue() * 1.05);
             }
+
+            conditionsBuilder.append(" OR ((SELECT COUNT(*) FROM Tags INNER JOIN TagTransaction ON TagTransaction.TagId=Tags.Id AND TagTransaction.TransactionId=`Transaction`.TransactionID AND Tags.Name LIKE ?) > 0)");
+            parameters.add("%" + filter + "%");
+
             conditionsBuilder.append(")");
         }
         if (conditionsBuilder.length() > 0)
