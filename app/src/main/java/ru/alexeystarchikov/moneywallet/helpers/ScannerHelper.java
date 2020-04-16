@@ -8,7 +8,9 @@ import java.math.BigDecimal;
 import java.text.ParsePosition;
 import java.text.SimpleDateFormat;
 import java.util.Calendar;
+import java.util.HashMap;
 import java.util.Locale;
+import java.util.Map;
 import java.util.StringTokenizer;
 
 import androidx.fragment.app.Fragment;
@@ -42,15 +44,18 @@ public class ScannerHelper {
         if (requestCode == SCAN_QR_CODE_REQUEST && resultCode == Activity.RESULT_OK) {
             String format = data.getStringExtra("SCAN_RESULT_FORMAT");
             if (!StringUtils.isEmpty(format) && format.toUpperCase().compareTo("QR_CODE") == 0) {
-                String contents = data.getStringExtra("SCAN_RESULT").trim().replace("\u0000", "");
-                ReceiptInfo info = parseReceipt(contents);
+                String scanResult = data.getStringExtra("SCAN_RESULT");
+                if (!StringUtils.isEmpty(scanResult)) {
+                    String contents = scanResult.trim().replace("\u0000", "");
+                    ReceiptInfo info = parseReceipt(contents);
 
-                if (info == null) {
-                    return;
+                    if (info == null) {
+                        return;
+                    }
+                    int sign = info.type == 1 ? -1 : 1;
+                    Intent transactionIntent = TransactionActivity.newIntent(fragment.getContext(), info.date, BigDecimal.valueOf(info.amount * sign), contents);
+                    fragment.startActivity(transactionIntent);
                 }
-                int sign = info.type == 1 ? -1 : 1;
-                Intent transactionIntent = TransactionActivity.newIntent(fragment.getContext(), info.date, BigDecimal.valueOf(info.amount * sign), contents);
-                fragment.startActivity(transactionIntent);
             }
         }
     }
@@ -93,6 +98,13 @@ public class ScannerHelper {
                     result.type = Integer.parseInt(value);
                 }
             }
+        }
+        if (result.date == null) {
+            Map<String, String> properties = new HashMap<>();
+            properties.put("Source", "ScannerHelper.parseReceipt");
+            properties.put("Info", info);
+            CrashesHelper.logError(new Exception("Date is null"), properties);
+            return null;
         }
         return result;
     }

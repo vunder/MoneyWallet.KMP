@@ -1,5 +1,6 @@
 package ru.alexeystarchikov.moneywallet.helpers;
 
+import com.microsoft.appcenter.BuildConfig;
 import com.microsoft.appcenter.crashes.Crashes;
 
 import java.io.IOException;
@@ -30,12 +31,16 @@ public class CrashesHelper {
                 e.printStackTrace();
             }
         }
-        call(new Exception("Request error"), properties);
+        logError(new Exception("Request error"), properties);
     }
 
     public static void logError(Throwable throwable, String source) {
         Map<String, String> properties = new HashMap<>();
         properties.put("Source", source);
+        logError(throwable, properties);
+    }
+
+    static void logError(Throwable throwable, Map<String, String> properties) {
         call(throwable, properties);
     }
 
@@ -44,6 +49,10 @@ public class CrashesHelper {
             findMethod();
         if (trackMethod != null) {
             try {
+                if (properties != null) {
+                    properties.put("Version", BuildConfig.VERSION_NAME);
+                    properties.put("Code", Integer.toString(BuildConfig.VERSION_CODE));
+                }
                 trackMethod.invoke(null, throwable, properties);
             } catch (IllegalAccessException | InvocationTargetException e) {
                 e.printStackTrace();
