@@ -654,6 +654,9 @@ public class TransactionsSynchronizationService
                                             for (String tag : currentTags) {
                                                 if (newModel.Tags == null || !newModel.Tags.contains(tag)) {
                                                     mDatabase.getTagDao().removeTag(oldTransaction.getId(), tag);
+                                                    if (mDatabase.getTagDao().tagIsNotUsing(tag)) {
+                                                        mDatabase.getTagDao().removeTag(tag);
+                                                    }
                                                 }
                                             }
                                             //Adding new tags
@@ -674,6 +677,9 @@ public class TransactionsSynchronizationService
                                                 for (String tag : currentTags) {
                                                     if (newModel.OtherTransaction.Tags == null || !newModel.OtherTransaction.Tags.contains(tag)) {
                                                         mDatabase.getTagDao().removeTag(oldTransaction.getOtherTransactionId(), tag);
+                                                    }
+                                                    if (mDatabase.getTagDao().tagIsNotUsing(tag)) {
+                                                        mDatabase.getTagDao().removeTag(tag);
                                                     }
                                                 }
                                                 //Adding new tags
