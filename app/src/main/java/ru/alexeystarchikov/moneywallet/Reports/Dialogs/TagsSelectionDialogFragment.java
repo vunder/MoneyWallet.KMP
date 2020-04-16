@@ -181,7 +181,7 @@ public class TagsSelectionDialogFragment extends DialogFragment {
 
                                         @Override
                                         public Long getSelectionKey() {
-                                            return (long) vh.getAdapterPosition();
+                                            return vh.getItemId();
                                         }
                                     };
                                 }
@@ -246,8 +246,8 @@ public class TagsSelectionDialogFragment extends DialogFragment {
     }
 
     private class TagHolder extends RecyclerView.ViewHolder implements CompoundButton.OnCheckedChangeListener {
-
         private CheckBox mCheckBox;
+        private Tag tag;
 
         TagHolder(LayoutInflater inflater, ViewGroup parent) {
             super(inflater.inflate(R.layout.list_item_report_project, parent, false));
@@ -257,17 +257,17 @@ public class TagsSelectionDialogFragment extends DialogFragment {
         }
 
         public void bind(Tag tag, boolean isActivated) {
+            this.tag = tag;
             mCheckBox.setText(tag.getName());
             mCheckBox.setChecked(isActivated);
         }
 
         @Override
         public void onCheckedChanged(CompoundButton buttonView, boolean isChecked) {
-            long key = getAdapterPosition();
             if (isChecked)
-                tracker.select(key);
+                tracker.select((long) tag.getId());
             else
-                tracker.deselect(key);
+                tracker.deselect((long) tag.getId());
         }
     }
 
@@ -291,9 +291,8 @@ public class TagsSelectionDialogFragment extends DialogFragment {
         @Override
         public void onBindViewHolder(@NonNull TagHolder holder, int position) {
             Tag tag = tags.get(position);
-
             if (mTracker != null) {
-                holder.bind(tag, mTracker.isSelected((long) position));
+                holder.bind(tag, mTracker.isSelected((long) tag.getId()));
             }
         }
 
