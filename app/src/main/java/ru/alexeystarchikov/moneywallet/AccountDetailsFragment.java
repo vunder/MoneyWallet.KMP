@@ -441,18 +441,8 @@ public class AccountDetailsFragment extends Fragment implements OnBackPressed {
 
                                     @Override
                                     public Long getSelectionKey() {
-                                        return vh.getItemId(); //(long) adapter.getCurrentList().get(vh.getAdapterPosition()).getId();
+                                        return vh.getItemId();
                                     }
-
-//                                    @Override
-//                                    public boolean inSelectionHotspot(@NonNull MotionEvent e) {
-//                                        return selectionMode;
-//                                    }
-//
-//                                    @Override
-//                                    public boolean inDragRegion(@NonNull MotionEvent e) {
-//                                        return false;
-//                                    }
                                 };
                             }
                         }
@@ -1406,13 +1396,6 @@ public class AccountDetailsFragment extends Fragment implements OnBackPressed {
 
                         @Override
                         public void onItemAtFrontLoaded(@NonNull Transaction itemAtFront) {
-//                            if (mBalanceList.size() > 0) {
-//                                BalanceItem item = mBalanceList.get(0);
-//                                if (item.Id != itemAtFront.getId()) {
-//                                    BigDecimal amount = item.Balance.add(itemAtFront.getAmount());
-//                                    mBalanceList.add(0, new BalanceItem(itemAtFront.getId(), amount));
-//                                }
-//                            }
                             for (int i = 0; i < mBalanceList.size(); ++i) {
                                 if (mBalanceList.get(i).Id == itemAtFront.getId()) {
                                     //Edited existing item
@@ -1433,14 +1416,6 @@ public class AccountDetailsFragment extends Fragment implements OnBackPressed {
 
                         @Override
                         public void onItemAtEndLoaded(@NonNull Transaction itemAtEnd) {
-//                            if (mBalanceList.size() > 0) {
-//                                mBalanceList.add(itemAtEnd.getAmount());
-//                                for (int i = mBalanceList.size() - 2; i >= 0; --i) {
-//                                    BigDecimal amount = mBalanceList.get(i + 1);
-//                                    amount = amount.subtract(itemAtEnd.getAmount());
-//                                    mBalanceList.set(i, amount);
-//                                }
-//                            }
                             super.onItemAtEndLoaded(itemAtEnd);
                         }
                     })
