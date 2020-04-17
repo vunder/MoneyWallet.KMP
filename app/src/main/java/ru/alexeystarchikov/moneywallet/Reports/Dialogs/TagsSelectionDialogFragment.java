@@ -24,6 +24,7 @@ import androidx.recyclerview.widget.LinearLayoutManager;
 import androidx.recyclerview.widget.RecyclerView;
 
 import java.util.ArrayList;
+import java.util.Collections;
 import java.util.Date;
 import java.util.List;
 
@@ -224,16 +225,12 @@ public class TagsSelectionDialogFragment extends DialogFragment {
 
     private void saveState() {
         if (tracker != null) {
-            ArrayList<Integer> ids = new ArrayList<>();
-
-            for (long pos : tracker.getSelection()) {
-                ids.add(items.get((int) pos).getId());
-            }
-            if (ids.size() != items.size()) {
+            if (tracker.getSelection().size() != items.size()) {
                 //Selected some tags
-                int[] ids_array = new int[ids.size()];
-                for (int i = 0; i < ids.size(); ++i) {
-                    ids_array[i] = ids.get(i);
+                int[] ids_array = new int[tracker.getSelection().size()];
+                int i = 0;
+                for (long id : tracker.getSelection()) {
+                    ids_array[i++] = (int) id;
                 }
                 viewModel.getConfiguration().setTags(ids_array);
             } else {
