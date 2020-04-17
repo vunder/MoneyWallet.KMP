@@ -42,7 +42,8 @@ public class ReportsViewModel extends AndroidViewModel {
                     new ReportPresenter(
                             NetWorthReportViewModel.class,
                             activity.getString(R.string.report_net_worth),
-                            activity.getString(R.string.report_net_worth_description)),
+                            activity.getString(R.string.report_net_worth_description)
+                    ),
                     new ReportPresenter(
                             AccountBalanceViewModel.class,
                             activity.getString(R.string.report_account_balance),
@@ -50,31 +51,43 @@ public class ReportsViewModel extends AndroidViewModel {
                     new ReportPresenter(
                             ProfitAndLossReportViewModel.class,
                             activity.getString(R.string.report_profit_and_loss),
-                            activity.getString(R.string.report_profit_and_loss_description)),
+                            activity.getString(R.string.report_profit_and_loss_description)
+                    ),
                     new ReportPresenter(
                             ProjectsReportViewModel.class,
                             activity.getString(R.string.report_projects),
-                            activity.getString(R.string.report_projects_description)),
+                            activity.getString(R.string.report_projects_description)
+                    ),
                     new ReportPresenter(
                             IncomeCategoriesReportReportViewModel.class,
                             activity.getString(R.string.report_income_categories),
-                            activity.getString(R.string.report_income_categories_description)),
+                            activity.getString(R.string.report_income_categories_description)
+                    ),
                     new ReportPresenter(
                             ExpenseCategoriesReportReportViewModel.class,
                             activity.getString(R.string.report_expense_categories),
-                            activity.getString(R.string.report_expense_categories_description)),
-                new ReportPresenter(
-                        DynamicsInCategoriesReportViewModel.class,
-                        activity.getString(R.string.report_dynamics_in_categories),
-                        activity.getString(R.string.report_dynamics_in_categories_description)),
+                            activity.getString(R.string.report_expense_categories_description)
+                    ),
+                    new ReportPresenter(
+                            DynamicsInCategoriesReportViewModel.class,
+                            activity.getString(R.string.report_dynamics_in_categories),
+                            activity.getString(R.string.report_dynamics_in_categories_description)
+                    ),
                     new ReportPresenter(
                             DailyExpensesReportViewModel.class,
                             activity.getString(R.string.report_daily_expenses),
-                            activity.getString(R.string.report_daily_expenses_description)),
+                            activity.getString(R.string.report_daily_expenses_description)
+                    ),
                     new ReportPresenter(
                             ReceiversReportViewModel.class,
                             activity.getString(R.string.report_receivers),
-                            activity.getString(R.string.report_receivers_description))
+                            activity.getString(R.string.report_receivers_description)
+                    ),
+                    new ReportPresenter(
+                            TagsReportViewModel.class,
+                            activity.getString(R.string.report_tags),
+                            activity.getString(R.string.report_tags_description)
+                    )
             );
             SharedPreferences preferences = application.getSharedPreferences(PreferencesHelper.CUSTOM_REPORTS_CONTAINER, Context.MODE_PRIVATE);
             for (int i = 0; i < preferences.getInt("Count", 0); ++i) {
