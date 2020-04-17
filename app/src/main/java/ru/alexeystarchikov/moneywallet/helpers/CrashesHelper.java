@@ -40,7 +40,7 @@ public class CrashesHelper {
         logError(throwable, properties);
     }
 
-    static void logError(Throwable throwable, Map<String, String> properties) {
+    public static void logError(Throwable throwable, Map<String, String> properties) {
         call(throwable, properties);
     }
 
