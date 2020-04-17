@@ -205,15 +205,15 @@ public class AppAboutFragment extends Fragment
         if (unbinder == null)
             return;
         SkuDetails smallDetails = donationsDetails.get(PreferencesHelper.SMALL_DONATION);
-        if (smallDetails != null) {
+        if (smallDetails != null && smallDonationButton != null) {
             smallDonationButton.setText(smallDetails.priceText);
         }
         SkuDetails mediumDetails = donationsDetails.get(PreferencesHelper.MEDIUM_DONATION);
-        if (mediumDetails != null) {
+        if (mediumDetails != null && mediumDonationButton != null) {
             mediumDonationButton.setText(mediumDetails.priceText);
         }
         SkuDetails bigDetails = donationsDetails.get(PreferencesHelper.BIG_DONATION);
-        if (bigDetails != null) {
+        if (bigDetails != null && bigDonationButton != null) {
             bigDonationButton.setText(bigDetails.priceText);
         }
     }
