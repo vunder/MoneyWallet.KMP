@@ -1,6 +1,5 @@
 package ru.alexeystarchikov.moneywallet.helpers;
 
-import com.microsoft.appcenter.BuildConfig;
 import com.microsoft.appcenter.crashes.Crashes;
 
 import java.io.IOException;
@@ -10,6 +9,7 @@ import java.util.HashMap;
 import java.util.Map;
 
 import okhttp3.Response;
+import ru.alexeystarchikov.moneywallet.BuildConfig;
 
 public class CrashesHelper {
     public static void logError(Response response, String source) {
