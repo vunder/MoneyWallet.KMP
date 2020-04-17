@@ -100,7 +100,9 @@ public class OneDriveClientWrapper {
                             @Override
                             public void failure(ClientException ex) {
                                 Log("init -> Single.create -> new client -> failure");
-                                CrashesHelper.logError(ex, "init new");
+                                if (!ex.isError(OneDriveErrorCodes.AuthenticationCancelled)) {
+                                    CrashesHelper.logError(ex, "init new");
+                                }
                                 mClient = null;
                                 //source.onError(ex);
                                 source.onSuccess(false);
