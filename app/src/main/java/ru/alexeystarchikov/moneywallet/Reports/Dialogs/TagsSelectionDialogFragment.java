@@ -24,7 +24,6 @@ import androidx.recyclerview.widget.LinearLayoutManager;
 import androidx.recyclerview.widget.RecyclerView;
 
 import java.util.ArrayList;
-import java.util.Collections;
 import java.util.Date;
 import java.util.List;
 
@@ -195,21 +194,12 @@ public class TagsSelectionDialogFragment extends DialogFragment {
                     .build();
             int[] ids = viewModel.getConfiguration().getTags();
             if (ids != null) {
-                for (Tag tag : list) {
-                    if (tag != null) {
-                        int i = 0;
-                        while (i < ids.length) {
-                            if (tag.getId() == ids[i]) {
-                                tracker.select((long) list.indexOf(tag));
-                                break;
-                            }
-                            ++i;
-                        }
-                    }
+                for (int id : ids) {
+                    tracker.select((long) id);
                 }
             } else {
-                for (long i = 0; i < list.size(); ++i) {
-                    tracker.select(i);
+                for (int i = 0; i < list.size(); ++i) {
+                    tracker.select((long) list.get(i).getId());
                 }
             }
             tracker.addObserver(new SelectionTracker.SelectionObserver() {
