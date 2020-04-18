@@ -517,6 +517,24 @@ public class ReportSettingsFragment extends Fragment {
                         valueTextView.setText(value);
                     }
                     break;
+                case AtLeastOneTag:
+                    titleTextView.setText(R.string.transaction_editor_field_tags);
+                    tags = configuration.getTags();
+                    if (tags == null) {
+                        valueTextView.setText(R.string.report_settings_tags_all_tags);
+                    } else {
+                        List<String> tagNames = new ArrayList<>();
+                        for (int id : tags) {
+                            tagNames.add(database.getTagDao().get(id).getName());
+                        }
+                        int idx = Math.min(3, tagNames.size());
+                        String value = TextUtils.join(", ", tagNames.subList(0, idx));
+                        if (tags.length > Math.min(3, tags.length)) {
+                            value += ", ...";
+                        }
+                        valueTextView.setText(value);
+                    }
+                    break;
             }
         }
 
