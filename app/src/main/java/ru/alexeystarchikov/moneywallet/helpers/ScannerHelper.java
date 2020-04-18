@@ -103,7 +103,9 @@ public class ScannerHelper {
             Map<String, String> properties = new HashMap<>();
             properties.put("Source", "ScannerHelper.parseReceipt");
             properties.put("Info", info);
-            CrashesHelper.logError(new Exception("Date is null"), properties);
+            Exception exception = new Exception("Date is null");
+            exception.setStackTrace(Thread.currentThread().getStackTrace());
+            CrashesHelper.logError(exception, properties);
             return null;
         }
         return result;
