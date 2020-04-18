@@ -13,6 +13,7 @@ import com.github.mikephil.charting.data.BarData;
 import com.github.mikephil.charting.data.BarDataSet;
 import com.github.mikephil.charting.data.BarEntry;
 import com.github.mikephil.charting.formatter.LargeValueFormatter;
+import com.github.mikephil.charting.utils.ColorTemplate;
 
 import java.util.ArrayList;
 import java.util.List;
@@ -54,11 +55,12 @@ public class ReportViewBarFragment extends ReportViewFragmentBase {
                 }
 
                 BarDataSet set = new BarDataSet(entries, "Tags");
-//                set.setColors(LOSS_COLOR, PROFIT_COLOR);
+                set.setColors(ColorTemplate.COLORFUL_COLORS);
 
                 BarData data = new BarData(set);
                 data.setBarWidth(0.9f);
 
+                barChart.getXAxis().setLabelCount(list.size());
                 barChart.setData(data);
                 barChart.setFitBars(true);
                 barChart.invalidate();
