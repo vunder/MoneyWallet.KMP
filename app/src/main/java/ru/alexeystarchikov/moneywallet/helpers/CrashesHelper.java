@@ -22,7 +22,7 @@ public class CrashesHelper {
                     response.request().headers().get(headerName)
             );
         }
-        properties.put("Code", Integer.toString(response.code()));
+        properties.put("Response code", Integer.toString(response.code()));
         if (response.body() != null) {
             try {
                 properties.put("Response body", response.body().string());
@@ -31,7 +31,9 @@ public class CrashesHelper {
                 e.printStackTrace();
             }
         }
-        logError(new Exception("Request error"), properties);
+        Throwable throwable = new Exception("Request error");
+        throwable.setStackTrace(Thread.currentThread().getStackTrace());
+        logError(throwable, properties);
     }
 
     public static void logError(Throwable throwable, String source) {
