@@ -165,8 +165,6 @@ public class CategoriesSelectionDialogFragment extends DialogFragment {
                 tracker.setItemsSelected(ids, true);
                 ignoreRecursiveSelection = false;
             }
-            if (recyclerView.getAdapter() != null)
-                recyclerView.getAdapter().notifyItemRangeChanged(0, items.size());
         }
         raiseNoneSelected();
     }

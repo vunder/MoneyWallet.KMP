@@ -152,8 +152,6 @@ public class ProjectsSelectionDialogFragment extends DialogFragment {
                 }
                 tracker.setItemsSelected(ids, true);
             }
-            if (recyclerView.getAdapter() != null)
-                recyclerView.getAdapter().notifyItemRangeChanged(0, items.size());
         }
         raiseNoneSelected();
     }

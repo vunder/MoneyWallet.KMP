@@ -161,8 +161,6 @@ public class ReceiversSelectionDialogFragment extends DialogFragment {
                     tracker.select((long) i);
                 }
             }
-            if (recyclerView.getAdapter() != null)
-                recyclerView.getAdapter().notifyItemRangeChanged(0, items.size());
         }
         raiseNoneSelected();
     }
