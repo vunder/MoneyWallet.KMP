@@ -689,7 +689,8 @@ public class ReportSettingsFragment extends Fragment {
                             .show();
                     break;
                 case Tags:
-                    TagsSelectionDialogFragment.select(getActivity().getSupportFragmentManager())
+                case AtLeastOneTag:
+                    TagsSelectionDialogFragment.select(getActivity().getSupportFragmentManager(), mReportSettings == ReportSettings.Tags)
                             .doOnSuccess(x -> refresh())
                             .subscribe();
                     break;
