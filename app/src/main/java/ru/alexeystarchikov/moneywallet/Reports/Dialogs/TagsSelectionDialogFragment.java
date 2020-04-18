@@ -44,10 +44,13 @@ import ru.alexeystarchikov.moneywallet.Reports.ViewModels.CustomReportViewModel;
 import ru.alexeystarchikov.moneywallet.Reports.ViewModels.ReportsViewModel;
 
 public class TagsSelectionDialogFragment extends DialogFragment {
-    public static Maybe<Object> select(FragmentManager fragmentManager) {
+    private static final String CAN_HAS_NO_TAGS = "CAN_HAS_NO_TAGS";
+
+    public static Maybe<Object> select(FragmentManager fragmentManager, boolean canHasNoTags) {
         return Maybe.create(s -> {
             TagsSelectionDialogFragment dialog = new TagsSelectionDialogFragment();
             Bundle args = new Bundle();
+            args.putBoolean(CAN_HAS_NO_TAGS, canHasNoTags);
             dialog.setArguments(args);
             dialog.okListener = v -> {
                 dialog.saveState();
@@ -66,6 +69,7 @@ public class TagsSelectionDialogFragment extends DialogFragment {
     @Inject
     ViewModelProvider.Factory viewModelFactory;
     private CustomReportViewModel viewModel;
+    private boolean canHasNoTags;
     private boolean withoutTags;
     private SelectionTracker<Long> tracker;
     private List<Tag> items;
@@ -89,6 +93,11 @@ public class TagsSelectionDialogFragment extends DialogFragment {
                 viewModel.setPresenter(presenter, getActivity());
                 withoutTags = viewModel.getConfiguration().withoutTags();
             }
+        }
+        if (getArguments() != null) {
+            canHasNoTags = getArguments().getBoolean(CAN_HAS_NO_TAGS, true);
+        } else {
+            canHasNoTags = true;
         }
     }
 
@@ -141,7 +150,7 @@ public class TagsSelectionDialogFragment extends DialogFragment {
     }
 
     private void raiseNoneSelected() {
-        boolean none = tracker == null || !tracker.hasSelection();
+        boolean none = (!canHasNoTags || !withoutTags) && (tracker == null || !tracker.hasSelection());
         if (getDialog() != null) {
             Button button = ((AlertDialog) getDialog()).getButton(AlertDialog.BUTTON_POSITIVE);
             if (button != null) {
@@ -152,6 +161,7 @@ public class TagsSelectionDialogFragment extends DialogFragment {
 
     private void setupDialog() {
         withoutTagsCheckBox.setChecked(withoutTags);
+        withoutTagsCheckBox.setVisibility(canHasNoTags ? View.VISIBLE : View.GONE);
 
         recyclerView.setLayoutManager(new LinearLayoutManager(getContext()));
         TagAdapter adapter = new TagAdapter();
@@ -229,7 +239,8 @@ public class TagsSelectionDialogFragment extends DialogFragment {
             }
         }
 
-        viewModel.getConfiguration().setWithoutTags(withoutTags);
+        if (canHasNoTags)
+            viewModel.getConfiguration().setWithoutTags(withoutTags);
     }
 
     private class TagHolder extends RecyclerView.ViewHolder implements CompoundButton.OnCheckedChangeListener {

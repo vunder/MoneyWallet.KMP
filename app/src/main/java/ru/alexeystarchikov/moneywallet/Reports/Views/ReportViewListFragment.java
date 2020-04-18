@@ -29,6 +29,8 @@ public class ReportViewListFragment extends ReportViewFragmentBase {
 
     @BindView(R.id.list_view)
     RecyclerView mListView;
+    @BindView(R.id.total_value_title)
+    TextView mTotalValueTitleTextView;
     @BindView(R.id.total_value)
     TextView mTotalValueTextView;
 
@@ -51,7 +53,11 @@ public class ReportViewListFragment extends ReportViewFragmentBase {
         if (adapter != null) {
             viewModel.chartItems().observe(getViewLifecycleOwner(), adapter::setItems);
         }
-        viewModel.totalValueText().observe(getViewLifecycleOwner(), value -> mTotalValueTextView.setText(value));
+        viewModel.totalValueText().observe(getViewLifecycleOwner(), value -> {
+            mTotalValueTitleTextView.setVisibility(View.VISIBLE);
+            mTotalValueTextView.setVisibility(View.VISIBLE);
+            mTotalValueTextView.setText(value);
+        });
     }
 
     @Override

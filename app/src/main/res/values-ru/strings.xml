@@ -505,6 +505,8 @@
 	<string name="report_daily_expenses_description">График расходов за выбранный период</string>
 	<string name="report_receivers">Отчет по Получателям</string>
 	<string name="report_receivers_description">Суммарные доходы и расходы по получателям</string>
+	<string name="report_tags">Отчет по Тэгам</string>
+	<string name="report_tags_description">Общие суммы по тэгам</string>
 	<string name="report_delete_title">Удалить отчет</string>
 	<string name="report_delete_message">Удалить пользовательский отчет "%s"</string>
 	<!-- Report settings -->
@@ -566,6 +568,7 @@
 	<string name="report_settings_tags_with_any_tag_only">Только с тегами</string>
 	<string name="report_settings_tags_without_tags">Без тегов</string>
 	<string name="report_settings_tags_without_tags_state">&lt;Без тегов&gt;</string>
+	<string name="report_settings_tags_all_tags">Все тэги</string>
 	<string name="report_settings_tags">Тэги</string>
 	<string name="report_settings_check_all">Выбрать все</string>
 	<string name="report_settings_uncheck_all">Снять все</string>

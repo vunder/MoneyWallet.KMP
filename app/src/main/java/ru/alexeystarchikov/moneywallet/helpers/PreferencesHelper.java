@@ -48,6 +48,7 @@ import ru.alexeystarchikov.moneywallet.Reports.ViewModels.NetWorthReportViewMode
 import ru.alexeystarchikov.moneywallet.Reports.ViewModels.ProfitAndLossReportViewModel;
 import ru.alexeystarchikov.moneywallet.Reports.ViewModels.ProjectsReportViewModel;
 import ru.alexeystarchikov.moneywallet.Reports.ViewModels.ReceiversReportViewModel;
+import ru.alexeystarchikov.moneywallet.Reports.ViewModels.TagsReportViewModel;
 import ru.alexeystarchikov.moneywallet.StringUtils;
 
 public final class PreferencesHelper {
@@ -590,6 +591,8 @@ public final class PreferencesHelper {
                 return ProjectsReportViewModel.class.getName();
             case "MoneyWallet.Reports.ViewModel.ReceiversViewModel":
                 return ReceiversReportViewModel.class.getName();
+            case "MoneyWallet.Reports.ViewModel.TagsViewModel":
+                return TagsReportViewModel.class.getName();
         }
         return null;
     }
@@ -851,6 +854,8 @@ public final class PreferencesHelper {
                     reportType = "MoneyWallet.Reports.ViewModel.ProjectsReportViewModel";
                 } else if (reportType.equals(ReceiversReportViewModel.class.getName())) {
                     reportType = "MoneyWallet.Reports.ViewModel.ReceiversViewModel";
+                } else if (reportType.equals(TagsReportViewModel.class.getName())) {
+                    reportType = "MoneyWallet.Reports.ViewModel.TagsViewModel";
                 } else {
                     continue;
                 }

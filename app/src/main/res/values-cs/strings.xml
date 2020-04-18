@@ -503,6 +503,8 @@
     <string name="report_daily_expenses_description">Hlášení o výdajích pro vybrané období</string>
     <string name="report_receivers">Přijatá hlášení</string>
     <string name="report_receivers_description">Total incomes and expenses by each receiver</string>
+    <string name="report_tags">Tags Report</string>
+    <string name="report_tags_description">Net amount by tags</string>
     <string name="report_delete_title">Delete report</string>
     <string name="report_delete_message">Delete custom report "%s"</string>
     <!-- Report settings -->
@@ -565,6 +567,7 @@
     <string name="report_settings_tags_with_any_tag_only">With any tag only</string>
     <string name="report_settings_tags_without_tags">Without tags</string>
     <string name="report_settings_tags_without_tags_state">&lt;Without tags&gt;</string>
+    <string name="report_settings_tags_all_tags">All tag</string>
     <string name="report_settings_check_all">Ověř vše</string>
     <string name="report_settings_uncheck_all">Zruš še</string>
     <string name="report_settings_new_report_name">Jméno</string>
