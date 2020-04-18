@@ -13,6 +13,7 @@ import android.widget.CheckBox;
 import android.widget.CompoundButton;
 
 import java.util.ArrayList;
+import java.util.Collections;
 import java.util.List;
 
 import javax.inject.Inject;
@@ -160,6 +161,8 @@ public class ReceiversSelectionDialogFragment extends DialogFragment {
                     tracker.select((long) i);
                 }
             }
+            if (recyclerView.getAdapter() != null)
+                recyclerView.getAdapter().notifyItemRangeChanged(0, items.size());
         }
         raiseNoneSelected();
     }
@@ -257,36 +260,6 @@ public class ReceiversSelectionDialogFragment extends DialogFragment {
             viewModel.getConfiguration().setConsiderEmptyReceiver(includeEmptyReceiver);
         }
     }
-
-    //    private class ReceiverKeyProvider extends ItemKeyProvider<Long> {
-//
-//        private List<Receiver> mItems;
-//
-//        ReceiverKeyProvider(List<Receiver> items) {
-//            super(1);
-//            mItems = items;
-//        }
-//
-//        @Nullable
-//        @Override
-//        public Long getKey(int position) {
-//            return mItems.get(position).getId();
-//        }
-//
-//        @Override
-//        public int getPosition(@NonNull Long key) {
-//            int i = 0;
-//            while (i < mItems.size()) {
-//                Receiver item = mItems.get(i);
-//                if (item.getId() == key) {
-//                    return i;
-//                } else {
-//                    ++i;
-//                }
-//            }
-//            return -1;
-//        }
-//    }
 
     private class ReceiverHolder extends RecyclerView.ViewHolder implements CompoundButton.OnCheckedChangeListener {
 

@@ -93,9 +93,9 @@ public class CategoriesSelectionDialogFragment extends DialogFragment {
     private boolean ignoreRecursiveSelection;
 
     @BindView(R.id.includeEmptyCategory)
-    CheckBox mIncludeEmptyCategoryCheckBox;
+    CheckBox includeEmptyCategoryCheckBox;
     @BindView(R.id.recycler_view)
-    RecyclerView mRecyclerView;
+    RecyclerView recyclerView;
 
     @Override
     public void onCreate(@Nullable Bundle savedInstanceState) {
@@ -165,7 +165,10 @@ public class CategoriesSelectionDialogFragment extends DialogFragment {
                 tracker.setItemsSelected(ids, true);
                 ignoreRecursiveSelection = false;
             }
+            if (recyclerView.getAdapter() != null)
+                recyclerView.getAdapter().notifyItemRangeChanged(0, items.size());
         }
+        raiseNoneSelected();
     }
 
     private void raiseNoneSelected() {
@@ -179,12 +182,12 @@ public class CategoriesSelectionDialogFragment extends DialogFragment {
     }
 
     private void setupDialog() {
-        mIncludeEmptyCategoryCheckBox.setVisibility(canIncludeEmptyCategory ? View.VISIBLE : View.GONE);
-        mIncludeEmptyCategoryCheckBox.setChecked(includeEmptyCategory);
+        includeEmptyCategoryCheckBox.setVisibility(canIncludeEmptyCategory ? View.VISIBLE : View.GONE);
+        includeEmptyCategoryCheckBox.setChecked(includeEmptyCategory);
 
-        mRecyclerView.setLayoutManager(new LinearLayoutManager(getContext()));
+        recyclerView.setLayoutManager(new LinearLayoutManager(getContext()));
         CategoryAdapter adapter = new CategoryAdapter();
-        mRecyclerView.setAdapter(adapter);
+        recyclerView.setAdapter(adapter);
 
         if (database.getCategoryDao().hasItems()) {
             List<Category> list = null;
@@ -206,15 +209,15 @@ public class CategoriesSelectionDialogFragment extends DialogFragment {
 
                 tracker = new SelectionTracker.Builder<>(
                         "mySelection",
-                        mRecyclerView,
-                        new MyStableIdKeyProvider(mRecyclerView),
+                        recyclerView,
+                        new MyStableIdKeyProvider(recyclerView),
                         new ItemDetailsLookup<Long>() {
                             @Nullable
                             @Override
                             public ItemDetails<Long> getItemDetails(@NonNull MotionEvent e) {
-                                View view = mRecyclerView.findChildViewUnder(e.getX(), e.getY());
+                                View view = recyclerView.findChildViewUnder(e.getX(), e.getY());
                                 if (view != null) {
-                                    RecyclerView.ViewHolder vh = mRecyclerView.getChildViewHolder(view);
+                                    RecyclerView.ViewHolder vh = recyclerView.getChildViewHolder(view);
                                     if (vh != null) {
                                         return new ItemDetailsLookup.ItemDetails<Long>() {
                                             @Override

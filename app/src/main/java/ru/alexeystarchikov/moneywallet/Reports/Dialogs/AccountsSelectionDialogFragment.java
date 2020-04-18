@@ -86,7 +86,7 @@ public class AccountsSelectionDialogFragment extends DialogFragment {
     private Unbinder unbinder;
 
     @BindView(R.id.recycler_view)
-    RecyclerView mRecyclerView;
+    RecyclerView recyclerView;
 
     @Override
     public void onCreate(@Nullable Bundle savedInstanceState) {
@@ -140,6 +140,8 @@ public class AccountsSelectionDialogFragment extends DialogFragment {
                     tracker.select((long) i);
                 }
             }
+            if (recyclerView.getAdapter() != null)
+                recyclerView.getAdapter().notifyItemRangeChanged(0, items.size());
         }
         raiseNoneSelected();
     }

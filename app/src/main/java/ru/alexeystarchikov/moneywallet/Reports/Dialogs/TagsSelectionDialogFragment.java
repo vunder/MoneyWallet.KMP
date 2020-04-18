@@ -141,12 +141,15 @@ public class TagsSelectionDialogFragment extends DialogFragment {
                 tracker.clearSelection();
             } else if (button.getId() == R.id.checkAll) {
                 List<Long> ids = new ArrayList<>(items.size());
-                for (int i = 0; i < items.size(); ++i) {
-                    ids.add((long) i);
+                for (Tag tag : items) {
+                    ids.add((long) tag.getId());
                 }
                 tracker.setItemsSelected(ids, true);
             }
+            if (recyclerView.getAdapter() != null)
+                recyclerView.getAdapter().notifyItemRangeChanged(0, items.size());
         }
+        raiseNoneSelected();
     }
 
     private void raiseNoneSelected() {
