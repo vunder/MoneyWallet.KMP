@@ -16,7 +16,9 @@ public class PINDialogFragment extends DialogFragment {
     @Override
     public View onCreateView(@NonNull LayoutInflater inflater, @Nullable ViewGroup container, @Nullable Bundle savedInstanceState) {
         setCancelable(false);
-        return inflater.inflate(R.layout.dialog_pin, container, false);
+        View view = inflater.inflate(R.layout.dialog_pin, container, false);
+        view.findViewById(R.id.button).setOnClickListener(v -> dismiss());
+        return view;
     }
 
     @Override

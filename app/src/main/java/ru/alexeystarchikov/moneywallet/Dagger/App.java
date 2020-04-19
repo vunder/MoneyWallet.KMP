@@ -3,11 +3,13 @@ package ru.alexeystarchikov.moneywallet.Dagger;
 import android.app.Activity;
 import android.app.Application;
 import android.os.Bundle;
-import android.util.Log;
 import android.widget.Toast;
 
 import androidx.annotation.NonNull;
 import androidx.appcompat.app.AlertDialog;
+import androidx.appcompat.app.AppCompatActivity;
+import androidx.fragment.app.Fragment;
+import androidx.fragment.app.FragmentManager;
 import androidx.preference.PreferenceManager;
 
 import com.microsoft.appcenter.AppCenter;
@@ -17,6 +19,7 @@ import com.microsoft.appcenter.crashes.Crashes;
 import com.microsoft.appcenter.crashes.model.ErrorReport;
 
 import java.lang.ref.WeakReference;
+import java.util.List;
 
 import ru.alexeystarchikov.moneywallet.BuildConfig;
 import ru.alexeystarchikov.moneywallet.Dagger.Components.AppComponent;
@@ -24,6 +27,7 @@ import ru.alexeystarchikov.moneywallet.Dagger.Components.DaggerAppComponent;
 import ru.alexeystarchikov.moneywallet.Dagger.Modules.AppModule;
 import ru.alexeystarchikov.moneywallet.Dagger.Modules.DatabaseModule;
 import ru.alexeystarchikov.moneywallet.Dagger.Modules.InternalInfrastructureModule;
+import ru.alexeystarchikov.moneywallet.Dialogs.PINDialogFragment;
 import ru.alexeystarchikov.moneywallet.R;
 import ru.alexeystarchikov.moneywallet.Services.TransactionsSynchronizationService;
 import ru.alexeystarchikov.moneywallet.Services.TransactionsWatcherService;
@@ -89,8 +93,16 @@ public class App extends Application implements Application.ActivityLifecycleCal
     @Override
     public void onActivityStarted(@NonNull Activity activity) {
         if (activitiesRunning == 0) {
-            Log.d("FOO", "foreground " + activity.getClass().getSimpleName());
             // app went from background
+            FragmentManager fragmentManager = ((AppCompatActivity) activity).getSupportFragmentManager();
+            List<Fragment> fragments = fragmentManager.getFragments();
+            boolean hasPin = false;
+            for (Fragment fragment : fragments) {
+                hasPin = hasPin || fragment instanceof PINDialogFragment;
+            }
+            if (!hasPin) {
+                new PINDialogFragment().show(fragmentManager, "PIN");
+            }
         }
         ++activitiesRunning;
         boolean restart = mActivity != null && mActivity.get() == null;
@@ -118,10 +130,9 @@ public class App extends Application implements Application.ActivityLifecycleCal
     @Override
     public void onActivityStopped(@NonNull Activity activity) {
         --activitiesRunning;
-        if (activitiesRunning == 0) {
-            Log.d("FOO", "background");
-            // app went to background
-        }
+//        if (activitiesRunning == 0) {
+//            // app went to background
+//        }
         if (mActivity.get() == activity) {
             mActivity.clear();
         }
