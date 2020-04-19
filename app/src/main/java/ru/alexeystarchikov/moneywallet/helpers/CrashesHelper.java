@@ -9,7 +9,6 @@ import java.util.HashMap;
 import java.util.Map;
 
 import okhttp3.Response;
-import ru.alexeystarchikov.moneywallet.BuildConfig;
 
 public class CrashesHelper {
     public static void logError(Response response, String source) {
@@ -51,10 +50,6 @@ public class CrashesHelper {
             findMethod();
         if (trackMethod != null) {
             try {
-                if (properties != null) {
-                    properties.put("Version", BuildConfig.VERSION_NAME);
-                    properties.put("Code", Integer.toString(BuildConfig.VERSION_CODE));
-                }
                 trackMethod.invoke(null, throwable, properties);
             } catch (IllegalAccessException | InvocationTargetException e) {
                 e.printStackTrace();
