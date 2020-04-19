@@ -108,7 +108,10 @@ public class App extends Application implements Application.ActivityLifecycleCal
                         hasPin = hasPin || fragment instanceof PINDialogFragment;
                     }
                     if (!hasPin) {
-                        new PINDialogFragment().show(fragmentManager, "PIN");
+                        fragmentManager
+                                .beginTransaction()
+                                .add(new PINDialogFragment(), "PIN")
+                                .commitNowAllowingStateLoss();
                     }
                 }
             }
