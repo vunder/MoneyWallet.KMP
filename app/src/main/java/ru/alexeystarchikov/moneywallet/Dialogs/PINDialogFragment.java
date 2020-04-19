@@ -14,14 +14,22 @@ import com.goodiebag.pinview.Pinview;
 import ru.alexeystarchikov.moneywallet.R;
 
 public class PINDialogFragment extends DialogFragment implements Pinview.PinViewEventListener {
+    private Pinview pinEntryView;
+
     @Nullable
     @Override
     public View onCreateView(@NonNull LayoutInflater inflater, @Nullable ViewGroup container, @Nullable Bundle savedInstanceState) {
         setCancelable(false);
         View view = inflater.inflate(R.layout.dialog_pin, container, false);
-        Pinview pinEntryView = view.findViewById(R.id.pin_entry_view);
+        pinEntryView = view.findViewById(R.id.pin_entry_view);
         pinEntryView.setPinViewEventListener(this);
         return view;
+    }
+
+    @Override
+    public void onViewCreated(@NonNull View view, @Nullable Bundle savedInstanceState) {
+        super.onViewCreated(view, savedInstanceState);
+        pinEntryView.requestPinEntryFocus();
     }
 
     @Override
