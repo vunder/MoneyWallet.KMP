@@ -230,7 +230,13 @@ public class ProjectsSelectionDialogFragment extends DialogFragment {
 
                     List<Long> ids = new ArrayList<>();
                     List<Project> queue = new ArrayList<>();
-                    queue.add(items.get(((Long) key).intValue()));
+                    int id = ((Long) key).intValue();
+                    for (Project item : items) {
+                        if (item.getId() == id) {
+                            queue.add(item);
+                            break;
+                        }
+                    }
                     while (!queue.isEmpty()) {
                         Project project = queue.get(0);
                         queue.remove(0);

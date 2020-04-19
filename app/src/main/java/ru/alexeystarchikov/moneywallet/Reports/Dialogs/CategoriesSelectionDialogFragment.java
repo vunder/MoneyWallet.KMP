@@ -281,7 +281,13 @@ public class CategoriesSelectionDialogFragment extends DialogFragment {
 
                         List<Long> ids = new ArrayList<>();
                         List<Category> queue = new ArrayList<>();
-                        queue.add(items.get(((Long) key).intValue()));
+                        int id = ((Long) key).intValue();
+                        for (Category item : items) {
+                            if (item.getId() == id) {
+                                queue.add(item);
+                                break;
+                            }
+                        }
                         int selectedCount = tracker.getSelection().size();
                         while (!queue.isEmpty()) {
                             Category category = queue.get(0);
