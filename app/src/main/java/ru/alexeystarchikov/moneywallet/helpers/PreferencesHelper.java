@@ -75,6 +75,9 @@ public final class PreferencesHelper {
     public static final String TRANSACTION_CHANGES_CANCELLATION_CONFIRMATION = "transaction_changes_cancellation_confirmation";
     public static final String DATABASE_AUTO_BACKUP = "auto_backup";
     public static final String DATABASE_AUTO_BACKUP_PERIOD = "auto_backup_period";
+    public static final String PASSWORD_PROTECTION = "password_protection";
+    public static final String PROTECT_QUICK_INPUT = "protect_quick_input";
+    public static final String LOCK_IN_BACKGROUND = "lock_in_background";
 
     public static final String TRANSACTION_AUTO_FILL = "transactionautofill";
     private static final String TRANSACTION_AUTO_CORRECT_AMOUNT = "autocorrectamount";
@@ -87,6 +90,7 @@ public final class PreferencesHelper {
 
     @SuppressLint("HardwareIds")
     public static void fillDefaultValues(Context context) {
+        PreferenceManager.setDefaultValues(context, R.xml.preferences_security, false);
         PreferenceManager.setDefaultValues(context, R.xml.preferences_application, false);
         PreferenceManager.setDefaultValues(context, R.xml.preferences_transactions, false);
         PreferenceManager.setDefaultValues(context, R.xml.preferences_database, false);
@@ -304,6 +308,15 @@ public final class PreferencesHelper {
 //                    else if (period == 7)
 //                        editor.putString(DATABASE_AUTO_BACKUP_PERIOD, "7days");
 //                    break;
+                case APPLICATION_PREFIX + "passwordprotection":
+                    editor.putBoolean(PASSWORD_PROTECTION, Boolean.parseBoolean(option.getValue()));
+                    break;
+                case APPLICATION_PREFIX + "protectquickinput":
+                    editor.putBoolean(PROTECT_QUICK_INPUT, Boolean.parseBoolean(option.getValue()));
+                    break;
+                case APPLICATION_PREFIX + "lockinbackground":
+                    editor.putBoolean(LOCK_IN_BACKGROUND, Boolean.parseBoolean(option.getValue()));
+                    break;
             }
         }
         //Removing review data
@@ -640,6 +653,9 @@ public final class PreferencesHelper {
 //        } else {
 //            removeOptionsValue(APPLICATION_PREFIX + "halfhourscountautomaticalbackupperiod", dao);
 //        }
+        updateOptionsValue(APPLICATION_PREFIX + "passwordprotection", preferences.getBoolean(PASSWORD_PROTECTION, false), dao);
+        updateOptionsValue(APPLICATION_PREFIX + "protectquickinput", preferences.getBoolean(PROTECT_QUICK_INPUT, true), dao);
+        updateOptionsValue(APPLICATION_PREFIX + "lockinbackground", preferences.getBoolean(LOCK_IN_BACKGROUND, true), dao);
 
         updateOptionsValue(APPLICATION_PREFIX + "viewclosedaccount", preferences.getBoolean(SHOW_CLOSED_ACCOUNTS, false), dao);
         updateOptionsValue(APPLICATION_PREFIX + "activatereceiversearch", preferences.getBoolean("activate_receiver_search", false), dao);

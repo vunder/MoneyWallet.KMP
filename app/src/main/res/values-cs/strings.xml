@@ -188,6 +188,11 @@
     <string name="dialog_purchase">Purchase</string>
 
     <string name="prefs_activity_title">Nastavení</string>
+    <string name="prefs_security">Security</string>
+    <string name="prefs_security_description">Application password protection</string>
+    <string name="prefs_security_password_protection">Password protection</string>
+    <string name="prefs_security_protect_quick_input">Protect transaction quick input</string>
+    <string name="prefs_security_lock_in_background">Lock in background</string>
     <string name="prefs_application">Application</string>
     <string name="prefs_app_description">Application settings</string>
     <string name="prefs_transactions">Transakce</string>

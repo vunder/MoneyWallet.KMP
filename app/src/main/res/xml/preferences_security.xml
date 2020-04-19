@@ -1,0 +1,23 @@
+<?xml version="1.0" encoding="utf-8"?>
+<PreferenceScreen xmlns:android="http://schemas.android.com/apk/res/android"
+    xmlns:app="http://schemas.android.com/apk/res-auto">
+
+    <SwitchPreference
+        app:key="password_protection"
+        app:defaultValue="false"
+        app:title="@string/prefs_security_password_protection"
+        app:iconSpaceReserved="false" />
+
+    <SwitchPreference
+        app:key="protect_quick_input"
+        app:defaultValue="true"
+        app:title="@string/prefs_security_protect_quick_input"
+        app:iconSpaceReserved="false" />
+
+    <SwitchPreference
+        app:key="lock_in_background"
+        app:defaultValue="true"
+        app:title="@string/prefs_security_lock_in_background"
+        app:iconSpaceReserved="false" />
+
+</PreferenceScreen>
