@@ -12,6 +12,7 @@ import android.os.Bundle;
 import androidx.annotation.NonNull;
 import androidx.annotation.Nullable;
 
+import android.view.KeyEvent;
 import android.view.LayoutInflater;
 import android.view.View;
 import android.widget.Button;
@@ -129,6 +130,47 @@ public class AmountDialogFragment extends DialogFragment {
                     dialogInterface.dismiss();
                 })
                 .setNegativeButton(R.string.dialog_cancel, (dialogInterface, which) -> dialogInterface.dismiss())
+                .setOnKeyListener((di, keyCode, event) -> {
+                    if (keyCode >= KeyEvent.KEYCODE_0 && keyCode <= KeyEvent.KEYCODE_9) {
+                        mViewModel.inputNumber(Integer.toString(keyCode - KeyEvent.KEYCODE_0));
+                        return true;
+                    } else if (keyCode >= KeyEvent.KEYCODE_NUMPAD_0 && keyCode <= KeyEvent.KEYCODE_NUMPAD_9) {
+                        mViewModel.inputNumber(Integer.toString(keyCode - KeyEvent.KEYCODE_NUMPAD_9));
+                        return true;
+                    } else if (keyCode == KeyEvent.KEYCODE_EQUALS || keyCode == KeyEvent.KEYCODE_NUMPAD_EQUALS) {
+                        mViewModel.equals();
+                        return true;
+                    } else if (keyCode == KeyEvent.KEYCODE_PLUS) {
+                        mViewModel.plus();
+                        return true;
+                    } else if (keyCode == KeyEvent.KEYCODE_MINUS) {
+                        mViewModel.minus();
+                        return true;
+                    } else if (keyCode == KeyEvent.KEYCODE_NUMPAD_MULTIPLY) {
+                        mViewModel.multiply();
+                        return true;
+                    } else if (keyCode == KeyEvent.KEYCODE_NUMPAD_DIVIDE) {
+                        mViewModel.divide();
+                        return true;
+                    } else if (keyCode == KeyEvent.KEYCODE_NUMPAD_DOT || keyCode == KeyEvent.KEYCODE_NUMPAD_COMMA || keyCode == KeyEvent.KEYCODE_COMMA) {
+                        mViewModel.separator();
+                        return true;
+                    } else if (keyCode == KeyEvent.KEYCODE_DEL) {
+                        mViewModel.back();
+                        return true;
+                    } else if (keyCode == KeyEvent.KEYCODE_ESCAPE) {
+                        di.dismiss();
+                        return true;
+                    } else if (keyCode == KeyEvent.KEYCODE_ENTER) {
+                        mViewModel.equals();
+                        if (mAmountDialogListener != null) {
+                            mAmountDialogListener.onAmountInput(mViewModel.getCurrentNumber());
+                        }
+                        di.dismiss();
+                        return true;
+                    }
+                    return false;
+                })
                 .setView(view)
                 .create();
     }
@@ -200,7 +242,7 @@ public class AmountDialogFragment extends DialogFragment {
     }
 
     @OnClick(R.id.dialog_calculator_substract)
-    void substract() {
+    void subtract() {
         mViewModel.minus();
     }
 
@@ -210,8 +252,8 @@ public class AmountDialogFragment extends DialogFragment {
     }
 
     @OnClick(R.id.dialog_calculator_devide)
-    void devide() {
-        mViewModel.devide();
+    void divide() {
+        mViewModel.divide();
     }
 
     private void setupDialog(Bundle bundle) {
