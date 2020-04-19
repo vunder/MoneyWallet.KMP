@@ -3,6 +3,7 @@ package ru.alexeystarchikov.moneywallet.Dagger;
 import android.app.Activity;
 import android.app.Application;
 import android.os.Bundle;
+import android.util.Log;
 import android.widget.Toast;
 
 import androidx.annotation.NonNull;
@@ -83,8 +84,15 @@ public class App extends Application implements Application.ActivityLifecycleCal
 
     }
 
+    private int activitiesRunning = 0;
+
     @Override
     public void onActivityStarted(@NonNull Activity activity) {
+        if (activitiesRunning == 0) {
+            Log.d("FOO", "foreground " + activity.getClass().getSimpleName());
+            // app went from background
+        }
+        ++activitiesRunning;
         boolean restart = mActivity != null && mActivity.get() == null;
         mActivity = new WeakReference<>(activity);
         if (mTransactionsWatcherService == null) {
@@ -109,6 +117,11 @@ public class App extends Application implements Application.ActivityLifecycleCal
 
     @Override
     public void onActivityStopped(@NonNull Activity activity) {
+        --activitiesRunning;
+        if (activitiesRunning == 0) {
+            Log.d("FOO", "background");
+            // app went to background
+        }
         if (mActivity.get() == activity) {
             mActivity.clear();
         }
