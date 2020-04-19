@@ -136,9 +136,11 @@ public class AccountsSelectionDialogFragment extends DialogFragment {
             if (button.getId() == R.id.uncheckAll) {
                 tracker.clearSelection();
             } else if (button.getId() == R.id.checkAll) {
-                for (int i = 0; i < items.size(); ++i) {
-                    tracker.select((long) i);
+                List<Long> ids = new ArrayList<>(items.size());
+                for (Account account : items) {
+                    ids.add((long) account.getId());
                 }
+                tracker.setItemsSelected(ids, true);
             }
         }
         raiseNoneSelected();

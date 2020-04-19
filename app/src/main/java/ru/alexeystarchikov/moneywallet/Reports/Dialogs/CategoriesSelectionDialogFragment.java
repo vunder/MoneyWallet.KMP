@@ -159,8 +159,8 @@ public class CategoriesSelectionDialogFragment extends DialogFragment {
             } else if (button.getId() == R.id.checkAll) {
                 List<Long> ids = new ArrayList<>(items.size());
                 ignoreRecursiveSelection = maxCount > 0;
-                for (int i = 0; i < (maxCount > 0 ? maxCount : items.size()); ++i) {
-                    ids.add((long) i);
+                for (Category category : items) {
+                    ids.add((long) category.getId());
                 }
                 tracker.setItemsSelected(ids, true);
                 ignoreRecursiveSelection = false;
@@ -225,7 +225,7 @@ public class CategoriesSelectionDialogFragment extends DialogFragment {
 
                                             @Override
                                             public Long getSelectionKey() {
-                                                return (long) vh.getAdapterPosition();
+                                                return vh.getItemId();
                                             }
                                         };
                                     }
@@ -263,24 +263,13 @@ public class CategoriesSelectionDialogFragment extends DialogFragment {
                     }
                 }
                 if (ids != null) {
-                    for (Category category : list) {
-                        if (category != null) {
-                            int i = 0;
-                            while (i < ids.length) {
-                                if (category.getId() == ids[i]) {
-                                    tracker.select((long) list.indexOf(category));
-                                    break;
-                                }
-                                ++i;
-                            }
-                        }
+                    for (int id : ids) {
+                        tracker.select((long) id);
                     }
                 } else {
-                    ignoreRecursiveSelection = true;
-                    for (long i = 0; i < (maxCount > 0 ? maxCount : list.size()); ++i) {
-                        tracker.select(i);
+                    for (int i = 0; i < (maxCount > 0 ? maxCount : list.size()); ++i) {
+                        tracker.select((long) list.get(i).getId());
                     }
-                    ignoreRecursiveSelection = false;
                 }
                 tracker.addObserver(new SelectionTracker.SelectionObserver() {
                     @Override
@@ -302,7 +291,7 @@ public class CategoriesSelectionDialogFragment extends DialogFragment {
                                     break;
                                 if (!IntegerUtils.valueChanged(items.get(i).getParentId(), category.getId())) {
                                     queue.add(items.get(i));
-                                    ids.add((long) i);
+                                    ids.add((long) items.get(i).getId());
                                     ++selectedCount;
                                 }
                             }
@@ -331,15 +320,12 @@ public class CategoriesSelectionDialogFragment extends DialogFragment {
 
     private void saveState() {
         if (tracker != null) {
-            ArrayList<Integer> ids = new ArrayList<>();
-            for (long pos : tracker.getSelection()) {
-                ids.add(items.get((int) pos).getId());
-            }
-            if (ids.size() != items.size()) {
+            if (tracker.getSelection().size() != items.size()) {
                 //Selected some categories
-                int[] ids_array = new int[ids.size()];
-                for (int i = 0; i < ids.size(); ++i) {
-                    ids_array[i] = ids.get(i);
+                int[] ids_array = new int[tracker.getSelection().size()];
+                int i = 0;
+                for (long id : tracker.getSelection()) {
+                    ids_array[i++] = (int) id;
                 }
                 if (ids_array.length == 0 && !canIncludeEmptyCategory) {
                     viewModel.getConfiguration().setCategories(null);
@@ -358,8 +344,8 @@ public class CategoriesSelectionDialogFragment extends DialogFragment {
     }
 
     private class CategoryHolder extends RecyclerView.ViewHolder implements CompoundButton.OnCheckedChangeListener {
-
         private CheckBox mCheckBox;
+        private Category category;
 
         CategoryHolder(LayoutInflater inflater, ViewGroup parent) {
             super(inflater.inflate(R.layout.list_item_report_category, parent, false));
@@ -369,13 +355,14 @@ public class CategoriesSelectionDialogFragment extends DialogFragment {
         }
 
         public void bind(Category category, int level, boolean isActivated) {
+            this.category = category;
             mCheckBox.setText(String.format("%s%s", new String(new char[level * 5]).replace('\0', ' '), category.getName()));
             mCheckBox.setChecked(isActivated);
         }
 
         @Override
         public void onCheckedChanged(CompoundButton buttonView, boolean isChecked) {
-            long key = getAdapterPosition();
+            long key = category.getId();
             if (isChecked)
                 tracker.select(key);
             else
@@ -405,7 +392,7 @@ public class CategoriesSelectionDialogFragment extends DialogFragment {
             CategoryItem category = mCategories.get(position);
 
             if (tracker != null) {
-                holder.bind(category.Category, category.Level, tracker.isSelected((long) position));
+                holder.bind(category.Category, category.Level, tracker.isSelected((long) category.Category.getId()));
             }
         }
 
@@ -449,7 +436,12 @@ public class CategoriesSelectionDialogFragment extends DialogFragment {
 
         @Override
         public long getItemId(int position) {
-            return position;
+            if (position < 0 || position >= this.getItemCount())
+                return -1;
+            CategoryItem categoryItem = mCategories.get(position);
+            return categoryItem != null && categoryItem.Category != null
+                    ? categoryItem.Category.getId()
+                    : -1;
         }
 
         public class CategoryItem {
