@@ -100,12 +100,16 @@ public class App extends Application implements Application.ActivityLifecycleCal
             if (preferences.getBoolean(PreferencesHelper.PASSWORD_PROTECTION, false)) {
                 FragmentManager fragmentManager = ((AppCompatActivity) activity).getSupportFragmentManager();
                 List<Fragment> fragments = fragmentManager.getFragments();
-                boolean hasPin = false;
-                for (Fragment fragment : fragments) {
-                    hasPin = hasPin || fragment instanceof PINDialogFragment;
-                }
-                if (!hasPin) {
+                if (fragments.isEmpty()) {
                     new PINDialogFragment().show(fragmentManager, "PIN");
+                } else if (preferences.getBoolean(PreferencesHelper.LOCK_IN_BACKGROUND, true)) {
+                    boolean hasPin = false;
+                    for (Fragment fragment : fragments) {
+                        hasPin = hasPin || fragment instanceof PINDialogFragment;
+                    }
+                    if (!hasPin) {
+                        new PINDialogFragment().show(fragmentManager, "PIN");
+                    }
                 }
             }
         }
