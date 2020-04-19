@@ -151,7 +151,7 @@ public class AccountsSelectionDialogFragment extends DialogFragment {
     }
 
     private void setupDialog(View view) {
-        RecyclerView recyclerView = view.findViewById(R.id.recycler_view);
+        recyclerView = view.findViewById(R.id.recycler_view);
         recyclerView.setLayoutManager(new LinearLayoutManager(getContext()));
         AccountAdapter adapter = new AccountAdapter();
         recyclerView.setAdapter(adapter);
@@ -166,26 +166,40 @@ public class AccountsSelectionDialogFragment extends DialogFragment {
                                 "mySelection",
                                 recyclerView,
                                 new MyStableIdKeyProvider(recyclerView),
-                                new AccountDetailsLookup(recyclerView),
+                                new ItemDetailsLookup<Long>() {
+                                    @Nullable
+                                    @Override
+                                    public ItemDetails<Long> getItemDetails(@NonNull MotionEvent e) {
+                                        View view = recyclerView.findChildViewUnder(e.getX(), e.getY());
+                                        if (view != null) {
+                                            RecyclerView.ViewHolder vh = recyclerView.getChildViewHolder(view);
+                                            if (vh != null) {
+                                                return new ItemDetailsLookup.ItemDetails<Long>() {
+                                                    @Override
+                                                    public int getPosition() {
+                                                        return vh.getAdapterPosition();
+                                                    }
+
+                                                    @Override
+                                                    public Long getSelectionKey() {
+                                                        return vh.getItemId();
+                                                    }
+                                                };
+                                            }
+                                        }
+                                        return null;
+                                    }
+                                },
                                 StorageStrategy.createLongStorage())
                                 .build();
                         int[] ids = viewModel.getConfiguration().getAccounts();
                         if (ids != null) {
-                            for (Account account : list) {
-                                if (account != null) {
-                                    int i = 0;
-                                    while (i < ids.length) {
-                                        if (account.getId() == ids[i]) {
-                                            tracker.select((long) list.indexOf(account));
-                                            break;
-                                        }
-                                        ++i;
-                                    }
-                                }
+                            for (int id : ids) {
+                                tracker.select((long) id);
                             }
                         } else {
-                            for (long i = 0; i < list.size(); ++i) {
-                                tracker.select(i);
+                            for (int i = 0; i < list.size(); ++i) {
+                                tracker.select((long) list.get(i).getId());
                             }
                         }
                         tracker.addObserver(new SelectionTracker.SelectionObserver() {
@@ -202,15 +216,12 @@ public class AccountsSelectionDialogFragment extends DialogFragment {
 
     private void saveState() {
         if (tracker != null) {
-            ArrayList<Integer> ids = new ArrayList<>();
-            for (long pos : tracker.getSelection()) {
-                ids.add(items.get((int) pos).getId());
-            }
-            if (ids.size() != items.size()) {
+            if (tracker.getSelection().size() != items.size()) {
                 //Selected some accounts
-                int[] ids_array = new int[ids.size()];
-                for (int i = 0; i < ids.size(); ++i) {
-                    ids_array[i] = ids.get(i);
+                int[] ids_array = new int[tracker.getSelection().size()];
+                int i = 0;
+                for (long id : tracker.getSelection()) {
+                    ids_array[i++] = (int) id;
                 }
                 viewModel.getConfiguration().setAccounts(ids_array);
             } else {
@@ -221,8 +232,8 @@ public class AccountsSelectionDialogFragment extends DialogFragment {
     }
 
     private class AccountHolder extends RecyclerView.ViewHolder implements CompoundButton.OnCheckedChangeListener {
-
         private CheckBox mCheckBox;
+        private Account account;
 
         AccountHolder(LayoutInflater inflater, ViewGroup parent) {
             super(inflater.inflate(R.layout.list_item_report_receiver, parent, false));
@@ -232,60 +243,19 @@ public class AccountsSelectionDialogFragment extends DialogFragment {
         }
 
         public void bind(Account account, boolean isActivated) {
+            this.account = account;
             mCheckBox.setText(account.getName());
             mCheckBox.setChecked(isActivated);
         }
 
-        ItemDetailsLookup.ItemDetails<Long> getItemDetails() {
-            return new ItemDetailsLookup.ItemDetails<Long>() {
-                @Override
-                public int getPosition() {
-                    return getAdapterPosition();
-                }
-
-                @Override
-                public Long getSelectionKey() {
-                    return (long) getAdapterPosition();
-                }
-
-//                @Override
-//                public boolean inSelectionHotspot(@NonNull MotionEvent e) {
-//                    return true;
-//                }
-//
-//                @Override
-//                public boolean inDragRegion(@NonNull MotionEvent e) {
-//                    return false;
-//                }
-            };
-        }
-
         @Override
         public void onCheckedChanged(CompoundButton buttonView, boolean isChecked) {
-            long key = getAdapterPosition();
+            long key = account.getId();
             if (isChecked)
                 tracker.select(key);
             else
                 tracker.deselect(key);
             raiseNoneSelected();
-        }
-    }
-
-    private static class AccountDetailsLookup extends ItemDetailsLookup<Long> {
-        private RecyclerView mRecyclerView;
-
-        AccountDetailsLookup(RecyclerView recyclerView) {
-            mRecyclerView = recyclerView;
-        }
-
-        @Nullable
-        @Override
-        public ItemDetails<Long> getItemDetails(@NonNull MotionEvent e) {
-            View view = mRecyclerView.findChildViewUnder(e.getX(), e.getY());
-            if (view != null) {
-                return ((AccountHolder) mRecyclerView.getChildViewHolder(view)).getItemDetails();
-            }
-            return null;
         }
     }
 
@@ -312,7 +282,7 @@ public class AccountsSelectionDialogFragment extends DialogFragment {
             Account account = accounts.get(position);
 
             if (tracker != null) {
-                holder.bind(account, tracker.isSelected((long) position));
+                holder.bind(account, tracker.isSelected((long) account.getId()));
             }
         }
 
@@ -331,7 +301,10 @@ public class AccountsSelectionDialogFragment extends DialogFragment {
 
         @Override
         public long getItemId(int position) {
-            return position;
+            if (position < 0 || position >= this.getItemCount())
+                return -1;
+            Account account = accounts.get(position);
+            return account != null ? account.getId() : -1;
         }
     }
 }
