@@ -2,6 +2,7 @@ package ru.alexeystarchikov.moneywallet.Dagger;
 
 import android.app.Activity;
 import android.app.Application;
+import android.content.SharedPreferences;
 import android.os.Bundle;
 import android.widget.Toast;
 
@@ -31,6 +32,7 @@ import ru.alexeystarchikov.moneywallet.Dialogs.PINDialogFragment;
 import ru.alexeystarchikov.moneywallet.R;
 import ru.alexeystarchikov.moneywallet.Services.TransactionsSynchronizationService;
 import ru.alexeystarchikov.moneywallet.Services.TransactionsWatcherService;
+import ru.alexeystarchikov.moneywallet.helpers.PreferencesHelper;
 
 public class App extends Application implements Application.ActivityLifecycleCallbacks {
 
@@ -94,14 +96,17 @@ public class App extends Application implements Application.ActivityLifecycleCal
     public void onActivityStarted(@NonNull Activity activity) {
         if (activitiesRunning == 0) {
             // app went from background
-            FragmentManager fragmentManager = ((AppCompatActivity) activity).getSupportFragmentManager();
-            List<Fragment> fragments = fragmentManager.getFragments();
-            boolean hasPin = false;
-            for (Fragment fragment : fragments) {
-                hasPin = hasPin || fragment instanceof PINDialogFragment;
-            }
-            if (!hasPin) {
-                new PINDialogFragment().show(fragmentManager, "PIN");
+            SharedPreferences preferences = PreferenceManager.getDefaultSharedPreferences(activity);
+            if (preferences.getBoolean(PreferencesHelper.PASSWORD_PROTECTION, false)) {
+                FragmentManager fragmentManager = ((AppCompatActivity) activity).getSupportFragmentManager();
+                List<Fragment> fragments = fragmentManager.getFragments();
+                boolean hasPin = false;
+                for (Fragment fragment : fragments) {
+                    hasPin = hasPin || fragment instanceof PINDialogFragment;
+                }
+                if (!hasPin) {
+                    new PINDialogFragment().show(fragmentManager, "PIN");
+                }
             }
         }
         ++activitiesRunning;
