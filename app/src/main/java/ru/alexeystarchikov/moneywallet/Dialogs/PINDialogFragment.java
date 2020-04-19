@@ -19,7 +19,7 @@ public class PINDialogFragment extends DialogFragment implements View.OnKeyListe
         setCancelable(false);
         View view = inflater.inflate(R.layout.dialog_pin, container, false);
         view.setOnKeyListener(this);
-        view.findViewById(R.id.button).setOnClickListener(v -> dismiss());
+//        view.findViewById(R.id.button).setOnClickListener(v -> dismiss());
         return view;
     }
 
