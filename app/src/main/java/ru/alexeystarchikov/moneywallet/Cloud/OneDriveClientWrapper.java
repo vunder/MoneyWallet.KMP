@@ -12,7 +12,6 @@ import android.widget.Toast;
 
 import androidx.preference.PreferenceManager;
 
-import com.microsoft.appcenter.crashes.Crashes;
 import com.onedrive.sdk.authentication.AuthorizationInterceptor;
 import com.onedrive.sdk.authentication.IAccountInfo;
 import com.onedrive.sdk.authentication.MSAAuthenticator;
@@ -104,7 +103,8 @@ public class OneDriveClientWrapper {
                             @Override
                             public void failure(ClientException ex) {
                                 Log("init -> Single.create -> new client -> failure");
-                                if (!ex.isError(OneDriveErrorCodes.AuthenticationCancelled)) {
+                                if (!ex.isError(OneDriveErrorCodes.AuthenticationCancelled) ||
+                                        (ex.getCause() != null && ex.getCause().getMessage() != null && ex.getCause().getMessage().equals("The user cancelled the login operation."))) {
                                     logClientException(ex, "init new");
                                 }
                                 mClient = null;
@@ -950,17 +950,13 @@ public class OneDriveClientWrapper {
     private void logClientException(ClientException exception, String source) {
         Map<String, String> properties = new HashMap<>();
         properties.put("Source", source);
-        properties.put("Code", "ex.getLocalizedMessage()");
-        for (Field field : Crashes.class.getDeclaredFields()) {
+        for (Field field : ClientException.class.getDeclaredFields()) {
             if (field.getName().equals("mErrorCode")) {
                 field.setAccessible(true);
                 try {
                     Object obj = field.get(exception);
                     if (obj != null)
                         properties.put("ErrorCode", obj.toString());
-                    int code = field.getInt(exception);
-                    properties.put("ErrorCode int", Integer.toString(code));
-                    properties.put("ErrorCode string", OneDriveErrorCodes.values()[code].toString());
                 } catch (IllegalAccessException ignored) {
                 }
                 break;
