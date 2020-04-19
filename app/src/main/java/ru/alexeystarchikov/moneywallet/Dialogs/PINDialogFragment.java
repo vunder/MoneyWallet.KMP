@@ -1,7 +1,6 @@
 package ru.alexeystarchikov.moneywallet.Dialogs;
 
 import android.os.Bundle;
-import android.view.KeyEvent;
 import android.view.LayoutInflater;
 import android.view.View;
 import android.view.ViewGroup;
@@ -10,16 +9,18 @@ import androidx.annotation.NonNull;
 import androidx.annotation.Nullable;
 import androidx.fragment.app.DialogFragment;
 
+import com.goodiebag.pinview.Pinview;
+
 import ru.alexeystarchikov.moneywallet.R;
 
-public class PINDialogFragment extends DialogFragment implements View.OnKeyListener {
+public class PINDialogFragment extends DialogFragment implements Pinview.PinViewEventListener {
     @Nullable
     @Override
     public View onCreateView(@NonNull LayoutInflater inflater, @Nullable ViewGroup container, @Nullable Bundle savedInstanceState) {
         setCancelable(false);
         View view = inflater.inflate(R.layout.dialog_pin, container, false);
-        view.setOnKeyListener(this);
-//        view.findViewById(R.id.button).setOnClickListener(v -> dismiss());
+        Pinview pinEntryView = view.findViewById(R.id.pin_entry_view);
+        pinEntryView.setPinViewEventListener(this);
         return view;
     }
 
@@ -29,17 +30,11 @@ public class PINDialogFragment extends DialogFragment implements View.OnKeyListe
     }
 
     @Override
-    public boolean onKey(View v, int keyCode, KeyEvent event) {
-//        if (keyCode >= KeyEvent.KEYCODE_0 && keyCode <= KeyEvent.KEYCODE_9) {
-//            viewModel.inputDigit(keyCode - KeyEvent.KEYCODE_0);
-//            return true;
-//        } else if (keyCode >= KeyEvent.KEYCODE_NUMPAD_0 && keyCode <= KeyEvent.KEYCODE_NUMPAD_9) {
-//            viewModel.inputDigit(keyCode - KeyEvent.KEYCODE_NUMPAD_9);
-//            return true;
-//        } else if (keyCode == KeyEvent.KEYCODE_DEL) {
-//            viewModel.back();
-//            return true;
-//        }
-        return false;
+    public void onDataEntered(Pinview pinview, boolean fromUser) {
+        if (pinview.getValue().equals("9999")) {
+            this.dismiss();
+        } else {
+            pinview.clearValue();
+        }
     }
 }
