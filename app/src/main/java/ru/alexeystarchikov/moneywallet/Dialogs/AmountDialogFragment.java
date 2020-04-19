@@ -7,6 +7,7 @@ import android.app.Dialog;
 import androidx.fragment.app.DialogFragment;
 import androidx.lifecycle.ViewModelProvider;
 
+import android.content.DialogInterface;
 import android.os.Bundle;
 
 import androidx.annotation.NonNull;
@@ -38,7 +39,7 @@ import ru.alexeystarchikov.moneywallet.Models.NegativeSignUsage;
 import ru.alexeystarchikov.moneywallet.R;
 import ru.alexeystarchikov.moneywallet.ViewModels.AmountViewModel;
 
-public class AmountDialogFragment extends DialogFragment {
+public class AmountDialogFragment extends DialogFragment implements DialogInterface.OnKeyListener {
 
     private static final String ARG_AMOUNT = AmountDialogFragment.class.getName() + ".AMOUNT";
     private static final String ARG_CURRENCY_ID = AmountDialogFragment.class.getName() + ".CURRENCY_ID";
@@ -130,47 +131,7 @@ public class AmountDialogFragment extends DialogFragment {
                     dialogInterface.dismiss();
                 })
                 .setNegativeButton(R.string.dialog_cancel, (dialogInterface, which) -> dialogInterface.dismiss())
-                .setOnKeyListener((di, keyCode, event) -> {
-                    if (keyCode >= KeyEvent.KEYCODE_0 && keyCode <= KeyEvent.KEYCODE_9) {
-                        mViewModel.inputNumber(Integer.toString(keyCode - KeyEvent.KEYCODE_0));
-                        return true;
-                    } else if (keyCode >= KeyEvent.KEYCODE_NUMPAD_0 && keyCode <= KeyEvent.KEYCODE_NUMPAD_9) {
-                        mViewModel.inputNumber(Integer.toString(keyCode - KeyEvent.KEYCODE_NUMPAD_9));
-                        return true;
-                    } else if (keyCode == KeyEvent.KEYCODE_EQUALS || keyCode == KeyEvent.KEYCODE_NUMPAD_EQUALS) {
-                        mViewModel.equals();
-                        return true;
-                    } else if (keyCode == KeyEvent.KEYCODE_PLUS) {
-                        mViewModel.plus();
-                        return true;
-                    } else if (keyCode == KeyEvent.KEYCODE_MINUS) {
-                        mViewModel.minus();
-                        return true;
-                    } else if (keyCode == KeyEvent.KEYCODE_NUMPAD_MULTIPLY) {
-                        mViewModel.multiply();
-                        return true;
-                    } else if (keyCode == KeyEvent.KEYCODE_NUMPAD_DIVIDE) {
-                        mViewModel.divide();
-                        return true;
-                    } else if (keyCode == KeyEvent.KEYCODE_NUMPAD_DOT || keyCode == KeyEvent.KEYCODE_NUMPAD_COMMA || keyCode == KeyEvent.KEYCODE_COMMA) {
-                        mViewModel.separator();
-                        return true;
-                    } else if (keyCode == KeyEvent.KEYCODE_DEL) {
-                        mViewModel.back();
-                        return true;
-                    } else if (keyCode == KeyEvent.KEYCODE_ESCAPE) {
-                        di.dismiss();
-                        return true;
-                    } else if (keyCode == KeyEvent.KEYCODE_ENTER) {
-                        mViewModel.equals();
-                        if (mAmountDialogListener != null) {
-                            mAmountDialogListener.onAmountInput(mViewModel.getCurrentNumber());
-                        }
-                        di.dismiss();
-                        return true;
-                    }
-                    return false;
-                })
+                .setOnKeyListener(this)
                 .setView(view)
                 .create();
     }
@@ -189,6 +150,50 @@ public class AmountDialogFragment extends DialogFragment {
     public void onDestroyView() {
         mUnbinder.unbind();
         super.onDestroyView();
+    }
+
+    @Override
+    public boolean onKey(DialogInterface dialog, int keyCode, KeyEvent event) {
+        if (keyCode >= KeyEvent.KEYCODE_0 && keyCode <= KeyEvent.KEYCODE_9) {
+            mViewModel.inputNumber(Integer.toString(keyCode - KeyEvent.KEYCODE_0));
+            return true;
+        } else if (keyCode >= KeyEvent.KEYCODE_NUMPAD_0 && keyCode <= KeyEvent.KEYCODE_NUMPAD_9) {
+            mViewModel.inputNumber(Integer.toString(keyCode - KeyEvent.KEYCODE_NUMPAD_9));
+            return true;
+        } else if (keyCode == KeyEvent.KEYCODE_EQUALS || keyCode == KeyEvent.KEYCODE_NUMPAD_EQUALS) {
+            mViewModel.equals();
+            return true;
+        } else if (keyCode == KeyEvent.KEYCODE_PLUS) {
+            mViewModel.plus();
+            return true;
+        } else if (keyCode == KeyEvent.KEYCODE_MINUS) {
+            mViewModel.minus();
+            return true;
+        } else if (keyCode == KeyEvent.KEYCODE_NUMPAD_MULTIPLY) {
+            mViewModel.multiply();
+            return true;
+        } else if (keyCode == KeyEvent.KEYCODE_NUMPAD_DIVIDE) {
+            mViewModel.divide();
+            return true;
+        } else if (keyCode == KeyEvent.KEYCODE_NUMPAD_DOT || keyCode == KeyEvent.KEYCODE_NUMPAD_COMMA || keyCode == KeyEvent.KEYCODE_COMMA) {
+            mViewModel.separator();
+            return true;
+        } else if (keyCode == KeyEvent.KEYCODE_DEL) {
+            mViewModel.back();
+            return true;
+        } else if (keyCode == KeyEvent.KEYCODE_ESCAPE) {
+            dialog.dismiss();
+            return true;
+        } else if (keyCode == KeyEvent.KEYCODE_ENTER) {
+            this.equals();
+            mViewModel.equals();
+            if (mAmountDialogListener != null) {
+                mAmountDialogListener.onAmountInput(mViewModel.getCurrentNumber());
+            }
+            dialog.dismiss();
+            return true;
+        }
+        return false;
     }
 
     private char getDecimalSeparator() {
