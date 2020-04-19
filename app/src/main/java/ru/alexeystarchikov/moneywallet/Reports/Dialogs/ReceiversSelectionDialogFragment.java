@@ -13,7 +13,6 @@ import android.widget.CheckBox;
 import android.widget.CompoundButton;
 
 import java.util.ArrayList;
-import java.util.Collections;
 import java.util.List;
 
 import javax.inject.Inject;
@@ -157,9 +156,11 @@ public class ReceiversSelectionDialogFragment extends DialogFragment {
             if (button.getId() == R.id.uncheckAll) {
                 tracker.clearSelection();
             } else if (button.getId() == R.id.checkAll) {
-                for (int i = 0; i < items.size(); ++i) {
-                    tracker.select((long) i);
+                List<Long> ids = new ArrayList<>(items.size());
+                for (Receiver receiver : items) {
+                    ids.add((long) receiver.getId());
                 }
+                tracker.setItemsSelected(ids, true);
             }
         }
         raiseNoneSelected();
@@ -194,27 +195,41 @@ public class ReceiversSelectionDialogFragment extends DialogFragment {
                                                 "mySelection",
                                                 recyclerView,
                                                 new MyStableIdKeyProvider(recyclerView),
-                                                new ReceiverDetailsLookup(recyclerView),
+                                                new ItemDetailsLookup<Long>() {
+                                                    @Nullable
+                                                    @Override
+                                                    public ItemDetails<Long> getItemDetails(@NonNull MotionEvent e) {
+                                                        View view = recyclerView.findChildViewUnder(e.getX(), e.getY());
+                                                        if (view != null) {
+                                                            RecyclerView.ViewHolder vh = recyclerView.getChildViewHolder(view);
+                                                            if (vh != null) {
+                                                                return new ItemDetailsLookup.ItemDetails<Long>() {
+                                                                    @Override
+                                                                    public int getPosition() {
+                                                                        return vh.getAdapterPosition();
+                                                                    }
+
+                                                                    @Override
+                                                                    public Long getSelectionKey() {
+                                                                        return vh.getItemId();
+                                                                    }
+                                                                };
+                                                            }
+                                                        }
+                                                        return null;
+                                                    }
+                                                },
                                                 StorageStrategy.createLongStorage()
                                         )
                                                 .build();
                                         int[] ids = viewModel.getConfiguration().getReceivers();
                                         if (ids != null) {
-                                            for (Receiver receiver : list) {
-                                                if (receiver != null) {
-                                                    int i = 0;
-                                                    while (i < ids.length) {
-                                                        if (receiver.getId() == ids[i]) {
-                                                            tracker.select((long) list.indexOf(receiver));
-                                                            break;
-                                                        }
-                                                        ++i;
-                                                    }
-                                                }
+                                            for (int id : ids) {
+                                                tracker.select((long) id);
                                             }
                                         } else {
-                                            for (long i = 0; i < list.size(); ++i) {
-                                                tracker.select(i);
+                                            for (int i = 0; i < list.size(); ++i) {
+                                                tracker.select((long) items.get(i).getId());
                                             }
                                         }
                                         tracker.addObserver(new SelectionTracker.SelectionObserver() {
@@ -237,15 +252,12 @@ public class ReceiversSelectionDialogFragment extends DialogFragment {
 
     private void saveState() {
         if (tracker != null) {
-            ArrayList<Integer> ids = new ArrayList<>();
-            for (long pos : tracker.getSelection()) {
-                ids.add(items.get((int) pos).getId());
-            }
-            if (ids.size() != items.size()) {
-                //Selected some receivers
-                int[] ids_array = new int[ids.size()];
-                for (int i = 0; i < ids.size(); ++i) {
-                    ids_array[i] = ids.get(i);
+            if (tracker.getSelection().size() != items.size()) {
+                //Selected some tags
+                int[] ids_array = new int[tracker.getSelection().size()];
+                int i = 0;
+                for (long id : tracker.getSelection()) {
+                    ids_array[i++] = (int) id;
                 }
                 viewModel.getConfiguration().setReceivers(ids_array);
             } else {
@@ -260,8 +272,8 @@ public class ReceiversSelectionDialogFragment extends DialogFragment {
     }
 
     private class ReceiverHolder extends RecyclerView.ViewHolder implements CompoundButton.OnCheckedChangeListener {
-
         private CheckBox mCheckBox;
+        private Receiver receiver;
 
         ReceiverHolder(LayoutInflater inflater, ViewGroup parent) {
             super(inflater.inflate(R.layout.list_item_report_receiver, parent, false));
@@ -271,37 +283,14 @@ public class ReceiversSelectionDialogFragment extends DialogFragment {
         }
 
         public void bind(Receiver receiver, boolean isActivated) {
+            this.receiver = receiver;
             mCheckBox.setText(receiver.getName());
             mCheckBox.setChecked(isActivated);
         }
 
-        ItemDetailsLookup.ItemDetails<Long> getItemDetails() {
-            return new ItemDetailsLookup.ItemDetails<Long>() {
-                @Override
-                public int getPosition() {
-                    return getAdapterPosition();
-                }
-
-                @Override
-                public Long getSelectionKey() {
-                    return (long) getAdapterPosition();
-                }
-
-//                @Override
-//                public boolean inSelectionHotspot(@NonNull MotionEvent e) {
-//                    return true;
-//                }
-//
-//                @Override
-//                public boolean inDragRegion(@NonNull MotionEvent e) {
-//                    return false;
-//                }
-            };
-        }
-
         @Override
         public void onCheckedChanged(CompoundButton buttonView, boolean isChecked) {
-            long key = getAdapterPosition();
+            long key = receiver.getId();
             if (isChecked)
                 tracker.select(key);
             else
@@ -310,27 +299,8 @@ public class ReceiversSelectionDialogFragment extends DialogFragment {
         }
     }
 
-    private static class ReceiverDetailsLookup extends ItemDetailsLookup<Long> {
-        private RecyclerView mRecyclerView;
-
-        ReceiverDetailsLookup(RecyclerView recyclerView) {
-            mRecyclerView = recyclerView;
-        }
-
-        @Nullable
-        @Override
-        public ItemDetails<Long> getItemDetails(@NonNull MotionEvent e) {
-            View view = mRecyclerView.findChildViewUnder(e.getX(), e.getY());
-            if (view != null) {
-                return ((ReceiverHolder) mRecyclerView.getChildViewHolder(view)).getItemDetails();
-            }
-            return null;
-        }
-    }
-
     private class ReceiverAdapter extends RecyclerView.Adapter<ReceiverHolder> {
-
-        private List<Receiver> mReceivers = new ArrayList<>();
+        private List<Receiver> receivers = new ArrayList<>();
         private SelectionTracker<Long> mTracker;
 
         ReceiverAdapter() {
@@ -343,15 +313,15 @@ public class ReceiversSelectionDialogFragment extends DialogFragment {
 
         @Override
         public int getItemCount() {
-            return mReceivers.size();
+            return receivers.size();
         }
 
         @Override
         public void onBindViewHolder(@NonNull ReceiverHolder holder, int position) {
-            Receiver receiver = mReceivers.get(position);
+            Receiver receiver = receivers.get(position);
 
             if (mTracker != null) {
-                holder.bind(receiver, mTracker.isSelected((long) position));
+                holder.bind(receiver, mTracker.isSelected((long) receiver.getId()));
             }
         }
 
@@ -363,14 +333,17 @@ public class ReceiversSelectionDialogFragment extends DialogFragment {
         }
 
         void setItems(List<Receiver> receivers) {
-            mReceivers.clear();
-            mReceivers.addAll(receivers);
+            this.receivers.clear();
+            this.receivers.addAll(receivers);
             notifyDataSetChanged();
         }
 
         @Override
         public long getItemId(int position) {
-            return position;
+            if (position < 0 || position >= this.getItemCount())
+                return -1;
+            Receiver receiver = receivers.get(position);
+            return receiver != null ? receiver.getId() : -1;
         }
     }
 }
