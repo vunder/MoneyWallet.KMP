@@ -43,7 +43,7 @@ public class PINDialogFragment extends DialogFragment implements Pinview.PinView
         if (pinview.getValue().equals("9999")) {
             this.dismiss();
         } else {
-            Toast.makeText(getContext(), "Wrong PIN", Toast.LENGTH_LONG).show();
+            Toast.makeText(getContext(), R.string.prefs_security_incorrect_pin, Toast.LENGTH_LONG).show();
             pinview.clearValue();
         }
     }
