@@ -142,6 +142,8 @@
 	<string name="prefs_security">Безопасность</string>
 	<string name="prefs_security_description">Защита паролем</string>
 	<string name="prefs_security_change_pin">Изменить пароль</string>
+	<string name="prefs_security_biometrics">Отпечатки пальцев</string>
+	<string name="prefs_security_biometrics_description">Использовать отмечатки пальцев для разблокировки</string>
 	<string name="prefs_security_protect_quick_input">Защитить запуск через ярлыки</string>
 	<string name="prefs_security_password_protection">Защита паролем</string>
 	<string name="prefs_security_lock_in_background">Блокировать в фоне</string>
