@@ -94,6 +94,12 @@ public class SettingsActivity extends SingleFragmentActivity
         }
     }
 
+    @Override
+    protected void onDestroy() {
+        PreferenceManager.getDefaultSharedPreferences(this).unregisterOnSharedPreferenceChangeListener(this);
+        super.onDestroy();
+    }
+
     private void configureAutoBackup(boolean enabled, String period) {
         if (enabled) {
             oneDriveWrapper.init().filter(x -> x).doOnSuccess(x -> {
