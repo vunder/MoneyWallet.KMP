@@ -28,7 +28,14 @@ public class SecurityPreferenceFragment extends PreferenceFragmentCompat impleme
 
     @Override
     public boolean onPreferenceTreeClick(Preference preference) {
-        if (preference.getKey().equals("change_password")) {
+        if (preference.getKey().equals("change_password") && getActivity() != null) {
+            SharedPreferences sharedPreferences = getPreferenceManager().getSharedPreferences();
+            String pin = Encryption.decrypt(sharedPreferences.getString(PreferencesHelper.PASSWORD_PIN_VALUE, ""));
+            PINDialogFragment.changePin(pin, getActivity().getSupportFragmentManager())
+                    .onErrorReturnItem("")
+                    .filter(x -> !StringUtils.isEmpty(x))
+                    .doOnSuccess(x -> sharedPreferences.edit().putString(PreferencesHelper.PASSWORD_PIN_VALUE, Encryption.encrypt(x)).apply())
+                    .subscribe();
             return true;
         }
         return super.onPreferenceTreeClick(preference);
