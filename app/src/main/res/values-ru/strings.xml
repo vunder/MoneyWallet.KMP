@@ -141,6 +141,7 @@
     <string name="prefs_synchronization_description">Облачная синхронизация данных</string>
 	<string name="prefs_security">Безопасность</string>
 	<string name="prefs_security_description">Защита паролем</string>
+	<string name="prefs_security_change_pin">Изменить пароль</string>
 	<string name="prefs_security_protect_quick_input">Защитить быстрый ввод платежа</string>
 	<string name="prefs_security_password_protection">Защита паролем</string>
 	<string name="prefs_security_lock_in_background">Блокировать в фоне</string>

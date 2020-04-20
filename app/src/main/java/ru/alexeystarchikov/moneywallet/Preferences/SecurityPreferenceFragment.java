@@ -3,6 +3,7 @@ package ru.alexeystarchikov.moneywallet.Preferences;
 import android.content.SharedPreferences;
 import android.os.Bundle;
 
+import androidx.preference.Preference;
 import androidx.preference.PreferenceFragmentCompat;
 import androidx.preference.SwitchPreference;
 
@@ -23,6 +24,14 @@ public class SecurityPreferenceFragment extends PreferenceFragmentCompat impleme
     public void onDestroy() {
         getPreferenceManager().getSharedPreferences().unregisterOnSharedPreferenceChangeListener(this);
         super.onDestroy();
+    }
+
+    @Override
+    public boolean onPreferenceTreeClick(Preference preference) {
+        if (preference.getKey().equals("change_password")) {
+            return true;
+        }
+        return super.onPreferenceTreeClick(preference);
     }
 
     @Override

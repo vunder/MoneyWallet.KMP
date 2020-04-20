@@ -8,6 +8,11 @@
         app:title="@string/prefs_security_password_protection"
         app:iconSpaceReserved="false" />
 
+    <Preference
+        app:key="change_password"
+        app:title="@string/prefs_security_change_pin"
+        app:dependency="password_protection" />
+
     <SwitchPreference
         app:key="protect_quick_input"
         app:defaultValue="true"
