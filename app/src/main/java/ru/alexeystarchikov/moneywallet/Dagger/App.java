@@ -22,6 +22,7 @@ import com.microsoft.appcenter.crashes.model.ErrorReport;
 import java.lang.ref.WeakReference;
 import java.util.List;
 
+import io.reactivex.plugins.RxJavaPlugins;
 import ru.alexeystarchikov.moneywallet.BuildConfig;
 import ru.alexeystarchikov.moneywallet.Dagger.Components.AppComponent;
 import ru.alexeystarchikov.moneywallet.Dagger.Components.DaggerAppComponent;
@@ -34,6 +35,7 @@ import ru.alexeystarchikov.moneywallet.R;
 import ru.alexeystarchikov.moneywallet.Services.TransactionsSynchronizationService;
 import ru.alexeystarchikov.moneywallet.Services.TransactionsWatcherService;
 import ru.alexeystarchikov.moneywallet.StringUtils;
+import ru.alexeystarchikov.moneywallet.helpers.CrashesHelper;
 import ru.alexeystarchikov.moneywallet.helpers.PreferencesHelper;
 
 public class App extends Application implements Application.ActivityLifecycleCallbacks {
@@ -69,6 +71,7 @@ public class App extends Application implements Application.ActivityLifecycleCal
         // Enable RxJava assembly stack collection, to make RxJava crash reports clear and unique
         // Make sure this is called AFTER setting up any Crash reporting mechanism as Crashlytics
 //        RxJava2Debug.enableRxJava2AssemblyTracking();//new String[]{"com.example.myapp", "com.example.mylibrary"});
+        RxJavaPlugins.setErrorHandler(exception -> CrashesHelper.logError(exception, "setErrorHandler"));
     }
 
     @Override
