@@ -2,6 +2,12 @@
 <PreferenceScreen xmlns:android="http://schemas.android.com/apk/res/android"
     xmlns:app="http://schemas.android.com/apk/res-auto">
     <Preference
+        app:fragment="ru.alexeystarchikov.moneywallet.Preferences.SecurityPreferenceFragment"
+        app:icon="@drawable/ic_security_black_24dp"
+        app:summary="@string/prefs_security"
+        app:title="@string/prefs_security_description" />
+
+    <Preference
         app:fragment="ru.alexeystarchikov.moneywallet.Preferences.ApplicationPreferenceFragment"
         app:icon="@drawable/ic_settings_black_24dp"
         app:summary="@string/prefs_app_description"

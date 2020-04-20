@@ -73,9 +73,23 @@ public class MainActivity extends AppCompatActivity
         return false;
     }
 
+//    private BroadcastReceiver mPowerKeyReceiver;
+
     @Override
     protected void onCreate(Bundle savedInstanceState) {
         super.onCreate(savedInstanceState);
+
+//        final IntentFilter theFilter = new IntentFilter();
+//        /** System Defined Broadcast */
+//        theFilter.addAction(Intent.ACTION_USER_PRESENT);
+//
+//        mPowerKeyReceiver = new BroadcastReceiver() {
+//            @Override
+//            public void onReceive(Context context, Intent intent) {
+//                //
+//            }
+//        };
+//        getApplicationContext().registerReceiver(mPowerKeyReceiver, theFilter);
 
         ((App) getApplication()).getAppComponent().inject(this);
 
@@ -235,12 +249,6 @@ public class MainActivity extends AppCompatActivity
     }
 
     @Override
-    protected void onPause() {
-//        EventBus.getDefault().unregister(this);
-        super.onPause();
-    }
-
-    @Override
     public boolean onKeyDown(int keyCode, KeyEvent event) {
         if (keyCode == KeyEvent.KEYCODE_BACK) {
             FragmentManager fm = getSupportFragmentManager();
@@ -252,6 +260,13 @@ public class MainActivity extends AppCompatActivity
             }
         }
         return super.onKeyDown(keyCode, event);
+    }
+
+    @Override
+    protected void onDestroy() {
+        EventBus.getDefault().unregister(this);
+//        getApplicationContext().unregisterReceiver(mPowerKeyReceiver);
+        super.onDestroy();
     }
 
     private long lastPress;

@@ -2,11 +2,15 @@ package ru.alexeystarchikov.moneywallet.Dagger;
 
 import android.app.Activity;
 import android.app.Application;
+import android.content.SharedPreferences;
 import android.os.Bundle;
 import android.widget.Toast;
 
 import androidx.annotation.NonNull;
 import androidx.appcompat.app.AlertDialog;
+import androidx.appcompat.app.AppCompatActivity;
+import androidx.fragment.app.Fragment;
+import androidx.fragment.app.FragmentManager;
 import androidx.preference.PreferenceManager;
 
 import com.microsoft.appcenter.AppCenter;
@@ -16,18 +20,21 @@ import com.microsoft.appcenter.crashes.Crashes;
 import com.microsoft.appcenter.crashes.model.ErrorReport;
 
 import java.lang.ref.WeakReference;
+import java.util.List;
 
-import io.reactivex.plugins.RxJavaPlugins;
 import ru.alexeystarchikov.moneywallet.BuildConfig;
 import ru.alexeystarchikov.moneywallet.Dagger.Components.AppComponent;
 import ru.alexeystarchikov.moneywallet.Dagger.Components.DaggerAppComponent;
 import ru.alexeystarchikov.moneywallet.Dagger.Modules.AppModule;
 import ru.alexeystarchikov.moneywallet.Dagger.Modules.DatabaseModule;
 import ru.alexeystarchikov.moneywallet.Dagger.Modules.InternalInfrastructureModule;
+import ru.alexeystarchikov.moneywallet.Dialogs.PINDialogFragment;
+import ru.alexeystarchikov.moneywallet.Encryption;
 import ru.alexeystarchikov.moneywallet.R;
 import ru.alexeystarchikov.moneywallet.Services.TransactionsSynchronizationService;
 import ru.alexeystarchikov.moneywallet.Services.TransactionsWatcherService;
-import ru.alexeystarchikov.moneywallet.helpers.CrashesHelper;
+import ru.alexeystarchikov.moneywallet.StringUtils;
+import ru.alexeystarchikov.moneywallet.helpers.PreferencesHelper;
 
 public class App extends Application implements Application.ActivityLifecycleCallbacks {
 
@@ -62,7 +69,6 @@ public class App extends Application implements Application.ActivityLifecycleCal
         // Enable RxJava assembly stack collection, to make RxJava crash reports clear and unique
         // Make sure this is called AFTER setting up any Crash reporting mechanism as Crashlytics
 //        RxJava2Debug.enableRxJava2AssemblyTracking();//new String[]{"com.example.myapp", "com.example.mylibrary"});
-        RxJavaPlugins.setErrorHandler(exception -> CrashesHelper.logError(exception, "setErrorHandler"));
     }
 
     @Override
@@ -86,8 +92,42 @@ public class App extends Application implements Application.ActivityLifecycleCal
 
     }
 
+    private int activitiesRunning = 0;
+
     @Override
     public void onActivityStarted(@NonNull Activity activity) {
+        if (activitiesRunning == 0) {
+            // app went from background
+            SharedPreferences preferences = PreferenceManager.getDefaultSharedPreferences(activity);
+            if (preferences.getBoolean(PreferencesHelper.PASSWORD_PROTECTION, false)) {
+                String pin = Encryption.decrypt(preferences.getString(PreferencesHelper.PASSWORD_PIN_VALUE, ""));
+                if (StringUtils.isEmpty(pin)) {
+                    preferences.edit()
+                            .putBoolean(PreferencesHelper.PASSWORD_PROTECTION, false)
+                            .remove(PreferencesHelper.PASSWORD_PIN_VALUE)
+                            .apply();
+                } else {
+                    FragmentManager fragmentManager = ((AppCompatActivity) activity).getSupportFragmentManager();
+                    List<Fragment> fragments = fragmentManager.getFragments();
+                    if (fragments.isEmpty()) {
+                        PINDialogFragment
+                                .askPin(pin, false, preferences.getBoolean(PreferencesHelper.BIOMETRICS_PROTECTION, false), fragmentManager)
+                                .subscribe();
+                    } else if (preferences.getBoolean(PreferencesHelper.LOCK_IN_BACKGROUND, true)) {
+                        boolean hasPin = false;
+                        for (Fragment fragment : fragments) {
+                            hasPin = hasPin || fragment instanceof PINDialogFragment;
+                        }
+                        if (!hasPin) {
+                            PINDialogFragment
+                                    .askPin(pin, false, preferences.getBoolean(PreferencesHelper.BIOMETRICS_PROTECTION, false), fragmentManager)
+                                    .subscribe();
+                        }
+                    }
+                }
+            }
+        }
+        ++activitiesRunning;
         boolean restart = mActivity != null && mActivity.get() == null;
         mActivity = new WeakReference<>(activity);
         if (mTransactionsWatcherService == null) {
@@ -112,6 +152,10 @@ public class App extends Application implements Application.ActivityLifecycleCal
 
     @Override
     public void onActivityStopped(@NonNull Activity activity) {
+        --activitiesRunning;
+//        if (activitiesRunning == 0) {
+//            // app went to background
+//        }
         if (mActivity.get() == activity) {
             mActivity.clear();
         }
