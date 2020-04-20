@@ -192,8 +192,9 @@
     <string name="prefs_security_description">Application password protection</string>
     <string name="prefs_security_password_protection">Password protection</string>
     <string name="prefs_security_change_pin">Change PIN</string>
-    <string name="prefs_security_protect_quick_input">Protect transaction quick input</string>
+    <string name="prefs_security_protect_quick_input">Protect launch with shortcuts</string>
     <string name="prefs_security_lock_in_background">Lock in background</string>
+    <string name="prefs_security_lock_in_background_description">Ask for password after app when from background</string>
     <string name="prefs_security_enter_pin">Enter PIN</string>
     <string name="prefs_security_enter_new_pin">Enter new PIN</string>
     <string name="prefs_security_confirm_pin">Confirm new PIN</string>

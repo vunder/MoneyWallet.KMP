@@ -52,8 +52,6 @@ public class PINDialogFragment extends DialogFragment implements Pinview.PinView
                 } else if (x.equals(pin)) {
                     fragment.dismiss();
                     s.onSuccess(true);
-                } else {
-                    Toast.makeText(fragment.getContext(), R.string.prefs_security_incorrect_pin, Toast.LENGTH_LONG).show();
                 }
             });
             Bundle args = new Bundle();
@@ -66,9 +64,27 @@ public class PINDialogFragment extends DialogFragment implements Pinview.PinView
         });
     }
 
-//    public static Single<String> changePin(FragmentManager fragmentManager) {
-//        return Single.just("");
-//    }
+    public static Single<String> changePin(String pin, FragmentManager fragmentManager) {
+        return Single.create(s -> {
+            PINDialogFragment fragment = new PINDialogFragment();
+            fragment.setPinListener(x -> {
+                if (x == null) {
+                    fragment.dismiss();
+                    s.onError(null);
+                } else {
+                    fragment.dismiss();
+                    s.onSuccess(x);
+                }
+            });
+            Bundle args = new Bundle();
+            args.putBoolean(CHANGE_PIN, true);
+            args.putString(PIN, pin);
+            args.putBoolean(CAN_DISMISS, true);
+            fragment.setArguments(args);
+
+            fragmentManager.beginTransaction().add(fragment, "ChangesPIN").commitNowAllowingStateLoss();
+        });
+    }
 
     private interface PINListener {
         void onPin(String pin);
@@ -79,6 +95,7 @@ public class PINDialogFragment extends DialogFragment implements Pinview.PinView
 
     private final static String NEW_PIN = "NEW_PIN";
     private final static String ASK_PIN = "ASK_PIN";
+    private final static String CHANGE_PIN = "CHANGE_PIN";
     private final static String PIN = "PIN";
     private final static String CAN_DISMISS = "CAN_DISMISS";
 
@@ -101,7 +118,7 @@ public class PINDialogFragment extends DialogFragment implements Pinview.PinView
         pinEntryView.requestPinEntryFocus();
         messageTextView = view.findViewById(R.id.message);
         if (getArguments() != null) {
-            if (getArguments().getBoolean(ASK_PIN))
+            if (getArguments().getBoolean(ASK_PIN) || getArguments().getBoolean(CHANGE_PIN))
                 messageTextView.setText(R.string.prefs_security_enter_pin);
             else if (getArguments().getBoolean(NEW_PIN))
                 messageTextView.setText(R.string.prefs_security_enter_new_pin);
@@ -144,11 +161,15 @@ public class PINDialogFragment extends DialogFragment implements Pinview.PinView
             dismiss();
             return;
         }
+        String pin = pinview.getValue();
         if (getArguments().getBoolean(ASK_PIN)) {
-            skipDismissLogic = true;
-            pinListener.onPin(pinview.getValue());
+            if (pin.equals(getArguments().getString(PIN))) {
+                skipDismissLogic = true;
+                pinListener.onPin(pinview.getValue());
+            } else {
+                Toast.makeText(getContext(), R.string.prefs_security_incorrect_pin, Toast.LENGTH_LONG).show();
+            }
         } else if (getArguments().getBoolean(NEW_PIN)) {
-            String pin = pinview.getValue();
             if (StringUtils.isEmpty(newPin)) {
                 newPin = pin;
                 messageTextView.setText(R.string.prefs_security_confirm_pin);
@@ -160,9 +181,31 @@ public class PINDialogFragment extends DialogFragment implements Pinview.PinView
                 messageTextView.setText(R.string.prefs_security_enter_new_pin);
                 Toast.makeText(getContext(), R.string.prefs_security_pins_not_equal, Toast.LENGTH_LONG).show();
             }
+        } else if (getArguments().getBoolean(CHANGE_PIN)) {
+            if (!pinVerified) {
+                if (pin.equals(getArguments().getString(PIN))) {
+                    pinVerified = true;
+                    messageTextView.setText(R.string.prefs_security_enter_new_pin);
+                } else {
+                    Toast.makeText(getContext(), R.string.prefs_security_incorrect_pin, Toast.LENGTH_LONG).show();
+                }
+            } else {
+                if (StringUtils.isEmpty(newPin)) {
+                    newPin = pin;
+                    messageTextView.setText(R.string.prefs_security_confirm_pin);
+                } else if (pin.equals(newPin)) {
+                    skipDismissLogic = true;
+                    pinListener.onPin(pin);
+                } else {
+                    newPin = null;
+                    messageTextView.setText(R.string.prefs_security_enter_new_pin);
+                    Toast.makeText(getContext(), R.string.prefs_security_pins_not_equal, Toast.LENGTH_LONG).show();
+                }
+            }
         }
         pinview.clearValue();
     }
 
     private String newPin;
+    private boolean pinVerified;
 }

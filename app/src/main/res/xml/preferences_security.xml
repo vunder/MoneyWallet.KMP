@@ -11,6 +11,7 @@
     <Preference
         app:key="change_password"
         app:title="@string/prefs_security_change_pin"
+        app:iconSpaceReserved="false"
         app:dependency="password_protection" />
 
     <SwitchPreference
@@ -24,6 +25,7 @@
         app:key="lock_in_background"
         app:defaultValue="true"
         app:title="@string/prefs_security_lock_in_background"
+        app:summary="@string/prefs_security_lock_in_background_description"
         app:iconSpaceReserved="false"
         app:dependency="password_protection" />
 
