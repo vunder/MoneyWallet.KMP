@@ -49,12 +49,14 @@ public class SecurityPreferenceFragment extends PreferenceFragmentCompat impleme
                 if (sharedPreferences.contains(PreferencesHelper.PASSWORD_PIN_VALUE)) {
                     String pin = Encryption.decrypt(sharedPreferences.getString(PreferencesHelper.PASSWORD_PIN_VALUE, ""));
                     PINDialogFragment.askPin(pin, true, getActivity().getSupportFragmentManager())
-                            .filter(x -> x)
-                            .doOnSuccess(x -> sharedPreferences.edit().remove(PreferencesHelper.PASSWORD_PIN_VALUE).apply())
-                            .doOnError(x -> {
-                                SwitchPreference sp = this.findPreference(PreferencesHelper.PASSWORD_PROTECTION);
-                                if (sp != null)
-                                    sp.setChecked(true);
+                            .doOnSuccess(x -> {
+                                if (x) {
+                                    sharedPreferences.edit().remove(PreferencesHelper.PASSWORD_PIN_VALUE).apply();
+                                } else {
+                                    SwitchPreference sp = this.findPreference(PreferencesHelper.PASSWORD_PROTECTION);
+                                    if (sp != null)
+                                        sp.setChecked(true);
+                                }
                             })
                             .subscribe();
                 }
