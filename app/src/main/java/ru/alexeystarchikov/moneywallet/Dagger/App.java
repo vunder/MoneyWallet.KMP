@@ -100,7 +100,8 @@ public class App extends Application implements Application.ActivityLifecycleCal
             // app went from background
             SharedPreferences preferences = PreferenceManager.getDefaultSharedPreferences(activity);
             if (preferences.getBoolean(PreferencesHelper.PASSWORD_PROTECTION, false)) {
-                if (StringUtils.isEmpty(preferences.getString(PreferencesHelper.PASSWORD_PIN_VALUE, ""))) {
+                String pin = Encryption.decrypt(preferences.getString(PreferencesHelper.PASSWORD_PIN_VALUE, ""));
+                if (StringUtils.isEmpty(pin)) {
                     preferences.edit()
                             .putBoolean(PreferencesHelper.PASSWORD_PROTECTION, false)
                             .remove(PreferencesHelper.PASSWORD_PIN_VALUE)
@@ -109,7 +110,6 @@ public class App extends Application implements Application.ActivityLifecycleCal
                     FragmentManager fragmentManager = ((AppCompatActivity) activity).getSupportFragmentManager();
                     List<Fragment> fragments = fragmentManager.getFragments();
                     if (fragments.isEmpty()) {
-                        String pin = Encryption.decrypt(preferences.getString(PreferencesHelper.PASSWORD_PIN_VALUE, ""));
                         PINDialogFragment.askPin(pin, false, fragmentManager).subscribe();
                     } else if (preferences.getBoolean(PreferencesHelper.LOCK_IN_BACKGROUND, true)) {
                         boolean hasPin = false;
@@ -117,7 +117,6 @@ public class App extends Application implements Application.ActivityLifecycleCal
                             hasPin = hasPin || fragment instanceof PINDialogFragment;
                         }
                         if (!hasPin) {
-                            String pin = Encryption.decrypt(preferences.getString(PreferencesHelper.PASSWORD_PIN_VALUE, ""));
                             PINDialogFragment.askPin(pin, false, fragmentManager).subscribe();
                         }
                     }
