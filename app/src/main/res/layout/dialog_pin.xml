@@ -25,7 +25,7 @@
         android:layout_height="wrap_content"
         android:layout_marginTop="10dp"
         app:cursorVisible="false"
-        app:forceKeyboard="false"
+        app:forceKeyboard="true"
         app:inputType="number"
         app:password="true"
         app:pinLength="4"

@@ -1,5 +1,6 @@
 package ru.alexeystarchikov.moneywallet.Dialogs;
 
+import android.app.Dialog;
 import android.content.DialogInterface;
 import android.os.Bundle;
 import android.view.LayoutInflater;
@@ -97,6 +98,7 @@ public class PINDialogFragment extends DialogFragment implements Pinview.PinView
         View view = inflater.inflate(R.layout.dialog_pin, container, false);
         pinEntryView = view.findViewById(R.id.pin_entry_view);
         pinEntryView.setPinViewEventListener(this);
+        pinEntryView.requestPinEntryFocus();
         messageTextView = view.findViewById(R.id.message);
         if (getArguments() != null) {
             if (getArguments().getBoolean(ASK_PIN))
@@ -120,6 +122,14 @@ public class PINDialogFragment extends DialogFragment implements Pinview.PinView
     public void onViewCreated(@NonNull View view, @Nullable Bundle savedInstanceState) {
         super.onViewCreated(view, savedInstanceState);
         pinEntryView.requestPinEntryFocus();
+    }
+
+    @NonNull
+    @Override
+    public Dialog onCreateDialog(@Nullable Bundle savedInstanceState) {
+        Dialog dialog = super.onCreateDialog(savedInstanceState);
+        dialog.setOnShowListener(di -> pinEntryView.requestPinEntryFocus());
+        return dialog;
     }
 
     @Override
