@@ -77,6 +77,7 @@ public final class PreferencesHelper {
     public static final String DATABASE_AUTO_BACKUP_PERIOD = "auto_backup_period";
     public static final String PASSWORD_PIN_VALUE = "password_pin_value";
     public static final String PASSWORD_PROTECTION = "password_protection";
+    public static final String BIOMETRICS_PROTECTION = "security_biometrics";
     public static final String PROTECT_QUICK_INPUT = "protect_quick_input";
     public static final String LOCK_IN_BACKGROUND = "lock_in_background";
 
@@ -317,6 +318,9 @@ public final class PreferencesHelper {
                     break;
                 case APPLICATION_PREFIX + "lockinbackground":
                     editor.putBoolean(LOCK_IN_BACKGROUND, Boolean.parseBoolean(option.getValue()));
+                    break;
+                case APPLICATION_PREFIX + "biometricsprotection":
+                    editor.putBoolean(BIOMETRICS_PROTECTION, Boolean.parseBoolean(option.getValue()));
                     break;
             }
         }
@@ -655,6 +659,7 @@ public final class PreferencesHelper {
 //            removeOptionsValue(APPLICATION_PREFIX + "halfhourscountautomaticalbackupperiod", dao);
 //        }
         updateOptionsValue(APPLICATION_PREFIX + "passwordprotection", preferences.getBoolean(PASSWORD_PROTECTION, false), dao);
+        updateOptionsValue(APPLICATION_PREFIX + "biometricsprotection", preferences.getBoolean(BIOMETRICS_PROTECTION, false), dao);
         updateOptionsValue(APPLICATION_PREFIX + "protectquickinput", preferences.getBoolean(PROTECT_QUICK_INPUT, true), dao);
         updateOptionsValue(APPLICATION_PREFIX + "lockinbackground", preferences.getBoolean(LOCK_IN_BACKGROUND, true), dao);
 

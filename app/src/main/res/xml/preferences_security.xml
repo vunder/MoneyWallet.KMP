@@ -15,11 +15,21 @@
         app:dependency="password_protection" />
 
     <SwitchPreference
+        app:key="security_biometrics"
+        app:defaultValue="false"
+        app:title="@string/prefs_security_biometrics"
+        app:summary="@string/prefs_security_biometrics_description"
+        app:icon="@drawable/ic_fingerprint_black_24dp"
+        app:dependency="password_protection"
+        app:isPreferenceVisible="false" />
+
+    <SwitchPreference
         app:key="protect_quick_input"
         app:defaultValue="true"
         app:title="@string/prefs_security_protect_quick_input"
         app:iconSpaceReserved="false"
-        app:dependency="password_protection" />
+        app:dependency="password_protection"
+        app:isPreferenceVisible="false" />
 
     <SwitchPreference
         app:key="lock_in_background"

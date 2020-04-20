@@ -110,14 +110,18 @@ public class App extends Application implements Application.ActivityLifecycleCal
                     FragmentManager fragmentManager = ((AppCompatActivity) activity).getSupportFragmentManager();
                     List<Fragment> fragments = fragmentManager.getFragments();
                     if (fragments.isEmpty()) {
-                        PINDialogFragment.askPin(pin, false, fragmentManager).subscribe();
+                        PINDialogFragment
+                                .askPin(pin, false, preferences.getBoolean(PreferencesHelper.BIOMETRICS_PROTECTION, false), fragmentManager)
+                                .subscribe();
                     } else if (preferences.getBoolean(PreferencesHelper.LOCK_IN_BACKGROUND, true)) {
                         boolean hasPin = false;
                         for (Fragment fragment : fragments) {
                             hasPin = hasPin || fragment instanceof PINDialogFragment;
                         }
                         if (!hasPin) {
-                            PINDialogFragment.askPin(pin, false, fragmentManager).subscribe();
+                            PINDialogFragment
+                                    .askPin(pin, false, preferences.getBoolean(PreferencesHelper.BIOMETRICS_PROTECTION, false), fragmentManager)
+                                    .subscribe();
                         }
                     }
                 }
