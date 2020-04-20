@@ -194,6 +194,9 @@
     <string name="prefs_security_change_pin">Change PIN</string>
     <string name="prefs_security_biometrics">Fingerprints</string>
     <string name="prefs_security_biometrics_description">Use fingerprints to unlock the app</string>
+    <string name="prefs_security_biometrics_no_associations">The user hasn\'t associated any biometric credentials with their account</string>
+    <string name="prefs_security_biometrics_prompt_title">Biometric login for my app</string>
+    <string name="prefs_security_biometrics_prompt_subtitle">Log in using your biometric credential</string>
     <string name="prefs_security_protect_quick_input">Protect launch with shortcuts</string>
     <string name="prefs_security_lock_in_background">Lock in background</string>
     <string name="prefs_security_lock_in_background_description">Ask for password after app when from background</string>

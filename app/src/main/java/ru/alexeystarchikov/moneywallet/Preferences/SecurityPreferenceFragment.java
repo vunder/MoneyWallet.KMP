@@ -3,6 +3,7 @@ package ru.alexeystarchikov.moneywallet.Preferences;
 import android.content.SharedPreferences;
 import android.os.Bundle;
 
+import androidx.biometric.BiometricManager;
 import androidx.preference.Preference;
 import androidx.preference.PreferenceFragmentCompat;
 import androidx.preference.SwitchPreference;
@@ -18,6 +19,30 @@ public class SecurityPreferenceFragment extends PreferenceFragmentCompat impleme
     public void onCreatePreferences(Bundle savedInstanceState, String rootKey) {
         setPreferencesFromResource(R.xml.preferences_security, rootKey);
         getPreferenceManager().getSharedPreferences().registerOnSharedPreferenceChangeListener(this);
+        if (getContext() != null) {
+            BiometricManager biometricManager = BiometricManager.from(getContext());
+            SwitchPreference sp = findPreference(PreferencesHelper.BIOMETRICS_PROTECTION);
+            if (sp != null) {
+                switch (biometricManager.canAuthenticate()) {
+                    case BiometricManager.BIOMETRIC_SUCCESS:
+                        sp.setVisible(true);
+                        sp.setSummary(R.string.prefs_security_biometrics_description);
+                        break;
+                    case BiometricManager.BIOMETRIC_ERROR_NO_HARDWARE:
+                    case BiometricManager.BIOMETRIC_ERROR_HW_UNAVAILABLE:
+                        sp.setVisible(false);
+                        sp.setChecked(false);
+                        break;
+                    case BiometricManager.BIOMETRIC_ERROR_NONE_ENROLLED:
+                        sp.setVisible(true);
+                        sp.setDependency(null);
+                        sp.setEnabled(false);
+                        sp.setChecked(false);
+                        sp.setSummary(R.string.prefs_security_biometrics_no_associations);
+                        break;
+                }
+            }
+        }
     }
 
     @Override

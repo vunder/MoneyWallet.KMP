@@ -319,6 +319,9 @@ public final class PreferencesHelper {
                 case APPLICATION_PREFIX + "lockinbackground":
                     editor.putBoolean(LOCK_IN_BACKGROUND, Boolean.parseBoolean(option.getValue()));
                     break;
+                case APPLICATION_PREFIX + "biometricsprotection":
+                    editor.putBoolean(BIOMETRICS_PROTECTION, Boolean.parseBoolean(option.getValue()));
+                    break;
             }
         }
         //Removing review data
@@ -656,6 +659,7 @@ public final class PreferencesHelper {
 //            removeOptionsValue(APPLICATION_PREFIX + "halfhourscountautomaticalbackupperiod", dao);
 //        }
         updateOptionsValue(APPLICATION_PREFIX + "passwordprotection", preferences.getBoolean(PASSWORD_PROTECTION, false), dao);
+        updateOptionsValue(APPLICATION_PREFIX + "biometricsprotection", preferences.getBoolean(BIOMETRICS_PROTECTION, false), dao);
         updateOptionsValue(APPLICATION_PREFIX + "protectquickinput", preferences.getBoolean(PROTECT_QUICK_INPUT, true), dao);
         updateOptionsValue(APPLICATION_PREFIX + "lockinbackground", preferences.getBoolean(LOCK_IN_BACKGROUND, true), dao);
 
