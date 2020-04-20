@@ -8,9 +8,9 @@ import android.widget.Toast;
 
 import androidx.annotation.NonNull;
 import androidx.appcompat.app.AlertDialog;
-import androidx.appcompat.app.AppCompatActivity;
-import androidx.fragment.app.Fragment;
-import androidx.fragment.app.FragmentManager;
+import androidx.biometric.BiometricPrompt;
+import androidx.core.content.ContextCompat;
+import androidx.fragment.app.FragmentActivity;
 import androidx.preference.PreferenceManager;
 
 import com.microsoft.appcenter.AppCenter;
@@ -20,7 +20,7 @@ import com.microsoft.appcenter.crashes.Crashes;
 import com.microsoft.appcenter.crashes.model.ErrorReport;
 
 import java.lang.ref.WeakReference;
-import java.util.List;
+import java.util.concurrent.Executor;
 
 import ru.alexeystarchikov.moneywallet.BuildConfig;
 import ru.alexeystarchikov.moneywallet.Dagger.Components.AppComponent;
@@ -28,12 +28,9 @@ import ru.alexeystarchikov.moneywallet.Dagger.Components.DaggerAppComponent;
 import ru.alexeystarchikov.moneywallet.Dagger.Modules.AppModule;
 import ru.alexeystarchikov.moneywallet.Dagger.Modules.DatabaseModule;
 import ru.alexeystarchikov.moneywallet.Dagger.Modules.InternalInfrastructureModule;
-import ru.alexeystarchikov.moneywallet.Dialogs.PINDialogFragment;
-import ru.alexeystarchikov.moneywallet.Encryption;
 import ru.alexeystarchikov.moneywallet.R;
 import ru.alexeystarchikov.moneywallet.Services.TransactionsSynchronizationService;
 import ru.alexeystarchikov.moneywallet.Services.TransactionsWatcherService;
-import ru.alexeystarchikov.moneywallet.StringUtils;
 import ru.alexeystarchikov.moneywallet.helpers.PreferencesHelper;
 
 public class App extends Application implements Application.ActivityLifecycleCallbacks {
@@ -94,33 +91,71 @@ public class App extends Application implements Application.ActivityLifecycleCal
 
     private int activitiesRunning = 0;
 
+    private Executor executor;
+    private BiometricPrompt biometricPrompt;
+    private BiometricPrompt.PromptInfo promptInfo;
+
     @Override
     public void onActivityStarted(@NonNull Activity activity) {
         if (activitiesRunning == 0) {
             // app went from background
             SharedPreferences preferences = PreferenceManager.getDefaultSharedPreferences(activity);
             if (preferences.getBoolean(PreferencesHelper.PASSWORD_PROTECTION, false)) {
-                String pin = Encryption.decrypt(preferences.getString(PreferencesHelper.PASSWORD_PIN_VALUE, ""));
-                if (StringUtils.isEmpty(pin)) {
-                    preferences.edit()
-                            .putBoolean(PreferencesHelper.PASSWORD_PROTECTION, false)
-                            .remove(PreferencesHelper.PASSWORD_PIN_VALUE)
-                            .apply();
-                } else {
-                    FragmentManager fragmentManager = ((AppCompatActivity) activity).getSupportFragmentManager();
-                    List<Fragment> fragments = fragmentManager.getFragments();
-                    if (fragments.isEmpty()) {
-                        PINDialogFragment.askPin(pin, false, fragmentManager).subscribe();
-                    } else if (preferences.getBoolean(PreferencesHelper.LOCK_IN_BACKGROUND, true)) {
-                        boolean hasPin = false;
-                        for (Fragment fragment : fragments) {
-                            hasPin = hasPin || fragment instanceof PINDialogFragment;
-                        }
-                        if (!hasPin) {
-                            PINDialogFragment.askPin(pin, false, fragmentManager).subscribe();
-                        }
+                executor = ContextCompat.getMainExecutor(activity);
+                biometricPrompt = new BiometricPrompt((FragmentActivity) activity,
+                        executor, new BiometricPrompt.AuthenticationCallback() {
+                    @Override
+                    public void onAuthenticationError(int errorCode,
+                                                      @NonNull CharSequence errString) {
+                        super.onAuthenticationError(errorCode, errString);
+                        Toast.makeText(getApplicationContext(),
+                                "Authentication error: " + errString, Toast.LENGTH_SHORT)
+                                .show();
                     }
-                }
+
+                    @Override
+                    public void onAuthenticationSucceeded(
+                            @NonNull BiometricPrompt.AuthenticationResult result) {
+                        super.onAuthenticationSucceeded(result);
+                        Toast.makeText(getApplicationContext(),
+                                "Authentication succeeded!", Toast.LENGTH_SHORT).show();
+                    }
+
+                    @Override
+                    public void onAuthenticationFailed() {
+                        super.onAuthenticationFailed();
+                        Toast.makeText(getApplicationContext(), "Authentication failed",
+                                Toast.LENGTH_SHORT)
+                                .show();
+                    }
+                });
+                promptInfo = new BiometricPrompt.PromptInfo.Builder()
+                        .setTitle("Biometric login for my app")
+                        .setSubtitle("Log in using your biometric credential")
+                        .setNegativeButtonText("Use account password")
+                        .build();
+                biometricPrompt.authenticate(promptInfo);
+//                String pin = Encryption.decrypt(preferences.getString(PreferencesHelper.PASSWORD_PIN_VALUE, ""));
+//                if (StringUtils.isEmpty(pin)) {
+//                    preferences.edit()
+//                            .putBoolean(PreferencesHelper.PASSWORD_PROTECTION, false)
+//                            .remove(PreferencesHelper.PASSWORD_PIN_VALUE)
+//                            .apply();
+//                } else {
+//                    FragmentManager fragmentManager = ((AppCompatActivity) activity).getSupportFragmentManager();
+//                    List<Fragment> fragments = fragmentManager.getFragments();
+//                    if (fragments.isEmpty()) {
+//                        PINDialogFragment.askPin(pin, false, fragmentManager).subscribe();
+//                    } else if (preferences.getBoolean(PreferencesHelper.LOCK_IN_BACKGROUND, true)) {
+//                        boolean hasPin = false;
+//                        for (Fragment fragment : fragments) {
+//                            hasPin = hasPin || fragment instanceof PINDialogFragment;
+//                        }
+//                        if (!hasPin) {
+//                            PINDialogFragment.askPin(pin, false, fragmentManager).subscribe();
+//                        }
+//                    }
+//                }
             }
         }
         ++activitiesRunning;
