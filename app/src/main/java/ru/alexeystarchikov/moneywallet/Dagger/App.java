@@ -29,9 +29,11 @@ import ru.alexeystarchikov.moneywallet.Dagger.Modules.AppModule;
 import ru.alexeystarchikov.moneywallet.Dagger.Modules.DatabaseModule;
 import ru.alexeystarchikov.moneywallet.Dagger.Modules.InternalInfrastructureModule;
 import ru.alexeystarchikov.moneywallet.Dialogs.PINDialogFragment;
+import ru.alexeystarchikov.moneywallet.Encryption;
 import ru.alexeystarchikov.moneywallet.R;
 import ru.alexeystarchikov.moneywallet.Services.TransactionsSynchronizationService;
 import ru.alexeystarchikov.moneywallet.Services.TransactionsWatcherService;
+import ru.alexeystarchikov.moneywallet.StringUtils;
 import ru.alexeystarchikov.moneywallet.helpers.PreferencesHelper;
 
 public class App extends Application implements Application.ActivityLifecycleCallbacks {
@@ -98,20 +100,26 @@ public class App extends Application implements Application.ActivityLifecycleCal
             // app went from background
             SharedPreferences preferences = PreferenceManager.getDefaultSharedPreferences(activity);
             if (preferences.getBoolean(PreferencesHelper.PASSWORD_PROTECTION, false)) {
-                FragmentManager fragmentManager = ((AppCompatActivity) activity).getSupportFragmentManager();
-                List<Fragment> fragments = fragmentManager.getFragments();
-                if (fragments.isEmpty()) {
-                    new PINDialogFragment().show(fragmentManager, "PIN");
-                } else if (preferences.getBoolean(PreferencesHelper.LOCK_IN_BACKGROUND, true)) {
-                    boolean hasPin = false;
-                    for (Fragment fragment : fragments) {
-                        hasPin = hasPin || fragment instanceof PINDialogFragment;
-                    }
-                    if (!hasPin) {
-                        fragmentManager
-                                .beginTransaction()
-                                .add(new PINDialogFragment(), "PIN")
-                                .commitNowAllowingStateLoss();
+                if (StringUtils.isEmpty(preferences.getString(PreferencesHelper.PASSWORD_PIN_VALUE, ""))) {
+                    preferences.edit()
+                            .putBoolean(PreferencesHelper.PASSWORD_PROTECTION, false)
+                            .remove(PreferencesHelper.PASSWORD_PIN_VALUE)
+                            .apply();
+                } else {
+                    FragmentManager fragmentManager = ((AppCompatActivity) activity).getSupportFragmentManager();
+                    List<Fragment> fragments = fragmentManager.getFragments();
+                    if (fragments.isEmpty()) {
+                        String pin = Encryption.decrypt(preferences.getString(PreferencesHelper.PASSWORD_PIN_VALUE, ""));
+                        PINDialogFragment.askPin(pin, false, fragmentManager).subscribe();
+                    } else if (preferences.getBoolean(PreferencesHelper.LOCK_IN_BACKGROUND, true)) {
+                        boolean hasPin = false;
+                        for (Fragment fragment : fragments) {
+                            hasPin = hasPin || fragment instanceof PINDialogFragment;
+                        }
+                        if (!hasPin) {
+                            String pin = Encryption.decrypt(preferences.getString(PreferencesHelper.PASSWORD_PIN_VALUE, ""));
+                            PINDialogFragment.askPin(pin, false, fragmentManager).subscribe();
+                        }
                     }
                 }
             }

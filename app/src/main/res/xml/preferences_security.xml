@@ -12,12 +12,14 @@
         app:key="protect_quick_input"
         app:defaultValue="true"
         app:title="@string/prefs_security_protect_quick_input"
-        app:iconSpaceReserved="false" />
+        app:iconSpaceReserved="false"
+        app:dependency="password_protection" />
 
     <SwitchPreference
         app:key="lock_in_background"
         app:defaultValue="true"
         app:title="@string/prefs_security_lock_in_background"
-        app:iconSpaceReserved="false" />
+        app:iconSpaceReserved="false"
+        app:dependency="password_protection" />
 
 </PreferenceScreen>

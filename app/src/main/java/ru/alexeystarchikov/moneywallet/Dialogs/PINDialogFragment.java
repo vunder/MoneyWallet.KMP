@@ -1,5 +1,6 @@
 package ru.alexeystarchikov.moneywallet.Dialogs;
 
+import android.content.DialogInterface;
 import android.os.Bundle;
 import android.view.LayoutInflater;
 import android.view.View;
@@ -9,22 +10,90 @@ import android.widget.Toast;
 import androidx.annotation.NonNull;
 import androidx.annotation.Nullable;
 import androidx.fragment.app.DialogFragment;
+import androidx.fragment.app.FragmentManager;
 
 import com.goodiebag.pinview.Pinview;
 
+import io.reactivex.Single;
 import ru.alexeystarchikov.moneywallet.R;
+import ru.alexeystarchikov.moneywallet.StringUtils;
 
 public class PINDialogFragment extends DialogFragment implements Pinview.PinViewEventListener {
+    public static Single<String> newPin(Boolean canDismiss, FragmentManager fragmentManager) {
+        return Single.create(s -> {
+            PINDialogFragment fragment = new PINDialogFragment();
+            Bundle args = new Bundle();
+            args.putBoolean(NEW_PIN, true);
+            args.putBoolean(CAN_DISMISS, canDismiss);
+            fragment.setArguments(args);
+
+            fragmentManager.beginTransaction().add(fragment, "NewPIN").commitNowAllowingStateLoss();
+        });
+    }
+
+    public static Single<Boolean> askPin(String pin, Boolean canDismiss, FragmentManager fragmentManager) {
+        return Single.create(s -> {
+            PINDialogFragment fragment = new PINDialogFragment();
+            fragment.setPinListener(x -> {
+                if (x == null) {
+                    fragment.dismiss();
+                    s.onSuccess(false);
+                } else if (x.equals(pin)) {
+                    fragment.dismiss();
+                    s.onSuccess(true);
+                } else {
+                    Toast.makeText(fragment.getContext(), R.string.prefs_security_incorrect_pin, Toast.LENGTH_LONG).show();
+                }
+            });
+            Bundle args = new Bundle();
+            args.putBoolean(ASK_PIN, true);
+            args.putString(PIN, pin);
+            args.putBoolean(CAN_DISMISS, canDismiss);
+            fragment.setArguments(args);
+
+            fragmentManager.beginTransaction().add(fragment, "AskPIN").commitNowAllowingStateLoss();
+        });
+    }
+
+//    public static Single<String> changePin(FragmentManager fragmentManager) {
+//        return Single.just("");
+//    }
+
+    private interface PINListener {
+        void onPin(String pin);
+    }
+
+    private PINDialogFragment() {
+    }
+
+    private final static String NEW_PIN = "NEW_PIN";
+    private final static String ASK_PIN = "ASK_PIN";
+    private final static String PIN = "PIN";
+    private final static String CAN_DISMISS = "CAN_DISMISS";
+
     private Pinview pinEntryView;
+    private PINListener pinListener;
+    private boolean skipDismissLogic;
+
+    private void setPinListener(PINListener listener) {
+        this.pinListener = listener;
+    }
 
     @Nullable
     @Override
     public View onCreateView(@NonNull LayoutInflater inflater, @Nullable ViewGroup container, @Nullable Bundle savedInstanceState) {
-        setCancelable(false);
+        setCancelable(getArguments() != null && getArguments().getBoolean(CAN_DISMISS));
         View view = inflater.inflate(R.layout.dialog_pin, container, false);
         pinEntryView = view.findViewById(R.id.pin_entry_view);
         pinEntryView.setPinViewEventListener(this);
         return view;
+    }
+
+    @Override
+    public void onDismiss(@NonNull DialogInterface dialog) {
+        if (!skipDismissLogic && getArguments() != null && getArguments().getBoolean(CAN_DISMISS) && pinListener != null)
+            pinListener.onPin(null);
+        super.onDismiss(dialog);
     }
 
     @Override
@@ -40,11 +109,28 @@ public class PINDialogFragment extends DialogFragment implements Pinview.PinView
 
     @Override
     public void onDataEntered(Pinview pinview, boolean fromUser) {
-        if (pinview.getValue().equals("9999")) {
-            this.dismiss();
-        } else {
-            Toast.makeText(getContext(), R.string.prefs_security_incorrect_pin, Toast.LENGTH_LONG).show();
-            pinview.clearValue();
+        if (getArguments() == null || pinListener == null) {
+            skipDismissLogic = true;
+            dismiss();
+            return;
         }
+        if (getArguments().getBoolean(ASK_PIN)) {
+            skipDismissLogic = true;
+            pinListener.onPin(pinview.getValue());
+        } else if (getArguments().getBoolean(NEW_PIN)) {
+            String pin = pinview.getValue();
+            if (StringUtils.isEmpty(newPin)) {
+                newPin = pin;
+            } else if (pin.equals(newPin)) {
+                skipDismissLogic = true;
+                pinListener.onPin(pin);
+            } else {
+                newPin = null;
+                Toast.makeText(getContext(), R.string.prefs_security_pins_not_equal, Toast.LENGTH_LONG).show();
+            }
+        }
+        pinview.clearValue();
     }
+
+    private String newPin;
 }
