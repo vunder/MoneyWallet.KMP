@@ -68,7 +68,7 @@ public class AmountViewModel extends ViewModel {
                 mIsNegative = false;
             }
         }
-        int number = Integer.valueOf(digit);
+        int number = Integer.parseInt(digit);
         if (mDigits > 0) {
             mCurrentNumber = new BigDecimal(mCurrentNumber.unscaledValue()).multiply(BigDecimal.TEN);
         }
@@ -134,8 +134,8 @@ public class AmountViewModel extends ViewModel {
         operation("×");
     }
 
-    //"Devide" operation
-    public void devide() {
+    //"Divide" operation
+    public void divide() {
         operation("÷");
     }
 

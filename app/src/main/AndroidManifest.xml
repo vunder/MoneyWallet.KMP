@@ -43,9 +43,7 @@
                 android:resource="@xml/shortcuts" />
         </activity>
         <activity android:name=".TransactionListActivity" />
-        <activity
-            android:name=".CurrencyListActivity"
-            android:label="@string/title_activity_currencies" />
+        <activity android:name=".CurrencyListActivity" />
         <activity android:name=".CurrencyActivity" />
         <activity
             android:name=".AccountDetailsActivity"

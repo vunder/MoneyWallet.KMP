@@ -188,6 +188,23 @@
     <string name="dialog_purchase">Purchase</string>
 
     <string name="prefs_activity_title">Settings</string>
+    <string name="prefs_security">Security</string>
+    <string name="prefs_security_description">Application password protection</string>
+    <string name="prefs_security_password_protection">Password protection</string>
+    <string name="prefs_security_change_pin">Change PIN</string>
+    <string name="prefs_security_biometrics">Fingerprints</string>
+    <string name="prefs_security_biometrics_description">Use fingerprints to unlock the app</string>
+    <string name="prefs_security_biometrics_no_associations">The user hasn\'t associated any biometric credentials with their account</string>
+    <string name="prefs_security_biometrics_prompt_title">Biometric login for my app</string>
+    <string name="prefs_security_biometrics_prompt_subtitle">Log in using your biometric credential</string>
+    <string name="prefs_security_protect_quick_input">Protect launch with shortcuts</string>
+    <string name="prefs_security_lock_in_background">Lock in background</string>
+    <string name="prefs_security_lock_in_background_description">Ask for password after app when from background</string>
+    <string name="prefs_security_enter_pin">Enter PIN</string>
+    <string name="prefs_security_enter_new_pin">Enter new PIN</string>
+    <string name="prefs_security_confirm_pin">Confirm new PIN</string>
+    <string name="prefs_security_incorrect_pin">Incorrect PIN</string>
+    <string name="prefs_security_pins_not_equal">PINs are not equal</string>
     <string name="prefs_application">Application</string>
     <string name="prefs_app_description">Application settings</string>
     <string name="prefs_transactions">Transactions</string>

@@ -158,7 +158,7 @@ public class AmountViewModelUnitTest {
         //Assert.assertEquals("123 - ", viewModel.history());
         viewModel.multiply();
         //Assert.assertEquals("123 × ", viewModel.history());
-        viewModel.devide();
+        viewModel.divide();
         //Assert.assertEquals("123 ÷ ", viewModel.history());
         Assert.assertEquals("123 + 123 - 246 × 0 ÷ ", viewModel.getHistory());
     }
@@ -251,7 +251,7 @@ public class AmountViewModelUnitTest {
     @Test
     public void deviceByZeroInEquals() {
         viewModel.setup(BigDecimal.TEN, currency, false, NegativeSignUsage.DontCare);
-        viewModel.devide();
+        viewModel.divide();
         viewModel.inputNumber("0");
         viewModel.equals();
         Assert.assertEquals(0d, viewModel.getCurrentNumber().doubleValue(), 0);
@@ -337,7 +337,7 @@ public class AmountViewModelUnitTest {
         viewModel.sign();
         viewModel.inputNumber("6");
         viewModel.separator();
-        viewModel.devide();
+        viewModel.divide();
         viewModel.inputNumber("1");
         viewModel.inputNumber("9");
         viewModel.inputNumber("0");
@@ -357,7 +357,7 @@ public class AmountViewModelUnitTest {
     public void deleteAfterSomeCalculations() {
         viewModel.inputNumber("5");
         viewModel.inputNumber("2");
-        viewModel.devide();
+        viewModel.divide();
         viewModel.inputNumber("2");
         viewModel.plus();
         viewModel.inputNumber("1");
@@ -410,7 +410,7 @@ public class AmountViewModelUnitTest {
         viewModel.inputNumber("0");
         viewModel.separator();
         viewModel.inputNumber("5");
-        viewModel.devide();
+        viewModel.divide();
         viewModel.inputNumber("2");
         viewModel.equals();
         viewModel.inputNumber("1");
@@ -425,7 +425,7 @@ public class AmountViewModelUnitTest {
         viewModel.inputNumber("8");
         viewModel.separator();
         viewModel.inputNumber("5");
-        viewModel.devide();
+        viewModel.divide();
         viewModel.inputNumber("4");
         viewModel.equals(); //2.125
         Assert.assertEquals(2.1d, viewModel.getCurrentNumber().doubleValue(), 1e-2);

@@ -2,9 +2,7 @@ package ru.alexeystarchikov.moneywallet.Preferences;
 
 import android.content.SharedPreferences;
 import android.os.Bundle;
-import android.view.MenuItem;
 
-import androidx.annotation.NonNull;
 import androidx.annotation.Nullable;
 import androidx.fragment.app.Fragment;
 import androidx.fragment.app.FragmentTransaction;
@@ -66,7 +64,9 @@ public class SettingsActivity extends SingleFragmentActivity
                 .replace(R.id.fragment_container, fragment)
                 .addToBackStack(null)
                 .commit();
-        if (fragment instanceof ApplicationPreferenceFragment) {
+        if (fragment instanceof SecurityPreferenceFragment) {
+            setTitle(R.string.prefs_security);
+        } else if (fragment instanceof ApplicationPreferenceFragment) {
             setTitle(R.string.prefs_application);
         } else if (fragment instanceof TransactionsPreferenceFragment) {
             setTitle(R.string.prefs_transactions);
@@ -92,6 +92,12 @@ public class SettingsActivity extends SingleFragmentActivity
                     sharedPreferences.getString(PreferencesHelper.DATABASE_AUTO_BACKUP_PERIOD, "3days")
             );
         }
+    }
+
+    @Override
+    protected void onDestroy() {
+        PreferenceManager.getDefaultSharedPreferences(this).unregisterOnSharedPreferenceChangeListener(this);
+        super.onDestroy();
     }
 
     private void configureAutoBackup(boolean enabled, String period) {
