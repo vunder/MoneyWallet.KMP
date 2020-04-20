@@ -77,6 +77,7 @@ public final class PreferencesHelper {
     public static final String DATABASE_AUTO_BACKUP_PERIOD = "auto_backup_period";
     public static final String PASSWORD_PIN_VALUE = "password_pin_value";
     public static final String PASSWORD_PROTECTION = "password_protection";
+    public static final String BIOMETRICS_PROTECTION = "security_biometrics";
     public static final String PROTECT_QUICK_INPUT = "protect_quick_input";
     public static final String LOCK_IN_BACKGROUND = "lock_in_background";
 

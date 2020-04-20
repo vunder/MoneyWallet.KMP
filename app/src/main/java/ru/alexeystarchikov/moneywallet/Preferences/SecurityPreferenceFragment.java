@@ -64,7 +64,12 @@ public class SecurityPreferenceFragment extends PreferenceFragmentCompat impleme
             } else {
                 if (sharedPreferences.contains(PreferencesHelper.PASSWORD_PIN_VALUE)) {
                     String pin = Encryption.decrypt(sharedPreferences.getString(PreferencesHelper.PASSWORD_PIN_VALUE, ""));
-                    PINDialogFragment.askPin(pin, true, getActivity().getSupportFragmentManager())
+                    PINDialogFragment.askPin(
+                            pin,
+                            true,
+                            sharedPreferences.getBoolean(PreferencesHelper.BIOMETRICS_PROTECTION, false),
+                            getActivity().getSupportFragmentManager()
+                    )
                             .doOnSuccess(x -> {
                                 if (x) {
                                     sharedPreferences.edit().remove(PreferencesHelper.PASSWORD_PIN_VALUE).apply();

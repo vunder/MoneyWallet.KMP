@@ -11,10 +11,14 @@ import android.widget.Toast;
 
 import androidx.annotation.NonNull;
 import androidx.annotation.Nullable;
+import androidx.biometric.BiometricPrompt;
+import androidx.core.content.ContextCompat;
 import androidx.fragment.app.DialogFragment;
 import androidx.fragment.app.FragmentManager;
 
 import com.goodiebag.pinview.Pinview;
+
+import java.util.concurrent.Executor;
 
 import io.reactivex.Single;
 import ru.alexeystarchikov.moneywallet.R;
@@ -42,13 +46,16 @@ public class PINDialogFragment extends DialogFragment implements Pinview.PinView
         });
     }
 
-    public static Single<Boolean> askPin(String pin, Boolean canDismiss, FragmentManager fragmentManager) {
+    public static Single<Boolean> askPin(String pin, Boolean canDismiss, boolean biometrics, FragmentManager fragmentManager) {
         return Single.create(s -> {
             PINDialogFragment fragment = new PINDialogFragment();
             fragment.setPinListener(x -> {
                 if (x == null) {
                     fragment.dismiss();
                     s.onSuccess(false);
+                } else if (biometrics) {
+                    fragment.dismiss();
+                    s.onSuccess(x.equals("****"));
                 } else if (x.equals(pin)) {
                     fragment.dismiss();
                     s.onSuccess(true);
@@ -56,6 +63,7 @@ public class PINDialogFragment extends DialogFragment implements Pinview.PinView
             });
             Bundle args = new Bundle();
             args.putBoolean(ASK_PIN, true);
+            args.putBoolean(BIOMETRICS, biometrics);
             args.putString(PIN, pin);
             args.putBoolean(CAN_DISMISS, canDismiss);
             fragment.setArguments(args);
@@ -90,11 +98,16 @@ public class PINDialogFragment extends DialogFragment implements Pinview.PinView
         void onPin(String pin);
     }
 
+    private interface PINResultListener {
+        void onPin(boolean success);
+    }
+
     private PINDialogFragment() {
     }
 
     private final static String NEW_PIN = "NEW_PIN";
     private final static String ASK_PIN = "ASK_PIN";
+    private final static String BIOMETRICS = "BIOMETRICS";
     private final static String CHANGE_PIN = "CHANGE_PIN";
     private final static String PIN = "PIN";
     private final static String CAN_DISMISS = "CAN_DISMISS";
@@ -102,10 +115,15 @@ public class PINDialogFragment extends DialogFragment implements Pinview.PinView
     private Pinview pinEntryView;
     private TextView messageTextView;
     private PINListener pinListener;
+    private PINResultListener pinResultListener;
     private boolean skipDismissLogic;
 
     private void setPinListener(PINListener listener) {
         this.pinListener = listener;
+    }
+
+    private void setPinResultListener(PINResultListener listener) {
+        this.pinResultListener = listener;
     }
 
     @Nullable
@@ -115,7 +133,6 @@ public class PINDialogFragment extends DialogFragment implements Pinview.PinView
         View view = inflater.inflate(R.layout.dialog_pin, container, false);
         pinEntryView = view.findViewById(R.id.pin_entry_view);
         pinEntryView.setPinViewEventListener(this);
-        pinEntryView.requestPinEntryFocus();
         messageTextView = view.findViewById(R.id.message);
         if (getArguments() != null) {
             if (getArguments().getBoolean(ASK_PIN) || getArguments().getBoolean(CHANGE_PIN))
@@ -135,17 +152,57 @@ public class PINDialogFragment extends DialogFragment implements Pinview.PinView
         super.onDismiss(dialog);
     }
 
-    @Override
-    public void onViewCreated(@NonNull View view, @Nullable Bundle savedInstanceState) {
-        super.onViewCreated(view, savedInstanceState);
-        pinEntryView.requestPinEntryFocus();
-    }
+    private Executor executor;
+    private BiometricPrompt biometricPrompt;
+    private BiometricPrompt.PromptInfo promptInfo;
 
     @NonNull
     @Override
     public Dialog onCreateDialog(@Nullable Bundle savedInstanceState) {
         Dialog dialog = super.onCreateDialog(savedInstanceState);
-        dialog.setOnShowListener(di -> pinEntryView.requestPinEntryFocus());
+        dialog.setOnShowListener(di -> {
+            boolean biometrics = getArguments() != null && getArguments().getBoolean(BIOMETRICS);
+            if (biometrics && getActivity() != null) {
+                executor = ContextCompat.getMainExecutor(getActivity());
+                biometricPrompt = new BiometricPrompt(getActivity(),
+                        executor, new BiometricPrompt.AuthenticationCallback() {
+                    @Override
+                    public void onAuthenticationError(int errorCode, @NonNull CharSequence errString) {
+                        super.onAuthenticationError(errorCode, errString);
+                        Toast.makeText(getActivity(),
+                                "Authentication error: " + errString, Toast.LENGTH_SHORT)
+                                .show();
+                    }
+
+                    @Override
+                    public void onAuthenticationSucceeded(@NonNull BiometricPrompt.AuthenticationResult result) {
+                        super.onAuthenticationSucceeded(result);
+                        Toast.makeText(getActivity(),
+                                "Authentication succeeded!", Toast.LENGTH_SHORT).show();
+                        if (pinListener != null)
+                            pinListener.onPin("****");
+                        if (pinResultListener != null)
+                            pinResultListener.onPin(true);
+                    }
+
+                    @Override
+                    public void onAuthenticationFailed() {
+                        super.onAuthenticationFailed();
+                        Toast.makeText(getActivity(), "Authentication failed",
+                                Toast.LENGTH_SHORT)
+                                .show();
+                    }
+                });
+                promptInfo = new BiometricPrompt.PromptInfo.Builder()
+                        .setTitle("Biometric login for my app")
+                        .setSubtitle("Log in using your biometric credential")
+                        .setNegativeButtonText(getString(R.string.prefs_security_enter_pin))
+                        .build();
+                biometricPrompt.authenticate(promptInfo);
+            } else {
+                pinEntryView.requestPinEntryFocus();
+            }
+        });
         return dialog;
     }
 

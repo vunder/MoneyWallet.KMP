@@ -16,6 +16,7 @@
 
     <SwitchPreference
         app:key="security_biometrics"
+        app:defaultValue="false"
         app:title="@string/prefs_security_biometrics"
         app:summary="@string/prefs_security_biometrics_description"
         app:icon="@drawable/ic_fingerprint_black_24dp"
