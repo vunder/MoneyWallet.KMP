@@ -4,10 +4,12 @@ import android.content.SharedPreferences;
 import android.os.Bundle;
 
 import androidx.preference.PreferenceFragmentCompat;
+import androidx.preference.SwitchPreference;
 
 import ru.alexeystarchikov.moneywallet.Dialogs.PINDialogFragment;
 import ru.alexeystarchikov.moneywallet.Encryption;
 import ru.alexeystarchikov.moneywallet.R;
+import ru.alexeystarchikov.moneywallet.StringUtils;
 import ru.alexeystarchikov.moneywallet.helpers.PreferencesHelper;
 
 public class SecurityPreferenceFragment extends PreferenceFragmentCompat implements SharedPreferences.OnSharedPreferenceChangeListener {
@@ -33,8 +35,14 @@ public class SecurityPreferenceFragment extends PreferenceFragmentCompat impleme
             if (protection) {
                 if (!sharedPreferences.contains(PreferencesHelper.PASSWORD_PIN_VALUE)) {
                     PINDialogFragment.newPin(true, getActivity().getSupportFragmentManager())
+                            .doOnError(x -> {
+                                SwitchPreference sp = this.findPreference(PreferencesHelper.PASSWORD_PROTECTION);
+                                if (sp != null)
+                                    sp.setChecked(false);
+                            })
+                            .onErrorReturnItem("")
+                            .filter(x -> !StringUtils.isEmpty(x))
                             .doOnSuccess(x -> sharedPreferences.edit().putString(PreferencesHelper.PASSWORD_PIN_VALUE, Encryption.encrypt(x)).apply())
-                            .doOnError(x -> sharedPreferences.edit().putBoolean(PreferencesHelper.PASSWORD_PROTECTION, false).apply())
                             .subscribe();
                 }
             } else {
@@ -43,7 +51,11 @@ public class SecurityPreferenceFragment extends PreferenceFragmentCompat impleme
                     PINDialogFragment.askPin(pin, true, getActivity().getSupportFragmentManager())
                             .filter(x -> x)
                             .doOnSuccess(x -> sharedPreferences.edit().remove(PreferencesHelper.PASSWORD_PIN_VALUE).apply())
-                            .doOnError(x -> sharedPreferences.edit().putBoolean(PreferencesHelper.PASSWORD_PROTECTION, true).apply())
+                            .doOnError(x -> {
+                                SwitchPreference sp = this.findPreference(PreferencesHelper.PASSWORD_PROTECTION);
+                                if (sp != null)
+                                    sp.setChecked(true);
+                            })
                             .subscribe();
                 }
             }

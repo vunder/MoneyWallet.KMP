@@ -5,6 +5,7 @@ import android.os.Bundle;
 import android.view.LayoutInflater;
 import android.view.View;
 import android.view.ViewGroup;
+import android.widget.TextView;
 import android.widget.Toast;
 
 import androidx.annotation.NonNull;
@@ -22,6 +23,15 @@ public class PINDialogFragment extends DialogFragment implements Pinview.PinView
     public static Single<String> newPin(Boolean canDismiss, FragmentManager fragmentManager) {
         return Single.create(s -> {
             PINDialogFragment fragment = new PINDialogFragment();
+            fragment.setPinListener(x -> {
+                if (x == null) {
+                    fragment.dismiss();
+                    s.onError(null);
+                } else {
+                    fragment.dismiss();
+                    s.onSuccess(x);
+                }
+            });
             Bundle args = new Bundle();
             args.putBoolean(NEW_PIN, true);
             args.putBoolean(CAN_DISMISS, canDismiss);
@@ -72,6 +82,7 @@ public class PINDialogFragment extends DialogFragment implements Pinview.PinView
     private final static String CAN_DISMISS = "CAN_DISMISS";
 
     private Pinview pinEntryView;
+    private TextView messageTextView;
     private PINListener pinListener;
     private boolean skipDismissLogic;
 
@@ -86,13 +97,22 @@ public class PINDialogFragment extends DialogFragment implements Pinview.PinView
         View view = inflater.inflate(R.layout.dialog_pin, container, false);
         pinEntryView = view.findViewById(R.id.pin_entry_view);
         pinEntryView.setPinViewEventListener(this);
+        messageTextView = view.findViewById(R.id.message);
+        if (getArguments() != null) {
+            if (getArguments().getBoolean(ASK_PIN))
+                messageTextView.setText(R.string.prefs_security_enter_pin);
+            else if (getArguments().getBoolean(NEW_PIN))
+                messageTextView.setText(R.string.prefs_security_enter_new_pin);
+        }
         return view;
     }
 
     @Override
     public void onDismiss(@NonNull DialogInterface dialog) {
-        if (!skipDismissLogic && getArguments() != null && getArguments().getBoolean(CAN_DISMISS) && pinListener != null)
+        if (!skipDismissLogic && getArguments() != null && getArguments().getBoolean(CAN_DISMISS) && pinListener != null) {
+            skipDismissLogic = true;
             pinListener.onPin(null);
+        }
         super.onDismiss(dialog);
     }
 
@@ -121,11 +141,13 @@ public class PINDialogFragment extends DialogFragment implements Pinview.PinView
             String pin = pinview.getValue();
             if (StringUtils.isEmpty(newPin)) {
                 newPin = pin;
+                messageTextView.setText(R.string.prefs_security_confirm_pin);
             } else if (pin.equals(newPin)) {
                 skipDismissLogic = true;
                 pinListener.onPin(pin);
             } else {
                 newPin = null;
+                messageTextView.setText(R.string.prefs_security_enter_new_pin);
                 Toast.makeText(getContext(), R.string.prefs_security_pins_not_equal, Toast.LENGTH_LONG).show();
             }
         }
