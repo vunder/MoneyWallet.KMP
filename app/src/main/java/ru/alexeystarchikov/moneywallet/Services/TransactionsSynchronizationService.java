@@ -134,12 +134,12 @@ public class TransactionsSynchronizationService
         if ((pair.first != null && pair.first.FromSync) || (pair.second != null && pair.second.FromSync))
             return;
 
-        TransactionModel oldTransaction = pair.first != null ?
-                TransactionModel.toTransactionModel(pair.first) :
-                null;
-        TransactionModel newTransaction = pair.second != null ?
-                TransactionModel.toTransactionModel(pair.second) :
-                null;
+        TransactionModel oldTransaction = pair.first != null
+                ? TransactionModel.toTransactionModel(pair.first)
+                : null;
+        TransactionModel newTransaction = pair.second != null
+                ? TransactionModel.toTransactionModel(pair.second)
+                : null;
         saveToCache(oldTransaction, newTransaction);
         sendCache();
     }
