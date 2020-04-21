@@ -138,7 +138,6 @@ public class PINDialogFragment extends DialogFragment implements Pinview.PinView
                 && getArguments() != null && getArguments().getBoolean(ASK_PIN)) {
             BiometricManager biometricManager = BiometricManager.from(getContext());
             if (biometricManager.canAuthenticate() == BiometricManager.BIOMETRIC_SUCCESS) {
-                imageView.setVisibility(View.VISIBLE);
                 imageView.setOnClickListener(v -> showBiometrics());
             }
         }
@@ -250,7 +249,8 @@ public class PINDialogFragment extends DialogFragment implements Pinview.PinView
             return;
 
         imageView.setVisibility(View.GONE);
-        pinEntryView.clearValue();
+        if (!pinEntryView.getValue().isEmpty())
+            pinEntryView.clearValue();
         pinEntryView.clearFocus();
 
         Executor executor = ContextCompat.getMainExecutor(getActivity());
