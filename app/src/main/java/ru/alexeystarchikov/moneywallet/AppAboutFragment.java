@@ -86,7 +86,7 @@ public class AppAboutFragment extends Fragment
 
         // Inflate the layout for this fragment
         View view = inflater.inflate(R.layout.fragment_application_about, container, false);
-        RxView.clickEvents(view.findViewById(R.id.author)).doOnNext(x -> {
+        RxView.clickEvents(view.findViewById(R.id.email)).doOnNext(x -> {
             /* Create the Intent */
             final Intent emailIntent = new Intent(android.content.Intent.ACTION_SEND);
 
