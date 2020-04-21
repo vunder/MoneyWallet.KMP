@@ -516,7 +516,9 @@ public class TransactionEditViewModel extends AndroidViewModel {
     }
 
     public BigDecimal getAmount() {
-        return mAmount;
+        return mAmount != null
+                ? mAmount
+                : BigDecimal.ZERO;
     }
 
     public Receiver getReceiver() {
