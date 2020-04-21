@@ -251,9 +251,26 @@ public class MainActivity extends AppCompatActivity
     @Override
     public boolean onKeyDown(int keyCode, KeyEvent event) {
         if (keyCode == KeyEvent.KEYCODE_BACK) {
-            FragmentManager fm = getSupportFragmentManager();
+            FragmentManager fragmentManager = getSupportFragmentManager();
 
-            Fragment fragment = fm.findFragmentById(R.id.fragment_container_main);
+            if (viewPager.getAdapter() != null) {
+                Fragment fragment = ((MainPageViewPagerAdapter) viewPager.getAdapter()).getItem(viewPager.getCurrentItem());
+                if (fragment instanceof OnBackPressed) {
+                    if (!((OnBackPressed) fragment).onBackPressed())
+                        return true;
+                }
+            }
+
+            for (Fragment fmFragment : fragmentManager.getFragments()) {
+                if (fmFragment.isInLayout()) {
+                    if (fmFragment instanceof OnBackPressed) {
+                        if (!((OnBackPressed) fmFragment).onBackPressed())
+                            return true;
+                    }
+                }
+            }
+
+            Fragment fragment = fragmentManager.findFragmentById(R.id.fragment_container_main);
             if (fragment instanceof OnBackPressed) {
                 if (!((OnBackPressed) fragment).onBackPressed())
                     return true;
