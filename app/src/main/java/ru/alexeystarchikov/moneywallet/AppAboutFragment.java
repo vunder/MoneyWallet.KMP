@@ -11,7 +11,6 @@ import androidx.annotation.Nullable;
 import android.view.LayoutInflater;
 import android.view.View;
 import android.view.ViewGroup;
-import android.widget.Button;
 import android.widget.ImageView;
 
 import java.util.Locale;
@@ -44,12 +43,6 @@ public class AppAboutFragment extends Fragment {
         super.onCreate(savedInstanceState);
     }
 
-    @BindView(R.id.button_small_donation)
-    Button smallDonationButton;
-    @BindView(R.id.button_medium_donation)
-    Button mediumDonationButton;
-    @BindView(R.id.button_big_donation)
-    Button bigDonationButton;
     @BindView(R.id.vk_image)
     ImageView vkImageView;
 
