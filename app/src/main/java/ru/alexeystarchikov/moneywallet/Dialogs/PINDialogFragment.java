@@ -6,15 +6,18 @@ import android.os.Bundle;
 import android.view.LayoutInflater;
 import android.view.View;
 import android.view.ViewGroup;
+import android.widget.ImageView;
 import android.widget.TextView;
 import android.widget.Toast;
 
 import androidx.annotation.NonNull;
 import androidx.annotation.Nullable;
+import androidx.biometric.BiometricManager;
 import androidx.biometric.BiometricPrompt;
 import androidx.core.content.ContextCompat;
 import androidx.fragment.app.DialogFragment;
 import androidx.fragment.app.FragmentManager;
+import androidx.preference.PreferenceManager;
 
 import com.goodiebag.pinview.Pinview;
 
@@ -23,6 +26,7 @@ import java.util.concurrent.Executor;
 import io.reactivex.Single;
 import ru.alexeystarchikov.moneywallet.R;
 import ru.alexeystarchikov.moneywallet.StringUtils;
+import ru.alexeystarchikov.moneywallet.helpers.PreferencesHelper;
 
 public class PINDialogFragment extends DialogFragment implements Pinview.PinViewEventListener {
     public static Single<String> newPin(Boolean canDismiss, FragmentManager fragmentManager) {
@@ -107,6 +111,7 @@ public class PINDialogFragment extends DialogFragment implements Pinview.PinView
 
     private Pinview pinEntryView;
     private TextView messageTextView;
+    private ImageView imageView;
     private PINListener pinListener;
     private PINResultListener pinResultListener;
     private boolean skipDismissLogic;
@@ -127,6 +132,15 @@ public class PINDialogFragment extends DialogFragment implements Pinview.PinView
         pinEntryView = view.findViewById(R.id.pin_entry_view);
         pinEntryView.setPinViewEventListener(this);
         messageTextView = view.findViewById(R.id.message);
+        imageView = view.findViewById(R.id.image);
+        if (getContext() != null &&
+                PreferenceManager.getDefaultSharedPreferences(getContext()).getBoolean(PreferencesHelper.BIOMETRICS_PROTECTION, false)) {
+            BiometricManager biometricManager = BiometricManager.from(getContext());
+            if (biometricManager.canAuthenticate() == BiometricManager.BIOMETRIC_SUCCESS) {
+                imageView.setVisibility(View.VISIBLE);
+                imageView.setOnClickListener(v -> showBiometrics());
+            }
+        }
         if (getArguments() != null) {
             if (getArguments().getBoolean(ASK_PIN) || getArguments().getBoolean(CHANGE_PIN))
                 messageTextView.setText(R.string.prefs_security_enter_pin);

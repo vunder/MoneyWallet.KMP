@@ -1,4 +1,5 @@
-<LinearLayout xmlns:android="http://schemas.android.com/apk/res/android"
+<LinearLayout
+    xmlns:android="http://schemas.android.com/apk/res/android"
     xmlns:app="http://schemas.android.com/apk/res-auto"
     xmlns:tools="http://schemas.android.com/tools"
     android:layout_width="match_parent"
@@ -32,5 +33,14 @@
         app:pinHeight="60dp"
         app:pinWidth="60dp"
         app:textSize="20sp"/>
+
+    <ImageView
+        android:id="@+id/image"
+        android:layout_width="60dp"
+        android:layout_height="60dp"
+        android:layout_marginTop="20dp"
+        app:srcCompat="@drawable/ic_fingerprint_black_24dp"
+        android:visibility="gone"/>
+
 
 </LinearLayout>
