@@ -826,6 +826,9 @@ public class OneDriveClientWrapper {
     }
 
     public boolean isNetworkEnabled() {
+        if (mApp == null || mApp.get() == null || mApp.get().getActivity() == null)
+            return false;
+
         ConnectivityManager cm = (ConnectivityManager) mApp.get().getActivity().getSystemService(Context.CONNECTIVITY_SERVICE);
         if (cm != null) {
             boolean useWiFi = PreferenceManager.getDefaultSharedPreferences(mApp.get().getActivity()).getBoolean("sync_use_wifi_only", false);
