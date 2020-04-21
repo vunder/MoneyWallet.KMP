@@ -391,15 +391,20 @@ public class AccountListFragment extends Fragment implements OnBackPressed {
         try {
             if (mViewGroups) {
                 position = mGroupsAdapter.getPosition();
+                if (position < 0 || position >= mAdapter.getItemCount())
+                    return super.onContextItemSelected(item);
                 account = mGroupsAdapter.getAccount(position);
             } else {
                 position = mAdapter.getPosition();
+                if (position < 0 || position >= mAdapter.getItemCount())
+                    return super.onContextItemSelected(item);
                 account = mAdapter.mAccounts.get(position);
             }
         } catch (Exception e) {
             Log.d(TAG, e.getLocalizedMessage(), e);
             return super.onContextItemSelected(item);
         }
+
         switch (item.getItemId()) {
             case R.id.account_item_menu_edit:
                 Intent accountEditIntent = AccountEditActivity.newIntent(getContext(), account.getId());

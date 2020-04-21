@@ -163,6 +163,9 @@ public class BudgetListFragment extends Fragment {
             Log.d(TAG, e.getLocalizedMessage(), e);
             return super.onContextItemSelected(item);
         }
+        if (position < 0 || position >= mAdapter.mBudgets.size())
+            return super.onContextItemSelected(item);
+
         Budget budget = mAdapter.mBudgets.get(position);
         switch (item.getItemId()) {
             case R.id.budget_item_menu_edit:
