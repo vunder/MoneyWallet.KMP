@@ -84,41 +84,6 @@
             android:layout_height="wrap_content"
             android:text="@string/prefs_about_donations"/>
 
-        <androidx.constraintlayout.widget.ConstraintLayout
-            android:id="@+id/android_donations"
-            android:layout_width="match_parent"
-            android:layout_height="wrap_content"
-            android:visibility="gone">
-
-            <Button
-                android:id="@+id/button_small_donation"
-                android:layout_width="wrap_content"
-                android:layout_height="wrap_content"
-                app:layout_constraintEnd_toStartOf="@+id/button_medium_donation"
-                app:layout_constraintHorizontal_bias="0.5"
-                app:layout_constraintStart_toStartOf="parent"
-                tools:text="small"/>
-
-            <Button
-                android:id="@+id/button_medium_donation"
-                android:layout_width="wrap_content"
-                android:layout_height="wrap_content"
-                app:layout_constraintEnd_toStartOf="@+id/button_big_donation"
-                app:layout_constraintHorizontal_bias="0.5"
-                app:layout_constraintStart_toEndOf="@+id/button_small_donation"
-                tools:text="medium"/>
-
-            <Button
-                android:id="@+id/button_big_donation"
-                android:layout_width="wrap_content"
-                android:layout_height="wrap_content"
-                app:layout_constraintEnd_toEndOf="parent"
-                app:layout_constraintHorizontal_bias="0.5"
-                app:layout_constraintStart_toEndOf="@+id/button_medium_donation"
-                tools:text="big"/>
-
-        </androidx.constraintlayout.widget.ConstraintLayout>
-
         <ImageView
             android:id="@+id/payPal"
             android:layout_width="80dp"
