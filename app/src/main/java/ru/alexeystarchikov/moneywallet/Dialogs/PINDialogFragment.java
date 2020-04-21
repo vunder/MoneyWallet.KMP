@@ -133,8 +133,9 @@ public class PINDialogFragment extends DialogFragment implements Pinview.PinView
         pinEntryView.setPinViewEventListener(this);
         messageTextView = view.findViewById(R.id.message);
         imageView = view.findViewById(R.id.image);
-        if (getContext() != null &&
-                PreferenceManager.getDefaultSharedPreferences(getContext()).getBoolean(PreferencesHelper.BIOMETRICS_PROTECTION, false)) {
+        if (getContext() != null
+                && PreferenceManager.getDefaultSharedPreferences(getContext()).getBoolean(PreferencesHelper.BIOMETRICS_PROTECTION, false)
+                && getArguments() != null && getArguments().getBoolean(ASK_PIN)) {
             BiometricManager biometricManager = BiometricManager.from(getContext());
             if (biometricManager.canAuthenticate() == BiometricManager.BIOMETRIC_SUCCESS) {
                 imageView.setVisibility(View.VISIBLE);
