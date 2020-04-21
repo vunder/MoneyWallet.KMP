@@ -330,14 +330,14 @@ public final class PreferencesHelper {
     }
 
     public static void resetReview(Fragment fragment) {
-        Activity activity = fragment.getActivity();
-        if (activity != null) {
-            resetReview(activity);
+        Context context = fragment.getContext();
+        if (context != null) {
+            resetReview(context);
         }
     }
 
-    public static void resetReview(Activity activity) {
-        SharedPreferences preferences = PreferenceManager.getDefaultSharedPreferences(activity);
+    public static void resetReview(Context context) {
+        SharedPreferences preferences = PreferenceManager.getDefaultSharedPreferences(context);
         SharedPreferences.Editor editor = preferences.edit();
         resetReview(editor);
         editor.apply();

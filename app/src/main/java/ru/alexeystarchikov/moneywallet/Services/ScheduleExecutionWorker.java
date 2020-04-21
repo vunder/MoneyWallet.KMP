@@ -1,12 +1,22 @@
 package ru.alexeystarchikov.moneywallet.Services;
 
 import android.content.Context;
+import android.content.SharedPreferences;
 
 import androidx.annotation.NonNull;
+import androidx.preference.PreferenceManager;
 import androidx.work.Worker;
 import androidx.work.WorkerParameters;
 
+import java.util.Calendar;
+import java.util.Locale;
+
+import ru.alexeystarchikov.moneywallet.Dao.MoneyWalletDatabase;
+import ru.alexeystarchikov.moneywallet.DateTimeUtils;
+import ru.alexeystarchikov.moneywallet.Models.ScheduledTransaction;
+import ru.alexeystarchikov.moneywallet.ScheduledTransactionListFragment;
 import ru.alexeystarchikov.moneywallet.helpers.AppLanguageHelper;
+import ru.alexeystarchikov.moneywallet.helpers.PreferencesHelper;
 
 public class ScheduleExecutionWorker extends Worker {
     public ScheduleExecutionWorker(@NonNull Context context, @NonNull WorkerParameters workerParams) {
@@ -17,6 +27,25 @@ public class ScheduleExecutionWorker extends Worker {
     @NonNull
     @Override
     public Result doWork() {
+        MoneyWalletDatabase database = MoneyWalletDatabase.createInstance(getApplicationContext());
+        processAutoExecution(database);
+//        processScheduleNotifications(database);
         return Result.success();
+    }
+
+    private void processAutoExecution(MoneyWalletDatabase database) {
+        Calendar calendar = Calendar.getInstance(Locale.getDefault());
+        DateTimeUtils.resetTime(calendar);
+        calendar.add(Calendar.DATE, 1); // Shifting to one day ahead to get rid of time o day comparison
+        boolean executed = false;
+        for (ScheduledTransaction scheduledTransaction : database.getScheduledTransactionDao().getSchedule()) {
+            if (!scheduledTransaction.isExecuteAutomatically() || calendar.getTime().before(scheduledTransaction.getNextPayDate()))
+                continue;
+            executed = true;
+            ScheduledTransactionListFragment.executeScheduledTransaction(getApplicationContext(), database, scheduledTransaction);
+        }
+        if (executed) {
+            PreferencesHelper.resetReview(getApplicationContext());
+        }
     }
 }
