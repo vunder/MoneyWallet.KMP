@@ -162,7 +162,6 @@ public class ScheduledTransactionListFragment extends Fragment {
         StickyLayoutManager layoutManager = new StickyLayoutManager(getContext(), () -> mAdapter.getAdapterData());
         layoutManager.elevateHeaders(true);
         mScheduledTransactionRecyclerView.setLayoutManager(layoutManager);
-//        mScheduledTransactionRecyclerView.setLayoutManager(new LinearLayoutManager(getContext()));
         mScheduledTransactionRecyclerView.setAdapter(mAdapter);
 
         mDatabase.getScheduledTransactionDao()
@@ -255,9 +254,6 @@ public class ScheduledTransactionListFragment extends Fragment {
                                 if (ScheduledTransactionFactory.isNothingToExecute(transaction)) {
                                     updateScheduledHistory(mDatabase, transaction, otherTransaction, scheduledSplits, ScheduleEditHistory.NothingToExecute);
                                 }
-                                //Updating UI
-                                mAdapter.setItems(mDatabase.getScheduledTransactionDao().getSchedule());
-                                mAdapter.notifyDataSetChanged();
                             })
                             .show();
                     return true;
@@ -281,9 +277,6 @@ public class ScheduledTransactionListFragment extends Fragment {
                             postponeScheduledTransaction(transaction, otherTransaction, date);
                             //Updating history
                             updateScheduledHistory(mDatabase, transaction, otherTransaction, scheduledSplits, ScheduleEditHistory.Postpone);
-                            //Updating UI
-                            mAdapter.setItems(mDatabase.getScheduledTransactionDao().getSchedule());
-                            mAdapter.notifyDataSetChanged();
                         }
                     });
                     dialog.show(getActivity().getSupportFragmentManager(), "SchedulePostponeDialog");
@@ -304,9 +297,6 @@ public class ScheduledTransactionListFragment extends Fragment {
                                 deleteScheduledTransaction(mDatabase, transaction, otherTransaction);
                                 //Updating history
                                 updateScheduledHistory(mDatabase, transaction, otherTransaction, scheduledSplits, ScheduleEditHistory.Delete);
-                                //Updating UI
-                                mAdapter.setItems(mDatabase.getScheduledTransactionDao().getSchedule());
-                                mAdapter.notifyDataSetChanged();
                             })
                             .show();
                     return true;
