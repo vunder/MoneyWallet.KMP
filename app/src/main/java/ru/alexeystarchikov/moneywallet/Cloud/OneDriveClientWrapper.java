@@ -387,7 +387,9 @@ public class OneDriveClientWrapper {
 
                             @Override
                             public void failure(ClientException ex) {
-                                logClientException(ex, "doRegister creating folder");
+                                logClientException(ex, "doRegister creating folder", new HashMap<String, String>() {{
+                                    put("deviceName", deviceName);
+                                }});
                                 registerListener.onRegister(false);
                             }
                         });
@@ -949,7 +951,11 @@ public class OneDriveClientWrapper {
     }
 
     private void logClientException(ClientException exception, String source) {
-        Map<String, String> properties = new HashMap<>();
+        logClientException(exception, source, new HashMap<>());
+    }
+
+    private void logClientException(ClientException exception, String source, Map<String, String> other) {
+        Map<String, String> properties = new HashMap<>(other);
         properties.put("Source", source);
         for (Field field : ClientException.class.getDeclaredFields()) {
             if (field.getName().equals("mErrorCode")) {
