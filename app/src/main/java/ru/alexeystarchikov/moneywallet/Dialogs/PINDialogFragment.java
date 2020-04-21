@@ -160,6 +160,10 @@ public class PINDialogFragment extends DialogFragment implements Pinview.PinView
             if (pinResultListener != null)
                 pinResultListener.onPin(false);
         }
+        if (biometricPrompt != null) {
+            biometricPrompt.cancelAuthentication();
+            biometricPrompt = null;
+        }
         super.onDismiss(dialog);
     }
 
@@ -185,7 +189,7 @@ public class PINDialogFragment extends DialogFragment implements Pinview.PinView
 
     @Override
     public void onDataEntered(Pinview pinview, boolean fromUser) {
-        if (getArguments() == null || pinListener == null) {
+        if (getArguments() == null) {
             skipDismissLogic = true;
             dismiss();
             return;
@@ -204,7 +208,8 @@ public class PINDialogFragment extends DialogFragment implements Pinview.PinView
                 messageTextView.setText(R.string.prefs_security_confirm_pin);
             } else if (pin.equals(newPin)) {
                 skipDismissLogic = true;
-                pinListener.onPin(pin);
+                if (pinListener != null)
+                    pinListener.onPin(pin);
             } else {
                 newPin = null;
                 messageTextView.setText(R.string.prefs_security_enter_new_pin);
@@ -224,7 +229,8 @@ public class PINDialogFragment extends DialogFragment implements Pinview.PinView
                     messageTextView.setText(R.string.prefs_security_confirm_pin);
                 } else if (pin.equals(newPin)) {
                     skipDismissLogic = true;
-                    pinListener.onPin(pin);
+                    if (pinListener != null)
+                        pinListener.onPin(pin);
                 } else {
                     newPin = null;
                     messageTextView.setText(R.string.prefs_security_enter_new_pin);
@@ -237,17 +243,23 @@ public class PINDialogFragment extends DialogFragment implements Pinview.PinView
 
     private String newPin;
     private boolean pinVerified;
+    private BiometricPrompt biometricPrompt;
 
     private void showBiometrics() {
         if (getActivity() == null)
             return;
 
+        imageView.setVisibility(View.GONE);
+        pinEntryView.clearValue();
+        pinEntryView.clearFocus();
+
         Executor executor = ContextCompat.getMainExecutor(getActivity());
-        BiometricPrompt biometricPrompt = new BiometricPrompt(getActivity(),
+        biometricPrompt = new BiometricPrompt(getActivity(),
                 executor, new BiometricPrompt.AuthenticationCallback() {
             @Override
             public void onAuthenticationSucceeded(@NonNull BiometricPrompt.AuthenticationResult result) {
                 super.onAuthenticationSucceeded(result);
+                biometricPrompt = null;
                 if (pinResultListener != null)
                     pinResultListener.onPin(true);
             }
@@ -255,7 +267,13 @@ public class PINDialogFragment extends DialogFragment implements Pinview.PinView
             @Override
             public void onAuthenticationError(int errorCode, @NonNull CharSequence errString) {
                 super.onAuthenticationError(errorCode, errString);
-                pinEntryView.requestPinEntryFocus();
+                if (errorCode == BiometricPrompt.ERROR_CANCELED
+                        || errorCode == BiometricPrompt.ERROR_USER_CANCELED
+                        || errorCode == BiometricPrompt.ERROR_NEGATIVE_BUTTON) {
+                    biometricPrompt = null;
+                    pinEntryView.requestPinEntryFocus();
+                    imageView.setVisibility(View.VISIBLE);
+                }
             }
         });
         BiometricPrompt.PromptInfo promptInfo = new BiometricPrompt.PromptInfo.Builder()
