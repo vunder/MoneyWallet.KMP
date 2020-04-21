@@ -2,6 +2,7 @@ package ru.alexeystarchikov.moneywallet;
 
 import android.content.Intent;
 import android.net.Uri;
+import android.os.Build;
 import android.os.Bundle;
 
 import androidx.annotation.NonNull;
@@ -32,6 +33,7 @@ import butterknife.BindView;
 import butterknife.ButterKnife;
 import butterknife.OnClick;
 import butterknife.Unbinder;
+import ru.alexeystarchikov.moneywallet.RxExtentions.RxView;
 import ru.alexeystarchikov.moneywallet.helpers.PreferencesHelper;
 
 public class AppAboutFragment extends Fragment
@@ -84,6 +86,20 @@ public class AppAboutFragment extends Fragment
 
         // Inflate the layout for this fragment
         View view = inflater.inflate(R.layout.fragment_application_about, container, false);
+        RxView.clickEvents(view.findViewById(R.id.author)).doOnNext(x -> {
+            /* Create the Intent */
+            final Intent emailIntent = new Intent(android.content.Intent.ACTION_SEND);
+
+            /* Fill it with Data */
+            emailIntent.setType("plain/text");
+            emailIntent.putExtra(android.content.Intent.EXTRA_EMAIL, new String[]{"wp7apps@mail.ru"});
+
+            emailIntent.putExtra(android.content.Intent.EXTRA_SUBJECT, String.format("#MoneyWallet %s support request", BuildConfig.VERSION_NAME));
+            emailIntent.putExtra(android.content.Intent.EXTRA_TEXT, String.format(Locale.getDefault(), "Android %s SDK%d\n%s, %s", Build.VERSION.RELEASE, Build.VERSION.SDK_INT, Build.MANUFACTURER, Build.MODEL));
+
+            /* Send it off to the Activity-Chooser */
+            startActivity(Intent.createChooser(emailIntent, "Send mail..."));
+        }).subscribe();
 
         unbinder = ButterKnife.bind(this, view);
 
