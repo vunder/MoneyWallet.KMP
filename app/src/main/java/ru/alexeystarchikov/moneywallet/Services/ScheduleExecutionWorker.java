@@ -9,6 +9,7 @@ import androidx.work.Worker;
 import androidx.work.WorkerParameters;
 
 import java.util.Calendar;
+import java.util.List;
 import java.util.Locale;
 
 import ru.alexeystarchikov.moneywallet.Dao.MoneyWalletDatabase;
@@ -38,7 +39,8 @@ public class ScheduleExecutionWorker extends Worker {
         DateTimeUtils.resetTime(calendar);
         calendar.add(Calendar.DATE, 1); // Shifting to one day ahead to get rid of time o day comparison
         boolean executed = false;
-        for (ScheduledTransaction scheduledTransaction : database.getScheduledTransactionDao().getSchedule()) {
+        List<ScheduledTransaction> schedules = database.getScheduledTransactionDao().getSchedule();
+        for (ScheduledTransaction scheduledTransaction : schedules) {
             if (!scheduledTransaction.isExecuteAutomatically() || calendar.getTime().before(scheduledTransaction.getNextPayDate()))
                 continue;
             executed = true;
