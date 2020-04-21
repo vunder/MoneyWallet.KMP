@@ -866,10 +866,9 @@ public class OneDriveClientWrapper {
         }).subscribeOn(Schedulers.io()).observeOn(AndroidSchedulers.mainThread()).map(x -> (Boolean) x);
     }
 
-    public boolean isSyncEnabled() {
-        Activity activity = mApp.get().getActivity();
-        if (activity != null) {
-            SharedPreferences preferences = PreferenceManager.getDefaultSharedPreferences(activity);
+    public static boolean isSyncEnabled(Context context) {
+        if (context != null) {
+            SharedPreferences preferences = PreferenceManager.getDefaultSharedPreferences(context);
             if (preferences != null) {
                 return preferences.getBoolean("sync_enabled", false);
             }

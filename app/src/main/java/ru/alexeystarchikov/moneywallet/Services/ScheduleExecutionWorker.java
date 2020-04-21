@@ -10,10 +10,12 @@ import java.util.Calendar;
 import java.util.List;
 import java.util.Locale;
 
+import ru.alexeystarchikov.moneywallet.Cloud.Models.TransactionModel;
 import ru.alexeystarchikov.moneywallet.Dao.MoneyWalletDatabase;
 import ru.alexeystarchikov.moneywallet.DateTimeUtils;
 import ru.alexeystarchikov.moneywallet.Models.ScheduledTransaction;
 import ru.alexeystarchikov.moneywallet.ScheduledTransactionListFragment;
+import ru.alexeystarchikov.moneywallet.Services.Notifications.ModelFactory;
 import ru.alexeystarchikov.moneywallet.helpers.AppLanguageHelper;
 import ru.alexeystarchikov.moneywallet.helpers.PreferencesHelper;
 
@@ -42,7 +44,9 @@ public class ScheduleExecutionWorker extends Worker {
             if (!scheduledTransaction.isExecuteAutomatically() || calendar.getTime().before(scheduledTransaction.getNextPayDate()))
                 continue;
             executed = true;
-            ScheduledTransactionListFragment.executeScheduledTransaction(getApplicationContext(), database, scheduledTransaction);
+            int id = ScheduledTransactionListFragment.executeScheduledTransaction(getApplicationContext(), database, scheduledTransaction, false);
+            TransactionModel newTransaction = TransactionModel.toTransactionModel(ModelFactory.toNotification(database, database.getTransactionDao().get(id)));
+            TransactionsSynchronizationService.saveToCache(getApplicationContext(), null, newTransaction);
         }
         if (executed) {
             PreferencesHelper.resetReview(getApplicationContext());

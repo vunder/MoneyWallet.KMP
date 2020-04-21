@@ -1,5 +1,6 @@
 package ru.alexeystarchikov.moneywallet.Services;
 
+import android.content.Context;
 import android.content.SharedPreferences;
 import android.text.TextUtils;
 import android.util.Log;
@@ -140,12 +141,12 @@ public class TransactionsSynchronizationService
         TransactionModel newTransaction = pair.second != null
                 ? TransactionModel.toTransactionModel(pair.second)
                 : null;
-        saveToCache(oldTransaction, newTransaction);
+        saveToCache(mApp, oldTransaction, newTransaction);
         sendCache();
     }
 
     private void querySend() {
-        if (!mWrapper.isSyncEnabled())
+        if (!OneDriveClientWrapper.isSyncEnabled(mApp))
             return;
 
         if (mCalendarForSend == null && mWrapper.isRegistered()) {
@@ -167,7 +168,7 @@ public class TransactionsSynchronizationService
     }
 
     private void queryReceive() {
-        if (!mWrapper.isSyncEnabled())
+        if (!OneDriveClientWrapper.isSyncEnabled(mApp))
             return;
 
         if (mCalendarForReceive == null && mWrapper.isRegistered()) {
@@ -188,45 +189,43 @@ public class TransactionsSynchronizationService
         }
     }
 
-    private List<String> getSubscribers() {
+    private static List<String> getSubscribers(SharedPreferences sharedPreferences) {
         List<String> list = new ArrayList<>();
-        String value = PreferenceManager.getDefaultSharedPreferences(mApp)
-                .getString("sync_subscribers", "");
+        String value = sharedPreferences.getString("sync_subscribers", "");
         Collections.addAll(list, value.split(Pattern.quote(",")));
         return list;
     }
 
-    private void saveToCache(TransactionModel oldModel, TransactionModel newModel) {
-        if (mWrapper.isSyncEnabled()) {
-            SharedPreferences preferences = PreferenceManager.getDefaultSharedPreferences(mApp);
-            String sender = preferences.getString("sync_device_name", "");
-            for (String subscriber : getSubscribers()) {
-                try {
-                    byte[] bytes = XmlGeneratorFactory.SerializeTransaction(oldModel, newModel, sender, subscriber);
-                    if (bytes == null)
-                        continue;
+    static void saveToCache(Context context, TransactionModel oldModel, TransactionModel newModel) {
+        if (!OneDriveClientWrapper.isSyncEnabled(context))
+            return;
 
-                    if (mWrapper.isSyncEnabled()) {
-                        String filename = Calendar.getInstance().getTime().getTime() + "_" + sender + "_" + subscriber + ".xml";
-                        File folder = new File(mApp.getFilesDir().getPath() + "/SyncSend");
-                        if (!folder.exists()) {
-                            if (!folder.mkdir())
-                                break;
-                        }
-                        File file = new File(folder, filename);
-                        FileOutputStream outputStream = new FileOutputStream(file);
-                        outputStream.write(bytes);
-                        outputStream.close();
-                    }
-                } catch (Exception e) {
-                    e.printStackTrace();
+        SharedPreferences preferences = PreferenceManager.getDefaultSharedPreferences(context);
+        String sender = preferences.getString("sync_device_name", "");
+        for (String subscriber : getSubscribers(preferences)) {
+            try {
+                byte[] bytes = XmlGeneratorFactory.SerializeTransaction(oldModel, newModel, sender, subscriber);
+                if (bytes == null)
+                    continue;
+
+                String filename = Calendar.getInstance().getTime().getTime() + "_" + sender + "_" + subscriber + ".xml";
+                File folder = new File(context.getFilesDir().getPath() + "/SyncSend");
+                if (!folder.exists()) {
+                    if (!folder.mkdir())
+                        break;
                 }
+                File file = new File(folder, filename);
+                FileOutputStream outputStream = new FileOutputStream(file);
+                outputStream.write(bytes);
+                outputStream.close();
+            } catch (Exception e) {
+                e.printStackTrace();
             }
         }
     }
 
     private void sendCache() {
-        if (mWrapper.isSyncEnabled() && mWrapper.isNetworkEnabled() && !mSending) {
+        if (OneDriveClientWrapper.isSyncEnabled(mApp) && mWrapper.isNetworkEnabled() && !mSending) {
             File folder = new File(mApp.getFilesDir().getPath() + "/SyncSend");
             if (folder.exists() && !mSending) {
                 mSending = true;
@@ -319,7 +318,7 @@ public class TransactionsSynchronizationService
     }
 
     private void receiveCache() {
-        if (mWrapper.isSyncEnabled() && mWrapper.isNetworkEnabled() && !mReceiving) {
+        if (OneDriveClientWrapper.isSyncEnabled(mApp) && mWrapper.isNetworkEnabled() && !mReceiving) {
             mReceiving = true;
             Log.d(OneDriveClientWrapper.class.getSimpleName(), "Thread " + Thread.currentThread().getName() + ": receiveCache");
             mWrapper.init()
@@ -828,8 +827,8 @@ public class TransactionsSynchronizationService
                         break;
                 }
             }
-            if (dest.equals(PreferenceManager.getDefaultSharedPreferences(mApp).getString("sync_device_name", "")) &&
-                    getSubscribers().contains(sender)) {
+            SharedPreferences sharedPreferences = PreferenceManager.getDefaultSharedPreferences(mApp);
+            if (dest.equals(sharedPreferences.getString("sync_device_name", "")) && getSubscribers(sharedPreferences).contains(sender)) {
                 TransactionModel newModel = parseModel(root);
                 switch (operation) {
                     case "Add":

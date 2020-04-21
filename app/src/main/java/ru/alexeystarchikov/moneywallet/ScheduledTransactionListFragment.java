@@ -19,8 +19,6 @@ import com.brandongogetap.stickyheaders.exposed.StickyHeader;
 import com.brandongogetap.stickyheaders.exposed.StickyHeaderHandler;
 import com.leinardi.android.speeddial.SpeedDialView;
 
-import org.greenrobot.eventbus.EventBus;
-
 import java.math.BigDecimal;
 import java.text.SimpleDateFormat;
 import java.util.ArrayList;
@@ -38,6 +36,8 @@ import androidx.appcompat.app.AlertDialog;
 import androidx.fragment.app.Fragment;
 import androidx.preference.PreferenceManager;
 import androidx.recyclerview.widget.RecyclerView;
+
+import org.greenrobot.eventbus.EventBus;
 
 import ru.alexeystarchikov.moneywallet.Dagger.App;
 import ru.alexeystarchikov.moneywallet.Dao.HistoryScheduledTransactionDao;
@@ -310,23 +310,29 @@ public class ScheduledTransactionListFragment extends Fragment {
         return super.onContextItemSelected(item);
     }
 
-    public static void executeScheduledTransaction(Context context, MoneyWalletDatabase database, ScheduledTransaction transaction) {
+    private void executeScheduledTransaction(Context context, MoneyWalletDatabase database, ScheduledTransaction transaction) {
+        executeScheduledTransaction(context, database, transaction, true);
+    }
+
+    public static int executeScheduledTransaction(Context context, MoneyWalletDatabase database, ScheduledTransaction transaction, boolean sync) {
         //Executing item
         List<ScheduledSplit> scheduledSplits = database.getScheduledTransactionDao().getSplits(transaction.getId());
         ScheduledTransaction otherTransaction = transaction.getOtherTransactionId() != null
                 ? database.getScheduledTransactionDao().get(transaction.getOtherTransactionId())
                 : null;
-        doExecuteScheduledTransaction(context, database, transaction, otherTransaction);
+        int id = doExecuteScheduledTransaction(context, database, transaction, otherTransaction, sync);
         //Updating history
         updateScheduledHistory(database, transaction, otherTransaction, scheduledSplits, ScheduleEditHistory.Execute);
         if (ScheduledTransactionFactory.isNothingToExecute(transaction)) {
             updateScheduledHistory(database, transaction, otherTransaction, scheduledSplits, ScheduleEditHistory.NothingToExecute);
         }
+        return id;
     }
 
-    private static void doExecuteScheduledTransaction(Context context, MoneyWalletDatabase database,
-                                                      ScheduledTransaction model,
-                                                      ScheduledTransaction otherModel) {
+    private static int doExecuteScheduledTransaction(Context context, MoneyWalletDatabase database,
+                                                     ScheduledTransaction model,
+                                                     ScheduledTransaction otherModel,
+                                                     boolean sync) {
         //Adding new transaction
         Account account = database.getAccountDao().get(model.getAccountId());
         if (account.getBalance() == null) {
@@ -358,11 +364,15 @@ public class ScheduledTransactionListFragment extends Fragment {
             database.getTransactionDao().update(transaction);
         }
 
-        TransactionNotification transactionNotification = ModelFactory.toNotification(database, transaction);
-        EventBus.getDefault().post(new TransactionNotificationPair(null, transactionNotification));
+        if (sync) {
+            TransactionNotification transactionNotification = ModelFactory.toNotification(database, transaction);
+            EventBus.getDefault().post(new TransactionNotificationPair(null, transactionNotification));
+        }
 
         //Skipping schedule
         skipScheduledTransaction(database, model, otherModel);
+
+        return transaction.getId();
     }
 
     public static void skipScheduledTransaction(MoneyWalletDatabase database, ScheduledTransaction model, ScheduledTransaction otherModel) {
