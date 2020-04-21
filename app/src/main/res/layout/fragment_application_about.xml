@@ -87,7 +87,8 @@
         <androidx.constraintlayout.widget.ConstraintLayout
             android:id="@+id/android_donations"
             android:layout_width="match_parent"
-            android:layout_height="wrap_content">
+            android:layout_height="wrap_content"
+            android:visibility="gone">
 
             <Button
                 android:id="@+id/button_small_donation"

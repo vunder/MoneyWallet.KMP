@@ -13,20 +13,9 @@ import android.view.View;
 import android.view.ViewGroup;
 import android.widget.Button;
 import android.widget.ImageView;
-import android.widget.Toast;
 
-import com.anjlab.android.iab.v3.BillingProcessor;
-import com.anjlab.android.iab.v3.Constants;
-import com.anjlab.android.iab.v3.SkuDetails;
-import com.anjlab.android.iab.v3.TransactionDetails;
-
-import java.util.ArrayList;
-import java.util.Arrays;
-import java.util.HashMap;
-import java.util.List;
 import java.util.Locale;
 
-import androidx.appcompat.app.AppCompatActivity;
 import androidx.fragment.app.Fragment;
 
 import butterknife.BindView;
@@ -34,10 +23,8 @@ import butterknife.ButterKnife;
 import butterknife.OnClick;
 import butterknife.Unbinder;
 import ru.alexeystarchikov.moneywallet.RxExtentions.RxView;
-import ru.alexeystarchikov.moneywallet.helpers.PreferencesHelper;
 
-public class AppAboutFragment extends Fragment
-        implements BillingProcessor.IBillingHandler {
+public class AppAboutFragment extends Fragment {
 
     public static AppAboutFragment newInstance() {
         AppAboutFragment fragment = new AppAboutFragment();
@@ -50,24 +37,11 @@ public class AppAboutFragment extends Fragment
         // Required empty public constructor
     }
 
-    private BillingProcessor billingProcessor;
-    private HashMap<String, SkuDetails> donationsDetails = new HashMap<>();
-    private ArrayList<String> donationProducts = new ArrayList<>(
-            Arrays.asList(
-                    PreferencesHelper.SMALL_DONATION,
-                    PreferencesHelper.MEDIUM_DONATION,
-                    PreferencesHelper.BIG_DONATION
-            )
-    );
     private Unbinder unbinder;
 
     @Override
     public void onCreate(@Nullable Bundle savedInstanceState) {
         super.onCreate(savedInstanceState);
-
-        if (getContext() != null && BillingProcessor.isIabServiceAvailable(getContext())) {
-            billingProcessor = new BillingProcessor(getContext(), BuildConfig.GooglePlayLicenseKey, this);
-        }
     }
 
     @BindView(R.id.button_small_donation)
@@ -104,14 +78,6 @@ public class AppAboutFragment extends Fragment
             vkImageView.setVisibility(View.GONE);
         }
 
-        AppCompatActivity activity = (AppCompatActivity) getActivity();
-        if (activity != null) {
-            if (!BillingProcessor.isIabServiceAvailable(activity)) {
-                view.findViewById(R.id.android_donations).setVisibility(View.GONE);
-            }
-        }
-        updateDonations();
-
         return view;
     }
 
@@ -119,81 +85,6 @@ public class AppAboutFragment extends Fragment
     public void onDestroyView() {
         unbinder.unbind();
         super.onDestroyView();
-    }
-
-    @Override
-    public void onDestroy() {
-        if (billingProcessor != null) {
-            billingProcessor.release();
-        }
-        super.onDestroy();
-    }
-
-    @Override
-    public void onProductPurchased(@NonNull String productId, @Nullable TransactionDetails details) {
-        if (donationProducts.contains(productId)) {
-            if (billingProcessor.consumePurchase(productId)) {
-                if (donationsDetails.containsKey(productId)) {
-                    SkuDetails skuDetails = donationsDetails.get(productId);
-                    Toast.makeText(getContext(), String.format("Donation %s purchased", skuDetails != null ? skuDetails.priceText : "<unknown>"), Toast.LENGTH_LONG).show();
-                } else {
-                    Toast.makeText(getContext(), String.format("Product %s purchased", productId), Toast.LENGTH_LONG).show();
-                }
-            } else {
-                Toast.makeText(getContext(), String.format("Error consuming %s product", productId), Toast.LENGTH_LONG).show();
-            }
-        }
-    }
-
-    @Override
-    public void onPurchaseHistoryRestored() {
-
-    }
-
-    @Override
-    public void onBillingError(int errorCode, @Nullable Throwable error) {
-        if (errorCode != Constants.BILLING_RESPONSE_RESULT_SERVICE_UNAVAILABLE &&
-                errorCode != Constants.BILLING_RESPONSE_RESULT_DEVELOPER_ERROR) {
-            Toast.makeText(getContext(), "Purchase error " + errorCode, Toast.LENGTH_LONG).show();
-        }
-    }
-
-    @Override
-    public void onBillingInitialized() {
-        List<SkuDetails> details = billingProcessor.getPurchaseListingDetails(donationProducts);
-        donationsDetails.clear();
-        if (details != null) {
-            for (SkuDetails skuDetails : details) {
-                donationsDetails.put(skuDetails.productId, skuDetails);
-            }
-            updateDonations();
-        } else {
-            View view = getView();
-            if (view != null)
-                view.findViewById(R.id.android_donations).setVisibility(View.GONE);
-        }
-    }
-
-    @Override
-    public void onActivityResult(int requestCode, int resultCode, Intent data) {
-        if (billingProcessor == null || !billingProcessor.handleActivityResult(requestCode, resultCode, data)) {
-            super.onActivityResult(requestCode, resultCode, data);
-        }
-    }
-
-    @OnClick(R.id.button_small_donation)
-    void smallDonationClick() {
-        billingProcessor.purchase(getActivity(), PreferencesHelper.SMALL_DONATION);
-    }
-
-    @OnClick(R.id.button_medium_donation)
-    void mediumDonationClick() {
-        billingProcessor.purchase(getActivity(), PreferencesHelper.MEDIUM_DONATION);
-    }
-
-    @OnClick(R.id.button_big_donation)
-    void bigDonationClick() {
-        billingProcessor.purchase(getActivity(), PreferencesHelper.BIG_DONATION);
     }
 
     @OnClick(R.id.payPal)
@@ -212,22 +103,5 @@ public class AppAboutFragment extends Fragment
     void fbClick() {
         Intent browserIntent = new Intent(Intent.ACTION_VIEW, Uri.parse(getString(R.string.prefs_app_web_site_fb)));
         startActivity(browserIntent);
-    }
-
-    private void updateDonations() {
-        if (unbinder == null)
-            return;
-        SkuDetails smallDetails = donationsDetails.get(PreferencesHelper.SMALL_DONATION);
-        if (smallDetails != null && smallDonationButton != null) {
-            smallDonationButton.setText(smallDetails.priceText);
-        }
-        SkuDetails mediumDetails = donationsDetails.get(PreferencesHelper.MEDIUM_DONATION);
-        if (mediumDetails != null && mediumDonationButton != null) {
-            mediumDonationButton.setText(mediumDetails.priceText);
-        }
-        SkuDetails bigDetails = donationsDetails.get(PreferencesHelper.BIG_DONATION);
-        if (bigDetails != null && bigDonationButton != null) {
-            bigDonationButton.setText(bigDetails.priceText);
-        }
     }
 }
