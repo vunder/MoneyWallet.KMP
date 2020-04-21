@@ -1,6 +1,6 @@
 package ru.alexeystarchikov.moneywallet;
 
-import android.app.Activity;
+import android.content.Context;
 import android.content.Intent;
 import android.os.Bundle;
 import android.util.Log;
@@ -19,8 +19,6 @@ import com.brandongogetap.stickyheaders.exposed.StickyHeader;
 import com.brandongogetap.stickyheaders.exposed.StickyHeaderHandler;
 import com.leinardi.android.speeddial.SpeedDialView;
 
-import org.greenrobot.eventbus.EventBus;
-
 import java.math.BigDecimal;
 import java.text.SimpleDateFormat;
 import java.util.ArrayList;
@@ -38,6 +36,8 @@ import androidx.appcompat.app.AlertDialog;
 import androidx.fragment.app.Fragment;
 import androidx.preference.PreferenceManager;
 import androidx.recyclerview.widget.RecyclerView;
+
+import org.greenrobot.eventbus.EventBus;
 
 import ru.alexeystarchikov.moneywallet.Dagger.App;
 import ru.alexeystarchikov.moneywallet.Dao.HistoryScheduledTransactionDao;
@@ -162,7 +162,6 @@ public class ScheduledTransactionListFragment extends Fragment {
         StickyLayoutManager layoutManager = new StickyLayoutManager(getContext(), () -> mAdapter.getAdapterData());
         layoutManager.elevateHeaders(true);
         mScheduledTransactionRecyclerView.setLayoutManager(layoutManager);
-//        mScheduledTransactionRecyclerView.setLayoutManager(new LinearLayoutManager(getContext()));
         mScheduledTransactionRecyclerView.setAdapter(mAdapter);
 
         mDatabase.getScheduledTransactionDao()
@@ -226,10 +225,10 @@ public class ScheduledTransactionListFragment extends Fragment {
                                 .setTitle(R.string.schedule_execute_title)
                                 .setMessage(String.format(getString(R.string.schedule_execute_message), sdf.format(transaction.getNextPayDate()), currency.amountToText(transaction.getAmount())))
                                 .setNegativeButton(R.string.dialog_no, null)
-                                .setPositiveButton(R.string.schedule_execute, (dialogInterface, what) -> executeScheduledTransaction(transaction))
+                                .setPositiveButton(R.string.schedule_execute, (dialogInterface, what) -> executeScheduledTransaction(getContext(), mDatabase, transaction))
                                 .show();
                     } else {
-                        executeScheduledTransaction(transaction);
+                        executeScheduledTransaction(getContext(), mDatabase, transaction);
                     }
                 }
                 return true;
@@ -255,9 +254,6 @@ public class ScheduledTransactionListFragment extends Fragment {
                                 if (ScheduledTransactionFactory.isNothingToExecute(transaction)) {
                                     updateScheduledHistory(mDatabase, transaction, otherTransaction, scheduledSplits, ScheduleEditHistory.NothingToExecute);
                                 }
-                                //Updating UI
-                                mAdapter.setItems(mDatabase.getScheduledTransactionDao().getSchedule());
-                                mAdapter.notifyDataSetChanged();
                             })
                             .show();
                     return true;
@@ -281,9 +277,6 @@ public class ScheduledTransactionListFragment extends Fragment {
                             postponeScheduledTransaction(transaction, otherTransaction, date);
                             //Updating history
                             updateScheduledHistory(mDatabase, transaction, otherTransaction, scheduledSplits, ScheduleEditHistory.Postpone);
-                            //Updating UI
-                            mAdapter.setItems(mDatabase.getScheduledTransactionDao().getSchedule());
-                            mAdapter.notifyDataSetChanged();
                         }
                     });
                     dialog.show(getActivity().getSupportFragmentManager(), "SchedulePostponeDialog");
@@ -304,9 +297,6 @@ public class ScheduledTransactionListFragment extends Fragment {
                                 deleteScheduledTransaction(mDatabase, transaction, otherTransaction);
                                 //Updating history
                                 updateScheduledHistory(mDatabase, transaction, otherTransaction, scheduledSplits, ScheduleEditHistory.Delete);
-                                //Updating UI
-                                mAdapter.setItems(mDatabase.getScheduledTransactionDao().getSchedule());
-                                mAdapter.notifyDataSetChanged();
                             })
                             .show();
                     return true;
@@ -320,61 +310,69 @@ public class ScheduledTransactionListFragment extends Fragment {
         return super.onContextItemSelected(item);
     }
 
-    private void executeScheduledTransaction(ScheduledTransaction transaction) {
-        //Executing item
-        List<ScheduledSplit> scheduledSplits = mDatabase.getScheduledTransactionDao().getSplits(transaction.getId());
-        ScheduledTransaction otherTransaction = transaction.getOtherTransactionId() != null ?
-                mDatabase.getScheduledTransactionDao().get(transaction.getOtherTransactionId()) :
-                null;
-        doExecuteScheduledTransaction(getActivity(), transaction, otherTransaction);
-        //Updating history
-        updateScheduledHistory(mDatabase, transaction, otherTransaction, scheduledSplits, ScheduleEditHistory.Execute);
-        if (ScheduledTransactionFactory.isNothingToExecute(transaction)) {
-            updateScheduledHistory(mDatabase, transaction, otherTransaction, scheduledSplits, ScheduleEditHistory.NothingToExecute);
-        }
-        //Updating UI
-        mAdapter.setItems(mDatabase.getScheduledTransactionDao().getSchedule());
-        mAdapter.notifyDataSetChanged();
+    private void executeScheduledTransaction(Context context, MoneyWalletDatabase database, ScheduledTransaction transaction) {
+        executeScheduledTransaction(context, database, transaction, true);
     }
 
-    private void doExecuteScheduledTransaction(Activity activity, ScheduledTransaction model,
-                                               ScheduledTransaction otherModel) {
-        //Adding new transaction
-        Account account = mDatabase.getAccountDao().get(model.getAccountId());
-        if (account.getBalance() == null) {
-            account.setBalance(BigDecimal.valueOf(mDatabase.getAccountDao().getBalance(account.getId())));
-            mDatabase.getAccountDao().update(account);
+    public static int executeScheduledTransaction(Context context, MoneyWalletDatabase database, ScheduledTransaction transaction, boolean sync) {
+        //Executing item
+        List<ScheduledSplit> scheduledSplits = database.getScheduledTransactionDao().getSplits(transaction.getId());
+        ScheduledTransaction otherTransaction = transaction.getOtherTransactionId() != null
+                ? database.getScheduledTransactionDao().get(transaction.getOtherTransactionId())
+                : null;
+        int id = doExecuteScheduledTransaction(context, database, transaction, otherTransaction, sync);
+        //Updating history
+        updateScheduledHistory(database, transaction, otherTransaction, scheduledSplits, ScheduleEditHistory.Execute);
+        if (ScheduledTransactionFactory.isNothingToExecute(transaction)) {
+            updateScheduledHistory(database, transaction, otherTransaction, scheduledSplits, ScheduleEditHistory.NothingToExecute);
         }
-        Account otherAccount = otherModel != null ?
-                mDatabase.getAccountDao().get(otherModel.getAccountId()) :
-                null;
+        return id;
+    }
+
+    private static int doExecuteScheduledTransaction(Context context, MoneyWalletDatabase database,
+                                                     ScheduledTransaction model,
+                                                     ScheduledTransaction otherModel,
+                                                     boolean sync) {
+        //Adding new transaction
+        Account account = database.getAccountDao().get(model.getAccountId());
+        if (account.getBalance() == null) {
+            account.setBalance(BigDecimal.valueOf(database.getAccountDao().getBalance(account.getId())));
+            database.getAccountDao().update(account);
+        }
+        Account otherAccount = otherModel != null
+                ? database.getAccountDao().get(otherModel.getAccountId())
+                : null;
         if (otherAccount != null && otherAccount.getBalance() == null) {
-            otherAccount.setBalance(BigDecimal.valueOf(mDatabase.getAccountDao().getBalance(otherAccount.getId())));
-            mDatabase.getAccountDao().update(otherAccount);
+            otherAccount.setBalance(BigDecimal.valueOf(database.getAccountDao().getBalance(otherAccount.getId())));
+            database.getAccountDao().update(otherAccount);
         }
         account.setBalance(account.getBalance().add(model.getAmount()));
-        mDatabase.getAccountDao().update(account);
+        database.getAccountDao().update(account);
         if (otherAccount != null) {
             otherAccount.setBalance(otherAccount.getBalance().add(model.getAmount().negate()));
-            mDatabase.getAccountDao().update(otherAccount);
+            database.getAccountDao().update(otherAccount);
         }
 
-        Transaction transaction = TransactionFactory.fromScheduledTransaction(model, mDatabase, activity);
-        transaction.setId((int) mDatabase.getTransactionDao().add(transaction));
+        Transaction transaction = TransactionFactory.fromScheduledTransaction(model, database, context);
+        transaction.setId((int) database.getTransactionDao().add(transaction));
 
         if (otherModel != null) {
-            Transaction otherTransaction = TransactionFactory.fromScheduledTransaction(otherModel, mDatabase, activity);
+            Transaction otherTransaction = TransactionFactory.fromScheduledTransaction(otherModel, database, context);
             otherTransaction.setOtherTransactionId(transaction.getId());
-            otherTransaction.setId((int) mDatabase.getTransactionDao().add(otherTransaction));
+            otherTransaction.setId((int) database.getTransactionDao().add(otherTransaction));
             transaction.setOtherTransactionId(otherTransaction.getId());
-            mDatabase.getTransactionDao().update(transaction);
+            database.getTransactionDao().update(transaction);
         }
 
-        TransactionNotification transactionNotification = ModelFactory.toNotification(mDatabase, transaction);
-        EventBus.getDefault().post(new TransactionNotificationPair(null, transactionNotification));
+        if (sync) {
+            TransactionNotification transactionNotification = ModelFactory.toNotification(database, transaction);
+            EventBus.getDefault().post(new TransactionNotificationPair(null, transactionNotification));
+        }
 
         //Skipping schedule
-        skipScheduledTransaction(mDatabase, model, otherModel);
+        skipScheduledTransaction(database, model, otherModel);
+
+        return transaction.getId();
     }
 
     public static void skipScheduledTransaction(MoneyWalletDatabase database, ScheduledTransaction model, ScheduledTransaction otherModel) {
