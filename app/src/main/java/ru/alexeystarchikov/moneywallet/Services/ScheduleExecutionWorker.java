@@ -3,11 +3,14 @@ package ru.alexeystarchikov.moneywallet.Services;
 import android.app.Notification;
 import android.app.NotificationChannel;
 import android.app.NotificationManager;
+import android.app.PendingIntent;
 import android.content.Context;
+import android.content.Intent;
 import android.os.Build;
 
 import androidx.annotation.NonNull;
 import androidx.core.app.NotificationManagerCompat;
+import androidx.core.app.TaskStackBuilder;
 import androidx.work.Worker;
 import androidx.work.WorkerParameters;
 
@@ -24,6 +27,7 @@ import ru.alexeystarchikov.moneywallet.Models.Transaction;
 import ru.alexeystarchikov.moneywallet.R;
 import ru.alexeystarchikov.moneywallet.ScheduledTransactionListFragment;
 import ru.alexeystarchikov.moneywallet.Services.Notifications.ModelFactory;
+import ru.alexeystarchikov.moneywallet.TransactionActivity;
 import ru.alexeystarchikov.moneywallet.helpers.AppLanguageHelper;
 import ru.alexeystarchikov.moneywallet.helpers.DateTimeHelper;
 import ru.alexeystarchikov.moneywallet.helpers.PreferencesHelper;
@@ -71,16 +75,27 @@ public class ScheduleExecutionWorker extends Worker {
     private void notifyTransaction(int id, MoneyWalletDatabase database) {
         Transaction transaction = database.getTransactionDao().get(id);
         Currency currency = database.getCurrencyDao().getForAccount(transaction.getAccountId());
+
+        // Create an Intent for the activity you want to start
+        Intent resultIntent = TransactionActivity.newIntent(getApplicationContext(), id);
+        // Create the TaskStackBuilder and add the intent, which inflates the back stack
+        TaskStackBuilder stackBuilder = TaskStackBuilder.create(getApplicationContext());
+        stackBuilder.addNextIntentWithParentStack(resultIntent);
+        // Get the PendingIntent containing the entire back stack
+        PendingIntent resultPendingIntent =
+                stackBuilder.getPendingIntent(0, PendingIntent.FLAG_UPDATE_CURRENT);
+
         Notification.Builder builder = (
                 Build.VERSION.SDK_INT >= Build.VERSION_CODES.O
                         ? new Notification.Builder(getApplicationContext(), CHANNEL_ID)
                         : new Notification.Builder(getApplicationContext())
         )
                 .setSmallIcon(R.drawable.ic_stat_tile)
-                .setContentTitle(getString(R.string.notifications_backup_title))
+                .setContentTitle(getString(R.string.notifications_schedule_execution_title))
                 .setPriority(Notification.PRIORITY_DEFAULT)
                 .setAutoCancel(true)
-                .setContentText(getApplicationContext().getString(R.string.notifications_schedule_execution_message, currency.amountToText(transaction.getAmount())));
+                .setContentText(getApplicationContext().getString(R.string.notifications_schedule_execution_message, currency.amountToText(transaction.getAmount())))
+                .setContentIntent(resultPendingIntent);
         NotificationManagerCompat.from(getApplicationContext()).notify(id, builder.build());
     }
 

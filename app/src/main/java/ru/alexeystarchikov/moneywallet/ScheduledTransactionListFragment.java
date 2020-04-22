@@ -473,7 +473,7 @@ public class ScheduledTransactionListFragment extends Fragment {
                 calendar.add(Calendar.DATE, 1);
 
             PeriodicWorkRequest scheduleRequest = new PeriodicWorkRequest.Builder(ScheduleExecutionWorker.class, 1, TimeUnit.DAYS)
-                    .setInitialDelay(now.getTimeInMillis() - calendar.getTimeInMillis(), TimeUnit.MILLISECONDS)
+                    .setInitialDelay(calendar.getTimeInMillis() - now.getTimeInMillis(), TimeUnit.MILLISECONDS)
                     .setBackoffCriteria(BackoffPolicy.EXPONENTIAL, PeriodicWorkRequest.MIN_PERIODIC_FLEX_MILLIS, TimeUnit.MILLISECONDS)
                     .build();
             WorkManager.getInstance(context).enqueueUniquePeriodicWork("ScheduleExecution", ExistingPeriodicWorkPolicy.KEEP, scheduleRequest);
