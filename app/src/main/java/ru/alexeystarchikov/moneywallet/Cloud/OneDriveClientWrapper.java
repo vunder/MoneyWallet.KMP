@@ -103,7 +103,7 @@ public class OneDriveClientWrapper {
                             public void failure(ClientException ex) {
                                 Log("init -> Single.create -> new client -> failure");
                                 if (!ex.isError(OneDriveErrorCodes.AuthenticationCancelled) &&
-                                        (ex.getCause() == null || ex.getCause().getMessage() == null || ex.getCause().getMessage().equals("The user cancelled the login operation."))) {
+                                        (ex.getCause() == null || ex.getCause().getMessage() == null || ex.getCause().getMessage().contains("The user cancelled the login operation"))) {
                                     logClientException(ex, "init new");
                                 }
                                 mClient = null;

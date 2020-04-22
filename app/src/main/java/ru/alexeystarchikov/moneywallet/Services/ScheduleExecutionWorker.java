@@ -11,6 +11,7 @@ import java.util.List;
 import java.util.Locale;
 
 import ru.alexeystarchikov.moneywallet.Cloud.Models.TransactionModel;
+import ru.alexeystarchikov.moneywallet.Cloud.OneDriveClientWrapper;
 import ru.alexeystarchikov.moneywallet.Dao.MoneyWalletDatabase;
 import ru.alexeystarchikov.moneywallet.DateTimeUtils;
 import ru.alexeystarchikov.moneywallet.Models.ScheduledTransaction;
@@ -45,8 +46,10 @@ public class ScheduleExecutionWorker extends Worker {
                 continue;
             executed = true;
             int id = ScheduledTransactionListFragment.executeScheduledTransaction(getApplicationContext(), database, scheduledTransaction, false);
-            TransactionModel newTransaction = TransactionModel.toTransactionModel(ModelFactory.toNotification(database, database.getTransactionDao().get(id)));
-            TransactionsSynchronizationService.saveToCache(getApplicationContext(), null, newTransaction);
+            if (OneDriveClientWrapper.isSyncEnabled(getApplicationContext())) {
+                TransactionModel newTransaction = TransactionModel.toTransactionModel(ModelFactory.toNotification(database, database.getTransactionDao().get(id)));
+                TransactionsSynchronizationService.saveToCache(getApplicationContext(), null, newTransaction);
+            }
         }
         if (executed) {
             PreferencesHelper.resetReview(getApplicationContext());

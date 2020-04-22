@@ -28,6 +28,7 @@ import java.util.Dictionary;
 import java.util.Hashtable;
 import java.util.List;
 import java.util.Locale;
+import java.util.concurrent.TimeUnit;
 
 import javax.inject.Inject;
 
@@ -36,6 +37,10 @@ import androidx.appcompat.app.AlertDialog;
 import androidx.fragment.app.Fragment;
 import androidx.preference.PreferenceManager;
 import androidx.recyclerview.widget.RecyclerView;
+import androidx.work.BackoffPolicy;
+import androidx.work.ExistingPeriodicWorkPolicy;
+import androidx.work.PeriodicWorkRequest;
+import androidx.work.WorkManager;
 
 import org.greenrobot.eventbus.EventBus;
 
@@ -58,6 +63,7 @@ import ru.alexeystarchikov.moneywallet.Services.HistoryScheduledTransactionFacto
 import ru.alexeystarchikov.moneywallet.Services.Notifications.ModelFactory;
 import ru.alexeystarchikov.moneywallet.Services.Notifications.Models.TransactionNotification;
 import ru.alexeystarchikov.moneywallet.Services.Notifications.Models.TransactionNotificationPair;
+import ru.alexeystarchikov.moneywallet.Services.ScheduleExecutionWorker;
 import ru.alexeystarchikov.moneywallet.Services.ScheduledTransactionFactory;
 import ru.alexeystarchikov.moneywallet.Services.TransactionFactory;
 import ru.alexeystarchikov.moneywallet.helpers.DateTimeHelper;
@@ -158,7 +164,7 @@ public class ScheduledTransactionListFragment extends Fragment {
         if (getContext() == null)
             return;
 
-        mAdapter = new ScheduledTransactionAdapter(mDatabase, null);
+        mAdapter = new ScheduledTransactionAdapter(mDatabase);
         StickyLayoutManager layoutManager = new StickyLayoutManager(getContext(), () -> mAdapter.getAdapterData());
         layoutManager.elevateHeaders(true);
         mScheduledTransactionRecyclerView.setLayoutManager(layoutManager);
@@ -169,6 +175,7 @@ public class ScheduledTransactionListFragment extends Fragment {
                 .observe(getViewLifecycleOwner(), scheduledTransactions -> {
                     mAdapter.setItems(scheduledTransactions);
                     mAdapter.notifyDataSetChanged();
+                    launchBackgroundTasks(getContext(), !scheduledTransactions.isEmpty());
                 });
     }
 
@@ -456,6 +463,26 @@ public class ScheduledTransactionListFragment extends Fragment {
         ScannerHelper.processScanResult(this, requestCode, resultCode, data);
     }
 
+    private void launchBackgroundTasks(Context context, boolean enabled) {
+        if (enabled) {
+            Calendar now = Calendar.getInstance(Locale.getDefault());
+            Calendar calendar = Calendar.getInstance(Locale.getDefault());
+            DateTimeUtils.resetTime(calendar);
+            calendar.set(Calendar.HOUR_OF_DAY, 12);
+            if (now.after(calendar))
+                calendar.add(Calendar.DATE, 1);
+
+            PeriodicWorkRequest scheduleRequest = new PeriodicWorkRequest.Builder(ScheduleExecutionWorker.class, 1, TimeUnit.DAYS)
+                    .setInitialDelay(now.getTimeInMillis() - calendar.getTimeInMillis(), TimeUnit.MILLISECONDS)
+                    .setBackoffCriteria(BackoffPolicy.EXPONENTIAL, PeriodicWorkRequest.MIN_PERIODIC_FLEX_MILLIS, TimeUnit.MILLISECONDS)
+                    .build();
+            WorkManager.getInstance(context).enqueueUniquePeriodicWork("ScheduleExecution", ExistingPeriodicWorkPolicy.KEEP, scheduleRequest);
+        } else {
+            WorkManager.getInstance(context).cancelUniqueWork("ScheduleExecution");
+        }
+    }
+
+
     private static class ScheduleItem {
         public ScheduledTransaction Transaction;
         boolean IsHeader;
@@ -484,7 +511,6 @@ public class ScheduledTransactionListFragment extends Fragment {
 
     private class ScheduledTransactionHolder extends RecyclerView.ViewHolder
             implements View.OnClickListener, View.OnCreateContextMenuListener {
-
         private ScheduledTransaction mTransaction;
         private TextView mYearTextView;
         private TextView mDateTextView;
@@ -593,12 +619,10 @@ public class ScheduledTransactionListFragment extends Fragment {
                 inflater.inflate(R.menu.context_menu_schedule_item, contextMenu);
             }
         }
-
     }
 
     private class ScheduledTransferHolder extends RecyclerView.ViewHolder
             implements View.OnClickListener, View.OnCreateContextMenuListener {
-
         private ScheduledTransaction mTransaction;
         private TextView mYearTextView;
         private TextView mDateTextView;
@@ -700,7 +724,6 @@ public class ScheduledTransactionListFragment extends Fragment {
     }
 
     private static class ScheduledTransactionGroupHolder extends RecyclerView.ViewHolder {
-
         private TextView mTitleTextView;
         private TextView mAmountTextView;
 
@@ -715,7 +738,6 @@ public class ScheduledTransactionListFragment extends Fragment {
             mTitleTextView.setText(item.GroupTitle);
             mAmountTextView.setText(currency.amountToText(item.Amount));
         }
-
     }
 
     private class ScheduledTransactionAdapter extends RecyclerView.Adapter<RecyclerView.ViewHolder>
@@ -770,11 +792,8 @@ public class ScheduledTransactionListFragment extends Fragment {
             return getString(R.string.schedule_group_later);
         }
 
-        private ScheduledTransactionAdapter(MoneyWalletDatabase database, List<ScheduledTransaction> scheduledTransactions) {
+        private ScheduledTransactionAdapter(MoneyWalletDatabase database) {
             mDatabase = database;
-            if (scheduledTransactions != null) {
-                setItems(scheduledTransactions);
-            }
         }
 
         void setItems(List<ScheduledTransaction> scheduledTransactions) {
@@ -946,5 +965,4 @@ public class ScheduledTransactionListFragment extends Fragment {
             return mItems;
         }
     }
-
 }

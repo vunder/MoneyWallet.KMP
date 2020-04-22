@@ -197,9 +197,6 @@ public class TransactionsSynchronizationService
     }
 
     static void saveToCache(Context context, TransactionModel oldModel, TransactionModel newModel) {
-        if (!OneDriveClientWrapper.isSyncEnabled(context))
-            return;
-
         SharedPreferences preferences = PreferenceManager.getDefaultSharedPreferences(context);
         String sender = preferences.getString("sync_device_name", "");
         for (String subscriber : getSubscribers(preferences)) {
