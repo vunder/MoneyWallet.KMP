@@ -662,4 +662,10 @@ Inputed value %s is equals to "%s" account balance %s</string>
     <string name="notifications_backup_error_send_part_response_error">Error while sending file</string>
     <string name="notifications_backup_done">Done!</string>
 
+    <!-- Schedule execution notifications -->
+    <string name="notifications_schedule_execution_channel_name">Schedule execution</string>
+    <string name="notifications_schedule_execution_channel_description">Scheduled transactions automatic execution</string>
+    <string name="notifications_schedule_execution_title">Executed scheduled transaction</string>
+    <string name="notifications_schedule_execution_message">Executed transaction with amount %s</string>
+
 </resources>

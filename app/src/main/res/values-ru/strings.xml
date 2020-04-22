@@ -658,4 +658,10 @@
 	<string name="notifications_backup_error_send_part_response_error">Ошибка выгрузки файла</string>
 	<string name="notifications_backup_done">Завершено!</string>
 
+	<!-- Schedule execution notifications -->
+	<string name="notifications_schedule_execution_channel_name">Выполнение плана</string>
+	<string name="notifications_schedule_execution_channel_description">Автоматическое выполнение запланированных платежей</string>
+	<string name="notifications_schedule_execution_title">Плановый платеж исполнен</string>
+	<string name="notifications_schedule_execution_message">Выполнен платеж с суммой %s</string>
+
 </resources>

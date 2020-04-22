@@ -1,8 +1,13 @@
 package ru.alexeystarchikov.moneywallet.Services;
 
+import android.app.Notification;
+import android.app.NotificationChannel;
+import android.app.NotificationManager;
 import android.content.Context;
+import android.os.Build;
 
 import androidx.annotation.NonNull;
+import androidx.core.app.NotificationManagerCompat;
 import androidx.work.Worker;
 import androidx.work.WorkerParameters;
 
@@ -13,7 +18,10 @@ import java.util.Locale;
 import ru.alexeystarchikov.moneywallet.Cloud.Models.TransactionModel;
 import ru.alexeystarchikov.moneywallet.Cloud.OneDriveClientWrapper;
 import ru.alexeystarchikov.moneywallet.Dao.MoneyWalletDatabase;
+import ru.alexeystarchikov.moneywallet.Models.Currency;
 import ru.alexeystarchikov.moneywallet.Models.ScheduledTransaction;
+import ru.alexeystarchikov.moneywallet.Models.Transaction;
+import ru.alexeystarchikov.moneywallet.R;
 import ru.alexeystarchikov.moneywallet.ScheduledTransactionListFragment;
 import ru.alexeystarchikov.moneywallet.Services.Notifications.ModelFactory;
 import ru.alexeystarchikov.moneywallet.helpers.AppLanguageHelper;
@@ -21,6 +29,8 @@ import ru.alexeystarchikov.moneywallet.helpers.DateTimeHelper;
 import ru.alexeystarchikov.moneywallet.helpers.PreferencesHelper;
 
 public class ScheduleExecutionWorker extends Worker {
+    private static final String CHANNEL_ID = "schedule_execution_channel";
+
     public ScheduleExecutionWorker(@NonNull Context context, @NonNull WorkerParameters workerParams) {
         super(context, workerParams);
         AppLanguageHelper.changeLanguage(context);
@@ -29,6 +39,7 @@ public class ScheduleExecutionWorker extends Worker {
     @NonNull
     @Override
     public Result doWork() {
+        createNotificationChannel();
         MoneyWalletDatabase database = MoneyWalletDatabase.createInstance(getApplicationContext());
         processAutoExecution(database);
 //        processScheduleNotifications(database);
@@ -50,9 +61,46 @@ public class ScheduleExecutionWorker extends Worker {
                 TransactionModel newTransaction = TransactionModel.toTransactionModel(ModelFactory.toNotification(database, database.getTransactionDao().get(id)));
                 TransactionsSynchronizationService.saveToCache(getApplicationContext(), null, newTransaction);
             }
+            notifyTransaction(id, database);
         }
         if (executed) {
             PreferencesHelper.resetReview(getApplicationContext());
         }
+    }
+
+    private void notifyTransaction(int id, MoneyWalletDatabase database) {
+        Transaction transaction = database.getTransactionDao().get(id);
+        Currency currency = database.getCurrencyDao().getForAccount(transaction.getAccountId());
+        Notification.Builder builder = (
+                Build.VERSION.SDK_INT >= Build.VERSION_CODES.O
+                        ? new Notification.Builder(getApplicationContext(), CHANNEL_ID)
+                        : new Notification.Builder(getApplicationContext())
+        )
+                .setSmallIcon(R.drawable.ic_stat_tile)
+                .setContentTitle(getString(R.string.notifications_backup_title))
+                .setPriority(Notification.PRIORITY_DEFAULT)
+                .setAutoCancel(true)
+                .setContentText(getApplicationContext().getString(R.string.notifications_schedule_execution_message, currency.amountToText(transaction.getAmount())));
+        NotificationManagerCompat.from(getApplicationContext()).notify(id, builder.build());
+    }
+
+    private void createNotificationChannel() {
+        if (Build.VERSION.SDK_INT >= Build.VERSION_CODES.O) {
+            String name = getString(R.string.notifications_schedule_execution_channel_name);
+            String descriptionText = getString(R.string.notifications_schedule_execution_channel_description);
+            int importance = NotificationManager.IMPORTANCE_LOW;
+            NotificationChannel channel = new NotificationChannel(CHANNEL_ID, name, importance);
+            channel.setShowBadge(false);
+            channel.setDescription(descriptionText);
+            // Register the channel with the system
+            NotificationManager notificationManager =
+                    (NotificationManager) getApplicationContext().getSystemService(Context.NOTIFICATION_SERVICE);
+            if (notificationManager != null)
+                notificationManager.createNotificationChannel(channel);
+        }
+    }
+
+    private String getString(int stringId) {
+        return getApplicationContext().getString(stringId);
     }
 }
