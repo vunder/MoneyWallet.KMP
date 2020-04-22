@@ -27,12 +27,12 @@ import java.util.Locale;
 import javax.inject.Inject;
 
 import ru.alexeystarchikov.moneywallet.Dagger.App;
-import ru.alexeystarchikov.moneywallet.DateTimeUtils;
 import ru.alexeystarchikov.moneywallet.R;
 import ru.alexeystarchikov.moneywallet.Reports.Models.ReportDateRange;
 import ru.alexeystarchikov.moneywallet.Reports.Models.ReportPresenter;
 import ru.alexeystarchikov.moneywallet.Reports.ViewModels.CustomReportViewModel;
 import ru.alexeystarchikov.moneywallet.Reports.ViewModels.ReportsViewModel;
+import ru.alexeystarchikov.moneywallet.helpers.DateTimeHelper;
 
 public class ReportDateRangeDialogFragment extends DialogFragment {
 
@@ -141,7 +141,7 @@ public class ReportDateRangeDialogFragment extends DialogFragment {
                 DatePickerDialog datePickerDialog = new DatePickerDialog(getContext(),
                         (datePicker, year, month, dayOfMonth) -> {
                             Calendar calendar1 = Calendar.getInstance();
-                            DateTimeUtils.resetTime(calendar1);
+                            DateTimeHelper.resetTime(calendar1);
                             calendar1.set(Calendar.YEAR, year);
                             calendar1.set(Calendar.MONTH, month);
                             calendar1.set(Calendar.DAY_OF_MONTH, dayOfMonth);
@@ -178,7 +178,7 @@ public class ReportDateRangeDialogFragment extends DialogFragment {
                 DatePickerDialog datePickerDialog = new DatePickerDialog(getContext(),
                         (datePicker, year, month, dayOfMonth) -> {
                             Calendar calendar1 = Calendar.getInstance();
-                            DateTimeUtils.resetTime(calendar1);
+                            DateTimeHelper.resetTime(calendar1);
                             calendar1.set(Calendar.YEAR, year);
                             calendar1.set(Calendar.MONTH, month);
                             calendar1.set(Calendar.DAY_OF_MONTH, dayOfMonth);

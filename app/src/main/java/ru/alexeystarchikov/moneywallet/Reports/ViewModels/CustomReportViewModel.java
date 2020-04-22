@@ -22,7 +22,6 @@ import java.util.Locale;
 import javax.inject.Inject;
 
 import ru.alexeystarchikov.moneywallet.Dao.MoneyWalletDatabase;
-import ru.alexeystarchikov.moneywallet.DateTimeUtils;
 import ru.alexeystarchikov.moneywallet.Models.Currency;
 import ru.alexeystarchikov.moneywallet.Reports.InMemorySharedPreferences;
 import ru.alexeystarchikov.moneywallet.Reports.Models.ChartItem;
@@ -33,6 +32,7 @@ import ru.alexeystarchikov.moneywallet.Reports.Models.ReportPresenter;
 import ru.alexeystarchikov.moneywallet.Reports.Models.ReportSettings;
 import ru.alexeystarchikov.moneywallet.Reports.ReportConfiguration;
 import ru.alexeystarchikov.moneywallet.StringUtils;
+import ru.alexeystarchikov.moneywallet.helpers.DateTimeHelper;
 import ru.alexeystarchikov.moneywallet.helpers.PreferencesHelper;
 
 public class CustomReportViewModel extends AndroidViewModel {
@@ -247,11 +247,11 @@ public class CustomReportViewModel extends AndroidViewModel {
     void getAllDateRange(Date[] dates) {
         Calendar calendar = Calendar.getInstance(Locale.getDefault());
         calendar.setTime(database.getTransactionDao().getMinDate());
-        DateTimeUtils.resetTime(calendar);
+        DateTimeHelper.resetTime(calendar);
         dates[0] = calendar.getTime();
 
         calendar.setTime(dates[1] = database.getTransactionDao().getMaxDate());
-        DateTimeUtils.resetTime(calendar);
+        DateTimeHelper.resetTime(calendar);
         calendar.add(Calendar.MONTH, 1);
         calendar.add(Calendar.MILLISECOND, -1);
         dates[1] = calendar.getTime();

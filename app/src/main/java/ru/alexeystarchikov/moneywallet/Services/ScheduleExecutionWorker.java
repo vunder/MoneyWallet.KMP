@@ -13,11 +13,11 @@ import java.util.Locale;
 import ru.alexeystarchikov.moneywallet.Cloud.Models.TransactionModel;
 import ru.alexeystarchikov.moneywallet.Cloud.OneDriveClientWrapper;
 import ru.alexeystarchikov.moneywallet.Dao.MoneyWalletDatabase;
-import ru.alexeystarchikov.moneywallet.DateTimeUtils;
 import ru.alexeystarchikov.moneywallet.Models.ScheduledTransaction;
 import ru.alexeystarchikov.moneywallet.ScheduledTransactionListFragment;
 import ru.alexeystarchikov.moneywallet.Services.Notifications.ModelFactory;
 import ru.alexeystarchikov.moneywallet.helpers.AppLanguageHelper;
+import ru.alexeystarchikov.moneywallet.helpers.DateTimeHelper;
 import ru.alexeystarchikov.moneywallet.helpers.PreferencesHelper;
 
 public class ScheduleExecutionWorker extends Worker {
@@ -37,7 +37,7 @@ public class ScheduleExecutionWorker extends Worker {
 
     private void processAutoExecution(MoneyWalletDatabase database) {
         Calendar calendar = Calendar.getInstance(Locale.getDefault());
-        DateTimeUtils.resetTime(calendar);
+        DateTimeHelper.resetTime(calendar);
         calendar.add(Calendar.DATE, 1); // Shifting to one day ahead to get rid of time o day comparison
         boolean executed = false;
         List<ScheduledTransaction> schedules = database.getScheduledTransactionDao().getSchedule();

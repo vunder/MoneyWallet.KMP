@@ -467,7 +467,7 @@ public class ScheduledTransactionListFragment extends Fragment {
         if (enabled) {
             Calendar now = Calendar.getInstance(Locale.getDefault());
             Calendar calendar = Calendar.getInstance(Locale.getDefault());
-            DateTimeUtils.resetTime(calendar);
+            DateTimeHelper.resetTime(calendar);
             calendar.set(Calendar.HOUR_OF_DAY, 12);
             if (now.after(calendar))
                 calendar.add(Calendar.DATE, 1);
@@ -764,7 +764,7 @@ public class ScheduledTransactionListFragment extends Fragment {
 
         private String getTitle(ScheduledTransaction transaction) {
             Calendar calendar = Calendar.getInstance(Locale.getDefault());
-            DateTimeUtils.resetTime(calendar);
+            DateTimeHelper.resetTime(calendar);
             Date now = calendar.getTime();
             int dof = calendar.get(Calendar.DAY_OF_WEEK);
             int fdof = calendar.getActualMinimum(Calendar.DAY_OF_WEEK);
@@ -778,7 +778,7 @@ public class ScheduledTransactionListFragment extends Fragment {
             calendar.add(Calendar.DATE, -shift);
             calendar.add(Calendar.MONTH, 1);
             Calendar monthCalendar = Calendar.getInstance();
-            DateTimeUtils.resetTime(calendar);
+            DateTimeHelper.resetTime(calendar);
             monthCalendar.set(Calendar.YEAR, calendar.get(Calendar.YEAR));
             monthCalendar.set(Calendar.MONTH, calendar.get(Calendar.MONTH));
             monthCalendar.set(Calendar.DAY_OF_MONTH, 1);

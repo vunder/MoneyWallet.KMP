@@ -4,7 +4,7 @@ import java.util.Calendar;
 import java.util.Date;
 import java.util.Locale;
 
-import ru.alexeystarchikov.moneywallet.DateTimeUtils;
+import ru.alexeystarchikov.moneywallet.helpers.DateTimeHelper;
 
 public enum ReportDateRange {
     Months1,
@@ -27,7 +27,7 @@ public enum ReportDateRange {
     }
 
     private void getDates(Calendar calendar, Date[] dates) {
-        DateTimeUtils.resetTime(calendar);
+        DateTimeHelper.resetTime(calendar);
         calendar.add(Calendar.DATE, 1);
         calendar.add(Calendar.MILLISECOND, -1);
         if (this == ReportDateRange.Months1) {
@@ -51,7 +51,7 @@ public enum ReportDateRange {
             calendar.add(Calendar.MONTH, -11);
         }
         calendar.set(Calendar.DAY_OF_MONTH, 1);
-        DateTimeUtils.resetTime(calendar);
+        DateTimeHelper.resetTime(calendar);
         dates[0] = calendar.getTime();
     }
 }

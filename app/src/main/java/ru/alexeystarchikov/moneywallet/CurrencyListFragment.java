@@ -1,6 +1,5 @@
 package ru.alexeystarchikov.moneywallet;
 
-import android.app.Activity;
 import android.content.Intent;
 import android.os.Bundle;
 
@@ -42,6 +41,7 @@ import ru.alexeystarchikov.moneywallet.Models.Account;
 import ru.alexeystarchikov.moneywallet.Models.Currency;
 import ru.alexeystarchikov.moneywallet.Models.CurrencyRate;
 import ru.alexeystarchikov.moneywallet.Services.CurrencyListService;
+import ru.alexeystarchikov.moneywallet.helpers.DateTimeHelper;
 import ru.alexeystarchikov.moneywallet.helpers.PreferencesHelper;
 
 public class CurrencyListFragment extends Fragment {
@@ -103,53 +103,56 @@ public class CurrencyListFragment extends Fragment {
         if (getContext() == null)
             return super.onOptionsItemSelected(item);
 
-        switch (item.getItemId()) {
-            case R.id.menu_currencies_refresh_rates:
-                mDatabase.getCurrencyDao().observeAll().observe(this, list -> {
-                    final Currency main = mDatabase.getCurrencyDao().getMainCurrency();
-                    final Calendar today = Calendar.getInstance(Locale.getDefault());
-                    DateTimeUtils.resetTime(today);
-                    mCompositeDisposable.add(Observable.fromArray(list.toArray(new Currency[]{}))
-                            .filter(x -> !x.isMain())
-                            .filter(x -> {
-                                CurrencyRate currencyRate = mDatabase.getCurrencyRateDao().getLatestCurrencyRate(x.getId());
+        if (item.getItemId() == R.id.menu_currencies_refresh_rates) {
+            mDatabase.getCurrencyDao().observeAll().observe(this, list -> {
+                final Currency main = mDatabase.getCurrencyDao().getMainCurrency();
+                final Calendar today = Calendar.getInstance(Locale.getDefault());
+                DateTimeHelper.resetTime(today);
+                mCompositeDisposable.add(Observable.fromArray(list.toArray(new Currency[]{}))
+                        .filter(x -> !x.isMain())
+                        .filter(x -> {
+                            CurrencyRate currencyRate = mDatabase.getCurrencyRateDao().getLatestCurrencyRate(x.getId());
+                            if (currencyRate.getDate() != null) {
                                 Calendar calendar = Calendar.getInstance(Locale.getDefault());
                                 calendar.setTime(currencyRate.getDate());
                                 return calendar.compareTo(today) < 0;
-                            })
-                            .map(Currency::getISOCode)
-                            .flatMap(x -> new CurrencyListService().getRate(x, main.getISOCode()).toObservable().doOnError(e -> {}))
-                            .filter(x -> x != null)
-                            .observeOn(AndroidSchedulers.mainThread())
-                            .subscribe(
-                                    rateInfo -> {
-                                        for (Currency currency : list) {
-                                            if (currency.getISOCode().equals(rateInfo.Code)) {
-                                                mDatabase.getCurrencyRateDao().add(new CurrencyRate(
-                                                        rateInfo.UpdateTime,
-                                                        rateInfo.Rate,
-                                                        currency
-                                                ));
-                                                break;
-                                            }
+                            }
+                            return false;
+                        })
+                        .map(Currency::getISOCode)
+                        .flatMap(x -> new CurrencyListService().getRate(x, main.getISOCode()).toObservable().doOnError(e -> {
+                        }))
+                        .filter(x -> x != null)
+                        .observeOn(AndroidSchedulers.mainThread())
+                        .subscribe(
+                                rateInfo -> {
+                                    for (Currency currency : list) {
+                                        if (currency.getISOCode().equals(rateInfo.Code)) {
+                                            mDatabase.getCurrencyRateDao().add(new CurrencyRate(
+                                                    rateInfo.UpdateTime,
+                                                    rateInfo.Rate,
+                                                    currency
+                                            ));
+                                            break;
                                         }
-                                    },
-                                    error -> {
-                                        Log.e(this.getClass().getSimpleName(), "Update all currencies", error);
-                                        Toast.makeText(getContext(), "Error while updating currencies rates", Toast.LENGTH_LONG).show();
-                                    },
-                                    () -> mCompositeDisposable.add(Observable.just(1)
-                                            .observeOn(AndroidSchedulers.mainThread())
-                                            .subscribe(
-                                                    (i) -> {
-                                                    },
-                                                    error -> {
-                                                    },
-                                                    () -> mAdapter.notifyDataSetChanged()
-                                            ))
-                            ));
-                });
-                return true;
+                                    }
+                                },
+                                error -> {
+                                    Log.e(this.getClass().getSimpleName(), "Update all currencies", error);
+                                    Toast.makeText(getContext(), "Error while updating currencies rates", Toast.LENGTH_LONG).show();
+                                },
+                                () -> mCompositeDisposable.add(Observable.just(1)
+                                        .observeOn(AndroidSchedulers.mainThread())
+                                        .subscribe(
+                                                (i) -> {
+                                                },
+                                                error -> {
+                                                },
+                                                () -> mAdapter.notifyDataSetChanged()
+                                        ))
+                        ));
+            });
+            return true;
         }
         return super.onOptionsItemSelected(item);
     }
@@ -259,10 +262,13 @@ public class CurrencyListFragment extends Fragment {
                     return true;
                 case R.id.currency_item_menu_refresh_rate:
                     Calendar today = Calendar.getInstance(Locale.getDefault());
-                    DateTimeUtils.resetTime(today);
+                    DateTimeHelper.resetTime(today);
 
                     CurrencyRate currencyRate = mDatabase.getCurrencyRateDao().getLatestCurrencyRate(currency.getId());
                     Calendar calendar = Calendar.getInstance(Locale.getDefault());
+                    if (currencyRate.getDate() == null)
+                        return super.onContextItemSelected(item);
+
                     calendar.setTime(currencyRate.getDate());
                     if (calendar.compareTo(today) < 0) {
                         Currency main = mDatabase.getCurrencyDao().getMainCurrency();
@@ -338,7 +344,8 @@ public class CurrencyListFragment extends Fragment {
                                 currencyRate.getRate()
                         )
                 );
-                dateTextView.setText(SimpleDateFormat.getDateInstance().format(currencyRate.getDate()));
+                if (currencyRate.getDate() != null)
+                    dateTextView.setText(SimpleDateFormat.getDateInstance().format(currencyRate.getDate()));
             } else {
                 rateTextView.setText(null);
                 dateTextView.setText(null);
