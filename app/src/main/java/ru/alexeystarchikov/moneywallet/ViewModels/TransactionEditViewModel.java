@@ -355,7 +355,7 @@ public class TransactionEditViewModel extends AndroidViewModel {
         transactionLocationData.postValue(useLocationByDefault);
         boolean hasLocation = mTransactionLocation != null && mTransactionLocation.getId() > 0;
         hasLocationData.postValue(isEditMode && hasLocation);
-        canChangeLocationData.postValue(isEditMode || useLocationByDefault);
+        canChangeLocationData.postValue((isEditMode || useLocationByDefault) && !mIsScheduledTransaction);
     }
 
     public void initFromTransaction(Transaction transaction) {
