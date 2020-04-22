@@ -80,12 +80,6 @@ public class AppAboutFragment extends Fragment {
         super.onDestroyView();
     }
 
-    @OnClick(R.id.payPal)
-    void payPalClick() {
-        Intent browserIntent = new Intent(Intent.ACTION_VIEW, Uri.parse("https://www.paypal.me/moneywallet"));
-        startActivity(browserIntent);
-    }
-
     @OnClick(R.id.vk_image)
     void vkClick() {
         Intent browserIntent = new Intent(Intent.ACTION_VIEW, Uri.parse(getString(R.string.prefs_app_web_site_vk)));

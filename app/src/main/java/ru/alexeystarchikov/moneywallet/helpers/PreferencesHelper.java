@@ -55,9 +55,6 @@ public final class PreferencesHelper {
     private static final String PREFS_VERSION = "prefs_version";
 
     public static final String PRO_VERSION = "pro_version";
-    public static final String SMALL_DONATION = "small_donation";
-    public static final String MEDIUM_DONATION = "medium_donation";
-    public static final String BIG_DONATION = "big_donation";
     public static final String PRO_VERSION_AVAILABILITY = "has_pro_version";
     static final String APP_THEME = "app_theme";
     public static final String VIEW_GROUPS_OF_ACCOUNTS = "view_groups_of_accounts";

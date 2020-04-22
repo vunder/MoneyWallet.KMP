@@ -266,7 +266,6 @@
 	<string name="prefs_app_web_site_vk">http://vk.com/MoneyWallet</string>
     <string name="prefs_about">О программе</string>
 	<string name="prefs_about_version">Текущая версия</string>
-	<string name="prefs_about_donations">Спонсорская помощь разработчикам</string>
 	<string name="prefs_trn_view_category">Список платежей</string>
 	<string name="prefs_trn_view_show_time">Отображаться время</string>
 	<string name="prefs_trn_view_show_time_description">Отображаться время платежа в списке</string>
