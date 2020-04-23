@@ -57,6 +57,7 @@ public class BudgetDetailsViewModel extends AndroidViewModel {
             budget.setBalance(BudgetBalanceHelper.getBudgetBalance(budget.getId(), mDatabase));
             mDatabase.getBudgetDao().update(budget);
         } else {
+            budget.setBalance(BudgetBalanceHelper.getBudgetBalance(budget.getId(), mDatabase));
             mBudgetObservable.postValue(budget);
             updateBudgetPeriodTitle(budget);
             BigDecimal amount = budget.getLimit().subtract(budget.getBalance());
