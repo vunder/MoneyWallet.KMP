@@ -663,5 +663,8 @@
 	<string name="notifications_schedule_execution_channel_description">Автоматическое выполнение запланированных платежей</string>
 	<string name="notifications_schedule_execution_title">Плановый платеж исполнен</string>
 	<string name="notifications_schedule_execution_message">Выполнен платеж с суммой %s</string>
+	<string name="notifications_schedule_reminder_title">Напоминание о запланированных платежах</string>
+	<string name="notifications_schedule_reminder_expired_count">%d просрочено</string>
+	<string name="notifications_schedule_reminder_today_count">%d сегодня</string>
 
 </resources>
