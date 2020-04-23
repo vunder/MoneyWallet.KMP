@@ -24,8 +24,8 @@ public class BudgetBalanceHelper {
         List<Receiver> budgetReceivers = db.getBudgetDao().getReceivers(budgetId);
 
         //Summing transactions
-        StringBuilder queryBuilder = new StringBuilder(String.format("SELECT TOTAL(\"Transaction\".Amount * (%s)) FROM \"Transaction\" JOIN Account ON (\"Transaction\".AccountAccountID=Account.AccountID)", SQLQueryHelper.getCurrencyRateStatement()));
-        queryBuilder.append(" WHERE (\"Transaction\".Date>=?) AND (\"Transaction\".Date<?) AND (Account.ConsiderBalance=1)");
+        StringBuilder queryBuilder = new StringBuilder(String.format("SELECT TOTAL(`Transaction`.Amount * (%s)) FROM `Transaction` JOIN Account ON (`Transaction`.AccountAccountID=Account.AccountID)", SQLQueryHelper.getCurrencyRateStatement()));
+        queryBuilder.append(" WHERE (`Transaction`.Date>=?) AND (`Transaction`.Date<?) AND (Account.ConsiderBalance=1)");
         String[] ids;
         if (!budgetAccounts.isEmpty()) {
             ids = new String[budgetAccounts.size()];
@@ -33,7 +33,7 @@ public class BudgetBalanceHelper {
                 ids[i] = Integer.toString(budgetAccounts.get(i).getId());
             }
             queryBuilder
-                    .append(" AND (\"Transaction\".AccountAccountID IN (")
+                    .append(" AND (`Transaction`.AccountAccountID IN (")
                     .append(TextUtils.join(",", ids))
                     .append("))");
         }
@@ -42,7 +42,7 @@ public class BudgetBalanceHelper {
             ids[i] = Integer.toString(budgetCategories.get(i).getId());
         }
         queryBuilder
-                .append(" AND (\"Transaction\".CategoryCategoryID IN (")
+                .append(" AND (`Transaction`.CategoryCategoryID IN (")
                 .append(TextUtils.join(",", ids))
                 .append("))");
         if (!budgetProjects.isEmpty()) {
@@ -57,7 +57,7 @@ public class BudgetBalanceHelper {
                     }
                 }
                 queryBuilder
-                        .append("(\"Transaction\".ProjectProjectID IN (")
+                        .append("(`Transaction`.ProjectProjectID IN (")
                         .append(TextUtils.join(",", ids))
                         .append("))");
             }
@@ -65,7 +65,7 @@ public class BudgetBalanceHelper {
             {
                 if (budgetProjects.size() > 1)
                     queryBuilder.append(" OR ");
-                queryBuilder.append("(\"Transaction\".ProjectProjectID IS NULL)");
+                queryBuilder.append("(`Transaction`.ProjectProjectID IS NULL)");
             }
             queryBuilder.append(")");
         }
@@ -81,7 +81,7 @@ public class BudgetBalanceHelper {
                     }
                 }
                 queryBuilder
-                        .append("(\"Transaction\".ReceiverReceiverID IN (")
+                        .append("(`Transaction`.ReceiverReceiverID IN (")
                         .append(TextUtils.join(",", ids))
                         .append("))");
             }
@@ -89,7 +89,7 @@ public class BudgetBalanceHelper {
             {
                 if (budgetReceivers.size() > 1)
                     queryBuilder.append(" OR ");
-                queryBuilder.append("(\"Transaction\".ReceiverReceiverID IS NULL)");
+                queryBuilder.append("(`Transaction`.ReceiverReceiverID IS NULL)");
             }
             queryBuilder.append(")");
         }
@@ -101,15 +101,15 @@ public class BudgetBalanceHelper {
         }
         cursor.close();
         //Summing splits
-        queryBuilder = new StringBuilder(String.format("SELECT total(Split.Amount * (%s)) FROM Split JOIN \"Transaction\" ON Split.ParentTransactionTransactionID=\"Transaction\".TransactionID JOIN Account ON (\"Transaction\".AccountAccountID=Account.AccountID)", SQLQueryHelper.getCurrencyRateStatement()));
-        queryBuilder.append(" WHERE (\"Transaction\".Date>=?) AND (\"Transaction\".Date<?) AND (Account.ConsiderBalance=1)");
+        queryBuilder = new StringBuilder(String.format("SELECT total(Split.Amount * (%s)) FROM Split JOIN `Transaction` ON Split.ParentTransactionTransactionID=`Transaction`.TransactionID JOIN Account ON (`Transaction`.AccountAccountID=Account.AccountID)", SQLQueryHelper.getCurrencyRateStatement()));
+        queryBuilder.append(" WHERE (`Transaction`.Date>=?) AND (`Transaction`.Date<?) AND (Account.ConsiderBalance=1)");
         if (!budgetAccounts.isEmpty()) {
             ids = new String[budgetAccounts.size()];
             for (int i = 0; i < budgetAccounts.size(); ++i) {
                 ids[i] = Integer.toString(budgetAccounts.get(i).getId());
             }
             queryBuilder
-                    .append(" AND (\"Transaction\".AccountAccountID IN (")
+                    .append(" AND (`Transaction`.AccountAccountID IN (")
                     .append(TextUtils.join(",", ids))
                     .append("))");
         }
