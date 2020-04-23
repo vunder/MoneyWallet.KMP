@@ -46,12 +46,11 @@
         android:id="@+id/account_balance"
         android:layout_width="wrap_content"
         android:layout_height="wrap_content"
+        android:textSize="16sp"
         android:layout_marginStart="8dp"
-        android:layout_marginTop="4dp"
-        app:layout_constraintLeft_toRightOf="@+id/account_balance_caption"
+        app:layout_constraintStart_toEndOf="@+id/account_balance_caption"
         app:layout_constraintTop_toBottomOf="@+id/account_type"
-        tools:text="$0.00"
-        android:textSize="16sp" />
+        tools:text="$0.00" />
 
     <TextView
         android:id="@+id/account_closed"
