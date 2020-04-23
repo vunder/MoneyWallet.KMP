@@ -37,6 +37,7 @@ import java.util.Dictionary;
 import java.util.Hashtable;
 import java.util.List;
 import java.util.Locale;
+import java.util.StringTokenizer;
 
 import javax.inject.Inject;
 
@@ -614,13 +615,49 @@ public class AccountListFragment extends Fragment implements OnBackPressed {
     }
 
     private class DebitCardAccountHolder extends AccountHolder {
+        private TextView availableTitleTextView;
+        private TextView availableValueTextView;
+
         DebitCardAccountHolder(LayoutInflater inflater, ViewGroup parent) {
             super(inflater.inflate(R.layout.list_item_account_debit_card, parent, false));
+
+            availableTitleTextView = itemView.findViewById(R.id.available_title);
+            availableValueTextView = itemView.findViewById(R.id.available_value);
         }
 
         @Override
         public void bind(Account account, Currency currency, boolean reorder) {
             super.bind(account, currency, reorder);
+
+            if (StringUtils.isEmpty(account.getAdditioanlInfo())) {
+                availableTitleTextView.setVisibility(View.GONE);
+                availableValueTextView.setVisibility(View.GONE);
+            } else {
+                StringTokenizer tokens = new StringTokenizer(account.getAdditioanlInfo(), "&");
+                BigDecimal overdraft = null;
+                while (tokens.hasMoreTokens()) {
+                    StringTokenizer tokenPairs = new StringTokenizer(tokens.nextToken(), "=");
+                    if (tokenPairs.hasMoreTokens()) {
+                        String name = tokenPairs.nextToken();
+                        if (!tokenPairs.hasMoreElements() || StringUtils.isEmpty(name)) {
+                            continue;
+                        }
+                        String value = tokenPairs.nextToken();
+                        if (name.toLowerCase().compareTo("overdraft") == 0) {
+                            overdraft = BigDecimal.valueOf(Double.parseDouble(value));
+                        }
+                    }
+                }
+                if (overdraft != null && overdraft.compareTo(BigDecimal.ZERO) != 0) {
+                    availableTitleTextView.setVisibility(View.VISIBLE);
+                    availableValueTextView.setVisibility(View.VISIBLE);
+                    overdraft = overdraft.add(account.getBalance() != null ? account.getBalance() : BigDecimal.ZERO);
+                    availableValueTextView.setText(currency.amountToText(overdraft));
+                } else {
+                    availableTitleTextView.setVisibility(View.GONE);
+                    availableValueTextView.setVisibility(View.GONE);
+                }
+            }
         }
     }
 

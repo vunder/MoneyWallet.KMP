@@ -28,7 +28,7 @@
         android:layout_marginTop="0dp"
         app:layout_constraintLeft_toRightOf="@+id/account_image"
         android:layout_marginStart="8dp"
-        android:textSize="16sp"
+        android:textSize="18sp"
         android:textColor="?android:attr/textColorPrimary" />
 
     <TextView
@@ -46,11 +46,12 @@
         android:id="@+id/account_balance"
         android:layout_width="wrap_content"
         android:layout_height="wrap_content"
-        tools:text="$0.00"
-        app:layout_constraintTop_toTopOf="@+id/account_balance_caption"
-        android:layout_marginTop="0dp"
+        android:layout_marginStart="8dp"
+        android:layout_marginTop="4dp"
         app:layout_constraintLeft_toRightOf="@+id/account_balance_caption"
-        android:layout_marginStart="8dp" />
+        app:layout_constraintTop_toBottomOf="@+id/account_type"
+        tools:text="$0.00"
+        android:textSize="16sp" />
 
     <TextView
         android:id="@+id/account_closed"
@@ -70,11 +71,11 @@
         android:layout_width="wrap_content"
         android:layout_height="wrap_content"
         android:layout_marginStart="8dp"
-        android:layout_marginTop="8dp"
         android:text="@string/account_balance_caption"
-        app:layout_constraintLeft_toRightOf="@+id/account_image"
-        app:layout_constraintTop_toBottomOf="@+id/account_type"
-        android:textColor="?android:attr/textColorPrimary" />
+        android:textColor="?android:attr/textColorPrimary"
+        android:textSize="12sp"
+        app:layout_constraintBottom_toBottomOf="@+id/account_balance"
+        app:layout_constraintLeft_toRightOf="@+id/account_image" />
 
     <ImageView
         android:id="@+id/account_reorder"

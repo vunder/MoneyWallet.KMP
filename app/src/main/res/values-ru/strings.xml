@@ -40,6 +40,7 @@
     <string name="account_confirmed_balance_caption">Согласованный баланс:</string>
 	<string name="account_loan_you_owe">Вы должны:</string>
 	<string name="account_loan_owes_you">Вам должны:</string>
+	<string name="account_debit_card_available">Доступно:</string>
 
 	<!-- Budgets -->
 	<string name="budget_create_title">Создать бюджет</string>
