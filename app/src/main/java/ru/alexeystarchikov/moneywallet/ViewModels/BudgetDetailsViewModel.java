@@ -6,12 +6,12 @@ import androidx.lifecycle.AndroidViewModel;
 import androidx.lifecycle.LiveData;
 import androidx.lifecycle.MutableLiveData;
 import androidx.lifecycle.Transformations;
+import androidx.paging.DataSource;
 import androidx.sqlite.db.SimpleSQLiteQuery;
 
 import java.math.BigDecimal;
 import java.math.MathContext;
 import java.text.SimpleDateFormat;
-import java.util.List;
 import java.util.Locale;
 
 import javax.inject.Inject;
@@ -57,6 +57,7 @@ public class BudgetDetailsViewModel extends AndroidViewModel {
             budget.setBalance(BudgetBalanceHelper.getBudgetBalance(budget.getId(), mDatabase));
             mDatabase.getBudgetDao().update(budget);
         } else {
+            budget.setBalance(BudgetBalanceHelper.getBudgetBalance(budget.getId(), mDatabase));
             mBudgetObservable.postValue(budget);
             updateBudgetPeriodTitle(budget);
             BigDecimal amount = budget.getLimit().subtract(budget.getBalance());
@@ -118,8 +119,8 @@ public class BudgetDetailsViewModel extends AndroidViewModel {
         return mProgressObservable;
     }
 
-    public LiveData<List<Transaction>> transactions() {
-        return Transformations.switchMap(mBudgetObservable, budget ->
+    public LiveData<DataSource.Factory<Integer, Transaction>> transactions() {
+        return Transformations.map(mBudgetObservable, budget ->
         {
             BudgetTypeHelper budgetTypeHelper = new BudgetTypeHelper(budget.getType(), budget.getStartDate(), budget.getEndDate());
             StringBuilder builder = new StringBuilder();
@@ -137,8 +138,6 @@ public class BudgetDetailsViewModel extends AndroidViewModel {
             for (Receiver receiver : mDatabase.getBudgetDao().getReceivers(budget.getId())) {
                 if (receiver != null) {
                     receiverIds += receiver.getId() + ",";
-//                } else {
-//                    receiversBuilder.append("(ReceiverReceiverID IS NULL)");
                 }
             }
             if (mDatabase.getBudgetDao().hasNullReceiver(budget.getId())) {
@@ -166,8 +165,6 @@ public class BudgetDetailsViewModel extends AndroidViewModel {
             for (Project project : mDatabase.getBudgetDao().getProjects(budget.getId())) {
                 if (project != null) {
                     projectIds += project.getId() + ",";
-//                } else {
-//                    projectsBuilder.append("(ProjectProjectID IS NULL)");
                 }
             }
             if (mDatabase.getBudgetDao().hasNullProject(budget.getId())) {
@@ -248,7 +245,7 @@ public class BudgetDetailsViewModel extends AndroidViewModel {
                     .append(" GROUP BY `Transaction`.TransactionID")
                     .append(" ORDER BY `Transaction`.Date DESC");
 
-            return mDatabase.getBudgetDao().getBudgetTransactions(
+            return mDatabase.getTransactionDao().getTransactions(
                     new SimpleSQLiteQuery(builder.toString(),
                             new Object[]{
                                     DateTypeConverter.toString(budgetTypeHelper.getDateStart()),
