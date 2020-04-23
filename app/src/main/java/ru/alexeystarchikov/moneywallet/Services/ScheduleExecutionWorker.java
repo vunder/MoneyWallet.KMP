@@ -68,7 +68,7 @@ public class ScheduleExecutionWorker extends Worker {
         List<String> messages = new ArrayList<>();
         SimpleDateFormat sdf = new SimpleDateFormat("dd.MM", Locale.getDefault());
         for (ScheduledTransaction scheduledTransaction : schedules) {
-            if (!tomorrow.before(scheduledTransaction.getNextPayDate()))
+            if (tomorrow.before(scheduledTransaction.getNextPayDate()))
                 continue;
             if (scheduledTransaction.isExecuteAutomatically()) {
                 executed = true;
@@ -78,22 +78,23 @@ public class ScheduleExecutionWorker extends Worker {
                     TransactionsSynchronizationService.saveToCache(getApplicationContext(), null, newTransaction);
                 }
                 notifyTransaction(id, database);
-            }
-            if (!today.before(scheduledTransaction.getNextPayDate())) {
-                // Expired transaction
-                ++expiredCount;
             } else {
-                // Today's transaction
-                ++executeCount;
+                if (!today.before(scheduledTransaction.getNextPayDate())) {
+                    // Expired transaction
+                    ++expiredCount;
+                } else {
+                    // Today's transaction
+                    ++executeCount;
+                }
+                Currency currency = database.getCurrencyDao().getForAccount(scheduledTransaction.getAccountId());
+                messages.add(
+                        String.format(
+                                "%s %s",
+                                sdf.format(scheduledTransaction.getDate()),
+                                currency.amountToText(scheduledTransaction.getAmount())
+                        )
+                );
             }
-            Currency currency = database.getCurrencyDao().getForAccount(scheduledTransaction.getAccountId());
-            messages.add(
-                    String.format(
-                            "%s %s",
-                            sdf.format(scheduledTransaction.getDate()),
-                            currency.amountToText(scheduledTransaction.getAmount())
-                    )
-            );
         }
         if (!messages.isEmpty()) {
             List<String> info = new ArrayList<>();
