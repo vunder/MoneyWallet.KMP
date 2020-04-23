@@ -468,7 +468,11 @@ public class AccountListFragment extends Fragment implements OnBackPressed {
         private ImageView mReorderImageView;
 
         AccountHolder(LayoutInflater inflater, ViewGroup parent) {
-            super(inflater.inflate(R.layout.list_item_account, parent, false));
+            this(inflater.inflate(R.layout.list_item_account, parent, false));
+        }
+
+        AccountHolder(View view) {
+            super(view);
 
             itemView.setOnClickListener(this);
             itemView.setOnCreateContextMenuListener(this);
@@ -580,7 +584,6 @@ public class AccountListFragment extends Fragment implements OnBackPressed {
                 inflater.inflate(R.menu.context_menu_account_item, contextMenu);
             }
         }
-
     }
 
     private class LoanAccountHolder extends AccountHolder {
@@ -610,8 +613,18 @@ public class AccountListFragment extends Fragment implements OnBackPressed {
         }
     }
 
-    private class AccountAdapter extends RecyclerView.Adapter<AccountHolder> implements AccountTouchHelper.ActionCompletionContract {
+    private class DebitCardAccountHolder extends AccountHolder {
+        DebitCardAccountHolder(LayoutInflater inflater, ViewGroup parent) {
+            super(inflater.inflate(R.layout.list_item_account_debit_card, parent, false));
+        }
 
+        @Override
+        public void bind(Account account, Currency currency, boolean reorder) {
+            super.bind(account, currency, reorder);
+        }
+    }
+
+    private class AccountAdapter extends RecyclerView.Adapter<AccountHolder> implements AccountTouchHelper.ActionCompletionContract {
         private List<Account> mAccounts = new ArrayList<>();
         private Dictionary<Integer, Currency> mCurrencies = new Hashtable<>();
         private boolean reorder;
@@ -666,10 +679,16 @@ public class AccountListFragment extends Fragment implements OnBackPressed {
         public AccountHolder onCreateViewHolder(@NonNull ViewGroup parent, int viewType) {
             LayoutInflater layoutInflater = LayoutInflater.from(getContext());
             AccountHolder viewHolder;
-            if (AccountType.fromInt(viewType) == AccountType.Loan) {
-                viewHolder = new LoanAccountHolder(layoutInflater, parent);
-            } else {
-                viewHolder = new AccountHolder(layoutInflater, parent);
+            switch (AccountType.fromInt(viewType)) {
+                case Loan:
+                    viewHolder = new LoanAccountHolder(layoutInflater, parent);
+                    break;
+                case DebitCard:
+                    viewHolder = new DebitCardAccountHolder(layoutInflater, parent);
+                    break;
+                default:
+                    viewHolder = new AccountHolder(layoutInflater, parent);
+                    break;
             }
             viewHolder.itemView.setOnLongClickListener(v -> {
                 setPosition(viewHolder.getAdapterPosition());

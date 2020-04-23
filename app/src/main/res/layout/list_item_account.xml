@@ -27,7 +27,9 @@
         app:layout_constraintTop_toTopOf="parent"
         android:layout_marginTop="0dp"
         app:layout_constraintLeft_toRightOf="@+id/account_image"
-        android:layout_marginStart="8dp"/>
+        android:layout_marginStart="8dp"
+        android:textSize="16sp"
+        android:textColor="?android:attr/textColorPrimary" />
 
     <TextView
         android:id="@+id/account_type"
@@ -36,8 +38,9 @@
         app:layout_constraintLeft_toRightOf="@+id/account_image"
         android:layout_marginStart="8dp"
         tools:text="Credit card"
-        android:layout_marginTop="4dp"
-        app:layout_constraintTop_toBottomOf="@+id/account_name"/>
+        app:layout_constraintTop_toBottomOf="@+id/account_name"
+        android:textSize="12sp"
+        android:textColor="?android:attr/textColorSecondary"/>
 
     <TextView
         android:id="@+id/account_balance"
@@ -47,7 +50,7 @@
         app:layout_constraintTop_toTopOf="@+id/account_balance_caption"
         android:layout_marginTop="0dp"
         app:layout_constraintLeft_toRightOf="@+id/account_balance_caption"
-        android:layout_marginStart="8dp"/>
+        android:layout_marginStart="8dp" />
 
     <TextView
         android:id="@+id/account_closed"
@@ -70,7 +73,8 @@
         android:layout_marginTop="8dp"
         android:text="@string/account_balance_caption"
         app:layout_constraintLeft_toRightOf="@+id/account_image"
-        app:layout_constraintTop_toBottomOf="@+id/account_type"/>
+        app:layout_constraintTop_toBottomOf="@+id/account_type"
+        android:textColor="?android:attr/textColorPrimary" />
 
     <ImageView
         android:id="@+id/account_reorder"
@@ -80,7 +84,6 @@
         app:layout_constraintEnd_toEndOf="parent"
         app:layout_constraintTop_toTopOf="parent"
         app:srcCompat="@drawable/ic_reorder_black_24dp"
-        android:contentDescription="@string/account_list_reorder"
         android:visibility="gone"/>
 
 </androidx.constraintlayout.widget.ConstraintLayout>
