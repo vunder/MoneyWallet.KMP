@@ -7,6 +7,7 @@ import android.app.PendingIntent;
 import android.content.Context;
 import android.content.Intent;
 import android.os.Build;
+import android.text.TextUtils;
 
 import androidx.annotation.NonNull;
 import androidx.core.app.NotificationManagerCompat;
@@ -14,13 +15,17 @@ import androidx.core.app.TaskStackBuilder;
 import androidx.work.Worker;
 import androidx.work.WorkerParameters;
 
+import java.text.SimpleDateFormat;
+import java.util.ArrayList;
 import java.util.Calendar;
+import java.util.Date;
 import java.util.List;
 import java.util.Locale;
 
 import ru.alexeystarchikov.moneywallet.Cloud.Models.TransactionModel;
 import ru.alexeystarchikov.moneywallet.Cloud.OneDriveClientWrapper;
 import ru.alexeystarchikov.moneywallet.Dao.MoneyWalletDatabase;
+import ru.alexeystarchikov.moneywallet.MainActivity;
 import ru.alexeystarchikov.moneywallet.Models.Currency;
 import ru.alexeystarchikov.moneywallet.Models.ScheduledTransaction;
 import ru.alexeystarchikov.moneywallet.Models.Transaction;
@@ -53,19 +58,74 @@ public class ScheduleExecutionWorker extends Worker {
     private void processAutoExecution(MoneyWalletDatabase database) {
         Calendar calendar = Calendar.getInstance(Locale.getDefault());
         DateTimeHelper.resetTime(calendar);
+        Date today = calendar.getTime();
         calendar.add(Calendar.DATE, 1); // Shifting to one day ahead to get rid of time o day comparison
+        Date tomorrow = calendar.getTime();
         boolean executed = false;
         List<ScheduledTransaction> schedules = database.getScheduledTransactionDao().getSchedule();
+        int expiredCount = 0;
+        int executeCount = 0;
+        List<String> messages = new ArrayList<>();
+        SimpleDateFormat sdf = new SimpleDateFormat("dd.MM", Locale.getDefault());
         for (ScheduledTransaction scheduledTransaction : schedules) {
-            if (!scheduledTransaction.isExecuteAutomatically() || calendar.getTime().before(scheduledTransaction.getNextPayDate()))
+            if (!tomorrow.before(scheduledTransaction.getNextPayDate()))
                 continue;
-            executed = true;
-            int id = ScheduledTransactionListFragment.executeScheduledTransaction(getApplicationContext(), database, scheduledTransaction, false);
-            if (OneDriveClientWrapper.isSyncEnabled(getApplicationContext())) {
-                TransactionModel newTransaction = TransactionModel.toTransactionModel(ModelFactory.toNotification(database, database.getTransactionDao().get(id)));
-                TransactionsSynchronizationService.saveToCache(getApplicationContext(), null, newTransaction);
+            if (scheduledTransaction.isExecuteAutomatically()) {
+                executed = true;
+                int id = ScheduledTransactionListFragment.executeScheduledTransaction(getApplicationContext(), database, scheduledTransaction, false);
+                if (OneDriveClientWrapper.isSyncEnabled(getApplicationContext())) {
+                    TransactionModel newTransaction = TransactionModel.toTransactionModel(ModelFactory.toNotification(database, database.getTransactionDao().get(id)));
+                    TransactionsSynchronizationService.saveToCache(getApplicationContext(), null, newTransaction);
+                }
+                notifyTransaction(id, database);
             }
-            notifyTransaction(id, database);
+            if (!today.before(scheduledTransaction.getNextPayDate())) {
+                // Expired transaction
+                ++expiredCount;
+            } else {
+                // Today's transaction
+                ++executeCount;
+            }
+            Currency currency = database.getCurrencyDao().getForAccount(scheduledTransaction.getAccountId());
+            messages.add(
+                    String.format(
+                            "%s %s",
+                            sdf.format(scheduledTransaction.getDate()),
+                            currency.amountToText(scheduledTransaction.getAmount())
+                    )
+            );
+        }
+        if (!messages.isEmpty()) {
+            List<String> info = new ArrayList<>();
+            if (expiredCount > 0) {
+                info.add(getApplicationContext().getString(R.string.notifications_schedule_reminder_expired_count, expiredCount));
+            }
+            if (executeCount > 0) {
+                info.add(getApplicationContext().getString(R.string.notifications_schedule_reminder_today_count, executeCount));
+            }
+            // Create an Intent for the activity you want to start
+            Intent resultIntent = new Intent(getApplicationContext(), MainActivity.class);
+            resultIntent.putExtra(MainActivity.SELECTED_TAB_ID, 2);
+            // Create the TaskStackBuilder and add the intent, which inflates the back stack
+            TaskStackBuilder stackBuilder = TaskStackBuilder.create(getApplicationContext());
+            stackBuilder.addNextIntentWithParentStack(resultIntent);
+            // Get the PendingIntent containing the entire back stack
+            PendingIntent resultPendingIntent =
+                    stackBuilder.getPendingIntent(0, PendingIntent.FLAG_UPDATE_CURRENT);
+
+            Notification.Builder builder = (
+                    Build.VERSION.SDK_INT >= Build.VERSION_CODES.O
+                            ? new Notification.Builder(getApplicationContext(), CHANNEL_ID)
+                            : new Notification.Builder(getApplicationContext())
+            )
+                    .setSmallIcon(R.drawable.ic_stat_tile)
+                    .setContentTitle(getString(R.string.notifications_schedule_reminder_title))
+                    .setPriority(Notification.PRIORITY_DEFAULT)
+                    .setAutoCancel(true)
+                    .setContentText(TextUtils.join(", ", messages))
+                    .setSubText(TextUtils.join(", ", info))
+                    .setContentIntent(resultPendingIntent);
+            NotificationManagerCompat.from(getApplicationContext()).notify(0, builder.build());
         }
         if (executed) {
             PreferencesHelper.resetReview(getApplicationContext());
