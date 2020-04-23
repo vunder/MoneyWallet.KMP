@@ -112,6 +112,10 @@ public class ScheduleExecutionWorker extends Worker {
         Date today = calendar.getTime();
         calendar.add(Calendar.DATE, 1); // Shifting to one day ahead to get rid of time o day comparison
         Date tomorrow = calendar.getTime();
+
+        calendar.add(Calendar.DATE, -2); // Shifting two days to get "yesterday"
+        Date yesterday = calendar.getTime();
+
         List<ScheduledTransaction> schedules = database.getScheduledTransactionDao().getSchedule();
         int expiredCount = 0;
         int executeCount = 0;
@@ -121,18 +125,20 @@ public class ScheduleExecutionWorker extends Worker {
             if (tomorrow.before(scheduledTransaction.getNextPayDate()))
                 continue;
 
-            if (!today.before(scheduledTransaction.getNextPayDate())) {
-                // Expired transaction
-                ++expiredCount;
-            } else {
+            if (today.before(scheduledTransaction.getNextPayDate())) {
                 // Today's transaction
                 ++executeCount;
+            } else {
+                // Expired transaction
+                ++expiredCount;
             }
             Currency currency = database.getCurrencyDao().getForAccount(scheduledTransaction.getAccountId());
             messages.add(
                     String.format(
                             "%s %s",
-                            sdf.format(scheduledTransaction.getDate()),
+                            yesterday.before(scheduledTransaction.getNextPayDate()) && today.after(scheduledTransaction.getNextPayDate())
+                                    ? getString(R.string.notifications_schedule_reminder_yesterday)
+                                    : sdf.format(scheduledTransaction.getDate()),
                             currency.amountToText(scheduledTransaction.getAmount())
                     )
             );

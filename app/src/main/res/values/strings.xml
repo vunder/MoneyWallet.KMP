@@ -670,5 +670,6 @@ Inputed value %s is equals to "%s" account balance %s</string>
     <string name="notifications_schedule_reminder_title">Scheduled payments reminder</string>
     <string name="notifications_schedule_reminder_expired_count">%d expired</string>
     <string name="notifications_schedule_reminder_today_count">%d today</string>
+    <string name="notifications_schedule_reminder_yesterday">Yesterday</string>
 
 </resources>

@@ -664,5 +664,6 @@
     <string name="notifications_schedule_reminder_title">Scheduled payments reminder</string>
     <string name="notifications_schedule_reminder_expired_count">%d prošlé</string>
     <string name="notifications_schedule_reminder_today_count">%d dnes</string>
+    <string name="notifications_schedule_reminder_yesterday">Včera</string>
 
 </resources>

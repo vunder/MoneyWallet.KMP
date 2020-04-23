@@ -666,5 +666,6 @@
 	<string name="notifications_schedule_reminder_title">Напоминание о запланированных платежах</string>
 	<string name="notifications_schedule_reminder_expired_count">%d просрочено</string>
 	<string name="notifications_schedule_reminder_today_count">%d сегодня</string>
+    <string name="notifications_schedule_reminder_yesterday">Вчера</string>
 
 </resources>
