@@ -51,17 +51,67 @@ public class ScheduleExecutionWorker extends Worker {
         createNotificationChannel();
         MoneyWalletDatabase database = MoneyWalletDatabase.createInstance(getApplicationContext());
         processAutoExecution(database);
-//        processScheduleNotifications(database);
+        processScheduleNotifications(database);
         return Result.success();
     }
 
     private void processAutoExecution(MoneyWalletDatabase database) {
         Calendar calendar = Calendar.getInstance(Locale.getDefault());
         DateTimeHelper.resetTime(calendar);
-        Date today = calendar.getTime();
         calendar.add(Calendar.DATE, 1); // Shifting to one day ahead to get rid of time o day comparison
         Date tomorrow = calendar.getTime();
         boolean executed = false;
+        List<ScheduledTransaction> schedules = database.getScheduledTransactionDao().getSchedule();
+        for (ScheduledTransaction scheduledTransaction : schedules) {
+            if (tomorrow.before(scheduledTransaction.getNextPayDate()) || !scheduledTransaction.isExecuteAutomatically())
+                continue;
+
+            executed = true;
+            int id = ScheduledTransactionListFragment.executeScheduledTransaction(getApplicationContext(), database, scheduledTransaction, false);
+            if (OneDriveClientWrapper.isSyncEnabled(getApplicationContext())) {
+                TransactionModel newTransaction = TransactionModel.toTransactionModel(ModelFactory.toNotification(database, database.getTransactionDao().get(id)));
+                TransactionsSynchronizationService.saveToCache(getApplicationContext(), null, newTransaction);
+            }
+            notifyTransaction(id, database);
+        }
+        if (executed) {
+            PreferencesHelper.resetReview(getApplicationContext());
+        }
+    }
+
+    private void notifyTransaction(int id, MoneyWalletDatabase database) {
+        Transaction transaction = database.getTransactionDao().get(id);
+        Currency currency = database.getCurrencyDao().getForAccount(transaction.getAccountId());
+
+        // Create an Intent for the activity you want to start
+        Intent resultIntent = TransactionActivity.newIntent(getApplicationContext(), id);
+        // Create the TaskStackBuilder and add the intent, which inflates the back stack
+        TaskStackBuilder stackBuilder = TaskStackBuilder.create(getApplicationContext());
+        stackBuilder.addNextIntentWithParentStack(resultIntent);
+        // Get the PendingIntent containing the entire back stack
+        PendingIntent resultPendingIntent =
+                stackBuilder.getPendingIntent(0, PendingIntent.FLAG_UPDATE_CURRENT);
+
+        Notification.Builder builder = (
+                Build.VERSION.SDK_INT >= Build.VERSION_CODES.O
+                        ? new Notification.Builder(getApplicationContext(), CHANNEL_ID)
+                        : new Notification.Builder(getApplicationContext())
+        )
+                .setSmallIcon(R.drawable.ic_stat_tile)
+                .setContentTitle(getString(R.string.notifications_schedule_execution_title))
+                .setPriority(Notification.PRIORITY_DEFAULT)
+                .setAutoCancel(true)
+                .setContentText(getApplicationContext().getString(R.string.notifications_schedule_execution_message, currency.amountToText(transaction.getAmount())))
+                .setContentIntent(resultPendingIntent);
+        NotificationManagerCompat.from(getApplicationContext()).notify(id, builder.build());
+    }
+
+    private void processScheduleNotifications(MoneyWalletDatabase database) {
+        Calendar calendar = Calendar.getInstance(Locale.getDefault());
+        DateTimeHelper.resetTime(calendar);
+        Date today = calendar.getTime();
+        calendar.add(Calendar.DATE, 1); // Shifting to one day ahead to get rid of time o day comparison
+        Date tomorrow = calendar.getTime();
         List<ScheduledTransaction> schedules = database.getScheduledTransactionDao().getSchedule();
         int expiredCount = 0;
         int executeCount = 0;
@@ -70,31 +120,22 @@ public class ScheduleExecutionWorker extends Worker {
         for (ScheduledTransaction scheduledTransaction : schedules) {
             if (tomorrow.before(scheduledTransaction.getNextPayDate()))
                 continue;
-            if (scheduledTransaction.isExecuteAutomatically()) {
-                executed = true;
-                int id = ScheduledTransactionListFragment.executeScheduledTransaction(getApplicationContext(), database, scheduledTransaction, false);
-                if (OneDriveClientWrapper.isSyncEnabled(getApplicationContext())) {
-                    TransactionModel newTransaction = TransactionModel.toTransactionModel(ModelFactory.toNotification(database, database.getTransactionDao().get(id)));
-                    TransactionsSynchronizationService.saveToCache(getApplicationContext(), null, newTransaction);
-                }
-                notifyTransaction(id, database);
+
+            if (!today.before(scheduledTransaction.getNextPayDate())) {
+                // Expired transaction
+                ++expiredCount;
             } else {
-                if (!today.before(scheduledTransaction.getNextPayDate())) {
-                    // Expired transaction
-                    ++expiredCount;
-                } else {
-                    // Today's transaction
-                    ++executeCount;
-                }
-                Currency currency = database.getCurrencyDao().getForAccount(scheduledTransaction.getAccountId());
-                messages.add(
-                        String.format(
-                                "%s %s",
-                                sdf.format(scheduledTransaction.getDate()),
-                                currency.amountToText(scheduledTransaction.getAmount())
-                        )
-                );
+                // Today's transaction
+                ++executeCount;
             }
+            Currency currency = database.getCurrencyDao().getForAccount(scheduledTransaction.getAccountId());
+            messages.add(
+                    String.format(
+                            "%s %s",
+                            sdf.format(scheduledTransaction.getDate()),
+                            currency.amountToText(scheduledTransaction.getAmount())
+                    )
+            );
         }
         if (!messages.isEmpty()) {
             List<String> info = new ArrayList<>();
@@ -128,36 +169,6 @@ public class ScheduleExecutionWorker extends Worker {
                     .setContentIntent(resultPendingIntent);
             NotificationManagerCompat.from(getApplicationContext()).notify(0, builder.build());
         }
-        if (executed) {
-            PreferencesHelper.resetReview(getApplicationContext());
-        }
-    }
-
-    private void notifyTransaction(int id, MoneyWalletDatabase database) {
-        Transaction transaction = database.getTransactionDao().get(id);
-        Currency currency = database.getCurrencyDao().getForAccount(transaction.getAccountId());
-
-        // Create an Intent for the activity you want to start
-        Intent resultIntent = TransactionActivity.newIntent(getApplicationContext(), id);
-        // Create the TaskStackBuilder and add the intent, which inflates the back stack
-        TaskStackBuilder stackBuilder = TaskStackBuilder.create(getApplicationContext());
-        stackBuilder.addNextIntentWithParentStack(resultIntent);
-        // Get the PendingIntent containing the entire back stack
-        PendingIntent resultPendingIntent =
-                stackBuilder.getPendingIntent(0, PendingIntent.FLAG_UPDATE_CURRENT);
-
-        Notification.Builder builder = (
-                Build.VERSION.SDK_INT >= Build.VERSION_CODES.O
-                        ? new Notification.Builder(getApplicationContext(), CHANNEL_ID)
-                        : new Notification.Builder(getApplicationContext())
-        )
-                .setSmallIcon(R.drawable.ic_stat_tile)
-                .setContentTitle(getString(R.string.notifications_schedule_execution_title))
-                .setPriority(Notification.PRIORITY_DEFAULT)
-                .setAutoCancel(true)
-                .setContentText(getApplicationContext().getString(R.string.notifications_schedule_execution_message, currency.amountToText(transaction.getAmount())))
-                .setContentIntent(resultPendingIntent);
-        NotificationManagerCompat.from(getApplicationContext()).notify(id, builder.build());
     }
 
     private void createNotificationChannel() {
