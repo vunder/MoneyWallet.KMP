@@ -47,7 +47,7 @@ import ru.alexeystarchikov.moneywallet.helpers.WidgetHelper;
 public class MainActivity extends AppCompatActivity
         implements SharedPreferences.OnSharedPreferenceChangeListener {
 
-    private static final String SELECTED_TAB_ID = "SELECTED_TAB_ID";
+    public static final String SELECTED_TAB_ID = "SELECTED_TAB_ID";
 
     @Inject
     MoneyWalletDatabase mDatabase;
@@ -137,13 +137,15 @@ public class MainActivity extends AppCompatActivity
             }
         });
 
+        setupViewPager();
+
         if (savedInstanceState != null) {
             if (savedInstanceState.containsKey(SELECTED_TAB_ID)) {
                 changeCurrentTab(savedInstanceState.getInt(SELECTED_TAB_ID));
             }
+        } else if (getIntent() != null && getIntent().getExtras() != null && getIntent().getExtras().containsKey(SELECTED_TAB_ID)) {
+            viewPager.setCurrentItem(getIntent().getExtras().getInt(SELECTED_TAB_ID, 0));
         }
-
-        setupViewPager();
     }
 
     @Override
