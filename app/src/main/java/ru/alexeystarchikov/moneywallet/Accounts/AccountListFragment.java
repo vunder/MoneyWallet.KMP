@@ -37,7 +37,6 @@ import java.util.Dictionary;
 import java.util.Hashtable;
 import java.util.List;
 import java.util.Locale;
-import java.util.StringTokenizer;
 
 import javax.inject.Inject;
 
@@ -57,8 +56,8 @@ import ru.alexeystarchikov.moneywallet.Models.AccountType;
 import ru.alexeystarchikov.moneywallet.Models.Currency;
 import ru.alexeystarchikov.moneywallet.OnBackPressed;
 import ru.alexeystarchikov.moneywallet.R;
-import ru.alexeystarchikov.moneywallet.StringUtils;
 import ru.alexeystarchikov.moneywallet.TransactionActivity;
+import ru.alexeystarchikov.moneywallet.helpers.AccountHelper;
 import ru.alexeystarchikov.moneywallet.helpers.PreferencesHelper;
 import ru.alexeystarchikov.moneywallet.helpers.ScannerHelper;
 import ru.alexeystarchikov.moneywallet.helpers.WidgetHelper;
@@ -633,34 +632,15 @@ public class AccountListFragment extends Fragment implements OnBackPressed {
         public void bind(Account account, Currency currency, boolean reorder) {
             super.bind(account, currency, reorder);
 
-            if (StringUtils.isEmpty(account.getAdditioanlInfo())) {
+            BigDecimal overdraft = AccountHelper.getValue(account.getAdditioanlInfo(), Account.OVERDRAFT_INFO, BigDecimal.ZERO);
+            if (overdraft.compareTo(BigDecimal.ZERO) != 0) {
+                availableTitleTextView.setVisibility(View.VISIBLE);
+                availableValueTextView.setVisibility(View.VISIBLE);
+                overdraft = overdraft.add(account.getBalance() != null ? account.getBalance() : BigDecimal.ZERO);
+                availableValueTextView.setText(currency.amountToText(overdraft));
+            } else {
                 availableTitleTextView.setVisibility(View.GONE);
                 availableValueTextView.setVisibility(View.GONE);
-            } else {
-                StringTokenizer tokens = new StringTokenizer(account.getAdditioanlInfo(), "&");
-                BigDecimal overdraft = null;
-                while (tokens.hasMoreTokens()) {
-                    StringTokenizer tokenPairs = new StringTokenizer(tokens.nextToken(), "=");
-                    if (tokenPairs.hasMoreTokens()) {
-                        String name = tokenPairs.nextToken();
-                        if (!tokenPairs.hasMoreElements() || StringUtils.isEmpty(name)) {
-                            continue;
-                        }
-                        String value = tokenPairs.nextToken();
-                        if (name.toLowerCase().compareTo("overdraft") == 0) {
-                            overdraft = BigDecimal.valueOf(Double.parseDouble(value));
-                        }
-                    }
-                }
-                if (overdraft != null && overdraft.compareTo(BigDecimal.ZERO) != 0) {
-                    availableTitleTextView.setVisibility(View.VISIBLE);
-                    availableValueTextView.setVisibility(View.VISIBLE);
-                    overdraft = overdraft.add(account.getBalance() != null ? account.getBalance() : BigDecimal.ZERO);
-                    availableValueTextView.setText(currency.amountToText(overdraft));
-                } else {
-                    availableTitleTextView.setVisibility(View.GONE);
-                    availableValueTextView.setVisibility(View.GONE);
-                }
             }
         }
     }
@@ -680,34 +660,15 @@ public class AccountListFragment extends Fragment implements OnBackPressed {
         public void bind(Account account, Currency currency, boolean reorder) {
             super.bind(account, currency, reorder);
 
-            if (StringUtils.isEmpty(account.getAdditioanlInfo())) {
+            BigDecimal creditLimit = AccountHelper.getValue(account.getAdditioanlInfo(), Account.CREDIT_LIMIT_INFO, BigDecimal.ZERO);
+            if (creditLimit.compareTo(BigDecimal.ZERO) != 0) {
+                availableTitleTextView.setVisibility(View.VISIBLE);
+                availableValueTextView.setVisibility(View.VISIBLE);
+                creditLimit = (account.getBalance() != null ? account.getBalance() : BigDecimal.ZERO).subtract(creditLimit);
+                availableValueTextView.setText(currency.amountToText(creditLimit));
+            } else {
                 availableTitleTextView.setVisibility(View.GONE);
                 availableValueTextView.setVisibility(View.GONE);
-            } else {
-                StringTokenizer tokens = new StringTokenizer(account.getAdditioanlInfo(), "&");
-                BigDecimal overdraft = null;
-                while (tokens.hasMoreTokens()) {
-                    StringTokenizer tokenPairs = new StringTokenizer(tokens.nextToken(), "=");
-                    if (tokenPairs.hasMoreTokens()) {
-                        String name = tokenPairs.nextToken();
-                        if (!tokenPairs.hasMoreElements() || StringUtils.isEmpty(name)) {
-                            continue;
-                        }
-                        String value = tokenPairs.nextToken();
-                        if (name.toLowerCase().compareTo("overdraft") == 0) {
-                            overdraft = BigDecimal.valueOf(Double.parseDouble(value));
-                        }
-                    }
-                }
-                if (overdraft != null && overdraft.compareTo(BigDecimal.ZERO) != 0) {
-                    availableTitleTextView.setVisibility(View.VISIBLE);
-                    availableValueTextView.setVisibility(View.VISIBLE);
-                    overdraft = overdraft.add(account.getBalance() != null ? account.getBalance() : BigDecimal.ZERO);
-                    availableValueTextView.setText(currency.amountToText(overdraft));
-                } else {
-                    availableTitleTextView.setVisibility(View.GONE);
-                    availableValueTextView.setVisibility(View.GONE);
-                }
             }
         }
     }
@@ -773,6 +734,9 @@ public class AccountListFragment extends Fragment implements OnBackPressed {
                     break;
                 case DebitCard:
                     viewHolder = new DebitCardAccountHolder(layoutInflater, parent);
+                    break;
+                case CreditCard:
+                    viewHolder = new CreditCardAccountHolder(layoutInflater, parent);
                     break;
                 default:
                     viewHolder = new AccountHolder(layoutInflater, parent);

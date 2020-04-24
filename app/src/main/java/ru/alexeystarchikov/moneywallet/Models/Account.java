@@ -22,6 +22,8 @@ import java.util.Objects;
 )
 @TypeConverters({AccountTypeTypeConverter.class, BigDecimalTypeConverter.class})
 public class Account implements Parcelable {
+    public static final String CREDIT_LIMIT_INFO = "CreditLimit";
+    public static final String OVERDRAFT_INFO = "Overdraft";
 
     @PrimaryKey(autoGenerate = true)
     @ColumnInfo(name = "AccountID")
