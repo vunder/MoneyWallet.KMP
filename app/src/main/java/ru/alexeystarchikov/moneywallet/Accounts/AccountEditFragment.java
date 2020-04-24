@@ -40,6 +40,7 @@ import java.util.List;
 
 import javax.inject.Inject;
 
+import androidx.annotation.Nullable;
 import androidx.core.app.ActivityCompat;
 import androidx.exifinterface.media.ExifInterface;
 import androidx.fragment.app.Fragment;
@@ -49,6 +50,7 @@ import androidx.preference.PreferenceManager;
 
 import butterknife.BindView;
 import butterknife.ButterKnife;
+import butterknife.OnCheckedChanged;
 import butterknife.OnClick;
 import butterknife.Unbinder;
 import io.reactivex.disposables.CompositeDisposable;
@@ -63,6 +65,7 @@ import ru.alexeystarchikov.moneywallet.Models.Transaction;
 import ru.alexeystarchikov.moneywallet.R;
 import ru.alexeystarchikov.moneywallet.RxExtentions.RxTextView;
 import ru.alexeystarchikov.moneywallet.StringUtils;
+import ru.alexeystarchikov.moneywallet.ViewModels.AccountEditViewModel;
 import ru.alexeystarchikov.moneywallet.helpers.PreferencesHelper;
 
 public class AccountEditFragment extends Fragment {
@@ -82,6 +85,7 @@ public class AccountEditFragment extends Fragment {
     private Currency mCurrency;
     private BigDecimal mInitialBalance = BigDecimal.ZERO;
     private CompositeDisposable mDisposable = new CompositeDisposable();
+    private AccountEditViewModel viewModel;
     @Inject
     MoneyWalletDatabase mDatabase;
     @Inject
@@ -103,14 +107,16 @@ public class AccountEditFragment extends Fragment {
     public void onCreate(Bundle savedInstanceState) {
         super.onCreate(savedInstanceState);
 
+        setHasOptionsMenu(true);
         if (getActivity() != null) {
             ((App) getActivity().getApplication()).getAppComponent().inject(this);
         }
-//        AccountEditViewModel viewModel = new ViewModelProvider(this, mViewModelFactory).get(AccountEditViewModel.class);
+        viewModel = new ViewModelProvider(this, mViewModelFactory).get(AccountEditViewModel.class);
 
         if (getArguments() != null) {
             mAccountId = getArguments().getInt(ARG_ACCOUNT_ID);
         }
+        viewModel.init(getContext(), mAccountId);
 
         if (getActivity() != null) {
             if (mAccountId > 0) {
@@ -174,7 +180,7 @@ public class AccountEditFragment extends Fragment {
 
     @Override
     public void onDestroyView() {
-        mUnbinder.unbind();
+        unbinder.unbind();
 
         super.onDestroyView();
     }
@@ -202,12 +208,44 @@ public class AccountEditFragment extends Fragment {
     public View onCreateView(@NonNull LayoutInflater inflater, ViewGroup container,
                              Bundle savedInstanceState) {
         View view = inflater.inflate(R.layout.fragment_account_edit, container, false);
+        unbinder = ButterKnife.bind(this, view);
 
-        setHasOptionsMenu(true);
+        RxTextView.textChanges(nameInputEditText).distinctUntilChanged().doOnNext(viewModel::setName).subscribe();
+        RxTextView.textChanges(descriptionEditText).distinctUntilChanged().doOnNext(viewModel::setDescription).subscribe();
 
         bindView(view);
 
         return view;
+    }
+
+    @Override
+    public void onActivityCreated(@Nullable Bundle savedInstanceState) {
+        super.onActivityCreated(savedInstanceState);
+
+        viewModel.editMode().observe(getViewLifecycleOwner(), editMode -> {
+            mAmountButton.setVisibility(editMode ? View.GONE : View.VISIBLE);
+            amountTitleTextView.setVisibility(editMode ? View.GONE : View.VISIBLE);
+            accountTypeSpinner.setVisibility(editMode ? View.GONE : View.VISIBLE);
+            accountTypeTitleTextView.setVisibility(editMode ? View.GONE : View.VISIBLE);
+        });
+        viewModel.name().observe(getViewLifecycleOwner(), text -> {
+            String oldText = nameInputEditText.getText() != null ? nameInputEditText.getText().toString() : null;
+            if (StringUtils.textChanged(text, oldText)) {
+                nameInputEditText.setText(text);
+                if (!StringUtils.isEmpty(text)) {
+                    nameInputLayout.setError(null);
+                }
+            }
+        });
+        viewModel.initialBalanceText().observe(getViewLifecycleOwner(), mAmountButton::setText);
+        viewModel.opened().observe(getViewLifecycleOwner(), openedSwitch::setChecked);
+        viewModel.considered().observe(getViewLifecycleOwner(), considerSwitch::setChecked);
+        viewModel.description().observe(getViewLifecycleOwner(), text -> {
+            String oldText = descriptionEditText.getText() != null ? descriptionEditText.getText().toString() : null;
+            if (StringUtils.textChanged(text, oldText)) {
+                descriptionEditText.setText(text);
+            }
+        });
     }
 
     private void addIntentsToList(Context context, List<Intent> list, Intent intent) {
@@ -222,10 +260,31 @@ public class AccountEditFragment extends Fragment {
 
     private static final int PERMISSIONS_REQUEST = 1;
     private static final int IMAGE_REQUEST = 2;
+
+    @BindView(R.id.account_edit_name_layout)
+    TextInputLayout nameInputLayout;
+    @BindView(R.id.account_edit_name)
+    TextInputEditText nameInputEditText;
+    @BindView(R.id.account_edit_type_title)
+    Spinner accountTypeTitleTextView;
+    @BindView(R.id.account_edit_type)
+    Spinner accountTypeSpinner;
+    @BindView(R.id.account_edit_initial_balance_title)
+    TextView amountTitleTextView;
+    @BindView(R.id.account_edit_initial_balance)
+    Button mAmountButton;
+    @BindView(R.id.account_edit_description)
+    TextInputEditText descriptionEditText;
     @BindView(R.id.image)
     ImageView mImageView;
     @BindView(R.id.clear_image_button)
     ImageButton mClearImageButton;
+    @BindView(R.id.account_edit_status)
+    Switch openedSwitch;
+    @BindView(R.id.account_edit_consider)
+    Switch considerSwitch;
+
+    private Unbinder unbinder;
 
     @OnClick(R.id.image)
     void selectImage() {
@@ -304,6 +363,25 @@ public class AccountEditFragment extends Fragment {
             }
         }
         super.onActivityResult(requestCode, resultCode, data);
+    }
+
+    @OnCheckedChanged(R.id.account_edit_status)
+    void accountOpenedCheckedChanged(boolean flag) {
+        viewModel.setOpened(flag);
+    }
+
+    @OnCheckedChanged(R.id.account_edit_consider)
+    void accountConsideredCheckedChanged(boolean flag) {
+        viewModel.setConsidered(flag);
+    }
+
+    @OnClick(R.id.account_edit_initial_balance)
+    void initialBalanceClick() {
+        AmountDialogFragment dialog = AmountDialogFragment.newInstance(viewModel.getInitialBalance(), viewModel.getCurrency(), false);
+        dialog.setAmountDialogListener(viewModel::setInitialBalance);
+        if (getActivity() != null) {
+            dialog.show(getActivity().getSupportFragmentManager(), "InitialBalanceEditDialog");
+        }
     }
 
     private int exifToDegrees(int exifOrientation) {
@@ -398,14 +476,7 @@ public class AccountEditFragment extends Fragment {
         updateAccountDefaultImage();
     }
 
-    private TextInputEditText mNameInputEdit;
-    private Button mAmountButton;
-    private TextInputEditText mDescriptionEditText;
-    private Unbinder mUnbinder;
-
     private void bindView(View view) {
-        mUnbinder = ButterKnife.bind(this, view);
-
         if (mAccount.getImage() != null) {
             Bitmap bitmap = BitmapFactory.decodeByteArray(mAccount.getImage(), 0, mAccount.getImage().length);
             mImageView.setImageBitmap(bitmap);
@@ -413,10 +484,7 @@ public class AccountEditFragment extends Fragment {
 
         updateAccountDefaultImage();
 
-        Spinner typeSpinner = view.findViewById(R.id.account_edit_type);
         if (mAccountId > 0) {
-            typeSpinner.setVisibility(View.GONE);
-            view.findViewById(R.id.account_edit_type_title).setVisibility(View.GONE);
         } else if (getContext() != null) {
             ArrayAdapter<String> adapter = new ArrayAdapter<>(getContext(), android.R.layout.simple_list_item_1, new String[]{
                     getString(R.string.account_type_cash),
@@ -428,9 +496,9 @@ public class AccountEditFragment extends Fragment {
                     getString(R.string.account_type_loan),
                     getString(R.string.account_type_other)
             });
-            typeSpinner.setAdapter(adapter);
-            typeSpinner.setSelection(mAccount.getType() == AccountType.Other ? 7 : mAccount.getType().ordinal());
-            typeSpinner.setOnItemSelectedListener(new AdapterView.OnItemSelectedListener() {
+            accountTypeSpinner.setAdapter(adapter);
+            accountTypeSpinner.setSelection(mAccount.getType() == AccountType.Other ? 7 : mAccount.getType().ordinal());
+            accountTypeSpinner.setOnItemSelectedListener(new AdapterView.OnItemSelectedListener() {
                 @Override
                 public void onItemSelected(AdapterView<?> adapterView, View view, int position, long id) {
                     if (position < 7) {
@@ -449,17 +517,6 @@ public class AccountEditFragment extends Fragment {
             });
             updateAccountType();
         }
-
-        mNameInputEdit = view.findViewById(R.id.account_edit_name);
-        mNameInputEdit.setText(mAccount.getName());
-        mDisposable.add(RxTextView.textChanges(mNameInputEdit).subscribe(text -> {
-            mAccount.setName(mNameInputEdit.getText() != null
-                    ? mNameInputEdit.getText().toString()
-                    : "");
-            if (!StringUtils.isEmpty(mAccount.getName())) {
-                ((TextInputLayout) view.findViewById(R.id.account_edit_name_layout)).setError(null);
-            }
-        }));
 
         if (getContext() != null) {
             Spinner currencySpinner = view.findViewById(R.id.account_edit_currency);
@@ -496,27 +553,6 @@ public class AccountEditFragment extends Fragment {
             });
         }
 
-        mAmountButton = view.findViewById(R.id.account_edit_initial_balance);
-        if (mAccountId > 0) {
-            mAmountButton.setVisibility(View.GONE);
-            view.findViewById(R.id.account_edit_initial_balance_title).setVisibility(View.GONE);
-        } else {
-            updateInitialBalance();
-            mAmountButton.setOnClickListener(v -> {
-                AmountDialogFragment dialog = AmountDialogFragment.newInstance(mInitialBalance, mCurrency, false);
-                dialog.setAmountDialogListener(amount -> {
-                    mInitialBalance = amount;
-                    if (mAccountId == 0) {
-                        mAccount.setBalance(mInitialBalance);
-                    }
-                    updateInitialBalance();
-                });
-                if (getActivity() != null) {
-                    dialog.show(getActivity().getSupportFragmentManager(), "InitialBalanceEditDialog");
-                }
-            });
-        }
-
         Switch stateSwitch = view.findViewById(R.id.account_edit_status);
         if (mAccountId == 0) {
             view.findViewById(R.id.account_edit_status_title).setVisibility(View.GONE);
@@ -543,9 +579,9 @@ public class AccountEditFragment extends Fragment {
         considerSwitch.setChecked(mAccount.isConsiderBalance());
         considerSwitch.setOnCheckedChangeListener((compoundButton, checked) -> mAccount.setConsiderBalance(checked));
 
-        mDescriptionEditText = view.findViewById(R.id.account_edit_description);
-        mDescriptionEditText.setText(mAccount.getDescription());
-        mDisposable.add(RxTextView.textChanges(mDescriptionEditText).subscribe(text -> mAccount.setDescription(mDescriptionEditText.getText() != null ? mDescriptionEditText.getText().toString() : "")));
+        descriptionEditText = view.findViewById(R.id.account_edit_description);
+        descriptionEditText.setText(mAccount.getDescription());
+        mDisposable.add(RxTextView.textChanges(descriptionEditText).subscribe(text -> mAccount.setDescription(descriptionEditText.getText() != null ? descriptionEditText.getText().toString() : "")));
 
         view.findViewById(R.id.account_edit_save).setOnClickListener(v -> {
             TextInputLayout til = view.findViewById(R.id.account_edit_name_layout);
