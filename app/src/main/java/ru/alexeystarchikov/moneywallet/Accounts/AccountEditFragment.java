@@ -43,6 +43,7 @@ import javax.inject.Inject;
 import androidx.core.app.ActivityCompat;
 import androidx.exifinterface.media.ExifInterface;
 import androidx.fragment.app.Fragment;
+import androidx.fragment.app.FragmentManager;
 import androidx.lifecycle.ViewModelProvider;
 import androidx.preference.PreferenceManager;
 
@@ -51,6 +52,7 @@ import butterknife.ButterKnife;
 import butterknife.OnClick;
 import butterknife.Unbinder;
 import io.reactivex.disposables.CompositeDisposable;
+import ru.alexeystarchikov.moneywallet.BuildConfig;
 import ru.alexeystarchikov.moneywallet.Dagger.App;
 import ru.alexeystarchikov.moneywallet.Dao.MoneyWalletDatabase;
 import ru.alexeystarchikov.moneywallet.Dialogs.AmountDialogFragment;
@@ -437,6 +439,7 @@ public class AccountEditFragment extends Fragment {
                         mAccount.setType(AccountType.Other);
                     }
                     updateAccountDefaultImage();
+                    updateAccountType();
                 }
 
                 @Override
@@ -444,6 +447,7 @@ public class AccountEditFragment extends Fragment {
 
                 }
             });
+            updateAccountType();
         }
 
         mNameInputEdit = view.findViewById(R.id.account_edit_name);
@@ -617,4 +621,25 @@ public class AccountEditFragment extends Fragment {
         mAmountButton.setText(mCurrency.amountToText(mInitialBalance));
     }
 
+    private void updateAccountType() {
+        Class klass = null;
+        try {
+            klass = Class.forName(BuildConfig.APPLICATION_ID + ".Accounts." + mAccount.getType().name() + "AccountEditFragment");
+        } catch (ClassNotFoundException ignored) {
+        }
+        FragmentManager fragmentManager = getParentFragmentManager();
+        if (klass == null) {
+            Fragment fragment = fragmentManager.findFragmentById(R.id.account_additional);
+            if (fragment != null) {
+                fragmentManager.beginTransaction().remove(fragment).commit();
+            }
+        } else {
+            try {
+                fragmentManager.beginTransaction().replace(R.id.account_additional, (Fragment) klass.newInstance()).commit();
+            } catch (IllegalAccessException | java.lang.InstantiationException e) {
+                e.printStackTrace();
+            }
+        }
+
+    }
 }
