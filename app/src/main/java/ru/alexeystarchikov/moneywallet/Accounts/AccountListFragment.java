@@ -605,14 +605,13 @@ public class AccountListFragment extends Fragment implements OnBackPressed {
             super.bind(account, currency, reorder);
 
             mBalanceTextView.setText(mCurrency.amountToText(mAccount.getBalance().abs()));
-            mBalanceTextView.setVisibility(View.VISIBLE);
             if (mAccount.getBalance().compareTo(BigDecimal.ZERO) > 0) {
                 mBalanceCaption.setText(R.string.account_loan_owes_you);
             } else if (mAccount.getBalance().compareTo(BigDecimal.ZERO) < 0) {
                 mBalanceCaption.setText(R.string.account_loan_you_owe);
             } else {
                 mBalanceCaption.setText(R.string.dialog_ok);
-                mBalanceTextView.setVisibility(View.GONE);
+                mBalanceTextView.setText(" ");
             }
         }
     }
@@ -650,7 +649,7 @@ public class AccountListFragment extends Fragment implements OnBackPressed {
         private TextView availableValueTextView;
 
         CreditCardAccountHolder(LayoutInflater inflater, ViewGroup parent) {
-            super(inflater.inflate(R.layout.list_item_account_debit_card, parent, false));
+            super(inflater.inflate(R.layout.list_item_account_credit_card, parent, false));
 
             availableTitleTextView = itemView.findViewById(R.id.available_title);
             availableValueTextView = itemView.findViewById(R.id.available_value);

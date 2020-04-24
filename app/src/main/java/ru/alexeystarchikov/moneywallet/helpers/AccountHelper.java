@@ -44,13 +44,11 @@ public class AccountHelper<T> {
             StringTokenizer tokenPairs = new StringTokenizer(tokens.nextToken(), "=");
             if (tokenPairs.hasMoreTokens()) {
                 String nameToken = tokenPairs.nextToken();
-                if (!tokenPairs.hasMoreElements() || StringUtils.isEmpty(nameToken)) {
+                if (StringUtils.isEmpty(nameToken)) {
                     continue;
                 }
-                String valueToken = tokenPairs.nextToken();
-
-                if (nameToken.toLowerCase().compareTo(name) == 0) {
-                    return valueToken;
+                if (nameToken.compareTo(name) == 0 && tokenPairs.hasMoreElements()) {
+                    return tokenPairs.nextToken();
                 }
             }
         }
