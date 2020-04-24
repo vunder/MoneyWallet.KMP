@@ -670,7 +670,7 @@ public class AccountListFragment extends Fragment implements OnBackPressed {
                 spendingsProgressBar.setVisibility(View.VISIBLE);
                 BigDecimal available = (account.getBalance() != null ? account.getBalance() : BigDecimal.ZERO).subtract(creditLimit);
                 availableValueTextView.setText(currency.amountToText(available));
-                spendingsProgressBar.setProgress((int)(1 - available.divide(creditLimit, MathContext.DECIMAL128).abs().doubleValue()) * 100);
+                spendingsProgressBar.setProgress(available.divide(creditLimit, MathContext.DECIMAL128).abs().multiply(BigDecimal.valueOf(100)).intValue());
             } else {
                 availableTitleTextView.setVisibility(View.GONE);
                 availableValueTextView.setVisibility(View.GONE);
