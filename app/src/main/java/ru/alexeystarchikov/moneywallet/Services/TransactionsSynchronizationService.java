@@ -28,8 +28,10 @@ import java.util.Arrays;
 import java.util.Calendar;
 import java.util.Collections;
 import java.util.Date;
+import java.util.HashMap;
 import java.util.List;
 import java.util.Locale;
+import java.util.Map;
 import java.util.concurrent.TimeUnit;
 import java.util.regex.Pattern;
 
@@ -39,6 +41,7 @@ import javax.xml.parsers.DocumentBuilderFactory;
 import javax.xml.transform.Result;
 import javax.xml.transform.Source;
 import javax.xml.transform.Transformer;
+import javax.xml.transform.TransformerException;
 import javax.xml.transform.TransformerFactory;
 import javax.xml.transform.stream.StreamResult;
 import javax.xml.transform.stream.StreamSource;
@@ -230,13 +233,25 @@ public class TransactionsSynchronizationService
                 if (files != null) {
                     Observable.fromArray(files)
                             .doOnNext(x -> EventBus.getDefault().postSticky(new SyncSendingNotification(true)))
-                            .<File>concatMap(file -> {
+                            .concatMap(file -> {
                                 FileInputStream inputStream = new FileInputStream(file);
                                 Transformer transformer = TransformerFactory.newInstance().newTransformer();
                                 ByteArrayOutputStream byteArrayOutputStream = new ByteArrayOutputStream();
                                 Result output = new StreamResult(byteArrayOutputStream);
                                 Source input = new StreamSource(inputStream);
-                                transformer.transform(input, output);
+                                try {
+                                    transformer.transform(input, output);
+                                } catch (TransformerException e) {
+                                    Map<String, String> properties = new HashMap<>();
+                                    properties.put("Source", "sendCache");
+                                    properties.put("File", file.getName());
+                                    properties.put("getLocationAsString", e.getLocationAsString());
+                                    properties.put("getMessageAndLocation", e.getMessageAndLocation());
+                                    if (e.getCause() != null)
+                                        properties.put("getCause", e.getCause().toString());
+                                    CrashesHelper.logError(e, properties);
+                                    return Observable.just(file);
+                                }
 
                                 String text = new String(byteArrayOutputStream.toByteArray());
                                 String subscriber = text.substring(
@@ -262,17 +277,17 @@ public class TransactionsSynchronizationService
                                                 .subscribe()
                                 );
                             })
-                            .doOnNext(file -> {
-                                if (!file.delete()) {
-                                    throw new IOException("Cannot delete file " + file.getName());
-                                }
-                            })
                             .doOnError(error -> {
                                 CrashesHelper.logError(error, "Send transaction");
                                 mCalendarForSend = Calendar.getInstance(Locale.getDefault());
                                 EventBus.getDefault().postSticky(new SyncSendingNotification(false));
                                 mSending = false;
                                 querySend();
+                            })
+                            .doOnNext(file -> {
+                                if (!file.delete()) {
+                                    throw new IOException("Cannot delete file " + file.getName());
+                                }
                             })
                             .doOnComplete(() -> {
                                 mCalendarForSend = Calendar.getInstance(Locale.getDefault());
