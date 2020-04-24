@@ -24,6 +24,7 @@ import android.view.MotionEvent;
 import android.view.View;
 import android.view.ViewGroup;
 import android.widget.ImageView;
+import android.widget.ProgressBar;
 import android.widget.TextView;
 
 import com.brandongogetap.stickyheaders.StickyLayoutManager;
@@ -31,6 +32,7 @@ import com.google.android.material.floatingactionbutton.FloatingActionButton;
 import com.leinardi.android.speeddial.SpeedDialView;
 
 import java.math.BigDecimal;
+import java.math.MathContext;
 import java.math.RoundingMode;
 import java.util.ArrayList;
 import java.util.Dictionary;
@@ -647,12 +649,14 @@ public class AccountListFragment extends Fragment implements OnBackPressed {
     private class CreditCardAccountHolder extends AccountHolder {
         private TextView availableTitleTextView;
         private TextView availableValueTextView;
+        private ProgressBar spendingsProgressBar;
 
         CreditCardAccountHolder(LayoutInflater inflater, ViewGroup parent) {
             super(inflater.inflate(R.layout.list_item_account_credit_card, parent, false));
 
             availableTitleTextView = itemView.findViewById(R.id.available_title);
             availableValueTextView = itemView.findViewById(R.id.available_value);
+            spendingsProgressBar = itemView.findViewById(R.id.progress);
         }
 
         @Override
@@ -663,11 +667,14 @@ public class AccountListFragment extends Fragment implements OnBackPressed {
             if (creditLimit.compareTo(BigDecimal.ZERO) != 0) {
                 availableTitleTextView.setVisibility(View.VISIBLE);
                 availableValueTextView.setVisibility(View.VISIBLE);
-                creditLimit = (account.getBalance() != null ? account.getBalance() : BigDecimal.ZERO).subtract(creditLimit);
-                availableValueTextView.setText(currency.amountToText(creditLimit));
+                spendingsProgressBar.setVisibility(View.VISIBLE);
+                BigDecimal available = (account.getBalance() != null ? account.getBalance() : BigDecimal.ZERO).subtract(creditLimit);
+                availableValueTextView.setText(currency.amountToText(available));
+                spendingsProgressBar.setProgress((int)(1 - available.divide(creditLimit, MathContext.DECIMAL128).abs().doubleValue()) * 100);
             } else {
                 availableTitleTextView.setVisibility(View.GONE);
                 availableValueTextView.setVisibility(View.GONE);
+                spendingsProgressBar.setVisibility(View.GONE);
             }
         }
     }
