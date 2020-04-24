@@ -9,8 +9,6 @@ import androidx.lifecycle.MutableLiveData;
 import androidx.lifecycle.ViewModel;
 import androidx.preference.PreferenceManager;
 
-import com.google.gson.internal.$Gson$Preconditions;
-
 import java.math.BigDecimal;
 import java.util.List;
 
