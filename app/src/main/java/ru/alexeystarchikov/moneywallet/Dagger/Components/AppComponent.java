@@ -4,10 +4,10 @@ import javax.inject.Singleton;
 
 import dagger.Component;
 import ru.alexeystarchikov.moneywallet.AccountsWidget.AccountsBalanceWidgetConfigureActivity;
-import ru.alexeystarchikov.moneywallet.AccountDetailsFragment;
-import ru.alexeystarchikov.moneywallet.AccountEditFragment;
-import ru.alexeystarchikov.moneywallet.AccountGroupEditFragment;
-import ru.alexeystarchikov.moneywallet.AccountListFragment;
+import ru.alexeystarchikov.moneywallet.Accounts.AccountDetailsFragment;
+import ru.alexeystarchikov.moneywallet.Accounts.AccountEditFragment;
+import ru.alexeystarchikov.moneywallet.Accounts.AccountGroupEditFragment;
+import ru.alexeystarchikov.moneywallet.Accounts.AccountListFragment;
 import ru.alexeystarchikov.moneywallet.BudgetDetailsFragment;
 import ru.alexeystarchikov.moneywallet.BudgetFragment;
 import ru.alexeystarchikov.moneywallet.BudgetListFragment;

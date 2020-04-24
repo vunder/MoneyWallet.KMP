@@ -19,7 +19,7 @@ import java.util.HashMap;
 import java.util.List;
 import java.util.Map;
 
-import ru.alexeystarchikov.moneywallet.AccountDetailsActivity;
+import ru.alexeystarchikov.moneywallet.Accounts.AccountDetailsActivity;
 import ru.alexeystarchikov.moneywallet.Dao.MoneyWalletDatabase;
 import ru.alexeystarchikov.moneywallet.Models.Account;
 import ru.alexeystarchikov.moneywallet.Models.Currency;

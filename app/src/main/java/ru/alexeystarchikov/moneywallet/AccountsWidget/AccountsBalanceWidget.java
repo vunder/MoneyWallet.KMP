@@ -9,7 +9,7 @@ import android.content.Intent;
 import android.net.Uri;
 import android.widget.RemoteViews;
 
-import ru.alexeystarchikov.moneywallet.AccountDetailsActivity;
+import ru.alexeystarchikov.moneywallet.Accounts.AccountDetailsActivity;
 import ru.alexeystarchikov.moneywallet.R;
 import ru.alexeystarchikov.moneywallet.StringUtils;
 

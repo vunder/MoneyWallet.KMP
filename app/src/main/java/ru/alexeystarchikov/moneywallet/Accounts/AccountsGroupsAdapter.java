@@ -1,4 +1,4 @@
-package ru.alexeystarchikov.moneywallet;
+package ru.alexeystarchikov.moneywallet.Accounts;
 
 import android.app.Activity;
 import android.content.Context;
@@ -28,12 +28,15 @@ import java.util.Dictionary;
 import java.util.Hashtable;
 import java.util.List;
 
+import ru.alexeystarchikov.moneywallet.Accounts.AccountDetailsActivity;
+import ru.alexeystarchikov.moneywallet.Accounts.AccountGroupEditActivity;
 import ru.alexeystarchikov.moneywallet.Dao.AccountDao;
 import ru.alexeystarchikov.moneywallet.Dao.MoneyWalletDatabase;
 import ru.alexeystarchikov.moneywallet.Models.Account;
 import ru.alexeystarchikov.moneywallet.Models.AccountsGroup;
 import ru.alexeystarchikov.moneywallet.Models.Currency;
 import ru.alexeystarchikov.moneywallet.Models.CurrencyRate;
+import ru.alexeystarchikov.moneywallet.R;
 import ru.alexeystarchikov.moneywallet.helpers.PreferencesHelper;
 
 import static androidx.core.content.ContextCompat.getColor;
