@@ -12,7 +12,7 @@ public class ReceiverUnitTest {
     @Test
     public void equals_with_null_false() {
         Receiver receiver = new Receiver();
-        Assert.assertFalse(receiver.equals(null));
+        Assert.assertNotEquals(null, receiver);
     }
 
     @Test
@@ -21,8 +21,8 @@ public class ReceiverUnitTest {
         receiver1.setId(1);
         Receiver receiver2 = new Receiver();
         receiver2.setId(2);
-        Assert.assertFalse(receiver1.equals(receiver2));
-        Assert.assertFalse(receiver2.equals(receiver1));
+        Assert.assertNotEquals(receiver1, receiver2);
+        Assert.assertNotEquals(receiver2, receiver1);
     }
 
     @Test
@@ -31,15 +31,15 @@ public class ReceiverUnitTest {
         receiver1.setId(11);
         Receiver receiver2 = new Receiver();
         receiver2.setId(11);
-        Assert.assertTrue(receiver1.equals(receiver2));
-        Assert.assertTrue(receiver2.equals(receiver1));
+        Assert.assertEquals(receiver1, receiver2);
+        Assert.assertEquals(receiver2, receiver1);
     }
 
     @Test
     public void equals_with_self_true() {
         Receiver receiver = new Receiver();
         receiver.setId(1);
-        Assert.assertTrue(receiver.equals(receiver));
+        Assert.assertEquals(receiver, receiver);
     }
 
     private List<Receiver> mReceivers;

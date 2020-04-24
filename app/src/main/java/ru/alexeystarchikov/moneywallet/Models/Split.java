@@ -165,6 +165,6 @@ public class Split implements Parcelable {
         return mAmount.compareTo(other.mAmount) == 0 &&
                 (Objects.equals(mCategoryId, other.mCategoryId)) &&
                 (Objects.equals(mProjectId, other.mProjectId)) &&
-                StringUtils.textChanged(mMemo, other.mMemo);
+                !StringUtils.textChanged(mMemo, other.mMemo);
     }
 }

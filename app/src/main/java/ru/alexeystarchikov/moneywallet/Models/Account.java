@@ -157,6 +157,7 @@ public class Account implements Parcelable {
         Account other = (Account) obj;
         return mId == other.mId &&
                 !StringUtils.textChanged(mName, other.mName) &&
+                !StringUtils.textChanged(mDescription, other.mDescription) &&
                 !BigDecimalUtils.valueChanged(mBalance, other.mBalance);
     }
 
