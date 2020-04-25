@@ -45,6 +45,12 @@ public class SettingsActivity extends SingleFragmentActivity
         return new SettingsFragment();
     }
 
+//    @Override
+//    protected void onResume() {
+//        super.onResume();
+//        setTitle(R.string.prefs_activity_title);
+//    }
+//
     @Override
     public boolean onPreferenceStartFragment(PreferenceFragmentCompat caller, androidx.preference.Preference pref) {
         // Instantiate the new Fragment

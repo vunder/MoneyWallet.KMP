@@ -1,6 +1,7 @@
 <?xml version="1.0" encoding="utf-8"?>
 <PreferenceScreen xmlns:app="http://schemas.android.com/apk/res-auto">
     <Preference
+        app:key="purchase_pro_version"
         app:title="@string/prefs_purchase"
         app:summary="@string/prefs_purchase_description"
         app:icon="@drawable/ic_shopping_cart_black_24dp"/>

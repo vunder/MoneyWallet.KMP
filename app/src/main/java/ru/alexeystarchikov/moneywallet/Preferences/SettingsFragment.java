@@ -1,6 +1,5 @@
 package ru.alexeystarchikov.moneywallet.Preferences;
 
-import android.content.Intent;
 import android.content.SharedPreferences;
 import android.os.Bundle;
 import android.widget.Toast;
@@ -11,15 +10,27 @@ import androidx.preference.Preference;
 import androidx.preference.PreferenceFragmentCompat;
 import androidx.preference.PreferenceManager;
 
-import com.anjlab.android.iab.v3.BillingProcessor;
-import com.anjlab.android.iab.v3.Constants;
-import com.anjlab.android.iab.v3.TransactionDetails;
+import com.android.billingclient.api.BillingClient;
+import com.android.billingclient.api.BillingClientStateListener;
+import com.android.billingclient.api.BillingFlowParams;
+import com.android.billingclient.api.BillingResult;
+import com.android.billingclient.api.Purchase;
+import com.android.billingclient.api.PurchasesUpdatedListener;
+import com.android.billingclient.api.SkuDetails;
+import com.android.billingclient.api.SkuDetailsParams;
+
+import java.util.ArrayList;
+import java.util.HashMap;
+import java.util.List;
+import java.util.Map;
 
 import ru.alexeystarchikov.moneywallet.BuildConfig;
 import ru.alexeystarchikov.moneywallet.R;
 import ru.alexeystarchikov.moneywallet.helpers.PreferencesHelper;
 
-public class SettingsFragment extends PreferenceFragmentCompat implements BillingProcessor.IBillingHandler {
+public class SettingsFragment extends PreferenceFragmentCompat implements PurchasesUpdatedListener {
+    private BillingClient billingClient;
+
     @Override
     public void onCreatePreferences(Bundle savedInstanceState, String rootKey) {
         setPreferencesFromResource(R.xml.app_preferences, rootKey);
@@ -33,9 +44,7 @@ public class SettingsFragment extends PreferenceFragmentCompat implements Billin
             SharedPreferences preferences = PreferenceManager.getDefaultSharedPreferences(getContext());
             //Do not add "purchase" is case there is no info in options
             //It means that purchase history processing failed in the main activity
-            if (preferences.contains(PreferencesHelper.PRO_VERSION_AVAILABILITY) &&
-                    !preferences.getBoolean(PreferencesHelper.PRO_VERSION_AVAILABILITY, false) &&
-                    BillingProcessor.isIabServiceAvailable(getContext())) {
+            if (!preferences.getBoolean(PreferencesHelper.PRO_VERSION_AVAILABILITY, false)) {
                 addPreferencesFromResource(R.xml.app_purchase);
             }
         }
@@ -58,7 +67,7 @@ public class SettingsFragment extends PreferenceFragmentCompat implements Billin
                 if (preferences.getBoolean(PreferencesHelper.PRO_VERSION_AVAILABILITY, false)) {
                     Toast.makeText(getContext(), "Already bought this", Toast.LENGTH_SHORT).show();
                 } else {
-                    billingProcessor = new BillingProcessor(getContext(), BuildConfig.GooglePlayLicenseKey, this);
+                    createBillingClient();
                 }
             }
         } else if (preference.getTitle() == getString(R.string.prefs_synchronization)) {
@@ -68,7 +77,7 @@ public class SettingsFragment extends PreferenceFragmentCompat implements Billin
                     new AlertDialog.Builder(getContext())
                             .setMessage(R.string.prefs_purchase_unlock_sync)
                             .setTitle(R.string.prefs_purchase_unlock_title)
-                            .setPositiveButton(R.string.dialog_purchase, (dialogInterface, what) -> billingProcessor = new BillingProcessor(getContext(), BuildConfig.GooglePlayLicenseKey, this))
+                            .setPositiveButton(R.string.dialog_purchase, (dialogInterface, what) -> createBillingClient())
                             .setNegativeButton(R.string.dialog_no, null)
                             .show();
                 }
@@ -77,59 +86,119 @@ public class SettingsFragment extends PreferenceFragmentCompat implements Billin
         return super.onPreferenceTreeClick(preference);
     }
 
-    private BillingProcessor billingProcessor;
-
     @Override
     public void onDestroy() {
-        if (billingProcessor != null) {
-            billingProcessor.release();
+        if (billingClient != null) {
+            billingClient.endConnection();
         }
         super.onDestroy();
     }
 
     @Override
-    public void onBillingInitialized() {
-        if (!billingProcessor.purchase(getActivity(), PreferencesHelper.PRO_VERSION))
-            Toast.makeText(getContext(), "purchase error", Toast.LENGTH_SHORT).show();
-    }
-
-    @Override
-    public void onBillingError(int errorCode, @Nullable Throwable error) {
-        if (errorCode == Constants.BILLING_RESPONSE_RESULT_ITEM_ALREADY_OWNED) {
-            if (getContext() != null) {
-                SharedPreferences preferences = PreferenceManager.getDefaultSharedPreferences(getContext());
-                preferences.edit()
-                        .putBoolean(PreferencesHelper.PRO_VERSION_AVAILABILITY, true)
-                        .apply();
+    public void onPurchasesUpdated(BillingResult billingResult, @Nullable List<Purchase> purchases) {
+        boolean purchased = false;
+        if (billingResult.getResponseCode() == BillingClient.BillingResponseCode.OK && purchases != null) {
+            for (Purchase p : purchases) {
+                String sku = p.getSku();
+                if (sku.equals(PreferencesHelper.PRO_VERSION)) {
+                    purchased = true;
+                    break;
+                } else {
+                    Toast.makeText(getContext(), "Purchased " + sku + " product", Toast.LENGTH_LONG).show();
+                }
             }
-        } else if (errorCode == Constants.BILLING_ERROR_FAILED_TO_INITIALIZE_PURCHASE) {
-            Toast.makeText(getContext(), "Failed to initialize purchase " + errorCode, Toast.LENGTH_LONG).show();
-        } else if (errorCode != Constants.BILLING_RESPONSE_RESULT_SERVICE_UNAVAILABLE &&
-                errorCode != Constants.BILLING_RESPONSE_RESULT_DEVELOPER_ERROR) {
-            Toast.makeText(getContext(), "Purchase error " + errorCode, Toast.LENGTH_LONG).show();
+        } else if (billingResult.getResponseCode() == BillingClient.BillingResponseCode.ITEM_ALREADY_OWNED) {
+            purchased = true;
         }
-    }
-
-    @Override
-    public void onProductPurchased(String productId, TransactionDetails details) {
-        if (productId.equals(PreferencesHelper.PRO_VERSION)) {
-            if (getContext() != null) {
-                SharedPreferences preferences = PreferenceManager.getDefaultSharedPreferences(getContext());
-                preferences.edit().putBoolean(PreferencesHelper.PRO_VERSION_AVAILABILITY, true).apply();
-            }
+        if (purchased) {
+            payComplete();
         } else {
-            Toast.makeText(getContext(), "Purchased " + productId + " product", Toast.LENGTH_LONG).show();
+            Preference preference = findPreference("purchase_pro_version");
+            if (preference != null)
+                preference.setEnabled(true);
         }
     }
 
-    @Override
-    public void onPurchaseHistoryRestored() {
+    private void createBillingClient() {
+        if (getContext() == null)
+            return;
+
+        Preference preference = findPreference("purchase_pro_version");
+        if (preference != null) {
+            preference.setEnabled(false);
+        }
+
+        billingClient = BillingClient.newBuilder(getContext())
+                .setListener(this)
+                .enablePendingPurchases()
+                .build();
+        billingClient.startConnection(new BillingClientStateListener() {
+            @Override
+            public void onBillingSetupFinished(BillingResult billingResult) {
+                if (billingResult.getResponseCode() == BillingClient.BillingResponseCode.OK) {
+                    boolean purchased = false;
+                    Purchase.PurchasesResult purchasesResult = billingClient.queryPurchases(BillingClient.SkuType.INAPP);
+                    if (purchasesResult.getResponseCode() == BillingClient.BillingResponseCode.OK) {
+                        List<Purchase> purchases = purchasesResult.getPurchasesList();
+                        for (Purchase p : purchases) {
+                            String sku = p.getSku();
+                            if (sku.equals(PreferencesHelper.PRO_VERSION)) {
+                                purchased = p.isAcknowledged();
+                                break;
+                            }
+                        }
+                    }
+                    if (purchased) {
+                        payComplete();
+                    } else {
+                        querySkuDetails();
+                    }
+                } else {
+                    Toast.makeText(getContext(), "purchase error " + billingResult.getDebugMessage(), Toast.LENGTH_SHORT).show();
+                }
+            }
+
+            @Override
+            public void onBillingServiceDisconnected() {
+                billingClient.startConnection(this);
+            }
+        });
     }
 
-    @Override
-    public void onActivityResult(int requestCode, int resultCode, @Nullable Intent data) {
-        if (billingProcessor == null || !billingProcessor.handleActivityResult(requestCode, resultCode, data)) {
-            super.onActivityResult(requestCode, resultCode, data);
+    private Map<String, SkuDetails> skuDetailsMap = new HashMap<>();
+
+    private void querySkuDetails() {
+        SkuDetailsParams.Builder skuDetailsParamsBuilder = SkuDetailsParams.newBuilder();
+        List<String> skuList = new ArrayList<>();
+        skuList.add(PreferencesHelper.PRO_VERSION);
+        skuDetailsParamsBuilder.setSkusList(skuList).setType(BillingClient.SkuType.INAPP);
+        billingClient.querySkuDetailsAsync(skuDetailsParamsBuilder.build(), (billingResult, list) -> {
+            if (billingResult.getResponseCode() == BillingClient.BillingResponseCode.OK) {
+                for (SkuDetails skuDetails : list) {
+                    skuDetailsMap.put(skuDetails.getSku(), skuDetails);
+                }
+                launchBilling();
+            }
+        });
+    }
+
+    private void launchBilling() {
+        BillingFlowParams billingFlowParams = BillingFlowParams.newBuilder()
+                .setSkuDetails(skuDetailsMap.get(PreferencesHelper.PRO_VERSION))
+                .build();
+        billingClient.launchBillingFlow(getActivity(), billingFlowParams);
+    }
+
+    private void payComplete() {
+        Preference preference = findPreference("purchase_pro_version");
+        if (preference != null) {
+            preference.setVisible(false);
+        }
+        if (getContext() != null) {
+            SharedPreferences preferences = PreferenceManager.getDefaultSharedPreferences(getContext());
+            preferences.edit()
+                    .putBoolean(PreferencesHelper.PRO_VERSION_AVAILABILITY, true)
+                    .apply();
         }
     }
 }
