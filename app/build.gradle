@@ -74,7 +74,6 @@ android {
     buildTypes {
         all {
             buildConfigField 'String', "MapsApiKey", GOOGLE_MAPS_API_KEY
-            buildConfigField 'String', "GooglePlayLicenseKey", GOOGLE_PLAY_LICENSE_KEY
             buildConfigField 'String', "ShortVersion", getVersionTag()
             buildConfigField 'String', "AppCenterSecret", APP_CENTER_SECRET
             resValue 'string', "maps_api_key", GOOGLE_MAPS_API_KEY
@@ -186,7 +185,6 @@ dependencies {
     implementation 'io.apptik.widget:multiselectspinner:1.0.12'
     implementation 'com.jakewharton:butterknife:10.2.1'
     annotationProcessor 'com.jakewharton:butterknife-compiler:10.2.1'
-    implementation 'com.anjlab.android.iab.v3:library:1.1.0' //BillingProcessor
     implementation 'com.squareup.retrofit2:retrofit:2.7.1'
     implementation 'com.squareup.retrofit2:adapter-rxjava2:2.7.1'
     implementation 'com.squareup.retrofit2:converter-gson:2.7.1'
