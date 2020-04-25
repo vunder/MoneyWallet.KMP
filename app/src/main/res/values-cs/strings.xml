@@ -57,6 +57,7 @@
     <string name="account_debit_card_available">Dostupný:</string>
     <string name="account_debit_card_overdraft">Overdraft</string>
     <string name="account_bank_account_interest_rate">Zajímavé sazby</string>
+    <string name="account_credit_card_credit_limit">Kreditní limit</string>
 
     <!-- Budgets -->
     <string name="budget_create_title">Create budget</string>
