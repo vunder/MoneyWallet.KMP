@@ -28,6 +28,7 @@ import java.util.Dictionary;
 import java.util.Hashtable;
 import java.util.List;
 import java.util.Locale;
+import java.util.concurrent.ExecutionException;
 import java.util.concurrent.TimeUnit;
 
 import javax.inject.Inject;
@@ -40,6 +41,7 @@ import androidx.recyclerview.widget.RecyclerView;
 import androidx.work.BackoffPolicy;
 import androidx.work.ExistingPeriodicWorkPolicy;
 import androidx.work.PeriodicWorkRequest;
+import androidx.work.WorkInfo;
 import androidx.work.WorkManager;
 
 import org.greenrobot.eventbus.EventBus;
@@ -472,11 +474,22 @@ public class ScheduledTransactionListFragment extends Fragment {
             if (now.after(calendar))
                 calendar.add(Calendar.DATE, 1);
 
-            PeriodicWorkRequest scheduleRequest = new PeriodicWorkRequest.Builder(ScheduleExecutionWorker.class, 1, TimeUnit.DAYS)
+            PeriodicWorkRequest scheduleRequest = new PeriodicWorkRequest.Builder(ScheduleExecutionWorker.class, 1, TimeUnit.DAYS, 15, TimeUnit.MINUTES)
                     .setInitialDelay(calendar.getTimeInMillis() - now.getTimeInMillis(), TimeUnit.MILLISECONDS)
                     .setBackoffCriteria(BackoffPolicy.EXPONENTIAL, PeriodicWorkRequest.MIN_PERIODIC_FLEX_MILLIS, TimeUnit.MILLISECONDS)
                     .build();
-            WorkManager.getInstance(context).enqueueUniquePeriodicWork("ScheduleExecution", ExistingPeriodicWorkPolicy.KEEP, scheduleRequest);
+
+            ExistingPeriodicWorkPolicy policy = ExistingPeriodicWorkPolicy.KEEP;
+            try {
+                List<WorkInfo> info = WorkManager.getInstance(context).getWorkInfosForUniqueWork("ScheduleExecution").get();
+                if (info.isEmpty() || info.get(0).getState().isFinished()) {
+                    policy = ExistingPeriodicWorkPolicy.REPLACE;
+                }
+            } catch (ExecutionException | InterruptedException ignored) {
+                policy = ExistingPeriodicWorkPolicy.REPLACE;
+            }
+
+            WorkManager.getInstance(context).enqueueUniquePeriodicWork("ScheduleExecution", policy, scheduleRequest);
         } else {
             WorkManager.getInstance(context).cancelUniqueWork("ScheduleExecution");
         }
