@@ -32,12 +32,7 @@ public class ReportsActivity extends FragmentActivityBase {
     protected void onCreate(@Nullable Bundle savedInstanceState) {
         super.onCreate(savedInstanceState);
 
-        ActionBar actionBar = getSupportActionBar();
-        if (actionBar != null) {
-            actionBar.setDisplayHomeAsUpEnabled(true);
-            actionBar.setTitle(R.string.title_activity_reports);
-        }
-
+        setTitle(R.string.title_activity_reports);
         setContentView(R.layout.activity_reports);
 
         ((App) getApplication()).getAppComponent().inject(this);

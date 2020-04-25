@@ -96,9 +96,6 @@ public class TransactionImagesFragment extends Fragment implements OnBackPressed
         AppCompatActivity activity = (AppCompatActivity) getActivity();
         if (activity != null) {
             ((App) activity.getApplication()).getAppComponent().inject(this);
-            activity.setTitle(R.string.transaction_editor_images);
-            if (activity.getSupportActionBar() != null)
-                activity.getSupportActionBar().setDisplayHomeAsUpEnabled(true);
             if (mViewModelFactory != null) {
                 viewModel = new ViewModelProvider(activity, mViewModelFactory).get(TransactionEditViewModel.class);
             } else {

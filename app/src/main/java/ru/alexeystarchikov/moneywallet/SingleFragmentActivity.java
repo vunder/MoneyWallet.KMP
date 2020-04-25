@@ -21,9 +21,6 @@ public abstract class SingleFragmentActivity extends FragmentActivityBase {
 
         setContentView(R.layout.activity_fragment);
 
-        if (getSupportActionBar() != null)
-            getSupportActionBar().setDisplayHomeAsUpEnabled(true);
-
         FragmentManager fm = getSupportFragmentManager();
         Fragment fragment = fm.findFragmentById(R.id.fragment_container);
         if (fragment == null) {
