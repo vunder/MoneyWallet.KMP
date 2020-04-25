@@ -1,4 +1,4 @@
-package ru.alexeystarchikov.moneywallet;
+package ru.alexeystarchikov.moneywallet.Accounts;
 
 import android.annotation.SuppressLint;
 import android.app.Activity;
@@ -46,7 +46,10 @@ import ru.alexeystarchikov.moneywallet.Dialogs.AccountSelectionDialogFragment;
 import ru.alexeystarchikov.moneywallet.Models.Account;
 import ru.alexeystarchikov.moneywallet.Models.AccountType;
 import ru.alexeystarchikov.moneywallet.Models.Currency;
+import ru.alexeystarchikov.moneywallet.OnBackPressed;
+import ru.alexeystarchikov.moneywallet.R;
 import ru.alexeystarchikov.moneywallet.RxExtentions.RxTextView;
+import ru.alexeystarchikov.moneywallet.StringUtils;
 import ru.alexeystarchikov.moneywallet.ViewModels.AccountGroupEditViewModel;
 import ru.alexeystarchikov.moneywallet.helpers.PreferencesHelper;
 

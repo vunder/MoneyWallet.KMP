@@ -1,4 +1,4 @@
-package ru.alexeystarchikov.moneywallet;
+package ru.alexeystarchikov.moneywallet.Accounts;
 
 import android.animation.Animator;
 import android.app.Activity;
@@ -84,12 +84,16 @@ import ru.alexeystarchikov.moneywallet.Models.Receiver;
 import ru.alexeystarchikov.moneywallet.Models.Split;
 import ru.alexeystarchikov.moneywallet.Models.Transaction;
 import ru.alexeystarchikov.moneywallet.Models.TransactionFilterModeEnum;
+import ru.alexeystarchikov.moneywallet.OnBackPressed;
+import ru.alexeystarchikov.moneywallet.R;
 import ru.alexeystarchikov.moneywallet.RecyclerView.OnIdClickListener;
 import ru.alexeystarchikov.moneywallet.Reports.Dialogs.MyStableIdKeyProvider;
 import ru.alexeystarchikov.moneywallet.RxExtentions.RxSearchView;
 import ru.alexeystarchikov.moneywallet.Services.Notifications.ModelFactory;
 import ru.alexeystarchikov.moneywallet.Services.Notifications.Models.TransactionNotification;
 import ru.alexeystarchikov.moneywallet.Services.Notifications.Models.TransactionNotificationPair;
+import ru.alexeystarchikov.moneywallet.StringUtils;
+import ru.alexeystarchikov.moneywallet.TransactionActivity;
 import ru.alexeystarchikov.moneywallet.ViewModels.AccountDetailsViewModel;
 import ru.alexeystarchikov.moneywallet.databinding.ListItemTransactionBinding;
 import ru.alexeystarchikov.moneywallet.databinding.ListItemTransactionTransferBinding;

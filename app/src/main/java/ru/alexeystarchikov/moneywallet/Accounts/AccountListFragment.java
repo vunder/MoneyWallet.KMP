@@ -1,4 +1,4 @@
-package ru.alexeystarchikov.moneywallet;
+package ru.alexeystarchikov.moneywallet.Accounts;
 
 import android.annotation.SuppressLint;
 import android.app.Activity;
@@ -24,6 +24,7 @@ import android.view.MotionEvent;
 import android.view.View;
 import android.view.ViewGroup;
 import android.widget.ImageView;
+import android.widget.ProgressBar;
 import android.widget.TextView;
 
 import com.brandongogetap.stickyheaders.StickyLayoutManager;
@@ -31,6 +32,7 @@ import com.google.android.material.floatingactionbutton.FloatingActionButton;
 import com.leinardi.android.speeddial.SpeedDialView;
 
 import java.math.BigDecimal;
+import java.math.MathContext;
 import java.math.RoundingMode;
 import java.util.ArrayList;
 import java.util.Dictionary;
@@ -54,6 +56,10 @@ import ru.alexeystarchikov.moneywallet.Dao.MoneyWalletDatabase;
 import ru.alexeystarchikov.moneywallet.Models.Account;
 import ru.alexeystarchikov.moneywallet.Models.AccountType;
 import ru.alexeystarchikov.moneywallet.Models.Currency;
+import ru.alexeystarchikov.moneywallet.OnBackPressed;
+import ru.alexeystarchikov.moneywallet.R;
+import ru.alexeystarchikov.moneywallet.TransactionActivity;
+import ru.alexeystarchikov.moneywallet.helpers.AccountHelper;
 import ru.alexeystarchikov.moneywallet.helpers.PreferencesHelper;
 import ru.alexeystarchikov.moneywallet.helpers.ScannerHelper;
 import ru.alexeystarchikov.moneywallet.helpers.WidgetHelper;
@@ -468,7 +474,11 @@ public class AccountListFragment extends Fragment implements OnBackPressed {
         private ImageView mReorderImageView;
 
         AccountHolder(LayoutInflater inflater, ViewGroup parent) {
-            super(inflater.inflate(R.layout.list_item_account, parent, false));
+            this(inflater.inflate(R.layout.list_item_account, parent, false));
+        }
+
+        AccountHolder(View view) {
+            super(view);
 
             itemView.setOnClickListener(this);
             itemView.setOnCreateContextMenuListener(this);
@@ -580,7 +590,6 @@ public class AccountListFragment extends Fragment implements OnBackPressed {
                 inflater.inflate(R.menu.context_menu_account_item, contextMenu);
             }
         }
-
     }
 
     private class LoanAccountHolder extends AccountHolder {
@@ -598,20 +607,79 @@ public class AccountListFragment extends Fragment implements OnBackPressed {
             super.bind(account, currency, reorder);
 
             mBalanceTextView.setText(mCurrency.amountToText(mAccount.getBalance().abs()));
-            mBalanceTextView.setVisibility(View.VISIBLE);
             if (mAccount.getBalance().compareTo(BigDecimal.ZERO) > 0) {
                 mBalanceCaption.setText(R.string.account_loan_owes_you);
             } else if (mAccount.getBalance().compareTo(BigDecimal.ZERO) < 0) {
                 mBalanceCaption.setText(R.string.account_loan_you_owe);
             } else {
                 mBalanceCaption.setText(R.string.dialog_ok);
-                mBalanceTextView.setVisibility(View.GONE);
+                mBalanceTextView.setText(" ");
+            }
+        }
+    }
+
+    private class DebitCardAccountHolder extends AccountHolder {
+        private TextView availableTitleTextView;
+        private TextView availableValueTextView;
+
+        DebitCardAccountHolder(LayoutInflater inflater, ViewGroup parent) {
+            super(inflater.inflate(R.layout.list_item_account_debit_card, parent, false));
+
+            availableTitleTextView = itemView.findViewById(R.id.available_title);
+            availableValueTextView = itemView.findViewById(R.id.available_value);
+        }
+
+        @Override
+        public void bind(Account account, Currency currency, boolean reorder) {
+            super.bind(account, currency, reorder);
+
+            BigDecimal overdraft = AccountHelper.getValue(account.getAdditioanlInfo(), Account.OVERDRAFT_INFO, BigDecimal.ZERO);
+            if (overdraft.compareTo(BigDecimal.ZERO) != 0) {
+                availableTitleTextView.setVisibility(View.VISIBLE);
+                availableValueTextView.setVisibility(View.VISIBLE);
+                overdraft = overdraft.add(account.getBalance() != null ? account.getBalance() : BigDecimal.ZERO);
+                availableValueTextView.setText(currency.amountToText(overdraft));
+            } else {
+                availableTitleTextView.setVisibility(View.GONE);
+                availableValueTextView.setVisibility(View.GONE);
+            }
+        }
+    }
+
+    private class CreditCardAccountHolder extends AccountHolder {
+        private TextView availableTitleTextView;
+        private TextView availableValueTextView;
+        private ProgressBar spendingsProgressBar;
+
+        CreditCardAccountHolder(LayoutInflater inflater, ViewGroup parent) {
+            super(inflater.inflate(R.layout.list_item_account_credit_card, parent, false));
+
+            availableTitleTextView = itemView.findViewById(R.id.available_title);
+            availableValueTextView = itemView.findViewById(R.id.available_value);
+            spendingsProgressBar = itemView.findViewById(R.id.progress);
+        }
+
+        @Override
+        public void bind(Account account, Currency currency, boolean reorder) {
+            super.bind(account, currency, reorder);
+
+            BigDecimal creditLimit = AccountHelper.getValue(account.getAdditioanlInfo(), Account.CREDIT_LIMIT_INFO, BigDecimal.ZERO);
+            if (creditLimit.compareTo(BigDecimal.ZERO) != 0) {
+                availableTitleTextView.setVisibility(View.VISIBLE);
+                availableValueTextView.setVisibility(View.VISIBLE);
+                spendingsProgressBar.setVisibility(View.VISIBLE);
+                BigDecimal available = (account.getBalance() != null ? account.getBalance() : BigDecimal.ZERO).subtract(creditLimit);
+                availableValueTextView.setText(currency.amountToText(available));
+                spendingsProgressBar.setProgress(available.divide(creditLimit, MathContext.DECIMAL128).abs().multiply(BigDecimal.valueOf(100)).intValue());
+            } else {
+                availableTitleTextView.setVisibility(View.GONE);
+                availableValueTextView.setVisibility(View.GONE);
+                spendingsProgressBar.setVisibility(View.GONE);
             }
         }
     }
 
     private class AccountAdapter extends RecyclerView.Adapter<AccountHolder> implements AccountTouchHelper.ActionCompletionContract {
-
         private List<Account> mAccounts = new ArrayList<>();
         private Dictionary<Integer, Currency> mCurrencies = new Hashtable<>();
         private boolean reorder;
@@ -666,10 +734,19 @@ public class AccountListFragment extends Fragment implements OnBackPressed {
         public AccountHolder onCreateViewHolder(@NonNull ViewGroup parent, int viewType) {
             LayoutInflater layoutInflater = LayoutInflater.from(getContext());
             AccountHolder viewHolder;
-            if (AccountType.fromInt(viewType) == AccountType.Loan) {
-                viewHolder = new LoanAccountHolder(layoutInflater, parent);
-            } else {
-                viewHolder = new AccountHolder(layoutInflater, parent);
+            switch (AccountType.fromInt(viewType)) {
+                case Loan:
+                    viewHolder = new LoanAccountHolder(layoutInflater, parent);
+                    break;
+                case DebitCard:
+                    viewHolder = new DebitCardAccountHolder(layoutInflater, parent);
+                    break;
+                case CreditCard:
+                    viewHolder = new CreditCardAccountHolder(layoutInflater, parent);
+                    break;
+                default:
+                    viewHolder = new AccountHolder(layoutInflater, parent);
+                    break;
             }
             viewHolder.itemView.setOnLongClickListener(v -> {
                 setPosition(viewHolder.getAdapterPosition());

@@ -257,10 +257,6 @@ public class TransactionFragment extends Fragment implements OnBackPressed {
         mViewModel.canChangeLocation().observe(this, flag -> mOptionsMenu.findItem(R.id.menu_transaction_location).setVisible(flag));
 
         mOptionsMenu.findItem(R.id.menu_transaction_images).setVisible(!mViewModel.isScheduledMode());
-//        mViewModel.canSetLocation().removeObservers(this);
-//        mViewModel.canSetLocation().observe(this, flag -> {
-////            mOptionsMenu.findItem(R.id.menu_transaction_location).setVisible(flag);
-//        });
     }
 
     @Override
