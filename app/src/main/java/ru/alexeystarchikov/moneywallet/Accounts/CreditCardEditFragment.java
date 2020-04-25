@@ -74,7 +74,7 @@ public class CreditCardEditFragment extends Fragment {
             return;
 
         BigDecimal creditLimit = viewModel.getAdditionalValue(Account.CREDIT_LIMIT_INFO, BigDecimal.ZERO);
-        AmountDialogFragment dialog = AmountDialogFragment.newInstance(creditLimit, viewModel.getCurrency(), creditLimit.compareTo(BigDecimal.ZERO) == 0);
+        AmountDialogFragment dialog = AmountDialogFragment.newInstance(creditLimit, viewModel.getCurrency(), creditLimit.compareTo(BigDecimal.ZERO) <= 0);
         dialog.setAmountDialogListener(amount -> viewModel.setAdditionalValue(Account.CREDIT_LIMIT_INFO, amount.abs().negate()));
         dialog.show(getActivity().getSupportFragmentManager(), "OverdraftValueEditDialog");
     }
