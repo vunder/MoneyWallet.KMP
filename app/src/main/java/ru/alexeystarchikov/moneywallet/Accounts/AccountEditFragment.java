@@ -19,7 +19,6 @@ import android.provider.MediaStore;
 import android.view.LayoutInflater;
 import android.view.View;
 import android.view.ViewGroup;
-import android.widget.AdapterView;
 import android.widget.ArrayAdapter;
 import android.widget.Button;
 import android.widget.ImageButton;
@@ -45,7 +44,6 @@ import androidx.exifinterface.media.ExifInterface;
 import androidx.fragment.app.Fragment;
 import androidx.fragment.app.FragmentManager;
 import androidx.lifecycle.ViewModelProvider;
-import androidx.preference.PreferenceManager;
 
 import butterknife.BindView;
 import butterknife.ButterKnife;
@@ -64,7 +62,6 @@ import ru.alexeystarchikov.moneywallet.R;
 import ru.alexeystarchikov.moneywallet.RxExtentions.RxTextView;
 import ru.alexeystarchikov.moneywallet.StringUtils;
 import ru.alexeystarchikov.moneywallet.ViewModels.AccountEditViewModel;
-import ru.alexeystarchikov.moneywallet.helpers.PreferencesHelper;
 
 public class AccountEditFragment extends Fragment {
     private static final String ARG_ACCOUNT_ID = "ACCOUNT_ID";
@@ -108,13 +105,15 @@ public class AccountEditFragment extends Fragment {
     Switch openedSwitch;
     @BindView(R.id.account_edit_consider)
     Switch considerSwitch;
+    @BindView(R.id.account_edit_currency)
+    Spinner currencySpinner;
 
     private Unbinder unbinder;
-    private Currency mCurrency;
     private CompositeDisposable mDisposable = new CompositeDisposable();
     private AccountEditViewModel viewModel;
+    private List<Currency> currencies;
 
-    public AccountEditFragment() {
+    private AccountEditFragment() {
         // Required empty public constructor
     }
 
@@ -163,7 +162,14 @@ public class AccountEditFragment extends Fragment {
         RxTextView.textChanges(nameInputEditText).distinctUntilChanged().doOnNext(viewModel::setName).subscribe();
         RxTextView.textChanges(descriptionEditText).distinctUntilChanged().doOnNext(viewModel::setDescription).subscribe();
 
-        bindView(view);
+        currencies = database
+                .getCurrencyDao()
+                .getAll();
+        ArrayAdapter<String> adapter = new ArrayAdapter<>(getContext(), android.R.layout.simple_list_item_1);
+        for (int i = 0; i < currencies.size(); ++i) {
+            adapter.add(String.format("%s, %s", currencies.get(i).getISOCode(), currencies.get(i).getSuffix()));
+        }
+        currencySpinner.setAdapter(adapter);
 
         return view;
     }
@@ -213,6 +219,14 @@ public class AccountEditFragment extends Fragment {
             }
         });
         viewModel.image().observe(getViewLifecycleOwner(), x -> updateAccountImage());
+        viewModel.currency().observe(getViewLifecycleOwner(), currency -> {
+            for (int i = 0; i < currencies.size(); ++i) {
+                if (currencies.get(i) != null && currency.getId() == currencies.get(i).getId()) {
+                    currencySpinner.setSelection(i);
+                    break;
+                }
+            }
+        });
     }
 
     @Override
@@ -334,6 +348,11 @@ public class AccountEditFragment extends Fragment {
         viewModel.setType(position < 7 ? AccountType.fromInt(position) : AccountType.Other);
     }
 
+    @OnItemSelected(R.id.account_edit_currency)
+    void currencyItemSelected(int position) {
+        viewModel.setCurrency(currencies.get(position));
+    }
+
     @OnClick(R.id.account_edit_save)
     void saveClick() {
         if (StringUtils.isEmpty(viewModel.getName())) {
@@ -447,56 +466,6 @@ public class AccountEditFragment extends Fragment {
             stream.close();
         } catch (IOException e) {
             e.printStackTrace();
-        }
-    }
-
-    private void bindView(View view) {
-//        if (getContext() != null) {
-//            ArrayAdapter<String> adapter = new ArrayAdapter<>(getContext(), android.R.layout.simple_list_item_1, new String[]{
-//                    getString(R.string.account_type_cash),
-//                    getString(R.string.account_type_bankaccount),
-//                    getString(R.string.account_type_debitcard),
-//                    getString(R.string.account_type_creditcard),
-//                    getString(R.string.account_type_credit),
-//                    getString(R.string.account_type_investments),
-//                    getString(R.string.account_type_loan),
-//                    getString(R.string.account_type_other)
-//            });
-//            accountTypeSpinner.setAdapter(adapter);
-//            accountTypeSpinner.setSelection(mAccount.getType() == AccountType.Other ? 7 : mAccount.getType().ordinal());
-//        }
-
-        if (getContext() != null) {
-            Spinner currencySpinner = view.findViewById(R.id.account_edit_currency);
-            List<Currency> currencies = database
-                    .getCurrencyDao()
-                    .getAll();
-            ArrayAdapter<String> adapter = new ArrayAdapter<>(getContext(), android.R.layout.simple_list_item_1);
-            boolean preserveDecimals = PreferenceManager.getDefaultSharedPreferences(getContext()).getBoolean(PreferencesHelper.PRESERVE_DECIMALS, false);
-            for (int i = 0; i < currencies.size(); ++i) {
-                adapter.add(String.format("%s, %s", currencies.get(i).getISOCode(), currencies.get(i).getSuffix()));
-                currencies.get(i).setPreserveDecimals(preserveDecimals);
-            }
-            currencySpinner.setAdapter(adapter);
-            if (mCurrency != null) {
-                for (int i = 0; i < currencies.size(); ++i) {
-                    if (currencies.get(i) != null && mCurrency.getId() == currencies.get(i).getId()) {
-                        currencySpinner.setSelection(i);
-                        break;
-                    }
-                }
-            }
-            currencySpinner.setOnItemSelectedListener(new AdapterView.OnItemSelectedListener() {
-                @Override
-                public void onItemSelected(AdapterView<?> adapterView, View view, int pos, long id) {
-                    viewModel.setCurrency(currencies.get(pos));
-                }
-
-                @Override
-                public void onNothingSelected(AdapterView<?> adapterView) {
-
-                }
-            });
         }
     }
 

@@ -143,6 +143,10 @@ public class AccountEditViewModel extends ViewModel {
         return imageData;
     }
 
+    public LiveData<Currency> currency() {
+        return currencyData;
+    }
+
     public String getName() {
         return name;
     }
