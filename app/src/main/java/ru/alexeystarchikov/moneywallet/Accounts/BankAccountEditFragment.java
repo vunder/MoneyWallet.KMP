@@ -12,6 +12,7 @@ import androidx.fragment.app.Fragment;
 import androidx.lifecycle.ViewModelProvider;
 
 import java.math.BigDecimal;
+import java.util.Locale;
 
 import javax.inject.Inject;
 
@@ -26,11 +27,11 @@ import ru.alexeystarchikov.moneywallet.R;
 import ru.alexeystarchikov.moneywallet.ViewModels.AccountEditViewModel;
 import ru.alexeystarchikov.moneywallet.helpers.AccountHelper;
 
-public class DebitCardAccountEditFragment extends Fragment {
+public class BankAccountEditFragment extends Fragment {
     @Inject
     ViewModelProvider.Factory viewModelFactory;
-    @BindView(R.id.account_overdraft)
-    Button overdraftButton;
+    @BindView(R.id.account_interest_rate)
+    Button interestRateButton;
     private AccountEditViewModel viewModel;
     private Unbinder unbinder;
 
@@ -47,7 +48,7 @@ public class DebitCardAccountEditFragment extends Fragment {
     @Nullable
     @Override
     public View onCreateView(@NonNull LayoutInflater inflater, @Nullable ViewGroup container, @Nullable Bundle savedInstanceState) {
-        View view = inflater.inflate(R.layout.fragment_account_edit_debit_card, container, false);
+        View view = inflater.inflate(R.layout.fragment_account_edit_bank_account, container, false);
         unbinder = ButterKnife.bind(this, view);
         return view;
     }
@@ -57,8 +58,8 @@ public class DebitCardAccountEditFragment extends Fragment {
         super.onActivityCreated(savedInstanceState);
 
         viewModel.additionalInfo().observe(getViewLifecycleOwner(), info -> {
-            BigDecimal overdraft = AccountHelper.getValue(info, Account.OVERDRAFT_INFO, BigDecimal.ZERO);
-            overdraftButton.setText(viewModel.getCurrency().amountToText(overdraft));
+            double interestRate = AccountHelper.getValue(info, Account.INTEREST_RATE_INFO, 0d);
+            interestRateButton.setText(String.format(Locale.getDefault(), "%." + viewModel.getCurrency().getDigits() + "f%%", interestRate));
         });
     }
 
@@ -68,14 +69,14 @@ public class DebitCardAccountEditFragment extends Fragment {
         super.onDestroyView();
     }
 
-    @OnClick(R.id.account_overdraft)
-    void overdraftClick() {
+    @OnClick(R.id.account_interest_rate)
+    void interestRateClick() {
         if (getActivity() == null)
             return;
 
-        BigDecimal overdraft = viewModel.getAdditionalValue(Account.OVERDRAFT_INFO, BigDecimal.ZERO);
-        AmountDialogFragment dialog = AmountDialogFragment.newInstance(overdraft, viewModel.getCurrency(), false);
-        dialog.setAmountDialogListener(amount -> viewModel.setAdditionalValue(Account.OVERDRAFT_INFO, amount));
-        dialog.show(getActivity().getSupportFragmentManager(), "OverdraftValueEditDialog");
+        double interestRate = viewModel.getAdditionalValue(Account.INTEREST_RATE_INFO, 0d);
+        AmountDialogFragment dialog = AmountDialogFragment.newInstance(BigDecimal.valueOf(interestRate), viewModel.getCurrency(), false);
+        dialog.setAmountDialogListener(amount -> viewModel.setAdditionalValue(Account.INTEREST_RATE_INFO, amount.abs().doubleValue()));
+        dialog.show(getActivity().getSupportFragmentManager(), "InterestRateValueEditDialog");
     }
 }

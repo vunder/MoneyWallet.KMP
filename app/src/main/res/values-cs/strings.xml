@@ -56,6 +56,7 @@
     <string name="account_loan_owes_you">Dostanu zpět:</string>
     <string name="account_debit_card_available">Dostupný:</string>
     <string name="account_debit_card_overdraft">Overdraft</string>
+    <string name="account_bank_account_interest_rate">Zajímavé sazby</string>
 
     <!-- Budgets -->
     <string name="budget_create_title">Create budget</string>

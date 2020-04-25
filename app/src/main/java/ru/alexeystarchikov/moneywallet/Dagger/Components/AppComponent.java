@@ -3,7 +3,8 @@ package ru.alexeystarchikov.moneywallet.Dagger.Components;
 import javax.inject.Singleton;
 
 import dagger.Component;
-import ru.alexeystarchikov.moneywallet.Accounts.DebitCardAccountEditFragment;
+import ru.alexeystarchikov.moneywallet.Accounts.BankAccountEditFragment;
+import ru.alexeystarchikov.moneywallet.Accounts.DebitCardEditFragment;
 import ru.alexeystarchikov.moneywallet.AccountsWidget.AccountsBalanceWidgetConfigureActivity;
 import ru.alexeystarchikov.moneywallet.Accounts.AccountDetailsFragment;
 import ru.alexeystarchikov.moneywallet.Accounts.AccountEditFragment;
@@ -123,5 +124,6 @@ public interface AppComponent {
     void inject(LinksFragment fragment);
     void inject(LinkEditFragment fragment);
     void inject(TagsSelectionDialogFragment fragment);
-    void inject(DebitCardAccountEditFragment fragment);
+    void inject(DebitCardEditFragment fragment);
+    void inject(BankAccountEditFragment fragment);
 }

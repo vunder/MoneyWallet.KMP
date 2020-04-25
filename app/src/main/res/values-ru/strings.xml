@@ -42,6 +42,7 @@
 	<string name="account_loan_owes_you">Вам должны:</string>
 	<string name="account_debit_card_available">Доступно:</string>
 	<string name="account_debit_card_overdraft">Овердрафт</string>
+	<string name="account_bank_account_interest_rate">Процентная ставка</string>
 
 	<!-- Budgets -->
 	<string name="budget_create_title">Создать бюджет</string>

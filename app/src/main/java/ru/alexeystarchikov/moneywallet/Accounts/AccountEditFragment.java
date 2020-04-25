@@ -511,7 +511,7 @@ public class AccountEditFragment extends Fragment {
     private void updateAccountTypeView() {
         Class klass = null;
         try {
-            klass = Class.forName(BuildConfig.APPLICATION_ID + ".Accounts." + viewModel.getType().name() + "AccountEditFragment");
+            klass = Class.forName(BuildConfig.APPLICATION_ID + ".Accounts." + viewModel.getType().name() + "EditFragment");
         } catch (ClassNotFoundException ignored) {
         }
         FragmentManager fragmentManager = getParentFragmentManager();
