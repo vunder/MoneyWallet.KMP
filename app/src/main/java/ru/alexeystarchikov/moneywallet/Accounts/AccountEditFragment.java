@@ -199,7 +199,8 @@ public class AccountEditFragment extends Fragment {
             }
         });
         viewModel.type().observe(getViewLifecycleOwner(), type -> {
-            updateAccountType();
+            accountTypeSpinner.setSelection(type.getInt());
+            updateAccountTypeView();
             updateAccountImage();
         });
         viewModel.initialBalanceText().observe(getViewLifecycleOwner(), mAmountButton::setText);
@@ -507,7 +508,7 @@ public class AccountEditFragment extends Fragment {
         }
     }
 
-    private void updateAccountType() {
+    private void updateAccountTypeView() {
         Class klass = null;
         try {
             klass = Class.forName(BuildConfig.APPLICATION_ID + ".Accounts." + viewModel.getType().name() + "AccountEditFragment");
