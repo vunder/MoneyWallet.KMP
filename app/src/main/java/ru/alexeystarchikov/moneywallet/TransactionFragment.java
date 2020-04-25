@@ -338,13 +338,6 @@ public class TransactionFragment extends Fragment implements OnBackPressed {
 
         mUnbinder = ButterKnife.bind(this, view);
 
-        AppCompatActivity activity = (AppCompatActivity) getActivity();
-        if (activity != null) {
-            if (activity.getSupportActionBar() != null) {
-                activity.getSupportActionBar().setDisplayHomeAsUpEnabled(true);
-            }
-        }
-
         setupViewPager(mViewPager);
 
         TabLayout tabLayout = view.findViewById(R.id.tabs);

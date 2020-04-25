@@ -18,6 +18,9 @@ public abstract class FragmentActivityBase extends AppCompatActivity {
 
         AppThemeHelper.changeTheme(this);
         AppLanguageHelper.changeLanguage(this);
+
+        if (getSupportActionBar() != null)
+            getSupportActionBar().setDisplayHomeAsUpEnabled(true);
     }
 
     @Override

@@ -125,7 +125,6 @@ public class TransactionListFragment extends Fragment implements OnBackPressed {
         if (getActivity() != null) {
             ActionBar actionBar = ((SingleFragmentActivity) getActivity()).getSupportActionBar();
             if (actionBar != null) {
-                actionBar.setDisplayHomeAsUpEnabled(true);
                 actionBar.setTitle(getTitle());
             }
         }

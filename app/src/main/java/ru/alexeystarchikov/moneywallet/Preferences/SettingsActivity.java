@@ -37,10 +37,6 @@ public class SettingsActivity extends SingleFragmentActivity
 
         ((App) getApplication()).getAppComponent().inject(this);
 
-        if (getSupportActionBar() != null) {
-            getSupportActionBar().setDisplayHomeAsUpEnabled(true);
-        }
-
         PreferenceManager.getDefaultSharedPreferences(this).registerOnSharedPreferenceChangeListener(this);
     }
 

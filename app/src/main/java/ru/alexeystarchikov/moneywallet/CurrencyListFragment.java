@@ -69,13 +69,6 @@ public class CurrencyListFragment extends Fragment {
         setHasOptionsMenu(true);
         View view = inflater.inflate(R.layout.fragment_currency_list, container, false);
 
-        AppCompatActivity activity = (AppCompatActivity) getActivity();
-        if (activity != null) {
-            if (activity.getSupportActionBar() != null) {
-                activity.getSupportActionBar().setDisplayHomeAsUpEnabled(true);
-            }
-        }
-
         updateUI(view);
         view.findViewById(R.id.floatingActionButton).setOnClickListener(v -> {
             Intent intent = CurrencyActivity.newIntent(getContext(), 0);

@@ -20,10 +20,6 @@ public class LoanCalculatorActivity extends FragmentActivityBase {
 
         setContentView(R.layout.activity_loan_calculator);
 
-        if (getSupportActionBar() != null) {
-            getSupportActionBar().setDisplayHomeAsUpEnabled(true);
-        }
-
         FragmentManager fm = getSupportFragmentManager();
         fm.beginTransaction()
                 .add(R.id.loan_options, new LoanCalculatorOptionsFragment())
