@@ -9,7 +9,7 @@ import java.util.StringTokenizer;
 
 import ru.alexeystarchikov.moneywallet.StringUtils;
 
-public class AccountHelper<T> {
+public class AccountHelper {
     public static <T> T getValue(String info, String name, T defaultValue) {
         String valueToken = getValueToken(info, name);
         if (StringUtils.isEmpty(valueToken))

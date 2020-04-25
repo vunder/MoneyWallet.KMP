@@ -9,6 +9,8 @@ import androidx.lifecycle.MutableLiveData;
 import androidx.lifecycle.ViewModel;
 import androidx.preference.PreferenceManager;
 
+import org.greenrobot.eventbus.EventBus;
+
 import java.math.BigDecimal;
 import java.util.List;
 
@@ -18,14 +20,17 @@ import ru.alexeystarchikov.moneywallet.Models.AccountType;
 import ru.alexeystarchikov.moneywallet.Models.Currency;
 import ru.alexeystarchikov.moneywallet.Models.Transaction;
 import ru.alexeystarchikov.moneywallet.R;
+import ru.alexeystarchikov.moneywallet.Services.Notifications.ModelFactory;
+import ru.alexeystarchikov.moneywallet.Services.Notifications.Models.TransactionNotification;
+import ru.alexeystarchikov.moneywallet.Services.Notifications.Models.TransactionNotificationPair;
 import ru.alexeystarchikov.moneywallet.StringUtils;
+import ru.alexeystarchikov.moneywallet.helpers.AccountHelper;
 import ru.alexeystarchikov.moneywallet.helpers.PreferencesHelper;
 
 public class AccountEditViewModel extends ViewModel {
     private MoneyWalletDatabase database;
 
     private int accountId;
-    private int currencyId;
     private Currency currency;
     private String name;
     private AccountType type;
@@ -34,19 +39,22 @@ public class AccountEditViewModel extends ViewModel {
     private boolean considered;
     private String description;
     private String additionalInfo;
+    private byte[] image;
     private boolean preserveDecimals;
 
     private MutableLiveData<Boolean> editModeData = new MutableLiveData<>();
     private MutableLiveData<String> nameData = new MutableLiveData<>();
+    private MutableLiveData<Currency> currencyData = new MutableLiveData<>();
     private MutableLiveData<String> initialBalanceTextData = new MutableLiveData<>();
     private MutableLiveData<AccountType> typeData = new MutableLiveData<>();
     private MutableLiveData<Boolean> openedData = new MutableLiveData<>();
     private MutableLiveData<Boolean> consideredData = new MutableLiveData<>();
     private MutableLiveData<String> descriptionData = new MutableLiveData<>();
     private MutableLiveData<String> additionalInfoData = new MutableLiveData<>();
+    private MutableLiveData<byte[]> imageData = new MutableLiveData<>();
 
     @Inject
-    public AccountEditViewModel(MoneyWalletDatabase database) {
+    AccountEditViewModel(MoneyWalletDatabase database) {
         this.database = database;
     }
 
@@ -55,7 +63,6 @@ public class AccountEditViewModel extends ViewModel {
         initialBalance = BigDecimal.ZERO;
         if (accountId > 0) {
             Account account = database.getAccountDao().get(accountId);
-            currencyId = account.getCurrencyId();
             currency = database.getCurrencyDao().getForAccount(accountId);
             name = account.getName();
             type = account.getType();
@@ -63,6 +70,7 @@ public class AccountEditViewModel extends ViewModel {
             considered = account.isConsiderBalance();
             description = account.getDescription();
             additionalInfo = account.getAdditioanlInfo();
+            image = account.getImage();
         } else {
             currency = database.getCurrencyDao().getMainCurrency();
             if (currency == null) {
@@ -76,25 +84,27 @@ public class AccountEditViewModel extends ViewModel {
                 database.getCurrencyDao().add(new Currency("US Dollar", "$", 2, "USD", true, true));
                 currency = database.getCurrencyDao().getMainCurrency();
             }
-            currencyId = currency.getId();
             name = "";
             type = AccountType.Cash;
             opened = true;
             considered = true;
             description = null;
             additionalInfo = null;
+            image = null;
         }
         preserveDecimals = PreferenceManager.getDefaultSharedPreferences(context).getBoolean(PreferencesHelper.PRESERVE_DECIMALS, false);
         currency.setPreserveDecimals(preserveDecimals);
 
         editModeData.postValue(accountId > 0);
         nameData.postValue(name);
+        currencyData.postValue(currency);
         typeData.postValue(type);
         initialBalanceTextData.postValue(currency.amountToText(initialBalance));
         openedData.postValue(opened);
         consideredData.postValue(considered);
         descriptionData.postValue(description);
         additionalInfoData.postValue(additionalInfo);
+        imageData.postValue(image);
     }
 
     public LiveData<Boolean> editMode() {
@@ -129,12 +139,28 @@ public class AccountEditViewModel extends ViewModel {
         return additionalInfoData;
     }
 
+    public LiveData<byte[]> image() {
+        return imageData;
+    }
+
+    public String getName() {
+        return name;
+    }
+
     public BigDecimal getInitialBalance() {
         return initialBalance;
     }
 
     public Currency getCurrency() {
         return currency;
+    }
+
+    public byte[] getImage() {
+        return image;
+    }
+
+    public AccountType getType() {
+        return type;
     }
 
     public void setName(String value) {
@@ -148,6 +174,10 @@ public class AccountEditViewModel extends ViewModel {
         if (type != value) {
             type = value;
             typeData.postValue(value);
+            if (!StringUtils.isEmpty(additionalInfo)) {
+                additionalInfo = null;
+                additionalInfoData.postValue(null);
+            }
         }
     }
 
@@ -179,6 +209,35 @@ public class AccountEditViewModel extends ViewModel {
         }
     }
 
+    public <T> T getAdditionalValue(String name, T defaultValue) {
+        return AccountHelper.getValue(additionalInfo, name, defaultValue);
+    }
+
+    public <T> void setAdditionalValue(String name, T value) {
+        String info = AccountHelper.setValue(additionalInfo, name, value);
+        if (StringUtils.textChanged(info, additionalInfo)) {
+            additionalInfo = info;
+            additionalInfoData.postValue(info);
+        }
+    }
+
+    public void setImage(byte[] value) {
+        if (image != value) {
+            image = value;
+            imageData.postValue(value);
+        }
+    }
+
+    public void setCurrency(Currency value) {
+        if (!currency.equals(value)) {
+            currency = value;
+            currency.setPreserveDecimals(preserveDecimals);
+            currencyData.postValue(currency);
+            initialBalanceTextData.postValue(currency.amountToText(initialBalance));
+            additionalInfoData.postValue(additionalInfo);
+        }
+    }
+
     public void save(Context context) {
         Account account = accountId > 0
                 ? database.getAccountDao().get(accountId)
@@ -189,9 +248,13 @@ public class AccountEditViewModel extends ViewModel {
         account.setConsiderBalance(considered);
         account.setDescription(description);
         account.setAdditioanlInfo(additionalInfo);
-        account.setCurrencyId(currencyId);
+        account.setCurrencyId(currency.getId());
+        account.setImage(image);
         if (accountId > 0) {
+            boolean needResetReview = database.getAccountDao().get(accountId).isConsiderBalance() != account.isConsiderBalance();
             database.getAccountDao().update(account);
+            if (needResetReview)
+                PreferencesHelper.resetReview(context);
         } else {
             account.setId((int) database.getAccountDao().add(account));
             if (initialBalance.compareTo(BigDecimal.ZERO) != 0) {
@@ -201,8 +264,10 @@ public class AccountEditViewModel extends ViewModel {
                 transaction.setConfirmed(true);
                 transaction.setMemo(context.getString(R.string.account_edit_initial_balance_transaction_memo));
                 transaction.setId((int) database.getTransactionDao().add(transaction));
+
+                TransactionNotification newTransactionNotification = ModelFactory.toNotification(database, transaction);
+                EventBus.getDefault().post(new TransactionNotificationPair(null, newTransactionNotification));
             }
         }
-        PreferencesHelper.resetReview(context);
     }
 }
