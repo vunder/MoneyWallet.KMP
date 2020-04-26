@@ -52,25 +52,14 @@ public class App extends Application implements Application.ActivityLifecycleCal
         Crashes.setListener(getCrashesListener());
         AppCenter.start(this, BuildConfig.AppCenterSecret, Analytics.class, Crashes.class);
 
-//        if (LeakCanary.isInAnalyzerProcess(this)) {
-//            // This process is dedicated to LeakCanary for heap analysis.
-//            // You should not init your app in this process.
-//            return;
-//        }
-//        LeakCanary.install(this);
-
         mAppComponent = DaggerAppComponent.builder()
                 .appModule(new AppModule(this))
                 .databaseModule(new DatabaseModule())
                 .internalInfrastructureModule(new InternalInfrastructureModule())
                 .build();
 
-        //ProcessLifecycleOwner.get().getLifecycle().addObserver(new ApplicationObserver());
         registerActivityLifecycleCallbacks(this);
 
-        // Enable RxJava assembly stack collection, to make RxJava crash reports clear and unique
-        // Make sure this is called AFTER setting up any Crash reporting mechanism as Crashlytics
-//        RxJava2Debug.enableRxJava2AssemblyTracking();//new String[]{"com.example.myapp", "com.example.mylibrary"});
         RxJavaPlugins.setErrorHandler(exception -> CrashesHelper.logError(exception, "setErrorHandler"));
     }
 
