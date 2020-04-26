@@ -73,7 +73,7 @@ public abstract class MoneyWalletDatabaseInternal extends RoomDatabase {
     public abstract OptionDao getOptionDao();
     public abstract HistoryScheduledTransactionDao getHistoryScheduledTransactionDao();
 
-    static MoneyWalletDatabaseInternal createInstance(Context context) {
+    static synchronized MoneyWalletDatabaseInternal createInstance(Context context) {
         MoneyWalletDatabaseInternal instance = Room.databaseBuilder(context, MoneyWalletDatabaseInternal.class, "moneywallet.sqlite")
                 .addMigrations(Migration_1_2.MIGRATION)
                 .addMigrations(Migration_2_3.MIGRATION)
