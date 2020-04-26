@@ -16,6 +16,7 @@ import ru.alexeystarchikov.moneywallet.R;
 class DatabasePopulator {
     void populate(Context context, SupportSQLiteDatabase db) {
         populateCurrencies(db);
+        populateCategories(context, db);
         populateAccounts(context, db);
     }
 
@@ -242,6 +243,39 @@ class DatabasePopulator {
         getMainCurrency(db);
     }
 
+    private void populateCategories(Context context, SupportSQLiteDatabase db) {
+        Cursor cursor = db.query("SELECT COUNT(*) FROM Category");
+        if (cursor == null)
+            return;
+        if (cursor.moveToNext() && cursor.getInt(0) <= 0) {
+            String parentName = context.getString(R.string.db_category1_salary);
+            int c1 = insertCategory(db, parentName, true);
+            insertCategory(db, context.getString(R.string.db_category1_sub1_basic), parentName, true, c1);
+            insertCategory(db, context.getString(R.string.db_category1_sub2_bonus), parentName, true, c1);
+            insertCategory(db, context.getString(R.string.db_category1_sub3_overtime), parentName, true, c1);
+
+            parentName = context.getString(R.string.db_category2_automobile);
+            int c2 = insertCategory(db, parentName, false);
+            insertCategory(db, context.getString(R.string.db_category2_sub1_gasoline), parentName, false, c2);
+            insertCategory(db, context.getString(R.string.db_category2_sub2_repair), parentName, false, c2);
+            insertCategory(db, context.getString(R.string.db_category2_sub3_service), parentName, false, c2);
+
+            parentName = context.getString(R.string.db_category3_food);
+            int c3 = insertCategory(db, parentName, false);
+            insertCategory(db, context.getString(R.string.db_category3_sub1_products), parentName, false, c3);
+            insertCategory(db, context.getString(R.string.db_category3_sub2_lunch), parentName, false, c3);
+            insertCategory(db, context.getString(R.string.db_category3_sub3_restaurant), parentName, false, c3);
+
+            parentName = context.getString(R.string.db_category4_bills);
+            int c4 = insertCategory(db, parentName, false);
+            insertCategory(db, context.getString(R.string.db_category4_sub1_internet), parentName, false, c4);
+            insertCategory(db, context.getString(R.string.db_category4_sub2_phone), parentName, false, c4);
+            insertCategory(db, context.getString(R.string.db_category4_sub3_electricity), parentName, false, c4);
+            insertCategory(db, context.getString(R.string.db_category4_sub4_rent), parentName, false, c3);
+        }
+        cursor.close();
+    }
+
     private void populateAccounts(Context context, SupportSQLiteDatabase db) {
         Cursor cursor = db.query("SELECT COUNT(*) FROM Account");
         if (cursor == null)
@@ -255,12 +289,29 @@ class DatabasePopulator {
         cursor.close();
     }
 
+    private int insertCategory(SupportSQLiteDatabase db, String name, boolean income) {
+        db.execSQL(
+                "INSERT INTO Category (Name, FullName, IsIncome) VALUES (?,?,?)",
+                new Object[]{name, name, income}
+        );
+        try (Cursor cursor = db.query("SELECT CategoryID FROM Category ORDER BY CategoryID DESC LIMIT 1")) {
+            return cursor.moveToNext() ? cursor.getInt(0) : -1;
+        }
+    }
+
+    private void insertCategory(SupportSQLiteDatabase db, String name, String parentFullName, boolean income, Integer parentId) {
+        db.execSQL(
+                "INSERT INTO Category (Name, FullName, IsIncome, ParentCategoryCategoryID) VALUES (?,?,?,?)",
+                new Object[]{name, parentFullName + ":" + name, income, parentId}
+        );
+    }
+
     private int insertCurrency(SupportSQLiteDatabase db, String name, String suffix, int digits, String isoCode, boolean prefix, boolean main) {
         db.execSQL(
                 "INSERT INTO Currency (Name, ISOCode, Suffix, IsPrefix, Digits, IsMain) VALUES (?,?,?,?,?,?)",
                 new Object[]{name, isoCode, suffix, prefix, digits, main}
         );
-        try (Cursor cursor = db.query("select last_insert_rowid()")) {
+        try (Cursor cursor = db.query("SELECT CurrencyID FROM Currency ORDER BY CurrencyID DESC LIMIT 1")) {
             return cursor.moveToNext() ? cursor.getInt(0) : -1;
         }
     }
@@ -298,8 +349,8 @@ class DatabasePopulator {
 
     private void insertAccount(SupportSQLiteDatabase db, String name, AccountType type, int currencyId) {
         db.execSQL(
-                "INSERT INTO Account (Name, Type, CurrencyCurrencyID) VALUES (?,?,?)",
-                new Object[]{name, type, currencyId}
+                "INSERT INTO Account (Name, Type, IsOpen, ConsiderBalance, CurrencyCurrencyID) VALUES (?,?,1,1,?)",
+                new Object[]{name, type.getInt(), currencyId}
         );
     }
 }

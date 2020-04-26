@@ -9,12 +9,7 @@ import androidx.room.Room;
 import androidx.room.RoomDatabase;
 import androidx.sqlite.db.SupportSQLiteDatabase;
 
-import java.util.ArrayList;
-import java.util.Calendar;
-import java.util.Date;
-import java.util.GregorianCalendar;
-import java.util.List;
-import java.util.Locale;
+import java.util.concurrent.ExecutionException;
 
 import ru.alexeystarchikov.moneywallet.Dao.migrations.Indices;
 import ru.alexeystarchikov.moneywallet.Dao.migrations.Migration_1_2;
@@ -22,7 +17,6 @@ import ru.alexeystarchikov.moneywallet.Dao.migrations.Migration_2_3;
 import ru.alexeystarchikov.moneywallet.Dao.migrations.Triggers;
 import ru.alexeystarchikov.moneywallet.Models.Account;
 import ru.alexeystarchikov.moneywallet.Models.AccountGroupPair;
-import ru.alexeystarchikov.moneywallet.Models.AccountType;
 import ru.alexeystarchikov.moneywallet.Models.AccountsGroup;
 import ru.alexeystarchikov.moneywallet.Models.Budget;
 import ru.alexeystarchikov.moneywallet.Models.BudgetAccount;
@@ -46,7 +40,6 @@ import ru.alexeystarchikov.moneywallet.Models.Transaction;
 import ru.alexeystarchikov.moneywallet.Models.TransactionImage;
 import ru.alexeystarchikov.moneywallet.Models.TransactionLocation;
 import ru.alexeystarchikov.moneywallet.Models.Version;
-import ru.alexeystarchikov.moneywallet.R;
 
 @Database(
         entities = {
@@ -86,7 +79,7 @@ public abstract class MoneyWalletDatabaseInternal extends RoomDatabase {
     public abstract HistoryScheduledTransactionDao getHistoryScheduledTransactionDao();
 
     static synchronized MoneyWalletDatabaseInternal createInstance(Context context) {
-        MoneyWalletDatabaseInternal instance = Room.databaseBuilder(context, MoneyWalletDatabaseInternal.class, "moneywallet.sqlite")
+        return Room.databaseBuilder(context, MoneyWalletDatabaseInternal.class, "moneywallet.sqlite")
                 .addMigrations(Migration_1_2.MIGRATION)
                 .addMigrations(Migration_2_3.MIGRATION)
 //                .fallbackToDestructiveMigrationOnDowngrade()
@@ -101,59 +94,15 @@ public abstract class MoneyWalletDatabaseInternal extends RoomDatabase {
                     @Override
                     public void onOpen(@NonNull SupportSQLiteDatabase db) {
                         super.onOpen(db);
-                        new PopulateDbTask(context, db).execute();
+                        new DatabasePopulator().populate(context, db);
+//                        try {
+//                            new PopulateDbTask(context, db).execute().get();
+//                        } catch (ExecutionException | InterruptedException ignored) {
+//                        }
                     }
                 })
                 .allowMainThreadQueries()
                 .build();
-
-        CurrencyDao currencies = instance.getCurrencyDao();
-        CurrencyRateDao rates = instance.getCurrencyRateDao();
-        List<Currency> currencyList = new ArrayList<>();
-        Date date;
-        if (!currencies.hasItems()) {
-            switch (Locale.getDefault().getCountry().toLowerCase()) {
-            }
-        }
-        CategoryDao categories = instance.getCategoryDao();
-        if (!categories.hasAny()) {
-            List<Category> categoryList = new ArrayList<>();
-            categoryList.add(new Category(context.getString(R.string.db_category1_salary), true));
-            categoryList.add(new Category(context.getString(R.string.db_category2_automobile), false));
-            categoryList.add(new Category(context.getString(R.string.db_category3_food), false));
-            categoryList.add(new Category(context.getString(R.string.db_category4_bills), false));
-            categories.add(categoryList);
-            categoryList = categories.all();
-            List<Category> subCategoryList = new ArrayList<>();
-            subCategoryList.add(new Category(context.getString(R.string.db_category1_sub1_basic), true,
-                    categoryList.get(0)));
-            subCategoryList.add(new Category(context.getString(R.string.db_category1_sub2_bonus), true,
-                    categoryList.get(0)));
-            subCategoryList.add(new Category(context.getString(R.string.db_category1_sub3_overtime), true,
-                    categoryList.get(0)));
-            subCategoryList.add(new Category(context.getString(R.string.db_category2_sub1_gasoline), false,
-                    categoryList.get(1)));
-            subCategoryList.add(new Category(context.getString(R.string.db_category2_sub2_repair), false,
-                    categoryList.get(1)));
-            subCategoryList.add(new Category(context.getString(R.string.db_category2_sub3_service), false,
-                    categoryList.get(1)));
-            subCategoryList.add(new Category(context.getString(R.string.db_category3_sub1_products), false,
-                    categoryList.get(2)));
-            subCategoryList.add(new Category(context.getString(R.string.db_category3_sub2_lunch), false,
-                    categoryList.get(2)));
-            subCategoryList.add(new Category(context.getString(R.string.db_category3_sub3_restaurant), false,
-                    categoryList.get(2)));
-            subCategoryList.add(new Category(context.getString(R.string.db_category4_sub1_internet), false,
-                    categoryList.get(3)));
-            subCategoryList.add(new Category(context.getString(R.string.db_category4_sub2_phone), false,
-                    categoryList.get(3)));
-            subCategoryList.add(new Category(context.getString(R.string.db_category4_sub3_electricity), false,
-                    categoryList.get(3)));
-            subCategoryList.add(new Category(context.getString(R.string.db_category4_sub4_rent), false,
-                    categoryList.get(3)));
-            categories.add(subCategoryList);
-        }
-        return instance;
     }
 
     private static class PopulateDbTask extends AsyncTask<Void, Void, Void> {
