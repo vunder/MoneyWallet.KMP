@@ -254,8 +254,7 @@ public class PINDialogFragment extends DialogFragment implements Pinview.PinView
         pinEntryView.clearFocus();
 
         Executor executor = ContextCompat.getMainExecutor(getActivity());
-        biometricPrompt = new BiometricPrompt(getActivity(),
-                executor, new BiometricPrompt.AuthenticationCallback() {
+        biometricPrompt = new BiometricPrompt(this, executor, new BiometricPrompt.AuthenticationCallback() {
             @Override
             public void onAuthenticationSucceeded(@NonNull BiometricPrompt.AuthenticationResult result) {
                 super.onAuthenticationSucceeded(result);

@@ -9,8 +9,6 @@ import androidx.room.Room;
 import androidx.room.RoomDatabase;
 import androidx.sqlite.db.SupportSQLiteDatabase;
 
-import java.util.concurrent.ExecutionException;
-
 import ru.alexeystarchikov.moneywallet.Dao.migrations.Indices;
 import ru.alexeystarchikov.moneywallet.Dao.migrations.Migration_1_2;
 import ru.alexeystarchikov.moneywallet.Dao.migrations.Migration_2_3;
@@ -87,6 +85,11 @@ public abstract class MoneyWalletDatabaseInternal extends RoomDatabase {
                     @Override
                     public void onCreate(@NonNull SupportSQLiteDatabase db) {
                         super.onCreate(db);
+                        new DatabasePopulator().populate(context, db);
+//                        try {
+//                            new PopulateDbTask(context, db).execute().get();
+//                        } catch (ExecutionException | InterruptedException ignored) {
+//                        }
                         Triggers.createTriggers(db);
                         Indices.createIndices(db);
                     }
@@ -94,11 +97,6 @@ public abstract class MoneyWalletDatabaseInternal extends RoomDatabase {
                     @Override
                     public void onOpen(@NonNull SupportSQLiteDatabase db) {
                         super.onOpen(db);
-                        new DatabasePopulator().populate(context, db);
-//                        try {
-//                            new PopulateDbTask(context, db).execute().get();
-//                        } catch (ExecutionException | InterruptedException ignored) {
-//                        }
                     }
                 })
                 .allowMainThreadQueries()
