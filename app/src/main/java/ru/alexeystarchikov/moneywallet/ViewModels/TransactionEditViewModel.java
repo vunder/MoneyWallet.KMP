@@ -538,6 +538,7 @@ public class TransactionEditViewModel extends AndroidViewModel {
             return;
 
         mDate = date;
+        updateNextPayDate();
         raiseDate();
         raiseChanged();
     }
