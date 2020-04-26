@@ -21,6 +21,7 @@ import java.util.Dictionary;
 import java.util.Hashtable;
 import java.util.List;
 
+import androidx.fragment.app.Fragment;
 import androidx.recyclerview.widget.LinearLayoutManager;
 import androidx.recyclerview.widget.RecyclerView;
 
@@ -96,6 +97,25 @@ public class TransactionSplitsFragment extends TransactionFragmentBase {
         }
 
         return view;
+    }
+
+    @Override
+    public void onResume() {
+        super.onResume();
+        Fragment fragment = getChildFragmentManager().findFragmentByTag("AddSplit");
+        if (fragment != null) {
+            ((SplitEditDialogFragment) fragment).setDialogListener(mViewModel::addSplit);
+        } else {
+            fragment = getChildFragmentManager().findFragmentByTag("DuplicateSplit");
+            if (fragment != null) {
+                ((SplitEditDialogFragment) fragment).setDialogListener(mViewModel::addSplit);
+            } else {
+                fragment = getChildFragmentManager().findFragmentByTag("EditSplit");
+                if (fragment != null) {
+//                    ((SplitEditDialogFragment) fragment).setDialogListener(s -> mViewModel.editSplit(split, s));
+                }
+            }
+        }
     }
 
     @Override
