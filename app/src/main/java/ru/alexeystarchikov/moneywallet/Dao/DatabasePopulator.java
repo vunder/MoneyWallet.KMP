@@ -271,7 +271,7 @@ class DatabasePopulator {
             insertCategory(db, context.getString(R.string.db_category4_sub1_internet), parentName, false, c4);
             insertCategory(db, context.getString(R.string.db_category4_sub2_phone), parentName, false, c4);
             insertCategory(db, context.getString(R.string.db_category4_sub3_electricity), parentName, false, c4);
-            insertCategory(db, context.getString(R.string.db_category4_sub4_rent), parentName, false, c3);
+            insertCategory(db, context.getString(R.string.db_category4_sub4_rent), parentName, false, c4);
         }
         cursor.close();
     }
