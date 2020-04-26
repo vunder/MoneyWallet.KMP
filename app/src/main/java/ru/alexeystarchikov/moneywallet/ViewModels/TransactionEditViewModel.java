@@ -858,11 +858,11 @@ public class TransactionEditViewModel extends AndroidViewModel {
         raiseChanged();
     }
 
-    public void setTags(List<String> tags) {
-        if (Arrays.equals(this.tags.toArray(), tags.toArray()))
+    public void setTags(List<String> value) {
+        if (this.tags != null && value != null && Arrays.equals(this.tags.toArray(), value.toArray()))
             return;
 
-        this.tags = tags;
+        this.tags = value != null ? value : new ArrayList<>();
         raiseTags();
     }
 
@@ -1413,7 +1413,6 @@ public class TransactionEditViewModel extends AndroidViewModel {
         if (mCurrency == null) {
             mCurrency = mDatabase.getCurrencyDao().getMainCurrency();
         }
-        raiseAmount();
         mAccountTextData.postValue(mAccount.getName());
         if (mAccount.getBalance() == null) {
             double balance = mDatabase.getAccountDao().getBalance(mAccount.getId());
@@ -1425,6 +1424,7 @@ public class TransactionEditViewModel extends AndroidViewModel {
             mCurrency.setPreserveDecimals(preserveDecimals);
             mAccountBalanceTextData.postValue(mCurrency.amountToText(mAccount.getBalance()));
         }
+        raiseAmount();
     }
 
     private void raiseMemo() {

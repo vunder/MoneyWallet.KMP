@@ -7,7 +7,6 @@ import androidx.sqlite.db.SupportSQLiteOpenHelper;
 import androidx.sqlite.db.SupportSQLiteQuery;
 
 public class MoneyWalletDatabase {
-
     public CurrencyDao getCurrencyDao() {
         return mDatabaseInternal.getCurrencyDao();
     }
@@ -45,7 +44,7 @@ public class MoneyWalletDatabase {
         return mDatabaseInternal.getHistoryScheduledTransactionDao();
     }
 
-    public static MoneyWalletDatabase createInstance(Context context) {
+    public static synchronized MoneyWalletDatabase createInstance(Context context) {
         return new MoneyWalletDatabase(MoneyWalletDatabaseInternal.createInstance(context));
     }
 

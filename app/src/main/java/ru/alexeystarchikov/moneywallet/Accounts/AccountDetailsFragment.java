@@ -1348,6 +1348,7 @@ public class AccountDetailsFragment extends Fragment implements OnBackPressed {
     private class TransactionAdapter extends PagedListAdapter<Transaction, RecyclerView.ViewHolder> {
         final LiveData<PagedList<Transaction>> transactionsList;
         private TransactionDao mTransactionsDao;
+        private boolean preserveDecimals;
         private Dictionary<Integer, Currency> mCurrencies = new Hashtable<>();
         private Dictionary<Integer, String> mAccounts = new Hashtable<>();
         private Dictionary<Integer, String> mReceivers = new Hashtable<>();
@@ -1381,6 +1382,7 @@ public class AccountDetailsFragment extends Fragment implements OnBackPressed {
                 }
             });
 
+            preserveDecimals = PreferenceManager.getDefaultSharedPreferences(activity).getBoolean(PreferencesHelper.PRESERVE_DECIMALS, false);
             this.database = database;
             mTransactionsDao = database.getTransactionDao();
             PagedList.Config pagedListConfig =
@@ -1660,6 +1662,7 @@ public class AccountDetailsFragment extends Fragment implements OnBackPressed {
             Currency currency = mCurrencies.get(accountId);
             if (currency == null) {
                 currency = db.getCurrencyDao().getForAccount(accountId);
+                currency.setPreserveDecimals(preserveDecimals);
                 mCurrencies.put(accountId, currency);
             }
         }
