@@ -11,6 +11,7 @@ import java.util.GregorianCalendar;
 import java.util.Locale;
 
 import ru.alexeystarchikov.moneywallet.Models.AccountType;
+import ru.alexeystarchikov.moneywallet.Models.AccountTypeTypeConverter;
 import ru.alexeystarchikov.moneywallet.Models.DateTypeConverter;
 import ru.alexeystarchikov.moneywallet.R;
 
@@ -351,7 +352,7 @@ class DatabasePopulator {
     private void insertAccount(SupportSQLiteDatabase db, String name, AccountType type, int currencyId) {
         db.execSQL(
                 "INSERT INTO Account (Name, Type, IsOpen, ConsiderBalance, CurrencyCurrencyID) VALUES (?,?,1,1,?)",
-                new Object[]{name, type.getInt(), currencyId}
+                new Object[]{name, AccountTypeTypeConverter.toInt(type), currencyId}
         );
     }
 }
