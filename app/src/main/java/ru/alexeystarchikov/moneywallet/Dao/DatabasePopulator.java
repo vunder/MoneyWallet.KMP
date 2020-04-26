@@ -11,6 +11,7 @@ import java.util.GregorianCalendar;
 import java.util.Locale;
 
 import ru.alexeystarchikov.moneywallet.Models.AccountType;
+import ru.alexeystarchikov.moneywallet.Models.DateTypeConverter;
 import ru.alexeystarchikov.moneywallet.R;
 
 class DatabasePopulator {
@@ -319,7 +320,7 @@ class DatabasePopulator {
     private void insertCurrencyRate(SupportSQLiteDatabase db, Date date, double rate, int currencyId) {
         db.execSQL(
                 "INSERT INTO CurrencyRate (ParentCurrencyCurrencyID, Date, Rate) VALUES (?,?,?)",
-                new Object[]{currencyId, date, rate}
+                new Object[]{currencyId, DateTypeConverter.toString(date), rate}
         );
     }
 
