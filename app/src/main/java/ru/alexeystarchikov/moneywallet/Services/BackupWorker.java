@@ -120,7 +120,7 @@ public class BackupWorker extends Worker {
         Request sessionRequest = new Request.Builder()
                 .url("https://api.onedrive.com/v1.0/drive/root:/MoneyWallet/Backup/" + filename + ":/createUploadSession")
                 .addHeader("Authorization", "bearer " + token.accessToken)
-                .post(RequestBody.create(MediaType.get("application/json"), "{\"item\": {\"name\": \"" + filename + "\"}}"))
+                .post(RequestBody.create(MediaType.get("application/json"), "{\"item\": {\"name\": \"" + filename + "\", \"@microsoft.graph.conflictBehavior\": \"rename\"}}"))
                 .build();
 
         Response sessionResponse;
@@ -167,14 +167,14 @@ public class BackupWorker extends Worker {
                 if (!partResponse.isSuccessful()) {
                     errorNotification(R.string.notifications_backup_error_send_part_response_error);
                     removeSession(client, uploadSession.uploadUrl, token.accessToken);
-                    CrashesHelper.logError(partResponse, "Send part");
+                    CrashesHelper.logError(partResponse, "Send part error");
                     return Result.retry();
                 }
             } catch (IOException e) {
                 e.printStackTrace();
                 errorNotification(R.string.notifications_backup_error_send_part_request_error);
                 removeSession(client, uploadSession.uploadUrl, token.accessToken);
-                CrashesHelper.logError(e, "Send part");
+                CrashesHelper.logError(e, "Send part exception");
                 return Result.retry();
             }
         }
