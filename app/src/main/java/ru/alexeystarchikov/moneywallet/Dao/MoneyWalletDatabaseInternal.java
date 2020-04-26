@@ -1,6 +1,7 @@
 package ru.alexeystarchikov.moneywallet.Dao;
 
 import android.content.Context;
+import android.os.AsyncTask;
 
 import androidx.annotation.NonNull;
 import androidx.room.Database;
@@ -61,16 +62,27 @@ import ru.alexeystarchikov.moneywallet.R;
 )
 public abstract class MoneyWalletDatabaseInternal extends RoomDatabase {
     public abstract CurrencyDao getCurrencyDao();
+
     public abstract CurrencyRateDao getCurrencyRateDao();
+
     public abstract AccountDao getAccountDao();
+
     public abstract CategoryDao getCategoryDao();
+
     public abstract ProjectDao getProjectDao();
+
     public abstract TransactionDao getTransactionDao();
+
     public abstract TagDao getTagDao();
+
     public abstract BudgetDao getBudgetDao();
+
     public abstract ScheduledTransactionDao getScheduledTransactionDao();
+
     public abstract ReceiverDao getReceiverDao();
+
     public abstract OptionDao getOptionDao();
+
     public abstract HistoryScheduledTransactionDao getHistoryScheduledTransactionDao();
 
     static synchronized MoneyWalletDatabaseInternal createInstance(Context context) {
@@ -82,10 +94,14 @@ public abstract class MoneyWalletDatabaseInternal extends RoomDatabase {
                     @Override
                     public void onCreate(@NonNull SupportSQLiteDatabase db) {
                         super.onCreate(db);
-                        //todo: Fill database
-                        //Creating triggers
                         Triggers.createTriggers(db);
                         Indices.createIndices(db);
+                    }
+
+                    @Override
+                    public void onOpen(@NonNull SupportSQLiteDatabase db) {
+                        super.onOpen(db);
+                        new PopulateDbTask(context, db).execute();
                     }
                 })
                 .allowMainThreadQueries()
@@ -384,16 +400,22 @@ public abstract class MoneyWalletDatabaseInternal extends RoomDatabase {
                     categoryList.get(3)));
             categories.add(subCategoryList);
         }
-        AccountDao accounts = instance.getAccountDao();
-        if (!accounts.hasItems()) {
-            Currency mainCurrency = currencies.getMainCurrency();
-            accounts.add(new Account(context.getString(R.string.db_account_cash), AccountType.Cash,
-                    mainCurrency));
-            accounts.add(new Account(context.getString(R.string.db_account_creditcard), AccountType.CreditCard,
-                    mainCurrency));
-            accounts.add(new Account(context.getString(R.string.db_account_bankaccount), AccountType.BankAccount,
-                    mainCurrency));
-        }
         return instance;
+    }
+
+    private static class PopulateDbTask extends AsyncTask<Void, Void, Void> {
+        private Context context;
+        private SupportSQLiteDatabase supportSQLiteDatabase;
+
+        PopulateDbTask(Context context, SupportSQLiteDatabase supportSQLiteDatabase) {
+            this.context = context;
+            this.supportSQLiteDatabase = supportSQLiteDatabase;
+        }
+
+        @Override
+        protected Void doInBackground(Void... params) {
+            new DatabasePopulator().populate(context, supportSQLiteDatabase);
+            return null;
+        }
     }
 }
