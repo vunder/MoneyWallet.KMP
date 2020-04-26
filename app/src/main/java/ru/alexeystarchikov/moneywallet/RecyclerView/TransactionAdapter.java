@@ -43,6 +43,7 @@ public class TransactionAdapter extends PagedListAdapter<Transaction, RecyclerVi
     private MoneyWalletDatabase mDatabase;
     private TransactionDao mTransactionsDao;
     private Dictionary<Integer, Currency> mCurrencies = new Hashtable<>();
+    private boolean preserveDecimals;
     private Dictionary<Integer, String> mAccounts = new Hashtable<>();
     private Dictionary<Integer, String> mReceivers = new Hashtable<>();
     private Dictionary<Integer, String> mCategories = new Hashtable<>();
@@ -73,6 +74,7 @@ public class TransactionAdapter extends PagedListAdapter<Transaction, RecyclerVi
             }
         });
 
+        preserveDecimals = PreferenceManager.getDefaultSharedPreferences(mActivity).getBoolean(PreferencesHelper.PRESERVE_DECIMALS, false);
         mActivity = activity;
         mDatabase = database;
         mTransactionsDao = database.getTransactionDao();
@@ -104,7 +106,6 @@ public class TransactionAdapter extends PagedListAdapter<Transaction, RecyclerVi
         Currency currency = mCurrencies.get(accountId);
         if (currency == null) {
             currency = db.getCurrencyDao().getForAccount(accountId);
-            boolean preserveDecimals = PreferenceManager.getDefaultSharedPreferences(mActivity).getBoolean(PreferencesHelper.PRESERVE_DECIMALS, false);
             currency.setPreserveDecimals(preserveDecimals);
             mCurrencies.put(accountId, currency);
         }

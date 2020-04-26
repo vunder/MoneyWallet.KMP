@@ -759,6 +759,7 @@ public class ScheduledTransactionListFragment extends Fragment {
         private MoneyWalletDatabase mDatabase;
         private List<ScheduleItem> mItems = new ArrayList<>();
         private Currency mMainCurrency;
+        private boolean preserveDecimals;
         private Dictionary<Integer, Currency> mCurrencies = new Hashtable<>();
         private Dictionary<Integer, String> mAccounts = new Hashtable<>();
         private Dictionary<Integer, String> mReceivers = new Hashtable<>();
@@ -807,15 +808,13 @@ public class ScheduledTransactionListFragment extends Fragment {
 
         private ScheduledTransactionAdapter(MoneyWalletDatabase database) {
             mDatabase = database;
+            preserveDecimals = PreferenceManager.getDefaultSharedPreferences(getContext()).getBoolean(PreferencesHelper.PRESERVE_DECIMALS, false);
         }
 
         void setItems(List<ScheduledTransaction> scheduledTransactions) {
             if (getContext() != null) {
                 mMainCurrency = mDatabase.getCurrencyDao().getMainCurrency();
-                if (getContext() != null) {
-                    boolean preserveDecimals = PreferenceManager.getDefaultSharedPreferences(getContext()).getBoolean(PreferencesHelper.PRESERVE_DECIMALS, false);
-                    mMainCurrency.setPreserveDecimals(preserveDecimals);
-                }
+                mMainCurrency.setPreserveDecimals(preserveDecimals);
                 mItems.clear();
                 String title = "";
                 ScheduledTransactionDao scheduleDao = mDatabase.getScheduledTransactionDao();
@@ -868,6 +867,7 @@ public class ScheduledTransactionListFragment extends Fragment {
             Currency currency = mCurrencies.get(accountId);
             if (currency == null) {
                 currency = mDatabase.getCurrencyDao().getForAccount(accountId);
+                currency.setPreserveDecimals(preserveDecimals);
                 mCurrencies.put(accountId, currency);
             }
         }

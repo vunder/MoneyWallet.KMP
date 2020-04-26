@@ -28,6 +28,7 @@ import javax.inject.Inject;
 
 import androidx.appcompat.app.AlertDialog;
 import androidx.fragment.app.Fragment;
+import androidx.preference.PreferenceManager;
 import androidx.recyclerview.widget.LinearLayoutManager;
 import androidx.recyclerview.widget.RecyclerView;
 import ru.alexeystarchikov.moneywallet.Dagger.App;
@@ -37,6 +38,7 @@ import ru.alexeystarchikov.moneywallet.Models.BudgetType;
 import ru.alexeystarchikov.moneywallet.Models.Currency;
 import ru.alexeystarchikov.moneywallet.helpers.BudgetBalanceHelper;
 import ru.alexeystarchikov.moneywallet.helpers.BudgetTypeHelper;
+import ru.alexeystarchikov.moneywallet.helpers.PreferencesHelper;
 import ru.alexeystarchikov.moneywallet.helpers.ScannerHelper;
 
 public class BudgetListFragment extends Fragment {
@@ -286,6 +288,10 @@ public class BudgetListFragment extends Fragment {
         BudgetAdapter(List<Budget> budgets) {
             mBudgets = budgets;
             mCurrency = mDatabase.getCurrencyDao().getMainCurrency();
+            if (getContext() != null) {
+                boolean preserveDecimals = PreferenceManager.getDefaultSharedPreferences(getContext()).getBoolean(PreferencesHelper.PRESERVE_DECIMALS, false);
+                mCurrency.setPreserveDecimals(preserveDecimals);
+            }
         }
 
         @Override
