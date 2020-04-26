@@ -858,11 +858,11 @@ public class TransactionEditViewModel extends AndroidViewModel {
         raiseChanged();
     }
 
-    public void setTags(List<String> tags) {
-        if (Arrays.equals(this.tags.toArray(), tags.toArray()))
+    public void setTags(List<String> value) {
+        if (this.tags != null && value != null && Arrays.equals(this.tags.toArray(), value.toArray()))
             return;
 
-        this.tags = tags;
+        this.tags = value != null ? value : new ArrayList<>();
         raiseTags();
     }
 
