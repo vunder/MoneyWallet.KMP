@@ -74,7 +74,7 @@ public class TransactionAdapter extends PagedListAdapter<Transaction, RecyclerVi
             }
         });
 
-        preserveDecimals = PreferenceManager.getDefaultSharedPreferences(mActivity).getBoolean(PreferencesHelper.PRESERVE_DECIMALS, false);
+        preserveDecimals = PreferenceManager.getDefaultSharedPreferences(activity).getBoolean(PreferencesHelper.PRESERVE_DECIMALS, false);
         mActivity = activity;
         mDatabase = database;
         mTransactionsDao = database.getTransactionDao();

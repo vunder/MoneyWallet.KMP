@@ -67,6 +67,7 @@ public class SplitEditDialogFragment extends DialogFragment {
                                                       String memo, int currencyId) {
         SplitEditDialogFragment fragment = new SplitEditDialogFragment();
         Bundle args = new Bundle();
+        args.putBoolean(ARG_NEW_SPLIT, true);
         if (categoryId != null) {
             args.putInt(ARG_CATEGORY_ID, categoryId);
         }
