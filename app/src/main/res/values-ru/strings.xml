@@ -258,7 +258,7 @@
 	<string name="dialog_purchase">Купить</string>
 
 	<string name="prefs_purchase">Купить</string>
-	<string name="prefs_purchase_description">Убрать рекламу и разблокировать все функции</string>
+	<string name="prefs_purchase_description">Разблокировать все функции</string>
 	<string name="prefs_purchase_unlock_sync">Вы можете приобрести полную версию программы, чтобы разблокировать синхронизацию</string>
 	<string name="prefs_purchase_unlock_title">Эта функция недоступна в бесплатной версии</string>
     <string name="prefs_app_theme">Тема</string>
@@ -270,6 +270,9 @@
 	<string name="prefs_app_web_site_vk">http://vk.com/MoneyWallet</string>
     <string name="prefs_about">О программе</string>
 	<string name="prefs_about_version">Текущая версия</string>
+	<string name="prefs_about_purchase_caption">Pro версия</string>
+	<string name="prefs_about_purchase_status_true">Куплена</string>
+	<string name="prefs_about_purchase_status_false">Не куплена</string>
 	<string name="prefs_trn_view_category">Список платежей</string>
 	<string name="prefs_trn_view_show_time">Отображаться время</string>
 	<string name="prefs_trn_view_show_time_description">Отображаться время платежа в списке</string>

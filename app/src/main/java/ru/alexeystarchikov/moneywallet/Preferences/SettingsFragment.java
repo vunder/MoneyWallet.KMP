@@ -128,6 +128,9 @@ public class SettingsFragment extends PreferenceFragmentCompat implements Purcha
             preference.setEnabled(false);
         }
 
+        if (billingClient != null) {
+            billingClient.endConnection();
+        }
         billingClient = BillingClient.newBuilder(getContext())
                 .setListener(this)
                 .enablePendingPurchases()
@@ -160,7 +163,7 @@ public class SettingsFragment extends PreferenceFragmentCompat implements Purcha
 
             @Override
             public void onBillingServiceDisconnected() {
-                billingClient.startConnection(this);
+//                billingClient.startConnection(this);
             }
         });
     }

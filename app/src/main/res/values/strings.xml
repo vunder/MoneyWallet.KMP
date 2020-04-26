@@ -259,7 +259,7 @@
     <string name="prefs_database_reset_images">Images</string>
     <string name="prefs_database_reset_complete">Database reset complete</string>
     <string name="prefs_purchase">Purchase</string>
-    <string name="prefs_purchase_description">Remove advertisement and unlock all features</string>
+    <string name="prefs_purchase_description">Unlock all features</string>
     <string name="prefs_purchase_unlock_sync">You can purchase additional product to unlock synchronization</string>
     <string name="prefs_purchase_unlock_title">This feature is unavailable in free version</string>
     <string name="prefs_app_theme">Theme</string>
@@ -271,6 +271,9 @@
     <string name="prefs_app_web_site_vk">http://vk.com/MoneyWallet</string>
     <string name="prefs_about">About</string>
     <string name="prefs_about_version">Current version</string>
+    <string name="prefs_about_purchase_caption">Pro version</string>
+    <string name="prefs_about_purchase_status_true">Purchased</string>
+    <string name="prefs_about_purchase_status_false">Not purchased</string>
     <string name="prefs_trn_view_category">List of transactions</string>
     <string name="prefs_trn_view_show_time">Show time</string>
     <string name="prefs_trn_view_show_time_description">Show transaction time in the list of transactions</string>
