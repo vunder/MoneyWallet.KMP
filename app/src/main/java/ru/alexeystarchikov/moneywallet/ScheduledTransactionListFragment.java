@@ -339,10 +339,11 @@ public class ScheduledTransactionListFragment extends Fragment {
                 policy = ExistingPeriodicWorkPolicy.REPLACE;
             }
 
-            WorkManager.getInstance(context).enqueueUniquePeriodicWork("ScheduledTransactions", policy, scheduleRequest);
             WorkManager.getInstance(context).cancelUniqueWork("ScheduleExecution");
+            WorkManager.getInstance(context).enqueueUniquePeriodicWork("ScheduledTransactions", policy, scheduleRequest);
         } else {
             WorkManager.getInstance(context).cancelUniqueWork("ScheduledTransactions");
+            WorkManager.getInstance(context).cancelUniqueWork("ScheduleExecution");
         }
     }
 }
