@@ -10,6 +10,7 @@ import android.util.Log;
 
 import androidx.annotation.NonNull;
 import androidx.core.app.NotificationManagerCompat;
+import androidx.work.Data;
 import androidx.work.Worker;
 import androidx.work.WorkerParameters;
 
@@ -43,6 +44,7 @@ public class BackupWorker extends Worker {
     private static final String CHANNEL_ID = "database_backup_channel";
     private static final int SESSION_PART_SIZE = 327680;
     private static final String TAG = BackupWorker.class.getSimpleName();
+    private static final String LAST_EXECUTED_TIME = "last_executed_time";
 
     public BackupWorker(@NonNull Context context, @NonNull WorkerParameters workerParams) {
         super(context, workerParams);
@@ -204,7 +206,10 @@ public class BackupWorker extends Worker {
 //        }
 
         finishNotification();
-        return Result.success();
+        Data result = new Data.Builder()
+                .putLong(LAST_EXECUTED_TIME, Calendar.getInstance(Locale.getDefault()).getTimeInMillis())
+                .build();
+        return Result.success(result);
     }
 
     private void createNotificationChannel() {
