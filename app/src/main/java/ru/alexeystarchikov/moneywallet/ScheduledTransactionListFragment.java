@@ -65,7 +65,7 @@ import ru.alexeystarchikov.moneywallet.Services.HistoryScheduledTransactionFacto
 import ru.alexeystarchikov.moneywallet.Services.Notifications.ModelFactory;
 import ru.alexeystarchikov.moneywallet.Services.Notifications.Models.TransactionNotification;
 import ru.alexeystarchikov.moneywallet.Services.Notifications.Models.TransactionNotificationPair;
-import ru.alexeystarchikov.moneywallet.Services.ScheduleExecutionWorker;
+import ru.alexeystarchikov.moneywallet.Services.ScheduledTransactionsWorker;
 import ru.alexeystarchikov.moneywallet.Services.ScheduledTransactionFactory;
 import ru.alexeystarchikov.moneywallet.Services.TransactionFactory;
 import ru.alexeystarchikov.moneywallet.helpers.DateTimeHelper;
@@ -474,14 +474,14 @@ public class ScheduledTransactionListFragment extends Fragment {
             if (now.after(calendar))
                 calendar.add(Calendar.DATE, 1);
 
-            PeriodicWorkRequest scheduleRequest = new PeriodicWorkRequest.Builder(ScheduleExecutionWorker.class, 1, TimeUnit.DAYS, 15, TimeUnit.MINUTES)
+            PeriodicWorkRequest scheduleRequest = new PeriodicWorkRequest.Builder(ScheduledTransactionsWorker.class, 1, TimeUnit.DAYS, 15, TimeUnit.MINUTES)
                     .setInitialDelay(calendar.getTimeInMillis() - now.getTimeInMillis(), TimeUnit.MILLISECONDS)
                     .setBackoffCriteria(BackoffPolicy.EXPONENTIAL, PeriodicWorkRequest.MIN_PERIODIC_FLEX_MILLIS, TimeUnit.MILLISECONDS)
                     .build();
 
             ExistingPeriodicWorkPolicy policy = ExistingPeriodicWorkPolicy.KEEP;
             try {
-                List<WorkInfo> info = WorkManager.getInstance(context).getWorkInfosForUniqueWork("ScheduleExecution").get();
+                List<WorkInfo> info = WorkManager.getInstance(context).getWorkInfosForUniqueWork("ScheduledTransactions").get();
                 if (info.isEmpty() || info.get(0).getState().isFinished()) {
                     policy = ExistingPeriodicWorkPolicy.REPLACE;
                 }
@@ -489,9 +489,10 @@ public class ScheduledTransactionListFragment extends Fragment {
                 policy = ExistingPeriodicWorkPolicy.REPLACE;
             }
 
-            WorkManager.getInstance(context).enqueueUniquePeriodicWork("ScheduleExecution", policy, scheduleRequest);
-        } else {
+            WorkManager.getInstance(context).enqueueUniquePeriodicWork("ScheduledTransactions", policy, scheduleRequest);
             WorkManager.getInstance(context).cancelUniqueWork("ScheduleExecution");
+        } else {
+            WorkManager.getInstance(context).cancelUniqueWork("ScheduledTransactions");
         }
     }
 

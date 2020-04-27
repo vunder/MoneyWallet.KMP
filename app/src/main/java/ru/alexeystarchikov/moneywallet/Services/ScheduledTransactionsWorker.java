@@ -12,6 +12,7 @@ import android.text.TextUtils;
 import androidx.annotation.NonNull;
 import androidx.core.app.NotificationManagerCompat;
 import androidx.core.app.TaskStackBuilder;
+import androidx.work.Data;
 import androidx.work.Worker;
 import androidx.work.WorkerParameters;
 
@@ -37,10 +38,11 @@ import ru.alexeystarchikov.moneywallet.helpers.AppLanguageHelper;
 import ru.alexeystarchikov.moneywallet.helpers.DateTimeHelper;
 import ru.alexeystarchikov.moneywallet.helpers.PreferencesHelper;
 
-public class ScheduleExecutionWorker extends Worker {
+public class ScheduledTransactionsWorker extends Worker {
     private static final String CHANNEL_ID = "schedule_execution_channel";
+    private static final String LAST_EXECUTED_TIME = "last_executed_time";
 
-    public ScheduleExecutionWorker(@NonNull Context context, @NonNull WorkerParameters workerParams) {
+    public ScheduledTransactionsWorker(@NonNull Context context, @NonNull WorkerParameters workerParams) {
         super(context, workerParams);
         AppLanguageHelper.changeLanguage(context);
     }
@@ -52,7 +54,10 @@ public class ScheduleExecutionWorker extends Worker {
         MoneyWalletDatabase database = MoneyWalletDatabase.createInstance(getApplicationContext());
         processAutoExecution(database);
         processScheduleNotifications(database);
-        return Result.success();
+        Data result = new Data.Builder()
+                .putLong(LAST_EXECUTED_TIME, Calendar.getInstance(Locale.getDefault()).getTimeInMillis())
+                .build();
+        return Result.success(result);
     }
 
     private void processAutoExecution(MoneyWalletDatabase database) {
