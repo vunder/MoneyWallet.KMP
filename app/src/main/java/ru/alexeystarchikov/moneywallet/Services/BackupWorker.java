@@ -253,12 +253,18 @@ public class BackupWorker extends Worker {
     }
 
     private void updateNotification(int messageId) {
-        builder.setContentText(getString(messageId));
+        builder
+                .setContentText(getString(messageId))
+                .setOngoing(true)
+                .setOnlyAlertOnce(true);
         notificationManager.notify(1, builder.build());
     }
 
     private void progressNotification(int progress, int max) {
-        builder.setProgress(max, progress, false);
+        builder
+                .setProgress(max, progress, false)
+                .setOngoing(true)
+                .setOnlyAlertOnce(true);
         notificationManager.notify(1, builder.build());
     }
 
@@ -266,6 +272,8 @@ public class BackupWorker extends Worker {
         builder
                 .setContentText(getString(R.string.notifications_backup_done))
                 .setProgress(0, 0, false)
+                .setOngoing(false)
+                .setOnlyAlertOnce(false)
                 .setAutoCancel(true);
         notificationManager.notify(1, builder.build());
     }
@@ -274,6 +282,8 @@ public class BackupWorker extends Worker {
         builder
                 .setContentText(getString(messageId))
                 .setProgress(0, 0, false)
+                .setOngoing(false)
+                .setOnlyAlertOnce(false)
                 .setAutoCancel(true);
         notificationManager.notify(1, builder.build());
     }
