@@ -83,9 +83,8 @@ public class BudgetDetailsFragment extends Fragment {
 
         if (getActivity() != null) {
             ((App) getActivity().getApplication()).getAppComponent().inject(this);
+            mViewModel = new ViewModelProvider(getActivity(), mViewModelFactory).get(BudgetDetailsViewModel.class);
         }
-
-        mViewModel = new ViewModelProvider(this, mViewModelFactory).get(BudgetDetailsViewModel.class);
     }
 
     @Nullable
