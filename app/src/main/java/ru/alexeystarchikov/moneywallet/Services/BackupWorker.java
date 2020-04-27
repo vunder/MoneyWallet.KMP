@@ -78,7 +78,7 @@ public class BackupWorker extends Worker {
         if (refreshToken.isEmpty()) {
             //No refresh token
             errorNotification(R.string.notifications_backup_error_need_to_sign_in);
-            return Result.success();
+            return Result.success(getResultData());
         }
 
         OkHttpClient client = new OkHttpClient.Builder()
@@ -206,10 +206,7 @@ public class BackupWorker extends Worker {
 //        }
 
         finishNotification();
-        Data result = new Data.Builder()
-                .putLong(LAST_EXECUTED_TIME, Calendar.getInstance(Locale.getDefault()).getTimeInMillis())
-                .build();
-        return Result.success(result);
+        return Result.success(getResultData());
     }
 
     private void createNotificationChannel() {
@@ -287,5 +284,11 @@ public class BackupWorker extends Worker {
 
     private String getString(int stringId) {
         return getApplicationContext().getString(stringId);
+    }
+
+    private Data getResultData() {
+        return new Data.Builder()
+                .putLong(LAST_EXECUTED_TIME, Calendar.getInstance(Locale.getDefault()).getTimeInMillis())
+                .build();
     }
 }
