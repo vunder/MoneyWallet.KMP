@@ -31,12 +31,12 @@ import ru.alexeystarchikov.moneywallet.Models.Currency;
 import ru.alexeystarchikov.moneywallet.Models.ScheduledTransaction;
 import ru.alexeystarchikov.moneywallet.Models.Transaction;
 import ru.alexeystarchikov.moneywallet.R;
-import ru.alexeystarchikov.moneywallet.ScheduledTransactionListFragment;
 import ru.alexeystarchikov.moneywallet.Services.Notifications.ModelFactory;
 import ru.alexeystarchikov.moneywallet.TransactionActivity;
 import ru.alexeystarchikov.moneywallet.helpers.AppLanguageHelper;
 import ru.alexeystarchikov.moneywallet.helpers.DateTimeHelper;
 import ru.alexeystarchikov.moneywallet.helpers.PreferencesHelper;
+import ru.alexeystarchikov.moneywallet.helpers.ScheduledTransactionHelper;
 
 public class ScheduledTransactionsWorker extends Worker {
     private static final String CHANNEL_ID = "schedule_execution_channel";
@@ -72,7 +72,7 @@ public class ScheduledTransactionsWorker extends Worker {
                 continue;
 
             executed = true;
-            int id = ScheduledTransactionListFragment.executeScheduledTransaction(getApplicationContext(), database, scheduledTransaction, false);
+            int id = ScheduledTransactionHelper.executeScheduledTransaction(getApplicationContext(), database, scheduledTransaction, false);
             if (OneDriveClientWrapper.isSyncEnabled(getApplicationContext())) {
                 TransactionModel newTransaction = TransactionModel.toTransactionModel(ModelFactory.toNotification(database, database.getTransactionDao().get(id)));
                 TransactionsSynchronizationService.saveToCache(getApplicationContext(), null, newTransaction);
