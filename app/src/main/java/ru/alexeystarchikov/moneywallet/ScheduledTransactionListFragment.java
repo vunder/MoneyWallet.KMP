@@ -317,6 +317,18 @@ public class ScheduledTransactionListFragment extends Fragment {
 
     private void launchBackgroundTasks(Context context, boolean enabled) {
         if (enabled) {
+            ExistingPeriodicWorkPolicy policy = ExistingPeriodicWorkPolicy.KEEP;
+            try {
+                List<WorkInfo> info = WorkManager.getInstance(context).getWorkInfosForUniqueWork("ScheduledTransactions").get();
+                if (info.isEmpty() || info.get(0).getState().isFinished()) {
+                    policy = ExistingPeriodicWorkPolicy.REPLACE;
+                } else if (info.get(0).getState() == WorkInfo.State.ENQUEUED) {
+                    return;
+                }
+            } catch (ExecutionException | InterruptedException ignored) {
+                policy = ExistingPeriodicWorkPolicy.REPLACE;
+            }
+
             Calendar now = Calendar.getInstance(Locale.getDefault());
             Calendar calendar = Calendar.getInstance(Locale.getDefault());
             DateTimeHelper.resetTime(calendar);
@@ -328,16 +340,6 @@ public class ScheduledTransactionListFragment extends Fragment {
                     .setInitialDelay(calendar.getTimeInMillis() - now.getTimeInMillis(), TimeUnit.MILLISECONDS)
                     .setBackoffCriteria(BackoffPolicy.EXPONENTIAL, PeriodicWorkRequest.MIN_PERIODIC_FLEX_MILLIS, TimeUnit.MILLISECONDS)
                     .build();
-
-            ExistingPeriodicWorkPolicy policy = ExistingPeriodicWorkPolicy.KEEP;
-            try {
-                List<WorkInfo> info = WorkManager.getInstance(context).getWorkInfosForUniqueWork("ScheduledTransactions").get();
-                if (info.isEmpty() || info.get(0).getState().isFinished()) {
-                    policy = ExistingPeriodicWorkPolicy.REPLACE;
-                }
-            } catch (ExecutionException | InterruptedException ignored) {
-                policy = ExistingPeriodicWorkPolicy.REPLACE;
-            }
 
             WorkManager.getInstance(context).cancelUniqueWork("ScheduleExecution");
             WorkManager.getInstance(context).enqueueUniquePeriodicWork("ScheduledTransactions", policy, scheduleRequest);
