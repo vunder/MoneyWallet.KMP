@@ -186,7 +186,7 @@ public class ScheduledTransactionsWorker extends Worker {
         if (Build.VERSION.SDK_INT >= Build.VERSION_CODES.O) {
             String name = getString(R.string.notifications_schedule_execution_channel_name);
             String descriptionText = getString(R.string.notifications_schedule_execution_channel_description);
-            int importance = NotificationManager.IMPORTANCE_LOW;
+            int importance = NotificationManager.IMPORTANCE_DEFAULT;
             NotificationChannel channel = new NotificationChannel(CHANNEL_ID, name, importance);
             channel.setShowBadge(false);
             channel.setDescription(descriptionText);
