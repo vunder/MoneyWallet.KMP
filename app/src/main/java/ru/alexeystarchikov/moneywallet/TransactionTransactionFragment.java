@@ -562,7 +562,8 @@ public class TransactionTransactionFragment extends TransactionFragmentBase {
             SharedPreferences orderPrefs = getContext().getSharedPreferences(PreferencesHelper.TRANSACTION_FIELDS_ORDER_CONTAINER, Context.MODE_PRIVATE);
             for (int i = 0; i < views.size(); ++i) {
                 View child = views.get(i);
-                int position = orderPrefs.getInt(child.getTag().toString(), -1);
+                String field = child.getTag().toString();
+                int position = orderPrefs.getInt(field, -1);
                 if (position >= 0) {
                     itemsLayout.removeView(child);
                     itemsLayout.addView(child, position);

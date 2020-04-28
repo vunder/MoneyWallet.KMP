@@ -438,19 +438,20 @@ public class ShortcutEditFragment extends Fragment {
     private void reorderFields() {
         if (getContext() != null) {
             List<View> views = new ArrayList<>(itemsLayout.getChildCount());
-            for (int i = 0; i < itemsLayout.getChildCount(); ++i) {
+            // Shifting because of "short" and "long" title fields
+            for (int i = 3; i < itemsLayout.getChildCount(); ++i) {
                 View child = itemsLayout.getChildAt(i);
                 if (child.getTag() != null) {
                     views.add(child);
                 }
             }
             SharedPreferences orderPrefs = getContext().getSharedPreferences(PreferencesHelper.TRANSACTION_FIELDS_ORDER_CONTAINER, Context.MODE_PRIVATE);
-            for (int i = 0; i < views.size(); ++i) {
-                View child = views.get(i);
-                int position = orderPrefs.getInt(child.getTag().toString(), -1);
+            for (View child : views) {
+                String field = child.getTag().toString();
+                int position = orderPrefs.getInt(field, -1);
                 if (position >= 0) {
                     itemsLayout.removeView(child);
-                    itemsLayout.addView(child, position);
+                    itemsLayout.addView(child, position + 3); // Shifting because of "short" and "long" title fields and "line"
                 }
             }
         }
