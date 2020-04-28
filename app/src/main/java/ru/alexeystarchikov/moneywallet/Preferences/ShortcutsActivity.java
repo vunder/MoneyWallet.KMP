@@ -8,7 +8,7 @@ import androidx.fragment.app.Fragment;
 import ru.alexeystarchikov.moneywallet.R;
 import ru.alexeystarchikov.moneywallet.SingleFragmentActivity;
 
-public class LinksActivity extends SingleFragmentActivity {
+public class ShortcutsActivity extends SingleFragmentActivity {
     @Override
     protected Fragment createFragment() {
         return LinksFragment.newInstance();
