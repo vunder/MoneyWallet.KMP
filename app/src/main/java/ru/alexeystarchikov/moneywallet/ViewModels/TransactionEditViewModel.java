@@ -358,7 +358,7 @@ public class TransactionEditViewModel extends AndroidViewModel {
         canChangeLocationData.postValue((isEditMode || useLocationByDefault) && !mIsScheduledTransaction);
     }
 
-    public void initFromTransaction(Transaction transaction) {
+    public void initFromTransaction(Transaction transaction, List<String> tags) {
         mConfirmed = transaction.isConfirmed();
         raiseConfirmed();
 
@@ -380,6 +380,9 @@ public class TransactionEditViewModel extends AndroidViewModel {
 
         mAccount = mDatabase.getAccountDao().get(transaction.getAccountId());
         raiseAccount();
+
+        this.tags = tags != null ? tags : new ArrayList<>();
+        raiseTags();
     }
 
     public Transaction asTransaction() {
@@ -527,6 +530,10 @@ public class TransactionEditViewModel extends AndroidViewModel {
 
     public Date getDate() {
         return mDate;
+    }
+
+    public List<String> getTags() {
+        return tags;
     }
 
     public boolean isScheduledMode() {

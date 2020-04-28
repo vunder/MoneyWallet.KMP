@@ -1,5 +1,7 @@
 package ru.alexeystarchikov.moneywallet.Preferences;
 
+import android.content.Context;
+import android.content.SharedPreferences;
 import android.content.pm.ShortcutInfo;
 import android.content.pm.ShortcutManager;
 import android.os.Build;
@@ -7,8 +9,10 @@ import android.os.Bundle;
 import android.view.LayoutInflater;
 import android.view.View;
 import android.view.ViewGroup;
+import android.widget.ArrayAdapter;
 import android.widget.Button;
 import android.widget.CheckBox;
+import android.widget.LinearLayout;
 import android.widget.Switch;
 import android.widget.TextView;
 
@@ -16,17 +20,23 @@ import androidx.annotation.NonNull;
 import androidx.annotation.Nullable;
 import androidx.annotation.RequiresApi;
 import androidx.appcompat.app.AlertDialog;
+import androidx.appcompat.widget.AppCompatAutoCompleteTextView;
 import androidx.fragment.app.Fragment;
 import androidx.fragment.app.FragmentActivity;
 import androidx.lifecycle.ViewModelProvider;
 
 import com.google.android.material.textfield.TextInputEditText;
 import com.google.android.material.textfield.TextInputLayout;
+import com.hootsuite.nachos.NachoTextView;
+import com.hootsuite.nachos.terminator.ChipTerminatorHandler;
 
 import java.math.BigDecimal;
+import java.util.ArrayList;
+import java.util.Arrays;
 import java.util.Calendar;
 import java.util.List;
 import java.util.Locale;
+import java.util.concurrent.TimeUnit;
 
 import javax.inject.Inject;
 
@@ -35,7 +45,9 @@ import butterknife.ButterKnife;
 import butterknife.OnCheckedChanged;
 import butterknife.OnClick;
 import butterknife.Unbinder;
+import io.reactivex.android.schedulers.AndroidSchedulers;
 import ru.alexeystarchikov.moneywallet.Dagger.App;
+import ru.alexeystarchikov.moneywallet.Dao.MoneyWalletDatabase;
 import ru.alexeystarchikov.moneywallet.Dialogs.AccountSelectionDialogFragment;
 import ru.alexeystarchikov.moneywallet.Dialogs.AmountDialogFragment;
 import ru.alexeystarchikov.moneywallet.Dialogs.CategorySelectionDialogFragment;
@@ -45,21 +57,28 @@ import ru.alexeystarchikov.moneywallet.Models.Account;
 import ru.alexeystarchikov.moneywallet.Models.Category;
 import ru.alexeystarchikov.moneywallet.Models.Transaction;
 import ru.alexeystarchikov.moneywallet.R;
+import ru.alexeystarchikov.moneywallet.RxExtentions.RxTextView;
+import ru.alexeystarchikov.moneywallet.Settings;
 import ru.alexeystarchikov.moneywallet.StringUtils;
 import ru.alexeystarchikov.moneywallet.ViewModels.TransactionEditViewModel;
 import ru.alexeystarchikov.moneywallet.ViewModels.ViewModelFactory;
+import ru.alexeystarchikov.moneywallet.helpers.PreferencesHelper;
 
-public class LinkEditFragment extends Fragment {
-    public static LinkEditFragment newInstance() {
-        LinkEditFragment fragment = new LinkEditFragment();
+public class ShortcutEditFragment extends Fragment {
+    public static ShortcutEditFragment newInstance() {
+        ShortcutEditFragment fragment = new ShortcutEditFragment();
         Bundle args = new Bundle();
         fragment.setArguments(args);
         return fragment;
     }
 
     @Inject
+    MoneyWalletDatabase database;
+    @Inject
     ViewModelProvider.Factory viewModelFactory;
 
+    @BindView(R.id.items_layout)
+    LinearLayout itemsLayout;
     @BindView(R.id.short_title_layout)
     TextInputLayout shortTitleLayout;
     @BindView(R.id.short_title)
@@ -86,15 +105,20 @@ public class LinkEditFragment extends Fragment {
     Button mReceiverButton;
     @BindView(R.id.transaction_edit_confirmation)
     CheckBox mConfirmedCheckBox;
+    @BindView(R.id.transaction_edit_contact)
+    AppCompatAutoCompleteTextView contactTextView;
+    @BindView(R.id.tags_text_view)
+    NachoTextView tagsTextView;
 
     private TransactionEditViewModel viewModel;
     private Unbinder unbinder;
     private String id;
+    private ArrayAdapter<String> tagsAdapter;
 
     @Nullable
     @Override
     public View onCreateView(@NonNull LayoutInflater inflater, @Nullable ViewGroup container, @Nullable Bundle savedInstanceState) {
-        View view = inflater.inflate(R.layout.fragment_link_edit, container, false);
+        View view = inflater.inflate(R.layout.fragment_shortcut_edit, container, false);
         unbinder = ButterKnife.bind(this, view);
         locationSwitch.setVisibility(View.GONE);
 
@@ -109,20 +133,77 @@ public class LinkEditFragment extends Fragment {
 
             Bundle bundle = getActivity().getIntent().getExtras();
             if (bundle != null) {
-                shortTitleEditText.setText(LinksHelper.getShortTitle(bundle));
-                longTitleEditText.setText(LinksHelper.getLongTitle(bundle));
-                Transaction transaction = LinksHelper.bundleToTransaction(bundle);
-                viewModel.initFromTransaction(transaction);
-                id = LinksHelper.getId(bundle);
+                shortTitleEditText.setText(ShortcutsHelper.getShortTitle(bundle));
+                longTitleEditText.setText(ShortcutsHelper.getLongTitle(bundle));
+                Transaction transaction = ShortcutsHelper.bundleToTransaction(bundle);
+                List<String> tags = ShortcutsHelper.bundleToTags(bundle);
+                viewModel.initFromTransaction(transaction, tags);
+                id = ShortcutsHelper.getId(bundle);
             }
             if (StringUtils.isEmpty(id)) {
                 id = Long.toString(Calendar.getInstance(Locale.getDefault()).getTime().getTime());
             }
         }
 
-        if (savedInstanceState != null) {
-            id = LinksHelper.getId(savedInstanceState);
+        RxTextView.textChanges(mMemoEditText).distinctUntilChanged().doOnNext(viewModel::setMemo).subscribe();
+        RxTextView.textChanges(contactTextView).distinctUntilChanged().doOnNext(viewModel::setContact).subscribe();
+        tagsTextView.addChipTerminator(',', ChipTerminatorHandler.BEHAVIOR_CHIPIFY_TO_TERMINATOR);
+        tagsTextView.addChipTerminator(';', ChipTerminatorHandler.BEHAVIOR_CHIPIFY_TO_TERMINATOR);
+        tagsTextView.addChipTerminator('\n', ChipTerminatorHandler.BEHAVIOR_CHIPIFY_TO_TERMINATOR);
+        tagsTextView.enableEditChipOnTouch(false, true);
+        RxTextView.textChanges(tagsTextView)
+                .debounce(Settings.SEARCH_DELAY, TimeUnit.MILLISECONDS)
+                .distinctUntilChanged()
+                .observeOn(AndroidSchedulers.mainThread())
+                .doOnNext(text -> {
+                    for (String tag : tagsTextView.getChipValues()) {
+                        if (tagsAdapter.getPosition(tag) < 0)
+                            tagsAdapter.add(tag);
+                    }
+                    viewModel.setTags(tagsTextView.getChipValues());
+                })
+                .subscribe();
+        if (getContext() != null) {
+            tagsAdapter = new ArrayAdapter<>(
+                    getContext(),
+                    android.R.layout.simple_dropdown_item_1line,
+                    database.getTagDao().getAllTags()
+            );
+            tagsTextView.setAdapter(tagsAdapter);
+//            tagsTextView.setChipTokenizer(new SpanChipTokenizer<ChipSpan>(
+//                    getContext(),
+//                    new ChipSpanChipCreator() {
+//                        @Override
+//                        public ChipSpan createChip(@NonNull Context context, @NonNull CharSequence text, Object data) {
+//                            if (!updatingTags) {
+//                                String tag = text.toString();
+//                                if (tagsAdapter.getPosition(tag) >= 0)
+//                                    tagsAdapter.remove(tag);
+//                                mViewModel.addTag(tag);
+//                            }
+//                            return super.createChip(context, text, data);
+//                        }
+//                    },
+//                    ChipSpan.class) {
+//                @Override
+//                public void deleteChip(Chip chip, Editable text) {
+//                    if (!updatingTags) {
+//                        String tag = chip.getText().toString();
+//                        if (tagsAdapter.getPosition(tag) < 0)
+//                            tagsAdapter.add(tag);
+//                        mViewModel.removeTag(tag);
+//                    }
+//                    super.deleteChip(chip, text);
+//                }
+//            });
         }
+
+        if (savedInstanceState != null) {
+            id = ShortcutsHelper.getId(savedInstanceState);
+        }
+
+        reorderFields();
+
         return view;
     }
 
@@ -143,11 +224,22 @@ public class LinkEditFragment extends Fragment {
             }
         });
         viewModel.confirmed().observe(getViewLifecycleOwner(), mConfirmedCheckBox::setChecked);
+        viewModel.contact().observe(getViewLifecycleOwner(), text -> {
+            String oldText = contactTextView.getText() != null ? contactTextView.getText().toString() : null;
+            if (StringUtils.textChanged(text, oldText)) {
+                contactTextView.setText(text);
+            }
+        });
+        viewModel.tags().observe(getViewLifecycleOwner(), tags -> {
+            if (!Arrays.equals(tagsTextView.getChipValues().toArray(), tags.toArray())) {
+                tagsTextView.setText(tags);
+            }
+        });
     }
 
     @Override
     public void onSaveInstanceState(@NonNull Bundle outState) {
-        LinksHelper.setId(outState, id);
+        ShortcutsHelper.setId(outState, id);
         super.onSaveInstanceState(outState);
     }
 
@@ -264,49 +356,50 @@ public class LinkEditFragment extends Fragment {
     }
 
     @RequiresApi(api = Build.VERSION_CODES.N_MR1)
-    @OnClick(R.id.save_link)
-    void saveLinkClick() {
+    @OnClick(R.id.save_shortcut)
+    void saveShortcutClick() {
         if (StringUtils.isEmpty(shortTitleEditText.getText())) {
-            shortTitleLayout.setError(getString(R.string.prefs_links_edit_short_title_error));
+            shortTitleLayout.setError(getString(R.string.prefs_shortcuts_edit_short_title_error));
             return;
         }
         shortTitleLayout.setError(null);
 
         if (StringUtils.isEmpty(longTitleEditText.getText())) {
-            longTitleLayout.setError(getString(R.string.prefs_links_edit_long_title_error));
+            longTitleLayout.setError(getString(R.string.prefs_shortcuts_edit_long_title_error));
             return;
         }
         longTitleLayout.setError(null);
 
         Transaction transaction = viewModel.asTransaction();
-        ShortcutInfo info = LinksHelper.transactionToShortcut(
+        ShortcutInfo info = ShortcutsHelper.transactionToShortcut(
                 getContext(),
                 id,
                 shortTitleEditText.getText() != null ? shortTitleEditText.getText().toString() : null,
                 longTitleEditText.getText() != null ? longTitleEditText.getText().toString() : null,
-                transaction
+                transaction,
+                viewModel.getTags()
         );
         if (getActivity() == null)
             return;
         ShortcutManager shortcutManager = getActivity().getSystemService(ShortcutManager.class);
         if (shortcutManager == null)
             return;
-        List<ShortcutInfo> links = shortcutManager.getDynamicShortcuts();
+        List<ShortcutInfo> shortcuts = shortcutManager.getDynamicShortcuts();
         //Finding existing index
         int index = -1;
-        for (int i = 0; i < links.size(); ++i) {
-            if (links.get(i).getId().equals(id)) {
+        for (int i = 0; i < shortcuts.size(); ++i) {
+            if (shortcuts.get(i).getId().equals(id)) {
                 index = i;
                 break;
             }
         }
         if (index >= 0) {
-            links.set(index, info);
+            shortcuts.set(index, info);
         } else {
-            links.add(info);
+            shortcuts.add(info);
         }
         shortcutManager.removeAllDynamicShortcuts();
-        shortcutManager.setDynamicShortcuts(links);
+        shortcutManager.setDynamicShortcuts(shortcuts);
         getActivity().onBackPressed();
     }
 
@@ -339,6 +432,28 @@ public class LinkEditFragment extends Fragment {
                     ProjectSelectionDialogFragment.newInstance(viewModel.getProject());
             fragment.setOnProjectSelectionDialogListener(project -> viewModel.setProject(project));
             fragment.show(getActivity().getSupportFragmentManager(), "Project");
+        }
+    }
+
+    private void reorderFields() {
+        if (getContext() != null) {
+            List<View> views = new ArrayList<>(itemsLayout.getChildCount());
+            // Shifting because of "short" and "long" title fields
+            for (int i = 3; i < itemsLayout.getChildCount(); ++i) {
+                View child = itemsLayout.getChildAt(i);
+                if (child.getTag() != null) {
+                    views.add(child);
+                }
+            }
+            SharedPreferences orderPrefs = getContext().getSharedPreferences(PreferencesHelper.TRANSACTION_FIELDS_ORDER_CONTAINER, Context.MODE_PRIVATE);
+            for (View child : views) {
+                String field = child.getTag().toString();
+                int position = orderPrefs.getInt(field, -1);
+                if (position >= 0) {
+                    itemsLayout.removeView(child);
+                    itemsLayout.addView(child, position + 3); // Shifting because of "short" and "long" title fields and "line"
+                }
+            }
         }
     }
 }

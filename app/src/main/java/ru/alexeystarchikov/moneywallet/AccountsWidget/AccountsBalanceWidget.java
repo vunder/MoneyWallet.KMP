@@ -13,10 +13,6 @@ import ru.alexeystarchikov.moneywallet.Accounts.AccountDetailsActivity;
 import ru.alexeystarchikov.moneywallet.R;
 import ru.alexeystarchikov.moneywallet.StringUtils;
 
-/**
- * Implementation of App Widget functionality.
- * App Widget Configuration implemented in {@link AccountsBalanceWidgetConfigureActivity AccountBalanceWidgetConfigureActivity}
- */
 public class AccountsBalanceWidget extends AppWidgetProvider {
     @Override
     public void onReceive(Context context, Intent intent) {

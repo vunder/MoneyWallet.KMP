@@ -47,9 +47,6 @@ import ru.alexeystarchikov.moneywallet.helpers.AppThemeHelper;
 import ru.alexeystarchikov.moneywallet.helpers.PreferencesHelper;
 import ru.alexeystarchikov.moneywallet.helpers.WidgetHelper;
 
-/**
- * The configuration screen for the {@link AccountsBalanceWidget AccountBalanceWidget} AppWidget.
- */
 public class AccountsBalanceWidgetConfigureActivity extends AppCompatActivity
         implements ColorPickerDialogListener {
 

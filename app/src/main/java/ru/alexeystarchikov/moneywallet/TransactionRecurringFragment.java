@@ -46,10 +46,10 @@ public class TransactionRecurringFragment extends TransactionFragmentBase {
     public void onActivityCreated(@Nullable Bundle savedInstanceState) {
         super.onActivityCreated(savedInstanceState);
 
-        mViewModel.date().observe(getViewLifecycleOwner(), x -> mEditDateTextView.setText(DateFormat.getDateInstance().format(x)));
+        viewModel.date().observe(getViewLifecycleOwner(), x -> mEditDateTextView.setText(DateFormat.getDateInstance().format(x)));
         //Shifting back for 1 to match ScheduleType to position
-        mViewModel.scheduleType().observe(getViewLifecycleOwner(), type -> mTemplateSpinner.setSelection(type.getInt() - 1));
-        mViewModel.scheduleType().observe(getViewLifecycleOwner(), scheduleType -> {
+        viewModel.scheduleType().observe(getViewLifecycleOwner(), type -> mTemplateSpinner.setSelection(type.getInt() - 1));
+        viewModel.scheduleType().observe(getViewLifecycleOwner(), scheduleType -> {
             boolean isPeriodical = scheduleType == ScheduleType.EveryNDays ||
                     scheduleType == ScheduleType.EveryNWeeks ||
                     scheduleType == ScheduleType.EveryNMonths;
@@ -82,21 +82,21 @@ public class TransactionRecurringFragment extends TransactionFragmentBase {
                             View.VISIBLE
             );
         });
-        mViewModel.repeatCount().observe(getViewLifecycleOwner(), text -> {
+        viewModel.repeatCount().observe(getViewLifecycleOwner(), text -> {
             String oldText = mCountEditText.getText() != null ? mCountEditText.getText().toString() : null;
             if (StringUtils.textChanged(text, oldText)) {
                 mCountEditText.setText(text);
             }
         });
-        mViewModel.repeatPeriod().observe(getViewLifecycleOwner(), text -> {
+        viewModel.repeatPeriod().observe(getViewLifecycleOwner(), text -> {
             String oldText = mPeriodEditText.getText() != null ? mPeriodEditText.getText().toString() : null;
             if (StringUtils.textChanged(text, oldText)) {
                 mPeriodEditText.setText(text);
-                Integer period = mViewModel.getRepeatPeriod();
+                Integer period = viewModel.getRepeatPeriod();
                 if (period != null) {
                     for (int i = 0; i < 7; ++i) {
                         int shift = 1 << i;
-                        if ((mViewModel.getRepeatPeriod() & shift) != 0) {
+                        if ((viewModel.getRepeatPeriod() & shift) != 0) {
                             mDaysOfWeekSpinner.selectItem(i, true);
                         }
                     }
@@ -107,9 +107,9 @@ public class TransactionRecurringFragment extends TransactionFragmentBase {
                 }
             }
         });
-        mViewModel.businessDaysOnly().observe(getViewLifecycleOwner(), mBusinessDaysSwitch::setChecked);
-        mViewModel.executeAutomatically().observe(getViewLifecycleOwner(), mExecuteAutomaticallySwitch::setChecked);
-        mViewModel.generateNumber().observe(getViewLifecycleOwner(), mGenerateNumberSwitch::setChecked);
+        viewModel.businessDaysOnly().observe(getViewLifecycleOwner(), mBusinessDaysSwitch::setChecked);
+        viewModel.executeAutomatically().observe(getViewLifecycleOwner(), mExecuteAutomaticallySwitch::setChecked);
+        viewModel.generateNumber().observe(getViewLifecycleOwner(), mGenerateNumberSwitch::setChecked);
     }
 
     @Override
@@ -202,7 +202,7 @@ public class TransactionRecurringFragment extends TransactionFragmentBase {
                                     period = period | (1 << i);
                                 }
                             }
-                            mViewModel.setRepeatPeriod(period > 0 ? period : null);
+                            viewModel.setRepeatPeriod(period > 0 ? period : null);
                         }
                     });
             //Day of week in month
@@ -230,7 +230,7 @@ public class TransactionRecurringFragment extends TransactionFragmentBase {
                         } catch (NumberFormatException ignored) {
                         }
                     }
-                    mViewModel.setRepeatCount(count > 0 ? count : null);
+                    viewModel.setRepeatCount(count > 0 ? count : null);
                 }));
 
         //Repeat period
@@ -245,7 +245,7 @@ public class TransactionRecurringFragment extends TransactionFragmentBase {
                         } catch (NumberFormatException ignored) {
                         }
                     }
-                    mViewModel.setRepeatPeriod(period > 0 ? period : null);
+                    viewModel.setRepeatPeriod(period > 0 ? period : null);
                 }));
 
         return view;
@@ -265,7 +265,7 @@ public class TransactionRecurringFragment extends TransactionFragmentBase {
         //Shifting forward for 1 to match ScheduleType to position
         //ScheduleType starts from None value, but the list shows items from Once, which has value 1
         ScheduleType scheduleType = ScheduleType.fromInt(pos + 1);
-        mViewModel.setScheduleType(scheduleType);
+        viewModel.setScheduleType(scheduleType);
     }
 
     @OnItemSelected({R.id.recurring_edit_single_day_of_week, R.id.recurring_edit_week_of_month})
@@ -273,21 +273,21 @@ public class TransactionRecurringFragment extends TransactionFragmentBase {
         int dayOfWeek = mDayOfWeekSpinner.getSelectedItemPosition();
         int weekPosition = mWeekOfMonthSpinner.getSelectedItemPosition();
         int repeatPeriod = (dayOfWeek % 7) & 0xFF + ((weekPosition & 0xFF) >> 8);
-        mViewModel.setRepeatPeriod(repeatPeriod > 0 ? repeatPeriod : null);
+        viewModel.setRepeatPeriod(repeatPeriod > 0 ? repeatPeriod : null);
     }
 
     @OnCheckedChanged(R.id.recurring_edit_business_days_only)
     void businessDaysOnlyChecked(boolean flag) {
-        mViewModel.setBusinessDaysOnly(flag);
+        viewModel.setBusinessDaysOnly(flag);
     }
 
     @OnCheckedChanged(R.id.recurring_edit_execute_automatically)
     void executeAutomaticallyChecked(boolean flag) {
-        mViewModel.setExecuteAutomatically(flag);
+        viewModel.setExecuteAutomatically(flag);
     }
 
     @OnCheckedChanged(R.id.recurring_edit_generate_number)
     void generateNumberChecked(boolean flag) {
-        mViewModel.setGenerateNumber(flag);
+        viewModel.setGenerateNumber(flag);
     }
 }
