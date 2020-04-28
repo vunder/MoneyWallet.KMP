@@ -55,8 +55,8 @@
         <activity
             android:name=".TransactionImagesActivity" />
         <activity android:name=".Accounts.AccountEditActivity" />
-        <activity android:name=".BudgetActivity" />
-        <activity android:name=".BudgetDetailsActivity" />
+        <activity android:name=".Budgets.BudgetActivity" />
+        <activity android:name=".Budgets.BudgetDetailsActivity" />
 
         <activity android:name=".AppAboutActivity" />
         <activity

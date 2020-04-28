@@ -1,4 +1,4 @@
-package ru.alexeystarchikov.moneywallet;
+package ru.alexeystarchikov.moneywallet.Budgets;
 
 import androidx.appcompat.app.ActionBar;
 import androidx.fragment.app.Fragment;
@@ -31,8 +31,10 @@ import butterknife.Unbinder;
 import io.reactivex.disposables.Disposable;
 import ru.alexeystarchikov.moneywallet.Dagger.App;
 import ru.alexeystarchikov.moneywallet.Dao.MoneyWalletDatabase;
+import ru.alexeystarchikov.moneywallet.R;
 import ru.alexeystarchikov.moneywallet.RecyclerView.TransactionAdapter;
 import ru.alexeystarchikov.moneywallet.RxExtentions.RxView;
+import ru.alexeystarchikov.moneywallet.SingleFragmentActivity;
 import ru.alexeystarchikov.moneywallet.ViewModels.BudgetDetailsViewModel;
 
 public class BudgetDetailsFragment extends Fragment {

@@ -76,8 +76,7 @@ import ru.alexeystarchikov.moneywallet.helpers.ScannerHelper;
 import static androidx.core.content.ContextCompat.getColor;
 
 public class ScheduledTransactionListFragment extends Fragment {
-
-    private static final String TAG = BudgetListFragment.class.getName();
+    private static final String TAG = ScheduledTransactionListFragment.class.getName();
 
     public static ScheduledTransactionListFragment newInstance() {
         ScheduledTransactionListFragment fragment = new ScheduledTransactionListFragment();
