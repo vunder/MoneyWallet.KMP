@@ -2,7 +2,9 @@ package ru.alexeystarchikov.moneywallet.Budgets;
 
 import android.content.Intent;
 import android.os.Bundle;
+
 import androidx.annotation.NonNull;
+
 import android.util.Log;
 import android.view.ContextMenu;
 import android.view.LayoutInflater;
@@ -26,11 +28,13 @@ import java.util.Locale;
 
 import javax.inject.Inject;
 
+import androidx.annotation.Nullable;
 import androidx.appcompat.app.AlertDialog;
 import androidx.fragment.app.Fragment;
 import androidx.preference.PreferenceManager;
 import androidx.recyclerview.widget.LinearLayoutManager;
 import androidx.recyclerview.widget.RecyclerView;
+
 import ru.alexeystarchikov.moneywallet.Dagger.App;
 import ru.alexeystarchikov.moneywallet.Dao.MoneyWalletDatabase;
 import ru.alexeystarchikov.moneywallet.Models.Budget;
@@ -81,12 +85,13 @@ public class BudgetListFragment extends Fragment {
         mBudgetRecyclerView = view.findViewById(R.id.budget_recycler_view);
         mBudgetRecyclerView.setLayoutManager(new LinearLayoutManager(getContext()));
 
-        updateUI();
+        mAdapter = new BudgetListFragment.BudgetAdapter(null);
+        mBudgetRecyclerView.setAdapter(mAdapter);
 
         SpeedDialView speedDialView = view.findViewById(R.id.button_add);
         speedDialView.inflate(R.menu.menu_budgets_add_action);
         speedDialView.setOnActionSelectedListener(actionItem -> {
-            if (!mDatabase.getAccountDao().hasItems() && (actionItem.getId() != R.id.add_budget)) {
+            if (!mDatabase.getAccountDao().hasItems() && (actionItem.getId() != R.id.add_budget) && getContext() != null) {
                 new AlertDialog.Builder(getContext())
                         .setTitle(R.string.transaction_create_title)
                         .setMessage(R.string.transaction_cannot_create_without_accounts)
@@ -118,29 +123,29 @@ public class BudgetListFragment extends Fragment {
         return view;
     }
 
-    private void updateUI() {
-        mAdapter = new BudgetListFragment.BudgetAdapter(null);
-        mBudgetRecyclerView.setAdapter(mAdapter);
-        mDatabase.getBudgetDao().getAllObservable()
-                .observe(this, budgets -> {
-                    if (budgets != null) {
-                        for (Budget budget : budgets) {
-                            BudgetTypeHelper budgetTypeHelper = new BudgetTypeHelper(
-                                    budget.getType(),
-                                    budget.getStartDate(),
-                                    budget.getEndDate()
-                            );
-                            Date date = budget.getLastUpdate();
-                            if (date != null && date.compareTo(budgetTypeHelper.getDateStart()) < 0) {
-                                budget.setBalance(BudgetBalanceHelper.getBudgetBalance(budget.getId(), mDatabase));
-                                budget.setLastUpdate(Calendar.getInstance(Locale.getDefault()).getTime());
-                                mDatabase.getBudgetDao().update(budget);
-                                return;
-                            }
-                        }
-                        mAdapter.setData(budgets);
+    @Override
+    public void onActivityCreated(@Nullable Bundle savedInstanceState) {
+        super.onActivityCreated(savedInstanceState);
+
+        mDatabase.getBudgetDao().getAllObservable().observe(getViewLifecycleOwner(), budgets -> {
+            if (budgets != null) {
+                for (Budget budget : budgets) {
+                    BudgetTypeHelper budgetTypeHelper = new BudgetTypeHelper(
+                            budget.getType(),
+                            budget.getStartDate(),
+                            budget.getEndDate()
+                    );
+                    Date date = budget.getLastUpdate();
+                    if (date != null && date.compareTo(budgetTypeHelper.getDateStart()) < 0) {
+                        budget.setBalance(BudgetBalanceHelper.getBudgetBalance(budget, mDatabase));
+                        budget.setLastUpdate(Calendar.getInstance(Locale.getDefault()).getTime());
+                        mDatabase.getBudgetDao().update(budget);
+                        return;
                     }
-                });
+                }
+                mAdapter.setData(budgets);
+            }
+        });
     }
 
     @Override
@@ -238,7 +243,7 @@ public class BudgetListFragment extends Fragment {
                         .abs()
                         .doubleValue();
             }
-            mProgressBar.setProgress((int)Math.min(progress, 100));
+            mProgressBar.setProgress((int) Math.min(progress, 100));
             mPercentTextView.setText(String.format(Locale.getDefault(), "%.2f%%", progress));
             BudgetTypeHelper helper = new BudgetTypeHelper(mBudget.getType(), mBudget.getStartDate(), mBudget.getEndDate());
             SimpleDateFormat dateFormat = null;

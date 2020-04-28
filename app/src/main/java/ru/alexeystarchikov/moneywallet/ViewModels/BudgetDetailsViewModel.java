@@ -53,11 +53,12 @@ public class BudgetDetailsViewModel extends AndroidViewModel {
     private MutableLiveData<Double> mProgressObservable = new MutableLiveData<>();
 
     public void setBudget(Budget budget) {
+        BudgetTypeHelper helper = new BudgetTypeHelper(budget.getType(), budget.getStartDate(), budget.getEndDate());
         if (budget.getBalance() == null) {
-            budget.setBalance(BudgetBalanceHelper.getBudgetBalance(budget.getId(), mDatabase));
+            budget.setBalance(BudgetBalanceHelper.getBudgetBalance(budget, mDatabase));
             mDatabase.getBudgetDao().update(budget);
         } else {
-            budget.setBalance(BudgetBalanceHelper.getBudgetBalance(budget.getId(), mDatabase));
+            budget.setBalance(BudgetBalanceHelper.getBudgetBalance(budget, mDatabase));
             mBudgetObservable.postValue(budget);
             updateBudgetPeriodTitle(budget);
             BigDecimal amount = budget.getLimit().subtract(budget.getBalance());
@@ -263,9 +264,8 @@ public class BudgetDetailsViewModel extends AndroidViewModel {
         builder
                 .append("SELECT `Transaction`.* FROM `Transaction`")
                 .append(" JOIN Account ON (Account.AccountID=AccountAccountID)")
-                .append(" WHERE (Date>=?) AND (Date<?) AND (CategoryCategoryID IN (")
-                .append(categoryIds)
-                .append(")) AND (Account.ConsiderBalance=1)");
+                .append(" WHERE (Date>=?) AND (Date<?) AND (CategoryCategoryID IN (").append(categoryIds).append("))")
+                .append(" AND (Account.ConsiderBalance=1)");
         if (receiversBuilder.length() > 0) {
             builder.append(" AND ").append(receiversBuilder);
         }

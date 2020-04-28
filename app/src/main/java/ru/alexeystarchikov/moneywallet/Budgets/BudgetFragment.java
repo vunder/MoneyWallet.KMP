@@ -58,6 +58,7 @@ import ru.alexeystarchikov.moneywallet.R;
 import ru.alexeystarchikov.moneywallet.RxExtentions.RxTextView;
 import ru.alexeystarchikov.moneywallet.StringUtils;
 import ru.alexeystarchikov.moneywallet.helpers.BudgetBalanceHelper;
+import ru.alexeystarchikov.moneywallet.helpers.BudgetTypeHelper;
 import ru.alexeystarchikov.moneywallet.helpers.PreferencesHelper;
 
 import static ru.alexeystarchikov.moneywallet.Settings.SEARCH_DELAY;
@@ -642,7 +643,7 @@ public class BudgetFragment extends Fragment {
             }
         }
         if (needsUpdate) {
-            mBudget.setBalance(BudgetBalanceHelper.getBudgetBalance(mBudget.getId(), mDatabase));
+            mBudget.setBalance(BudgetBalanceHelper.getBudgetBalance(mBudget, mDatabase));
             mBudget.setLastUpdate(Calendar.getInstance(Locale.getDefault()).getTime());
             mDatabase.getBudgetDao().update(mBudget);
         }

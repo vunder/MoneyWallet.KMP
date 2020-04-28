@@ -223,7 +223,7 @@ public class TransactionsWatcherService {
                 budgetTypeHelper.getDateStart().compareTo(budget.getLastUpdate()) > 0 ||
                 budgetTypeHelper.getDateEnd().compareTo(budget.getLastUpdate()) <= 0)
         {
-            balance = BudgetBalanceHelper.getBudgetBalance(budget.getId(), mDatabase);
+            balance = BudgetBalanceHelper.getBudgetBalance(budget, mDatabase);
         }
         Currency currency = mDatabase.getCurrencyDao().get(transaction.Account.getCurrencyId());
         Cursor cursor = mDatabase.query(SQLQueryHelper.getCurrencyRateStatementForCurrency("?", "'now'"), new Object[] { currency.getId() });
