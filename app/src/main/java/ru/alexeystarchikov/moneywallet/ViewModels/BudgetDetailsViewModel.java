@@ -38,50 +38,50 @@ public class BudgetDetailsViewModel extends AndroidViewModel {
     @Inject
     BudgetDetailsViewModel(Application application, MoneyWalletDatabase database) {
         super(application);
-        mDatabase = database;
-        mCurrency = mDatabase.getCurrencyDao().getMainCurrency();
+        this.database = database;
+        currency = this.database.getCurrencyDao().getMainCurrency();
     }
 
-    private MoneyWalletDatabase mDatabase;
-    private Currency mCurrency;
-    private MutableLiveData<Budget> mBudgetObservable = new MutableLiveData<>();
-    private MutableLiveData<String> mPeriodObservable = new MutableLiveData<>();
-    private MutableLiveData<String> mLimitObservable = new MutableLiveData<>();
-    private MutableLiveData<String> mSpendHeaderObservable = new MutableLiveData<>();
-    private MutableLiveData<String> mSpendObservable = new MutableLiveData<>();
-    private MutableLiveData<String> mLeftHeaderObservable = new MutableLiveData<>();
-    private MutableLiveData<String> mLeftObservable = new MutableLiveData<>();
-    private MutableLiveData<Double> mProgressObservable = new MutableLiveData<>();
+    private MoneyWalletDatabase database;
+    private Currency currency;
+    private MutableLiveData<Budget> budgetData = new MutableLiveData<>();
+    private MutableLiveData<String> periodData = new MutableLiveData<>();
+    private MutableLiveData<String> limitData = new MutableLiveData<>();
+    private MutableLiveData<String> spendHeaderData = new MutableLiveData<>();
+    private MutableLiveData<String> spendData = new MutableLiveData<>();
+    private MutableLiveData<String> leftHeaderData = new MutableLiveData<>();
+    private MutableLiveData<String> leftData = new MutableLiveData<>();
+    private MutableLiveData<Double> progressData = new MutableLiveData<>();
 
     public void setBudget(Budget budget) {
-        BigDecimal budgetBalance = BudgetBalanceHelper.getBudgetBalance(budget, mDatabase);
+        BigDecimal budgetBalance = BudgetBalanceHelper.getBudgetBalance(budget, database);
         boolean budgetChanged = BigDecimalUtils.valueChanged(budget.getBalance(), budgetBalance);
         budget.setBalance(budgetBalance);
         if (budgetChanged) {
-            mDatabase.getBudgetDao().update(budget);
+            database.getBudgetDao().update(budget);
         } else {
-            mBudgetObservable.postValue(budget);
+            budgetData.postValue(budget);
             updateBudgetPeriodTitle(budget);
             BigDecimal amount = budget.getLimit().subtract(budget.getBalance());
             if (budget.getLimit().compareTo(BigDecimal.ZERO) < 0) {
-                mSpendHeaderObservable.postValue(getApplication().getString(R.string.budget_details_spend));
+                spendHeaderData.postValue(getApplication().getString(R.string.budget_details_spend));
                 if (amount.compareTo(BigDecimal.ZERO) > 0) {
-                    mLeftHeaderObservable.postValue(getApplication().getString(R.string.budget_details_spend_overdraft));
+                    leftHeaderData.postValue(getApplication().getString(R.string.budget_details_spend_overdraft));
                 } else {
-                    mLeftHeaderObservable.postValue(getApplication().getString(R.string.budget_details_left));
+                    leftHeaderData.postValue(getApplication().getString(R.string.budget_details_left));
                 }
             } else {
-                mSpendHeaderObservable.postValue(getApplication().getString(R.string.budget_details_earned));
+                spendHeaderData.postValue(getApplication().getString(R.string.budget_details_earned));
                 if (amount.compareTo(BigDecimal.ZERO) < 0) {
-                    mLeftHeaderObservable.postValue(getApplication().getString(R.string.budget_details_over_earned));
+                    leftHeaderData.postValue(getApplication().getString(R.string.budget_details_over_earned));
                 } else {
-                    mLeftHeaderObservable.postValue(getApplication().getString(R.string.budget_details_not_earned));
+                    leftHeaderData.postValue(getApplication().getString(R.string.budget_details_not_earned));
                 }
             }
-            mLimitObservable.postValue(mCurrency.amountToText(budget.getLimit().abs()));
-            mSpendObservable.postValue(mCurrency.amountToText(budget.getBalance().abs()));
-            mLeftObservable.postValue(mCurrency.amountToText(amount.abs()));
-            mProgressObservable.postValue(
+            limitData.postValue(currency.amountToText(budget.getLimit().abs()));
+            spendData.postValue(currency.amountToText(budget.getBalance().abs()));
+            leftData.postValue(currency.amountToText(amount.abs()));
+            progressData.postValue(
                     budget.getLimit().compareTo(BigDecimal.ZERO) != 0
                             ? budget.getBalance()
                             .divide(budget.getLimit(), MathContext.DECIMAL128)
@@ -94,38 +94,38 @@ public class BudgetDetailsViewModel extends AndroidViewModel {
     }
 
     public LiveData<String> period() {
-        return mPeriodObservable;
+        return periodData;
     }
 
     public LiveData<String> limit() {
-        return mLimitObservable;
+        return limitData;
     }
 
     public LiveData<String> spendHeader() {
-        return mSpendHeaderObservable;
+        return spendHeaderData;
     }
 
     public LiveData<String> spend() {
-        return mSpendObservable;
+        return spendData;
     }
 
     public LiveData<String> leftHeader() {
-        return mLeftHeaderObservable;
+        return leftHeaderData;
     }
 
     public LiveData<String> left() {
-        return mLeftObservable;
+        return leftData;
     }
 
     public LiveData<Double> progress() {
-        return mProgressObservable;
+        return progressData;
     }
 
     public LiveData<DataSource.Factory<Integer, Transaction>> transactions() {
-        return Transformations.map(mBudgetObservable, budget ->
+        return Transformations.map(budgetData, budget ->
         {
             BudgetTypeHelper budgetTypeHelper = new BudgetTypeHelper(budget.getType(), budget.getStartDate(), budget.getEndDate());
-            return mDatabase.getTransactionDao().getTransactions(
+            return database.getTransactionDao().getTransactions(
                     new SimpleSQLiteQuery(
                             getBudgetTransactionsQuery(budget.getId()),
                             new Object[]{
@@ -143,7 +143,7 @@ public class BudgetDetailsViewModel extends AndroidViewModel {
         BudgetTypeHelper budgetTypeHelper = new BudgetTypeHelper(budget.getType(), budget.getStartDate(), budget.getEndDate());
         if (budget.getType() == BudgetType.Weekly) {
             SimpleDateFormat sdf = new SimpleDateFormat("EEEE", Locale.getDefault());
-            mPeriodObservable.postValue(String.format(
+            periodData.postValue(String.format(
                     Locale.getDefault(),
                     getApplication().getString(R.string.budget_details_period),
                     sdf.format(budgetTypeHelper.getDateStart()),
@@ -152,10 +152,10 @@ public class BudgetDetailsViewModel extends AndroidViewModel {
         } else if (budget.getType() == BudgetType.Monthly) {
             if (budget.getStartDate() == null && budget.getEndDate() == null) {
                 SimpleDateFormat sdf = new SimpleDateFormat("MMMM yyyy", Locale.getDefault());
-                mPeriodObservable.postValue(sdf.format(budgetTypeHelper.getDateStart()));
+                periodData.postValue(sdf.format(budgetTypeHelper.getDateStart()));
             } else {
                 SimpleDateFormat sdf = new SimpleDateFormat("dd MMMM", Locale.getDefault());
-                mPeriodObservable.postValue(String.format(
+                periodData.postValue(String.format(
                         Locale.getDefault(),
                         getApplication().getString(R.string.budget_details_period),
                         sdf.format(budgetTypeHelper.getDateStart()),
@@ -165,10 +165,10 @@ public class BudgetDetailsViewModel extends AndroidViewModel {
         } else if (budget.getType() == BudgetType.Yearly) {
             if (budget.getStartDate() == null && budget.getEndDate() == null) {
                 SimpleDateFormat sdf = new SimpleDateFormat("yyyy", Locale.getDefault());
-                mPeriodObservable.postValue(sdf.format(budgetTypeHelper.getDateStart()));
+                periodData.postValue(sdf.format(budgetTypeHelper.getDateStart()));
             } else {
                 SimpleDateFormat sdf = new SimpleDateFormat("MMMM yyyy", Locale.getDefault());
-                mPeriodObservable.postValue(String.format(
+                periodData.postValue(String.format(
                         Locale.getDefault(),
                         getApplication().getString(R.string.budget_details_period),
                         sdf.format(budgetTypeHelper.getDateStart()),
@@ -182,7 +182,7 @@ public class BudgetDetailsViewModel extends AndroidViewModel {
         StringBuilder builder = new StringBuilder();
 
         String categoryIds = "";
-        for (Category category : mDatabase.getBudgetDao().getCategories(budgetId)) {
+        for (Category category : database.getBudgetDao().getCategories(budgetId)) {
             categoryIds += category.getId() + ",";
         }
         if (categoryIds.length() > 0) {
@@ -191,12 +191,12 @@ public class BudgetDetailsViewModel extends AndroidViewModel {
 
         StringBuilder receiversBuilder = new StringBuilder();
         String receiverIds = "";
-        for (Receiver receiver : mDatabase.getBudgetDao().getReceivers(budgetId)) {
+        for (Receiver receiver : database.getBudgetDao().getReceivers(budgetId)) {
             if (receiver != null) {
                 receiverIds += receiver.getId() + ",";
             }
         }
-        if (mDatabase.getBudgetDao().hasNullReceiver(budgetId)) {
+        if (database.getBudgetDao().hasNullReceiver(budgetId)) {
             receiversBuilder.append("(ReceiverReceiverID IS NULL)");
         }
         if (!StringUtils.isEmpty(receiverIds)) {
@@ -218,12 +218,12 @@ public class BudgetDetailsViewModel extends AndroidViewModel {
 
         StringBuilder projectsBuilder = new StringBuilder();
         String projectIds = "";
-        for (Project project : mDatabase.getBudgetDao().getProjects(budgetId)) {
+        for (Project project : database.getBudgetDao().getProjects(budgetId)) {
             if (project != null) {
                 projectIds += project.getId() + ",";
             }
         }
-        if (mDatabase.getBudgetDao().hasNullProject(budgetId)) {
+        if (database.getBudgetDao().hasNullProject(budgetId)) {
             projectsBuilder.append("(ProjectProjectID IS NULL)");
         }
         if (!StringUtils.isEmpty(projectIds) || (projectsBuilder.length() > 0)) {
@@ -248,7 +248,7 @@ public class BudgetDetailsViewModel extends AndroidViewModel {
 
         StringBuilder accountsBuilder = new StringBuilder();
         String accountIds = "";
-        for (Account account : mDatabase.getBudgetDao().getAccounts(budgetId)) {
+        for (Account account : database.getBudgetDao().getAccounts(budgetId)) {
             if (account != null) {
                 accountIds += account.getId() + ",";
             }
