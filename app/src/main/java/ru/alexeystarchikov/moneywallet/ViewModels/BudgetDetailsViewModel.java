@@ -7,11 +7,17 @@ import androidx.lifecycle.LiveData;
 import androidx.lifecycle.MutableLiveData;
 import androidx.lifecycle.Transformations;
 import androidx.paging.DataSource;
+import androidx.preference.PreferenceManager;
 import androidx.sqlite.db.SimpleSQLiteQuery;
 
 import java.math.BigDecimal;
 import java.math.MathContext;
+import java.text.DateFormat;
+import java.text.DateFormatSymbols;
 import java.text.SimpleDateFormat;
+import java.util.ArrayList;
+import java.util.Calendar;
+import java.util.List;
 import java.util.Locale;
 
 import javax.inject.Inject;
@@ -31,19 +37,20 @@ import ru.alexeystarchikov.moneywallet.R;
 import ru.alexeystarchikov.moneywallet.StringUtils;
 import ru.alexeystarchikov.moneywallet.helpers.BudgetBalanceHelper;
 import ru.alexeystarchikov.moneywallet.helpers.BudgetTypeHelper;
-
+import ru.alexeystarchikov.moneywallet.helpers.PreferencesHelper;
 
 public class BudgetDetailsViewModel extends AndroidViewModel {
-
     @Inject
     BudgetDetailsViewModel(Application application, MoneyWalletDatabase database) {
         super(application);
         this.database = database;
         currency = this.database.getCurrencyDao().getMainCurrency();
+        currency.setPreserveDecimals(PreferenceManager.getDefaultSharedPreferences(getApplication()).getBoolean(PreferencesHelper.PRESERVE_DECIMALS, false));
     }
 
     private MoneyWalletDatabase database;
     private Currency currency;
+    private Budget budget;
     private MutableLiveData<Budget> budgetData = new MutableLiveData<>();
     private MutableLiveData<String> periodData = new MutableLiveData<>();
     private MutableLiveData<String> limitData = new MutableLiveData<>();
@@ -52,8 +59,10 @@ public class BudgetDetailsViewModel extends AndroidViewModel {
     private MutableLiveData<String> leftHeaderData = new MutableLiveData<>();
     private MutableLiveData<String> leftData = new MutableLiveData<>();
     private MutableLiveData<Double> progressData = new MutableLiveData<>();
+    private MutableLiveData<List<PeriodInfo>> periodsData = new MutableLiveData<>();
 
     public void setBudget(Budget budget) {
+        this.budget = budget;
         BigDecimal budgetBalance = BudgetBalanceHelper.getBudgetBalance(budget, database);
         boolean budgetChanged = BigDecimalUtils.valueChanged(budget.getBalance(), budgetBalance);
         budget.setBalance(budgetBalance);
@@ -305,11 +314,44 @@ public class BudgetDetailsViewModel extends AndroidViewModel {
     }
 
     private void refreshPeriods() {
-
+        List<PeriodInfo> periods = new ArrayList<>();
+        Calendar calendar = Calendar.getInstance(Locale.getDefault());
+        for (int i = 0; i < 3; ++i) {
+            switch (budget.getType()) {
+                case Weekly:
+                    calendar.add(Calendar.DATE, -1);
+                    break;
+                case Monthly:
+                    calendar.add(Calendar.MONTH, -1);
+                    break;
+                case Yearly:
+                    calendar.add(Calendar.YEAR, -1);
+                    break;
+            }
+            BudgetTypeHelper helper = new BudgetTypeHelper(budget.getType(), budget.getStartDate(), budget.getEndDate(), calendar.getTime());
+            PeriodInfo pi = new PeriodInfo();
+            switch (budget.getType()) {
+                case Weekly:
+                    DateFormat sdf = new SimpleDateFormat("dd MMMM", Locale.getDefault());
+                    pi.Period = String.format("%s - %s", sdf.format(helper.getDateStart()), sdf.format(helper.getBudgetDateEnd()));
+                    break;
+                case Monthly:
+                    pi.Period = new SimpleDateFormat("MMMM yyyy", Locale.getDefault()).format(helper.getDateStart());
+                    break;
+                case Yearly:
+                    pi.Period = new SimpleDateFormat("yyyy", Locale.getDefault()).format(helper.getDateStart());
+                    break;
+            }
+            BigDecimal amount = BudgetBalanceHelper.getBudgetBalance(budget.getId(), database, helper.getDateStart(), helper.getDateEnd());
+            pi.Amount = currency.amountToText(amount);
+            pi.DiffValue = amount.subtract(budget.getLimit());
+            pi.AmountDiff = currency.amountToText(pi.DiffValue);
+            periods.add(pi);
+        }
+        periodsData.postValue(periods);
     }
 
-    public class PeriodInfo
-    {
+    public class PeriodInfo {
         public String Period;
         public String Amount;
         public String AmountDiff;
