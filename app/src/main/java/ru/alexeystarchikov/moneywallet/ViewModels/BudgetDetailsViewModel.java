@@ -123,130 +123,9 @@ public class BudgetDetailsViewModel extends AndroidViewModel {
         return Transformations.map(mBudgetObservable, budget ->
         {
             BudgetTypeHelper budgetTypeHelper = new BudgetTypeHelper(budget.getType(), budget.getStartDate(), budget.getEndDate());
-            StringBuilder builder = new StringBuilder();
-
-            String categoryIds = "";
-            for (Category category : mDatabase.getBudgetDao().getCategories(budget.getId())) {
-                categoryIds += category.getId() + ",";
-            }
-            if (categoryIds.length() > 0) {
-                categoryIds = categoryIds.substring(0, categoryIds.length() - 1);
-            }
-
-            StringBuilder receiversBuilder = new StringBuilder();
-            String receiverIds = "";
-            for (Receiver receiver : mDatabase.getBudgetDao().getReceivers(budget.getId())) {
-                if (receiver != null) {
-                    receiverIds += receiver.getId() + ",";
-                }
-            }
-            if (mDatabase.getBudgetDao().hasNullReceiver(budget.getId())) {
-                receiversBuilder.append("(ReceiverReceiverID IS NULL)");
-            }
-            if (!StringUtils.isEmpty(receiverIds)) {
-                receiverIds = receiverIds.substring(0, receiverIds.length() - 1);
-                boolean flag = false;
-                if (receiversBuilder.length() > 0) {
-                    receiversBuilder
-                            .insert(0, "(")
-                            .append(" OR");
-                    flag = true;
-                }
-                receiversBuilder.append(" (ReceiverReceiverID IN (")
-                        .append(receiverIds)
-                        .append("))");
-                if (flag) {
-                    receiversBuilder.append(")");
-                }
-            }
-
-            StringBuilder projectsBuilder = new StringBuilder();
-            String projectIds = "";
-            for (Project project : mDatabase.getBudgetDao().getProjects(budget.getId())) {
-                if (project != null) {
-                    projectIds += project.getId() + ",";
-                }
-            }
-            if (mDatabase.getBudgetDao().hasNullProject(budget.getId())) {
-                projectsBuilder.append("(ProjectProjectID IS NULL)");
-            }
-            if (!StringUtils.isEmpty(projectIds) || (projectsBuilder.length() > 0)) {
-                if (!StringUtils.isEmpty(projectIds)) {
-                    projectIds = projectIds.substring(0, projectIds.length() - 1);
-                }
-                boolean flag = false;
-                if (projectsBuilder.length() > 0) {
-                    projectsBuilder
-                            .insert(0, "(")
-                            .append(" OR");
-                    flag = true;
-                }
-                projectsBuilder
-                        .append(" (ProjectProjectID IN (")
-                        .append(projectIds)
-                        .append("))");
-                if (flag) {
-                    projectsBuilder.append(")");
-                }
-            }
-
-            StringBuilder accountsBuilder = new StringBuilder();
-            String accountIds = "";
-            for (Account account : mDatabase.getBudgetDao().getAccounts(budget.getId())) {
-                if (account != null) {
-                    accountIds += account.getId() + ",";
-                }
-            }
-            if (!StringUtils.isEmpty(accountIds)) {
-                accountIds = accountIds.substring(0, accountIds.length() - 1);
-                accountsBuilder
-                        .append(" (AccountAccountID IN (")
-                        .append(accountIds)
-                        .append("))");
-            }
-
-            //Transactions query
-            builder
-                    .append("SELECT `Transaction`.* FROM `Transaction`")
-                    .append(" JOIN Account ON (Account.AccountID=AccountAccountID)")
-                    .append(" WHERE (Date>=?) AND (Date<?) AND (CategoryCategoryID IN (")
-                    .append(categoryIds)
-                    .append(")) AND (Account.ConsiderBalance=1)");
-            if (receiversBuilder.length() > 0) {
-                builder.append(" AND ").append(receiversBuilder);
-            }
-            if (projectsBuilder.length() > 0) {
-                builder.append(" AND ").append(projectsBuilder);
-            }
-            if (accountsBuilder.length() > 0) {
-                builder.append(" AND ").append(accountsBuilder);
-            }
-
-            //Splits query
-            builder
-                    .append(" UNION")
-                    .append(" SELECT `Transaction`.* FROM `Transaction`")
-                    .append(" JOIN Split ON Split.ParentTransactionTransactionID=`Transaction`.TransactionID")
-                    .append(" JOIN Account ON (Account.AccountID=AccountAccountID)")
-                    .append(" WHERE (Date>=?) AND (Date<?) AND (Split.CategoryCategoryID IN (")
-                    .append(categoryIds)
-                    .append(")) AND (Account.ConsiderBalance=1)");
-            if (projectsBuilder.length() > 0) {
-                builder
-                        .append(" AND ")
-                        .append(projectsBuilder.toString().replace("ProjectProjectID", "Split.ProjectProjectID"));
-            }
-            if (accountsBuilder.length() > 0) {
-                builder.append(" AND ").append(accountsBuilder);
-            }
-
-            //Grouping to get rid of duplicates
-            builder
-                    .append(" GROUP BY `Transaction`.TransactionID")
-                    .append(" ORDER BY `Transaction`.Date DESC");
-
             return mDatabase.getTransactionDao().getTransactions(
-                    new SimpleSQLiteQuery(builder.toString(),
+                    new SimpleSQLiteQuery(
+                            getBudgetTransactionsQuery(budget.getId()),
                             new Object[]{
                                     DateTypeConverter.toString(budgetTypeHelper.getDateStart()),
                                     DateTypeConverter.toString(budgetTypeHelper.getDateEnd()),
@@ -295,5 +174,131 @@ public class BudgetDetailsViewModel extends AndroidViewModel {
                 ));
             }
         }
+    }
+
+    private String getBudgetTransactionsQuery(int budgetId) {
+        StringBuilder builder = new StringBuilder();
+
+        String categoryIds = "";
+        for (Category category : mDatabase.getBudgetDao().getCategories(budgetId)) {
+            categoryIds += category.getId() + ",";
+        }
+        if (categoryIds.length() > 0) {
+            categoryIds = categoryIds.substring(0, categoryIds.length() - 1);
+        }
+
+        StringBuilder receiversBuilder = new StringBuilder();
+        String receiverIds = "";
+        for (Receiver receiver : mDatabase.getBudgetDao().getReceivers(budgetId)) {
+            if (receiver != null) {
+                receiverIds += receiver.getId() + ",";
+            }
+        }
+        if (mDatabase.getBudgetDao().hasNullReceiver(budgetId)) {
+            receiversBuilder.append("(ReceiverReceiverID IS NULL)");
+        }
+        if (!StringUtils.isEmpty(receiverIds)) {
+            receiverIds = receiverIds.substring(0, receiverIds.length() - 1);
+            boolean flag = false;
+            if (receiversBuilder.length() > 0) {
+                receiversBuilder
+                        .insert(0, "(")
+                        .append(" OR");
+                flag = true;
+            }
+            receiversBuilder.append(" (ReceiverReceiverID IN (")
+                    .append(receiverIds)
+                    .append("))");
+            if (flag) {
+                receiversBuilder.append(")");
+            }
+        }
+
+        StringBuilder projectsBuilder = new StringBuilder();
+        String projectIds = "";
+        for (Project project : mDatabase.getBudgetDao().getProjects(budgetId)) {
+            if (project != null) {
+                projectIds += project.getId() + ",";
+            }
+        }
+        if (mDatabase.getBudgetDao().hasNullProject(budgetId)) {
+            projectsBuilder.append("(ProjectProjectID IS NULL)");
+        }
+        if (!StringUtils.isEmpty(projectIds) || (projectsBuilder.length() > 0)) {
+            if (!StringUtils.isEmpty(projectIds)) {
+                projectIds = projectIds.substring(0, projectIds.length() - 1);
+            }
+            boolean flag = false;
+            if (projectsBuilder.length() > 0) {
+                projectsBuilder
+                        .insert(0, "(")
+                        .append(" OR");
+                flag = true;
+            }
+            projectsBuilder
+                    .append(" (ProjectProjectID IN (")
+                    .append(projectIds)
+                    .append("))");
+            if (flag) {
+                projectsBuilder.append(")");
+            }
+        }
+
+        StringBuilder accountsBuilder = new StringBuilder();
+        String accountIds = "";
+        for (Account account : mDatabase.getBudgetDao().getAccounts(budgetId)) {
+            if (account != null) {
+                accountIds += account.getId() + ",";
+            }
+        }
+        if (!StringUtils.isEmpty(accountIds)) {
+            accountIds = accountIds.substring(0, accountIds.length() - 1);
+            accountsBuilder
+                    .append(" (AccountAccountID IN (")
+                    .append(accountIds)
+                    .append("))");
+        }
+
+        //Transactions query
+        builder
+                .append("SELECT `Transaction`.* FROM `Transaction`")
+                .append(" JOIN Account ON (Account.AccountID=AccountAccountID)")
+                .append(" WHERE (Date>=?) AND (Date<?) AND (CategoryCategoryID IN (")
+                .append(categoryIds)
+                .append(")) AND (Account.ConsiderBalance=1)");
+        if (receiversBuilder.length() > 0) {
+            builder.append(" AND ").append(receiversBuilder);
+        }
+        if (projectsBuilder.length() > 0) {
+            builder.append(" AND ").append(projectsBuilder);
+        }
+        if (accountsBuilder.length() > 0) {
+            builder.append(" AND ").append(accountsBuilder);
+        }
+
+        //Splits query
+        builder
+                .append(" UNION")
+                .append(" SELECT `Transaction`.* FROM `Transaction`")
+                .append(" JOIN Split ON Split.ParentTransactionTransactionID=`Transaction`.TransactionID")
+                .append(" JOIN Account ON (Account.AccountID=AccountAccountID)")
+                .append(" WHERE (Date>=?) AND (Date<?) AND (Split.CategoryCategoryID IN (")
+                .append(categoryIds)
+                .append(")) AND (Account.ConsiderBalance=1)");
+        if (projectsBuilder.length() > 0) {
+            builder
+                    .append(" AND ")
+                    .append(projectsBuilder.toString().replace("ProjectProjectID", "Split.ProjectProjectID"));
+        }
+        if (accountsBuilder.length() > 0) {
+            builder.append(" AND ").append(accountsBuilder);
+        }
+
+        //Grouping to get rid of duplicates
+        builder
+                .append(" GROUP BY `Transaction`.TransactionID")
+                .append(" ORDER BY `Transaction`.Date DESC");
+
+        return builder.toString();
     }
 }
