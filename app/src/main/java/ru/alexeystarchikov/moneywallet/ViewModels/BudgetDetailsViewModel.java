@@ -16,6 +16,7 @@ import java.util.Locale;
 
 import javax.inject.Inject;
 
+import ru.alexeystarchikov.moneywallet.BigDecimalUtils;
 import ru.alexeystarchikov.moneywallet.Dao.MoneyWalletDatabase;
 import ru.alexeystarchikov.moneywallet.Models.Account;
 import ru.alexeystarchikov.moneywallet.Models.Budget;
@@ -53,12 +54,12 @@ public class BudgetDetailsViewModel extends AndroidViewModel {
     private MutableLiveData<Double> mProgressObservable = new MutableLiveData<>();
 
     public void setBudget(Budget budget) {
-        BudgetTypeHelper helper = new BudgetTypeHelper(budget.getType(), budget.getStartDate(), budget.getEndDate());
-        if (budget.getBalance() == null) {
-            budget.setBalance(BudgetBalanceHelper.getBudgetBalance(budget, mDatabase));
+        BigDecimal budgetBalance = BudgetBalanceHelper.getBudgetBalance(budget, mDatabase);
+        boolean budgetChanged = BigDecimalUtils.valueChanged(budget.getBalance(), budgetBalance);
+        budget.setBalance(budgetBalance);
+        if (budgetChanged) {
             mDatabase.getBudgetDao().update(budget);
         } else {
-            budget.setBalance(BudgetBalanceHelper.getBudgetBalance(budget, mDatabase));
             mBudgetObservable.postValue(budget);
             updateBudgetPeriodTitle(budget);
             BigDecimal amount = budget.getLimit().subtract(budget.getBalance());
