@@ -131,6 +131,7 @@ public class ShortcutsFragment extends Fragment {
                         shortcutsInfo.transaction.setMemo(ShortcutsHelper.getMemo(bundle));
                         shortcutsInfo.transaction.setAmount(ShortcutsHelper.getAmount(bundle));
                         shortcutsInfo.transaction.setAccountId(ShortcutsHelper.getAccountId(bundle));
+                        shortcutsInfo.tags = ShortcutsHelper.getTags(bundle);
                     }
                     list.add(shortcutsInfo);
                 }
@@ -165,6 +166,7 @@ public class ShortcutsFragment extends Fragment {
         private String shortText;
         private String longText;
         private Transaction transaction;
+        private List<String> tags;
 
         private ShortcutViewHolder(ListItemShortcutBinding binding) {
             super(binding.getRoot());
@@ -206,11 +208,12 @@ public class ShortcutsFragment extends Fragment {
             });
         }
 
-        void bind(String id, String shortText, String longText, Transaction transaction) {
+        void bind(String id, String shortText, String longText, Transaction transaction, List<String> tags) {
             this.id = id;
             this.shortText = shortText;
             this.longText = longText;
             this.transaction = transaction;
+            this.tags = tags;
             binding.shortText.setText(shortText);
             binding.longText.setText(longText);
             if (transaction.getOtherTransactionId() != null) {
@@ -262,7 +265,7 @@ public class ShortcutsFragment extends Fragment {
         @Override
         public void onClick(View v) {
             Intent intent = new Intent(getContext(), ShortcutEditActivity.class);
-            ShortcutsHelper.setData(intent, transaction);
+            ShortcutsHelper.setData(intent, transaction, tags);
             ShortcutsHelper.setId(intent, id);
             ShortcutsHelper.setShortTitle(intent, shortText);
             ShortcutsHelper.setLongTitle(intent, longText);
@@ -283,7 +286,7 @@ public class ShortcutsFragment extends Fragment {
         @Override
         public void onBindViewHolder(@NonNull ShortcutViewHolder holder, int position) {
             ShortcutsInfo shortcutsInfo = items.get(position);
-            holder.bind(shortcutsInfo.id, shortcutsInfo.shortText, shortcutsInfo.longText, shortcutsInfo.transaction);
+            holder.bind(shortcutsInfo.id, shortcutsInfo.shortText, shortcutsInfo.longText, shortcutsInfo.transaction, shortcutsInfo.tags);
         }
 
         @Override

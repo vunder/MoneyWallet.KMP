@@ -66,6 +66,8 @@
             <include layout="@layout/transaction_field_confirmation_and_location" />
             <include layout="@layout/transaction_field_memo" />
             <include layout="@layout/transaction_field_project" />
+            <include layout="@layout/transaction_field_contact" />
+            <include layout="@layout/transaction_field_tags" />
 
             <Space
                 android:layout_width="1dp"

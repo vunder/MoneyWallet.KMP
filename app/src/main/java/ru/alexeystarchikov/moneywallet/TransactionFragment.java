@@ -141,7 +141,7 @@ public class TransactionFragment extends Fragment implements OnBackPressed {
                 }
                 //Initializing shortcut data
                 if (ShortcutsHelper.hasData(extras)) {
-                    mViewModel.initFromTransaction(ShortcutsHelper.bundleToTransaction(extras));
+                    mViewModel.initFromTransaction(ShortcutsHelper.bundleToTransaction(extras), ShortcutsHelper.bundleToTags(extras));
                 }
             }
         }

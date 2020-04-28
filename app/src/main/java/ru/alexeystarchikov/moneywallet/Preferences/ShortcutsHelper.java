@@ -10,6 +10,9 @@ import android.os.Bundle;
 import androidx.annotation.RequiresApi;
 
 import java.math.BigDecimal;
+import java.util.Arrays;
+import java.util.Collections;
+import java.util.List;
 
 import ru.alexeystarchikov.moneywallet.BuildConfig;
 import ru.alexeystarchikov.moneywallet.Models.Transaction;
@@ -28,13 +31,14 @@ public class ShortcutsHelper {
     private static final String MEMO = "extra_memo";
     private static final String AMOUNT = "extra_amount";
     private static final String ACCOUNT = "extra_account";
+    private static final String TAGS = "extra_tags";
 
     @RequiresApi(api = Build.VERSION_CODES.N_MR1)
-    static ShortcutInfo transactionToShortcut(Context context, String id, String shortText, String longText, Transaction transaction) {
+    static ShortcutInfo transactionToShortcut(Context context, String id, String shortText, String longText, Transaction transaction, List<String> tags) {
         Intent intent = new Intent(Intent.ACTION_VIEW)
                 .setPackage(BuildConfig.APPLICATION_ID)
                 .setClass(context, TransactionActivity.class);
-        setData(intent, transaction);
+        setData(intent, transaction, tags);
         intent.putExtra(ID, id);
         return new ShortcutInfo.Builder(context, id)
                 .setShortLabel(shortText)
@@ -44,7 +48,7 @@ public class ShortcutsHelper {
                 .build();
     }
 
-    public static void setData(Intent intent, Transaction transaction) {
+    public static void setData(Intent intent, Transaction transaction, List<String> tags) {
         intent
                 .putExtra(HAS_INFO, true)
                 .putExtra(CONFIRM, transaction.isConfirmed());
@@ -54,9 +58,11 @@ public class ShortcutsHelper {
             intent.putExtra(RECEIVER, transaction.getReceiverId());
         if (transaction.getProjectId() != null)
             intent.putExtra(PROJECT, transaction.getProjectId());
-        intent.putExtra(MEMO, transaction.getMemo());
-        intent.putExtra(AMOUNT, transaction.getAmount().doubleValue());
-        intent.putExtra(ACCOUNT, transaction.getAccountId());
+        intent
+                .putExtra(MEMO, transaction.getMemo())
+                .putExtra(AMOUNT, transaction.getAmount().doubleValue())
+                .putExtra(ACCOUNT, transaction.getAccountId())
+                .putExtra(TAGS, tags.toArray(new String[0]));
     }
 
     public static Transaction bundleToTransaction(Bundle bundle) {
@@ -75,6 +81,11 @@ public class ShortcutsHelper {
         transaction.setAmount(BigDecimal.valueOf(bundle.getDouble(ShortcutsHelper.AMOUNT)));
         transaction.setAccountId(bundle.getInt(ShortcutsHelper.ACCOUNT));
         return transaction;
+    }
+
+    public static List<String> bundleToTags(Bundle bundle) {
+        String[] tags = bundle.getStringArray(TAGS);
+        return tags != null ? Arrays.asList(tags) : Collections.emptyList();
     }
 
     public static boolean hasData(Bundle bundle) {
@@ -135,5 +146,10 @@ public class ShortcutsHelper {
 
     static BigDecimal getAmount(Bundle bundle) {
         return BigDecimal.valueOf(bundle.getDouble(AMOUNT, 0));
+    }
+
+    static List<String> getTags(Bundle bundle) {
+        String[] tags = bundle.getStringArray(TAGS);
+        return tags != null ? Arrays.asList(tags) : null;
     }
 }
