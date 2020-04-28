@@ -79,35 +79,35 @@ public class TransactionTransactionFragment extends TransactionFragmentBase {
     public void onActivityCreated(@Nullable Bundle savedInstanceState) {
         super.onActivityCreated(savedInstanceState);
 
-        mViewModel.date().observe(getViewLifecycleOwner(), this::updateDateTime);
-        mViewModel.accountText().observe(getViewLifecycleOwner(), mAccountButton::setText);
-        mViewModel.amountText().observe(getViewLifecycleOwner(), mAmountButton::setText);
-        mViewModel.accountBalanceText().observe(getViewLifecycleOwner(), mAccountBalanceTextView::setText);
-        mViewModel.categoryText().observe(getViewLifecycleOwner(), mCategoryButton::setText);
-        mViewModel.receiverText().observe(getViewLifecycleOwner(), mReceiverButton::setText);
-        mViewModel.projectText().observe(getViewLifecycleOwner(), mProjectButton::setText);
-        mViewModel.transactionLocation().observe(getViewLifecycleOwner(), mUseLocationSwitch::setChecked);
-        mViewModel.editMode().observe(getViewLifecycleOwner(), x -> mUseLocationSwitch.setVisibility(x || mViewModel.isScheduledMode() ? View.GONE : View.VISIBLE));
-        mViewModel.memo().observe(getViewLifecycleOwner(), text -> {
+        viewModel.date().observe(getViewLifecycleOwner(), this::updateDateTime);
+        viewModel.accountText().observe(getViewLifecycleOwner(), mAccountButton::setText);
+        viewModel.amountText().observe(getViewLifecycleOwner(), mAmountButton::setText);
+        viewModel.accountBalanceText().observe(getViewLifecycleOwner(), mAccountBalanceTextView::setText);
+        viewModel.categoryText().observe(getViewLifecycleOwner(), mCategoryButton::setText);
+        viewModel.receiverText().observe(getViewLifecycleOwner(), mReceiverButton::setText);
+        viewModel.projectText().observe(getViewLifecycleOwner(), mProjectButton::setText);
+        viewModel.transactionLocation().observe(getViewLifecycleOwner(), mUseLocationSwitch::setChecked);
+        viewModel.editMode().observe(getViewLifecycleOwner(), x -> mUseLocationSwitch.setVisibility(x || viewModel.isScheduledMode() ? View.GONE : View.VISIBLE));
+        viewModel.memo().observe(getViewLifecycleOwner(), text -> {
             String oldText = mMemoEditText.getText() != null ? mMemoEditText.getText().toString() : null;
             if (StringUtils.textChanged(text, oldText)) {
                 mMemoEditText.setText(text);
             }
         });
-        mViewModel.number().observe(getViewLifecycleOwner(), text -> {
+        viewModel.number().observe(getViewLifecycleOwner(), text -> {
             String oldText = mNumberEditText.getText() != null ? mNumberEditText.getText().toString() : null;
             if (StringUtils.textChanged(text, oldText)) {
                 mNumberEditText.setText(text);
             }
         });
-        mViewModel.confirmed().observe(getViewLifecycleOwner(), mConfirmedCheckBox::setChecked);
-        mViewModel.contact().observe(getViewLifecycleOwner(), text -> {
+        viewModel.confirmed().observe(getViewLifecycleOwner(), mConfirmedCheckBox::setChecked);
+        viewModel.contact().observe(getViewLifecycleOwner(), text -> {
             String oldText = mContactTextView.getText() != null ? mContactTextView.getText().toString() : null;
             if (StringUtils.textChanged(text, oldText)) {
                 mContactTextView.setText(text);
             }
         });
-        mViewModel.tags().observe(getViewLifecycleOwner(), tags -> {
+        viewModel.tags().observe(getViewLifecycleOwner(), tags -> {
             if (!Arrays.equals(tagsTextView.getChipValues().toArray(), tags.toArray())) {
                 tagsTextView.setText(tags);
             }
@@ -185,7 +185,7 @@ public class TransactionTransactionFragment extends TransactionFragmentBase {
 
         mUnbinder = ButterKnife.bind(this, view);
 
-        tagsLayout.setVisibility(mViewModel.isScheduledMode() ? View.GONE : View.VISIBLE);
+        tagsLayout.setVisibility(viewModel.isScheduledMode() ? View.GONE : View.VISIBLE);
         tagsTextView.addChipTerminator(',', ChipTerminatorHandler.BEHAVIOR_CHIPIFY_TO_TERMINATOR);
         tagsTextView.addChipTerminator(';', ChipTerminatorHandler.BEHAVIOR_CHIPIFY_TO_TERMINATOR);
         tagsTextView.addChipTerminator('\n', ChipTerminatorHandler.BEHAVIOR_CHIPIFY_TO_TERMINATOR);
@@ -199,14 +199,14 @@ public class TransactionTransactionFragment extends TransactionFragmentBase {
                         if (tagsAdapter.getPosition(tag) < 0)
                             tagsAdapter.add(tag);
                     }
-                    mViewModel.setTags(tagsTextView.getChipValues());
+                    viewModel.setTags(tagsTextView.getChipValues());
                 })
                 .subscribe();
         if (getContext() != null) {
             tagsAdapter = new ArrayAdapter<>(
                     getContext(),
                     android.R.layout.simple_dropdown_item_1line,
-                    mDatabase.getTagDao().getAllTags()
+                    database.getTagDao().getAllTags()
             );
             tagsTextView.setAdapter(tagsAdapter);
 //            tagsTextView.setChipTokenizer(new SpanChipTokenizer<ChipSpan>(
@@ -237,12 +237,10 @@ public class TransactionTransactionFragment extends TransactionFragmentBase {
 //            });
         }
 
-        reorderFields();
-
         if (getContext() != null && getActivity() != null) {
-            mDisposable.add(RxTextView.textChanges(mMemoEditText).distinctUntilChanged().subscribe(mViewModel::setMemo));
+            mDisposable.add(RxTextView.textChanges(mMemoEditText).distinctUntilChanged().subscribe(viewModel::setMemo));
 
-            mDisposable.add(RxTextView.textChanges(mNumberEditText).distinctUntilChanged().subscribe(mViewModel::setNumber));
+            mDisposable.add(RxTextView.textChanges(mNumberEditText).distinctUntilChanged().subscribe(viewModel::setNumber));
 
             mDisposable.add(
                     RxTextView.textChanges(mContactTextView)
@@ -262,9 +260,11 @@ public class TransactionTransactionFragment extends TransactionFragmentBase {
                                         ActivityCompat.requestPermissions(getActivity(), new String[]{Manifest.permission.READ_CONTACTS}, CONTACTS_PERMISSION_REQUEST);
                                     }
                                 }
-                                mViewModel.setContact(text);
+                                viewModel.setContact(text);
                             }));
         }
+
+        reorderFields();
 
         return view;
     }
@@ -301,16 +301,16 @@ public class TransactionTransactionFragment extends TransactionFragmentBase {
     @OnClick(R.id.transaction_edit_date)
     void dateClick() {
         Calendar calendar = Calendar.getInstance();
-        calendar.setTime(mViewModel.getDate());
+        calendar.setTime(viewModel.getDate());
         if (getContext() != null) {
             DatePickerDialog datePickerDialog = new DatePickerDialog(getContext(),
                     (datePicker, year, month, dayOfMonth) -> {
                         Calendar calendar2 = Calendar.getInstance();
-                        calendar2.setTime(mViewModel.getDate());
+                        calendar2.setTime(viewModel.getDate());
                         calendar2.set(Calendar.YEAR, year);
                         calendar2.set(Calendar.MONTH, month);
                         calendar2.set(Calendar.DAY_OF_MONTH, dayOfMonth);
-                        mViewModel.setDate(calendar2.getTime());
+                        viewModel.setDate(calendar2.getTime());
                     },
                     calendar.get(Calendar.YEAR), calendar.get(Calendar.MONTH), calendar.get(Calendar.DAY_OF_MONTH)
             );
@@ -321,14 +321,14 @@ public class TransactionTransactionFragment extends TransactionFragmentBase {
     @OnClick(R.id.transaction_edit_time)
     void timeClick() {
         Calendar calendar = Calendar.getInstance();
-        calendar.setTime(mViewModel.getDate());
+        calendar.setTime(viewModel.getDate());
         TimePickerDialog timePickerDialog = new TimePickerDialog(getContext(),
                 (timePicker, hourOfDay, minute) -> {
                     Calendar calendar2 = Calendar.getInstance();
-                    calendar2.setTime(mViewModel.getDate());
+                    calendar2.setTime(viewModel.getDate());
                     calendar2.set(Calendar.HOUR_OF_DAY, hourOfDay);
                     calendar2.set(Calendar.MINUTE, minute);
-                    mViewModel.setDate(calendar2.getTime());
+                    viewModel.setDate(calendar2.getTime());
                 },
                 calendar.get(Calendar.HOUR_OF_DAY), calendar.get(Calendar.MINUTE),
                 android.text.format.DateFormat.is24HourFormat(getContext())
@@ -360,16 +360,16 @@ public class TransactionTransactionFragment extends TransactionFragmentBase {
         if (getActivity() == null)
             return;
 
-        Category category = mViewModel.getCategory();
+        Category category = viewModel.getCategory();
         boolean negative;
-        BigDecimal amount = mViewModel.getAmount();
+        BigDecimal amount = viewModel.getAmount();
         if (amount.compareTo(BigDecimal.ZERO) == 0) {
             negative = category == null || !category.isIncome();
         } else {
             negative = amount.compareTo(BigDecimal.ZERO) < 0;
         }
-        AmountDialogFragment dialog = AmountDialogFragment.newInstance(amount, mViewModel.getCurrency(), negative);
-        dialog.setAmountDialogListener(mViewModel::setAmount);
+        AmountDialogFragment dialog = AmountDialogFragment.newInstance(amount, viewModel.getCurrency(), negative);
+        dialog.setAmountDialogListener(viewModel::setAmount);
         dialog.show(getActivity().getSupportFragmentManager(), "AmountEditDialog");
     }
 
@@ -379,25 +379,25 @@ public class TransactionTransactionFragment extends TransactionFragmentBase {
             return;
 
         ReceiverSelectionDialogFragment fragment =
-                ReceiverSelectionDialogFragment.newInstance(mViewModel.getReceiver());
-        fragment.setOnReceiverSelectionDialogListener(mViewModel::setReceiver);
+                ReceiverSelectionDialogFragment.newInstance(viewModel.getReceiver());
+        fragment.setOnReceiverSelectionDialogListener(viewModel::setReceiver);
         fragment.show(getActivity().getSupportFragmentManager(), "Receiver");
     }
 
     @OnClick(R.id.transaction_edit_receiver_clear)
     void clearReceiverClick() {
-        mViewModel.clearReceiver();
+        viewModel.clearReceiver();
     }
 
     @OnClick(R.id.transaction_edit_account)
     void accountClick() {
-        mDisposable.add(AccountSelectionDialogFragment.select(getParentFragmentManager(), mViewModel.getAccount().getId())
-                .subscribe(mViewModel::setAccount));
+        mDisposable.add(AccountSelectionDialogFragment.select(getParentFragmentManager(), viewModel.getAccount().getId())
+                .subscribe(viewModel::setAccount));
     }
 
     @OnClick(R.id.transaction_edit_category)
     void categoryClick() {
-        if (mViewModel.hasSplits()) {
+        if (viewModel.hasSplits()) {
             if (getContext() != null) {
                 new AlertDialog.Builder(getContext())
                         .setMessage(R.string.splits_reset_ask)
@@ -412,27 +412,27 @@ public class TransactionTransactionFragment extends TransactionFragmentBase {
 
     @OnClick(R.id.transaction_edit_category_clear)
     void clearCategoryClick() {
-        if (mViewModel.hasSplits()) {
+        if (viewModel.hasSplits()) {
             if (getContext() != null) {
                 new AlertDialog.Builder(getContext())
                         .setMessage(R.string.splits_reset_ask)
-                        .setPositiveButton(R.string.dialog_yes, (d, w) -> mViewModel.clearCategory())
+                        .setPositiveButton(R.string.dialog_yes, (d, w) -> viewModel.clearCategory())
                         .setNegativeButton(R.string.dialog_no, null)
                         .show();
             }
         } else {
-            mViewModel.clearCategory();
+            viewModel.clearCategory();
         }
     }
 
     @OnCheckedChanged(R.id.transaction_edit_use_location)
     void locationChange(boolean flag) {
-        mViewModel.setTransactionLocation(flag);
+        viewModel.setTransactionLocation(flag);
     }
 
     @OnClick(R.id.transaction_edit_project)
     void projectClick() {
-        if (mViewModel.hasSplits()) {
+        if (viewModel.hasSplits()) {
             if (getContext() != null) {
                 new AlertDialog.Builder(getContext())
                         .setMessage(R.string.splits_reset_ask)
@@ -447,16 +447,16 @@ public class TransactionTransactionFragment extends TransactionFragmentBase {
 
     @OnClick(R.id.transaction_edit_project_clear)
     void clearProjectClick() {
-        if (mViewModel.hasSplits()) {
+        if (viewModel.hasSplits()) {
             if (getContext() != null) {
                 new AlertDialog.Builder(getContext())
                         .setMessage(R.string.splits_reset_ask)
-                        .setPositiveButton(R.string.dialog_yes, (d, w) -> mViewModel.clearProject())
+                        .setPositiveButton(R.string.dialog_yes, (d, w) -> viewModel.clearProject())
                         .setNegativeButton(R.string.dialog_no, null)
                         .show();
             }
         } else {
-            mViewModel.clearProject();
+            viewModel.clearProject();
         }
     }
 
@@ -470,7 +470,7 @@ public class TransactionTransactionFragment extends TransactionFragmentBase {
         if (event.getAction() == MotionEvent.ACTION_UP) {
             if (event.getRawX() >= (v.getRight() - v.getCompoundDrawables()[DRAWABLE_RIGHT].getBounds().width())) {
                 // your action here
-                mViewModel.generateNextNumber();
+                viewModel.generateNextNumber();
 
                 return true;
             }
@@ -480,26 +480,26 @@ public class TransactionTransactionFragment extends TransactionFragmentBase {
 
     @OnCheckedChanged(R.id.transaction_edit_confirmation)
     void confirmationChange(boolean state) {
-        mViewModel.setConfirmed(state);
+        viewModel.setConfirmed(state);
     }
 
     private void selectCategory() {
         if (getActivity() != null) {
             CategorySelectionDialogFragment fragment =
                     CategorySelectionDialogFragment.newInstance(
-                            mViewModel.getCategory(),
-                            mViewModel.getOtherAccount(),
+                            viewModel.getCategory(),
+                            viewModel.getOtherAccount(),
                             true
                     );
             fragment.setOnCategorySelectionDialogListener(new CategorySelectionDialogFragment.CategorySelectionDialogListener() {
                 @Override
                 public void onCategorySelected(Category category) {
-                    mViewModel.setCategory(category);
+                    viewModel.setCategory(category);
                 }
 
                 @Override
                 public void onAccountSelected(Account account) {
-                    mViewModel.setOtherAccount(account);
+                    viewModel.setOtherAccount(account);
                 }
             });
             fragment.show(getActivity().getSupportFragmentManager(), "Category");
@@ -509,8 +509,8 @@ public class TransactionTransactionFragment extends TransactionFragmentBase {
     private void selectProject() {
         if (getActivity() != null) {
             ProjectSelectionDialogFragment fragment =
-                    ProjectSelectionDialogFragment.newInstance(mViewModel.getProject());
-            fragment.setOnProjectSelectionDialogListener(project -> mViewModel.setProject(project));
+                    ProjectSelectionDialogFragment.newInstance(viewModel.getProject());
+            fragment.setOnProjectSelectionDialogListener(project -> viewModel.setProject(project));
             fragment.show(getActivity().getSupportFragmentManager(), "Project");
         }
     }
@@ -562,7 +562,8 @@ public class TransactionTransactionFragment extends TransactionFragmentBase {
             SharedPreferences orderPrefs = getContext().getSharedPreferences(PreferencesHelper.TRANSACTION_FIELDS_ORDER_CONTAINER, Context.MODE_PRIVATE);
             for (int i = 0; i < views.size(); ++i) {
                 View child = views.get(i);
-                int position = orderPrefs.getInt(child.getTag().toString(), -1);
+                String field = child.getTag().toString();
+                int position = orderPrefs.getInt(field, -1);
                 if (position >= 0) {
                     itemsLayout.removeView(child);
                     itemsLayout.addView(child, position);

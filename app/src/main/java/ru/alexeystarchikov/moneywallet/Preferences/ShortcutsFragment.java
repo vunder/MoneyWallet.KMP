@@ -40,11 +40,11 @@ import ru.alexeystarchikov.moneywallet.Models.Project;
 import ru.alexeystarchikov.moneywallet.Models.Receiver;
 import ru.alexeystarchikov.moneywallet.Models.Transaction;
 import ru.alexeystarchikov.moneywallet.R;
-import ru.alexeystarchikov.moneywallet.databinding.ListItemLinkBinding;
+import ru.alexeystarchikov.moneywallet.databinding.ListItemShortcutBinding;
 
-public class LinksFragment extends Fragment {
-    public static LinksFragment newInstance() {
-        LinksFragment fragment = new LinksFragment();
+public class ShortcutsFragment extends Fragment {
+    public static ShortcutsFragment newInstance() {
+        ShortcutsFragment fragment = new ShortcutsFragment();
         Bundle args = new Bundle();
         fragment.setArguments(args);
         return fragment;
@@ -55,11 +55,11 @@ public class LinksFragment extends Fragment {
 
     @BindView(R.id.recycler_view)
     RecyclerView recyclerView;
-    @BindView(R.id.add_link)
+    @BindView(R.id.add_shortcut)
     FloatingActionButton fab;
 
     private Unbinder unbinder;
-    private LinksAdapter adapter;
+    private ShortcutsAdapter adapter;
 
     @Override
     public void onCreate(@Nullable Bundle savedInstanceState) {
@@ -81,12 +81,12 @@ public class LinksFragment extends Fragment {
     @Nullable
     @Override
     public View onCreateView(@NonNull LayoutInflater inflater, @Nullable ViewGroup container, @Nullable Bundle savedInstanceState) {
-        View view = inflater.inflate(R.layout.fragment_links, container, false);
+        View view = inflater.inflate(R.layout.fragment_shortcuts, container, false);
 
         unbinder = ButterKnife.bind(this, view);
 
         recyclerView.setLayoutManager(new LinearLayoutManager(getActivity()));
-        adapter = new LinksAdapter();
+        adapter = new ShortcutsAdapter();
         recyclerView.setAdapter(adapter);
         return view;
     }
@@ -97,22 +97,22 @@ public class LinksFragment extends Fragment {
         super.onDestroyView();
     }
 
-    @OnClick(R.id.add_link)
-    void addLinkClick() {
-        startActivity(new Intent(getContext(), LinkEditActivity.class));
+    @OnClick(R.id.add_shortcut)
+    void addShortcutClick() {
+        startActivity(new Intent(getContext(), ShortcutEditActivity.class));
     }
 
     private void refreshList() {
-        List<LinkInfo> list = new ArrayList<>();
+        List<ShortcutsInfo> list = new ArrayList<>();
         if (android.os.Build.VERSION.SDK_INT >= android.os.Build.VERSION_CODES.N_MR1 && getActivity() != null) {
             ShortcutManager shortcutManager = getActivity().getSystemService(ShortcutManager.class);
             if (shortcutManager != null) {
                 for (ShortcutInfo shortcutInfo : shortcutManager.getDynamicShortcuts()) {
                     Intent intent = shortcutInfo.getIntent();
-                    if (intent == null || !LinksHelper.hasData(intent.getExtras()))
+                    if (intent == null || !ShortcutsHelper.hasData(intent.getExtras()))
                         continue;
 
-                    LinkInfo linkInfo = new LinkInfo(
+                    ShortcutsInfo shortcutsInfo = new ShortcutsInfo(
                             shortcutInfo.getId(),
                             shortcutInfo.getShortLabel() != null
                                     ? shortcutInfo.getShortLabel().toString()
@@ -121,18 +121,19 @@ public class LinksFragment extends Fragment {
                                     ? shortcutInfo.getLongLabel().toString()
                                     : null
                     );
-                    linkInfo.transaction = new Transaction();
+                    shortcutsInfo.transaction = new Transaction();
                     Bundle bundle = intent.getExtras();
                     if (bundle != null) {
-                        linkInfo.transaction.setConfirmed(LinksHelper.getConfirmed(bundle));
-                        linkInfo.transaction.setCategoryId(LinksHelper.getCategoryId(bundle));
-                        linkInfo.transaction.setReceiverId(LinksHelper.getReceiverId(bundle));
-                        linkInfo.transaction.setProjectId(LinksHelper.getProjectId(bundle));
-                        linkInfo.transaction.setMemo(LinksHelper.getMemo(bundle));
-                        linkInfo.transaction.setAmount(LinksHelper.getAmount(bundle));
-                        linkInfo.transaction.setAccountId(LinksHelper.getAccountId(bundle));
+                        shortcutsInfo.transaction.setConfirmed(ShortcutsHelper.getConfirmed(bundle));
+                        shortcutsInfo.transaction.setCategoryId(ShortcutsHelper.getCategoryId(bundle));
+                        shortcutsInfo.transaction.setReceiverId(ShortcutsHelper.getReceiverId(bundle));
+                        shortcutsInfo.transaction.setProjectId(ShortcutsHelper.getProjectId(bundle));
+                        shortcutsInfo.transaction.setMemo(ShortcutsHelper.getMemo(bundle));
+                        shortcutsInfo.transaction.setAmount(ShortcutsHelper.getAmount(bundle));
+                        shortcutsInfo.transaction.setAccountId(ShortcutsHelper.getAccountId(bundle));
+                        shortcutsInfo.tags = ShortcutsHelper.getTags(bundle);
                     }
-                    list.add(linkInfo);
+                    list.add(shortcutsInfo);
                 }
             }
         }
@@ -159,19 +160,20 @@ public class LinksFragment extends Fragment {
         fab.setVisibility(View.VISIBLE);
     }
 
-    class LinkViewHolder extends RecyclerView.ViewHolder implements View.OnClickListener {
-        private ListItemLinkBinding binding;
+    class ShortcutViewHolder extends RecyclerView.ViewHolder implements View.OnClickListener {
+        private ListItemShortcutBinding binding;
         private String id;
         private String shortText;
         private String longText;
         private Transaction transaction;
+        private List<String> tags;
 
-        private LinkViewHolder(ListItemLinkBinding binding) {
+        private ShortcutViewHolder(ListItemShortcutBinding binding) {
             super(binding.getRoot());
             this.binding = binding;
 
             binding.cardView.setOnClickListener(this);
-            binding.linkDelete.setOnClickListener(v -> {
+            binding.shortcutDelete.setOnClickListener(v -> {
                 if (android.os.Build.VERSION.SDK_INT < android.os.Build.VERSION_CODES.N_MR1)
                     return;
                 Activity activity = getActivity();
@@ -179,26 +181,26 @@ public class LinksFragment extends Fragment {
                     return;
 
                 new AlertDialog.Builder(activity)
-                        .setTitle(R.string.prefs_links_remove_title)
-                        .setMessage(getString(R.string.prefs_links_remove_message, shortText))
+                        .setTitle(R.string.prefs_shortcuts_remove_title)
+                        .setMessage(getString(R.string.prefs_shortcuts_remove_message, shortText))
                         .setNegativeButton(R.string.dialog_cancel, null)
                         .setPositiveButton(R.string.budget_delete, (di, w) -> {
                             ShortcutManager shortcutManager = activity.getSystemService(ShortcutManager.class);
                             if (shortcutManager == null)
                                 return;
-                            List<ShortcutInfo> links = shortcutManager.getDynamicShortcuts();
+                            List<ShortcutInfo> shortcuts = shortcutManager.getDynamicShortcuts();
                             //Finding existing index
                             int index = -1;
-                            for (int i = 0; i < links.size(); ++i) {
-                                if (links.get(i).getId().equals(id)) {
+                            for (int i = 0; i < shortcuts.size(); ++i) {
+                                if (shortcuts.get(i).getId().equals(id)) {
                                     index = i;
                                     break;
                                 }
                             }
                             if (index >= 0) {
-                                links.remove(index);
+                                shortcuts.remove(index);
                                 shortcutManager.removeAllDynamicShortcuts();
-                                shortcutManager.setDynamicShortcuts(links);
+                                shortcutManager.setDynamicShortcuts(shortcuts);
                                 refreshList();
                             }
                         })
@@ -206,11 +208,12 @@ public class LinksFragment extends Fragment {
             });
         }
 
-        void bind(String id, String shortText, String longText, Transaction transaction) {
+        void bind(String id, String shortText, String longText, Transaction transaction, List<String> tags) {
             this.id = id;
             this.shortText = shortText;
             this.longText = longText;
             this.transaction = transaction;
+            this.tags = tags;
             binding.shortText.setText(shortText);
             binding.longText.setText(longText);
             if (transaction.getOtherTransactionId() != null) {
@@ -261,29 +264,29 @@ public class LinksFragment extends Fragment {
 
         @Override
         public void onClick(View v) {
-            Intent intent = new Intent(getContext(), LinkEditActivity.class);
-            LinksHelper.setData(intent, transaction);
-            LinksHelper.setId(intent, id);
-            LinksHelper.setShortTitle(intent, shortText);
-            LinksHelper.setLongTitle(intent, longText);
+            Intent intent = new Intent(getContext(), ShortcutEditActivity.class);
+            ShortcutsHelper.setData(intent, transaction, tags);
+            ShortcutsHelper.setId(intent, id);
+            ShortcutsHelper.setShortTitle(intent, shortText);
+            ShortcutsHelper.setLongTitle(intent, longText);
             startActivity(intent);
         }
     }
 
-    private class LinksAdapter extends RecyclerView.Adapter<LinkViewHolder> {
-        private List<LinkInfo> items = Collections.emptyList();
+    private class ShortcutsAdapter extends RecyclerView.Adapter<ShortcutViewHolder> {
+        private List<ShortcutsInfo> items = Collections.emptyList();
 
         @NonNull
         @Override
-        public LinkViewHolder onCreateViewHolder(@NonNull ViewGroup parent, int viewType) {
+        public ShortcutViewHolder onCreateViewHolder(@NonNull ViewGroup parent, int viewType) {
             LayoutInflater layoutInflater = LayoutInflater.from(getContext());
-            return new LinkViewHolder(ListItemLinkBinding.inflate(layoutInflater, parent, false));
+            return new ShortcutViewHolder(ListItemShortcutBinding.inflate(layoutInflater, parent, false));
         }
 
         @Override
-        public void onBindViewHolder(@NonNull LinkViewHolder holder, int position) {
-            LinkInfo linkInfo = items.get(position);
-            holder.bind(linkInfo.id, linkInfo.shortText, linkInfo.longText, linkInfo.transaction);
+        public void onBindViewHolder(@NonNull ShortcutViewHolder holder, int position) {
+            ShortcutsInfo shortcutsInfo = items.get(position);
+            holder.bind(shortcutsInfo.id, shortcutsInfo.shortText, shortcutsInfo.longText, shortcutsInfo.transaction, shortcutsInfo.tags);
         }
 
         @Override
@@ -291,7 +294,7 @@ public class LinksFragment extends Fragment {
             return items.size();
         }
 
-        void setItems(List<LinkInfo> list) {
+        void setItems(List<ShortcutsInfo> list) {
             this.items = list;
             notifyDataSetChanged();
         }
