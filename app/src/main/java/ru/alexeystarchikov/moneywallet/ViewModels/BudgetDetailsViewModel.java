@@ -90,6 +90,7 @@ public class BudgetDetailsViewModel extends AndroidViewModel {
                             .doubleValue()
                             : 0
             );
+            refreshPeriods();
         }
     }
 
@@ -301,5 +302,19 @@ public class BudgetDetailsViewModel extends AndroidViewModel {
                 .append(" ORDER BY `Transaction`.Date DESC");
 
         return builder.toString();
+    }
+
+    private void refreshPeriods() {
+
+    }
+
+    public class PeriodInfo
+    {
+        public String Period;
+        public String Amount;
+        public String AmountDiff;
+        public String Color;
+        public BigDecimal DiffValue;
+        public double Percent;
     }
 }
