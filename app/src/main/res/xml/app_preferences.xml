@@ -21,7 +21,7 @@
 
     <Preference
         app:key="shortcuts_key"
-        app:icon="@drawable/ic_link_black_24dp"
+        app:icon="@drawable/ic_shortcut_black_24dp"
         app:summary="@string/prefs_shortcuts_description"
         app:title="@string/prefs_shortcuts">
         <intent

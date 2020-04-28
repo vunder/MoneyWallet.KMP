@@ -16,7 +16,7 @@ import ru.alexeystarchikov.moneywallet.Models.Transaction;
 import ru.alexeystarchikov.moneywallet.R;
 import ru.alexeystarchikov.moneywallet.TransactionActivity;
 
-public class LinksHelper {
+public class ShortcutsHelper {
     private static final String ID = "shortcut_ID";
     private static final String SHORT_TITLE = "short_title";
     private static final String LONG_TITLE = "long_title";
@@ -61,19 +61,19 @@ public class LinksHelper {
 
     public static Transaction bundleToTransaction(Bundle bundle) {
         Transaction transaction = new Transaction();
-        transaction.setConfirmed(bundle.getBoolean(LinksHelper.CONFIRM, false));
-        if (bundle.containsKey(LinksHelper.CATEGORY)) {
-            transaction.setCategoryId(bundle.getInt(LinksHelper.CATEGORY));
+        transaction.setConfirmed(bundle.getBoolean(ShortcutsHelper.CONFIRM, false));
+        if (bundle.containsKey(ShortcutsHelper.CATEGORY)) {
+            transaction.setCategoryId(bundle.getInt(ShortcutsHelper.CATEGORY));
         }
-        if (bundle.containsKey(LinksHelper.RECEIVER)) {
-            transaction.setReceiverId(bundle.getInt(LinksHelper.RECEIVER));
+        if (bundle.containsKey(ShortcutsHelper.RECEIVER)) {
+            transaction.setReceiverId(bundle.getInt(ShortcutsHelper.RECEIVER));
         }
-        if (bundle.containsKey(LinksHelper.PROJECT)) {
-            transaction.setProjectId(bundle.getInt(LinksHelper.PROJECT));
+        if (bundle.containsKey(ShortcutsHelper.PROJECT)) {
+            transaction.setProjectId(bundle.getInt(ShortcutsHelper.PROJECT));
         }
-        transaction.setMemo(bundle.getString(LinksHelper.MEMO));
-        transaction.setAmount(BigDecimal.valueOf(bundle.getDouble(LinksHelper.AMOUNT)));
-        transaction.setAccountId(bundle.getInt(LinksHelper.ACCOUNT));
+        transaction.setMemo(bundle.getString(ShortcutsHelper.MEMO));
+        transaction.setAmount(BigDecimal.valueOf(bundle.getDouble(ShortcutsHelper.AMOUNT)));
+        transaction.setAccountId(bundle.getInt(ShortcutsHelper.ACCOUNT));
         return transaction;
     }
 

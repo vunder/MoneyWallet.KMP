@@ -11,7 +11,7 @@ import ru.alexeystarchikov.moneywallet.SingleFragmentActivity;
 public class ShortcutsActivity extends SingleFragmentActivity {
     @Override
     protected Fragment createFragment() {
-        return LinksFragment.newInstance();
+        return ShortcutsFragment.newInstance();
     }
 
     @Override

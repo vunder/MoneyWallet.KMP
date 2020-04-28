@@ -49,9 +49,9 @@ import ru.alexeystarchikov.moneywallet.StringUtils;
 import ru.alexeystarchikov.moneywallet.ViewModels.TransactionEditViewModel;
 import ru.alexeystarchikov.moneywallet.ViewModels.ViewModelFactory;
 
-public class LinkEditFragment extends Fragment {
-    public static LinkEditFragment newInstance() {
-        LinkEditFragment fragment = new LinkEditFragment();
+public class ShortcutEditFragment extends Fragment {
+    public static ShortcutEditFragment newInstance() {
+        ShortcutEditFragment fragment = new ShortcutEditFragment();
         Bundle args = new Bundle();
         fragment.setArguments(args);
         return fragment;
@@ -94,7 +94,7 @@ public class LinkEditFragment extends Fragment {
     @Nullable
     @Override
     public View onCreateView(@NonNull LayoutInflater inflater, @Nullable ViewGroup container, @Nullable Bundle savedInstanceState) {
-        View view = inflater.inflate(R.layout.fragment_link_edit, container, false);
+        View view = inflater.inflate(R.layout.fragment_shortcut_edit, container, false);
         unbinder = ButterKnife.bind(this, view);
         locationSwitch.setVisibility(View.GONE);
 
@@ -109,11 +109,11 @@ public class LinkEditFragment extends Fragment {
 
             Bundle bundle = getActivity().getIntent().getExtras();
             if (bundle != null) {
-                shortTitleEditText.setText(LinksHelper.getShortTitle(bundle));
-                longTitleEditText.setText(LinksHelper.getLongTitle(bundle));
-                Transaction transaction = LinksHelper.bundleToTransaction(bundle);
+                shortTitleEditText.setText(ShortcutsHelper.getShortTitle(bundle));
+                longTitleEditText.setText(ShortcutsHelper.getLongTitle(bundle));
+                Transaction transaction = ShortcutsHelper.bundleToTransaction(bundle);
                 viewModel.initFromTransaction(transaction);
-                id = LinksHelper.getId(bundle);
+                id = ShortcutsHelper.getId(bundle);
             }
             if (StringUtils.isEmpty(id)) {
                 id = Long.toString(Calendar.getInstance(Locale.getDefault()).getTime().getTime());
@@ -121,7 +121,7 @@ public class LinkEditFragment extends Fragment {
         }
 
         if (savedInstanceState != null) {
-            id = LinksHelper.getId(savedInstanceState);
+            id = ShortcutsHelper.getId(savedInstanceState);
         }
         return view;
     }
@@ -147,7 +147,7 @@ public class LinkEditFragment extends Fragment {
 
     @Override
     public void onSaveInstanceState(@NonNull Bundle outState) {
-        LinksHelper.setId(outState, id);
+        ShortcutsHelper.setId(outState, id);
         super.onSaveInstanceState(outState);
     }
 
@@ -264,8 +264,8 @@ public class LinkEditFragment extends Fragment {
     }
 
     @RequiresApi(api = Build.VERSION_CODES.N_MR1)
-    @OnClick(R.id.save_link)
-    void saveLinkClick() {
+    @OnClick(R.id.save_shortcut)
+    void saveShortcutClick() {
         if (StringUtils.isEmpty(shortTitleEditText.getText())) {
             shortTitleLayout.setError(getString(R.string.prefs_shortcuts_edit_short_title_error));
             return;
@@ -279,7 +279,7 @@ public class LinkEditFragment extends Fragment {
         longTitleLayout.setError(null);
 
         Transaction transaction = viewModel.asTransaction();
-        ShortcutInfo info = LinksHelper.transactionToShortcut(
+        ShortcutInfo info = ShortcutsHelper.transactionToShortcut(
                 getContext(),
                 id,
                 shortTitleEditText.getText() != null ? shortTitleEditText.getText().toString() : null,
@@ -291,22 +291,22 @@ public class LinkEditFragment extends Fragment {
         ShortcutManager shortcutManager = getActivity().getSystemService(ShortcutManager.class);
         if (shortcutManager == null)
             return;
-        List<ShortcutInfo> links = shortcutManager.getDynamicShortcuts();
+        List<ShortcutInfo> shortcuts = shortcutManager.getDynamicShortcuts();
         //Finding existing index
         int index = -1;
-        for (int i = 0; i < links.size(); ++i) {
-            if (links.get(i).getId().equals(id)) {
+        for (int i = 0; i < shortcuts.size(); ++i) {
+            if (shortcuts.get(i).getId().equals(id)) {
                 index = i;
                 break;
             }
         }
         if (index >= 0) {
-            links.set(index, info);
+            shortcuts.set(index, info);
         } else {
-            links.add(info);
+            shortcuts.add(info);
         }
         shortcutManager.removeAllDynamicShortcuts();
-        shortcutManager.setDynamicShortcuts(links);
+        shortcutManager.setDynamicShortcuts(shortcuts);
         getActivity().onBackPressed();
     }
 

@@ -24,7 +24,7 @@
             android:layout_height="match_parent">
 
             <ImageButton
-                android:id="@+id/link_delete"
+                android:id="@+id/shortcut_delete"
                 android:layout_width="wrap_content"
                 android:layout_height="wrap_content"
                 android:layout_marginEnd="4dp"

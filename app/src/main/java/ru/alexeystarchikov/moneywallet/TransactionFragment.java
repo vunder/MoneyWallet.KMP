@@ -1,7 +1,6 @@
 package ru.alexeystarchikov.moneywallet;
 
 import androidx.appcompat.app.AlertDialog;
-import androidx.appcompat.app.AppCompatActivity;
 import androidx.core.app.ActivityCompat;
 import androidx.fragment.app.Fragment;
 import androidx.fragment.app.FragmentActivity;
@@ -52,7 +51,7 @@ import ru.alexeystarchikov.moneywallet.Dagger.App;
 import ru.alexeystarchikov.moneywallet.Dao.MoneyWalletDatabase;
 import ru.alexeystarchikov.moneywallet.Dialogs.LocationSelectionDialogFragment;
 import ru.alexeystarchikov.moneywallet.Models.Split;
-import ru.alexeystarchikov.moneywallet.Preferences.LinksHelper;
+import ru.alexeystarchikov.moneywallet.Preferences.ShortcutsHelper;
 import ru.alexeystarchikov.moneywallet.Services.ReceiptInfoService;
 import ru.alexeystarchikov.moneywallet.ViewModels.TransactionEditViewModel;
 import ru.alexeystarchikov.moneywallet.ViewModels.ViewModelFactory;
@@ -141,8 +140,8 @@ public class TransactionFragment extends Fragment implements OnBackPressed {
                     scanSplits(extras.getString(TransactionActivity.EXTRA_RECEIPT_INFO));
                 }
                 //Initializing shortcut data
-                if (LinksHelper.hasData(extras)) {
-                    mViewModel.initFromTransaction(LinksHelper.bundleToTransaction(extras));
+                if (ShortcutsHelper.hasData(extras)) {
+                    mViewModel.initFromTransaction(ShortcutsHelper.bundleToTransaction(extras));
                 }
             }
         }

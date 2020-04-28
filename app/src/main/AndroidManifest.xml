@@ -93,7 +93,7 @@
         <activity
             android:name=".Preferences.ShortcutsActivity" />
         <activity
-            android:name=".Preferences.LinkEditActivity" />
+            android:name=".Preferences.ShortcutEditActivity" />
 
         <provider
             android:authorities="${applicationId}"

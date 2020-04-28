@@ -8,17 +8,17 @@ import androidx.fragment.app.Fragment;
 import ru.alexeystarchikov.moneywallet.R;
 import ru.alexeystarchikov.moneywallet.SingleFragmentActivity;
 
-public class LinkEditActivity extends SingleFragmentActivity {
+public class ShortcutEditActivity extends SingleFragmentActivity {
     @Override
     protected Fragment createFragment() {
-        return LinkEditFragment.newInstance();
+        return ShortcutEditFragment.newInstance();
     }
 
     @Override
     protected void onCreate(@Nullable Bundle savedInstanceState) {
         super.onCreate(savedInstanceState);
 
-        setTitle(LinksHelper.hasData(getIntent().getExtras())
+        setTitle(ShortcutsHelper.hasData(getIntent().getExtras())
                 ? R.string.prefs_shortcuts_edit
                 : R.string.prefs_shortcuts_create
         );
