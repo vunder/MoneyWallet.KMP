@@ -19,8 +19,8 @@ public class LinkEditActivity extends SingleFragmentActivity {
         super.onCreate(savedInstanceState);
 
         setTitle(LinksHelper.hasData(getIntent().getExtras())
-                ? R.string.prefs_links_edit
-                : R.string.prefs_links_create
+                ? R.string.prefs_shortcuts_edit
+                : R.string.prefs_shortcuts_create
         );
     }
 }

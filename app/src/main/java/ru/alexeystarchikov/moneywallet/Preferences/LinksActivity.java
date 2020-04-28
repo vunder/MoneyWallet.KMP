@@ -18,6 +18,6 @@ public class LinksActivity extends SingleFragmentActivity {
     protected void onCreate(@Nullable Bundle savedInstanceState) {
         super.onCreate(savedInstanceState);
 
-        setTitle(R.string.prefs_links);
+        setTitle(R.string.prefs_shortcuts);
     }
 }

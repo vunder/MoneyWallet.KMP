@@ -29,7 +29,7 @@
                     android:id="@+id/short_title"
                     android:layout_width="match_parent"
                     android:layout_height="wrap_content"
-                    android:hint="@string/prefs_links_edit_short_title"
+                    android:hint="@string/prefs_shortcuts_edit_short_title"
                     android:importantForAutofill="noExcludeDescendants"
                     android:inputType="text|textMultiLine|textCapSentences"
                     tools:text="Short title" />
@@ -46,7 +46,7 @@
                     android:id="@+id/long_title"
                     android:layout_width="match_parent"
                     android:layout_height="wrap_content"
-                    android:hint="@string/prefs_links_edit_long_title"
+                    android:hint="@string/prefs_shortcuts_edit_long_title"
                     android:importantForAutofill="noExcludeDescendants"
                     android:inputType="text|textMultiLine|textCapSentences"
                     tools:text="Long title" />

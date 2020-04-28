@@ -267,13 +267,13 @@ public class LinkEditFragment extends Fragment {
     @OnClick(R.id.save_link)
     void saveLinkClick() {
         if (StringUtils.isEmpty(shortTitleEditText.getText())) {
-            shortTitleLayout.setError(getString(R.string.prefs_links_edit_short_title_error));
+            shortTitleLayout.setError(getString(R.string.prefs_shortcuts_edit_short_title_error));
             return;
         }
         shortTitleLayout.setError(null);
 
         if (StringUtils.isEmpty(longTitleEditText.getText())) {
-            longTitleLayout.setError(getString(R.string.prefs_links_edit_long_title_error));
+            longTitleLayout.setError(getString(R.string.prefs_shortcuts_edit_long_title_error));
             return;
         }
         longTitleLayout.setError(null);

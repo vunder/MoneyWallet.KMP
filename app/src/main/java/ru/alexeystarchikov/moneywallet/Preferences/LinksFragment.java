@@ -179,8 +179,8 @@ public class LinksFragment extends Fragment {
                     return;
 
                 new AlertDialog.Builder(activity)
-                        .setTitle(R.string.prefs_links_remove_title)
-                        .setMessage(getString(R.string.prefs_links_remove_message, shortText))
+                        .setTitle(R.string.prefs_shortcuts_remove_title)
+                        .setMessage(getString(R.string.prefs_shortcuts_remove_message, shortText))
                         .setNegativeButton(R.string.dialog_cancel, null)
                         .setPositiveButton(R.string.budget_delete, (di, w) -> {
                             ShortcutManager shortcutManager = activity.getSystemService(ShortcutManager.class);
