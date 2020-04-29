@@ -178,7 +178,7 @@ public class ScheduledTransactionAdapter extends RecyclerView.Adapter<RecyclerVi
         String project = mProjects.get(projectId);
         if (project == null) {
             project = mDatabase.getProjectDao().get(projectId).getFullName();
-            mProjects.put(projectId, project);
+            mProjects.put(projectId, project != null ? project : "");
         }
     }
 

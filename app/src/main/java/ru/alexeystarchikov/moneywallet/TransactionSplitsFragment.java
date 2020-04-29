@@ -213,7 +213,7 @@ public class TransactionSplitsFragment extends TransactionFragmentBase {
             String project = mProjects.get(projectId);
             if (project == null) {
                 project = database.getProjectDao().get(projectId).getFullName();
-                mProjects.put(projectId, project);
+                mProjects.put(projectId, project != null ? project : "");
             }
         }
 
