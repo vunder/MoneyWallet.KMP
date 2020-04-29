@@ -87,7 +87,7 @@ public class TransactionsWatcherService {
         BigDecimal amount = transaction.Amount;
         Currency currency = mDatabase.getCurrencyDao().getForAccount(transaction.Account.getId());
         if (!currency.isMain()) {
-            Cursor cursor = mDatabase.query(SQLQueryHelper.getCurrencyRateStatementForCurrency("?", "?"), new Object[] { DateTypeConverter.toString(transaction.Date), currency.getId() });
+            Cursor cursor = mDatabase.query(SQLQueryHelper.getCurrencyRateStatementForCurrency("?", "?"), new Object[]{DateTypeConverter.toString(transaction.Date), currency.getId()});
             if (cursor.moveToNext()) {
                 double rate = cursor.getDouble(0);
                 if (rate != 0) {
@@ -170,7 +170,7 @@ public class TransactionsWatcherService {
 
         List<Budget> budgets = mDatabase.getBudgetDao().getAll();
         for (Budget budget : budgets) {
-            BudgetTypeHelper budgetTypeHelper = new BudgetTypeHelper(budget.getType());
+            BudgetTypeHelper budgetTypeHelper = new BudgetTypeHelper(budget.getType(), budget.getStartDate(), budget.getEndDate());
             if (notification.Transaction.Date.compareTo(budgetTypeHelper.getDateStart()) >= 0 &&
                     notification.Transaction.Date.compareTo(budgetTypeHelper.getDateEnd()) < 0) {
                 List<Category> categories = mDatabase.getBudgetDao().getCategories(budget.getId());
@@ -212,7 +212,7 @@ public class TransactionsWatcherService {
             return;
         }
 
-        if (!receivers.isEmpty() && !receivers.contains(transaction.Receiver)){
+        if (!receivers.isEmpty() && !receivers.contains(transaction.Receiver)) {
             return;
         }
 
@@ -221,12 +221,11 @@ public class TransactionsWatcherService {
         if (balance == null ||
                 budget.getLastUpdate() == null ||
                 budgetTypeHelper.getDateStart().compareTo(budget.getLastUpdate()) > 0 ||
-                budgetTypeHelper.getDateEnd().compareTo(budget.getLastUpdate()) <= 0)
-        {
-            balance = BudgetBalanceHelper.getBudgetBalance(budget.getId(), mDatabase);
+                budgetTypeHelper.getDateEnd().compareTo(budget.getLastUpdate()) <= 0) {
+            balance = BudgetBalanceHelper.getBudgetBalance(budget, mDatabase);
         }
         Currency currency = mDatabase.getCurrencyDao().get(transaction.Account.getCurrencyId());
-        Cursor cursor = mDatabase.query(SQLQueryHelper.getCurrencyRateStatementForCurrency("?", "'now'"), new Object[] { currency.getId() });
+        Cursor cursor = mDatabase.query(SQLQueryHelper.getCurrencyRateStatementForCurrency("?", "'now'"), new Object[]{currency.getId()});
         BigDecimal rate = BigDecimal.ONE;
         if (cursor != null) {
             if (cursor.moveToNext()) {
@@ -241,7 +240,7 @@ public class TransactionsWatcherService {
                 if (split.Category == null || !categories.contains(split.Category)) {
                     continue;
                 }
-                if (!projects.isEmpty() && !projects.contains(split.Project)){
+                if (!projects.isEmpty() && !projects.contains(split.Project)) {
                     continue;
                 }
                 balance = negative ? balance.subtract(split.Amount.multiply(rate)) : balance.add(split.Amount.multiply(rate));

@@ -5,6 +5,8 @@
     <string name="title_budgets">Rozpočty</string>
     <string name="title_schedule">Rozpis</string>
     <string name="new_item">New</string>
+    <string name="total">Součet</string>
+
     <!-- Currency strings -->
     <string name="currency_add">Nová měna</string>
     <string name="currency_edit">Editovat</string>

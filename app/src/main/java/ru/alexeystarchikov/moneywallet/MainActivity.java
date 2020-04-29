@@ -33,6 +33,7 @@ import org.greenrobot.eventbus.EventBus;
 import org.greenrobot.eventbus.Subscribe;
 
 import ru.alexeystarchikov.moneywallet.Accounts.AccountListFragment;
+import ru.alexeystarchikov.moneywallet.Budgets.BudgetListFragment;
 import ru.alexeystarchikov.moneywallet.Dagger.App;
 import ru.alexeystarchikov.moneywallet.Dao.MoneyWalletDatabase;
 import ru.alexeystarchikov.moneywallet.Preferences.SettingsActivity;

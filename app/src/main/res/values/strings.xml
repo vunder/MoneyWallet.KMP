@@ -5,6 +5,7 @@
     <string name="title_budgets">Budgets</string>
     <string name="title_schedule">Schedule</string>
     <string name="new_item">New</string>
+    <string name="total">Total</string>
     <!-- Currency strings -->
     <string name="currency_add">Add</string>
     <string name="currency_edit">Edit</string>

@@ -16,39 +16,11 @@ public class BudgetTypeHelper {
     private Locale mLocale;
 
     public BudgetTypeHelper(BudgetType budgetType, Integer start, Integer end) {
-        Date date = Calendar.getInstance(Locale.getDefault()).getTime();
-        mBudgetType = budgetType;
-        mLocale = Locale.getDefault();
-        if (start == null || end == null) {
-            defaultRange(date);
-        } else {
-            mStart = start;
-            mEnd = end;
-        }
-        calculateDateRange(date);
+        this(budgetType, start, end, Calendar.getInstance(Locale.getDefault()).getTime());
     }
 
-//    BudgetTypeHelper(BudgetType budgetType, int start, int end, Date date) {
-//        this(budgetType, start, end, date, Locale.getDefault());
-//    }
-
-    BudgetTypeHelper(BudgetType budgetType, int start, int end, Date date, Locale locale) {
-        mBudgetType = budgetType;
-        mStart = start;
-        mEnd = end;
-        mLocale = locale;
-        calculateDateRange(date);
-    }
-
-//    public BudgetTypeHelper(BudgetType budgetType, int start, int end) {
-//        this(budgetType, start, end, Calendar.getInstance(Locale.getDefault()).getTime());
-//    }
-
-    private BudgetTypeHelper(BudgetType budgetType, Date date) {
-        mBudgetType = budgetType;
-        mLocale = Locale.getDefault();
-        defaultRange(date);
-        calculateDateRange(date);
+    public BudgetTypeHelper(BudgetType budgetType, Integer start, Integer end, Date date) {
+        this(budgetType, start, end, date, Locale.getDefault());
     }
 
     BudgetTypeHelper(BudgetType budgetType, Date date, Locale locale) {
@@ -58,13 +30,17 @@ public class BudgetTypeHelper {
         calculateDateRange(date);
     }
 
-    public BudgetTypeHelper(BudgetType budgetType) {
-        this(budgetType, Calendar.getInstance(Locale.getDefault()).getTime());
+    BudgetTypeHelper(BudgetType budgetType, Integer start, Integer end, Date date, Locale locale) {
+        mBudgetType = budgetType;
+        if (start == null || end == null) {
+            defaultRange(date);
+        } else {
+            mStart = start;
+            mEnd = end;
+        }
+        mLocale = locale;
+        calculateDateRange(date);
     }
-
-//    public BudgetTypeHelper(BudgetType budgetType, Locale locale) {
-//        this(budgetType, Calendar.getInstance(locale).getTime(), locale);
-//    }
 
     private void defaultRange(Date date) {
         mStart = 1;
@@ -91,7 +67,7 @@ public class BudgetTypeHelper {
             //Calculating first day of week: shifting back current day to a day of week, when shifting forward to a first day of week
             int fdow = calendar.getFirstDayOfWeek();
             int dow = calendar.get(Calendar.DAY_OF_WEEK);
-            calendar.add(Calendar.DATE, - dow + fdow);
+            calendar.add(Calendar.DATE, -dow + fdow);
             if ((fdow != 1) && (dow == 1)) {
                 calendar.add(Calendar.DATE, -7);
             }

@@ -4,6 +4,7 @@ import android.database.Cursor;
 import android.text.TextUtils;
 
 import java.math.BigDecimal;
+import java.util.Date;
 import java.util.List;
 
 import ru.alexeystarchikov.moneywallet.Dao.MoneyWalletDatabase;
@@ -15,9 +16,12 @@ import ru.alexeystarchikov.moneywallet.Models.Project;
 import ru.alexeystarchikov.moneywallet.Models.Receiver;
 
 public class BudgetBalanceHelper {
+    public static BigDecimal getBudgetBalance(Budget budget, MoneyWalletDatabase db) {
+        BudgetTypeHelper helper = new BudgetTypeHelper(budget.getType(), budget.getStartDate(), budget.getEndDate());
+        return getBudgetBalance(budget.getId(), db, helper.getDateStart(), helper.getDateEnd());
+    }
 
-    public static BigDecimal getBudgetBalance(int budgetId, MoneyWalletDatabase db) {
-        Budget budget = db.getBudgetDao().get(budgetId);
+    public static BigDecimal getBudgetBalance(int budgetId, MoneyWalletDatabase db, Date startDate, Date endDate) {
         List<Account> budgetAccounts = db.getBudgetDao().getAccounts(budgetId);
         List<Category> budgetCategories = db.getBudgetDao().getCategories(budgetId);
         List<Project> budgetProjects = db.getBudgetDao().getProjects(budgetId);
@@ -93,8 +97,7 @@ public class BudgetBalanceHelper {
             }
             queryBuilder.append(")");
         }
-        BudgetTypeHelper budgetTypeHelper = new BudgetTypeHelper(budget.getType(), budget.getStartDate(), budget.getEndDate());
-        Cursor cursor = db.query(queryBuilder.toString(), new Object[] { DateTypeConverter.toString(budgetTypeHelper.getDateStart()), DateTypeConverter.toString(budgetTypeHelper.getDateEnd()) });
+        Cursor cursor = db.query(queryBuilder.toString(), new Object[] { DateTypeConverter.toString(startDate), DateTypeConverter.toString(endDate) });
         double sum = 0;
         if (cursor.moveToNext()) {
             sum = cursor.getDouble(0);
@@ -145,7 +148,7 @@ public class BudgetBalanceHelper {
             }
             queryBuilder.append(")");
         }
-        cursor = db.query(queryBuilder.toString(), new Object[] { DateTypeConverter.toString(budgetTypeHelper.getDateStart()), DateTypeConverter.toString(budgetTypeHelper.getDateEnd()) });
+        cursor = db.query(queryBuilder.toString(), new Object[] { DateTypeConverter.toString(startDate), DateTypeConverter.toString(endDate) });
         if (cursor.moveToNext()) {
             sum += cursor.getDouble(0);
         }
