@@ -87,7 +87,7 @@
             android:id="@+id/budget_details_progress"
             style="?android:attr/progressBarStyleHorizontal"
             android:layout_width="0dp"
-            android:layout_height="wrap_content"
+            android:layout_height="4dp"
             android:layout_marginTop="8dp"
             android:max="100"
             app:layout_constraintEnd_toEndOf="parent"
