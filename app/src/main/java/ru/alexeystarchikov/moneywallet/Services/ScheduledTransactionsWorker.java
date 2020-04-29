@@ -104,7 +104,6 @@ public class ScheduledTransactionsWorker extends Worker {
         )
                 .setSmallIcon(R.drawable.ic_stat_tile)
                 .setContentTitle(getString(R.string.notifications_schedule_execution_title))
-                .setPriority(Notification.PRIORITY_DEFAULT)
                 .setAutoCancel(true)
                 .setContentText(getApplicationContext().getString(R.string.notifications_schedule_execution_message, currency.amountToText(transaction.getAmount())))
                 .setContentIntent(resultPendingIntent);
@@ -173,7 +172,6 @@ public class ScheduledTransactionsWorker extends Worker {
             )
                     .setSmallIcon(R.drawable.ic_stat_tile)
                     .setContentTitle(getString(R.string.notifications_schedule_reminder_title))
-                    .setPriority(Notification.PRIORITY_DEFAULT)
                     .setAutoCancel(true)
                     .setContentText(TextUtils.join(", ", messages))
                     .setSubText(TextUtils.join(", ", info))

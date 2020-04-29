@@ -66,7 +66,6 @@ public class BackupWorker extends Worker {
         )
                 .setSmallIcon(R.drawable.ic_stat_tile)
                 .setContentTitle(getString(R.string.notifications_backup_title))
-                .setPriority(Notification.PRIORITY_DEFAULT)
                 .setProgress(0, 0, true);
         notificationManager = NotificationManagerCompat.from(getApplicationContext());
 
@@ -78,7 +77,6 @@ public class BackupWorker extends Worker {
         if (refreshToken.isEmpty()) {
             //No refresh token
             errorNotification(R.string.notifications_backup_error_need_to_sign_in);
-            setProgressAsync(getResultData());
             return Result.success(getResultData());
         }
 
