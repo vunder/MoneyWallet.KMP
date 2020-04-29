@@ -88,14 +88,12 @@ public class ScheduledTransactionsWorker extends Worker {
         Transaction transaction = database.getTransactionDao().get(id);
         Currency currency = database.getCurrencyDao().getForAccount(transaction.getAccountId());
 
-        // Create an Intent for the activity you want to start
-        Intent resultIntent = TransactionActivity.newIntent(getApplicationContext(), id);
-        // Create the TaskStackBuilder and add the intent, which inflates the back stack
-        TaskStackBuilder stackBuilder = TaskStackBuilder.create(getApplicationContext());
-        stackBuilder.addNextIntentWithParentStack(resultIntent);
-        // Get the PendingIntent containing the entire back stack
-        PendingIntent resultPendingIntent =
-                stackBuilder.getPendingIntent(0, PendingIntent.FLAG_UPDATE_CURRENT);
+        Intent activityIntent = TransactionActivity.newIntent(getApplicationContext(), id);
+        // Using different requestCode to avoid the same intent for all notifications
+        // Other way - set different action for activityIntent
+        // https://medium.com/@krossovochkin/android-notifications-overview-and-pitfalls-517d1118ec83
+        PendingIntent contentIntent =
+                PendingIntent.getActivity(getApplicationContext(), id, activityIntent, PendingIntent.FLAG_UPDATE_CURRENT);
 
         Notification.Builder builder = (
                 Build.VERSION.SDK_INT >= Build.VERSION_CODES.O
@@ -104,10 +102,9 @@ public class ScheduledTransactionsWorker extends Worker {
         )
                 .setSmallIcon(R.drawable.ic_stat_tile)
                 .setContentTitle(getString(R.string.notifications_schedule_execution_title))
-                .setPriority(Notification.PRIORITY_DEFAULT)
                 .setAutoCancel(true)
                 .setContentText(getApplicationContext().getString(R.string.notifications_schedule_execution_message, currency.amountToText(transaction.getAmount())))
-                .setContentIntent(resultPendingIntent);
+                .setContentIntent(contentIntent);
         NotificationManagerCompat.from(getApplicationContext()).notify(id, builder.build());
     }
 
@@ -173,7 +170,6 @@ public class ScheduledTransactionsWorker extends Worker {
             )
                     .setSmallIcon(R.drawable.ic_stat_tile)
                     .setContentTitle(getString(R.string.notifications_schedule_reminder_title))
-                    .setPriority(Notification.PRIORITY_DEFAULT)
                     .setAutoCancel(true)
                     .setContentText(TextUtils.join(", ", messages))
                     .setSubText(TextUtils.join(", ", info))

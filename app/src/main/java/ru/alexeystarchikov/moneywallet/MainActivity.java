@@ -1,6 +1,7 @@
 package ru.alexeystarchikov.moneywallet;
 
 import android.annotation.SuppressLint;
+import android.content.Context;
 import android.content.Intent;
 import android.content.SharedPreferences;
 import android.content.res.Configuration;
@@ -17,7 +18,11 @@ import com.google.android.material.bottomnavigation.BottomNavigationView;
 import com.microsoft.appcenter.analytics.Analytics;
 import com.microsoft.appcenter.crashes.Crashes;
 
+import java.util.Calendar;
+import java.util.List;
 import java.util.Locale;
+import java.util.concurrent.ExecutionException;
+import java.util.concurrent.TimeUnit;
 
 import javax.inject.Inject;
 
@@ -28,6 +33,11 @@ import androidx.fragment.app.Fragment;
 import androidx.fragment.app.FragmentManager;
 import androidx.preference.PreferenceManager;
 import androidx.viewpager.widget.ViewPager;
+import androidx.work.BackoffPolicy;
+import androidx.work.ExistingPeriodicWorkPolicy;
+import androidx.work.PeriodicWorkRequest;
+import androidx.work.WorkInfo;
+import androidx.work.WorkManager;
 
 import org.greenrobot.eventbus.EventBus;
 import org.greenrobot.eventbus.Subscribe;
@@ -38,10 +48,12 @@ import ru.alexeystarchikov.moneywallet.Dagger.App;
 import ru.alexeystarchikov.moneywallet.Dao.MoneyWalletDatabase;
 import ru.alexeystarchikov.moneywallet.Preferences.SettingsActivity;
 import ru.alexeystarchikov.moneywallet.Reports.ReportsActivity;
+import ru.alexeystarchikov.moneywallet.Services.DatabaseCheckWorker;
 import ru.alexeystarchikov.moneywallet.Services.Notifications.SyncReceivingNotification;
 import ru.alexeystarchikov.moneywallet.Services.Notifications.SyncSendingNotification;
 import ru.alexeystarchikov.moneywallet.helpers.AppLanguageHelper;
 import ru.alexeystarchikov.moneywallet.helpers.AppThemeHelper;
+import ru.alexeystarchikov.moneywallet.helpers.DateTimeHelper;
 import ru.alexeystarchikov.moneywallet.helpers.PermissionsHelper;
 import ru.alexeystarchikov.moneywallet.helpers.PreferencesHelper;
 import ru.alexeystarchikov.moneywallet.helpers.WidgetHelper;
@@ -148,6 +160,8 @@ public class MainActivity extends AppCompatActivity
         } else if (getIntent() != null && getIntent().getExtras() != null && getIntent().getExtras().containsKey(SELECTED_TAB_ID)) {
             viewPager.setCurrentItem(getIntent().getExtras().getInt(SELECTED_TAB_ID, 0));
         }
+
+        createDatabaseCheckWorker(this);
     }
 
     @Override
@@ -372,5 +386,33 @@ public class MainActivity extends AppCompatActivity
         adapter.addFragment(ScheduledTransactionListFragment.newInstance());
         adapter.addFragment(BudgetListFragment.newInstance());
         viewPager.setAdapter(adapter);
+    }
+
+    private void createDatabaseCheckWorker(Context context) {
+        ExistingPeriodicWorkPolicy policy = ExistingPeriodicWorkPolicy.KEEP;
+        try {
+            List<WorkInfo> info = WorkManager.getInstance(context).getWorkInfosForUniqueWork("DatabaseCheck").get();
+            if (info.isEmpty() || info.get(0).getState().isFinished()) {
+                policy = ExistingPeriodicWorkPolicy.REPLACE;
+            } else if (info.get(0).getState() == WorkInfo.State.ENQUEUED) {
+                return;
+            }
+        } catch (ExecutionException | InterruptedException ignored) {
+            policy = ExistingPeriodicWorkPolicy.REPLACE;
+        }
+
+        Calendar now = Calendar.getInstance(Locale.getDefault());
+        Calendar calendar = Calendar.getInstance(Locale.getDefault());
+        DateTimeHelper.resetTime(calendar);
+        calendar.set(Calendar.HOUR_OF_DAY, 12);
+        if (now.after(calendar))
+            calendar.add(Calendar.DATE, 1);
+
+        PeriodicWorkRequest scheduleRequest = new PeriodicWorkRequest.Builder(DatabaseCheckWorker.class, 1, TimeUnit.DAYS, 15, TimeUnit.MINUTES)
+                .setInitialDelay(calendar.getTimeInMillis() - now.getTimeInMillis(), TimeUnit.MILLISECONDS)
+                .setBackoffCriteria(BackoffPolicy.EXPONENTIAL, PeriodicWorkRequest.MIN_PERIODIC_FLEX_MILLIS, TimeUnit.MILLISECONDS)
+                .build();
+
+        WorkManager.getInstance(context).enqueueUniquePeriodicWork("DatabaseCheck", policy, scheduleRequest);
     }
 }

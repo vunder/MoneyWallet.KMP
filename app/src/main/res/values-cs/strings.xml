@@ -676,4 +676,11 @@
     <string name="notifications_schedule_reminder_today_count">%d dnes</string>
     <string name="notifications_schedule_reminder_yesterday">Včera</string>
 
+    <!-- Database check notifications -->
+    <string name="notifications_database_check_channel_name">Database check</string>
+    <string name="notifications_database_check_channel_description">Database integrity notifications</string>
+    <string name="notifications_database_check_splits_title">Splits sum error</string>
+    <string name="notifications_database_check_splits_message">Splits sum do not match transaction amount</string>
+    <string name="notifications_database_check_splits_message_details">Splits sum is %.2f. Transaction amount is %.2f. You need to match those values</string>
+
 </resources>
