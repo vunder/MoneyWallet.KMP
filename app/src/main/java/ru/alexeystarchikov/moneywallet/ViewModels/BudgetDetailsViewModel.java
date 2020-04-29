@@ -346,6 +346,8 @@ public class BudgetDetailsViewModel extends AndroidViewModel {
                     break;
             }
             BigDecimal amount = BudgetBalanceHelper.getBudgetBalance(budget.getId(), database, helper.getDateStart(), helper.getDateEnd());
+            if (amount.compareTo(BigDecimal.ZERO) == 0)
+                continue;
             pi.Amount = currency.amountToText(amount);
             pi.DiffValue = amount.subtract(budget.getLimit());
             if (pi.DiffValue.compareTo(BigDecimal.ZERO) > 0) {
