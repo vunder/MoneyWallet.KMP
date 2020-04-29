@@ -319,6 +319,7 @@ public class BudgetDetailsViewModel extends AndroidViewModel {
     private void refreshPeriods() {
         List<PeriodInfo> periods = new ArrayList<>();
         Calendar calendar = Calendar.getInstance(Locale.getDefault());
+        BigDecimal total = BigDecimal.ZERO;
         for (int i = 0; i < 3; ++i) {
             switch (budget.getType()) {
                 case Weekly:
@@ -349,23 +350,31 @@ public class BudgetDetailsViewModel extends AndroidViewModel {
             if (amount.compareTo(BigDecimal.ZERO) == 0)
                 continue;
             pi.Amount = currency.amountToText(amount);
-            pi.DiffValue = amount.subtract(budget.getLimit());
-            if (pi.DiffValue.compareTo(BigDecimal.ZERO) > 0) {
-                pi.AmountDiff = "+" + currency.amountToText(pi.DiffValue);
+            BigDecimal diffValue = amount.subtract(budget.getLimit());
+            if (diffValue.compareTo(BigDecimal.ZERO) > 0) {
+                pi.AmountDiff = "+" + currency.amountToText(diffValue);
             } else {
-                pi.AmountDiff = currency.amountToText(pi.DiffValue);
+                pi.AmountDiff = currency.amountToText(diffValue);
+            }
+            total = total.add(diffValue);
+            periods.add(pi);
+        }
+        if (total.compareTo(BigDecimal.ZERO) != 0) {
+            PeriodInfo pi = new PeriodInfo();
+            pi.Period = getApplication().getString(R.string.total);
+            if (total.compareTo(BigDecimal.ZERO) > 0) {
+                pi.AmountDiff = "+" + currency.amountToText(total);
+            } else {
+                pi.AmountDiff = currency.amountToText(total);
             }
             periods.add(pi);
         }
         statisticsData.postValue(periods);
     }
 
-    public class PeriodInfo {
+    public static class PeriodInfo {
         public String Period;
         public String Amount;
         public String AmountDiff;
-        public String Color;
-        public BigDecimal DiffValue;
-        public double Percent;
     }
 }

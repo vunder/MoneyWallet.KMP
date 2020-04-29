@@ -1,11 +1,13 @@
 <?xml version="1.0" encoding="utf-8"?>
 <resources>
 	<string name="app_name">Money Wallet</string>
-	<string name="new_item">Новый</string>
 	<string name="title_accounts">Счета</string>
 	<string name="title_review">Обзор</string>
 	<string name="title_activity_currencies">Валюты</string>
 	<string name="title_budgets">Бюджеты</string>
+	<string name="new_item">Новый</string>
+	<string name="total">Итого</string>
+
 	<string name="prefs_activity_title">Настройки</string>
 	<string name="db_account_bankaccount">Банковский счет</string>
 	<string name="db_account_cash">Наличные</string>
