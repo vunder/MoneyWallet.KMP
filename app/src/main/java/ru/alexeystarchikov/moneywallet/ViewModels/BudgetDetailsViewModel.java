@@ -59,6 +59,8 @@ public class BudgetDetailsViewModel extends AndroidViewModel {
     private MutableLiveData<String> leftData = new MutableLiveData<>();
     private MutableLiveData<Double> progressData = new MutableLiveData<>();
     private MutableLiveData<List<PeriodInfo>> statisticsData = new MutableLiveData<>();
+    private MutableLiveData<String> leftWithPeriodsHeaderData = new MutableLiveData<>();
+    private MutableLiveData<String> leftWithPeriodsValueData = new MutableLiveData<>();
 
     public void setBudget(Budget budget) {
         this.budget = budget;
@@ -132,6 +134,14 @@ public class BudgetDetailsViewModel extends AndroidViewModel {
 
     public LiveData<List<PeriodInfo>> statistics() {
         return statisticsData;
+    }
+
+    public LiveData<String> leftWithPeriodsHeader() {
+        return leftWithPeriodsHeaderData;
+    }
+
+    public LiveData<String> leftWithPeriodsValue() {
+        return leftWithPeriodsValueData;
     }
 
     public LiveData<DataSource.Factory<Integer, Transaction>> transactions() {
@@ -368,6 +378,33 @@ public class BudgetDetailsViewModel extends AndroidViewModel {
                 pi.AmountDiff = currency.amountToText(total);
             }
             periods.add(pi);
+
+            if (budget.getLimit().compareTo(BigDecimal.ZERO) != 0) {
+                BigDecimal amount = (budget.getLimit().compareTo(BigDecimal.ZERO) < 0)
+                        ? budget.getLimit().subtract(budget.getBalance())
+                        : budget.getLimit().add(budget.getBalance());
+                amount = amount.subtract(total);
+                String amountText = "";
+                if (budget.getLimit().compareTo(BigDecimal.ZERO) < 0) {
+                    leftWithPeriodsHeaderData.postValue(getApplication().getString(
+                            amount.compareTo(BigDecimal.ZERO) > 0
+                                    ? R.string.budget_details_spend_overdraft
+                                    : R.string.budget_details_left
+                    ));
+                    amountText = "+" + currency.amountToText(amount.abs());
+                } else {
+                    leftWithPeriodsHeaderData.postValue(getApplication().getString(
+                            amount.compareTo(BigDecimal.ZERO) < 0
+                                    ? R.string.budget_details_over_earned
+                                    : R.string.budget_details_not_earned
+                    ));
+                    amountText = "-" + currency.amountToText(amount.abs());
+                }
+                leftWithPeriodsValueData.postValue(amountText);
+            } else {
+                leftWithPeriodsHeaderData.postValue(null);
+                leftWithPeriodsValueData.postValue(null);
+            }
         }
         statisticsData.postValue(periods);
     }

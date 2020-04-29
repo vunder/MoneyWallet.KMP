@@ -34,7 +34,10 @@ import ru.alexeystarchikov.moneywallet.R;
 import ru.alexeystarchikov.moneywallet.RecyclerView.TransactionAdapter;
 import ru.alexeystarchikov.moneywallet.RxExtentions.RxView;
 import ru.alexeystarchikov.moneywallet.SingleFragmentActivity;
+import ru.alexeystarchikov.moneywallet.StringUtils;
 import ru.alexeystarchikov.moneywallet.ViewModels.BudgetDetailsViewModel;
+
+import static androidx.core.content.ContextCompat.getColor;
 
 public class BudgetDetailsFragment extends Fragment {
 
@@ -71,6 +74,10 @@ public class BudgetDetailsFragment extends Fragment {
     ProgressBar mProgressProgressBar;
     @BindView(R.id.budget_details_statistics)
     RecyclerView statisticsRecyclerView;
+    @BindView(R.id.left_with_periods_title)
+    TextView leftWithPeriodsTitleTextView;
+    @BindView(R.id.left_with_periods_value)
+    TextView leftWithPeriodsValueTextView;
     @BindView(R.id.budget_details_transactions)
     RecyclerView mTransactionsRV;
     @BindView(R.id.budget_details_edit)
@@ -165,6 +172,21 @@ public class BudgetDetailsFragment extends Fragment {
         BudgetStatisticsAdapter statisticsAdapter = new BudgetStatisticsAdapter();
         statisticsRecyclerView.setAdapter(statisticsAdapter);
         viewModel.statistics().observe(getViewLifecycleOwner(), statisticsAdapter::setItems);
+        viewModel.leftWithPeriodsHeader().observe(getViewLifecycleOwner(), text -> {
+            leftWithPeriodsTitleTextView.setVisibility(StringUtils.isEmpty(text) ? View.GONE : View.VISIBLE);
+            leftWithPeriodsTitleTextView.setText(text);
+        });
+        viewModel.leftWithPeriodsValue().observe(getViewLifecycleOwner(), text -> {
+            leftWithPeriodsValueTextView.setVisibility(StringUtils.isEmpty(text) ? View.GONE : View.VISIBLE);
+            leftWithPeriodsValueTextView.setText(text);
+            if (getContext() != null)
+                leftWithPeriodsValueTextView.setTextColor(getColor(
+                        getContext(),
+                        text.startsWith("+")
+                                ? R.color.amountPositive
+                                : R.color.amountNegative)
+                );
+        });
     }
 
     @Override
