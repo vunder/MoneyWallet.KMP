@@ -1,12 +1,11 @@
 package ru.alexeystarchikov.moneywallet.Dao;
 
-import android.content.Context;
 import android.database.Cursor;
 
 import androidx.sqlite.db.SupportSQLiteDatabase;
 
 class DatabaseChecker {
-    void check(Context context, SupportSQLiteDatabase db) {
+    void check(SupportSQLiteDatabase db) {
         checkCategoriesFullName(db);
         checkProjectsFullName(db);
     }
@@ -22,12 +21,24 @@ class DatabaseChecker {
                 "select Id, FullName_calculated from category_tree where FullName_calculated!=FullName";
         Cursor cursor = db.query(sql);
         while (cursor.moveToNext()) {
-            db.execSQL("UPDATE Category SET FullName=? WHERE CategoryId=?", new Object[]{cursor.getString(1), cursor.getInt(0)});
+            db.execSQL("UPDATE Category SET FullName=? WHERE ProjectID=?", new Object[]{cursor.getString(1), cursor.getInt(0)});
         }
         cursor.close();
     }
 
     private void checkProjectsFullName(SupportSQLiteDatabase db) {
-
+        String sql = "WITH RECURSIVE\n" +
+                "project_tree(Id, Name, FullName_calculated, FullName, Level) AS (\n" +
+                "SELECT Project.ProjectID, Project.Name, Project.Name, Project.Name, 0 from Project WHERE ParentProjectProjectID is null\n" +
+                "    UNION ALL\n" +
+                "    SELECT Project.ProjectID, Project.Name, project_tree.FullName_calculated || \":\" || Project.Name, Project.FullName, project_tree.level+1\n" +
+                "      FROM Project JOIN project_tree ON Project.ParentProjectProjectID=project_tree.id WHERE LEVEL<99\n" +
+                ")\n" +
+                "select Id, FullName_calculated from project_tree where FullName_calculated!=FullName";
+        Cursor cursor = db.query(sql);
+        while (cursor.moveToNext()) {
+            db.execSQL("UPDATE Project SET FullName=? WHERE ProjectID=?", new Object[]{cursor.getString(1), cursor.getInt(0)});
+        }
+        cursor.close();
     }
 }
