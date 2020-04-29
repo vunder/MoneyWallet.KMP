@@ -11,7 +11,6 @@ import android.os.Build;
 
 import androidx.annotation.NonNull;
 import androidx.core.app.NotificationManagerCompat;
-import androidx.core.app.TaskStackBuilder;
 import androidx.sqlite.db.SimpleSQLiteQuery;
 import androidx.work.Data;
 import androidx.work.Worker;
@@ -66,14 +65,6 @@ public class DatabaseCheckWorker extends Worker {
     }
 
     private void checkSplitsSum(MoneyWalletDatabase database) {
-        Notification.Builder builder = (
-                Build.VERSION.SDK_INT >= Build.VERSION_CODES.O
-                        ? new Notification.Builder(getApplicationContext(), CHANNEL_ID)
-                        : new Notification.Builder(getApplicationContext())
-        )
-                .setSmallIcon(R.drawable.ic_stat_tile)
-                .setContentTitle(getString(R.string.notifications_database_check_splits_title))
-                .setAutoCancel(true);
         NotificationManagerCompat notificationManager = NotificationManagerCompat.from(getApplicationContext());
 
         Cursor cursor = database.query(new SimpleSQLiteQuery("SELECT (SELECT total(Amount) FROM Split WHERE Split.ParentTransactionTransactionID=`Transaction`.TransactionID) as SplitSum, * FROM `Transaction`\n" +
@@ -81,20 +72,27 @@ public class DatabaseCheckWorker extends Worker {
         while (cursor.moveToNext()) {
             int id = cursor.getInt(cursor.getColumnIndex("TransactionID"));
 
-            Intent resultIntent = TransactionActivity.newIntent(getApplicationContext(), id);
-            TaskStackBuilder stackBuilder = TaskStackBuilder.create(getApplicationContext());
-            stackBuilder.addNextIntentWithParentStack(resultIntent);
-            PendingIntent resultPendingIntent =
-                    stackBuilder.getPendingIntent(0, PendingIntent.FLAG_UPDATE_CURRENT);
+            Intent activityIntent = TransactionActivity.newIntent(getApplicationContext(), id);
+            // Using different requestCode to avoid the same intent for all notifications
+            // Other way - set different action for activityIntent
+            // https://medium.com/@krossovochkin/android-notifications-overview-and-pitfalls-517d1118ec83
+            PendingIntent contentIntent =
+                    PendingIntent.getActivity(getApplicationContext(), id, activityIntent, PendingIntent.FLAG_UPDATE_CURRENT);
 
-            builder
-                    .setContentText(getString(R.string.notifications_database_check_splits_message))
-                    .setSubText(getApplicationContext().getString(
+            Notification.Builder builder = (
+                    Build.VERSION.SDK_INT >= Build.VERSION_CODES.O
+                            ? new Notification.Builder(getApplicationContext(), CHANNEL_ID)
+                            : new Notification.Builder(getApplicationContext())
+            )
+                    .setSmallIcon(R.drawable.ic_stat_tile)
+                    .setContentTitle(getString(R.string.notifications_database_check_splits_title))
+                    .setAutoCancel(true)
+                    .setStyle(new Notification.BigTextStyle().bigText(getApplicationContext().getString(
                             R.string.notifications_database_check_splits_message_details,
                             cursor.getFloat(cursor.getColumnIndex("SplitSum")),
                             cursor.getFloat(cursor.getColumnIndex("Amount")))
-                    )
-            .setContentIntent(resultPendingIntent);
+                    ))
+                    .setContentIntent(contentIntent);
             notificationManager.notify(id, builder.build());
         }
     }

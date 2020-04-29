@@ -682,6 +682,6 @@
 	<string name="notifications_database_check_channel_description">Database integrity notifications</string>
 	<string name="notifications_database_check_splits_title">Ошибка суммы сплитов</string>
 	<string name="notifications_database_check_splits_message">Сумма сплитов не совпадает с суммой платежа</string>
-	<string name="notifications_database_check_splits_message_details">Сумма сплитов %f. Сумма платежа %f. Эти значения должны совпадать</string>
+	<string name="notifications_database_check_splits_message_details">Сумма сплитов %.2f. Сумма платежа %.2f. Эти значения должны совпадать</string>
 
 </resources>
