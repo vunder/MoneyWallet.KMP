@@ -94,15 +94,24 @@
             app:layout_constraintStart_toStartOf="parent"
             app:layout_constraintTop_toBottomOf="@id/budget_details_left_header"/>
 
+        <androidx.recyclerview.widget.RecyclerView
+            android:id="@+id/budget_details_statistics"
+            android:layout_width="0dp"
+            android:layout_height="wrap_content"
+            android:layout_marginTop="8dp"
+            app:layout_constraintEnd_toEndOf="parent"
+            app:layout_constraintStart_toStartOf="parent"
+            app:layout_constraintTop_toBottomOf="@id/budget_details_progress"/>
+
         <TextView
             android:id="@+id/budget_details_transactions_header"
             android:layout_width="0dp"
             android:layout_height="wrap_content"
-            android:layout_marginTop="16dp"
+            android:layout_marginTop="8dp"
             android:text="@string/prefs_transactions"
             app:layout_constraintEnd_toEndOf="parent"
             app:layout_constraintStart_toStartOf="parent"
-            app:layout_constraintTop_toTopOf="@id/budget_details_progress"/>
+            app:layout_constraintTop_toBottomOf="@id/budget_details_statistics"/>
 
         <androidx.recyclerview.widget.RecyclerView
             android:id="@+id/budget_details_transactions"

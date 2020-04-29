@@ -28,7 +28,6 @@ import com.google.android.material.floatingactionbutton.FloatingActionButton;
 import butterknife.BindView;
 import butterknife.ButterKnife;
 import butterknife.Unbinder;
-import io.reactivex.disposables.Disposable;
 import ru.alexeystarchikov.moneywallet.Dagger.App;
 import ru.alexeystarchikov.moneywallet.Dao.MoneyWalletDatabase;
 import ru.alexeystarchikov.moneywallet.R;
@@ -51,10 +50,9 @@ public class BudgetDetailsFragment extends Fragment {
     }
 
     @Inject
-    MoneyWalletDatabase mDatabase;
+    MoneyWalletDatabase database;
     @Inject
-    ViewModelProvider.Factory mViewModelFactory;
-    private BudgetDetailsViewModel mViewModel;
+    ViewModelProvider.Factory viewModelFactory;
     @BindView(R.id.budget_details_period)
     TextView mPeriodTextView;
     @BindView(R.id.budget_details_limit)
@@ -71,12 +69,14 @@ public class BudgetDetailsFragment extends Fragment {
     TextView mPercentTextView;
     @BindView(R.id.budget_details_progress)
     ProgressBar mProgressProgressBar;
+    @BindView(R.id.budget_details_statistics)
+    RecyclerView statisticsRecyclerView;
     @BindView(R.id.budget_details_transactions)
     RecyclerView mTransactionsRV;
     @BindView(R.id.budget_details_edit)
     FloatingActionButton mEditButton;
-    private Unbinder mUnbinder;
-    private Disposable mDisposable;
+    private BudgetDetailsViewModel viewModel;
+    private Unbinder unbinder;
     private TransactionAdapter adapter;
 
     @Override
@@ -85,7 +85,7 @@ public class BudgetDetailsFragment extends Fragment {
 
         if (getActivity() != null) {
             ((App) getActivity().getApplication()).getAppComponent().inject(this);
-            mViewModel = new ViewModelProvider(getActivity(), mViewModelFactory).get(BudgetDetailsViewModel.class);
+            viewModel = new ViewModelProvider(getActivity(), viewModelFactory).get(BudgetDetailsViewModel.class);
         }
     }
 
@@ -97,12 +97,12 @@ public class BudgetDetailsFragment extends Fragment {
         // Inflate the layout for this fragment
         View view = inflater.inflate(R.layout.fragment_budget_details, container, false);
 
-        mUnbinder = ButterKnife.bind(this, view);
+        unbinder = ButterKnife.bind(this, view);
 
         if (getArguments() != null) {
-            mDatabase.getBudgetDao().getLive(getArguments().getInt(ARG_BUDGET_ID)).observe(getViewLifecycleOwner(), budget -> {
+            database.getBudgetDao().getLive(getArguments().getInt(ARG_BUDGET_ID)).observe(getViewLifecycleOwner(), budget -> {
                 if (budget != null) {
-                    mViewModel.setBudget(budget);
+                    viewModel.setBudget(budget);
                     if (getActivity() != null) {
                         ActionBar actionBar = ((SingleFragmentActivity) getActivity()).getSupportActionBar();
                         if (actionBar != null) {
@@ -117,14 +117,17 @@ public class BudgetDetailsFragment extends Fragment {
                     }
                 }
             });
-            mDisposable = RxView.clickEvents(mEditButton)
-                    .subscribe(o -> {
+            RxView.clickEvents(mEditButton)
+                    .doOnNext(o -> {
                         Intent budgetIntent = BudgetActivity.newIntent(getContext(), getArguments().getInt(ARG_BUDGET_ID));
                         startActivity(budgetIntent);
-                    });
+                    })
+                    .subscribe();
         }
 
         mTransactionsRV.setLayoutManager(new LinearLayoutManager(getContext()));
+
+        statisticsRecyclerView.setLayoutManager(new LinearLayoutManager(getContext()));
 
         return view;
     }
@@ -133,24 +136,24 @@ public class BudgetDetailsFragment extends Fragment {
     public void onActivityCreated(@Nullable Bundle savedInstanceState) {
         super.onActivityCreated(savedInstanceState);
 
-        mViewModel.period().observe(getViewLifecycleOwner(), mPeriodTextView::setText);
-        mViewModel.limit().observe(getViewLifecycleOwner(), mLimitTextView::setText);
-        mViewModel.spendHeader().observe(getViewLifecycleOwner(), mSpendHeaderTextView::setText);
-        mViewModel.spend().observe(getViewLifecycleOwner(), mSpendTextView::setText);
-        mViewModel.leftHeader().observe(getViewLifecycleOwner(), mLeftHeaderTextView::setText);
-        mViewModel.left().observe(getViewLifecycleOwner(), mLeftTextView::setText);
-        mViewModel.progress().observe(getViewLifecycleOwner(), x -> {
+        viewModel.period().observe(getViewLifecycleOwner(), mPeriodTextView::setText);
+        viewModel.limit().observe(getViewLifecycleOwner(), mLimitTextView::setText);
+        viewModel.spendHeader().observe(getViewLifecycleOwner(), mSpendHeaderTextView::setText);
+        viewModel.spend().observe(getViewLifecycleOwner(), mSpendTextView::setText);
+        viewModel.leftHeader().observe(getViewLifecycleOwner(), mLeftHeaderTextView::setText);
+        viewModel.left().observe(getViewLifecycleOwner(), mLeftTextView::setText);
+        viewModel.progress().observe(getViewLifecycleOwner(), x -> {
             mProgressProgressBar.setProgress(x.intValue());
             mPercentTextView.setText(String.format(Locale.getDefault(), "%.2f%%", x));
         });
 
-        mViewModel.transactions().observe(getViewLifecycleOwner(), factory -> {
+        viewModel.transactions().observe(getViewLifecycleOwner(), factory -> {
             if (adapter != null && adapter.mTransactionsList != null) {
                 adapter.mTransactionsList.removeObservers(getViewLifecycleOwner());
             }
             adapter = new TransactionAdapter(
                     getActivity(),
-                    mDatabase,
+                    database,
                     factory,
                     null,
                     null
@@ -159,18 +162,14 @@ public class BudgetDetailsFragment extends Fragment {
                     adapter.submitList(pagedList));
             mTransactionsRV.setAdapter(adapter);
         });
-    }
-
-    @Override
-    public void onDestroy() {
-        super.onDestroy();
-        mDisposable.dispose();
+        BudgetStatisticsAdapter statisticsAdapter = new BudgetStatisticsAdapter();
+        statisticsRecyclerView.setAdapter(statisticsAdapter);
+        viewModel.statistics().observe(getViewLifecycleOwner(), statisticsAdapter::setItems);
     }
 
     @Override
     public void onDestroyView() {
-        mUnbinder.unbind();
-
+        unbinder.unbind();
         super.onDestroyView();
     }
 }

@@ -13,7 +13,6 @@ import androidx.sqlite.db.SimpleSQLiteQuery;
 import java.math.BigDecimal;
 import java.math.MathContext;
 import java.text.DateFormat;
-import java.text.DateFormatSymbols;
 import java.text.SimpleDateFormat;
 import java.util.ArrayList;
 import java.util.Calendar;
@@ -59,7 +58,7 @@ public class BudgetDetailsViewModel extends AndroidViewModel {
     private MutableLiveData<String> leftHeaderData = new MutableLiveData<>();
     private MutableLiveData<String> leftData = new MutableLiveData<>();
     private MutableLiveData<Double> progressData = new MutableLiveData<>();
-    private MutableLiveData<List<PeriodInfo>> periodsData = new MutableLiveData<>();
+    private MutableLiveData<List<PeriodInfo>> statisticsData = new MutableLiveData<>();
 
     public void setBudget(Budget budget) {
         this.budget = budget;
@@ -129,6 +128,10 @@ public class BudgetDetailsViewModel extends AndroidViewModel {
 
     public LiveData<Double> progress() {
         return progressData;
+    }
+
+    public LiveData<List<PeriodInfo>> statistics() {
+        return statisticsData;
     }
 
     public LiveData<DataSource.Factory<Integer, Transaction>> transactions() {
@@ -352,7 +355,7 @@ public class BudgetDetailsViewModel extends AndroidViewModel {
             }
             periods.add(pi);
         }
-        periodsData.postValue(periods);
+        statisticsData.postValue(periods);
     }
 
     public class PeriodInfo {
