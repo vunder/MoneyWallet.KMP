@@ -408,7 +408,7 @@ public class MainActivity extends AppCompatActivity
         if (now.after(calendar))
             calendar.add(Calendar.DATE, 1);
 
-        PeriodicWorkRequest scheduleRequest = new PeriodicWorkRequest.Builder(DatabaseCheckWorker.class, 1, TimeUnit.DAYS, 15, TimeUnit.MINUTES)
+        PeriodicWorkRequest scheduleRequest = new PeriodicWorkRequest.Builder(DatabaseCheckWorker.class, 7, TimeUnit.DAYS, 15, TimeUnit.MINUTES)
                 .setInitialDelay(calendar.getTimeInMillis() - now.getTimeInMillis(), TimeUnit.MILLISECONDS)
                 .setBackoffCriteria(BackoffPolicy.EXPONENTIAL, PeriodicWorkRequest.MIN_PERIODIC_FLEX_MILLIS, TimeUnit.MILLISECONDS)
                 .build();
