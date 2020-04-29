@@ -4,28 +4,19 @@ import android.content.Context;
 import android.content.Intent;
 import android.os.Bundle;
 import android.util.Log;
-import android.view.ContextMenu;
 import android.view.LayoutInflater;
 import android.view.Menu;
 import android.view.MenuInflater;
 import android.view.MenuItem;
 import android.view.View;
 import android.view.ViewGroup;
-import android.widget.ImageView;
-import android.widget.TextView;
 
 import com.brandongogetap.stickyheaders.StickyLayoutManager;
-import com.brandongogetap.stickyheaders.exposed.StickyHeader;
-import com.brandongogetap.stickyheaders.exposed.StickyHeaderHandler;
 import com.leinardi.android.speeddial.SpeedDialView;
 
-import java.math.BigDecimal;
 import java.text.SimpleDateFormat;
-import java.util.ArrayList;
 import java.util.Calendar;
 import java.util.Date;
-import java.util.Dictionary;
-import java.util.Hashtable;
 import java.util.List;
 import java.util.Locale;
 import java.util.concurrent.ExecutionException;
@@ -44,28 +35,18 @@ import androidx.work.PeriodicWorkRequest;
 import androidx.work.WorkInfo;
 import androidx.work.WorkManager;
 
-import org.greenrobot.eventbus.EventBus;
-
 import ru.alexeystarchikov.moneywallet.Dagger.App;
-import ru.alexeystarchikov.moneywallet.Dao.HistoryScheduledTransactionDao;
 import ru.alexeystarchikov.moneywallet.Dao.MoneyWalletDatabase;
 import ru.alexeystarchikov.moneywallet.Dao.ScheduledTransactionDao;
 import ru.alexeystarchikov.moneywallet.Dialogs.SchedulePostponeDialogFragment;
-import ru.alexeystarchikov.moneywallet.Models.Account;
 import ru.alexeystarchikov.moneywallet.Models.Currency;
-import ru.alexeystarchikov.moneywallet.Models.CurrencyRate;
-import ru.alexeystarchikov.moneywallet.Models.HistoryScheduledSplit;
-import ru.alexeystarchikov.moneywallet.Models.HistoryScheduledTransaction;
 import ru.alexeystarchikov.moneywallet.Models.ScheduleEditHistory;
-import ru.alexeystarchikov.moneywallet.Models.ScheduleType;
 import ru.alexeystarchikov.moneywallet.Models.ScheduledSplit;
 import ru.alexeystarchikov.moneywallet.Models.ScheduledTransaction;
 import ru.alexeystarchikov.moneywallet.RecyclerView.ScheduledTransactions.ScheduledTransactionAdapter;
 import ru.alexeystarchikov.moneywallet.Services.ScheduledTransactionsWorker;
 import ru.alexeystarchikov.moneywallet.Services.ScheduledTransactionFactory;
-import ru.alexeystarchikov.moneywallet.Services.TransactionFactory;
 import ru.alexeystarchikov.moneywallet.helpers.DateTimeHelper;
-import ru.alexeystarchikov.moneywallet.helpers.MemoTemplatesHelper;
 import ru.alexeystarchikov.moneywallet.helpers.PreferencesHelper;
 import ru.alexeystarchikov.moneywallet.helpers.ScannerHelper;
 import ru.alexeystarchikov.moneywallet.helpers.ScheduledTransactionHelper;
@@ -325,43 +306,6 @@ public class ScheduledTransactionListFragment extends Fragment {
         if (otherModel != null) {
             otherModel.setNextPayDate(nextPayDate);
             dao.update(otherModel);
-        }
-    }
-
-    private static void deleteScheduledTransaction(MoneyWalletDatabase database, ScheduledTransaction model, ScheduledTransaction otherModel) {
-        ScheduledTransactionDao dao = database.getScheduledTransactionDao();
-        dao.removeSplits(model.getId());
-        if (otherModel != null) {
-            dao.remove(otherModel);
-        }
-        dao.remove(model);
-    }
-
-    public static void updateScheduledHistory(MoneyWalletDatabase database,
-                                              ScheduledTransaction model,
-                                              ScheduledTransaction otherModel,
-                                              List<ScheduledSplit> scheduledSplits,
-                                              ScheduleEditHistory editMode) {
-        HistoryScheduledTransactionDao dao = database.getHistoryScheduledTransactionDao();
-        HistoryScheduledTransaction historyScheduledTransaction = HistoryScheduledTransactionFactory.fromScheduledTransaction(model, editMode);
-        if (historyScheduledTransaction != null) {
-            historyScheduledTransaction.setId((int) dao.add(historyScheduledTransaction));
-            if (otherModel != null) {
-                HistoryScheduledTransaction otherHistoryScheduledTransaction = HistoryScheduledTransactionFactory.fromScheduledTransaction(otherModel, editMode);
-                if (otherHistoryScheduledTransaction != null) {
-                    otherHistoryScheduledTransaction.setType(ScheduleType.None);
-                    otherHistoryScheduledTransaction.setOtherId(historyScheduledTransaction.getId());
-                    otherHistoryScheduledTransaction.setId((int) dao.add(otherHistoryScheduledTransaction));
-                    historyScheduledTransaction.setOtherId(otherHistoryScheduledTransaction.getId());
-                    dao.update(historyScheduledTransaction);
-                }
-            } else {
-                for (ScheduledSplit scheduledSplit : scheduledSplits) {
-                    HistoryScheduledSplit historyScheduledSplit = HistoryScheduledTransactionFactory.fromScheduledSplit(scheduledSplit);
-                    historyScheduledSplit.setParentId(historyScheduledTransaction.getId());
-                    dao.add(historyScheduledSplit);
-                }
-            }
         }
     }
 
