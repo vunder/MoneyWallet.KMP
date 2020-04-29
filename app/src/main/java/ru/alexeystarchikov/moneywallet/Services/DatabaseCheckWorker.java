@@ -11,7 +11,7 @@ import android.os.Build;
 
 import androidx.annotation.NonNull;
 import androidx.core.app.NotificationManagerCompat;
-import androidx.sqlite.db.SimpleSQLiteQuery;
+import androidx.sqlite.db.SupportSQLiteDatabase;
 import androidx.work.Data;
 import androidx.work.Worker;
 import androidx.work.WorkerParameters;
@@ -39,7 +39,10 @@ public class DatabaseCheckWorker extends Worker {
         //Creating notification
         createNotificationChannel();
         MoneyWalletDatabase database = MoneyWalletDatabase.createInstance(getApplicationContext());
-        checkSplitsSum(database);
+        checkCategoriesFullName(database.getOpenHelper().getWritableDatabase());
+        checkProjectsFullName(database.getOpenHelper().getWritableDatabase());
+        checkSplitsSum(database.getOpenHelper().getWritableDatabase());
+        database.close();
 
         return Result.success(getResultData());
     }
@@ -64,11 +67,42 @@ public class DatabaseCheckWorker extends Worker {
         return getApplicationContext().getString(stringId);
     }
 
-    private void checkSplitsSum(MoneyWalletDatabase database) {
+    private void checkCategoriesFullName(SupportSQLiteDatabase database) {
+        String sql = "WITH RECURSIVE\n" +
+                "category_tree(Id, Name, FullName_calculated, FullName, Level) AS (\n" +
+                "SELECT Category.CategoryID, Category.Name, Category.Name, Category.Name, 0 from Category WHERE ParentCategoryCategoryID is null\n" +
+                "    UNION ALL\n" +
+                "    SELECT Category.CategoryID, Category.Name, category_tree.FullName_calculated || \":\" || Category.Name, Category.FullName, category_tree.level+1\n" +
+                "      FROM Category JOIN category_tree ON Category.ParentCategoryCategoryID=category_tree.id WHERE LEVEL<99\n" +
+                ")\n" +
+                "select Id, FullName_calculated from category_tree where FullName_calculated!=FullName";
+        Cursor cursor = database.query(sql);
+        while (cursor.moveToNext()) {
+            database.execSQL("UPDATE Category SET FullName=? WHERE ProjectID=?", new Object[]{cursor.getString(1), cursor.getInt(0)});
+        }
+        cursor.close();
+    }
+
+    private void checkProjectsFullName(SupportSQLiteDatabase database) {
+        String sql = "WITH RECURSIVE\n" +
+                "project_tree(Id, Name, FullName_calculated, FullName, Level) AS (\n" +
+                "SELECT Project.ProjectID, Project.Name, Project.Name, Project.Name, 0 from Project WHERE ParentProjectProjectID is null\n" +
+                "    UNION ALL\n" +
+                "    SELECT Project.ProjectID, Project.Name, project_tree.FullName_calculated || \":\" || Project.Name, Project.FullName, project_tree.level+1\n" +
+                "      FROM Project JOIN project_tree ON Project.ParentProjectProjectID=project_tree.id WHERE LEVEL<99\n" +
+                ")\n" +
+                "select Id, FullName_calculated from project_tree where FullName_calculated!=FullName";
+        Cursor cursor = database.query(sql);
+        while (cursor.moveToNext()) {
+            database.execSQL("UPDATE Project SET FullName=? WHERE ProjectID=?", new Object[]{cursor.getString(1), cursor.getInt(0)});
+        }
+        cursor.close();
+    }
+
+    private void checkSplitsSum(SupportSQLiteDatabase database) {
         NotificationManagerCompat notificationManager = NotificationManagerCompat.from(getApplicationContext());
 
-        Cursor cursor = database.query(new SimpleSQLiteQuery("SELECT (SELECT total(Amount) FROM Split WHERE Split.ParentTransactionTransactionID=`Transaction`.TransactionID) as SplitSum, * FROM `Transaction`\n" +
-                "WHERE SplitSum != 0 AND abs(SplitSum - `Transaction`.Amount) > 1e-6\n"));
+        Cursor cursor = database.query("SELECT (SELECT total(Amount) FROM Split WHERE Split.ParentTransactionTransactionID=`Transaction`.TransactionID) as SplitSum, * FROM `Transaction` WHERE SplitSum != 0 AND abs(SplitSum - `Transaction`.Amount) > 1e-6");
         while (cursor.moveToNext()) {
             int id = cursor.getInt(cursor.getColumnIndex("TransactionID"));
 
@@ -87,11 +121,14 @@ public class DatabaseCheckWorker extends Worker {
                     .setSmallIcon(R.drawable.ic_stat_tile)
                     .setContentTitle(getString(R.string.notifications_database_check_splits_title))
                     .setAutoCancel(true)
-                    .setStyle(new Notification.BigTextStyle().bigText(getApplicationContext().getString(
-                            R.string.notifications_database_check_splits_message_details,
-                            cursor.getFloat(cursor.getColumnIndex("SplitSum")),
-                            cursor.getFloat(cursor.getColumnIndex("Amount")))
-                    ))
+                    .setStyle(new Notification.BigTextStyle()
+                            .setSummaryText(getString(R.string.notifications_database_check_splits_message))
+                            .bigText(getApplicationContext().getString(
+                                    R.string.notifications_database_check_splits_message_details,
+                                    cursor.getFloat(cursor.getColumnIndex("SplitSum")),
+                                    cursor.getFloat(cursor.getColumnIndex("Amount")))
+                            )
+                    )
                     .setContentIntent(contentIntent);
             notificationManager.notify(id, builder.build());
         }

@@ -54,6 +54,7 @@ public class ScheduledTransactionsWorker extends Worker {
         MoneyWalletDatabase database = MoneyWalletDatabase.createInstance(getApplicationContext());
         processAutoExecution(database);
         processScheduleNotifications(database);
+        database.close();
         Data result = new Data.Builder()
                 .putLong(LAST_EXECUTED_TIME, Calendar.getInstance(Locale.getDefault()).getTimeInMillis())
                 .build();

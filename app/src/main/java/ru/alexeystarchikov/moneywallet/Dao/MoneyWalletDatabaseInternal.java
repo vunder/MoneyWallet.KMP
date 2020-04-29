@@ -97,7 +97,6 @@ public abstract class MoneyWalletDatabaseInternal extends RoomDatabase {
                     @Override
                     public void onOpen(@NonNull SupportSQLiteDatabase db) {
                         super.onOpen(db);
-                        new DatabaseChecker().check(db);
                     }
                 })
                 .allowMainThreadQueries()
