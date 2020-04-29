@@ -19,11 +19,11 @@ public abstract class TransactionFragmentBase extends Fragment {
     }
 
     @Inject
-    MoneyWalletDatabase mDatabase;
+    MoneyWalletDatabase database;
     @Inject
-    ViewModelProvider.Factory mViewModelFactory;
+    ViewModelProvider.Factory viewModelFactory;
 
-    protected TransactionEditViewModel mViewModel;
+    protected TransactionEditViewModel viewModel;
 
     @Override
     public void onCreate(@Nullable Bundle savedInstanceState) {
@@ -31,10 +31,10 @@ public abstract class TransactionFragmentBase extends Fragment {
 
         if (getActivity() != null) {
             ((App) getActivity().getApplication()).getAppComponent().inject(this);
-            if (mViewModelFactory != null) {
-                mViewModel = new ViewModelProvider(getActivity(), mViewModelFactory).get(TransactionEditViewModel.class);
+            if (viewModelFactory != null) {
+                viewModel = new ViewModelProvider(getActivity(), viewModelFactory).get(TransactionEditViewModel.class);
             } else {
-                mViewModel = new ViewModelProvider(getActivity()).get(TransactionEditViewModel.class);
+                viewModel = new ViewModelProvider(getActivity()).get(TransactionEditViewModel.class);
             }
         }
     }

@@ -54,7 +54,6 @@ import ru.alexeystarchikov.moneywallet.Models.Transaction;
 import ru.alexeystarchikov.moneywallet.Models.TransactionImage;
 import ru.alexeystarchikov.moneywallet.Models.TransactionLocation;
 import ru.alexeystarchikov.moneywallet.R;
-import ru.alexeystarchikov.moneywallet.ScheduledTransactionListFragment;
 import ru.alexeystarchikov.moneywallet.Services.Notifications.ModelFactory;
 import ru.alexeystarchikov.moneywallet.Services.Notifications.Models.TransactionNotification;
 import ru.alexeystarchikov.moneywallet.Services.Notifications.Models.TransactionNotificationPair;
@@ -64,6 +63,7 @@ import ru.alexeystarchikov.moneywallet.TransactionFragment;
 import ru.alexeystarchikov.moneywallet.helpers.AutoFillingFieldsHelper;
 import ru.alexeystarchikov.moneywallet.helpers.MemoTemplatesHelper;
 import ru.alexeystarchikov.moneywallet.helpers.PreferencesHelper;
+import ru.alexeystarchikov.moneywallet.helpers.ScheduledTransactionHelper;
 import ru.alexeystarchikov.moneywallet.helpers.WidgetHelper;
 
 
@@ -358,7 +358,7 @@ public class TransactionEditViewModel extends AndroidViewModel {
         canChangeLocationData.postValue((isEditMode || useLocationByDefault) && !mIsScheduledTransaction);
     }
 
-    public void initFromTransaction(Transaction transaction) {
+    public void initFromTransaction(Transaction transaction, List<String> tags) {
         mConfirmed = transaction.isConfirmed();
         raiseConfirmed();
 
@@ -380,6 +380,9 @@ public class TransactionEditViewModel extends AndroidViewModel {
 
         mAccount = mDatabase.getAccountDao().get(transaction.getAccountId());
         raiseAccount();
+
+        this.tags = tags != null ? tags : new ArrayList<>();
+        raiseTags();
     }
 
     public Transaction asTransaction() {
@@ -527,6 +530,10 @@ public class TransactionEditViewModel extends AndroidViewModel {
 
     public Date getDate() {
         return mDate;
+    }
+
+    public List<String> getTags() {
+        return tags;
     }
 
     public boolean isScheduledMode() {
@@ -1347,7 +1354,7 @@ public class TransactionEditViewModel extends AndroidViewModel {
                     scheduledSplits.add(scheduledSplit);
                 }
 
-                ScheduledTransactionListFragment.skipScheduledTransaction(mDatabase, scheduledTransaction, otherScheduledTransaction);
+                ScheduledTransactionHelper.skipScheduledTransaction(mDatabase, scheduledTransaction, otherScheduledTransaction);
             } else {
                 scheduledSplits = mDatabase.getScheduledTransactionDao().getSplits(id);
             }
@@ -1356,9 +1363,9 @@ public class TransactionEditViewModel extends AndroidViewModel {
             ScheduleEditHistory editMode = mEditAndExecute
                     ? ScheduleEditHistory.EditAndExecute
                     : mTransactionId > 0 ? ScheduleEditHistory.Edit : ScheduleEditHistory.Create;
-            ScheduledTransactionListFragment.updateScheduledHistory(mDatabase, scheduledTransaction, otherScheduledTransaction, scheduledSplits, editMode);
+            ScheduledTransactionHelper.updateScheduledHistory(mDatabase, scheduledTransaction, otherScheduledTransaction, scheduledSplits, editMode);
             if (ScheduledTransactionFactory.isNothingToExecute(scheduledTransaction)) {
-                ScheduledTransactionListFragment.updateScheduledHistory(mDatabase, scheduledTransaction, otherScheduledTransaction, scheduledSplits, ScheduleEditHistory.NothingToExecute);
+                ScheduledTransactionHelper.updateScheduledHistory(mDatabase, scheduledTransaction, otherScheduledTransaction, scheduledSplits, ScheduleEditHistory.NothingToExecute);
             }
         }
         mHasChangedData.setValue(false);

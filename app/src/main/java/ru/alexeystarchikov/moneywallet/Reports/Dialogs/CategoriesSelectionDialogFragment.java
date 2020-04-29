@@ -130,8 +130,14 @@ public class CategoriesSelectionDialogFragment extends DialogFragment {
                 .setCancelable(true)
                 .setView(view)
                 .setTitle(R.string.report_settings_categories)
-                .setNegativeButton(R.string.dialog_cancel, (di, what) -> cancelListener.onClick(null))
-                .setPositiveButton(R.string.dialog_ok, (di, what) -> okListener.onClick(null));
+                .setNegativeButton(R.string.dialog_cancel, (di, what) -> {
+                    if (cancelListener != null)
+                        cancelListener.onClick(null);
+                })
+                .setPositiveButton(R.string.dialog_ok, (di, what) -> {
+                    if (okListener != null)
+                        okListener.onClick(null);
+                });
 
         AlertDialog dialog = builder.create();
         dialog.setOnShowListener(di -> raiseNoneSelected());

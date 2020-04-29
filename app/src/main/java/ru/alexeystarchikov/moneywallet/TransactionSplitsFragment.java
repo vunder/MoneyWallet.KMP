@@ -48,17 +48,17 @@ public class TransactionSplitsFragment extends TransactionFragmentBase {
     public void onActivityCreated(@Nullable Bundle savedInstanceState) {
         super.onActivityCreated(savedInstanceState);
 
-        mViewModel.accountText().observe(getViewLifecycleOwner(), x -> mSplitsAdapter.setCurrency(mViewModel.getCurrency()));
-        mViewModel.amountText().observe(getViewLifecycleOwner(), mAmountValueTextView::setText);
-        mViewModel.splitsExtra().observe(getViewLifecycleOwner(), mExtraValueTextView::setText);
-        mViewModel.splitsSum().observe(getViewLifecycleOwner(), mSumValueTextView::setText);
-        mViewModel.splitsHasExtra().observe(getViewLifecycleOwner(), x -> {
+        viewModel.accountText().observe(getViewLifecycleOwner(), x -> mSplitsAdapter.setCurrency(viewModel.getCurrency()));
+        viewModel.amountText().observe(getViewLifecycleOwner(), mAmountValueTextView::setText);
+        viewModel.splitsExtra().observe(getViewLifecycleOwner(), mExtraValueTextView::setText);
+        viewModel.splitsSum().observe(getViewLifecycleOwner(), mSumValueTextView::setText);
+        viewModel.splitsHasExtra().observe(getViewLifecycleOwner(), x -> {
             int value = x ? View.VISIBLE : View.GONE;
             mExtraLayout1.setVisibility(value);
             mExtraLayout2.setVisibility(value);
         });
-        mViewModel.splitsExceeded().observe(getViewLifecycleOwner(), x -> mExtraHeaderTextView.setText(x ? R.string.splits_above_amount : R.string.splits_not_assigned_amount));
-        mViewModel.splits().observe(getViewLifecycleOwner(), mSplitsAdapter::setSplits);
+        viewModel.splitsExceeded().observe(getViewLifecycleOwner(), x -> mExtraHeaderTextView.setText(x ? R.string.splits_above_amount : R.string.splits_not_assigned_amount));
+        viewModel.splits().observe(getViewLifecycleOwner(), mSplitsAdapter::setSplits);
     }
 
     @Override
@@ -92,7 +92,7 @@ public class TransactionSplitsFragment extends TransactionFragmentBase {
 
         if (getContext() != null) {
             recyclerView.setLayoutManager(new LinearLayoutManager(getContext()));
-            mSplitsAdapter = new SplitsAdapter(mViewModel.getCurrency());
+            mSplitsAdapter = new SplitsAdapter(viewModel.getCurrency());
             recyclerView.setAdapter(mSplitsAdapter);
         }
 
@@ -104,11 +104,11 @@ public class TransactionSplitsFragment extends TransactionFragmentBase {
         super.onResume();
         Fragment fragment = getChildFragmentManager().findFragmentByTag("AddSplit");
         if (fragment != null) {
-            ((SplitEditDialogFragment) fragment).setDialogListener(mViewModel::addSplit);
+            ((SplitEditDialogFragment) fragment).setDialogListener(viewModel::addSplit);
         } else {
             fragment = getChildFragmentManager().findFragmentByTag("DuplicateSplit");
             if (fragment != null) {
-                ((SplitEditDialogFragment) fragment).setDialogListener(mViewModel::addSplit);
+                ((SplitEditDialogFragment) fragment).setDialogListener(viewModel::addSplit);
             } else {
                 fragment = getChildFragmentManager().findFragmentByTag("EditSplit");
                 if (fragment != null) {
@@ -133,8 +133,8 @@ public class TransactionSplitsFragment extends TransactionFragmentBase {
     public boolean onOptionsItemSelected(MenuItem item) {
         if (item.getItemId() == R.id.menu_split_add) {
             SplitEditDialogFragment fragment = SplitEditDialogFragment.newInstance(null, null,
-                    mViewModel.getNewSplitAmount(), null, mViewModel.getCurrency().getId());
-            fragment.setDialogListener(mViewModel::addSplit);
+                    viewModel.getNewSplitAmount(), null, viewModel.getCurrency().getId());
+            fragment.setDialogListener(viewModel::addSplit);
             fragment.show(getChildFragmentManager(), "AddSplit");
             return true;
         }
@@ -145,8 +145,8 @@ public class TransactionSplitsFragment extends TransactionFragmentBase {
         if (getContext() == null)
             return;
 
-        SplitEditDialogFragment fragment = SplitEditDialogFragment.newInstance(split, mViewModel.getCurrency().getId());
-        fragment.setDialogListener(s -> mViewModel.editSplit(split, s));
+        SplitEditDialogFragment fragment = SplitEditDialogFragment.newInstance(split, viewModel.getCurrency().getId());
+        fragment.setDialogListener(s -> viewModel.editSplit(split, s));
         fragment.show(getChildFragmentManager(), "EditSplit");
     }
 
@@ -165,14 +165,14 @@ public class TransactionSplitsFragment extends TransactionFragmentBase {
                 editSplit(split);
                 return true;
             case R.id.split_item_menu_delete:
-                mViewModel.deleteSplit(split);
+                viewModel.deleteSplit(split);
                 return true;
             case R.id.split_item_menu_duplicate:
                 SplitEditDialogFragment fragment = SplitEditDialogFragment.newInstance(
                         split.getCategoryId(), split.getProjectId(), split.getAmount(),
-                        split.getMemo(), mViewModel.getCurrency().getId()
+                        split.getMemo(), viewModel.getCurrency().getId()
                 );
-                fragment.setDialogListener(mViewModel::addSplit);
+                fragment.setDialogListener(viewModel::addSplit);
                 fragment.show(getChildFragmentManager(), "DuplicateSplit");
                 return true;
         }
@@ -201,7 +201,7 @@ public class TransactionSplitsFragment extends TransactionFragmentBase {
 
             String category = mCategories.get(categoryId);
             if (category == null) {
-                category = mDatabase.getCategoryDao().get(categoryId).getFullName();
+                category = database.getCategoryDao().get(categoryId).getFullName();
                 mCategories.put(categoryId, category);
             }
         }
@@ -212,7 +212,7 @@ public class TransactionSplitsFragment extends TransactionFragmentBase {
 
             String project = mProjects.get(projectId);
             if (project == null) {
-                project = mDatabase.getProjectDao().get(projectId).getFullName();
+                project = database.getProjectDao().get(projectId).getFullName();
                 mProjects.put(projectId, project);
             }
         }

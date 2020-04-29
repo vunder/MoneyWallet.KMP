@@ -9,7 +9,6 @@ import android.graphics.Bitmap;
 import android.graphics.BitmapFactory;
 import android.graphics.Point;
 import android.os.Bundle;
-import android.os.Handler;
 import android.util.TypedValue;
 import android.view.Display;
 import android.view.LayoutInflater;
@@ -30,16 +29,11 @@ import androidx.appcompat.widget.SearchView;
 import androidx.appcompat.widget.Toolbar;
 import androidx.fragment.app.Fragment;
 import androidx.interpolator.view.animation.LinearOutSlowInInterpolator;
-import androidx.lifecycle.LiveData;
 import androidx.lifecycle.ViewModelProvider;
-import androidx.paging.LivePagedListBuilder;
-import androidx.paging.PagedList;
-import androidx.paging.PagedListAdapter;
 import androidx.preference.PreferenceManager;
 import androidx.recyclerview.selection.ItemDetailsLookup;
 import androidx.recyclerview.selection.SelectionTracker;
 import androidx.recyclerview.selection.StorageStrategy;
-import androidx.recyclerview.widget.DiffUtil;
 import androidx.recyclerview.widget.LinearLayoutManager;
 import androidx.recyclerview.widget.RecyclerView;
 
@@ -50,11 +44,7 @@ import org.greenrobot.eventbus.EventBus;
 import java.math.BigDecimal;
 import java.math.MathContext;
 import java.math.RoundingMode;
-import java.text.SimpleDateFormat;
-import java.util.ArrayList;
 import java.util.Calendar;
-import java.util.Dictionary;
-import java.util.Hashtable;
 import java.util.List;
 import java.util.Locale;
 import java.util.concurrent.TimeUnit;
@@ -86,7 +76,6 @@ import ru.alexeystarchikov.moneywallet.Models.Transaction;
 import ru.alexeystarchikov.moneywallet.Models.TransactionFilterModeEnum;
 import ru.alexeystarchikov.moneywallet.OnBackPressed;
 import ru.alexeystarchikov.moneywallet.R;
-import ru.alexeystarchikov.moneywallet.RecyclerView.OnIdClickListener;
 import ru.alexeystarchikov.moneywallet.Reports.Dialogs.MyStableIdKeyProvider;
 import ru.alexeystarchikov.moneywallet.RxExtentions.RxSearchView;
 import ru.alexeystarchikov.moneywallet.Services.Notifications.ModelFactory;
@@ -95,14 +84,9 @@ import ru.alexeystarchikov.moneywallet.Services.Notifications.Models.Transaction
 import ru.alexeystarchikov.moneywallet.StringUtils;
 import ru.alexeystarchikov.moneywallet.TransactionActivity;
 import ru.alexeystarchikov.moneywallet.ViewModels.AccountDetailsViewModel;
-import ru.alexeystarchikov.moneywallet.databinding.ListItemTransactionBinding;
-import ru.alexeystarchikov.moneywallet.databinding.ListItemTransactionTransferBinding;
-import ru.alexeystarchikov.moneywallet.helpers.DateTimeHelper;
-import ru.alexeystarchikov.moneywallet.helpers.MemoTemplatesHelper;
 import ru.alexeystarchikov.moneywallet.helpers.PreferencesHelper;
 import ru.alexeystarchikov.moneywallet.helpers.WidgetHelper;
 
-import static androidx.core.content.ContextCompat.getColor;
 import static ru.alexeystarchikov.moneywallet.Settings.SEARCH_DELAY;
 
 public class AccountDetailsFragment extends Fragment implements OnBackPressed {
@@ -126,8 +110,6 @@ public class AccountDetailsFragment extends Fragment implements OnBackPressed {
     private Account mAccount;
     private Currency mCurrency;
     private CompositeDisposable compositeDisposable = new CompositeDisposable();
-    private boolean hasSearch;
-    private boolean hasFilter;
     private Menu optionsMenu;
     private AccountDetailsViewModel mViewModel;
     private SelectionTracker<Long> tracker;
@@ -251,8 +233,7 @@ public class AccountDetailsFragment extends Fragment implements OnBackPressed {
     @Override
     public void onActivityResult(int requestCode, int resultCode, @Nullable Intent data) {
         if (requestCode == TRANSACTION_EDIT_CODE) {
-            adapter.mBalanceList.clear();
-            adapter.notifyDataSetChanged();
+            adapter.clearBalance();
         }
         super.onActivityResult(requestCode, resultCode, data);
     }
@@ -308,6 +289,7 @@ public class AccountDetailsFragment extends Fragment implements OnBackPressed {
                         return;
 
                     mAccount = account;
+                    adapter.setAccount(account);
                     mCurrency = mDatabase.getCurrencyDao().get(mAccount.getCurrencyId());
                     if (getContext() != null) {
                         boolean preserveDecimals = PreferenceManager.getDefaultSharedPreferences(getContext()).getBoolean(PreferencesHelper.PRESERVE_DECIMALS, false);
@@ -389,9 +371,6 @@ public class AccountDetailsFragment extends Fragment implements OnBackPressed {
     private String mLastFilterState;
 
     private void updateUI(String searchText, TransactionFilterModeEnum filter) {
-        hasSearch = !StringUtils.isEmpty(searchText);
-        hasFilter = filter != TransactionFilterModeEnum.None;
-
         String filterState = filter.toString() + "_" + searchText;
         if (!StringUtils.textChanged(mLastFilterState, filterState)) {
             return;
@@ -402,7 +381,7 @@ public class AccountDetailsFragment extends Fragment implements OnBackPressed {
         if (adapter != null && adapter.transactionsList != null) {
             adapter.transactionsList.removeObservers(getViewLifecycleOwner());
         }
-        adapter = new TransactionAdapter(getActivity(), mDatabase, searchText, filter,
+        adapter = new TransactionAdapter(getContext(), mDatabase, searchText, filter,
                 id -> {
                     if (!selectionMode) {
                         editTransaction((int) id);
@@ -413,7 +392,8 @@ public class AccountDetailsFragment extends Fragment implements OnBackPressed {
                         selectionMode = true;
                         tracker.select(id);
                     }
-                }
+                },
+                mAccount
         );
         adapter.transactionsList.observe(getViewLifecycleOwner(), pagedList -> {
             selectionMode = false;
@@ -1089,692 +1069,5 @@ public class AccountDetailsFragment extends Fragment implements OnBackPressed {
             amountText = mCurrency.amountToText(balance);
         }
         return amountText;
-    }
-
-    private class TransactionHolder extends RecyclerView.ViewHolder {
-        private ListItemTransactionBinding binding;
-        private Transaction transaction;
-        private SimpleDateFormat mDateFormat = new SimpleDateFormat("dd.MM", Locale.getDefault());
-        private SimpleDateFormat mTimeFormat = new SimpleDateFormat("HH:mm", Locale.getDefault());
-        private boolean mShowTime;
-
-        TransactionHolder(ListItemTransactionBinding binding, boolean showTime,
-                          @Nullable OnIdClickListener clickListener,
-                          @Nullable OnIdClickListener longClickListener) {
-            super(binding.getRoot());
-
-            this.binding = binding;
-
-            if (clickListener != null) {
-                itemView.setOnClickListener(v -> clickListener.onClick(transaction.getId()));
-            }
-            if (longClickListener != null) {
-                itemView.setOnLongClickListener(v -> {
-                    longClickListener.onClick(transaction.getId());
-                    return false;
-                });
-            }
-
-            mShowTime = showTime;
-            binding.transactionTime.setVisibility(mShowTime ? View.VISIBLE : View.GONE);
-        }
-
-        public void bind(Transaction transaction,
-                         BigDecimal balance,
-                         Dictionary<Integer, Currency> currencies,
-                         Dictionary<Integer, String> receivers,
-                         Dictionary<Integer, String> categories,
-                         Dictionary<Integer, String> projects,
-                         boolean hasSplits,
-                         boolean hasLocation,
-                         boolean hasImages,
-                         boolean isActive) {
-
-            this.transaction = transaction;
-            binding.transactionIconType.setImageResource(
-                    transaction.getAmount().compareTo(BigDecimal.ZERO) > 0 ?
-                            R.drawable.ic_arrow_income_24dp :
-                            R.drawable.ic_arrow_expense_24dp);
-            binding.transactionIconLocation.setVisibility(hasLocation ? View.VISIBLE : View.GONE);
-            binding.transactionIconImages.setVisibility(hasImages ? View.VISIBLE : View.GONE);
-            binding.transactionIconConfirm.setVisibility(transaction.isConfirmed() ? View.VISIBLE : View.GONE);
-            int year = DateTimeHelper.getYear(transaction.getDate());
-            if (year != DateTimeHelper.getYear()) {
-                binding.transactionDateYear.setText(String.format(Locale.getDefault(), "%d", year));//Integer.toString(year));
-                binding.transactionDateYear.setVisibility(View.VISIBLE);
-            } else {
-                binding.transactionDateYear.setVisibility(View.GONE);
-            }
-            binding.transactionDate.setText(mDateFormat.format(transaction.getDate()));
-            if (mShowTime) {
-                binding.transactionTime.setText(mTimeFormat.format(transaction.getDate()));
-            }
-            if (transaction.getNumber() != null && transaction.getNumber().trim().length() > 0) {
-                binding.transactionNumber.setVisibility(View.VISIBLE);
-                binding.transactionNumber.setText(transaction.getNumber().trim());
-            } else {
-                binding.transactionNumber.setVisibility(View.GONE);
-            }
-            binding.transactionAmount.setText(currencies.get(transaction.getAccountId()).amountToText(transaction.getAmount()));
-            if (getContext() != null) {
-                if (transaction.getAmount().compareTo(BigDecimal.ZERO) < 0) {
-                    binding.transactionAmount.setTextColor(getColor(getContext(), R.color.amountNegative));
-                } else {
-                    binding.transactionAmount.setTextColor(getColor(getContext(), R.color.amountPositive));
-                }
-            }
-            if (balance != null) {
-                binding.transactionAccountNameOrBalance.setText(currencies.get(transaction.getAccountId()).amountToText(balance));
-                binding.transactionAccountNameOrBalance.setVisibility(View.VISIBLE);
-            } else {
-                binding.transactionAccountNameOrBalance.setVisibility(View.GONE);
-            }
-            if (transaction.getReceiverId() != null) {
-                binding.transactionReceiver.setText(receivers.get(transaction.getReceiverId()));
-                binding.transactionReceiver.setVisibility(View.VISIBLE);
-            } else {
-                binding.transactionReceiver.setVisibility(View.GONE);
-            }
-            if (transaction.getCategoryId() != null) {
-                binding.transactionCategory.setText(categories.get(transaction.getCategoryId()));
-                binding.transactionCategory.setVisibility(View.VISIBLE);
-            } else {
-                if (hasSplits) {
-                    binding.transactionCategory.setText(getString(R.string.has_splits_text));
-                    binding.transactionCategory.setVisibility(View.VISIBLE);
-                } else {
-                    binding.transactionCategory.setVisibility(View.GONE);
-                }
-            }
-            if (transaction.getProjectId() != null) {
-                binding.transactionProject.setText(projects.get(transaction.getProjectId()));
-                binding.transactionProject.setVisibility(View.VISIBLE);
-            } else {
-                binding.transactionProject.setVisibility(View.GONE);
-            }
-            String memo = transaction.getMemo() != null ? transaction.getMemo().trim().replace("\r", "\r\n").replace("\r\n\n", "\r\n") : "";
-            if (memo.length() > 0) {
-                memo = MemoTemplatesHelper.processTemplates(getContext(), memo,
-                        transaction.getDate());
-                binding.transactionMemo.setText(memo);
-                binding.transactionMemo.setVisibility(View.VISIBLE);
-            } else {
-                binding.transactionMemo.setVisibility(View.GONE);
-            }
-            itemView.setActivated(isActive);
-            binding.selectionIcon.setVisibility(isActive ? View.VISIBLE : View.GONE);
-        }
-    }
-
-    private class TransferHolder extends RecyclerView.ViewHolder {
-        private ListItemTransactionTransferBinding binding;
-        private Transaction transaction;
-        private SimpleDateFormat mDateFormat = new SimpleDateFormat("dd.MM", Locale.getDefault());
-        private SimpleDateFormat mTimeFormat = new SimpleDateFormat("HH:mm", Locale.getDefault());
-        private boolean mShowTime;
-
-        TransferHolder(ListItemTransactionTransferBinding binding, boolean showTime,
-                       @Nullable OnIdClickListener clickListener,
-                       @Nullable OnIdClickListener longClickListener) {
-            super(binding.getRoot());
-            this.binding = binding;
-
-            if (clickListener != null) {
-                itemView.setOnClickListener(v -> clickListener.onClick(transaction.getId()));
-            }
-            if (longClickListener != null) {
-                itemView.setOnLongClickListener(v -> {
-                    longClickListener.onClick(transaction.getId());
-                    return true;
-                });
-            }
-
-            mShowTime = showTime;
-            binding.transferTime.setVisibility(mShowTime ? View.VISIBLE : View.GONE);
-        }
-
-        public void bind(Transaction transaction,
-                         Transaction otherTransaction,
-                         BigDecimal balance,
-                         MoneyWalletDatabase db,
-                         Dictionary<Integer, Currency> currencies,
-                         Dictionary<Integer, String> accounts,
-                         Dictionary<Integer, String> projects,
-                         boolean hasLocation,
-                         boolean hasImages,
-                         boolean isActive) {
-
-            this.transaction = transaction;
-            binding.transferIconLocation.setVisibility(hasLocation ? View.VISIBLE : View.GONE);
-            binding.transferIconImages.setVisibility(hasImages ? View.VISIBLE : View.GONE);
-            binding.transferIconConfirm.setVisibility(transaction.isConfirmed() ? View.VISIBLE : View.GONE);
-            int year = DateTimeHelper.getYear(transaction.getDate());
-            if (year != DateTimeHelper.getYear()) {
-                binding.transferDateYear.setText(String.format(Locale.getDefault(), "%d", year));//Integer.toString(year));
-                binding.transferDateYear.setVisibility(View.VISIBLE);
-            } else {
-                binding.transferDateYear.setVisibility(View.GONE);
-            }
-            binding.transferDate.setText(mDateFormat.format(transaction.getDate()));
-            if (mShowTime) {
-                binding.transferTime.setText(mTimeFormat.format(transaction.getDate()));
-            }
-            if (transaction.getNumber() != null && transaction.getNumber().trim().length() > 0) {
-                binding.transferNumber.setVisibility(View.VISIBLE);
-                binding.transferNumber.setText(transaction.getNumber().trim());
-            } else {
-                binding.transferNumber.setVisibility(View.GONE);
-            }
-            binding.transferAmount.setText(currencies.get(transaction.getAccountId()).amountToText(transaction.getAmount()));
-            if (balance != null) {
-                binding.transferAccountNameOrBalance.setText(currencies.get(transaction.getAccountId()).amountToText(balance));
-                binding.transferAccountNameOrBalance.setVisibility(View.VISIBLE);
-            } else {
-                binding.transferAccountNameOrBalance.setVisibility(View.GONE);
-            }
-            if (mAccount.getType() == AccountType.Loan) {
-                if (transaction.getAmount().compareTo(BigDecimal.ZERO) > 0) {
-                    binding.transferSource.setText(
-                            getString(R.string.transfer_from_debt_to_account_positive)
-                    );
-                } else {
-                    binding.transferSource.setText(
-                            getString(R.string.transfer_from_debt_to_account_negative)
-                    );
-                }
-                if (otherTransaction != null) {
-                    binding.transferDest.setText(
-                            String.format(
-                                    "[%s]",
-                                    accounts.get(otherTransaction.getAccountId())
-                            )
-                    );
-                }
-            } else if (otherTransaction != null) {
-                if (db.getTransactionDao().getTransactionAccountType(otherTransaction.getAccountId())
-                        == AccountType.Loan) {
-                    if (transaction.getAmount().compareTo(BigDecimal.ZERO) > 0) {
-                        binding.transferSource.setText(
-                                getString(R.string.transfer_from_account_to_debt_positive)
-                        );
-                    } else {
-                        binding.transferSource.setText(
-                                getString(R.string.transfer_from_account_to_debt_negative)
-                        );
-                    }
-                    binding.transferDest.setText(
-                            String.format(
-                                    "[%s]",
-                                    accounts.get(otherTransaction.getAccountId())
-                            )
-                    );
-                } else {
-                    binding.transferDest.setText(
-                            String.format(
-                                    getString(R.string.transfer_dest),
-                                    accounts.get(transaction.getAmount().compareTo(BigDecimal.ZERO) < 0 ? otherTransaction.getAccountId() : transaction.getAccountId())
-                            )
-                    );
-                    binding.transferSource.setText(
-                            String.format(
-                                    getString(R.string.transfer_source),
-                                    accounts.get(transaction.getAmount().compareTo(BigDecimal.ZERO) < 0 ? transaction.getAccountId() : otherTransaction.getAccountId())
-                            )
-                    );
-                }
-            }
-            if (transaction.getProjectId() != null) {
-                binding.transferProject.setText(projects.get(transaction.getProjectId()));
-                binding.transferProject.setVisibility(View.VISIBLE);
-            } else {
-                binding.transferProject.setVisibility(View.GONE);
-            }
-            String memo = transaction.getMemo() != null ? transaction.getMemo().trim().replace("\r", "\r\n").replace("\r\n\n", "\r\n") : "";
-            if (memo.length() > 0) {
-                if (getContext() != null) {
-                    memo = MemoTemplatesHelper.processTemplates(getContext(), memo,
-                            transaction.getDate());
-                }
-                binding.transferMemo.setText(memo);
-                binding.transferMemo.setVisibility(View.VISIBLE);
-            } else {
-                binding.transferMemo.setVisibility(View.GONE);
-            }
-            itemView.setActivated(isActive);
-            binding.selectionIcon.setVisibility(isActive ? View.VISIBLE : View.GONE);
-        }
-    }
-
-    private class TransactionAdapter extends PagedListAdapter<Transaction, RecyclerView.ViewHolder> {
-        final LiveData<PagedList<Transaction>> transactionsList;
-        private TransactionDao mTransactionsDao;
-        private boolean preserveDecimals;
-        private Dictionary<Integer, Currency> mCurrencies = new Hashtable<>();
-        private Dictionary<Integer, String> mAccounts = new Hashtable<>();
-        private Dictionary<Integer, String> mReceivers = new Hashtable<>();
-        private Dictionary<Integer, String> mCategories = new Hashtable<>();
-        private Dictionary<Integer, String> mProjects = new Hashtable<>();
-        private List<BalanceItem> mBalanceList = new ArrayList<>();
-        private boolean mNewList = true;
-        private boolean showTime;
-        private SelectionTracker<Long> tracker;
-        private OnIdClickListener clickListener;
-        private OnIdClickListener longClickListener;
-        private MoneyWalletDatabase database;
-        private boolean waitingForData = false;
-        private int firstItemsToUpdate;
-
-        TransactionAdapter(Activity activity, MoneyWalletDatabase database, String searchText,
-                           TransactionFilterModeEnum filter, OnIdClickListener clickListener,
-                           OnIdClickListener longClickListener) {
-            super(new DiffUtil.ItemCallback<Transaction>() {
-                @Override
-                public boolean areItemsTheSame(@NonNull Transaction oldUser, @NonNull Transaction newUser) {
-                    // User properties may have changed if reloaded from the DB, but ID is fixed
-                    return oldUser.getId() == newUser.getId();
-                }
-
-                @Override
-                public boolean areContentsTheSame(@NonNull Transaction oldUser, @NonNull Transaction newUser) {
-                    // NOTE: if you use equals, your object must properly override Object#equals()
-                    // Incorrectly returning false here will result in too many animations.
-                    return oldUser.equals(newUser);
-                }
-            });
-
-            preserveDecimals = PreferenceManager.getDefaultSharedPreferences(activity).getBoolean(PreferencesHelper.PRESERVE_DECIMALS, false);
-            this.database = database;
-            mTransactionsDao = database.getTransactionDao();
-            PagedList.Config pagedListConfig =
-                    (new PagedList.Config.Builder())
-                            .setEnablePlaceholders(true)
-                            .setPrefetchDistance(50)
-                            .setPageSize(50)
-                            .setInitialLoadSizeHint(20)
-                            .build();
-            transactionsList = (new LivePagedListBuilder<>(mTransactionsDao.getForAccount(mAccount.getId(), searchText, filter), pagedListConfig))
-                    .setBoundaryCallback(new PagedList.BoundaryCallback<Transaction>() {
-                        @Override
-                        public void onZeroItemsLoaded() {
-                            mBalanceList.clear();
-                            super.onZeroItemsLoaded();
-                        }
-
-                        @Override
-                        public void onItemAtFrontLoaded(@NonNull Transaction itemAtFront) {
-                            for (int i = 0; i < mBalanceList.size(); ++i) {
-                                if (mBalanceList.get(i).Id == itemAtFront.getId()) {
-                                    //Edited existing item
-                                    BigDecimal balance = mAccount.getBalance();
-                                    int position = Math.min(i + 1, mBalanceList.size() - 1);
-                                    for (int j = 0; j <= position; ++j) {
-                                        mBalanceList.get(j).Balance = balance;
-                                        balance = balance.subtract(mBalanceList.get(j).Amount);
-                                    }
-                                    new Handler().postDelayed(
-                                            () -> notifyItemRangeChanged(0, position + 1),
-                                            100);
-                                    break;
-                                }
-                            }
-                            super.onItemAtFrontLoaded(itemAtFront);
-                        }
-
-                        @Override
-                        public void onItemAtEndLoaded(@NonNull Transaction itemAtEnd) {
-                            super.onItemAtEndLoaded(itemAtEnd);
-                        }
-                    })
-                    .build();
-            this.showTime = PreferenceManager.getDefaultSharedPreferences(activity).getBoolean(PreferencesHelper.SHOW_TRANSACTION_TIME, false);
-            this.clickListener = clickListener;
-            this.longClickListener = longClickListener;
-            setHasStableIds(true);
-        }
-
-        void setTracker(SelectionTracker<Long> tracker) {
-            this.tracker = tracker;
-        }
-
-        void setPagedList(PagedList<Transaction> pagedList) {
-            boolean refresh = waitingForData && firstItemsToUpdate >= 0;
-            waitingForData = false;
-            this.submitList(pagedList, () -> {
-                if (refresh) {
-                    notifyItemRangeChanged(0, firstItemsToUpdate);
-                }
-            });
-        }
-
-        void waitForList(int firstItemsToUpdate) {
-            waitingForData = true;
-            this.firstItemsToUpdate = firstItemsToUpdate;
-        }
-
-        private class BalanceItem {
-            int Id;
-            BigDecimal Balance;
-            BigDecimal Amount;
-
-            BalanceItem() {
-                this(0, BigDecimal.ZERO, BigDecimal.ZERO);
-            }
-
-            BalanceItem(int id, double balance, BigDecimal amount) {
-                this(id, BigDecimal.valueOf(balance), amount);
-            }
-
-            BalanceItem(int id, BigDecimal balance, BigDecimal amount) {
-                this.Id = id;
-                this.Balance = balance;
-                this.Amount = amount;
-            }
-        }
-
-        private BigDecimal getBalance(MoneyWalletDatabase db, int position, int id) {
-            if (hasSearch || hasFilter || waitingForData) {
-                mNewList = false;
-                return null;
-            }
-            if (position == 0) {
-                Transaction transaction = getItem(position);
-                if (transaction != null) {
-                    double balance = db.getAccountDao().getBalance(mAccount.getId());
-                    if (mBalanceList.size() > 0) {
-                        BalanceItem balanceItem = mBalanceList.get(0);
-                        if (balanceItem.Id != transaction.getId()) {
-                            mBalanceList.add(0, new BalanceItem(transaction.getId(), balance, transaction.getAmount()));
-                        } else if (balanceItem.Amount.compareTo(transaction.getAmount()) != 0) {
-                            //Updating balances
-                            updateAmount(position, transaction.getAmount());
-                        }
-                    } else {
-                        mBalanceList.add(0, new BalanceItem(transaction.getId(), balance, transaction.getAmount()));
-                    }
-                } else {
-                    mBalanceList.add(0, new BalanceItem());
-                }
-            } else if (position == (getItemCount() - 1)) {
-                insertToBottom(position);
-            } else {
-                //In the middle
-                if (position < (getItemCount() - 1)) {
-                    if (position == mBalanceList.size() && mNewList) {
-                        insertToBottom(position);
-                    } else {
-                        if (position >= mBalanceList.size()) {
-                            if (mBalanceList.isEmpty()) {
-                                //Inserting first item with current account balance
-                                Transaction t = getItem(0);
-                                if (t == null) {
-                                    return BigDecimal.ZERO;
-                                }
-                                double balance = db.getAccountDao().getBalance(mAccount.getId());
-                                mBalanceList.add(0, new BalanceItem(t.getId(), balance, t.getAmount()));
-                            }
-                            for (int i = mBalanceList.size() - 1; i < position; ++i) {
-                                Transaction t = getItem(i + 1);
-                                if (t == null) {
-                                    return BigDecimal.ZERO;
-                                }
-                                BalanceItem b = mBalanceList.get(i);
-                                mBalanceList.add(new BalanceItem(t.getId(), b.Balance.subtract(b.Amount), t.getAmount()));
-                            }
-                        } else {
-                            Transaction transaction = getItem(position);
-                            BalanceItem balanceItem = mBalanceList.get(position);
-                            if (transaction != null) {
-                                if (transaction.getId() != balanceItem.Id) {
-                                    for (int i = 0; i < mBalanceList.size(); ++i) {
-                                        BalanceItem bi = mBalanceList.get(i);
-                                        if (bi.Id == id) {
-                                            if (i != position) {
-                                                //Exchanging items
-                                                mBalanceList.remove(i);
-                                                mBalanceList.add(position, bi);
-                                                //Updating balance between items
-                                                int max = Math.min(Math.max(i, position) + 1, mBalanceList.size() - 1);
-                                                int min = Math.min(i, position);
-                                                BigDecimal balance = min > 0
-                                                        ? mBalanceList.get(min - 1).Balance.subtract(mBalanceList.get(min - 1).Amount)
-                                                        : mAccount.getBalance();
-                                                for (int j = min; j <= max; ++j) {
-                                                    mBalanceList.get(j).Balance = balance;
-                                                    balance = balance.subtract(mBalanceList.get(j).Amount);
-                                                }
-                                                new Handler().postDelayed(
-                                                        () -> notifyItemRangeChanged(min, max - min),
-                                                        100);
-                                            }
-                                            return bi.Balance;
-                                        }
-                                    }
-                                    //Adding new item with the value of the next item (values update following)
-                                    mBalanceList.add(
-                                            position,
-                                            new BalanceItem(
-                                                    transaction.getId(),
-                                                    balanceItem.Balance,
-                                                    transaction.getAmount()));
-                                    //Updating balance for the rest of items, including just added one
-                                    for (int i = position; i >= 0; --i) {
-                                        balanceItem = mBalanceList.get(i);
-                                        balanceItem.Balance = balanceItem.Balance
-                                                .add(transaction.getAmount());
-                                    }
-                                    new Handler().postDelayed(
-                                            () -> notifyItemRangeChanged(0, position + 1),
-                                            100);
-                                } else if (balanceItem.Amount.compareTo(transaction.getAmount()) != 0) {
-                                    //Updating balances
-                                    updateAmount(position, transaction.getAmount());
-                                }
-                            }
-                        }
-                    }
-                }
-            }
-            if (mBalanceList.size() == getItemCount()) {
-                mNewList = false;
-            }
-            return position < mBalanceList.size()
-                    ? mBalanceList.get(position).Balance
-                    : BigDecimal.ZERO;
-        }
-
-        private void insertToBottom(int position) {
-            if (position >= mBalanceList.size()) {
-                Transaction transaction = getItem(position);
-                BalanceItem balanceItemPrev = mBalanceList.get(position - 1);
-                if (transaction != null &&
-                        transaction.getId() != balanceItemPrev.Id &&
-                        position <= mBalanceList.size()) {
-                    if (mNewList) {
-                        mBalanceList.add(
-                                new BalanceItem(
-                                        transaction.getId(),
-                                        balanceItemPrev.Balance.subtract(balanceItemPrev.Amount),
-                                        transaction.getAmount()));
-                    } else {
-                        //Inserting new item to the bottom and updating all previous balance
-                        mBalanceList.add(
-                                new BalanceItem(
-                                        transaction.getId(),
-                                        transaction.getAmount(),
-                                        transaction.getAmount()));
-                        for (int i = position - 1; i >= 0; --i) {
-                            BalanceItem balanceItem = mBalanceList.get(i);
-                            balanceItem.Balance = balanceItem.Balance
-                                    .add(transaction.getAmount());
-                        }
-                        new Handler().postDelayed(
-                                () -> notifyItemRangeChanged(0, position + 1),
-                                100);
-                    }
-                } else {
-                    mBalanceList.add(new BalanceItem());
-                }
-            } else {
-                Transaction transaction = getItem(position);
-                if (transaction != null) {
-                    BalanceItem balanceItem = mBalanceList.get(position);
-                    if (balanceItem.Id == transaction.getId() &&
-                            balanceItem.Amount.compareTo(transaction.getAmount()) != 0) {
-                        updateAmount(position, transaction.getAmount());
-                    }
-                }
-            }
-        }
-
-        int itemDeleted(Transaction transaction) {
-            for (int i = 0; i < mBalanceList.size(); ++i) {
-                BalanceItem item = mBalanceList.get(i);
-                if (item.Id == transaction.getId()) {
-                    mBalanceList.remove(i);
-                    for (int j = i - 1; j >= 0; --j) {
-                        item = mBalanceList.get(j);
-                        item.Balance = item.Balance.subtract(transaction.getAmount());
-                    }
-                    return i;
-                }
-            }
-            return -1;
-        }
-
-        private void updateAmount(int position, BigDecimal newAmount) {
-            //After editing amount updating balance of all transaction above the current
-            BalanceItem balanceItem = mBalanceList.get(position);
-            BigDecimal difference = newAmount.subtract(balanceItem.Amount);
-            balanceItem.Amount = newAmount;
-            for (int i = position; i >= 0; --i) {
-                balanceItem = mBalanceList.get(i);
-                balanceItem.Balance = balanceItem.Balance
-                        .add(difference);
-            }
-            if (position > 0) {
-                new Handler().postDelayed(
-                        () -> notifyItemRangeChanged(0, position),
-                        100);
-            }
-        }
-
-        private void processCurrencyForAccount(int accountId, MoneyWalletDatabase db) {
-            Currency currency = mCurrencies.get(accountId);
-            if (currency == null) {
-                currency = db.getCurrencyDao().getForAccount(accountId);
-                currency.setPreserveDecimals(preserveDecimals);
-                mCurrencies.put(accountId, currency);
-            }
-        }
-
-        private void processAccount(int accountId, MoneyWalletDatabase db) {
-            String accountName = mAccounts.get(accountId);
-            if (accountName == null) {
-                Account account = db.getAccountDao().get(accountId);
-                accountName = account != null ? account.getName() : "[Deleted " + accountId + "]";
-                mAccounts.put(accountId, accountName);
-            }
-        }
-
-        private void processReceiver(int receiverId, MoneyWalletDatabase db) {
-            String receiver = mReceivers.get(receiverId);
-            if (receiver == null) {
-                receiver = db.getReceiverDao().get(receiverId).getName();
-                mReceivers.put(receiverId, receiver);
-            }
-        }
-
-        private void processCategory(int categoryId, MoneyWalletDatabase db) {
-            String category = mCategories.get(categoryId);
-            if (category == null) {
-                category = db.getCategoryDao().get(categoryId).getFullName();
-                if (category != null) {
-                    mCategories.put(categoryId, category);
-                }
-            }
-        }
-
-        private void processProject(int projectId, MoneyWalletDatabase db) {
-            String project = mProjects.get(projectId);
-            if (project == null) {
-                project = db.getProjectDao().get(projectId).getFullName();
-                if (project != null) {
-                    mProjects.put(projectId, project);
-                }
-            }
-        }
-
-        @Override
-        public void onBindViewHolder(@NonNull RecyclerView.ViewHolder holder, final int position) {
-            Transaction transaction = getItem(position);
-            if (transaction == null || getContext() == null)
-                return;
-
-            Transaction otherTransaction = null;
-            boolean hasSplits = false;
-            boolean hasLocation = mTransactionsDao.hasLocation(transaction.getId());
-            boolean hasImages = mTransactionsDao.hasImages(transaction.getId());
-            processCurrencyForAccount(transaction.getAccountId(), database);
-            processAccount(transaction.getAccountId(), database);
-            if (transaction.getOtherTransactionId() != null) {
-                otherTransaction = mTransactionsDao.get(transaction.getOtherTransactionId());
-                if (otherTransaction != null) {
-                    processCurrencyForAccount(otherTransaction.getAccountId(), database);
-                    processAccount(otherTransaction.getAccountId(), database);
-                    if (otherTransaction.getProjectId() != null) {
-                        processProject(otherTransaction.getProjectId(), database);
-                    }
-                }
-            } else {
-                if (transaction.getReceiverId() != null) {
-                    processReceiver(transaction.getReceiverId(), database);
-                }
-                if (transaction.getCategoryId() != null) {
-                    processCategory(transaction.getCategoryId(), database);
-                } else {
-                    hasSplits = mTransactionsDao.hasSplits(transaction.getId());
-                }
-            }
-            if (transaction.getProjectId() != null) {
-                processProject(transaction.getProjectId(), database);
-            }
-            if (holder instanceof TransactionHolder) {
-                ((TransactionHolder) holder).bind(transaction, getBalance(database, position, transaction.getId()), mCurrencies,
-                        mReceivers, mCategories, mProjects, hasSplits, hasLocation, hasImages, tracker != null && tracker.isSelected((long) transaction.getId()));
-            } else {
-                ((TransferHolder) holder).bind(transaction, otherTransaction, getBalance(database, position, transaction.getId()),
-                        database, mCurrencies, mAccounts, mProjects, hasLocation, hasImages, tracker != null && tracker.isSelected((long) transaction.getId()));
-            }
-        }
-
-        @NonNull
-        @Override
-        public RecyclerView.ViewHolder onCreateViewHolder(@NonNull ViewGroup parent, int viewType) {
-            LayoutInflater layoutInflater = LayoutInflater.from(getContext());
-            RecyclerView.ViewHolder viewHolder;
-            if (viewType == 1) {
-                viewHolder = new TransferHolder(ListItemTransactionTransferBinding.inflate(layoutInflater, parent, false), showTime, clickListener, longClickListener);
-            } else {
-                viewHolder = new TransactionHolder(ListItemTransactionBinding.inflate(layoutInflater, parent, false), showTime, clickListener, longClickListener);
-            }
-            return viewHolder;
-        }
-
-        @Override
-        public int getItemViewType(int position) {
-            Transaction transaction = getItem(position);
-            if (transaction != null && transaction.getOtherTransactionId() != null) {
-                return 1;
-            }
-            return 0;
-        }
-
-        @Override
-        public long getItemId(int position) {
-            if (position >= this.getItemCount())
-                return -1;
-            Transaction transaction = getItem(position);
-            return transaction != null ? transaction.getId() : -1;
-        }
     }
 }

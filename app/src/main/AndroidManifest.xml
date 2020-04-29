@@ -91,9 +91,9 @@
             android:name=".Accounts.AccountGroupEditActivity"/>
 
         <activity
-            android:name=".Preferences.LinksActivity" />
+            android:name=".Preferences.ShortcutsActivity" />
         <activity
-            android:name=".Preferences.LinkEditActivity" />
+            android:name=".Preferences.ShortcutEditActivity" />
 
         <provider
             android:authorities="${applicationId}"
