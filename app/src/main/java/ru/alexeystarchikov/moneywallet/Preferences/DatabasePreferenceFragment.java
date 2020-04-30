@@ -1,7 +1,9 @@
 package ru.alexeystarchikov.moneywallet.Preferences;
 
 import android.app.Activity;
+import android.content.Context;
 import android.content.Intent;
+import android.content.SharedPreferences;
 import android.database.sqlite.SQLiteDatabase;
 import android.net.Uri;
 import android.os.Bundle;
@@ -430,6 +432,12 @@ public class DatabasePreferenceFragment extends PreferenceFragmentCompat {
             List<WorkInfo> info = WorkManager.getInstance(getContext()).getWorkInfosForUniqueWork(BackupWorker.JOB_UNIQUE_NAME).get();
             if (!info.isEmpty()) {
                 long timeStamp = info.get(0).getOutputData().getLong(BackupWorker.LAST_EXECUTED_TIME, -1);
+                if (timeStamp <= 0) {
+                    SharedPreferences preferences = getContext().getSharedPreferences(BackupWorker.class.getSimpleName(), Context.MODE_PRIVATE);
+                    if (!preferences.getBoolean(BackupWorker.IS_PROGRESS, false) && preferences.getBoolean(BackupWorker.IS_SUCCESS, false)) {
+                        timeStamp = preferences.getLong(BackupWorker.LAST_EXECUTED_TIME, -1);
+                    }
+                }
                 if (timeStamp <= 0) {
                     preference.setSummary(null);
                 } else {
