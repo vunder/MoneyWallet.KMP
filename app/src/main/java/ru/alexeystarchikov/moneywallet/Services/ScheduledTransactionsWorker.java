@@ -39,6 +39,7 @@ import ru.alexeystarchikov.moneywallet.helpers.PreferencesHelper;
 import ru.alexeystarchikov.moneywallet.helpers.ScheduledTransactionHelper;
 
 public class ScheduledTransactionsWorker extends Worker {
+    public static final String JOB_UNIQUE_NAME = "ScheduledTransactions";
     private static final String CHANNEL_ID = "schedule_execution_channel";
     private static final String LAST_EXECUTED_TIME = "last_executed_time";
 

@@ -114,13 +114,11 @@ public class SettingsActivity extends SingleFragmentActivity
                         .setConstraints(constraints)
                         .setInitialDelay(PeriodicWorkRequest.MIN_PERIODIC_FLEX_MILLIS, TimeUnit.MILLISECONDS)
                         .setBackoffCriteria(BackoffPolicy.EXPONENTIAL, PeriodicWorkRequest.MIN_PERIODIC_FLEX_MILLIS, TimeUnit.MILLISECONDS)
-                        .addTag("autoBackup")
                         .build();
-                WorkManager.getInstance(this).enqueueUniquePeriodicWork("autoBackup", ExistingPeriodicWorkPolicy.REPLACE, backupWorkRequest);
+                WorkManager.getInstance(this).enqueueUniquePeriodicWork(BackupWorker.JOB_UNIQUE_NAME, ExistingPeriodicWorkPolicy.REPLACE, backupWorkRequest);
             }).subscribe();
         } else {
-            WorkManager.getInstance(this).cancelAllWorkByTag("autoBackup");
-            WorkManager.getInstance(this).cancelUniqueWork("autoBackup");
+            WorkManager.getInstance(this).cancelUniqueWork(BackupWorker.JOB_UNIQUE_NAME);
         }
     }
 
