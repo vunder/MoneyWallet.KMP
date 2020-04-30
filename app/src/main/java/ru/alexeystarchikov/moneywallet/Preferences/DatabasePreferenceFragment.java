@@ -16,6 +16,7 @@ import androidx.core.content.FileProvider;
 import androidx.fragment.app.DialogFragment;
 import androidx.preference.Preference;
 import androidx.preference.PreferenceFragmentCompat;
+import androidx.preference.SwitchPreference;
 import androidx.work.WorkInfo;
 import androidx.work.WorkManager;
 
@@ -25,9 +26,7 @@ import java.io.FileOutputStream;
 import java.io.IOException;
 import java.io.InputStream;
 import java.io.OutputStream;
-import java.text.DateFormat;
 import java.text.SimpleDateFormat;
-import java.time.format.DateTimeFormatter;
 import java.util.Calendar;
 import java.util.List;
 import java.util.Locale;
@@ -424,9 +423,13 @@ public class DatabasePreferenceFragment extends PreferenceFragmentCompat {
     private void refreshLastAutoBackup() {
         if (getContext() == null)
             return;
-        Preference preference = findPreference("auto_backup");
+        SwitchPreference preference = findPreference("auto_backup");
         if (preference == null)
             return;
+        if (!preference.isChecked()) {
+            preference.setSummary(null);
+            return;
+        }
 
         try {
             List<WorkInfo> info = WorkManager.getInstance(getContext()).getWorkInfosForUniqueWork(BackupWorker.JOB_UNIQUE_NAME).get();
