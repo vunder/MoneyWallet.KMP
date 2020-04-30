@@ -336,7 +336,7 @@ public class ScheduledTransactionListFragment extends Fragment {
             if (now.after(calendar))
                 calendar.add(Calendar.DATE, 1);
 
-            PeriodicWorkRequest scheduleRequest = new PeriodicWorkRequest.Builder(ScheduledTransactionsWorker.class, 1, TimeUnit.DAYS, 15, TimeUnit.MINUTES)
+            PeriodicWorkRequest scheduleRequest = new PeriodicWorkRequest.Builder(ScheduledTransactionsWorker.class, 1, TimeUnit.DAYS)
                     .setInitialDelay(calendar.getTimeInMillis() - now.getTimeInMillis(), TimeUnit.MILLISECONDS)
                     .setBackoffCriteria(BackoffPolicy.EXPONENTIAL, PeriodicWorkRequest.MIN_PERIODIC_FLEX_MILLIS, TimeUnit.MILLISECONDS)
                     .build();
