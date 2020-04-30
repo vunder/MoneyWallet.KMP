@@ -103,8 +103,10 @@ public class OneDriveClientWrapper {
                             public void failure(ClientException ex) {
                                 Log("init -> Single.create -> new client -> failure");
                                 if (!ex.isError(OneDriveErrorCodes.AuthenticationCancelled) &&
-                                        (ex.getCause() == null || ex.getCause().getMessage() == null || !ex.getCause().getMessage().contains("The user cancelled the login operation")
-                                                || !ex.getCause().getMessage().contains("The user has denied access to the scope requested by the client application"))) {
+                                        (ex.getCause() == null || ex.getCause().getMessage() == null || (
+                                                !ex.getCause().getMessage().contains("The user cancelled the login operation") && !ex.getCause().getMessage().contains("The user has denied access to the scope requested by the client application")
+                                        )
+                                        )) {
                                     logClientException(ex, "init new");
                                 }
                                 mClient = null;
