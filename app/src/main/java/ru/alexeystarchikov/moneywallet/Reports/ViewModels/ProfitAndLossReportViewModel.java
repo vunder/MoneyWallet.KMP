@@ -157,11 +157,11 @@ public class ProfitAndLossReportViewModel extends CustomReportViewModel {
                 items.add(item);
             }
 
-            progressData.postValue(100 - (int)((dates[1].getTime() - date.getTime()) / total * 100));
+            setProgress(100 - (int)((dates[1].getTime() - date.getTime()) / total * 100));
 
             dates[0] = date;
         }
-        reportItemsData.postValue(items);
+        setResults(items);
 
         //Calculating total value
         BigDecimal totalValue = BigDecimal.ZERO;

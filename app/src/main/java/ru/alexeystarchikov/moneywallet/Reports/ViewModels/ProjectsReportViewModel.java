@@ -177,7 +177,7 @@ public class ProjectsReportViewModel extends CustomReportViewModel implements Re
                 items.add(item);
             }
 
-            progressData.postValue((int) ((double) i / projects.size() * 100));
+            setProgress((int) ((double) i / projects.size() * 100));
         }
 
         //Summing subprojects
@@ -229,7 +229,7 @@ public class ProjectsReportViewModel extends CustomReportViewModel implements Re
             reorderProject(project, index, items, 0);
         }
 
-        reportItemsData.postValue(items);
+        setResults(items);
 
         //Calculating total value
         BigDecimal totalValue = BigDecimal.ZERO;

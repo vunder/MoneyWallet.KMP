@@ -39,8 +39,8 @@ public class CustomReportViewModel extends AndroidViewModel {
 
     static final int MAX_PARENT_LEVEL = 128;
 
-    MutableLiveData<List<? extends ChartItem>> reportItemsData = new MutableLiveData<>();
-    MutableLiveData<Integer> progressData = new MutableLiveData<>();
+    private MutableLiveData<List<? extends ChartItem>> reportItemsData = new MutableLiveData<>();
+    private MutableLiveData<Integer> progressData = new MutableLiveData<>();
 
     protected ReportConfiguration configuration;
     protected MoneyWalletDatabase database;
@@ -103,6 +103,14 @@ public class CustomReportViewModel extends AndroidViewModel {
 
     public ReportPresenter getPresenter() {
         return presenter;
+    }
+
+    protected void setResults(List<? extends ChartItem> results) {
+        reportItemsData.postValue(results);
+    }
+
+    protected void setProgress(Integer progress) {
+        progressData.postValue(progress);
     }
 
     void updateInternal() {

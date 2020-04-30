@@ -127,7 +127,7 @@ public class CategoriesReportReportBase extends CustomReportViewModel implements
                 items.add(item);
             }
 
-            progressData.postValue((int) ((double) i / categories.size() * 100));
+            setProgress((int) ((double) i / categories.size() * 100));
         }
 
         //Summing subcategories
@@ -179,7 +179,7 @@ public class CategoriesReportReportBase extends CustomReportViewModel implements
             reorderCategory(category, index, items, 0);
         }
 
-        reportItemsData.postValue(items);
+        setResults(items);
 
         //Calculating total value
         BigDecimal totalValue = BigDecimal.ZERO;

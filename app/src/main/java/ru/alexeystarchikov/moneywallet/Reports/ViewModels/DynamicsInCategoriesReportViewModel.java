@@ -186,12 +186,12 @@ public class DynamicsInCategoriesReportViewModel extends CustomReportViewModel {
 
                 float dateProgress = 1 - ((dates[1].getTime() - date.getTime()) / totalDate);
                 float categoryProgress = (float) i / categories.size();
-                progressData.postValue((int) (100 * (categoryProgress + dateProgress / categories.size())));
+                setProgress((int) (100 * (categoryProgress + dateProgress / categories.size())));
             }
 
             items.add(chartItem);
         }
-        reportItemsData.postValue(items);
+        setResults(items);
     }
 
     @Override

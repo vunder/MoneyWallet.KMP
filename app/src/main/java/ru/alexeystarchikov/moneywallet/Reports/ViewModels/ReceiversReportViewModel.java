@@ -114,7 +114,7 @@ public class ReceiversReportViewModel extends CustomReportViewModel implements R
                 items.add(item);
             }
 
-            progressData.postValue((int) ((double) i / receivers.size() * 100));
+            setProgress((int) ((double) i / receivers.size() * 100));
         }
 
         //Removing items with zero values
@@ -129,7 +129,7 @@ public class ReceiversReportViewModel extends CustomReportViewModel implements R
             }
         }
 
-        reportItemsData.postValue(items);
+        setResults(items);
 
         //Calculating total value
         BigDecimal totalValue = BigDecimal.ZERO;

@@ -103,7 +103,7 @@ public class TagsReportViewModel extends CustomReportViewModel implements Report
                 items.add(item);
             }
 
-            progressData.postValue((int) ((double) i / tags.size() * 100));
+            setProgress((int) ((double) i / tags.size() * 100));
         }
 
         //Removing items with zero values
@@ -118,7 +118,7 @@ public class TagsReportViewModel extends CustomReportViewModel implements Report
             }
         }
 
-        reportItemsData.postValue(items);
+        setResults(items);
     }
 
     @Override
