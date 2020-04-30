@@ -24,6 +24,7 @@ import java.text.SimpleDateFormat;
 import java.util.Arrays;
 import java.util.Calendar;
 import java.util.Locale;
+import java.util.concurrent.ExecutionException;
 
 import okhttp3.FormBody;
 import okhttp3.MediaType;
@@ -46,6 +47,8 @@ public class BackupWorker extends Worker {
     private static final int SESSION_PART_SIZE = 327680;
     private static final String TAG = BackupWorker.class.getSimpleName();
     public static final String LAST_EXECUTED_TIME = "last_executed_time";
+    public static final String IS_PROGRESS = "is_progress";
+    public static final String IS_SUCCESS = "is_success";
 
     public BackupWorker(@NonNull Context context, @NonNull WorkerParameters workerParams) {
         super(context, workerParams);
@@ -58,7 +61,12 @@ public class BackupWorker extends Worker {
     @NonNull
     @Override
     public Result doWork() {
-        setProgressAsync(getResultData());
+        notifyStatus(true, true);
+        try {
+            setProgressAsync(getResultData()).get();
+        } catch (ExecutionException | InterruptedException e) {
+            e.printStackTrace();
+        }
         //Creating notification
         createNotificationChannel();
         builder = (
@@ -79,6 +87,7 @@ public class BackupWorker extends Worker {
         if (refreshToken.isEmpty()) {
             //No refresh token
             errorNotification(R.string.notifications_backup_error_need_to_sign_in);
+            notifyStatus(false, false);
             return Result.success(getResultData());
         }
 
@@ -104,6 +113,7 @@ public class BackupWorker extends Worker {
             if (tokenResponse.code() != 200 || tokenResponse.body() == null) {
                 errorNotification(R.string.notifications_backup_error_sign_in_error);
                 CrashesHelper.logError(tokenResponse, "Getting token");
+                notifyStatus(false, false);
                 return Result.retry();
             }
             token = gson.fromJson(tokenResponse.body().charStream(), Token.class);
@@ -112,6 +122,7 @@ public class BackupWorker extends Worker {
             e.printStackTrace();
             errorNotification(R.string.notifications_backup_error_sign_in_request_error);
             CrashesHelper.logError(e, "Getting token");
+            notifyStatus(false, false);
             return Result.retry();
         }
 
@@ -135,17 +146,20 @@ public class BackupWorker extends Worker {
                 }
                 errorNotification(R.string.notifications_backup_error_session_response_error);
                 CrashesHelper.logError(sessionResponse, "Create session");
+                notifyStatus(false, false);
                 return Result.retry();
             }
         } catch (IOException e) {
             e.printStackTrace();
             errorNotification(R.string.notifications_backup_error_session_request_error);
             CrashesHelper.logError(e, "Create session");
+            notifyStatus(false, false);
             return Result.retry();
         }
         if (sessionResponse.body() == null) {
             errorNotification(R.string.notifications_backup_error_session_response_error);
             CrashesHelper.logError(sessionResponse, "Create session");
+            notifyStatus(false, false);
             return Result.retry();
         }
         UploadSession uploadSession = gson.fromJson(sessionResponse.body().charStream(), UploadSession.class);
@@ -171,6 +185,7 @@ public class BackupWorker extends Worker {
                     errorNotification(R.string.notifications_backup_error_send_part_response_error);
                     removeSession(client, uploadSession.uploadUrl, token.accessToken);
                     CrashesHelper.logError(partResponse, "Send part error");
+                    notifyStatus(false, false);
                     return Result.retry();
                 }
             } catch (IOException e) {
@@ -178,6 +193,7 @@ public class BackupWorker extends Worker {
                 errorNotification(R.string.notifications_backup_error_send_part_request_error);
                 removeSession(client, uploadSession.uploadUrl, token.accessToken);
                 CrashesHelper.logError(e, "Send part exception");
+                notifyStatus(false, false);
                 return Result.retry();
             }
         }
@@ -195,6 +211,7 @@ public class BackupWorker extends Worker {
 //                        .setContentText("Error while uploading file")
 //                        .setProgress(0, 0, false);
 //                notificationManager.notify(1, builder.build());
+//        notifyStatus(false, false);
 //                return Result.retry();
 //            }
 //        } catch (IOException e) {
@@ -203,10 +220,12 @@ public class BackupWorker extends Worker {
 //                    .setContentText("Error sending uploading request")
 //                    .setProgress(0, 0, false);
 //            notificationManager.notify(1, builder.build());
+//        notifyStatus(false, false);
 //            return Result.retry();
 //        }
 
         finishNotification();
+        notifyStatus(false, true);
         return Result.success(getResultData());
     }
 
@@ -301,5 +320,14 @@ public class BackupWorker extends Worker {
         return new Data.Builder()
                 .putLong(LAST_EXECUTED_TIME, Calendar.getInstance(Locale.getDefault()).getTimeInMillis())
                 .build();
+    }
+
+    private void notifyStatus(boolean progress, boolean success) {
+        SharedPreferences preferences = getApplicationContext().getSharedPreferences(this.getClass().getSimpleName(), Context.MODE_PRIVATE);
+        preferences.edit()
+                .putLong(LAST_EXECUTED_TIME, Calendar.getInstance(Locale.getDefault()).getTimeInMillis())
+                .putBoolean(IS_PROGRESS, progress)
+                .putBoolean(IS_SUCCESS, success)
+                .apply();
     }
 }
