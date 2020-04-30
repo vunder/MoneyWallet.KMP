@@ -319,7 +319,7 @@ public class ScheduledTransactionListFragment extends Fragment {
         if (enabled) {
             ExistingPeriodicWorkPolicy policy = ExistingPeriodicWorkPolicy.KEEP;
             try {
-                List<WorkInfo> info = WorkManager.getInstance(context).getWorkInfosForUniqueWork("ScheduledTransactions").get();
+                List<WorkInfo> info = WorkManager.getInstance(context).getWorkInfosForUniqueWork(ScheduledTransactionsWorker.JOB_UNIQUE_NAME).get();
                 if (info.isEmpty() || info.get(0).getState().isFinished()) {
                     policy = ExistingPeriodicWorkPolicy.REPLACE;
                 } else if (info.get(0).getState() == WorkInfo.State.ENQUEUED) {
@@ -336,16 +336,14 @@ public class ScheduledTransactionListFragment extends Fragment {
             if (now.after(calendar))
                 calendar.add(Calendar.DATE, 1);
 
-            PeriodicWorkRequest scheduleRequest = new PeriodicWorkRequest.Builder(ScheduledTransactionsWorker.class, 1, TimeUnit.DAYS, 15, TimeUnit.MINUTES)
+            PeriodicWorkRequest scheduleRequest = new PeriodicWorkRequest.Builder(ScheduledTransactionsWorker.class, 1, TimeUnit.DAYS)
                     .setInitialDelay(calendar.getTimeInMillis() - now.getTimeInMillis(), TimeUnit.MILLISECONDS)
                     .setBackoffCriteria(BackoffPolicy.EXPONENTIAL, PeriodicWorkRequest.MIN_PERIODIC_FLEX_MILLIS, TimeUnit.MILLISECONDS)
                     .build();
 
-            WorkManager.getInstance(context).cancelUniqueWork("ScheduleExecution");
-            WorkManager.getInstance(context).enqueueUniquePeriodicWork("ScheduledTransactions", policy, scheduleRequest);
+            WorkManager.getInstance(context).enqueueUniquePeriodicWork(ScheduledTransactionsWorker.JOB_UNIQUE_NAME, policy, scheduleRequest);
         } else {
-            WorkManager.getInstance(context).cancelUniqueWork("ScheduledTransactions");
-            WorkManager.getInstance(context).cancelUniqueWork("ScheduleExecution");
+            WorkManager.getInstance(context).cancelUniqueWork(ScheduledTransactionsWorker.JOB_UNIQUE_NAME);
         }
     }
 }

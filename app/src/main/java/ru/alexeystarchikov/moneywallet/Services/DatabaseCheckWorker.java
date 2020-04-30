@@ -6,6 +6,7 @@ import android.app.NotificationManager;
 import android.app.PendingIntent;
 import android.content.Context;
 import android.content.Intent;
+import android.content.SharedPreferences;
 import android.database.Cursor;
 import android.os.Build;
 
@@ -18,6 +19,7 @@ import androidx.work.WorkerParameters;
 
 import java.util.Calendar;
 import java.util.Locale;
+import java.util.concurrent.ExecutionException;
 
 import ru.alexeystarchikov.moneywallet.Dao.MoneyWalletDatabase;
 import ru.alexeystarchikov.moneywallet.R;
@@ -27,6 +29,8 @@ import ru.alexeystarchikov.moneywallet.helpers.AppLanguageHelper;
 public class DatabaseCheckWorker extends Worker {
     private static final String CHANNEL_ID = "splits_sum_check_channel";
     private static final String LAST_EXECUTED_TIME = "last_executed_time";
+    private static final String IS_PROGRESS = "is_progress";
+    private static final String IS_SUCCESS = "is_success";
 
     public DatabaseCheckWorker(@NonNull Context context, @NonNull WorkerParameters workerParams) {
         super(context, workerParams);
@@ -36,6 +40,12 @@ public class DatabaseCheckWorker extends Worker {
     @NonNull
     @Override
     public Result doWork() {
+        notifyStatus(true, true);
+        try {
+            setProgressAsync(getResultData()).get();
+        } catch (ExecutionException | InterruptedException e) {
+            e.printStackTrace();
+        }
         //Creating notification
         createNotificationChannel();
         MoneyWalletDatabase database = MoneyWalletDatabase.createInstance(getApplicationContext());
@@ -44,6 +54,7 @@ public class DatabaseCheckWorker extends Worker {
         checkSplitsSum(database.getOpenHelper().getWritableDatabase());
         database.close();
 
+        notifyStatus(false, true);
         return Result.success(getResultData());
     }
 
@@ -138,5 +149,14 @@ public class DatabaseCheckWorker extends Worker {
         return new Data.Builder()
                 .putLong(LAST_EXECUTED_TIME, Calendar.getInstance(Locale.getDefault()).getTimeInMillis())
                 .build();
+    }
+
+    private void notifyStatus(boolean progress, boolean success) {
+        SharedPreferences preferences = getApplicationContext().getSharedPreferences(this.getClass().getSimpleName(), Context.MODE_PRIVATE);
+        preferences.edit()
+                .putLong(LAST_EXECUTED_TIME, Calendar.getInstance(Locale.getDefault()).getTimeInMillis())
+                .putBoolean(IS_PROGRESS, progress)
+                .putBoolean(IS_SUCCESS, success)
+                .apply();
     }
 }

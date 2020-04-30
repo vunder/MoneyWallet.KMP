@@ -1,7 +1,9 @@
 package ru.alexeystarchikov.moneywallet.Preferences;
 
 import android.app.Activity;
+import android.content.Context;
 import android.content.Intent;
+import android.content.SharedPreferences;
 import android.database.sqlite.SQLiteDatabase;
 import android.net.Uri;
 import android.os.Bundle;
@@ -14,6 +16,9 @@ import androidx.core.content.FileProvider;
 import androidx.fragment.app.DialogFragment;
 import androidx.preference.Preference;
 import androidx.preference.PreferenceFragmentCompat;
+import androidx.preference.SwitchPreference;
+import androidx.work.WorkInfo;
+import androidx.work.WorkManager;
 
 import java.io.File;
 import java.io.FileInputStream;
@@ -23,7 +28,9 @@ import java.io.InputStream;
 import java.io.OutputStream;
 import java.text.SimpleDateFormat;
 import java.util.Calendar;
+import java.util.List;
 import java.util.Locale;
+import java.util.concurrent.ExecutionException;
 
 import javax.inject.Inject;
 
@@ -35,6 +42,7 @@ import ru.alexeystarchikov.moneywallet.Dao.MoneyWalletDatabase;
 import ru.alexeystarchikov.moneywallet.Encryption;
 import ru.alexeystarchikov.moneywallet.MainActivity;
 import ru.alexeystarchikov.moneywallet.R;
+import ru.alexeystarchikov.moneywallet.Services.BackupWorker;
 import ru.alexeystarchikov.moneywallet.helpers.AppHelper;
 import ru.alexeystarchikov.moneywallet.helpers.PreferencesHelper;
 
@@ -166,6 +174,7 @@ public class DatabasePreferenceFragment extends PreferenceFragmentCompat {
     @Override
     public void onResume() {
         super.onResume();
+        refreshLastAutoBackup();
         refreshShrink();
     }
 
@@ -409,5 +418,41 @@ public class DatabasePreferenceFragment extends PreferenceFragmentCompat {
         Preference preference = findPreference("button_database_shrink");
         if (preference != null && getActivity() != null)
             preference.setSummary(getString(R.string.prefs_database_shrink_description, getActivity().getDatabasePath("moneywallet.sqlite").length() / 1024d));
+    }
+
+    private void refreshLastAutoBackup() {
+        if (getContext() == null)
+            return;
+        SwitchPreference preference = findPreference("auto_backup");
+        if (preference == null)
+            return;
+        if (!preference.isChecked()) {
+            preference.setSummary(null);
+            return;
+        }
+
+        try {
+            List<WorkInfo> info = WorkManager.getInstance(getContext()).getWorkInfosForUniqueWork(BackupWorker.JOB_UNIQUE_NAME).get();
+            if (!info.isEmpty()) {
+                long timeStamp = info.get(0).getOutputData().getLong(BackupWorker.LAST_EXECUTED_TIME, -1);
+                if (timeStamp <= 0) {
+                    SharedPreferences preferences = getContext().getSharedPreferences(BackupWorker.class.getSimpleName(), Context.MODE_PRIVATE);
+                    if (!preferences.getBoolean(BackupWorker.IS_PROGRESS, false) && preferences.getBoolean(BackupWorker.IS_SUCCESS, false)) {
+                        timeStamp = preferences.getLong(BackupWorker.LAST_EXECUTED_TIME, -1);
+                    }
+                }
+                if (timeStamp <= 0) {
+                    preference.setSummary(null);
+                } else {
+                    Calendar calendar = Calendar.getInstance(Locale.getDefault());
+                    calendar.setTimeInMillis(timeStamp);
+                    preference.setSummary(SimpleDateFormat.getDateTimeInstance().format(calendar.getTime()));
+                }
+            } else {
+                preference.setSummary(null);
+            }
+        } catch (ExecutionException | InterruptedException ignored) {
+            preference.setSummary(null);
+        }
     }
 }

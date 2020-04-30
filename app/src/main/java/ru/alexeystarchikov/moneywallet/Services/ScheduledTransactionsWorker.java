@@ -6,6 +6,7 @@ import android.app.NotificationManager;
 import android.app.PendingIntent;
 import android.content.Context;
 import android.content.Intent;
+import android.content.SharedPreferences;
 import android.os.Build;
 import android.text.TextUtils;
 
@@ -22,6 +23,7 @@ import java.util.Calendar;
 import java.util.Date;
 import java.util.List;
 import java.util.Locale;
+import java.util.concurrent.ExecutionException;
 
 import ru.alexeystarchikov.moneywallet.Cloud.Models.TransactionModel;
 import ru.alexeystarchikov.moneywallet.Cloud.OneDriveClientWrapper;
@@ -39,8 +41,11 @@ import ru.alexeystarchikov.moneywallet.helpers.PreferencesHelper;
 import ru.alexeystarchikov.moneywallet.helpers.ScheduledTransactionHelper;
 
 public class ScheduledTransactionsWorker extends Worker {
+    public static final String JOB_UNIQUE_NAME = "ScheduledTransactions";
     private static final String CHANNEL_ID = "schedule_execution_channel";
     private static final String LAST_EXECUTED_TIME = "last_executed_time";
+    private static final String IS_PROGRESS = "is_progress";
+    private static final String IS_SUCCESS = "is_success";
 
     public ScheduledTransactionsWorker(@NonNull Context context, @NonNull WorkerParameters workerParams) {
         super(context, workerParams);
@@ -50,15 +55,19 @@ public class ScheduledTransactionsWorker extends Worker {
     @NonNull
     @Override
     public Result doWork() {
+        notifyStatus(true, true);
+        try {
+            setProgressAsync(getResultData()).get();
+        } catch (ExecutionException | InterruptedException e) {
+            e.printStackTrace();
+        }
         createNotificationChannel();
         MoneyWalletDatabase database = MoneyWalletDatabase.createInstance(getApplicationContext());
         processAutoExecution(database);
         processScheduleNotifications(database);
         database.close();
-        Data result = new Data.Builder()
-                .putLong(LAST_EXECUTED_TIME, Calendar.getInstance(Locale.getDefault()).getTimeInMillis())
-                .build();
-        return Result.success(result);
+        notifyStatus(false, true);
+        return Result.success(getResultData());
     }
 
     private void processAutoExecution(MoneyWalletDatabase database) {
@@ -197,5 +206,20 @@ public class ScheduledTransactionsWorker extends Worker {
 
     private String getString(int stringId) {
         return getApplicationContext().getString(stringId);
+    }
+
+    private Data getResultData() {
+        return new Data.Builder()
+                .putLong(LAST_EXECUTED_TIME, Calendar.getInstance(Locale.getDefault()).getTimeInMillis())
+                .build();
+    }
+
+    private void notifyStatus(boolean progress, boolean success) {
+        SharedPreferences preferences = getApplicationContext().getSharedPreferences(this.getClass().getSimpleName(), Context.MODE_PRIVATE);
+        preferences.edit()
+                .putLong(LAST_EXECUTED_TIME, Calendar.getInstance(Locale.getDefault()).getTimeInMillis())
+                .putBoolean(IS_PROGRESS, progress)
+                .putBoolean(IS_SUCCESS, success)
+                .apply();
     }
 }
