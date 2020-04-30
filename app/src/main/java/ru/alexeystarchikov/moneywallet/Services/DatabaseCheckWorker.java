@@ -27,6 +27,7 @@ import ru.alexeystarchikov.moneywallet.TransactionActivity;
 import ru.alexeystarchikov.moneywallet.helpers.AppLanguageHelper;
 
 public class DatabaseCheckWorker extends Worker {
+    public static final String JOB_UNIQUE_NAME = "DatabaseCheck";
     private static final String CHANNEL_ID = "splits_sum_check_channel";
     private static final String LAST_EXECUTED_TIME = "last_executed_time";
     private static final String IS_PROGRESS = "is_progress";

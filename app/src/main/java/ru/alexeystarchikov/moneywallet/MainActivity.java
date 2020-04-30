@@ -391,7 +391,7 @@ public class MainActivity extends AppCompatActivity
     private void createDatabaseCheckWorker(Context context) {
         ExistingPeriodicWorkPolicy policy = ExistingPeriodicWorkPolicy.KEEP;
         try {
-            List<WorkInfo> info = WorkManager.getInstance(context).getWorkInfosForUniqueWork("DatabaseCheck").get();
+            List<WorkInfo> info = WorkManager.getInstance(context).getWorkInfosForUniqueWork(DatabaseCheckWorker.JOB_UNIQUE_NAME).get();
             if (info.isEmpty() || info.get(0).getState().isFinished()) {
                 policy = ExistingPeriodicWorkPolicy.REPLACE;
             } else if (info.get(0).getState() == WorkInfo.State.ENQUEUED) {
@@ -413,6 +413,6 @@ public class MainActivity extends AppCompatActivity
                 .setBackoffCriteria(BackoffPolicy.EXPONENTIAL, PeriodicWorkRequest.MIN_PERIODIC_FLEX_MILLIS, TimeUnit.MILLISECONDS)
                 .build();
 
-        WorkManager.getInstance(context).enqueueUniquePeriodicWork("DatabaseCheck", policy, scheduleRequest);
+        WorkManager.getInstance(context).enqueueUniquePeriodicWork(DatabaseCheckWorker.JOB_UNIQUE_NAME, policy, scheduleRequest);
     }
 }
