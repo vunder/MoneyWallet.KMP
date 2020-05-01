@@ -208,7 +208,7 @@ public class TransactionsSynchronizationService
                 if (bytes == null)
                     continue;
 
-                String filename = Calendar.getInstance().getTime().getTime() + "_" + sender + "_" + subscriber + ".xml";
+                String filename = Calendar.getInstance(Locale.getDefault()).getTime().getTime() + "_" + sender + "_" + subscriber + ".xml";
                 File folder = new File(context.getFilesDir().getPath() + "/SyncSend");
                 if (!folder.exists()) {
                     if (!folder.mkdir())

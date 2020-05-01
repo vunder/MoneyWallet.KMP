@@ -136,11 +136,11 @@ public class ReportDateRangeDialogFragment extends DialogFragment {
             TextView startDate = dialogView.findViewById(R.id.date_range_start);
             startDate.setClickable(true);
             View.OnClickListener dateListener = v -> {
-                Calendar calendar = Calendar.getInstance();
+                Calendar calendar = Calendar.getInstance(Locale.getDefault());
                 calendar.setTime(mDates[0]);
                 DatePickerDialog datePickerDialog = new DatePickerDialog(getContext(),
                         (datePicker, year, month, dayOfMonth) -> {
-                            Calendar calendar1 = Calendar.getInstance();
+                            Calendar calendar1 = Calendar.getInstance(Locale.getDefault());
                             DateTimeHelper.resetTime(calendar1);
                             calendar1.set(Calendar.YEAR, year);
                             calendar1.set(Calendar.MONTH, month);
@@ -173,11 +173,11 @@ public class ReportDateRangeDialogFragment extends DialogFragment {
             TextView endDate = dialogView.findViewById(R.id.date_range_end);
             endDate.setClickable(true);
             View.OnClickListener endDateListener = v -> {
-                Calendar calendar = Calendar.getInstance();
+                Calendar calendar = Calendar.getInstance(Locale.getDefault());
                 calendar.setTime(mDates[1]);
                 DatePickerDialog datePickerDialog = new DatePickerDialog(getContext(),
                         (datePicker, year, month, dayOfMonth) -> {
-                            Calendar calendar1 = Calendar.getInstance();
+                            Calendar calendar1 = Calendar.getInstance(Locale.getDefault());
                             DateTimeHelper.resetTime(calendar1);
                             calendar1.set(Calendar.YEAR, year);
                             calendar1.set(Calendar.MONTH, month);

@@ -37,6 +37,7 @@ import java.util.Arrays;
 import java.util.Calendar;
 import java.util.Date;
 import java.util.List;
+import java.util.Locale;
 import java.util.concurrent.TimeUnit;
 
 import androidx.annotation.NonNull;
@@ -300,12 +301,12 @@ public class TransactionTransactionFragment extends TransactionFragmentBase {
 
     @OnClick(R.id.transaction_edit_date)
     void dateClick() {
-        Calendar calendar = Calendar.getInstance();
+        Calendar calendar = Calendar.getInstance(Locale.getDefault());
         calendar.setTime(viewModel.getDate());
         if (getContext() != null) {
             DatePickerDialog datePickerDialog = new DatePickerDialog(getContext(),
                     (datePicker, year, month, dayOfMonth) -> {
-                        Calendar calendar2 = Calendar.getInstance();
+                        Calendar calendar2 = Calendar.getInstance(Locale.getDefault());
                         calendar2.setTime(viewModel.getDate());
                         calendar2.set(Calendar.YEAR, year);
                         calendar2.set(Calendar.MONTH, month);
@@ -320,11 +321,11 @@ public class TransactionTransactionFragment extends TransactionFragmentBase {
 
     @OnClick(R.id.transaction_edit_time)
     void timeClick() {
-        Calendar calendar = Calendar.getInstance();
+        Calendar calendar = Calendar.getInstance(Locale.getDefault());
         calendar.setTime(viewModel.getDate());
         TimePickerDialog timePickerDialog = new TimePickerDialog(getContext(),
                 (timePicker, hourOfDay, minute) -> {
-                    Calendar calendar2 = Calendar.getInstance();
+                    Calendar calendar2 = Calendar.getInstance(Locale.getDefault());
                     calendar2.setTime(viewModel.getDate());
                     calendar2.set(Calendar.HOUR_OF_DAY, hourOfDay);
                     calendar2.set(Calendar.MINUTE, minute);
