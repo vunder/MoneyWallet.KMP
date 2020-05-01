@@ -347,6 +347,9 @@ public abstract class TransactionDao {
     @RawQuery(observedEntities = Transaction.class)
     public abstract DataSource.Factory<Integer, Transaction> getTransactions(SupportSQLiteQuery query);
 
+    @RawQuery(observedEntities = Transaction.class)
+    public abstract List<Transaction> getTransactionsList(SupportSQLiteQuery query);
+
     public BigDecimal sumTransactions(Selection<Long> ids) {
         String[] idStrings = new String[ids.size()];
         int i = 0;

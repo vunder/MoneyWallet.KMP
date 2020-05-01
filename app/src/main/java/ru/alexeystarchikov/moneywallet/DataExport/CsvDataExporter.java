@@ -1,0 +1,152 @@
+package ru.alexeystarchikov.moneywallet.DataExport;
+
+import android.database.Cursor;
+
+import androidx.sqlite.db.SimpleSQLiteQuery;
+
+import java.io.IOException;
+import java.io.OutputStream;
+import java.io.OutputStreamWriter;
+import java.io.Writer;
+import java.text.DateFormat;
+import java.text.SimpleDateFormat;
+import java.util.Date;
+import java.util.HashMap;
+import java.util.List;
+import java.util.Locale;
+import java.util.Map;
+
+import ru.alexeystarchikov.moneywallet.Dao.MoneyWalletDatabase;
+import ru.alexeystarchikov.moneywallet.Models.Account;
+import ru.alexeystarchikov.moneywallet.Models.Category;
+import ru.alexeystarchikov.moneywallet.Models.DateTypeConverter;
+import ru.alexeystarchikov.moneywallet.Models.Project;
+import ru.alexeystarchikov.moneywallet.Models.Receiver;
+import ru.alexeystarchikov.moneywallet.Models.Transaction;
+import ru.alexeystarchikov.moneywallet.StringUtils;
+
+public class CsvDataExporter implements DataExporter {
+    private MoneyWalletDatabase database;
+    private Map<Integer, String> accountNames = new HashMap<>();
+    private Map<Integer, String> categoryNames = new HashMap<>();
+    private Map<Integer, String> projectNames = new HashMap<>();
+    private Map<Integer, String> receiverNames = new HashMap<>();
+
+    CsvDataExporter(MoneyWalletDatabase database) {
+//        SharedPreferences sharedPreferences = PreferenceManager.getDefaultSharedPreferences(context);
+        this.database = database;
+    }
+
+    @Override
+    public void exportAllAccounts(Date startDate, Date endDate, OutputStream outputStream) {
+        try (Writer writer = new OutputStreamWriter(outputStream)) {
+            exportTransactions(
+                    writer,
+                    "SELECT * FROM `Transaction` WHERE (Date>=?) AND (Date<?) ORDER BY Date",
+                    new Object[]{DateTypeConverter.toString(startDate), DateTypeConverter.toString(endDate)}
+            );
+            writer.flush();
+        } catch (IOException ignored) {
+        }
+    }
+
+    @Override
+    public void exportSingleAccount(Date startDate, Date endDate, int accountId, OutputStream outputStream) {
+        try (Writer writer = new OutputStreamWriter(outputStream)) {
+            exportTransactions(
+                    writer,
+                    "SELECT * FROM `Transaction` WHERE (Date>=?) AND (Date<?) AND (AccountAccountID=?) ORDER BY Date",
+                    new Object[]{DateTypeConverter.toString(startDate), DateTypeConverter.toString(endDate), accountId}
+            );
+            writer.flush();
+        } catch (IOException ignored) {
+        }
+    }
+
+    private void exportTransactions(Writer writer, String sqlQuery, Object[] queryParameter) {
+        Cursor cursor = database.query(String.format("SELECT COUNT(*) FROM (%s)", sqlQuery), queryParameter);
+        int count = cursor.moveToNext() ? cursor.getInt(0) : 0;
+        cursor.close();
+        if (count <= 0)
+            return;
+        int index = 0;
+        DateFormat sdf = SimpleDateFormat.getDateTimeInstance();
+        while (index < count) {
+            // Fetching data by 100 records
+            List<Transaction> transactions = database.getTransactionDao().getTransactionsList(new SimpleSQLiteQuery(
+                    String.format(Locale.getDefault(), "%s LIMIT 100 OFFSET %d", sqlQuery, index), queryParameter
+            ));
+            for (Transaction transaction : transactions) {
+                try {
+                    writer
+                            .append(quoteText(resolveAccount(transaction.getAccountId())))
+                            .append(",")
+                            .append(quoteText(sdf.format(transaction.getDate())))
+                            .append(",")
+                            .append(quoteText(transaction.getNumber()))
+                            .append(",");
+                    if (transaction.getCategoryId() != null) {
+                        writer.append(quoteText(resolveCategory(transaction.getCategoryId())));
+                    }
+                    writer.append(",");
+                    if (transaction.getReceiverId() != null) {
+                        writer.append(quoteText(resolveReceiver(transaction.getReceiverId())));
+                    }
+                    writer.append(",");
+                    if (transaction.getProjectId() != null) {
+                        writer.append(quoteText(resolveProject(transaction.getProjectId())));
+                    }
+                    writer.append(",");
+                    writer
+                            .append(quoteText(Double.toString(transaction.getAmount().doubleValue())))
+                            .append(",");
+                    if (transaction.isConfirmed())
+                        writer.append("X");
+                    writer.append(",")
+                            .append(quoteText(transaction.getMemo()))
+                            .append(",");
+                } catch (IOException ignored) {
+                }
+            }
+            index += 100;
+        }
+    }
+
+    private String quoteText(String text) {
+        return !StringUtils.isEmpty(text) && text.contains(",")
+                ? String.format("`%s`", text)
+                : text;
+    }
+
+    private String resolveAccount(int accountId) {
+        if (!accountNames.containsKey(accountId)) {
+            Account account = database.getAccountDao().get(accountId);
+            accountNames.put(accountId, account != null ? account.getName() : "(account with id " + accountId + " does not exists)");
+        }
+        return accountNames.get(accountId);
+    }
+
+    private String resolveProject(int projectId) {
+        if (!projectNames.containsKey(projectId)) {
+            Project project = database.getProjectDao().get(projectId);
+            projectNames.put(projectId, project != null ? project.getFullName() : "(project with id " + projectId + " does not exists)");
+        }
+        return projectNames.get(projectId);
+    }
+
+    private String resolveCategory(int categoryId) {
+        if (!categoryNames.containsKey(categoryId)) {
+            Category category = database.getCategoryDao().get(categoryId);
+            categoryNames.put(categoryId, category != null ? category.getFullName() : "(category with id " + categoryId + " does not exists)");
+        }
+        return categoryNames.get(categoryId);
+    }
+
+    private String resolveReceiver(int receiverId) {
+        if (!receiverNames.containsKey(receiverId)) {
+            Receiver receiver = database.getReceiverDao().get(receiverId);
+            receiverNames.put(receiverId, receiver != null ? receiver.getName() : "(receiver with id " + receiverId + " does not exists)");
+        }
+        return receiverNames.get(receiverId);
+    }
+}
