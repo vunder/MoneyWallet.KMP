@@ -885,9 +885,9 @@ public class TransactionEditViewModel extends AndroidViewModel {
             if (mCurrency.getId() != otherCurrency.getId()) {
                 return CurrencyTransferDialogFragment.transfer(((FragmentActivity) ((App) getApplication()).getActivity()).getSupportFragmentManager(), mAmount, mCurrency.getId(), otherCurrency.getId())
                         .doOnSuccess(this::setOtherAmount)
-                        .doAfterSuccess(x -> processSave())
                         .toSingle()
                         .map(x -> x.compareTo(BigDecimal.ZERO) != 0)
+                        .doOnSuccess(x -> processSave())
                         .onErrorResumeNext(Single.just(false));
             }
         }
