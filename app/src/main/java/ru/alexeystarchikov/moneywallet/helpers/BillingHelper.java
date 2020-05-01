@@ -95,8 +95,7 @@ public class BillingHelper implements PurchasesUpdatedListener {
                         querySkuDetails();
                     }
                 } else {
-                    Toast.makeText(activity, "purchase error " + billingResult.getDebugMessage(), Toast.LENGTH_SHORT).show();
-                    destroyBillingClient();
+                    error("purchase error " + billingResult.getDebugMessage());
                 }
             }
 
@@ -122,8 +121,7 @@ public class BillingHelper implements PurchasesUpdatedListener {
                 }
                 launchBilling();
             } else {
-                Toast.makeText(activity, "error while getting sku details " + billingResult.getDebugMessage(), Toast.LENGTH_SHORT).show();
-                destroyBillingClient();
+                error("Error while getting sku details " + billingResult.getDebugMessage());
             }
         });
     }
@@ -141,6 +139,13 @@ public class BillingHelper implements PurchasesUpdatedListener {
                 .putBoolean(PreferencesHelper.PRO_VERSION_AVAILABILITY, true)
                 .apply();
         raiseListener(true);
+        destroyBillingClient();
+    }
+
+    private void error(String message) {
+        Toast.makeText(activity, message, Toast.LENGTH_SHORT).show();
+        raiseListener(false);
+        destroyBillingClient();
     }
 
     private void destroyBillingClient() {
