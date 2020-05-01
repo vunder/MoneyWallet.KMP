@@ -151,7 +151,7 @@ public class DatabaseResetPreferenceDialogFragmentCompat extends PreferenceDialo
                             }
                             sb.append("ReceiverReceiverID=NULL");
                         }
-                        db.execSQL(String.format("Update \"Transaction\" SET %s", sb.toString()));
+                        db.execSQL(String.format("Update `Transaction` SET %s", sb.toString()));
                     }
                     if (mScheduledTransactions.isChecked()) {
                         StringBuilder sb = new StringBuilder();
@@ -191,7 +191,7 @@ public class DatabaseResetPreferenceDialogFragmentCompat extends PreferenceDialo
                     clearTable(db, "TransactionImage");
                     clearTable(db, "TransactionLocation");
                     clearTable(db, "Split");
-                    db.execSQL("UPDATE \"Transaction\" SET OtherTransactionTransactionID=NULL");
+                    db.execSQL("UPDATE `Transaction` SET OtherTransactionTransactionID=NULL");
                     clearTable(db, "Transaction");
                 } else {
                     if (mTransactionImages.isChecked()) {
@@ -246,7 +246,7 @@ public class DatabaseResetPreferenceDialogFragmentCompat extends PreferenceDialo
     }
 
     private void clearTable(SupportSQLiteDatabase db, String tableName) {
-        db.execSQL(String.format("DELETE FROM \"%s\"", tableName));
+        db.execSQL(String.format("DELETE FROM `%s`", tableName));
         db.execSQL("UPDATE sqlite_sequence SET seq=? WHERE name=?", new Object[]{0, tableName});
     }
 
