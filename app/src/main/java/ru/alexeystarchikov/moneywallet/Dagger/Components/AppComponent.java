@@ -35,6 +35,7 @@ import ru.alexeystarchikov.moneywallet.Dialogs.ReceiverSelectionDialogFragment;
 import ru.alexeystarchikov.moneywallet.LoanCalculatorChartFragment;
 import ru.alexeystarchikov.moneywallet.LoanCalculatorOptionsFragment;
 import ru.alexeystarchikov.moneywallet.MainActivity;
+import ru.alexeystarchikov.moneywallet.Preferences.DatabaseCsvExportPreferenceDialogFragmentCompat;
 import ru.alexeystarchikov.moneywallet.Preferences.DatabaseResetPreferenceDialogFragmentCompat;
 import ru.alexeystarchikov.moneywallet.Preferences.DatabasePreferenceFragment;
 import ru.alexeystarchikov.moneywallet.Preferences.ShortcutEditFragment;
@@ -128,4 +129,5 @@ public interface AppComponent {
     void inject(DebitCardEditFragment fragment);
     void inject(BankAccountEditFragment fragment);
     void inject(CreditCardEditFragment fragment);
+    void inject(DatabaseCsvExportPreferenceDialogFragmentCompat fragment);
 }
