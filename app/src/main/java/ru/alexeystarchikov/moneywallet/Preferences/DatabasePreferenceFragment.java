@@ -90,6 +90,8 @@ public class DatabasePreferenceFragment extends PreferenceFragmentCompat {
             // Create a new instance of TimePreferenceDialogFragment with the key of the related
             // Preference
             dialogFragment = DatabaseResetPreferenceDialogFragmentCompat.newInstance(preference.getKey());
+        } else if (preference instanceof DatabaseCsvExportPreference) {
+            dialogFragment = DatabaseCsvExportPreferenceDialogFragmentCompat.newInstance(preference.getKey());
         }
 
         if (dialogFragment != null) {
