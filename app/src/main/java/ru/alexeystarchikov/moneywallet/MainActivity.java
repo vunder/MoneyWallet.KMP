@@ -48,7 +48,7 @@ import ru.alexeystarchikov.moneywallet.Dagger.App;
 import ru.alexeystarchikov.moneywallet.Dao.MoneyWalletDatabase;
 import ru.alexeystarchikov.moneywallet.Preferences.SettingsActivity;
 import ru.alexeystarchikov.moneywallet.Reports.ReportsActivity;
-import ru.alexeystarchikov.moneywallet.Services.DatabaseCheckWorker;
+import ru.alexeystarchikov.moneywallet.Services.DatabaseMaintenanceWorker;
 import ru.alexeystarchikov.moneywallet.Services.Notifications.SyncReceivingNotification;
 import ru.alexeystarchikov.moneywallet.Services.Notifications.SyncSendingNotification;
 import ru.alexeystarchikov.moneywallet.helpers.AppLanguageHelper;
@@ -391,7 +391,7 @@ public class MainActivity extends AppCompatActivity
     private void createDatabaseCheckWorker(Context context) {
         ExistingPeriodicWorkPolicy policy = ExistingPeriodicWorkPolicy.KEEP;
         try {
-            List<WorkInfo> info = WorkManager.getInstance(context).getWorkInfosForUniqueWork(DatabaseCheckWorker.JOB_UNIQUE_NAME).get();
+            List<WorkInfo> info = WorkManager.getInstance(context).getWorkInfosForUniqueWork(DatabaseMaintenanceWorker.JOB_UNIQUE_NAME).get();
             if (info.isEmpty() || info.get(0).getState().isFinished()) {
                 policy = ExistingPeriodicWorkPolicy.REPLACE;
             } else if (info.get(0).getState() == WorkInfo.State.ENQUEUED) {
@@ -408,11 +408,12 @@ public class MainActivity extends AppCompatActivity
         if (now.after(calendar))
             calendar.add(Calendar.DATE, 1);
 
-        PeriodicWorkRequest scheduleRequest = new PeriodicWorkRequest.Builder(DatabaseCheckWorker.class, 7, TimeUnit.DAYS)
+        PeriodicWorkRequest scheduleRequest = new PeriodicWorkRequest.Builder(DatabaseMaintenanceWorker.class, 7, TimeUnit.DAYS)
                 .setInitialDelay(calendar.getTimeInMillis() - now.getTimeInMillis(), TimeUnit.MILLISECONDS)
                 .setBackoffCriteria(BackoffPolicy.EXPONENTIAL, PeriodicWorkRequest.MIN_PERIODIC_FLEX_MILLIS, TimeUnit.MILLISECONDS)
                 .build();
 
-        WorkManager.getInstance(context).enqueueUniquePeriodicWork(DatabaseCheckWorker.JOB_UNIQUE_NAME, policy, scheduleRequest);
+        WorkManager.getInstance(context).enqueueUniquePeriodicWork(DatabaseMaintenanceWorker.JOB_UNIQUE_NAME, policy, scheduleRequest);
+        WorkManager.getInstance(context).cancelUniqueWork("DatabaseCheck");
     }
 }

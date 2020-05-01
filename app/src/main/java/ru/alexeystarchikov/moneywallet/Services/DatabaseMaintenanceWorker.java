@@ -26,14 +26,14 @@ import ru.alexeystarchikov.moneywallet.R;
 import ru.alexeystarchikov.moneywallet.TransactionActivity;
 import ru.alexeystarchikov.moneywallet.helpers.AppLanguageHelper;
 
-public class DatabaseCheckWorker extends Worker {
-    public static final String JOB_UNIQUE_NAME = "DatabaseCheck";
+public class DatabaseMaintenanceWorker extends Worker {
+    public static final String JOB_UNIQUE_NAME = "DatabaseMaintenance";
     private static final String CHANNEL_ID = "splits_sum_check_channel";
     private static final String LAST_EXECUTED_TIME = "last_executed_time";
     private static final String IS_PROGRESS = "is_progress";
     private static final String IS_SUCCESS = "is_success";
 
-    public DatabaseCheckWorker(@NonNull Context context, @NonNull WorkerParameters workerParams) {
+    public DatabaseMaintenanceWorker(@NonNull Context context, @NonNull WorkerParameters workerParams) {
         super(context, workerParams);
         AppLanguageHelper.changeLanguage(context);
     }
