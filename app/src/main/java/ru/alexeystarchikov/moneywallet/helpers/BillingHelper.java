@@ -22,7 +22,7 @@ import java.util.List;
 import java.util.Map;
 
 public class BillingHelper implements PurchasesUpdatedListener {
-    interface OnPurchaseListener {
+    public interface OnPurchaseListener {
         void onPurchase(boolean purchased);
     }
 
@@ -30,12 +30,13 @@ public class BillingHelper implements PurchasesUpdatedListener {
     private OnPurchaseListener purchaseListener;
     private BillingClient billingClient;
 
-    BillingHelper(Activity activity) {
+    public BillingHelper(Activity activity) {
         this.activity = activity;
     }
 
-    public void setOnPurchaseListener(OnPurchaseListener listener) {
+    public BillingHelper setOnPurchaseListener(OnPurchaseListener listener) {
         this.purchaseListener = listener;
+        return this;
     }
 
     public void purchaseProVersion() {
@@ -120,6 +121,9 @@ public class BillingHelper implements PurchasesUpdatedListener {
                     skuDetailsMap.put(skuDetails.getSku(), skuDetails);
                 }
                 launchBilling();
+            } else {
+                Toast.makeText(activity, "error while getting sku details " + billingResult.getDebugMessage(), Toast.LENGTH_SHORT).show();
+                destroyBillingClient();
             }
         });
     }
