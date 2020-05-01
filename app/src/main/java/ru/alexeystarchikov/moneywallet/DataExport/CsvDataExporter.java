@@ -1,6 +1,7 @@
 package ru.alexeystarchikov.moneywallet.DataExport;
 
 import android.database.Cursor;
+import android.util.Log;
 
 import androidx.sqlite.db.SimpleSQLiteQuery;
 
@@ -26,13 +27,15 @@ import ru.alexeystarchikov.moneywallet.Models.Transaction;
 import ru.alexeystarchikov.moneywallet.StringUtils;
 
 public class CsvDataExporter implements DataExporter {
+    private static final int BULK_SIZE = 1000;
+
     private MoneyWalletDatabase database;
     private Map<Integer, String> accountNames = new HashMap<>();
     private Map<Integer, String> categoryNames = new HashMap<>();
     private Map<Integer, String> projectNames = new HashMap<>();
     private Map<Integer, String> receiverNames = new HashMap<>();
 
-    CsvDataExporter(MoneyWalletDatabase database) {
+    public CsvDataExporter(MoneyWalletDatabase database) {
 //        SharedPreferences sharedPreferences = PreferenceManager.getDefaultSharedPreferences(context);
         this.database = database;
     }
@@ -72,9 +75,10 @@ public class CsvDataExporter implements DataExporter {
         int index = 0;
         DateFormat sdf = SimpleDateFormat.getDateTimeInstance();
         while (index < count) {
-            // Fetching data by 100 records
+            Log.d("Export", "Export " + index + " of " + count);
+            // Fetching data by BULK_SIZE records
             List<Transaction> transactions = database.getTransactionDao().getTransactionsList(new SimpleSQLiteQuery(
-                    String.format(Locale.getDefault(), "%s LIMIT 100 OFFSET %d", sqlQuery, index), queryParameter
+                    String.format(Locale.getDefault(), "%s LIMIT %d OFFSET %d", sqlQuery, BULK_SIZE, index), queryParameter
             ));
             for (Transaction transaction : transactions) {
                 try {
@@ -109,7 +113,7 @@ public class CsvDataExporter implements DataExporter {
                 } catch (IOException ignored) {
                 }
             }
-            index += 100;
+            index += BULK_SIZE;
         }
     }
 

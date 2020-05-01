@@ -1,17 +1,23 @@
 package ru.alexeystarchikov.moneywallet.Preferences;
 
 import android.app.DatePickerDialog;
+import android.content.Intent;
 import android.graphics.drawable.Drawable;
 import android.os.Bundle;
 import android.text.format.DateFormat;
+import android.util.Log;
 import android.view.MotionEvent;
 import android.view.View;
 import android.widget.Button;
 import android.widget.CheckBox;
 import android.widget.TextView;
 
+import androidx.core.content.FileProvider;
 import androidx.preference.PreferenceDialogFragmentCompat;
 
+import java.io.File;
+import java.io.FileOutputStream;
+import java.text.SimpleDateFormat;
 import java.util.Calendar;
 import java.util.Date;
 import java.util.Locale;
@@ -24,8 +30,10 @@ import butterknife.OnCheckedChanged;
 import butterknife.OnClick;
 import butterknife.OnTouch;
 import butterknife.Unbinder;
+import ru.alexeystarchikov.moneywallet.BuildConfig;
 import ru.alexeystarchikov.moneywallet.Dagger.App;
 import ru.alexeystarchikov.moneywallet.Dao.MoneyWalletDatabase;
+import ru.alexeystarchikov.moneywallet.DataExport.CsvDataExporter;
 import ru.alexeystarchikov.moneywallet.Dialogs.AccountSelectionDialogFragment;
 import ru.alexeystarchikov.moneywallet.Models.Account;
 import ru.alexeystarchikov.moneywallet.R;
@@ -94,8 +102,50 @@ public class DatabaseCsvExportPreferenceDialogFragmentCompat extends PreferenceD
 
     @Override
     public void onDialogClosed(boolean positiveResult) {
-        if (!positiveResult)
+        if (!positiveResult || getActivity() == null)
             return;
+
+        File exportFolder = new File(getActivity().getFilesDir().getPath() + "/exports");
+        if (!exportFolder.exists()) {
+            if (!exportFolder.mkdir()) {
+                return;
+            }
+        } else {
+            File[] files = exportFolder.listFiles();
+            if (files != null) {
+                for (File file : files) {
+                    if (!file.delete()) {
+                        Log.e(this.getClass().getSimpleName(), "Not able to delete file " + file.getName());
+                    }
+                }
+            }
+        }
+
+        String filename = (allAccounts
+                ? "MoneyWallet " + new SimpleDateFormat("dd.MM.yyyy hh.mm.ss", Locale.getDefault()).format(Calendar.getInstance(Locale.getDefault()).getTime())
+                : account.getName()
+        ) + ".csv";
+        try {
+            FileOutputStream os = new FileOutputStream(exportFolder.getPath() + "/" + filename);
+            CsvDataExporter exporter = new CsvDataExporter(database);
+            Calendar calendar = Calendar.getInstance(Locale.getDefault());
+            calendar.setTime(endDate);
+            calendar.add(Calendar.DATE, 1);
+            if (allAccounts)
+                exporter.exportAllAccounts(startDate, calendar.getTime(), os);
+            else
+                exporter.exportSingleAccount(startDate, calendar.getTime(), account.getId(), os);
+        } catch (Exception e) {
+            e.printStackTrace();
+            return;
+        }
+
+        File file = new File(exportFolder, filename);
+        Intent shareIntent = new Intent();
+        shareIntent.setAction(Intent.ACTION_SEND);
+        shareIntent.setType("text/csv");
+        shareIntent.putExtra(Intent.EXTRA_STREAM, FileProvider.getUriForFile(getActivity(), BuildConfig.APPLICATION_ID, file));
+        startActivity(Intent.createChooser(shareIntent, getResources().getText(R.string.prefs_database_export_csv_select_target_title)));
     }
 
     @Override
