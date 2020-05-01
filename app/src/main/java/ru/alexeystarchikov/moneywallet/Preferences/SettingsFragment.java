@@ -1,15 +1,12 @@
 package ru.alexeystarchikov.moneywallet.Preferences;
 
-import android.content.SharedPreferences;
 import android.os.Bundle;
 import android.widget.Toast;
 
 import androidx.appcompat.app.AlertDialog;
 import androidx.preference.Preference;
 import androidx.preference.PreferenceFragmentCompat;
-import androidx.preference.PreferenceManager;
 
-import ru.alexeystarchikov.moneywallet.BuildConfig;
 import ru.alexeystarchikov.moneywallet.R;
 import ru.alexeystarchikov.moneywallet.helpers.BillingHelper;
 import ru.alexeystarchikov.moneywallet.helpers.PreferencesHelper;
@@ -25,10 +22,9 @@ public class SettingsFragment extends PreferenceFragmentCompat {
             }
         }
         if (getContext() != null) {
-            SharedPreferences preferences = PreferenceManager.getDefaultSharedPreferences(getContext());
             //Do not add "purchase" is case there is no info in options
             //It means that purchase history processing failed in the main activity
-            if (!preferences.getBoolean(PreferencesHelper.PRO_VERSION_AVAILABILITY, false)) {
+            if (!PreferencesHelper.isProVersion(getContext())) {
                 addPreferencesFromResource(R.xml.app_purchase);
             }
         }
@@ -47,8 +43,7 @@ public class SettingsFragment extends PreferenceFragmentCompat {
     public boolean onPreferenceTreeClick(Preference preference) {
         if (preference.getTitle() == getString(R.string.prefs_purchase)) {
             if (getContext() != null) {
-                SharedPreferences preferences = PreferenceManager.getDefaultSharedPreferences(getContext());
-                if (preferences.getBoolean(PreferencesHelper.PRO_VERSION_AVAILABILITY, false)) {
+                if (PreferencesHelper.isProVersion(getContext())) {
                     Toast.makeText(getContext(), "Already bought this", Toast.LENGTH_SHORT).show();
                 } else {
                     createBillingClient();
@@ -56,8 +51,7 @@ public class SettingsFragment extends PreferenceFragmentCompat {
             }
         } else if (preference.getTitle() == getString(R.string.prefs_synchronization)) {
             if (getContext() != null) {
-                SharedPreferences preferences = PreferenceManager.getDefaultSharedPreferences(getContext());
-                if (!BuildConfig.DEBUG && !preferences.getBoolean(PreferencesHelper.PRO_VERSION_AVAILABILITY, false)) {
+                if (!PreferencesHelper.isProVersion(getContext())) {
                     new AlertDialog.Builder(getContext())
                             .setMessage(R.string.prefs_purchase_unlock_sync)
                             .setTitle(R.string.prefs_purchase_unlock_title)

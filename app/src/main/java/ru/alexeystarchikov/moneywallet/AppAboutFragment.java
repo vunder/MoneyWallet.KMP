@@ -115,7 +115,7 @@ public class AppAboutFragment extends Fragment {
         if (getContext() == null)
             return;
 
-        if (PreferenceManager.getDefaultSharedPreferences(getContext()).getBoolean(PreferencesHelper.PRO_VERSION_AVAILABILITY, false)) {
+        if (PreferencesHelper.isProVersion(getContext())) {
             payComplete(true);
             purchaseStatusTextView.setText(R.string.prefs_about_purchase_status_true);
         } else {

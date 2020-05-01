@@ -94,8 +94,7 @@ public class DatabasePreferenceFragment extends PreferenceFragmentCompat {
             // Preference
             dialogFragment = DatabaseResetPreferenceDialogFragmentCompat.newInstance(preference.getKey());
         } else if (preference instanceof DatabaseCsvExportPreference && getContext() != null) {
-            SharedPreferences sharedPreferences = PreferenceManager.getDefaultSharedPreferences(getContext());
-            if (sharedPreferences.getBoolean(PreferencesHelper.PRO_VERSION_AVAILABILITY, false))
+            if (PreferencesHelper.isProVersion(getContext()))
                 dialogFragment = DatabaseCsvExportPreferenceDialogFragmentCompat.newInstance(preference.getKey());
             else
                 return;
@@ -168,8 +167,7 @@ public class DatabasePreferenceFragment extends PreferenceFragmentCompat {
                     return true;
                 case "database_export_csv":
                     if (getActivity() != null) {
-                        SharedPreferences sharedPreferences = PreferenceManager.getDefaultSharedPreferences(getActivity());
-                        if (!sharedPreferences.getBoolean(PreferencesHelper.PRO_VERSION_AVAILABILITY, false)) {
+                        if (!PreferencesHelper.isProVersion(getActivity())) {
                             new AlertDialog.Builder(getActivity())
                                     .setTitle(R.string.prefs_database_export_csv_title)
                                     .setMessage(R.string.prefs_database_export_csv_not_available)

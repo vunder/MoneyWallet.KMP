@@ -75,7 +75,7 @@ public final class PreferencesHelper {
     public static final String PASSWORD_PIN_VALUE = "password_pin_value";
     public static final String PASSWORD_PROTECTION = "password_protection";
     public static final String BIOMETRICS_PROTECTION = "security_biometrics";
-    public static final String PROTECT_QUICK_INPUT = "protect_quick_input";
+    private static final String PROTECT_QUICK_INPUT = "protect_quick_input";
     public static final String LOCK_IN_BACKGROUND = "lock_in_background";
 
     public static final String TRANSACTION_AUTO_FILL = "transactionautofill";
@@ -340,7 +340,7 @@ public final class PreferencesHelper {
         editor.apply();
     }
 
-    public static void resetReview(SharedPreferences.Editor editor) {
+    private static void resetReview(SharedPreferences.Editor editor) {
         editor
                 .remove("review_day_income_val")
                 .remove("review_day_income_scale")
@@ -357,6 +357,14 @@ public final class PreferencesHelper {
                 .remove("review_total_balance_val")
                 .remove("review_total_balance_scale")
                 .remove("review_last_update_date");
+    }
+
+    public static boolean isProVersion(Context context) {
+        if (BuildConfig.DEBUG)
+            return true;
+
+        SharedPreferences sharedPreferences = PreferenceManager.getDefaultSharedPreferences(context);
+        return sharedPreferences.getBoolean(PRO_VERSION_AVAILABILITY, false);
     }
 
     private static void restoreCustomReports(Activity activity, String xmlString, List<Option> options) {
