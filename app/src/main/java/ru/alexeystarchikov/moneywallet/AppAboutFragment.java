@@ -218,6 +218,9 @@ public class AppAboutFragment extends Fragment {
     }
 
     private void payComplete(boolean completed) {
+        if (purchaseStatusTextView == null)
+            return;
+
         purchaseStatusTextView.setText(completed ? R.string.prefs_about_purchase_status_true : R.string.prefs_about_purchase_status_false);
         purchaseStatusTextView.setTextColor(completed
                 ? android.R.attr.textColor
