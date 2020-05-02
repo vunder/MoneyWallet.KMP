@@ -148,6 +148,6 @@ public class ReceiptInfoService {
                             s.onError(t);
                         }
                     });
-        }).retry(3).cast(Receipt.class);
+        }).cast(Receipt.class);
     }
 }
