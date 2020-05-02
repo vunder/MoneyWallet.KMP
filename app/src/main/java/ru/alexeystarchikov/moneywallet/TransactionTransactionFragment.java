@@ -194,6 +194,7 @@ public class TransactionTransactionFragment extends TransactionFragmentBase {
                 .debounce(Settings.SEARCH_DELAY, TimeUnit.MILLISECONDS)
                 .distinctUntilChanged()
                 .observeOn(AndroidSchedulers.mainThread())
+                .filter(x -> tagsTextView != null)
                 .doOnNext(text -> {
                     for (String tag : tagsTextView.getChipValues()) {
                         if (tagsAdapter.getPosition(tag) < 0)
