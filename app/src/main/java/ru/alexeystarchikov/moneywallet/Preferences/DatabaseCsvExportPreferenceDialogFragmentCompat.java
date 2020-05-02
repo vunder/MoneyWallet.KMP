@@ -122,7 +122,7 @@ public class DatabaseCsvExportPreferenceDialogFragmentCompat extends PreferenceD
         }
 
         String filename = (allAccounts
-                ? "MoneyWallet " + new SimpleDateFormat("dd.MM.yyyy hh.mm.ss", Locale.getDefault()).format(Calendar.getInstance(Locale.getDefault()).getTime())
+                ? "MoneyWallet " + new SimpleDateFormat("dd-MM-yyyy HH-mm-ss", Locale.getDefault()).format(Calendar.getInstance(Locale.getDefault()).getTime())
                 : account.getName()
         ) + ".csv";
         try {
