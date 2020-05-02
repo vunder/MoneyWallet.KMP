@@ -90,7 +90,7 @@ public class CsvDataExporter implements DataExporter {
                             .append(",")
                             .append(quoteText(transaction.getNumber()))
                             .append(",")
-                            .append(quoteText(resolveCategory(transaction.getCategoryId())))
+                            .append(quoteText(resolveCategory(transaction.getCategoryId(), transaction.getOtherTransactionId())))
                             .append(",")
                             .append(quoteText(resolveReceiver(transaction.getReceiverId())))
                             .append(",")
@@ -137,14 +137,23 @@ public class CsvDataExporter implements DataExporter {
         return projectNames.get(projectId);
     }
 
-    private String resolveCategory(Integer categoryId) {
-        if (categoryId == null)
+    private String resolveCategory(Integer categoryId, Integer otherTransactionId) {
+        if (categoryId == null && otherTransactionId == null)
             return "";
-        if (!categoryNames.containsKey(categoryId)) {
-            Category category = database.getCategoryDao().get(categoryId);
-            categoryNames.put(categoryId, category != null ? category.getFullName() : "(category with id " + categoryId + " does not exists)");
+        if (categoryId != null) {
+            if (!categoryNames.containsKey(categoryId)) {
+                Category category = database.getCategoryDao().get(categoryId);
+                categoryNames.put(categoryId, category != null ? category.getFullName() : "(category with id " + categoryId + " does not exists)");
+            }
+            return categoryNames.get(categoryId);
+        } else {
+            Transaction transaction = database.getTransactionDao().get(otherTransactionId);
+            if (transaction != null) {
+                return "[" + resolveAccount(transaction.getAccountId()) + "]";
+            } else {
+                return "(other transaction with id " + otherTransactionId + " does not exists)";
+            }
         }
-        return categoryNames.get(categoryId);
     }
 
     private String resolveReceiver(Integer receiverId) {
