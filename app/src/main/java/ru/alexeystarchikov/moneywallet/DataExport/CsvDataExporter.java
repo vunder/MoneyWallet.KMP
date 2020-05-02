@@ -108,8 +108,9 @@ public class CsvDataExporter implements DataExporter {
                         writer.append("X");
                     writer.append(",");
                     if (!StringUtils.isEmpty(transaction.getMemo()))
-                        writer.append(quoteText(transaction.getMemo().replace("\n", "\\n")));
+                        writer.append(quoteText(transaction.getMemo().replace("\\r\\n", "\\n").replace("\n", "\\n")));
                     writer.append(",");
+                    writer.append("\n");
                 } catch (IOException ignored) {
                 }
             }
