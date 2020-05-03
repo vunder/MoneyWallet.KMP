@@ -13,6 +13,7 @@ import java.text.DateFormat;
 import java.text.SimpleDateFormat;
 import java.util.Date;
 import java.util.HashMap;
+import java.util.Locale;
 import java.util.Map;
 import java.util.regex.Pattern;
 
@@ -89,7 +90,7 @@ public class CsvDataExporter implements DataExporter {
         } catch (IOException ignored) {
         }
 
-        DateFormat sdf = SimpleDateFormat.getDateTimeInstance();
+        DateFormat sdf = new SimpleDateFormat("dd.MM.yyyy HH:m:ss", Locale.getDefault());
         cursor = database.query(sqlQuery, queryParameter);
         while (cursor.moveToNext()) {
             if (cursor.isNull(0))
