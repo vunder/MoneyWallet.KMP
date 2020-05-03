@@ -80,7 +80,7 @@ public class CsvDataExporter implements DataExporter {
             for (Map.Entry<ExportField, Boolean> entry : fieldsOrder.entrySet()) {
                 if (entry.getValue())
                     writer.append(entry.getKey().toString());
-                if (i++ < fieldsCount && entry.getValue())
+                if (i++ < (fieldsCount - 1) && entry.getValue())
                     writer.append(",");
             }
             writer.append("\r\n");
@@ -163,7 +163,7 @@ public class CsvDataExporter implements DataExporter {
                                 ));
                             }
                     }
-                    if (fieldIndex++ < fieldsCount)
+                    if (fieldIndex++ < (fieldsCount - 1))
                         writer.append(",");
                 }
                 writer.append("\r\n");
