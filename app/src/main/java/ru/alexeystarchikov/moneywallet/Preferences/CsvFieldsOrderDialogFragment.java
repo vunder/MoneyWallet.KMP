@@ -116,7 +116,6 @@ public class CsvFieldsOrderDialogFragment extends DialogFragment {
                 }
                 return false;
             });
-
         }
 
         @Override
