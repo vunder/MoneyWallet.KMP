@@ -77,6 +77,10 @@ public final class PreferencesHelper {
     public static final String BIOMETRICS_PROTECTION = "security_biometrics";
     private static final String PROTECT_QUICK_INPUT = "protect_quick_input";
     public static final String LOCK_IN_BACKGROUND = "lock_in_background";
+    public static final String EXPORT_DECIMAL_SEPARATOR = "export_decimal_separator";
+    public static final String EXPORT_GROUP_SEPARATOR = "export_group_separator";
+    public static final String EXPORT_DATE_FORMAT = "export_date_format";
+    public static final String EXPORT_FIELDS_ORDER = "export_fields_order";
 
     public static final String TRANSACTION_AUTO_FILL = "transactionautofill";
     private static final String TRANSACTION_AUTO_CORRECT_AMOUNT = "autocorrectamount";
@@ -318,6 +322,18 @@ public final class PreferencesHelper {
                     break;
                 case APPLICATION_PREFIX + "biometricsprotection":
                     editor.putBoolean(BIOMETRICS_PROTECTION, Boolean.parseBoolean(option.getValue()));
+                    break;
+                case APPLICATION_PREFIX + "exportdecimalseparator":
+                    editor.putString(EXPORT_DECIMAL_SEPARATOR, option.getValue());
+                    break;
+                case APPLICATION_PREFIX + "exportgroupseparator":
+                    editor.putString(EXPORT_GROUP_SEPARATOR, option.getValue());
+                    break;
+                case APPLICATION_PREFIX + "exportdateformat":
+                    editor.putString(EXPORT_DATE_FORMAT, option.getValue());
+                    break;
+                case APPLICATION_PREFIX + "fieldsorder":
+                    editor.putString(EXPORT_FIELDS_ORDER, option.getValue());
                     break;
             }
         }
@@ -677,6 +693,12 @@ public final class PreferencesHelper {
         updateOrRemoveOptionsValue(APPLICATION_PREFIX + "lastusedcategoryid", "last_used_category_id", 0, preferences, dao);
         updateOrRemoveOptionsValue(APPLICATION_PREFIX + "lastusedtransferaccountid", "last_used_transfer_account_id", 0, preferences, dao);
         updateOrRemoveOptionsValue(APPLICATION_PREFIX + "lastusedprojectid", "last_used_project_id", 0, preferences, dao);
+
+        //Export options
+        updateOrRemoveOptionsValue(APPLICATION_PREFIX + "exportdecimalseparator", EXPORT_DECIMAL_SEPARATOR, null, preferences, dao);
+        updateOrRemoveOptionsValue(APPLICATION_PREFIX + "exportgroupseparator", EXPORT_GROUP_SEPARATOR, null, preferences, dao);
+        updateOrRemoveOptionsValue(APPLICATION_PREFIX + "exportdateformat", EXPORT_DATE_FORMAT, null, preferences, dao);
+        updateOrRemoveOptionsValue(APPLICATION_PREFIX + "fieldsorder", EXPORT_FIELDS_ORDER, null, preferences, dao);
 
         //AppCenter
         updateOrRemoveOptionsValue(APPLICATION_PREFIX + "crashesenabled", "crash_reports_enabled", true, preferences, dao);

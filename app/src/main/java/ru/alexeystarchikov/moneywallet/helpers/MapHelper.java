@@ -1,0 +1,28 @@
+package ru.alexeystarchikov.moneywallet.helpers;
+
+import java.util.HashMap;
+import java.util.Map;
+import java.util.StringTokenizer;
+
+import ru.alexeystarchikov.moneywallet.StringUtils;
+
+public class MapHelper {
+    public static Map<String, String> unpack(String value) {
+        Map<String, String> map = new HashMap<>();
+        StringTokenizer tokens = new StringTokenizer(value, "&");
+        while (tokens.hasMoreTokens()) {
+            String pair = tokens.nextToken();
+            StringTokenizer tokenPairs = new StringTokenizer(pair, "=");
+            if (tokenPairs.hasMoreTokens()) {
+                String nameToken = tokenPairs.nextToken();
+                if (StringUtils.isEmpty(nameToken)) {
+                    continue;
+                }
+                if (tokenPairs.hasMoreTokens()) {
+                    map.put(nameToken, tokenPairs.nextToken());
+                }
+            }
+        }
+        return map;
+    }
+}

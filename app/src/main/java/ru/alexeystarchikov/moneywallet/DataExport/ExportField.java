@@ -1,0 +1,42 @@
+package ru.alexeystarchikov.moneywallet.DataExport;
+
+import android.content.Context;
+import android.content.SharedPreferences;
+
+import androidx.preference.PreferenceManager;
+
+import java.util.HashMap;
+import java.util.Map;
+
+import ru.alexeystarchikov.moneywallet.StringUtils;
+import ru.alexeystarchikov.moneywallet.helpers.MapHelper;
+import ru.alexeystarchikov.moneywallet.helpers.PreferencesHelper;
+
+public enum ExportField {
+    Account,
+    Date,
+    Number,
+    Category,
+    Receiver,
+    Project,
+    Amount,
+    Confirmation,
+    Notes;
+
+    public static Map<ExportField, Boolean> getFieldsOrder(Context context) {
+        Map<ExportField, Boolean> map = new HashMap<>();
+        SharedPreferences sharedPreferences = PreferenceManager.getDefaultSharedPreferences(context);
+        String order = sharedPreferences.getString(PreferencesHelper.EXPORT_FIELDS_ORDER, "");
+        if (!StringUtils.isEmpty(order)) {
+            Map<String, String> stringMap = MapHelper.unpack(order);
+            for (String key : stringMap.keySet()) {
+                map.put(ExportField.valueOf(key), Boolean.parseBoolean(stringMap.get(key)));
+            }
+        } else {
+            for (ExportField field : ExportField.values()) {
+                map.put(field, true);
+            }
+        }
+        return map;
+    }
+}
