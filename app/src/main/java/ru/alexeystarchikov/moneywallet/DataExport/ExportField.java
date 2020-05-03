@@ -21,7 +21,8 @@ public enum ExportField {
     Project,
     Amount,
     Confirmation,
-    Notes;
+    Notes,
+    Tags;
 
     public static Map<ExportField, Boolean> getFieldsOrder(Context context) {
         Map<ExportField, Boolean> map = new LinkedHashMap<>();
@@ -31,6 +32,10 @@ public enum ExportField {
             Map<String, String> stringMap = MapHelper.unpack(order);
             for (String key : stringMap.keySet()) {
                 map.put(ExportField.valueOf(key), Boolean.parseBoolean(stringMap.get(key)));
+            }
+            for (ExportField field : ExportField.values()) {
+                if (!map.containsKey(field))
+                    map.put(field, false);
             }
         } else {
             for (ExportField field : ExportField.values()) {

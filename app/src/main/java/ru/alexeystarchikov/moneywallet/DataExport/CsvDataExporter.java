@@ -2,9 +2,7 @@ package ru.alexeystarchikov.moneywallet.DataExport;
 
 import android.content.Context;
 import android.database.Cursor;
-import android.util.Log;
-
-import androidx.sqlite.db.SimpleSQLiteQuery;
+import android.text.TextUtils;
 
 import java.io.IOException;
 import java.io.OutputStream;
@@ -15,8 +13,6 @@ import java.text.DateFormat;
 import java.text.SimpleDateFormat;
 import java.util.Date;
 import java.util.HashMap;
-import java.util.List;
-import java.util.Locale;
 import java.util.Map;
 
 import ru.alexeystarchikov.moneywallet.Dao.MoneyWalletDatabase;
@@ -29,8 +25,6 @@ import ru.alexeystarchikov.moneywallet.Models.Transaction;
 import ru.alexeystarchikov.moneywallet.StringUtils;
 
 public class CsvDataExporter implements DataExporter {
-    private static final int BULK_SIZE = 1000;
-
     private Map<ExportField, Boolean> fieldsOrder;
     private MoneyWalletDatabase database;
     private Map<Integer, String> accountNames = new HashMap<>();
@@ -48,7 +42,7 @@ public class CsvDataExporter implements DataExporter {
         try (Writer writer = new OutputStreamWriter(outputStream, StandardCharsets.UTF_8)) {
             exportTransactions(
                     writer,
-                    "SELECT * FROM `Transaction` WHERE (Date>=?) AND (Date<?) ORDER BY Date",
+                    "SELECT `Transaction`.*, (SELECT COUNT(*) FROM TagTransaction WHERE TagTransaction.TransactionId = `Transaction`.TransactionID) AS TagsCount FROM `Transaction` WHERE (Date>=?) AND (Date<?) ORDER BY Date",
                     new Object[]{DateTypeConverter.toString(startDate), DateTypeConverter.toString(endDate)}
             );
             writer.flush();
@@ -61,7 +55,7 @@ public class CsvDataExporter implements DataExporter {
         try (Writer writer = new OutputStreamWriter(outputStream)) {
             exportTransactions(
                     writer,
-                    "SELECT * FROM `Transaction` WHERE (Date>=?) AND (Date<?) AND (AccountAccountID=?) ORDER BY Date",
+                    "SELECT `Transaction`.*, (SELECT COUNT(*) FROM TagTransaction WHERE TagTransaction.TransactionId = `Transaction`.TransactionID) AS TagsCount FROM `Transaction` WHERE (Date>=?) AND (Date<?) AND (AccountAccountID=?) ORDER BY Date",
                     new Object[]{DateTypeConverter.toString(startDate), DateTypeConverter.toString(endDate), accountId}
             );
             writer.flush();
@@ -75,64 +69,108 @@ public class CsvDataExporter implements DataExporter {
         cursor.close();
         if (count <= 0)
             return;
-        int index = 0;
-        DateFormat sdf = SimpleDateFormat.getDateTimeInstance();
-        while (index < count) {
-            Log.d("Export", "Export " + index + " of " + count);
-            // Fetching data by BULK_SIZE records
-            List<Transaction> transactions = database.getTransactionDao().getTransactionsList(new SimpleSQLiteQuery(
-                    String.format(Locale.getDefault(), "%s LIMIT %d OFFSET %d", sqlQuery, BULK_SIZE, index), queryParameter
-            ));
-            for (Transaction transaction : transactions) {
-                try {
-                    int fieldsCount = 0;
-                    for (Map.Entry<ExportField, Boolean> entry : fieldsOrder.entrySet()) {
-                        if (entry.getValue())
-                            ++fieldsCount;
-                    }
-                    int fieldIndex = 0;
-                    for (ExportField field : fieldsOrder.keySet()) {
-                        Boolean visibility = fieldsOrder.get(field);
-                        if (visibility == null || !visibility)
-                            continue;
-                        switch (field) {
-                            case Account:
-                                writer.append(quoteText(resolveAccount(transaction.getAccountId())));
-                                break;
-                            case Date:
-                                writer.append(quoteText(sdf.format(transaction.getDate())));
-                                break;
-                            case Number:
-                                writer.append(quoteText(transaction.getNumber()));
-                                break;
-                            case Category:
-                                writer.append(quoteText(resolveCategory(transaction.getCategoryId(), transaction.getOtherTransactionId())));
-                                break;
-                            case Receiver:
-                                writer.append(quoteText(resolveReceiver(transaction.getReceiverId())));
-                                break;
-                            case Project:
-                                writer.append(quoteText(resolveProject(transaction.getProjectId())));
-                                break;
-                            case Amount:
-                                writer.append(quoteText(Double.toString(transaction.getAmount().doubleValue())));
-                                break;
-                            case Confirmation:
-                                writer.append(quoteText(transaction.isConfirmed() ? "X" : ""));
-                                break;
-                            case Notes:
-                                writer.append(quoteText(transaction.getMemo()));
-                                break;
-                        }
-                        if (fieldIndex++ < fieldsCount)
-                            writer.append(",");
-                    }
-                    writer.append("\r\n");
-                } catch (IOException ignored) {
-                }
-            }
-            index += BULK_SIZE;
+
+        int fieldsCount = 0;
+        for (Map.Entry<ExportField, Boolean> entry : fieldsOrder.entrySet()) {
+            if (entry.getValue())
+                ++fieldsCount;
         }
+        try {
+            int i = 0;
+            for (Map.Entry<ExportField, Boolean> entry : fieldsOrder.entrySet()) {
+                if (entry.getValue())
+                    writer.append(entry.getKey().toString());
+                if (i++ < fieldsCount && entry.getValue())
+                    writer.append(",");
+            }
+            writer.append("\r\n");
+        } catch (IOException ignored) {
+        }
+
+        DateFormat sdf = SimpleDateFormat.getDateTimeInstance();
+        cursor = database.query(sqlQuery, queryParameter);
+        while (cursor.moveToNext()) {
+            if (cursor.isNull(0))
+                continue;
+
+            try {
+                int fieldIndex = 0;
+                for (ExportField field : fieldsOrder.keySet()) {
+                    Boolean visibility = fieldsOrder.get(field);
+                    if (visibility == null || !visibility) {
+                        ++fieldIndex;
+                        continue;
+                    }
+                    switch (field) {
+                        case Account:
+                            writer.append(quoteText(resolveAccount(
+                                    cursor.getInt(cursor.getColumnIndex("AccountAccountID"))
+                            )));
+                            break;
+                        case Date:
+                            writer.append(quoteText(sdf.format(
+                                    DateTypeConverter.toDate(cursor.getString(cursor.getColumnIndex("Date")))
+                            )));
+                            break;
+                        case Number:
+                            writer.append(quoteText(
+                                    cursor.getString(cursor.getColumnIndex("Number"))
+                            ));
+                            break;
+                        case Category:
+                            int colIndex = cursor.getColumnIndex("CategoryCategoryID");
+                            Integer categoryId = cursor.isNull(colIndex) ? null : cursor.getInt(colIndex);
+                            colIndex = cursor.getColumnIndex("OtherTransactionTransactionID");
+                            Integer otherId = cursor.isNull(colIndex) ? null : cursor.getInt(colIndex);
+                            writer.append(quoteText(resolveCategory(
+                                    categoryId,
+                                    otherId
+                            )));
+                            break;
+                        case Receiver:
+                            colIndex = cursor.getColumnIndex("ReceiverReceiverID");
+                            if (!cursor.isNull(colIndex))
+                                writer.append(quoteText(resolveReceiver(
+                                        cursor.getInt(colIndex)
+                                )));
+                            break;
+                        case Project:
+                            colIndex = cursor.getColumnIndex("ProjectProjectID");
+                            if (!cursor.isNull(colIndex))
+                                writer.append(quoteText(resolveProject(
+                                        cursor.getInt(colIndex)
+                                )));
+                            break;
+                        case Amount:
+                            writer.append(quoteText(Double.toString(
+                                    cursor.getDouble(cursor.getColumnIndex("Amount"))
+                            )));
+                            break;
+                        case Confirmation:
+                            colIndex = cursor.getColumnIndex("IsConfirmed");
+                            if (!cursor.isNull(colIndex) && cursor.getInt(colIndex) != 0)
+                                writer.append(quoteText("X"));
+                            break;
+                        case Notes:
+                            writer.append(quoteText(
+                                    cursor.getString(cursor.getColumnIndex("Memo"))
+                            ));
+                            break;
+                        case Tags:
+                            if (cursor.getInt(cursor.getColumnIndex("TagsCount")) > 0) {
+                                writer.append(quoteText(
+                                        TextUtils.join(",", database.getTagDao().getTags(cursor.getInt(0)))
+                                ));
+                            }
+                    }
+                    if (fieldIndex++ < fieldsCount)
+                        writer.append(",");
+                }
+                writer.append("\r\n");
+            } catch (IOException ignored) {
+            }
+        }
+        cursor.close();
     }
 
     private String quoteText(String text) {

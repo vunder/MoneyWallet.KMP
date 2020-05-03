@@ -10,6 +10,7 @@ import android.view.MotionEvent;
 import android.view.View;
 import android.view.ViewGroup;
 import android.widget.CheckBox;
+import android.widget.ImageView;
 
 import androidx.annotation.NonNull;
 import androidx.annotation.Nullable;
@@ -74,6 +75,7 @@ public class CsvFieldsOrderDialogFragment extends DialogFragment {
             put(ExportField.Amount, R.string.AmountText);
             put(ExportField.Confirmation, R.string.IsConfirmedText);
             put(ExportField.Notes, R.string.MemoText);
+            put(ExportField.Tags, R.string.transaction_editor_field_tags);
         }};
 
         FieldsAdapter() {
@@ -88,7 +90,7 @@ public class CsvFieldsOrderDialogFragment extends DialogFragment {
         @NonNull
         @Override
         public RecyclerView.ViewHolder onCreateViewHolder(@NonNull ViewGroup parent, int viewType) {
-            View itemView = LayoutInflater.from(getContext()).inflate(R.layout.list_item_report_receiver, parent, false);
+            View itemView = LayoutInflater.from(getContext()).inflate(R.layout.list_item_export_field, parent, false);
             return new RecyclerView.ViewHolder(itemView) {
             };
         }
@@ -106,8 +108,9 @@ public class CsvFieldsOrderDialogFragment extends DialogFragment {
             checkBox.setText(title != null ? getString(title) : key.toString());
             Boolean state = map.get(key);
             checkBox.setChecked(state != null ? state : true);
-            holder.itemView.setOnLongClickListener(v -> true);
-            holder.itemView.setOnTouchListener((view, motionEvent) -> {
+            ImageView reorderImageView = holder.itemView.findViewById(R.id.reorder);
+            reorderImageView.setOnLongClickListener(v -> true);
+            reorderImageView.setOnTouchListener((view, motionEvent) -> {
                 if (motionEvent.getActionMasked() == MotionEvent.ACTION_DOWN) {
                     touchHelper.startDrag(holder);
                 }
