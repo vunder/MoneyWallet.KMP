@@ -90,7 +90,7 @@ public class CsvDataExporter implements DataExporter {
         } catch (IOException ignored) {
         }
 
-        DateFormat sdf = new SimpleDateFormat("dd.MM.yyyy HH:m:ss", Locale.getDefault());
+        DateFormat sdf = new SimpleDateFormat("dd.MM.yyyy HH:mm:ss", Locale.getDefault());
         cursor = database.query(sqlQuery, queryParameter);
         while (cursor.moveToNext()) {
             if (cursor.isNull(0))
