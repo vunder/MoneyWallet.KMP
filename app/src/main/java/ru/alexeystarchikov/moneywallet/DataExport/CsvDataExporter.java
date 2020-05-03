@@ -14,6 +14,7 @@ import java.text.SimpleDateFormat;
 import java.util.Date;
 import java.util.HashMap;
 import java.util.Map;
+import java.util.regex.Pattern;
 
 import ru.alexeystarchikov.moneywallet.Dao.MoneyWalletDatabase;
 import ru.alexeystarchikov.moneywallet.Models.Account;
@@ -31,6 +32,7 @@ public class CsvDataExporter implements DataExporter {
     private Map<Integer, String> categoryNames = new HashMap<>();
     private Map<Integer, String> projectNames = new HashMap<>();
     private Map<Integer, String> receiverNames = new HashMap<>();
+    private Pattern regEx = Pattern.compile("[,\"\\r\\n]");
 
     public CsvDataExporter(Context context, MoneyWalletDatabase database) {
         this.fieldsOrder = ExportField.getFieldsOrder(context);
@@ -176,7 +178,7 @@ public class CsvDataExporter implements DataExporter {
     private String quoteText(String text) {
         if (text == null)
             return "";
-        return !StringUtils.isEmpty(text) && (text.contains(",") || text.contains("\""))
+        return !StringUtils.isEmpty(text) && regEx.matcher(text).find()
                 ? String.format("\"%s\"", text.replace("\"", "\"\""))
                 : text;
     }
