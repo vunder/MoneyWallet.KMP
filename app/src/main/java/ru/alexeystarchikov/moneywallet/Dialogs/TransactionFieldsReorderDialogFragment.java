@@ -26,6 +26,7 @@ import androidx.recyclerview.widget.RecyclerView;
 import java.text.DateFormat;
 import java.util.Calendar;
 import java.util.HashMap;
+import java.util.Locale;
 import java.util.Map;
 
 import butterknife.BindView;
@@ -152,12 +153,12 @@ public class TransactionFieldsReorderDialogFragment extends DialogFragment {
             TextView dateView = holder.itemView.findViewById(R.id.transaction_edit_date);
             if (dateView != null) {
                 DateFormat dateFormat = android.text.format.DateFormat.getDateFormat(getContext());
-                dateView.setText(dateFormat.format(Calendar.getInstance().getTime()));
+                dateView.setText(dateFormat.format(Calendar.getInstance(Locale.getDefault()).getTime()));
             }
             TextView timeView = holder.itemView.findViewById(R.id.transaction_edit_time);
             if (timeView != null) {
                 DateFormat dateFormat = android.text.format.DateFormat.getTimeFormat(getContext());
-                timeView.setText(dateFormat.format(Calendar.getInstance().getTime()));
+                timeView.setText(dateFormat.format(Calendar.getInstance(Locale.getDefault()).getTime()));
             }
 
             holder.imageView.setOnLongClickListener(v -> true);

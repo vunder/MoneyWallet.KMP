@@ -296,6 +296,15 @@
     <string name="prefs_restore">Obnova</string>
     <string name="prefs_restore_description">Obnovit databázi z existující zálohy</string>
     <string name="prefs_restore_restore_success">Obnova hotova</string>
+    <string name="prefs_database_export">Export</string>
+    <string name="prefs_database_export_csv_title">CSV export</string>
+    <string name="prefs_database_export_csv_summary">Export transactions data to CSV file</string>
+    <string name="prefs_database_export_csv_not_available">CSV export is not available\nYou need to purchase PRO-version to unlock this feature</string>
+    <string name="prefs_database_export_csv_all_accounts">Všechny účty</string>
+    <string name="prefs_database_export_csv_start_date">Od</string>
+    <string name="prefs_database_export_csv_end_date">Do</string>
+    <string name="prefs_database_export_csv_select_target_title">Send csv file to…</string>
+    <string name="prefs_database_export_csv_fields_order">Pořadí polí</string>
     <string name="prefs_database_section_other">Other</string>
     <string name="prefs_database_shrink">Shrink database</string>
     <string name="prefs_database_shrink_description">Clear database cache and cleanup unused data blocks to reduce database file size\nCurrent database size is %.2fKb</string>

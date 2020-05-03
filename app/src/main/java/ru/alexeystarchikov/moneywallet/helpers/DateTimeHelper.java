@@ -2,14 +2,15 @@ package ru.alexeystarchikov.moneywallet.helpers;
 
 import java.util.Calendar;
 import java.util.Date;
+import java.util.Locale;
 
 public final class DateTimeHelper {
     public static int getYear() {
-        return getYear(Calendar.getInstance().getTime());
+        return getYear(Calendar.getInstance(Locale.getDefault()).getTime());
     }
 
     public static int getYear(Date date) {
-        Calendar calendar = Calendar.getInstance();
+        Calendar calendar = Calendar.getInstance(Locale.getDefault());
         calendar.setTime(date);
         return calendar.get(Calendar.YEAR);
     }

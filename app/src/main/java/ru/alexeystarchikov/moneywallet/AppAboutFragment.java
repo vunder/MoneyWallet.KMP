@@ -31,7 +31,6 @@ import com.android.billingclient.api.BillingClientStateListener;
 import com.android.billingclient.api.BillingFlowParams;
 import com.android.billingclient.api.BillingResult;
 import com.android.billingclient.api.Purchase;
-import com.android.billingclient.api.PurchasesUpdatedListener;
 import com.android.billingclient.api.SkuDetails;
 import com.android.billingclient.api.SkuDetailsParams;
 
@@ -116,7 +115,7 @@ public class AppAboutFragment extends Fragment {
         if (getContext() == null)
             return;
 
-        if (PreferenceManager.getDefaultSharedPreferences(getContext()).getBoolean(PreferencesHelper.PRO_VERSION_AVAILABILITY, false)) {
+        if (PreferencesHelper.isProVersion(getContext())) {
             payComplete(true);
             purchaseStatusTextView.setText(R.string.prefs_about_purchase_status_true);
         } else {

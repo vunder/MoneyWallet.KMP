@@ -55,6 +55,14 @@
         app:icon="@drawable/ic_data_usage_black_24dp"
         app:title="@string/prefs_database_section_other">
 
+        <ru.alexeystarchikov.moneywallet.Preferences.DatabaseCsvExportPreference
+            app:iconSpaceReserved="false"
+            app:key="database_export_csv"
+            app:negativeButtonText="@string/dialog_cancel"
+            app:positiveButtonText="@string/prefs_database_export"
+            app:summary="@string/prefs_database_export_csv_summary"
+            app:title="@string/prefs_database_export_csv_title" />
+
         <Preference
             app:iconSpaceReserved="false"
             app:key="button_database_shrink"

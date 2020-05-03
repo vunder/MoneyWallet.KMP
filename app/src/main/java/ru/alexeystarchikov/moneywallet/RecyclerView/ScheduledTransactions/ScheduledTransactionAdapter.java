@@ -66,7 +66,7 @@ public class ScheduledTransactionAdapter extends RecyclerView.Adapter<RecyclerVi
         Date week = calendar.getTime();
         calendar.add(Calendar.DATE, -shift);
         calendar.add(Calendar.MONTH, 1);
-        Calendar monthCalendar = Calendar.getInstance();
+        Calendar monthCalendar = Calendar.getInstance(Locale.getDefault());
         DateTimeHelper.resetTime(calendar);
         monthCalendar.set(Calendar.YEAR, calendar.get(Calendar.YEAR));
         monthCalendar.set(Calendar.MONTH, calendar.get(Calendar.MONTH));

@@ -182,7 +182,7 @@ public class TransactionEditViewModel extends AndroidViewModel {
                 }
                 transaction.setReceiverId(scheduledTransaction.getReceiverId());
                 transaction.setDate(editAndExecute
-                        ? Calendar.getInstance().getTime()
+                        ? Calendar.getInstance(Locale.getDefault()).getTime()
                         : scheduledTransaction.getDate());
                 transaction.setAccountId(scheduledTransaction.getAccountId());
                 transaction.setAmount(scheduledTransaction.getAmount());
@@ -233,7 +233,7 @@ public class TransactionEditViewModel extends AndroidViewModel {
                 mGenerateNumber = scheduledTransaction.isGenerateNumber();
             }
             if (isDuplicate) {
-                transaction.setDate(Calendar.getInstance().getTime());
+                transaction.setDate(Calendar.getInstance(Locale.getDefault()).getTime());
                 transaction.setNumber(null);
                 transaction.setId(0);
                 transaction.setConfirmed(false);
@@ -279,7 +279,7 @@ public class TransactionEditViewModel extends AndroidViewModel {
             images = new ArrayList<>();
             tags = new ArrayList<>();
             transaction.setAmount(BigDecimal.ZERO);
-            transaction.setDate(Calendar.getInstance().getTime());
+            transaction.setDate(Calendar.getInstance(Locale.getDefault()).getTime());
 
             if (arguments.containsKey(TransactionFragment.ARG_DATE)) {
                 Object value = arguments.getSerializable(TransactionFragment.ARG_DATE);

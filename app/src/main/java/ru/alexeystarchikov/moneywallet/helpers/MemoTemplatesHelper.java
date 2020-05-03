@@ -55,7 +55,7 @@ public class MemoTemplatesHelper {
                 }
             }
             String pattern = matcher.group(1).toUpperCase();
-            Calendar calendar = Calendar.getInstance();
+            Calendar calendar = Calendar.getInstance(Locale.getDefault());
             calendar.setTime(date);
             if (pattern.equals("DAY") || pattern.equals(content.getString(R.string.template_day))) {
                 calendar.add(Calendar.DATE, shift);

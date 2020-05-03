@@ -1,5 +1,6 @@
 package ru.alexeystarchikov.moneywallet.Preferences;
 
+import android.annotation.SuppressLint;
 import android.app.Activity;
 import android.content.Context;
 import android.content.Intent;
@@ -44,6 +45,7 @@ import ru.alexeystarchikov.moneywallet.MainActivity;
 import ru.alexeystarchikov.moneywallet.R;
 import ru.alexeystarchikov.moneywallet.Services.BackupWorker;
 import ru.alexeystarchikov.moneywallet.helpers.AppHelper;
+import ru.alexeystarchikov.moneywallet.helpers.BillingHelper;
 import ru.alexeystarchikov.moneywallet.helpers.PreferencesHelper;
 
 public class DatabasePreferenceFragment extends PreferenceFragmentCompat {
@@ -90,6 +92,11 @@ public class DatabasePreferenceFragment extends PreferenceFragmentCompat {
             // Create a new instance of TimePreferenceDialogFragment with the key of the related
             // Preference
             dialogFragment = DatabaseResetPreferenceDialogFragmentCompat.newInstance(preference.getKey());
+        } else if (preference instanceof DatabaseCsvExportPreference && getContext() != null) {
+            if (PreferencesHelper.isProVersion(getContext()))
+                dialogFragment = DatabaseCsvExportPreferenceDialogFragmentCompat.newInstance(preference.getKey());
+            else
+                return;
         }
 
         if (dialogFragment != null) {
@@ -103,6 +110,7 @@ public class DatabasePreferenceFragment extends PreferenceFragmentCompat {
         }
     }
 
+    @SuppressLint("RestrictedApi")
     @Override
     public boolean onPreferenceTreeClick(Preference preference) {
         if (preference.getKey() != null) {
@@ -156,6 +164,23 @@ public class DatabasePreferenceFragment extends PreferenceFragmentCompat {
                                 .show();
                     }
                     return true;
+                case "database_export_csv":
+                    if (getActivity() != null) {
+                        if (!PreferencesHelper.isProVersion(getActivity())) {
+                            new AlertDialog.Builder(getActivity())
+                                    .setTitle(R.string.prefs_database_export_csv_title)
+                                    .setMessage(R.string.prefs_database_export_csv_not_available)
+                                    .setPositiveButton(R.string.prefs_purchase, (di, w) -> new BillingHelper(getActivity())
+                                            .setOnPurchaseListener(x -> {
+                                                if (x)
+                                                    preference.performClick();
+                                            })
+                                            .purchaseProVersion())
+                                    .setNegativeButton(R.string.dialog_cancel, null)
+                                    .show();
+                            return false;
+                        }
+                    }
             }
         }
         return super.onPreferenceTreeClick(preference);

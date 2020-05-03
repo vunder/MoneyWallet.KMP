@@ -3,4 +3,5 @@
     <cache-path name="cache" path="/" />
     <files-path name="files" path="/" />
     <files-path name="backups" path="/files/backups" />
+    <files-path name="exports" path="/files/exports" />
 </paths>

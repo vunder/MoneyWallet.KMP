@@ -10,6 +10,7 @@ import androidx.room.TypeConverters;
 import java.math.BigDecimal;
 import java.util.Calendar;
 import java.util.Date;
+import java.util.Locale;
 
 @Entity(tableName = "Transaction",
         indices = {
@@ -63,7 +64,7 @@ public final class Transaction {
     private Integer mOtherTransactionId = null;
 
     public Transaction() {
-        mDate = Calendar.getInstance().getTime();
+        mDate = Calendar.getInstance(Locale.getDefault()).getTime();
         mAmount = BigDecimal.ZERO;
     }
 
