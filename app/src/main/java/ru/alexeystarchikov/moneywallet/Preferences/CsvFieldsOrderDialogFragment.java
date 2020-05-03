@@ -10,7 +10,6 @@ import android.view.MotionEvent;
 import android.view.View;
 import android.view.ViewGroup;
 import android.widget.CheckBox;
-import android.widget.CompoundButton;
 
 import androidx.annotation.NonNull;
 import androidx.annotation.Nullable;
@@ -20,6 +19,7 @@ import androidx.recyclerview.widget.LinearLayoutManager;
 import androidx.recyclerview.widget.RecyclerView;
 
 import java.util.ArrayList;
+import java.util.HashMap;
 import java.util.LinkedHashMap;
 import java.util.List;
 import java.util.Map;
@@ -64,6 +64,17 @@ public class CsvFieldsOrderDialogFragment extends DialogFragment {
         private Map<ExportField, Boolean> map;
         private List<ExportField> items;
         private ItemTouchHelper touchHelper;
+        private Map<ExportField, Integer> textMap = new HashMap<ExportField, Integer>() {{
+            put(ExportField.Account, R.string.AccountText);
+            put(ExportField.Date, R.string.DateText);
+            put(ExportField.Number, R.string.NumberText);
+            put(ExportField.Category, R.string.CategoryText);
+            put(ExportField.Receiver, R.string.ReceiverText);
+            put(ExportField.Project, R.string.ProjectText);
+            put(ExportField.Amount, R.string.AmountText);
+            put(ExportField.Confirmation, R.string.IsConfirmedText);
+            put(ExportField.Notes, R.string.MemoText);
+        }};
 
         FieldsAdapter() {
             map = ExportField.getFieldsOrder(getContext());
@@ -91,7 +102,8 @@ public class CsvFieldsOrderDialogFragment extends DialogFragment {
                 map.put(items.get(p), isChecked);
             });
             ExportField key = items.get(position);
-            checkBox.setText(key.toString());
+            Integer title = textMap.get(key);
+            checkBox.setText(title != null ? getString(title) : key.toString());
             Boolean state = map.get(key);
             checkBox.setChecked(state != null ? state : true);
             holder.itemView.setOnLongClickListener(v -> true);
