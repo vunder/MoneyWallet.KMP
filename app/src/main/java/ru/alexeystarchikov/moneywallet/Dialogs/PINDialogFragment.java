@@ -183,7 +183,7 @@ public class PINDialogFragment extends DialogFragment implements Pinview.PinView
 
     @Override
     public int getTheme() {
-        return R.style.DialogTheme;
+        return R.style.FullScreenDialogTheme;
     }
 
     @Override

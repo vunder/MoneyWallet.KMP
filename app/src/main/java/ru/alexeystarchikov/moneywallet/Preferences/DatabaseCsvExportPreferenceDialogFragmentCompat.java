@@ -170,6 +170,11 @@ public class DatabaseCsvExportPreferenceDialogFragmentCompat extends PreferenceD
                 .subscribe();
     }
 
+    @OnClick(R.id.fields_order)
+    void fieldsOrderClick() {
+        new CsvFieldsOrderDialogFragment().show(getActivity().getSupportFragmentManager(), "CsvExportFieldsOrder");
+    }
+
     @OnClick({R.id.start_date, R.id.end_date})
     void dateClick(View v) {
         Calendar calendar = Calendar.getInstance(Locale.getDefault());
