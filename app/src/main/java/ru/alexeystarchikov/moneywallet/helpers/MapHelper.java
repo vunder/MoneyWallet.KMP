@@ -1,6 +1,10 @@
 package ru.alexeystarchikov.moneywallet.helpers;
 
+import android.text.TextUtils;
+
+import java.util.ArrayList;
 import java.util.HashMap;
+import java.util.List;
 import java.util.Map;
 import java.util.StringTokenizer;
 
@@ -24,5 +28,14 @@ public class MapHelper {
             }
         }
         return map;
+    }
+
+    public static <KT, VT> String pack(Map<KT, VT> map) {
+        List<String> pairs = new ArrayList<>();
+        for (KT key : map.keySet()) {
+            VT value = map.get(key);
+            pairs.add(key.toString() + "=" + (value != null ? value.toString() : ""));
+        }
+        return TextUtils.join("&", pairs);
     }
 }
