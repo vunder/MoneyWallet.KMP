@@ -127,7 +127,7 @@ public class DatabaseCsvExportPreferenceDialogFragmentCompat extends PreferenceD
         ) + ".csv";
         try {
             FileOutputStream os = new FileOutputStream(exportFolder.getPath() + "/" + filename);
-            CsvDataExporter exporter = new CsvDataExporter(database);
+            CsvDataExporter exporter = new CsvDataExporter(getActivity(), database);
             Calendar calendar = Calendar.getInstance(Locale.getDefault());
             calendar.setTime(endDate);
             calendar.add(Calendar.DATE, 1);
@@ -172,7 +172,8 @@ public class DatabaseCsvExportPreferenceDialogFragmentCompat extends PreferenceD
 
     @OnClick(R.id.fields_order)
     void fieldsOrderClick() {
-        new CsvFieldsOrderDialogFragment().show(getActivity().getSupportFragmentManager(), "CsvExportFieldsOrder");
+        if (getActivity() != null)
+            new CsvFieldsOrderDialogFragment().show(getActivity().getSupportFragmentManager(), "CsvExportFieldsOrder");
     }
 
     @OnClick({R.id.start_date, R.id.end_date})

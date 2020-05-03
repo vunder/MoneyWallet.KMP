@@ -1,5 +1,6 @@
 package ru.alexeystarchikov.moneywallet.DataExport;
 
+import android.content.Context;
 import android.database.Cursor;
 import android.util.Log;
 
@@ -30,14 +31,15 @@ import ru.alexeystarchikov.moneywallet.StringUtils;
 public class CsvDataExporter implements DataExporter {
     private static final int BULK_SIZE = 1000;
 
+    private Map<ExportField, Boolean> fieldsOrder;
     private MoneyWalletDatabase database;
     private Map<Integer, String> accountNames = new HashMap<>();
     private Map<Integer, String> categoryNames = new HashMap<>();
     private Map<Integer, String> projectNames = new HashMap<>();
     private Map<Integer, String> receiverNames = new HashMap<>();
 
-    public CsvDataExporter(MoneyWalletDatabase database) {
-//        SharedPreferences sharedPreferences = PreferenceManager.getDefaultSharedPreferences(context);
+    public CsvDataExporter(Context context, MoneyWalletDatabase database) {
+        this.fieldsOrder = ExportField.getFieldsOrder(context);
         this.database = database;
     }
 
@@ -83,25 +85,49 @@ public class CsvDataExporter implements DataExporter {
             ));
             for (Transaction transaction : transactions) {
                 try {
-                    writer
-                            .append(quoteText(resolveAccount(transaction.getAccountId())))
-                            .append(",")
-                            .append(quoteText(sdf.format(transaction.getDate())))
-                            .append(",")
-                            .append(quoteText(transaction.getNumber()))
-                            .append(",")
-                            .append(quoteText(resolveCategory(transaction.getCategoryId(), transaction.getOtherTransactionId())))
-                            .append(",")
-                            .append(quoteText(resolveReceiver(transaction.getReceiverId())))
-                            .append(",")
-                            .append(quoteText(resolveProject(transaction.getProjectId())))
-                            .append(",")
-                            .append(quoteText(Double.toString(transaction.getAmount().doubleValue())))
-                            .append(",")
-                            .append(quoteText(transaction.isConfirmed() ? "X" : ""))
-                            .append(",")
-                            .append(quoteText(transaction.getMemo()))
-                            .append("\r\n");
+                    int fieldsCount = 0;
+                    for (Map.Entry<ExportField, Boolean> entry : fieldsOrder.entrySet()) {
+                        if (entry.getValue())
+                            ++fieldsCount;
+                    }
+                    int fieldIndex = 0;
+                    for (ExportField field : fieldsOrder.keySet()) {
+                        Boolean visibility = fieldsOrder.get(field);
+                        if (visibility == null || !visibility)
+                            continue;
+                        switch (field) {
+                            case Account:
+                                writer.append(quoteText(resolveAccount(transaction.getAccountId())));
+                                break;
+                            case Date:
+                                writer.append(quoteText(sdf.format(transaction.getDate())));
+                                break;
+                            case Number:
+                                writer.append(quoteText(transaction.getNumber()));
+                                break;
+                            case Category:
+                                writer.append(quoteText(resolveCategory(transaction.getCategoryId(), transaction.getOtherTransactionId())));
+                                break;
+                            case Receiver:
+                                writer.append(quoteText(resolveReceiver(transaction.getReceiverId())));
+                                break;
+                            case Project:
+                                writer.append(quoteText(resolveProject(transaction.getProjectId())));
+                                break;
+                            case Amount:
+                                writer.append(quoteText(Double.toString(transaction.getAmount().doubleValue())));
+                                break;
+                            case Confirmation:
+                                writer.append(quoteText(transaction.isConfirmed() ? "X" : ""));
+                                break;
+                            case Notes:
+                                writer.append(quoteText(transaction.getMemo()));
+                                break;
+                        }
+                        if (fieldIndex++ < fieldsCount)
+                            writer.append(",");
+                    }
+                    writer.append("\r\n");
                 } catch (IOException ignored) {
                 }
             }
