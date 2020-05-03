@@ -32,7 +32,7 @@
         android:id="@+id/fields_order"
         android:layout_width="wrap_content"
         android:layout_height="wrap_content"
-        android:text="Fields order"
+        android:text="@string/prefs_database_export_csv_fields_order"
         app:layout_constraintEnd_toEndOf="parent"
         app:layout_constraintStart_toStartOf="parent"
         app:layout_constraintTop_toBottomOf="@+id/linearLayout2" />

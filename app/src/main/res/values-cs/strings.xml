@@ -304,6 +304,7 @@
     <string name="prefs_database_export_csv_start_date">Od</string>
     <string name="prefs_database_export_csv_end_date">Do</string>
     <string name="prefs_database_export_csv_select_target_title">Send csv file to…</string>
+    <string name="prefs_database_export_csv_fields_order">Pořadí polí</string>
     <string name="prefs_database_section_other">Other</string>
     <string name="prefs_database_shrink">Shrink database</string>
     <string name="prefs_database_shrink_description">Clear database cache and cleanup unused data blocks to reduce database file size\nCurrent database size is %.2fKb</string>
