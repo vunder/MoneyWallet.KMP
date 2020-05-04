@@ -11,6 +11,7 @@
             app:dragDirection="dragUp"
             app:touchAnchorId="@id/account_details_transaction_recycler_view"
             app:touchAnchorSide="top"/>
+<!--            app:moveWhenScrollAtTop="false"/>-->
 
     </Transition>
 
