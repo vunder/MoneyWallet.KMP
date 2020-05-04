@@ -90,7 +90,7 @@ public class CsvDataExporter implements DataExporter {
         } catch (IOException ignored) {
         }
 
-        DateFormat sdf = new SimpleDateFormat("dd.MM.yyyy HH:mm:ss", Locale.getDefault());
+//        DateFormat sdf = new SimpleDateFormat("dd.MM.yyyy HH:mm:ss", Locale.getDefault());
         cursor = database.query(sqlQuery, queryParameter);
         while (cursor.moveToNext()) {
             if (cursor.isNull(0))
@@ -111,9 +111,11 @@ public class CsvDataExporter implements DataExporter {
                             )));
                             break;
                         case Date:
-                            writer.append(quoteText(sdf.format(
-                                    DateTypeConverter.toDate(cursor.getString(cursor.getColumnIndex("Date")))
-                            )));
+                            // Putting date/time without formatting
+                            writer.append(quoteText(cursor.getString(cursor.getColumnIndex("Date"))));
+//                            Date date = DateTypeConverter.toDate(cursor.getString(cursor.getColumnIndex("Date")));
+//                            if (date != null)
+//                                writer.append(quoteText(sdf.format(date)));
                             break;
                         case Number:
                             writer.append(quoteText(
