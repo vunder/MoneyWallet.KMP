@@ -32,7 +32,7 @@ import androidx.core.app.TaskStackBuilder;
 import androidx.fragment.app.Fragment;
 import androidx.fragment.app.FragmentManager;
 import androidx.preference.PreferenceManager;
-import androidx.viewpager.widget.ViewPager;
+import androidx.viewpager2.widget.ViewPager2;
 import androidx.work.BackoffPolicy;
 import androidx.work.ExistingPeriodicWorkPolicy;
 import androidx.work.PeriodicWorkRequest;
@@ -42,8 +42,6 @@ import androidx.work.WorkManager;
 import org.greenrobot.eventbus.EventBus;
 import org.greenrobot.eventbus.Subscribe;
 
-import ru.alexeystarchikov.moneywallet.Accounts.AccountListFragment;
-import ru.alexeystarchikov.moneywallet.Budgets.BudgetListFragment;
 import ru.alexeystarchikov.moneywallet.Dagger.App;
 import ru.alexeystarchikov.moneywallet.Dao.MoneyWalletDatabase;
 import ru.alexeystarchikov.moneywallet.Preferences.SettingsActivity;
@@ -66,7 +64,7 @@ public class MainActivity extends AppCompatActivity
     @Inject
     MoneyWalletDatabase mDatabase;
 
-    private ViewPager viewPager;
+    private ViewPager2 viewPager;
     private MenuItem prevMenuItem;
 
     private boolean changeCurrentTab(int id) {
@@ -128,12 +126,7 @@ public class MainActivity extends AppCompatActivity
         BottomNavigationView navigation = findViewById(R.id.main_navigation);
         navigation.setOnNavigationItemSelectedListener(menuItem -> changeCurrentTab(menuItem.getItemId()));
         viewPager = findViewById(R.id.fragment_container_main);
-        viewPager.addOnPageChangeListener(new ViewPager.OnPageChangeListener() {
-            @Override
-            public void onPageScrolled(int position, float positionOffset, int positionOffsetPixels) {
-
-            }
-
+        viewPager.registerOnPageChangeCallback(new ViewPager2.OnPageChangeCallback() {
             @Override
             public void onPageSelected(int position) {
                 if (prevMenuItem != null)
@@ -143,11 +136,6 @@ public class MainActivity extends AppCompatActivity
 
                 navigation.getMenu().getItem(position).setChecked(true);
                 prevMenuItem = navigation.getMenu().getItem(position);
-            }
-
-            @Override
-            public void onPageScrollStateChanged(int state) {
-
             }
         });
 
@@ -271,12 +259,12 @@ public class MainActivity extends AppCompatActivity
         if (keyCode == KeyEvent.KEYCODE_BACK) {
             FragmentManager fragmentManager = getSupportFragmentManager();
 
-            if (viewPager.getAdapter() != null) {
-                Fragment fragment = ((MainPageViewPagerAdapter) viewPager.getAdapter()).getItem(viewPager.getCurrentItem());
-                if (fragment instanceof OnBackPressed) {
-                    if (!((OnBackPressed) fragment).onBackPressed())
-                        return true;
-                }
+            // https://stackoverflow.com/a/59281069/3859542
+            String fragmentName = "f" + viewPager.getCurrentItem();
+            Fragment fragment = getSupportFragmentManager().findFragmentByTag(fragmentName);
+            if (fragment instanceof OnBackPressed) {
+                if (!((OnBackPressed) fragment).onBackPressed())
+                    return true;
             }
 
             for (Fragment fmFragment : fragmentManager.getFragments()) {
@@ -288,7 +276,7 @@ public class MainActivity extends AppCompatActivity
                 }
             }
 
-            Fragment fragment = fragmentManager.findFragmentById(R.id.fragment_container_main);
+            fragment = fragmentManager.findFragmentById(R.id.fragment_container_main);
             if (fragment instanceof OnBackPressed) {
                 if (!((OnBackPressed) fragment).onBackPressed())
                     return true;
@@ -380,11 +368,8 @@ public class MainActivity extends AppCompatActivity
     }
 
     private void setupViewPager() {
-        MainPageViewPagerAdapter adapter = new MainPageViewPagerAdapter(getSupportFragmentManager());
-        adapter.addFragment(ReviewFragment.newInstance());
-        adapter.addFragment(AccountListFragment.newInstance());
-        adapter.addFragment(ScheduledTransactionListFragment.newInstance());
-        adapter.addFragment(BudgetListFragment.newInstance());
+        MainPageViewPagerAdapter adapter = new MainPageViewPagerAdapter(this);
+        adapter.notifyDataSetChanged();
         viewPager.setAdapter(adapter);
     }
 
