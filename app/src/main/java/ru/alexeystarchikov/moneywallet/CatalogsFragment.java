@@ -6,15 +6,15 @@ import android.view.View;
 import android.view.ViewGroup;
 
 import com.google.android.material.tabs.TabLayout;
+import com.google.android.material.tabs.TabLayoutMediator;
 
 import javax.inject.Inject;
 
 import androidx.annotation.NonNull;
 import androidx.annotation.Nullable;
 import androidx.fragment.app.Fragment;
-import androidx.fragment.app.FragmentManager;
-import androidx.fragment.app.FragmentStatePagerAdapter;
-import androidx.viewpager.widget.ViewPager;
+import androidx.viewpager2.adapter.FragmentStateAdapter;
+import androidx.viewpager2.widget.ViewPager2;
 
 import ru.alexeystarchikov.moneywallet.Dagger.App;
 import ru.alexeystarchikov.moneywallet.Dao.MoneyWalletDatabase;
@@ -54,54 +54,47 @@ public class CatalogsFragment extends Fragment {
         // Inflate the layout for this fragment
         View view = inflater.inflate(R.layout.fragment_catalogs, container, false);
 
-        ViewPagerAdapter adapter = new ViewPagerAdapter(getActivity().getSupportFragmentManager());
-        ViewPager viewPager = view.findViewById(R.id.viewpager);
-        viewPager.setAdapter(adapter);
+        ViewPager2 viewPager = view.findViewById(R.id.viewpager);
+        if (getActivity() != null) {
+            viewPager.setAdapter(new FragmentStateAdapter(getActivity()) {
+                @NonNull
+                @Override
+                public Fragment createFragment(int position) {
+                    switch (position) {
+                        case 0:
+                            return ReceiversCatalogFragment.newInstance();
+                        case 1:
+                            return CategoriesCatalogFragment.newInstance();
+                        case 2:
+                            return ProjectsCatalogFragment.newInstance();
+                    }
+                    return ReceiversCatalogFragment.newInstance();
+                }
+
+                @Override
+                public int getItemCount() {
+                    return 3;
+                }
+            });
+        }
 
         TabLayout tabLayout = view.findViewById(R.id.tabs);
-        tabLayout.setupWithViewPager(viewPager);
+        new TabLayoutMediator(tabLayout, viewPager,
+                (tab, position) -> {
+                    switch (position) {
+                        case 0:
+                            tab.setText(R.string.catalogs_receivers);
+                            break;
+                        case 1:
+                            tab.setText(R.string.catalogs_categories);
+                            break;
+                        case 2:
+                            tab.setText(R.string.catalogs_projects);
+                            break;
+                    }
+                }
+        ).attach();
 
         return view;
     }
-
-    public class ViewPagerAdapter extends FragmentStatePagerAdapter {
-        ViewPagerAdapter(FragmentManager manager) {
-            super(manager, FragmentStatePagerAdapter.BEHAVIOR_RESUME_ONLY_CURRENT_FRAGMENT);
-        }
-
-        @NonNull
-        @Override
-        public Fragment getItem(int position) {
-            switch (position) {
-                case 0:
-                    return ReceiversCatalogFragment.newInstance();
-                case 1:
-                    return CategoriesCatalogFragment.newInstance();
-                case 2:
-                    return ProjectsCatalogFragment.newInstance();
-                default:
-                    return null;
-            }
-        }
-
-        @Override
-        public int getCount() {
-            return 3;
-        }
-
-        @Override
-        public CharSequence getPageTitle(int position) {
-            switch (position) {
-                case 0:
-                    return getString(R.string.catalogs_receivers);
-                case 1:
-                    return getString(R.string.catalogs_categories);
-                case 2:
-                    return getString(R.string.catalogs_projects);
-                default:
-                    return null;
-            }
-        }
-    }
-
 }

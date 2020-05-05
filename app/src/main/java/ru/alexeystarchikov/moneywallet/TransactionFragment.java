@@ -4,8 +4,6 @@ import androidx.appcompat.app.AlertDialog;
 import androidx.core.app.ActivityCompat;
 import androidx.fragment.app.Fragment;
 import androidx.fragment.app.FragmentActivity;
-import androidx.fragment.app.FragmentManager;
-import androidx.fragment.app.FragmentPagerAdapter;
 import androidx.lifecycle.Observer;
 
 import android.Manifest;
@@ -27,6 +25,7 @@ import android.view.View;
 import android.view.ViewGroup;
 
 import com.google.android.material.tabs.TabLayout;
+import com.google.android.material.tabs.TabLayoutMediator;
 
 import java.math.BigDecimal;
 import java.util.ArrayList;
@@ -37,7 +36,8 @@ import javax.inject.Inject;
 
 import androidx.lifecycle.ViewModelProvider;
 import androidx.preference.PreferenceManager;
-import androidx.viewpager.widget.ViewPager;
+import androidx.viewpager2.adapter.FragmentStateAdapter;
+import androidx.viewpager2.widget.ViewPager2;
 
 import butterknife.BindView;
 import butterknife.ButterKnife;
@@ -325,8 +325,10 @@ public class TransactionFragment extends Fragment implements OnBackPressed {
         return true;
     }
 
+    @BindView(R.id.tabs)
+    TabLayout tabLayout;
     @BindView(R.id.viewpager)
-    ViewPager mViewPager;
+    ViewPager2 mViewPager;
 
     @Nullable
     @Override
@@ -337,10 +339,43 @@ public class TransactionFragment extends Fragment implements OnBackPressed {
 
         mUnbinder = ButterKnife.bind(this, view);
 
-        setupViewPager(mViewPager);
+        if (getActivity() != null) {
+            mViewPager.setAdapter(new FragmentStateAdapter(getActivity()) {
+                @NonNull
+                @Override
+                public Fragment createFragment(int position) {
+                    switch (position) {
+                        case 0:
+                            return TransactionTransactionFragment.newInstance();
+                        case 1:
+                            return TransactionSplitsFragment.newInstance();
+                        case 2:
+                            return TransactionRecurringFragment.newInstance();
+                    }
+                    return TransactionTransactionFragment.newInstance();
+                }
 
-        TabLayout tabLayout = view.findViewById(R.id.tabs);
-        tabLayout.setupWithViewPager(mViewPager);
+                @Override
+                public int getItemCount() {
+                    return mViewModel.isScheduledMode() ? 3 : 2;
+                }
+            });
+            new TabLayoutMediator(tabLayout, mViewPager,
+                    (tab, position) -> {
+                        switch (position) {
+                            case 0:
+                                tab.setText(R.string.transaction_text);
+                                break;
+                            case 1:
+                                tab.setText(R.string.splits_text);
+                                break;
+                            case 2:
+                                tab.setText(R.string.recurring_text);
+                                break;
+                        }
+                    }
+            ).attach();
+        }
 
         return view;
     }
@@ -444,80 +479,4 @@ public class TransactionFragment extends Fragment implements OnBackPressed {
             }
         }
     }
-
-    private void setupViewPager(ViewPager viewPager) {
-        ViewPagerAdapter adapter = new ViewPagerAdapter(this.getChildFragmentManager());
-        TransactionTransactionFragment transactionFragment = null;
-        TransactionSplitsFragment splitsFragment = null;
-        TransactionRecurringFragment recurringFragment = null;
-        List<Fragment> fragments = this.getChildFragmentManager().getFragments();
-        if (fragments.isEmpty()) {
-            if (getArguments() != null) {
-                transactionFragment = TransactionTransactionFragment.newInstance();
-                splitsFragment = TransactionSplitsFragment.newInstance();
-                if (mViewModel.isScheduledMode()) {
-                    recurringFragment =
-                            TransactionRecurringFragment.newInstance();
-                }
-            }
-        } else {
-            transactionFragment = (TransactionTransactionFragment) fragments.get(0);
-            splitsFragment = (TransactionSplitsFragment) fragments.get(1);
-            if (mViewModel.isScheduledMode()) {
-                if (fragments.size() > 2) {
-                    recurringFragment = (TransactionRecurringFragment) fragments.get(2);
-                }
-            }
-        }
-        if (transactionFragment != null) {
-            adapter.addFragment(
-                    transactionFragment,
-                    getString(R.string.transaction_text)
-            );
-        }
-        if (splitsFragment != null) {
-            adapter.addFragment(
-                    splitsFragment,
-                    getString(R.string.splits_text)
-            );
-        }
-        if (mViewModel.isScheduledMode() && recurringFragment != null) {
-            adapter.addFragment(
-                    recurringFragment,
-                    getString(R.string.recurring_text)
-            );
-        }
-        viewPager.setAdapter(adapter);
-    }
-
-    private static class ViewPagerAdapter extends FragmentPagerAdapter {
-        private final List<Fragment> mFragmentList = new ArrayList<>();
-        private final List<String> mFragmentTitleList = new ArrayList<>();
-
-        ViewPagerAdapter(FragmentManager manager) {
-            super(manager, FragmentPagerAdapter.BEHAVIOR_RESUME_ONLY_CURRENT_FRAGMENT);
-        }
-
-        @NonNull
-        @Override
-        public Fragment getItem(int position) {
-            return mFragmentList.get(position);
-        }
-
-        @Override
-        public int getCount() {
-            return mFragmentList.size();
-        }
-
-        void addFragment(Fragment fragment, String title) {
-            mFragmentList.add(fragment);
-            mFragmentTitleList.add(title);
-        }
-
-        @Override
-        public CharSequence getPageTitle(int position) {
-            return mFragmentTitleList.get(position);
-        }
-    }
-
 }
