@@ -9,8 +9,8 @@ import android.view.MenuInflater;
 import android.view.MenuItem;
 import android.view.View;
 import android.view.ViewGroup;
+import android.widget.ProgressBar;
 
-import com.daimajia.numberprogressbar.NumberProgressBar;
 import com.google.android.material.bottomnavigation.BottomNavigationView;
 
 import javax.inject.Inject;
@@ -62,7 +62,7 @@ public class ReportViewFragment extends Fragment implements OnBackPressed {
     private CustomReportViewModel viewModel;
     private Unbinder unbinder;
     @BindView(R.id.progressBar)
-    NumberProgressBar progressBar;
+    ProgressBar progressBar;
     @BindView(R.id.report_selection)
     BottomNavigationView navigationBar;
 
