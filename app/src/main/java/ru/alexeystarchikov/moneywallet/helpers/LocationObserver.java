@@ -5,6 +5,7 @@ import android.Manifest;
 import androidx.core.app.ActivityCompat;
 import androidx.lifecycle.Lifecycle;
 import androidx.lifecycle.LiveData;
+
 import android.content.Context;
 import android.content.pm.PackageManager;
 import android.location.Location;
@@ -44,15 +45,24 @@ public class LocationObserver extends LiveData<Location> {
         mTemporaryValue = true;
         checkForBetterPosition(mLocationManager.getLastKnownLocation(LocationManager.NETWORK_PROVIDER), false);
         checkForBetterPosition(mLocationManager.getLastKnownLocation(LocationManager.GPS_PROVIDER), false);
-        mLocationManager.requestLocationUpdates(LocationManager.NETWORK_PROVIDER, 0, 0, mLocationListener);
-        mLocationManager.requestLocationUpdates(LocationManager.GPS_PROVIDER, 0, 0, mLocationListener);
+        try {
+            mLocationManager.requestLocationUpdates(LocationManager.NETWORK_PROVIDER, 0, 0, mLocationListener);
+        } catch (IllegalArgumentException e) {
+            if (e.getMessage() == null || !e.getMessage().contains("provider doesn't exist"))
+                throw e;
+        }
+        try {
+            mLocationManager.requestLocationUpdates(LocationManager.GPS_PROVIDER, 0, 0, mLocationListener);
+        } catch (IllegalArgumentException e) {
+            if (e.getMessage() == null || !e.getMessage().contains("provider doesn't exist"))
+                throw e;
+        }
     }
 
     @Override
     protected void onInactive() {
         if (mLocationManager.isProviderEnabled(LocationManager.NETWORK_PROVIDER) ||
-                mLocationManager.isProviderEnabled(LocationManager.GPS_PROVIDER))
-        {
+                mLocationManager.isProviderEnabled(LocationManager.GPS_PROVIDER)) {
             mLocationManager.removeUpdates(mLocationListener);
         }
         super.onInactive();
@@ -82,9 +92,11 @@ public class LocationObserver extends LiveData<Location> {
 
     private static final int TWO_MINUTES = 1000 * 60 * 2;
 
-    /** Determines whether one Location reading is better than the current Location fix
-     * @param location  The new Location that you want to evaluate
-     * @param currentBestLocation  The current Location fix, to which you want to compare the new one
+    /**
+     * Determines whether one Location reading is better than the current Location fix
+     *
+     * @param location            The new Location that you want to evaluate
+     * @param currentBestLocation The current Location fix, to which you want to compare the new one
      */
     private boolean isBetterLocation(Location location, boolean isActual, Location currentBestLocation) {
         boolean temp = mTemporaryValue;
@@ -138,8 +150,10 @@ public class LocationObserver extends LiveData<Location> {
         return false;
     }
 
-    /** Checks whether two providers are the same */
-     private boolean isSameProvider(String provider1, String provider2) {
+    /**
+     * Checks whether two providers are the same
+     */
+    private boolean isSameProvider(String provider1, String provider2) {
         if (provider1 == null) {
             return provider2 == null;
         }
