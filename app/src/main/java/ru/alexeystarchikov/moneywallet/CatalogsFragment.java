@@ -84,10 +84,13 @@ public class CatalogsFragment extends Fragment {
                     switch (position) {
                         case 0:
                             tab.setText(R.string.catalogs_receivers);
+                            break;
                         case 1:
                             tab.setText(R.string.catalogs_categories);
+                            break;
                         case 2:
                             tab.setText(R.string.catalogs_projects);
+                            break;
                     }
                 }
         ).attach();
