@@ -32,6 +32,7 @@ import androidx.core.app.TaskStackBuilder;
 import androidx.fragment.app.Fragment;
 import androidx.fragment.app.FragmentManager;
 import androidx.preference.PreferenceManager;
+import androidx.viewpager2.adapter.FragmentStateAdapter;
 import androidx.viewpager2.widget.ViewPager2;
 import androidx.work.BackoffPolicy;
 import androidx.work.ExistingPeriodicWorkPolicy;
@@ -42,6 +43,8 @@ import androidx.work.WorkManager;
 import org.greenrobot.eventbus.EventBus;
 import org.greenrobot.eventbus.Subscribe;
 
+import ru.alexeystarchikov.moneywallet.Accounts.AccountListFragment;
+import ru.alexeystarchikov.moneywallet.Budgets.BudgetListFragment;
 import ru.alexeystarchikov.moneywallet.Dagger.App;
 import ru.alexeystarchikov.moneywallet.Dao.MoneyWalletDatabase;
 import ru.alexeystarchikov.moneywallet.Preferences.SettingsActivity;
@@ -368,9 +371,28 @@ public class MainActivity extends AppCompatActivity
     }
 
     private void setupViewPager() {
-        MainPageViewPagerAdapter adapter = new MainPageViewPagerAdapter(this);
-        adapter.notifyDataSetChanged();
-        viewPager.setAdapter(adapter);
+        viewPager.setAdapter(new FragmentStateAdapter(this) {
+            @NonNull
+            @Override
+            public Fragment createFragment(int position) {
+                switch (position){
+                    case 0:
+                        return ReviewFragment.newInstance();
+                    case 1:
+                        return AccountListFragment.newInstance();
+                    case 2:
+                        return ScheduledTransactionListFragment.newInstance();
+                    case 3:
+                        return BudgetListFragment.newInstance();
+                }
+                return ReviewFragment.newInstance();
+            }
+
+            @Override
+            public int getItemCount() {
+                return 4;
+            }
+        });
     }
 
     private void createDatabaseCheckWorker(Context context) {
