@@ -99,9 +99,6 @@ public class PINDialogFragment extends DialogFragment implements Pinview.PinView
         void onPin(boolean success);
     }
 
-    public PINDialogFragment() {
-    }
-
     private final static String NEW_PIN = "NEW_PIN";
     private final static String ASK_PIN = "ASK_PIN";
     private final static String BIOMETRICS = "BIOMETRICS";
