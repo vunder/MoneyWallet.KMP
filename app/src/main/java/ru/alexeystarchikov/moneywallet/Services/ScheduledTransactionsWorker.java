@@ -55,7 +55,7 @@ public class ScheduledTransactionsWorker extends Worker {
     @NonNull
     @Override
     public Result doWork() {
-        notifyStatus(true, true);
+        notifyStatus(true);
         try {
             setProgressAsync(getResultData()).get();
         } catch (ExecutionException | InterruptedException e) {
@@ -66,7 +66,7 @@ public class ScheduledTransactionsWorker extends Worker {
         processAutoExecution(database);
         processScheduleNotifications(database);
         database.close();
-        notifyStatus(false, true);
+        notifyStatus(false);
         return Result.success(getResultData());
     }
 
@@ -87,14 +87,14 @@ public class ScheduledTransactionsWorker extends Worker {
                 TransactionModel newTransaction = TransactionModel.toTransactionModel(ModelFactory.toNotification(database, database.getTransactionDao().get(id)));
                 TransactionsSynchronizationService.saveToCache(getApplicationContext(), null, newTransaction);
             }
-            notifyTransaction(id, database);
+            notifyAutoExecutedTransaction(id, database);
         }
         if (executed) {
             PreferencesHelper.resetReview(getApplicationContext());
         }
     }
 
-    private void notifyTransaction(int id, MoneyWalletDatabase database) {
+    private void notifyAutoExecutedTransaction(int id, MoneyWalletDatabase database) {
         Transaction transaction = database.getTransactionDao().get(id);
         Currency currency = database.getCurrencyDao().getForAccount(transaction.getAccountId());
 
@@ -150,7 +150,7 @@ public class ScheduledTransactionsWorker extends Worker {
                             "%s %s",
                             yesterday.before(scheduledTransaction.getNextPayDate()) && today.after(scheduledTransaction.getNextPayDate())
                                     ? getString(R.string.notifications_schedule_reminder_yesterday)
-                                    : sdf.format(scheduledTransaction.getDate()),
+                                    : sdf.format(scheduledTransaction.getNextPayDate()),
                             currency.amountToText(scheduledTransaction.getAmount())
                     )
             );
@@ -214,12 +214,12 @@ public class ScheduledTransactionsWorker extends Worker {
                 .build();
     }
 
-    private void notifyStatus(boolean progress, boolean success) {
+    private void notifyStatus(boolean progress) {
         SharedPreferences preferences = getApplicationContext().getSharedPreferences(this.getClass().getSimpleName(), Context.MODE_PRIVATE);
         preferences.edit()
                 .putLong(LAST_EXECUTED_TIME, Calendar.getInstance(Locale.getDefault()).getTimeInMillis())
                 .putBoolean(IS_PROGRESS, progress)
-                .putBoolean(IS_SUCCESS, success)
+                .putBoolean(IS_SUCCESS, true)
                 .apply();
     }
 }
