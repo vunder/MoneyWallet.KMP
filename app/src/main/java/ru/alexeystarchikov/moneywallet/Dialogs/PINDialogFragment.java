@@ -99,7 +99,7 @@ public class PINDialogFragment extends DialogFragment implements Pinview.PinView
         void onPin(boolean success);
     }
 
-    private PINDialogFragment() {
+    public PINDialogFragment() {
     }
 
     private final static String NEW_PIN = "NEW_PIN";
