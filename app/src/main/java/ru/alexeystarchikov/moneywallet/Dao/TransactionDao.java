@@ -64,7 +64,8 @@ public abstract class TransactionDao {
     public void removeTransaction(Transaction transaction) {
         if (transaction.getOtherTransactionId() != null) {
             Transaction otherTransaction = get(transaction.getOtherTransactionId());
-            remove(otherTransaction);
+            if (otherTransaction != null)
+                remove(otherTransaction);
         }
         remove(transaction);
     }
@@ -98,9 +99,9 @@ public abstract class TransactionDao {
             conditionsBuilder.append(String.format(Locale.getDefault(), " AND (`Transaction`.IsConfirmed=%d)", (filterMode == TransactionFilterModeEnum.NotConfirmedOnly) ? 0 : 1));
         } else if (filterMode == TransactionFilterModeEnum.ExcludeTransfers) {
             conditionsBuilder.append(" AND (`Transaction`.OtherTransactionTransactionID IS NULL)");
-        } else  if (filterMode == TransactionFilterModeEnum.Incomes) {
+        } else if (filterMode == TransactionFilterModeEnum.Incomes) {
             conditionsBuilder.append(" AND (`Transaction`.Amount>0)");
-        } else  if (filterMode == TransactionFilterModeEnum.Expenses) {
+        } else if (filterMode == TransactionFilterModeEnum.Expenses) {
             conditionsBuilder.append(" AND (`Transaction`.Amount<=0)");
         }
         parameters.add(accountId);
@@ -226,9 +227,9 @@ public abstract class TransactionDao {
             conditionsBuilder.append(String.format(Locale.getDefault(), "(`Transaction`.IsConfirmed=%d)", (filterMode == TransactionFilterModeEnum.NotConfirmedOnly) ? 0 : 1));
         } else if (filterMode == TransactionFilterModeEnum.ExcludeTransfers) {
             conditionsBuilder.append("(`Transaction`.OtherTransactionTransactionID IS NULL)");
-        } else  if (filterMode == TransactionFilterModeEnum.Incomes) {
+        } else if (filterMode == TransactionFilterModeEnum.Incomes) {
             conditionsBuilder.append("(`Transaction`.Amount>0)");
-        } else  if (filterMode == TransactionFilterModeEnum.Expenses) {
+        } else if (filterMode == TransactionFilterModeEnum.Expenses) {
             conditionsBuilder.append("(`Transaction`.Amount<=0)");
         }
 

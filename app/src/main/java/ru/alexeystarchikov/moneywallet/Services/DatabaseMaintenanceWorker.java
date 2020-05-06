@@ -17,11 +17,14 @@ import androidx.work.Data;
 import androidx.work.Worker;
 import androidx.work.WorkerParameters;
 
+import java.text.SimpleDateFormat;
 import java.util.Calendar;
 import java.util.Locale;
 import java.util.concurrent.ExecutionException;
 
 import ru.alexeystarchikov.moneywallet.Dao.MoneyWalletDatabase;
+import ru.alexeystarchikov.moneywallet.Models.Currency;
+import ru.alexeystarchikov.moneywallet.Models.Transaction;
 import ru.alexeystarchikov.moneywallet.R;
 import ru.alexeystarchikov.moneywallet.TransactionActivity;
 import ru.alexeystarchikov.moneywallet.helpers.AppLanguageHelper;
@@ -41,7 +44,7 @@ public class DatabaseMaintenanceWorker extends Worker {
     @NonNull
     @Override
     public Result doWork() {
-        notifyStatus(true, true);
+        notifyStatus(true);
         try {
             setProgressAsync(getResultData()).get();
         } catch (ExecutionException | InterruptedException e) {
@@ -53,9 +56,10 @@ public class DatabaseMaintenanceWorker extends Worker {
         checkCategoriesFullName(database.getOpenHelper().getWritableDatabase());
         checkProjectsFullName(database.getOpenHelper().getWritableDatabase());
         checkSplitsSum(database.getOpenHelper().getWritableDatabase());
+        checkTransfers(database);
         database.close();
 
-        notifyStatus(false, true);
+        notifyStatus(false);
         return Result.success(getResultData());
     }
 
@@ -146,18 +150,73 @@ public class DatabaseMaintenanceWorker extends Worker {
         }
     }
 
+    private void checkTransfers(MoneyWalletDatabase database) {
+        SupportSQLiteDatabase db = database.getOpenHelper().getReadableDatabase();
+        try (Cursor cursor = db.query("SELECT * FROM `Transaction` WHERE OtherTransactionTransactionID IS NOT NULL")) {
+            int idColumn = -1;
+            int otherIdColumn = -1;
+            if (cursor.moveToNext()) {
+                idColumn = cursor.getColumnIndex("TransactionID");
+                otherIdColumn = cursor.getColumnIndex("OtherTransactionTransactionID");
+            }
+            do {
+                int otherId = cursor.getInt(otherIdColumn);
+                if (!transactionExists(otherId, db)) {
+                    Transaction transaction = database.getTransactionDao().get(cursor.getInt(idColumn));
+                    notifyWrongTransfer(transaction, database.getCurrencyDao().getForAccount(transaction.getAccountId()));
+                }
+            } while (cursor.moveToNext());
+        }
+    }
+
+    private boolean transactionExists(int id, SupportSQLiteDatabase database) {
+        try (Cursor cursor = database.query("SELECT * FROM `Transaction` WHERE TransactionID=?", new Object[]{id})) {
+            return cursor.moveToNext();
+        }
+    }
+
+    private void notifyWrongTransfer(Transaction transaction, Currency currency) {
+        Intent activityIntent = TransactionActivity.newIntent(getApplicationContext(), transaction.getId());
+        // Using different requestCode to avoid the same intent for all notifications
+        // Other way - set different action for activityIntent
+        // https://medium.com/@krossovochkin/android-notifications-overview-and-pitfalls-517d1118ec83
+        PendingIntent contentIntent =
+                PendingIntent.getActivity(getApplicationContext(), transaction.getId(), activityIntent, PendingIntent.FLAG_UPDATE_CURRENT);
+
+        Notification.Builder builder = (
+                Build.VERSION.SDK_INT >= Build.VERSION_CODES.O
+                        ? new Notification.Builder(getApplicationContext(), CHANNEL_ID)
+                        : new Notification.Builder(getApplicationContext())
+        )
+                .setSmallIcon(R.drawable.ic_stat_tile)
+                .setContentTitle(getString(R.string.notifications_database_check_transfer_title))
+                .setAutoCancel(true)
+                .setStyle(new Notification.BigTextStyle()
+                        .setSummaryText(getString(R.string.notifications_database_check_transfer_message))
+                        .bigText(getApplicationContext().getString(
+                                R.string.notifications_database_check_transfer_message_details,
+                                new SimpleDateFormat("dd.MM.yyyy", Locale.getDefault()).format(transaction.getDate()),
+                                currency.amountToText(transaction.getAmount())
+                                )
+                        )
+                )
+                .setContentIntent(contentIntent);
+        NotificationManagerCompat notificationManager = NotificationManagerCompat.from(getApplicationContext());
+        notificationManager.notify(transaction.getId(), builder.build());
+    }
+
     private Data getResultData() {
         return new Data.Builder()
                 .putLong(LAST_EXECUTED_TIME, Calendar.getInstance(Locale.getDefault()).getTimeInMillis())
                 .build();
     }
 
-    private void notifyStatus(boolean progress, boolean success) {
+    private void notifyStatus(boolean progress) {
         SharedPreferences preferences = getApplicationContext().getSharedPreferences(this.getClass().getSimpleName(), Context.MODE_PRIVATE);
         preferences.edit()
                 .putLong(LAST_EXECUTED_TIME, Calendar.getInstance(Locale.getDefault()).getTimeInMillis())
                 .putBoolean(IS_PROGRESS, progress)
-                .putBoolean(IS_SUCCESS, success)
+                .putBoolean(IS_SUCCESS, true)
                 .apply();
     }
 }
