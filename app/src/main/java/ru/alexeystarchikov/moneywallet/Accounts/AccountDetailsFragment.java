@@ -420,7 +420,7 @@ public class AccountDetailsFragment extends Fragment implements OnBackPressed {
                                 return new ItemDetailsLookup.ItemDetails<Long>() {
                                     @Override
                                     public int getPosition() {
-                                        return vh.getAdapterPosition();
+                                        return vh.getBindingAdapterPosition();
                                     }
 
                                     @Override
@@ -450,9 +450,9 @@ public class AccountDetailsFragment extends Fragment implements OnBackPressed {
                 return true;
             }
         }).build();
-        tracker.addObserver(new SelectionTracker.SelectionObserver() {
+        tracker.addObserver(new SelectionTracker.SelectionObserver<Long>() {
             @Override
-            public void onItemStateChanged(@NonNull Object key, boolean selected) {
+            public void onItemStateChanged(@NonNull Long key, boolean selected) {
                 if (!tracker.hasSelection()) {
                     selectionMode = false;
                 }

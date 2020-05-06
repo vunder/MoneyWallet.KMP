@@ -280,7 +280,7 @@ public class ReportsListFragment extends Fragment {
                     ? new ReportGroupHolder(layoutInflater, parent)
                     : new ReportItemHolder(layoutInflater, parent);
             viewHolder.itemView.setOnLongClickListener(v -> {
-                setPosition(viewHolder.getAdapterPosition());
+                setPosition(viewHolder.getBindingAdapterPosition());
                 return false;
             });
             return viewHolder;

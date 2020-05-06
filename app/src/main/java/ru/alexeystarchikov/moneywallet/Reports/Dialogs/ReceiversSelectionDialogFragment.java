@@ -206,7 +206,7 @@ public class ReceiversSelectionDialogFragment extends DialogFragment {
                                                                 return new ItemDetailsLookup.ItemDetails<Long>() {
                                                                     @Override
                                                                     public int getPosition() {
-                                                                        return vh.getAdapterPosition();
+                                                                        return vh.getBindingAdapterPosition();
                                                                     }
 
                                                                     @Override
@@ -232,7 +232,7 @@ public class ReceiversSelectionDialogFragment extends DialogFragment {
                                                 tracker.select((long) items.get(i).getId());
                                             }
                                         }
-                                        tracker.addObserver(new SelectionTracker.SelectionObserver() {
+                                        tracker.addObserver(new SelectionTracker.SelectionObserver<Long>() {
                                             @Override
                                             public void onSelectionChanged() {
                                                 raiseNoneSelected();

@@ -81,7 +81,7 @@ public class AccountsGroupsAdapter extends RecyclerView.Adapter<RecyclerView.Vie
                 ? new GroupHolder(layoutInflater, parent)
                 : new AccountHolder(layoutInflater, parent);
         viewHolder.itemView.setOnLongClickListener(v -> {
-            setPosition(viewHolder.getAdapterPosition());
+            setPosition(viewHolder.getBindingAdapterPosition());
             return false;
         });
 
@@ -194,7 +194,7 @@ public class AccountsGroupsAdapter extends RecyclerView.Adapter<RecyclerView.Vie
                             .setNegativeButton(R.string.dialog_cancel, null)
                             .setPositiveButton(R.string.account_group_delete_button_yes, (dialogInterface, what) -> {
                                 mDatabase.getAccountDao().remove(mItem.Group);
-                                int position = getAdapterPosition();
+                                int position = getBindingAdapterPosition();
                                 int endPosition = position + 1;
                                 while (endPosition < mItems.size() && !mItems.get(endPosition).IsHeader) {
                                     ++endPosition;

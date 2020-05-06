@@ -749,7 +749,7 @@ public class AccountListFragment extends Fragment implements OnBackPressed {
                     break;
             }
             viewHolder.itemView.setOnLongClickListener(v -> {
-                setPosition(viewHolder.getAdapterPosition());
+                setPosition(viewHolder.getBindingAdapterPosition());
                 return false;
             });
             return viewHolder;
@@ -853,13 +853,13 @@ public class AccountListFragment extends Fragment implements OnBackPressed {
         public boolean onMove(@NonNull RecyclerView recyclerView,
                               @NonNull RecyclerView.ViewHolder viewHolder,
                               @NonNull RecyclerView.ViewHolder target) {
-            contract.onViewMoved(viewHolder.getAdapterPosition(), target.getAdapterPosition());
+            contract.onViewMoved(viewHolder.getBindingAdapterPosition(), target.getAdapterPosition());
             return true;
         }
 
         @Override
         public void onSwiped(@NonNull RecyclerView.ViewHolder viewHolder, int direction) {
-            contract.onViewSwiped(viewHolder.getAdapterPosition());
+            contract.onViewSwiped(viewHolder.getBindingAdapterPosition());
         }
 
         @Override

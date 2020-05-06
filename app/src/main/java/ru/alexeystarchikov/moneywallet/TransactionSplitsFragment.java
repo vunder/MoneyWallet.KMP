@@ -240,7 +240,7 @@ public class TransactionSplitsFragment extends TransactionFragmentBase {
             }
             holder.bind(split, mCurrency, mCategories, mProjects);
             holder.itemView.setOnLongClickListener(v -> {
-                setPosition(holder.getAdapterPosition());
+                setPosition(holder.getBindingAdapterPosition());
                 return false;
             });
         }

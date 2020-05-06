@@ -406,7 +406,7 @@ public class AccountGroupEditFragment extends Fragment implements OnBackPressed 
                 viewHolder = new AccountHolder(layoutInflater, parent);
             }
             viewHolder.itemView.setOnLongClickListener(v -> {
-                setPosition(viewHolder.getAdapterPosition());
+                setPosition(viewHolder.getBindingAdapterPosition());
                 return false;
             });
             return viewHolder;

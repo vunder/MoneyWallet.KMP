@@ -240,7 +240,7 @@ public class ScheduledTransactionAdapter extends RecyclerView.Adapter<RecyclerVi
                 break;
         }
         viewHolder.itemView.setOnLongClickListener(v -> {
-            setPosition(viewHolder.getAdapterPosition());
+            setPosition(viewHolder.getBindingAdapterPosition());
             return false;
         });
         return viewHolder;

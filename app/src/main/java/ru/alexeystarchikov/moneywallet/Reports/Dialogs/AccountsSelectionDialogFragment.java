@@ -179,7 +179,7 @@ public class AccountsSelectionDialogFragment extends DialogFragment {
                                                 return new ItemDetailsLookup.ItemDetails<Long>() {
                                                     @Override
                                                     public int getPosition() {
-                                                        return vh.getAdapterPosition();
+                                                        return vh.getBindingAdapterPosition();
                                                     }
 
                                                     @Override
@@ -204,7 +204,7 @@ public class AccountsSelectionDialogFragment extends DialogFragment {
                                 tracker.select((long) list.get(i).getId());
                             }
                         }
-                        tracker.addObserver(new SelectionTracker.SelectionObserver() {
+                        tracker.addObserver(new SelectionTracker.SelectionObserver<Long>() {
                             @Override
                             public void onSelectionChanged() {
                                 raiseNoneSelected();

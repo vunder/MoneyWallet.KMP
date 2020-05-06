@@ -226,7 +226,7 @@ public class CategoriesSelectionDialogFragment extends DialogFragment {
                                         return new ItemDetailsLookup.ItemDetails<Long>() {
                                             @Override
                                             public int getPosition() {
-                                                return vh.getAdapterPosition();
+                                                return vh.getBindingAdapterPosition();
                                             }
 
                                             @Override
@@ -277,9 +277,9 @@ public class CategoriesSelectionDialogFragment extends DialogFragment {
                         tracker.select((long) list.get(i).getId());
                     }
                 }
-                tracker.addObserver(new SelectionTracker.SelectionObserver() {
+                tracker.addObserver(new SelectionTracker.SelectionObserver<Long>() {
                     @Override
-                    public void onItemStateChanged(@NonNull Object key, boolean selected) {
+                    public void onItemStateChanged(@NonNull Long key, boolean selected) {
                         if (ignoreRecursiveSelection)
                             return;
 
@@ -287,7 +287,7 @@ public class CategoriesSelectionDialogFragment extends DialogFragment {
 
                         List<Long> ids = new ArrayList<>();
                         List<Category> queue = new ArrayList<>();
-                        int id = ((Long) key).intValue();
+                        int id = key.intValue();
                         for (Category item : items) {
                             if (item.getId() == id) {
                                 queue.add(item);

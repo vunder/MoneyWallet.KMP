@@ -199,7 +199,7 @@ public class CategoriesCatalogFragment extends Fragment {
             Category category = mCategories.get(position);
             holder.bind(category);
             holder.itemView.setOnLongClickListener(v -> {
-                setPosition(holder.getAdapterPosition());
+                setPosition(holder.getBindingAdapterPosition());
                 return false;
             });
         }

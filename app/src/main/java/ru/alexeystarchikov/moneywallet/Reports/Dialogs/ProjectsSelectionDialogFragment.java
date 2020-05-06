@@ -194,7 +194,7 @@ public class ProjectsSelectionDialogFragment extends DialogFragment {
                                     return new ItemDetailsLookup.ItemDetails<Long>() {
                                         @Override
                                         public int getPosition() {
-                                            return vh.getAdapterPosition();
+                                            return vh.getBindingAdapterPosition();
                                         }
 
                                         @Override
@@ -220,9 +220,9 @@ public class ProjectsSelectionDialogFragment extends DialogFragment {
                     tracker.select((long) list.get(i).getId());
                 }
             }
-            tracker.addObserver(new SelectionTracker.SelectionObserver() {
+            tracker.addObserver(new SelectionTracker.SelectionObserver<Long>() {
                 @Override
-                public void onItemStateChanged(@NonNull Object key, boolean selected) {
+                public void onItemStateChanged(@NonNull Long key, boolean selected) {
                     if (ignoreRecursiveSelection)
                         return;
 
@@ -230,7 +230,7 @@ public class ProjectsSelectionDialogFragment extends DialogFragment {
 
                     List<Long> ids = new ArrayList<>();
                     List<Project> queue = new ArrayList<>();
-                    int id = ((Long) key).intValue();
+                    int id = key.intValue();
                     for (Project item : items) {
                         if (item.getId() == id) {
                             queue.add(item);

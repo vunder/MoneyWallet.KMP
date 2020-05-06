@@ -100,7 +100,7 @@ public class CsvFieldsOrderDialogFragment extends DialogFragment {
         public void onBindViewHolder(@NonNull RecyclerView.ViewHolder holder, int position) {
             CheckBox checkBox = holder.itemView.findViewById(R.id.checkBox);
             checkBox.setOnCheckedChangeListener((buttonView, isChecked) -> {
-                int p = holder.getAdapterPosition();
+                int p = holder.getBindingAdapterPosition();
                 map.put(items.get(p), isChecked);
             });
             ExportField key = items.get(position);
@@ -154,13 +154,13 @@ public class CsvFieldsOrderDialogFragment extends DialogFragment {
         public boolean onMove(@NonNull RecyclerView recyclerView,
                               @NonNull RecyclerView.ViewHolder viewHolder,
                               @NonNull RecyclerView.ViewHolder target) {
-            contract.onViewMoved(viewHolder.getAdapterPosition(), target.getAdapterPosition());
+            contract.onViewMoved(viewHolder.getBindingAdapterPosition(), target.getAdapterPosition());
             return true;
         }
 
         @Override
         public void onSwiped(@NonNull RecyclerView.ViewHolder viewHolder, int direction) {
-            contract.onViewSwiped(viewHolder.getAdapterPosition());
+            contract.onViewSwiped(viewHolder.getBindingAdapterPosition());
         }
 
         @Override
