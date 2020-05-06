@@ -695,5 +695,8 @@ Inputed value %s is equals to "%s" account balance %s</string>
     <string name="notifications_database_check_splits_title">Splits sum error</string>
     <string name="notifications_database_check_splits_message">Splits sum do not match transaction amount</string>
     <string name="notifications_database_check_splits_message_details">Splits sum is %.2f. Transaction amount is %.2f. You need to match those values</string>
+    <string name="notifications_database_check_transfer_title">Error in transfer</string>
+    <string name="notifications_database_check_transfer_message">Transfer is inconsistent: paired transaction does not exists</string>
+    <string name="notifications_database_check_transfer_message_details">Transfer from %s with amount %s is pointing to transaction that does not exists</string>
 
 </resources>
