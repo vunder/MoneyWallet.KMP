@@ -1,5 +1,7 @@
 package ru.alexeystarchikov.moneywallet.Models;
 
+import androidx.annotation.NonNull;
+
 public enum LocationSourceEnum {
     None,
     Cellular,
@@ -9,6 +11,8 @@ public enum LocationSourceEnum {
     Unknown,
     Manual;
 
+    @NonNull
+    @Override
     public String toString() {
         switch (this) {
             case None:
