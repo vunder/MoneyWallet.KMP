@@ -1,9 +1,11 @@
 package ru.alexeystarchikov.moneywallet.Dialogs;
 
+import android.Manifest;
 import android.annotation.SuppressLint;
 import android.app.AlertDialog;
 import android.app.Dialog;
 import android.content.SharedPreferences;
+import android.content.pm.PackageManager;
 import android.os.Bundle;
 
 import androidx.annotation.NonNull;
@@ -24,6 +26,7 @@ import javax.inject.Inject;
 
 import androidx.appcompat.widget.SearchView;
 import androidx.appcompat.widget.Toolbar;
+import androidx.core.app.ActivityCompat;
 import androidx.fragment.app.DialogFragment;
 import androidx.preference.PreferenceManager;
 import androidx.recyclerview.widget.LinearLayoutManager;
@@ -107,15 +110,20 @@ public class ReceiverSelectionDialogFragment extends DialogFragment {
 
         if (getActivity() != null) {
             ((App) getActivity().getApplication()).getAppComponent().inject(this);
-        }
-        Bundle arguments = getArguments();
-        if (arguments != null) {
-            hasLocation = arguments.containsKey(ARG_LATITUDE) && arguments.containsKey(ARG_LONGITUDE);
-            if (hasLocation) {
-                latitude = arguments.getDouble(ARG_LATITUDE, 200);
-                longitude = arguments.getDouble(ARG_LONGITUDE, 200);
+
+            if (ActivityCompat.checkSelfPermission(
+                    getActivity(),
+                    Manifest.permission.ACCESS_FINE_LOCATION) == PackageManager.PERMISSION_GRANTED) {
+                Bundle arguments = getArguments();
+                if (arguments != null) {
+                    hasLocation = arguments.containsKey(ARG_LATITUDE) && arguments.containsKey(ARG_LONGITUDE);
+                    if (hasLocation) {
+                        latitude = arguments.getDouble(ARG_LATITUDE, 200);
+                        longitude = arguments.getDouble(ARG_LONGITUDE, 200);
+                    }
+                    hasLocation = latitude != 200 && longitude != 200;
+                }
             }
-            hasLocation = latitude != 200 && longitude != 200;
         }
     }
 
