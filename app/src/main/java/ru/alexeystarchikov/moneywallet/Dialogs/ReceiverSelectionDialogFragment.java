@@ -26,6 +26,7 @@ import androidx.appcompat.widget.Toolbar;
 import androidx.fragment.app.DialogFragment;
 import androidx.preference.PreferenceManager;
 import androidx.recyclerview.widget.LinearLayoutManager;
+import androidx.recyclerview.widget.MergeAdapter;
 import androidx.recyclerview.widget.RecyclerView;
 
 import butterknife.BindView;
@@ -38,15 +39,17 @@ import ru.alexeystarchikov.moneywallet.Dao.MoneyWalletDatabase;
 import ru.alexeystarchikov.moneywallet.Models.Receiver;
 import ru.alexeystarchikov.moneywallet.R;
 import ru.alexeystarchikov.moneywallet.RxExtentions.RxSearchView;
+import ru.alexeystarchikov.moneywallet.StringUtils;
 
 import static ru.alexeystarchikov.moneywallet.Settings.SEARCH_DELAY;
 
 public class ReceiverSelectionDialogFragment extends DialogFragment {
-
     private static final String ARG_RECEIVER_ID = ReceiverSelectionDialogFragment.class.getName() + ".RECEIVER_ID";
+    private static final String ARG_LATITUDE = ReceiverSelectionDialogFragment.class.getName() + ".LATITUDE";
+    private static final String ARG_LONGITUDE = ReceiverSelectionDialogFragment.class.getName() + ".LONGITUDE";
 
     @Inject
-    MoneyWalletDatabase mDatabase;
+    MoneyWalletDatabase database;
     @BindView(R.id.recycler_view)
     RecyclerView recyclerView;
     @BindView(R.id.toolbar)
@@ -55,6 +58,10 @@ public class ReceiverSelectionDialogFragment extends DialogFragment {
     private Unbinder unbinder;
     private ReceiverSelectionDialogListener receiverSelectionDialogListener;
     private ReceiverAdapter adapter;
+    private ClosestReceiverAdapter adapterClosest;
+    private boolean hasLocation;
+    private double latitude;
+    private double longitude;
 
     public interface ReceiverSelectionDialogListener {
         void onReceiverSelected(Receiver receiver);
@@ -67,16 +74,19 @@ public class ReceiverSelectionDialogFragment extends DialogFragment {
     public ReceiverSelectionDialogFragment() {
     }
 
-    public static ReceiverSelectionDialogFragment newInstance(@Nullable Receiver receiver) {
-        return newInstance(receiver != null ? receiver.getId() : null);
+    public static ReceiverSelectionDialogFragment newInstance(@Nullable Receiver receiver, @Nullable Double latitude, @Nullable Double longitude) {
+        return newInstance(receiver != null ? receiver.getId() : null, latitude, longitude);
     }
 
-    public static ReceiverSelectionDialogFragment newInstance(Integer receiverId) {
+    public static ReceiverSelectionDialogFragment newInstance(Integer receiverId, @Nullable Double latitude, @Nullable Double longitude) {
         ReceiverSelectionDialogFragment fragment = new ReceiverSelectionDialogFragment();
         Bundle args = new Bundle();
-        if (receiverId != null && receiverId > 0) {
+        if (receiverId != null && receiverId > 0)
             args.putInt(ARG_RECEIVER_ID, receiverId);
-        }
+        if (latitude != null)
+            args.putDouble(ARG_LATITUDE, latitude);
+        if (longitude != null)
+            args.putDouble(ARG_LONGITUDE, longitude);
         fragment.setArguments(args);
         return fragment;
     }
@@ -87,6 +97,15 @@ public class ReceiverSelectionDialogFragment extends DialogFragment {
 
         if (getActivity() != null) {
             ((App) getActivity().getApplication()).getAppComponent().inject(this);
+        }
+        Bundle arguments = getArguments();
+        if (arguments != null) {
+            hasLocation = arguments.containsKey(ARG_LATITUDE) && arguments.containsKey(ARG_LONGITUDE);
+            if (hasLocation) {
+                latitude = arguments.getDouble(ARG_LATITUDE, 200);
+                longitude = arguments.getDouble(ARG_LONGITUDE, 200);
+            }
+            hasLocation = latitude == 200 || longitude == 200;
         }
     }
 
@@ -108,7 +127,8 @@ public class ReceiverSelectionDialogFragment extends DialogFragment {
         recyclerView = dialogView.findViewById(R.id.recycler_view);
         recyclerView.setLayoutManager(new LinearLayoutManager(getContext()));
         adapter = new ReceiverAdapter();
-        recyclerView.setAdapter(adapter);
+        adapterClosest = new ClosestReceiverAdapter();
+        recyclerView.setAdapter(new MergeAdapter(adapterClosest, adapter));
         queryReceivers("");
         SearchView searchView = dialogView.findViewById(R.id.search_view);
         RxSearchView.queryTextChangeEvents(searchView)
@@ -149,8 +169,15 @@ public class ReceiverSelectionDialogFragment extends DialogFragment {
     }
 
     private void queryReceivers(String searchText) {
+        if (!StringUtils.isEmpty(searchText)) {
+            adapterClosest.setItems(new ArrayList<>());
+        } else if (hasLocation) {
+            adapterClosest.setItems(
+                    database.getReceiverDao().getClosestReceivers(latitude, longitude)
+            );
+        }
         if (getContext() != null) {
-            mDatabase
+            database
                     .getReceiverDao()
                     .getAll(searchText)
                     .observe(this, list -> {
@@ -177,9 +204,8 @@ public class ReceiverSelectionDialogFragment extends DialogFragment {
 
     private class ReceiverHolder extends RecyclerView.ViewHolder
             implements View.OnClickListener {
-
         private TextView nameTextView;
-        Receiver receiver;
+        private Receiver receiver;
 
         ReceiverHolder(LayoutInflater inflater, ViewGroup parent) {
             super(inflater.inflate(R.layout.list_item_simple_receiver, parent, false));
@@ -197,7 +223,6 @@ public class ReceiverSelectionDialogFragment extends DialogFragment {
         public void onClick(View view) {
             setSelectedReceiver(receiver);
         }
-
     }
 
     private class ReceiverAdapter extends RecyclerView.Adapter<ReceiverHolder> {
@@ -228,4 +253,54 @@ public class ReceiverSelectionDialogFragment extends DialogFragment {
         }
     }
 
+    private class ClosestReceiverHolder extends RecyclerView.ViewHolder
+            implements View.OnClickListener {
+        private TextView nameTextView;
+        private Receiver receiver;
+
+        ClosestReceiverHolder(LayoutInflater inflater, ViewGroup parent) {
+            super(inflater.inflate(R.layout.list_item_closest_receiver, parent, false));
+
+            itemView.setOnClickListener(this);
+            nameTextView = itemView.findViewById(R.id.receiver_name);
+        }
+
+        public void bind(Receiver receiver) {
+            this.receiver = receiver;
+            nameTextView.setText(this.receiver.getName());
+        }
+
+        @Override
+        public void onClick(View view) {
+            setSelectedReceiver(receiver);
+        }
+    }
+
+    private class ClosestReceiverAdapter extends RecyclerView.Adapter<ClosestReceiverHolder> {
+        private List<Receiver> receivers = new ArrayList<>();
+
+        @Override
+        public int getItemCount() {
+            return receivers.size();
+        }
+
+        @Override
+        public void onBindViewHolder(@NonNull ClosestReceiverHolder holder, int position) {
+            Receiver receiver = receivers.get(position);
+            holder.bind(receiver);
+        }
+
+        @NonNull
+        @Override
+        public ClosestReceiverHolder onCreateViewHolder(@NonNull ViewGroup parent, int viewType) {
+            LayoutInflater layoutInflater = LayoutInflater.from(getContext());
+            return new ClosestReceiverHolder(layoutInflater, parent);
+        }
+
+        void setItems(List<Receiver> receivers) {
+            this.receivers.clear();
+            this.receivers.addAll(receivers);
+            notifyDataSetChanged();
+        }
+    }
 }
