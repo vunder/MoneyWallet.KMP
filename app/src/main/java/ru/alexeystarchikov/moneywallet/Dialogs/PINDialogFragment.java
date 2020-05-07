@@ -106,6 +106,8 @@ public class PINDialogFragment extends DialogFragment implements Pinview.PinView
     private final static String PIN = "PIN";
     private final static String CAN_DISMISS = "CAN_DISMISS";
 
+    public PINDialogFragment() {}
+
     private Pinview pinEntryView;
     private TextView messageTextView;
     private ImageView imageView;
