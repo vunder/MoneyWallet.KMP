@@ -17,6 +17,7 @@ import android.widget.TextView;
 
 import java.util.ArrayList;
 import java.util.List;
+import java.util.Locale;
 import java.util.concurrent.TimeUnit;
 
 import javax.inject.Inject;
@@ -37,6 +38,7 @@ import io.reactivex.schedulers.Schedulers;
 import ru.alexeystarchikov.moneywallet.Dagger.App;
 import ru.alexeystarchikov.moneywallet.Dao.MoneyWalletDatabase;
 import ru.alexeystarchikov.moneywallet.Models.Receiver;
+import ru.alexeystarchikov.moneywallet.Models.ReceiverWithLocation;
 import ru.alexeystarchikov.moneywallet.R;
 import ru.alexeystarchikov.moneywallet.RxExtentions.RxSearchView;
 import ru.alexeystarchikov.moneywallet.StringUtils;
@@ -181,8 +183,9 @@ public class ReceiverSelectionDialogFragment extends DialogFragment {
         if (!StringUtils.isEmpty(searchText)) {
             adapterClosest.setItems(new ArrayList<>());
         } else if (hasLocation) {
-            List<Receiver> receivers = database.getReceiverDao().getClosestReceivers(latitude, longitude);
+            List<ReceiverWithLocation> receivers = database.getReceiverDao().getClosestReceivers(latitude, longitude);
             shift = receivers.size();
+            adapterClosest.setLocation(latitude, longitude);
             adapterClosest.setItems(receivers);
         }
         if (getContext() != null) {
@@ -266,28 +269,57 @@ public class ReceiverSelectionDialogFragment extends DialogFragment {
     private class ClosestReceiverHolder extends RecyclerView.ViewHolder
             implements View.OnClickListener {
         private TextView nameTextView;
-        private Receiver receiver;
+        private TextView distanceTextView;
+        private ReceiverWithLocation receiver;
 
         ClosestReceiverHolder(LayoutInflater inflater, ViewGroup parent) {
             super(inflater.inflate(R.layout.list_item_closest_receiver, parent, false));
 
             itemView.setOnClickListener(this);
             nameTextView = itemView.findViewById(R.id.receiver_name);
+            distanceTextView = itemView.findViewById(R.id.distance);
         }
 
-        public void bind(Receiver receiver) {
+        public void bind(ReceiverWithLocation receiver, double latitude, double longitude) {
             this.receiver = receiver;
-            nameTextView.setText(this.receiver.getName());
+            nameTextView.setText(this.receiver.name);
+            double d = getDistance(receiver.latitude, receiver.longitude, latitude, longitude);
+            if (d < 1200) {
+                distanceTextView.setText(String.format(Locale.getDefault(), "%dm", (int) d));
+            } else {
+                distanceTextView.setText(String.format(Locale.getDefault(), "%.1fKm", d / 1000d));
+            }
         }
 
         @Override
         public void onClick(View view) {
-            setSelectedReceiver(receiver);
+            Receiver r = new Receiver();
+            r.setId(receiver.id);
+            r.setName(receiver.name);
+            r.setDescription(receiver.description);
+            setSelectedReceiver(r);
+        }
+
+        private double getDistance(double lat1, double lon1, double lat2, double lon2) {
+            double R = 6371e3; // metres
+            double f1 = lat1 * Math.PI / 180; // φ, λ in radians
+            double f2 = lat2 * Math.PI / 180;
+            double df = (lat2 - lat1) * Math.PI / 180;
+            double dl = (lon2 - lon1) * Math.PI / 180;
+
+            double a = Math.sin(df / 2) * Math.sin(df / 2) +
+                    Math.cos(f1) * Math.cos(f2) *
+                            Math.sin(dl / 2) * Math.sin(dl / 2);
+            double c = 2 * Math.atan2(Math.sqrt(a), Math.sqrt(1 - a));
+
+            return R * c; // in metres
         }
     }
 
     private class ClosestReceiverAdapter extends RecyclerView.Adapter<ClosestReceiverHolder> {
-        private List<Receiver> receivers = new ArrayList<>();
+        private List<ReceiverWithLocation> receivers = new ArrayList<>();
+        private Double latitude;
+        private Double longitude;
 
         @Override
         public int getItemCount() {
@@ -296,8 +328,8 @@ public class ReceiverSelectionDialogFragment extends DialogFragment {
 
         @Override
         public void onBindViewHolder(@NonNull ClosestReceiverHolder holder, int position) {
-            Receiver receiver = receivers.get(position);
-            holder.bind(receiver);
+            ReceiverWithLocation receiver = receivers.get(position);
+            holder.bind(receiver, latitude, longitude);
         }
 
         @NonNull
@@ -307,9 +339,15 @@ public class ReceiverSelectionDialogFragment extends DialogFragment {
             return new ClosestReceiverHolder(layoutInflater, parent);
         }
 
-        void setItems(List<Receiver> receivers) {
+        void setItems(List<ReceiverWithLocation> receivers) {
             this.receivers.clear();
             this.receivers.addAll(receivers);
+            notifyDataSetChanged();
+        }
+
+        void setLocation(double latitude, double longitude) {
+            this.latitude = latitude;
+            this.longitude = longitude;
             notifyDataSetChanged();
         }
     }

@@ -14,6 +14,7 @@ import androidx.sqlite.db.SimpleSQLiteQuery;
 import androidx.sqlite.db.SupportSQLiteQuery;
 
 import ru.alexeystarchikov.moneywallet.Models.Receiver;
+import ru.alexeystarchikov.moneywallet.Models.ReceiverWithLocation;
 
 @Dao
 public abstract class ReceiverDao {
@@ -45,25 +46,27 @@ public abstract class ReceiverDao {
     @Query("SELECT * FROM Receiver WHERE Name=:name LIMIT 1")
     public abstract Receiver find(String name);
 
-    public List<Receiver> getClosestReceivers(double lat, double lon) {
+    public List<ReceiverWithLocation> getClosestReceivers(double lat, double lon) {
         double fudge = Math.pow(Math.cos(Math.toRadians(lat)), 2);
-        String query = "SELECT Receiver.* FROM (" +
-                "   SELECT DISTINCT ReceiverReceiverID FROM (" +
+        String query = "SELECT Receiver.*, Latitude, Longitude FROM (" +
+                "   SELECT ReceiverReceiverID, Latitude, Longitude FROM (" +
                 "      SELECT" +
                 "         ((?-Latitude)*(?-Latitude)+(?-Longitude)*(?-Longitude)*?) AS d," +
-                "         `Transaction`.* " +
+                "         `Transaction`.*," +
+                "         Latitude, Longitude" +
                 "      FROM TransactionLocation " +
                 "      INNER JOIN `Transaction` ON `Transaction`.TransactionID=TransactionLocation.ParentTransactionTransactionID " +
                 "      WHERE `Transaction`.ReceiverReceiverID IS NOT NULL " +
                 "      ORDER BY d " +
                 "   )" +
-                "   ORDER BY d " +
+                "   GROUP BY ReceiverReceiverID" +
+                "   ORDER BY d" +
                 "   LIMIT 5 " +
                 ")" +
                 "INNER JOIN Receiver ON Receiver.ReceiverID=ReceiverReceiverID";
         return getReceivers(new SimpleSQLiteQuery(query, new Object[]{lat, lat, lon, lon, fudge}));
     }
 
-    @RawQuery(observedEntities = Receiver.class)
-    public abstract List<Receiver> getReceivers(SupportSQLiteQuery query);
+    @RawQuery(observedEntities = ReceiverWithLocation.class)
+    abstract List<ReceiverWithLocation> getReceivers(SupportSQLiteQuery query);
 }
