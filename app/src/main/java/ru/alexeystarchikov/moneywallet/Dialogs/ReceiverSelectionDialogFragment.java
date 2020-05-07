@@ -5,8 +5,10 @@ import android.app.AlertDialog;
 import android.app.Dialog;
 import android.content.SharedPreferences;
 import android.os.Bundle;
+
 import androidx.annotation.NonNull;
 import androidx.annotation.Nullable;
+
 import android.view.LayoutInflater;
 import android.view.MenuItem;
 import android.view.View;
@@ -25,8 +27,11 @@ import androidx.fragment.app.DialogFragment;
 import androidx.preference.PreferenceManager;
 import androidx.recyclerview.widget.LinearLayoutManager;
 import androidx.recyclerview.widget.RecyclerView;
+
+import butterknife.BindView;
+import butterknife.ButterKnife;
+import butterknife.Unbinder;
 import io.reactivex.android.schedulers.AndroidSchedulers;
-import io.reactivex.disposables.CompositeDisposable;
 import io.reactivex.schedulers.Schedulers;
 import ru.alexeystarchikov.moneywallet.Dagger.App;
 import ru.alexeystarchikov.moneywallet.Dao.MoneyWalletDatabase;
@@ -40,18 +45,23 @@ public class ReceiverSelectionDialogFragment extends DialogFragment {
 
     private static final String ARG_RECEIVER_ID = ReceiverSelectionDialogFragment.class.getName() + ".RECEIVER_ID";
 
-    private ReceiverSelectionDialogFragment.ReceiverSelectionDialogListener mReceiverSelectionDialogListener;
-    private RecyclerView mReceiverRecyclerView;
-    private ReceiverSelectionDialogFragment.ReceiverAdapter mAdapter;
     @Inject
     MoneyWalletDatabase mDatabase;
+    @BindView(R.id.recycler_view)
+    RecyclerView recyclerView;
+    @BindView(R.id.toolbar)
+    Toolbar toolbar;
+
+    private Unbinder unbinder;
+    private ReceiverSelectionDialogListener receiverSelectionDialogListener;
+    private ReceiverAdapter adapter;
 
     public interface ReceiverSelectionDialogListener {
         void onReceiverSelected(Receiver receiver);
     }
 
-    public void setOnReceiverSelectionDialogListener(ReceiverSelectionDialogFragment.ReceiverSelectionDialogListener listener) {
-        mReceiverSelectionDialogListener = listener;
+    public void setOnReceiverSelectionDialogListener(ReceiverSelectionDialogListener listener) {
+        receiverSelectionDialogListener = listener;
     }
 
     public ReceiverSelectionDialogFragment() {
@@ -80,13 +90,12 @@ public class ReceiverSelectionDialogFragment extends DialogFragment {
         }
     }
 
-    private CompositeDisposable mDisposable = new CompositeDisposable();
-
     @NonNull
     @Override
     @SuppressLint("InflateParams")
     public Dialog onCreateDialog(Bundle savedInstanceState) {
         View view = LayoutInflater.from(getContext()).inflate(R.layout.dialog_receiver_selection, null);
+        unbinder = ButterKnife.bind(this, view);
         setupDialog(view);
 
         return new AlertDialog.Builder(getContext())
@@ -96,41 +105,46 @@ public class ReceiverSelectionDialogFragment extends DialogFragment {
     }
 
     private void setupDialog(View dialogView) {
-        mReceiverRecyclerView = dialogView.findViewById(R.id.recycler_view);
-        mReceiverRecyclerView.setLayoutManager(new LinearLayoutManager(getContext()));
-        mAdapter = new ReceiverSelectionDialogFragment.ReceiverAdapter();
-        mReceiverRecyclerView.setAdapter(mAdapter);
+        recyclerView = dialogView.findViewById(R.id.recycler_view);
+        recyclerView.setLayoutManager(new LinearLayoutManager(getContext()));
+        adapter = new ReceiverAdapter();
+        recyclerView.setAdapter(adapter);
         queryReceivers("");
         SearchView searchView = dialogView.findViewById(R.id.search_view);
-        mDisposable.add(RxSearchView.queryTextChangeEvents(searchView)
+        RxSearchView.queryTextChangeEvents(searchView)
                 .debounce(SEARCH_DELAY, TimeUnit.MILLISECONDS)
                 .distinctUntilChanged()
                 .subscribeOn(Schedulers.io())
                 .observeOn(AndroidSchedulers.mainThread())
-                .subscribe(this::queryReceivers));
+                .doOnNext(this::queryReceivers)
+                .subscribe();
         if (getContext() != null) {
             SharedPreferences preferences = PreferenceManager.getDefaultSharedPreferences(getContext());
             if (preferences.getBoolean("activate_receiver_search", false)) {
                 searchView.setIconified(false);
             }
         }
-        Toolbar toolbar = dialogView.findViewById(R.id.toolbar);
         toolbar.inflateMenu(R.menu.menu_receiver_selection);
         MenuItem addMenuItem = toolbar.getMenu().findItem(R.id.receiver_add);
         addMenuItem.setOnMenuItemClickListener(menuItem -> {
-            mDisposable.add(ReceiverDialogFragment.edit(getParentFragmentManager(), 0).subscribe(receiver -> {
-                if (receiver != null) {
-                    setSelectedReceiver(receiver);
-                }
-            }));
+            //noinspection Convert2MethodRef
+            ReceiverDialogFragment.edit(getParentFragmentManager(), 0)
+                    .filter(x -> x != null)
+                    .doOnSuccess(this::setSelectedReceiver)
+                    .subscribe();
             return true;
         });
     }
 
     @Override
+    public void onDestroyView() {
+        unbinder.unbind();
+        super.onDestroyView();
+    }
+
+    @Override
     public void onDestroy() {
-        mReceiverSelectionDialogListener = null;
-        mDisposable.dispose();
+        receiverSelectionDialogListener = null;
         super.onDestroy();
     }
 
@@ -140,12 +154,12 @@ public class ReceiverSelectionDialogFragment extends DialogFragment {
                     .getReceiverDao()
                     .getAll(searchText)
                     .observe(this, list -> {
-                        mAdapter.setItems(list);
+                        adapter.setItems(list);
                         if (getArguments() != null && getArguments().containsKey(ARG_RECEIVER_ID) && list != null) {
                             int id = getArguments().getInt(ARG_RECEIVER_ID);
                             for (int i = 0; i < list.size(); ++i) {
                                 if (list.get(i).getId() == id) {
-                                    mReceiverRecyclerView.scrollToPosition(i);
+                                    recyclerView.scrollToPosition(i);
                                     break;
                                 }
                             }
@@ -155,8 +169,8 @@ public class ReceiverSelectionDialogFragment extends DialogFragment {
     }
 
     private void setSelectedReceiver(Receiver receiver) {
-        if (mReceiverSelectionDialogListener != null) {
-            mReceiverSelectionDialogListener.onReceiverSelected(receiver);
+        if (receiverSelectionDialogListener != null) {
+            receiverSelectionDialogListener.onReceiverSelected(receiver);
             dismiss();
         }
     }
@@ -164,56 +178,52 @@ public class ReceiverSelectionDialogFragment extends DialogFragment {
     private class ReceiverHolder extends RecyclerView.ViewHolder
             implements View.OnClickListener {
 
-        private TextView mNameTextView;
-        Receiver mReceiver;
+        private TextView nameTextView;
+        Receiver receiver;
 
         ReceiverHolder(LayoutInflater inflater, ViewGroup parent) {
             super(inflater.inflate(R.layout.list_item_simple_receiver, parent, false));
 
             itemView.setOnClickListener(this);
-            mNameTextView = itemView.findViewById(R.id.receiver_name);
+            nameTextView = itemView.findViewById(R.id.receiver_name);
         }
 
         public void bind(Receiver receiver) {
-            mReceiver = receiver;
-            mNameTextView.setText(mReceiver.getName());
+            this.receiver = receiver;
+            nameTextView.setText(this.receiver.getName());
         }
 
         @Override
         public void onClick(View view) {
-            setSelectedReceiver(mReceiver);
+            setSelectedReceiver(receiver);
         }
 
     }
 
-    private class ReceiverAdapter extends RecyclerView.Adapter<ReceiverSelectionDialogFragment.ReceiverHolder> {
-
-        private List<Receiver> mReceivers = new ArrayList<>();
-
-        ReceiverAdapter() {
-        }
+    private class ReceiverAdapter extends RecyclerView.Adapter<ReceiverHolder> {
+        private List<Receiver> receivers = new ArrayList<>();
 
         @Override
         public int getItemCount() {
-            return mReceivers.size();
+            return receivers.size();
         }
 
         @Override
-        public void onBindViewHolder(@NonNull ReceiverSelectionDialogFragment.ReceiverHolder holder, int position) {
-            Receiver receiver = mReceivers.get(position);
+        public void onBindViewHolder(@NonNull ReceiverHolder holder, int position) {
+            Receiver receiver = receivers.get(position);
             holder.bind(receiver);
         }
 
         @NonNull
         @Override
-        public ReceiverSelectionDialogFragment.ReceiverHolder onCreateViewHolder(@NonNull ViewGroup parent, int viewType) {
+        public ReceiverHolder onCreateViewHolder(@NonNull ViewGroup parent, int viewType) {
             LayoutInflater layoutInflater = LayoutInflater.from(getContext());
-            return new ReceiverSelectionDialogFragment.ReceiverHolder(layoutInflater, parent);
+            return new ReceiverHolder(layoutInflater, parent);
         }
 
         void setItems(List<Receiver> receivers) {
-            mReceivers.clear();
-            mReceivers.addAll(receivers);
+            this.receivers.clear();
+            this.receivers.addAll(receivers);
             notifyDataSetChanged();
         }
     }
