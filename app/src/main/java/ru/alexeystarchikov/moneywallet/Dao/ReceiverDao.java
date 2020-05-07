@@ -8,38 +8,62 @@ import androidx.room.Query;
 
 import java.util.List;
 
+import androidx.room.RawQuery;
 import androidx.room.Update;
+import androidx.sqlite.db.SimpleSQLiteQuery;
+import androidx.sqlite.db.SupportSQLiteQuery;
 
 import ru.alexeystarchikov.moneywallet.Models.Receiver;
 
 @Dao
-public interface ReceiverDao {
+public abstract class ReceiverDao {
 
     @Insert
-    long add(Receiver receiver);
+    public abstract long add(Receiver receiver);
 
     @Update
-    void update(Receiver receiver);
+    public abstract void update(Receiver receiver);
 
     @Delete
-    void delete(Receiver receiver);
+    public abstract void delete(Receiver receiver);
 
     @Query("SELECT * FROM Receiver WHERE ReceiverID=:id")
-    Receiver get(Integer id);
+    public abstract Receiver get(Integer id);
 
     @Query("SELECT * FROM Receiver ORDER BY Name")
-    List<Receiver> all();
+    public abstract List<Receiver> all();
 
     @Query("SELECT count(*) > 0 FROM Receiver")
-    LiveData<Boolean> hasItems();
+    public abstract LiveData<Boolean> hasItems();
 
     @Query("SELECT * FROM Receiver ORDER BY Name")
-    LiveData<List<Receiver>> getAll();
+    public abstract LiveData<List<Receiver>> getAll();
 
     @Query("SELECT * FROM Receiver WHERE Name LIKE '%' || :query || '%' ORDER BY Name")
-    LiveData<List<Receiver>> getAll(String query);
+    public abstract LiveData<List<Receiver>> getAll(String query);
 
     @Query("SELECT * FROM Receiver WHERE Name=:name LIMIT 1")
-    Receiver find(String name);
+    public abstract Receiver find(String name);
 
+    public List<Receiver> getClosestReceivers(double lat, double lon) {
+        double fudge = Math.pow(Math.cos(Math.toRadians(lat)), 2);
+        String query = "SELECT Receiver.* FROM (" +
+                "   SELECT DISTINCT ReceiverReceiverID FROM (" +
+                "      SELECT" +
+                "         ((?-Latitude)*(?-Latitude)+(?-Longitude)*(?-Longitude)*?) AS d," +
+                "         `Transaction`.* " +
+                "      FROM TransactionLocation " +
+                "      INNER JOIN `Transaction` ON `Transaction`.TransactionID=TransactionLocation.ParentTransactionTransactionID " +
+                "      WHERE `Transaction`.ReceiverReceiverID IS NOT NULL " +
+                "      ORDER BY d " +
+                "   )" +
+                "   ORDER BY d " +
+                "   LIMIT 5 " +
+                ")" +
+                "INNER JOIN Receiver ON Receiver.ReceiverID=ReceiverReceiverID";
+        return getReceivers(new SimpleSQLiteQuery(query, new Object[]{lat, lat, lon, lon, fudge}));
+    }
+
+    @RawQuery(observedEntities = Receiver.class)
+    public abstract List<Receiver> getReceivers(SupportSQLiteQuery query);
 }
