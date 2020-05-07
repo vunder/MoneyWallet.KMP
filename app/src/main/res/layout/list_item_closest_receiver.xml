@@ -12,9 +12,10 @@
         android:id="@+id/receiver_name"
         android:layout_width="0dp"
         android:layout_height="wrap_content"
-        tools:text="Receiver1"
+        android:textStyle="bold"
         app:layout_constraintLeft_toRightOf="parent"
         app:layout_constraintStart_toStartOf="parent"
-        app:layout_constraintTop_toTopOf="parent"/>
+        app:layout_constraintTop_toTopOf="parent"
+        tools:text="Receiver1" />
 
 </androidx.constraintlayout.widget.ConstraintLayout>

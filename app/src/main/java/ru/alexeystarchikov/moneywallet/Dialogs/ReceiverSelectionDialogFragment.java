@@ -74,6 +74,14 @@ public class ReceiverSelectionDialogFragment extends DialogFragment {
     public ReceiverSelectionDialogFragment() {
     }
 
+    public static ReceiverSelectionDialogFragment newInstance(@Nullable Receiver receiver) {
+        return newInstance(receiver != null ? receiver.getId() : null, null, null);
+    }
+
+    public static ReceiverSelectionDialogFragment newInstance(Integer receiverId) {
+        return newInstance(receiverId, null, null);
+    }
+
     public static ReceiverSelectionDialogFragment newInstance(@Nullable Receiver receiver, @Nullable Double latitude, @Nullable Double longitude) {
         return newInstance(receiver != null ? receiver.getId() : null, latitude, longitude);
     }
@@ -105,7 +113,7 @@ public class ReceiverSelectionDialogFragment extends DialogFragment {
                 latitude = arguments.getDouble(ARG_LATITUDE, 200);
                 longitude = arguments.getDouble(ARG_LONGITUDE, 200);
             }
-            hasLocation = latitude == 200 || longitude == 200;
+            hasLocation = latitude != 200 && longitude != 200;
         }
     }
 
@@ -169,14 +177,16 @@ public class ReceiverSelectionDialogFragment extends DialogFragment {
     }
 
     private void queryReceivers(String searchText) {
+        int shift = 0;
         if (!StringUtils.isEmpty(searchText)) {
             adapterClosest.setItems(new ArrayList<>());
         } else if (hasLocation) {
-            adapterClosest.setItems(
-                    database.getReceiverDao().getClosestReceivers(latitude, longitude)
-            );
+            List<Receiver> receivers = database.getReceiverDao().getClosestReceivers(latitude, longitude);
+            shift = receivers.size();
+            adapterClosest.setItems(receivers);
         }
         if (getContext() != null) {
+            int finalShift = shift;
             database
                     .getReceiverDao()
                     .getAll(searchText)
@@ -186,7 +196,7 @@ public class ReceiverSelectionDialogFragment extends DialogFragment {
                             int id = getArguments().getInt(ARG_RECEIVER_ID);
                             for (int i = 0; i < list.size(); ++i) {
                                 if (list.get(i).getId() == id) {
-                                    recyclerView.scrollToPosition(i);
+                                    recyclerView.scrollToPosition(i + finalShift);
                                     break;
                                 }
                             }

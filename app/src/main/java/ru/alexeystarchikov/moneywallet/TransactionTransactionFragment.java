@@ -10,6 +10,7 @@ import android.content.SharedPreferences;
 import android.content.pm.PackageManager;
 import android.database.Cursor;
 import android.graphics.drawable.Drawable;
+import android.location.Location;
 import android.os.Bundle;
 import android.provider.ContactsContract;
 import android.view.LayoutInflater;
@@ -380,8 +381,13 @@ public class TransactionTransactionFragment extends TransactionFragmentBase {
         if (getActivity() == null)
             return;
 
+        Location location = viewModel.getLocation();
         ReceiverSelectionDialogFragment fragment =
-                ReceiverSelectionDialogFragment.newInstance(viewModel.getReceiver());
+                ReceiverSelectionDialogFragment.newInstance(
+                        viewModel.getReceiver(),
+                        location != null ? location.getLatitude() : null,
+                        location != null ? location.getLongitude() : null
+                );
         fragment.setOnReceiverSelectionDialogListener(viewModel::setReceiver);
         fragment.show(getActivity().getSupportFragmentManager(), "Receiver");
     }
