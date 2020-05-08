@@ -77,9 +77,9 @@ public final class PreferencesHelper {
     public static final String BIOMETRICS_PROTECTION = "security_biometrics";
     private static final String PROTECT_QUICK_INPUT = "protect_quick_input";
     public static final String LOCK_IN_BACKGROUND = "lock_in_background";
-    public static final String EXPORT_DECIMAL_SEPARATOR = "export_decimal_separator";
-    public static final String EXPORT_GROUP_SEPARATOR = "export_group_separator";
-    public static final String EXPORT_DATE_FORMAT = "export_date_format";
+    private static final String EXPORT_DECIMAL_SEPARATOR = "export_decimal_separator";
+    private static final String EXPORT_GROUP_SEPARATOR = "export_group_separator";
+    private static final String EXPORT_DATE_FORMAT = "export_date_format";
     public static final String EXPORT_FIELDS_ORDER = "export_fields_order";
 
     public static final String TRANSACTION_AUTO_FILL = "transactionautofill";
