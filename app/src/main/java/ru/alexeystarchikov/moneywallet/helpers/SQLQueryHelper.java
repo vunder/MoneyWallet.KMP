@@ -4,7 +4,6 @@ import java.util.Locale;
 import java.util.TimeZone;
 
 public class SQLQueryHelper {
-
     public static String getCurrencyRateStatement()
     {
         return getCurrencyRateStatementForCurrencyInternal("Account.CurrencyCurrencyID", "'now'", "Rate");
@@ -40,5 +39,4 @@ public class SQLQueryHelper {
         //return String.Format("SELECT Rate FROM CurrencyRate CR_a WHERE CR_a.ParentCurrencyCurrencyID={0} ORDER BY Date DESC LIMIT 1", currencyId);
         //return String.Format("SELECT Rate FROM CurrencyRate CR_a WHERE abs(strftime('%s', {2})-strftime('%s', Date)+({0}))=(SELECT min(abs(strftime('%s', {2})-strftime('%s', Date)+({0}))) FROM CurrencyRate CR_b WHERE  CR_b.ParentCurrencyCurrencyID=CR_a.ParentCurrencyCurrencyID) AND (CR_a.ParentCurrencyCurrencyID={1})", (int)(TimeZoneInfo.Local.BaseUtcOffset.TotalSeconds), currencyId, date);
     }
-
 }
