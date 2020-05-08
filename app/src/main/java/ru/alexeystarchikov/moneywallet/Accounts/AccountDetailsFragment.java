@@ -187,7 +187,6 @@ public class AccountDetailsFragment extends Fragment implements OnBackPressed {
     public View onCreateView(@NonNull LayoutInflater inflater, ViewGroup container,
                              Bundle savedInstanceState) {
         setHasOptionsMenu(true);
-        // Inflate the layout for this fragment
         View view = inflater.inflate(R.layout.fragment_account_details, container, false);
         mUnbinder = ButterKnife.bind(this, view);
 
