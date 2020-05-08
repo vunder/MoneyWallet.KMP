@@ -11,6 +11,7 @@ import android.view.ViewGroup;
 import android.widget.Button;
 import android.widget.CheckBox;
 import android.widget.CompoundButton;
+import android.widget.Toast;
 
 import java.util.ArrayList;
 import java.util.Collections;
@@ -243,11 +244,17 @@ public class CategoriesSelectionDialogFragment extends DialogFragment {
                         .withSelectionPredicate(new SelectionTracker.SelectionPredicate<Long>() {
                             @Override
                             public boolean canSetStateForKey(@NonNull Long key, boolean nextState) {
+                                if (nextState && maxCount > 0 && tracker.getSelection().size() >= maxCount) {
+                                    Toast.makeText(getContext(), "You cannot select more than 5 categories", Toast.LENGTH_LONG).show();
+                                }
                                 return !nextState || (maxCount <= 0 || tracker.getSelection().size() < maxCount);
                             }
 
                             @Override
                             public boolean canSetStateAtPosition(int position, boolean nextState) {
+                                if (nextState && maxCount > 0 && tracker.getSelection().size() >= maxCount) {
+                                    Toast.makeText(getContext(), "You cannot select more than 5 categories", Toast.LENGTH_LONG).show();
+                                }
                                 return !nextState || (maxCount <= 0 || tracker.getSelection().size() < maxCount);
                             }
 
