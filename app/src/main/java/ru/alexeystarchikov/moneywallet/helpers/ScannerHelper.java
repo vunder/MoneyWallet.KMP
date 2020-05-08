@@ -77,8 +77,8 @@ public class ScannerHelper {
                     continue;
                 }
                 if (name.toLowerCase().compareTo("t") == 0) {
-                    if (value.endsWith("00")) {
-                        value = value.substring(0, value.length() - 2);
+                    if (value.length() > 11) {
+                        value = value.substring(0, 11);
                     }
                     String pattern = "yyyyMMdd'T'HHmm";
                     result.date = new SimpleDateFormat(pattern, Locale.getDefault()).parse(value, new ParsePosition(0));
