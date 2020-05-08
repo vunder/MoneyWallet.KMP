@@ -90,7 +90,6 @@ import ru.alexeystarchikov.moneywallet.helpers.WidgetHelper;
 import static ru.alexeystarchikov.moneywallet.Settings.SEARCH_DELAY;
 
 public class AccountDetailsFragment extends Fragment implements OnBackPressed {
-
     private static final String ARG_ACCOUNT_ID = "ACCOUNT_ID";
     private static final int TRANSACTION_EDIT_CODE = 1;
 
