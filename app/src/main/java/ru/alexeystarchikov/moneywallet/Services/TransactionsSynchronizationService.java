@@ -18,35 +18,24 @@ import org.w3c.dom.NodeList;
 
 import java.io.BufferedReader;
 import java.io.ByteArrayInputStream;
-import java.io.ByteArrayOutputStream;
 import java.io.File;
-import java.io.FileInputStream;
 import java.io.FileOutputStream;
+import java.io.FileReader;
 import java.io.IOException;
-import java.io.InputStreamReader;
 import java.math.BigDecimal;
 import java.util.ArrayList;
 import java.util.Arrays;
 import java.util.Calendar;
 import java.util.Collections;
 import java.util.Date;
-import java.util.HashMap;
 import java.util.List;
 import java.util.Locale;
-import java.util.Map;
 import java.util.concurrent.TimeUnit;
 import java.util.regex.Pattern;
 
 import javax.inject.Inject;
 import javax.xml.parsers.DocumentBuilder;
 import javax.xml.parsers.DocumentBuilderFactory;
-import javax.xml.transform.Result;
-import javax.xml.transform.Source;
-import javax.xml.transform.Transformer;
-import javax.xml.transform.TransformerException;
-import javax.xml.transform.TransformerFactory;
-import javax.xml.transform.stream.StreamResult;
-import javax.xml.transform.stream.StreamSource;
 
 import io.reactivex.Observable;
 import io.reactivex.Single;
@@ -245,49 +234,27 @@ public class TransactionsSynchronizationService
                     Observable.fromArray(files)
                             .doOnNext(x -> EventBus.getDefault().postSticky(new SyncSendingNotification(true)))
                             .concatMap(file -> {
-                                FileInputStream inputStream = new FileInputStream(file);
-                                Transformer transformer = TransformerFactory.newInstance().newTransformer();
-                                ByteArrayOutputStream byteArrayOutputStream = new ByteArrayOutputStream();
-                                Result output = new StreamResult(byteArrayOutputStream);
-                                Source input = new StreamSource(inputStream);
-                                try {
-                                    transformer.transform(input, output);
-                                } catch (TransformerException e) {
-                                    Map<String, String> properties = new HashMap<>();
-                                    properties.put("Source", "sendCache");
-                                    properties.put("File", file.getName());
-                                    properties.put("getLocationAsString", e.getLocationAsString());
-                                    properties.put("getMessageAndLocation", e.getMessageAndLocation());
-                                    if (e.getCause() != null)
-                                        properties.put("getCause", e.getCause().toString());
-
-                                    try (BufferedReader r = new BufferedReader(new InputStreamReader(new FileInputStream(file)))) {
-                                        StringBuilder total = new StringBuilder();
-                                        for (String line; (line = r.readLine()) != null; ) {
+                                StringBuilder total = new StringBuilder();
+                                try (FileReader fr = new FileReader(file)) {
+                                    try (BufferedReader br = new BufferedReader(fr)) {
+                                        for (String line; (line = br.readLine()) != null; ) {
                                             total.append(line).append('\n');
                                         }
-                                        properties.put("Input", total.toString());
                                     }
-
-                                    CrashesHelper.logError(e, properties);
-                                    return Observable.just(file);
                                 }
-
-                                String text = new String(byteArrayOutputStream.toByteArray());
-                                String subscriber = text.substring(
-                                        text.indexOf("<Dest>") + 6,
-                                        text.indexOf("</Dest>")
-                                );
-
-                                byte[] bytes = byteArrayOutputStream.toByteArray();
-                                inputStream.close();
-                                byteArrayOutputStream.close();
+                                String text = total.toString();
+                                int p1 = text.indexOf("<Dest>");
+                                int p2 = text.indexOf("</Dest>");
+                                if (p1 < 0 || p2 < 0)
+                                    return Observable.just(file);
+                                
+                                String subscriber = text.substring(p1 + 6, p2);
 
                                 return Observable.create(
                                         o -> mWrapper.sendTransaction(
                                                 subscriber,
                                                 file.getName(),
-                                                bytes
+                                                text.getBytes()
                                         )
                                                 .doOnEvent(x -> {
                                                     o.onNext(file);
@@ -297,6 +264,7 @@ public class TransactionsSynchronizationService
                                                 .subscribe()
                                 );
                             })
+                            .cast(File.class)
                             .doOnError(error -> {
                                 CrashesHelper.logError(error, "Send transaction");
                                 mCalendarForSend = Calendar.getInstance(Locale.getDefault());
