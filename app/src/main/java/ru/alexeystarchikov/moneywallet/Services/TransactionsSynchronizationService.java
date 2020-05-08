@@ -198,6 +198,13 @@ public class TransactionsSynchronizationService
         List<String> list = new ArrayList<>();
         String value = sharedPreferences.getString("sync_subscribers", "");
         Collections.addAll(list, value.split(Pattern.quote(",")));
+        int i = 0;
+        while (i < list.size()) {
+            if (StringUtils.isEmpty(list.get(i)))
+                list.remove(i);
+            else
+                ++i;
+        }
         return list;
     }
 
