@@ -205,6 +205,8 @@ public class TransactionsSynchronizationService
         SharedPreferences preferences = PreferenceManager.getDefaultSharedPreferences(context);
         String sender = preferences.getString("sync_device_name", "");
         for (String subscriber : getSubscribers(preferences)) {
+            if (StringUtils.isEmpty(subscriber))
+                continue;
             try {
                 byte[] bytes = XmlGeneratorFactory.SerializeTransaction(oldModel, newModel, sender, subscriber);
                 if (bytes == null)
