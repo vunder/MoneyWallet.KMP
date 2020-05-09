@@ -223,7 +223,7 @@ public class TransactionFragment extends Fragment implements OnBackPressed {
             }
             if (permissions.isEmpty()) {
                 if (mLocationObserver == null) {
-                    mLocationObserver = new LocationObserver(activity, null);
+                    mLocationObserver = new LocationObserver(activity);
                 } else {
                     mLocationObserver.removeObserver(mLocationObserverOwner);
                 }

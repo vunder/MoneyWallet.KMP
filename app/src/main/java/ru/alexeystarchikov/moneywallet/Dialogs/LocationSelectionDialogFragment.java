@@ -115,7 +115,7 @@ public class LocationSelectionDialogFragment extends DialogFragment {
                 mMarker = mMap.addMarker(new MarkerOptions().position(new LatLng(mLatitude, mLongitude)));
                 mMap.moveCamera(CameraUpdateFactory.newLatLngZoom(new LatLng(mLatitude, mLongitude), ZOOM_LEVEL));
             } else if (getContext() != null) {
-                mLocationObserver = new LocationObserver(getContext(), null);
+                mLocationObserver = new LocationObserver(getContext());
                 mLocationObserver.observe(this, mLocationObserverOwner);
             }
         });
