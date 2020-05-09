@@ -6,24 +6,16 @@ import android.app.AlertDialog;
 import android.app.Dialog;
 import android.content.SharedPreferences;
 import android.content.pm.PackageManager;
+import android.location.Location;
 import android.os.Bundle;
-
-import androidx.annotation.NonNull;
-import androidx.annotation.Nullable;
-
 import android.view.LayoutInflater;
 import android.view.MenuItem;
 import android.view.View;
 import android.view.ViewGroup;
 import android.widget.TextView;
 
-import java.util.ArrayList;
-import java.util.List;
-import java.util.Locale;
-import java.util.concurrent.TimeUnit;
-
-import javax.inject.Inject;
-
+import androidx.annotation.NonNull;
+import androidx.annotation.Nullable;
 import androidx.appcompat.widget.SearchView;
 import androidx.appcompat.widget.Toolbar;
 import androidx.core.app.ActivityCompat;
@@ -34,11 +26,20 @@ import androidx.recyclerview.widget.LinearLayoutManager;
 import androidx.recyclerview.widget.MergeAdapter;
 import androidx.recyclerview.widget.RecyclerView;
 
+import java.util.ArrayList;
+import java.util.List;
+import java.util.Locale;
+import java.util.concurrent.TimeUnit;
+
+import javax.inject.Inject;
+
 import butterknife.BindView;
 import butterknife.ButterKnife;
 import butterknife.Unbinder;
+import io.reactivex.Observable;
 import io.reactivex.android.schedulers.AndroidSchedulers;
 import io.reactivex.schedulers.Schedulers;
+import io.reactivex.subjects.BehaviorSubject;
 import ru.alexeystarchikov.moneywallet.Dagger.App;
 import ru.alexeystarchikov.moneywallet.Dao.MoneyWalletDatabase;
 import ru.alexeystarchikov.moneywallet.Models.Receiver;
@@ -133,15 +134,34 @@ public class ReceiverSelectionDialogFragment extends DialogFragment {
         adapter = new ReceiverAdapter();
         adapterClosest = new ClosestReceiverAdapter();
         recyclerView.setAdapter(new MergeAdapter(adapterClosest, adapter));
-        queryReceivers("");
+        BehaviorSubject<Location> locationSubject = BehaviorSubject.create();
+        if (locateReceiver && getContext() != null) {
+            locationObserver = new LocationObserver(getContext());
+            locationObserver.observe(this, locationSubject::onNext);
+        }
         SearchView searchView = dialogView.findViewById(R.id.search_view);
-        RxSearchView.queryTextChangeEvents(searchView)
-                .debounce(SEARCH_DELAY, TimeUnit.MILLISECONDS)
-                .distinctUntilChanged()
-                .subscribeOn(Schedulers.io())
-                .observeOn(AndroidSchedulers.mainThread())
-                .doOnNext(this::queryReceivers)
+        Observable.combineLatest(
+                RxSearchView.queryTextChangeEvents(searchView)
+                        .debounce(SEARCH_DELAY, TimeUnit.MILLISECONDS)
+                        .distinctUntilChanged()
+                        .subscribeOn(Schedulers.io())
+                        .observeOn(AndroidSchedulers.mainThread())
+                        .startWith(""),
+                locationSubject
+                        .startWith(new Location("NULL"))
+                        .doOnNext(location -> {
+                            boolean hasLocation = !location.getProvider().equals("NULL");
+                            latitude = hasLocation ? location.getLatitude() : null;
+                            longitude = hasLocation ? location.getLongitude() : null;
+                        }),
+                (text, location) -> {
+                    queryReceivers(text);
+                    return "";
+                }
+        )
                 .subscribe();
+
+
         if (getContext() != null) {
             SharedPreferences preferences = PreferenceManager.getDefaultSharedPreferences(getContext());
             if (preferences.getBoolean("activate_receiver_search", false)) {
@@ -158,16 +178,6 @@ public class ReceiverSelectionDialogFragment extends DialogFragment {
                     .subscribe();
             return true;
         });
-        if (locateReceiver && getContext() != null) {
-            locationObserver = new LocationObserver(getContext());
-            locationObserver.observe(this, location -> {
-                latitude = location.getLatitude();
-                longitude = location.getLongitude();
-                List<ReceiverWithLocation> receivers = database.getReceiverDao().getClosestReceivers(latitude, longitude);
-                adapterClosest.setLocation(latitude, longitude);
-                adapterClosest.setItems(receivers);
-            });
-        }
     }
 
     @Override
@@ -346,7 +356,7 @@ public class ReceiverSelectionDialogFragment extends DialogFragment {
         }
 
         void setItems(List<ReceiverWithLocation> receivers) {
-            DiffUtil.DiffResult diffResult = DiffUtil.calculateDiff(new ReceiverDiffCallback(this.receivers, receivers));
+            DiffUtil.DiffResult diffResult = DiffUtil.calculateDiff(new ReceiverDiffCallback(receivers, this.receivers));
             this.receivers = receivers;
             diffResult.dispatchUpdatesTo(this);
         }
