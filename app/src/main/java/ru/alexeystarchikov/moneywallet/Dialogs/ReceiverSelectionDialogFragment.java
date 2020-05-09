@@ -178,7 +178,8 @@ public class ReceiverSelectionDialogFragment extends DialogFragment {
 
     @Override
     public void onDestroy() {
-        locationObserver.removeObservers(this);
+        if (locationObserver != null)
+            locationObserver.removeObservers(this);
         receiverSelectionDialogListener = null;
         super.onDestroy();
     }
