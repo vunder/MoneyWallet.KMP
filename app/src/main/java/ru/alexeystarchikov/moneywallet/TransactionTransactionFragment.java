@@ -87,8 +87,15 @@ public class TransactionTransactionFragment extends TransactionFragmentBase {
         viewModel.categoryText().observe(getViewLifecycleOwner(), mCategoryButton::setText);
         viewModel.receiverText().observe(getViewLifecycleOwner(), mReceiverButton::setText);
         viewModel.projectText().observe(getViewLifecycleOwner(), mProjectButton::setText);
-        viewModel.transactionLocation().observe(getViewLifecycleOwner(), mUseLocationSwitch::setChecked);
-        viewModel.editMode().observe(getViewLifecycleOwner(), x -> mUseLocationSwitch.setVisibility(x || viewModel.isScheduledMode() ? View.GONE : View.VISIBLE));
+        if (getContext() != null) {
+            if (ActivityCompat.checkSelfPermission(getContext(), Manifest.permission.ACCESS_FINE_LOCATION) == PackageManager.PERMISSION_GRANTED) {
+                viewModel.transactionLocation().observe(getViewLifecycleOwner(), mUseLocationSwitch::setChecked);
+                viewModel.editMode().observe(getViewLifecycleOwner(), x -> mUseLocationSwitch.setVisibility(x || viewModel.isScheduledMode() ? View.GONE : View.VISIBLE));
+            } else {
+                mUseLocationSwitch.setVisibility(View.GONE);
+            }
+        }
+
         viewModel.memo().observe(getViewLifecycleOwner(), text -> {
             String oldText = mMemoEditText.getText() != null ? mMemoEditText.getText().toString() : null;
             if (StringUtils.textChanged(text, oldText)) {

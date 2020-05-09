@@ -3,7 +3,6 @@ package ru.alexeystarchikov.moneywallet.helpers;
 import android.Manifest;
 
 import androidx.core.app.ActivityCompat;
-import androidx.lifecycle.Lifecycle;
 import androidx.lifecycle.LiveData;
 
 import android.content.Context;
@@ -20,7 +19,7 @@ public class LocationObserver extends LiveData<Location> {
     private Location mLocation;
     private boolean mTemporaryValue;
 
-    public LocationObserver(Context context, Lifecycle lifecycle) {
+    public LocationObserver(Context context) {
         mContext = context;
         mLocationManager = (LocationManager) context.getSystemService(Context.LOCATION_SERVICE);
     }
@@ -30,7 +29,7 @@ public class LocationObserver extends LiveData<Location> {
         super.onActive();
 
         if (ActivityCompat.checkSelfPermission(mContext, Manifest.permission.ACCESS_FINE_LOCATION) !=
-                PackageManager.PERMISSION_GRANTED &&
+                PackageManager.PERMISSION_GRANTED ||
                 ActivityCompat.checkSelfPermission(mContext, Manifest.permission.ACCESS_COARSE_LOCATION) !=
                         PackageManager.PERMISSION_GRANTED) {
             // TODO: Consider calling
@@ -115,7 +114,7 @@ public class LocationObserver extends LiveData<Location> {
         // Check whether the new location fix is newer or older
         long timeDelta = location.getTime() - currentBestLocation.getTime();
         boolean isSignificantlyNewer = timeDelta > TWO_MINUTES;
-        boolean isSignificantlyOlder = timeDelta < -TWO_MINUTES;
+//        boolean isSignificantlyOlder = timeDelta < -TWO_MINUTES;
         boolean isNewer = timeDelta > 0;
 
         // If it's been more than two minutes since the current location, use the new location
@@ -144,10 +143,9 @@ public class LocationObserver extends LiveData<Location> {
             return true;
         } else if (isNewer && !isLessAccurate) {
             return true;
-        } else if (isNewer && !isSignificantlyLessAccurate && isFromSameProvider) {
-            return true;
+        } else {
+            return isNewer && !isSignificantlyLessAccurate && isFromSameProvider;
         }
-        return false;
     }
 
     /**
