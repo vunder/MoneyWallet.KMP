@@ -29,6 +29,7 @@ import androidx.appcompat.widget.Toolbar;
 import androidx.core.app.ActivityCompat;
 import androidx.fragment.app.DialogFragment;
 import androidx.preference.PreferenceManager;
+import androidx.recyclerview.widget.DiffUtil;
 import androidx.recyclerview.widget.LinearLayoutManager;
 import androidx.recyclerview.widget.MergeAdapter;
 import androidx.recyclerview.widget.RecyclerView;
@@ -45,13 +46,13 @@ import ru.alexeystarchikov.moneywallet.Models.ReceiverWithLocation;
 import ru.alexeystarchikov.moneywallet.R;
 import ru.alexeystarchikov.moneywallet.RxExtentions.RxSearchView;
 import ru.alexeystarchikov.moneywallet.StringUtils;
+import ru.alexeystarchikov.moneywallet.helpers.LocationObserver;
 
 import static ru.alexeystarchikov.moneywallet.Settings.SEARCH_DELAY;
 
 public class ReceiverSelectionDialogFragment extends DialogFragment {
     private static final String ARG_RECEIVER_ID = ReceiverSelectionDialogFragment.class.getName() + ".RECEIVER_ID";
-    private static final String ARG_LATITUDE = ReceiverSelectionDialogFragment.class.getName() + ".LATITUDE";
-    private static final String ARG_LONGITUDE = ReceiverSelectionDialogFragment.class.getName() + ".LONGITUDE";
+    private static final String ARG_LOCATE_RECEIVER = ReceiverSelectionDialogFragment.class.getName() + ".LOCATE_RECEIVER";
 
     @Inject
     MoneyWalletDatabase database;
@@ -64,9 +65,10 @@ public class ReceiverSelectionDialogFragment extends DialogFragment {
     private ReceiverSelectionDialogListener receiverSelectionDialogListener;
     private ReceiverAdapter adapter;
     private ClosestReceiverAdapter adapterClosest;
-    private boolean hasLocation;
-    private double latitude;
-    private double longitude;
+    private boolean locateReceiver;
+    private LocationObserver locationObserver;
+    private Double latitude;
+    private Double longitude;
 
     public interface ReceiverSelectionDialogListener {
         void onReceiverSelected(Receiver receiver);
@@ -79,27 +81,16 @@ public class ReceiverSelectionDialogFragment extends DialogFragment {
     public ReceiverSelectionDialogFragment() {
     }
 
-    public static ReceiverSelectionDialogFragment newInstance(@Nullable Receiver receiver) {
-        return newInstance(receiver != null ? receiver.getId() : null, null, null);
+    public static ReceiverSelectionDialogFragment newInstance(@Nullable Receiver receiver, boolean locateReceiver) {
+        return newInstance(receiver != null ? receiver.getId() : null, locateReceiver);
     }
 
-    public static ReceiverSelectionDialogFragment newInstance(Integer receiverId) {
-        return newInstance(receiverId, null, null);
-    }
-
-    public static ReceiverSelectionDialogFragment newInstance(@Nullable Receiver receiver, @Nullable Double latitude, @Nullable Double longitude) {
-        return newInstance(receiver != null ? receiver.getId() : null, latitude, longitude);
-    }
-
-    public static ReceiverSelectionDialogFragment newInstance(Integer receiverId, @Nullable Double latitude, @Nullable Double longitude) {
+    public static ReceiverSelectionDialogFragment newInstance(Integer receiverId, boolean locateReceiver) {
         ReceiverSelectionDialogFragment fragment = new ReceiverSelectionDialogFragment();
         Bundle args = new Bundle();
         if (receiverId != null && receiverId > 0)
             args.putInt(ARG_RECEIVER_ID, receiverId);
-        if (latitude != null)
-            args.putDouble(ARG_LATITUDE, latitude);
-        if (longitude != null)
-            args.putDouble(ARG_LONGITUDE, longitude);
+        args.putBoolean(ARG_LOCATE_RECEIVER, locateReceiver);
         fragment.setArguments(args);
         return fragment;
     }
@@ -116,12 +107,7 @@ public class ReceiverSelectionDialogFragment extends DialogFragment {
                     Manifest.permission.ACCESS_FINE_LOCATION) == PackageManager.PERMISSION_GRANTED) {
                 Bundle arguments = getArguments();
                 if (arguments != null) {
-                    hasLocation = arguments.containsKey(ARG_LATITUDE) && arguments.containsKey(ARG_LONGITUDE);
-                    if (hasLocation) {
-                        latitude = arguments.getDouble(ARG_LATITUDE, 200);
-                        longitude = arguments.getDouble(ARG_LONGITUDE, 200);
-                    }
-                    hasLocation = latitude != 200 && longitude != 200;
+                    locateReceiver = arguments.getBoolean(ARG_LOCATE_RECEIVER, false);
                 }
             }
         }
@@ -172,6 +158,16 @@ public class ReceiverSelectionDialogFragment extends DialogFragment {
                     .subscribe();
             return true;
         });
+        if (locateReceiver && getContext() != null) {
+            locationObserver = new LocationObserver(getContext());
+            locationObserver.observe(this, location -> {
+                latitude = location.getLatitude();
+                longitude = location.getLongitude();
+                List<ReceiverWithLocation> receivers = database.getReceiverDao().getClosestReceivers(latitude, longitude);
+                adapterClosest.setLocation(latitude, longitude);
+                adapterClosest.setItems(receivers);
+            });
+        }
     }
 
     @Override
@@ -182,6 +178,7 @@ public class ReceiverSelectionDialogFragment extends DialogFragment {
 
     @Override
     public void onDestroy() {
+        locationObserver.removeObservers(this);
         receiverSelectionDialogListener = null;
         super.onDestroy();
     }
@@ -190,7 +187,7 @@ public class ReceiverSelectionDialogFragment extends DialogFragment {
         int shift = 0;
         if (!StringUtils.isEmpty(searchText)) {
             adapterClosest.setItems(new ArrayList<>());
-        } else if (hasLocation) {
+        } else if (latitude != null && longitude != null) {
             List<ReceiverWithLocation> receivers = database.getReceiverDao().getClosestReceivers(latitude, longitude);
             shift = receivers.size();
             adapterClosest.setLocation(latitude, longitude);
@@ -348,15 +345,53 @@ public class ReceiverSelectionDialogFragment extends DialogFragment {
         }
 
         void setItems(List<ReceiverWithLocation> receivers) {
-            this.receivers.clear();
-            this.receivers.addAll(receivers);
-            notifyDataSetChanged();
+            DiffUtil.DiffResult diffResult = DiffUtil.calculateDiff(new ReceiverDiffCallback(this.receivers, receivers));
+            this.receivers = receivers;
+            diffResult.dispatchUpdatesTo(this);
         }
 
         void setLocation(double latitude, double longitude) {
             this.latitude = latitude;
             this.longitude = longitude;
             notifyDataSetChanged();
+        }
+
+        private class ReceiverDiffCallback extends DiffUtil.Callback {
+            List<ReceiverWithLocation> oldList;
+            List<ReceiverWithLocation> newList;
+
+            ReceiverDiffCallback(List<ReceiverWithLocation> newPersons, List<ReceiverWithLocation> oldPersons) {
+                this.newList = newPersons;
+                this.oldList = oldPersons;
+            }
+
+            @Override
+            public int getOldListSize() {
+                return oldList != null ? oldList.size() : 0;
+            }
+
+            @Override
+            public int getNewListSize() {
+                return newList != null ? newList.size() : 0;
+            }
+
+            @Override
+            public boolean areItemsTheSame(int oldItemPosition, int newItemPosition) {
+                return oldList.get(oldItemPosition).id == newList.get(newItemPosition).id;
+            }
+
+            @Override
+            public boolean areContentsTheSame(int oldItemPosition, int newItemPosition) {
+                return oldList.get(oldItemPosition).name
+                        .equals(newList.get(newItemPosition).name);
+            }
+
+            @Nullable
+            @Override
+            public Object getChangePayload(int oldItemPosition, int newItemPosition) {
+                //you can return particular field for changed item.
+                return super.getChangePayload(oldItemPosition, newItemPosition);
+            }
         }
     }
 }

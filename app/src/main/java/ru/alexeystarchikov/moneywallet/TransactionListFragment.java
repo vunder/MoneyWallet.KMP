@@ -269,7 +269,7 @@ public class TransactionListFragment extends Fragment implements OnBackPressed {
             case R.id.change_receiver:
                 AppCompatActivity activity = (AppCompatActivity) getActivity();
                 if (activity != null) {
-                    ReceiverSelectionDialogFragment fragment = ReceiverSelectionDialogFragment.newInstance(0);
+                    ReceiverSelectionDialogFragment fragment = ReceiverSelectionDialogFragment.newInstance(0, true);
                     fragment.setOnReceiverSelectionDialogListener(receiver ->
                             new AlertDialog.Builder(activity)
                                     .setTitle(R.string.transactions_change_receiver_title)

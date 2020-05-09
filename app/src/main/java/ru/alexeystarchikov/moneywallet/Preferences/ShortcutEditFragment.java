@@ -273,7 +273,7 @@ public class ShortcutEditFragment extends Fragment {
             return;
 
         ReceiverSelectionDialogFragment fragment =
-                ReceiverSelectionDialogFragment.newInstance(viewModel.getReceiver());
+                ReceiverSelectionDialogFragment.newInstance(viewModel.getReceiver(), true);
         fragment.setOnReceiverSelectionDialogListener(viewModel::setReceiver);
         fragment.show(getActivity().getSupportFragmentManager(), "Receiver");
     }

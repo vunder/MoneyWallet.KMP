@@ -540,6 +540,10 @@ public class TransactionEditViewModel extends AndroidViewModel {
         return mIsScheduledTransaction && !mEditAndExecute;
     }
 
+    public boolean isEditMode() {
+        return isEditMode;
+    }
+
     public void setDate(Date date) {
         if (mDate.compareTo(date) == 0)
             return;

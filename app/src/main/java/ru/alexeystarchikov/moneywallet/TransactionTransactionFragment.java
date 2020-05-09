@@ -10,7 +10,6 @@ import android.content.SharedPreferences;
 import android.content.pm.PackageManager;
 import android.database.Cursor;
 import android.graphics.drawable.Drawable;
-import android.location.Location;
 import android.os.Bundle;
 import android.provider.ContactsContract;
 import android.view.LayoutInflater;
@@ -64,6 +63,7 @@ import ru.alexeystarchikov.moneywallet.Dialogs.ReceiverSelectionDialogFragment;
 import ru.alexeystarchikov.moneywallet.Dialogs.TransactionFieldsReorderDialogFragment;
 import ru.alexeystarchikov.moneywallet.Models.Account;
 import ru.alexeystarchikov.moneywallet.Models.Category;
+import ru.alexeystarchikov.moneywallet.Models.Receiver;
 import ru.alexeystarchikov.moneywallet.RxExtentions.RxTextView;
 import ru.alexeystarchikov.moneywallet.helpers.PreferencesHelper;
 
@@ -388,12 +388,11 @@ public class TransactionTransactionFragment extends TransactionFragmentBase {
         if (getActivity() == null)
             return;
 
-        Location location = viewModel.getLocation();
+        Receiver receiver = viewModel.getReceiver();
         ReceiverSelectionDialogFragment fragment =
                 ReceiverSelectionDialogFragment.newInstance(
-                        viewModel.getReceiver(),
-                        location != null ? location.getLatitude() : null,
-                        location != null ? location.getLongitude() : null
+                        receiver,
+                        !viewModel.isEditMode()
                 );
         fragment.setOnReceiverSelectionDialogListener(viewModel::setReceiver);
         fragment.show(getActivity().getSupportFragmentManager(), "Receiver");
