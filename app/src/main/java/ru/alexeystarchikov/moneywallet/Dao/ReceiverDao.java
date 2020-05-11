@@ -48,21 +48,20 @@ public abstract class ReceiverDao {
 
     public List<ReceiverWithLocation> getClosestReceivers(double lat, double lon) {
         double fudge = Math.pow(Math.cos(Math.toRadians(lat)), 2);
-        String query = "SELECT Receiver.*, Latitude, Longitude FROM (" +
-                "   SELECT ReceiverReceiverID, Latitude, Longitude FROM (" +
-                "      SELECT" +
-                "         ((?-Latitude)*(?-Latitude)+(?-Longitude)*(?-Longitude)*?) AS d," +
-                "         `Transaction`.*," +
-                "         Latitude, Longitude" +
-                "      FROM TransactionLocation " +
-                "      INNER JOIN `Transaction` ON `Transaction`.TransactionID=TransactionLocation.ParentTransactionTransactionID " +
-                "      WHERE `Transaction`.ReceiverReceiverID IS NOT NULL " +
-                "      ORDER BY d " +
-                "   )" +
-                "   GROUP BY ReceiverReceiverID" +
-                "   ORDER BY d" +
-                "   LIMIT 5 " +
-                ")" +
+        String query = "SELECT Receiver.*, Latitude, Longitude FROM (\n" +
+                "   SELECT ReceiverReceiverID, Latitude, Longitude, min(d) as min_d FROM (\n" +
+                "      SELECT\n" +
+                "         ((?-Latitude)*(?-Latitude)+(?-Longitude)*(?-Longitude)*?) AS d,\n" +
+                "         `Transaction`.*,\n" +
+                "         Latitude, Longitude\n" +
+                "      FROM TransactionLocation\n" +
+                "      INNER JOIN `Transaction` ON `Transaction`.TransactionID=TransactionLocation.ParentTransactionTransactionID\n" +
+                "      WHERE `Transaction`.ReceiverReceiverID IS NOT NULL\n" +
+                "   )\n" +
+                "   GROUP BY ReceiverReceiverID\n" +
+                "   ORDER BY min_d\n" +
+                "   LIMIT 5\n" +
+                ")\n" +
                 "INNER JOIN Receiver ON Receiver.ReceiverID=ReceiverReceiverID";
         return getReceivers(new SimpleSQLiteQuery(query, new Object[]{lat, lat, lon, lon, fudge}));
     }
