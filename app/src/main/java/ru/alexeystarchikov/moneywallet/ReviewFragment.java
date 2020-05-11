@@ -104,7 +104,7 @@ public class ReviewFragment extends Fragment
                 .subscribe(o -> {
                     if (getContext() != null) {
                         SharedPreferences preferences = PreferenceManager.getDefaultSharedPreferences(getContext());
-                        if (preferences.contains("review_total_balance_val")) {
+                        if (preferences.contains("review_total_balance")) {
                             readValues(preferences);
                         } else {
                             updateValues();
@@ -154,17 +154,13 @@ public class ReviewFragment extends Fragment
                     if (cursor != null && cursor.moveToNext()) {
                         mDayIncomeOld = mDayIncome;
                         mDayIncome = BigDecimal.valueOf(cursor.getDouble(0));
-                        editor
-                                .putLong("review_day_income_val", mDayIncome.unscaledValue().longValue())
-                                .putInt("review_day_income_scale", mDayIncome.scale());
+                        editor.putString("review_day_income", mDayIncome.toString());
                     }
                     cursor = mDatabase.query(expensesQuery.toString(), new Object[]{DateTypeConverter.toString(reviewHelper.getDayStart()), DateTypeConverter.toString(reviewHelper.getDayEnd())});
                     if (cursor != null && cursor.moveToNext()) {
                         mDayExpenseOld = mDayExpense;
                         mDayExpense = BigDecimal.valueOf(cursor.getDouble(0));
-                        editor
-                                .putLong("review_day_expense_val", mDayExpense.unscaledValue().longValue())
-                                .putInt("review_day_expense_scale", mDayExpense.scale());
+                        editor.putString("review_day_expense", mDayExpense.toString());
                     }
                 }
                 if (calendar.getTime().before(reviewHelper.getWeekStart()) || calendar.getTime().after(reviewHelper.getWeekEnd())) {
@@ -172,17 +168,13 @@ public class ReviewFragment extends Fragment
                     if (cursor != null && cursor.moveToNext()) {
                         mWeekIncomeOld = mWeekIncome;
                         mWeekIncome = BigDecimal.valueOf(cursor.getDouble(0));
-                        editor
-                                .putLong("review_week_income_val", mWeekIncome.unscaledValue().longValue())
-                                .putInt("review_week_income_scale", mWeekIncome.scale());
+                        editor.putString("review_week_income", mWeekIncome.toString());
                     }
                     cursor = mDatabase.query(expensesQuery.toString(), new Object[]{DateTypeConverter.toString(reviewHelper.getWeekStart()), DateTypeConverter.toString(reviewHelper.getWeekEnd())});
                     if (cursor != null && cursor.moveToNext()) {
                         mWeekExpenseOld = mWeekExpense;
                         mWeekExpense = BigDecimal.valueOf(cursor.getDouble(0));
-                        editor
-                                .putLong("review_week_expense_val", mWeekExpense.unscaledValue().longValue())
-                                .putInt("review_week_expense_scale", mWeekExpense.scale());
+                        editor.putString("review_week_expense", mWeekExpense.toString());
                     }
                 }
                 if (calendar.getTime().before(reviewHelper.getMonthStart()) || calendar.getTime().after(reviewHelper.getMonthEnd())) {
@@ -190,17 +182,13 @@ public class ReviewFragment extends Fragment
                     if (cursor != null && cursor.moveToNext()) {
                         mMonthIncomeOld = mMonthIncome;
                         mMonthIncome = BigDecimal.valueOf(cursor.getDouble(0));
-                        editor
-                                .putLong("review_month_income_val", mMonthIncome.unscaledValue().longValue())
-                                .putInt("review_month_income_scale", mMonthIncome.scale());
+                        editor.putString("review_month_income", mMonthIncome.toString());
                     }
                     cursor = mDatabase.query(expensesQuery.toString(), new Object[]{DateTypeConverter.toString(reviewHelper.getMonthStart()), DateTypeConverter.toString(reviewHelper.getMonthEnd())});
                     if (cursor != null && cursor.moveToNext()) {
                         mMonthExpenseOld = mMonthExpense;
                         mMonthExpense = BigDecimal.valueOf(cursor.getDouble(0));
-                        editor
-                                .putLong("review_month_expense_val", mMonthExpense.unscaledValue().longValue())
-                                .putInt("review_month_expense_scale", mMonthExpense.scale());
+                        editor.putString("review_month_expense", mMonthExpense.toString());
                     }
                 }
                 //Total amount
@@ -215,9 +203,7 @@ public class ReviewFragment extends Fragment
                 if (cursor != null && cursor.moveToNext()) {
                     mTotalBalanceOld = mTotalBalance;
                     mTotalBalance = BigDecimal.valueOf(cursor.getDouble(0));
-                    editor
-                            .putLong("review_total_balance_val", mTotalBalance.unscaledValue().longValue())
-                            .putInt("review_total_balance_scale", mTotalBalance.scale());
+                    editor.putString("review_total_balance", mTotalBalance.toString());
                 }
                 editor.putLong("review_last_update_date", Calendar.getInstance(Locale.getDefault()).getTimeInMillis())
                         .apply();
@@ -228,19 +214,19 @@ public class ReviewFragment extends Fragment
 
     private void readValues(SharedPreferences preferences) {
         mDayIncomeOld = mDayIncome;
-        mDayIncome = BigDecimal.valueOf(preferences.getLong("review_day_income_val", 0), preferences.getInt("review_day_income_scale", 0));
+        mDayIncome = new BigDecimal(preferences.getString("review_day_income", "0"));
         mDayExpenseOld = mDayExpense;
-        mDayExpense = BigDecimal.valueOf(preferences.getLong("review_day_expense_val", 0), preferences.getInt("review_day_expense_scale", 0));
+        mDayExpense = new BigDecimal(preferences.getString("review_day_expense", "0"));
         mWeekIncomeOld = mWeekIncome;
-        mWeekIncome = BigDecimal.valueOf(preferences.getLong("review_week_income_val", 0), preferences.getInt("review_week_income_scale", 0));
+        mWeekIncome = new BigDecimal(preferences.getString("review_week_income", "0"));
         mWeekExpenseOld = mWeekExpense;
-        mWeekExpense = BigDecimal.valueOf(preferences.getLong("review_week_expense_val", 0), preferences.getInt("review_week_expense_scale", 0));
+        mWeekExpense = new BigDecimal(preferences.getString("review_week_expense", "0"));
         mMonthIncomeOld = mMonthIncome;
-        mMonthIncome = BigDecimal.valueOf(preferences.getLong("review_month_income_val", 0), preferences.getInt("review_month_income_scale", 0));
+        mMonthIncome = new BigDecimal(preferences.getString("review_month_income", "0"));
         mMonthExpenseOld = mMonthExpense;
-        mMonthExpense = BigDecimal.valueOf(preferences.getLong("review_month_expense_val", 0), preferences.getInt("review_month_expense_scale", 0));
+        mMonthExpense = new BigDecimal(preferences.getString("review_month_expense", "0"));
         mTotalBalanceOld = mTotalBalance;
-        mTotalBalance = BigDecimal.valueOf(preferences.getLong("review_total_balance_val", 0), preferences.getInt("review_total_balance_scale", 0));
+        mTotalBalance = new BigDecimal(preferences.getString("review_total_balance", "0"));
     }
 
     private void updateView(View view) {
@@ -440,7 +426,7 @@ public class ReviewFragment extends Fragment
 
     @Override
     public void onSharedPreferenceChanged(SharedPreferences sharedPreferences, String key) {
-        if (key.startsWith("review_") && (key.endsWith("_val") || key.endsWith("_scale"))) {
+        if (key.startsWith("review_") && (key.endsWith("_income") || key.endsWith("_expense") || key.endsWith("_balance"))) {
             mPreferencesObservable.onNext(key);
         }
     }
