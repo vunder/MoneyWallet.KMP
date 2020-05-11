@@ -19,6 +19,7 @@ import org.xml.sax.InputSource;
 
 import java.io.File;
 import java.io.StringReader;
+import java.math.BigDecimal;
 import java.util.ArrayList;
 import java.util.Arrays;
 import java.util.HashMap;
@@ -136,7 +137,41 @@ public final class PreferencesHelper {
             }
             editor.apply();
         }
-        sharedPreferences.edit().putInt(PREFS_VERSION, 2).apply();
+        if (version < 3) {
+            BigDecimal mDayIncome = BigDecimal.valueOf(sharedPreferences.getLong("review_day_income_val", 0), sharedPreferences.getInt("review_day_income_scale", 0));
+            BigDecimal mDayExpense = BigDecimal.valueOf(sharedPreferences.getLong("review_day_expense_val", 0), sharedPreferences.getInt("review_day_expense_scale", 0));
+            BigDecimal mWeekIncome = BigDecimal.valueOf(sharedPreferences.getLong("review_week_income_val", 0), sharedPreferences.getInt("review_week_income_scale", 0));
+            BigDecimal mWeekExpense = BigDecimal.valueOf(sharedPreferences.getLong("review_week_expense_val", 0), sharedPreferences.getInt("review_week_expense_scale", 0));
+            BigDecimal mMonthIncome = BigDecimal.valueOf(sharedPreferences.getLong("review_month_income_val", 0), sharedPreferences.getInt("review_month_income_scale", 0));
+            BigDecimal mMonthExpense = BigDecimal.valueOf(sharedPreferences.getLong("review_month_expense_val", 0), sharedPreferences.getInt("review_month_expense_scale", 0));
+            BigDecimal mTotalBalance = BigDecimal.valueOf(sharedPreferences.getLong("review_total_balance_val", 0), sharedPreferences.getInt("review_total_balance_scale", 0));
+            sharedPreferences.edit()
+                    .remove("review_day_income_val")
+                    .remove("review_day_income_scale")
+                    .remove("review_day_expense_val")
+                    .remove("review_day_expense_scale")
+                    .remove("review_week_income_val")
+                    .remove("review_week_income_scale")
+                    .remove("review_week_expense_val")
+                    .remove("review_week_expense_scale")
+                    .remove("review_month_income_val")
+                    .remove("review_month_income_scale")
+                    .remove("review_month_expense_val")
+                    .remove("review_month_expense_scale")
+                    .remove("review_total_balance_val")
+                    .remove("review_total_balance_scale")
+                    .putString("review_day_income", mDayIncome.toString())
+                    .putString("review_day_expense", mDayExpense.toString())
+                    .putString("review_week_income", mWeekIncome.toString())
+                    .putString("review_week_expense", mWeekExpense.toString())
+                    .putString("review_month_income", mMonthIncome.toString())
+                    .putString("review_month_expense", mMonthExpense.toString())
+                    .putString("review_total_balance", mTotalBalance.toString())
+                    .apply();
+            SharedPreferences.Editor editor = sharedPreferences.edit();
+            editor.apply();
+        }
+        sharedPreferences.edit().putInt(PREFS_VERSION, 3).apply();
     }
 
     public static void readyToRestore(Context context) {
@@ -358,20 +393,13 @@ public final class PreferencesHelper {
 
     private static void resetReview(SharedPreferences.Editor editor) {
         editor
-                .remove("review_day_income_val")
-                .remove("review_day_income_scale")
-                .remove("review_day_expense_val")
-                .remove("review_day_expense_scale")
-                .remove("review_week_income_val")
-                .remove("review_week_income_scale")
-                .remove("review_week_expense_val")
-                .remove("review_week_expense_scale")
-                .remove("review_month_income_val")
-                .remove("review_month_income_scale")
-                .remove("review_month_expense_val")
-                .remove("review_month_expense_scale")
-                .remove("review_total_balance_val")
-                .remove("review_total_balance_scale")
+                .remove("review_day_income")
+                .remove("review_day_expense")
+                .remove("review_week_income")
+                .remove("review_week_expense")
+                .remove("review_month_income")
+                .remove("review_month_expense")
+                .remove("review_total_balance")
                 .remove("review_last_update_date");
     }
 

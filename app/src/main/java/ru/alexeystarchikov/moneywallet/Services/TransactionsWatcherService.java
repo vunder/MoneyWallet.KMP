@@ -104,61 +104,47 @@ public class TransactionsWatcherService {
 
         SharedPreferences.Editor editor = preferences.edit();
         if (!isTransfer) {
-            BigDecimal dayIncome = BigDecimal.valueOf(preferences.getLong("review_day_income_val", 0), preferences.getInt("review_day_income_scale", 0));
-            BigDecimal dayExpense = BigDecimal.valueOf(preferences.getLong("review_day_expense_val", 0), preferences.getInt("review_day_expense_scale", 0));
-            BigDecimal weekIncome = BigDecimal.valueOf(preferences.getLong("review_week_income_val", 0), preferences.getInt("review_week_income_scale", 0));
-            BigDecimal weekExpense = BigDecimal.valueOf(preferences.getLong("review_week_expense_val", 0), preferences.getInt("review_week_expense_scale", 0));
-            BigDecimal monthIncome = BigDecimal.valueOf(preferences.getLong("review_month_income_val", 0), preferences.getInt("review_month_income_scale", 0));
-            BigDecimal monthExpense = BigDecimal.valueOf(preferences.getLong("review_month_expense_val", 0), preferences.getInt("review_month_expense_scale", 0));
+            BigDecimal dayIncome = new BigDecimal(preferences.getString("review_day_income", "0"));
+            BigDecimal dayExpense = new BigDecimal(preferences.getString("review_day_expense", "0"));
+            BigDecimal weekIncome = new BigDecimal(preferences.getString("review_week_income", "0"));
+            BigDecimal weekExpense = new BigDecimal(preferences.getString("review_week_expense", "0"));
+            BigDecimal monthIncome = new BigDecimal(preferences.getString("review_month_income", "0"));
+            BigDecimal monthExpense = new BigDecimal(preferences.getString("review_month_expense", "0"));
             //Day
             if (transaction.Date.after(reviewHelper.getDayStart()) && transaction.Date.before(reviewHelper.getDayEnd())) {
                 if (positiveAmount) {
                     dayIncome = negative ? dayIncome.subtract(amount) : dayIncome.add(amount);
-                    editor
-                            .putLong("review_day_income_val", dayIncome.unscaledValue().longValue())
-                            .putInt("review_day_income_scale", dayIncome.scale());
+                    editor.putString("review_day_income", dayIncome.toString());
                 } else {
                     dayExpense = negative ? dayExpense.subtract(amount) : dayExpense.add(amount);
-                    editor
-                            .putLong("review_day_expense_val", dayExpense.unscaledValue().longValue())
-                            .putInt("review_day_expense_scale", dayExpense.scale());
+                    editor.putString("review_day_expense", dayExpense.toString());
                 }
             }
             //Week
             if (transaction.Date.after(reviewHelper.getWeekStart()) && transaction.Date.before(reviewHelper.getWeekEnd())) {
                 if (positiveAmount) {
                     weekIncome = negative ? weekIncome.subtract(amount) : weekIncome.add(amount);
-                    editor
-                            .putLong("review_week_income_val", weekIncome.unscaledValue().longValue())
-                            .putInt("review_week_income_scale", weekIncome.scale());
+                    editor.putString("review_week_income", weekIncome.toString());
                 } else {
                     weekExpense = negative ? weekExpense.subtract(amount) : weekExpense.add(amount);
-                    editor
-                            .putLong("review_week_expense_val", weekExpense.unscaledValue().longValue())
-                            .putInt("review_week_expense_scale", weekExpense.scale());
+                    editor.putString("review_week_expense", weekExpense.toString());
                 }
             }
             //Month
             if (transaction.Date.after(reviewHelper.getMonthStart()) && transaction.Date.before(reviewHelper.getMonthEnd())) {
                 if (positiveAmount) {
                     monthIncome = negative ? monthIncome.subtract(amount) : monthIncome.add(amount);
-                    editor
-                            .putLong("review_month_income_val", monthIncome.unscaledValue().longValue())
-                            .putInt("review_month_income_scale", monthIncome.scale());
+                    editor.putString("review_month_income", monthIncome.toString());
                 } else {
                     monthExpense = negative ? monthExpense.subtract(amount) : monthExpense.add(amount);
-                    editor
-                            .putLong("review_month_expense_val", monthExpense.unscaledValue().longValue())
-                            .putInt("review_month_expense_scale", monthExpense.scale());
+                    editor.putString("review_month_expense", monthExpense.toString());
                 }
             }
         }
         //Total balance
-        BigDecimal totalBalance = BigDecimal.valueOf(preferences.getLong("review_total_balance_val", 0), preferences.getInt("review_total_balance_scale", 0));
+        BigDecimal totalBalance = new BigDecimal(preferences.getString("review_total_balance", "0"));
         totalBalance = negative ? totalBalance.subtract(amount) : totalBalance.add(amount);
-        editor
-                .putLong("review_total_balance_val", totalBalance.unscaledValue().longValue())
-                .putInt("review_total_balance_scale", totalBalance.scale());
+        editor.putString("review_total_balance", totalBalance.toString());
         editor.apply();
     }
 
