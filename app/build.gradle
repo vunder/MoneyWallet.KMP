@@ -198,6 +198,6 @@ dependencies {
     implementation 'com.github.GoodieBag:Pinview:v1.4'
 
     //AppCenter
-    implementation 'com.microsoft.appcenter:appcenter-analytics:1.11.2'
-    implementation 'com.microsoft.appcenter:appcenter-crashes:1.11.2'
+    implementation 'com.microsoft.appcenter:appcenter-analytics:3.2.1'
+    implementation 'com.microsoft.appcenter:appcenter-crashes:3.2.1'
 }

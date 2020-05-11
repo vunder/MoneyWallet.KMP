@@ -3,8 +3,6 @@ package ru.alexeystarchikov.moneywallet.helpers;
 import com.microsoft.appcenter.crashes.Crashes;
 
 import java.io.IOException;
-import java.lang.reflect.InvocationTargetException;
-import java.lang.reflect.Method;
 import java.util.HashMap;
 import java.util.Map;
 
@@ -42,30 +40,6 @@ public class CrashesHelper {
     }
 
     public static void logError(Throwable throwable, Map<String, String> properties) {
-        call(throwable, properties);
+        Crashes.trackError(throwable, properties, null);
     }
-
-    private static void call(Throwable throwable, Map<String, String> properties) {
-        if (trackMethod == null)
-            findMethod();
-        if (trackMethod != null) {
-            try {
-                trackMethod.invoke(null, throwable, properties);
-            } catch (IllegalAccessException | InvocationTargetException e) {
-                e.printStackTrace();
-            }
-        }
-    }
-
-    private static void findMethod() {
-        for (Method method : Crashes.class.getDeclaredMethods()) {
-            if (method.getName().equals("trackException") && method.getGenericParameterTypes().length == 2) {
-                method.setAccessible(true);
-                trackMethod = method;
-                break;
-            }
-        }
-    }
-
-    private static Method trackMethod = null;
 }

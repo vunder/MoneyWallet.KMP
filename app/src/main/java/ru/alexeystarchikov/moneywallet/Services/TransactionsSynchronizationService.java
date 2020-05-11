@@ -8,6 +8,9 @@ import android.util.Log;
 import androidx.annotation.Keep;
 import androidx.preference.PreferenceManager;
 
+import com.microsoft.appcenter.crashes.Crashes;
+import com.microsoft.appcenter.crashes.ingestion.models.ErrorAttachmentLog;
+
 import org.greenrobot.eventbus.EventBus;
 import org.greenrobot.eventbus.Subscribe;
 import org.jetbrains.annotations.NotNull;
@@ -28,8 +31,10 @@ import java.util.Arrays;
 import java.util.Calendar;
 import java.util.Collections;
 import java.util.Date;
+import java.util.HashMap;
 import java.util.List;
 import java.util.Locale;
+import java.util.Map;
 import java.util.concurrent.TimeUnit;
 import java.util.regex.Pattern;
 
@@ -245,9 +250,16 @@ public class TransactionsSynchronizationService
                                 String text = total.toString();
                                 int p1 = text.indexOf("<Dest>");
                                 int p2 = text.indexOf("</Dest>");
-                                if (p1 < 0 || p2 < 0)
+                                if (p1 < 0 || p2 < 0) {
+                                    Map<String, String> properties = new HashMap<String, String>() {{
+                                        put("Source", "sendCache");
+                                        put("File", file.getName());
+                                    }};
+                                    ErrorAttachmentLog xmlContent = ErrorAttachmentLog.attachmentWithText("This is a text attachment.", file.getAbsolutePath());
+                                    Crashes.trackError(new Exception("Did not find Dest"), properties, Collections.singleton(xmlContent));
                                     return Observable.just(file);
-                                
+                                }
+
                                 String subscriber = text.substring(p1 + 6, p2);
 
                                 return Observable.create(
