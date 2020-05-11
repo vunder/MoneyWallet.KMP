@@ -1,5 +1,5 @@
 <?xml version="1.0" encoding="utf-8"?>
-<PreferenceScreen xmlns:android="http://schemas.android.com/apk/res/android"
+<PreferenceScreen
     xmlns:app="http://schemas.android.com/apk/res-auto">
 
     <PreferenceCategory
@@ -54,6 +54,12 @@
     <PreferenceCategory
         app:icon="@drawable/ic_data_usage_black_24dp"
         app:title="@string/prefs_database_section_other">
+
+        <Preference
+            app:iconSpaceReserved="false"
+            app:key="run_database_check"
+            app:title="@string/prefs_database_check_title"
+            app:summary="@string/prefs_database_check_description" />
 
         <ru.alexeystarchikov.moneywallet.Preferences.DatabaseCsvExportPreference
             app:iconSpaceReserved="false"
