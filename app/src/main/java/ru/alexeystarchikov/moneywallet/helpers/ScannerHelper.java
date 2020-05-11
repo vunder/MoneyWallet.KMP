@@ -15,6 +15,8 @@ import java.util.StringTokenizer;
 
 import androidx.fragment.app.Fragment;
 
+import com.microsoft.appcenter.crashes.Crashes;
+
 import ru.alexeystarchikov.moneywallet.StringUtils;
 import ru.alexeystarchikov.moneywallet.TransactionActivity;
 
@@ -105,7 +107,16 @@ public class ScannerHelper {
             properties.put("Info", info);
             Exception exception = new Exception("Date is null");
             exception.setStackTrace(Thread.currentThread().getStackTrace());
-            CrashesHelper.logError(exception, properties);
+            Crashes.trackError(exception, properties, null);
+            return null;
+        }
+        if (StringUtils.isEmpty(result.fn)) {
+            Map<String, String> properties = new HashMap<>();
+            properties.put("Source", "ScannerHelper.parseReceipt");
+            properties.put("Info", info);
+            Exception exception = new Exception("fn is null");
+            exception.setStackTrace(Thread.currentThread().getStackTrace());
+            Crashes.trackError(exception, properties, null);
             return null;
         }
         return result;
