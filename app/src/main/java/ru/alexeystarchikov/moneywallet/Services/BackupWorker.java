@@ -182,9 +182,13 @@ public class BackupWorker extends Worker {
                 position += SESSION_PART_SIZE;
                 progressNotification(position, bytes.length);
                 if (!partResponse.isSuccessful()) {
-                    errorNotification(R.string.notifications_backup_error_send_part_response_error);
+                    if (partResponse.code() == 507) {
+                        errorNotification(R.string.notifications_backup_error_no_free_space);
+                    } else {
+                        errorNotification(R.string.notifications_backup_error_send_part_response_error);
+                        CrashesHelper.logError(partResponse, "Send part error");
+                    }
                     removeSession(client, uploadSession.uploadUrl, token.accessToken);
-                    CrashesHelper.logError(partResponse, "Send part error");
                     notifyStatus(false, false);
                     return Result.retry();
                 }

@@ -676,6 +676,7 @@
 	<string name="notifications_backup_error_session_response_error">Ошибка инициализации выгрузки файла</string>
 	<string name="notifications_backup_error_send_part_request_error">Ошибка при отправке запроса на выгрузку файла</string>
 	<string name="notifications_backup_error_send_part_response_error">Ошибка выгрузки файла</string>
+	<string name="notifications_backup_error_no_free_space">There is no free space available on your OneDrive account to upload database backup</string>
 	<string name="notifications_backup_done">Завершено!</string>
 
 	<!-- Schedule execution notifications -->
