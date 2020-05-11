@@ -421,6 +421,5 @@ public class MainActivity extends AppCompatActivity
                 .build();
 
         WorkManager.getInstance(context).enqueueUniquePeriodicWork(DatabaseMaintenanceWorker.JOB_UNIQUE_NAME, policy, scheduleRequest);
-        WorkManager.getInstance(context).cancelUniqueWork("DatabaseCheck");
     }
 }

@@ -185,6 +185,8 @@
 	<string name="prefs_database_reset_all_data">Удалить все данные</string>
 	<string name="prefs_database_reset_images">Картинки</string>
     <string name="prefs_database_reset_complete">Данные удалены</string>
+	<string name="prefs_database_check_title">Запустить проверку БД</string>
+	<string name="prefs_database_check_description">Запускает проверку целостности базы данных вручную в дополнение к еженедельному автоматическому выполнению</string>
     <string name="title_schedule">План</string>
 	<string name="schedule_transaction_create_title">Создать план</string>
 	<string name="schedule_group_expired">Просрочены</string>

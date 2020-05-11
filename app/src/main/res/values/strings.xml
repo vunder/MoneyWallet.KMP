@@ -259,6 +259,8 @@
     <string name="prefs_database_reset_all_data">Delete all data</string>
     <string name="prefs_database_reset_images">Images</string>
     <string name="prefs_database_reset_complete">Database reset complete</string>
+    <string name="prefs_database_check_title">Run database check</string>
+    <string name="prefs_database_check_description">Runs database integrity check manually in addition to the weekly automatic run</string>
     <string name="prefs_purchase">Purchase</string>
     <string name="prefs_purchase_description">Unlock all features</string>
     <string name="prefs_purchase_unlock_sync">You can purchase additional product to unlock synchronization</string>

@@ -18,6 +18,8 @@ import androidx.fragment.app.DialogFragment;
 import androidx.preference.Preference;
 import androidx.preference.PreferenceFragmentCompat;
 import androidx.preference.SwitchPreference;
+import androidx.work.ExistingWorkPolicy;
+import androidx.work.OneTimeWorkRequest;
 import androidx.work.WorkInfo;
 import androidx.work.WorkManager;
 
@@ -44,6 +46,7 @@ import ru.alexeystarchikov.moneywallet.Encryption;
 import ru.alexeystarchikov.moneywallet.MainActivity;
 import ru.alexeystarchikov.moneywallet.R;
 import ru.alexeystarchikov.moneywallet.Services.BackupWorker;
+import ru.alexeystarchikov.moneywallet.Services.DatabaseMaintenanceWorker;
 import ru.alexeystarchikov.moneywallet.helpers.AppHelper;
 import ru.alexeystarchikov.moneywallet.helpers.BillingHelper;
 import ru.alexeystarchikov.moneywallet.helpers.PreferencesHelper;
@@ -113,75 +116,73 @@ public class DatabasePreferenceFragment extends PreferenceFragmentCompat {
     @SuppressLint("RestrictedApi")
     @Override
     public boolean onPreferenceTreeClick(Preference preference) {
-        if (preference.getKey() != null) {
-            switch (preference.getKey()) {
-                case "button_database_backup":
-                    if (getContext() != null) {
-                        new AlertDialog.Builder(getContext())
-                                .setTitle(R.string.prefs_database_backup_select_target_title)
-                                .setSingleChoiceItems(R.array.prefs_database_backup_target, -1, (dialogInterface, what) -> {
-                                    if (what == 0) {
-                                        backupToOneDrive();
-                                    } else {
-                                        backupToOtherApp();
-                                    }
-                                    dialogInterface.dismiss();
-                                })
-                                .create()
-                                .show();
-                    }
-                    return true;
-                case "button_database_restore":
-                    if (getActivity() != null) {
-                        Intent intent = new Intent(Intent.ACTION_GET_CONTENT);
-                        intent.setType("*/*");
-                        intent.addCategory(Intent.CATEGORY_OPENABLE);
-                        try {
-                            getActivity().startActivityForResult(
-                                    Intent.createChooser(intent, ""),
-                                    FILE_SELECT_CODE);
-                        } catch (android.content.ActivityNotFoundException ex) {
-                            // Potentially direct the user to the Market with a Dialog
-                            Toast.makeText(getActivity(),
-                                    R.string.prefs_database_restore_install_file_manager,
-                                    Toast.LENGTH_SHORT
-                            ).show();
-                        }
-                    }
-                    return true;
-                case "button_database_shrink":
-                    if (getActivity() != null) {
-                        long oldLength = getActivity().getDatabasePath("moneywallet.sqlite").length();
-                        mDatabase.getOpenHelper().getWritableDatabase().execSQL("VACUUM;");
-                        long newLength = getActivity().getDatabasePath("moneywallet.sqlite").length();
-                        refreshShrink();
+        Activity activity = getActivity();
+        if (activity == null || preference.getKey() == null)
+            return super.onPreferenceTreeClick(preference);
 
-                        Toast
-                                .makeText(
-                                        getActivity(),
-                                        getActivity().getString(R.string.prefs_database_shrink_complete, (oldLength - newLength) / 1024d),
-                                        Toast.LENGTH_LONG)
-                                .show();
-                    }
-                    return true;
-                case "database_export_csv":
-                    if (getActivity() != null) {
-                        if (!PreferencesHelper.isProVersion(getActivity())) {
-                            new AlertDialog.Builder(getActivity())
-                                    .setTitle(R.string.prefs_database_export_csv_title)
-                                    .setMessage(R.string.prefs_database_export_csv_not_available)
-                                    .setPositiveButton(R.string.prefs_purchase, (di, w) -> new BillingHelper(getActivity())
-                                            .setOnPurchaseListener(x -> {
-                                                if (x)
-                                                    preference.performClick();
-                                            })
-                                            .purchaseProVersion())
-                                    .setNegativeButton(R.string.dialog_cancel, null)
-                                    .show();
-                            return false;
-                        }
-                    }
-            }
+        switch (preference.getKey()) {
+            case "button_database_backup":
+                new AlertDialog.Builder(activity)
+                        .setTitle(R.string.prefs_database_backup_select_target_title)
+                        .setSingleChoiceItems(R.array.prefs_database_backup_target, -1, (dialogInterface, what) -> {
+                            if (what == 0) {
+                                backupToOneDrive();
+                            } else {
+                                backupToOtherApp();
+                            }
+                            dialogInterface.dismiss();
+                        })
+                        .create()
+                        .show();
+                return true;
+            case "button_database_restore":
+                Intent intent = new Intent(Intent.ACTION_GET_CONTENT);
+                intent.setType("*/*");
+                intent.addCategory(Intent.CATEGORY_OPENABLE);
+                try {
+                    activity.startActivityForResult(
+                            Intent.createChooser(intent, ""),
+                            FILE_SELECT_CODE);
+                } catch (android.content.ActivityNotFoundException ex) {
+                    // Potentially direct the user to the Market with a Dialog
+                    Toast.makeText(activity,
+                            R.string.prefs_database_restore_install_file_manager,
+                            Toast.LENGTH_SHORT
+                    ).show();
+                }
+                return true;
+            case "button_database_shrink":
+                long oldLength = activity.getDatabasePath("moneywallet.sqlite").length();
+                mDatabase.getOpenHelper().getWritableDatabase().execSQL("VACUUM;");
+                long newLength = activity.getDatabasePath("moneywallet.sqlite").length();
+                refreshShrink();
+
+                Toast
+                        .makeText(
+                                activity,
+                                activity.getString(R.string.prefs_database_shrink_complete, (oldLength - newLength) / 1024d),
+                                Toast.LENGTH_LONG)
+                        .show();
+                return true;
+            case "database_export_csv":
+                if (!PreferencesHelper.isProVersion(activity)) {
+                    new AlertDialog.Builder(activity)
+                            .setTitle(R.string.prefs_database_export_csv_title)
+                            .setMessage(R.string.prefs_database_export_csv_not_available)
+                            .setPositiveButton(R.string.prefs_purchase, (di, w) -> new BillingHelper(activity)
+                                    .setOnPurchaseListener(x -> {
+                                        if (x)
+                                            preference.performClick();
+                                    })
+                                    .purchaseProVersion())
+                            .setNegativeButton(R.string.dialog_cancel, null)
+                            .show();
+                }
+                return true;
+            case "run_database_check":
+                OneTimeWorkRequest request = new OneTimeWorkRequest.Builder(DatabaseMaintenanceWorker.class).build();
+                WorkManager.getInstance(activity).enqueueUniqueWork(DatabaseMaintenanceWorker.JOB_UNIQUE_NAME + ".ONCE", ExistingWorkPolicy.REPLACE, request);
+                return true;
         }
         return super.onPreferenceTreeClick(preference);
     }
