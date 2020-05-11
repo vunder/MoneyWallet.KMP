@@ -255,7 +255,7 @@ public class TransactionsSynchronizationService
                                         put("Source", "sendCache");
                                         put("File", file.getName());
                                     }};
-                                    ErrorAttachmentLog xmlContent = ErrorAttachmentLog.attachmentWithText("This is a text attachment.", file.getAbsolutePath());
+                                    ErrorAttachmentLog xmlContent = ErrorAttachmentLog.attachmentWithText(text, file.getAbsolutePath());
                                     Crashes.trackError(new Exception("Did not find Dest"), properties, Collections.singleton(xmlContent));
                                     return Observable.just(file);
                                 }

@@ -706,7 +706,7 @@ public class OneDriveClientWrapper {
                 @Override
                 public void failure(ClientException ex) {
                     Log("getTransactions (" + subscriber + ") -> Observable.create -> itemsCallback -> failure");
-                    logClientException(ex, "getTransactions");
+                    logClientException(ex, "getTransactions (" + subscriber + ") -> Observable.create -> itemsCallback -> failure");
                     if (ex.isError(OneDriveErrorCodes.ItemNotFound)) {
                         // No folder. Removing this subscriber from the list
                         mRegistered = false;
@@ -741,7 +741,7 @@ public class OneDriveClientWrapper {
                             @Override
                             public void failure(ClientException ex) {
                                 Log("getTransactions (" + subscriber + ") -> Observable.create -> new client -> failure");
-                                logClientException(ex, "getTransactions");
+                                logClientException(ex, "getTransactions (" + subscriber + ") -> Observable.create -> new client -> failure");
                                 o.onError(ex);
                             }
                         });
