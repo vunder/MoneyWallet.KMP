@@ -38,7 +38,6 @@ public class CrashesHelper {
         }
         Throwable throwable = new Exception("Request error");
         throwable.setStackTrace(Thread.currentThread().getStackTrace());
-        logError(throwable, properties);
         Iterable<ErrorAttachmentLog> attachments = null;
         if (!StringUtils.isEmpty(body)) {
             ErrorAttachmentLog content = ErrorAttachmentLog.attachmentWithText(body, "response.txt");
@@ -50,10 +49,6 @@ public class CrashesHelper {
     public static void logError(Throwable throwable, String source) {
         Map<String, String> properties = new HashMap<>();
         properties.put("Source", source);
-        logError(throwable, properties);
-    }
-
-    public static void logError(Throwable throwable, Map<String, String> properties) {
         Crashes.trackError(throwable, properties, null);
     }
 }

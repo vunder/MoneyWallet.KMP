@@ -11,6 +11,8 @@ import android.widget.Toast;
 
 import androidx.preference.PreferenceManager;
 
+import com.microsoft.appcenter.crashes.Crashes;
+import com.microsoft.appcenter.crashes.ingestion.models.ErrorAttachmentLog;
 import com.onedrive.sdk.authentication.AuthorizationInterceptor;
 import com.onedrive.sdk.authentication.IAccountInfo;
 import com.onedrive.sdk.authentication.MSAAuthenticator;
@@ -39,6 +41,7 @@ import java.io.IOException;
 import java.io.InputStream;
 import java.lang.ref.WeakReference;
 import java.lang.reflect.Field;
+import java.util.Arrays;
 import java.util.HashMap;
 import java.util.Map;
 
@@ -392,7 +395,17 @@ public class OneDriveClientWrapper {
                             public void failure(ClientException ex) {
                                 logClientException(ex, "doRegister creating folder", new HashMap<String, String>() {{
                                     put("deviceName", deviceName);
-                                }});
+                                    put("item.id", item.id);
+                                    put("item.name", item.name);
+                                    put("item.webUrl", item.webUrl);
+                                    put("item.parentReference.id", item.parentReference.id);
+                                    put("item.parentReference.path", item.parentReference.path);
+                                    put("item.parentReference.driveId", item.parentReference.driveId);
+                                    put("item.parentReference.getRawObject().toString()", item.parentReference.getRawObject().toString());
+                                    put("item.getRawObject().toString()", item.getRawObject().toString());
+                                }},
+                                        ErrorAttachmentLog.attachmentWithText(item.getRawObject().toString(), "item.getRawObject"),
+                                        ErrorAttachmentLog.attachmentWithText(item.parentReference.getRawObject().toString(), "item.parentReference.getRawObject"));
                                 registerListener.onRegister(false);
                             }
                         });
@@ -957,7 +970,7 @@ public class OneDriveClientWrapper {
         logClientException(exception, source, new HashMap<>());
     }
 
-    private void logClientException(ClientException exception, String source, Map<String, String> other) {
+    private void logClientException(ClientException exception, String source, Map<String, String> other, ErrorAttachmentLog ... attachments) {
         Map<String, String> properties = new HashMap<>(other);
         properties.put("Source", source);
         for (Field field : ClientException.class.getDeclaredFields()) {
@@ -972,7 +985,7 @@ public class OneDriveClientWrapper {
                 break;
             }
         }
-        CrashesHelper.logError(exception, properties);
+        Crashes.trackError(exception, properties, Arrays.asList(attachments));
     }
 
     private final MSAAuthenticator mMsaAuthenticator = new MSAAuthenticator() {
