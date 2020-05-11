@@ -205,6 +205,9 @@ public class TransactionTransactionFragment extends TransactionFragmentBase {
                 .observeOn(AndroidSchedulers.mainThread())
                 .filter(x -> tagsTextView != null)
                 .doOnNext(text -> {
+                    if (tagsTextView == null)
+                        return;
+
                     for (String tag : tagsTextView.getChipValues()) {
                         if (tagsAdapter.getPosition(tag) < 0)
                             tagsAdapter.add(tag);
