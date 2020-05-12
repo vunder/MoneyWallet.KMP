@@ -79,10 +79,12 @@ public class DatabaseCsvExportPreferenceDialogFragmentCompat extends PreferenceD
         allAccounts = true;
         account = database.getAccountDao().all().get(0);
         Calendar calendar = Calendar.getInstance(Locale.getDefault());
-        calendar.setTime(database.getTransactionDao().getMinDate());
+        if (!database.getTransactionDao().noTransactions())
+            calendar.setTime(database.getTransactionDao().getMinDate());
         DateTimeHelper.resetTime(calendar);
         startDate = calendar.getTime();
-        calendar.setTime(database.getTransactionDao().getMaxDate());
+        if (!database.getTransactionDao().noTransactions())
+            calendar.setTime(database.getTransactionDao().getMaxDate());
         DateTimeHelper.resetTime(calendar);
         endDate = calendar.getTime();
     }
