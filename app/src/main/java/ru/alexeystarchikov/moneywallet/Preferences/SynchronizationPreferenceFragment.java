@@ -11,14 +11,14 @@ import androidx.preference.Preference;
 import androidx.preference.PreferenceFragmentCompat;
 import androidx.preference.SwitchPreference;
 
-import java.util.Objects;
-
 import javax.inject.Inject;
 
 import io.reactivex.disposables.CompositeDisposable;
 import ru.alexeystarchikov.moneywallet.Cloud.OneDriveClientWrapper;
 import ru.alexeystarchikov.moneywallet.Dagger.App;
 import ru.alexeystarchikov.moneywallet.R;
+import ru.alexeystarchikov.moneywallet.StringUtils;
+import ru.alexeystarchikov.moneywallet.helpers.PreferencesHelper;
 
 public class SynchronizationPreferenceFragment extends PreferenceFragmentCompat
         implements SharedPreferences.OnSharedPreferenceChangeListener {
@@ -26,7 +26,14 @@ public class SynchronizationPreferenceFragment extends PreferenceFragmentCompat
     public void onCreatePreferences(Bundle savedInstanceState, String rootKey) {
         setPreferencesFromResource(R.xml.preferences_synchronization, rootKey);
 
-        findPreference("sync_subscribers").setSummary(getPreferenceManager().getSharedPreferences().getString("sync_subscribers", ""));
+        Preference preference = findPreference(PreferencesHelper.SYNCHRONIZATION_SUBSCRIBERS);
+        if (preference != null)
+            preference.setSummary(getPreferenceManager().getSharedPreferences().getString(PreferencesHelper.SYNCHRONIZATION_SUBSCRIBERS, ""));
+        if (!PreferencesHelper.isProVersion(getContext())) {
+            SwitchPreference syncEnabledPreference = findPreference(PreferencesHelper.SYNCHRONIZATION_ENABLED);
+            if (syncEnabledPreference != null)
+                syncEnabledPreference.setChecked(false);
+        }
     }
 
     @Override
@@ -98,10 +105,10 @@ public class SynchronizationPreferenceFragment extends PreferenceFragmentCompat
 
     @Override
     public void onSharedPreferenceChanged(SharedPreferences sharedPreferences, String key) {
-        final String deviceName = sharedPreferences.getString("sync_device_name", "");
+        final String deviceName = sharedPreferences.getString(PreferencesHelper.SYNCHRONIZATION_DEVICE_NAME, "");
         Preference key_preference = findPreference(key);
         switch (key) {
-            case "sync_enabled":
+            case PreferencesHelper.SYNCHRONIZATION_ENABLED:
                 if (key_preference != null)
                     key_preference.setEnabled(false);
                 if (sharedPreferences.getBoolean(key, false)) {
@@ -125,7 +132,7 @@ public class SynchronizationPreferenceFragment extends PreferenceFragmentCompat
                                 if (!success) {
                                     if (key_preference1 instanceof SwitchPreference)
                                         ((SwitchPreference) key_preference1).setChecked(false);
-                                    sharedPreferences.edit().putBoolean("sync_enabled", false).apply();
+                                    sharedPreferences.edit().putBoolean(PreferencesHelper.SYNCHRONIZATION_ENABLED, false).apply();
                                 }
                             });
                 } else {
@@ -153,15 +160,15 @@ public class SynchronizationPreferenceFragment extends PreferenceFragmentCompat
                             });
                 }
                 break;
-            case "sync_device_name":
-                Preference sync_preference = findPreference("sync_enabled");
-                if (sharedPreferences.getBoolean("sync_enabled", false)) {
+            case PreferencesHelper.SYNCHRONIZATION_DEVICE_NAME:
+                Preference sync_preference = findPreference(PreferencesHelper.SYNCHRONIZATION_ENABLED);
+                if (sharedPreferences.getBoolean(PreferencesHelper.SYNCHRONIZATION_ENABLED, false)) {
                     if (sync_preference != null) {
                         sync_preference.setEnabled(false);
                     }
                     mWrapper
                             .register(deviceName, (success) -> {
-                                Preference sync_preference1 = findPreference("sync_enabled");
+                                Preference sync_preference1 = findPreference(PreferencesHelper.SYNCHRONIZATION_ENABLED);
                                 if (sync_preference1 != null)
                                     sync_preference1.setEnabled(true);
                                 Toast.makeText(
@@ -172,17 +179,17 @@ public class SynchronizationPreferenceFragment extends PreferenceFragmentCompat
                                         Toast.LENGTH_SHORT
                                 ).show();
                                 if (!success) {
-                                    sharedPreferences.edit().putBoolean("sync_enabled", false).apply();
-                                    Preference key_preference1 = findPreference(key);
-                                    if (key_preference1 instanceof SwitchPreference) {
-                                        ((SwitchPreference) key_preference1).setChecked(false);
+                                    sharedPreferences.edit().putBoolean(PreferencesHelper.SYNCHRONIZATION_ENABLED, false).apply();
+                                    SwitchPreference key_preference1 = findPreference(key);
+                                    if (key_preference1 != null) {
+                                        key_preference1.setChecked(false);
                                     }
                                 }
                             });
                 }
 //                ssp.setDeviceName(deviceName);
                 break;
-            case "sync_subscribers":
+            case PreferencesHelper.SYNCHRONIZATION_SUBSCRIBERS:
                 if (key_preference != null)
                     key_preference.setSummary(sharedPreferences.getString(key, ""));
                 break;
@@ -196,27 +203,32 @@ public class SynchronizationPreferenceFragment extends PreferenceFragmentCompat
 
     private void updateUI(boolean initialized) {
         SharedPreferences sharedPreferences = getPreferenceScreen().getSharedPreferences();
-        Preference preference = findPreference("button_cloud_provider");
-        preference.setEnabled(!initialized);
-        findPreference("sync_category").setEnabled(initialized);
-        findPreference("sync_enabled").setEnabled(initialized &&
-                Objects.requireNonNull(sharedPreferences.getString("sync_device_name", "")).length() > 0 &&
-                Objects.requireNonNull(sharedPreferences.getString("sync_subscribers", "")).length() > 0
+        SwitchPreference syncEnabledPreference = findPreference(PreferencesHelper.SYNCHRONIZATION_ENABLED);
+        Preference buttonCloudProvider = findPreference("button_cloud_provider");
+        if (buttonCloudProvider == null || syncEnabledPreference == null)
+            return;
+        buttonCloudProvider.setEnabled(!initialized);
+        Preference syncCategoryPreference = findPreference("sync_category");
+        if (syncCategoryPreference != null)
+            syncCategoryPreference.setEnabled(initialized);
+        syncEnabledPreference.setEnabled(initialized &&
+                !StringUtils.isEmpty(sharedPreferences.getString(PreferencesHelper.SYNCHRONIZATION_DEVICE_NAME, "")) &&
+                !StringUtils.isEmpty(sharedPreferences.getString(PreferencesHelper.SYNCHRONIZATION_SUBSCRIBERS, ""))
         );
         if (!initialized) {
-            preference.setTitle(R.string.prefs_sync_cloud_provider);
-            if (sharedPreferences.getBoolean("sync_enabled", false)) {
-                sharedPreferences.edit().putBoolean("sync_enabled", false).apply();
+            buttonCloudProvider.setTitle(R.string.prefs_sync_cloud_provider);
+            if (sharedPreferences.getBoolean(PreferencesHelper.SYNCHRONIZATION_ENABLED, false)) {
+                sharedPreferences.edit().putBoolean(PreferencesHelper.SYNCHRONIZATION_ENABLED, false).apply();
             }
-            findPreference("button_cloud_provider").setSummary(R.string.prefs_sync_messages_not_signed_in);
+            buttonCloudProvider.setSummary(R.string.prefs_sync_messages_not_signed_in);
         } else {
-            preference.setTitle(getString(R.string.prefs_sync_cloud_provider) + " (OneDrive)");
-            if (Objects.requireNonNull(sharedPreferences.getString("sync_subscribers", "")).length() <= 0) {
-                findPreference("button_cloud_provider").setSummary(R.string.prefs_sync_messages_no_subscribers);
-            } else if (!((SwitchPreference) findPreference("sync_enabled")).isChecked()) {
-                findPreference("button_cloud_provider").setSummary(R.string.prefs_sync_messages_sync_disabled);
+            buttonCloudProvider.setTitle(getString(R.string.prefs_sync_cloud_provider) + " (OneDrive)");
+            if (StringUtils.isEmpty(sharedPreferences.getString(PreferencesHelper.SYNCHRONIZATION_SUBSCRIBERS, ""))) {
+                buttonCloudProvider.setSummary(R.string.prefs_sync_messages_no_subscribers);
+            } else if (!syncEnabledPreference.isChecked()) {
+                buttonCloudProvider.setSummary(R.string.prefs_sync_messages_sync_disabled);
             } else {
-                findPreference("button_cloud_provider").setSummary("");
+                buttonCloudProvider.setSummary("");
             }
         }
     }
