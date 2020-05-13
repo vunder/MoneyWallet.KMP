@@ -82,6 +82,9 @@ public final class PreferencesHelper {
     private static final String EXPORT_GROUP_SEPARATOR = "export_group_separator";
     private static final String EXPORT_DATE_FORMAT = "export_date_format";
     public static final String EXPORT_FIELDS_ORDER = "export_fields_order";
+    public static final String SYNCHRONIZATION_ENABLED = "sync_enabled";
+    public static final String SYNCHRONIZATION_SUBSCRIBERS = "sync_subscribers";
+    public static final String SYNCHRONIZATION_DEVICE_NAME = "sync_device_name";
 
     public static final String TRANSACTION_AUTO_FILL = "transactionautofill";
     private static final String TRANSACTION_AUTO_CORRECT_AMOUNT = "autocorrectamount";
@@ -102,10 +105,10 @@ public final class PreferencesHelper {
         PreferenceManager.setDefaultValues(context, R.xml.preferences_analytics, false);
 
         SharedPreferences sharedPreferences = PreferenceManager.getDefaultSharedPreferences(context);
-        if (!sharedPreferences.contains("sync_device_name") ||
-                sharedPreferences.getString("sync_device_name", null) == null) {
+        if (!sharedPreferences.contains(SYNCHRONIZATION_DEVICE_NAME) ||
+                sharedPreferences.getString(SYNCHRONIZATION_DEVICE_NAME, null) == null) {
             sharedPreferences.edit().putString(
-                    "sync_device_name",
+                    SYNCHRONIZATION_DEVICE_NAME,
                     Settings.Secure.getString(context.getContentResolver(),
                             Settings.Secure.ANDROID_ID)).apply();
         }

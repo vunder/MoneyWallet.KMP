@@ -47,6 +47,7 @@ public class SettingsFragment extends PreferenceFragmentCompat {
                     Toast.makeText(getContext(), "Already bought this", Toast.LENGTH_SHORT).show();
                 } else {
                     createBillingClient();
+                    return true;
                 }
             }
         } else if (preference.getTitle() == getString(R.string.prefs_synchronization)) {
@@ -58,6 +59,7 @@ public class SettingsFragment extends PreferenceFragmentCompat {
                             .setPositiveButton(R.string.dialog_purchase, (dialogInterface, what) -> createBillingClient())
                             .setNegativeButton(R.string.dialog_no, null)
                             .show();
+                    return true;
                 }
             }
         }
