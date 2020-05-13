@@ -321,9 +321,14 @@ public class MainActivity extends AppCompatActivity
     protected void onActivityResult(int requestCode, int resultCode, Intent data) {
         //Passing activity result to fragment
         FragmentManager fm = getSupportFragmentManager();
-        Fragment fragment = fm.findFragmentById(R.id.fragment_container_main);
-        if (fragment != null) {
-            fragment.onActivityResult(requestCode, resultCode, data);
+        List<Fragment> fragments = fm.getFragments();
+        if (!fragments.isEmpty()) {
+            Fragment fragment = fragments.get(fragments.size() - 1);
+            if (fragment != null) {
+                fragment.onActivityResult(requestCode, resultCode, data);
+            } else {
+                super.onActivityResult(requestCode, resultCode, data);
+            }
         } else {
             super.onActivityResult(requestCode, resultCode, data);
         }
@@ -375,7 +380,7 @@ public class MainActivity extends AppCompatActivity
             @NonNull
             @Override
             public Fragment createFragment(int position) {
-                switch (position){
+                switch (position) {
                     case 0:
                         return ReviewFragment.newInstance();
                     case 1:

@@ -699,7 +699,7 @@ public class OneDriveClientWrapper {
     //    @SuppressWarnings("unchecked")
     public Observable<byte[]> getTransactions(String subscriber) {
         Log("getTransactions (" + subscriber + ")");
-        return Observable.create(o -> {
+        return Observable.<Item>create(o -> {
             Log("getTransactions (" + subscriber + ") -> Observable.create");
             String path = String.format("MoneyWallet/Synchronization/%s", subscriber);
             ICallback<IItemCollectionPage> itemsCallback = new ICallback<IItemCollectionPage>() {
@@ -770,11 +770,10 @@ public class OneDriveClientWrapper {
             }
         })
                 .onErrorReturnItem(new Item())
-                .cast(Item.class)
                 .filter(x -> !StringUtils.isEmpty(x.id))
                 .subscribeOn(Schedulers.io())
                 .observeOn(Schedulers.io())
-                .concatMap(itemId -> Observable.create(o -> mClient
+                .concatMap(itemId -> Observable.<StringStream>create(o -> mClient
                         .getDrive()
                         .getItems(itemId.id)
                         .getContent()
@@ -795,7 +794,6 @@ public class OneDriveClientWrapper {
                             }
                         })))
                 .onErrorReturnItem(new StringStream("", null))
-                .cast(StringStream.class)
                 .filter(x -> !StringUtils.isEmpty(x.string))
                 .concatMap(data -> Observable.<StringBytes>create(o -> {
                     String itemId = data.string;
@@ -818,8 +816,7 @@ public class OneDriveClientWrapper {
 //                        o.onError(e);
 //                    }
                 }))
-                .cast(StringBytes.class)
-                .concatMap(data -> Observable.create(o -> {
+                .concatMap(data -> Observable.<byte[]>create(o -> {
                     String itemId = data.string;
                     byte[] bytes = data.bytes;
                     Log("getTransactions (" + subscriber + ") -> Observable.create -> concatMap (delete item)");
@@ -839,7 +836,8 @@ public class OneDriveClientWrapper {
                         }
                     });
                 }))
-                .subscribeOn(Schedulers.io()).observeOn(Schedulers.io()).cast(byte[].class);
+                .subscribeOn(Schedulers.io())
+                .observeOn(Schedulers.io());
     }
 
     static class StringStream {

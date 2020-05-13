@@ -26,34 +26,34 @@ public class ReceiptInfoService {
 
     private static final String TAG = ReceiptInfoService.class.getSimpleName();
 
-    public class UserInfo {
-        public String email;
+    public static class UserInfo {
+        String email;
         public String name;
     }
 
-    public class Receipt {
-        public Date dateTime;
+    public static class Receipt {
+//        public Date dateTime;
         public String user;
-        public double totalSum;
-        public double cashTotalSum;
-        public double ecashTotalSum;
-        public int taxationType;
+        double totalSum;
+        double cashTotalSum;
+        double ecashTotalSum;
+        int taxationType;
         public ReceiptItem[] items;
     }
 
-    public class ReceiptItem {
+    public static class ReceiptItem {
         public String name;
         public double sum;
         public double quantity;
         public double price;
     }
 
-    public class RootObject {
-        public Document document;
+    public static class RootObject {
+        Document document;
     }
 
-    public class Document {
-        public Receipt receipt;
+    public static class Document {
+        Receipt receipt;
     }
 
     public interface FNSApi {
@@ -86,38 +86,34 @@ public class ReceiptInfoService {
     }
 
     public Single<Boolean> login() {
-        return Single.create(s -> {
-           mApi.login().enqueue(new Callback<UserInfo>() {
-               @Override
-               public void onResponse(@NonNull Call<UserInfo> call, @NonNull Response<UserInfo> response) {
-                   s.onSuccess(response.body() != null && response.body().email.equals("vunder@bk.ru"));
-               }
+        return Single.create(s -> mApi.login().enqueue(new Callback<UserInfo>() {
+            @Override
+            public void onResponse(@NonNull Call<UserInfo> call, @NonNull Response<UserInfo> response) {
+                s.onSuccess(response.body() != null && response.body().email.equals("vunder@bk.ru"));
+            }
 
-               @Override
-               public void onFailure(@NonNull Call<UserInfo> call, @NonNull Throwable t) {
-                   s.onError(t);
-               }
-           });
-        });
+            @Override
+            public void onFailure(@NonNull Call<UserInfo> call, @NonNull Throwable t) {
+                s.onError(t);
+            }
+        }));
     }
 
     public Single<Boolean> checkReceipt(String fn, String fd, String fpd, int receiptType, Date date, double amount) {
         String dateString = new SimpleDateFormat(DATE_FORMAT, new Locale("ru", "ru")).format(date);
         String amountString = Integer.toString((int)Math.ceil(amount * 100));
-        return Single.create(s -> {
-           mApi.checkReceipt(fn, fd, receiptType, fpd, dateString, amountString)
-                   .enqueue(new Callback<Void>() {
-                       @Override
-                       public void onResponse(@NonNull Call<Void> call, @NonNull Response<Void> response) {
-                           s.onSuccess(response.code() == 204);
-                       }
+        return Single.create(s -> mApi.checkReceipt(fn, fd, receiptType, fpd, dateString, amountString)
+                .enqueue(new Callback<Void>() {
+                    @Override
+                    public void onResponse(@NonNull Call<Void> call, @NonNull Response<Void> response) {
+                        s.onSuccess(response.code() == 204);
+                    }
 
-                       @Override
-                       public void onFailure(@NonNull Call<Void> call, @NonNull Throwable t) {
-                           s.onError(t);
-                       }
-                   });
-        });
+                    @Override
+                    public void onFailure(@NonNull Call<Void> call, @NonNull Throwable t) {
+                        s.onError(t);
+                    }
+                }));
     }
 
     public Single<Receipt> getReceipt(String fn, String fd, String fpd) {
@@ -148,6 +144,6 @@ public class ReceiptInfoService {
                             s.onError(t);
                         }
                     });
-        }).cast(Receipt.class);
+        });
     }
 }

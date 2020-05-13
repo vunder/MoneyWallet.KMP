@@ -276,7 +276,6 @@ public class TransactionsSynchronizationService
                                                 .subscribe()
                                 );
                             })
-                            .cast(File.class)
                             .doOnError(error -> {
                                 CrashesHelper.logError(error, "Send transaction");
                                 mCalendarForSend = Calendar.getInstance(Locale.getDefault());
