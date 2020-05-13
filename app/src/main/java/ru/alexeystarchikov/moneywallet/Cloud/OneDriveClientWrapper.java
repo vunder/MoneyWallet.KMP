@@ -6,7 +6,6 @@ import android.net.ConnectivityManager;
 import android.net.NetworkInfo;
 import android.os.AsyncTask;
 import android.util.Log;
-import android.util.Pair;
 import android.widget.Toast;
 
 import androidx.preference.PreferenceManager;
@@ -393,16 +392,16 @@ public class OneDriveClientWrapper {
                             @Override
                             public void failure(ClientException ex) {
                                 logClientException(ex, "doRegister creating folder", new HashMap<String, String>() {{
-                                    put("deviceName", deviceName);
-                                    put("item.id", item.id);
-                                    put("item.name", item.name);
-                                    put("item.webUrl", item.webUrl);
-                                    put("item.parentReference.id", item.parentReference.id);
-                                    put("item.parentReference.path", item.parentReference.path);
-                                    put("item.parentReference.driveId", item.parentReference.driveId);
-                                    put("item.parentReference.getRawObject().toString()", item.parentReference.getRawObject().toString());
-                                    put("item.getRawObject().toString()", item.getRawObject().toString());
-                                }},
+                                            put("deviceName", deviceName);
+                                            put("item.id", item.id);
+                                            put("item.name", item.name);
+                                            put("item.webUrl", item.webUrl);
+                                            put("item.parentReference.id", item.parentReference.id);
+                                            put("item.parentReference.path", item.parentReference.path);
+                                            put("item.parentReference.driveId", item.parentReference.driveId);
+                                            put("item.parentReference.getRawObject().toString()", item.parentReference.getRawObject().toString());
+                                            put("item.getRawObject().toString()", item.getRawObject().toString());
+                                        }},
                                         ErrorAttachmentLog.attachmentWithText(item.getRawObject().toString(), "item.getRawObject"),
                                         ErrorAttachmentLog.attachmentWithText(item.parentReference.getRawObject().toString(), "item.parentReference.getRawObject"));
                                 registerListener.onRegister(false);
@@ -662,34 +661,36 @@ public class OneDriveClientWrapper {
         });
     }
 
-    private static class ReadStreamTask extends AsyncTask<Pair<InputStream, ObservableEmitter<Object>>, Integer, Void> {
-
+    private static class ReadStreamTask extends AsyncTask<Void, Integer, Void> {
         private String mSubscriber;
         private String mItemId;
+        private InputStream stream;
+        private ObservableEmitter<StringBytes> observable;
 
-        ReadStreamTask(String subscriber, String itemId) {
+        ReadStreamTask(String subscriber, String itemId, InputStream stream, ObservableEmitter<StringBytes> observable) {
             mSubscriber = subscriber;
             mItemId = itemId;
+            this.stream = stream;
+            this.observable = observable;
         }
 
-        @SafeVarargs
         @Override
-        protected final Void doInBackground(Pair<InputStream, ObservableEmitter<Object>>... pairs) {
+        protected final Void doInBackground(Void... params) {
             Log("ReadStreamTask (" + mSubscriber + ") : " + mItemId);
             ByteArrayOutputStream buffer = new ByteArrayOutputStream();
             int nRead;
             byte[] data = new byte[16384];
             try {
-                while ((nRead = pairs[0].first.read(data, 0, data.length)) != -1) {
+                while ((nRead = stream.read(data, 0, data.length)) != -1) {
                     buffer.write(data, 0, nRead);
                 }
                 buffer.flush();
                 Log("ReadStreamTask (" + mSubscriber + ") done");
-                pairs[0].second.onNext(new Pair<>(mItemId, buffer.toByteArray()));
-                pairs[0].second.onComplete();
+                observable.onNext(new StringBytes(mItemId, buffer.toByteArray()));
+                observable.onComplete();
             } catch (IOException e) {
                 Log("ReadStreamTask (" + mSubscriber + ") catch error");
-                pairs[0].second.onError(e);
+                observable.onError(e);
             }
             return null;
         }
@@ -782,7 +783,7 @@ public class OneDriveClientWrapper {
                             @Override
                             public void success(InputStream inputStream) {
                                 Log("getTransactions (" + subscriber + ") -> Observable.create -> concatMap (get stream) -> success with " + itemId.name);
-                                o.onNext(new Pair<>(itemId.id, inputStream));
+                                o.onNext(new StringStream(itemId.id, inputStream));
                                 o.onComplete();
                             }
 
@@ -793,14 +794,14 @@ public class OneDriveClientWrapper {
                                 o.onError(ex);
                             }
                         })))
-                .onErrorReturnItem(new Pair<String, InputStream>("", null))
-                .map(x -> (Pair<String, InputStream>) x)
-                .filter(x -> !StringUtils.isEmpty(x.first))
-                .concatMap(pair -> Observable.create(o -> {
-                    String itemId = pair.first;
-                    InputStream inputStream = ((Pair<String, InputStream>) pair).second;
+                .onErrorReturnItem(new StringStream("", null))
+                .cast(StringStream.class)
+                .filter(x -> !StringUtils.isEmpty(x.string))
+                .concatMap(data -> Observable.<StringBytes>create(o -> {
+                    String itemId = data.string;
+                    InputStream inputStream = data.stream;
                     Log("getTransactions (" + subscriber + ") -> Observable.create -> concatMap (read stream)");
-                    new ReadStreamTask(subscriber, itemId).execute(Pair.create(inputStream, o));
+                    new ReadStreamTask(subscriber, itemId, inputStream, o).execute();
 //                    ByteArrayOutputStream buffer = new ByteArrayOutputStream();
 //                    int nRead;
 //                    byte[] data = new byte[16384];
@@ -817,10 +818,10 @@ public class OneDriveClientWrapper {
 //                        o.onError(e);
 //                    }
                 }))
-                .map(x -> (Pair<String, byte[]>) x)
-                .concatMap(pair -> Observable.create(o -> {
-                    String itemId = pair.first;
-                    byte[] bytes = pair.second;
+                .cast(StringBytes.class)
+                .concatMap(data -> Observable.create(o -> {
+                    String itemId = data.string;
+                    byte[] bytes = data.bytes;
                     Log("getTransactions (" + subscriber + ") -> Observable.create -> concatMap (delete item)");
                     mClient.getDrive().getItems(itemId).buildRequest().delete(new ICallback<Void>() {
                         @Override
@@ -839,6 +840,26 @@ public class OneDriveClientWrapper {
                     });
                 }))
                 .subscribeOn(Schedulers.io()).observeOn(Schedulers.io()).cast(byte[].class);
+    }
+
+    static class StringStream {
+        String string;
+        InputStream stream;
+
+        StringStream(String string, InputStream stream) {
+            this.string = string;
+            this.stream = stream;
+        }
+    }
+
+    static class StringBytes {
+        String string;
+        byte[] bytes;
+
+        StringBytes(String string, byte[] bytes) {
+            this.string = string;
+            this.bytes = bytes;
+        }
     }
 
     public boolean isNetworkEnabled() {
@@ -969,7 +990,7 @@ public class OneDriveClientWrapper {
         logClientException(exception, source, new HashMap<>());
     }
 
-    private void logClientException(ClientException exception, String source, Map<String, String> other, ErrorAttachmentLog ... attachments) {
+    private void logClientException(ClientException exception, String source, Map<String, String> other, ErrorAttachmentLog... attachments) {
         Map<String, String> properties = new HashMap<>(other);
         properties.put("Source", source);
         for (Field field : ClientException.class.getDeclaredFields()) {
