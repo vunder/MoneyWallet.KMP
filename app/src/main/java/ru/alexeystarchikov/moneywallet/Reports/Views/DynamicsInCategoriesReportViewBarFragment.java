@@ -55,7 +55,7 @@ public class DynamicsInCategoriesReportViewBarFragment extends ReportViewFragmen
             if (list != null && !list.isEmpty()) {
                 BarData barData = new BarData();
                 int[] colors = {
-                        Color.parseColor("#f44336"), Color.parseColor("#3F51B5"), Color.parseColor("#009688"),
+                        Color.parseColor("#F44336"), Color.parseColor("#3F51B5"), Color.parseColor("#009688"),
                         Color.parseColor("#FFEB3B"), Color.parseColor("#795548"), Color.parseColor("#E91E63"),
                         Color.parseColor("#2196F3"), Color.parseColor("#4CAF50"), Color.parseColor("#FFC107"),
                         Color.parseColor("#9E9E9E"), Color.parseColor("#9C27B0"), Color.parseColor("#03A9F4"),
@@ -79,6 +79,7 @@ public class DynamicsInCategoriesReportViewBarFragment extends ReportViewFragmen
                     public String getFormattedValue(float value, Entry entry, int dataSetIndex, ViewPortHandler viewPortHandler) {
 //                        ChartItem ci = (ChartItem) entry.getData();
 //                        return super.getFormattedValue(ci.Value.floatValue(), entry, dataSetIndex, viewPortHandler);
+                        // Empty string to hide values
                         return "";
                     }
                 });
