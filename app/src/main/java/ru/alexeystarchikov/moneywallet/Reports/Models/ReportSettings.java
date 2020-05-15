@@ -4,6 +4,7 @@ public enum ReportSettings {
 
     Dates,
     Accounts,
+    @Deprecated
     SingleAccount,
     Categories,
     Projects,

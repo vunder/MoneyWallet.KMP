@@ -227,14 +227,6 @@ public class ReportSettingsFragment extends Fragment {
                         valueTextView.setText(value);
                     }
                     break;
-                case SingleAccount:
-                    titleTextView.setText(R.string.report_settings_single_account);
-                    int accountId = configuration.getAccountId();
-                    Account account = accountId > 0 ?
-                            database.getAccountDao().get(accountId) :
-                            database.getAccountDao().first();
-                    valueTextView.setText(account.getName());
-                    break;
                 case Categories:
                     titleTextView.setText(R.string.report_settings_categories);
                     int[] categories = configuration.getCategories();
@@ -556,30 +548,6 @@ public class ReportSettingsFragment extends Fragment {
                             .doOnSuccess(x -> refresh())
                             .subscribe();
                     break;
-                case SingleAccount:
-                    List<Account> accounts = database.getAccountDao().all();
-                    String[] titles = new String[accounts.size()];
-                    int index = 0;
-                    int accountId = configuration.getAccountId();
-                    if (accountId <= 0) {
-                        accountId = database.getAccountDao().first().getId();
-                    }
-                    for (int i = 0; i < accounts.size(); ++i) {
-                        titles[i] = accounts.get(i).getName();
-                        if (accounts.get(i).getId() == accountId) {
-                            index = i;
-                        }
-                    }
-                    new AlertDialog.Builder(getActivity())
-                            .setTitle(titleTextView.getText())
-                            .setSingleChoiceItems(titles, index, (dialogInterface, what) -> {
-                                Account selectedAccount = accounts.get(what);
-                                configuration.setAccountId(selectedAccount.getId());
-                                dialogInterface.dismiss();
-                                refresh();
-                            })
-                            .show();
-                    break;
                 case Categories:
                 case IncomeCategories:
                 case ExpenseCategories:
@@ -630,8 +598,8 @@ public class ReportSettingsFragment extends Fragment {
                     break;
                 case ReportCurrency:
                     List<Currency> currencies = database.getCurrencyDao().getAll();
-                    titles = new String[currencies.size()];
-                    index = -1;
+                    String[] titles = new String[currencies.size()];
+                    int index = -1;
                     int currentId = configuration.getCurrencyId();
                     for (int i = 0; i < currencies.size(); ++i) {
                         titles[i] = String.format("%s, %s", currencies.get(i).getName(), currencies.get(i).getSuffix());
