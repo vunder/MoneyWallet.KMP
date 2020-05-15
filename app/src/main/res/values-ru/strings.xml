@@ -616,6 +616,7 @@
 	<string name="report_view_pie">круговая</string>
 	<string name="report_view_list">список</string>
 	<string name="report_view_total_value_title">Итого</string>
+	<string name="report_view_show_percent">Отображать проценты</string>
 
 	<!-- Filtering transactions -->
 	<string name="filter_none">Без фильтра</string>

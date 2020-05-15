@@ -615,6 +615,7 @@
     <string name="report_view_pie">kruhový diagram</string>
     <string name="report_view_list">přehled jako seznam</string>
     <string name="report_view_total_value_title">Total</string>
+    <string name="report_view_show_percent">Show percent</string>
 
     <!-- Filtering transactions -->
     <string name="filter_none">None</string>
