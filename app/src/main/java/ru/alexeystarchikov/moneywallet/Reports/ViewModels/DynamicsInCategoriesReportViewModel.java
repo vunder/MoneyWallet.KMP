@@ -103,7 +103,8 @@ public class DynamicsInCategoriesReportViewModel extends CustomReportViewModel {
         switch (getFrequency()) {
             case Day:
             case Week:
-                sdf = new SimpleDateFormat("d MMMM", Locale.getDefault());
+//                sdf = new SimpleDateFormat("d MMMM", Locale.getDefault());
+                sdf = DateFormat.getDateInstance(DateFormat.SHORT);
                 break;
             case Month:
                 sdf = new SimpleDateFormat("MMM yy", Locale.getDefault());

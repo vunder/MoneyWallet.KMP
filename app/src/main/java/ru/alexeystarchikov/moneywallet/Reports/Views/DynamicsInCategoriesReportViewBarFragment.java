@@ -10,7 +10,6 @@ import androidx.annotation.NonNull;
 import androidx.annotation.Nullable;
 
 import com.github.mikephil.charting.charts.BarChart;
-import com.github.mikephil.charting.components.MarkerView;
 import com.github.mikephil.charting.components.XAxis;
 import com.github.mikephil.charting.data.BarData;
 import com.github.mikephil.charting.data.BarDataSet;
@@ -19,12 +18,8 @@ import com.github.mikephil.charting.data.Entry;
 import com.github.mikephil.charting.formatter.LargeValueFormatter;
 import com.github.mikephil.charting.utils.ViewPortHandler;
 
-import java.math.BigDecimal;
-import java.text.DateFormat;
-import java.text.SimpleDateFormat;
 import java.util.ArrayList;
 import java.util.List;
-import java.util.Locale;
 
 import butterknife.BindView;
 import butterknife.ButterKnife;
@@ -109,20 +104,6 @@ public class DynamicsInCategoriesReportViewBarFragment extends ReportViewFragmen
         chart.getAxisRight().setEnabled(false);
         chart.getAxisLeft().setValueFormatter(new LargeValueFormatter());
 
-        DateFormat dateFormat = null;
-        switch (viewModel.getFrequency()) {
-            case Day:
-            case Week:
-                dateFormat = DateFormat.getDateInstance(DateFormat.SHORT);
-                break;
-            case Month:
-                dateFormat = new SimpleDateFormat("MMM yy", Locale.getDefault());
-                break;
-            case Year:
-                dateFormat = new SimpleDateFormat("yyyy", Locale.getDefault());
-                break;
-        }
-        final DateFormat finalDateFormat = dateFormat;
         chart.getXAxis().setValueFormatter((value, axis) -> {
             List<? extends ChartItem> items = viewModel.getReportItems();
             int index = (int) value;
@@ -137,7 +118,7 @@ public class DynamicsInCategoriesReportViewBarFragment extends ReportViewFragmen
         chart.getDescription().setEnabled(false);
         chart.animateX(500);
 
-        MyMarkerView mv = new MyMarkerView(getContext(), R.layout.custom_marker_view);
+        TitleValueMarkerView mv = new TitleValueMarkerView(getContext());
         mv.setChartView(chart); // For bounds control
         chart.setMarker(mv); // Set the marker to the chart
 

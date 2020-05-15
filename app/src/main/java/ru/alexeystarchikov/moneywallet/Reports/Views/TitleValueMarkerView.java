@@ -1,6 +1,5 @@
 package ru.alexeystarchikov.moneywallet.Reports.Views;
 
-import android.annotation.SuppressLint;
 import android.content.Context;
 import android.widget.TextView;
 
@@ -12,13 +11,12 @@ import com.github.mikephil.charting.utils.MPPointF;
 import ru.alexeystarchikov.moneywallet.R;
 import ru.alexeystarchikov.moneywallet.Reports.Models.ChartItem;
 
-@SuppressLint("ViewConstructor")
-public class MyMarkerView extends MarkerView {
+public class TitleValueMarkerView extends MarkerView {
     private final TextView tvContent;
     private final TextView tvContent1;
 
-    public MyMarkerView(Context context, int layoutResource) {
-        super(context, layoutResource);
+    public TitleValueMarkerView(Context context) {
+        super(context, R.layout.custom_marker_view);
 
         tvContent = findViewById(R.id.tvContent);
         tvContent1 = findViewById(R.id.tvContent1);
