@@ -10,11 +10,15 @@ import androidx.annotation.NonNull;
 import androidx.annotation.Nullable;
 
 import com.github.mikephil.charting.charts.BarChart;
+import com.github.mikephil.charting.components.YAxis;
 import com.github.mikephil.charting.data.BarData;
 import com.github.mikephil.charting.data.BarDataSet;
 import com.github.mikephil.charting.data.BarEntry;
+import com.github.mikephil.charting.data.Entry;
 import com.github.mikephil.charting.formatter.LargeValueFormatter;
+import com.github.mikephil.charting.utils.ViewPortHandler;
 
+import java.math.BigDecimal;
 import java.text.DateFormat;
 import java.text.SimpleDateFormat;
 import java.util.ArrayList;
@@ -65,10 +69,11 @@ public class DynamicsInCategoriesReportViewBarFragment extends ReportViewFragmen
                     DynamicsInCategoryChartItem dcItem = (DynamicsInCategoryChartItem) item;
                     List<BarEntry> entries = new ArrayList<>();
                     for (int i = 0; i < dcItem.months.size(); ++i) {
-                        entries.add(new BarEntry(dcItem.months.get(i).Date.getTime(), dcItem.months.get(i).Value.floatValue() + 1));
+                        entries.add(new BarEntry(dcItem.months.get(i).Date.getTime(), dcItem.months.get(i).Value.abs().floatValue() + 1, dcItem.months.get(i).Value));
                     }
                     BarDataSet dataSet = new BarDataSet(entries, dcItem.Title);
                     dataSet.setColor(colors[barData.getDataSetCount() % colors.length]);
+                    dataSet.setAxisDependency(YAxis.AxisDependency.LEFT);
                     barData.addDataSet(dataSet);
                 }
 
@@ -85,6 +90,13 @@ public class DynamicsInCategoriesReportViewBarFragment extends ReportViewFragmen
                         break;
                 }
                 barData.setBarWidth(0.9f * f / list.size());
+                barData.setValueFormatter(new LargeValueFormatter() {
+                    @Override
+                    public String getFormattedValue(float value, Entry entry, int dataSetIndex, ViewPortHandler viewPortHandler) {
+                        BigDecimal d = (BigDecimal) entry.getData();
+                        return super.getFormattedValue(d.floatValue(), entry, dataSetIndex, viewPortHandler);
+                    }
+                });
 
                 chart.setData(barData);
                 DynamicsInCategoryChartItem di = (DynamicsInCategoryChartItem) list.get(0);
